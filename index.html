@@ -1,0 +1,1593 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>첫서리 장터 온라인 시험판</title>
+<style>body{max-width:680px;margin:25px auto;padding:0 16px;background:#17221b;color:#fff2d6;font:16px system-ui}section{background:#29372b;padding:16px;border-radius:12px;margin:12px 0}button,select,input{font:inherit;padding:9px;margin:3px;border-radius:6px;border:1px solid #d1bc88}button{background:#eed29a;color:#212619}button:disabled{opacity:.5}#board-notices li p{white-space:pre-wrap;overflow-wrap:anywhere}textarea{font:inherit;width:min(100%,32rem)}#map-scroll{overflow-x:auto;padding:2px}#places{display:grid}#places button{padding:6px 2px;margin:2px;font-size:clamp(11px,2.4vw,16px);overflow-wrap:anywhere}#places button[aria-current=true]{outline:2px solid #fff2d6}label{display:inline-block}li{margin:8px 0}</style>
+<h1>첫서리 장터</h1><p>온라인 시험판 · 나무와 생선을 모아 보존식을 만들고, 장터에서 다른 주민과 교환하세요.</p>
+<section id="login"><form id="join"><label>주민 이름 <input id="name" maxlength="20" required></label><button>입장</button></form></section>
+<div id="game" hidden><section><strong id="resident"></strong><div><button id="remember-resident" type="button">이 브라우저에 주민 기억</button><button id="exit-resident" type="button">주민 나가기</button></div><p id="survival"></p><div id="survival-hint"></div><details id="starter-guide"><summary id="starter-summary">첫 플레이 안내</summary><ol id="starter-steps"></ol><div id="starter-next"></div></details><p id="bag"></p><div id="supplies"></div><div id="map-scroll"><div id="places" aria-label="마을 지도"></div></div><details><summary>채집터와 날씨</summary><p id="forecast"></p><ul id="harvest-conditions"></ul></details><div id="harvest-route"></div><details><summary>교역소 위치와 거래</summary><ul id="market-routes"></ul></details><div id="shelter-route"></div><div id="repair-route"></div><div id="west-route"></div><div id="highland-route"></div><div id="ice-valley-route"></div><label id="craft-batch" hidden>제작 수량 <input id="craft-quantity" type="number" min="1" max="5" step="1" value="1"></label><div id="work"></div><section id="repair-panel" hidden><h2>신발 수선 의뢰</h2>
+<form id="repair-form"><label>신발 <select id="repair-pair" required></select></label>
+<label>맡길 보상 <select id="repair-reward" required></select></label>
+<label>보상 수량 <input id="repair-quantity" type="number" min="1" max="5" value="1" required></label>
+<label>기한(분) <input id="repair-minutes" type="number" min="1" max="60" value="15" required></label>
+<p id="repair-selected-materials"></p><button type="submit">신발과 보상 맡기기</button></form>
+<button id="repair-retry" type="button" hidden>수선 의뢰 결과 다시 확인</button>
+<p id="repair-no-orders" hidden>열린 수선 의뢰가 없습니다.</p><ul id="repair-open"></ul><div id="repair-pages"></div>
+<details id="repair-history" hidden><summary>내 수선 의뢰 기록</summary><ul id="repair-closed"></ul></details></section><details id="craft-availability" hidden><summary>제작 가능 수량</summary><ul id="craft-limits"></ul></details><p id="wildlife" hidden></p><div id="wildlife-actions"></div><details id="wildlife-journal" hidden><summary>내 동물 관찰 기록</summary><ul id="wildlife-entries"></ul></details><div id="community-meal"></div><div id="community-fire"></div><div id="craft-progress"></div><button id="craft-retry" type="button" hidden>제작 결과 다시 확인</button><details id="craft-history" hidden><summary>내 최근 제작 기록</summary><ul id="craft-receipts"></ul></details></section>
+<section id="village-board" hidden><h2 id="board-title">장터 게시판</h2>
+<form id="board-form"><label>분류 <select id="notice-category"><option>교역</option><option>공동 작업</option></select></label>
+<label id="notice-order-label">연결 주문 <select id="notice-order"><option value="">연결 안 함</option></select></label>
+<label id="notice-slots-label" hidden>참가 정원(작성자 제외) <input id="notice-slots" type="number" min="1" max="8" value="3" required></label>
+<label id="notice-goal-label" hidden>준비 목표 <select id="notice-goal"><option value="">없음</option><option>산속 쉼터 땔감</option></select></label>
+<label>제목 <input id="notice-title" maxlength="40" required></label>
+<label>게시 시간(분) <input id="notice-minutes" type="number" min="1" max="120" value="30" required></label>
+<label>내용 <textarea id="notice-body" maxlength="300" required></textarea></label>
+<button>게시하기</button></form><p id="board-empty">현재 게시글이 없습니다.</p><ul id="board-notices"></ul><details id="hidden-board" hidden><summary>내가 숨긴 글</summary><ul id="hidden-notices"></ul></details><details id="board-goal-history" hidden><summary>내 공동 목표 이력</summary><ul id="board-goal-entries"></ul></details></section>
+<section id="warehouse" hidden><h2>공동 창고</h2><p id="warehouse-role"></p><div id="warehouse-retry" hidden></div><label>입출고 수량 <input id="warehouse-quantity" type="number" min="1" max="10" step="1" value="1" required></label><ul id="warehouse-stock"></ul><details id="warehouse-transfer-history" hidden><summary>최근 입출고</summary><ul id="warehouse-transfers"></ul></details><form id="warehouse-permissions" hidden><label>주민 번호 <input id="warehouse-resident" minlength="16" maxlength="16" required></label><button value="grant">출고 담당 지정</button><button value="revoke">출고 담당 해제</button></form><details id="warehouse-permission-history" hidden><summary>최근 권한 변경</summary><ul id="warehouse-permission-log"></ul></details></section>
+<section><h2 id="market-title">물물교환</h2><form id="offer"><label>내놓을 물건 <select id="item"></select></label><label>받을 물건 <select id="price"></select></label><button>거래 올리기</button></form><button id="refresh">장터 새로고침</button><button id="purchase-retry" type="button" hidden></button><label>교환 보기 <select id="offer-filter"><option value="all">전체</option><option value="ready">지금 지불 가능</option><option value="mine">내가 올린 교환</option></select></label><p id="offer-count"></p><ul id="offers"></ul><details id="trade-history" hidden><summary>최근 내 물물교환</summary><ul id="trade-receipts"></ul></details></section>
+<section><h2 id="order-title">제작 주문</h2><form id="order-form">
+<label>주문품 <select id="order-item"><option>갯벌화</option><option>방수 갯벌화</option><option>원정 보존식</option><option>정성 보존식</option><option>산밤 보존식</option><option>조개탕</option><option>마을 스튜</option><option>곡식죽</option><option>산밤 조개찜</option><option>토기 냄비</option><option>토기 스튜</option><option>나무 바구니</option><option>가죽 원정 가방</option><option>향풀차</option><option>소금 보존식</option><option>원정 불씨통</option><option>돌굴 생선구이</option><option>서리 열매차</option></select></label>
+<label>수량 <input id="quantity" type="number" min="1" max="5" value="1" required></label>
+<label>최소 품질 <input id="minimum" type="number" min="0" max="90" value="80" required></label>
+<label>보상 1개 <select id="reward"><option>나무</option><option>생선</option><option>가죽</option><option>산밤</option><option>조개</option><option>곡식</option><option>송진</option><option>점토</option><option>향풀</option><option>소금</option><option>부싯돌</option><option>서리 열매</option></select></label>
+<label>마감(분) <input id="minutes" type="number" min="1" max="1440" value="30" required></label>
+<p id="order-quality-range"></p><ul id="order-recipe" aria-label="선택한 주문품의 제작법"></ul><fieldset id="provided"><legend>납품 시 함께 지급할 재료 (선택)</legend>
+<label>나무 <input name="나무" type="number" min="0" max="10" value="0" required></label>
+<label>생선 <input name="생선" type="number" min="0" max="10" value="0" required></label>
+<label>가죽 <input name="가죽" type="number" min="0" max="10" value="0" required></label>
+<label>산밤 <input name="산밤" type="number" min="0" max="10" value="0" required></label>
+<label>조개 <input name="조개" type="number" min="0" max="10" value="0" required></label>
+<label>곡식 <input name="곡식" type="number" min="0" max="10" value="0" required></label>
+<label>송진 <input name="송진" type="number" min="0" max="10" value="0" required></label>
+<label>점토 <input name="점토" type="number" min="0" max="10" value="0" required></label>
+<label>향풀 <input name="향풀" type="number" min="0" max="10" value="0" required></label>
+<label>부싯돌 <input name="부싯돌" type="number" min="0" max="10" value="0" required></label>
+<label>서리 열매 <input name="서리 열매" type="number" min="0" max="10" value="0" required></label>
+<label>소금 <input name="소금" type="number" min="0" max="10" value="0" required></label>
+</fieldset><button>주문 올리기</button></form><button id="delivery-retry" type="button" hidden></button><label>주문 보기 <select id="order-filter"><option value="all">전체 진행 주문</option><option value="mine">내 게시·수락 주문</option><option value="available">수락할 수 있는 주문</option><option value="ready">지금 납품 가능</option></select></label><ul id="orders"></ul><p id="no-orders">표시할 진행 주문이 없습니다.</p><details id="remote-orders" hidden><summary>다른 교역소 내 진행 주문</summary><ul id="remote-order-rows"></ul></details><details id="order-history" hidden><summary id="order-history-title">내 주문 이력</summary><ul id="past-orders"></ul><div id="history-pages"></div></details></section></div>
+<p id="message" role="status"></p>
+<section id="local-help" hidden>게임을 실행하려면 압축을 풀고 Windows에서 <strong>START_WINDOWS.bat</strong>를 실행하세요. 열린 서버 창을 켜둔 채 <a style="color:#ffe3a6" href="http://127.0.0.1:8765/">게임 주소</a>로 접속하세요.</section>
+<script>
+const $=id=>document.getElementById(id);
+let pendingOrder, craftTimer, poll, lastView, historyBefore=null, repairAfter=null, harvestTarget=null, recipeTrip=null;
+let seenBoard=null, seenRecipes=null, seenOffers=null, marketView=null, activeOrderRows=[], currentTradePost=null;
+let recipeGuide=null, materialSources=[], recipeBag={}, recipeHarvestRoute=null, caveRecipeRoute=null, warehouseView=null, warehouseBag={}, pendingTransfer=null;
+const openedAsFile=location.protocol==='file:';
+const residentKey='frost-resident', rememberedKey='frost-remembered-resident';
+function rememberedResident(){
+ try{return localStorage.getItem(rememberedKey);}
+ catch{return null;}
+}
+let token=openedAsFile?null:sessionStorage.getItem(residentKey)||rememberedResident(), busy=false;
+if(token)sessionStorage.setItem(residentKey,token);
+const repairStorageKey='frost-repair-settlement';
+const craftStorageKey='frost-craft-settlement';
+const transferStorageKey='frost-warehouse-transfer';
+const recipeTripKey='frost-recipe-trip';
+const convoyTripKey='frost-warehouse-trip';
+let warehouseTrip=false;
+const marketKeys={deliver_order:'frost-order-delivery',buy:'frost-market-purchase'};
+const retryButtons={deliver_order:'delivery-retry',buy:'purchase-retry'};
+function readPending(key){
+ if(!token)return null;
+ try{return JSON.parse(sessionStorage.getItem(key)||'null');}
+ catch{sessionStorage.removeItem(key);return null;}
+}
+warehouseTrip=readPending(convoyTripKey)?.resident===token;
+const savedTrip=readPending(recipeTripKey);
+if(savedTrip&&savedTrip.resident===token){
+ harvestTarget=savedTrip.target??null;
+ recipeTrip=savedTrip.recipe??null;
+}
+pendingTransfer=readPending(transferStorageKey);
+let pendingCraft=readPending(craftStorageKey);
+let pendingRepair=readPending(repairStorageKey);
+let repairPairs=new Map();
+function rememberRepair(value){
+ pendingRepair=value;
+ if(value)sessionStorage.setItem(repairStorageKey,JSON.stringify(value));
+ else sessionStorage.removeItem(repairStorageKey);
+ $('repair-retry').hidden=!value;
+}
+function retryRepair(){
+ if(!pendingRepair||busy)return;
+ return send(pendingRepair.command,pendingRepair.details);
+}
+function startRepair(command,details){
+ if(busy)return;
+ if(pendingRepair){$('message').textContent='이전 수선 의뢰 결과를 다시 확인하세요.';return;}
+ rememberRepair({command,details});
+ return retryRepair();
+}
+$('repair-retry').hidden=!pendingRepair;
+$('repair-retry').onclick=retryRepair;
+
+function rememberCraft(value){
+ pendingCraft=value;
+ if(value)sessionStorage.setItem(craftStorageKey,JSON.stringify(value));
+ else sessionStorage.removeItem(craftStorageKey);
+ $('craft-retry').hidden=!value;
+}
+function retryCraft(){
+ if(!pendingCraft||busy)return;
+ return send(pendingCraft.command,{job_id:pendingCraft.jobId,confirm_replay:true});
+}
+function settleCraft(command,jobId){
+ if(busy)return;
+ if(pendingCraft){$('message').textContent='이전 제작 결과를 다시 확인하세요.';return;}
+ if(!jobId)return send(command);
+ rememberCraft({command,jobId});
+ return retryCraft();
+}
+$('craft-retry').hidden=!pendingCraft;
+$('craft-retry').onclick=retryCraft;
+const pendingMarket=Object.fromEntries(Object.entries(marketKeys).map(([command,key])=>[command,readPending(key)]));
+if(openedAsFile){$('login').hidden=true;$('local-help').hidden=false;}
+for(const id of ['item','price'])for(const item of ['나무','생선','원정 보존식','정성 보존식','가죽','방한화','갯벌화','덧댄 방한화','산밤','산밤 보존식','조개','조개탕','곡식','마을 스튜','곡식죽','산밤 조개찜','송진','방수 갯벌화','점토','토기 냄비','토기 스튜','나무 바구니','가죽 원정 가방','향풀','향풀차','소금','소금 보존식','부싯돌','원정 불씨통','돌굴 생선구이','서리 열매','서리 열매차'])$(id).add(new Option(item,item));
+$('price').selectedIndex=1;
+function button(label,callback,disabled=false){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=callback;b.disabled=disabled;return b;
+}
+const formatPhaseTime = new Intl.DateTimeFormat('ko-KR', {hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Asia/Seoul',hour12:false});
+function renderOrderRecipe(){
+ const methods=recipeGuide?.[$('order-item').value]||[];
+ const maximum=methods.length?Math.max(...methods.map(method=>method.quality)):90;
+ const minimum=$('minimum');
+ minimum.max=String(maximum);
+ if(minimum.valueAsNumber>maximum)minimum.value=String(maximum);
+ $('order-quality-range').textContent=methods.length?'제작 가능한 최고 품질 '+maximum:'';
+
+ $('order-recipe').replaceChildren(...methods.map((method,method_index)=>{
+  const row=document.createElement('li');
+  const missingSources=[];
+  const materials=Object.entries(method.materials).map(([item,count])=>{
+   const missing=Math.max(0,count-(recipeBag[item]||0));
+   const sources=materialSources.filter(source=>source.item===item)
+    .map(source=>{
+     if(missing)missingSources.push(source);
+     if(!source.open)return source.place+' · 현재 채집 중단'+(source.changes_at?' · '+formatPhaseTime.format(source.changes_at*1000)+' 재개 예정':'');
+     return source.place+(Number.isInteger(source.stock)?' · 재고 '+source.stock+'개':'');
+    });
+   return item+' '+count+'개'+(sources.length?' ('+sources.join(', ')+')':'')+(missing?' · '+missing+'개 부족':'');
+  });
+  const tools=(method.tools||[]).map(item=>{
+   const stations=[...new Set((recipeGuide[item]||[]).flatMap(recipe=>recipe.places))];
+   return item+(stations.length?' ('+stations.join(', ')+')':'');
+  });
+  row.textContent='품질 '+method.quality+' · '+method.places.join(' 또는 ')+' · '+method.seconds+'초 · '+
+   (method.minimum_xp?method.profession+' '+method.minimum_xp+' XP · ':'')+materials.join(' / ')+(tools.length?' · 도구 '+tools.join(', '):'');
+  for(const station of method.places){
+   row.append(' ',button('제작 길 보기 · '+station,()=>send('status',{harvest_target:null,
+    recipe_trip:{item:$('order-item').value,station,method_index}})));
+  }
+  if(method.places.includes('돌굴 쉼터')&&caveRecipeRoute){
+   const {route,arrival,shelter_detour}=caveRecipeRoute;
+   row.append(route?.length?' · 돌굴 경로 '+route.join(' → '):' · 현재 돌굴 통행로 없음');
+   if(arrival)row.append(' · 예상 체온 '+arrival.warmth+' / 포만감 '+arrival.hunger+' ');
+   if(shelter_detour?.length)row.append(button('먼저 대피 · '+shelter_detour[0],()=>send('move',{place:shelter_detour[0]})));
+   if(route?.length)row.append(button('돌굴로 출발 · '+route[0],()=>send('move',{place:route[0]})));
+  }
+  for(const {item,place,open} of missingSources){
+   for(const station of method.places){
+    const label=item+' 채집 길 보기 · '+place+(method.places.length>1?' → '+station:'');
+    if(open)row.append(' ',button(label,()=>send('status',{harvest_target:place,
+     recipe_trip:{item:$('order-item').value,station,method_index}})));
+   }
+  }
+  const activeTrip=recipeHarvestRoute?.recipe_trip;
+  const belongsToMethod=activeTrip?.item===$('order-item').value&&activeTrip.method_index===method_index;
+  if(belongsToMethod||(!activeTrip&&missingSources.some(source=>source.place===recipeHarvestRoute?.place))){
+   const path=document.createElement('div');
+   renderHarvestPath(path,recipeHarvestRoute);
+   row.append(path);
+  }
+  return row;
+ }));
+}
+$('order-item').onchange=renderOrderRecipe;
+
+function rememberTransfer(value){
+ pendingTransfer=value;
+ if(value)sessionStorage.setItem(transferStorageKey,JSON.stringify(value));
+ else sessionStorage.removeItem(transferStorageKey);
+ if(warehouseView)renderWarehouse(warehouseView,warehouseBag);
+}
+function retryWarehouseTransfer(){
+ if(!pendingTransfer||busy)return;
+ const {command,item,quantity,id}=pendingTransfer;
+ return send(command,{item,quantity,request_id:id});
+}
+function transferWarehouse(command,item,quantity){
+ if(busy||pendingTransfer)return;
+ const bytes=crypto.getRandomValues(new Uint8Array(16));
+ const id=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+ rememberTransfer({command,item,quantity,id});
+ return retryWarehouseTransfer();
+}
+$('warehouse-quantity').oninput=()=>renderWarehouse(warehouseView,warehouseBag);
+
+function renderWarehouse(warehouse, bag){
+ warehouseView=warehouse;warehouseBag=bag;
+ $('warehouse').hidden=!warehouse;
+ const rows=$('warehouse-stock');
+ rows.replaceChildren();
+ if(!warehouse)return;
+ const roles={resident:'일반 주민',keeper:'출고 담당',manager:'창고 관리자'};
+ $('warehouse-role').textContent=roles[warehouse.role]+' · 내 주민 번호 '+warehouse.resident_id;
+ $('warehouse-permissions').hidden=warehouse.role!=='manager';
+ const retry=$('warehouse-retry');
+ retry.hidden=!pendingTransfer;
+ retry.replaceChildren();
+ if(pendingTransfer){
+  const direction=pendingTransfer.command==='warehouse_deposit'?'기여':'출고';
+  retry.append(pendingTransfer.item+' '+pendingTransfer.quantity+'개 '+direction+' 요청 ',
+   button('같은 요청 다시 확인',retryWarehouseTransfer));
+ }
+ const quantityInput=$('warehouse-quantity');
+ quantityInput.max=warehouse.transfer_max;
+ const moveQuantity=quantityInput.valueAsNumber;
+ const valid=Number.isInteger(moveQuantity)&&moveQuantity>=1&&moveQuantity<=warehouse.transfer_max;
+ for(const [item, quantity] of Object.entries(warehouse.stock)){
+  const row=document.createElement('li');
+  row.textContent=item+' '+quantity+'/'+warehouse.capacity+'개 ';
+  row.append(button('기여',()=>transferWarehouse('warehouse_deposit',item,moveQuantity),
+   Boolean(pendingTransfer)||!valid||(bag[item]||0)<moveQuantity||quantity+moveQuantity>warehouse.capacity));
+  if(warehouse.role!=='resident')row.append(button('출고',
+   ()=>transferWarehouse('warehouse_withdraw',item,moveQuantity),Boolean(pendingTransfer)||!valid||quantity<moveQuantity));
+  rows.append(row);
+ }
+ $('warehouse-transfer-history').hidden=!warehouse.transfers.length;
+ $('warehouse-permission-history').hidden=!warehouse.permissions.length;
+ $('warehouse-transfers').replaceChildren(...warehouse.transfers.map(({resident,item,change,occurred_at})=>{
+  const row=document.createElement('li');
+  row.textContent=resident+' · '+item+' '+Math.abs(change)+'개 '+(change>0?'기여':'출고')+' · '+
+   new Date(occurred_at*1000).toLocaleString();
+  return row;
+ }));
+ $('warehouse-permission-log').replaceChildren(...warehouse.permissions.map(({actor,resident_id,enabled,occurred_at})=>{
+  const row=document.createElement('li');
+  row.textContent=actor+' · '+resident_id+' '+(enabled?'지정':'해제')+' · '+new Date(occurred_at*1000).toLocaleString();
+  return row;
+ }));
+}
+
+const orderStatuses={open:'게시',accepted:'제작 중',completed:'완료',expired:'만료',cancelled:'취소'};
+function renderBoard(board, orders, hiddenBoard, reportReasons, bag, history){
+ $('village-board').hidden=board===null;
+ if(board===null)return;
+ syncNoticeFields();
+ const linked=$('notice-order');
+ const selection=linked.value;
+ const owned=orders.filter(row=>row.mine&&(row.status==='open'||row.status==='accepted'));
+ linked.replaceChildren(new Option('연결 안 함',''),...owned.map(row=>
+  new Option(row.item+' '+row.quantity+'개 · 품질 '+row.minimum+' 이상',String(row.id))));
+ linked.value=owned.some(row=>String(row.id)===selection)?selection:'';
+ $('board-empty').hidden=board.length>0;
+ $('board-notices').replaceChildren(...board.map(notice=>{
+  const row=document.createElement('li');
+  const title=document.createElement('strong');
+  title.textContent=notice.category+' · '+notice.title;
+  const body=document.createElement('p');
+  body.textContent=notice.body;
+  row.append(title,body,notice.author+' · '+new Date(notice.expires_at*1000).toLocaleString()+'까지 ');
+  if(notice.order){
+   const order=notice.order;
+   const summary=document.createElement('p');
+   summary.textContent=order.item+' '+order.quantity+'개 · 품질 '+order.minimum+' 이상 · '+orderStatuses[order.status];
+   row.append(summary);
+   if(order.status==='open'||order.status==='accepted')row.append(button('연결 주문 보기',()=>{
+    const linked=$('order-row-'+order.id);
+    if(linked?.hidden){
+     $('order-filter').value='all';
+     applyOrderFilter();
+    }
+    linked?.scrollIntoView({block:'nearest'});
+   }));
+  }
+  if(notice.participation){
+   const {slots,count,joined}=notice.participation;
+   const group=document.createElement('p');
+   group.textContent='참가 '+count+'/'+slots+'명'+(joined?' · 참가 중':'');
+   if(joined&&notice.goal?.mine&&!notice.goal.completed)group.textContent+=' · 철회하면 나무를 돌려받습니다.';
+   row.append(group);
+   if(!notice.mine)row.append(button(joined?'참가 철회':'공동 작업 참가',
+    ()=>send(joined?'board_leave':'board_join',{id:notice.id}),!joined&&count>=slots));
+  }
+  if(notice.goal){
+   const {name,target,progress,mine,completed,reserve_full}=notice.goal;
+   const goal=document.createElement('p');
+   goal.textContent=name+' · 나무 '+progress+'/'+target+'개 · 내 기여 '+mine+'개'+(completed?' · 준비 완료':'');
+   const cannotFinish=!completed&&reserve_full&&progress+1===target;
+   if(cannotFinish)goal.textContent+=' · 쉼터에 보관할 자리가 부족합니다.';
+   row.append(goal);
+   if(!completed&&(notice.mine||notice.participation?.joined))row.append(button('나무 1개 보태기',
+    ()=>send('board_pledge',{id:notice.id}),!bag['나무']||cannotFinish));
+  }
+  if(notice.mine)row.append(button('내 게시글 닫기',()=>send('board_close',{id:notice.id})));
+  else{
+   row.append(button('글 숨기기',()=>send('board_hide',{id:notice.id})));
+   if(notice.reported)row.append(' · 신고 접수됨');
+   else{
+    const reasons=document.createElement('select');
+    reasons.setAttribute('aria-label','이 게시글 신고 사유');
+    for(const reason of reportReasons)reasons.add(new Option(reason,reason));
+    row.append(reasons,button('신고',()=>send('board_report',{id:notice.id,reason:reasons.value})));
+   }
+  }
+  return row;
+ }));
+ $('board-goal-history').hidden=!history.length;
+ $('board-goal-entries').replaceChildren(...history.map(({title,goal,result,contributed,owner})=>{
+  const row=document.createElement('li');
+  row.textContent=title+' · '+goal+' · '+(result==='completed'?'준비 완료':'예치물 반환')+
+   ' · 내 기여 '+contributed+'개'+(owner?' · 작성한 작업':'');
+  return row;
+ }));
+ $('hidden-board').hidden=!hiddenBoard.length;
+ $('hidden-notices').replaceChildren(...hiddenBoard.map(notice=>{
+  const row=document.createElement('li');
+  row.textContent=notice.title+' ';
+  row.append(button('다시 보기',()=>send('board_unhide',{id:notice.id})));
+  return row;
+ }));
+}
+
+function renderRememberedResident(){
+ $('remember-resident').textContent=rememberedResident()===token?'주민 기억 해제':'이 브라우저에 주민 기억';
+}
+$('remember-resident').onclick=()=>{
+ if(!token||busy)return;
+ try{
+  if(rememberedResident()===token)localStorage.removeItem(rememberedKey);
+  else localStorage.setItem(rememberedKey,token);
+  renderRememberedResident();
+ }catch{
+  $('message').textContent='이 브라우저의 설정으로 주민을 기억할 수 없습니다.';
+ }
+};
+function disconnectResident(){
+ poll?.abort();
+ poll=null;
+ clearTimeout(craftTimer);
+ if(token&&rememberedResident()===token){
+  try{localStorage.removeItem(rememberedKey);}catch{}
+ }
+ token=null;lastView=null;seenBoard=null;seenRecipes=null;seenOffers=null;marketView=null;historyBefore=null;repairAfter=null;harvestTarget=null;recipeTrip=null;pendingOrder=null;
+ warehouseView=null;warehouseBag={};
+ rememberTransfer(null);
+ rememberCraft(null);
+ rememberRepair(null);
+ repairPairs.clear();
+ currentTradePost=null;
+ for(const command of Object.keys(marketKeys))rememberMarket(command,null);
+ sessionStorage.removeItem(residentKey);
+ sessionStorage.removeItem(recipeTripKey);
+ warehouseTrip=false;sessionStorage.removeItem(convoyTripKey);
+ for(const id of ['join','offer','order-form','board-form','warehouse-permissions'])$(id).reset();
+ $('warehouse-quantity').value='1';
+ $('craft-quantity').value='1';
+ $('offer-filter').value='all';
+ $('order-filter').value='all';
+ activeOrderRows=[];
+ $('login').hidden=false;
+ $('game').hidden=true;
+}
+$('exit-resident').onclick=()=>{
+ if(busy)return;
+ disconnectResident();
+ $('message').textContent='주민 선택 화면으로 돌아왔습니다.';
+};
+
+function repairMaterialLabel(materials){
+ return Object.entries(materials).map(([item,amount])=>item+' '+amount).join(', ');
+}
+function canRepairWith(bag,materials){
+ return Object.entries(materials).every(([item,amount])=>(bag[item]||0)>=amount);
+}
+function renderRepair(player,orders,atWorkshop,after=null,next=null,recipes={}){
+ const showing=atWorkshop||orders.length>0;
+ $('repair-panel').hidden=!showing;
+ if(!showing)return;
+ $('repair-retry').hidden=!atWorkshop||!pendingRepair;
+ const pairSelect=$('repair-pair'), rewardSelect=$('repair-reward');
+ const previousPair=pairSelect.value, previousReward=rewardSelect.value;
+ repairPairs=new Map((player.stowed_footwear||[]).map(pair=>[pair.id,pair]));
+ if(player.footwear&&player.footwear_condition<100){
+  repairPairs.set('worn',{item:player.footwear,quality:player.footwear_quality,condition:player.footwear_condition});
+ }
+ pairSelect.replaceChildren(...Array.from(repairPairs,([id,pair])=>new Option(
+  (id==='worn'?'착용 중 · ':'보관 중 · ')+pair.item+' · 상태 '+pair.condition+'%',id)));
+ if(repairPairs.has(previousPair))pairSelect.value=previousPair;
+ function updateMaterials(){
+  const selected=repairPairs.get(pairSelect.value);
+  $('repair-selected-materials').textContent=selected?'수선자가 쓸 재료 · '+repairMaterialLabel(recipes[selected.item]||{'가죽':1}):'';
+ }
+ pairSelect.onchange=updateMaterials;
+ updateMaterials();
+ const rewards=['나무','생선','가죽','산밤','조개','곡식','송진','점토','향풀','소금','부싯돌','서리 열매'].filter(item=>player.bag[item]>0);
+ rewardSelect.replaceChildren(...rewards.map(item=>new Option(item,item)));
+ if(rewards.includes(previousReward))rewardSelect.value=previousReward;
+ $('repair-form').hidden=!atWorkshop||!repairPairs.size||!rewards.length;
+ const active=orders.filter(row=>row.status==='open');
+ const history=orders.filter(row=>row.status!=='open');
+ const statuses={completed:'수선 완료',expired:'기한 종료 · 반환',cancelled:'취소 · 반환'};
+ function orderRow(row){
+  const node=document.createElement('li');
+  const quality=row.quality===null?'':' · 품질 '+row.quality;
+  node.textContent=row.requester+' · '+row.item+quality+' · 의뢰 당시 상태 '+row.condition+'% · 보상 '+row.reward+' '+(row.reward_quantity??1)+'개';
+  if(row.status==='open'){
+   node.append(' · '+new Date(row.deadline*1000).toLocaleString()+'까지 ');
+   if(atWorkshop)node.append(row.mine?button('의뢰 취소',()=>startRepair('repair_cancel',{id:row.id})):
+    button('수선하기 · '+repairMaterialLabel(row.materials||{'가죽':1}),
+     ()=>startRepair('repair_complete',{id:row.id}),!canRepairWith(player.bag,row.materials||{'가죽':1})));
+  }else{
+   const details=[statuses[row.status]];
+   if(row.repairer)details.push('수선자 '+row.repairer);
+   if(row.status==='completed'&&row.materials)details.push(repairMaterialLabel(row.materials));
+   if(row.settled_at)details.push(new Date(row.settled_at*1000).toLocaleString());
+   node.append(' · '+details.join(' · '));
+   const quantity=row.reward_quantity??1;
+   if(atWorkshop&&row.mine&&row.status==='completed'&&(player.bag[row.reward]||0)>=quantity){
+    const matching=[...repairPairs].find(([,pair])=>pair.item===row.item&&pair.quality===row.quality);
+    if(matching)node.append(' ',button('이 조건으로 다시 작성',()=>{
+     pairSelect.value=matching[0];
+     rewardSelect.value=row.reward;
+     $('repair-quantity').value=quantity;
+     updateMaterials();
+     pairSelect.focus();
+    }));
+   }
+  }
+  return node;
+ }
+ $('repair-no-orders').hidden=!atWorkshop||active.length>0;
+ $('repair-open').replaceChildren(...active.map(orderRow));
+ const pages=$('repair-pages');
+ pages.replaceChildren();
+ if(atWorkshop&&after)pages.append(button('처음 의뢰 목록',()=>send('status',{repair_after:null})));
+ if(atWorkshop&&next)pages.append(button('다음 수선 의뢰',()=>send('status',{repair_after:next})));
+ $('repair-history').hidden=!history.length;
+ $('repair-closed').replaceChildren(...history.map(orderRow));
+}
+$('repair-form').onsubmit=e=>{
+ e.preventDefault();
+ const selected=$('repair-pair').value, pair=repairPairs.get(selected);
+ if(!pair||busy)return;
+ const bytes=crypto.getRandomValues(new Uint8Array(16));
+ const request_id=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+ const pairDetails=selected==='worn'?{expected_footwear:[pair.item,pair.quality,pair.condition]}:{pair_id:selected};
+ startRepair('repair_post',{...pairDetails,request_id,reward:$('repair-reward').value,reward_quantity:$('repair-quantity').valueAsNumber,minutes:$('repair-minutes').valueAsNumber});
+};
+
+function renderSurvivalHint(hint){
+ const area=$('survival-hint');
+ area.replaceChildren();
+ if(!hint)return;
+ const instruction=document.createElement('p');
+ instruction.textContent=hint.action;
+ area.append(instruction);
+ if(hint.command)area.append(button(hint.command==='gather'?'여기서 채집':'지금 회복',()=>send(hint.command,hint.item?{item:hint.item}:{})));
+ else if(hint.route?.length)area.append(button('다음 칸 · '+hint.route[0],()=>send('move',{place:hint.route[0]})));
+}
+
+function renderStarter(starter, hint){
+ if(!starter)return;
+ const steps=[
+  [starter.gathered,'첫 채집','집 옆 숲에서 나무를 모을 수 있습니다.'],
+  [starter.cooked,'첫 요리','물가에서 생선을 채집한 뒤, 모닥불에서 나무와 생선으로 보존식을 만들어 받으세요.'],
+  [starter.traded,'첫 거래','장터에서 다른 주민과 거래를 완료하거나 품질 주문을 납품하세요.']
+ ];
+ const total=steps.filter(([done])=>done).length;
+ $('starter-summary').textContent='첫 플레이 안내 · '+total+'/'+steps.length+' 완료';
+ $('starter-steps').replaceChildren(...steps.map(([done,label,description])=>{
+  const row=document.createElement('li');
+  row.textContent=label+' · '+(done?'완료':description);
+  return row;
+ }));
+ const next=$('starter-next');
+ next.replaceChildren();
+ if(!hint)return;
+ const instruction=document.createElement('p');
+ instruction.textContent=(hint.target?hint.target+' · ':'')+hint.action;
+ if(hint.route===null)instruction.textContent+=' 현재 이동 가능한 경로가 없습니다.';
+ next.append(instruction);
+ if(hint.route?.length)next.append(button('다음 칸 · '+hint.route[0],()=>send('move',{place:hint.route[0]})));
+}
+
+function renderMarket(offers, bag, tradePost){
+ const previous=marketView?.key;
+ const filter=$('offer-filter').value;
+ const visible=offers.filter(row=>{
+  if(filter==='mine')return row.mine;
+  if(filter==='ready')return !row.mine&&Boolean(bag[row.price]);
+  return true;
+ });
+ const key=JSON.stringify([tradePost,visible.map(row=>[row,Boolean(bag[row.price])])]);
+ marketView={offers,bag,tradePost,key};
+ if(key===previous)return;
+ $('offer-count').textContent=visible.length?'교환 '+visible.length+'건':'표시할 교환이 없습니다.';
+ $('offers').replaceChildren(...visible.map(row=>{
+  const li=document.createElement('li');
+  const canPay=Boolean(bag[row.price]);
+  li.textContent=row.seller+' · '+row.item+(row.quality===null?'':' (품질 '+row.quality+')')+' ↔ '+row.price+' '+
+   (row.mine?'· 내 교환 ':canPay?'':'· 지불 물품 부족 ');
+  li.append(button(row.mine?'취소':'교환',()=>row.mine?send('cancel',{id:row.id}):startMarketRequest('buy',row),
+   !tradePost||(!row.mine&&!canPay)));
+  return li;
+ }));
+}
+$('offer-filter').onchange=()=>{
+ if(marketView)renderMarket(marketView.offers,marketView.bag,marketView.tradePost);
+};
+
+function renderMarketRetries(){
+ for(const [command,buttonId] of Object.entries(retryButtons)){
+  const retry=$(buttonId);
+  const pending=pendingMarket[command];
+  retry.hidden=!pending||(command==='buy'?!currentTradePost:currentTradePost!==(pending.market||'장터'));
+  if(pending)retry.textContent=pending.item+(command==='buy'?' 교환 결과 다시 확인':' 납품 결과 다시 확인');
+ }
+}
+function rememberMarket(command,value){
+ const key=marketKeys[command];
+ pendingMarket[command]=value;
+ if(value)sessionStorage.setItem(key,JSON.stringify(value));
+ else sessionStorage.removeItem(key);
+ renderMarketRetries();
+}
+function retryMarketRequest(command){
+ const pending=pendingMarket[command];
+ if(!pending||busy)return;
+ const {id,assignment}=pending;
+ return send(command,command==='buy'?{id,confirm_replay:true}:{id,assignment});
+}
+function startMarketRequest(command,row){
+ if(busy||pendingMarket[command])return;
+ rememberMarket(command,{id:row.id,assignment:row.assignment,item:row.item,market:row.market});
+ return retryMarketRequest(command);
+}
+for(const [command,buttonId] of Object.entries(retryButtons))$(buttonId).onclick=()=>retryMarketRequest(command);
+
+function applyOrderFilter(){
+ const filter=$('order-filter').value;
+ let visible=0;
+ for(const {row,node} of activeOrderRows){
+  const matches=filter==='mine'?(row.mine||row.assigned):
+   filter==='available'?(row.status==='open'&&!row.mine):
+   filter==='ready'?(row.status==='accepted'&&row.assigned&&row.eligible_quantity>=row.quantity):true;
+  node.hidden=!matches;
+  if(matches)visible++;
+ }
+ $('no-orders').hidden=visible>0;
+}
+$('order-filter').onchange=applyOrderFilter;
+
+let craftCapacity={}, craftButtons=[];
+function craftButton(label,method,blocked,batch){
+ const node=button(label,()=>send('craft',batch===undefined?{method}:{method,quantity:batch}),blocked);
+ craftButtons.push({node,method,blocked,batch});
+ return node;
+}
+function updateCraftAvailability(){
+ for(const {node,method,blocked,batch} of craftButtons){
+  const quantity=batch??$('craft-quantity').valueAsNumber;
+  const valid=Number.isInteger(quantity)&&quantity>=1&&quantity<=5;
+  const capacity=craftCapacity[method];
+  node.disabled=Boolean(blocked||!valid||(capacity&&quantity>capacity.maximum));
+ }
+}
+$('craft-quantity').oninput=updateCraftAvailability;
+
+function recoveryButtons(actions=[]){
+ return actions.map(({command,item})=>button(
+  item?item+' 먹고 출발 준비':
+   command==='use_ember_kit'?'원정 불씨통으로 몸 녹이기':'공동 땔감으로 몸 녹이기',
+  ()=>send(command,item?{item}:{})));
+}
+
+function gatherToolButtons({basket=0,pack=0},disabled){
+ const buttons=[];
+ if(basket)buttons.push(button('바구니로 채집 · 최대 '+basket+'개',()=>send('gather_basket'),disabled));
+ if(pack)buttons.push(button('원정 가방으로 채집 · 최대 '+pack+'개',()=>send('gather_pack'),disabled));
+ return buttons;
+}
+
+function renderHarvestPath(harvestPath,harvestRoute,craftBlocked=true){
+ harvestPath.replaceChildren();
+ if(!harvestRoute)return;
+ const close=button('경로 접기',()=>send('status',{harvest_target:null,recipe_trip:null}));
+ const {delivery_route,delivery_alternatives=[],craft_goal}=harvestRoute;
+ const deliveries=delivery_route?[delivery_route,...delivery_alternatives]:[];
+ if(deliveries.length)harvestPath.append(close);
+ for(const delivery of deliveries){
+  const passage=document.createElement('p');
+  passage.textContent='납품 장소 · '+delivery.market+' · '+delivery.quantity+'개 / 품질 '+delivery.minimum+' 이상 · '+
+   (delivery.route===null?'현재 통행로 없음':delivery.route.length?delivery.route.join(' → '):'도착');
+  if(delivery.arrival)passage.textContent+=' · 예상 체온 '+delivery.arrival.warmth+' / 포만감 '+delivery.arrival.hunger;
+  if(delivery.deadline)passage.textContent+=' · '+formatPhaseTime.format(delivery.deadline*1000)+' 마감';
+  if(delivery.closes_at)passage.textContent+=' · '+formatPhaseTime.format(delivery.closes_at*1000)+' 통행 중단 예정';
+  if(delivery.reopens_at)passage.textContent+=' · '+formatPhaseTime.format(delivery.reopens_at*1000)+' 통행 재개 예정';
+  if(delivery.deadline&&delivery.reopens_at>=delivery.deadline)passage.textContent+=' · 마감 전 이 길로 납품 불가';
+  harvestPath.append(passage,...recoveryButtons(delivery.recovery));
+  if(delivery.shelter_detour?.length)harvestPath.append(button('납품 길에서 먼저 대피 · '+delivery.shelter_detour[0],
+   ()=>send('move',{place:delivery.shelter_detour[0]})));
+  if(delivery.route?.length)harvestPath.append(button('납품하러 이동 · '+delivery.route[0],
+   ()=>send('move',{place:delivery.route[0]})));
+  if(delivery.route?.length===0)harvestPath.append(button('주문 #'+delivery.id+' 납품',
+   ()=>startMarketRequest('deliver_order',delivery)));
+ }
+ const departure=harvestRoute.craft_departure;
+ if(departure||harvestRoute.craft_late){
+  const notice=document.createElement('p');
+  const warnings=[];
+  if(departure){
+   const path=departure.route?.length?'예상 경로 '+departure.route.join(' → '):'예상 통행로 없음';
+   warnings.push('제작 완료 예상 · '+departure.weather+' · '+departure.market+' · '+path);
+   if(departure.arrival){
+    warnings.push('도착 예상 체온 '+departure.arrival.warmth+' / 포만감 '+departure.arrival.hunger);
+    if(!departure.arrival.warmth||!departure.arrival.hunger)warnings.push('출발 전 체온·포만감을 회복하세요.');
+   }
+   if(departure.shelter_detour?.length)warnings.push('예상 대피 경로 '+departure.shelter_detour.join(' → '));
+  }
+  if(harvestRoute.craft_late)warnings.push('예상 제작 완료가 주문 마감에 늦습니다.');
+  notice.textContent=warnings.join(' · ');
+  harvestPath.append(notice,...recoveryButtons(departure?.recovery));
+ }
+ const deliveryReady=deliveries.length&&!craft_goal;
+ const waitingForOrder=craft_goal?.in_progress&&!craft_goal.remaining;
+ if(waitingForOrder){
+  const waiting=document.createElement('p');
+  waiting.textContent='주문 #'+craft_goal.id+' · '+harvestRoute.recipe_trip.item+' '+craft_goal.in_progress+'개 제작 중 또는 수령 대기';
+  harvestPath.append(waiting);
+  if(!deliveries.length)harvestPath.append(close);
+ }
+ if((deliveryReady||waitingForOrder)&&!harvestRoute.harvest_return?.at_source)return;
+ const {place:target,item,route,open,stock,arrival,shelter_detour,regrow_at,changes_at}=harvestRoute;
+ const fieldGather=['오리나무 둔치','동쪽 샘터','동쪽 자작나무 숲','동쪽 돌턱','돌담 잔가지터','동쪽 서리 덤불','눈바람 전망턱','눈골 산밤터','눈골 소나무터'].includes(target);
+ if(target){
+  const description=document.createElement('p');
+  description.textContent=(harvestRoute.redirected_from?harvestRoute.redirected_from+' 채집 중단 · 새 채집터 ': '')+target+' · '+item+' · '+(!open?'채집 중단':route===null?'현재 통행로 없음':
+   route.length?route.join(' → '):'현재 위치')+(open?' · 재고 '+stock+'개':'');
+  const requiredHere=harvestRoute.missing_materials?.[item]||0;
+  if(open&&route!==null&&stock>0&&stock<requiredHere)description.textContent+=' · 필요 '+requiredHere+'개 중 여기서 '+stock+'개 가능';
+  if(open&&regrow_at&&(!changes_at||regrow_at<changes_at)){
+   description.textContent+=' · '+formatPhaseTime.format(regrow_at*1000)+' 한 개 재생 예정';
+  }
+  if(changes_at)description.textContent+=' · '+formatPhaseTime.format(changes_at*1000)+(open?' 채집 중단 예정':' 채집 재개 예정');
+  if(harvestRoute.route_reopens_at&&harvestRoute.route_reopens_at!==changes_at){
+   description.textContent+=' · '+formatPhaseTime.format(harvestRoute.route_reopens_at*1000)+' 채집터까지 통행 재개 예상';
+  }
+  if(harvestRoute.reopening){
+   const {weather,tide,stock}=harvestRoute.reopening;
+   description.textContent+=' · '+(tide||weather)+' 통행 재개 시 예상 재고 '+stock+'개';
+   if(harvestRoute.reopening_misses_deadline){
+    const until=open&&route===null?'이 채집터까지 통행이 재개될 때까지':
+     '이 채집터가 '+(open?'다시 열릴':'열릴')+' 때까지';
+    description.textContent+=' · '+until+' 기다리면 주문 마감 전 제작이 어렵습니다.';
+   }
+  }
+  if(['돌여울 둔덕','오리나무 둔치'].includes(target)&&harvestRoute.harvest_return)description.textContent+=' · 채집 중단 뒤에도 쉼터로 귀환 가능';
+  if(harvestRoute.redirected_reopens_at){
+   description.textContent+=' · '+harvestRoute.redirected_from+' 통행 재개 예상 '+
+    formatPhaseTime.format(harvestRoute.redirected_reopens_at*1000);
+   if(harvestRoute.redirected_misses_deadline)description.textContent+=' · 재개를 기다리면 주문 마감에 늦습니다.';
+  }
+  if(harvestRoute.redirected_requires_early_entry)
+   description.textContent+=' · 덤불에서 채집하려면 첫서리 전에 돌담 쉼터로 올라가야 합니다.';
+  if(arrival)description.textContent+=' · 예상 체온 '+arrival.warmth+' / 포만감 '+arrival.hunger;
+  harvestPath.append(description,...recoveryButtons(harvestRoute.recovery));
+  const entry=harvestRoute.early_entry;
+  if(entry){
+   const notice=document.createElement('p');
+   const at=formatPhaseTime.format(entry.at*1000);
+   notice.textContent=entry.route.length?'돌담 미리 올라가기 · '+entry.route.join(' → ')+' · '+at+' 첫서리 전 진입':
+    '돌담 도착 · '+at+' 첫서리부터 덤불 채집';
+   if(entry.arrival)notice.textContent+=' · 예상 체온 '+entry.arrival.warmth+' / 포만감 '+entry.arrival.hunger;
+   if(entry.misses_deadline)notice.textContent+=' · 이곳에서 시작하면 주문 마감에 늦습니다.';
+   harvestPath.append(notice,...recoveryButtons(entry.recovery));
+   if(entry.route.length&&!entry.misses_deadline)harvestPath.append(button('돌담으로 먼저 이동 · '+entry.route[0],
+    ()=>send('move',{place:entry.route[0]})));
+  }
+  const forecast=harvestRoute.reopening_route;
+  if(forecast?.route){
+   const future=document.createElement('p');
+   future.textContent='재개 시 예상 경로 · '+(forecast.route.join(' → ')||'현재 위치');
+   if(forecast.arrival)future.textContent+=' · 현재 상태로 출발 시 도착 체온 '+forecast.arrival.warmth+
+    ' / 포만감 '+forecast.arrival.hunger;
+   const currentRecovery=harvestRoute.recovery||[];
+   const futureOnly=(forecast.recovery||[]).filter(action=>!currentRecovery.some(
+    current=>current.command===action.command&&current.item===action.item));
+   harvestPath.append(future,...recoveryButtons(futureOnly));
+   const detour=forecast.shelter_detour?.[0];
+   if(detour&&detour!==shelter_detour?.[0]){
+    harvestPath.append(button('재개 전 먼저 대피 · '+detour,()=>send('move',{place:detour})));
+   }
+  }
+ }
+ if(fieldGather&&open&&route?.length===0){
+  harvestPath.append(button(item+' 채집',()=>send('gather'),stock===0),
+   ...gatherToolButtons(harvestRoute.gather_tools||{},stock===0));
+ }
+ const returnTrip=harvestRoute.harvest_return;
+ if(returnTrip?.arrival){
+  const notice=document.createElement('p');
+  notice.textContent=(open===false?'쉼터로 귀환':'채집 후 귀환')+' · '+returnTrip.route.join(' → ')+' · 예상 체온 '+returnTrip.arrival.warmth+
+   ' / 포만감 '+returnTrip.arrival.hunger;
+  if(returnTrip.footwear_on_arrival!==undefined)notice.textContent+=' · 신발 내구도 '+returnTrip.footwear_on_arrival;
+  if(returnTrip.shared_fire){
+   notice.textContent+=' · 쉼터에 남은 공동 땔감 '+returnTrip.shared_fire.wood+'개';
+   if(returnTrip.shared_fire.used)notice.textContent+=' · 오늘 이용함';
+  }
+  if(returnTrip.reserved_wood!==undefined)notice.textContent+=' · 제작용 나무 '+returnTrip.reserved_wood+'개';
+  if(returnTrip.spare_wood!==undefined)notice.textContent+=' · 회복에 쓸 여분 나무 '+returnTrip.spare_wood+'개';
+  if(returnTrip.warming){
+   const {source,wood,warmth}=returnTrip.warming;
+   const fuel=source==='shared_fire'?'공동 땔감이 남아 있으면 '+wood+'개로':'여분 나무 '+wood+'개로';
+   notice.textContent+=' · 도착 후 '+fuel+' 체온 '+warmth;
+  }
+  harvestPath.append(notice,...recoveryButtons(returnTrip.recovery));
+  if(returnTrip.at_source)harvestPath.append(button('쉼터로 돌아가기 · '+returnTrip.route[0],()=>send('move',{place:returnTrip.route[0]})));
+  const later=returnTrip.after_close;
+  if(later){
+   const change=document.createElement('p');
+   const at=formatPhaseTime.format(later.at*1000);
+   change.textContent=at+' 채집 중단 뒤 '+later.weather+' 귀환 예보 · '+(later.route?.join(' → ')||'현재 예상 퇴로 없음');
+   if(later.arrival){
+    change.textContent+=' · 출발 상태 기준 체온 '+later.arrival.warmth+' / 포만감 '+later.arrival.hunger;
+    if(!later.arrival.warmth||!later.arrival.hunger)change.textContent+=' · 기다리기 전에 체온·포만감을 확인하세요.';
+   }
+   const additional=(later.recovery||[]).filter(action=>!(returnTrip.recovery||[]).some(
+    current=>current.command===action.command&&current.item===action.item));
+   harvestPath.append(change,...recoveryButtons(additional));
+  }
+  const stop=returnTrip.windbreak;
+  if(stop?.arrival){
+   const rest=document.createElement('p');
+   rest.textContent='물길 바람막이 · '+stop.route.length+'칸 · 예상 체온 '+stop.arrival.warmth+' / 포만감 '+stop.arrival.hunger;
+   const warmed=stop.warmed_return?.arrival;
+   if(stop.shared_fire){
+    rest.textContent+=' · 현재 공동 땔감 '+stop.shared_fire.wood+'개';
+    if(stop.shared_fire.used)rest.textContent+=' · 오늘 이용함';
+   }
+   if(warmed){
+    const fuel=stop.warming_source==='shared_fire'?'도착 시 공동 땔감이 남아 있으면':'나무 1개 사용 후';
+    rest.textContent+=' · '+fuel+' 쉼터 도착 예상 체온 '+warmed.warmth+' / 포만감 '+warmed.hunger;
+   }
+   if(stop.craft_wood){
+    const {reserved,spare,missing}=stop.craft_wood;
+    rest.textContent+=' · 제작용 나무 '+reserved+'개 / 여분 '+spare+'개';
+    if(missing)rest.textContent+=' · 제작용 '+missing+'개 더 필요';
+   }
+   if((warmed||stop.arrival).hunger===0)rest.textContent+=' · 출발 전에 포만감을 회복하세요.';
+   const listed=(returnTrip.recovery||[]).map(({command,item})=>command+':'+item);
+   const additional=[...(stop.recovery||[]),...(stop.warmed_return?.recovery||[])].filter(({command,item})=>{
+    const key=command+':'+item;
+    if(listed.includes(key))return false;
+    listed.push(key);
+    return true;
+   });
+   harvestPath.append(rest,...recoveryButtons(additional));
+   if(returnTrip.at_source)harvestPath.append(button('바람막이로 이동 · '+stop.route[0],()=>send('move',{place:stop.route[0]})));
+  }
+ }
+ if(deliveryReady||waitingForOrder)return;
+ if(harvestRoute.bank_closes_after_deadline||harvestRoute.bank_craft_late){
+  const warning=document.createElement('p');
+  const deadline=formatPhaseTime.format(harvestRoute.craft_deadline*1000);
+  warning.textContent=harvestRoute.bank_craft_late?
+   '주문 '+deadline+' 마감 · 이동 시간을 빼도 선택한 공정으로 제때 제작할 수 없습니다.':
+   '주문 '+deadline+' 마감 · 다음 계절까지 기다리면 납품할 수 없습니다.';
+  harvestPath.append(warning);
+ }
+ for(const plan of harvestRoute.bank_order_routes||[]){
+  const forecast=document.createElement('p');
+  const label=plan.at?formatPhaseTime.format(plan.at*1000)+' 이후 · ':'현재 · ';
+  forecast.textContent=label+plan.weather+' · 돌여울 채집 후 주문 동선';
+  harvestPath.append(forecast);
+  for(const [name,leg] of [[harvestRoute.recipe_trip.station,plan.station],[plan.delivery?.market,plan.delivery]]){
+   if(!leg)continue;
+   const stage=document.createElement('p');
+   stage.textContent=name+' · '+(leg.route===null?'현재 통행로 없음':leg.route.join(' → ')||'도착');
+   if(leg.arrival)stage.textContent+=' · 예상 체온 '+leg.arrival.warmth+' / 포만감 '+leg.arrival.hunger;
+   harvestPath.append(stage,...(plan.at?[]:recoveryButtons(leg.recovery)));
+  }
+ }
+ if(!deliveries.length)harvestPath.append(close);
+ if(shelter_detour?.length)harvestPath.append(button('먼저 대피 · '+shelter_detour[0],()=>send('move',{place:shelter_detour[0]})));
+ if(route?.length&&!harvestRoute.available_source&&!(stock===0&&harvestRoute.reopening)){
+  const action=stock===0?'재생을 기다리러 이동 · ':'채집하러 이동 · ';
+  harvestPath.append(button(action+route[0],()=>send('move',{place:route[0]})));
+ }
+ if(harvestRoute.recipe_trip){
+  const {item:product,station}=harvestRoute.recipe_trip;
+  const goal=harvestRoute.craft_goal;
+  if(goal){
+   const target=document.createElement('p');
+   target.textContent='주문 #'+goal.id+' · '+product+' '+goal.remaining+'개 더 필요 · 준비 목표 '+goal.batch+'개';
+   if(harvestRoute.craft_deadline)target.textContent+=' · '+formatPhaseTime.format(harvestRoute.craft_deadline*1000)+' 마감';
+   if(goal.in_progress)target.textContent+=' · '+goal.in_progress+'개 제작 중 또는 수령 대기';
+   harvestPath.append(target);
+  }
+  const missing=Object.entries(harvestRoute.missing_materials);
+  const materials=document.createElement('p');
+  materials.textContent=missing.length?'남은 재료 · '+missing.map(([name,count])=>name+' '+count+'개').join(' / '):'제작 재료를 모두 모았습니다.';
+  harvestPath.append(materials);
+  for(const [name,{stock,sources}] of Object.entries(harvestRoute.harvest_supply||{})){
+   const available=document.createElement('p');
+   available.textContent=name+' · 갈 수 있는 채집터 '+sources+'곳 · 현재 공유 재고 '+stock+'개';
+   harvestPath.append(available);
+  }
+  const held=harvestRoute.held_materials;
+  if(missing.length&&held){
+   const supplies=document.createElement('p');
+   supplies.textContent='가방 재료 · '+Object.entries(held).map(([name,count])=>name+' '+count+'개').join(' / ');
+   harvestPath.append(supplies);
+  }
+  for(const {item,at,places} of harvestRoute.reopening_sources||[]){
+   const reopening=document.createElement('p');
+   reopening.textContent=item+' 채집 중단 · '+formatPhaseTime.format(at*1000)+' 먼저 재개 예정 · '+places.join(', ');
+   harvestPath.append(reopening);
+  }
+  for(const {item,at,places} of harvestRoute.unreachable_sources||[]){
+   const blocked=document.createElement('p');
+   blocked.textContent=item+' 채집 가능 · '+places.join(', ')+' · 현재 통행로 없음';
+   if(at)blocked.textContent+=' · '+formatPhaseTime.format(at*1000)+' 채집 가능한 경로 예상';
+   harvestPath.append(blocked);
+  }
+  const warehouse=harvestRoute.warehouse_alternative;
+  if(warehouse){
+   const row=document.createElement('p');
+   row.textContent='공동 창고 · '+Object.entries(warehouse.supplies).map(([name,count])=>name+' '+count+'개').join(' / ');
+   if(warehouse.arrival)row.textContent+=' · 예상 체온 '+warehouse.arrival.warmth+' / 포만감 '+warehouse.arrival.hunger;
+   if(warehouse.remaining_materials){
+    const lacks=Object.entries(warehouse.remaining_materials).map(([name,count])=>name+' '+count+'개');
+    row.textContent+=lacks.length?' · 출고 뒤 부족 '+lacks.join(' / '):' · 출고 뒤 제작 재료 충족';
+   }
+   const gathered=Object.entries(warehouse.harvest_after||{}).map(([name,count])=>name+' '+count+'개');
+   if(gathered.length)row.textContent+=' · 출고 뒤 채집 가능 '+gathered.join(' / ');
+   const nextStation=warehouse.station;
+   if(nextStation){
+    row.textContent+=' · '+nextStation.place+'까지 '+(nextStation.route===null?
+     '현재 통행로 없음':nextStation.route.length+'칸');
+    if(nextStation.arrival)row.textContent+=' · 제작 장소 도착 체온 '+nextStation.arrival.warmth+
+     ' / 포만감 '+nextStation.arrival.hunger;
+   }
+   if(warehouse.route.length)row.append(' ',button('창고로 이동 · '+warehouse.route[0],
+    ()=>send('move',{place:warehouse.route[0]})));
+   else for(const [name,count] of Object.entries(warehouse.supplies)){
+    row.append(' ',button(name+' '+count+'개 출고',
+     ()=>transferWarehouse('warehouse_withdraw',name,count),Boolean(pendingTransfer)));
+   }
+   const approachRecovery=warehouse.recovery||[];
+   const onwardRecovery=(nextStation?.recovery||[]).filter(action=>!approachRecovery.some(
+    current=>current.command===action.command&&current.item===action.item));
+   harvestPath.append(row,...recoveryButtons([...approachRecovery,...onwardRecovery]));
+  }
+  for(const offer of harvestRoute.exchange_alternatives||[]){
+   const trade=document.createElement('p');
+   const quality=offer.quality===null?'':' · 품질 '+offer.quality;
+   const substitutes=harvestRoute.reopening_misses_deadline&&offer.item===item&&offer.can_pay;
+   trade.textContent=(substitutes?'재개를 기다리는 대신 ':'')+offer.market+' 교환 · '+offer.item+quality+' ↔ '+offer.price+
+    (offer.can_pay?'':offer.payment_after_warehouse?' · 창고 출고 후 지불 가능':' · 교환 물품 부족');
+   if(offer.remaining_materials){
+    const shortage=Object.entries(offer.remaining_materials);
+    trade.textContent+=shortage.length?' · 교환 후 부족 '+shortage.map(([name,count])=>name+' '+count+'개').join(', '):' · 교환 후 재료 충족';
+   }
+   if(offer.after_warehouse){
+    const shortage=Object.entries(offer.after_warehouse).map(([name,count])=>name+' '+count+'개');
+    trade.textContent+=shortage.length?' · 창고 출고 후 교환 시 부족 '+shortage.join(' / '):
+     ' · 창고 출고와 교환으로 제작 재료 충족';
+   }
+   const warehouseMarket=offer.warehouse_market_route;
+   if(warehouseMarket){
+    trade.textContent+=' · 창고에서 '+offer.market+'까지 '+warehouseMarket.route.length+'칸';
+    if(warehouseMarket.arrival)trade.textContent+=' · 교환 도착 체온 '+warehouseMarket.arrival.warmth+
+     ' / 포만감 '+warehouseMarket.arrival.hunger;
+   }
+   if(Number.isInteger(offer.remaining_order))trade.textContent+=offer.remaining_order?
+    ' · 교환 후 주문 '+offer.remaining_order+'개 남음':' · 교환 후 제작 없이 납품 가능';
+   if(offer.arrival)trade.textContent+=' · 예상 체온 '+offer.arrival.warmth+' / 포만감 '+offer.arrival.hunger;
+   const onward=offer.delivery_after_exchange;
+   if(onward){
+    trade.textContent+=' · 교환 장소에서 '+onward.market+' 납품까지 '+(onward.route?.length?
+     onward.route.length+'칸':'현재 통행로 없음');
+    if(onward.arrival)trade.textContent+=' · 납품 도착 예상 체온 '+onward.arrival.warmth+' / 포만감 '+onward.arrival.hunger;
+   }
+   if(offer.route.length)trade.append(' ',button('교환하러 이동 · '+offer.route[0],
+    ()=>send('move',{place:offer.route[0]})));
+   else trade.append(' ',button('교환 · '+offer.item,()=>startMarketRequest('buy',offer),!offer.can_pay));
+   harvestPath.append(trade);
+  }
+  if(!fieldGather&&open&&route?.length===0&&harvestRoute.missing_materials[item]){
+   harvestPath.append(button(item+' 채집',()=>send('gather'),stock===0));
+  }
+  const {route:steps,arrival:estimate,shelter_detour:detour,reopens_at:stationOpens,
+   reopening_misses_deadline:stationTooLate}=harvestRoute.station_route;
+  const sources=harvestRoute.alternative_sources||[];
+  const preferred=sources.find(source=>source.place===harvestRoute.available_source);
+  for(const source of preferred?[preferred,...sources.filter(source=>source!==preferred)]:sources){
+   const action=source===preferred?' 지금 채집 가능 · ':' 채집 길 · ';
+   let label=source.item+action+source.place+' · 재고 '+source.stock+'개';
+   if(Number.isInteger(source.steps))label+=' · '+(source.steps?source.steps+'칸':'현재 위치');
+   if(source.arrival){
+    label+=' · 예상 체온 '+source.arrival.warmth+' / 포만감 '+source.arrival.hunger;
+    if(!source.arrival.warmth||!source.arrival.hunger)label+=' · 출발 전 회복 필요';
+   }
+   if(source.field_return?.arrival){
+    const {route,arrival}=source.field_return;
+    label+=' · 귀환 '+route.join(' → ')+' · 도착 체온 '+arrival.warmth+' / 포만감 '+arrival.hunger;
+    if(!arrival.warmth||!arrival.hunger)label+=' · 왕복에 회복 필요';
+   }
+   if(source.regrow_at&&(!source.changes_at||source.regrow_at<source.changes_at)){
+    label+=' · '+formatPhaseTime.format(source.regrow_at*1000)+' 한 개 재생 예정';
+   }
+   const outboundRecovery=source.recovery||[];
+   const returnRecovery=(source.field_return?.recovery||[]).filter(action=>!outboundRecovery.some(
+    current=>current.command===action.command&&current.item===action.item));
+   harvestPath.append(button(label,()=>send('status',{harvest_target:source.place,
+    recipe_trip:harvestRoute.recipe_trip})),...recoveryButtons([...outboundRecovery,...returnRecovery]));
+   if(source.shelter_detour?.length){
+    const next=source.shelter_detour[0];
+    harvestPath.append(button(source.place+' 출발 전 먼저 대피 · '+next,()=>send('move',{place:next})));
+   }
+  }
+  const back=document.createElement('p');
+  back.textContent=product+' 제작 장소 · '+station+' · '+(steps===null?'현재 통행로 없음':
+   steps.length?steps.join(' → '):'도착');
+  if(estimate)back.textContent+=' · 예상 체온 '+estimate.warmth+' / 포만감 '+estimate.hunger;
+  if(stationOpens)back.textContent+=' · '+formatPhaseTime.format(stationOpens*1000)+' 통행 재개 예상';
+  if(stationTooLate)back.textContent+=' · 이 제작 장소가 다시 열리면 주문 마감에 늦습니다.';
+  harvestPath.append(back,...recoveryButtons(harvestRoute.station_route.recovery));
+  const reopening=harvestRoute.station_route.reopening;
+  if(reopening?.route.length){
+   const later=document.createElement('p');
+   later.textContent=reopening.weather+' 재개 시 예상 제작 길 · '+reopening.route.join(' → ')+
+    ' · 도착 체온 '+reopening.arrival.warmth+' / 포만감 '+reopening.arrival.hunger;
+   harvestPath.append(later);
+  }
+  if(detour?.length)harvestPath.append(button('제작 길에서 먼저 대피 · '+detour[0],()=>send('move',{place:detour[0]})));
+  if(steps?.length)harvestPath.append(button('제작 장소로 이동 · '+steps[0],()=>send('move',{place:steps[0]})));
+  for(const alternative of harvestRoute.station_route.alternatives||[]){
+   const arrival=alternative.arrival;
+   const estimate=arrival?' · 예상 체온 '+arrival.warmth+' / 포만감 '+arrival.hunger:'';
+   const distance=alternative.route.length?' · '+alternative.route.length+'칸':' · 현재 위치';
+   harvestPath.append(button('같은 제작법 · '+alternative.place+distance+estimate,()=>send('status',{
+    harvest_target:harvestRoute.place??null,recipe_trip:{...harvestRoute.recipe_trip,station:alternative.place}
+   })),...recoveryButtons(alternative.recovery));
+   if(alternative.shelter_detour?.length){
+    const next=alternative.shelter_detour[0];
+    harvestPath.append(button(alternative.place+' 출발 전 먼저 대피 · '+next,()=>send('move',{place:next})));
+   }
+  }
+  const method=harvestRoute.station_method;
+  if(method&&craftCapacity[method]){
+   const {reason,maximum}=craftCapacity[method];
+   if(reason)harvestPath.append(' · '+reason);
+   const batch=goal?Math.min(goal.batch,maximum):undefined;
+   const label=product+(goal?' '+(batch||goal.batch)+'개':'')+' 제작 시작';
+   harvestPath.append(craftButton(label,method,craftBlocked,batch));
+  }
+ }
+}
+
+function renderSnowExpedition(panel,expedition,label,restrictedPlace){
+ panel.replaceChildren();
+ if(expedition){
+  const {route,snow_route,pass_open,changes_at,arrival,destination,shelter_detour,footwear_on_arrival}=expedition;
+  const description=document.createElement('p');
+  description.textContent=route?.length?label+' · '+route.join(' → '):destination+' · 현재 통행로 없음';
+  if(arrival)description.textContent+=' · 도착 예상 체온 '+arrival.warmth+' / 포만감 '+arrival.hunger;
+  if(footwear_on_arrival!==undefined)description.textContent+=' · 신발 내구도 '+footwear_on_arrival;
+  const forecast=document.createElement('p');
+  forecast.textContent=restrictedPlace+' · '+(pass_open?'통행 가능':'폭설로 진입 중단')+
+   (changes_at?' · '+formatPhaseTime.format(changes_at*1000)+(pass_open?' 진입 중단 예정':' 진입 재개 예정'):'');
+  if(pass_open&&snow_route?.length&&snow_route.join()!==route?.join())forecast.textContent+=' · 폭설 우회 '+snow_route.join(' → ');
+  panel.append(description,forecast);
+  if(shelter_detour?.length)panel.append(button('먼저 대피 · '+shelter_detour[0],()=>send('move',{place:shelter_detour[0]})));
+  if(route?.length)panel.append(button(label+' · '+route[0],()=>send('move',{place:route[0]})));
+ }
+}
+
+function render({player,offers,orders,craft_job,world,place,destinations,map,resource,resource_stock,shelter,basket_capacity=0,expedition_capacity=0,ember_kit_usable=false,western_expedition=null,highland_expedition=null,ice_valley_expedition=null,harvest_conditions,harvest_route=null,history_before=null,history_next=null,community_meal=null,community_fire=null,order_recipes=null,cave_recipe_route=null,stone_shelter_route=null,lookout_shelters=[],warehouse_convoy=null,trade_receipts=[],warehouse=null,board=null,hidden_board=[],board_report_reasons=[],shelter_wood=null,shelter_wood_used=false,board_goal_history=[],shelter_route=null,shelter_cost=null,starter=null,starter_hint=null,survival_hint=null,tea_order_stock=null,trade_post=place==='장터'?place:null,market_routes=[],remote_orders=[],wildlife=[],wildlife_journal=[],craft_capacity={},craft_receipts=[],footwear_orders=[],repair_route=null,repair_after=null,repair_next=null,repair_recipes=null}){
+ $('login').hidden=true;$('game').hidden=false;
+ renderRememberedResident();
+ $('resident').textContent=player.name+' · '+place+' · 요리 '+player.cook_xp+' XP · 재봉 '+player.sew_xp+' XP · 도공 '+player.pottery_xp+' XP · 목공 '+player.woodwork_xp+' XP';
+ $('bag').textContent=Object.entries(player.bag).filter(([,n])=>n).map(([name,n])=>name+' '+n+(player.quality[name]?.length?' (품질 '+player.quality[name].join(', ')+')':'')).join(' · ')||'가방이 비었습니다.';
+ renderSurvivalHint(survival_hint);
+ renderRepair(player,footwear_orders,place==='재봉 작업대',repair_after,repair_next,repair_recipes||{});
+ renderStarter(starter,starter_hint);
+ renderWarehouse(warehouse,player.bag);
+ $('board-title').textContent=(trade_post||'장터')+' 게시판';
+ renderBoard(board,orders,hidden_board,board_report_reasons,player.bag,board_goal_history);
+ const mapGrid=$('places');
+ const left=Math.min(0,...map.map(place=>place.x)), right=Math.max(0,...map.map(place=>place.x));
+ const top=Math.min(0,...map.map(place=>place.y));
+ mapGrid.style.gridTemplateColumns='repeat('+(right-left+1)+',minmax(52px,1fr))';
+ mapGrid.replaceChildren(...map.map(({name,x,y,mountain,lowland,west_woods,shelter})=>{
+  const node=button(name,()=>send('move',{place:name}),!destinations.includes(name));
+  node.style.gridColumn=x-left+1;
+  node.style.gridRow=y-top+1;
+  if(shelter)node.title='대피처 · '+name;
+  if(name===place)node.setAttribute('aria-current','true');
+  if(mountain)node.style.background='#cfd5bc';
+  if(lowland)node.style.background='#b5d5d0';
+  if(west_woods)node.style.background='#bdd0ab';
+  return node;
+ }));
+ $('survival').textContent=world.day+'일차 · '+world.weather+' · 포만감 '+player.hunger+' · 체온 '+player.warmth+(player.footwear?' · '+player.footwear+(player.footwear_quality?' (품질 '+player.footwear_quality+')':'')+' · 상태 '+(player.footwear_condition??100)+'%':'');
+ const shelterPath=$('shelter-route');
+ shelterPath.replaceChildren();
+ if(shelter_route?.length){
+  const steps=document.createElement('p');
+  steps.textContent='가까운 대피처 · '+shelter_route.join(' → ');
+  if(shelter_cost){
+   steps.textContent+=' · 현재 날씨 기준 체온 −'+shelter_cost.warmth+' / 포만감 −'+shelter_cost.hunger;
+   if(player.warmth<=shelter_cost.warmth)steps.textContent+=' · 도착 시 체온 0 예상';
+  }
+  shelterPath.append(steps,button('다음 길로 이동 · '+shelter_route[0],
+   ()=>send('move',{place:shelter_route[0]})));
+ }
+ const repairPath=$('repair-route');
+ repairPath.replaceChildren();
+ if(repair_route){
+  const {route,arrival,shelter_detour}=repair_route;
+  const description=document.createElement('p');
+  description.textContent=route?.length?'수선 경로 · '+route.join(' → '):'재봉 작업대 · 현재 통행로 없음';
+  if(arrival)description.textContent+=' · 현재 날씨 기준 도착 시 체온 '+arrival.warmth+' / 포만감 '+arrival.hunger;
+  repairPath.append(description);
+  if(shelter_detour?.length)repairPath.append(button('먼저 대피 · '+shelter_detour[0],()=>send('move',{place:shelter_detour[0]})));
+  if(route?.length)repairPath.append(button('수선하러 이동 · '+route[0],()=>send('move',{place:route[0]})));
+ }
+ renderSnowExpedition($('west-route'),western_expedition,'서쪽 원정','바람 고개');
+ renderSnowExpedition($('highland-route'),highland_expedition,'고지대 원정','서리 전망대');
+ const valleyPanel=$('ice-valley-route');
+ renderSnowExpedition(valleyPanel,ice_valley_expedition,'얼음 골짜기 원정','얼음 협곡');
+ const thaw=ice_valley_expedition?.thaw_passage;
+ if(thaw){
+  const notice=document.createElement('p');
+  notice.textContent='해빙 물길 · '+(thaw.open?'통행 가능':thaw.return_only?'쉼터로 돌아가는 방향만 통행 가능':'진입 중단')+
+   ' · '+formatPhaseTime.format(thaw.changes_at*1000)+(thaw.open?' 진입 중단 예정':' 진입 재개 예정');
+  valleyPanel.append(notice);
+ }
+ $('market-routes').replaceChildren(...market_routes.map(({place,offers,open_orders=0,route,closes_at,reopens_at,cost,arrival,shelter_detour})=>{
+  const row=document.createElement('li');
+  const destination=route===null?'현재 통행로 없음':route.length?'이동 '+route.length+'칸':'현재 위치';
+  row.textContent=place+' · 매물 '+offers+'건 · 게시 주문 '+open_orders+'건 · '+destination+' ';
+  if(closes_at)row.textContent+=' · '+formatPhaseTime.format(closes_at*1000)+' 다리 진입 중단 예정 ';
+  if(reopens_at)row.textContent+=' · '+formatPhaseTime.format(reopens_at*1000)+' 다리 진입 재개 예정 ';
+  if(cost)row.textContent+=' · 현재 날씨 기준 도착 시 체온 '+arrival.warmth+' / 포만감 '+arrival.hunger+' ';
+  if(shelter_detour?.length)row.append(button('먼저 대피 · '+shelter_detour[0],
+   ()=>send('move',{place:shelter_detour[0]})));
+  if(route?.length)row.append(button('다음 칸 · '+route[0],()=>send('move',{place:route[0]})));
+  return row;
+ }));
+ const weatherTime=formatPhaseTime.format(world.weather_changes_at*1000);
+ const tideTime=formatPhaseTime.format(world.tide_changes_at*1000);
+ $('forecast').textContent=weatherTime+' '+world.next_weather+' · 현재 '+world.tide+' · '+tideTime+' '+world.next_tide+' (한국 시간)';
+ $('harvest-conditions').replaceChildren(...harvest_conditions.map(({place,item,open,stock,capacity,regrow_at,changes_at})=>{
+  const row=document.createElement('li');
+  const regrowth=regrow_at?' · '+formatPhaseTime.format(regrow_at*1000)+' 한 개 재생':'';
+  const transition=changes_at?' · '+formatPhaseTime.format(changes_at*1000)+(open?' 채집 중단 예정':' 채집 재개 예정'):'';
+  row.textContent=place+' · '+item+' · '+(open?stock+'/'+capacity+'개'+regrowth:'채집 중단')+transition;
+  row.append(' ',button('길 보기 · '+place,()=>send('status',{harvest_target:place,recipe_trip:null})));
+  return row;
+ }));
+ const supplies=$('supplies');
+ supplies.replaceChildren();
+ if(shelter_wood!==null){
+  const reserveLabel=shelter_wood_used?'오늘 사용 완료':'쉼터 예비 땔감 사용';
+  supplies.append(button(reserveLabel+' · '+shelter_wood+'개',()=>send('use_shelter_reserve'),
+   shelter_wood_used||!shelter_wood||player.warmth===100));
+ }
+ for(const item of ['산밤','생선','원정 보존식','정성 보존식','산밤 보존식','조개탕','마을 스튜','곡식죽','산밤 조개찜','토기 스튜','소금 보존식']){
+  if(player.bag[item])supplies.append(button(item+' 먹기',()=>send('eat',{item}),player.hunger===100));
+ }
+ if(player.bag['서리 열매'])supplies.append(button('서리 열매 먹기',()=>send('eat',{item:'서리 열매'}),player.hunger===100));
+ if(player.bag['서리 열매차']){
+  let label='서리 열매차 마시기';
+  if(tea_order_stock){
+   supplies.append('열매차 주문에 '+tea_order_stock.required+'개 필요 ');
+   label=tea_order_stock.can_spare?'여분 서리 열매차 마시기':'주문분 서리 열매차 마시기';
+  }
+  supplies.append(button(label,()=>send('eat',{item:'서리 열매차'}),player.hunger===100&&player.warmth===100));
+ }
+ if(player.bag['돌굴 생선구이'])supplies.append(button('돌굴 생선구이 먹기',()=>send('eat',{item:'돌굴 생선구이'}),
+  player.hunger===100&&player.warmth===100));
+ if(player.bag['향풀차'])supplies.append(button('향풀차 마시기',()=>send('eat',{item:'향풀차'}),
+  player.hunger===100&&player.warmth===100));
+ for(const item of ['방한화','덧댄 방한화','갯벌화','방수 갯벌화']){
+  const better=(player.quality[item]||[]).some(score=>score>player.footwear_quality);
+  if(player.bag[item]&&(item!==player.footwear||better||player.footwear_condition<100))supplies.append(button(item+' 신기',()=>send('equip',{item})));
+ }
+ for(const pair of player.stowed_footwear||[]){
+  supplies.append(button(pair.item+' · 상태 '+pair.condition+'% 신기',
+   ()=>send('equip',{pair_id:pair.id})));
+ }
+ if(place==='재봉 작업대'&&player.footwear&&player.footwear_condition<100){
+  const materials=repair_recipes?.[player.footwear]||{'가죽':1};
+  supplies.append(button('신은 신발 수선 · '+repairMaterialLabel(materials),
+   ()=>send('repair_footwear'),!canRepairWith(player.bag,materials)));
+ }
+ if(ember_kit_usable&&player.bag['원정 불씨통']){
+  supplies.append(button('원정 불씨통 사용 · 체온 +20',()=>send('use_ember_kit'),player.warmth===100));
+ }
+ const stationWood=harvest_route?.station_wood;
+ const spendsReservedWood=stationWood?.reserved>0&&stationWood.spare===0;
+ if(shelter){
+  if(stationWood){
+   supplies.append('제작용 나무 '+stationWood.reserved+'개 · 회복에 쓸 여분 '+stationWood.spare+'개 ');
+  }
+  const woodLabel=spendsReservedWood?'제작용 나무 1 사용':'나무 1';
+  supplies.append(button('몸 녹이기 · '+woodLabel,()=>send('warm_up'),player.warmth===100||!player.bag['나무']));
+ }
+ const meal=$('community-meal');
+ meal.replaceChildren();
+ if(community_meal){
+  const {portions,capacity,claimed,recovery,prepared,diners,contributions}=community_meal;
+  const totals=document.createElement('p');
+  totals.textContent='공동 식사 · 남은 '+portions+'/'+capacity+'인분 · 오늘 준비 '+prepared+'인분 · 식사 '+diners+'명'+
+   (claimed?' · 오늘 식사 완료':'');
+  meal.append(totals);
+  for(const [item,count] of Object.entries(contributions)){
+   meal.append(button(item+' 기여 · '+count+'인분',()=>send('donate_meal',{item}),
+    !player.bag[item]||portions+count>capacity));
+  }
+  meal.append(button('공동 식사 먹기 · 포만감 '+recovery,()=>send('eat_meal'),
+    !portions||claimed||player.hunger===100));
+ }
+ const fire=$('community-fire');
+ fire.replaceChildren();
+ if(community_fire){
+  const {wood,capacity,used,recovery}=community_fire;
+  fire.append('공동 땔감 · '+wood+'/'+capacity+'개'+(used?' · 오늘 이용 완료':'')+' ',
+   button((spendsReservedWood?'제작용 나무':'나무')+' 1개 기여',
+    ()=>send('donate_firewood'),!player.bag['나무']||wood>=capacity),
+   button('공동 땔감으로 몸 녹이기 · 체온 '+recovery,()=>send('use_shared_fire'),
+    !wood||used||player.warmth===100));
+ }
+ $('craft-batch').hidden=!['모닥불','산속 쉼터','언덕 마을','가마','목공 작업대','재봉 작업대','해안 쉼터','돌굴 쉼터','고지대 쉼터','동쪽 바위 쉼터','동쪽 돌담 쉼터','눈골 바람막이'].includes(place);
+ $('work').replaceChildren();
+ craftCapacity=craft_capacity;craftButtons=[];
+ renderHarvestPath($('harvest-route'),harvest_route,Boolean(craft_job)||!player.hunger||!player.warmth);
+ const limits=Object.values(craftCapacity);
+ $('craft-availability').hidden=!limits.length;
+ $('craft-limits').replaceChildren(...limits.map(({item,maximum,reason})=>{
+  const row=document.createElement('li');
+  row.textContent=item+' · '+(reason||maximum+'개 가능');
+  return row;
+ }));
+ const animals=$('wildlife');
+ animals.hidden=wildlife.length===0;
+ animals.textContent=wildlife.map(({species,moves_at})=>species+' 관찰 가능 · '+
+  formatPhaseTime.format(moves_at*1000)+' 이동 예정').join(' / ');
+ $('wildlife-actions').replaceChildren(...wildlife.map(({species})=>{
+  const recorded=wildlife_journal.some(entry=>entry.day===world.day&&entry.species===species);
+  return button(species+(recorded?' · 오늘 기록함':' 기록하기'),
+   ()=>send('observe_wildlife',{species}),recorded);
+ }));
+ $('wildlife-journal').hidden=!wildlife_journal.length;
+ $('wildlife-entries').replaceChildren(...wildlife_journal.map(({day,species,place,observed_at})=>{
+  const row=document.createElement('li');
+  row.textContent=day+'일차 · '+species+' · '+place+' · '+formatPhaseTime.format(observed_at*1000);
+  return row;
+ }));
+ $('craft-history').hidden=!craft_receipts.length;
+ $('craft-receipts').replaceChildren(...craft_receipts.map(({item,quantity,quality,status,settled_at})=>{
+  const row=document.createElement('li');
+  const outcome=status==='collected'?'수령':'취소 · 재료 반환';
+  row.textContent=item+' '+quantity+'개 · '+outcome+(quality===null?'':' · 품질 '+quality)+
+   ' · '+new Date(settled_at*1000).toLocaleString();
+  return row;
+ }));
+ clearTimeout(craftTimer);
+ const progress=$('craft-progress');
+ progress.replaceChildren();
+ if(craft_job){
+  const collect=button(craft_job.item+(craft_job.quantity>1?' '+craft_job.quantity+'개':'')+' 받기',()=>settleCraft('collect_craft',craft_job.job_id),craft_job.remaining_ms>0);
+  const label=document.createElement('span');
+  progress.append(label,collect);
+  const cancel=craft_job.can_cancel?button('제작 취소',()=>settleCraft('cancel_craft',craft_job.job_id)):null;
+  if(cancel)progress.append(cancel);
+  label.textContent=craft_job.remaining_ms>0?'제작 중 · ':'제작 완료 · ';
+  if(craft_job.remaining_ms>0){
+   craftTimer=setTimeout(()=>{
+    label.textContent='제작 완료 · ';
+    collect.disabled=false;
+    if(cancel)cancel.disabled=true;
+   },craft_job.remaining_ms);
+  }
+ }
+ if(resource){
+  const regrowAt=harvest_conditions.find(row=>row.place===place)?.regrow_at;
+  const restock=regrowAt?formatPhaseTime.format(regrowAt*1000)+' 한 개 재생 예정':'재생 대기';
+  const stock=resource_stock>0?resource+' '+resource_stock+'개 남음':resource+' · '+restock;
+  $('work').append(stock+' · ',button('채집',()=>send('gather'),resource_stock===0));
+  $('work').append(...gatherToolButtons({basket:basket_capacity,pack:expedition_capacity},resource_stock===0));
+  if(resource_stock===0)$('work').append(button('채집터 새로고침',()=>send('status')));
+ }
+ if(['가마','북쪽 강다리','언덕 마을'].includes(place)&&world.weather==='찬비'){
+  $('work').append(place==='언덕 마을'?'찬비에도 북쪽 강다리를 통해 마을로 내려갈 수 있습니다.':
+   '찬비에는 언덕으로 가는 다리 진입이 중단됩니다. 다리 위에 있으면 양쪽으로 나갈 수 있습니다.');
+ }
+ if(place==='동쪽 샘터'&&!resource)$('work').append('동쪽 샘터에서는 가을에만 생선을 잡을 수 있습니다. 바위 쉼터로 돌아갈 수 있습니다.');
+ if(place==='동쪽 돌턱'||place==='돌턱 내리막')$('work').append('돌턱 내리막과 자작나무 귀환길을 지나 바위 쉼터로 돌아갈 수 있습니다.');
+ if(stone_shelter_route){
+  const {route,arrival,changes_at,descending}=stone_shelter_route;
+  const forecast=document.createElement('p');
+  if(route){
+   forecast.textContent=(descending?'바위 쉼터 하산 · ':'돌담 쉼터 · ')+route.join(' → ')+' · 예상 체온 '+arrival.warmth+
+    ' / 포만감 '+arrival.hunger;
+   if(changes_at)forecast.textContent+=' · '+formatPhaseTime.format(changes_at*1000)+' 올라가는 길 닫힘 예정';
+  }else{
+   forecast.textContent='고갯마루 진입 중단 · '+formatPhaseTime.format(changes_at*1000)+' 돌담 쉼터로 가는 길 재개 예정';
+  }
+  $('work').append(forecast,...recoveryButtons(stone_shelter_route.recovery));
+  for(const supply of stone_shelter_route.craft_supplies||[]){
+   const stock=document.createElement('p');
+   const missing=Object.entries(supply.missing).map(([item,count])=>item+' '+count+'개');
+   const detail=missing.length?'부족 '+missing.join(' / '):'가방 재료 충족';
+   stock.textContent=supply.item+' · '+detail+(supply.reason==='숙련 부족'?' · 숙련 부족':
+    supply.maximum?' · 재료 기준 최대 '+supply.maximum+'개':'');
+   $('work').append(stock);
+  }
+ }
+ if(place==='동쪽 돌담 쉼터'&&!['첫서리','폭설'].includes(world.weather))
+  $('work').append('돌담 바람길은 첫서리와 폭설에 열립니다.');
+ if(place==='돌담 바람길'||place==='눈바람 전망턱')
+  $('work').append('날씨가 바뀌어도 돌담 쉼터로 돌아갈 수 있습니다.');
+ if(place==='눈바람 전망턱'&&!resource)
+  $('work').append('폭설에는 전망턱에서 땔감을 모을 수 있습니다.');
+ if(warehouse_convoy){
+  const {route,arrival,cargo,recovery}=warehouse_convoy;
+  const row=document.createElement('p');
+  row.textContent='중앙 창고 보급 · '+Object.entries(cargo).map(([name,count])=>name+' '+count+'개').join(' / ')+
+   ' · '+(route?route.length+'칸':'현재 통행로 없음');
+  if(warehouse_convoy.craft_reserve){
+   const reserve=Object.entries(warehouse_convoy.craft_reserve).map(([name,count])=>name+' '+count+'개');
+   const spare=Object.entries(warehouse_convoy.spare_cargo).map(([name,count])=>name+' '+count+'개');
+   row.textContent+=' · 선택 제작용 '+reserve.join(' / ')+' · 그 외 여분 '+spare.join(' / ');
+  }
+  if(arrival){
+   row.textContent+=' · 도착 체온 '+arrival.warmth+' / 포만감 '+arrival.hunger;
+   if(!arrival.warmth||!arrival.hunger)row.textContent+=' · 출발 전 회복 필요';
+  }
+  $('work').append(row,...recoveryButtons(recovery));
+  const rest=warehouse_convoy.rest_stop;
+  if(rest){
+   const notice=document.createElement('p');
+   notice.textContent='보급 길 중간 쉼터 · '+rest.place+' · '+rest.route.length+'칸'+
+    ' · 도착 체온 '+rest.arrival.warmth+' / 포만감 '+rest.arrival.hunger;
+   if(rest.shared_fire){
+    notice.textContent+=' · 공동 땔감 '+rest.shared_fire.wood+'개';
+    if(rest.shared_fire.used)notice.textContent+=' · 오늘 이용함';
+   }
+   $('work').append(notice);
+  }
+  if(route?.length)$('work').append(button('중앙 창고로 이동 · '+route[0],
+   ()=>send('move',{place:route[0],warehouse_trip:true})));
+  if(warehouse_convoy.active)$('work').append(button('보급 경로 접기',()=>send('status',{warehouse_trip:false})));
+ }
+ for(const stop of lookout_shelters){
+  const line=document.createElement('p');
+  line.textContent=stop.place+' · '+(stop.route?stop.route.join(' → '):'현재 통행로 없음');
+  if(stop.arrival)line.textContent+=' · 도착 체온 '+stop.arrival.warmth+' / 포만감 '+stop.arrival.hunger;
+  if(stop.shared_fire){
+   line.textContent+=' · 공동 땔감 '+stop.shared_fire.wood+'개';
+   if(stop.shared_fire.used)line.textContent+=' · 오늘 이용함';
+  }
+  if(stop.warmed!==undefined)line.textContent+=' · 땔감이 남아 있으면 회복 후 체온 '+stop.warmed;
+  if(stop.reopens_at)line.textContent+=' · '+formatPhaseTime.format(stop.reopens_at*1000)+' 통행 재개 예상';
+  if(stop.route?.length)line.append(' ',button(stop.place+'로 이동 · '+stop.route[0],()=>send('move',{place:stop.route[0]})));
+  $('work').append(line);
+ }
+ if(place==='눈골 오솔길'||place==='눈골 바람막이')
+  $('work').append('계절이 바뀌어도 눈바람 전망턱을 지나 돌담 쉼터로 돌아갈 수 있습니다.');
+ if(place==='눈골 돌계단'||place==='북쪽 눈골 쉼터')
+  $('work').append('돌계단으로 내려가 눈골 바람막이에 돌아갈 수 있습니다.');
+ if(place==='눈골 바람막이'&&world.weather!=='폭설')
+  $('work').append('북쪽 눈골로 올라가는 돌계단은 폭설에 열립니다.');
+ if(place==='눈그늘 열매터'&&!resource)$('work').append('눈그늘 열매터에서는 폭설에 서리 열매를 채집할 수 있습니다.');
+ if(place==='서리 전망대'&&!resource&&world.weather!=='폭설')$('work').append('서리 열매는 첫서리에 채집할 수 있습니다.');
+ if(['고지대 돌계단','서리 전망대','고지대 쉼터'].includes(place)&&world.weather==='폭설'){
+  $('work').append(place==='서리 전망대'?'고지대 쉼터로 대피할 수 있습니다.':
+   '폭설에는 서리 전망대 진입이 중단됩니다. 고지대 굽잇길로 쉼터에 드나들 수 있습니다.');
+ }
+ if(['해안 둑','소금 웅덩이'].includes(place)&&world.tide==='밀물')
+  $('work').append('밀물에는 소금 웅덩이 진입과 채집이 중단됩니다. 해안 둑으로 돌아갈 수 있습니다.');
+ if(['북쪽 강둑','진흙터'].includes(place)&&world.weather==='찬비')$('work').append('찬비로 진흙터 진입과 점토 채집이 중단됩니다. 강둑으로 돌아갈 수 있습니다.');
+ if(place==='소나무 숲'&&!resource)$('work').append('폭설에는 송진 채집이 중단됩니다. 가까운 서쪽 바람막이에서 몸을 녹이거나 오솔길로 돌아갈 수 있습니다.');
+ if(world.weather==='폭설'&&['서쪽 돌길','바람 고개'].includes(place))$('work').append('폭설에는 바람 고개에 들어갈 수 없습니다. 고개에서는 서쪽 돌길로 내려올 수 있습니다.');
+ if(world.weather==='폭설'&&place==='돌굴 쉼터')$('work').append('폭설에는 바위 내리막을 거쳐 마른 가지터 쪽으로 돌아갈 수 있습니다.');
+ if(place==='마른 가지터'&&!resource)$('work').append('첫서리부터 마른 가지를 땔감으로 모을 수 있습니다.');
+ if(place==='곡식밭'&&!resource)$('work').append('첫서리와 폭설에는 곡식을 거둘 수 없습니다.');
+ if(['갈대 둑','갯벌'].includes(place)){
+  const tide=world.tide==='밀물'?'밀물 · 갯벌 진입과 채집 중단 · 갈대 둑으로 나갈 수 있습니다.':'썰물 · 갯벌에서 조개를 캘 수 있습니다.';
+  $('work').append(document.createElement('br'),tide);
+ }
+ if(world.weather==='폭설'&&['능선','밤나무 골짜기'].includes(place))$('work').append('폭설로 골짜기 진입과 산밤 채집이 중단됐습니다. 골짜기에서 능선이나 산기슭 고목 쪽으로 돌아갈 수 있습니다.');
+ if(['모닥불','산속 쉼터','눈골 바람막이'].includes(place)){
+  $('work').append(craftButton('산밤 보존식 · 나무 1, 산밤 1','chestnut',Boolean(craft_job)));
+ }
+ if(place==='모닥불'||place==='동쪽 바위 쉼터'){
+  $('work').append(craftButton('빠르게 굽기 · 나무 1, 생선 1','quick',Boolean(craft_job)));
+ }
+ if(place==='모닥불'){
+  const potLabel=player.bag['토기 냄비']?'토기 스튜 · 나무 1, 생선 1, 곡식 1':'토기 스튜 · 토기 냄비 필요';
+  $('work').append(craftButton(potLabel,'pot_stew',Boolean(craft_job)||!player.bag['토기 냄비']));
+  $('work').append(craftButton('마을 스튜 · 나무 1, 생선 1, 곡식 1','stew',Boolean(craft_job)));
+  const porridgeLabel=player.cook_xp<3?'곡식죽 · 요리 3 XP 필요':'곡식죽 · 나무 1, 곡식 2';
+  $('work').append(craftButton(porridgeLabel,'porridge',Boolean(craft_job)||player.cook_xp<3));
+
+  $('work').append(craftButton('산밤 조개찜 · 나무 1, 산밤 1, 조개 1','trail_shell',Boolean(craft_job)));
+  $('work').append(craftButton('조개탕 · 나무 1, 조개 1','shell_quick',Boolean(craft_job)));
+  const simmerLabel=player.cook_xp<1?'조개탕 정밀 조리 · 요리 1 XP 필요':'조개탕 정밀 조리 · 나무 1, 조개 2';
+  $('work').append(craftButton(simmerLabel,'shell_simmer',player.cook_xp<1||Boolean(craft_job)));
+ }
+ if(place==='모닥불'||place==='동쪽 돌담 쉼터'){
+  const slowLabel=player.cook_xp<2?'정성 보존식 · 요리 2 XP 필요':'천천히 말리기 · 나무 1, 생선 2';
+  $('work').append(craftButton(slowLabel,'slow',player.cook_xp<2||Boolean(craft_job)));
+ }
+ if(place==='모닥불'||place==='해안 쉼터')$('work').append(craftButton('소금 보존식 · 나무 1, 생선 1, 소금 1','salt_fish',Boolean(craft_job)));
+ if(place==='모닥불'||place==='언덕 마을'){
+  $('work').append(craftButton('향풀차 · 나무 1, 향풀 1','hill_tea',Boolean(craft_job)));
+  const richTea=player.cook_xp<1?'정밀 향풀차 · 요리 1 XP 필요':'정밀 향풀차 · 나무 1, 향풀 2';
+  $('work').append(craftButton(richTea,'hill_tea_rich',Boolean(craft_job)||player.cook_xp<1));
+ }
+ if(['고지대 쉼터','얼음 골짜기 쉼터','동쪽 돌담 쉼터'].includes(place))$('work').append(craftButton('서리 열매차 · 나무 1, 서리 열매 1',
+  'frost_berry_tea',Boolean(craft_job)||!player.hunger||!player.warmth));
+ if(place==='돌굴 쉼터')$('work').append(craftButton('돌굴 생선구이 · 나무 1, 생선 1, 부싯돌 1','cave_fish',Boolean(craft_job)));
+ if(place==='목공 작업대')$('work').append(craftButton('나무 바구니 · 나무 2','wood_basket',Boolean(craft_job)));
+ if(place==='가마')$('work').append(craftButton('토기 냄비 · 점토 2, 나무 1','clay_pot',Boolean(craft_job)));
+ if(place==='가마')$('work').append(craftButton('원정 불씨통 · 점토 1, 부싯돌 1, 나무 1','ember_kit',Boolean(craft_job)));
+ if(place==='재봉 작업대'){
+  $('work').append(
+   craftButton('가죽 원정 가방 · 가죽 2, 송진 1','expedition_pack',Boolean(craft_job)),
+   craftButton('방한화 · 가죽 2','boots',Boolean(craft_job)),
+   craftButton('갯벌화 · 발목 감싸기','closed',Boolean(craft_job)),
+   craftButton('갯벌화 · 물 빠짐 틈','draining',Boolean(craft_job)),
+   craftButton(player.sew_xp<2?'방수 갯벌화 · 재봉 2 XP 필요':'방수 갯벌화 · 갯벌화 1, 송진 1','waterproof',player.sew_xp<2||Boolean(craft_job)),
+   craftButton('덧댄 방한화 · 가죽 2, 방한화 1','lined',player.sew_xp<3||Boolean(craft_job))
+  );
+ }
+ $('market-title').textContent=(trade_post||'장터')+' 물물교환';
+ updateCraftAvailability();
+ $('offer').hidden=!trade_post;
+ renderMarket(offers,player.bag,trade_post);
+ $('trade-history').hidden=trade_receipts.length===0;
+ $('trade-receipts').replaceChildren(...trade_receipts.map(row=>{
+  const li=document.createElement('li');
+  const item=row.item+(row.item_quality===null?'':' (품질 '+row.item_quality+')');
+  const price=row.price+(row.price_quality===null?'':' (품질 '+row.price_quality+')');
+  li.textContent=(row.market?row.market+' · ':'')+row.other+' · 준 물품 '+(row.sold?item:price)+' · 받은 물품 '+(row.sold?price:item)+
+   ' · '+new Date(row.completed_at*1000).toLocaleString();
+  return li;
+ }));
+ $('order-title').textContent=(trade_post||'장터')+' 제작 주문';
+ $('order-form').hidden=!trade_post;
+ recipeGuide=order_recipes;
+ materialSources=harvest_conditions;
+ recipeBag=player.bag;
+ recipeHarvestRoute=harvest_route;
+ caveRecipeRoute=cave_recipe_route;
+ renderOrderRecipe();
+
+ activeOrderRows=[];
+ const pastOrders=[];
+ for(const row of orders){
+  const li=document.createElement('li');
+  li.id='order-row-'+row.id;
+  const deadline=new Date(row.deadline*1000).toLocaleString();
+  li.textContent=row.requester+' · '+row.item+' '+row.quantity+'개 · 품질 '+row.minimum+' 이상 · 보상 '+row.reward+' 1개 · '+deadline+' · '+orderStatuses[row.status]+' '+(row.market?'· '+row.market+' ':'');
+  const provided=Object.entries(row.materials).map(([item,count])=>item+' '+count+'개').join(', ');
+  if(provided)li.append(' · 추가 지급 '+provided+' ');
+  if(trade_post){
+   if(row.status==='open'){
+    li.append(button(row.mine?'주문 취소':'수락',()=>send(row.mine?'cancel_order':'accept_order',{id:row.id})));
+   }else if(row.status==='accepted'&&row.assigned){
+    const shortage=row.held_quantity<row.quantity?' · 수량 부족':' · 품질 부족';
+    const ready=row.eligible_quantity>=row.quantity;
+    li.append(' · 납품 가능 '+row.eligible_quantity+'/'+row.quantity+'개'+(ready?'':shortage)+' ');
+    if(!ready){
+     (recipeGuide?.[row.item]||[]).forEach((method,method_index)=>{
+      if(method.quality<row.minimum)return;
+      for(const station of method.places){
+       li.append(button('제작 길 · '+station+' · 품질 '+method.quality,()=>send('status',{
+        harvest_target:null,recipe_trip:{item:row.item,station,method_index,order_id:row.id,assignment:row.assignment}
+       })));
+      }
+     });
+    }
+    li.append(button('수락 철회',()=>send('release_order',{id:row.id,assignment:row.assignment})),
+      button('납품',()=>startMarketRequest('deliver_order',row),!ready));
+   }
+  }
+  const active=row.status==='open'||row.status==='accepted';
+  if(active)activeOrderRows.push({row,node:li});
+  else pastOrders.push(li);
+ }
+ $('orders').replaceChildren(...activeOrderRows.map(entry=>entry.node));
+ applyOrderFilter();
+ $('remote-orders').hidden=remote_orders.length===0;
+ $('remote-order-rows').replaceChildren(...remote_orders.map(order=>{
+  const li=document.createElement('li');
+  const destination=market_routes.find(entry=>entry.place===order.market);
+  const route=destination?.route;
+  li.textContent=order.market+' · '+(order.mine?'내 주문':'수락한 주문')+' · '+order.item+' '+order.quantity+'개 · 품질 '+
+   order.minimum+' 이상 · '+orderStatuses[order.status]+' · '+new Date(order.deadline*1000).toLocaleString()+'까지 ';
+  if(route?.length)li.append(button('다음 칸 · '+route[0],()=>send('move',{place:route[0]})));
+  else if(route===null)li.append(' · 현재 통행로 없음');
+  if(destination?.closes_at&&destination.closes_at<order.deadline)
+   li.append(' · 주문 기한 전 '+formatPhaseTime.format(destination.closes_at*1000)+' 다리 진입 중단 예정');
+  if(destination?.reopens_at)li.append(' · '+formatPhaseTime.format(destination.reopens_at*1000)+' 진입 재개 예정');
+  return li;
+ }));
+ $('past-orders').replaceChildren(...pastOrders);
+ const historyPages=$('history-pages');
+ historyPages.replaceChildren();
+ if(history_before!==null)historyPages.append(button('최신 이력',()=>send('status',{history_before:null})));
+ if(history_next!==null)historyPages.append(button('이전 이력',()=>send('status',{history_before:history_next})));
+ $('order-history').hidden=pastOrders.length===0&&history_before===null;
+ $('order-history-title').textContent='내 주문 이력 '+pastOrders.length+'건';
+}
+function updateView(data){
+ if(data.offers_unchanged){
+  if(!seenOffers||data.offer_stamp!==seenOffers.offer_stamp)return;
+  const {offers_unchanged: unchanged,...snapshot}=data;
+  data={...snapshot,...seenOffers};
+ }else{
+  seenOffers=data.offer_stamp?{offer_stamp:data.offer_stamp,offers:data.offers}:null;
+ }
+ if(data.recipes_unchanged){
+  if(!seenRecipes||data.recipe_stamp!==seenRecipes.recipe_stamp)return;
+  const {recipes_unchanged: unchanged,...snapshot}=data;
+  data={...snapshot,...seenRecipes};
+ }else if(data.recipe_stamp){
+  seenRecipes={recipe_stamp:data.recipe_stamp,order_recipes:data.order_recipes};
+ }
+ if(data.board_unchanged){
+  if(!seenBoard||data.board_stamp!==seenBoard.board_stamp)return;
+  const {board_unchanged: unchanged,...snapshot}=data;
+  data={...snapshot,...seenBoard};
+ }else if(data.board_stamp){
+  const {board_stamp,board,hidden_board,board_goal_history,board_report_reasons}=data;
+  seenBoard={board_stamp,board,hidden_board,board_goal_history,board_report_reasons};
+ }else{
+  seenBoard=null;
+ }
+ const {token: ignored,craft_job,regrow_seconds: countdown,...view}=data;
+ const key=JSON.stringify([Object.keys(view).sort().map(field=>[field,view[field]]),
+  craft_job&&[craft_job.item,craft_job.quantity,craft_job.job_id,craft_job.can_cancel,craft_job.remaining_ms>0]]);
+ if(key===lastView)return;
+ currentTradePost=data.trade_post??(data.place==='장터'?data.place:null);
+ render(data);
+ renderMarketRetries();
+ historyBefore=data.history_before??null;
+ repairAfter=data.repair_after??null;
+ harvestTarget=data.harvest_route?.place??null;
+ recipeTrip=data.harvest_route?.recipe_trip??null;
+ if(recipeTrip||harvestTarget)sessionStorage.setItem(recipeTripKey,JSON.stringify({resident:token,target:harvestTarget,recipe:recipeTrip}));
+ else sessionStorage.removeItem(recipeTripKey);
+ warehouseTrip=data.warehouse_convoy?.active===true;
+ if(warehouseTrip)sessionStorage.setItem(convoyTripKey,JSON.stringify({resident:token}));
+ else sessionStorage.removeItem(convoyTripKey);
+ lastView=key;
+}
+function request(command,extra={},signal){
+ return fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({command,token,history_before:historyBefore,repair_after:repairAfter,harvest_target:harvestTarget,recipe_trip:recipeTrip,...(warehouseTrip?{warehouse_trip:true}:{}),...extra}),signal});
+}
+async function refreshInBackground(){
+ if(!token||busy||poll||document.hidden)return;
+ const active=new AbortController();
+ poll=active;
+ try{
+  const revisions={};
+  if(seenBoard)revisions.board_stamp=seenBoard.board_stamp;
+  if(seenRecipes)revisions.recipe_stamp=seenRecipes.recipe_stamp;
+  if(seenOffers)revisions.offer_stamp=seenOffers.offer_stamp;
+  const res=await request('status',revisions,active.signal);
+  if(!res.ok)return;
+  const data=await res.json();
+  if(poll===active)updateView(data);
+ }catch{
+  // The next visible refresh can retry a failed background request.
+ }finally{
+  if(poll===active)poll=null;
+ }
+}
+async function send(command,extra={}){
+ if(openedAsFile||busy)return;
+ if(command==='craft'){
+  const quantity=extra.quantity??$('craft-quantity').valueAsNumber;
+  if(!Number.isInteger(quantity)||quantity<1||quantity>5){
+   $('message').textContent='제작 수량을 1~5개로 입력하세요.';
+   return;
+  }
+  extra={...extra,quantity};
+ }
+ busy=true;
+ const transfer=command==='warehouse_deposit'||command==='warehouse_withdraw';
+ const repairSettlement=['repair_post','repair_complete','repair_cancel'].includes(command);
+ const craftSettlement=extra.confirm_replay===true&&(command==='collect_craft'||command==='cancel_craft');
+ const settlement=command==='deliver_order'||command==='buy';
+ let refreshAfterRejection=false;
+ poll?.abort();
+ poll=null;
+ try{
+  const res=await request(command,extra);
+  const data=await res.json();
+  if(!res.ok){
+   if(transfer&&res.status===400){
+    rememberTransfer(null);
+    refreshAfterRejection=true;
+   }
+   if(repairSettlement&&res.status===400)rememberRepair(null);
+   if(craftSettlement&&res.status===400)rememberCraft(null);
+   if(settlement&&res.status===400){
+    rememberMarket(command,null);
+    refreshAfterRejection=true;
+   }
+   if(command==='status'&&res.status===400)disconnectResident();
+   throw Error(data.error);
+  }
+  if(data.token){token=data.token;sessionStorage.setItem(residentKey,token);}
+  if(command==='post_order')pendingOrder=null;
+  if(transfer)rememberTransfer(null);
+  if(repairSettlement)rememberRepair(null);
+  if(craftSettlement)rememberCraft(null);
+  if(settlement)rememberMarket(command,null);
+  if(command==='board_post'){$('board-form').reset();syncNoticeFields();}
+  updateView(data);$('message').textContent=command==='status'?'장터 정보를 갱신했습니다.':'완료했습니다.';
+ }catch(error){
+  $('message').textContent=error instanceof TypeError || error instanceof SyntaxError
+   ? '게임 서버에 연결할 수 없습니다. 실행 파일로 서버를 켠 뒤 서버 창에 표시된 주소를 열어주세요.'
+   : error.message;
+ }finally{
+  busy=false;
+  if(refreshAfterRejection)void refreshInBackground();
+ }
+}
+$('join').onsubmit=e=>{e.preventDefault();send('join',{name:$('name').value});};
+$('offer').onsubmit=e=>{e.preventDefault();send('offer',{item:$('item').value,price:$('price').value});};
+$('order-form').onsubmit=e=>{
+ e.preventDefault();
+ const details={item:$('order-item').value,reward:$('reward').value,
+  quantity:$('quantity').valueAsNumber,minimum:$('minimum').valueAsNumber,minutes:$('minutes').valueAsNumber};
+ details.materials=Object.fromEntries([...$('provided').querySelectorAll('input')].filter(input=>input.valueAsNumber>0).map(input=>[input.name,input.valueAsNumber]));
+ const signature=JSON.stringify(details);
+ if(pendingOrder?.signature!==signature){
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  pendingOrder={signature,id:Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('')};
+ }
+ send('post_order',{...details,request_id:pendingOrder.id});
+};
+function syncNoticeFields(){
+ const trade=$('notice-category').value==='교역';
+ $('notice-order-label').hidden=!trade;
+ $('notice-slots-label').hidden=trade;
+ $('notice-goal-label').hidden=trade;
+ $('notice-slots').disabled=trade;
+}
+$('notice-category').onchange=syncNoticeFields;
+$('board-form').onsubmit=e=>{
+ e.preventDefault();
+ const category=$('notice-category').value;
+ const orderId=$('notice-order').value;
+ send('board_post',{category,title:$('notice-title').value,body:$('notice-body').value,
+  minutes:$('notice-minutes').valueAsNumber,order_id:category==='교역'&&orderId?Number(orderId):null,
+  slots:category==='공동 작업'?$('notice-slots').valueAsNumber:null,
+  goal:category==='공동 작업'?$('notice-goal').value||null:null});
+};
+$('warehouse-permissions').onsubmit=e=>{
+ e.preventDefault();
+ if(!e.submitter)return;
+ send('warehouse_permission',{resident_id:$('warehouse-resident').value.trim(),enabled:e.submitter.value==='grant'});
+};
+$('refresh').onclick=()=>send('status');
+if(token)send('status');
+if(!openedAsFile){
+ setInterval(refreshInBackground,5000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){poll?.abort();poll=null;}
+  else refreshInBackground();
+ });
+}
+</script></html>

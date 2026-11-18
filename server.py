@@ -2314,6 +2314,13 @@ def snapshot(db, token, player, weather, now, history_before=None, board_stamp=N
                 harvest_route["reopening_sources"] = reopening
             if unreachable:
                 harvest_route["unreachable_sources"] = unreachable
+            # A closed selected site calls for comparing supplies even when a
+            # farther open site has enough stock. Keep the original selection
+            # here: the displayed route may already have redirected west.
+            if harvest_target:
+                selected_source = next(source for source in harvest if source["place"] == harvest_target)
+                if not selected_source["open"] and selected_source["item"] in missing:
+                    wanted[selected_source["item"]] = 0
             if missing and warehouse_role(db, token) != "resident":
                 warehouse_path = shortest_route(place, weather, ("공동 창고",))
                 if warehouse_path is not None:

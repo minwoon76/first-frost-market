@@ -2724,6 +2724,51 @@ class VillageTest(unittest.TestCase):
         self.move(token, camp)
         self.send("move", token, place=path, expected=400)
 
+    def test_closed_north_resin_compares_west_warehouse_and_exchange(self):
+        seller = self.send("join", name="서쪽 송진 판매 주민")["token"]
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE player SET x=2,y=1,bag=? WHERE token=?",
+                       (json.dumps({"송진": 1}), seller))
+            db.execute("INSERT INTO warehouse_stock VALUES ('송진',1)")
+        offer = self.send("offer", seller, item="송진", price="나무")
+        offer_id = next(row["id"] for row in offer["offers"] if row["item"] == "송진")
+        recipe = {"item": "가죽 원정 가방", "station": "재봉 작업대", "method_index": 0}
+        fields = {"recipe_trip": recipe, "harvest_target": "눈골 소나무터", "warehouse_trip": True}
+        for name, x, y in (("중앙 비교 주민", 0, 0), ("북쪽 하산 주민", 11, -1)):
+            with self.subTest(place=name):
+                maker = self.send("join", name=name)["token"]
+                with sqlite3.connect(self.db) as db:
+                    db.execute("UPDATE player SET x=?,y=?,sew_xp=2,bag=? WHERE token=?",
+                               (x, y, json.dumps({"가죽": 2, "나무": 3}), maker))
+                    db.execute("INSERT INTO warehouse_role(resident,role) VALUES (?,'keeper')", (maker,))
+                view = self.send("status", maker, **fields)
+                guide = view["harvest_route"]
+                self.assertEqual(guide["recipe_trip"], recipe)
+                self.assertEqual(guide["missing_materials"], {"송진": 1})
+                self.assertEqual(guide["warehouse_alternative"]["supplies"], {"송진": 1})
+                trade = next(row for row in guide["exchange_alternatives"] if row["id"] == offer_id)
+                self.assertTrue(trade["can_pay"])
+                self.assertEqual(trade["remaining_materials"], {})
+                self.assertEqual(view["warehouse_convoy"]["cargo"], {"나무": 3})
+                if x == 0:
+                    self.assertEqual(guide["redirected_from"], "눈골 소나무터")
+                    self.assertEqual(guide["place"], "소나무 숲")
+                else:
+                    self.assertFalse(guide["open"])
+                    self.assertEqual(guide["available_source"], "소나무 숲")
+                    self.assertEqual(guide["harvest_return"]["route"], ["북쪽 눈골 쉼터"])
+        self.stop_server(self.process)
+        self.start_server()
+        restored = self.send("status", maker, **fields)
+        self.assertEqual(restored["harvest_route"]["recipe_trip"], recipe)
+        self.assertEqual(restored["warehouse_convoy"]["cargo"], {"나무": 3})
+        self.move(maker, *restored["harvest_route"]["exchange_alternatives"][0]["route"])
+        traded = self.send("buy", maker, id=offer_id, **fields)
+        self.assertEqual(traded["harvest_route"]["missing_materials"], {})
+        self.assertEqual(traded["warehouse_convoy"]["craft_reserve"].get("송진"), 1)
+        self.assertFalse(traded["harvest_route"].get("exchange_alternatives"))
+        self.send("buy", maker, id=offer_id, expected=400, **fields)
+
     def test_convoy_recipe_reserve_recalculates_after_cancellation_and_collection(self):
         token = self.send("join", name="송진 제작 예약 주민")["token"]
         with sqlite3.connect(self.db) as db:

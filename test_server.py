@@ -2769,6 +2769,93 @@ class VillageTest(unittest.TestCase):
         self.assertFalse(traded["harvest_route"].get("exchange_alternatives"))
         self.send("buy", maker, id=offer_id, expected=400, **fields)
 
+    def test_closed_north_resin_guidance_after_warehouse_and_exchange_run_out(self):
+        seller = self.send("join", name="서쪽 송진 소진 판매 주민")["token"]
+        rival = self.send("join", name="송진 매물 선구매 주민")["token"]
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE player SET x=2,y=1,bag=? WHERE token=?",
+                       (json.dumps({"송진": 1}), seller))
+            db.execute("UPDATE player SET x=2,y=1,bag=? WHERE token=?",
+                       (json.dumps({"나무": 1}), rival))
+            db.execute("INSERT INTO warehouse_stock VALUES ('송진',1)")
+        offer = self.send("offer", seller, item="송진", price="나무")
+        offer_id = next(row["id"] for row in offer["offers"] if row["item"] == "송진")
+        recipe = {"item": "가죽 원정 가방", "station": "재봉 작업대", "method_index": 0}
+        fields = {"recipe_trip": recipe, "harvest_target": "눈골 소나무터", "warehouse_trip": True}
+        buyer = self.send("join", name="원정 가방 주문 주민")["token"]
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE player SET bag=? WHERE token=?", (json.dumps({"나무": 1}), buyer))
+        self.move(buyer, "숲", "물가", "장터")
+        order, = self.send("post_order", buyer, item="가죽 원정 가방", minimum=85, reward="나무",
+                           quantity=1, minutes=30, request_id="closed-north-pack")["orders"]
+        makers = {}
+        for name, x, y in (("중앙 출고 주민", 0, 0), ("북쪽 대기 주민", 11, -1)):
+            maker = self.send("join", name=name)["token"]
+            if x:
+                self.move(maker, "숲", "물가", "장터")
+                accepted, = self.send("accept_order", maker, id=order["id"])["orders"]
+            with sqlite3.connect(self.db) as db:
+                db.execute("UPDATE player SET x=?,y=?,sew_xp=2,bag=? WHERE token=?",
+                           (x, y, json.dumps({"가죽": 2, "나무": 3}), maker))
+                db.execute("INSERT INTO warehouse_role(resident,role) VALUES (?,'keeper')", (maker,))
+            makers[name] = maker
+        central, north = makers["중앙 출고 주민"], makers["북쪽 대기 주민"]
+        trip = {**recipe, "order_id": order["id"], "assignment": accepted["assignment"]}
+        north_fields = {**fields, "recipe_trip": trip}
+        goal = {"id": order["id"], "remaining": 1, "batch": 1}
+
+        # The central keeper takes the last stored resin out.
+        plan = self.send("status", central, **fields)["harvest_route"]
+        self.move(central, *plan["warehouse_alternative"]["route"])
+        taken = self.send("warehouse_withdraw", central, item="송진", quantity=1,
+                          request_id="closed-north-last-resin", **fields)
+        guide = taken["harvest_route"]
+        self.assertEqual(guide["recipe_trip"], recipe)
+        self.assertEqual(guide["missing_materials"], {})
+        self.assertNotIn("warehouse_alternative", guide)
+        self.assertFalse(guide.get("exchange_alternatives"))
+        self.assertEqual(taken["warehouse_convoy"]["craft_reserve"].get("송진"), 1)
+        self.assertEqual(taken["player"]["bag"]["송진"], 1)
+
+        # The resident waiting at the closed northern site still needs resin:
+        # the empty warehouse drops out of the comparison, the trade remains.
+        waiting = self.send("status", north, **north_fields)
+        guide = waiting["harvest_route"]
+        self.assertEqual(guide["recipe_trip"], trip)
+        self.assertEqual(guide["craft_goal"], goal)
+        self.assertEqual(guide["missing_materials"], {"송진": 1})
+        self.assertNotIn("warehouse_alternative", guide)
+        trade = next(row for row in guide["exchange_alternatives"] if row["id"] == offer_id)
+        self.assertTrue(trade["can_pay"])
+        self.assertNotIn("after_warehouse", trade)
+        self.assertFalse(guide["open"])
+        self.assertEqual(guide["available_source"], "소나무 숲")
+        self.assertEqual(guide["harvest_return"]["route"], ["북쪽 눈골 쉼터"])
+        self.assertEqual(waiting["warehouse_convoy"]["cargo"], {"나무": 3})
+
+        # Another resident buys the only resin offer; only the west forest is left.
+        self.send("buy", rival, id=offer_id)
+        for restarted in (False, True):
+            with self.subTest(restarted=restarted):
+                if restarted:
+                    self.stop_server(self.process)
+                    self.start_server()
+                guide = self.send("status", north, **north_fields)["harvest_route"]
+                self.assertEqual(guide["recipe_trip"], trip)
+                self.assertEqual(guide["craft_goal"], goal)
+                self.assertEqual(guide["missing_materials"], {"송진": 1})
+                self.assertNotIn("warehouse_alternative", guide)
+                self.assertFalse(any(row["id"] == offer_id for row in guide.get("exchange_alternatives", [])))
+                self.assertEqual(guide["available_source"], "소나무 숲")
+                self.assertEqual(guide["harvest_supply"]["송진"]["sources"], 1)
+                self.assertEqual(guide["harvest_return"]["route"], ["북쪽 눈골 쉼터"])
+        self.send("warehouse_withdraw", central, item="송진", quantity=1,
+                  request_id="closed-north-last-resin")
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute("SELECT quantity FROM warehouse_stock WHERE item='송진'").fetchone(), (0,))
+            bag = json.loads(db.execute("SELECT bag FROM player WHERE token=?", (central,)).fetchone()[0])
+        self.assertEqual(bag["송진"], 1)
+
     def test_convoy_recipe_reserve_recalculates_after_cancellation_and_collection(self):
         token = self.send("join", name="송진 제작 예약 주민")["token"]
         with sqlite3.connect(self.db) as db:

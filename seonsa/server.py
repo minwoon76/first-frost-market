@@ -90,20 +90,31 @@ async def ws_recv(reader):
 class Game:
     def __init__(self):
         self.world = World(int(os.environ.get("SEONSA_SEED", "20261126")))
+        self.save_path = Path(os.environ.get("SEONSA_SAVE", str(ROOT / "save" / "world.json")))
+        self.loaded = False
+        if self.save_path.exists() and os.environ.get("SEONSA_FRESH") != "1":
+            try:
+                self.world.load(self.save_path)
+                self.loaded = True
+                print(f"저장된 세계를 불러왔습니다: {self.world.day_no}일째, {len(self.world.people)}명")
+            except Exception as e:  # 저장 파일이 깨졌으면 새로 시작하고 옛 파일은 남겨 둔다
+                print("저장 파일을 읽지 못해 새 세계로 시작합니다:", e)
+                self.save_path.rename(self.save_path.with_suffix(".broken"))
+                self.world = World(int(os.environ.get("SEONSA_SEED", "20261126")))
+        self.world.save_path = self.save_path
         self.clients = set()
         self.by_token = {}
         self.bots = spawn_bots(self.world)
         self.tick_n = 0
-        self.started = os.environ.get("SEONSA_AUTOSTART") == "1"
+        self.started = os.environ.get("SEONSA_AUTOSTART") == "1" or self.loaded
 
     def attach(self, client, msg):
         w = self.world
         token = str(msg.get("token") or "")[:64]
         p = None
-        if token and token in self.by_token:
-            pid = self.by_token[token]
-            p = w.people.get(pid)
-            if p is None:  # 다음 열차로 바뀐 캐릭터
+        if token:
+            p = w.people.get(self.by_token.get(token))
+            if p is None:  # 다음 열차로 바뀐 캐릭터, 또는 저장에서 불러온 사람
                 p = next((q for q in w.people.values() if q.token == token), None)
         if p is None or msg.get("new"):
             if p is not None:
@@ -258,6 +269,8 @@ class Game:
         w.res_changed.clear()
         graves = w.graves_list() if w.graves_changed else None
         w.graves_changed = False
+        structs = w.structs_list() if w.structs_changed else None
+        w.structs_changed = False
         events = w.events
         w.events = []
         sends = []
@@ -265,11 +278,11 @@ class Game:
             if c.person is None:
                 continue
             p = self._current(c)
-            g = graves
+            g, st = graves, structs
             if c.need_full_graves:
-                g = w.graves_list()
+                g, st = w.graves_list(), w.structs_list()
                 c.need_full_graves = False
-            snap = w.snapshot(p, res_diff, g)
+            snap = w.snapshot(p, res_diff, g, st)
             if events:
                 snap["ev"] = events + snap.get("ev", [])
             sends.append(c.send(snap))
@@ -292,8 +305,12 @@ async def main():
     print("이 창을 닫으면 게임이 꺼집니다.")
     if a.open:
         webbrowser.open(url)
-    async with server:
-        await asyncio.gather(server.serve_forever(), game.loop())
+    try:
+        async with server:
+            await asyncio.gather(server.serve_forever(), game.loop())
+    finally:
+        game.world.save()
+        print("세계를 저장했습니다.")
 
 
 if __name__ == "__main__":

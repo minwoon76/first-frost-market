@@ -28,6 +28,11 @@ LINES = {
         "tiger": ["불 안으로 들어와요! 빨리!", "호랑이다! 불빛 밖으로 나가지 마요!"],
         "dawn": ["해 뜬다... 우리 해냈어요.", "첫날 밤을 버텼네요. 다들 수고했어요."],
         "dead": ["불... 꺼지면 안 되는데..."],
+        "village": ["여기를 우리 마을로 해요. 이름은 '{v}'. 같이 살아요.", "깃발 꽂았어요! 이제 여긴 '{v}'예요."],
+        "invite": ["{who}, 우리 마을 사람 해요. 창고도 같이 써요.", "{who} 씨는 믿을 만해요. 마을에 들어와요."],
+        "kick": ["{who}, 당신은 더 이상 우리 마을 사람이 아니에요.", "사람을 해치는 사람은 같이 못 살아요. 나가요, {who}."],
+        "hit": ["왜 때려요?! 다 봤어요!", "사람을 치면 어떡해요!"],
+        "meat": ["고기다! 오늘은 구워 먹어요.", "고마워요. 불에 구워서 나눠요."],
     },
     "thief": {
         "arrive": ["아이고 허리야... 이게 무슨 일이야.", "다들 진정해요. 나만 믿어요, 하하."],
@@ -43,6 +48,8 @@ LINES = {
         "tiger": ["으악! 나 말고 저 사람 먹어!", "살려줘!"],
         "dawn": ["밤새 망 본다고 힘들었네~"],
         "dead": ["아... 내 열매..."],
+        "locked": ["쳇, 잠겨 있네.", "창고에 자물쇠라니... 인심 박하네."],
+        "hit": ["아야! 왜 이래요, 말로 해요!", "알았어요, 알았어! 그만!"],
     },
     "explorer": {
         "arrive": ["와... 진짜 선사시대야? 미쳤다.", "저 산 너머엔 뭐가 있을까요?"],
@@ -55,6 +62,9 @@ LINES = {
         "tiger": ["봤어요! 진짜 호랑이예요! 크다...", "창 줘요! 아니 창 있다! 덤벼!"],
         "dawn": ["밤새 별 진짜 많더라. 오늘은 남쪽 가 볼래요."],
         "dead": ["조금만... 더 가 보고 싶었는데..."],
+        "hunt": ["토끼 잡았다! 오늘 저녁은 고기예요!", "사슴이에요! 가죽도 나와요!"],
+        "bow": ["활 만들었어요! 양궁 수업 들은 보람이 있네."],
+        "hit": ["한 판 붙자는 거예요?", "어이, 선 넘지 마요."],
     },
     "timid": {
         "arrive": ["흐윽... 집에 가고 싶어요.", "여기 무서워요... 아무도 가지 마요..."],
@@ -68,6 +78,7 @@ LINES = {
         "hint": ["저, 사실 나무 비벼서 불 피우는 법 알아요... 활비비라고..."],
         "dawn": ["살았다... 정말 살았어요..."],
         "dead": ["엄마..."],
+        "invent": ["됐다...! 토기예요! 제가 만들었어요!", "흙을 구우면 그릇이 된다는 거, 기억났어요."],
     },
 }
 
@@ -75,11 +86,11 @@ JOB_OF = {"keeper": "요리사", "thief": "회사원", "explorer": "체육교사
 
 
 class Bot:
-    def __init__(self, world, role):
+    def __init__(self, world, role, person=None):
         self.w = world
         self.role = role
         self.rng = random.Random(hash(role) & 0xFFFF)
-        self.person = world.create_person(None, JOB_OF[role])
+        self.person = person or world.create_person(None, JOB_OF[role])
         self.person.bot = self
         self.reset()
 
@@ -212,12 +223,40 @@ class Bot:
         self.go(*spot, near=0.8)
 
     def eat_if_hungry(self):
-        if self.p.hunger < 45 and not self.busy():
-            for item in ("열매", "초코바"):
+        hu = self.p.hunger
+        # 일하는 중이어도 많이 배고프면 손을 멈추고 먹는다
+        if hu < 45 and (not self.busy() or hu < 25):
+            foods = ["고기 국", "구운 고기", "열매", "초코바"]
+            if hu < 15:
+                foods.append("생고기")
+            for item in foods:
                 if self.p.has(item):
                     self.cmd(t="use", item=item)
                     return True
+            if hu < 20 and not self.w.is_night and self.gather("bush", 200):
+                return True
         return False
+
+    def can_light(self):
+        p = self.p
+        if p.torch > 0 or p.lighter > 0:
+            return True
+        return p.has("마른풀") and (p.has("활비비") or (p.has("부싯돌") and (p.has("돌날") or p.has("돌"))))
+
+    def relight_nearby(self):
+        """해 질 녘이나 밤에 꺼진 불이 가까이 있으면 누구든 붙인다 (도둑은 밤에만)"""
+        w, p = self.w, self.p
+        if not (w.is_night or self.dusk_soon(240)) or self.busy():
+            return False
+        if self.role == "thief" and not w.is_night:
+            return False
+        f = min((f for f in w.fires.values() if not f.lit and f.fuel > 0 and dist(f.x, f.y, p.x, p.y) < 30),
+                key=lambda f: dist(f.x, f.y, p.x, p.y), default=None)
+        if not f or not self.can_light():
+            return False
+        if self.go(f.x, f.y, near=2.0):
+            self.cmd(t="light", id=f.id)
+        return True
 
     def dusk_soon(self, secs=180):
         return self.w.until_dusk() < secs or self.w.is_night
@@ -324,6 +363,29 @@ class Bot:
     def on_dead(self):
         pass
 
+    def on_attacked(self, who):
+        self.memory_bad[who.id] = self.memory_bad.get(who.id, 0) + 3
+        self.flee_until = self.w.t + 6
+        self.later(0.5, lambda: self.line("hit"))
+        if self.role in ("keeper", "explorer") and (self.p.has("돌창") or self.p.has("돌도끼")) and self.rng.random() < 0.5:
+            self.later(0.8, lambda: self.cmd(t="attack"))
+
+    def on_saw_attack(self, attacker, victim):
+        self.memory_bad[attacker.id] = self.memory_bad.get(attacker.id, 0) + 2
+        if self.role == "keeper":
+            v = self.w.villages.get(getattr(self.p, "village", None))
+            if v and v["founder"] == self.p.id and attacker.id in v["members"] and self.memory_bad[attacker.id] >= 4:
+                self.later(1.0, lambda: (self.cmd(t="kick", id=attacker.id), self.line("kick", who=self.label(attacker))))
+            else:
+                self.later(1.0, lambda: self.line("hit"))
+
+    def on_kicked(self, by):
+        self.later(1.0, lambda: self.w.command(self.p, {"t": "chat", "m": "...알았어요. 나가면 되잖아요."}))
+
+    def on_locked(self):
+        if self.role == "thief":
+            self.chat_maybe("locked", 20)
+
     def _thief_accused(self, who):
         self.line("caught")
         if self.rng.random() < 0.5:
@@ -374,6 +436,8 @@ class Bot:
                     self.chat_maybe("tiger", 8)
                     return
         if self.eat_if_hungry():
+            return
+        if self.relight_nearby():
             return
         getattr(self, "think_" + self.role)()
 
@@ -454,6 +518,69 @@ class Bot:
             if not self.busy():
                 self.stay_in_light(f)
             return
+        # 2단계: 고기 굽기, 마을 세우기, 창고, 사람 받아들이기
+        if f.lit and p.has("생고기") and not self.busy():
+            if self.go(f.x, f.y, near=2.2):
+                self.cmd(t="craft", r="구운 고기")
+            return
+        if not w.is_night and f.lit is not None:
+            v = w.villages.get(getattr(p, "village", None))
+            if v is None and w.day_no >= 2 and not self.dusk_soon(400):
+                if p.has("가죽") and (p.has("끈") or p.has("넥타이")) and p.has("나뭇가지", 3):
+                    spot = (f.x + 7, f.y - 5)
+                    if self.go(*spot, near=0.8) and not self.busy():
+                        p.facing = 0.0
+                        self.cmd(t="craft", r="마을 깃발", name="강가 마을")
+                    return
+                if p.has("가죽") and not (p.has("끈") or p.has("넥타이")):
+                    if p.has("마른풀", 3):
+                        self.cmd(t="craft", r="끈")
+                        return
+                    if self.gather("grass", 80, around=(f.x, f.y)):
+                        return
+            if v is not None:
+                if not getattr(self, "said_village", False):
+                    self.said_village = True
+                    self.line("village", v=v["name"])
+                # 믿을 만한 사람 받아들이기
+                for o in self.humans_near(4):
+                    if o.id in v["members"] or o.id in v["banned"]:
+                        continue
+                    trusted = self.helped.get(o.id, 0) >= 1 and self.memory_bad.get(o.id, 0) < 2
+                    bot_ok = o.bot is not None and o.bot.role in ("explorer", "timid")
+                    if trusted or bot_ok:
+                        self.cmd(t="invite", id=o.id)
+                        if not o.bot:
+                            self.line("invite", who=self.label(o))
+                        return
+                has_store = any(s.kind == "창고" and s.village == v["id"] for s in w.structs.values())
+                if not has_store and "창고" in p.knows and not self.dusk_soon(500):
+                    need = {"나뭇가지": 6, "돌": 4}
+                    if not (p.has("끈", 2) or (p.has("끈") and p.has("넥타이"))):
+                        if p.has("마른풀", 3):
+                            self.cmd(t="craft", r="끈")
+                            return
+                        if self.gather("grass", 80, around=(f.x, f.y)):
+                            return
+                    for item, n in need.items():
+                        if not p.has(item, n):
+                            if item == "나뭇가지" and f.pile.get("나뭇가지", 0) >= n + 6:
+                                if self.go(f.x, f.y, near=2.0):
+                                    self.cmd(t="pile_take", id=f.id, item="나뭇가지", n=n)
+                                return
+                            if self.gather("tree" if item == "나뭇가지" else "stone", 120, around=(f.x, f.y)):
+                                return
+                    spot = (f.x - 6, f.y + 6)
+                    if self.go(*spot, near=0.8) and not self.busy():
+                        p.facing = 1.5
+                        self.cmd(t="craft", r="창고")
+                    return
+                store = next((s for s in w.structs.values() if s.kind == "창고" and s.village == v["id"]), None)
+                if store and (p.inv.get("열매", 0) > 5 or p.inv.get("구운 고기", 0) > 1):
+                    if self.go(store.x, store.y, near=2.0):
+                        item = "열매" if p.inv.get("열매", 0) > 5 else "구운 고기"
+                        self.cmd(t="store_put", id=store.id, item=item, n=p.inv[item] - (3 if item == "열매" else 1))
+                    return
         # 낮: 장작더미 쌓기
         carry = p.inv.get("나뭇가지", 0)
         if carry >= 6 or (carry > 0 and self.dusk_soon(200)):
@@ -473,6 +600,9 @@ class Bot:
             return
         if p.inv.get("마른풀", 0) < 2 and self.gather("grass", 60, around=(f.x, f.y)):
             return
+        if p.lighter <= 0 and p.has("부싯돌") and not (p.has("돌") or p.has("돌날")):
+            if self.gather("stone", 120, around=(f.x, f.y)):
+                return
         self.stay_in_light(f)
 
     # ── 밤도둑 ──
@@ -588,6 +718,60 @@ class Bot:
             self.go(*WRECK, near=1)
             return
         self.night_plan = None
+        # 2단계: 활 만들기, 사냥, 고기·가죽 나누기
+        if "활" in p.knows and not p.has("활") and not self.busy():
+            if p.has("나뭇가지", 2) and (p.inv.get("끈", 0) + p.inv.get("넥타이", 0)) >= 2:
+                self.cmd(t="craft", r="활")
+                return
+            if p.inv.get("끈", 0) < 2 and p.has("마른풀", 3):
+                self.cmd(t="craft", r="끈")
+                return
+        if p.has("활") and p.inv.get("화살", 0) < 2 and w.can_craft(p, "화살"):
+            self.cmd(t="craft", r="화살")
+            return
+        if p.has("활") and not getattr(self, "said_bow", False):
+            self.said_bow = True
+            self.line("bow")
+        keeper = next((b.p for b in getattr(w, "bots", []) if b.role == "keeper" and b.p.active), None)
+        if keeper and p.has("부싯돌") and not keeper.has("부싯돌") and keeper.lighter <= 1 \
+                and dist(p.x, p.y, keeper.x, keeper.y) < 200:
+            if self.go(keeper.x, keeper.y, near=2.5):
+                self.cmd(t="give", id=keeper.id, item="부싯돌")
+            return
+        loot = (p.inv.get("생고기", 0) + p.inv.get("가죽", 0))
+        if keeper and loot >= 2 and dist(p.x, p.y, keeper.x, keeper.y) < 200:
+            if self.go(keeper.x, keeper.y, near=2.5):
+                item = "가죽" if p.has("가죽") else "생고기"
+                self.cmd(t="give", id=keeper.id, item=item)
+            return
+        for g in w.graves.values():
+            if g.cause == "drop" and (g.inv.get("생고기") or g.inv.get("가죽")) and dist(g.x, g.y, p.x, p.y) < 30:
+                if self.go(g.x, g.y, near=1.8):
+                    self.cmd(t="loot", id=g.id)
+                return
+        armed = p.has("돌창") or (p.has("활") and p.has("화살"))
+        if armed and w.until_dusk() > 300 and getattr(self, "hunted", 0) < 4:
+            prey = min((a for a in w.animals.values() if dist(a.x, a.y, p.x, p.y) < 120),
+                       key=lambda a: dist(a.x, a.y, p.x, p.y), default=None)
+            if prey:
+                d = dist(prey.x, prey.y, p.x, p.y)
+                if p.has("활") and p.has("화살") and d < 14:
+                    self.stop()
+                    before = len(w.animals)
+                    self.cmd(t="shoot")
+                    if len(w.animals) < before:
+                        self.hunted = getattr(self, "hunted", 0) + 1
+                        self.chat_maybe("hunt", 5)
+                    return
+                if d < 2.6:
+                    before = len(w.animals)
+                    self.cmd(t="attack")
+                    if len(w.animals) < before:
+                        self.hunted = getattr(self, "hunted", 0) + 1
+                        self.chat_maybe("hunt", 5)
+                    return
+                self.go(prey.x, prey.y, near=2.0)   # 살금살금 걷는다 (달리면 들킨다)
+                return
         if p.inv.get("열매", 0) < 3 and w.res_near(p.x, p.y, 25, "bush") and self.gather("bush", 25):
             return
         if not p.has("횃불") and p.inv.get("마른풀", 0) < 2 and self.rng.random() < 0.3:
@@ -649,6 +833,20 @@ class Bot:
         if self.busy():
             return
         home = WRECK
+        # 2단계: 진흙으로 토기 굽기 (공대생 기억)
+        lit = self.nearest_lit(120)
+        if "토기" in p.knows and not p.has("토기") and lit and w.day_no >= 1 and not self.dusk_soon(240):
+            if not p.has("진흙", 3):
+                if self.gather("clay", 90, around=(lit.x, lit.y)):
+                    return
+            elif self.go(lit.x, lit.y, near=2.2):
+                had = "토기" in p.mastered
+                self.cmd(t="craft", r="토기")
+                self.watch_pottery = not had
+            return
+        if p.has("토기") and getattr(self, "watch_pottery", False):
+            self.watch_pottery = False
+            self.line("invent")
         if p.inv.get("마른풀", 0) < 6 and self.gather("grass", 50, around=home):
             return
         if p.inv.get("열매", 0) < 3 and self.gather("bush", 55, around=home):
@@ -671,7 +869,8 @@ class Bot:
 
 
 def spawn_bots(world):
-    bots = [Bot(world, r) for r in ("keeper", "thief", "explorer", "timid")]
+    saved = {getattr(p, "bot_role", None): p for p in world.people.values() if getattr(p, "bot_role", None)}
+    bots = [Bot(world, r, saved.get(r)) for r in ("keeper", "thief", "explorer", "timid")]
     world.bots = bots
     # 첫 열차 전에 미리 탄 승객들
     return bots

@@ -32,7 +32,9 @@ def fresh_world():
     w.t = W.DAY_LEN - 600
     w.next_train = w.t + 1
     w.night_index, w.was_night = -1, False
+    w.flood = 0.0
     w._gen_resources()
+    w._p2_init()
     return w
 
 
@@ -190,10 +192,168 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(w.bots), 4)
 
 
+class FirstVillage(unittest.TestCase):
+    def test_invention_prototype_fails_then_records_inventor(self):
+        w = fresh_world()
+        p = arrive(w, "민운", "체육교사")          # 활을 기억한다
+        other = arrive(w, "구경꾼", "간호사")
+        other.x, other.y = p.x + 3, p.y
+        self.assertIn("활", p.knows)
+        self.assertNotIn("활", other.knows)
+        self.assertFalse(w.can_craft(other, "활"))
+        w.rng.seed(3)
+        tries = 0
+        while not p.has("활") and tries < 10:
+            p.inv.update({"나뭇가지": 2, "끈": 2})
+            w.command(p, {"t": "craft", "r": "활"})
+            run(w, 5.2)
+            tries += 1
+        self.assertTrue(p.has("활"))
+        self.assertIn("활", p.mastered)
+        self.assertEqual(w.inventions[0]["name"], "활")
+        self.assertEqual(w.inventions[0]["by"], "민운")
+        self.assertIn("활", other.knows)            # 옆에서 본 사람은 방법을 익힌다
+        # 가르치기
+        third = arrive(w, "제자", "회사원")
+        third.x, third.y = p.x + 1, p.y
+        w.command(p, {"t": "teach", "id": third.id, "r": "활"})
+        run(w, 4.2)
+        self.assertIn("활", third.knows)
+
+    def test_hunt_cook_and_eat(self):
+        w = fresh_world()
+        p = arrive(w)
+        a = next(a for a in w.animals.values() if a.kind == "rabbit")
+        p.x, p.y = a.x + 1.0, a.y
+        p.inv["돌창"] = 1
+        w.command(p, {"t": "attack"})
+        self.assertNotIn(a.id, w.animals)
+        drop = next(g for g in w.graves.values() if g.inv.get("생고기"))
+        w.command(p, {"t": "loot", "id": drop.id})
+        self.assertEqual(p.inv.get("생고기"), 1)
+        self.assertEqual(p.inv.get("가죽"), 1)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 600
+        w.fires[f.id] = f
+        w.command(p, {"t": "craft", "r": "구운 고기"})
+        run(w, 3.2)
+        self.assertEqual(p.inv.get("구운 고기"), 1)
+        p.hunger = 20
+        w.command(p, {"t": "use", "item": "구운 고기"})
+        self.assertGreater(p.hunger, 55)
+
+    def test_shelter_village_storage_lock_and_kick(self):
+        w = fresh_world()
+        chief = arrive(w, "촌장", "간호사")
+        stranger = arrive(w, "나그네", "회사원")
+        chief.x, chief.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        chief.facing = 0
+        chief.mastered.add("움막")
+        chief.inv.update({"나뭇가지": 20, "끈": 6, "가죽": 1, "마른풀": 6, "돌": 4})
+        w.command(chief, {"t": "craft", "r": "마을 깃발", "name": "강가 마을"})
+        run(w, 4.2)
+        v = next(iter(w.villages.values()))
+        self.assertEqual(v["name"], "강가 마을")
+        chief.knows.add("창고"); chief.mastered.add("창고")
+        chief.x += 6
+        w.command(chief, {"t": "craft", "r": "창고"})
+        run(w, 8.2)
+        st = next(s for s in w.structs.values() if s.kind == "창고")
+        self.assertEqual(st.village, v["id"])
+        w.command(chief, {"t": "store_put", "id": st.id, "item": "돌", "n": 1}) if chief.has("돌") else None
+        st.inv["열매"] = 5
+        stranger.x, stranger.y = st.x + 1, st.y
+        w.command(stranger, {"t": "store_take", "id": st.id, "item": "열매", "n": 1})
+        self.assertNotIn("열매", stranger.inv)      # 잠겨 있다
+        chief.x, chief.y = stranger.x + 1, stranger.y
+        w.command(chief, {"t": "invite", "id": stranger.id})
+        w.command(stranger, {"t": "store_take", "id": st.id, "item": "열매", "n": 1})
+        self.assertEqual(stranger.inv.get("열매"), 1)
+        w.command(chief, {"t": "kick", "id": stranger.id})
+        self.assertIn(stranger.id, v["banned"])
+        w.command(stranger, {"t": "store_take", "id": st.id, "item": "열매", "n": 1})
+        self.assertEqual(stranger.inv.get("열매"), 1)
+        # 움막 안은 호랑이가 못 덮치고 덜 춥다
+        chief.x += 8
+        w.command(chief, {"t": "craft", "r": "움막"})
+        run(w, 10.2)
+        hut = next(s for s in w.structs.values() if s.kind == "움막")
+        chief.x, chief.y = hut.x, hut.y
+        self.assertEqual(w.is_safe(chief), "shelter")
+        self.assertLess(w.weather_cold(chief), 0.5)
+
+    def test_fight_can_down_a_person(self):
+        w = fresh_world()
+        a, b, seer = arrive(w, "때린이"), arrive(w, "맞은이"), arrive(w, "본이")
+        a.inv["돌도끼"] = 1
+        b.x, b.y = a.x + 1, a.y
+        seer.x, seer.y = a.x + 4, a.y
+        for _ in range(6):
+            w.command(a, {"t": "attack"})
+            run(w, 0.7)
+            if b.downed:
+                break
+        self.assertTrue(b.downed)
+        self.assertIn("공격", b.cause)
+        self.assertTrue(any("쳤다" in e["m"] for e in seer.out if e["k"] == "memory"))
+
+    def test_storm_flood_washes_fire_and_sweeps_people(self):
+        w = fresh_world()
+        p = arrive(w)
+        y = 400.0
+        p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 3, y
+        f = W.Fire(w.nid(), p.x, p.y + 2, p.id)
+        f.lit, f.fuel = True, 600
+        w.fires[f.id] = f
+        w.weather, w.weather_until = "storm", w.t + 400
+        low = 100
+        for _ in range(int(260 / W.TICK)):
+            w.step()
+            low = min(low, p.hp)
+        self.assertGreater(w.flood, 8)
+        self.assertNotIn(f.id, w.fires)
+        self.assertGreater(p.y, y + 10)              # 물살에 떠내려갔다
+        self.assertLess(low, 100)
+
+    def test_winter_is_colder_and_leather_helps(self):
+        w = fresh_world()
+        p = arrive(w)
+        summer = w.weather_cold(p)
+        w.t += W.CYCLE * 12   # 여름(1~6일) → 가을 → 겨울(13일~)
+        self.assertEqual(w.season, "겨울")
+        self.assertGreater(w.weather_cold(p), summer * 2)
+        p.inv["가죽옷"] = 1
+        self.assertLess(w.weather_cold(p), 1.0)
+
+    def test_save_and_load_keeps_village(self):
+        import tempfile
+        w = fresh_world()
+        p = arrive(w, "저장", "요리사")
+        p.token = "tok-save"
+        p.inv["토기"] = 1
+        p.mastered.add("토기")
+        w.inventions.append({"name": "토기", "by": "저장", "job": "요리사", "day": 1, "season": "여름", "t": w.t})
+        p.inv.update({"나뭇가지": 3, "끈": 1, "가죽": 1})
+        w.command(p, {"t": "craft", "r": "마을 깃발", "name": "저장마을"})
+        run(w, 4.2)
+        path = os.path.join(tempfile.mkdtemp(), "w.json")
+        w.save(path)
+        w2 = fresh_world()
+        w2.load(path)
+        q = next(q for q in w2.people.values() if q.token == "tok-save")
+        self.assertEqual(q.inv.get("토기"), 1)
+        self.assertIn("토기", q.mastered)
+        self.assertFalse(q.connected)
+        self.assertEqual(next(iter(w2.villages.values()))["name"], "저장마을")
+        self.assertEqual(w2.inventions[0]["by"], "저장")
+        self.assertAlmostEqual(w2.t, w.t)
+
+
 class Server(unittest.TestCase):
     def test_http_and_websocket(self):
         port = 8899
-        env = dict(os.environ, SEONSA_PORT=str(port))
+        import tempfile
+        env = dict(os.environ, SEONSA_PORT=str(port), SEONSA_SAVE=os.path.join(tempfile.mkdtemp(), "w.json"))
         import subprocess
         proc = subprocess.Popen([sys.executable, str(Path(__file__).parent / "server.py"), "--port", str(port)],
                                 env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

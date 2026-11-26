@@ -131,14 +131,21 @@ body.touch .joy, body.touch .mobile-buttons { display: flex; }
 body.touch .joy { display: block; }
 body.touch kbd { display: none; }
 
+.drawer { z-index: 30; }
 @media (max-width: 700px) {
-  #clock { font-size: 12px; min-width: 0; padding: 6px 10px; }
-  .body { top: 78px; width: 140px; }
-  .goal { top: auto; bottom: 150px; font-size: 13px; max-width: 90vw; }
+  #clock { font-size: 12px; min-width: 0; padding: 6px 10px; max-width: 46vw; }
+  #clock .big { font-size: 14px; }
+  .top-buttons { flex-wrap: wrap; justify-content: flex-end; max-width: 50vw; }
+  .body { top: 84px; width: 118px; font-size: 11px; padding: 6px 8px; }
+  .bar { grid-template-columns: 30px 1fr; }
+  .goal { top: 84px; left: auto; right: 12px; transform: none; font-size: 12px; max-width: calc(100vw - 150px); border-radius: 12px; text-align: left; }
+  #log div:nth-last-child(n+4) { display: none; }
+  #toast { top: auto; bottom: 330px; }
+  .toast { font-size: 13px; }
   .slot { width: 46px; height: 46px; font-size: 10px; }
   .slot .ic { font-size: 18px; }
   .context { bottom: 80px; }
   .context button { min-width: 0; font-size: 14px; padding: 7px 10px; }
-  #log { bottom: 230px; font-size: 13px; }
+  #log { bottom: 236px; font-size: 12px; width: 70vw; }
   .top-buttons button { padding: 6px 8px; font-size: 13px; }
 }

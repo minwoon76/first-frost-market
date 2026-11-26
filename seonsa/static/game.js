@@ -327,7 +327,8 @@ function startPlaying(resumed) {
   $("hud").classList.remove("hidden");
   if (!resumed) {
     S.flash = 1;
-    banner("...눈을 떴다", "부서진 지하철 칸. 낯선 강가. 해가 기울고 있다.");
+    const sn = S.snaps[S.snaps.length - 1];
+    banner("...눈을 떴다", sn && sn.night ? "부서진 지하철 칸. 낯선 강가. 사방이 캄캄하다." : "부서진 지하철 칸. 낯선 강가. 해가 기울고 있다.");
     if (!localStorage.getItem("seonsa.helpSeen")) { setTimeout(() => toggleDrawer("help", true), 2500); localStorage.setItem("seonsa.helpSeen", "1"); }
   }
 }

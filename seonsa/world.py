@@ -1215,7 +1215,7 @@ class World:
         return d
 
     def _tiger_pick(self, tg):
-        best, bd = None, 110.0
+        best, bd = None, 600.0   # 혼자 다니는 사람은 멀리서도 냄새를 맡는다
         for p in self.people.values():
             if not p.active or self.is_safe(p):
                 continue
@@ -1264,7 +1264,8 @@ class World:
                     tg.target = target.id
                     tg.state = "approach"
             if not target:
-                if not tg.wander or dist(tg.x, tg.y, *tg.wander) < 4:
+                if not tg.wander or dist(tg.x, tg.y, *tg.wander) < 4 or self.t > getattr(tg, "wander_until", 0):
+                    tg.wander_until = self.t + 25
                     # 사람 사는 곳 근처를 맴돈다
                     cx, cy = CAMP
                     alive = [p for p in self.people.values() if p.active]

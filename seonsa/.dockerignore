@@ -1,0 +1,6 @@
+save/
+__pycache__/
+*.pyc
+test_world.py
+START_WINDOWS.bat
+start.sh

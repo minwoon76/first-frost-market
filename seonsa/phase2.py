@@ -433,7 +433,7 @@ class Phase2Mixin:
             return
         if not self.may_use(p, s):
             return p.say("잠겨 있다. 이 마을 사람만 열 수 있다.", "warn")
-        n = max(1, min(n, p.inv.get(item, 0), 60 - sum(s.inv.values())))
+        n = min(max(1, n), p.inv.get(item, 0), 60 - sum(s.inv.values()))
         if n <= 0:
             return p.say("창고가 가득 찼다.")
         p.take(item, n)
@@ -450,7 +450,7 @@ class Phase2Mixin:
             if p.bot:
                 p.bot.on_locked()
             return p.say("잠겨 있다. 이 마을 사람만 열 수 있다.", "warn")
-        n = max(1, min(n, s.inv[item], INV_LIMIT - p.count()))
+        n = min(max(1, n), s.inv[item], INV_LIMIT - p.count())
         if n <= 0:
             return p.say("더 들 수 없다.")
         s.inv[item] -= n

@@ -13,6 +13,7 @@ import json
 import mimetypes
 import os
 import secrets
+import signal
 import struct
 import sys
 import time
@@ -28,6 +29,9 @@ STATIC = ROOT / "static"
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 SEND_EVERY = 2          # 20틱/초 시뮬레이션, 10회/초 전송
 MAX_MSG = 16 * 1024
+MAX_CLIENTS = int(os.environ.get("SEONSA_MAX_CLIENTS", "60"))    # 동시에 열린 접속 수
+MAX_PLAYERS = int(os.environ.get("SEONSA_MAX_PLAYERS", "30"))    # 동시에 접속한 사람 수
+MSG_RATE = 40.0                                                  # 접속 하나가 1초에 보낼 수 있는 명령 수
 
 
 class Client:
@@ -36,6 +40,18 @@ class Client:
         self.person = None
         self.closed = False
         self.need_full_graves = True
+        self.joins = 0
+        self.allow = MSG_RATE
+        self.last_msg = time.monotonic()
+
+    def rate_ok(self):
+        now = time.monotonic()
+        self.allow = min(MSG_RATE, self.allow + (now - self.last_msg) * MSG_RATE)
+        self.last_msg = now
+        if self.allow < 1:
+            return False
+        self.allow -= 1
+        return True
 
     async def send(self, obj):
         if self.closed:
@@ -83,6 +99,8 @@ async def ws_recv(reader):
         if op == 10:
             continue
         buf += data
+        if len(buf) > MAX_MSG:
+            raise ConnectionError("too big")
         if b1 & 0x80:
             return buf.decode("utf-8", "replace")
 
@@ -106,7 +124,12 @@ class Game:
         self.by_token = {}
         self.bots = spawn_bots(self.world)
         self.tick_n = 0
-        self.started = os.environ.get("SEONSA_AUTOSTART") == "1" or self.loaded
+        # 사람이 한 번이라도 들어온 세계만 다시 켜자마자 시계가 돈다
+        self.started = os.environ.get("SEONSA_AUTOSTART") == "1" or (
+            self.loaded and any(getattr(q, "bot_role", None) is None for q in self.world.people.values()))
+
+    def players_online(self):
+        return sum(1 for c in self.clients if c.person is not None and not c.closed)
 
     def attach(self, client, msg):
         w = self.world
@@ -187,6 +210,14 @@ class Game:
         writer.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                       f"Sec-WebSocket-Accept: {accept}\r\n\r\n").encode())
         await writer.drain()
+        if len(self.clients) >= MAX_CLIENTS:
+            writer.write(ws_frame(json.dumps({"t": "full", "m": "지금은 접속이 너무 많습니다. 잠시 뒤에 다시 와 주세요."}, ensure_ascii=False).encode()))
+            writer.write(ws_frame(b"", 8))
+            try:
+                await writer.drain()
+            finally:
+                writer.close()
+            return
         c = Client(reader, writer)
         self.clients.add(c)
         try:
@@ -203,7 +234,15 @@ class Game:
                     continue
                 if not isinstance(msg, dict):
                     continue
+                if not c.rate_ok():
+                    continue
                 if msg.get("t") == "join":
+                    c.joins += 1
+                    if c.joins > 3:
+                        continue
+                    if c.person is None and self.players_online() >= MAX_PLAYERS:
+                        await c.send({"t": "full", "m": f"지금 {MAX_PLAYERS}명이 살고 있어 자리가 없습니다. 잠시 뒤에 다시 와 주세요."})
+                        continue
                     token, p = self.attach(c, msg)
                     await c.send({"t": "token", "token": token})
                     await c.send(self.world.welcome(p))
@@ -215,7 +254,10 @@ class Game:
                         p.next_job = msg.get("job") if msg.get("job") else p.job
                         p.next_name = msg.get("name")
                     if p:
-                        self.world.command(p, msg)
+                        try:
+                            self.world.command(p, msg)
+                        except Exception as e:   # 이상한 명령 하나가 서버 전체를 멈추지 않게
+                            print("명령 처리 오류:", type(e).__name__, e, str(msg)[:200])
         except (asyncio.IncompleteReadError, ConnectionError, OSError):
             pass
         finally:
@@ -305,9 +347,25 @@ async def main():
     print("이 창을 닫으면 게임이 꺼집니다.")
     if a.open:
         webbrowser.open(url)
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (getattr(signal, "SIGTERM", None), getattr(signal, "SIGINT", None)):
+        if sig is None:
+            continue
+        try:   # 클라우드 서버가 끌 때 보내는 신호를 받으면 저장하고 끝낸다
+            loop.add_signal_handler(sig, stop.set)
+        except (NotImplementedError, RuntimeError):
+            pass   # Windows
     try:
         async with server:
-            await asyncio.gather(server.serve_forever(), game.loop())
+            tasks = [asyncio.ensure_future(server.serve_forever()), asyncio.ensure_future(game.loop()),
+                     asyncio.ensure_future(stop.wait())]
+            done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            for t in pending:
+                t.cancel()
+            for t in done:
+                if t.exception():
+                    raise t.exception()
     finally:
         game.world.save()
         print("세계를 저장했습니다.")

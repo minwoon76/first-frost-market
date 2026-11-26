@@ -534,7 +534,12 @@ class BaseWorld:
                 return self._queue_respawn(p)
             return
         if t == "input":
-            mx, my = float(msg.get("x", 0) or 0), float(msg.get("y", 0) or 0)
+            try:
+                mx, my = float(msg.get("x", 0) or 0), float(msg.get("y", 0) or 0)
+            except (TypeError, ValueError):
+                mx = my = 0.0
+            if not (math.isfinite(mx) and math.isfinite(my)):
+                mx = my = 0.0
             l = math.hypot(mx, my)
             if l > 1:
                 mx, my = mx / l, my / l
@@ -826,7 +831,7 @@ class BaseWorld:
         f = self._fire_near(p, fid)
         if not f or f.pile.get(item, 0) <= 0:
             return
-        n = max(1, min(n, f.pile[item], INV_LIMIT - p.count()))
+        n = min(max(1, n), f.pile[item], INV_LIMIT - p.count())
         if n <= 0:
             return p.say("더 들 수 없다.")
         f.pile[item] -= n

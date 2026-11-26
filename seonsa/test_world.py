@@ -8,6 +8,7 @@ import struct
 import sys
 import threading
 import time
+import math
 import unittest
 from pathlib import Path
 
@@ -190,6 +191,26 @@ class Rules(unittest.TestCase):
                 p.out.clear()
         self.assertTrue(lit_at_dusk, "불지기가 해 지기 전에 불을 피워야 한다")
         self.assertEqual(len(w.bots), 4)
+
+
+class PublicServerSafety(unittest.TestCase):
+    def test_bad_input_and_full_hands(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = p.x, p.y
+        w.command(p, {"t": "input", "x": float("nan"), "y": "abc"})
+        run(w, 1)
+        self.assertTrue(math.isfinite(p.x) and math.isfinite(p.y))
+        self.assertAlmostEqual(p.x, x, delta=0.01)
+        f = W.Fire(w.next_id, p.x + 1, p.y, p.id)
+        w.next_id += 1
+        f.pile = {"나뭇가지": 10}
+        w.fires[f.id] = f
+        p.inv = {"돌": W.INV_LIMIT}
+        w.command(p, {"t": "pile_take", "id": f.id, "item": "나뭇가지", "n": 5})
+        self.assertEqual(p.count(), W.INV_LIMIT)     # 손이 가득 차면 더 들지 못한다
+        w.command(p, {"t": "pile_take", "id": f.id, "item": "나뭇가지", "n": -50})
+        self.assertEqual(f.pile["나뭇가지"], 10)
 
 
 class FirstVillage(unittest.TestCase):

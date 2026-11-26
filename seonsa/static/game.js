@@ -278,6 +278,7 @@ function decodeTerrain(rows, GN) {
 }
 
 function onMsg(m) {
+  if (m.t === "full") { show("black"); $("blackText").textContent = m.m; return; }
   if (m.t === "token") { S.token = m.token; localStorage.setItem("seonsa.token", m.token); return; }
   if (m.t === "welcome") {
     S.you = m.you; S.world = m; S.cell = m.cell; S.GN = Math.round(m.W / m.cell);

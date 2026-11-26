@@ -48,7 +48,7 @@ test('background refresh yields to actions and keeps action feedback', async () 
   respond(0, {place: '숲', offers: [], craft_job: null});
   await stale;
   assert.deepEqual(views.map(view => view.place), ['장터']);
-  assert.equal(elements.get('message').textContent, '완료했습니다.');
+  assert.equal(elements.get('message').textContent, '장터에 도착했습니다.');
 
   const same = run('refreshInBackground()');
   respond(2, {place: '장터', offers: [], regrow_seconds: 25, craft_job: {item: '갯벌화', remaining_ms: 1000}});
@@ -65,7 +65,7 @@ test('background refresh yields to actions and keeps action feedback', async () 
   respond(4, {error: '일시 오류'}, false);
   await failure;
   assert.equal(views.length, 2);
-  assert.equal(elements.get('message').textContent, '완료했습니다.');
+  assert.equal(elements.get('message').textContent, '장터에 도착했습니다.');
   context.document.hidden = true;
   await run('refreshInBackground()');
   assert.equal(requests.length, 5);
@@ -998,6 +998,7 @@ test('remembered resident resumes on a fresh tab and is cleared only on explicit
   assert.equal(resident.get('frost-remembered-resident'), 'saved-resident');
   nodes.get('exit-resident').onclick();
   assert.equal(resident.has('frost-remembered-resident'), false);
+  assert.deepEqual(JSON.parse(resident.get('frost-known-residents')).map(entry => entry.token), ['saved-resident']);
   assert.equal(storage.has('frost-resident'), false);
   assert.equal(storage.has('frost-recipe-trip'), false);
   assert.equal(storage.has('frost-warehouse-trip'),false);

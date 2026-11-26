@@ -1,0 +1,33 @@
+# 선사시대 서버를 Fly.io에 올린다.
+# 필요한 것: 저장소 Settings > Secrets and variables > Actions 에 FLY_API_TOKEN 등록.
+name: seonsa deploy (Fly.io)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["seonsa/**"]
+
+concurrency:
+  group: seonsa-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 규칙 시험
+        working-directory: seonsa
+        run: python3 -m unittest test_world
+      - name: 토큰 확인
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          if [ -z "$FLY_API_TOKEN" ]; then echo "FLY_API_TOKEN이 없어 배포를 건너뜁니다."; exit 1; fi
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: 배포
+        working-directory: seonsa
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only

@@ -1,9 +1,9 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>첫서리 장터 온라인 시험판</title>
-<style>body{max-width:680px;margin:25px auto;padding:0 16px;background:#17221b;color:#fff2d6;font:16px system-ui}section{background:#29372b;padding:16px;border-radius:12px;margin:12px 0}button,select,input{font:inherit;padding:9px;margin:3px;border-radius:6px;border:1px solid #d1bc88}button{background:#eed29a;color:#212619}button:disabled{opacity:.5}#board-notices li p{white-space:pre-wrap;overflow-wrap:anywhere}textarea{font:inherit;width:min(100%,32rem)}#map-scroll{overflow-x:auto;padding:2px}#places{display:grid}#places button{padding:6px 2px;margin:2px;font-size:clamp(11px,2.4vw,16px);overflow-wrap:anywhere}#places button[aria-current=true]{outline:2px solid #fff2d6}label{display:inline-block}li{margin:8px 0}</style>
+<style>body{max-width:680px;margin:25px auto;padding:0 16px;background:#17221b;color:#fff2d6;font:16px system-ui}section{background:#29372b;padding:16px;border-radius:12px;margin:12px 0}button,select,input{font:inherit;padding:9px;margin:3px;border-radius:6px;border:1px solid #d1bc88}button{background:#eed29a;color:#212619}button:disabled{opacity:.42;border-style:dashed;cursor:not-allowed}#message{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,calc(100% - 32px));box-sizing:border-box;margin:0;padding:12px 16px;border-radius:10px;background:#eed29a;color:#212619;box-shadow:0 4px 18px #0008;z-index:10;animation:toast 7s forwards}#message:empty{display:none}@keyframes toast{0%,85%{opacity:1}100%{opacity:0;visibility:hidden}}#map-hint{font-size:14px;opacity:.8;margin:6px 0}#resume-list button{display:block}#board-notices li p{white-space:pre-wrap;overflow-wrap:anywhere}textarea{font:inherit;width:min(100%,32rem)}#map-scroll{overflow:auto;padding:2px;max-height:min(55vh,470px);position:relative}#places{display:grid}#places button{padding:6px 2px;margin:2px;font-size:clamp(11px,2.4vw,16px);overflow-wrap:anywhere}#places button[aria-current=true]{outline:2px solid #fff2d6}label{display:inline-block}li{margin:8px 0}</style>
 <h1>첫서리 장터</h1><p>온라인 시험판 · 나무와 생선을 모아 보존식을 만들고, 장터에서 다른 주민과 교환하세요.</p>
-<section id="login"><form id="join"><label>주민 이름 <input id="name" maxlength="20" required></label><button>입장</button></form></section>
-<div id="game" hidden><section><strong id="resident"></strong><div><button id="remember-resident" type="button">이 브라우저에 주민 기억</button><button id="exit-resident" type="button">주민 나가기</button></div><p id="survival"></p><div id="survival-hint"></div><details id="starter-guide"><summary id="starter-summary">첫 플레이 안내</summary><ol id="starter-steps"></ol><div id="starter-next"></div></details><p id="bag"></p><div id="supplies"></div><div id="map-scroll"><div id="places" aria-label="마을 지도"></div></div><details><summary>채집터와 날씨</summary><p id="forecast"></p><ul id="harvest-conditions"></ul></details><div id="harvest-route"></div><details><summary>교역소 위치와 거래</summary><ul id="market-routes"></ul></details><div id="shelter-route"></div><div id="repair-route"></div><div id="west-route"></div><div id="highland-route"></div><div id="ice-valley-route"></div><label id="craft-batch" hidden>제작 수량 <input id="craft-quantity" type="number" min="1" max="5" step="1" value="1"></label><div id="work"></div><section id="repair-panel" hidden><h2>신발 수선 의뢰</h2>
+<section id="login"><div id="resume-list" hidden><p>이 브라우저에서 하던 주민</p></div><form id="join"><label>주민 이름 <input id="name" maxlength="20" required></label><button>입장</button></form><p id="join-hint">새 이름을 넣으면 새 주민이 생깁니다. 입장한 주민은 이 브라우저에 기억되어 다음에 이어 할 수 있습니다.</p></section>
+<div id="game" hidden><section><strong id="resident"></strong><div><button id="remember-resident" type="button">이 브라우저에 주민 기억</button><button id="exit-resident" type="button">주민 나가기</button></div><p id="survival"></p><div id="survival-hint"></div><details id="starter-guide"><summary id="starter-summary">첫 플레이 안내</summary><ol id="starter-steps"></ol><div id="starter-next"></div></details><p id="bag"></p><div id="supplies"></div><p id="map-hint">밝은 칸이 지금 갈 수 있는 바로 옆 칸입니다. 지도는 밀어서 둘러볼 수 있습니다.</p><div id="map-scroll"><div id="places" aria-label="마을 지도"></div></div><details><summary>채집터와 날씨</summary><p id="forecast"></p><ul id="harvest-conditions"></ul></details><div id="harvest-route"></div><details><summary>교역소 위치와 거래</summary><ul id="market-routes"></ul></details><div id="shelter-route"></div><div id="repair-route"></div><div id="west-route"></div><div id="highland-route"></div><div id="ice-valley-route"></div><label id="craft-batch" hidden>제작 수량 <input id="craft-quantity" type="number" min="1" max="5" step="1" value="1"></label><div id="work"></div><section id="repair-panel" hidden><h2>신발 수선 의뢰</h2>
 <form id="repair-form"><label>신발 <select id="repair-pair" required></select></label>
 <label>맡길 보상 <select id="repair-reward" required></select></label>
 <label>보상 수량 <input id="repair-quantity" type="number" min="1" max="5" value="1" required></label>
@@ -56,7 +56,23 @@ function rememberedResident(){
  try{return localStorage.getItem(rememberedKey);}
  catch{return null;}
 }
-let token=openedAsFile?null:sessionStorage.getItem(residentKey)||rememberedResident(), busy=false;
+const knownKey='frost-known-residents';
+function knownResidents(){
+ try{const list=JSON.parse(localStorage.getItem(knownKey)||'[]');return Array.isArray(list)?list.filter(entry=>entry&&typeof entry.token==='string'):[];}
+ catch{return [];}
+}
+function saveKnownResidents(list){
+ try{localStorage.setItem(knownKey,JSON.stringify(list.slice(0,6)));}catch{}
+}
+function keepKnownResident(id,name){
+ if(!id)return;
+ const list=knownResidents().filter(entry=>entry.token!==id);
+ saveKnownResidents([{token:id,name:name||'주민'},...list]);
+}
+function forgetKnownResident(id){
+ saveKnownResidents(knownResidents().filter(entry=>entry.token!==id));
+}
+let token=openedAsFile?null:sessionStorage.getItem(residentKey)||rememberedResident(), busy=false, lastBag=null, centeredPlace=null, lastName='';
 if(token)sessionStorage.setItem(residentKey,token);
 const repairStorageKey='frost-repair-settlement';
 const craftStorageKey='frost-craft-settlement';
@@ -336,20 +352,22 @@ function renderRememberedResident(){
 $('remember-resident').onclick=()=>{
  if(!token||busy)return;
  try{
-  if(rememberedResident()===token)localStorage.removeItem(rememberedKey);
-  else localStorage.setItem(rememberedKey,token);
+  if(rememberedResident()===token){localStorage.removeItem(rememberedKey);forgetKnownResident(token);}
+  else{localStorage.setItem(rememberedKey,token);keepKnownResident(token,lastName);}
   renderRememberedResident();
  }catch{
   $('message').textContent='이 브라우저의 설정으로 주민을 기억할 수 없습니다.';
  }
 };
-function disconnectResident(){
+function disconnectResident(forget=true){
  poll?.abort();
  poll=null;
  clearTimeout(craftTimer);
  if(token&&rememberedResident()===token){
   try{localStorage.removeItem(rememberedKey);}catch{}
  }
+ if(token&&forget)forgetKnownResident(token);
+ lastBag=null;centeredPlace=null;
  token=null;lastView=null;seenBoard=null;seenRecipes=null;seenOffers=null;marketView=null;historyBefore=null;repairAfter=null;harvestTarget=null;recipeTrip=null;pendingOrder=null;
  warehouseView=null;warehouseBag={};
  rememberTransfer(null);
@@ -369,11 +387,30 @@ function disconnectResident(){
  activeOrderRows=[];
  $('login').hidden=false;
  $('game').hidden=true;
+ renderResumeList();
+}
+function renderResumeList(){
+ const box=$('resume-list');
+ if(!box?.replaceChildren)return;
+ const list=knownResidents();
+ box.hidden=!list.length;
+ const title=document.createElement('p');
+ title.textContent='이 브라우저에서 하던 주민';
+ box.replaceChildren(title,...list.map(entry=>button('이어 하기 · '+entry.name,()=>resumeResident(entry.token))));
+}
+function resumeResident(id){
+ if(busy)return;
+ token=id;
+ sessionStorage.setItem(residentKey,id);
+ try{localStorage.setItem(rememberedKey,id);}catch{}
+ resuming=true;
+ send('status');
 }
 $('exit-resident').onclick=()=>{
  if(busy)return;
- disconnectResident();
- $('message').textContent='주민 선택 화면으로 돌아왔습니다.';
+ const kept=rememberedResident()===token;
+ disconnectResident(!kept);
+ $('message').textContent=kept?'주민 선택 화면으로 돌아왔습니다. 위의 ‘이어 하기’로 다시 들어올 수 있습니다.':'주민 선택 화면으로 돌아왔습니다.';
 };
 
 function repairMaterialLabel(materials){
@@ -472,7 +509,7 @@ function renderStarter(starter, hint){
  if(!starter)return;
  const steps=[
   [starter.gathered,'첫 채집','집 옆 숲에서 나무를 모을 수 있습니다.'],
-  [starter.cooked,'첫 요리','물가에서 생선을 채집한 뒤, 모닥불에서 나무와 생선으로 보존식을 만들어 받으세요.'],
+  [starter.cooked,'첫 요리','물가에서 생선을 채집한 뒤, 숲을 거쳐 모닥불로 가서 ‘빠르게 굽기’로 원정 보존식을 만들고, 다 되면 받으세요.'],
   [starter.traded,'첫 거래','장터에서 다른 주민과 거래를 완료하거나 품질 주문을 납품하세요.']
  ];
  const total=steps.filter(([done])=>done).length;
@@ -990,6 +1027,8 @@ function render({player,offers,orders,craft_job,world,place,destinations,map,res
  $('login').hidden=true;$('game').hidden=false;
  renderRememberedResident();
  $('resident').textContent=player.name+' · '+place+' · 요리 '+player.cook_xp+' XP · 재봉 '+player.sew_xp+' XP · 도공 '+player.pottery_xp+' XP · 목공 '+player.woodwork_xp+' XP';
+ lastBag={...player.bag};lastName=player.name;
+ if(rememberedResident()===token&&!knownResidents().some(entry=>entry.token===token&&entry.name===player.name))keepKnownResident(token,player.name);
  $('bag').textContent=Object.entries(player.bag).filter(([,n])=>n).map(([name,n])=>name+' '+n+(player.quality[name]?.length?' (품질 '+player.quality[name].join(', ')+')':'')).join(' · ')||'가방이 비었습니다.';
  renderSurvivalHint(survival_hint);
  renderRepair(player,footwear_orders,place==='재봉 작업대',repair_after,repair_next,repair_recipes||{});
@@ -1012,6 +1051,14 @@ function render({player,offers,orders,craft_job,world,place,destinations,map,res
   if(west_woods)node.style.background='#bdd0ab';
   return node;
  }));
+ if(centeredPlace!==place){
+  const current=mapGrid.querySelector?.('[aria-current=true]'), frame=$('map-scroll');
+  if(current&&frame.clientWidth){
+   frame.scrollLeft=current.offsetLeft-(frame.clientWidth-current.offsetWidth)/2;
+   frame.scrollTop=current.offsetTop-(frame.clientHeight-current.offsetHeight)/2;
+   centeredPlace=place;
+  }
+ }
  $('survival').textContent=world.day+'일차 · '+world.weather+' · 포만감 '+player.hunger+' · 체온 '+player.warmth+(player.footwear?' · '+player.footwear+(player.footwear_quality?' (품질 '+player.footwear_quality+')':'')+' · 상태 '+(player.footwear_condition??100)+'%':'');
  const shelterPath=$('shelter-route');
  shelterPath.replaceChildren();
@@ -1019,7 +1066,8 @@ function render({player,offers,orders,craft_job,world,place,destinations,map,res
   const steps=document.createElement('p');
   steps.textContent='가까운 대피처 · '+shelter_route.join(' → ');
   if(shelter_cost){
-   steps.textContent+=' · 현재 날씨 기준 체온 −'+shelter_cost.warmth+' / 포만감 −'+shelter_cost.hunger;
+   const loss=[shelter_cost.warmth?'체온 −'+shelter_cost.warmth:'',shelter_cost.hunger?'포만감 −'+shelter_cost.hunger:''].filter(Boolean);
+   steps.textContent+=' · 현재 날씨 기준 '+(loss.join(' / ')||'소모 없음');
    if(player.warmth<=shelter_cost.warmth)steps.textContent+=' · 도착 시 체온 0 예상';
   }
   shelterPath.append(steps,button('다음 길로 이동 · '+shelter_route[0],
@@ -1535,7 +1583,14 @@ async function send(command,extra={}){
   if(craftSettlement)rememberCraft(null);
   if(settlement)rememberMarket(command,null);
   if(command==='board_post'){$('board-form').reset();syncNoticeFields();}
-  updateView(data);$('message').textContent=command==='status'?'장터 정보를 갱신했습니다.':'완료했습니다.';
+  const bagBefore=lastBag;
+  updateView(data);
+  if(command==='join'){
+   try{localStorage.setItem(rememberedKey,token);}catch{}
+   keepKnownResident(token,lastName);
+   renderRememberedResident();
+  }
+  $('message').textContent=actionFeedback(command,data,bagBefore,lastBag);
  }catch(error){
   $('message').textContent=error instanceof TypeError || error instanceof SyntaxError
    ? '게임 서버에 연결할 수 없습니다. 실행 파일로 서버를 켠 뒤 서버 창에 표시된 주소를 열어주세요.'
@@ -1545,7 +1600,27 @@ async function send(command,extra={}){
   if(refreshAfterRejection)void refreshInBackground();
  }
 }
-$('join').onsubmit=e=>{e.preventDefault();send('join',{name:$('name').value});};
+function actionFeedback(command,data,before,after){
+ if(command==='status'){
+  if(resuming){resuming=false;return lastName+' 주민으로 이어서 시작합니다.';}
+  return '장터 정보를 갱신했습니다.';
+ }
+ if(command==='join')return '첫서리 마을에 들어왔습니다. 첫 플레이 안내를 따라 숲에서 나무부터 모아 보세요.';
+ const changes=before&&after?[...new Set([...Object.keys(before),...Object.keys(after)])]
+  .map(item=>[item,(after[item]||0)-(before[item]||0)]).filter(([,amount])=>amount)
+  .map(([item,amount])=>item+' '+(amount>0?'+':'−')+Math.abs(amount)):[];
+ if(command==='move'&&data.place)return data.place+'에 도착했습니다.'+(changes.length?' 가방 · '+changes.join(', '):'');
+ return changes.length?'가방 · '+changes.join(', '):'완료했습니다.';
+}
+let resuming=false;
+$('join').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('name').value.trim();
+ const known=knownResidents().find(entry=>entry.name===name);
+ if(known){resumeResident(known.token);return;}
+ send('join',{name:$('name').value});
+};
+if(!token)renderResumeList();
 $('offer').onsubmit=e=>{e.preventDefault();send('offer',{item:$('item').value,price:$('price').value});};
 $('order-form').onsubmit=e=>{
  e.preventDefault();

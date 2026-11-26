@@ -1,0 +1,303 @@
+"""선사시대 실시간 서버.
+
+Python 3.8+ 표준 라이브러리만 쓴다 (설치할 것 없음).
+- HTTP: static/ 폴더의 화면 파일
+- WebSocket(/ws): 실시간 이동·행동·상태
+실행: python server.py [--open] [--port 8770] [--host 127.0.0.1]
+"""
+import argparse
+import asyncio
+import base64
+import hashlib
+import json
+import mimetypes
+import os
+import secrets
+import struct
+import sys
+import time
+import webbrowser
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from world import World, TICK  # noqa: E402
+from bots import spawn_bots  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent
+STATIC = ROOT / "static"
+GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+SEND_EVERY = 2          # 20틱/초 시뮬레이션, 10회/초 전송
+MAX_MSG = 16 * 1024
+
+
+class Client:
+    def __init__(self, reader, writer):
+        self.reader, self.writer = reader, writer
+        self.person = None
+        self.closed = False
+        self.need_full_graves = True
+
+    async def send(self, obj):
+        if self.closed:
+            return
+        data = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+        try:
+            self.writer.write(ws_frame(data))
+            if self.writer.transport.get_write_buffer_size() > 2_000_000:
+                raise ConnectionError("slow client")
+            await self.writer.drain()
+        except Exception:
+            self.closed = True
+
+
+def ws_frame(payload, op=1):
+    n = len(payload)
+    if n < 126:
+        head = struct.pack("!BB", 0x80 | op, n)
+    elif n < 65536:
+        head = struct.pack("!BBH", 0x80 | op, 126, n)
+    else:
+        head = struct.pack("!BBQ", 0x80 | op, 127, n)
+    return head + payload
+
+
+async def ws_recv(reader):
+    buf = b""
+    while True:
+        b1, b2 = await reader.readexactly(2)
+        op, ln = b1 & 0x0F, b2 & 0x7F
+        if ln == 126:
+            ln = struct.unpack("!H", await reader.readexactly(2))[0]
+        elif ln == 127:
+            ln = struct.unpack("!Q", await reader.readexactly(8))[0]
+        if ln > MAX_MSG:
+            raise ConnectionError("too big")
+        mask = await reader.readexactly(4) if b2 & 0x80 else b"\0\0\0\0"
+        data = bytearray(await reader.readexactly(ln))
+        for i in range(ln):
+            data[i] ^= mask[i & 3]
+        if op == 8:
+            return None
+        if op == 9:
+            return ("ping", bytes(data))
+        if op == 10:
+            continue
+        buf += data
+        if b1 & 0x80:
+            return buf.decode("utf-8", "replace")
+
+
+class Game:
+    def __init__(self):
+        self.world = World(int(os.environ.get("SEONSA_SEED", "20261126")))
+        self.clients = set()
+        self.by_token = {}
+        self.bots = spawn_bots(self.world)
+        self.tick_n = 0
+        self.started = os.environ.get("SEONSA_AUTOSTART") == "1"
+
+    def attach(self, client, msg):
+        w = self.world
+        token = str(msg.get("token") or "")[:64]
+        p = None
+        if token and token in self.by_token:
+            pid = self.by_token[token]
+            p = w.people.get(pid)
+            if p is None:  # 다음 열차로 바뀐 캐릭터
+                p = next((q for q in w.people.values() if q.token == token), None)
+        if p is None or msg.get("new"):
+            if p is not None:
+                # 같은 사람이 처음부터 다시 시작: 예전 몸은 세계에서 사라진다
+                w.people.pop(p.id, None)
+            token = token or secrets.token_hex(12)
+            p = w.create_person(msg.get("name"), msg.get("job"), token)
+            if not self.started:
+                # 첫 사람이 들어오는 순간 세계의 시계가 돈다. AI 주민 4명도 같은 열차에 탄다.
+                self.started = True
+                w.t = w.DAY_LEN_START
+                w.next_train = w.t + 3.0
+            else:
+                w.next_train = min(w.next_train, w.t + 4.0)   # 오래 기다리지 않게
+        p.connected = True
+        p.client = client
+        self.by_token[token] = p.id
+        client.person = p
+        return token, p
+
+    async def handle(self, reader, writer):
+        try:
+            head = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 10)
+        except Exception:
+            writer.close()
+            return
+        lines = head.decode("latin-1").split("\r\n")
+        try:
+            method, path, _ = lines[0].split(" ", 2)
+        except ValueError:
+            writer.close()
+            return
+        headers = {}
+        for ln in lines[1:]:
+            if ":" in ln:
+                k, v = ln.split(":", 1)
+                headers[k.strip().lower()] = v.strip()
+        if path.startswith("/ws") and headers.get("upgrade", "").lower() == "websocket":
+            await self.websocket(reader, writer, headers)
+            return
+        await self.http(writer, method, path)
+
+    async def http(self, writer, method, path):
+        path = path.split("?", 1)[0]
+        if path == "/health":
+            body = json.dumps({"ok": True, "people": len(self.world.people), "time": self.world.t}).encode()
+            ctype = "application/json"
+            code = "200 OK"
+        else:
+            rel = "index.html" if path in ("/", "") else path.lstrip("/")
+            f = (STATIC / rel).resolve()
+            if STATIC.resolve() not in f.parents and f != STATIC.resolve() or not f.is_file():
+                body, ctype, code = b"not found", "text/plain", "404 Not Found"
+            else:
+                body = f.read_bytes()
+                ctype = mimetypes.guess_type(str(f))[0] or "application/octet-stream"
+                if ctype.startswith("text/") or ctype.endswith("javascript"):
+                    ctype += "; charset=utf-8"
+                code = "200 OK"
+        writer.write(f"HTTP/1.1 {code}\r\nContent-Type: {ctype}\r\nContent-Length: {len(body)}\r\n"
+                     f"Cache-Control: no-store\r\nConnection: close\r\n\r\n".encode() + (body if method != "HEAD" else b""))
+        try:
+            await writer.drain()
+        finally:
+            writer.close()
+
+    async def websocket(self, reader, writer, headers):
+        key = headers.get("sec-websocket-key", "")
+        accept = base64.b64encode(hashlib.sha1((key + GUID).encode()).digest()).decode()
+        writer.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                      f"Sec-WebSocket-Accept: {accept}\r\n\r\n").encode())
+        await writer.drain()
+        c = Client(reader, writer)
+        self.clients.add(c)
+        try:
+            while not c.closed:
+                raw = await ws_recv(reader)
+                if raw is None:
+                    break
+                if isinstance(raw, tuple):
+                    writer.write(ws_frame(raw[1], 10))
+                    continue
+                try:
+                    msg = json.loads(raw)
+                except ValueError:
+                    continue
+                if not isinstance(msg, dict):
+                    continue
+                if msg.get("t") == "join":
+                    token, p = self.attach(c, msg)
+                    await c.send({"t": "token", "token": token})
+                    await c.send(self.world.welcome(p))
+                    c.need_full_graves = True
+                    continue
+                if c.person is not None:
+                    p = self._current(c)
+                    if p and msg.get("t") == "respawn":
+                        p.next_job = msg.get("job") if msg.get("job") else p.job
+                        p.next_name = msg.get("name")
+                    if p:
+                        self.world.command(p, msg)
+        except (asyncio.IncompleteReadError, ConnectionError, OSError):
+            pass
+        finally:
+            c.closed = True
+            self.clients.discard(c)
+            p = self._current(c) if c.person else None
+            if p:
+                p.connected = False
+                p.mx = p.my = 0
+            try:
+                writer.close()
+            except Exception:
+                pass
+
+    def _current(self, c):
+        """다음 열차로 캐릭터가 바뀌어도 같은 접속을 따라간다."""
+        p = c.person
+        w = self.world
+        if p.id in w.people:
+            return p
+        nid = getattr(p, "replaced_by", None)
+        while nid is not None and nid not in w.people:
+            nid = None
+        if nid:
+            c.person = w.people[nid]
+            c.need_full_graves = True
+            return c.person
+        return None
+
+    async def loop(self):
+        w = self.world
+        nxt = time.perf_counter()
+        scale = float(os.environ.get("SEONSA_SPEED", "1"))
+        while True:
+            nxt += TICK / scale
+            if self.started:
+                for b in self.bots:
+                    b.think()
+                w.step(TICK)
+            self.tick_n += 1
+            if self.tick_n % SEND_EVERY == 0:
+                await self.broadcast()
+            delay = nxt - time.perf_counter()
+            if delay < -1:
+                nxt = time.perf_counter()
+            await asyncio.sleep(max(0.0, delay))
+
+    async def broadcast(self):
+        w = self.world
+        res_diff = [[rid, w.res[rid].amt] for rid in w.res_changed] if w.res_changed else None
+        w.res_changed.clear()
+        graves = w.graves_list() if w.graves_changed else None
+        w.graves_changed = False
+        events = w.events
+        w.events = []
+        sends = []
+        for c in list(self.clients):
+            if c.person is None:
+                continue
+            p = self._current(c)
+            g = graves
+            if c.need_full_graves:
+                g = w.graves_list()
+                c.need_full_graves = False
+            snap = w.snapshot(p, res_diff, g)
+            if events:
+                snap["ev"] = events + snap.get("ev", [])
+            sends.append(c.send(snap))
+        for p in w.people.values():
+            p.out = []
+        if sends:
+            await asyncio.gather(*sends)
+
+
+async def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default=os.environ.get("SEONSA_HOST", "127.0.0.1"))
+    ap.add_argument("--port", type=int, default=int(os.environ.get("SEONSA_PORT", "8770")))
+    ap.add_argument("--open", action="store_true")
+    a = ap.parse_args()
+    game = Game()
+    server = await asyncio.start_server(game.handle, a.host, a.port)
+    url = f"http://{'127.0.0.1' if a.host in ('0.0.0.0', '') else a.host}:{a.port}"
+    print(f"선사시대 서버가 열렸습니다: {url}")
+    print("이 창을 닫으면 게임이 꺼집니다.")
+    if a.open:
+        webbrowser.open(url)
+    async with server:
+        await asyncio.gather(server.serve_forever(), game.loop())
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass

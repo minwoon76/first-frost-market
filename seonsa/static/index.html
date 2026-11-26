@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>선사시대 · 첫날 밤</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- 시작 화면 -->
+<section id="title" class="screen show">
+  <div class="title-box">
+    <p class="kicker">체험판 1단계 · 첫날 밤</p>
+    <h1>선사시대</h1>
+    <p class="sub">출근길 2호선. 눈을 떠 보니 재료밖에 없는 땅이었다.</p>
+    <button id="btnStart" class="big">출근하기</button>
+    <button id="btnContinue" class="ghost hidden">이어서 하기</button>
+    <p class="fine">헤드폰을 쓰면 더 무섭습니다.</p>
+  </div>
+</section>
+
+<!-- 사고 장면 -->
+<section id="intro" class="screen">
+  <div id="introText" class="intro-text"></div>
+  <p class="skip">눌러서 넘기기</p>
+</section>
+
+<!-- 누구였나 -->
+<section id="setup" class="screen">
+  <div class="setup-box">
+    <h2>당신은 누구였나요?</h2>
+    <label class="name-row">이름 <input id="nameInput" maxlength="8" autocomplete="off"></label>
+    <p class="hint">여기서는 아무도 당신 이름을 모릅니다. 인사해야 알게 됩니다.</p>
+    <div id="jobs" class="jobs"></div>
+    <button id="btnBoard" class="big">열차에 타기</button>
+  </div>
+</section>
+
+<!-- 열차 기다림 / 검은 화면 -->
+<section id="black" class="screen">
+  <div id="blackText" class="intro-text"></div>
+</section>
+
+<!-- 죽음 -->
+<section id="death" class="screen">
+  <div class="setup-box death-box">
+    <p class="kicker">숨이 멎었다</p>
+    <h2 id="deathName"></h2>
+    <p id="deathInfo" class="death-info"></p>
+    <p class="hint">무덤과 짐은 그 자리에 남습니다. 누군가 가져갈 수도 있습니다.<br>다음 열차가 오면 새 사람으로 다시 시작합니다.</p>
+    <label class="name-row">새 이름 <input id="nameInput2" maxlength="8" autocomplete="off"></label>
+    <div id="jobs2" class="jobs small"></div>
+    <button id="btnRespawn" class="big">다음 열차 타기</button>
+    <p id="trainWait" class="fine"></p>
+  </div>
+</section>
+
+<!-- 게임 HUD -->
+<div id="hud" class="hidden">
+  <div id="clock" class="panel"></div>
+  <div id="goal" class="goal"></div>
+  <div id="body" class="panel body"></div>
+  <div id="toast"></div>
+  <div id="log"></div>
+  <div id="context" class="context"></div>
+  <div id="inv" class="inv"></div>
+  <div id="itemMenu" class="item-menu hidden"></div>
+  <div class="top-buttons">
+    <button id="btnCraft" title="만들기 (C)">만들기 <kbd>C</kbd></button>
+    <button id="btnMemory" title="기억 (M)">기억 <kbd>M</kbd></button>
+    <button id="btnChat" title="말하기 (Enter)">말하기 <kbd>↵</kbd></button>
+    <button id="btnHelp" title="도움말 (H)">?</button>
+  </div>
+  <div id="craft" class="drawer hidden"></div>
+  <div id="memory" class="drawer hidden"></div>
+  <div id="help" class="drawer hidden"></div>
+  <form id="chatForm" class="chat hidden"><input id="chatInput" maxlength="120" placeholder="근처 사람에게 말하기 (Enter)" autocomplete="off"></form>
+  <div id="banner" class="banner hidden"></div>
+  <div id="joy" class="joy"><div id="joyKnob"></div></div>
+  <div class="mobile-buttons">
+    <button id="mRun">달리기</button>
+    <button id="mAct">E</button>
+  </div>
+  <div id="downed" class="downed hidden"></div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

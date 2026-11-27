@@ -1,28 +1,83 @@
 "use strict";
 // ── 물건과 식물 (카툰, 서 있는 3/4 시점, 발밑 기준) ─────────
 
-// 나무: 미리 그려 둔 4가지 모양을 크기만 바꿔 쓴다
+// 나무: 미리 그려 둔 4가지 모양을 크기만 바꿔 쓴다 (0~2 활엽수, 3 소나무)
+// 손그림 느낌: 뿌리가 퍼진 줄기와 나무껍질 결, 잎 덩어리마다 비늘 같은 잎 붓질, 아래쪽 그늘 빗금
 function treeSprite(v) {
   const R = 1.55 + v * 0.22;
-  return cachedSprite("tree" + v, R * 2 + 1, R * 2 + 4.2, R + 0.5, R * 2 + 3.6, (g, u) => {
-    const lw = lineW(u);
+  return cachedSprite("tree" + v, R * 2 + 1.4, R * 2 + 4.6, R + 0.7, R * 2 + 3.9, (g, u) => {
+    const lw = lineW(u), rnd = (i, k) => hash(i * 31 + v * 7, k);
     groundShadow(g, u * 0.2, 0, u * R * 0.9, u * R * 0.36);
-    inked(g, THEME.trunk, lw, (c) => { c.moveTo(-u * 0.28, 0); c.lineTo(-u * 0.2, -u * 2.4); c.lineTo(u * 0.2, -u * 2.4); c.lineTo(u * 0.3, 0); c.quadraticCurveTo(0, u * 0.12, -u * 0.28, 0); });
-    g.strokeStyle = shade(THEME.trunk, -0.3); g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(u * 0.05, -u * 0.3); g.lineTo(u * 0.08, -u * 1.4); g.stroke();
+    // 줄기와 뿌리
+    const trunkTop = v === 3 ? -u * 3.6 : -u * 2.4;
+    inked(g, THEME.trunk, lw, (c) => {
+      c.moveTo(-u * 0.5, u * 0.02); c.quadraticCurveTo(-u * 0.26, -u * 0.1, -u * 0.22, -u * 0.6);
+      c.lineTo(-u * 0.17, trunkTop); c.lineTo(u * 0.17, trunkTop); c.lineTo(u * 0.24, -u * 0.6);
+      c.quadraticCurveTo(u * 0.28, -u * 0.1, u * 0.55, u * 0.04); c.quadraticCurveTo(u * 0.15, u * 0.0, u * 0.05, u * 0.1);
+      c.quadraticCurveTo(-u * 0.1, u * 0.0, -u * 0.5, u * 0.02);
+    });
+    g.strokeStyle = shade(THEME.trunk, -0.35); g.lineWidth = lw * 0.55; g.lineCap = "round";
+    g.beginPath();
+    for (let i = 0; i < 4; i++) { const x0 = (-0.1 + i * 0.07) * u; g.moveTo(x0, -u * (0.25 + rnd(i, 1) * 0.3)); g.quadraticCurveTo(x0 + u * 0.05, trunkTop * 0.55, x0 - u * 0.02, trunkTop * (0.75 + rnd(i, 2) * 0.2)); }
+    g.stroke();
+    g.fillStyle = shade(THEME.trunk, -0.4); g.beginPath(); g.ellipse(u * 0.04, trunkTop * 0.45, u * 0.06, u * 0.1, 0, 0, TAU); g.fill(); // 옹이
+    if (v === 3) { pineCrown(g, u, lw, R, trunkTop); return; }
     const cy = -u * (2.4 + R * 0.75);
-    const lobes = [[0, 0, 1], [-0.55, 0.25, 0.72], [0.55, 0.25, 0.72], [-0.3, -0.45, 0.68], [0.32, -0.42, 0.66]];
-    const L = THEME.leaf[v % 3];
-    // 외곽선 먼저 (모든 잎 덩어리를 한 번에 감싼다)
-    g.beginPath(); for (const [lx, ly, r] of lobes) { g.moveTo(lx * u * R + r * u * R * 0.72, cy + ly * u * R); g.arc(lx * u * R, cy + ly * u * R, r * u * R * 0.72, 0, TAU); }
-    g.strokeStyle = THEME.ink; g.lineWidth = lw * 2; g.stroke();
-    g.fillStyle = shade(L, -0.2); g.fill();
-    // 위쪽 밝은 면
-    g.fillStyle = L;
-    g.beginPath(); for (const [lx, ly, r] of lobes) { g.moveTo(lx * u * R + r * u * R * 0.6, cy + ly * u * R - u * 0.15); g.arc(lx * u * R, cy + ly * u * R - u * 0.15, r * u * R * 0.6, 0, TAU); } g.fill();
-    g.fillStyle = THEME.leafLight; g.globalAlpha = 0.75;
-    for (const [lx, ly, r] of lobes.slice(0, 4)) { g.beginPath(); g.ellipse(lx * u * R - r * u * R * 0.2, cy + ly * u * R - r * u * R * 0.35, r * u * R * 0.28, r * u * R * 0.16, -0.5, 0, TAU); g.fill(); }
+    // 잎 덩어리: 나무마다 조금씩 다른 모양
+    const lobes = [[0, 0, 1]];
+    const n = 6 + v;
+    for (let i = 0; i < n; i++) { const a = -Math.PI * 0.05 + (i / n) * TAU, d = 0.5 + rnd(i, 3) * 0.12; lobes.push([Math.cos(a) * d, Math.sin(a) * d * 0.72, 0.5 + rnd(i, 4) * 0.22]); }
+    const L = THEME.leaf[v % 3], LD = shade(L, -0.28);
+    const crown = (c, k = 0.72, dy = 0) => { for (const [lx, ly, r] of lobes) { c.moveTo(lx * u * R + r * u * R * k, cy + ly * u * R + dy); c.arc(lx * u * R, cy + ly * u * R + dy, r * u * R * k, 0, TAU); } };
+    // 안쪽 가지 (잎 사이로 보이는)
+    g.beginPath(); crown(g); g.strokeStyle = THEME.ink; g.lineWidth = lw * 2; g.stroke();
+    g.fillStyle = LD; g.fill();
+    g.save(); g.beginPath(); crown(g); g.clip();
+    g.strokeStyle = shade(THEME.trunk, -0.2); g.lineWidth = lw * 1.1;
+    g.beginPath(); g.moveTo(0, trunkTop); g.quadraticCurveTo(-u * 0.2, cy + u * R * 0.3, -u * R * 0.45, cy + u * R * 0.05); g.moveTo(0, trunkTop); g.quadraticCurveTo(u * 0.25, cy + u * R * 0.35, u * R * 0.5, cy + u * R * 0.12); g.stroke();
+    // 밝은 위쪽 덩어리
+    g.fillStyle = L; g.beginPath(); crown(g, 0.6, -u * 0.18); g.fill();
+    // 잎 붓질: 작은 반달 비늘을 덩어리 위에 촘촘히
+    const leafN = Math.round(70 + R * 20);
+    for (let i = 0; i < leafN; i++) {
+      const [lx, ly, r] = lobes[i % lobes.length];
+      const a = rnd(i, 5) * TAU, d = Math.sqrt(rnd(i, 6)) * r * R * 0.62;
+      const x = lx * u * R + Math.cos(a) * d * u, y = cy + ly * u * R + Math.sin(a) * d * u * 0.85;
+      const up = y < cy + ly * u * R - u * 0.1;
+      g.strokeStyle = up ? shade(L, 0.28) : shade(L, -0.42); g.globalAlpha = up ? 0.85 : 0.6;
+      g.lineWidth = Math.max(1, u * 0.055);
+      const s = u * (0.13 + rnd(i, 7) * 0.08);
+      g.beginPath(); g.arc(x, y, s, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+    }
     g.globalAlpha = 1;
+    // 아래쪽 그늘 빗금
+    g.strokeStyle = "rgba(20,32,12,0.35)"; g.lineWidth = Math.max(1, u * 0.04);
+    g.beginPath();
+    for (let i = 0; i < 26; i++) { const x = (-R + (i / 25) * R * 2) * u, y = cy + u * R * (0.25 + rnd(i, 8) * 0.25); g.moveTo(x, y + u * 0.3); g.lineTo(x + u * 0.28, y - u * 0.05); }
+    g.stroke();
+    g.restore();
+    // 반짝이는 잎 끝 몇 개
+    g.fillStyle = THEME.leafLight;
+    for (let i = 0; i < 5; i++) { const [lx, ly, r] = lobes[1 + i % (lobes.length - 1)]; g.beginPath(); g.ellipse(lx * u * R - r * u * R * 0.15, cy + ly * u * R - r * u * R * 0.42, u * 0.16, u * 0.08, -0.5, 0, TAU); g.fill(); }
   });
+}
+// 소나무: 층층이 쌓인 바늘잎 삼각형
+function pineCrown(g, u, lw, R, trunkTop) {
+  const tiers = 4, base = trunkTop + u * 0.9, top = trunkTop - u * R * 1.9;
+  for (let t = 0; t < tiers; t++) {
+    const k = t / tiers, y0 = lerp(base, top + u * 0.6, k), w = u * R * (1.0 - k * 0.62), hgt = u * R * 0.95;
+    const L = THEME.leaf[0], LD = shade(L, -0.3);
+    const path = (c) => {
+      c.moveTo(-w, y0); for (let i = 1; i <= 6; i++) c.lineTo(-w + (2 * w * i) / 6, y0 + (i % 2 ? u * 0.18 : 0));
+      c.lineTo(0, y0 - hgt); c.closePath();
+    };
+    inked(g, LD, lw, path);
+    g.save(); g.beginPath(); path(g); g.clip();
+    g.fillStyle = L; g.beginPath(); g.moveTo(0, y0 - hgt); g.lineTo(-w * 0.9, y0); g.lineTo(-w * 0.1, y0); g.closePath(); g.fill();
+    g.strokeStyle = shade(L, 0.25); g.lineWidth = Math.max(1, u * 0.05); g.globalAlpha = 0.8;
+    g.beginPath(); for (let i = 0; i < 14; i++) { const x = -w + (i / 13) * w * 2, y = y0 - hgt * 0.2 - hash(i, t) * hgt * 0.5; g.moveTo(x, y); g.lineTo(x + (x < 0 ? -1 : 1) * u * 0.18, y + u * 0.2); } g.stroke();
+    g.globalAlpha = 1; g.restore();
+  }
 }
 function drawTree(r, x, y, sc, behind) {
   if (!onScreen(x, y, 120)) return;

@@ -295,34 +295,53 @@ function knowsRecipe(name) {
   if (r.after) return (me.knows || []).includes(r.after) || !!me.inv[r.after];
   return true;
 }
+// 만들기 창: 글씨 대신 그림 카드. 카드 = 만들 것 그림 + 이름 + 재료 그림과 개수.
+// 만들 수 있으면 카드가 밝고, 누르면 바로 만든다. 못 만들면 눌렀을 때 무엇이 모자란지 알려 준다.
+function craftWhy(name, blocked) {
+  const r = recipes[name], me = S.me;
+  if (blocked) return `가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? `. ${r.upgrade_from} 곁에서 고쳐 짓자` : ""}`;
+  const miss = Object.entries(recipeNeed(name)).map(([it, n]) => { let h = me.inv[it] || 0; if (it === "끈") h += me.inv["넥타이"] || 0; return h < n ? `${it} ${n - h}` : null; }).filter(Boolean);
+  const tools = (r.tools || []).filter((t) => !me.inv[t]).map((t) => `도구 ${t}`);
+  return "모자람: " + miss.concat(tools).join(", ");
+}
 function renderCraft() {
   const me = S.me; if (!me) return;
-  let html = `<h3>만들기</h3><p class="hint" style="margin:0 0 6px">현대의 기억을 더듬는다. 재료가 있으면 만들 수 있다.</p>`;
+  let html = `<h3>${iconImg("__craft", "hic")} 만들기</h3>`;
   const mem = S.memories.filter((n) => !(me.mastered || []).includes(n));
-  if (mem.length) html += `<div class="memchip"><b>기억 조각</b> · ${esc(me.job)} 시절 떠오르는 것: ${mem.map((n) => `<b>${n}</b>`).join(", ")}<br><small>처음 만들 땐 자주 실패한다. 할수록 손에 익는다.</small></div>`;
-  // 지금 만들 수 있는 것을 위로
-  const order = Object.entries(recipes).map((e, i) => [e, i]).sort((a, b) => (canCraft(b[0][0]) - canCraft(a[0][0])) || a[1] - b[1]).map((x) => x[0]);
-  for (const [name, r] of order) {
-    if (r.job && me.job !== r.job) continue;
-    if (!knowsRecipe(name)) continue;
+  if (mem.length) html += `<div class="memchip" title="${esc(me.job)} 시절 기억. 처음 만들 땐 자주 실패한다. 할수록 손에 익는다.">${iconImg("__bulb", "hic")}${mem.map((n) => iconImg(n, "mic")).join("")}</div>`;
+  const cards = [];
+  Object.entries(recipes).forEach(([name, r], i) => {
+    if (r.job && me.job !== r.job) return;
+    if (!knowsRecipe(name)) return;
     const up = upgradeTarget(name);
-    const need = Object.entries(recipeNeed(name)).map(([it, n]) => {
-      let have = me.inv[it] || 0; if (it === "끈") have += me.inv["넥타이"] || 0;
-      return `<span class="${have >= n ? "" : "miss"}">${it} ${have}/${n}</span>`;
-    }).join(" · ");
-    // 지을 자리가 막혔으면 미리 알린다 (서버 check_place 와 같은 규칙)
     const blocked = r.place && r.place !== "fire" && r.place !== "fence" && !up && S.pos && S.structs.some((st) => dist(st[2], st[3], S.pos.x, S.pos.y) < 4);
     const ok = canCraft(name) && !blocked;
-    const tools = (r.tools || []).map((t) => `<span class="${me.inv[t] ? "" : "miss"}">도구 ${t}</span>`).join(" · ");
-    const tags = [blocked ? `<span class="miss">가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? ` (${r.upgrade_from} 곁에서 고쳐 짓기)` : ""}</span>` : "", r.fire ? "불 곁에서" : "", up ? `${r.upgrade_from}을(를) 고쳐 짓기` : r.place ? "그 자리에 짓기" : "", r.home ? `집 ${r.home.tier}단계` : "", r.invent && !(me.mastered || []).includes(name) ? "시제품 (실패할 수 있음)" : "", r.yield > 1 ? `${r.yield}개` : ""].filter(Boolean).join(" · ");
-    const flagInput = name === "마을 깃발" ? `<input id="flagName" maxlength="12" placeholder="마을 이름" style="grid-column:1/-1;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,0.06);color:var(--ink)">` : "";
-    html += `<div class="recipe${ok ? " can" : ""}"><div class="rtext">${iconImg(name, "ric")}<b>${name}</b>${tags ? ` <small class="tags">${tags}</small>` : ""}<div class="need">${need}${tools ? " · " + tools : ""}</div></div>
-      <button data-r="${name}" ${ok ? "" : "disabled"}>만들기</button><p class="hint">"${esc(r.hint)}"</p>${flagInput}</div>`;
-  }
+    const need = Object.entries(recipeNeed(name)).map(([it, n]) => {
+      let have = me.inv[it] || 0; if (it === "끈") have += me.inv["넥타이"] || 0;
+      return `<span class="ing${have >= n ? "" : " miss"}">${iconImg(it, "iic")}<i>${n}</i></span>`;
+    }).join("") + (r.tools || []).map((t) => `<span class="ing tool${me.inv[t] ? "" : " miss"}">${iconImg(t, "iic")}</span>`).join("");
+    const badges = [r.fire ? iconImg("__fire", "bdg") : "", r.invent && !(me.mastered || []).includes(name) ? iconImg("__bulb", "bdg") : "",
+      up ? `<span class="up">▲</span>` : "", r.home ? `<span class="tier">${"●".repeat(r.home.tier)}</span>` : "", r.yield > 1 ? `<span class="yl">×${r.yield}</span>` : ""].join("");
+    const title = `${name}${up ? ` (${r.upgrade_from} 고쳐 짓기)` : ""} · "${r.hint}"${ok ? "" : " · " + craftWhy(name, blocked)}`;
+    const flag = name === "마을 깃발" && ok ? `<input id="flagName" maxlength="12" placeholder="마을 이름">` : "";
+    cards.push([ok ? 0 : 1, i, `<button class="rcard${ok ? " can" : ""}${blocked ? " blocked" : ""}" data-r="${name}" data-ok="${ok ? 1 : 0}" title="${esc(title)}">
+      <span class="badges">${badges}</span>${iconImg(name, "ric")}<b>${name}</b><span class="ings">${need}</span></button>${flag}`]);
+  });
+  cards.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  html += `<p class="rwhy" id="craftWhy"></p><div class="rgrid">${cards.map((c) => c[2]).join("")}</div>`;
   const key = html;
   if ($("craft").dataset.key !== key && document.activeElement !== $("flagName")) {
-    $("craft").innerHTML = html; $("craft").dataset.key = key;
-    for (const b of $("craft").querySelectorAll("button[data-r]")) b.onclick = () => send({ t: "craft", r: b.dataset.r, name: $("flagName") ? $("flagName").value.trim() : "" });
+    const why = $("craftWhy") ? $("craftWhy").innerHTML : "";
+    $("craft").innerHTML = html; $("craft").dataset.key = key; $("craftWhy").innerHTML = why;
+    for (const b of $("craft").querySelectorAll("button[data-r]")) b.onclick = () => {
+      const name = b.dataset.r, r = recipes[name];
+      if (b.dataset.ok !== "1") {
+        $("craftWhy").innerHTML = `${iconImg(name, "hic")} <b>${esc(name)}</b> · ${esc(craftWhy(name, b.classList.contains("blocked")))}<br><small>"${esc(r.hint)}"</small>`;
+        Snd.play && Snd.play("pick", 0.2); return;
+      }
+      $("craftWhy").innerHTML = `<small>"${esc(r.hint)}"</small>`;
+      send({ t: "craft", r: name, name: $("flagName") ? $("flagName").value.trim() : "" });
+    };
   }
 }
 function renderMemory() {

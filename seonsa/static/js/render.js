@@ -18,7 +18,7 @@ let ambT = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   requestAnimationFrame(frame);
-  if (!S.grid || !S.pos) { drawTitleScene(now, dt); return; }
+  if (!S.grid || !S.pos) { if ($("intro").classList.contains("show")) drawIntroScene(now, dt); else drawTitleScene(now, dt); return; }
   if (S.playing) { sendInput(now); predict(dt); renderContext(); }
   draw(now, dt);
   // 바탕 소리

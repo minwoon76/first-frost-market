@@ -63,6 +63,12 @@ kbd { font: 12px var(--font-ui); color: var(--ink); background: var(--dim); bord
 .fine { color: var(--dim); font-size: 14px; margin-top: 18px; text-shadow: 0 1px 4px #000; }
 
 #intro, #black { background: #000; cursor: pointer; flex-direction: column; }
+#intro { background: transparent; justify-content: flex-end; padding-bottom: 7vh; }
+#intro .intro-text { min-height: 0; background: rgba(20,12,6,0.72); border: var(--edge) solid var(--ink); border-radius: 18px; padding: 10px 22px; box-shadow: var(--drop); line-height: 1.6; }
+#intro .intro-text span { display: none; }
+#intro .intro-text span.on { display: block; }
+#intro .intro-text span.on:has(+ span.on) { display: none; }
+#intro .skip { color: var(--dim); }
 .intro-text { max-width: 560px; font-size: clamp(19px, 4.6vw, 25px); line-height: 1.9; text-align: center; white-space: pre-line; min-height: 8em; }
 .intro-text span { opacity: 0; transition: opacity 1.2s; display: block; }
 .intro-text span.on { opacity: 1; }

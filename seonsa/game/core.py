@@ -41,10 +41,10 @@ class WorldCore:
         self.used_names = set()
         self._regrow_acc = 0.0
         self.flood = 0.0
-        self.content_changed = False
+        self.on_life_end = None   # 서버가 운영 지표용으로 넣는 함수 (사람, 사인)
         self._gen_resources()
         self._init_systems()
-        cfg.CONFIG.listen(self._on_config_changed)
+        cfg.listen(self._on_config_changed)
 
     # 모든 시스템 모듈의 명령 표를 하나로 모은다
     @classmethod
@@ -72,7 +72,6 @@ class WorldCore:
                     self.res_changed.add(r.id)
                 elif r.amt < r.max and r.regrow_at is None:
                     r.regrow_at = self.t + spec["regrow"]
-        self.content_changed = True
 
     def nid(self):
         self.next_id += 1

@@ -32,6 +32,13 @@ ANIMALS = {}      # 동물
 RESOURCES = {}    # 채집 자원
 WORLD = {}        # 이름 목록 등
 SUBSTITUTES = {}  # 재료 -> 대신 쓸 수 있는 물건 목록 (끈 -> [넥타이])
+LISTENERS = []    # 값이 바뀌면 부를 메서드 (약한 참조: 세계가 사라지면 저절로 빠진다)
+
+
+def listen(method):
+    LISTENERS.append(weakref.WeakMethod(method))
+
+
 _LIVE = {"items": ITEMS, "recipes": RECIPES, "jobs": JOBS, "animals": ANIMALS, "resources": RESOURCES, "world": WORLD}
 
 
@@ -72,7 +79,6 @@ class Config:
         self.overrides = {"balance": {}, "tables": {}}
         self.history = []
         self.version = 0
-        self.listeners = []          # 값이 바뀌면 부를 함수 (세계가 등록)
         if self.overrides_path and self.overrides_path.exists():
             try:
                 self.overrides = self._clean(_read(self.overrides_path))
@@ -128,19 +134,15 @@ class Config:
         for name, it in ITEMS.items():
             if it.get("counts_as"):
                 SUBSTITUTES.setdefault(it["counts_as"], []).append(name)
-        for ref in list(self.listeners):
+        for ref in list(LISTENERS):
             fn = ref()
             if fn is None:
-                self.listeners.remove(ref)
+                LISTENERS.remove(ref)
                 continue
             try:
                 fn()
             except Exception as e:
                 print("밸런스 적용 중 오류:", type(e).__name__, e)
-
-    def listen(self, method):
-        """값이 바뀌면 부를 메서드를 등록한다 (세계가 사라지면 저절로 빠진다)."""
-        self.listeners.append(weakref.WeakMethod(method))
 
     # ── 검증 ──
     def validate(self, overrides):

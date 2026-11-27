@@ -15,6 +15,8 @@ def main(url):
     u = urlparse(url)
     page = urllib.request.urlopen(url + "/", timeout=20).read().decode("utf-8")
     assert "선사시대" in page, "첫 화면이 안 나온다"
+    admin = urllib.request.urlopen(url + "/admin/", timeout=20).read().decode("utf-8")
+    assert "운영실" in admin, "관리자 화면이 안 나온다"
     health = json.loads(urllib.request.urlopen(url + "/health", timeout=20).read())
     print("health:", health)
     port = u.port or (443 if u.scheme == "https" else 80)

@@ -214,6 +214,8 @@ class SurvivalSystem:
         self.graves_changed = True
         lived = g.lived
         self.record_life(p, cause)
+        if self.on_life_end and not p.bot:
+            self.on_life_end(p, cause)
         p.out.append({"k": "dead", "m": cause, "lived": lived, "name": p.name, "job": p.job, "nights": p.nights})
         self.broadcast(f"{p.name}({p.job})이(가) 숨을 거뒀다. 사인: {cause}.", "death", who=p.id)
         if p.bot:

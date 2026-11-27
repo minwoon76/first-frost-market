@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>선사시대 운영실</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="card login-card">
+    <div class="brand"><span class="ember"></span>선사시대 운영실</div>
+    <p class="muted">밸런스 조정, 변경 이력, 운영 도구</p>
+    <label>비밀번호<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" type="submit">들어가기</button>
+    <p id="loginErr" class="err"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><span class="ember"></span>선사시대 운영실</div>
+    <div class="top-right">
+      <span id="verBadge" class="badge" title="지금 적용된 밸런스 버전">v0</span>
+      <span id="liveDot" class="dot" title="서버 상태"></span>
+      <button id="logout" class="btn ghost small">나가기</button>
+    </div>
+  </header>
+  <div id="pwWarn" class="banner warn" hidden>처음 비밀번호를 쓰고 있습니다. <a href="#settings">설정</a>에서 바꿔 주세요.</div>
+  <div id="restartWarn" class="banner warn" hidden></div>
+  <nav class="tabs" id="tabs">
+    <a href="#status" data-tab="status">현황</a>
+    <a href="#balance" data-tab="balance">밸런스</a>
+    <a href="#tables" data-tab="tables">데이터 표</a>
+    <a href="#history" data-tab="history">변경 이력</a>
+    <a href="#backup" data-tab="backup">백업</a>
+    <a href="#settings" data-tab="settings">설정</a>
+  </nav>
+
+  <main>
+    <section id="tab-status" class="tab">
+      <div class="grid stats" id="stats"></div>
+      <div class="cols">
+        <div class="card">
+          <h2>운영 도구</h2>
+          <form id="announceForm" class="row">
+            <input id="announceText" maxlength="200" placeholder="모든 접속자에게 보낼 공지">
+            <button class="btn primary">공지 보내기</button>
+          </form>
+          <div class="row wrap">
+            <span class="muted">날씨 바꾸기</span>
+            <button class="btn small" data-weather="clear">맑음</button>
+            <button class="btn small" data-weather="cloudy">흐림</button>
+            <button class="btn small" data-weather="rain">비</button>
+            <button class="btn small warnbtn" data-weather="storm">폭우·홍수</button>
+          </div>
+          <div class="row wrap">
+            <button id="saveNow" class="btn">지금 세계 저장</button>
+            <button id="restart" class="btn warnbtn">저장하고 서버 다시 켜기</button>
+          </div>
+          <p class="muted small">다시 켜면 접속한 사람은 몇 초 끊겼다가 자동으로 이어집니다. "재시작 필요" 값은 이때 적용됩니다.</p>
+        </div>
+        <div class="card">
+          <h2>이 땅의 기록</h2>
+          <div id="legend"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>운영 지표 <span class="muted small">실제 사람만, 한국 시간 기준</span></h2>
+        <div class="grid stats" id="metrics"></div>
+        <div class="table-wrap"><table id="daily"></table></div>
+      </div>
+      <div class="card">
+        <h2>사람들 <span class="muted small" id="peopleCount"></span></h2>
+        <div class="table-wrap"><table id="people"></table></div>
+      </div>
+    </section>
+
+    <section id="tab-balance" class="tab" hidden>
+      <div class="toolbar">
+        <input id="balSearch" type="search" placeholder="찾기 (예: 호랑이, 불, 배고픔)">
+        <label class="check"><input type="checkbox" id="balChanged"> 기본값과 다른 것만</label>
+      </div>
+      <div id="balGroups"></div>
+    </section>
+
+    <section id="tab-tables" class="tab" hidden>
+      <div class="subtabs" id="tableTabs"></div>
+      <div class="split">
+        <div class="list card" id="entryList"></div>
+        <div class="card editor" id="entryEditor"><p class="muted">왼쪽에서 항목을 고르세요.</p></div>
+      </div>
+    </section>
+
+    <section id="tab-history" class="tab" hidden>
+      <div class="card">
+        <h2>변경 이력</h2>
+        <p class="muted">바꿀 때마다 버전이 하나씩 올라갑니다. 어느 버전으로든 되돌릴 수 있고, 되돌린 것도 이력에 남습니다.</p>
+        <div class="row"><button class="btn" id="rollbackZero">처음(기본값) 상태로 되돌리기</button></div>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <section id="tab-backup" class="tab" hidden>
+      <div class="cols">
+        <div class="card">
+          <h2>내보내기</h2>
+          <p class="muted">지금 적용된 모든 값을 파일로 받습니다. 개발팀에 주면 다음 버전의 기본값으로 넣을 수 있습니다.</p>
+          <button class="btn primary" id="exportBtn">파일로 받기</button>
+        </div>
+        <div class="card">
+          <h2>가져오기</h2>
+          <p class="muted">내보낸 파일을 올리면 그 상태로 바뀝니다 (새 버전으로 기록됨).</p>
+          <input type="file" id="importFile" accept=".json,application/json">
+        </div>
+        <div class="card">
+          <h2>모두 기본값으로</h2>
+          <p class="muted">운영 중 바꾼 값을 모두 지우고 저장소의 기본 테이블로 돌아갑니다.</p>
+          <button class="btn warnbtn" id="resetAll">모두 기본값으로</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab" hidden>
+      <div class="card narrow">
+        <h2>비밀번호 바꾸기</h2>
+        <form id="pwForm" class="stack">
+          <label>지금 비밀번호<input type="password" id="pwOld" autocomplete="current-password" required></label>
+          <label>새 비밀번호 (10자 이상)<input type="password" id="pwNew" minlength="10" autocomplete="new-password" required></label>
+          <button class="btn primary">바꾸기</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div id="pending" class="pending" hidden>
+    <div class="pending-inner">
+      <details id="pendingDetails"><summary id="pendingSummary"></summary><ul id="pendingList"></ul></details>
+      <input id="memo" maxlength="200" placeholder="왜 바꾸나요? (이력에 남습니다)">
+      <button class="btn ghost" id="discard">취소</button>
+      <button class="btn primary" id="apply">게임에 적용</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="card modal-card">
+    <p id="modalText"></p>
+    <div class="row end"><button class="btn ghost" id="modalNo">아니요</button><button class="btn primary" id="modalYes">네</button></div>
+  </div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="admin.js"></script>
+</body>
+</html>

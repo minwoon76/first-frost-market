@@ -20,10 +20,11 @@ from .systems.persistence import PersistenceSystem
 from .systems.view import ViewSystem
 from .systems.sleep import SleepSystem
 from .systems.market import MarketSystem
+from .systems.mood import MoodSystem
 
 
 class World(SurvivalSystem, SleepSystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, VillageSystem, MarketSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, VillageSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
     SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals")
@@ -33,6 +34,7 @@ class World(SurvivalSystem, SleepSystem, GatheringSystem, CraftingSystem, ItemSy
         "_step_train",          # 다음 열차
         "_step_people",         # 이동, 행동 마무리, 배고픔·체온·체력
         "_step_sleep",          # 잠: 회복과 꿈
+        "_step_mood",           # 기분 (웃음이 잦아든다)
         "_step_fires",          # 땔감 소모
         "_step_tigers",         # 호랑이
         "_step_animals",        # 동물

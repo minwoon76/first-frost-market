@@ -146,6 +146,8 @@ class Person:
 
     def say(self, text, kind="info"):
         self.out.append({"k": kind, "m": text})
+        if kind == "good":
+            self.joy = B["mood.joy_secs"]   # 좋은 일이 생기면 잠시 웃는다
 
 
 class Animal:

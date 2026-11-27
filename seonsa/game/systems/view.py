@@ -62,7 +62,7 @@ class ViewSystem:
             if p.hp < 35: flags |= 64
             ps.append([p.id, round(p.x, 2), round(p.y, 2), round(p.facing, 2), flags,
                        self.label_for(viewer, p), p.color,
-                       p.action["kind"] if p.action else None])
+                       p.action["kind"] if p.action else None, self.mood_of(p)])
         tod = self.tod
         s = {
             "t": "s", "time": round(self.t, 2), "tod": round(tod, 1), "dark": round(self.dark, 3),

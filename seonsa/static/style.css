@@ -295,3 +295,11 @@ body.touch kbd { display: none; }
 .legacy-it { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border-radius: 999px; background: rgba(255,240,210,.12); border: 1px solid rgba(255,240,210,.25); font-size: 14px; }
 .legacy-it .ric { width: 22px; height: 22px; }
 .legacy .fine { margin: 0; }
+
+/* 내 얼굴 표정 */
+.mood-row { display: flex; align-items: center; gap: 8px; margin: -2px 0 6px; }
+.mood-face { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: #f3e6cc; border: var(--edge) solid var(--ink); flex: none; position: relative; }
+.mood-face canvas { position: absolute; left: -12px; top: -27px; width: 69px; height: 129px; }
+#moodText { font-size: 15px; }
+#moodText.m-happy { color: #ffd25a; } #moodText.m-cold { color: #9fd0ff; } #moodText.m-hungry { color: #f0b54a; }
+#moodText.m-scared, #moodText.m-hurt, #moodText.m-down { color: #ff7a6a; } #moodText.m-tired { color: #c8b8e8; }

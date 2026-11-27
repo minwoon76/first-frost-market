@@ -258,6 +258,24 @@ class Rules(unittest.TestCase):
         w.command(cook, {"t": "stall_collect", "id": st.id})
         self.assertEqual(cook.inv.get("조가비"), price)
 
+    def test_face_shows_mood(self):
+        w = fresh_world()
+        p = arrive(w, "표정")
+        self.assertEqual(w.mood_of(p), "calm")
+        p.hunger = 10
+        self.assertEqual(w.mood_of(p), "hungry")
+        p.warmth = 10
+        self.assertEqual(w.mood_of(p), "cold")       # 추위가 배고픔보다 먼저
+        p.hp = 20
+        self.assertEqual(w.mood_of(p), "hurt")
+        p.hp, p.warmth, p.hunger = 100, 100, 100
+        p.say("좋다", "good")
+        self.assertEqual(w.mood_of(p), "happy")
+        run(w, W.B["mood.joy_secs"] + 1)
+        self.assertNotEqual(w.mood_of(p), "happy")
+        snap = w.snapshot(p, [], None)
+        self.assertIn(next(e for e in snap["ps"] if e[0] == p.id)[8], ("calm", "tired", "hungry", "happy"))
+
     def test_cart_carries_more_and_lamp_lasts(self):
         w = fresh_world()
         p = arrive(w)

@@ -131,6 +131,30 @@ class Rules(unittest.TestCase):
         run(w, 40)
         self.assertNotIn(tg.id, w.tigers)
 
+    def test_sleep_by_fire_dreams_an_invention(self):
+        w = fresh_world()
+        p = arrive(w)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 5000
+        w.fires[f.id] = f
+        w.command(p, {"t": "sleep"})
+        self.assertIsNone(p.action)              # 낮에는 잠이 안 온다
+        w.t = W.DAY_LEN + 60
+        w.was_night = True
+        old = W.B["sleep.invent_chance"]
+        W.B["sleep.invent_chance"] = 1.0
+        try:
+            run(w, 1)
+            before = set(p.knows)
+            w.command(p, {"t": "sleep"})
+            self.assertEqual(p.action["kind"], "sleep")
+            run(w, W.B["sleep.dream_secs"] + 1)
+            self.assertEqual(p.action["kind"], "sleep")
+            self.assertEqual(len(p.knows - before), 1)
+            self.assertTrue(any(e["k"] == "dream" for e in p.out))
+        finally:
+            W.B["sleep.invent_chance"] = old
+
     def test_tiger_hunts_in_dark_but_not_in_firelight(self):
         w = fresh_world()
         safe, lone = arrive(w, "불곁"), arrive(w, "혼자")

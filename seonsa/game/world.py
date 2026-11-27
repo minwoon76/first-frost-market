@@ -18,9 +18,10 @@ from .systems.weather import WeatherSystem
 from .systems.records import RecordSystem
 from .systems.persistence import PersistenceSystem
 from .systems.view import ViewSystem
+from .systems.sleep import SleepSystem
 
 
-class World(SurvivalSystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
+class World(SurvivalSystem, SleepSystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
             TigerSystem, AnimalSystem, VillageSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
@@ -30,6 +31,7 @@ class World(SurvivalSystem, GatheringSystem, CraftingSystem, ItemSystem, FireSys
         "_step_clock",          # 해 지고 뜨는 순간 (호랑이 깨우기 / 돌려보내기)
         "_step_train",          # 다음 열차
         "_step_people",         # 이동, 행동 마무리, 배고픔·체온·체력
+        "_step_sleep",          # 잠: 회복과 꿈
         "_step_fires",          # 땔감 소모
         "_step_tigers",         # 호랑이
         "_step_animals",        # 동물

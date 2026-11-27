@@ -13,7 +13,8 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const [id, , , face, flags, , color, act] = p;
   if (!artCtx && !onScreen(x, y)) return;
   const look = lookFor(color);
-  const downed = flags & 2;
+  const sleeping = act === "sleep";
+  const downed = flags & 2 || sleeping;
   const lw = lineW(sc);
   const u = sc;
   const g = artCtx || ctx;
@@ -21,7 +22,11 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   g.translate(x + (flags & 32 ? (Math.random() - 0.5) * sc * 0.06 : 0), y);
   g.scale(THEME.personScale, THEME.personScale);
   if (downed) {
-    g.fillStyle = "rgba(150,24,24,0.45)"; g.beginPath(); g.ellipse(-u * 0.6, u * 0.05, u * 1.0, u * 0.45, 0, 0, TAU); g.fill();
+    if (sleeping) { // 마른풀 깔개
+      inked(g, THEME.dryGrass, lineW(sc) * 0.7, (c) => c.ellipse(-u * 0.6, u * 0.02, u * 1.05, u * 0.42, 0, 0, TAU));
+      g.strokeStyle = "rgba(120,90,40,0.6)"; g.lineWidth = Math.max(1, u * 0.04);
+      g.beginPath(); for (let k = -4; k <= 4; k++) { g.moveTo(-u * 0.6 + k * u * 0.2, -u * 0.2); g.lineTo(-u * 0.6 + k * u * 0.2 + u * 0.12, u * 0.22); } g.stroke();
+    } else { g.fillStyle = "rgba(150,24,24,0.45)"; g.beginPath(); g.ellipse(-u * 0.6, u * 0.05, u * 1.0, u * 0.45, 0, 0, TAU); g.fill(); }
     groundShadow(g, -u * 0.6, 0, u * 0.95, u * 0.3);
     g.translate(u * 0.25, -u * 0.18); g.rotate(-Math.PI / 2);
   } else {
@@ -33,7 +38,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const ph = moving && !downed ? now / (running ? 75 : 120) + id : 0;
   const step = moving && !downed ? Math.sin(ph) : 0;
   const bob = moving && !downed ? -Math.abs(Math.sin(ph)) * u * 0.06 : Math.sin(now / 600 + id) * u * 0.012;
-  const working = (flags & 16 || act) && act !== "swing";
+  const working = (flags & 16 || act) && act !== "swing" && !sleeping;
   const workBob = working ? Math.sin(now / 90) * u * 0.08 : 0;
   if (running && moving && d === "side") g.rotate(0.12);
 

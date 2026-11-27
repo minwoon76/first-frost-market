@@ -31,6 +31,7 @@ class PersistenceSystem:
             d["known"] = sorted(p.known)
             d["knows"] = sorted(getattr(p, "knows", ()))
             d["mastered"] = sorted(getattr(p, "mastered", ()))
+            d["dreamed"] = sorted(getattr(p, "dreamed", ()))
             d["fails"] = getattr(p, "fails", {})
             d["bot_role"] = p.bot.role if p.bot else None
             people.append(d)
@@ -88,6 +89,7 @@ class PersistenceSystem:
                     setattr(p, k, pd[k])
             p.known = set(pd["known"])
             p.knows, p.mastered, p.fails = set(pd["knows"]), set(pd["mastered"]), pd["fails"]
+            p.dreamed = set(pd.get("dreamed", ()))
             p.bot_role = pd.get("bot_role")
             p.connected = False
             p.action = None

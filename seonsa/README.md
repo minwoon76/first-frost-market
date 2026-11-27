@@ -101,5 +101,5 @@ python -m unittest test_world test_admin
 - `bots.py`: AI 주민 4명. 사람과 같은 명령만 보냅니다.
 - `server.py`: 표준 라이브러리 asyncio로 만든 HTTP + WebSocket 서버. 초당 20번 계산, 10번 전송.
 - `admin_api.py` + `admin/`: 운영실 API와 화면.
-- `static/`: 게임 화면(디자인팀 담당).
+- `static/`: 브라우저 화면(디자인팀 담당). 카툰풍 3/4 시점, 그림·아이콘·소리 모두 코드로 그립니다(외부 그림 파일 없음). 파일 나눔과 고치는 법은 `static/DESIGN.md`.
 - `world.py`: 예전 이름으로 import 하던 코드를 위한 입구.

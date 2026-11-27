@@ -356,20 +356,29 @@ async def main():
             loop.add_signal_handler(sig, stop.set)
         except (NotImplementedError, RuntimeError):
             pass   # Windows
+    tasks = [asyncio.ensure_future(server.serve_forever()), asyncio.ensure_future(game.loop()),
+             asyncio.ensure_future(stop.wait())]
     try:
-        async with server:
-            tasks = [asyncio.ensure_future(server.serve_forever()), asyncio.ensure_future(game.loop()),
-                     asyncio.ensure_future(stop.wait())]
-            done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-            for t in pending:
-                t.cancel()
-            for t in done:
-                if t.exception():
-                    raise t.exception()
+        done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        for t in done:
+            if not t.cancelled() and t.exception():
+                raise t.exception()
     finally:
         game.world.save()
         print("세계를 저장했습니다.")
-
+        for t in tasks:
+            t.cancel()
+        # 열린 접속을 먼저 끊어야 서버가 기다리지 않고 바로 꺼진다 (Python 3.12+)
+        server.close()
+        for c in list(game.clients):
+            try:
+                c.writer.transport.abort()
+            except Exception:
+                pass
+        try:
+            await asyncio.wait_for(server.wait_closed(), 5)
+        except Exception:
+            pass
 
 if __name__ == "__main__":
     try:

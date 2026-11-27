@@ -11,7 +11,7 @@ on:
 
 concurrency:
   group: seonsa-deploy
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   APP: seonsa-${{ github.repository_owner }}
@@ -20,11 +20,12 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: 규칙 시험
         working-directory: seonsa
-        run: python3 -m unittest test_world
+        run: timeout 300 python3 -m unittest -v test_world
       - name: 토큰 확인
         id: tok
         env:

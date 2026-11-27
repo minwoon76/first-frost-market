@@ -124,7 +124,7 @@ class VillageSystem:
             if p.bot:
                 p.bot.on_locked()
             return p.say("잠겨 있다. 이 마을 사람만 열 수 있다.", "warn")
-        n = min(max(1, n), s.inv[item], B["person.inv_limit"] - p.count())
+        n = min(max(1, n), s.inv[item], p.inv_cap() - p.count())
         if n <= 0:
             return p.say("더 들 수 없다.")
         s.inv[item] -= n

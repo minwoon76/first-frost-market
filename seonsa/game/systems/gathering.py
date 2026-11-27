@@ -36,7 +36,7 @@ class GatheringSystem:
             if r.amt < 2:
                 return p.say("이 나무는 더 팰 게 없다.")
             item, dur = "장작", 3.0
-        if p.count() >= B["person.inv_limit"]:
+        if p.count() >= p.inv_cap():
             return p.say("더 들 수 없다.")
         self._set_action(p, "gather", dur, {"id": rid, "item": item})
 
@@ -55,7 +55,7 @@ class GatheringSystem:
         self.res_changed.add(r.id)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
-        if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < B["person.inv_limit"]:
+        if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
             dur = 3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]
             self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
 

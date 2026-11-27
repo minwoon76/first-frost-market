@@ -155,6 +155,20 @@ class Rules(unittest.TestCase):
         finally:
             W.B["sleep.invent_chance"] = old
 
+    def test_cart_carries_more_and_lamp_lasts(self):
+        w = fresh_world()
+        p = arrive(w)
+        base = p.inv_cap()
+        p.add("수레")
+        self.assertEqual(p.inv_cap(), base + W.B["tools.cart_bonus"])
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 900
+        w.fires[f.id] = f
+        p.add("등잔")
+        w.command(p, {"t": "torch", "id": f.id})
+        self.assertEqual(p.torch, W.B["tools.lamp_time"])
+        self.assertFalse(p.has("등잔"))
+
     def test_tiger_hunts_in_dark_but_not_in_firelight(self):
         w = fresh_world()
         safe, lone = arrive(w, "불곁"), arrive(w, "혼자")

@@ -78,7 +78,7 @@ class FireSystem:
         f = self._fire_near(p, fid)
         if not f or f.pile.get(item, 0) <= 0:
             return
-        n = min(max(1, n), f.pile[item], B["person.inv_limit"] - p.count())
+        n = min(max(1, n), f.pile[item], p.inv_cap() - p.count())
         if n <= 0:
             return p.say("더 들 수 없다.")
         f.pile[item] -= n
@@ -136,6 +136,10 @@ class FireSystem:
         f = self._fire_near(p, fid)
         if not f or not f.lit:
             return p.say("불이 붙어 있는 곳에서만 횃불을 붙일 수 있다.")
+        if p.has("등잔") and not p.has("횃불"):
+            p.take("등잔")
+            p.torch = B["tools.lamp_time"]
+            return p.say(f"등잔 심지에 불을 붙였다. 기름이 {round(p.torch / 60)}분은 버틸 것 같다.", "good")
         if not p.has("횃불"):
             return p.say("횃불이 없다. 나뭇가지와 마른풀로 만들 수 있다.")
         p.take("횃불")

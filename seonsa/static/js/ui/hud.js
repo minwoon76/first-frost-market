@@ -142,6 +142,7 @@ function updateHud(m) {
   else $("downed").classList.add("hidden");
   // 목표 안내
   const gh = guideUpdate(m);
+  howtoUpdate();
   const goalHtml = gh || esc(goalText(m));
   if ($("goal").dataset.h !== goalHtml) { $("goal").dataset.h = goalHtml; $("goal").innerHTML = goalHtml; $("goal").classList.toggle("guide", !!gh); }
   // 가방
@@ -359,6 +360,7 @@ function contextActions() {
       if (how) A(`${how} 불 붙이기`, () => send({ t: "light", id: fid }), null, at, "light");
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
     }
+    if (lit && inv["등잔"] && !inv["횃불"]) A("등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["횃불"]) A("횃불에 불 옮기기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     // 불이 약하면 넣기가 먼저, 넉넉하면 장작더미에 쌓기가 먼저
     const weak = lit && fuel < 150;

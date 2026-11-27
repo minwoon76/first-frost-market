@@ -100,8 +100,12 @@ class Person:
     def count(self):
         return sum(self.inv.values())
 
+    def inv_cap(self):
+        """들 수 있는 물건 수. 수레가 있으면 더 든다."""
+        return B["person.inv_limit"] + (B["tools.cart_bonus"] if self.inv.get("수레") else 0)
+
     def add(self, item, n=1):
-        room = B["person.inv_limit"] - self.count()
+        room = self.inv_cap() - self.count()
         n = min(n, room)
         if n > 0:
             self.inv[item] = self.inv.get(item, 0) + n

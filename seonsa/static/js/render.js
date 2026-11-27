@@ -139,13 +139,22 @@ function draw(now, dt) {
       ctx.shadowBlur = 0;
     }
   }
+  const placed = []; // 이름표가 겹치면 위로 비켜 쌓는다
+  const placeLabel = (text, x, y) => {
+    const w = String(text).length * 13 + 16, h = 22;
+    for (let k = 0; k < 6; k++) {
+      if (!placed.some((r) => Math.abs(r[0] - x) < (r[2] + w) / 2 && Math.abs(r[1] - y) < h)) break;
+      y -= h;
+    }
+    placed.push([x, y, w]); return y;
+  };
   for (const p of ps) {
     const isMe = p[0] === myId; const x = isMe ? meX : p[1], y = isMe ? meY : p[2];
     const visible = darkness < 0.6 || isMe || lightAt(x, y, ps) || dist(x, y, meX, meY) < 3;
     if (!visible) continue;
     const sx = toX(x), sy = toY(y) - headTop(sc);
     if (p[7] === "sleep") drawZzz(sx - sc * 0.4, toY(y) - sc * 0.9, sc, now, p[0]);
-    else if (!isMe) worldLabel(p[5], sx, sy - 8, sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc");
+    else if (!isMe) worldLabel(p[5], sx, placeLabel(p[5], sx, sy - 8), sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc");
     const bub = S.bubbles.get(p[0]);
     if (bub && bub.until > performance.now()) drawBubble(bub.m, sx, sy - (isMe ? 4 : 24), sc);
     if (isMe && S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {

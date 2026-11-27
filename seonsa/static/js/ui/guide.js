@@ -89,6 +89,20 @@ function nearestRes(kind) {
   }
   return best ? { x: best.x, y: best.y, kind, id: best.id } : null;
 }
+// 처음 온 사람에게 조작법 한 줄 (한 번 움직이고 한 번 행동하면 사라진다)
+const HOWTO = { moved: false, acted: false, shown: false };
+function howtoUpdate() {
+  const el = $("howto"); if (!el || !S.playing) return;
+  let seen = false; try { seen = localStorage.getItem("seonsa.howto") === "1"; } catch (e) { /* 무시 */ }
+  if (seen || (HOWTO.moved && HOWTO.acted)) { if (!el.classList.contains("hidden")) { el.classList.add("hidden"); try { localStorage.setItem("seonsa.howto", "1"); } catch (e) { /* 무시 */ } } return; }
+  if (S.input.x || S.input.y || S.auto) HOWTO.moved = true;
+  if (S.me && S.me.act) HOWTO.acted = true;
+  const html = isTouch
+    ? `<b>${HOWTO.moved ? "✓" : "①"}</b> 왼쪽 아래 원을 끌어 걷기 · 땅 위 물건을 누르면 그리로 간다 <b>${HOWTO.acted ? "✓" : "②"}</b> 오른쪽 <kbd>E</kbd> 버튼으로 줍기·행동`
+    : `<b>${HOWTO.moved ? "✓" : "①"}</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 로 걷기 · 땅 위 물건을 클릭하면 그리로 간다 <b>${HOWTO.acted ? "✓" : "②"}</b> <kbd>E</kbd> 로 줍기·행동`;
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  el.classList.remove("hidden");
+}
 function guideCheer(st) { Snd.play && Snd.play("pick", 1); toast(`✓ ${st.text}`, "good"); }
 function setCraftHint(name) {
   const b = $("btnCraft"); if (!b) return;

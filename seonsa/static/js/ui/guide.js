@@ -113,6 +113,9 @@ function guideUpdate(m) {
   else if (cur.res && !(cur.fire === "lit" && (me.inv["나뭇가지"] || 0) >= 4)) GUIDE.target = nearestRes(cur.res);
   else if (cur.fire === "lit") { const f = nearFire(60, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   if (cur.id === "dream" && m.night && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
+  if (cur.id === "greet" && S.pos) { // 가장 가까운 낯선 사람을 가리킨다
+    let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0] }; } }
+  }
   const craftName = cur.id === "invent" ? inventPick(me) : cur.craft;
   const miss = craftName ? missingFor(craftName) : cur.id === "light" ? lightMissing(me) : [];
   let sub = null; // 재료를 먼저 만들어야 하면 그것 (예: 끈)
@@ -174,7 +177,7 @@ function drawGuideGround(toX, toY, sc, now) {
   const f = ctxActs[0] && ctxActs[0][3];
   if (f && dist(f.x, f.y, t.x, t.y) < 0.5) return;
   if (dist(t.x, t.y, S.pos.x, S.pos.y) < 2.2) return;
-  const lift = t.kind === "tree" ? sc * 3.6 : t.kind === "fire" ? sc * 1.8 : sc * 1.4;
+  const lift = t.kind === "tree" ? sc * 3.6 : t.kind === "fire" ? sc * 1.8 : t.kind === "person" ? sc * 2.8 : sc * 1.4;
   const x = toX(t.x), y = toY(t.y) - lift - Math.abs(Math.sin(now / 260)) * sc * 0.35;
   ctx.save();
   ctx.fillStyle = "#ffd36a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 3; ctx.lineJoin = "round";
@@ -194,6 +197,6 @@ function drawGuideArrow(toX, toY, sc, now) {
   ctx.fillStyle = "#ffd36a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 3; ctx.lineJoin = "round";
   ctx.beginPath(); ctx.moveTo(16 + bob, 0); ctx.lineTo(-8 + bob, -12); ctx.lineTo(-3 + bob, 0); ctx.lineTo(-8 + bob, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  const ic = iconCanvas(t.kind === "fire" ? "__fire" : RES_ITEM[t.kind] || "__hand", 64);
+  const ic = iconCanvas(t.kind === "fire" ? "__fire" : t.kind === "person" ? "__wave" : RES_ITEM[t.kind] || "__hand", 64);
   if (ic) ctx.drawImage(ic, ax - Math.cos(a) * 36 - 15, ay - Math.sin(a) * 32 - 15, 30, 30);
 }

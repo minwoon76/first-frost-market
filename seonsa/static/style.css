@@ -503,3 +503,31 @@ body.panel-open #hud .howto { display: none; }
   .death-info { font-size: 14px; line-height: 1.5; }
   button.big { font-size: 19px; padding: 9px 28px; }
 }
+
+/* 만들기 창: 그림 카드 (2026-11-28) */
+#craft h3 { display: flex; align-items: center; gap: 6px; }
+#craft .hic { width: 26px; height: 26px; vertical-align: middle; }
+#craft .memchip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 10px; }
+#craft .memchip .mic { width: 34px; height: 34px; }
+.rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.rcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; min-height: 0;
+  background: #efe3c8; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); opacity: .62; font: inherit; cursor: pointer; }
+.rcard.can { background: #fff4da; opacity: 1; box-shadow: 0 4px 0 var(--ink), inset 0 0 0 3px var(--ember); }
+.rcard.can:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink), inset 0 0 0 3px var(--ember); }
+.rcard.blocked { background: repeating-linear-gradient(135deg, #e8dcc0 0 8px, #e0d1b0 8px 16px); }
+.rcard .ric { width: 48px; height: 48px; }
+.rcard b { font-size: 13px; line-height: 1.1; }
+.rcard .ings { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; margin-top: 2px; }
+.rcard .ing { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; }
+.rcard .ing .iic { width: 20px; height: 20px; }
+.rcard .ing.miss { color: #c0392b; }
+.rcard .ing.miss .iic { opacity: .45; }
+.rcard .ing.tool .iic { outline: 2px dashed rgba(43,29,20,.4); border-radius: 6px; }
+.rcard .badges { position: absolute; top: 4px; right: 5px; display: flex; gap: 2px; align-items: center; font-size: 10px; color: #b0561a; }
+.rcard .badges .bdg { width: 16px; height: 16px; }
+.rcard .badges .up { color: #2f7a3a; font-size: 13px; }
+.rcard .badges .tier { letter-spacing: -1px; }
+.rcard.nudge, button.rcard.nudge { opacity: 1; }
+#craft #flagName { grid-column: 1 / -1; font: inherit; padding: 6px 8px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
+.rwhy { min-height: 0; margin: 0 2px 8px; font-size: 14px; color: #5a4634; }
+.rwhy .hic { width: 22px; height: 22px; vertical-align: middle; }

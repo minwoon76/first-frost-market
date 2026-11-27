@@ -13,7 +13,9 @@ const INTRO_SCENE = {
   me: 0.48,
 };
 
+let introStageOverride = null;
 function introStage() {
+  if (introStageOverride != null) return introStageOverride;
   const el = $("introText"); if (!el) return 0;
   return Math.max(0, el.querySelectorAll("span.on").length - 1);
 }
@@ -163,4 +165,11 @@ function drawIntroWake(now, since) {
   const open = Math.min(1, since / 3) * (0.75 + 0.25 * Math.sin(now / 500));
   ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H * 0.5 * (1 - open)); ctx.fillRect(0, H - H * 0.5 * (1 - open), W, H);
   ctx.globalAlpha = 1;
+}
+
+// 다음 열차를 기다리는 동안: 같은 칸이 달리다가, 마지막 몇 초에 급정거하고 하얗게 된다.
+function drawTrainRide(now, dt, left) {
+  introStageOverride = left > 2.6 ? 0 : left > 1.0 ? 2 : 3;
+  drawIntroScene(now, dt);
+  introStageOverride = null;
 }

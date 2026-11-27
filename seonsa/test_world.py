@@ -155,6 +155,51 @@ class Rules(unittest.TestCase):
         finally:
             W.B["sleep.invent_chance"] = old
 
+    def test_grave_keeps_inventions_for_the_next_person(self):
+        w = fresh_world()
+        a, b = arrive(w, "앞사람"), arrive(w, "뒷사람")
+        a.knows.add("수레")
+        a.inv = {"돌": 2}
+        w._die(a, "호랑이")
+        g = next(g for g in w.graves.values() if g.name == "앞사람")
+        self.assertIn("수레", g.notes)
+        dead = next(e for e in a.out if e["k"] == "dead")
+        self.assertEqual(dead["notes"], g.notes)
+        self.assertEqual(dead["left"], {"돌": 2})
+        self.assertNotIn("수레", b.knows)
+        b.x, b.y = g.x + 1, g.y
+        w._loot(b, g.id)
+        self.assertIn("수레", b.knows)
+        self.assertIn("수레", w.memories_for(b))
+        self.assertTrue(any(e["k"] == "inherit" and e["item"] == "수레" for e in b.out))
+        self.assertIn(g.id, w.graves)          # 짐이 비어도 이름 있는 무덤은 남는다
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            w.save(Path(d) / "s.json")
+            w2 = fresh_world()
+            w2.load(Path(d) / "s.json")
+        self.assertIn("수레", w2.graves[g.id].notes)
+
+    def test_thorn_fence_keeps_tiger_out_without_fire(self):
+        w = fresh_world()
+        p = arrive(w, "울타리")
+        p.x, p.y = W.CAMP[0] + 60, W.CAMP[1] + 60
+        s = w._place_struct(p, "가시 울타리")
+        self.assertEqual((s.x, s.y), (p.x, p.y))
+        self.assertEqual(w.is_safe(p), "fence")
+        w.t = W.DAY_LEN + 10
+        w.was_night = True
+        tg = W.Tiger(w.nid(), p.x - 40, p.y)
+        w.tigers[tg.id] = tg
+        tg.state, tg.target = "approach", p.id
+        closest = 99
+        for _ in range(int(60 / W.TICK)):
+            p.x, p.y = s.x, s.y
+            w.step()
+            closest = min(closest, W.dist(tg.x, tg.y, s.x, s.y))
+        self.assertFalse(p.downed)
+        self.assertGreater(closest, W.B["village.fence_radius"])
+
     def test_cart_carries_more_and_lamp_lasts(self):
         w = fresh_world()
         p = arrive(w)

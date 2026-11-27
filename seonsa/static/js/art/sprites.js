@@ -212,9 +212,40 @@ function drawGrave(gr, x, y, sc) {
   inked(g, "#b8b1a4", lw, (c) => { c.moveTo(x - u * 0.32, y - u * 0.2); c.lineTo(x - u * 0.32, y - u * 1.05); c.quadraticCurveTo(x, y - u * 1.35, x + u * 0.32, y - u * 1.05); c.lineTo(x + u * 0.32, y - u * 0.2); c.closePath(); });
   g.strokeStyle = "rgba(60,50,40,0.6)"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(x, y - u * 1.0); g.lineTo(x, y - u * 0.5); g.moveTo(x - u * 0.15, y - u * 0.82); g.lineTo(x + u * 0.15, y - u * 0.82); g.stroke();
   g.fillStyle = "#ffd25a"; g.beginPath(); g.arc(x + u * 0.55, y - u * 0.12, u * 0.08, 0, TAU); g.fill();
+  const notes = gr[8] || [];
+  if (notes.length) { // 새김 말뚝: 죽은 이가 알던 발명이 그림으로 새겨져 있다
+    const px = x - u * 0.85, top = y - u * 1.25;
+    const unread = notes.some((n) => !S.memories.includes(n));
+    if (unread) { const a = 0.25 + 0.15 * Math.sin(performance.now() / 500); g.fillStyle = `rgba(255,220,130,${a})`; g.beginPath(); g.ellipse(px, y - u * 0.65, u * 0.38, u * 0.75, 0, 0, TAU); g.fill(); }
+    inked(g, "#9a7448", lw, (c) => { c.moveTo(px - u * 0.13, y - u * 0.05); c.lineTo(px - u * 0.13, top + u * 0.1); c.lineTo(px, top - u * 0.05); c.lineTo(px + u * 0.13, top + u * 0.1); c.lineTo(px + u * 0.13, y - u * 0.05); c.closePath(); });
+    g.strokeStyle = "rgba(50,32,18,0.8)"; g.lineWidth = lw * 0.6; g.beginPath();
+    for (let i = 0; i < Math.min(3, notes.length); i++) { // 칼로 판 작은 그림 (톱니·원·선)
+      const cy = top + u * (0.3 + i * 0.28);
+      if (i % 3 === 0) { g.moveTo(px - u * 0.07, cy); g.arc(px, cy, u * 0.07, Math.PI, TAU * 1.5); }
+      else if (i % 3 === 1) { g.moveTo(px - u * 0.08, cy + u * 0.05); g.lineTo(px - u * 0.03, cy - u * 0.05); g.lineTo(px + u * 0.02, cy + u * 0.05); g.lineTo(px + u * 0.08, cy - u * 0.05); }
+      else { g.moveTo(px - u * 0.08, cy); g.lineTo(px + u * 0.08, cy); g.moveTo(px, cy - u * 0.07); g.lineTo(px, cy + u * 0.07); }
+    }
+    g.stroke();
+  }
   if (dist(gr[1], gr[2], S.pos.x, S.pos.y) < 6) {
     worldLabel(`${gr[3]} (${gr[4]}) · ${Math.floor(gr[5] / 60)}분 생존 · ${gr[6]}`, x, y - u * 1.6, sc, "#efe6d2");
   }
+}
+
+// 가시 울타리 말뚝 하나: 깎은 끝, 묶은 끈, 바깥으로 삐친 가시
+function drawStake(x, y, sc, seed, ang) {
+  if (!onScreen(x, y, 40)) return;
+  const u = sc, lw = lineW(sc), g = ctx, r = (k) => ((Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+  const h = u * (1.25 + r(1) * 0.45), w = u * 0.2, lean = (r(2) - 0.5) * u * 0.18;
+  groundShadow(g, x, y, u * 0.26, u * 0.08);
+  inked(g, r(3) < 0.5 ? "#9a7046" : "#8a6440", lw, (c) => { c.moveTo(x - w / 2, y); c.lineTo(x - w / 2 + lean, y - h); c.lineTo(x + lean, y - h - u * 0.32); c.lineTo(x + w / 2 + lean, y - h); c.lineTo(x + w / 2, y); c.closePath(); });
+  g.strokeStyle = "rgba(255,235,200,0.35)"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(x - w * 0.15 + lean * 0.9, y - h * 0.9); g.lineTo(x - w * 0.15, y - u * 0.15); g.stroke();
+  g.strokeStyle = "#c9a76a"; g.lineWidth = lw; g.beginPath(); g.moveTo(x - w * 0.7 + lean * 0.5, y - h * 0.55); g.lineTo(x + w * 0.7 + lean * 0.5, y - h * 0.5); g.stroke();
+  const out = Math.cos(ang) >= 0 ? 1 : -1;
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.8; g.beginPath();
+  g.moveTo(x + lean * 0.7 + out * w * 0.4, y - h * 0.75); g.lineTo(x + lean * 0.7 + out * u * 0.32, y - h * 0.85);
+  g.moveTo(x + lean * 0.3 + out * w * 0.4, y - h * 0.35); g.lineTo(x + lean * 0.3 + out * u * 0.28, y - h * 0.4);
+  g.stroke();
 }
 
 // 움막·창고·마을 깃발: st = [id, 종류, x, y, 주인, 짐, 마을, 이름]

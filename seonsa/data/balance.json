@@ -128,6 +128,7 @@
       {"key": "hunt.respawn_every", "label": "동물이 다시 나타나는 간격", "unit": "초", "default": 30.0, "min": 1, "max": 3600, "step": 5, "live": true, "desc": "모자란 종마다 한 마리씩."}
     ]},
     {"id": "craft", "name": "제작과 발명", "items": [
+      {"key": "grave.learn_max", "label": "무덤에서 한 번에 배우는 발명 수", "unit": "개", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": "죽은 사람이 알던 발명이 무덤 곁에 새겨진다. 0이면 배울 수 없다."},
       {"key": "craft.gather_repeat", "label": "채집 이어서 하기", "unit": "", "default": 1, "min": 0, "max": 1, "step": 1, "live": true, "desc": "1이면 사람이 E 한 번으로 그 자리가 빌 때까지 줍는다. 움직이면 멈춘다."},
       {"key": "craft.time_mult", "label": "만드는 시간 배율", "unit": "배", "default": 1.0, "min": 0.1, "max": 5, "step": 0.05, "live": true, "desc": "직업 재능으로 바뀔 수 있다 (공대생 0.7)."},
       {"key": "invent.base_chance", "label": "시제품 첫 성공 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
@@ -161,6 +162,7 @@
     {"id": "village", "name": "마을", "items": [
       {"key": "village.radius", "label": "마을 땅 반지름", "unit": "m", "default": 60.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": "이 안에 지은 것은 그 마을 것."},
       {"key": "village.min_gap", "label": "마을 사이 최소 거리", "unit": "m", "default": 120.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "village.fence_radius", "label": "가시 울타리 안쪽 반지름", "unit": "m", "default": 5.5, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "이 안으로는 호랑이가 들어오지 못한다."},
       {"key": "village.shelter_radius", "label": "움막 지붕 반지름", "unit": "m", "default": 2.6, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
       {"key": "village.store_capacity", "label": "창고 칸", "unit": "개", "default": 60, "min": 1, "max": 1000, "step": 5, "live": true, "desc": ""}
     ]},

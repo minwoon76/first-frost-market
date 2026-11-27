@@ -5,6 +5,7 @@ import math
 
 from ..config import B
 from ..entities import Tiger
+from .village import struct_role
 from ..terrain import W, H, WATER, CLIFF, CAMP, DEN, in_wreck, dist, clamp
 
 
@@ -50,6 +51,13 @@ class TigerSystem:
             if fd < r:
                 nx = f.x + (nx - f.x) / max(fd, 0.01) * r
                 ny = f.y + (ny - f.y) / max(fd, 0.01) * r
+        fr = B["village.fence_radius"] + 0.6
+        for s in self.structs.values():
+            if struct_role(s.kind) == "fence":
+                fd = dist(nx, ny, s.x, s.y)
+                if fd < fr:
+                    nx = s.x + (nx - s.x) / max(fd, 0.01) * fr
+                    ny = s.y + (ny - s.y) / max(fd, 0.01) * fr
         keep = B["tiger.torch_keepaway"]
         for p in self.people.values():
             if p.active and p.torch > 0:

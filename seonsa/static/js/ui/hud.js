@@ -91,7 +91,9 @@ function addLog(html) {
   while ($("log").children.length > 8) $("log").firstChild.remove();
   setTimeout(() => { d.style.opacity = "0.35"; }, 14000);
 }
+const TOAST_KINDS = new Set(["danger", "alarm", "attack", "scream"]);   // 글씨는 급할 때만
 function toast(m, kind = "info") {
+  if (!TOAST_KINDS.has(kind)) return;
   const d = document.createElement("div"); d.className = "toast " + kind; d.textContent = m; $("toast").appendChild(d);
   while ($("toast").children.length > 3) $("toast").firstChild.remove();
   setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 700); }, kind === "danger" || kind === "alarm" ? 5000 : 3200);
@@ -127,11 +129,11 @@ function updateHud(m) {
   const dial = `<svg class="dial ${cls}" viewBox="0 0 60 36" aria-hidden="true"><path d="M6 30 A24 24 0 0 1 54 30" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/><line x1="2" y1="31" x2="58" y2="31" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/>${orb}</svg>`;
   const lived = me.lived, lh = Math.floor(lived / 3600), lm = Math.floor((lived % 3600) / 60);
   $("clock").className = "panel clock " + cls;
-  $("clock").innerHTML = `${dial}<div class="ct"><div class="phase"><b>${phase}</b><span>${left}</span></div>
-    <div class="meta">${m.dayNo}일째 · ${S.wx.season} · ${WXN[S.wx.w] || ""}${S.wx.flood > 1 ? ' · <em>홍수!</em>' : ""}</div>
-    <div class="who">${esc(me.name)} <small>${esc(me.job)} · ${lh ? lh + "시간 " : ""}${lm}분 생존</small></div></div>`;
+  const ck = dial + `<i class="daydots">${"<b></b>".repeat(Math.min(7, m.dayNo))}</i>`;
+  if ($("clock").dataset.h !== ck) { $("clock").dataset.h = ck; $("clock").innerHTML = ck; $("clock").title = `${phase} · ${left} · ${m.dayNo}일째`; }
   // 몸
-  const bar = (label, v, col, warn) => `<div class="bar${warn ? " warn" : ""}"><span>${label}</span><i><b style="width:${clamp(v, 0, 100)}%;background:${col}"></b></i></div>`;
+  const GI = { "체력": "__hp", "배": "__food", "체온": "__warm", "기력": "__stam", "횃불": "횃불", "폰": "휴대폰" };
+  const bar = (label, v, col, warn) => `<div class="bar gauge${warn ? " warn" : ""}" title="${label}">${iconImg(GI[label] || label, "gic")}<i><b style="width:${clamp(v, 0, 100)}%;background:${col}"></b></i></div>`;
   let state = [];
   if (me.hunger < 20) state.push("배가 고파 힘이 없다");
   if (me.warmth < 25) state.push("몸이 덜덜 떨린다");
@@ -147,7 +149,7 @@ function updateHud(m) {
   if (me.phoneOn) extra += bar("폰", me.phone / 1.8, "#8fd3ff");
   drawMoodBadge(me);
   $("bodyBars").innerHTML = bar("체력", me.hp, "#e8574a", me.hp < 35) + bar("배", me.hunger, "#e7b23e", me.hunger < 20) + bar("체온", me.warmth, me.warmth < 25 ? "#7fb2ff" : "#ff8f5a", me.warmth < 25) +
-    bar("기력", me.stamina, "#b9d97a") + extra + (state.length ? `<div class="state">${state.join("<br>")}</div>` : "");
+    bar("기력", me.stamina, "#b9d97a") + extra;
   // 쓰러짐
   if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>말하기(Enter)로 도움을 청할 수 있다</small>`; }
   else $("downed").classList.add("hidden");
@@ -193,22 +195,27 @@ function goalText(m) {
 }
 
 function renderInv(me) {
-  const el = $("inv"); el.innerHTML = "";
+  const el = $("inv"), menu = $("itemMenu"); el.innerHTML = "";
   const items = Object.entries(me.inv);
   if (me.torch > 0) items.unshift(["__torch", 1]);
   for (const [item, n] of items) {
     const d = document.createElement("div");
     if (item === "__torch") {
-      d.className = "slot lit"; d.innerHTML = `${iconImg("__torch")}<span class="nm">타는 횃불</span>`;
+      d.className = "slot lit"; d.innerHTML = `${iconImg("__torch")}`;
       d.title = "들고 있는 횃불. 맹수가 덮치지 못한다.";
     } else {
       d.className = "slot" + (S.selItem === item ? " sel" : "") + (item === "휴대폰" && me.phoneOn ? " lit" : "");
-      d.innerHTML = `${iconImg(item)}<span class="nm">${esc(item)}</span>${n > 1 ? `<span class="n">${n}</span>` : ""}`; d.title = itemInfo[item] || item;
+      d.innerHTML = `${iconImg(item)}${n > 1 ? `<span class="n">${n}</span>` : ""}`; d.title = `${item} · ${itemInfo[item] || ""}`;
       d.onclick = () => { S.selItem = S.selItem === item ? null : item; lastHud = ""; renderItemMenu(); };
     }
     el.appendChild(d);
   }
-  if (!items.length) el.innerHTML = `<div class="slot empty">빈손</div>`;
+  if (!items.length) el.innerHTML = `<div class="slot empty">${iconImg("__bagopen")}</div>`;
+  const cnt = Object.values(me.inv).reduce((a, b) => a + b, 0), cap = me.cap || 30;
+  $("btnBag").innerHTML = `${iconImg(S.bagOpen ? "__bagopen" : "__bag", "bic")}<i class="fill" style="height:${clamp(cnt / cap * 100, 0, 100)}%"></i>`;
+  $("btnBag").classList.toggle("full", cnt >= cap);
+  el.classList.toggle("open", !!S.bagOpen);
+  el.appendChild(menu);   // 고른 물건으로 할 일은 가방 안 아래쪽에
   renderItemMenu();
 }
 function renderItemMenu() {
@@ -225,9 +232,10 @@ function renderItemMenu() {
   const f = myFire(3.5);
   if (f && ["나뭇가지", "장작", "마른풀"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
   btns.push(["내려놓기", () => { send({ t: "drop", item }); S.selItem = null; }]);
-  el.innerHTML = `<p><b>${esc(item)}</b> ${me.inv[item] > 1 ? "× " + me.inv[item] : ""} · ${esc(itemInfo[item] || "")}</p><div class="row"></div>`;
+  el.innerHTML = `<p title="${esc(itemInfo[item] || "")}">${iconImg(item, "ric")}${me.inv[item] > 1 ? `<b>×${me.inv[item]}</b>` : ""}</p><div class="row"></div>`;
   const row = el.querySelector(".row");
-  for (const [label, fn] of btns) { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { fn(); setTimeout(renderItemMenu, 150); }; row.appendChild(b); }
+  const MI = { "먹기": "__eat", "붙이기": "반창고", "불에 넣기": "__fire", "내려놓기": "__drop" };
+  for (const [label, fn] of btns) { const b = document.createElement("button"); b.title = label; const k = Object.keys(MI).find((x) => label.startsWith(x)); b.innerHTML = k ? iconImg(MI[k], "aic") : /건네기/.test(label) ? iconImg("__give", "aic") : /손전등|불기/.test(label) ? iconImg(S.selItem, "aic") : esc(label); b.onclick = () => { fn(); setTimeout(renderItemMenu, 150); }; row.appendChild(b); }
 }
 
 // 고쳐 짓기: 가까이에 내(또는 우리 마을) 아랫단 집이 있으면 그 집을 고쳐 짓는다
@@ -349,7 +357,13 @@ $("btnMemory").onclick = () => toggleDrawer("memory");
 $("btnHelp").onclick = () => toggleDrawer("help");
 $("btnRecords").onclick = () => toggleDrawer("records");
 $("btnChat").onclick = () => openChat();
-function syncSoundBtn() { $("btnSound").textContent = Snd.muted ? "소리 끔" : "소리"; $("btnSound").classList.toggle("off", Snd.muted); }
+function syncSoundBtn() { $("btnSound").innerHTML = iconImg(Snd.muted ? "__mute" : "__sound", "bic"); $("btnSound").classList.toggle("off", Snd.muted); }
+// 위쪽 버튼은 그림만 (글씨는 마우스를 올리면)
+for (const [id, ic] of [["btnCraft", "__craft"], ["btnMemory", "__bulb"], ["btnRecords", "__scroll"], ["btnChat", "__chat"], ["btnHelp", "__help"]]) $(id).innerHTML = iconImg(ic, "bic");
+function toggleBag(force) { S.bagOpen = force ?? !S.bagOpen; if (!S.bagOpen) { S.selItem = null; } lastHud = ""; }
+$("btnBag").onclick = () => toggleBag();
+$("mRun").innerHTML = iconImg("__run", "aic");
+$("mAct").innerHTML = iconImg("__hand", "aic");
 $("btnSound").onclick = () => { Snd.setMuted(!Snd.muted); syncSoundBtn(); };
 syncSoundBtn();
 
@@ -478,6 +492,15 @@ function contextActions() {
 }
 let ctxActs = [];
 let ctxKey = "";
+// 행동 그림: 무엇을 하는지(손·불·냄비…) + 무엇에 하는지(물건 그림)
+const ACT_ICON = { revive: "__heart", light: "__fire", cook: "__pot", loot: "__bagopen", gather: "__hand", fuel: "__fire", store: "__box", shoot: "활", eat: "__eat", greet: "__wave", teach: "__bulb", greetKnown: "__wave", village: "마을 깃발", steal: "__grab", none: "__hand" };
+const RES_ITEM = { tree: "나뭇가지", bush: "열매", grass: "마른풀", stone: "돌", flint: "부싯돌", clay: "진흙", shell: "조가비" };
+let itemNamesByLen = null;
+function labelItem(label, tgt) {
+  if (tgt && RES_ITEM[tgt.kind]) return RES_ITEM[tgt.kind];
+  if (!itemNamesByLen || itemNamesByLen.n !== Object.keys(itemInfo).length) { itemNamesByLen = Object.keys(itemInfo).sort((a, b) => b.length - a.length); itemNamesByLen.n = itemNamesByLen.length; }
+  return itemNamesByLen.find((n) => label.includes(n)) || null;
+}
 function renderContext() {
   const acts = contextActions();
   ctxActs = acts;
@@ -487,15 +510,19 @@ function renderContext() {
   const el = $("context"); el.innerHTML = "";
   // 휴대폰 큰 E 버튼에 할 일을 적는다
   const first = acts.find((a) => a[1]);
-  $("mAct").innerHTML = first ? `E<small>${esc(first[0].length > 12 ? first[0].slice(0, 11) + "…" : first[0])}</small>` : "E";
+  const fi = first && labelItem(first[0], first[3]);
+  $("mAct").innerHTML = first ? `${iconImg(ACT_ICON[first[4]] || "__hand", "aic")}${fi ? iconImg(fi, "tic") : ""}` : iconImg("__hand", "aic");
   if (S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
-    const b = document.createElement("button"); b.innerHTML = `<span class="k">X</span> 하던 일 멈추기`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
+    const b = document.createElement("button"); b.className = "ib"; b.title = "하던 일 멈추기"; b.innerHTML = `${iconImg("__stop", "aic")}<span class="k">X</span>`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
   }
-  acts.slice(0, 9).forEach(([label, fn, hot], i) => {
+  acts.slice(0, 7).forEach(([label, fn, hot, tgt, pri], i) => {
+    if (!fn) return;   // 할 수 없는 일은 글씨로 알리지 않는다
     const b = document.createElement("button");
-    b.className = i === 0 ? "primary" : "";
-    b.innerHTML = `<span class="k">${i === 0 ? "E" : i + 1}</span> ${esc(label)}${hot ? ` <kbd>${hot}</kbd>` : ""}`;
-    if (fn) b.onclick = () => fn(); else b.disabled = true;
+    b.className = "ib" + (i === 0 ? " primary" : "");
+    b.title = label;
+    const item = labelItem(label, tgt);
+    b.innerHTML = `${iconImg(ACT_ICON[pri] || "__hand", "aic")}${item ? iconImg(item, "tic") : ""}<span class="k">${i === 0 ? "E" : hot || i + 1}</span>`;
+    b.onclick = () => fn();
     el.appendChild(b);
   });
 }

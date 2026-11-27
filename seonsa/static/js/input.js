@@ -19,6 +19,7 @@ window.addEventListener("keydown", (e) => {
   if (k === "e") { const a = ctxActs[0]; if (a && a[1]) a[1](); }
   else if (/^[1-9]$/.test(k)) { const a = ctxActs[+k - 1]; if (a && a[1]) a[1](); }
   else if (k === "c") toggleDrawer("craft");
+  else if (k === "b" || k === "tab") { toggleBag(); e.preventDefault(); }
   else if (k === "m") toggleDrawer("memory");
   else if (k === "h" || k === "?") toggleDrawer("help");
   else if (k === "f") send({ t: "attack" });

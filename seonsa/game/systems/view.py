@@ -47,6 +47,18 @@ class ViewSystem:
         return [[v["id"], v["name"], round(v["x"], 1), round(v["y"], 1), v["founder"], sorted(v["members"]),
                  sorted(v["banned"]), v["founder_name"]] for v in self.villages.values()]
 
+    def gear_of(self, p):
+        """몸에 보이는 물건: 자리마다 하나 (items.json 의 wear) + 짐 부피(0~3)."""
+        seen, out = set(), []
+        for item in p.inv:
+            slot = (ITEMS.get(item) or {}).get("wear")
+            if slot and slot not in seen:
+                seen.add(slot)
+                out.append(item)
+        cap = max(1, p.inv_cap())
+        out.append(min(3, int(p.count() * 4 / cap)))
+        return out
+
     def snapshot(self, viewer, res_diff, graves, structs=None):
         ps = []
         for p in self.people.values():
@@ -62,7 +74,7 @@ class ViewSystem:
             if p.hp < 35: flags |= 64
             ps.append([p.id, round(p.x, 2), round(p.y, 2), round(p.facing, 2), flags,
                        self.label_for(viewer, p), p.color,
-                       p.action["kind"] if p.action else None, self.mood_of(p)])
+                       p.action["kind"] if p.action else None, self.mood_of(p), self.gear_of(p)])
         tod = self.tod
         s = {
             "t": "s", "time": round(self.t, 2), "tod": round(tod, 1), "dark": round(self.dark, 3),
@@ -92,7 +104,7 @@ class ViewSystem:
                 "alive": viewer.alive, "downed": viewer.downed, "downedLeft": round(viewer.downed_left, 1),
                 "waiting": viewer.waiting_train,
                 "hp": round(viewer.hp, 1), "hunger": round(viewer.hunger, 1), "warmth": round(viewer.warmth, 1),
-                "stamina": round(viewer.stamina), "inv": viewer.inv, "torch": round(viewer.torch),
+                "stamina": round(viewer.stamina), "inv": viewer.inv, "cap": viewer.inv_cap(), "torch": round(viewer.torch),
                 "phone": round(viewer.phone_batt), "phoneOn": viewer.phone_on, "lighter": viewer.lighter,
                 "whistle": viewer.whistle, "lived": round(self.t - viewer.born), "nights": viewer.nights,
                 "act": [a["kind"], round(1 - (a["end"] - self.t) / a["dur"], 2)] if a else None,

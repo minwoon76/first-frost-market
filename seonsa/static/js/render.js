@@ -164,7 +164,7 @@ function draw(now, dt) {
     if (!visible) continue;
     const sx = toX(x), sy = toY(y) - headTop(sc);
     if (p[7] === "sleep") drawZzz(sx - sc * 0.4, toY(y) - sc * 0.9, sc, now, p[0]);
-    else if (!isMe) worldLabel(p[5], sx, placeLabel(p[5], sx, sy - 8), sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc");
+    else if (!isMe && (!/^낯선 /.test(p[5]) || p[4] & 2)) worldLabel(p[5], sx, placeLabel(p[5], sx, sy - 8), sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc");
     const bub = S.bubbles.get(p[0]);
     if (bub && bub.until > performance.now()) drawBubble(bub.m, sx, sy - (isMe ? 4 : 24), sc);
     if (isMe && S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {

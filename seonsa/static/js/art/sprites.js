@@ -266,10 +266,6 @@ function drawWreck(toX, toY, sc, inside) {
   g.fillStyle = T.roof; g.fill(); g.strokeStyle = THEME.ink; g.lineWidth = lw; g.stroke();
   g.strokeStyle = "rgba(120,128,136,0.6)"; g.lineWidth = lw * 0.8;
   for (let k = 1; k < 8; k++) { const a = -len / 2 + len * k / 8; const p0 = up(P(a, -wid * 0.3)), p1 = up(P(a, wid * 0.3)); g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); }
-  // 앞부분이 흙에 박혔다: 끝면 아래에 흙더미
-  const e0 = P(len / 2, -wid / 2 - 0.6), e1 = P(len / 2, wid / 2 + 0.6), em = P(len / 2 + 1.2, 0);
-  inked(g, "#8a6844", lw, (q) => { q.moveTo(e0[0], e0[1] + u * 0.2); q.quadraticCurveTo(em[0], em[1] - Hp * 0.9, e1[0], e1[1] + u * 0.2); q.quadraticCurveTo(em[0] + u * 0.5, em[1] + u * 0.6, e0[0], e0[1] + u * 0.2); });
-  g.fillStyle = "#a6825a"; g.beginPath(); g.ellipse((e0[0] + e1[0]) / 2 + u * 0.3, (e0[1] + e1[1]) / 2 - Hp * 0.35, u * 1.1, u * 0.35, ang, 0, TAU); g.fill();
   g.globalAlpha = 1;
 }
 
@@ -278,16 +274,17 @@ function wreckSortKey(wx, wy) {
   if (!S.wreck) return wy;
   const [x, y, ang, len] = S.wreck;
   if (dist(wx, wy, x, y) > len / 2 + 4) return wy;
+  if (inWreck(wx, wy, 0)) return Math.min(wy, y - 0.01); // 칸 안: 지붕 아래
   const nx = -Math.sin(ang), ny = Math.cos(ang), s = ny >= 0 ? 1 : -1;
   const side = ((wx - x) * nx + (wy - y) * ny) * s;
   return side > 0 ? Math.max(wy, y + 0.01) : Math.min(wy, y - 0.01);
 }
-function inWreck(wx, wy) {
+function inWreck(wx, wy, margin = 0.6) {
   if (!S.wreck) return false;
   const [x, y, ang, len, wid] = S.wreck;
   const dx = wx - x, dy = wy - y;
   const a = dx * Math.cos(ang) + dy * Math.sin(ang), n = -dx * Math.sin(ang) + dy * Math.cos(ang);
-  return Math.abs(a) < len / 2 + 0.5 && Math.abs(n) < wid / 2 + 2.5;
+  return Math.abs(a) < len / 2 + margin && Math.abs(n) < wid / 2 + margin;
 }
 
 // 땅 위 글씨표 (둥근 종이 띠)

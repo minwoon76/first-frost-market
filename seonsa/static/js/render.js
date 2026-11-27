@@ -102,7 +102,7 @@ function draw(now, dt) {
     const pp = isMe ? [...p] : p;
     if (isMe) { pp[1] = meX; pp[2] = meY; if (S.input.x || S.input.y) pp[3] = S.myFacing; }
     const mv = isMe ? !!(S.input.x || S.input.y) : isMoving("p" + p[0], p[1], p[2], now);
-    add(wreckSortKey(pp[1], pp[2]), () => drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv));
+    add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv));
   }
   for (const t of ti) { const mv = isMoving("t" + t[0], t[1], t[2], now); add(wreckSortKey(t[1], t[2]), () => drawTiger(t, toX(t[1]), toY(t[2]), sc, now, mv)); }
   items.sort((a, b) => a[0] - b[0]);

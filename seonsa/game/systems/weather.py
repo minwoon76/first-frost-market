@@ -1,8 +1,11 @@
 """계절과 날씨: 6일마다 계절이 바뀌고, 비·눈·폭우가 온다. 폭우면 강이 넘쳐 강가를 쓸어 간다."""
-from ..config import B
+from ..config import B, RECIPES
 from ..terrain import H, river_x, river_w, in_wreck, clamp
 
 SEASONS = ["봄", "여름", "가을", "겨울"]
+
+
+from .village import home_of
 
 
 class WeatherSystem:
@@ -44,6 +47,7 @@ class WeatherSystem:
                     self.broadcast("눈이 내리기 시작했다. 몸이 빨리 식는다.", "weather")
                 elif storm:
                     self.broadcast("폭우가 쏟아진다! 강물이 불어나기 시작했다. 강가에서 멀어져라!", "danger", snd="roar")
+                    self._storm_breaks()
                 else:
                     self.broadcast("비가 내리기 시작했다. 지붕 없는 불은 빨리 꺼진다.", "weather")
             else:
@@ -92,6 +96,14 @@ class WeatherSystem:
                     if self.rng.random() < dt * 0.3:
                         p.say("물살에 휩쓸리고 있다! 강에서 멀리 벗어나라!", "danger")
 
+    def _storm_breaks(self):
+        """폭우에 허술한 집(풀 천막 등)이 무너진다."""
+        for s in list(self.structs.values()):
+            if self.rng.random() < home_of(s.kind)["storm_break"] and s.kind in RECIPES and RECIPES[s.kind].get("home"):
+                del self.structs[s.id]
+                self.structs_changed = True
+                self.broadcast(f"폭우에 {s.kind}이(가) 무너졌다.", "danger", s.x, s.y, 60)
+
     def weather_cold(self, p):
         """날씨·계절·옷·움막에 따른 추위 배율"""
         k = 1.0
@@ -105,6 +117,7 @@ class WeatherSystem:
             k *= B["cold.wet"]
         if p.has("가죽옷"):
             k *= B["cold.leather"]
-        if self.in_shelter(p.x, p.y):
-            k *= B["cold.shelter"]
+        s = self.in_shelter(p.x, p.y)
+        if s:
+            k *= home_of(s.kind)["cold"]
         return k

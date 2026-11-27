@@ -165,3 +165,4 @@ class Struct:
         self.inv = {}
         self.village = None
         self.name = None
+        self.job = None   # 가판: 세운 사람의 직업 (파는 물건이 정해진다)

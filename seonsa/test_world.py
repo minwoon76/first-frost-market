@@ -200,6 +200,64 @@ class Rules(unittest.TestCase):
         self.assertFalse(p.downed)
         self.assertGreater(closest, W.B["village.fence_radius"])
 
+    def test_house_upgrades_in_place_and_gets_warmer(self):
+        w = fresh_world()
+        p = arrive(w, "집주인")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        p.inv = {"나뭇가지": 5, "마른풀": 5, "끈": 1}
+        w._finish_craft(p, {"r": "풀 천막"})
+        tent = next(s for s in w.structs.values() if s.kind == "풀 천막")
+        p.x, p.y = tent.x, tent.y
+        self.assertEqual(w.in_shelter(p.x, p.y), tent)
+        cold_tent = w.weather_cold(p)
+        # 움막은 발명: 알고 있으면 고쳐 짓기 재료만 든다
+        p.knows.add("움막"); p.mastered.add("움막")
+        p.inv = {"나뭇가지": 3, "가죽": 1, "끈": 1}
+        self.assertTrue(w.can_craft(p, "움막"))
+        w._finish_craft(p, {"r": "움막"})
+        self.assertEqual(tent.kind, "움막")
+        self.assertEqual(sum(1 for s in w.structs.values() if W.dist(s.x, s.y, tent.x, tent.y) < 1), 1)
+        p.inv = {"진흙": 8, "장작": 3, "돌": 4}
+        self.assertTrue(w.can_craft(p, "흙집"))
+        w._finish_craft(p, {"r": "흙집"})
+        self.assertEqual(tent.kind, "흙집")
+        self.assertLess(w.weather_cold(p), cold_tent)
+        # 폭우: 풀 천막은 무너질 수 있지만 흙집은 버틴다
+        w.rng.seed(1)
+        q = arrive(w, "이웃"); q.x, q.y = tent.x + 30, tent.y
+        q.inv = {"나뭇가지": 5, "마른풀": 5, "끈": 1}
+        w._finish_craft(q, {"r": "풀 천막"})
+        for _ in range(20):
+            w._storm_breaks()
+        self.assertIn(tent.id, w.structs)
+        self.assertFalse(any(s.kind == "풀 천막" for s in w.structs.values()))
+
+    def test_stall_sells_job_goods_for_shells(self):
+        w = fresh_world()
+        cook, buyer = arrive(w, "요리", "요리사"), arrive(w, "손님", "회사원")
+        cook.x, cook.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        cook.inv = {"장작": 3, "나뭇가지": 4, "끈": 1, "구운 고기": 2, "돌창": 1}
+        w._finish_craft(cook, {"r": "가판"})
+        st = next(s for s in w.structs.values() if s.kind == "가판")
+        self.assertEqual(st.job, "요리사")
+        self.assertIn("밥집", st.name)
+        cook.x, cook.y = st.x, st.y
+        w.command(cook, {"t": "stall_put", "id": st.id, "item": "돌창"})
+        self.assertNotIn("돌창", st.inv)              # 요리사는 무기를 못 판다
+        w.command(cook, {"t": "stall_put", "id": st.id, "item": "구운 고기", "n": 2})
+        self.assertEqual(st.inv.get("구운 고기"), 2)
+        price = w.stall_price(st, "구운 고기")
+        buyer.x, buyer.y = st.x + 1, st.y
+        buyer.inv = {"조가비": price}
+        w.command(buyer, {"t": "stall_buy", "id": st.id, "item": "구운 고기"})
+        self.assertEqual(buyer.inv.get("구운 고기"), 1)
+        self.assertEqual(buyer.inv.get("조가비", 0), 0)
+        self.assertEqual(st.inv.get("조가비"), price)
+        w.command(buyer, {"t": "stall_buy", "id": st.id, "item": "구운 고기"})
+        self.assertEqual(st.inv.get("구운 고기"), 1)  # 돈이 없으면 못 산다
+        w.command(cook, {"t": "stall_collect", "id": st.id})
+        self.assertEqual(cook.inv.get("조가비"), price)
+
     def test_cart_carries_more_and_lamp_lasts(self):
         w = fresh_world()
         p = arrive(w)

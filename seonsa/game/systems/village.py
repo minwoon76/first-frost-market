@@ -4,13 +4,20 @@
 """
 import math
 
-from ..config import B, RECIPES
+from ..config import B, RECIPES, JOBS
 from ..entities import Struct
 from ..terrain import WATER, CLIFF, in_wreck, dist
 
 
 def struct_role(kind):
     return (RECIPES.get(kind) or {}).get("place")
+
+
+def home_of(kind):
+    """집 성능 (recipes.json 의 home). 없으면 기본 움막 값."""
+    h = (RECIPES.get(kind) or {}).get("home") or {}
+    return {"tier": h.get("tier", 1), "radius": h.get("radius", B["village.shelter_radius"]),
+            "cold": h.get("cold", B["cold.shelter"]), "sleep": h.get("sleep", 1.0), "storm_break": h.get("storm_break", 0.0)}
 
 
 class VillageSystem:
@@ -39,12 +46,21 @@ class VillageSystem:
         return self._village_kick(p, msg.get("id"))
 
     def _place_struct(self, p, kind, name=None):
+        old = self.upgrade_target(p, kind)
+        if old:   # 고쳐 짓기: 같은 자리, 같은 주인, 종류만 올라간다
+            old.kind = kind
+            self.structs_changed = True
+            return old
         ang = p.facing
         x, y = p.x + math.cos(ang) * 2.0, p.y + math.sin(ang) * 2.0
         if struct_role(kind) == "fence":   # 울타리는 내가 선 자리를 가운데로 친다
             x, y = p.x, p.y
         s = Struct(self.nid(), kind, x, y, p.id)
         s.village = self.village_at(x, y)
+        if struct_role(kind) == "stall":
+            st = (JOBS.get(p.job) or {}).get("stall", {})
+            s.name = f"{p.name}네 {st.get('name', '가판')}"
+            s.job = p.job
         if struct_role(kind) == "flag":
             v = {"id": s.id, "name": (name or f"{p.name}네 마을")[:12], "founder": p.id, "founder_name": p.name,
                  "members": {p.id}, "banned": set(), "x": x, "y": y, "day": self.day_no}
@@ -69,6 +85,8 @@ class VillageSystem:
             return "물가나 절벽에는 지을 수 없다."
         if in_wreck(p.x, p.y):
             return "열차 칸 안에는 지을 수 없다."
+        if self.upgrade_target(p, name):
+            return None
         if struct_role(name) == "fence":   # 울타리는 움막·불 둘레에 친다. 울타리끼리만 겹치지 않게.
             if self.in_fence(p.x, p.y, B["village.fence_radius"]):
                 return "가까이에 이미 울타리가 있다."
@@ -92,11 +110,31 @@ class VillageSystem:
         return None
 
     def in_shelter(self, x, y):
-        r = B["village.shelter_radius"]
+        best = None
         for s in self.structs.values():
-            if struct_role(s.kind) == "shelter" and dist(x, y, s.x, s.y) < r:
-                return s
-        return None
+            if struct_role(s.kind) == "shelter" and dist(x, y, s.x, s.y) < home_of(s.kind)["radius"]:
+                if not best or home_of(s.kind)["tier"] > home_of(best.kind)["tier"]:
+                    best = s
+        return best
+
+    def upgrade_target(self, p, name):
+        """가까이에 고쳐 지을 수 있는 건물이 있으면 돌려준다 (내 것이거나 우리 마을 것)."""
+        base = (RECIPES.get(name) or {}).get("upgrade_from")
+        if not base:
+            return None
+        best, bd = None, 4.0
+        for s in self.structs.values():
+            if s.kind == base and self.may_use(p, s) and (s.owner == p.id or s.village):
+                d = dist(p.x, p.y, s.x, s.y)
+                if d < bd:
+                    best, bd = s, d
+        return best
+
+    def recipe_need(self, p, name):
+        rec = RECIPES.get(name) or {}
+        if rec.get("upgrade_need") and self.upgrade_target(p, name):
+            return rec["upgrade_need"]
+        return rec.get("need", {})
 
     def may_use(self, p, s):
         if s.owner == p.id:

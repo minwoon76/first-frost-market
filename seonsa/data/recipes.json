@@ -1,5 +1,5 @@
 {
-  "_about": "제작 테이블 (화면에 나오는 순서 그대로). need=재료, tools=있어야 하는 도구(안 닳음), time=초, yield=나오는 개수, fire=불 곁에서만, place=땅에 짓는 것(fire/shelter/store/flag), invent=발명(기억·배움이 있어야 하고 처음엔 실패할 수 있음), after=이 발명을 알아야 만듦, job=이 직업만, stage=개발 단계.",
+  "_about": "제작 테이블 (화면에 나오는 순서 그대로). need=재료, tools=있어야 하는 도구(안 닳음), time=초, yield=나오는 개수, fire=불 곁에서만, place=땅에 짓는 것(fire/shelter/store/flag), invent=발명(기억·배움이 있어야 하고 처음엔 실패할 수 있음), after=이 발명을 알아야 만듦, job=이 직업만, stage=개발 단계, upgrade_from=가까이 있는 이 건물을 고쳐 지음(upgrade_need 만큼만 든다), home=집 성능(tier 단계, radius 지붕 m, cold 추위 배율, sleep 잠 회복 배율, storm_break 폭우에 무너질 확률).",
   "recipes": {
     "끈": {
       "need": {
@@ -113,6 +113,24 @@
       "fail": "물에 띄우자마자 끈이 풀려 흩어졌다.",
       "invent": true
     },
+    "풀 천막": {
+      "need": {
+        "나뭇가지": 5,
+        "마른풀": 5,
+        "끈": 1
+      },
+      "time": 6.0,
+      "stage": 1,
+      "place": "shelter",
+      "hint": "가지를 기대어 세우고 풀을 덮는다. 비만 겨우 피한다.",
+      "home": {
+        "tier": 1,
+        "radius": 2.0,
+        "cold": 0.6,
+        "sleep": 1.0,
+        "storm_break": 0.5
+      }
+    },
     "움막": {
       "need": {
         "나뭇가지": 8,
@@ -124,7 +142,76 @@
       "place": "shelter",
       "hint": "가지를 원뿔로 세우고 풀로 덮으면 바람이 막힌다. 캠핑 때 친 텐트처럼.",
       "fail": "다 세웠는데 한쪽이 무너졌다.",
-      "invent": true
+      "invent": true,
+      "upgrade_from": "풀 천막",
+      "upgrade_need": {
+        "나뭇가지": 3,
+        "가죽": 1,
+        "끈": 1
+      },
+      "home": {
+        "tier": 2,
+        "radius": 2.6,
+        "cold": 0.35,
+        "sleep": 1.25,
+        "storm_break": 0.0
+      }
+    },
+    "흙집": {
+      "need": {
+        "진흙": 10,
+        "장작": 6,
+        "마른풀": 6,
+        "돌": 4
+      },
+      "time": 18.0,
+      "stage": 3,
+      "place": "shelter",
+      "after": "움막",
+      "upgrade_from": "움막",
+      "upgrade_need": {
+        "진흙": 8,
+        "장작": 3,
+        "돌": 4
+      },
+      "hint": "진흙을 나뭇가지 뼈대에 바르고 말린다. 시골 할머니 댁 흙벽처럼.",
+      "home": {
+        "tier": 3,
+        "radius": 3.2,
+        "cold": 0.15,
+        "sleep": 1.5,
+        "storm_break": 0.0
+      }
+    },
+    "나무집": {
+      "need": {
+        "장작": 16,
+        "돌": 8,
+        "끈": 6,
+        "토기": 2
+      },
+      "tools": [
+        "돌도끼"
+      ],
+      "time": 30.0,
+      "stage": 4,
+      "place": "shelter",
+      "after": "움막",
+      "upgrade_from": "흙집",
+      "upgrade_need": {
+        "장작": 12,
+        "돌": 4,
+        "끈": 4,
+        "토기": 2
+      },
+      "hint": "통나무를 짜 맞추고 지붕에 구운 흙판을 얹는다. 한옥 처마처럼.",
+      "home": {
+        "tier": 4,
+        "radius": 4.2,
+        "cold": 0.05,
+        "sleep": 2.0,
+        "storm_break": 0.0
+      }
     },
     "창고": {
       "need": {
@@ -221,6 +308,17 @@
       "hint": "끝을 뾰족하게 깎은 말뚝을 빙 둘러 박는다. 공사장 펜스처럼.",
       "fail": "말뚝이 기울어 틈이 벌어졌다.",
       "invent": true
+    },
+    "가판": {
+      "need": {
+        "장작": 3,
+        "나뭇가지": 4,
+        "끈": 1
+      },
+      "time": 8.0,
+      "stage": 1,
+      "place": "stall",
+      "hint": "널빤지를 돌 위에 얹으면 물건을 늘어놓을 수 있다. 직업마다 파는 것이 다르다."
     }
   }
 }

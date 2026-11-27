@@ -74,6 +74,13 @@
       {"key": "fire.flint_chance", "label": "부싯돌 성공 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "fire.flint_time", "label": "부싯돌 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""}
     ]},
+    {"id": "market", "name": "가판과 장사", "items": [
+      {"key": "market.price_mult", "label": "가판 값 배율", "unit": "배", "default": 1.0, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": "물건표의 value 에 곱한다."},
+      {"key": "market.specialty_mult", "label": "제 직업 물건 값 배율", "unit": "배", "default": 1.5, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": "만물상(*)이 아닌 가판은 제 물건을 이만큼 비싸게 판다."},
+      {"key": "market.slots", "label": "가판에 올릴 수 있는 종류", "unit": "가지", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "market.bot_shells", "label": "다른 사람(봇)이 처음 가진 조가비", "unit": "개", "default": 12, "min": 0, "max": 99, "step": 1, "live": true, "desc": ""},
+      {"key": "market.bot_buy_rate", "label": "봇이 가판에 들르는 빈도", "unit": "/초", "default": 0.02, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "가판 20m 안에 있을 때."}
+    ]},
     {"id": "tiger", "name": "호랑이", "items": [
       {"key": "tiger.base_count", "label": "첫날 밤 호랑이 수", "unit": "마리", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": "다음 밤부터 적용."},
       {"key": "tiger.extra_every", "label": "호랑이가 늘어나는 간격", "unit": "밤", "default": 2, "min": 1, "max": 100, "step": 1, "live": true, "desc": "이 밤 수마다 한 마리씩 는다."},

@@ -34,7 +34,7 @@ function onMsg(m) {
   if (m.t === "welcome") {
     S.you = m.you; S.world = m; S.cell = m.cell; S.GN = Math.round(m.W / m.cell);
     S.grid = decodeTerrain(m.terrain, S.GN); chunkCache.clear();
-    recipes = m.recipes; itemInfo = m.items; jobs = {};
+    recipes = m.recipes; itemInfo = m.items; if (m.foods) foods = m.foods; jobs = {};
     for (const [k, v] of Object.entries(m.jobs)) jobs[k] = { ...v, pocket: DEFAULT_JOBS[k] ? DEFAULT_JOBS[k].pocket : "" };
     S.res.clear(); S.buckets.clear();
     for (const [id, kind, x, y, amt] of m.res) {
@@ -48,6 +48,7 @@ function onMsg(m) {
   if (m.t === "content") { // 관리자 화면에서 레시피·물건·직업을 바꿨을 때
     if (m.recipes) recipes = m.recipes;
     if (m.items) itemInfo = m.items;
+    if (m.foods) foods = m.foods;
     if (m.jobs) for (const [k, v] of Object.entries(m.jobs)) jobs[k] = { ...v, pocket: DEFAULT_JOBS[k] ? DEFAULT_JOBS[k].pocket : "" };
     lastHud = ""; ctxKey = ""; spriteCache.clear();
     return;

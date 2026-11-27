@@ -59,6 +59,7 @@ function draw(now, dt) {
   const vw = W / sc, vh = H / sc;
   const left = camX - vw / 2, top = camY - vh / 2;
   const toX = (x) => (x - left) * sc, toY = (y) => (y - top) * sc;
+  CAM.left = left; CAM.top = top; CAM.sc = sc;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = true;
   // 1) 땅
@@ -74,6 +75,8 @@ function draw(now, dt) {
     ctx.strokeStyle = "rgba(255,214,140,0.45)"; ctx.setLineDash([sc * 0.6, sc * 0.5]); ctx.lineWidth = Math.max(2, sc * 0.1);
     ctx.beginPath(); ctx.ellipse(toX(v[2]), toY(v[3]), 60 * sc, 60 * sc, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
   }
+  drawFocusGround(toX, toY, sc, now);
+  drawGuideGround(toX, toY, sc, now);
   // 2) 서 있는 것들을 모아 발밑 높이 순서로 그린다 (앞의 것이 뒤의 것을 가린다)
   const myId = S.me ? S.me.id : null;
   const meX = S.pos.x, meY = S.pos.y;
@@ -150,11 +153,14 @@ function draw(now, dt) {
       ctx.fillStyle = "#ffb347"; ctx.beginPath(); rrect(ctx, sx - w / 2, by, Math.max(6, w * clamp(S.me.act[1], 0, 1)), 6, 3); ctx.fill();
     }
   }
+  drawFocusLabel(toX, toY, sc, now);
   // 6) 날씨, 화면 색
   drawWeather(dt);
   if (S.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${S.flash})`; ctx.fillRect(0, 0, W, H); S.flash = Math.max(0, S.flash - dt * 0.6); }
   if (darkness > 0 && darkness < 1) { const d = THEME.duskTint; ctx.fillStyle = `rgba(${d[0]},${d[1]},${d[2]},${0.14 * Math.sin(darkness * Math.PI)})`; ctx.fillRect(0, 0, W, H); }
+  drawPaper();
   drawVignette();
+  drawGuideArrow(toX, toY, sc, now);
   // 화면 밖 모닥불 방향
   for (const f of S.fires) {
     if (!f[4]) continue;

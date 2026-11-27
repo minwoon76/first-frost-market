@@ -121,11 +121,31 @@ kbd { font: 12px var(--font-ui); color: var(--ink); background: var(--dim); bord
   border-radius: 14px; padding: 7px 16px 7px 40px; font: 16px var(--font-ui); max-width: min(600px, 56vw); text-align: left; pointer-events: none !important; box-shadow: var(--drop); }
 .goal::before { content: ""; position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--ember); border: 2px solid var(--ink); }
 .goal:empty { display: none; }
+/* 첫날 할 일 */
+.goal.guide { padding: 7px 16px 8px 44px; min-width: 300px; }
+.goal.guide::before { content: "✓"; top: 16px; margin-top: 0; width: 22px; height: 22px; font: 13px/19px var(--font-ui); text-align: center; color: var(--ink); left: 11px; }
+.goal .gt { display: flex; align-items: baseline; gap: 8px; }
+.goal .gt small { font: 12px var(--font-ui); color: #8a6a48; }
+.goal .gt b { font-size: 18px; }
+.goal .gp { font: 15px var(--font-ui); background: var(--ember); border: 2px solid var(--ink); border-radius: 9px; padding: 0 7px; }
+.goal .gh { font: 13px var(--font); color: #6a5038; margin-top: 1px; }
+.goal .gd { display: flex; gap: 4px; margin-top: 5px; }
+.goal .gd i { width: 18px; height: 5px; border-radius: 3px; background: #d9c4a0; }
+.goal .gd i.on { background: #6aa84f; }
+.goal .gd i.now { background: var(--ember); animation: pulse 1.2s infinite; }
+/* 할 일에 맞는 버튼 반짝이기 */
+button.nudge { background: var(--ember) !important; color: var(--ink); animation: nudge 1s ease-in-out infinite; }
+@keyframes nudge { 50% { transform: translateY(-3px); box-shadow: inset 0 2px 0 rgba(255,255,255,.3), 0 7px 0 var(--ink), 0 0 18px rgba(255,180,70,.9); } }
+/* 주운 물건이 가방으로 */
+.fly { position: fixed; z-index: 30; pointer-events: none; width: 40px; height: 40px; filter: drop-shadow(0 3px 0 rgba(43,29,20,.5)); }
+.fly img { width: 40px; height: 40px; }
+.slot.bump { animation: bump 0.3s ease-out; }
+@keyframes bump { 40% { transform: translateY(-6px) scale(1.12); } }
 
 .top-buttons { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
 .top-buttons button { font-size: 16px; }
 
-#toast { position: absolute; top: 122px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none !important; }
+#toast { position: absolute; top: 150px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none !important; }
 .toast { background: var(--bark); border: var(--edge) solid var(--ink); border-radius: 14px; padding: 7px 16px; font: 16px var(--font-ui); transition: opacity 0.6s; text-align: center; max-width: 80vw; box-shadow: var(--drop); animation: pop 0.25s ease-out; }
 @keyframes pop { from { transform: scale(0.85); opacity: 0; } }
 .toast.danger, .toast.hurt, .toast.alarm { background: #7a2418; color: #ffe0d8; }

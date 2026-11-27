@@ -109,6 +109,28 @@ class Rules(unittest.TestCase):
         run(w, W.RESOURCES["grass"]["regrow"] + 2)
         self.assertEqual(r.amt, 1)
 
+    def test_one_gather_press_empties_the_spot(self):
+        w = fresh_world()
+        p = arrive(w)
+        r = next(r for _, r in w.res_near(p.x, p.y, 300, "tree") if r.amt >= 2)
+        p.x, p.y = r.x, r.y
+        w.command(p, {"t": "gather", "id": r.id})
+        run(w, W.RESOURCES["tree"]["time"] * (r.max + 1) + 1)
+        self.assertEqual(r.amt, 0)
+        self.assertEqual(p.inv.get("나뭇가지"), r.max)
+
+    def test_tiger_goes_home_at_dawn_even_if_blocked(self):
+        w = fresh_world()
+        p = arrive(w)
+        f = W.Fire(w.nid(), p.x + 3, p.y, p.id)
+        f.lit, f.fuel = True, 900
+        w.fires[f.id] = f
+        tg = W.Tiger(w.nid(), p.x + 3 + f.radius + 0.6, p.y)
+        tg.state = "home"
+        w.tigers[tg.id] = tg
+        run(w, 40)
+        self.assertNotIn(tg.id, w.tigers)
+
     def test_tiger_hunts_in_dark_but_not_in_firelight(self):
         w = fresh_world()
         safe, lone = arrive(w, "불곁"), arrive(w, "혼자")

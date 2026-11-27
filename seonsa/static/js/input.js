@@ -25,7 +25,7 @@ window.addEventListener("keydown", (e) => {
   else if (k === "r") send({ t: "shoot" });
   else if (k === "k") toggleDrawer("records");
   else if (k === "l") { if (S.me && S.me.inv["휴대폰"]) send({ t: "use", item: "휴대폰" }); }
-  else if (k === "x" || k === "escape") { send({ t: "cancel" }); toggleDrawer("none"); S.selItem = null; renderItemMenu(); }
+  else if (k === "x" || k === "escape") { cancelAuto(); send({ t: "cancel" }); toggleDrawer("none"); S.selItem = null; renderItemMenu(); }
   else if (k === "g") { const p = nearestPerson(3.2); if (p) send({ t: p[4] & 2 ? "revive" : "greet", id: p[0] }); }
 });
 window.addEventListener("keyup", (e) => keys.delete(e.code));
@@ -58,6 +58,8 @@ function readInput() {
     if (keys.has("KeyD") || keys.has("ArrowRight")) x += 1;
   }
   if (joy.id !== null && Math.hypot(joy.x, joy.y) > 0.2) { x = joy.x; y = joy.y; }
+  if (x || y) cancelAuto();               // 직접 움직이면 눌렀던 곳 가기는 그만
+  else if (S.auto) { const st = autoSteer(); if (st) { x = st.x; y = st.y; } }
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
   const run = keys.has("ShiftLeft") || keys.has("ShiftRight") || touchRun;
   return { x, y, run };

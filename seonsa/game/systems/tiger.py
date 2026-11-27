@@ -84,8 +84,17 @@ class TigerSystem:
                 self.broadcast("멀리 숲에서 낮게 우는 소리가 들린다.", "growl_far", snd="growl_far")
             return
         if tg.state == "home":
-            d = self._tiger_move(tg, *DEN, B["tiger.home_speed"], dt)
-            if d < 3:
+            # 새벽에 굴로 돌아간다. 불빛·열차에 막혀 낮까지 남는 일이 없도록 장애물을 무시하고,
+            # 아무도 보지 않는 곳에 오면 숲으로 사라진다.
+            dx, dy = DEN[0] - tg.x, DEN[1] - tg.y
+            d = math.hypot(dx, dy)
+            if d > 0.01:
+                step = min(d, B["tiger.home_speed"] * dt)
+                tg.x += dx / d * step
+                tg.y += dy / d * step
+                tg.facing = math.atan2(dy, dx)
+            seen = any(p.active and dist(p.x, p.y, tg.x, tg.y) < 30 for p in self.people.values())
+            if d < 3 or not seen:
                 del self.tigers[tg.id]
             return
         if tg.state == "flee":

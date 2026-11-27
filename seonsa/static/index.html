@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>선사시대 · 첫날 밤</title>
+<title>선사시대</title>
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,11 +13,13 @@
 <!-- 시작 화면 -->
 <section id="title" class="screen show">
   <div class="title-box">
-    <p class="kicker">체험판 1단계 · 첫날 밤</p>
+    <p class="kicker">오전 7시 42분, 2호선</p>
     <h1>선사시대</h1>
-    <p class="sub">출근길 2호선. 눈을 떠 보니 재료밖에 없는 땅이었다.</p>
-    <button id="btnStart" class="big">출근하기</button>
-    <button id="btnContinue" class="ghost hidden">이어서 하기</button>
+    <p class="sub">출근길 지하철이 멈췄다. 눈을 떠 보니<br>재료밖에 없는 땅이었다.</p>
+    <div class="actions">
+      <button id="btnStart" class="big">출근하기</button>
+      <button id="btnContinue" class="ghost hidden">이어서 하기</button>
+    </div>
     <p class="fine">헤드폰을 쓰면 더 무섭습니다.</p>
   </div>
 </section>
@@ -88,6 +91,22 @@
   <div id="downed" class="downed hidden"></div>
 </div>
 
-<script src="game.js"></script>
+<!-- 화면 코드: 위에서부터 차례로 읽는다. 색·크기는 js/theme.js -->
+<script src="js/theme.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art/kit.js"></script>
+<script src="js/art/terrain.js"></script>
+<script src="js/art/characters.js"></script>
+<script src="js/art/creatures.js"></script>
+<script src="js/art/sprites.js"></script>
+<script src="js/art/fx.js"></script>
+<script src="js/art/icons.js"></script>
+<script src="js/ui/titlescene.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/net.js"></script>
+<script src="js/input.js"></script>
+<script src="js/render.js"></script>
 </body>
 </html>

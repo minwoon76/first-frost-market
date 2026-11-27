@@ -81,4 +81,4 @@ python -m unittest test_world
 - `world.py`: 두 규칙을 합친 `World`.
 - `bots.py`: AI 주민 4명. 사람과 같은 명령만 보냅니다.
 - `server.py`: 표준 라이브러리 asyncio로 만든 HTTP + WebSocket 서버. 초당 20번 계산, 10번 전송.
-- `static/`: 브라우저 화면(캔버스 2D, 그림·소리 모두 코드로 생성. 외부 그림·라이브러리 없음).
+- `static/`: 브라우저 화면. 카툰풍 3/4 시점, 그림·아이콘·소리 모두 코드로 그립니다(외부 그림 파일 없음). 파일 나눔과 고치는 법은 `static/DESIGN.md`.

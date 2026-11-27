@@ -1,0 +1,54 @@
+"use strict";
+// ── 효과: 홍수, 비·눈, 말풍선, 불티 ─────────────────
+function drawFlood(top, vh, toX, toY, sc, now) {
+  ctx.fillStyle = "rgba(70,110,140,0.75)";
+  ctx.beginPath();
+  const y0 = Math.floor(top) - 2, y1 = top + vh + 2;
+  for (let y = y0; y <= y1; y += 2) { const x = riverX(y) - riverW(y) / 2 - S.wx.flood; y === y0 ? ctx.moveTo(toX(x), toY(y)) : ctx.lineTo(toX(x), toY(y)); }
+  for (let y = y1; y >= y0; y -= 2) ctx.lineTo(toX(riverX(y) + riverW(y) / 2 + S.wx.flood), toY(y));
+  ctx.fill();
+  ctx.strokeStyle = "rgba(220,235,255,0.35)"; ctx.lineWidth = 2;
+  for (let y = y0; y <= y1; y += 4) { const off = ((now / 300 + y) % 4); ctx.beginPath(); ctx.moveTo(toX(riverX(y) - riverW(y) / 2 - S.wx.flood + 1), toY(y + off)); ctx.lineTo(toX(riverX(y) - riverW(y) / 2 - S.wx.flood + 2.5), toY(y + off + 0.6)); ctx.stroke(); }
+}
+function drawWeather(dt) {
+  const w = S.wx.w, snow = S.wx.season === "겨울";
+  if (S.wx.season === "겨울") { ctx.fillStyle = "rgba(220,230,255,0.10)"; ctx.fillRect(0, 0, W, H); }
+  else if (S.wx.season === "가을") { ctx.fillStyle = "rgba(255,140,40,0.05)"; ctx.fillRect(0, 0, W, H); }
+  if (w === "cloudy" || w === "rain" || w === "storm") { ctx.fillStyle = `rgba(20,25,35,${w === "storm" ? 0.3 : w === "rain" ? 0.2 : 0.1})`; ctx.fillRect(0, 0, W, H); }
+  const want = w === "storm" ? 420 : w === "rain" ? 220 : 0;
+  while (S.rain.length < want) S.rain.push({ x: Math.random() * W, y: Math.random() * H, v: 0.7 + Math.random() * 0.6 });
+  if (S.rain.length > want) S.rain.length = want;
+  if (!want) return;
+  ctx.strokeStyle = snow ? "rgba(255,255,255,0.8)" : "rgba(180,200,230,0.45)"; ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const d of S.rain) {
+    if (snow) { d.y += 60 * d.v * dt; d.x += Math.sin(d.y / 30) * 0.5; ctx.moveTo(d.x + 1.5, d.y); ctx.arc(d.x, d.y, 1.5, 0, TAU); }
+    else { d.y += 900 * d.v * dt; d.x -= 120 * dt; ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 3, d.y + 14); }
+    if (d.y > H) { d.y = -10; d.x = Math.random() * (W + 100); }
+  }
+  snow ? ctx.fill() : ctx.stroke();
+}
+function drawBubble(text, x, y, sc) {
+  const g = ctx;
+  g.font = `${clamp(sc * 0.55, 13, 16)}px ${THEME.font}`;
+  const t = text.length > 34 ? text.slice(0, 33) + "…" : text;
+  const w = g.measureText(t).width + 18, h = clamp(sc * 0.95, 24, 28);
+  g.fillStyle = "#fffaf0"; g.strokeStyle = THEME.ink; g.lineWidth = 2; g.lineJoin = "round";
+  g.beginPath(); rrect(g, x - w / 2, y - h, w, h, h / 2);
+  g.moveTo(x - 6, y - 1); g.lineTo(x - 2, y + 7); g.lineTo(x + 6, y - 1);
+  g.fill(); g.stroke();
+  g.fillStyle = "#fffaf0"; g.fillRect(x - 5, y - 3, 10, 3);
+  g.fillStyle = THEME.ink; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x, y - h / 2 + 1); g.textBaseline = "alphabetic";
+}
+
+function sparks(x, y, n) { for (let i = 0; i < n; i++) S.particles.push({ x, y, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 0.5, max: 0.5, spark: true }); }
+function drawParticles(toX, toY, sc, dt) {
+  for (const p of S.particles) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    const a = clamp(p.life / p.max, 0, 1);
+    if (p.text) { ctx.fillStyle = `rgba(255,230,160,${a})`; ctx.font = `${clamp(sc * 0.6, 13, 18)}px ${THEME.fontBold}`; ctx.textAlign = "center"; ctx.fillText(p.text, toX(p.x), toY(p.y)); }
+    else { ctx.fillStyle = `rgba(255,${150 + a * 80 | 0},60,${a})`; ctx.beginPath(); ctx.arc(toX(p.x), toY(p.y), 1 + a * 1.6, 0, TAU); ctx.fill(); }
+  }
+  S.particles = S.particles.filter((p) => p.life > 0);
+  if (S.particles.length > 400) S.particles.splice(0, S.particles.length - 400);
+}

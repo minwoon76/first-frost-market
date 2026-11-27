@@ -1,0 +1,225 @@
+"use strict";
+
+// ── 그리기 ─────────────────────────────────────
+const dark = document.createElement("canvas"); const dctx = dark.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  dark.width = Math.ceil(W / 2); dark.height = Math.ceil(H / 2);
+  const short = Math.min(W, H), s = clamp(short / (short < 600 ? THEME.viewMetersPhone : THEME.viewMeters), 16, 34);
+  if (Math.abs(s - S.scale) > 0.5) { S.scale = s; chunkCache.clear(); }
+}
+addEventListener("resize", resize); resize();
+
+let lastT = performance.now();
+let ambT = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  requestAnimationFrame(frame);
+  if (!S.grid || !S.pos) { drawTitleScene(now, dt); return; }
+  if (S.playing) { sendInput(now); predict(dt); renderContext(); }
+  draw(now, dt);
+  // 바탕 소리
+  ambT -= dt;
+  const snap = S.snaps[S.snaps.length - 1];
+  if (Snd.ac && snap && ambT <= 0) {
+    ambT = 0.4 + Math.random() * 1.2;
+    if (snap.dark > 0.6) { if (Math.random() < 0.6) Snd.play("cricket", 0.5); } else if (Math.random() < 0.35) Snd.play("chirp", 0.6);
+  }
+  if (Snd.fireGain) {
+    let near = 0; for (const f of S.fires) if (f[4]) near = Math.max(near, 1 - dist(f[1], f[2], S.pos.x, S.pos.y) / 25);
+    const crack = near > 0 ? near * (0.05 + (Math.random() < 0.15 ? 0.25 : 0)) : 0;
+    Snd.fireGain.gain.setTargetAtTime(crack, Snd.ac.currentTime, 0.02);
+    const c = cellAt(S.pos.x, S.pos.y); const rv = Math.abs(S.pos.x - riverX(S.pos.y));
+    Snd.ambGain.gain.setTargetAtTime(0.02 + clamp(1 - rv / 60, 0, 1) * 0.12 + (c === 0 ? 0.05 : 0), Snd.ac.currentTime, 0.3);
+  }
+}
+requestAnimationFrame(frame);
+
+// 움직이는지 알아내기 (걷는 그림용)
+const motion = new Map();
+function isMoving(key, x, y, now) {
+  let m = motion.get(key);
+  if (!m) { m = { x, y, t: now, v: 0 }; motion.set(key, m); return false; }
+  const dt = (now - m.t) / 1000;
+  if (dt > 0) { const sp = dist(x, y, m.x, m.y) / dt; m.v = m.v * 0.7 + sp * 0.3; m.x = x; m.y = y; m.t = now; }
+  if (motion.size > 400) motion.clear();
+  return m.v > 0.4;
+}
+
+function draw(now, dt) {
+  const sc = S.scale; const snap = S.snaps[S.snaps.length - 1];
+  const darkness = snap ? snap.dark : 0;
+  const { ps, ti } = interpolated();
+  // 카메라 (사람 키의 절반만큼 위를 본다)
+  let camX = S.pos.x, camY = S.pos.y - 0.8;
+  if (S.shake > 0) { camX += (Math.random() - 0.5) * S.shake * 0.8; camY += (Math.random() - 0.5) * S.shake * 0.8; S.shake = Math.max(0, S.shake - dt * 2); }
+  const vw = W / sc, vh = H / sc;
+  const left = camX - vw / 2, top = camY - vh / 2;
+  const toX = (x) => (x - left) * sc, toY = (y) => (y - top) * sc;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  // 1) 땅
+  const c0x = Math.floor(left / CHUNK), c0y = Math.floor(top / CHUNK), c1x = Math.floor((left + vw) / CHUNK), c1y = Math.floor((top + vh) / CHUNK);
+  for (let cy = c0y; cy <= c1y; cy++) for (let cx = c0x; cx <= c1x; cx++) {
+    const ch = getChunk(cx, cy);
+    ctx.drawImage(ch, Math.floor(toX(cx * CHUNK)), Math.floor(toY(cy * CHUNK)), Math.ceil(CHUNK * sc) + 1, Math.ceil(CHUNK * sc) + 1);
+  }
+  drawRiverRipples(top, vh, toX, toY, sc, now);
+  if (S.wx.flood > 0.2) drawFlood(top, vh, toX, toY, sc, now);
+  // 마을 경계 (땅에 그린 점선)
+  for (const v of S.villages) {
+    ctx.strokeStyle = "rgba(255,214,140,0.45)"; ctx.setLineDash([sc * 0.6, sc * 0.5]); ctx.lineWidth = Math.max(2, sc * 0.1);
+    ctx.beginPath(); ctx.ellipse(toX(v[2]), toY(v[3]), 60 * sc, 60 * sc, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // 2) 서 있는 것들을 모아 발밑 높이 순서로 그린다 (앞의 것이 뒤의 것을 가린다)
+  const myId = S.me ? S.me.id : null;
+  const meX = S.pos.x, meY = S.pos.y;
+  const items = [];
+  const add = (wy, fn) => items.push([wy, fn]);
+  const res = [];
+  const bx0 = Math.floor(left / 20) - 1, by0 = Math.floor(top / 20) - 1, bx1 = Math.floor((left + vw) / 20) + 1, by1 = Math.floor((top + vh) / 20) + 2;
+  for (let i = bx0; i <= bx1; i++) for (let j = by0; j <= by1; j++) for (const r of S.buckets.get(i + "," + j) || []) res.push(r);
+  for (const r of res) {
+    if (r.kind === "tree") {
+      const behind = meY < r.y && meY > r.y - 5.5 && Math.abs(meX - r.x) < 2.4;
+      add(r.y, () => drawTree(r, toX(r.x), toY(r.y), sc, behind));
+    } else add(r.y, () => drawRes(r, toX(r.x), toY(r.y), sc, now));
+  }
+  const meInWreck = inWreck(meX, meY);
+  if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
+  for (const st of S.structs) {
+    const behind = st[1] === "움막" && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
+    add(wreckSortKey(st[2], st[3]), () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind));
+  }
+  for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
+  for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv)); }
+  for (const f of S.fires) add(wreckSortKey(f[1], f[2]), () => drawFire(f, toX(f[1]), toY(f[2]), sc, now));
+  for (const p of ps) {
+    const isMe = p[0] === myId;
+    const pp = isMe ? [...p] : p;
+    if (isMe) { pp[1] = meX; pp[2] = meY; if (S.input.x || S.input.y) pp[3] = S.myFacing; }
+    const mv = isMe ? !!(S.input.x || S.input.y) : isMoving("p" + p[0], p[1], p[2], now);
+    add(wreckSortKey(pp[1], pp[2]), () => drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv));
+  }
+  for (const t of ti) { const mv = isMoving("t" + t[0], t[1], t[2], now); add(wreckSortKey(t[1], t[2]), () => drawTiger(t, toX(t[1]), toY(t[2]), sc, now, mv)); }
+  items.sort((a, b) => a[0] - b[0]);
+  for (const it of items) it[1]();
+  // 3) 효과
+  drawParticles(toX, toY, sc, dt);
+  for (const fx of S.fx) {
+    const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "arrow") {
+      if (age > 0.35) continue; const k = age / 0.35;
+      const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * 1.1;
+      ctx.strokeStyle = THEME.ink; ctx.lineWidth = 4; ctx.beginPath();
+      ctx.moveTo(toX(ax), toY(ay) - lift); ctx.lineTo(toX(ax - (fx.x3 - fx.x) * 0.08), toY(ay - (fx.y3 - fx.y) * 0.08) - lift); ctx.stroke();
+      ctx.strokeStyle = "#f0e0b8"; ctx.lineWidth = 2; ctx.stroke();
+      continue;
+    }
+    ctx.strokeStyle = `rgba(255,255,255,${0.6 * (1 - age / 3)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(toX(fx.x), toY(fx.y), sc * (6 + age * 10), sc * (3 + age * 5), 0, 0, TAU); ctx.stroke();
+  }
+  S.fx = S.fx.filter((fx) => now - fx.t < 3000);
+  // 4) 어둠과 불빛
+  if (darkness > 0.01) drawDark(darkness, toX, toY, sc, now, ps);
+  // 5) 어둠 위에 보이는 것: 호랑이 눈, 이름, 말풍선
+  for (const t of ti) {
+    const d = dist(t[1], t[2], meX, meY);
+    if (darkness > 0.4 && d < 40) {
+      const a = clamp(1 - d / 40, 0.15, 1) * (0.6 + 0.4 * Math.sin(now / 300 + t[0]));
+      const side = Math.cos(t[3]) < 0 ? -1 : 1;
+      const ex = toX(t[1]) + side * sc * 1.2, ey = toY(t[2]) - sc * 1.25;
+      ctx.fillStyle = `rgba(255,220,90,${a})`; ctx.shadowColor = "rgba(255,200,60,0.9)"; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.ellipse(ex, ey, sc * 0.1 + 1, sc * 0.07 + 1, 0, 0, TAU); ctx.ellipse(ex + side * sc * 0.22, ey + sc * 0.02, sc * 0.08 + 1, sc * 0.06 + 1, 0, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+  for (const p of ps) {
+    const isMe = p[0] === myId; const x = isMe ? meX : p[1], y = isMe ? meY : p[2];
+    const visible = darkness < 0.6 || isMe || lightAt(x, y, ps) || dist(x, y, meX, meY) < 3;
+    if (!visible) continue;
+    const sx = toX(x), sy = toY(y) - headTop(sc);
+    if (!isMe) worldLabel(p[5], sx, sy - 8, sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc");
+    const bub = S.bubbles.get(p[0]);
+    if (bub && bub.until > performance.now()) drawBubble(bub.m, sx, sy - (isMe ? 4 : 24), sc);
+    if (isMe && S.me && S.me.act && S.me.act[0] !== "swing") {
+      const w = sc * 2.2, by = toY(y) + sc * 0.5;
+      ctx.fillStyle = "rgba(34,24,16,0.8)"; ctx.beginPath(); rrect(ctx, sx - w / 2 - 2, by - 2, w + 4, 10, 5); ctx.fill();
+      ctx.fillStyle = "#ffb347"; ctx.beginPath(); rrect(ctx, sx - w / 2, by, Math.max(6, w * clamp(S.me.act[1], 0, 1)), 6, 3); ctx.fill();
+    }
+  }
+  // 6) 날씨, 화면 색
+  drawWeather(dt);
+  if (S.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${S.flash})`; ctx.fillRect(0, 0, W, H); S.flash = Math.max(0, S.flash - dt * 0.6); }
+  if (darkness > 0 && darkness < 1) { const d = THEME.duskTint; ctx.fillStyle = `rgba(${d[0]},${d[1]},${d[2]},${0.14 * Math.sin(darkness * Math.PI)})`; ctx.fillRect(0, 0, W, H); }
+  drawVignette();
+  // 화면 밖 모닥불 방향
+  for (const f of S.fires) {
+    if (!f[4]) continue;
+    const sx = toX(f[1]), sy = toY(f[2]);
+    if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
+    const a = Math.atan2(sy - H / 2, sx - W / 2);
+    const r = Math.min(W, H) / 2 - 34;
+    const ax = W / 2 + Math.cos(a) * r, ay = H / 2 + Math.sin(a) * r;
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+    ctx.fillStyle = "#ffa64a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-7, -10); ctx.lineTo(-3, 0); ctx.lineTo(-7, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    worldLabel(`불 ${Math.round(dist(f[1], f[2], meX, meY))}m`, ax - Math.cos(a) * 30, ay - Math.sin(a) * 30, 22, "#ffd9a8");
+  }
+}
+
+// 화면 가장자리를 살짝 어둡게
+let vignetteCv = null;
+function drawVignette() {
+  if (!vignetteCv || vignetteCv.width !== Math.ceil(W / 4)) {
+    vignetteCv = document.createElement("canvas"); vignetteCv.width = Math.ceil(W / 4); vignetteCv.height = Math.ceil(H / 4);
+    const g = vignetteCv.getContext("2d"), w = vignetteCv.width, h = vignetteCv.height;
+    const gr = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.75);
+    gr.addColorStop(0, "rgba(20,12,6,0)"); gr.addColorStop(1, "rgba(20,12,6,0.42)");
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }
+  ctx.drawImage(vignetteCv, 0, 0, W, H);
+}
+
+function lightAt(x, y, ps) {
+  for (const f of S.fires) if (f[4] && dist(x, y, f[1], f[2]) < f[6] + 1) return true;
+  for (const p of ps) if ((p[4] & 4 || p[4] & 8) && dist(x, y, p[1], p[2]) < 7) return true;
+  return false;
+}
+
+function drawDark(darkness, toX, toY, sc, now, ps) {
+  const dw = dark.width, dh = dark.height, k = dw / W;
+  dctx.globalCompositeOperation = "source-over";
+  dctx.clearRect(0, 0, dw, dh);
+  const N = THEME.night; dctx.fillStyle = `rgba(${N[0]},${N[1]},${N[2]},${THEME.nightMax * darkness})`;
+  dctx.fillRect(0, 0, dw, dh);
+  dctx.globalCompositeOperation = "destination-out";
+  const hole = (x, y, r, a = 1) => {
+    const g = dctx.createRadialGradient(x * k, y * k, 0, x * k, y * k, r * k);
+    g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.55, `rgba(0,0,0,${a * 0.85})`); g.addColorStop(1, "rgba(0,0,0,0)");
+    dctx.fillStyle = g; dctx.beginPath(); dctx.arc(x * k, y * k, r * k, 0, TAU); dctx.fill();
+  };
+  // 내 눈은 아주 조금 보인다
+  hole(toX(S.pos.x), toY(S.pos.y), sc * 3.2, 0.55);
+  for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
+  for (const p of ps) {
+    const isMe = S.me && p[0] === S.me.id; const x = isMe ? S.pos.x : p[1], y = isMe ? S.pos.y : p[2];
+    if (p[4] & 4) hole(toX(x), toY(y), sc * (7 + Math.random() * 0.3), 0.95);
+    if (p[4] & 8) { const f = isMe && (S.input.x || S.input.y) ? S.myFacing : p[3]; hole(toX(x + Math.cos(f) * 4), toY(y + Math.sin(f) * 4), sc * 6, 0.8); }
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(dark, 0, 0, cv.width, cv.height);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // 따뜻한 불빛
+  ctx.globalCompositeOperation = "lighter";
+  for (const f of S.fires) if (f[4]) {
+    const x = toX(f[1]), y = toY(f[2]) - sc * 0.6, r = sc * (f[6] + 1.5);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const L = THEME.fireLight; g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${0.34 * darkness})`); g.addColorStop(0.6, `rgba(${L[0]},${L[1] - 40},${L[2] - 30},${0.12 * darkness})`); g.addColorStop(1, "rgba(255,100,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  ctx.globalCompositeOperation = "source-over";
+}
+

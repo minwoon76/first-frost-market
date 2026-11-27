@@ -2,7 +2,7 @@
 
 메시지 모양을 바꾸면 static/game.js 도 함께 바꿔야 한다 (디자인팀과 약속된 형식).
 """
-from ..config import ITEMS, RECIPES, JOBS
+from ..config import B, ITEMS, RECIPES, JOBS
 from ..terrain import W, H, CELL, WRECK, WRECK_ANGLE, WRECK_LEN, WRECK_WID, DAY_LEN, NIGHT_LEN
 
 
@@ -11,11 +11,14 @@ class ViewSystem:
         return {
             "recipes": {k: {"need": v["need"], "hint": v["hint"], "job": v.get("job"), "place": v.get("place", False),
                             "invent": v.get("invent", False), "fire": v.get("fire", False), "tools": v.get("tools", []),
-                            "after": v.get("after"), "yield": v.get("yield", 1)}
+                            "after": v.get("after"), "yield": v.get("yield", 1),
+                            "upgrade_from": v.get("upgrade_from"), "upgrade_need": v.get("upgrade_need"), "home": v.get("home")}
                         for k, v in RECIPES.items()},
             "items": {k: v.get("desc", "") for k, v in ITEMS.items()},
             "foods": [k for k, v in ITEMS.items() if v.get("food")],
-            "jobs": {k: {"clothes": v["clothes"], "talent": v["talent"], "color": v["color"]} for k, v in JOBS.items()},
+            "jobs": {k: {"clothes": v["clothes"], "talent": v["talent"], "color": v["color"], "stall": v.get("stall")} for k, v in JOBS.items()},
+            "prices": {k: v.get("value", 1) for k, v in ITEMS.items()},
+            "market": {"price_mult": B["market.price_mult"], "specialty_mult": B["market.specialty_mult"]},
         }
 
     def welcome(self, p):
@@ -37,7 +40,7 @@ class ViewSystem:
                 for g in self.graves.values()]
 
     def structs_list(self):
-        return [[s.id, s.kind, round(s.x, 1), round(s.y, 1), s.owner, s.inv, s.village, s.name]
+        return [[s.id, s.kind, round(s.x, 1), round(s.y, 1), s.owner, s.inv, s.village, s.name, s.job]
                 for s in self.structs.values()]
 
     def villages_list(self):

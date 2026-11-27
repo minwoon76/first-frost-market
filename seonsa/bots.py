@@ -9,6 +9,7 @@ import math
 import random
 
 from game.terrain import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist, in_wreck, clamp, river_x)
+from game.config import B
 
 LINES = {
     "keeper": {
@@ -439,7 +440,40 @@ class Bot:
             return
         if self.relight_nearby():
             return
+        if self.shop_maybe():
+            return
         getattr(self, "think_" + self.role)()
+
+    # ── 장보기: 낮에 가까운 가판에 들러 조가비로 산다 ──
+    def shop_maybe(self):
+        w, p = self.w, self.p
+        if getattr(self, "shop_pid", None) != p.id:
+            self.shop_pid, self.shopping = p.id, None
+            p.add("조가비", int(B["market.bot_shells"]))
+        sid = getattr(self, "shopping", None)
+        if sid is not None:
+            s = w.structs.get(sid)
+            if not s or w.dark > 0.4:
+                self.shopping = None
+                return False
+            if not self.go(s.x, s.y, near=2.2):
+                return True
+            self.shopping = None
+            money = p.inv.get("조가비", 0)
+            wares = [i for i in s.inv if i != "조가비" and w.stall_price(s, i) <= money]
+            if wares:
+                food = [i for i in wares if i in ("구운 고기", "고기 국", "열매")]
+                item = self.rng.choice(food if food and p.hunger < 70 else wares)
+                self.cmd(t="stall_buy", id=s.id, item=item)
+            return True
+        if w.dark > 0.4 or self.rng.random() > B["market.bot_buy_rate"] * 0.25 or p.inv.get("조가비", 0) <= 0:
+            return False
+        for s in w.structs.values():
+            if (s.owner != p.id and s.job is not None and any(i != "조가비" for i in s.inv)
+                    and dist(s.x, s.y, p.x, p.y) < 20):
+                self.shopping = s.id
+                return False
+        return False
 
     # ── 불지기 ──
     def think_keeper(self):

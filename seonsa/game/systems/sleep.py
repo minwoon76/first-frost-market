@@ -3,6 +3,7 @@
 잠든 사람은 움직이지 않으니 불을 지켜 줄 사람이 필요하다.
 """
 from ..config import B, RECIPES, WORLD
+from .village import home_of
 
 
 class SleepSystem:
@@ -33,10 +34,12 @@ class SleepSystem:
                 p.action = None
                 p.say("아침 햇살에 눈을 떴다. 몸이 한결 가볍다.", "good")
                 continue
-            p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * dt)
+            sh = self.in_shelter(p.x, p.y)
+            rest = home_of(sh.kind)["sleep"] if sh else 1.0   # 좋은 집일수록 푹 잔다
+            p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])
             if p.hunger > 30 and p.warmth > 30:
-                p.hp = min(100.0, p.hp + B["sleep.heal"] * dt)
+                p.hp = min(100.0, p.hp + B["sleep.heal"] * rest * dt)
             p.dream = getattr(p, "dream", 0.0) + dt
             if p.dream >= B["sleep.dream_secs"]:
                 p.dream = 0.0

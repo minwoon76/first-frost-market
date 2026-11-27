@@ -23,7 +23,7 @@ const GUIDE_STEPS = [
 ];
 const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일" };
 // 재료 → 그 재료가 나는 자원
-const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay" };
+const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay", "조가비": "shell" };
 function missingFor(name) {
   const r = recipes[name]; if (!r || !S.me) return [];
   return Object.entries(r.need).map(([it, n]) => [it, n, (S.me.inv[it] || 0) + (it === "끈" ? S.me.inv["넥타이"] || 0 : 0)]).filter(([, n, h]) => h < n);

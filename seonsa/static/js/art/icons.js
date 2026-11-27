@@ -41,6 +41,11 @@ const ICON_PAINT = {
   "가죽옷": (g, u, L) => { inked(g, "#b07a44", L, (c) => { c.moveTo(-0.35 * u, -0.75 * u); c.lineTo(-0.85 * u, -0.35 * u); c.lineTo(-0.6 * u, 0); c.lineTo(-0.45 * u, -0.1 * u); c.lineTo(-0.5 * u, 0.8 * u); c.lineTo(0.5 * u, 0.8 * u); c.lineTo(0.45 * u, -0.1 * u); c.lineTo(0.6 * u, 0); c.lineTo(0.85 * u, -0.35 * u); c.lineTo(0.35 * u, -0.75 * u); c.quadraticCurveTo(0, -0.5 * u, -0.35 * u, -0.75 * u); }); g.strokeStyle = "rgba(80,50,20,0.7)"; g.setLineDash([0.1 * u, 0.1 * u]); g.lineWidth = 0.05 * u; g.beginPath(); g.moveTo(0, -0.55 * u); g.lineTo(0, 0.75 * u); g.stroke(); g.setLineDash([]); },
   "떼배": (g, u, L) => { for (let i = 0; i < 4; i++) log(g, u, L, 0, -0.45 + i * 0.3, 1.0, 0.16); band(g, u, L, -0.45, 0, 0.12, "#c9a368", 1.0); band(g, u, L, 0.45, 0, 0.12, "#c9a368", 1.0); },
   "가시 울타리": (g, u, L) => { for (const [x, h] of [[-0.65, 0.95], [-0.22, 1.15], [0.22, 1.0], [0.65, 1.1]]) inked(g, "#9a7046", L, (c) => { c.moveTo((x - 0.13) * u, 0.75 * u); c.lineTo((x - 0.13) * u, (0.75 - h) * u); c.lineTo(x * u, (0.5 - h) * u); c.lineTo((x + 0.13) * u, (0.75 - h) * u); c.lineTo((x + 0.13) * u, 0.75 * u); c.closePath(); }); g.strokeStyle = "#c9a76a"; g.lineWidth = L * 1.2; g.beginPath(); g.moveTo(-0.85 * u, 0.15 * u); g.lineTo(0.85 * u, 0.1 * u); g.stroke(); },
+  "조가비": (g, u, L) => { inked(g, "#f1dcc4", L, (c) => { c.moveTo(0, 0.6 * u); c.lineTo(-0.85 * u, -0.15 * u); c.quadraticCurveTo(0, -1.0 * u, 0.85 * u, -0.15 * u); c.closePath(); }); g.strokeStyle = "rgba(170,110,80,0.8)"; g.lineWidth = L * 0.7; g.beginPath(); for (const a of [-0.6, -0.3, 0, 0.3, 0.6]) { g.moveTo(0, 0.55 * u); g.lineTo(Math.sin(a) * 0.8 * u, -0.6 * u * Math.cos(a * 0.8)); } g.stroke(); inked(g, "#d9a07a", L * 0.7, (c) => rrect(c, -0.2 * u, 0.45 * u, 0.4 * u, 0.22 * u, 0.05 * u)); },
+  "풀 천막": (g, u, L) => { inked(g, "#c9b46a", L, (c) => { c.moveTo(-0.95 * u, 0.7 * u); c.quadraticCurveTo(-0.3 * u, -0.1 * u, 0, -0.75 * u); c.quadraticCurveTo(0.3 * u, -0.1 * u, 0.95 * u, 0.7 * u); c.closePath(); }); g.strokeStyle = "rgba(110,90,40,0.7)"; g.lineWidth = L * 0.6; g.beginPath(); for (let i = -3; i <= 3; i++) { g.moveTo(i * 0.25 * u, 0.65 * u); g.lineTo(i * 0.12 * u, -0.1 * u); } g.stroke(); inked(g, "#2d2216", L, (c) => { c.moveTo(-0.22 * u, 0.7 * u); c.quadraticCurveTo(0, 0.05 * u, 0.22 * u, 0.7 * u); c.closePath(); }); stick(g, u, L, -0.2, -0.95, 0.05, -0.6, "#a57a4a", 0.07); stick(g, u, L, 0.2, -0.95, -0.05, -0.6, "#a57a4a", 0.07); },
+  "흙집": (g, u, L) => { inked(g, "#b98a5a", L, (c) => { c.moveTo(-0.85 * u, 0.75 * u); c.lineTo(-0.8 * u, -0.05 * u); c.lineTo(0.8 * u, -0.05 * u); c.lineTo(0.85 * u, 0.75 * u); c.closePath(); }); inked(g, "#d8bf72", L, (c) => { c.moveTo(-1.05 * u, 0.05 * u); c.quadraticCurveTo(0, -1.05 * u, 1.05 * u, 0.05 * u); c.closePath(); }); inked(g, "#3a2414", L * 0.8, (c) => rrect(c, -0.17 * u, 0.25 * u, 0.34 * u, 0.5 * u, 0.12 * u)); },
+  "나무집": (g, u, L) => { for (let i = 0; i < 3; i++) inked(g, i % 2 ? "#a8743f" : "#b5804a", L * 0.8, (c) => rrect(c, -0.85 * u, (0.15 + i * 0.22) * u, 1.7 * u, 0.22 * u, 0.1 * u)); inked(g, "#7b5a4a", L, (c) => { c.moveTo(-1.1 * u, 0.12 * u); c.lineTo(-0.45 * u, -0.85 * u); c.lineTo(0.45 * u, -0.85 * u); c.lineTo(1.1 * u, 0.12 * u); c.quadraticCurveTo(0, -0.05 * u, -1.1 * u, 0.12 * u); }); inked(g, "#6a4528", L * 0.8, (c) => rrect(c, -0.15 * u, 0.3 * u, 0.3 * u, 0.5 * u, 0.03 * u)); },
+  "가판": (g, u, L) => { stick(g, u, L, -0.7, 0.75, -0.7, -0.6, "#8a6440", 0.08); stick(g, u, L, 0.7, 0.75, 0.7, -0.6, "#8a6440", 0.08); inked(g, "#c08a52", L, (c) => rrect(c, -0.9 * u, 0.1 * u, 1.8 * u, 0.25 * u, 0.04 * u)); inked(g, "#e7d2a6", L, (c) => { c.moveTo(-1.0 * u, -0.35 * u); c.lineTo(-0.8 * u, -0.8 * u); c.lineTo(0.8 * u, -0.8 * u); c.lineTo(1.0 * u, -0.35 * u); c.closePath(); }); g.fillStyle = "#c0533a"; for (const a of [-0.6, 0.1]) { g.beginPath(); g.moveTo(a * u, -0.35 * u); g.lineTo((a + 0.05) * u, -0.8 * u); g.lineTo((a + 0.35) * u, -0.8 * u); g.lineTo((a + 0.4) * u, -0.35 * u); g.fill(); } blob(g, -0.3 * u, -0.05 * u, 0.2 * u, 0.15 * u, "#e0745a", L * 0.6); blob(g, 0.3 * u, -0.05 * u, 0.2 * u, 0.15 * u, "#f1dcc4", L * 0.6); },
   "움막": (g, u, L) => { inked(g, "#c69a5c", L, (c) => { c.moveTo(-0.9 * u, 0.75 * u); c.lineTo(0, -0.8 * u); c.lineTo(0.9 * u, 0.75 * u); c.closePath(); }); inked(g, "#3a2414", L, (c) => { c.moveTo(-0.25 * u, 0.75 * u); c.quadraticCurveTo(0, -0.1 * u, 0.25 * u, 0.75 * u); c.closePath(); }); stick(g, u, L, -0.25, -0.95, 0.05, -0.6, "#a57a4a", 0.07); stick(g, u, L, 0.25, -0.95, -0.05, -0.6, "#a57a4a", 0.07); },
   "창고": (g, u, L) => { inked(g, "#9a6a3e", L, (c) => rrect(c, -0.8 * u, -0.25 * u, 1.6 * u, 0.95 * u, 0.06 * u)); inked(g, "#b88450", L, (c) => { c.moveTo(-0.8 * u, -0.25 * u); c.lineTo(-0.6 * u, -0.7 * u); c.lineTo(0.95 * u, -0.7 * u); c.lineTo(0.8 * u, -0.25 * u); c.closePath(); }); inked(g, "#6a4a2a", L * 0.7, (c) => rrect(c, -0.15 * u, -0.05 * u, 0.3 * u, 0.25 * u, 0.04 * u)); },
   "마을 깃발": (g, u, L) => { stick(g, u, L, -0.5, 0.9, -0.5, -0.85, "#a57a4a", 0.1); inked(g, "#d2412f", L, (c) => { c.moveTo(-0.45 * u, -0.8 * u); c.quadraticCurveTo(0.2 * u, -0.95 * u, 0.8 * u, -0.7 * u); c.lineTo(0.8 * u, -0.05 * u); c.quadraticCurveTo(0.2 * u, -0.3 * u, -0.45 * u, -0.15 * u); c.closePath(); }); blob(g, 0.15 * u, -0.45 * u, 0.15 * u, 0.15 * u, "#ffd25a", 0); },
@@ -62,9 +67,20 @@ function meat(g, u, L, col, fat) { stick(g, u, L, 0.35, 0.35, 0.85, 0.8, "#f4ead
 function pot(g, u, L) { inked(g, "#c0703e", L, (c) => { c.moveTo(-0.45 * u, -0.45 * u); c.quadraticCurveTo(-0.95 * u, 0.1 * u, -0.45 * u, 0.75 * u); c.lineTo(0.45 * u, 0.75 * u); c.quadraticCurveTo(0.95 * u, 0.1 * u, 0.45 * u, -0.45 * u); c.closePath(); }); blob(g, 0, -0.45 * u, 0.48 * u, 0.15 * u, "#8a4a26", L); g.strokeStyle = "rgba(60,30,10,0.5)"; g.lineWidth = 0.06 * u; g.beginPath(); g.moveTo(-0.6 * u, 0.1 * u); g.lineTo(0.6 * u, 0.1 * u); g.stroke(); }
 
 const iconCache = new Map();
+const iconCanvasCache = new Map();
+function iconCanvas(name, size = 64) { // 땅 위에 그릴 때 (가판에 늘어놓은 물건)
+  const key = name + "@" + size;
+  if (!iconCanvasCache.has(key)) iconCanvasCache.set(key, paintIcon(name, size));
+  return iconCanvasCache.get(key);
+}
 function itemIcon(name, size = 64) {
   const key = name + "@" + size;
   if (iconCache.has(key)) return iconCache.get(key);
+  const url = paintIcon(name, size).toDataURL();
+  iconCache.set(key, url);
+  return url;
+}
+function paintIcon(name, size) {
   const c = document.createElement("canvas"); c.width = c.height = size;
   const g = c.getContext("2d"); const u = size / 2.5, L = Math.max(1.5, size / 26);
   g.translate(size / 2, size / 2);
@@ -74,8 +90,6 @@ function itemIcon(name, size = 64) {
     blob(g, 0, 0.15 * u, 0.75 * u, 0.65 * u, "#c9a368", L);
     g.fillStyle = THEME.ink; g.font = `${0.7 * u}px ${THEME.fontBold}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(name).slice(0, 1), 0, 0.2 * u);
   }
-  const url = c.toDataURL();
-  iconCache.set(key, url);
-  return url;
+  return c;
 }
 function iconImg(name, cls = "ic") { return `<img class="${cls}" src="${itemIcon(name)}" alt="">`; }

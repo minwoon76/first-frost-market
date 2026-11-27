@@ -65,7 +65,7 @@ class CraftingSystem:
         for tool in rec.get("tools", ()):
             if not p.has(tool):
                 return False
-        for item, n in rec["need"].items():
+        for item, n in self.recipe_need(p, name).items():
             if self._have(p, item) < n:
                 return False
         return True
@@ -99,15 +99,17 @@ class CraftingSystem:
         rec = RECIPES.get(name)
         if not rec or not self.can_craft(p, name):
             return
+        need = dict(self.recipe_need(p, name))
+        upgrading = bool(rec.get("upgrade_need") and self.upgrade_target(p, name))
         if rec.get("invent") and not self.invent_roll(p, name):
             # 시제품 실패: 재료 절반을 잃는다
-            for item, n in rec["need"].items():
+            for item, n in need.items():
                 for _ in range(max(1, n // 2)):
                     self._take_one(p, item)
             p.say(rec.get("fail", "실패했다.") + " 다시 해 보자. 할수록 손에 익는다.", "warn")
             p.out.append({"k": "fx", "fx": "spark", "x": p.x, "y": p.y})
             return
-        for item, n in rec["need"].items():
+        for item, n in need.items():
             for _ in range(n):
                 self._take_one(p, item)
         if rec.get("invent"):
@@ -123,12 +125,13 @@ class CraftingSystem:
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 모닥불 자리를 만들었다.", p.x, p.y)
         elif place:
             if self.check_place(p, name):
-                for item, n in rec["need"].items():
+                for item, n in need.items():
                     p.add(item, n)
                 return p.say(self.check_place(p, name))
             self._place_struct(p, name, a.get("name"))
-            p.say(f"{name}을(를) 지었다.", "good")
-            self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {name}을(를) 지었다.", p.x, p.y)
+            verb = "고쳐 지었다" if upgrading else "지었다"
+            p.say(f"{name}을(를) {verb}.", "good")
+            self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {name}을(를) {verb}.", p.x, p.y)
         else:
             p.add(name, rec.get("yield", 1))
             p.out.append({"k": "got", "m": f"+{name}", "item": name})

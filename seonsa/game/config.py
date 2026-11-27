@@ -168,6 +168,8 @@ class Config:
         for name, it in items.items():
             if not isinstance(it.get("desc", ""), str):
                 errs.append(f"물건 {name}: 설명은 글자여야 한다")
+            if "value" in it and (not _is_num(it["value"]) or it["value"] < 0):
+                errs.append(f"물건 {name}: 값은 0 이상 숫자")
             for f in ("fuel", "heal"):
                 if f in it and (not _is_num(it[f]) or it[f] < 0):
                     errs.append(f"물건 {name}: {f}는 0 이상 숫자")
@@ -192,6 +194,15 @@ class Config:
             y = r.get("yield", 1)
             if not isinstance(y, int) or y < 1 or y > 99:
                 errs.append(f"제작 {name}: 나오는 개수는 1~99 정수")
+            for item, n in r.get("upgrade_need", {}).items():
+                if item not in items or not isinstance(n, int) or n < 1 or n > 99:
+                    errs.append(f"제작 {name}: 고쳐 짓는 재료 '{item}'가 잘못됐다")
+            if r.get("upgrade_from") and r["upgrade_from"] not in tables["recipes"]:
+                errs.append(f"제작 {name}: 고쳐 지을 '{r['upgrade_from']}'가 없다")
+            for f, lo, hi in (("radius", 0.5, 30), ("cold", 0, 2), ("sleep", 0, 10), ("storm_break", 0, 1)):
+                v = r.get("home", {}).get(f)
+                if v is not None and (not _is_num(v) or v < lo or v > hi):
+                    errs.append(f"제작 {name}: 집 {f}는 {lo}~{hi}")
             if r.get("after") and r["after"] not in tables["recipes"]:
                 errs.append(f"제작 {name}: 먼저 알아야 하는 '{r['after']}'가 없다")
         for name, j in tables["jobs"].items():
@@ -200,6 +211,9 @@ class Config:
                     errs.append(f"직업 {name}: 주머니에 없는 물건 '{item}'")
                 if not isinstance(n, int) or n < 0 or n > 99:
                     errs.append(f"직업 {name}: 주머니 '{item}' 개수는 0~99 정수")
+            for g in j.get("stall", {}).get("goods", []):
+                if g != "*" and g not in items:
+                    errs.append(f"직업 {name}: 가판 물건 '{g}'이 물건 테이블에 없다")
             for m in j.get("memories", []):
                 if m not in tables["recipes"] or not tables["recipes"][m].get("invent"):
                     errs.append(f"직업 {name}: 발명 기억 '{m}'은 발명 레시피가 아니다")
@@ -331,7 +345,7 @@ def _deep_merge(base, over):
     for k, v in over.items():
         if v is None:
             out.pop(k, None)
-        elif isinstance(v, dict) and isinstance(out.get(k), dict) and k not in ("need", "pocket", "food_bonus"):
+        elif isinstance(v, dict) and isinstance(out.get(k), dict) and k not in ("need", "pocket", "food_bonus", "upgrade_need"):
             out[k] = _deep_merge(out[k], v)
         else:
             out[k] = copy.deepcopy(v)
@@ -347,7 +361,7 @@ def _diff(base, new):
         if k not in base:
             out[k] = copy.deepcopy(v)
         elif base[k] != v:
-            if isinstance(v, dict) and isinstance(base[k], dict) and k not in ("need", "pocket", "food_bonus"):
+            if isinstance(v, dict) and isinstance(base[k], dict) and k not in ("need", "pocket", "food_bonus", "upgrade_need"):
                 out[k] = _diff(base[k], v)
             else:
                 out[k] = copy.deepcopy(v)

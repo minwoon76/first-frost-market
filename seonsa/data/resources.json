@@ -1,11 +1,54 @@
 {
   "_about": "채집 자원 테이블. item=얻는 물건, time=채집 초, max=한 자리 최대량, regrow=하나 다시 자라는 초.",
   "resources": {
-    "tree": {"item": "나뭇가지", "time": 1.4, "max": 4, "regrow": 120.0, "label": "나무"},
-    "bush": {"item": "열매", "time": 1.0, "max": 3, "regrow": 240.0, "label": "열매 덤불"},
-    "grass": {"item": "마른풀", "time": 0.8, "max": 2, "regrow": 90.0, "label": "풀"},
-    "stone": {"item": "돌", "time": 1.0, "max": 2, "regrow": 300.0, "label": "돌"},
-    "flint": {"item": "부싯돌", "time": 1.5, "max": 1, "regrow": 600.0, "label": "부싯돌"},
-    "clay": {"item": "진흙", "time": 1.2, "max": 3, "regrow": 200.0, "label": "진흙"}
+    "tree": {
+      "item": "나뭇가지",
+      "time": 1.4,
+      "max": 4,
+      "regrow": 120.0,
+      "label": "나무"
+    },
+    "bush": {
+      "item": "열매",
+      "time": 1.0,
+      "max": 3,
+      "regrow": 240.0,
+      "label": "열매 덤불"
+    },
+    "grass": {
+      "item": "마른풀",
+      "time": 0.8,
+      "max": 2,
+      "regrow": 90.0,
+      "label": "풀"
+    },
+    "stone": {
+      "item": "돌",
+      "time": 1.0,
+      "max": 2,
+      "regrow": 300.0,
+      "label": "돌"
+    },
+    "flint": {
+      "item": "부싯돌",
+      "time": 1.5,
+      "max": 1,
+      "regrow": 600.0,
+      "label": "부싯돌"
+    },
+    "clay": {
+      "item": "진흙",
+      "time": 1.2,
+      "max": 3,
+      "regrow": 200.0,
+      "label": "진흙"
+    },
+    "shell": {
+      "item": "조가비",
+      "time": 0.8,
+      "max": 2,
+      "regrow": 300.0,
+      "label": "조개껍데기"
+    }
   }
 }

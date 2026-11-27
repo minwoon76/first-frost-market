@@ -137,7 +137,7 @@ function updateHud(m) {
   if (me.warmth < 25) state.push("몸이 덜덜 떨린다");
   if (me.hp < 35) state.push("피를 많이 흘렸다");
   if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
-  if (me.safe === "shelter") state.push("움막 안: 바람이 막힌다");
+  if (me.safe === "shelter") state.push("지붕 아래: 바람이 막힌다");
   if (me.safe === "fire") state.push("불 곁은 따뜻하다");
   else if (me.safe === "wreck") state.push("열차 칸 안: 맹수는 못 들어온다");
   else if (me.safe === "fence") state.push("울타리 안: 호랑이가 못 들어온다");
@@ -229,10 +229,28 @@ function renderItemMenu() {
   for (const [label, fn] of btns) { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { fn(); setTimeout(renderItemMenu, 150); }; row.appendChild(b); }
 }
 
+// 고쳐 짓기: 가까이에 내(또는 우리 마을) 아랫단 집이 있으면 그 집을 고쳐 짓는다
+function upgradeTarget(name) {
+  const r = recipes[name]; if (!r || !r.upgrade_from || !S.me) return null;
+  return S.structs.find((st) => st[1] === r.upgrade_from && (st[4] === S.me.id || st[6]) && dist(st[2], st[3], S.pos.x, S.pos.y) < 4) || null;
+}
+function recipeNeed(name) {
+  const r = recipes[name];
+  return r.upgrade_need && upgradeTarget(name) ? r.upgrade_need : r.need;
+}
+// 가판: 직업마다 파는 물건과 값
+function stallGoods(st) { const j = jobs[st[8]]; return (j && j.stall && j.stall.goods) || ["*"]; }
+function stallSells(st, it) { const g = stallGoods(st); return it !== "조가비" && (g.includes("*") || g.includes(it)); }
+function stallPrice(st, it) {
+  let v = (prices[it] ?? 1) * market.price_mult;
+  if (!stallGoods(st).includes("*")) v *= market.specialty_mult;
+  return Math.max(1, Math.floor(v + 0.5));
+}
 function canCraft(name) {
   const me = S.me; const r = recipes[name]; if (!me || !r) return false;
   if (r.job && me.job !== r.job) return false;
-  for (const [item, n] of Object.entries(r.need)) {
+  for (const t of r.tools || []) if (!me.inv[t]) return false;
+  for (const [item, n] of Object.entries(recipeNeed(name))) {
     let have = me.inv[item] || 0; if (item === "끈") have += me.inv["넥타이"] || 0;
     if (have < n) return false;
   }
@@ -254,13 +272,14 @@ function renderCraft() {
   for (const [name, r] of order) {
     if (r.job && me.job !== r.job) continue;
     if (!knowsRecipe(name)) continue;
-    const need = Object.entries(r.need).map(([it, n]) => {
+    const up = upgradeTarget(name);
+    const need = Object.entries(recipeNeed(name)).map(([it, n]) => {
       let have = me.inv[it] || 0; if (it === "끈") have += me.inv["넥타이"] || 0;
       return `<span class="${have >= n ? "" : "miss"}">${it} ${have}/${n}</span>`;
     }).join(" · ");
     const ok = canCraft(name);
     const tools = (r.tools || []).map((t) => `<span class="${me.inv[t] ? "" : "miss"}">도구 ${t}</span>`).join(" · ");
-    const tags = [r.fire ? "불 곁에서" : "", r.place ? "그 자리에 짓기" : "", r.invent && !(me.mastered || []).includes(name) ? "시제품 (실패할 수 있음)" : "", r.yield > 1 ? `${r.yield}개` : ""].filter(Boolean).join(" · ");
+    const tags = [r.fire ? "불 곁에서" : "", up ? `${r.upgrade_from}을(를) 고쳐 짓기` : r.place ? "그 자리에 짓기" : "", r.home ? `집 ${r.home.tier}단계` : "", r.invent && !(me.mastered || []).includes(name) ? "시제품 (실패할 수 있음)" : "", r.yield > 1 ? `${r.yield}개` : ""].filter(Boolean).join(" · ");
     const flagInput = name === "마을 깃발" ? `<input id="flagName" maxlength="12" placeholder="마을 이름" style="grid-column:1/-1;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,0.06);color:var(--ink)">` : "";
     html += `<div class="recipe${ok ? " can" : ""}"><div class="rtext">${iconImg(name, "ric")}<b>${name}</b>${tags ? ` <small class="tags">${tags}</small>` : ""}<div class="need">${need}${tools ? " · " + tools : ""}</div></div>
       <button data-r="${name}" ${ok ? "" : "disabled"}>만들기</button><p class="hint">"${esc(r.hint)}"</p>${flagInput}</div>`;
@@ -293,6 +312,8 @@ function renderHelp() {
   <b>만들기</b> C · <b>기억</b> M · <b>기록</b> K · <b>말하기</b> Enter · <b>휘두르기</b> F · <b>활 쏘기</b> R · <b>휴대폰 손전등</b> L</p>
   <p><b>발명:</b> 예전 직업마다 기억 조각이 있다(만들기 창 위쪽). 처음 만들 땐 자주 실패하지만 할수록 손에 익는다. 이 땅에서 처음 만든 사람의 이름이 기록에 남는다. 남이 만드는 걸 옆에서 보거나, 손에 익힌 사람이 가르쳐 주면 나도 만들 수 있다.</p>
   <p><b>마을:</b> 가죽이 있으면 마을 깃발을 꽂아 마을을 세운다. 마을 사람만 그 마을 창고를 연다. 세운 사람은 사람을 받아들이거나 쫓아낼 수 있다. 움막 안은 덜 춥고 맹수가 못 들어온다.</p>
+  <p><b>집:</b> 풀 천막 → 움막 → 흙집 → 나무집. 내 집 곁에서 윗단 집을 만들면 그 자리에서 고쳐 짓는다 (재료가 덜 든다). 좋은 집일수록 따뜻하고 잠이 깊다. 풀 천막은 폭우에 무너질 수 있다.</p>
+  <p><b>가판:</b> 직업마다 파는 물건이 다르다 (요리사 밥집, 체육교사 무기점...). 강가 자갈밭에서 주운 조가비가 돈이다. 가방에서 물건을 고르고 내 가판 앞에서 E로 올린다. 내가 없어도 가판은 장사를 한다.</p>
   <p><b>날씨:</b> 하늘이 흐려지면 곧 비가 온다. 폭우 때는 강물이 불어나 강가의 불과 집을 쓸어 간다. 계절이 바뀌고 겨울은 춥다.</p>
   <p><b>불 피우기:</b> 돌 3 + 나뭇가지 4로 모닥불 자리 → 라이터, 또는 부싯돌+돌날(마른풀 필요), 또는 활비비로 불을 붙인다. 불은 땔감을 넣지 않으면 꺼진다. 나뭇가지 1분, 장작 4분.</p>
   <p><b>밤:</b> 불빛 안, 횃불을 든 사람, 열차 칸 안, 셋 이상 모인 곳은 호랑이가 덮치지 못한다. 어둠 속에서 숨소리가 들리면 바로 불빛으로 뛰어라. 돌창이 있으면 맞설 수 있다.</p>
@@ -336,7 +357,7 @@ function nearbyRes(r) {
   }
   return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }
-const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"] };
+const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], shell: ["조개껍데기", "조가비 줍기"] };
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
@@ -379,6 +400,25 @@ function contextActions() {
     for (const it of Object.keys(pile)) A(`장작더미에서 ${it} 가져오기 (${pile[it]})`, () => send({ t: "pile_take", id: fid, item: it, n: 1 }), null, at, "store");
     if (lit && inv["생고기"]) A("고기 굽기", () => send({ t: "craft", r: "구운 고기" }), null, at, "cook");
     if (lit && inv["생고기"] && inv["열매"] && inv["토기"]) A("토기에 고기 국 끓이기", () => send({ t: "craft", r: "고기 국" }), null, at, "cook");
+  }
+  // 가판
+  for (const st of S.structs) {
+    if (st[1] !== "가판" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" }, goods = Object.keys(st[5]).filter((k) => k !== "조가비");
+    if (st[4] === S.me.id) {
+      if (st[5]["조가비"]) A(`판 돈 챙기기 (조가비 ${st[5]["조가비"]})`, () => send({ t: "stall_collect", id: sid }), null, at, "loot");
+      if (S.selItem && inv[S.selItem] && stallSells(st, S.selItem)) { const it = S.selItem; A(`가판에 ${it} 올리기 (하나에 조가비 ${stallPrice(st, it)})`, () => send({ t: "stall_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
+      else if (S.selItem && inv[S.selItem]) A(`${S.selItem}은(는) 내 가판에서 못 판다`, null, null, at, "none");
+      else A("가판에 올리기: 가방에서 팔 물건을 고르세요", null, null, at, "none");
+      for (const it of goods.slice(0, 3)) A(`가판에서 ${it} 내리기 (${st[5][it]})`, () => send({ t: "stall_take", id: sid, item: it }), null, at, "store");
+    } else {
+      for (const it of goods.slice(0, 4)) {
+        const pr = stallPrice(st, it), have = inv["조가비"] || 0;
+        A(`${it} 사기 · 조가비 ${pr}${have < pr ? " (모자람)" : ""}`, () => send({ t: "stall_buy", id: sid, item: it }), null, at, have >= pr ? "store" : "none");
+      }
+      if (!goods.length) A(`${st[7] || "가판"}: 아직 올린 물건이 없다`, null, null, at, "none");
+    }
+    break;
   }
   // 창고
   for (const st of S.structs) {

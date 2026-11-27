@@ -104,7 +104,7 @@ function draw(now, dt) {
       }
       continue;
     }
-    const behind = st[1] === "움막" && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
+    const behind = recipes[st[1]] && recipes[st[1]].home && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
     add(wreckSortKey(st[2], st[3]), () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind));
   }
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));

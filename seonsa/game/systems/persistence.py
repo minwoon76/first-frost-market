@@ -44,7 +44,7 @@ class PersistenceSystem:
             "graves": [[g.id, g.x, g.y, g.name, g.job, g.lived, g.cause, g.inv, g.notes] for g in self.graves.values()],
             "people": people,
             "animals": [[a.id, a.kind, a.x, a.y, a.hp] for a in self.animals.values()],
-            "structs": [[s.id, s.kind, s.x, s.y, s.owner, s.inv, s.village, s.name] for s in self.structs.values()],
+            "structs": [[s.id, s.kind, s.x, s.y, s.owner, s.inv, s.village, s.name, s.job] for s in self.structs.values()],
             "villages": [dict(v, members=sorted(v["members"]), banned=sorted(v["banned"])) for v in self.villages.values()],
             "inventions": self.inventions, "lives": self.lives,
             "weather": self.weather, "weather_until": self.weather_until, "flood": self.flood,
@@ -107,9 +107,11 @@ class PersistenceSystem:
             a.hp = hp
             self.animals[aid] = a
         self.structs = {}
-        for sid, kind, x, y, owner, inv, village, name in d["structs"]:
+        for row in d["structs"]:
+            sid, kind, x, y, owner, inv, village, name = row[:8]
             s = Struct(sid, kind, x, y, owner)
             s.inv, s.village, s.name = inv, village, name
+            s.job = row[8] if len(row) > 8 else None
             self.structs[sid] = s
         self.villages = {}
         for v in d["villages"]:

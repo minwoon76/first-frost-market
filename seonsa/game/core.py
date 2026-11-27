@@ -92,7 +92,7 @@ class WorldCore:
         dens = {FOREST: (("tree", 0.026), ("bush", 0.007), ("grass", 0.004)),
                 MEADOW: (("grass", 0.016), ("bush", 0.004), ("tree", 0.003), ("stone", 0.002)),
                 ROCK: (("stone", 0.050), ("grass", 0.006)),
-                GRAVEL: (("stone", 0.030), ("flint", 0.010))}
+                GRAVEL: (("stone", 0.030), ("flint", 0.010), ("shell", 0.014))}
         for gy in range(0, GN, 2):
             for gx in range(0, GN, 2):
                 c = self.terrain[gy][gx]
@@ -106,13 +106,13 @@ class WorldCore:
                             continue
                         self._add_res(kind, x, y)
         # 도착 지점 근처에 첫 재료를 조금 보장
-        for kind, n, rad in (("grass", 10, 35), ("stone", 6, 35), ("tree", 6, 50), ("bush", 3, 45), ("flint", 1, 25)):
+        for kind, n, rad in (("grass", 10, 35), ("stone", 6, 35), ("tree", 6, 50), ("bush", 3, 45), ("flint", 1, 25), ("shell", 4, 25)):
             for _ in range(n):
                 for _try in range(30):
                     a = rng.random() * math.tau
                     r = 12 + rng.random() * rad
                     x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
-                    want = GRAVEL if kind == "flint" else None
+                    want = GRAVEL if kind in ("flint", "shell") else None
                     c = self.cell(x, y)
                     if c in (WATER, CLIFF) or in_wreck(x, y):
                         continue

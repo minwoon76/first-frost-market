@@ -1,0 +1,58 @@
+"""물건 쓰기: 먹기, 치료, 휴대폰 손전등, 호루라기, 건네기 전용 상태(라이터 가스 등).
+
+음식·치료 효과는 data/items.json 의 food / heal 값으로 정해진다.
+"""
+from ..config import B, ITEMS
+from ..terrain import dist
+
+
+class ItemSystem:
+    COMMANDS = {
+        "use": ("_cmd_use", True),
+    }
+
+    def _cmd_use(self, p, msg):
+        return self._use(p, msg.get("item"))
+
+    def _use(self, p, item):
+        if not p.has(item):
+            return
+        spec = ITEMS.get(item, {})
+        food = spec.get("food")
+        if food:
+            return self._eat(p, item, food)
+        if spec.get("heal"):
+            p.take(item)
+            p.hp = min(100.0, p.hp + spec["heal"])
+            return p.say("상처에 반창고를 붙였다." if item == "반창고" else f"{item}을(를) 썼다. 몸이 조금 낫다.", "good")
+        if item == "휴대폰":
+            if p.phone_batt <= 0:
+                return p.say("배터리가 다 됐다. 이제 그냥 돌이다.")
+            p.phone_on = not p.phone_on
+        elif item == "호루라기":
+            if p.whistle <= 0:
+                return p.say("호루라기가 갈라져 소리가 안 난다.")
+            p.whistle -= 1
+            self.broadcast("삐익-! 날카로운 호루라기 소리가 골짜기에 울린다.", "sound", p.x, p.y, 120, snd="whistle")
+            for tg in self.tigers.values():
+                if dist(tg.x, tg.y, p.x, p.y) < B["tools.whistle_range"]:
+                    self._tiger_flee(tg, p, B["tools.whistle_flee"])
+            if p.whistle == 0:
+                p.take("호루라기")
+        elif item == "횃불" and p.torch > 0:
+            p.say("이미 횃불을 들고 있다.")
+        else:
+            p.say(spec.get("desc", "쓸 데를 모르겠다."))
+
+    def _eat(self, p, item, food):
+        p.take(item)
+        gain = food.get("hunger", 0) + p.perk_food(item)
+        p.hunger = min(100.0, p.hunger + gain)
+        if food.get("warmth"):
+            p.warmth = min(100.0, p.warmth + food["warmth"])
+        if food.get("sick_chance"):
+            if self.rng.random() < food["sick_chance"]:
+                p.hp -= food.get("sick_damage", 0)
+                p.cause = food.get("sick_cause", "배탈")
+                return p.say(food.get("sick_msg", "배탈이 났다."), "warn")
+        p.out.append({"k": "eat", "m": food.get("msg", "{item}을(를) 먹었다.").format(item=item)})

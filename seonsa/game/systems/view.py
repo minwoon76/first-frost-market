@@ -1,0 +1,103 @@
+"""화면에 보내는 상태: 처음 접속(welcome), 매 0.1초 스냅샷, 테이블이 바뀌었을 때(content).
+
+메시지 모양을 바꾸면 static/game.js 도 함께 바꿔야 한다 (디자인팀과 약속된 형식).
+"""
+from ..config import ITEMS, RECIPES, JOBS
+from ..terrain import W, H, CELL, WRECK, WRECK_ANGLE, WRECK_LEN, WRECK_WID, DAY_LEN, NIGHT_LEN
+
+
+class ViewSystem:
+    def content_tables(self):
+        return {
+            "recipes": {k: {"need": v["need"], "hint": v["hint"], "job": v.get("job"), "place": v.get("place", False),
+                            "invent": v.get("invent", False), "fire": v.get("fire", False), "tools": v.get("tools", []),
+                            "after": v.get("after"), "yield": v.get("yield", 1)}
+                        for k, v in RECIPES.items()},
+            "items": {k: v.get("desc", "") for k, v in ITEMS.items()},
+            "jobs": {k: {"clothes": v["clothes"], "talent": v["talent"], "color": v["color"]} for k, v in JOBS.items()},
+        }
+
+    def welcome(self, p):
+        msg = {
+            "t": "welcome", "you": p.id, "W": W, "H": H, "cell": CELL, "terrain": self.rle,
+            "res": [[r.id, r.kind, round(r.x, 1), round(r.y, 1), r.amt] for r in self.res.values()],
+            "wreck": [WRECK[0], WRECK[1], WRECK_ANGLE, WRECK_LEN, WRECK_WID],
+            "memories": self.memories_for(p),
+            "day": DAY_LEN, "night": NIGHT_LEN,
+        }
+        msg.update(self.content_tables())
+        return msg
+
+    def content_message(self):
+        return dict(t="content", **self.content_tables())
+
+    def graves_list(self):
+        return [[g.id, round(g.x, 1), round(g.y, 1), g.name, g.job, int(g.lived), g.cause, g.inv]
+                for g in self.graves.values()]
+
+    def structs_list(self):
+        return [[s.id, s.kind, round(s.x, 1), round(s.y, 1), s.owner, s.inv, s.village, s.name]
+                for s in self.structs.values()]
+
+    def villages_list(self):
+        return [[v["id"], v["name"], round(v["x"], 1), round(v["y"], 1), v["founder"], sorted(v["members"]),
+                 sorted(v["banned"]), v["founder_name"]] for v in self.villages.values()]
+
+    def snapshot(self, viewer, res_diff, graves, structs=None):
+        ps = []
+        for p in self.people.values():
+            if not p.present:
+                continue
+            flags = 0
+            if p.run and abs(p.mx) + abs(p.my) > 0: flags |= 1
+            if p.downed: flags |= 2
+            if p.torch > 0: flags |= 4
+            if p.phone_on: flags |= 8
+            if p.action: flags |= 16
+            if p.warmth < 25: flags |= 32
+            if p.hp < 35: flags |= 64
+            ps.append([p.id, round(p.x, 2), round(p.y, 2), round(p.facing, 2), flags,
+                       self.label_for(viewer, p), p.color,
+                       p.action["kind"] if p.action else None])
+        tod = self.tod
+        s = {
+            "t": "s", "time": round(self.t, 2), "tod": round(tod, 1), "dark": round(self.dark, 3),
+            "dayNo": self.day_no, "night": self.is_night, "dusk": round(self.until_dusk()),
+            "train": round(self.next_train - self.t, 1),
+            "ps": ps,
+            "ti": [[tg.id, round(tg.x, 2), round(tg.y, 2), round(tg.facing, 2), tg.state] for tg in self.tigers.values()
+                   if tg.state not in ("waking",)],
+            "fi": [[f.id, round(f.x, 2), round(f.y, 2), round(f.fuel), f.lit, f.pile, round(f.radius, 2)]
+                   for f in self.fires.values()],
+        }
+        if res_diff:
+            s["r"] = res_diff
+        if graves is not None:
+            s["g"] = graves
+        if structs is not None:
+            s["st"] = structs
+            s["vl"] = self.villages_list()
+        vx, vy = (viewer.x, viewer.y) if viewer is not None else (None, None)
+        s["an"] = [[a.id, a.kind, round(a.x, 2), round(a.y, 2), round(a.facing, 2)] for a in self.animals.values()
+                   if vx is None or (abs(a.x - vx) < 90 and abs(a.y - vy) < 90)]
+        s["wx"] = {"w": self.weather, "flood": round(self.flood, 2), "season": self.season}
+        if viewer:
+            a = viewer.action
+            s["me"] = {
+                "id": viewer.id, "name": viewer.name, "job": viewer.job,
+                "alive": viewer.alive, "downed": viewer.downed, "downedLeft": round(viewer.downed_left, 1),
+                "waiting": viewer.waiting_train,
+                "hp": round(viewer.hp, 1), "hunger": round(viewer.hunger, 1), "warmth": round(viewer.warmth, 1),
+                "stamina": round(viewer.stamina), "inv": viewer.inv, "torch": round(viewer.torch),
+                "phone": round(viewer.phone_batt), "phoneOn": viewer.phone_on, "lighter": viewer.lighter,
+                "whistle": viewer.whistle, "lived": round(self.t - viewer.born), "nights": viewer.nights,
+                "act": [a["kind"], round(1 - (a["end"] - self.t) / a["dur"], 2)] if a else None,
+                "safe": self.is_safe(viewer) if viewer.active else None,
+                "knows": sorted(getattr(viewer, "knows", ())),
+                "mastered": sorted(getattr(viewer, "mastered", ())),
+                "village": getattr(viewer, "village", None),
+                "shelter": bool(self.in_shelter(viewer.x, viewer.y)),
+            }
+            if viewer.out:
+                s["ev"] = viewer.out
+        return s

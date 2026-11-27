@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+os.environ["SEONSA_BALANCE"] = ""   # 시험은 운영 중 바꾼 값 없이 기본 테이블로
 import world as W  # noqa: E402
 from bots import spawn_bots  # noqa: E402
 
@@ -35,7 +36,7 @@ def fresh_world():
     w.night_index, w.was_night = -1, False
     w.flood = 0.0
     w._gen_resources()
-    w._p2_init()
+    w._init_systems()
     return w
 
 
@@ -105,7 +106,7 @@ class Rules(unittest.TestCase):
             run(w, 1.0)
         self.assertEqual(r.amt, 0)
         self.assertEqual(p.inv.get("마른풀"), r.max)
-        run(w, W.GATHER["grass"][3] + 2)
+        run(w, W.RESOURCES["grass"]["regrow"] + 2)
         self.assertEqual(r.amt, 1)
 
     def test_tiger_hunts_in_dark_but_not_in_firelight(self):
@@ -129,7 +130,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(lone.cause, "호랑이")
         self.assertFalse(safe.downed)
         self.assertGreater(W.dist(tg.x, tg.y, f.x, f.y), f.radius - 0.1)
-        run(w, W.DOWNED_TIME + 1)
+        run(w, W.B["person.downed_time"] + 1)
         self.assertFalse(lone.alive)
         g = next(iter(w.graves.values()))
         self.assertEqual(g.name, "혼자")
@@ -176,7 +177,7 @@ class Rules(unittest.TestCase):
 
     def test_bots_survive_first_night_with_fire(self):
         w = fresh_world()
-        w.t = W.DAY_LEN - W.DUSK_IN
+        w.t = W.DAY_LEN - W.B["time.dusk_in"]
         w.next_train = w.t + 1
         bots = spawn_bots(w)
         end = W.CYCLE + 30
@@ -206,9 +207,9 @@ class PublicServerSafety(unittest.TestCase):
         w.next_id += 1
         f.pile = {"나뭇가지": 10}
         w.fires[f.id] = f
-        p.inv = {"돌": W.INV_LIMIT}
+        p.inv = {"돌": W.B["person.inv_limit"]}
         w.command(p, {"t": "pile_take", "id": f.id, "item": "나뭇가지", "n": 5})
-        self.assertEqual(p.count(), W.INV_LIMIT)     # 손이 가득 차면 더 들지 못한다
+        self.assertEqual(p.count(), W.B["person.inv_limit"])     # 손이 가득 차면 더 들지 못한다
         w.command(p, {"t": "pile_take", "id": f.id, "item": "나뭇가지", "n": -50})
         self.assertEqual(f.pile["나뭇가지"], 10)
 

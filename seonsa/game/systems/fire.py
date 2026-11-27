@@ -1,0 +1,162 @@
+"""불: 땔감 넣기, 장작더미, 불 붙이기(라이터·횃불·활비비·부싯돌), 횃불 옮기기, 땔감 소모와 꺼짐."""
+from ..config import B, ITEMS
+from ..terrain import dist
+
+
+class FireSystem:
+    COMMANDS = {
+        "fuel": ("_cmd_fuel", True),
+        "pile_put": ("_cmd_pile_put", True),
+        "pile_take": ("_cmd_pile_take", True),
+        "light": ("_cmd_light", True),
+        "torch": ("_cmd_torch", True),
+    }
+
+    def _cmd_fuel(self, p, msg):
+        return self._fuel(p, msg.get("id"), msg.get("item"))
+
+    def _cmd_pile_put(self, p, msg):
+        return self._pile_put(p, msg.get("id"), msg.get("item"), int(msg.get("n", 1) or 1))
+
+    def _cmd_pile_take(self, p, msg):
+        return self._pile_take(p, msg.get("id"), msg.get("item"), int(msg.get("n", 1) or 1))
+
+    def _cmd_light(self, p, msg):
+        return self._start_light(p, msg.get("id"))
+
+    def _cmd_torch(self, p, msg):
+        return self._light_torch(p, msg.get("id"))
+
+    # ── 조회 ──
+    def light_fires(self):
+        return [f for f in self.fires.values() if f.lit and f.fuel > 0]
+
+    def fire_at(self, x, y, extra=0.0):
+        for f in self.fires.values():
+            if f.lit and f.fuel > 0 and dist(x, y, f.x, f.y) < f.radius + extra:
+                return f
+        return None
+
+    def _fire_near(self, p, fid, rng=3.5):
+        f = self.fires.get(fid)
+        if not f or dist(p.x, p.y, f.x, f.y) > rng:
+            return None
+        return f
+
+    def _bots_thank_fire(self, p, f, r, big=False):
+        for o in self.people.values():
+            if o.bot and o is not p and dist(o.x, o.y, f.x, f.y) < r:
+                if big:
+                    o.bot.on_helped_fire(p, big=True)
+                else:
+                    o.bot.on_helped_fire(p)
+
+    # ── 땔감 ──
+    def _fuel(self, p, fid, item):
+        f = self._fire_near(p, fid)
+        burn = ITEMS.get(item, {}).get("fuel") if item else None
+        if not f or not burn or not p.take(item):
+            return
+        f.fuel = min(B["fire.max_fuel"], f.fuel + burn)
+        p.out.append({"k": "fuel", "m": f"불에 {item}을(를) 넣었다."})
+        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 불에 {item}을(를) 넣었다.", f.x, f.y)
+        if f.lit:
+            self._bots_thank_fire(p, f, 20)
+
+    def _pile_put(self, p, fid, item, n):
+        f = self._fire_near(p, fid)
+        if not f or not item:
+            return
+        n = max(1, min(n, p.inv.get(item, 0)))
+        if not p.take(item, n):
+            return
+        f.pile[item] = f.pile.get(item, 0) + n
+        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 장작더미에 {item} {n}개를 보탰다.", f.x, f.y)
+        self._bots_thank_fire(p, f, 20)
+
+    def _pile_take(self, p, fid, item, n):
+        f = self._fire_near(p, fid)
+        if not f or f.pile.get(item, 0) <= 0:
+            return
+        n = min(max(1, n), f.pile[item], B["person.inv_limit"] - p.count())
+        if n <= 0:
+            return p.say("더 들 수 없다.")
+        f.pile[item] -= n
+        if f.pile[item] <= 0:
+            del f.pile[item]
+        p.add(item, n)
+        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 장작더미에서 {item} {n}개를 가져갔다.", f.x, f.y)
+
+    # ── 불 붙이기 ──
+    def _start_light(self, p, fid):
+        f = self._fire_near(p, fid)
+        if not f:
+            return
+        if f.lit:
+            return p.say("이미 타고 있다.")
+        if f.fuel <= 0:
+            return p.say("탈 것이 없다. 가지를 먼저 넣자.")
+        if p.torch > 0:
+            return self._ignite(p, f, "횃불")
+        if p.lighter > 0:
+            p.lighter -= 1
+            if p.lighter == 0:
+                p.take("라이터")
+                p.say("라이터 가스가 다 됐다.")
+            return self._ignite(p, f, "라이터")
+        if not p.has("마른풀"):
+            return p.say("불쏘시개(마른풀)가 있어야 불씨가 옮겨 붙는다.")
+        if p.has("활비비"):
+            return self._set_action(p, "light", B["fire.bowdrill_time"],
+                                    {"id": fid, "tool": "활비비", "chance": B["fire.bowdrill_chance"]})
+        if p.has("부싯돌") and (p.has("돌날") or p.has("돌")):
+            return self._set_action(p, "light", B["fire.flint_time"],
+                                    {"id": fid, "tool": "부싯돌", "chance": B["fire.flint_chance"]})
+        p.say("불을 붙일 도구가 없다. 부싯돌과 돌날, 또는 활비비가 필요하다.")
+
+    def _finish_light(self, p, a):
+        f = self.fires.get(a["id"])
+        if not f or f.lit or not p.has("마른풀"):
+            return
+        if self.rng.random() < a["chance"]:
+            p.take("마른풀")
+            self._ignite(p, f, a["tool"])
+        else:
+            p.say("불똥이 튀었지만 붙지 않았다. 다시 해보자.", "warn")
+            p.out.append({"k": "fx", "fx": "spark", "x": f.x, "y": f.y})
+
+    def _ignite(self, p, f, how):
+        f.lit = True
+        p.say(f"{how}(으)로 불을 붙였다! 불길이 살아난다.", "good")
+        self.broadcast("어딘가에서 불빛이 피어오른다.", "fire", f.x, f.y, 200, x2=f.x, y2=f.y)
+        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 모닥불을 피웠다.", f.x, f.y)
+        self._bots_thank_fire(p, f, 60, big=True)
+
+    def _light_torch(self, p, fid):
+        f = self._fire_near(p, fid)
+        if not f or not f.lit:
+            return p.say("불이 붙어 있는 곳에서만 횃불을 붙일 수 있다.")
+        if not p.has("횃불"):
+            return p.say("횃불이 없다. 나뭇가지와 마른풀로 만들 수 있다.")
+        p.take("횃불")
+        p.torch = B["tools.torch_time"]
+        p.say(f"횃불에 불을 옮겼다. {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
+
+    # ── 매 틱 ──
+    def _step_fires(self, dt):
+        for f in self.fires.values():
+            if not f.lit:
+                continue
+            f.fuel -= dt * self.fire_burn_rate(f)   # 밤바람·비에 더 빨리 탄다
+            if f.fuel <= 0:
+                f.fuel = 0
+                f.lit = False
+                self.broadcast("모닥불이 꺼졌다.", "fireout", f.x, f.y, 60)
+
+    def fire_burn_rate(self, f):
+        k = B["fire.night_burn"] if self.is_night else 1.0
+        if self.weather == "rain" and not self.in_shelter(f.x, f.y):
+            k *= B["fire.rain_burn"]
+        elif self.weather == "storm" and not self.in_shelter(f.x, f.y):
+            k *= B["fire.storm_burn"]
+        return k

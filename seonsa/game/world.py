@@ -1,0 +1,40 @@
+"""세계 = 뼈대(core) + 시스템 모듈들.
+
+새 시스템을 넣으려면: systems/ 에 모듈을 만들고, 아래 World 의 부모 목록과
+SYSTEM_INIT / SYSTEM_STEPS 에 이름을 넣는다. 매 틱 순서가 바뀌면 게임 결과가 달라지니 순서는 신중히.
+"""
+from .core import WorldCore
+from .systems.survival import SurvivalSystem
+from .systems.gathering import GatheringSystem
+from .systems.crafting import CraftingSystem
+from .systems.items import ItemSystem
+from .systems.fire import FireSystem
+from .systems.social import SocialSystem
+from .systems.combat import CombatSystem
+from .systems.tiger import TigerSystem
+from .systems.animals import AnimalSystem
+from .systems.village import VillageSystem
+from .systems.weather import WeatherSystem
+from .systems.records import RecordSystem
+from .systems.persistence import PersistenceSystem
+from .systems.view import ViewSystem
+
+
+class World(SurvivalSystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
+            TigerSystem, AnimalSystem, VillageSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            WorldCore):
+    # 세계를 만들 때 부르는 순서 (자원 배치 다음)
+    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals")
+    # 매 틱 순서
+    SYSTEM_STEPS = (
+        "_step_clock",          # 해 지고 뜨는 순간 (호랑이 깨우기 / 돌려보내기)
+        "_step_train",          # 다음 열차
+        "_step_people",         # 이동, 행동 마무리, 배고픔·체온·체력
+        "_step_fires",          # 땔감 소모
+        "_step_tigers",         # 호랑이
+        "_step_animals",        # 동물
+        "_step_weather",        # 계절·날씨·홍수 피해
+        "_step_flood_current",  # 물살
+        "_step_autosave",       # 자동 저장
+        "_step_regrow",         # 자원 다시 자라기
+    )

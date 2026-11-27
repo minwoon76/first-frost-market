@@ -1,0 +1,119 @@
+"""저장과 불러오기: 세계 전체를 JSON 파일 하나로 (30초마다 + 서버를 끌 때)."""
+import json
+import os
+from pathlib import Path
+
+from ..config import B
+from ..entities import Fire, Grave, Person, Animal, Struct
+
+SAVE_VERSION = 2
+
+
+class PersistenceSystem:
+    PERSON_FIELDS = ("id", "name", "job", "token", "clothes", "color", "x", "y", "facing", "hp", "hunger", "warmth",
+                     "stamina", "inv", "torch", "phone_batt", "lighter", "whistle", "alive", "downed", "downed_left",
+                     "born", "nights", "kills", "cause", "waiting_train", "lives", "hunts", "village")
+
+    def init_persistence(self):
+        self._save_acc = 0.0
+        self.save_path = None
+
+    def _step_autosave(self, dt):
+        self._save_acc += dt
+        if self.save_path and self._save_acc >= B["server.save_every"]:
+            self._save_acc = 0.0
+            self.save()
+
+    def to_dict(self):
+        people = []
+        for p in self.people.values():
+            d = {k: getattr(p, k, None) for k in self.PERSON_FIELDS}
+            d["known"] = sorted(p.known)
+            d["knows"] = sorted(getattr(p, "knows", ()))
+            d["mastered"] = sorted(getattr(p, "mastered", ()))
+            d["fails"] = getattr(p, "fails", {})
+            d["bot_role"] = p.bot.role if p.bot else None
+            people.append(d)
+        return {
+            "version": SAVE_VERSION, "seed": self.seed, "t": self.t, "next_id": self.next_id,
+            "next_train": self.next_train, "train_count": self.train_count, "night_index": self.night_index,
+            "was_night": self.was_night, "used_names": sorted(self.used_names),
+            "res": {str(r.id): [r.amt, r.regrow_at] for r in self.res.values() if r.amt != r.max or r.regrow_at},
+            "fires": [[f.id, f.x, f.y, f.fuel, f.lit, f.pile, f.builder] for f in self.fires.values()],
+            "graves": [[g.id, g.x, g.y, g.name, g.job, g.lived, g.cause, g.inv] for g in self.graves.values()],
+            "people": people,
+            "animals": [[a.id, a.kind, a.x, a.y, a.hp] for a in self.animals.values()],
+            "structs": [[s.id, s.kind, s.x, s.y, s.owner, s.inv, s.village, s.name] for s in self.structs.values()],
+            "villages": [dict(v, members=sorted(v["members"]), banned=sorted(v["banned"])) for v in self.villages.values()],
+            "inventions": self.inventions, "lives": self.lives,
+            "weather": self.weather, "weather_until": self.weather_until, "flood": self.flood,
+        }
+
+    def save(self, path=None):
+        path = Path(path or self.save_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.to_dict(), ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+
+    def load(self, path):
+        from ..config import JOBS
+        d = json.loads(Path(path).read_text(encoding="utf-8"))
+        if d.get("seed") != self.seed:
+            raise ValueError("다른 지형의 저장 파일")
+        self.t, self.next_id = d["t"], d["next_id"]
+        self.next_train, self.train_count = d["next_train"], d["train_count"]
+        self.night_index, self.was_night = d["night_index"], d["was_night"]
+        self.used_names = set(d["used_names"])
+        for rid, (amt, at) in d["res"].items():
+            r = self.res.get(int(rid))
+            if r:
+                r.amt, r.regrow_at = amt, at
+        self.fires = {}
+        for fid, x, y, fuel, lit, pile, builder in d["fires"]:
+            f = Fire(fid, x, y, builder)
+            f.fuel, f.lit, f.pile = fuel, lit, pile
+            self.fires[fid] = f
+        self.graves = {}
+        for gid, x, y, name, job, lived, cause, inv in d["graves"]:
+            g = Grave.bundle(gid, x, y, inv)
+            g.name, g.job, g.lived, g.cause = name, job, lived, cause
+            self.graves[gid] = g
+        self.people = {}
+        for pd in d["people"]:
+            job = pd["job"] if pd["job"] in JOBS else "회사원"
+            p = Person(pd["id"], pd["name"], job, pd["born"], pd["token"])
+            for k in self.PERSON_FIELDS:
+                if pd.get(k) is not None and k != "job":
+                    setattr(p, k, pd[k])
+            p.known = set(pd["known"])
+            p.knows, p.mastered, p.fails = set(pd["knows"]), set(pd["mastered"]), pd["fails"]
+            p.bot_role = pd.get("bot_role")
+            p.connected = False
+            p.action = None
+            p.mx = p.my = 0.0
+            p.phone_on = False
+            self.people[p.id] = p
+        self.animals = {}
+        for aid, kind, x, y, hp in d["animals"]:
+            from ..config import ANIMALS
+            if kind not in ANIMALS:
+                continue
+            a = Animal(aid, kind, x, y)
+            a.hp = hp
+            self.animals[aid] = a
+        self.structs = {}
+        for sid, kind, x, y, owner, inv, village, name in d["structs"]:
+            s = Struct(sid, kind, x, y, owner)
+            s.inv, s.village, s.name = inv, village, name
+            self.structs[sid] = s
+        self.villages = {}
+        for v in d["villages"]:
+            v["members"], v["banned"] = set(v["members"]), set(v["banned"])
+            self.villages[v["id"]] = v
+        self.inventions, self.lives = d["inventions"], d["lives"]
+        self.weather, self.weather_until, self.flood = d["weather"], d["weather_until"], d["flood"]
+        self.tigers = {}
+        if self.is_night:   # 밤 도중에 켜면 호랑이도 다시 깬다
+            self.was_night = False
+        self.graves_changed = self.structs_changed = True

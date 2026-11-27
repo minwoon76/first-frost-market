@@ -1,0 +1,221 @@
+"""생존: 이동 속도, 배고픔·체온·체력, 쓰러짐·죽음, 다음 열차(새 캐릭터)."""
+import math
+
+from ..config import B
+from ..entities import Grave
+from ..terrain import WATER, FOREST, CLIFF, WRECK, WRECK_ANGLE, in_wreck
+
+
+class SurvivalSystem:
+    COMMANDS = {
+        "input": ("_cmd_input", False),
+        "respawn": ("_cmd_respawn", False),
+        "cancel": ("_cmd_cancel", True),
+    }
+
+    def _cmd_input(self, p, msg):
+        try:
+            mx, my = float(msg.get("x", 0) or 0), float(msg.get("y", 0) or 0)
+        except (TypeError, ValueError):
+            mx = my = 0.0
+        if not (math.isfinite(mx) and math.isfinite(my)):
+            mx = my = 0.0
+        l = math.hypot(mx, my)
+        if l > 1:
+            mx, my = mx / l, my / l
+        p.mx, p.my = mx, my
+        p.run = bool(msg.get("run"))
+
+    def _cmd_respawn(self, p, msg):
+        if not p.alive:
+            p.waiting_train = True
+
+    def _cmd_cancel(self, p, msg):
+        p.action = None
+
+    # 행동 진행 (채집·제작·불 붙이기...): 시간이 다 되면 그 시스템의 _finish_<종류> 를 부른다
+    FINISH = {"gather": "_finish_gather", "craft": "_finish_craft", "light": "_finish_light",
+              "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach"}
+
+    def _busy(self, p):
+        return p.action is not None
+
+    def _set_action(self, p, kind, dur, data):
+        p.action = {"kind": kind, "end": self.t + dur, "dur": dur, "x": p.x, "y": p.y, **data}
+        p.mx = p.my = 0.0
+
+    # ── 열차 ──
+    def _step_train(self, dt):
+        if self.t >= self.next_train:
+            self._train()
+
+    def _train(self):
+        self.next_train = self.t + B["time.train_every"]
+        riders = [p for p in self.people.values() if p.waiting_train and (p.connected or p.bot) and p.alive]
+        dead_waiting = [p for p in self.people.values() if not p.alive and p.waiting_train and (p.connected or p.bot)]
+        for old in dead_waiting:
+            riders.append(self._reincarnate(old))
+        if not riders:
+            return
+        self.train_count += 1
+        for i, p in enumerate(riders):
+            a = -0.6 + i * 0.55
+            p.x = WRECK[0] + math.cos(WRECK_ANGLE) * (i * 3 - 4) + 4 * math.cos(a + 1.2)
+            p.y = WRECK[1] + math.sin(WRECK_ANGLE) * (i * 3 - 4) + 5 + i * 0.8
+            p.waiting_train = False
+            p.born = self.t
+            p.facing = 0.3
+            p.out.append({"k": "arrive", "m": "...눈을 떴다.", "train": self.train_count})
+        self.broadcast(f"멀리서 쇳소리가 울린다. 강가에 열차 칸이 하나 더 처박혔다. ({len(riders)}명)",
+                       "train", snd="train", x2=WRECK[0], y2=WRECK[1], n=len(riders))
+
+    def _reincarnate(self, old):
+        """죽은 사람이 다음 열차로 새 캐릭터가 되어 온다. 같은 접속(토큰)과 AI 성격을 이어받는다."""
+        job = old.next_job if getattr(old, "next_job", None) else old.job
+        name = getattr(old, "next_name", None)
+        p = self.create_person(name, job, old.token)
+        p.connected, p.bot = old.connected, old.bot
+        if p.bot:
+            p.bot.person = p
+            p.bot.reset()
+        p.lives = getattr(old, "lives", 1) + 1
+        p.ws = getattr(old, "ws", None)
+        old.token = None
+        old.bot = None
+        old.connected = False
+        old.waiting_train = False
+        old.replaced_by = p.id
+        del self.people[old.id]
+        return p
+
+    # ── 몸 ──
+    def _speed(self, p):
+        base = B["person.walk_speed"]
+        if p.run and p.stamina > 1:
+            base = p.perk("person.run_speed")
+        c = self.cell(p.x, p.y)
+        if c == WATER:
+            base *= B["move.raft_mult"] if p.has("떼배") else B["move.water_mult"]
+        elif c == FOREST:
+            base *= B["move.forest_mult"]
+        if p.hunger < B["move.hungry_below"]:
+            base *= B["move.hungry_mult"]
+        if p.warmth < B["move.cold_below"]:
+            base *= B["move.cold_mult"]
+        if p.hp < B["move.hurt_below"]:
+            base *= B["move.hurt_mult"]
+        return base
+
+    def _step_people(self, dt):
+        for p in list(self.people.values()):
+            self._step_person(p, dt)
+
+    def _step_person(self, p, dt):
+        if not p.present:
+            return
+        if p.downed:
+            p.downed_left -= dt
+            if p.downed_left <= 0:
+                self._die(p, p.cause or "상처")
+            return
+        moving = abs(p.mx) + abs(p.my) > 0.01
+        if moving:
+            if p.action and p.action["kind"] != "swing":
+                p.action = None
+            sp = self._speed(p)
+            nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
+            if self.cell(nx, p.y) != CLIFF:
+                p.x = nx
+            if self.cell(p.x, ny) != CLIFF:
+                p.y = ny
+            p.facing = math.atan2(p.my, p.mx)
+            p.last_move = self.t
+            if p.run:
+                drain = p.perk("person.stamina_drain")
+                p.stamina = max(0.0, p.stamina - drain * dt)
+                if p.stamina <= 0:
+                    p.run = False
+        if not (moving and p.run):
+            p.stamina = min(100.0, p.stamina + B["person.stamina_regen"] * dt)
+
+        a = p.action
+        if a and self.t >= a["end"]:
+            p.action = None
+            fin = self.FINISH.get(a["kind"])
+            if fin:
+                getattr(self, fin)(p, a)
+
+        # 몸 상태
+        p.hunger = max(0.0, p.hunger - dt * 100.0 / B["person.hunger_drain_secs"])
+        fire = self.fire_at(p.x, p.y, 1.0)
+        c = self.cell(p.x, p.y)
+        if fire:
+            p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * dt)
+        elif self.dark > 0.5:
+            loss = B["person.night_cold"]
+            if in_wreck(p.x, p.y):
+                loss = B["person.night_cold_wreck"]
+            elif p.torch > 0:
+                loss = B["person.night_cold_torch"]
+            loss *= p.perk("person.cold_mult")
+            p.warmth = max(0.0, p.warmth - loss * self.weather_cold(p) * dt)
+        else:
+            cold = self.weather_cold(p)
+            if cold > B["person.day_cold_threshold"]:   # 한겨울 낮이나 비 맞을 때는 낮에도 식는다
+                p.warmth = max(0.0, p.warmth - B["person.day_cold"] * cold * dt)
+            elif p.warmth < B["person.day_warm_cap"]:
+                p.warmth = min(B["person.day_warm_cap"], p.warmth + B["person.day_warm"] * dt)
+        if c == WATER and not p.has("떼배"):
+            p.warmth = max(0.0, p.warmth - B["person.water_cold"] * dt)
+        if p.torch > 0:
+            p.torch -= dt
+            if c == WATER and self.rng.random() < dt * B["tools.torch_water_out"]:
+                p.torch = 0
+            if p.torch <= 0:
+                p.torch = 0
+                p.say("횃불이 꺼졌다.", "warn")
+        if p.phone_on:
+            p.phone_batt -= dt
+            if p.phone_batt <= 0:
+                p.phone_batt = 0
+                p.phone_on = False
+                p.say("휴대폰 화면이 꺼졌다. 배터리 0%.", "warn")
+        if p.hunger <= 0:
+            p.hp -= B["person.starve_damage"] * dt
+            p.cause = "굶주림"
+        if p.warmth <= 0:
+            p.hp -= B["person.freeze_damage"] * dt
+            p.cause = "추위"
+        if p.hunger > 40 and p.warmth > 40 and p.hp < 100:
+            p.hp = min(100.0, p.hp + B["person.regen"] * dt)
+        if p.hp <= 0:
+            self._down(p, p.cause or "상처")
+
+    def _down(self, p, cause):
+        p.hp = 0
+        p.downed = True
+        p.downed_left = B["person.downed_time"]
+        p.cause = cause
+        p.action = None
+        p.mx = p.my = 0
+        p.torch = 0
+        p.phone_on = False
+        p.say(f"쓰러졌다... ({cause}) 누군가 일으켜 주지 않으면 {int(p.downed_left)}초 뒤 숨이 멎는다.", "danger")
+        self.broadcast("누군가 비명을 지르며 쓰러졌다!", "scream", p.x, p.y, 60, snd="scream", who=p.id)
+        for o in self.bots_near(p.x, p.y, 60, exclude=p):
+            o.bot.on_downed(p)
+
+    def _die(self, p, cause):
+        p.alive = False
+        p.downed = False
+        g = Grave(self.nid(), p, cause, self.t)
+        p.inv = {}
+        self.graves[g.id] = g
+        self.graves_changed = True
+        lived = g.lived
+        self.record_life(p, cause)
+        p.out.append({"k": "dead", "m": cause, "lived": lived, "name": p.name, "job": p.job, "nights": p.nights})
+        self.broadcast(f"{p.name}({p.job})이(가) 숨을 거뒀다. 사인: {cause}.", "death", who=p.id)
+        if p.bot:
+            p.waiting_train = True
+            p.bot.on_dead()

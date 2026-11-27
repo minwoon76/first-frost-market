@@ -1,0 +1,142 @@
+"""사람 사이: 말하기, 인사(이름 알리기), 건네기, 훔치기, 쓰러진 사람 일으키기."""
+import math
+
+from ..config import B
+from ..terrain import dist
+
+
+class SocialSystem:
+    COMMANDS = {
+        "chat": ("_cmd_chat", False),
+        "greet": ("_cmd_greet", True),
+        "give": ("_cmd_give", True),
+        "steal": ("_cmd_steal", True),
+        "revive": ("_cmd_revive", True),
+    }
+
+    def _cmd_chat(self, p, msg):
+        return self._chat(p, str(msg.get("m", ""))[:120])
+
+    def _cmd_greet(self, p, msg):
+        return self._greet(p, msg.get("id"))
+
+    def _cmd_give(self, p, msg):
+        return self._give(p, msg.get("id"), msg.get("item"))
+
+    def _cmd_steal(self, p, msg):
+        return self._start_steal(p, msg.get("id"))
+
+    def _cmd_revive(self, p, msg):
+        return self._start_revive(p, msg.get("id"))
+
+    def _person_near(self, p, pid, rng=3.0, alive=True):
+        o = self.people.get(pid)
+        if not o or o is p or not o.present or dist(p.x, p.y, o.x, o.y) > rng:
+            return None
+        return o
+
+    def _chat(self, p, text):
+        text = text.strip()
+        if not text or not p.alive or p.waiting_train:
+            return
+        for o in self.people.values():
+            if o.alive and not o.waiting_train and dist(o.x, o.y, p.x, p.y) <= 40:
+                o.out.append({"k": "chat", "who": p.id, "name": self.label_for(o, p), "m": text})
+                if o.bot and o is not p:
+                    o.bot.on_chat(p, text)
+
+    def _greet(self, p, pid):
+        o = self._person_near(p, pid, 5.0)
+        if not o:
+            return
+        first = p.id not in o.known
+        o.known.add(p.id)
+        o.out.append({"k": "greet", "who": p.id, "m": f"{p.name}: \"안녕하세요, {p.name}입니다. 전에 {p.job}였어요.\""})
+        p.out.append({"k": "info", "m": f"{self.label_for(p, o)}에게 인사했다."})
+        if o.bot:
+            o.bot.on_greet(p, first)
+
+    def introduce(self, p, o, line):
+        """p가 o에게 자기 이름을 알린다 (AI 주민 응답용)"""
+        o.known.add(p.id)
+        o.out.append({"k": "greet", "who": p.id, "m": f"{p.name}: \"{line}\""})
+
+    @staticmethod
+    def _hand_over_state(src, dst, item):
+        """라이터 가스·호루라기 횟수처럼 물건에 딸린 상태를 함께 넘긴다."""
+        if item == "라이터":
+            dst.lighter, src.lighter = src.lighter, 0
+        if item == "호루라기":
+            dst.whistle, src.whistle = src.whistle, 0
+
+    def _give(self, p, pid, item):
+        o = self._person_near(p, pid, 3.5)
+        if not o or not p.has(item):
+            return
+        if o.add(item) == 0:
+            return p.say("상대가 더 들 수 없다.")
+        p.take(item)
+        if item == "휴대폰":
+            p.phone_on = False
+            o.phone_batt = max(o.phone_batt, p.phone_batt)
+        self._hand_over_state(p, o, item)
+        o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) {item}을(를) 건넸다."})
+        p.out.append({"k": "info", "m": f"{item}을(를) 건넸다."})
+        self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {self.label_for(w, o)}에게 {item}을(를) 나눠 줬다.",
+                     p.x, p.y, exclude=(o.id,))
+        if o.bot:
+            o.bot.on_gift(p, item)
+
+    def _start_steal(self, p, pid):
+        o = self._person_near(p, pid, 2.2)
+        if not o or o.downed:
+            return
+        if not o.inv:
+            return p.say("빈 주머니다.")
+        self._set_action(p, "steal", B["combat.steal_time"], {"id": pid})
+
+    def _finish_steal(self, p, a):
+        o = self._person_near(p, a["id"], 2.6)
+        if not o or not o.inv:
+            return p.say("눈치를 챘는지 멀어졌다.")
+        choices = [i for i in o.inv if not (i == "휴대폰" and o.phone_on)]
+        if not choices:
+            return
+        item = self.rng.choice(choices)
+        if p.add(item) == 0:
+            return
+        o.take(item)
+        self._hand_over_state(o, p, item)
+        p.say(f"몰래 {item}을(를) 챙겼다.", "warn")
+        caught = self.rng.random() < B["combat.steal_caught"] or not o.bot and o.action is None and \
+            math.hypot(o.mx, o.my) == 0 and self.rng.random() < B["combat.steal_caught_idle"]
+        if caught:
+            o.out.append({"k": "alarm", "m": f"{self.label_for(o, p)}이(가) 당신 주머니에서 {item}을(를) 빼 가는 걸 느꼈다!", "who": p.id})
+            if o.bot:
+                o.bot.on_stolen(p, item, True)
+        else:
+            o.out.append({"k": "warn", "m": f"주머니가 가벼워진 것 같다... {item}이(가) 없어졌다."})
+            if o.bot:
+                o.bot.on_stolen(p, item, False)
+        self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {self.label_for(w, o)}의 주머니에서 {item}을(를) 훔쳤다!",
+                     p.x, p.y, exclude=(o.id,))
+
+    def _start_revive(self, p, pid):
+        o = self.people.get(pid)
+        if not o or not o.downed or dist(p.x, p.y, o.x, o.y) > 2.8:
+            return
+        self._set_action(p, "revive", p.perk("person.revive_time"), {"id": pid})
+
+    def _finish_revive(self, p, a):
+        o = self.people.get(a["id"])
+        if not o or not o.downed or dist(p.x, p.y, o.x, o.y) > 3.2:
+            return
+        o.downed = False
+        o.hp = B["person.revive_hp"]
+        o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) 당신을 일으켜 세웠다. 살았다."})
+        p.say(f"{self.label_for(p, o)}을(를) 일으켜 세웠다.", "good")
+        o.known.add(p.id)  # 생명의 은인 이름은 기억한다
+        self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) 쓰러진 {self.label_for(w, o)}을(를) 구했다.", p.x, p.y,
+                     exclude=(o.id,))
+        if o.bot:
+            o.bot.on_revived(p)

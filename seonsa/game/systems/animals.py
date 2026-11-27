@@ -1,0 +1,155 @@
+"""동물과 사냥: 토끼·사슴이 돌아다니다 사람을 알아채면 도망간다. 활로 쏘거나 무기로 잡는다.
+
+동물 종류와 능력치는 data/animals.json.
+"""
+import math
+import random
+
+from ..config import B, ANIMALS
+from ..entities import Animal, Grave
+from ..terrain import W, H, WATER, CLIFF, MEADOW, FOREST, GRAVEL, river_x, river_w, in_wreck, dist, clamp
+
+
+class AnimalSystem:
+    COMMANDS = {
+        "shoot": ("_cmd_shoot", True),
+    }
+
+    def _cmd_shoot(self, p, msg):
+        return self._shoot(p)
+
+    def init_animals(self):
+        self.animals = {}
+        self._animal_acc = 0.0
+        rng = random.Random(self.seed + 7)
+        # 강가 진흙
+        for _ in range(140):
+            y = rng.uniform(60, H - 60)
+            side = rng.choice((-1, 1))
+            x = river_x(y) + side * (river_w(y) / 2 + rng.uniform(0.5, 4))
+            if self.cell(x, y) in (GRAVEL, MEADOW, FOREST) and not in_wreck(x, y):
+                self._add_res("clay", x, y)
+        for kind, a in ANIMALS.items():
+            for _ in range(a["pop"]):
+                self._spawn_animal(kind, rng)
+
+    def _spawn_animal(self, kind, rng=None, far_from_people=False):
+        rng = rng or self.rng
+        for _ in range(60):
+            x, y = rng.uniform(60, W - 60), rng.uniform(60, H - 60)
+            c = self.cell(x, y)
+            if kind == "rabbit" and c != MEADOW:
+                continue
+            if kind == "deer" and c not in (MEADOW, FOREST):
+                continue
+            if far_from_people and any(dist(x, y, p.x, p.y) < 80 for p in self.people.values() if p.present):
+                continue
+            a = Animal(self.nid(), kind, x, y)
+            self.animals[a.id] = a
+            return a
+        return None
+
+    def _step_animals(self, dt):
+        t = self.t
+        for a in list(self.animals.values()):
+            spec = ANIMALS.get(a.kind)
+            if spec is None:
+                continue
+            threat = None
+            for p in self.people.values():
+                if not p.active:
+                    continue
+                d = dist(p.x, p.y, a.x, a.y)
+                running = p.run and abs(p.mx) + abs(p.my) > 0
+                r = spec["notice_run"] if running else spec["notice_walk"]
+                if d < r:
+                    threat = p
+                    break
+            if threat is None:
+                for tg in self.tigers.values():
+                    if dist(tg.x, tg.y, a.x, a.y) < 25:
+                        threat = tg
+                        break
+            if threat is not None:
+                a.flee_until = t + 3.0
+                a.flee_dir = math.atan2(a.y - threat.y, a.x - threat.x) + self.rng.uniform(-0.5, 0.5)
+            if t < a.flee_until:
+                speed = spec["speed"]
+                ang = a.flee_dir
+            else:
+                if t < a.rest_until:
+                    continue
+                if not a.wander or dist(a.x, a.y, *a.wander) < 1.5:
+                    a.wander = (clamp(a.x + self.rng.uniform(-30, 30), 40, W - 40),
+                                clamp(a.y + self.rng.uniform(-30, 30), 40, H - 40))
+                    a.rest_until = t + self.rng.uniform(2, 8)
+                    continue
+                ang = math.atan2(a.wander[1] - a.y, a.wander[0] - a.x)
+                speed = 1.3
+            nx, ny = a.x + math.cos(ang) * speed * dt, a.y + math.sin(ang) * speed * dt
+            if self.cell(nx, ny) in (CLIFF, WATER):
+                a.flee_dir += 1.2
+                a.wander = None
+                continue
+            a.x, a.y, a.facing = nx, ny, ang
+        self._animal_acc += dt
+        if self._animal_acc > B["hunt.respawn_every"]:
+            self._animal_acc = 0
+            for kind, spec in ANIMALS.items():
+                n = sum(1 for a in self.animals.values() if a.kind == kind)
+                if n < spec["pop"]:
+                    self._spawn_animal(kind, far_from_people=True)
+
+    def _hit_animal(self, p, a, dmg):
+        spec = ANIMALS.get(a.kind, {"name": a.kind, "meat": 0, "hide": 0})
+        a.hp -= dmg
+        a.flee_until = self.t + 4
+        a.flee_dir = math.atan2(a.y - p.y, a.x - p.x)
+        if a.hp > 0:
+            p.say(f"{spec['name']}이(가) 다쳐서 달아난다!", "warn")
+            return
+        del self.animals[a.id]
+        g = Grave.bundle(self.nid(), a.x, a.y, {"생고기": spec["meat"], "가죽": spec["hide"]})
+        self.graves[g.id] = g
+        self.graves_changed = True
+        p.say(f"{spec['name']}을(를) 잡았다! 고기와 가죽을 챙기자.", "good")
+        p.hunts = getattr(p, "hunts", 0) + 1
+        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {spec['name']}을(를) 잡았다.", p.x, p.y)
+
+    def _shoot(self, p):
+        if not p.has("활"):
+            return p.say("활이 없다.")
+        if not p.has("화살"):
+            return p.say("화살이 없다.")
+        if p.action:
+            return
+        best, bd = None, B["hunt.bow_range"]
+        for a in self.animals.values():
+            d = dist(a.x, a.y, p.x, p.y)
+            if d < bd:
+                best, bd = a, d
+        for tg in self.tigers.values():
+            d = dist(tg.x, tg.y, p.x, p.y)
+            if d < bd:
+                best, bd = tg, d
+        p.take("화살")
+        p.action = {"kind": "swing", "end": self.t + 0.8, "dur": 0.8, "x": p.x, "y": p.y}
+        if best is None:
+            return p.say("쏠 만한 게 보이지 않는다. 화살 하나를 잃었다.")
+        p.facing = math.atan2(best.y - p.y, best.x - p.x)
+        self.broadcast("", "fx", p.x, p.y, 60, fx="arrow", x=p.x, y=p.y, x3=best.x, y3=best.y)
+        chance = B["hunt.bow_accuracy"] - bd / B["hunt.bow_falloff"]
+        if self.rng.random() > chance:
+            if isinstance(best, Animal):
+                best.flee_until = self.t + 3
+                best.flee_dir = math.atan2(best.y - p.y, best.x - p.x)
+            return p.say("빗나갔다!", "warn")
+        if isinstance(best, Animal):
+            self._hit_animal(p, best, B["hunt.arrow_animal"])
+        else:
+            best.hp -= B["hunt.arrow_tiger"]
+            if best.hp <= 0:
+                self._kill_tiger(p, best)
+            else:
+                self._tiger_flee(best, p, B["hunt.arrow_tiger_flee"])
+                p.say("화살이 호랑이에게 꽂혔다!", "good")

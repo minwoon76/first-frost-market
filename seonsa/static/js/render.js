@@ -134,6 +134,7 @@ function draw(now, dt) {
     } else add(r.y, () => drawRes(r, toX(r.x), toY(r.y), sc, now));
   }
   const meInWreck = inWreck(meX, meY);
+  XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const st of S.structs) {
     if (st[1] === "가시 울타리") { // 말뚝 하나하나를 따로 세워 앞뒤가 맞게 그린다

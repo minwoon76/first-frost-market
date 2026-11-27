@@ -56,7 +56,7 @@ $("btnStart").onclick = () => {
   setTimeout(() => Snd.play("train", 0.6), 1500 * 2);
 };
 if (S.token) $("btnContinue").classList.remove("hidden");
-$("btnContinue").onclick = () => { Snd.init(); S.pendingNew = false; connect(); show("black"); $("blackText").textContent = "다시 그 강가로..."; };
+$("btnContinue").onclick = () => { Snd.init(); S.pendingNew = false; S.resuming = true; connect(); show("black"); $("blackText").textContent = "다시 그 강가로..."; };
 $("nameInput").value = S.name || RANDOM_NAMES[Math.random() * RANDOM_NAMES.length | 0];
 buildJobs($("jobs"));
 $("btnBoard").onclick = () => {

@@ -81,7 +81,7 @@ class MarketSystem:
         if p.inv.get(MONEY, 0) < price:
             return p.say(f"조가비가 모자란다. {item}은(는) 조가비 {price}개.", "warn")
         if p.count() >= p.inv_cap():
-            return p.say("짐이 가득 찼다.")
+            return p.say("짐이 가득 찼다.", "warn")
         p.take(MONEY, price)
         p.add(item, 1)
         s.inv[item] -= 1

@@ -97,6 +97,7 @@ function onSnap(m) {
 
 function startPlaying(resumed) {
   S.playing = true; S.deathShown = false; S.waitingTrain = false;
+  if (S.resuming) { resumed = true; S.resuming = false; } // 이어 하기: 깨어나는 장면은 처음 한 번만
   show(null);
   $("hud").classList.remove("hidden");
   if (!resumed) {

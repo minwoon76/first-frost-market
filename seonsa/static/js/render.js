@@ -18,6 +18,7 @@ let ambT = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   requestAnimationFrame(frame);
+  if (S.trainLeft != null && $("black").classList.contains("show") && $("black").classList.contains("train")) { drawTrainRide(now, dt, S.trainLeft); return; }
   if (!S.grid || !S.pos) { if ($("intro").classList.contains("show")) drawIntroScene(now, dt); else drawTitleScene(now, dt); return; }
   if (S.playing) { sendInput(now); predict(dt); renderContext(); }
   draw(now, dt);
@@ -94,6 +95,15 @@ function draw(now, dt) {
   const meInWreck = inWreck(meX, meY);
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const st of S.structs) {
+    if (st[1] === "가시 울타리") { // 말뚝 하나하나를 따로 세워 앞뒤가 맞게 그린다
+      const R = (S.balance && S.balance["village.fence_radius"]) || 5.5, n = Math.max(14, Math.round(R * 4.2));
+      for (let i = 0; i < n; i++) {
+        if (i % n === Math.floor(n * 0.25)) continue; // 문 (아래쪽 틈)
+        const a = (i / n) * TAU, px = st[2] + Math.cos(a) * R, py = st[3] + Math.sin(a) * R * 0.92;
+        add(py, () => drawStake(toX(px), toY(py), sc, st[0] * 31 + i, a));
+      }
+      continue;
+    }
     const behind = st[1] === "움막" && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
     add(wreckSortKey(st[2], st[3]), () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind));
   }

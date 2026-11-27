@@ -2,7 +2,7 @@
 
 데이터만 들고 있다. 규칙(무엇을 할 수 있는가)은 systems/ 에 있다.
 """
-from .config import B, JOBS, ANIMALS, RESOURCES
+from .config import B, JOBS, ANIMALS, RESOURCES, RECIPES
 
 
 class Res:
@@ -40,6 +40,8 @@ class Grave:
         self.lived = t - p.born
         self.cause = cause
         self.inv = dict(p.inv)
+        # 무덤 곁 나무에 새겨 둔 그림: 죽은 사람이 알던 발명. 찾아온 사람이 배울 수 있다.
+        self.notes = sorted(r for r in getattr(p, "knows", ()) if RECIPES.get(r, {}).get("invent"))
 
     @classmethod
     def bundle(cls, id, x, y, inv):
@@ -47,6 +49,7 @@ class Grave:
         g.id, g.x, g.y = id, x, y
         g.name, g.job, g.lived, g.cause = None, None, 0, "drop"
         g.inv = inv
+        g.notes = []
         return g
 
 

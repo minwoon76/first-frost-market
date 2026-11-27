@@ -218,6 +218,8 @@ class WorldCore:
             return "wreck"
         if self.in_shelter(p.x, p.y):
             return "shelter"
+        if self.in_fence(p.x, p.y):
+            return "fence"
         if p.torch > 0:
             return "torch"
         group = sum(1 for o in self.people.values() if o is not p and o.active and dist(o.x, o.y, p.x, p.y) < 6)

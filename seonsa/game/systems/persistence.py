@@ -41,7 +41,7 @@ class PersistenceSystem:
             "was_night": self.was_night, "used_names": sorted(self.used_names),
             "res": {str(r.id): [r.amt, r.regrow_at] for r in self.res.values() if r.amt != r.max or r.regrow_at},
             "fires": [[f.id, f.x, f.y, f.fuel, f.lit, f.pile, f.builder] for f in self.fires.values()],
-            "graves": [[g.id, g.x, g.y, g.name, g.job, g.lived, g.cause, g.inv] for g in self.graves.values()],
+            "graves": [[g.id, g.x, g.y, g.name, g.job, g.lived, g.cause, g.inv, g.notes] for g in self.graves.values()],
             "people": people,
             "animals": [[a.id, a.kind, a.x, a.y, a.hp] for a in self.animals.values()],
             "structs": [[s.id, s.kind, s.x, s.y, s.owner, s.inv, s.village, s.name] for s in self.structs.values()],
@@ -76,9 +76,11 @@ class PersistenceSystem:
             f.fuel, f.lit, f.pile = fuel, lit, pile
             self.fires[fid] = f
         self.graves = {}
-        for gid, x, y, name, job, lived, cause, inv in d["graves"]:
+        for row in d["graves"]:
+            gid, x, y, name, job, lived, cause, inv = row[:8]
             g = Grave.bundle(gid, x, y, inv)
             g.name, g.job, g.lived, g.cause = name, job, lived, cause
+            g.notes = list(row[8]) if len(row) > 8 else []
             self.graves[gid] = g
         self.people = {}
         for pd in d["people"]:

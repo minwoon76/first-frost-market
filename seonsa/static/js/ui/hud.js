@@ -46,6 +46,11 @@ function onEvent(e) {
       if (e.item) { if (!S.memories.includes(e.item)) S.memories.push(e.item); banner("꿈에서 떠올랐다", e.item); Snd.play("dawn", 0.6); }
       else toast(e.m, "info");
       break;
+    case "inherit":
+      addLog(`<span class="mem">${esc(e.m)}</span>`);
+      if (!S.memories.includes(e.item)) S.memories.push(e.item);
+      banner("먼저 간 사람에게 배웠다", e.item); Snd.play("dawn", 0.6);
+      break;
     case "weather": case "season": toast(e.m, "warn"); addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "death": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "legend": banner("전설", e.m); toast(e.m, "legend"); break;
@@ -64,6 +69,10 @@ function onDeath(e) {
   const h = Math.floor(e.lived / 3600), mi = Math.floor((e.lived % 3600) / 60);
   $("deathName").textContent = `${e.name} (${e.job})`;
   $("deathInfo").innerHTML = `사인: <b>${esc(e.m)}</b><br>${h ? h + "시간 " : ""}${mi}분 살았다 · 넘긴 밤 ${e.nights}번`;
+  const left = Object.entries(e.left || {}), notes = e.notes || [];
+  $("deathLegacy").innerHTML =
+    (left.length ? `<div class="legacy-row"><span class="legacy-k">무덤에 남은 짐</span>${left.map(([k, n]) => `<span class="legacy-it">${iconImg(k, "ric")}${esc(k)}${n > 1 ? " " + n : ""}</span>`).join("")}</div>` : "") +
+    (notes.length ? `<div class="legacy-row"><span class="legacy-k">무덤 곁에 새긴 그림</span>${notes.map((k) => `<span class="legacy-it">${iconImg(k, "ric")}${esc(k)}</span>`).join("")}</div><p class="fine">다음 사람이 이 무덤을 찾으면 만드는 법을 배울 수 있다. 다음 생의 당신이라도.</p>` : "");
   $("nameInput2").value = RANDOM_NAMES[Math.random() * RANDOM_NAMES.length | 0];
   buildJobs($("jobs2"), null, true);
   $("btnRespawn").disabled = false;
@@ -131,6 +140,7 @@ function updateHud(m) {
   if (me.safe === "shelter") state.push("움막 안: 바람이 막힌다");
   if (me.safe === "fire") state.push("불 곁은 따뜻하다");
   else if (me.safe === "wreck") state.push("열차 칸 안: 맹수는 못 들어온다");
+  else if (me.safe === "fence") state.push("울타리 안: 호랑이가 못 들어온다");
   else if (me.safe === "group") state.push("사람들 곁이라 덜 무섭다");
   let extra = "";
   if (me.torch > 0) extra += bar("횃불", me.torch / 2.4, "#ff9a3c");
@@ -387,8 +397,11 @@ function contextActions() {
   }
   // 무덤·짐
   for (const g of S.graves) {
-    if (dist(g[1], g[2], S.pos.x, S.pos.y) < 2.8 && Object.keys(g[7]).length) {
-      A(g[3] ? `${g[3]}의 무덤에서 짐 챙기기` : "떨어진 물건 줍기", () => send({ t: "loot", id: g[0] }), null, { x: g[1], y: g[2], kind: "grave" }, "loot");
+    if (dist(g[1], g[2], S.pos.x, S.pos.y) > 2.8) continue;
+    const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n));
+    if (hasInv || unread) {
+      const label = !g[3] ? "떨어진 물건 줍기" : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;
+      A(label, () => send({ t: "loot", id: g[0] }), null, { x: g[1], y: g[2], kind: "grave" }, "loot");
       break;
     }
   }
@@ -405,7 +418,7 @@ function contextActions() {
   // 잠
   const snap = S.snaps[S.snaps.length - 1];
   if (me.act && me.act[0] === "sleep") A("잠에서 깨기", () => send({ t: "sleep" }), null, null, "revive");
-  else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck"].includes(me.safe)) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
+  else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck", "fence"].includes(me.safe)) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
   // 먹기
   if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기") { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
   // 우선순위대로 (같으면 넣은 순서)

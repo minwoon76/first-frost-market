@@ -41,6 +41,8 @@ class VillageSystem:
     def _place_struct(self, p, kind, name=None):
         ang = p.facing
         x, y = p.x + math.cos(ang) * 2.0, p.y + math.sin(ang) * 2.0
+        if struct_role(kind) == "fence":   # 울타리는 내가 선 자리를 가운데로 친다
+            x, y = p.x, p.y
         s = Struct(self.nid(), kind, x, y, p.id)
         s.village = self.village_at(x, y)
         if struct_role(kind) == "flag":
@@ -67,6 +69,10 @@ class VillageSystem:
             return "물가나 절벽에는 지을 수 없다."
         if in_wreck(p.x, p.y):
             return "열차 칸 안에는 지을 수 없다."
+        if struct_role(name) == "fence":   # 울타리는 움막·불 둘레에 친다. 울타리끼리만 겹치지 않게.
+            if self.in_fence(p.x, p.y, B["village.fence_radius"]):
+                return "가까이에 이미 울타리가 있다."
+            return None
         for s in self.structs.values():
             if dist(s.x, s.y, p.x, p.y) < 4:
                 return "가까이에 이미 지은 것이 있다."
@@ -76,6 +82,13 @@ class VillageSystem:
                     return f"가까이에 이미 '{v['name']}'이(가) 있다. 그 마을에 들어가거나 더 멀리 가자."
             if getattr(p, "village", None):
                 return "이미 마을 사람이다."
+        return None
+
+    def in_fence(self, x, y, pad=0.0):
+        r = B["village.fence_radius"] + pad
+        for s in self.structs.values():
+            if struct_role(s.kind) == "fence" and dist(x, y, s.x, s.y) < r:
+                return s
         return None
 
     def in_shelter(self, x, y):

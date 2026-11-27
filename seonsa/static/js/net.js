@@ -29,7 +29,7 @@ function decodeTerrain(rows, GN) {
 }
 
 function onMsg(m) {
-  if (m.t === "full") { show("black"); $("blackText").textContent = m.m; return; }
+  if (m.t === "full") { show("black"); $("black").classList.remove("train"); $("blackText").textContent = m.m; return; }
   if (m.t === "token") { S.token = m.token; localStorage.setItem("seonsa.token", m.token); return; }
   if (m.t === "welcome") {
     S.you = m.you; S.world = m; S.cell = m.cell; S.GN = Math.round(m.W / m.cell);
@@ -77,10 +77,15 @@ function onSnap(m) {
     if (me.alive && !me.waiting && !S.playing && !S.arriving) startPlaying(prev && prev.id === me.id);
     if (!me.alive && !S.deathShown && S.playing) { /* dead 사건에서 처리 */ }
     if (me.alive && me.waiting) {
-      show("black");
-      $("blackText").textContent = `열차가 달리는 중...\n${Math.max(0, Math.ceil(m.train))}초`;
+      show("black"); $("black").classList.add("train");
+      S.trainLeft = m.train;
+      $("blackText").textContent = `열차가 달리는 중... ${Math.max(0, Math.ceil(m.train))}초`;
     }
-    if (!me.alive && S.deathShown) {
+    if (!me.alive && S.deathShown && S.waitingTrain) { // 다음 열차에 탔다: 같은 칸이 달리는 장면
+      show("black"); $("black").classList.add("train");
+      S.trainLeft = m.train;
+      $("blackText").textContent = `열차가 달리는 중... ${Math.max(0, Math.ceil(m.train))}초`;
+    } else if (!me.alive && S.deathShown) {
       $("trainWait").textContent = S.waitingTrain ? `다음 열차까지 ${Math.max(0, Math.ceil(m.train))}초` : `다음 열차는 ${Math.max(0, Math.ceil(m.train))}초 뒤 출발`;
     }
   }

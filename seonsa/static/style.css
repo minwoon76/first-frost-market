@@ -68,6 +68,8 @@ kbd { font: 12px var(--font-ui); color: var(--ink); background: var(--dim); bord
 #intro .intro-text span { display: none; }
 #intro .intro-text span.on { display: block; }
 #intro .intro-text span.on:has(+ span.on) { display: none; }
+#black.train { background: transparent; justify-content: flex-end; padding-bottom: 7vh; }
+#black.train .intro-text { min-height: 0; background: rgba(20,12,6,0.72); border: var(--edge) solid var(--ink); border-radius: 18px; padding: 10px 22px; box-shadow: var(--drop); line-height: 1.6; }
 #intro .skip { color: var(--dim); }
 .intro-text { max-width: 560px; font-size: clamp(19px, 4.6vw, 25px); line-height: 1.9; text-align: center; white-space: pre-line; min-height: 8em; }
 .intro-text span { opacity: 0; transition: opacity 1.2s; display: block; }
@@ -285,3 +287,11 @@ body.touch kbd { display: none; }
   #mAct small { display: block; font: 11px/1.1 var(--font-ui); max-width: 74px; margin-top: 2px; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* 죽음 화면: 남긴 것 */
+.legacy { margin: 6px 0 10px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.legacy-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.legacy-k { font-size: 13px; opacity: .75; margin-right: 4px; }
+.legacy-it { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px 3px 4px; border-radius: 999px; background: rgba(255,240,210,.12); border: 1px solid rgba(255,240,210,.25); font-size: 14px; }
+.legacy-it .ric { width: 22px; height: 22px; }
+.legacy .fine { margin: 0; }

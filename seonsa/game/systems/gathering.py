@@ -1,7 +1,7 @@
 """채집과 땅에 놓인 짐: 줍기, 나무 패기, 자원 다시 자라기, 내려놓기, 무덤·짐 챙기기."""
 import math
 
-from ..config import B, RESOURCES
+from ..config import B, RESOURCES, RECIPES
 from ..entities import Grave
 from ..terrain import dist
 
@@ -81,6 +81,18 @@ class GatheringSystem:
         self.graves[g.id] = g
         self.graves_changed = True
 
+    def _read_grave(self, p, g):
+        """무덤 곁에 새겨진 그림을 보고 모르는 발명을 배운다. 지식은 닳지 않는다."""
+        new = [r for r in getattr(g, "notes", ()) if r not in p.knows][:int(B["grave.learn_max"])]
+        for name in new:
+            p.knows.add(name)
+            if not hasattr(p, "dreamed"):
+                p.dreamed = set()
+            p.dreamed.add(name)
+            hint = RECIPES.get(name, {}).get("hint", "")
+            p.out.append({"k": "inherit", "item": name,
+                          "m": f"{g.name}의 무덤 곁 나무에 그림이 새겨져 있다. {hint} '{name}' 만드는 법을 알아냈다."})
+
     def _loot(self, p, gid):
         g = self.graves.get(gid)
         if not g or dist(p.x, p.y, g.x, g.y) > 2.8:
@@ -93,6 +105,7 @@ class GatheringSystem:
                 g.inv[item] -= n
                 if g.inv[item] <= 0:
                     del g.inv[item]
+        self._read_grave(p, g)
         if took:
             p.say("주웠다: " + ", ".join(took))
             if g.name:

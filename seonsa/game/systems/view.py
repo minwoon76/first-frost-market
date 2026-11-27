@@ -33,7 +33,7 @@ class ViewSystem:
         return dict(t="content", **self.content_tables())
 
     def graves_list(self):
-        return [[g.id, round(g.x, 1), round(g.y, 1), g.name, g.job, int(g.lived), g.cause, g.inv]
+        return [[g.id, round(g.x, 1), round(g.y, 1), g.name, g.job, int(g.lived), g.cause, g.inv, g.notes]
                 for g in self.graves.values()]
 
     def structs_list(self):

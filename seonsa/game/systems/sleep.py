@@ -11,7 +11,7 @@ class SleepSystem:
     }
 
     def _sleep_place_ok(self, p):
-        return self.is_safe(p) in ("fire", "shelter", "wreck")
+        return self.is_safe(p) in ("fire", "shelter", "wreck", "fence")
 
     def _cmd_sleep(self, p, msg):
         if p.action and p.action["kind"] == "sleep":

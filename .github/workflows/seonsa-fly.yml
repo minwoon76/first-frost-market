@@ -58,3 +58,9 @@ jobs:
         run: |
           flyctl deploy --remote-only --app "$APP" --primary-region "$REGION" --ha=false
           echo "게임 주소: https://$APP.fly.dev"
+      - name: 배포된 서버 점검
+        if: steps.tok.outputs.ok == '1'
+        working-directory: seonsa
+        run: |
+          sleep 10
+          python3 smoke.py "https://$APP.fly.dev"

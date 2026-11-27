@@ -4,6 +4,8 @@
 
 ## 실행
 
+- **인터넷 공개 서버**: https://seonsa-minwoon76.fly.dev (GitHub에 올리면 자동으로 새 버전이 배포됩니다. 자세한 내용은 `DEPLOY.md`.)
+
 - **Windows**: `seonsa` 폴더의 `START_WINDOWS.bat`을 더블클릭합니다. 브라우저가 자동으로 열립니다. 게임 중에는 검은 서버 창을 닫지 마세요. Python 3.8 이상이 필요합니다(python.org에서 설치, 설치할 때 "Add Python to PATH" 체크).
 - **Mac/Linux**: `./start.sh` 또는 `python3 server.py --open`.
 - 주소: http://127.0.0.1:8770 . 설치할 라이브러리는 없습니다(파이썬 표준 라이브러리만 사용).

@@ -46,6 +46,11 @@ const Snd = {
       o.connect(flt).connect(g).connect(out); o.start(t); lfo.start(t); o.stop(t + 2); lfo.stop(t + 2);
       const n = this.noise(); const nf = ac.createBiquadFilter(); nf.type = "lowpass"; nf.frequency.value = 400;
       const ng = ac.createGain(); this.env(ng, t, 0.2, far ? 0.1 : 0.4, 1.3); n.connect(nf).connect(ng).connect(out); n.start(t); n.stop(t + 2);
+    } else if (kind === "heart") { // 두근: 낮은 두 박
+      for (const [dt, v] of [[0, 1], [0.16, 0.7]]) {
+        const o = ac.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(62, t + dt); o.frequency.exponentialRampToValueAtTime(38, t + dt + 0.18);
+        const g = ac.createGain(); this.env(g, t + dt, 0.01, 0.9 * v, 0.2); o.connect(g).connect(out); o.start(t + dt); o.stop(t + dt + 0.3);
+      }
     } else if (kind === "train") {
       for (const fr of [2300, 3100, 1700]) {
         const o = ac.createOscillator(); o.type = "square"; o.frequency.setValueAtTime(fr, t); o.frequency.linearRampToValueAtTime(fr * 0.8, t + 1.6);

@@ -162,6 +162,7 @@ function draw(now, dt) {
   if (darkness > 0 && darkness < 1) { const d = THEME.duskTint; ctx.fillStyle = `rgba(${d[0]},${d[1]},${d[2]},${0.14 * Math.sin(darkness * Math.PI)})`; ctx.fillRect(0, 0, W, H); }
   drawPaper();
   drawVignette();
+  drawDread(ti, meX, meY, darkness, now, dt);
   drawGuideArrow(toX, toY, sc, now);
   // 화면 밖 모닥불 방향
   for (const f of S.fires) {
@@ -176,6 +177,29 @@ function draw(now, dt) {
     ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-7, -10); ctx.lineTo(-3, 0); ctx.lineTo(-7, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     worldLabel(`불 ${Math.round(dist(f[1], f[2], meX, meY))}m`, ax - Math.cos(a) * 30, ay - Math.sin(a) * 30, 22, "#ffd9a8");
   }
+}
+
+// 호랑이가 노릴 때: 화면 가장자리가 붉게 뛰고 심장 소리가 빨라진다
+let dreadK = 0, heartT = 0;
+function drawDread(ti, mx, my, darkness, now, dt) {
+  let want = 0;
+  for (const t of ti) {
+    const d = dist(t[1], t[2], mx, my);
+    const st = t[4];
+    if (st === "charge") want = Math.max(want, clamp(1 - d / 30, 0.5, 1));
+    else if (st === "stalk" || st === "approach") want = Math.max(want, clamp(1 - d / 45, 0, 0.75));
+  }
+  if (S.me && S.me.safe && S.me.safe !== "group") want *= 0.35;
+  dreadK += (want - dreadK) * Math.min(1, dt * 3);
+  if (dreadK < 0.02) return;
+  heartT -= dt;
+  const bpm = 70 + dreadK * 90;
+  if (heartT <= 0) { heartT = 60 / bpm; Snd.play("heart", 0.4 + dreadK * 0.6); }
+  const beat = Math.pow(Math.max(0, Math.sin((1 - heartT / (60 / bpm)) * Math.PI)), 4);
+  const a = dreadK * (0.35 + 0.25 * beat);
+  const gr = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.72);
+  gr.addColorStop(0, "rgba(120,0,0,0)"); gr.addColorStop(1, `rgba(140,10,0,${a})`);
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
 }
 
 // 자는 사람 머리 위 z

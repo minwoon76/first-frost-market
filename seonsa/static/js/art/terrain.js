@@ -105,15 +105,16 @@ function getChunk(cx, cy) {
   if (x0 < 760 && x0 + CHUNK > 440 && y0 < S.GN * S.cell - 20 && y0 + CHUNK > 20) {
     const ys = []; for (let y = y0 - 2; y <= y0 + CHUNK + 2; y += 0.5) ys.push(y);
     const band = (off, fill) => {
+      const o = typeof off === "function" ? off : () => off;
       g.beginPath();
-      ys.forEach((y, i) => { const x = riverX(y) - riverW(y) / 2 - off; i ? g.lineTo((x - x0) * sc, (y - y0) * sc) : g.moveTo((x - x0) * sc, (y - y0) * sc); });
-      for (let i = ys.length - 1; i >= 0; i--) { const y = ys[i]; g.lineTo((riverX(y) + riverW(y) / 2 + off - x0) * sc, (y - y0) * sc); }
+      ys.forEach((y, i) => { const x = riverX(y) - riverW(y) / 2 - o(y); i ? g.lineTo((x - x0) * sc, (y - y0) * sc) : g.moveTo((x - x0) * sc, (y - y0) * sc); });
+      for (let i = ys.length - 1; i >= 0; i--) { const y = ys[i]; g.lineTo((riverX(y) + riverW(y) / 2 + o(y) - x0) * sc, (y - y0) * sc); }
       g.closePath(); g.fillStyle = fill; g.fill();
     };
     band(1.4, "rgba(150,122,84,0.45)");
     band(0, THEME.water.shore);
     band(-2.2, "#6fb4c4");
-    band(-riverW(y0 + CHUNK / 2) * 0.28, THEME.water.deep);
+    band((y) => -riverW(y) * 0.28, THEME.water.deep);
     g.strokeStyle = THEME.water.foam; g.lineWidth = Math.max(1.5, sc * 0.12); g.lineJoin = "round";
     for (const side of [-1, 1]) {
       g.beginPath();

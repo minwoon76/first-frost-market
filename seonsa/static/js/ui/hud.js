@@ -224,7 +224,7 @@ function renderInv(me) {
     el.appendChild(d);
   }
   if (!items.length) el.innerHTML = `<div class="slot empty">${iconImg("__bagopen")}</div>`;
-  const cnt = Object.values(me.inv).reduce((a, b) => a + b, 0), cap = me.cap || 30;
+  const cnt = Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0), cap = me.cap || 30;
   $("btnBag").innerHTML = `${iconImg(S.bagOpen ? "__bagopen" : "__bag", "bic")}<i class="fill" style="height:${clamp(cnt / cap * 100, 0, 100)}%"></i>`;
   $("btnBag").classList.toggle("full", cnt >= cap);
   el.classList.toggle("open", !!S.bagOpen);
@@ -310,9 +310,11 @@ function renderCraft() {
       let have = me.inv[it] || 0; if (it === "끈") have += me.inv["넥타이"] || 0;
       return `<span class="${have >= n ? "" : "miss"}">${it} ${have}/${n}</span>`;
     }).join(" · ");
-    const ok = canCraft(name);
+    // 지을 자리가 막혔으면 미리 알린다 (서버 check_place 와 같은 규칙)
+    const blocked = r.place && r.place !== "fire" && r.place !== "fence" && !up && S.pos && S.structs.some((st) => dist(st[2], st[3], S.pos.x, S.pos.y) < 4);
+    const ok = canCraft(name) && !blocked;
     const tools = (r.tools || []).map((t) => `<span class="${me.inv[t] ? "" : "miss"}">도구 ${t}</span>`).join(" · ");
-    const tags = [r.fire ? "불 곁에서" : "", up ? `${r.upgrade_from}을(를) 고쳐 짓기` : r.place ? "그 자리에 짓기" : "", r.home ? `집 ${r.home.tier}단계` : "", r.invent && !(me.mastered || []).includes(name) ? "시제품 (실패할 수 있음)" : "", r.yield > 1 ? `${r.yield}개` : ""].filter(Boolean).join(" · ");
+    const tags = [blocked ? `<span class="miss">가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? ` (${r.upgrade_from} 곁에서 고쳐 짓기)` : ""}</span>` : "", r.fire ? "불 곁에서" : "", up ? `${r.upgrade_from}을(를) 고쳐 짓기` : r.place ? "그 자리에 짓기" : "", r.home ? `집 ${r.home.tier}단계` : "", r.invent && !(me.mastered || []).includes(name) ? "시제품 (실패할 수 있음)" : "", r.yield > 1 ? `${r.yield}개` : ""].filter(Boolean).join(" · ");
     const flagInput = name === "마을 깃발" ? `<input id="flagName" maxlength="12" placeholder="마을 이름" style="grid-column:1/-1;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,0.06);color:var(--ink)">` : "";
     html += `<div class="recipe${ok ? " can" : ""}"><div class="rtext">${iconImg(name, "ric")}<b>${name}</b>${tags ? ` <small class="tags">${tags}</small>` : ""}<div class="need">${need}${tools ? " · " + tools : ""}</div></div>
       <button data-r="${name}" ${ok ? "" : "disabled"}>만들기</button><p class="hint">"${esc(r.hint)}"</p>${flagInput}</div>`;
@@ -450,7 +452,9 @@ function contextActions() {
     const [fid, fx, fy, fuel, lit, pile] = f; const at = { x: fx, y: fy, kind: "fire" };
     if (!lit && fuel > 0) {
       const how = me.torch > 0 ? "횃불로" : me.lighter > 0 ? "라이터로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"]) ? "부싯돌로" : null;
-      if (how) A(`${how} 불 붙이기`, () => send({ t: "light", id: fid }), null, at, "light");
+      const tinder = me.torch > 0 || me.lighter > 0 || inv["마른풀"];
+      if (how && !tinder) A("불 붙이기 (불쏘시개 마른풀이 없다)", null, null, at, "none");
+      else if (how) A(`${how} 불 붙이기`, () => send({ t: "light", id: fid }), null, at, "light");
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
     }
     if (lit && inv["등잔"] && !inv["횃불"]) A("등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");

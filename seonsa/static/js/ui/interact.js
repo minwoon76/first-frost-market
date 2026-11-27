@@ -91,7 +91,8 @@ function autoSteer() {
   const d = dist(a.x, a.y, S.pos.x, S.pos.y);
   if (d <= INTERACT.reach) {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다
-    const act = ctxActs.find((c) => c[1] && c[3] && dist(c[3].x, c[3].y, a.x, a.y) < 0.5);
+    // 돈이 드는 일(가판에서 사기)은 닿자마자 하지 않는다. 가서 고르게 한다
+    const act = ctxActs.find((c) => c[1] && c[3] && dist(c[3].x, c[3].y, a.x, a.y) < 0.5 && !/ 사기 · /.test(c[0]));
     if (act) act[1]();
     else if (a.kind === "person" && a.pid) send({ t: "greet", id: a.pid });
     S.auto = null; return null;

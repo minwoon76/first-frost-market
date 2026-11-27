@@ -257,6 +257,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(st.inv.get("구운 고기"), 1)  # 돈이 없으면 못 산다
         w.command(cook, {"t": "stall_collect", "id": st.id})
         self.assertEqual(cook.inv.get("조가비"), price)
+        # 조가비는 짐 칸을 차지하지 않는다: 짐이 가득해도 돈은 받고, 돈이 많아도 물건을 산다
+        buyer.inv = {"돌": buyer.inv_cap() - 1, "조가비": 200}
+        self.assertEqual(buyer.count(), buyer.inv_cap() - 1)
+        w.command(buyer, {"t": "stall_buy", "id": st.id, "item": "구운 고기"})
+        self.assertEqual(buyer.inv.get("구운 고기"), 1)
+        self.assertEqual(buyer.add("조가비", 5), 5)
 
     def test_face_shows_mood(self):
         w = fresh_world()

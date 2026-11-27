@@ -45,10 +45,35 @@ function cachedSprite(key, wM, hM, oxM, oyM, paint) {
   spriteCache.set(k, s);
   return s;
 }
+// 내 캐릭터가 지붕·나무 뒤에 가려질 때: 그림 전체를 흐리게 하지 않고 내 둘레만 둥글게 비춰 본다
+let XRAY = null;            // {x, y, r} 화면 좌표, render 가 매 장면 정한다
+let xrayCv = null;
 function blit(s, x, y, alpha = 1) {
+  if (alpha < 1 && XRAY) return blitHole(s, x, y, alpha);
   if (alpha < 1) ctx.globalAlpha = alpha;
   ctx.drawImage(s.cv, x - s.ox, y - s.oy, s.w, s.h);
   if (alpha < 1) ctx.globalAlpha = 1;
+}
+function blitHole(s, x, y, alpha) {
+  if (!xrayCv) xrayCv = document.createElement("canvas");
+  const c = xrayCv;
+  if (c.width < s.cv.width || c.height < s.cv.height) { c.width = Math.max(c.width, s.cv.width); c.height = Math.max(c.height, s.cv.height); }
+  const g = c.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over";
+  g.clearRect(0, 0, s.cv.width, s.cv.height);
+  g.drawImage(s.cv, 0, 0);
+  // 구멍: 가장자리는 부드럽게, 가운데는 거의 다 비친다
+  const k = s.cv.width / s.w, hx = (XRAY.x - (x - s.ox)) * k, hy = (XRAY.y - (y - s.oy)) * k, r = XRAY.r * k;
+  const grd = g.createRadialGradient(hx, hy, r * 0.45, hx, hy, r);
+  grd.addColorStop(0, "rgba(0,0,0,0.88)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+  g.globalCompositeOperation = "destination-out"; g.fillStyle = grd;
+  g.beginPath(); g.arc(hx, hy, r, 0, Math.PI * 2); g.fill();
+  g.globalCompositeOperation = "source-over";
+  ctx.drawImage(c, 0, 0, s.cv.width, s.cv.height, x - s.ox, y - s.oy, s.w, s.h);
+  // 구멍 테두리에 손으로 그린 듯한 점선 고리 (내가 여기 있다)
+  if (XRAY.ring) return; XRAY.ring = true;
+  ctx.save(); ctx.strokeStyle = "rgba(255,233,170,0.55)"; ctx.lineWidth = Math.max(1, XRAY.r * 0.05); ctx.setLineDash([XRAY.r * 0.12, XRAY.r * 0.1]);
+  ctx.beginPath(); ctx.arc(XRAY.x, XRAY.y, XRAY.r * 0.8, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
 
 // 서버가 주는 옷 색으로 예전 직업 겉모습 찾기

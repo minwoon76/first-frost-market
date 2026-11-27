@@ -122,3 +122,13 @@ function paintIcon(name, size) {
   return c;
 }
 function iconImg(name, cls = "ic") { return `<img class="${cls}" src="${itemIcon(name)}" alt="">`; }
+
+// 메뉴(나무 막대 셋)와 음악(음표) 단추 그림 (2026-11-27 휴대폰 화면)
+ICON_PAINT["__menu"] = (g, u, L) => {
+  for (const [y, x0, x1, r] of [[-0.5, -0.72, 0.7, 0.04], [0, -0.68, 0.74, -0.03], [0.5, -0.74, 0.66, 0.02]]) stick(g, u, L, x0, y + r, x1, y - r, "#f1dcb4", 0.2);
+};
+ICON_PAINT["__music"] = (g, u, L) => {
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (const [col, w] of [[THEME.ink, 0.2], ["#f6eedc", 0.1]]) { g.strokeStyle = col; g.lineWidth = w * u; g.beginPath(); g.moveTo(0.12 * u, 0.45 * u); g.lineTo(0.12 * u, -0.8 * u); g.quadraticCurveTo(0.35 * u, -0.45 * u, 0.62 * u, -0.38 * u); g.stroke(); }
+  blob(g, -0.12 * u, 0.5 * u, 0.32 * u, 0.24 * u, "#f6eedc", L, -0.4);
+};

@@ -156,8 +156,6 @@ body.touch .howto { white-space: normal; width: min(88vw, 420px); font-size: 13p
 .slot.bump { animation: bump 0.3s ease-out; }
 @keyframes bump { 40% { transform: translateY(-6px) scale(1.12); } }
 
-.top-buttons { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
-.top-buttons button { font-size: 16px; }
 
 #toast { position: absolute; top: 150px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none !important; }
 .toast { background: var(--bark); border: var(--edge) solid var(--ink); border-radius: 14px; padding: 7px 16px; font: 16px var(--font-ui); transition: opacity 0.6s; text-align: center; max-width: 80vw; box-shadow: var(--drop); animation: pop 0.25s ease-out; }
@@ -247,44 +245,8 @@ body.touch kbd { display: none; }
   .setup-box { padding: 16px 12px 20px; }
 }
 @media (max-width: 700px) {
-  .clock { padding: 5px 10px 5px 6px; gap: 6px; max-width: 54vw; }
-  .clock .dial { width: 40px; height: 24px; }
-  .clock .phase b { font-size: 17px; }
-  .clock .phase span, .clock .who { font-size: 12px; }
-  .clock .meta, .clock .who small { display: none; }
-  .top-buttons { flex-direction: column; align-items: flex-end; gap: 7px; }
-  .top-buttons button { padding: 3px 10px; font-size: 14px; border-radius: 12px; }
-  .body { top: 74px; width: 124px; padding: 5px 8px; }
-  .bar { grid-template-columns: 30px 1fr; font-size: 12px; margin: 2px 0; }
-  .bar i { height: 8px; }
-  .body .state { font-size: 11px; }
-  .goal { top: 74px; left: 146px; right: 84px; transform: none; font-size: 13px; max-width: none; padding: 5px 10px 5px 30px; }
-  .goal::before { left: 8px; width: 12px; height: 12px; margin-top: -6px; }
-  #log div:nth-last-child(n+3) { display: none; }
-  #toast { top: 132px; left: 146px; right: 84px; transform: none; align-items: stretch; }
-  .toast { font-size: 13px; padding: 5px 10px; max-width: none; }
-  .slot { width: 50px; height: 54px; font-size: 10px; }
-  .slot img.ic { width: 30px; height: 30px; }
-  .context { bottom: 84px; }
-  .context button { min-width: 0; font-size: 14px; padding: 4px 10px 4px 4px; }
-  .context button .k { width: 24px; height: 24px; }
-  #log { top: 170px; bottom: auto; font-size: 12px; width: 44vw; }
-  #log div { padding: 2px 8px; }
   .job canvas { width: 72px; height: 84px; }
   .job p { font-size: 12px; }
-  .drawer { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 300px); }
-  .drawer h3 { font-size: 20px; }
-  .goal { font-size: 12px; }
-  .goal.guide { min-width: 0; padding: 5px 8px 6px 30px; }
-  .goal.guide::before { top: 9px; width: 17px; height: 17px; font-size: 10px; line-height: 14px; left: 7px; }
-  .goal .gt { flex-wrap: wrap; gap: 2px 6px; }
-  .goal .gt small { font-size: 10px; width: 100%; }
-  .goal .gt b { font-size: 15px; }
-  .goal .gp { font-size: 12px; padding: 0 5px; }
-  .goal .gh { font-size: 11px; line-height: 1.3; }
-  .goal .gd i { width: 12px; height: 4px; }
-  #toast { top: 170px; left: 47vw; }
-  #mAct small { display: block; font: 11px/1.1 var(--font-ui); max-width: 74px; margin-top: 2px; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -320,9 +282,6 @@ body.touch kbd { display: none; }
 #hud .bar.gauge img.gic { width: 22px; height: 22px; flex: none; }
 #hud .bar.gauge i { flex: 1; height: 10px; }
 #hud .bar.gauge.warn img.gic { animation: pulse 0.9s infinite; }
-#hud .top-buttons button { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; }
-#hud .top-buttons img.bic { width: 30px; height: 30px; }
-#hud .top-buttons button.off { opacity: 0.6; }
 /* 할 일: 그림 하나 + 진행 점 */
 #hud .goal.guide { min-width: 0; padding: 6px 12px 6px 40px; }
 #hud .goal .gt { align-items: center; gap: 8px; }
@@ -358,20 +317,189 @@ body.touch kbd { display: none; }
 #hud .howto img.hic { width: 30px; height: 30px; }
 #mAct img.aic { width: 36px; height: 36px; }
 #mAct img.tic { width: 24px; height: 24px; margin-left: -10px; vertical-align: bottom; }
-@media (max-width: 720px) {
-  #hud .body { width: 108px; top: 74px; }
-  #hud .mood-face { width: 44px; height: 44px; }
-  #hud .mood-face canvas { left: -11px; top: -26px; width: 66px; height: 123px; }
-  #hud .top-buttons button { width: 38px; height: 38px; }
-  #hud .top-buttons img.bic { width: 24px; height: 24px; }
-  #hud .context { display: none; }
-  #hud .goal { left: 50%; right: auto; transform: translateX(-50%); }
-  #hud .bag-btn { width: 58px; height: 58px; bottom: 10px; left: 50%; }
-  #hud .inv { bottom: 76px; }
-}
 #hud .inv .item-menu { position: static; transform: none; width: 100%; flex-basis: 100%; box-shadow: none; margin-top: 4px; padding: 8px; }
 
-/* 휴대폰: 엄지 두 개 자리. 왼쪽 막대, 오른쪽 큰 손 버튼과 달리기 */
-body.touch .mobile-buttons { bottom: 96px; right: 18px; }
-body.touch #hud .howto { bottom: 250px; width: auto; white-space: nowrap; padding: 6px 14px; }
-#mRun img.aic { width: 34px; height: 34px; }
+
+/* ───────── 휴대폰 우선 배치 (2026-11-27 밤) ─────────
+   규칙: 화면을 구역으로 나눠 판끼리 절대 겹치지 않게 한다.
+   위 왼쪽 = 시계+몸 / 위 오른쪽 = 메뉴 단추 / 위 가운데 = 할 일, 그 아래 알림
+   아래 왼쪽 = 막대 / 아래 가운데 = 만들기·가방 / 아래 오른쪽 = 손·달리기·다른 행동
+   메뉴·창은 한 번에 하나만 열리고, 바탕을 누르면 닫힌다. 노치·홈 막대 자리(safe-area)는 비운다. */
+:root {
+  --T: calc(env(safe-area-inset-top, 0px) + 8px);
+  --B: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  --L: calc(env(safe-area-inset-left, 0px) + 8px);
+  --R: calc(env(safe-area-inset-right, 0px) + 8px);
+  --top-h: 66px;           /* 위 줄 높이 */
+  --btn: 48px;             /* 메뉴 단추 */
+  --dock: 50px;            /* 만들기 단추 (가방은 8px 더 크다) */
+  --joy: 104px;
+  --act: 80px;
+  --run: 56px;
+  --sub: 50px;             /* 다른 행동 단추 */
+}
+html, body { height: 100%; height: 100dvh; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input { -webkit-user-select: text; user-select: text; }
+canvas#cv { height: 100dvh; }
+#hud button { touch-action: manipulation; }
+
+/* 위 왼쪽: 시계 + 몸 (한 줄) */
+#hud #clock { position: absolute; top: var(--T); left: var(--L); width: 70px; height: var(--top-h); padding: 6px 4px 4px; justify-content: center; gap: 3px; }
+#hud #clock .dial { width: 56px; height: 34px; }
+#hud .body { position: absolute; top: var(--T); left: calc(var(--L) + 76px); width: auto; min-height: var(--top-h); padding: 6px 10px 6px 6px; display: flex; align-items: center; gap: 8px; }
+#hud .mood-row { margin: 0; }
+#hud .mood-face { width: 46px; height: 46px; }
+#hud .mood-face canvas { left: -11.5px; top: -27px; width: 69px; height: 129px; }
+#hud #bodyBars { display: grid; grid-template-columns: repeat(2, 64px); gap: 4px 8px; }
+#hud .bar.gauge { margin: 0; gap: 4px; }
+#hud .bar.gauge img.gic { width: 16px; height: 16px; }
+#hud .bar.gauge i { height: 8px; }
+
+/* 위 오른쪽: 메뉴 단추와 메뉴 판 */
+#hud .menu-btn { position: absolute; top: var(--T); right: var(--R); width: var(--btn); height: var(--btn); padding: 0; display: grid; place-items: center; z-index: 27; border-radius: 14px; }
+#hud .menu-btn img.bic, #hud .dock img.bic { width: 30px; height: 30px; }
+#hud .menu-btn.on, #hud .dock button.on { background: var(--ember); }
+#hud .menu-pop { position: absolute; top: calc(var(--T) + var(--btn) + 10px); right: var(--R); z-index: 30; display: grid; grid-template-columns: repeat(3, 58px); gap: 10px;
+  padding: 12px; background: var(--bark); border: var(--edge) solid var(--ink); border-radius: 20px; box-shadow: inset 0 2px 0 rgba(255,255,255,.1), var(--drop); animation: pop .18s ease-out; transform-origin: top right; }
+#hud .menu-pop::before { content: ""; position: absolute; top: -11px; right: 14px; border: 9px solid transparent; border-bottom-color: var(--ink); border-top: 0; }
+#hud .menu-pop button { width: 58px; height: 58px; padding: 0; display: grid; place-items: center; border-radius: 16px; }
+#hud .menu-pop img.bic { width: 36px; height: 36px; }
+#hud .menu-pop button.off { opacity: 0.5; }
+#hud .menu-pop button.off img.bic { filter: grayscale(0.8); }
+
+/* 위 가운데: 할 일, 그 아래 알림 */
+#hud .goal, #hud .goal.guide { position: absolute; top: calc(var(--T) + var(--top-h) + 8px); left: var(--L); right: var(--R); width: fit-content; max-width: calc(100% - 16px); margin: 0 auto; transform: none;
+  min-width: 0; padding: 5px 12px 5px 36px; font-size: 13px; }
+#hud .goal::before { left: 9px; }
+#hud .goal.guide::before { top: 50%; margin-top: -10px; width: 20px; height: 20px; font-size: 12px; line-height: 17px; left: 8px; }
+#hud .goal img.gic { width: 34px; height: 34px; }
+#hud .goal img.gmi { width: 22px; height: 22px; }
+#hud .goal .gd i { width: 12px; height: 4px; }
+#hud #toast { top: calc(var(--T) + var(--top-h) + 72px); left: var(--L); right: var(--R); transform: none; align-items: center; }
+#hud .toast { font-size: 14px; padding: 5px 12px; max-width: min(100%, 460px); }
+#hud .banner { top: 32%; }
+
+/* 아래 가운데: 만들기 + 가방 */
+#hud .dock { position: absolute; bottom: var(--B); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: flex-end; z-index: 27; }
+#hud .dock button { width: var(--dock); height: var(--dock); padding: 0; display: grid; place-items: center; border-radius: 50%; position: relative; }
+#hud .dock .bag-btn { position: relative; left: auto; bottom: auto; transform: none; width: calc(var(--dock) + 8px); height: calc(var(--dock) + 8px); }
+#hud .dock .bag-btn img.bic { width: 40px; height: 40px; }
+#hud .dock button:active { transform: translateY(3px); }
+/* 가방: 단추 위로 열린다 */
+#hud .inv { left: 50%; transform: translateX(-50%); bottom: calc(var(--B) + var(--dock) + 18px); z-index: 30; max-width: min(calc(100vw - 16px), 420px);
+  max-height: calc(100dvh - var(--B) - var(--dock) - 30px - var(--T) - var(--top-h)); overflow-y: auto; animation: pop .18s ease-out; }
+#hud .slot { width: 54px; height: 54px; }
+#hud .slot img.ic { width: 38px; height: 38px; }
+
+/* 창 (만들기·기억·기록·도움말): 휴대폰 세로는 아래에서 올라오는 판 */
+#hud .drawer { position: absolute; z-index: 30; top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 72dvh; overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 22px 22px 0 0; border-bottom: 0; padding: 22px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  animation: sheetUp .22s cubic-bezier(.2,.9,.3,1); }
+#hud .drawer::before { content: ""; position: absolute; top: 8px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(43,29,20,.25); }
+@keyframes sheetUp { from { transform: translateY(40%); opacity: 0; } }
+@keyframes sheetSide { from { transform: translateX(30%); opacity: 0; } }
+#hud .drawer h3 { font-size: 21px; }
+#hud .recipe button { min-height: 44px; }
+
+/* 바탕: 열린 판 밖을 누르면 닫힌다 */
+#hud .scrim { position: absolute; inset: 0; z-index: 25; background: rgba(20, 12, 6, 0.28); animation: fadeIn .15s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } }
+
+/* 말하기: 키보드에 안 가리게 위쪽에 */
+#hud .chat { position: absolute; z-index: 30; top: calc(var(--T) + var(--top-h) + 8px); bottom: auto; left: var(--L); right: var(--R); width: auto; max-width: 520px; margin: 0 auto; }
+
+/* 아래 왼쪽: 막대 */
+.joy { left: calc(var(--L) + 6px); bottom: calc(var(--B) + 6px); width: var(--joy); height: var(--joy); }
+.joy div { left: calc(50% - 25px); top: calc(50% - 25px); }
+
+/* 아래 오른쪽: 손(큰 단추) · 달리기 · 다른 행동 */
+.mobile-buttons { display: none; }
+body.touch .mobile-buttons { display: block; position: absolute; right: var(--R); bottom: var(--B); width: var(--act); height: calc(var(--act) + var(--run) + 10px); }
+body.touch .mobile-buttons #mAct { position: absolute; right: 0; bottom: 0; width: var(--act); height: var(--act); }
+body.touch .mobile-buttons #mRun { position: absolute; left: calc((var(--act) - var(--run)) / 2); top: 0; width: var(--run); height: var(--run); }
+#mAct img.aic { width: 40px; height: 40px; }
+#mRun img.aic { width: 32px; height: 32px; }
+body.touch #hud .context { position: absolute; right: calc(var(--R) + (var(--act) - var(--sub)) / 2); bottom: calc(var(--B) + var(--act) + var(--run) + 20px); display: flex; flex-direction: column-reverse; flex-wrap: nowrap; gap: 8px; max-width: none; }
+body.touch #hud .context button.ib.primary { display: none; }
+body.touch #hud .context button.ib { width: var(--sub); height: var(--sub); border-radius: 50%; }
+body.touch #hud .context img.aic { left: 7px; top: 7px; width: 28px; height: 28px; }
+body.touch #hud .context img.tic { width: 22px; height: 22px; right: -4px; bottom: -4px; }
+body.touch #hud .context button.ib .k { display: none; }
+body.touch #hud .howto { bottom: calc(var(--B) + var(--joy) + 22px); width: auto; }
+
+/* 휴대폰 가로 (키가 낮은 화면) */
+@media (orientation: landscape) and (max-height: 540px) {
+  :root { --top-h: 58px; --joy: 104px; --act: 72px; --run: 50px; --sub: 46px; --dock: 50px; }
+  #hud .mood-face { width: 40px; height: 40px; }
+  #hud .mood-face canvas { left: -10px; top: -23.5px; width: 60px; height: 112px; }
+  #hud #clock { height: var(--top-h); }
+  /* 할 일·알림은 위 줄 가운데 빈자리에 */
+  #hud .goal, #hud .goal.guide { top: var(--T); left: calc(var(--L) + 300px); right: calc(var(--R) + var(--btn) + 10px); max-width: none; }
+  #hud #toast { top: calc(var(--T) + var(--top-h) + 6px); left: calc(var(--L) + 120px); right: calc(var(--R) + 120px); }
+  /* 창은 오른쪽에서 나오는 판 */
+  #hud .drawer { top: 0; bottom: 0; left: auto; right: 0; width: min(440px, 62vw); max-height: none; border-radius: 22px 0 0 22px; border-bottom: var(--edge) solid var(--ink); border-right: 0;
+    padding: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) 16px; animation-name: sheetSide; }
+  #hud .drawer::before { display: none; }
+  #hud .inv { max-width: min(calc(100vw - 280px), 480px); }
+  body.touch .mobile-buttons { height: var(--act); width: calc(var(--act) + var(--run) + 10px); }
+  body.touch .mobile-buttons #mRun { top: auto; bottom: 0; left: 0; }
+  body.touch #hud .context { bottom: calc(var(--B) + var(--act) + 10px); }
+  body.touch #hud .howto { bottom: calc(var(--B) + var(--dock) + 18px); }
+  #hud .chat { top: calc(var(--T) + var(--top-h) + 6px); }
+}
+/* 아주 좁은 휴대폰 (320~359px) */
+@media (max-width: 359px) {
+  :root { --joy: 92px; --dock: 44px; --act: 72px; --run: 50px; }
+  #hud #clock { width: 62px; }
+  #hud #clock .dial { width: 50px; height: 30px; }
+  #hud .body { left: calc(var(--L) + 68px); }
+  #hud #bodyBars { grid-template-columns: repeat(2, 46px); gap: 4px 6px; }
+}
+/* 큰 화면 (PC·태블릿) */
+@media (min-width: 900px) and (min-height: 600px) {
+  :root { --T: 12px; --L: 12px; --R: 12px; --B: 12px; --top-h: 76px; --btn: 54px; --dock: 64px; }
+  #hud #clock { width: 82px; }
+  #hud #clock .dial { width: 66px; height: 40px; }
+  #hud .body { left: calc(var(--L) + 90px); }
+  #hud .mood-face { width: 56px; height: 56px; }
+  #hud .mood-face canvas { left: -14px; top: -33px; width: 84px; height: 157px; }
+  #hud #bodyBars { grid-template-columns: repeat(2, 84px); gap: 6px 12px; }
+  #hud .bar.gauge img.gic { width: 20px; height: 20px; }
+  #hud .bar.gauge i { height: 10px; }
+  #hud .goal, #hud .goal.guide { top: var(--T); left: 392px; right: 90px; font-size: 15px; }
+  #hud #toast { top: calc(var(--T) + var(--top-h) + 10px); left: 392px; right: 90px; }
+  #hud .goal img.gic { width: 40px; height: 40px; }
+  #hud .drawer { top: calc(var(--T) + var(--btn) + 10px); bottom: auto; left: auto; right: var(--R); width: 420px; max-height: calc(100dvh - 190px); border-radius: 20px; border-bottom: var(--edge) solid var(--ink); padding: 14px 16px; animation-name: pop; }
+  #hud .drawer::before { display: none; }
+  #hud .context { right: var(--R); bottom: calc(var(--B) + 4px); }
+}
+/* 판이 열려 있으면 처음 조작법 안내는 숨긴다. 가방은 한 줄로 늘어나다가 넘치면 줄바꿈 */
+body.panel-open #hud .howto { display: none; }
+#hud .inv { width: max-content; justify-content: center; }
+
+/* 이름·직업 고르기, 죽음 화면: 휴대폰에서 단추가 늘 보이게 */
+.screen { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+#setup .big, #death .big { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); z-index: 2; }
+@media (max-width: 760px) {
+  .setup-box h2 { font-size: 24px; margin: 0 0 8px; }
+  .jobs { gap: 8px; margin: 12px 0 14px; }
+  .job { padding: 6px 4px 8px; border-radius: 14px; }
+  .job canvas { width: 60px; height: 70px; }
+  .job b { font-size: 16px; }
+  .job p { font-size: 11px; line-height: 1.35; margin-top: 3px; }
+  .hint { font-size: 13px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .setup-box { padding: 10px 14px 12px; }
+  .setup-box h2 { font-size: 22px; margin: 0 0 6px; }
+  .setup-box > .hint { display: none; }
+  .jobs, .jobs.small { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; }
+  .job { padding: 4px 4px 6px; }
+  .job canvas { width: 52px; height: 60px; }
+  .job b { font-size: 15px; }
+  .job p { font-size: 10.5px; line-height: 1.3; margin-top: 2px; }
+  .death-box h2 { font-size: 28px; }
+  .death-info { font-size: 14px; line-height: 1.5; }
+  button.big { font-size: 19px; padding: 9px 28px; }
+}

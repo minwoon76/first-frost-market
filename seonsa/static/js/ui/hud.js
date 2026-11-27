@@ -21,10 +21,10 @@ function onEvent(e) {
       S.bubbles.set(e.who, { m: e.m, until: performance.now() + 6000 });
       break;
     }
-    case "greet": addLog(`<span class="who">${esc(e.m)}</span>`); S.bubbles.set(e.who, { m: e.m.split(": ").slice(1).join(": ").replace(/"/g, ""), until: performance.now() + 6000 }); break;
+    case "greet": Snd.play("greet"); addLog(`<span class="who">${esc(e.m)}</span>`); S.bubbles.set(e.who, { m: e.m.split(": ").slice(1).join(": ").replace(/"/g, ""), until: performance.now() + 6000 }); break;
     case "memory": S.mem.unshift({ m: e.m, t: clockText() }); if (S.mem.length > 60) S.mem.pop(); addLog(`<span class="mem">기억: ${esc(e.m)}</span>`); renderMemory(); break;
-    case "got": Snd.play("pick", 0.8); floatText("+" + e.item); flyToBag(e.item); break;
-    case "eat": toast(e.m, "info"); break;
+    case "got": Snd.play(gotSound(e.item), 0.9); floatText("+" + e.item); flyToBag(e.item); break;
+    case "eat": Snd.play("eat"); toast(e.m, "info"); break;
     case "arrive": if (S.me && S.me.alive) S.flash = 1; break;
     case "train": addLog(`<span class="sys">${esc(e.m)}</span>`); S.fx.push({ kind: "train", x: e.x2, y: e.y2, t: performance.now() }); break;
     case "dead": onDeath(e); break;
@@ -53,17 +53,30 @@ function onEvent(e) {
       break;
     case "weather": case "season": toast(e.m, "warn"); addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "death": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
-    case "legend": banner("전설", e.m); toast(e.m, "legend"); break;
+    case "legend": banner("전설", e.m); toast(e.m, "legend"); Snd.play("invent"); break;
     case "fire": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
-    case "good": if (/불을 붙였다/.test(e.m)) Snd.play("ignite"); toast(e.m, k); break;
-    case "hurt": S.shake = 1; toast(e.m, k); break;
+    case "good":
+      if (/불을 붙였다/.test(e.m)) Snd.play("ignite");
+      else if (/지었다|만들었다|가르쳤다/.test(e.m)) Snd.play("craft");
+      else if (/조가비|팔렸다/.test(e.m)) Snd.play("coin");
+      else if (/일으켜|받아들였다|잡았다|꽂혔다/.test(e.m)) Snd.play("craft", 0.7);
+      toast(e.m, k); break;
+    case "hurt": S.shake = 1; Snd.play("hit"); toast(e.m, k); break;
+    case "warn": Snd.play("fail", 0.8); toast(e.m, k); break;
     default:
       if (e.m) toast(e.m, k);
       if (["growl", "alarm", "danger", "scream", "attack", "fireout", "sound", "growl_far"].includes(k)) addLog(`<span class="sys">${esc(e.m)}</span>`);
   }
 }
 
+// 가방에 들어온 물건마다 다른 손맛. 방금 만들던 것이면 다 만든 소리.
+const GOT_SND = { "나뭇가지": "pick_wood", "장작": "pick_wood", "돌": "pick_stone", "부싯돌": "pick_stone", "돌날": "pick_stone", "마른풀": "pick_grass", "열매": "pick_berry", "조가비": "pick_shell", "진흙": "pick_clay" };
+function gotSound(item) {
+  if (S.lastAct === "craft" && recipes[item]) return "craft";
+  return GOT_SND[item] || "pick";
+}
 function onDeath(e) {
+  Snd.play("death"); setPanel(null);
   S.playing = false; S.deathShown = true;
   $("hud").classList.add("hidden");
   const h = Math.floor(e.lived / 3600), mi = Math.floor((e.lived % 3600) / 60);
@@ -341,30 +354,53 @@ function renderHelp() {
   <button id="helpClose">알겠다</button>`;
   $("helpClose").onclick = () => toggleDrawer("help", false);
 }
-function toggleDrawer(id, force) {
-  for (const d of ["craft", "memory", "help", "records"]) {
-    const el = $(d);
-    const want = d === id ? (force !== undefined ? force : el.classList.contains("hidden")) : false;
-    el.classList.toggle("hidden", !want);
-  }
+// ── 메뉴·창: 한 번에 하나만 연다 ─────────────────────
+// 다른 것을 열면 앞의 것은 닫히고, 바탕(scrim)을 누르면 닫힌다.
+const PANEL_DRAWERS = ["craft", "memory", "help", "records"];
+let openPanel = null;
+function setPanel(id) {
+  if (id === "none") id = null;
+  const was = openPanel; openPanel = id;
+  for (const d of PANEL_DRAWERS) $(d).classList.toggle("hidden", d !== id);
+  $("menu").classList.toggle("hidden", id !== "menu");
+  $("btnMenu").classList.toggle("on", id === "menu");
+  $("btnCraft").classList.toggle("on", id === "craft");
+  const bag = id === "bag";
+  if (S.bagOpen !== bag) { S.bagOpen = bag; if (!bag) S.selItem = null; lastHud = ""; if (S.me) renderInv(S.me); }
+  const chat = id === "chat";
+  $("chatForm").classList.toggle("hidden", !chat);
+  if (chat) $("chatInput").focus(); else if (document.activeElement === $("chatInput")) $("chatInput").blur();
+  $("scrim").classList.toggle("hidden", !id);
+  document.body.classList.toggle("panel-open", !!id);
+  if (id !== was) Snd.play(id ? "ui_open" : "ui_close", 0.8);
   if (id === "craft") { $("craft").dataset.key = ""; renderCraft(); }
   if (id === "memory") renderMemory();
   if (id === "help") renderHelp();
-  if (id === "records" && !$("records").classList.contains("hidden")) { send({ t: "records" }); renderRecords(); }
+  if (id === "records") { send({ t: "records" }); renderRecords(); }
 }
+function toggleDrawer(id, force) {
+  const want = force !== undefined ? force : openPanel !== id;
+  if (want) setPanel(id); else if (openPanel === id || id === "none") setPanel(null);
+}
+function toggleBag(force) { toggleDrawer("bag", force); }
+$("scrim").addEventListener("pointerdown", (e) => { e.preventDefault(); setPanel(null); });
+$("btnMenu").onclick = () => toggleDrawer("menu");
 $("btnCraft").onclick = () => toggleDrawer("craft");
+$("btnBag").onclick = () => toggleBag();
 $("btnMemory").onclick = () => toggleDrawer("memory");
 $("btnHelp").onclick = () => toggleDrawer("help");
 $("btnRecords").onclick = () => toggleDrawer("records");
 $("btnChat").onclick = () => openChat();
-function syncSoundBtn() { $("btnSound").innerHTML = iconImg(Snd.muted ? "__mute" : "__sound", "bic"); $("btnSound").classList.toggle("off", Snd.muted); }
-// 위쪽 버튼은 그림만 (글씨는 마우스를 올리면)
-for (const [id, ic] of [["btnCraft", "__craft"], ["btnMemory", "__bulb"], ["btnRecords", "__scroll"], ["btnChat", "__chat"], ["btnHelp", "__help"]]) $(id).innerHTML = iconImg(ic, "bic");
-function toggleBag(force) { S.bagOpen = force ?? !S.bagOpen; if (!S.bagOpen) { S.selItem = null; } lastHud = ""; }
-$("btnBag").onclick = () => toggleBag();
+function syncSoundBtn() {
+  $("btnSound").innerHTML = iconImg(Snd.muted ? "__mute" : "__sound", "bic"); $("btnSound").classList.toggle("off", Snd.muted);
+  $("btnMusic").innerHTML = iconImg("__music", "bic"); $("btnMusic").classList.toggle("off", !Snd.musicOn || Snd.muted);
+}
+// 버튼은 그림만 (글씨는 마우스를 올리면)
+for (const [id, ic] of [["btnMenu", "__menu"], ["btnCraft", "__craft"], ["btnMemory", "__bulb"], ["btnRecords", "__scroll"], ["btnChat", "__chat"], ["btnHelp", "__help"]]) $(id).innerHTML = iconImg(ic, "bic");
 $("mRun").innerHTML = iconImg("__run", "aic");
 $("mAct").innerHTML = iconImg("__hand", "aic");
-$("btnSound").onclick = () => { Snd.setMuted(!Snd.muted); syncSoundBtn(); };
+$("btnSound").onclick = () => { Snd.setMuted(!Snd.muted); syncSoundBtn(); Snd.play("ui_tap"); };
+$("btnMusic").onclick = () => { if (Snd.muted) Snd.setMuted(false); Snd.setMusic(!Snd.musicOn); syncSoundBtn(); Snd.play("ui_tap"); };
 syncSoundBtn();
 
 // ── 주변 행동 목록 ─────────────────────────────
@@ -515,7 +551,7 @@ function renderContext() {
   if (S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
     const b = document.createElement("button"); b.className = "ib"; b.title = "하던 일 멈추기"; b.innerHTML = `${iconImg("__stop", "aic")}<span class="k">X</span>`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
   }
-  acts.slice(0, 7).forEach(([label, fn, hot, tgt, pri], i) => {
+  acts.slice(0, isTouch ? (innerHeight < 700 ? 3 : 4) : 7).forEach(([label, fn, hot, tgt, pri], i) => {
     if (!fn) return;   // 할 수 없는 일은 글씨로 알리지 않는다
     const b = document.createElement("button");
     b.className = "ib" + (i === 0 ? " primary" : "");

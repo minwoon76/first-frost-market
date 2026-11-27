@@ -19,7 +19,11 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   requestAnimationFrame(frame);
   if (S.trainLeft != null && $("black").classList.contains("show") && $("black").classList.contains("train")) { drawTrainRide(now, dt, S.trainLeft); return; }
-  if (!S.grid || !S.pos) { if ($("intro").classList.contains("show")) drawIntroScene(now, dt); else drawTitleScene(now, dt); return; }
+  if (!S.grid || !S.pos) {
+    // 사고 장면은 음악 없이 (열차 소리만), 이름 고르기·죽음 화면은 잔잔한 곡
+    Snd.scene({ title: !$("intro").classList.contains("show") && !$("title").classList.contains("show"), dead: $("intro").classList.contains("show") || $("title").classList.contains("show") });
+    if ($("intro").classList.contains("show")) drawIntroScene(now, dt); else drawTitleScene(now, dt); return;
+  }
   if (S.playing) { sendInput(now); predict(dt); renderContext(); }
   draw(now, dt);
   // 바탕 소리
@@ -29,15 +33,52 @@ function frame(now) {
     ambT = 0.4 + Math.random() * 1.2;
     if (snap.dark > 0.6) { if (Math.random() < 0.6) Snd.play("cricket", 0.5); } else if (Math.random() < 0.35) Snd.play("chirp", 0.6);
   }
+  gameSounds(dt, snap);
   if (Snd.fireGain) {
     let near = 0; for (const f of S.fires) if (f[4]) near = Math.max(near, 1 - dist(f[1], f[2], S.pos.x, S.pos.y) / 25);
     const crack = near > 0 ? near * (0.05 + (Math.random() < 0.15 ? 0.25 : 0)) : 0;
     Snd.fireGain.gain.setTargetAtTime(crack, Snd.ac.currentTime, 0.02);
+    Snd.fireRoar.gain.setTargetAtTime(near > 0 ? near * near * 0.25 : 0, Snd.ac.currentTime, 0.2);
     const c = cellAt(S.pos.x, S.pos.y); const rv = Math.abs(S.pos.x - riverX(S.pos.y));
     Snd.ambGain.gain.setTargetAtTime(0.02 + clamp(1 - rv / 60, 0, 1) * 0.12 + (c === 0 ? 0.05 : 0), Snd.ac.currentTime, 0.3);
   }
 }
 requestAnimationFrame(frame);
+
+// 걸음·손일 소리와 음악 분위기
+let stepAcc = 0, actT = 0, lastPos = null, owlT = 20;
+function gameSounds(dt, snap) {
+  const me = S.me;
+  const act = me && me.act ? me.act[0] : null;
+  if (act !== S.curAct) { if (act === "swing") Snd.play("swing"); if (S.curAct) S.lastAct = S.curAct; S.curAct = act; actT = 0; }
+  if (act) S.lastAct = act;
+  if (!Snd.ac) return;
+  const deadNow = !me || !me.alive || !S.playing;
+  Snd.scene({ night: snap && snap.night, duskSoon: snap && !snap.night && snap.dusk < 300, danger: dreadK, rain: S.wx && S.wx.w, sleep: act === "sleep", dead: deadNow && !(me && me.alive) });
+  if (deadNow) return;
+  // 걸음
+  if (lastPos) {
+    const d = dist(lastPos.x, lastPos.y, S.pos.x, S.pos.y);
+    if (d < 2) { stepAcc += d; const stride = S.input.run ? 1.15 : 0.85; if (stepAcc > stride) { stepAcc = 0; Snd.step(cellAt(S.pos.x, S.pos.y), S.input.run); } }
+  }
+  lastPos = { x: S.pos.x, y: S.pos.y };
+  // 손으로 하는 일: 일정한 박자로 소리
+  if (act && act !== "sleep" && act !== "swing") {
+    actT -= dt;
+    if (actT <= 0) {
+      let k = "knock", gap = 0.42;
+      if (act === "gather") {
+        const r = nearbyRes(2.8)[0], kind = r ? r.kind : "grass";
+        k = { tree: "chop", stone: "clack", flint: "clack", grass: "rustle", bush: "rustle", clay: "dig", shell: "clack" }[kind] || "rustle";
+        gap = k === "chop" ? 0.55 : k === "rustle" ? 0.32 : 0.45;
+      } else if (act === "light") { k = Math.random() < 0.5 ? "rub" : "spark"; gap = 0.3; }
+      else if (act === "revive" || act === "teach" || act === "steal") { k = "rustle"; gap = 0.6; }
+      Snd.play(k, 0.75 + Math.random() * 0.25); actT = gap * (0.9 + Math.random() * 0.2);
+    }
+  }
+  // 밤에 가끔 부엉이
+  if (snap && snap.night) { owlT -= dt; if (owlT <= 0) { owlT = 25 + Math.random() * 40; Snd.play("owl", 0.8); } }
+}
 
 // 움직이는지 알아내기 (걷는 그림용)
 const motion = new Map();

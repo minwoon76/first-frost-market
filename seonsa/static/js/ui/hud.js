@@ -142,6 +142,7 @@ function updateHud(m) {
   else $("downed").classList.add("hidden");
   // 목표 안내
   const gh = guideUpdate(m);
+  howtoUpdate();
   const goalHtml = gh || esc(goalText(m));
   if ($("goal").dataset.h !== goalHtml) { $("goal").dataset.h = goalHtml; $("goal").innerHTML = goalHtml; $("goal").classList.toggle("guide", !!gh); }
   // 가방

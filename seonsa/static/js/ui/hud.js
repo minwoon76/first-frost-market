@@ -403,6 +403,9 @@ function renderContext() {
   if (key === ctxKey) return;
   ctxKey = key;
   const el = $("context"); el.innerHTML = "";
+  // 휴대폰 큰 E 버튼에 할 일을 적는다
+  const first = acts.find((a) => a[1]);
+  $("mAct").innerHTML = first ? `E<small>${esc(first[0].length > 12 ? first[0].slice(0, 11) + "…" : first[0])}</small>` : "E";
   if (S.me && S.me.act && S.me.act[0] !== "swing") {
     const b = document.createElement("button"); b.innerHTML = `<span class="k">X</span> 하던 일 멈추기`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
   }

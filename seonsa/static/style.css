@@ -222,7 +222,7 @@ button.nudge { background: var(--ember) !important; color: var(--ink); animation
 .joy div { position: absolute; left: 34px; top: 34px; width: 50px; height: 50px; border-radius: 50%; background: var(--paper); border: var(--edge) solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .mobile-buttons { position: absolute; right: 16px; bottom: 270px; display: none; flex-direction: column; gap: 12px; }
 .mobile-buttons button { width: 66px; height: 66px; border-radius: 50%; font-size: 17px; padding: 0; }
-.mobile-buttons #mAct { background: var(--ember); color: var(--ink); font-size: 24px; }
+.mobile-buttons #mAct { background: var(--ember); color: var(--ink); font-size: 24px; width: 84px; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
 .mobile-buttons button.on { background: var(--leaf); color: var(--ink); }
 body.touch .joy, body.touch .mobile-buttons { display: flex; }
 body.touch .joy { display: block; }
@@ -254,12 +254,22 @@ body.touch kbd { display: none; }
   .context { bottom: 84px; }
   .context button { min-width: 0; font-size: 14px; padding: 4px 10px 4px 4px; }
   .context button .k { width: 24px; height: 24px; }
-  #log { bottom: 244px; font-size: 13px; width: 64vw; }
+  #log { top: 170px; bottom: auto; font-size: 12px; width: 44vw; }
   #log div { padding: 2px 8px; }
   .job canvas { width: 72px; height: 84px; }
   .job p { font-size: 12px; }
   .drawer { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; max-height: calc(100vh - 300px); }
   .drawer h3 { font-size: 20px; }
   .goal { font-size: 12px; }
+  .goal.guide { min-width: 0; padding: 5px 8px 6px 30px; }
+  .goal.guide::before { top: 9px; width: 17px; height: 17px; font-size: 10px; line-height: 14px; left: 7px; }
+  .goal .gt { flex-wrap: wrap; gap: 2px 6px; }
+  .goal .gt small { font-size: 10px; width: 100%; }
+  .goal .gt b { font-size: 15px; }
+  .goal .gp { font-size: 12px; padding: 0 5px; }
+  .goal .gh { font-size: 11px; line-height: 1.3; }
+  .goal .gd i { width: 12px; height: 4px; }
+  #toast { top: 170px; left: 47vw; }
+  #mAct small { display: block; font: 11px/1.1 var(--font-ui); max-width: 74px; margin-top: 2px; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

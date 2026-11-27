@@ -126,6 +126,7 @@
       {"key": "hunt.respawn_every", "label": "동물이 다시 나타나는 간격", "unit": "초", "default": 30.0, "min": 1, "max": 3600, "step": 5, "live": true, "desc": "모자란 종마다 한 마리씩."}
     ]},
     {"id": "craft", "name": "제작과 발명", "items": [
+      {"key": "craft.gather_repeat", "label": "채집 이어서 하기", "unit": "", "default": 1, "min": 0, "max": 1, "step": 1, "live": true, "desc": "1이면 사람이 E 한 번으로 그 자리가 빌 때까지 줍는다. 움직이면 멈춘다."},
       {"key": "craft.time_mult", "label": "만드는 시간 배율", "unit": "배", "default": 1.0, "min": 0.1, "max": 5, "step": 0.05, "live": true, "desc": "직업 재능으로 바뀔 수 있다 (공대생 0.7)."},
       {"key": "invent.base_chance", "label": "시제품 첫 성공 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "invent.per_fail", "label": "실패할 때마다 오르는 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

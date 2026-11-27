@@ -14,6 +14,7 @@ class ViewSystem:
                             "after": v.get("after"), "yield": v.get("yield", 1)}
                         for k, v in RECIPES.items()},
             "items": {k: v.get("desc", "") for k, v in ITEMS.items()},
+            "foods": [k for k, v in ITEMS.items() if v.get("food")],
             "jobs": {k: {"clothes": v["clothes"], "talent": v["talent"], "color": v["color"]} for k, v in JOBS.items()},
         }
 

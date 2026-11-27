@@ -26,7 +26,7 @@ const S = {
   firstNight: true, scale: 16, connectedOnce: false, fx: [],
   animals: [], structs: [], villages: [], wx: { w: "clear", flood: 0, season: "여름" }, memories: [], records: null, rain: [],
 };
-let recipes = {}, itemInfo = {}, jobs = {};
+let recipes = {}, itemInfo = {}, jobs = {}, foods = ["열매", "초코바", "구운 고기", "고기 국"];
 
 // ── 강 모양 (서버와 같은 식) ──────────────────────
 const riverX = (y) => 610 + 110 * Math.sin(y / 190) + 35 * Math.sin(y / 61 + 1.3);

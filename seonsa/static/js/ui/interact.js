@@ -1,0 +1,134 @@
+"use strict";
+// ── 손에 닿는 것: 대상 표시, 눌러서 하기, 주운 물건 날아가기 ──────────
+// 1) E 키로 할 행동의 대상(풀, 나무, 사람, 불...)에 발밑 테두리와 "E 행동" 표를 띄운다.
+// 2) 땅 위 물건·사람·불을 누르면(마우스, 손가락) 그쪽으로 걸어가서 그 일을 한다.
+// 3) 주운 물건 그림이 가방 칸으로 날아간다.
+
+const INTERACT = {
+  reach: 1.9,        // 이만큼 가까워지면 눌렀던 일을 한다 (m)
+  pickRadius: 1.6,   // 누른 곳에서 이 거리 안의 것을 고른다 (m)
+  giveUp: 12,        // 이 초 안에 못 닿으면 그만둔다
+};
+
+// 지금 화면의 카메라 (render.js 가 매 장면 채운다)
+const CAM = { left: 0, top: 0, sc: 16 };
+
+// ── 1) 대상 표시 ──
+function focusTarget() {
+  const a = ctxActs[0];
+  return a && a[3] && a[1] ? a : null;
+}
+// 땅에 그린다 (서 있는 것들보다 먼저)
+function drawFocusGround(toX, toY, sc, now) {
+  const tgts = [];
+  const a = focusTarget(); if (a) tgts.push([a[3], 1]);
+  if (S.auto && (!a || dist(a[3].x, a[3].y, S.auto.x, S.auto.y) > 0.4)) tgts.push([S.auto, 0.7]);
+  for (const [t, k] of tgts) {
+    const x = toX(t.x), y = toY(t.y), pulse = 1 + Math.sin(now / 220) * 0.06;
+    const rx = sc * (t.kind === "tree" ? 1.15 : t.kind === "fire" ? 1.3 : t.kind === "person" ? 0.75 : 0.8) * pulse;
+    ctx.save();
+    ctx.globalAlpha = k;
+    ctx.lineWidth = Math.max(2.5, sc * 0.12); ctx.strokeStyle = "rgba(43,29,20,0.55)";
+    ctx.beginPath(); ctx.ellipse(x, y + 1.5, rx, rx * 0.42, 0, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = "#ffd36a"; ctx.setLineDash([sc * 0.35, sc * 0.22]); ctx.lineDashOffset = -now / 60;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, rx * 0.42, 0, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+}
+// 이름표처럼 맨 위에 그린다
+function drawFocusLabel(toX, toY, sc, now) {
+  const a = focusTarget(); if (!a || !S.playing) return;
+  const t = a[3];
+  const lift = t.kind === "tree" ? sc * 3.4 : t.kind === "person" ? sc * 2.9 : t.kind === "fire" ? sc * 1.9 : sc * 1.5;
+  const x = toX(t.x), y = toY(t.y) - lift + Math.sin(now / 300) * 2;
+  const key = isTouch ? "누르기" : "E";
+  const text = a[0];
+  ctx.save();
+  ctx.font = `15px ${THEME.fontBold}`;
+  const kw = ctx.measureText(key).width + 12, tw = ctx.measureText(text).width;
+  const w = kw + tw + 16, h = 28, x0 = x - w / 2, y0 = y - h;
+  ctx.fillStyle = "rgba(43,29,20,0.92)"; ctx.strokeStyle = "#2b1d14"; ctx.lineWidth = 3;
+  ctx.beginPath(); rrect(ctx, x0, y0, w, h, 10); ctx.fill(); ctx.stroke();
+  // 꼬리
+  ctx.beginPath(); ctx.moveTo(x - 6, y0 + h - 1); ctx.lineTo(x, y0 + h + 7); ctx.lineTo(x + 6, y0 + h - 1); ctx.fill();
+  ctx.fillStyle = "#ffd36a"; ctx.beginPath(); rrect(ctx, x0 + 5, y0 + 4, kw, h - 8, 6); ctx.fill();
+  ctx.fillStyle = "#2b1d14"; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText(key, x0 + 5 + kw / 2, y0 + h / 2 + 1);
+  ctx.fillStyle = "#fff4dc"; ctx.textAlign = "left"; ctx.fillText(text, x0 + kw + 11, y0 + h / 2 + 1);
+  ctx.restore();
+}
+
+// ── 2) 눌러서 하기 ──
+// 화면의 한 점 → 땅 위 대상 찾기
+function pickAt(sx, sy) {
+  const wx = CAM.left + sx / CAM.sc, wy = CAM.top + sy / CAM.sc;
+  let best = null, bd = INTERACT.pickRadius;
+  const consider = (x, y, kind, h, extra) => {
+    // 서 있는 것은 발밑에서 위로 h 만큼 높이가 있다: 그 세로 막대와 누른 점 사이 거리
+    const dy = wy > y ? wy - y : wy < y - h ? (y - h) - wy : 0;
+    const d = Math.hypot(wx - x, dy * 0.8);
+    if (d < bd) { bd = d; best = Object.assign({ x, y, kind }, extra || {}); }
+  };
+  for (const p of curPeople()) if (!S.me || p[0] !== S.me.id) consider(p[1], p[2], "person", 2.2, { pid: p[0] });
+  for (const f of S.fires) consider(f[1], f[2], "fire", 1.2);
+  for (const st of S.structs) consider(st[2], st[3], "struct", 2.2);
+  for (const g of S.graves) consider(g[1], g[2], "grave", 1);
+  const bx = Math.floor(wx / 20), by = Math.floor(wy / 20);
+  for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 2; j++) for (const r of S.buckets.get(i + "," + j) || []) {
+    if (r.amt <= 0) continue;
+    consider(r.x, r.y, r.kind, r.kind === "tree" ? 4 : r.kind === "bush" ? 1.4 : 0.9, { id: r.id });
+  }
+  return best;
+}
+function startAuto(t) {
+  S.auto = Object.assign({ since: performance.now() }, t);
+  Snd.play && Snd.play("pick", 0.3);
+}
+function cancelAuto() { S.auto = null; }
+// 매 장면: 눌렀던 대상으로 걸어가는 방향 (readInput 이 쓴다)
+function autoSteer() {
+  const a = S.auto; if (!a || !S.pos) return null;
+  if (performance.now() - a.since > INTERACT.giveUp * 1000) { S.auto = null; return null; }
+  const d = dist(a.x, a.y, S.pos.x, S.pos.y);
+  if (d <= INTERACT.reach) {
+    // 닿았다: 이 대상에 맞는 첫 행동을 한다
+    const act = ctxActs.find((c) => c[1] && c[3] && dist(c[3].x, c[3].y, a.x, a.y) < 0.5);
+    if (act) act[1]();
+    else if (a.kind === "person" && a.pid) send({ t: "greet", id: a.pid });
+    S.auto = null; return null;
+  }
+  return { x: (a.x - S.pos.x) / d, y: (a.y - S.pos.y) / d };
+}
+cv.addEventListener("pointerdown", (e) => {
+  if (!S.playing || !S.me || !S.me.alive) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  const t = pickAt(e.clientX, e.clientY);
+  if (t) startAuto(t);
+  else if (e.pointerType === "mouse") { // 빈 땅: 그곳으로 걸어간다
+    startAuto({ x: CAM.left + e.clientX / CAM.sc, y: CAM.top + e.clientY / CAM.sc, kind: "spot" });
+  }
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!S.playing || e.pointerType !== "mouse") return;
+  cv.style.cursor = pickAt(e.clientX, e.clientY) ? "pointer" : "default";
+});
+
+// ── 3) 주운 물건이 가방으로 날아간다 ──
+function flyToBag(item) {
+  if (!S.pos) return;
+  const slot = [...document.querySelectorAll("#inv .slot")].find((d) => d.querySelector(".nm") && d.querySelector(".nm").textContent === item) || $("inv");
+  const r = slot.getBoundingClientRect();
+  const sx = (S.pos.x - CAM.left) * CAM.sc, sy = (S.pos.y - 1.4 - CAM.top) * CAM.sc;
+  const el = document.createElement("div"); el.className = "fly"; el.innerHTML = iconImg(item);
+  el.style.left = sx + "px"; el.style.top = sy + "px";
+  document.body.appendChild(el);
+  const tx = r.left + r.width / 2 - sx, ty = r.top + r.height / 2 - sy;
+  el.animate([
+    { transform: "translate(-50%,-50%) scale(0.6)", opacity: 0 },
+    { transform: `translate(calc(-50% + ${tx * 0.15}px), calc(-50% + ${ty * 0.15 - 40}px)) scale(1.25)`, opacity: 1, offset: 0.3 },
+    { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.7)`, opacity: 0.9 },
+  ], { duration: 650, easing: "cubic-bezier(.4,.1,.5,1)" }).onfinish = () => {
+    el.remove();
+    const s2 = [...document.querySelectorAll("#inv .slot")].find((d) => d.querySelector(".nm") && d.querySelector(".nm").textContent === item);
+    if (s2) { s2.classList.remove("bump"); void s2.offsetWidth; s2.classList.add("bump"); }
+  };
+}

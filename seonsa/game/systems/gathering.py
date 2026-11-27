@@ -54,6 +54,10 @@ class GatheringSystem:
             r.regrow_at = self.t + RESOURCES[r.kind]["regrow"]
         self.res_changed.add(r.id)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
+        # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
+        if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < B["person.inv_limit"]:
+            dur = 3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]
+            self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
 
     def _step_regrow(self, dt):
         self._regrow_acc += dt

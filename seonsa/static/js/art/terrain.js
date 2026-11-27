@@ -41,6 +41,26 @@ function getChunk(cx, cy) {
   g.drawImage(tmp, -cs * 2, -cs * 2);
   g.filter = "none";
 
+  // 1.5) 붓 자국: 물감이 고이고 번진 자리, 숲 바닥의 연필 빗금 (손으로 칠한 맛)
+  for (let i = 0; i < CHUNK * CHUNK / 14; i++) {
+    const wx = x0 + hash(i * 3 + 1, cx * 613 + cy * 7) * CHUNK, wy = y0 + hash(i * 5 + 2, cy * 619 + cx * 3) * CHUNK;
+    const t = cellAt(wx, wy), h = hash(i, 77);
+    const sx = (wx - x0) * sc, sy = (wy - y0) * sc;
+    if (t === 4 || t === 2) {
+      const r = sc * (0.5 + h * 1.0);
+      g.fillStyle = h < 0.6 ? (t === 4 ? "rgba(70,120,40,0.10)" : "rgba(20,40,16,0.13)") : (t === 4 ? "rgba(214,236,140,0.07)" : "rgba(120,150,70,0.07)");
+      g.beginPath(); g.ellipse(sx, sy, r, r * (0.45 + hash(i, 78) * 0.3), hash(i, 79) * 3, 0, TAU); g.fill();
+      if (t === 2 && h > 0.55) { // 빗금
+        g.strokeStyle = "rgba(24,36,16,0.22)"; g.lineWidth = Math.max(0.8, sc * 0.045); g.lineCap = "round";
+        g.beginPath();
+        for (let k = 0; k < 4; k++) { const ox = k * sc * 0.22; g.moveTo(sx + ox - sc * 0.3, sy + sc * 0.3); g.lineTo(sx + ox + sc * 0.25, sy - sc * 0.3); }
+        g.stroke();
+      }
+    } else if (t === 1 && h > 0.6) {
+      g.fillStyle = "rgba(160,130,90,0.16)"; const r = sc * (0.5 + h); g.beginPath(); g.ellipse(sx, sy, r, r * 0.5, h * 3, 0, TAU); g.fill();
+    }
+  }
+
   // 2) 무늬: 풀 포기, 꽃, 자갈, 낙엽, 바위 금
   const lw = Math.max(1, sc * 0.07);
   for (let i = 0; i < CHUNK * CHUNK / 2.2; i++) {

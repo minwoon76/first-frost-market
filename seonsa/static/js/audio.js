@@ -2,13 +2,21 @@
 // ── 소리 (전부 즉석 합성) ─────────────────────────
 const Snd = {
   ac: null, master: null, noiseBuf: null, fireGain: null, nightGain: null,
+  // 주소 뒤 ?mute=1 이면 소리를 아예 켜지 않는다 (자동 시험용). 게임 안 "소리" 버튼은 끄고 켜기.
+  muted: (() => { try { return /[?&]mute=1/.test(location.search) || localStorage.getItem("seonsa.mute") === "1"; } catch (e) { return false; } })(),
+  hardMute: /[?&]mute=1/.test(location.search),
+  setMuted(m) {
+    this.muted = m; try { localStorage.setItem("seonsa.mute", m ? "1" : "0"); } catch (e) { /* 무시 */ }
+    if (this.master) this.master.gain.value = m ? 0 : 0.7;
+    if (!m) this.init();
+  },
   init() {
-    if (this.ac) return;
+    if (this.ac || this.hardMute) return;
     try {
       this.ac = new (window.AudioContext || window.webkitAudioContext)();
     } catch (e) { return; }
     const ac = this.ac;
-    this.master = ac.createGain(); this.master.gain.value = 0.7; this.master.connect(ac.destination);
+    this.master = ac.createGain(); this.master.gain.value = this.muted ? 0 : 0.7; this.master.connect(ac.destination);
     const len = ac.sampleRate * 2;
     this.noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
     const d = this.noiseBuf.getChannelData(0);

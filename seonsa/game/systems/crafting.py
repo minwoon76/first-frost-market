@@ -24,7 +24,7 @@ class CraftingSystem:
 
     # ── 기억 ──
     def memories_for(self, p):
-        return JOBS.get(p.job, {}).get("memories", [])
+        return list(JOBS.get(p.job, {}).get("memories", [])) + sorted(getattr(p, "dreamed", ()))
 
     def learn_memories(self, p):
         p.knows = set(self.memories_for(p))

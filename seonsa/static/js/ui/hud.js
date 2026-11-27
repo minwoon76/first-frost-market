@@ -40,6 +40,12 @@ function onEvent(e) {
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       break;
     case "records": S.records = e.data; renderRecords(); break;
+    case "dream":
+      GUIDE.dreamt = true;
+      addLog(`<span class="mem">${esc(e.m)}</span>`);
+      if (e.item) { if (!S.memories.includes(e.item)) S.memories.push(e.item); banner("꿈에서 떠올랐다", e.item); Snd.play("dawn", 0.6); }
+      else toast(e.m, "info");
+      break;
     case "weather": case "season": toast(e.m, "warn"); addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "death": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "legend": banner("전설", e.m); toast(e.m, "legend"); break;
@@ -156,7 +162,9 @@ function goalText(m) {
   const lit = S.fires.filter((f) => f[4]);
   const anyFire = S.fires.length > 0;
   const nearLit = lit.find((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < f[6]);
+  if (me.act && me.act[0] === "sleep") return "잠든 사이 꿈에서 예전 세상이 떠오른다. 불이 꺼지면 위험하다";
   if (m.night) {
+    if (nearLit && nearLit[3] >= 150) return "불 곁은 안전하다. 땔감을 넣고, 졸리면 눈을 붙여라 (꿈에서 발명이 떠오른다)";
     if (nearLit) return nearLit[3] < 150 ? "불이 약해진다! 나뭇가지나 장작을 넣어라" : "불을 꺼뜨리지 말고 날이 밝을 때까지 버텨라";
     if (me.safe === "wreck") return "열차 칸 안은 안전하지만 춥다. 날이 밝을 때까지 버텨라";
     if (me.torch > 0) return "횃불이 꺼지기 전에 불빛으로 돌아가라";
@@ -297,6 +305,9 @@ $("btnMemory").onclick = () => toggleDrawer("memory");
 $("btnHelp").onclick = () => toggleDrawer("help");
 $("btnRecords").onclick = () => toggleDrawer("records");
 $("btnChat").onclick = () => openChat();
+function syncSoundBtn() { $("btnSound").textContent = Snd.muted ? "소리 끔" : "소리"; $("btnSound").classList.toggle("off", Snd.muted); }
+$("btnSound").onclick = () => { Snd.setMuted(!Snd.muted); syncSoundBtn(); };
+syncSoundBtn();
 
 // ── 주변 행동 목록 ─────────────────────────────
 function curPeople() { const m = S.snaps[S.snaps.length - 1]; return m ? m.ps : []; }
@@ -389,6 +400,10 @@ function contextActions() {
     if (r.kind === "tree" && inv["돌도끼"] && r.amt >= 2) A("장작 패기 (돌도끼)", () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
   }
   if (!rs.length && !acts.length) { const empty = nearbyRes(2.6)[0]; if (empty) A(`${RES_NAME[empty.kind][0]}: 지금은 남은 게 없다`, null, null, { x: empty.x, y: empty.y, kind: empty.kind }, "none"); }
+  // 잠
+  const snap = S.snaps[S.snaps.length - 1];
+  if (me.act && me.act[0] === "sleep") A("잠에서 깨기", () => send({ t: "sleep" }), null, null, "revive");
+  else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck"].includes(me.safe)) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
   // 먹기
   if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기") { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
   // 우선순위대로 (같으면 넣은 순서)
@@ -406,7 +421,7 @@ function renderContext() {
   // 휴대폰 큰 E 버튼에 할 일을 적는다
   const first = acts.find((a) => a[1]);
   $("mAct").innerHTML = first ? `E<small>${esc(first[0].length > 12 ? first[0].slice(0, 11) + "…" : first[0])}</small>` : "E";
-  if (S.me && S.me.act && S.me.act[0] !== "swing") {
+  if (S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
     const b = document.createElement("button"); b.innerHTML = `<span class="k">X</span> 하던 일 멈추기`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
   }
   acts.slice(0, 9).forEach(([label, fn, hot], i) => {

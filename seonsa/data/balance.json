@@ -148,6 +148,14 @@
       {"key": "cold.leather", "label": "가죽옷 추위 배율", "unit": "배", "default": 0.45, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""},
       {"key": "cold.shelter", "label": "움막 안 추위 배율", "unit": "배", "default": 0.35, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""}
     ]},
+    {"id": "sleep", "name": "잠과 꿈", "items": [
+      {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
+      {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sleep.heal", "label": "잘 때 체력 회복", "unit": "/초", "default": 0.25, "min": 0, "max": 10, "step": 0.05, "live": true, "desc": "배와 체온이 30 넘을 때만."},
+      {"key": "sleep.hunger_save", "label": "잘 때 배고픔 덜 줄기", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0.5면 배고픔이 절반 속도로 준다."},
+      {"key": "sleep.dream_secs", "label": "꿈 한 번까지 잠자는 시간", "unit": "초", "default": 150.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "sleep.invent_chance", "label": "꿈에서 새 발명이 떠오를 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "아직 모르는 발명 중 하나."}
+    ]},
     {"id": "village", "name": "마을", "items": [
       {"key": "village.radius", "label": "마을 땅 반지름", "unit": "m", "default": 60.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": "이 안에 지은 것은 그 마을 것."},
       {"key": "village.min_gap", "label": "마을 사이 최소 거리", "unit": "m", "default": 120.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": ""},

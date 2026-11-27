@@ -13,7 +13,15 @@ const GUIDE_STEPS = [
   { id: "light", text: "불 붙이기", fire: "unlit", how: "불 자리 옆에서 E", done: () => !!nearFire(40, true) },
   { id: "wood", text: "장작더미에 나뭇가지 쌓기", res: "tree", fire: "lit", how: "가지를 모아 불 옆에서 E", done: () => { const f = nearFire(40, true); return f && pileCount(f) >= 4; } },
   { id: "torch", text: "횃불 만들기", item: "횃불", n: 1, craft: "횃불", how: "만들기(C)에서 횃불 (가지 1 + 풀 1)", done: (me) => me.torch > 0 },
+  // 둘째 장: 사람과 도구와 발명
+  { ch: 2, id: "greet", text: "누군가와 인사해 이름 알기", how: "사람 옆에서 G 또는 사람을 누르기", done: () => curPeople().some((p) => S.me && p[0] !== S.me.id && !/^낯선 /.test(p[5])) },
+  { ch: 2, id: "rope", text: "끈 꼬기", item: "끈", n: 1, craft: "끈", how: "마른풀 3개로 끈 (넥타이도 끈 대신 된다)", done: (me) => (me.inv["넥타이"] || 0) > 0 && (me.inv["끈"] || 0) > 0 },
+  { ch: 2, id: "blade", text: "돌날 깨기", item: "돌날", n: 1, craft: "돌날", how: "돌 2개를 부딪쳐 돌날" },
+  { ch: 2, id: "spear", text: "돌창 만들기", item: "돌창", n: 1, craft: "돌창", how: "호랑이와 맞설 수 있는 첫 무기" },
+  { ch: 2, id: "invent", text: "기억 조각으로 발명하기", how: "만들기 창 위 초록 칸의 발명. 처음엔 실패해도 계속 해 본다", done: (me) => (me.mastered || []).length > 0 },
+  { ch: 2, id: "dream", text: "밤에 불 곁에서 잠들어 꿈꾸기", how: "밤에 불 곁에서 E (눈 붙이기). 꿈에서 새 발명이 떠오른다", done: () => GUIDE.dreamt, night: true },
 ];
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일" };
 // 재료 → 그 재료가 나는 자원
 const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay" };
 function missingFor(name) {
@@ -27,7 +35,7 @@ function nearFire(r, lit) {
 }
 function pileCount(f) { return Object.values(f[5] || {}).reduce((a, b) => a + b, 0); }
 
-const GUIDE = { done: new Set(), cur: null, key: "", target: null };
+const GUIDE = { done: new Set(), cur: null, key: "", target: null, dreamt: false };
 function guideLoad() {
   if (!S.me) return;
   const k = "seonsa.guide." + S.me.id;
@@ -53,7 +61,7 @@ function guideUpdate(m) {
   const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id));
   GUIDE.cur = cur ? cur.id : null;
   GUIDE.target = null;
-  if (!cur || m.night) { setCraftHint(null); return null; }
+  if (!cur || (m.night && !cur.night) || (me.act && me.act[0] === "sleep")) { setCraftHint(null); return null; }
   // 가리킬 곳
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   else if (cur.res && !(cur.fire === "lit" && (me.inv["나뭇가지"] || 0) >= 4)) GUIDE.target = nearestRes(cur.res);
@@ -62,15 +70,16 @@ function guideUpdate(m) {
   if (miss.length && !GUIDE.target) { const k = ITEM_RES[miss[0][0]]; if (k) GUIDE.target = nearestRes(k); }
   // 만들 수 있으면 만들기 버튼을 반짝인다
   setCraftHint(cur.craft && canCraft(cur.craft) ? cur.craft : null);
-  const idx = GUIDE_STEPS.indexOf(cur);
+  const ch = cur.ch || 1, chSteps = GUIDE_STEPS.filter((s) => (s.ch || 1) === ch);
+  const idx = chSteps.indexOf(cur);
   let prog = "";
   if (cur.item && cur.n > 1) prog = ` <span class="gp">${Math.min(me.inv[cur.item] || 0, cur.n)}/${cur.n}</span>`;
   if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? pileCount(f) : 0, 4)}/4</span>`; }
   let how = cur.how;
   if (cur.craft && canCraft(cur.craft)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${cur.craft}`;
   else if (miss.length) how = "재료 모으기: " + miss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
-  const dots = GUIDE_STEPS.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");
-  return `<div class="gt"><small>첫날 할 일 ${idx + 1}/${GUIDE_STEPS.length}</small><b>${cur.text}</b>${prog}</div><div class="gh">${esc(how)}</div><div class="gd">${dots}</div>`;
+  const dots = chSteps.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");
+  return `<div class="gt"><small>${GUIDE_TITLES[ch]} ${idx + 1}/${chSteps.length}</small><b>${cur.text}</b>${prog}</div><div class="gh">${esc(how)}</div><div class="gd">${dots}</div>`;
 }
 function nearestRes(kind) {
   if (!S.pos) return null; let best = null, bd = 80;

@@ -18,7 +18,7 @@ let ambT = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   requestAnimationFrame(frame);
-  if (!S.grid || !S.pos) { drawTitleScene(now, dt); return; }
+  if (!S.grid || !S.pos) { if ($("intro").classList.contains("show")) drawIntroScene(now, dt); else drawTitleScene(now, dt); return; }
   if (S.playing) { sendInput(now); predict(dt); renderContext(); }
   draw(now, dt);
   // 바탕 소리
@@ -144,15 +144,17 @@ function draw(now, dt) {
     const visible = darkness < 0.6 || isMe || lightAt(x, y, ps) || dist(x, y, meX, meY) < 3;
     if (!visible) continue;
     const sx = toX(x), sy = toY(y) - headTop(sc);
-    if (!isMe) worldLabel(p[5], sx, sy - 8, sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc");
+    if (p[7] === "sleep") drawZzz(sx - sc * 0.4, toY(y) - sc * 0.9, sc, now, p[0]);
+    else if (!isMe) worldLabel(p[5], sx, sy - 8, sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc");
     const bub = S.bubbles.get(p[0]);
     if (bub && bub.until > performance.now()) drawBubble(bub.m, sx, sy - (isMe ? 4 : 24), sc);
-    if (isMe && S.me && S.me.act && S.me.act[0] !== "swing") {
+    if (isMe && S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
       const w = sc * 2.2, by = toY(y) + sc * 0.5;
       ctx.fillStyle = "rgba(34,24,16,0.8)"; ctx.beginPath(); rrect(ctx, sx - w / 2 - 2, by - 2, w + 4, 10, 5); ctx.fill();
       ctx.fillStyle = "#ffb347"; ctx.beginPath(); rrect(ctx, sx - w / 2, by, Math.max(6, w * clamp(S.me.act[1], 0, 1)), 6, 3); ctx.fill();
     }
   }
+  if (S.me && S.me.act && S.me.act[0] === "sleep") { ctx.fillStyle = "rgba(14,10,40,0.42)"; ctx.fillRect(0, 0, W, H); }
   drawFocusLabel(toX, toY, sc, now);
   // 6) 날씨, 화면 색
   drawWeather(dt);
@@ -174,6 +176,20 @@ function draw(now, dt) {
     ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-7, -10); ctx.lineTo(-3, 0); ctx.lineTo(-7, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     worldLabel(`불 ${Math.round(dist(f[1], f[2], meX, meY))}m`, ax - Math.cos(a) * 30, ay - Math.sin(a) * 30, 22, "#ffd9a8");
   }
+}
+
+// 자는 사람 머리 위 z
+function drawZzz(x, y, sc, now, id) {
+  ctx.save(); ctx.textAlign = "center"; ctx.lineJoin = "round";
+  for (let k = 0; k < 3; k++) {
+    const t = ((now / 1400 + k / 3 + id * 0.13) % 1);
+    ctx.globalAlpha = Math.sin(t * Math.PI);
+    ctx.font = `${Math.round(sc * (0.4 + t * 0.35))}px ${THEME.fontBold}`;
+    const zx = x + t * sc * 0.9 + Math.sin(t * 6) * sc * 0.1, zy = y - t * sc * 1.6;
+    ctx.strokeStyle = THEME.ink; ctx.lineWidth = 3; ctx.strokeText("z", zx, zy);
+    ctx.fillStyle = "#e9e4ff"; ctx.fillText("z", zx, zy);
+  }
+  ctx.restore();
 }
 
 // 화면 가장자리를 살짝 어둡게

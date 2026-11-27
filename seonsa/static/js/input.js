@@ -93,6 +93,7 @@ function predict(dt) {
     if (cellAt(nx, S.pos.y) !== 5) S.pos.x = nx;
     if (cellAt(S.pos.x, ny) !== 5) S.pos.y = ny;
     S.myFacing = Math.atan2(y, x);
+    for (const f of S.fires) { const d = dist(S.pos.x, S.pos.y, f[1], f[2]); if (d < 0.85) { const k = 0.85 / Math.max(d, 0.01); S.pos.x = f[1] + (S.pos.x - f[1]) * k; S.pos.y = f[2] + (S.pos.y - f[2]) * k; } }
   }
   if (S.serverPos) {
     const err = dist(S.pos.x, S.pos.y, S.serverPos.x, S.serverPos.y);

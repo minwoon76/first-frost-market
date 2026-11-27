@@ -1,0 +1,57 @@
+"""잠과 꿈: 밤에 불 곁·움막·열차 칸 안에서 잠들면 기력과 몸이 회복되고,
+꿈속에서 예전 세상의 기억이 떠올라 아직 모르는 발명을 하나씩 알게 된다.
+잠든 사람은 움직이지 않으니 불을 지켜 줄 사람이 필요하다.
+"""
+from ..config import B, RECIPES, WORLD
+
+
+class SleepSystem:
+    COMMANDS = {
+        "sleep": ("_cmd_sleep", True),
+    }
+
+    def _sleep_place_ok(self, p):
+        return self.is_safe(p) in ("fire", "shelter", "wreck")
+
+    def _cmd_sleep(self, p, msg):
+        if p.action and p.action["kind"] == "sleep":
+            p.action = None
+            return p.say("눈을 떴다.")
+        if self.dark < B["sleep.min_dark"]:
+            return p.say("아직 밝아서 잠이 오지 않는다. 해가 지면 눈을 붙이자.")
+        if not self._sleep_place_ok(p):
+            return p.say("여기선 무서워서 잠들 수 없다. 불 곁이나 움막, 열차 칸 안이라면...")
+        self._set_action(p, "sleep", 1e9, {})
+        p.say("눈을 감았다. 장작 타는 소리가 멀어진다...", "info")
+
+    def _step_sleep(self, dt):
+        for p in self.people.values():
+            a = p.action
+            if not a or a["kind"] != "sleep" or not p.active:
+                continue
+            if self.dark < B["sleep.min_dark"] * 0.5:
+                p.action = None
+                p.say("아침 햇살에 눈을 떴다. 몸이 한결 가볍다.", "good")
+                continue
+            p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * dt)
+            p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])
+            if p.hunger > 30 and p.warmth > 30:
+                p.hp = min(100.0, p.hp + B["sleep.heal"] * dt)
+            p.dream = getattr(p, "dream", 0.0) + dt
+            if p.dream >= B["sleep.dream_secs"]:
+                p.dream = 0.0
+                self._dream(p)
+
+    def _dream(self, p):
+        unknown = [n for n, r in RECIPES.items() if r.get("invent") and n not in p.knows]
+        if unknown and self.rng.random() < B["sleep.invent_chance"]:
+            name = self.rng.choice(unknown)
+            p.knows.add(name)
+            if not hasattr(p, "dreamed"):
+                p.dreamed = set()
+            p.dreamed.add(name)
+            hint = RECIPES[name].get("hint", "")
+            p.out.append({"k": "dream", "m": f"꿈을 꿨다. {hint} 눈을 뜨니 '{name}' 만드는 법이 또렷하다.", "item": name})
+        else:
+            lines = WORLD.get("dreams") or ["회사 꿈을 꿨다. 결재 서류가 끝도 없이 쌓였다."]
+            p.out.append({"k": "dream", "m": "꿈을 꿨다. " + self.rng.choice(lines)})

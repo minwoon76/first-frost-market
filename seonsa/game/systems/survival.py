@@ -128,6 +128,14 @@ class SurvivalSystem:
                 p.x = nx
             if self.cell(p.x, ny) != CLIFF:
                 p.y = ny
+            # 모닥불 돌무더기 위로는 못 지나간다 (밀려난다)
+            for f in self.fires.values():
+                dx, dy = p.x - f.x, p.y - f.y
+                d = math.hypot(dx, dy)
+                if d < 0.85:
+                    if d < 0.01:
+                        dx, dy, d = 0.0, 1.0, 1.0
+                    p.x, p.y = f.x + dx / d * 0.85, f.y + dy / d * 0.85
             p.facing = math.atan2(p.my, p.mx)
             p.last_move = self.t
             if p.run:

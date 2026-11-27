@@ -276,6 +276,16 @@ class Rules(unittest.TestCase):
         snap = w.snapshot(p, [], None)
         self.assertIn(next(e for e in snap["ps"] if e[0] == p.id)[8], ("calm", "tired", "hungry", "happy"))
 
+    def test_worn_gear_shows_on_body(self):
+        w = fresh_world()
+        p = arrive(w, "옷")
+        p.inv.clear()
+        p.add("가죽옷"); p.add("돌창"); p.add("활")      # 창과 활은 같은 등 자리: 먼저 든 것 하나
+        gear = next(e for e in w.snapshot(p, [], None)["ps"] if e[0] == p.id)[9]
+        self.assertIn("가죽옷", gear)
+        self.assertEqual(sum(1 for g in gear if g in ("돌창", "활")), 1)
+        self.assertIsInstance(gear[-1], int)
+
     def test_cart_carries_more_and_lamp_lasts(self):
         w = fresh_world()
         p = arrive(w)

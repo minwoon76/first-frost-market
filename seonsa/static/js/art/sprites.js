@@ -393,8 +393,16 @@ function drawStruct(st, x, y, sc, now, behind) {
     });
     blit(s, x, y);
     if (vid) { g.fillStyle = "#c0392b"; g.beginPath(); g.moveTo(x + u * 0.9, y - u * 1.7); g.lineTo(x + u * 0.9, y - u * 2.4); g.lineTo(x + u * 1.4, y - u * 2.2); g.lineTo(x + u * 0.9, y - u * 2.0); g.fill(); }
+    // 글씨 대신 그림: 많이 넣은 물건이 문 앞에 쌓이고, 가득할수록 자루가 늘어난다
     const n = Object.values(inv).reduce((a, b) => a + b, 0);
-    if (dist(sx, sy, S.pos.x, S.pos.y) < 6) worldLabel(`창고 · ${n}개${vid ? " · 마을 창고" : ""}`, x, y + u * 0.7, sc, "#ffe6be");
+    const sacks = Math.min(4, Math.ceil(n / 8));
+    for (let i = 0; i < sacks; i++) {
+      const bx = x + u * (1.35 + (i % 2) * 0.38), by = y - u * (0.05 + Math.floor(i / 2) * 0.42);
+      inked(g, i % 2 ? "#c49a62" : "#b08850", lw * 0.8, (c) => c.ellipse(bx, by - u * 0.2, u * 0.22, u * 0.24, 0, 0, TAU));
+      g.strokeStyle = "#6a4a24"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(bx - u * 0.07, by - u * 0.44); g.lineTo(bx, by - u * 0.52); g.lineTo(bx + u * 0.07, by - u * 0.44); g.stroke();
+    }
+    const top = Object.entries(inv).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    top.forEach(([it], i) => { const im = iconCanvas(it); if (im) g.drawImage(im, x + u * (-0.9 + i * 0.62), y - u * (2.3 - (i % 2) * 0.12), u * 0.78, u * 0.78); });
   } else if (kind === "마을 깃발") {
     groundShadow(g, x, y, u * 0.4, u * 0.12);
     inked(g, THEME.trunk, lw, (c) => rrect(c, x - u * 0.08, y - u * 3.4, u * 0.16, u * 3.4, u * 0.06));

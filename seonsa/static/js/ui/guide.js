@@ -14,12 +14,12 @@ const GUIDE_STEPS = [
   { id: "wood", text: "장작더미에 나뭇가지 쌓기", res: "tree", fire: "lit", how: "가지를 모아 불 옆에서 E", done: () => { const f = nearFire(40, true); return f && pileCount(f) >= 4; } },
   { id: "torch", text: "횃불 만들기", item: "횃불", n: 1, craft: "횃불", how: "만들기(C)에서 횃불 (가지 1 + 풀 1)", done: (me) => me.torch > 0 },
   // 둘째 장: 사람과 도구와 발명
-  { ch: 2, id: "greet", text: "누군가와 인사해 이름 알기", how: "사람 옆에서 G 또는 사람을 누르기", done: () => curPeople().some((p) => S.me && p[0] !== S.me.id && !/^낯선 /.test(p[5])) },
+  { ch: 2, id: "greet", icon: "__wave", text: "누군가와 인사해 이름 알기", how: "사람 옆에서 G 또는 사람을 누르기", done: () => curPeople().some((p) => S.me && p[0] !== S.me.id && !/^낯선 /.test(p[5])) },
   { ch: 2, id: "rope", text: "끈 꼬기", item: "끈", n: 1, craft: "끈", how: "마른풀 3개로 끈 (넥타이도 끈 대신 된다)", done: (me) => (me.inv["넥타이"] || 0) > 0 && (me.inv["끈"] || 0) > 0 },
   { ch: 2, id: "blade", text: "돌날 깨기", item: "돌날", n: 1, craft: "돌날", how: "돌 2개를 부딪쳐 돌날" },
   { ch: 2, id: "spear", text: "돌창 만들기", item: "돌창", n: 1, craft: "돌창", how: "호랑이와 맞설 수 있는 첫 무기" },
-  { ch: 2, id: "invent", text: "기억 조각으로 발명하기", how: "만들기 창 위 초록 칸의 발명. 처음엔 실패해도 계속 해 본다", done: (me) => (me.mastered || []).length > 0 },
-  { ch: 2, id: "dream", text: "밤에 불 곁에서 잠들어 꿈꾸기", how: "밤에 불 곁에서 E (눈 붙이기). 꿈에서 새 발명이 떠오른다", done: () => GUIDE.dreamt, night: true },
+  { ch: 2, id: "invent", icon: "__bulb", text: "기억 조각으로 발명하기", how: "만들기 창 위 초록 칸의 발명. 처음엔 실패해도 계속 해 본다", done: (me) => (me.mastered || []).length > 0 },
+  { ch: 2, id: "dream", icon: "__moon", text: "밤에 불 곁에서 잠들어 꿈꾸기", how: "밤에 불 곁에서 E (눈 붙이기). 꿈에서 새 발명이 떠오른다", done: () => GUIDE.dreamt, night: true },
 ];
 const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일" };
 // 재료 → 그 재료가 나는 자원
@@ -79,7 +79,9 @@ function guideUpdate(m) {
   if (cur.craft && canCraft(cur.craft)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${cur.craft}`;
   else if (miss.length) how = "재료 모으기: " + miss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
   const dots = chSteps.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");
-  return `<div class="gt"><small>${GUIDE_TITLES[ch]} ${idx + 1}/${chSteps.length}</small><b>${cur.text}</b>${prog}</div><div class="gh">${esc(how)}</div><div class="gd">${dots}</div>`;
+  const gic = cur.icon || cur.item || cur.craft || (cur.fire ? "__fire" : RES_ITEM[cur.res]) || "__hand";
+  const missI = cur.craft ? missingFor(cur.craft).map(([it]) => iconImg(it, "gmi")).join("") : "";
+  return `<div class="gt" title="${esc(cur.text)} · ${esc(how)}">${iconImg(gic, "gic")}${prog}${missI ? `<span class="gmiss">${missI}</span>` : ""}</div><div class="gd">${dots}</div>`;
 }
 function nearestRes(kind) {
   if (!S.pos) return null; let best = null, bd = 80;
@@ -98,12 +100,12 @@ function howtoUpdate() {
   if (S.input.x || S.input.y || S.auto) HOWTO.moved = true;
   if (S.me && S.me.act) HOWTO.acted = true;
   const html = isTouch
-    ? `<b>${HOWTO.moved ? "✓" : "①"}</b> 왼쪽 아래 원을 끌어 걷기 · 땅 위 물건을 누르면 그리로 간다 <b>${HOWTO.acted ? "✓" : "②"}</b> 오른쪽 <kbd>E</kbd> 버튼으로 줍기·행동`
-    : `<b>${HOWTO.moved ? "✓" : "①"}</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 로 걷기 · 땅 위 물건을 클릭하면 그리로 간다 <b>${HOWTO.acted ? "✓" : "②"}</b> <kbd>E</kbd> 로 줍기·행동`;
+    ? `<span class="${HOWTO.moved ? "ok" : ""}">${iconImg("__joy", "hic")}${iconImg("__walk", "hic")}</span><span class="${HOWTO.acted ? "ok" : ""}"><kbd>E</kbd>${iconImg("__hand", "hic")}</span>`
+    : `<span class="${HOWTO.moved ? "ok" : ""}"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>${iconImg("__walk", "hic")}</span><span class="${HOWTO.acted ? "ok" : ""}"><kbd>E</kbd>${iconImg("__hand", "hic")}</span>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   el.classList.remove("hidden");
 }
-function guideCheer(st) { Snd.play && Snd.play("pick", 1); toast(`✓ ${st.text}`, "good"); }
+function guideCheer(st) { Snd.play && Snd.play("pick", 1); }
 function setCraftHint(name) {
   const b = $("btnCraft"); if (!b) return;
   b.classList.toggle("nudge", !!name);
@@ -138,6 +140,6 @@ function drawGuideArrow(toX, toY, sc, now) {
   ctx.fillStyle = "#ffd36a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 3; ctx.lineJoin = "round";
   ctx.beginPath(); ctx.moveTo(16 + bob, 0); ctx.lineTo(-8 + bob, -12); ctx.lineTo(-3 + bob, 0); ctx.lineTo(-8 + bob, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  const RN = { grass: "마른풀", tree: "나무", stone: "돌", fire: "불" };
-  worldLabel(`${RN[t.kind] || ""} ${Math.round(dist(t.x, t.y, S.pos.x, S.pos.y))}m`, ax - Math.cos(a) * 34, ay - Math.sin(a) * 30, 22, "#ffe6a8");
+  const ic = iconCanvas(t.kind === "fire" ? "__fire" : RES_ITEM[t.kind] || "__hand", 64);
+  if (ic) ctx.drawImage(ic, ax - Math.cos(a) * 36 - 15, ay - Math.sin(a) * 32 - 15, 30, 30);
 }

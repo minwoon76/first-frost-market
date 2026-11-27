@@ -303,3 +303,75 @@ body.touch kbd { display: none; }
 #moodText { font-size: 15px; }
 #moodText.m-happy { color: #ffd25a; } #moodText.m-cold { color: #9fd0ff; } #moodText.m-hungry { color: #f0b54a; }
 #moodText.m-scared, #moodText.m-hurt, #moodText.m-down { color: #ff7a6a; } #moodText.m-tired { color: #c8b8e8; }
+
+/* ───────── 글씨 없는 화면 (2026-11-27) ─────────
+   원칙: 화면 위 글씨는 지우고, 손그림 아이콘과 몸짓으로 읽는다. 글씨는 마우스를 올리면(title) 보인다. */
+#hud #log { display: none; }
+#hud #moodText { display: none; }
+#hud #clock { padding: 6px 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; width: auto; }
+#hud #clock .dial { width: 64px; height: 38px; }
+#hud .daydots { display: flex; gap: 3px; }
+#hud .daydots b { width: 6px; height: 6px; border-radius: 50%; background: var(--ember); border: 1.5px solid var(--ink); }
+#hud .body { width: 148px; padding: 8px 10px; top: 92px; }
+#hud .mood-row { justify-content: center; margin: 0 0 6px; }
+#hud .mood-face { width: 58px; height: 58px; }
+#hud .mood-face canvas { left: -15px; top: -34px; width: 88px; height: 164px; }
+#hud .bar.gauge { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+#hud .bar.gauge img.gic { width: 22px; height: 22px; flex: none; }
+#hud .bar.gauge i { flex: 1; height: 10px; }
+#hud .bar.gauge.warn img.gic { animation: pulse 0.9s infinite; }
+#hud .top-buttons button { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; }
+#hud .top-buttons img.bic { width: 30px; height: 30px; }
+#hud .top-buttons button.off { opacity: 0.6; }
+/* 할 일: 그림 하나 + 진행 점 */
+#hud .goal.guide { min-width: 0; padding: 6px 12px 6px 40px; }
+#hud .goal .gt { align-items: center; gap: 8px; }
+#hud .goal img.gic { width: 40px; height: 40px; }
+#hud .goal .gmiss { display: flex; gap: 2px; padding-left: 8px; border-left: 2px dashed #c9b08a; }
+#hud .goal img.gmi { width: 26px; height: 26px; opacity: 0.75; }
+#hud .goal .gh, #hud .goal .gt small, #hud .goal .gt b { display: none; }
+/* 행동: 무엇을(큰 그림) + 무엇에(작은 그림) */
+#hud .context { flex-direction: row-reverse; flex-wrap: wrap-reverse; justify-content: flex-start; max-width: 300px; gap: 8px; }
+#hud .context button.ib { min-width: 0; width: 64px; height: 64px; padding: 0; position: relative; display: block; border-radius: 16px; }
+#hud .context button.ib.primary { width: 78px; height: 78px; }
+#hud .context img.aic { position: absolute; left: 8px; top: 8px; width: 34px; height: 34px; }
+#hud .context button.primary img.aic { width: 42px; height: 42px; }
+#hud .context img.tic { position: absolute; right: 4px; bottom: 4px; width: 30px; height: 30px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; padding: 2px; }
+#hud .context button.ib .k { position: absolute; left: -6px; top: -6px; width: 22px; height: 22px; font-size: 13px; border-radius: 7px; }
+/* 가방: 누르면 열린다 */
+#hud .bag-btn { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: 70px; height: 70px; border-radius: 50%; padding: 0; overflow: hidden; display: grid; place-items: center; }
+#hud .bag-btn img.bic { width: 48px; height: 48px; position: relative; z-index: 1; }
+#hud .bag-btn .fill { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,210,90,0.35); transition: height .3s; }
+#hud .bag-btn.full { animation: pulse 1s infinite; }
+#hud .inv { bottom: 92px; display: none; background: rgba(43,29,20,0.92); border: var(--edge) solid var(--ink); border-radius: 18px; padding: 10px; max-width: min(92vw, 420px); }
+#hud .inv.open { display: flex; }
+#hud .slot { height: 58px; width: 58px; justify-content: center; }
+#hud .slot img.ic { margin: 0; width: 42px; height: 42px; }
+#hud .slot .nm { display: none; }
+#hud .item-menu p { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; }
+#hud .item-menu .row button { width: 52px; height: 52px; padding: 0; display: inline-grid; place-items: center; }
+#hud .item-menu img.aic { width: 34px; height: 34px; }
+#hud .item-menu img.ric { width: 36px; height: 36px; }
+#hud .howto { display: flex; gap: 18px; align-items: center; bottom: 96px; }
+#hud .howto span { display: inline-flex; align-items: center; gap: 3px; }
+#hud .howto span.ok { opacity: 0.35; }
+#hud .howto img.hic { width: 30px; height: 30px; }
+#mAct img.aic { width: 36px; height: 36px; }
+#mAct img.tic { width: 24px; height: 24px; margin-left: -10px; vertical-align: bottom; }
+@media (max-width: 720px) {
+  #hud .body { width: 108px; top: 74px; }
+  #hud .mood-face { width: 44px; height: 44px; }
+  #hud .mood-face canvas { left: -11px; top: -26px; width: 66px; height: 123px; }
+  #hud .top-buttons button { width: 38px; height: 38px; }
+  #hud .top-buttons img.bic { width: 24px; height: 24px; }
+  #hud .context { display: none; }
+  #hud .goal { left: 50%; right: auto; transform: translateX(-50%); }
+  #hud .bag-btn { width: 58px; height: 58px; bottom: 10px; left: 50%; }
+  #hud .inv { bottom: 76px; }
+}
+#hud .inv .item-menu { position: static; transform: none; width: 100%; flex-basis: 100%; box-shadow: none; margin-top: 4px; padding: 8px; }
+
+/* 휴대폰: 엄지 두 개 자리. 왼쪽 막대, 오른쪽 큰 손 버튼과 달리기 */
+body.touch .mobile-buttons { bottom: 96px; right: 18px; }
+body.touch #hud .howto { bottom: 250px; width: auto; white-space: nowrap; padding: 6px 14px; }
+#mRun img.aic { width: 34px; height: 34px; }

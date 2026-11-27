@@ -1,0 +1,110 @@
+"""계절과 날씨: 6일마다 계절이 바뀌고, 비·눈·폭우가 온다. 폭우면 강이 넘쳐 강가를 쓸어 간다."""
+from ..config import B
+from ..terrain import H, river_x, river_w, in_wreck, clamp
+
+SEASONS = ["봄", "여름", "가을", "겨울"]
+
+
+class WeatherSystem:
+    def init_weather(self):
+        self.weather = "clear"
+        self.weather_until = self.t + 600
+        self.flood = 0.0
+        self.season_idx = -1
+        self._weather_acc = 0.0
+
+    @property
+    def season(self):
+        return SEASONS[((self.day_no - 1) // B["time.season_days"] + 1) % 4]   # 여름에 시작
+
+    def flooded(self, x, y):
+        """홍수 때 물에 잠기는가"""
+        return self.flood > 0 and abs(x - river_x(y)) < river_w(y) / 2 + self.flood
+
+    def _step_weather(self, dt):
+        s = self.season
+        if s != getattr(self, "_last_season", None):
+            if getattr(self, "_last_season", None) is not None:
+                self.broadcast(f"계절이 바뀌었다: {s}.", "season", snd="dawn")
+            self._last_season = s
+        if self.t >= self.weather_until:
+            w = self.weather
+            if w == "clear":
+                if self.rng.random() < B["weather.cloudy_chance"]:
+                    self.weather, self.weather_until = "cloudy", self.t + self.rng.uniform(300, 600)
+                    self.broadcast("하늘이 낮게 깔리고 바람 냄새가 바뀌었다. 곧 " + ("눈이" if s == "겨울" else "비가") + " 올 것 같다.",
+                                   "weather")
+                else:
+                    self.weather_until = self.t + self.rng.uniform(600, 1500)
+            elif w == "cloudy":
+                storm = s != "겨울" and self.rng.random() < B["weather.storm_chance"]
+                self.weather = "storm" if storm else "rain"
+                self.weather_until = self.t + self.rng.uniform(360, 720)
+                if s == "겨울":
+                    self.broadcast("눈이 내리기 시작했다. 몸이 빨리 식는다.", "weather")
+                elif storm:
+                    self.broadcast("폭우가 쏟아진다! 강물이 불어나기 시작했다. 강가에서 멀어져라!", "danger", snd="roar")
+                else:
+                    self.broadcast("비가 내리기 시작했다. 지붕 없는 불은 빨리 꺼진다.", "weather")
+            else:
+                self.weather, self.weather_until = "clear", self.t + self.rng.uniform(900, 2400)
+                self.broadcast("비가 그쳤다.", "weather")
+        target = B["weather.flood_max"] if self.weather == "storm" else 0.0
+        if self.flood < target:
+            self.flood = min(target, self.flood + B["weather.flood_rise"] * dt)
+        elif self.flood > target:
+            self.flood = max(0.0, self.flood - B["weather.flood_fall"] * dt)
+        if self.flood > 0.5:
+            self._flood_damage()
+
+    def set_weather(self, w, secs=600):
+        """운영 도구: 날씨를 바로 바꾼다."""
+        names = {"clear": "비가 그쳤다.", "cloudy": "하늘이 낮게 깔렸다.", "rain": "비가 내리기 시작했다.",
+                 "storm": "폭우가 쏟아진다! 강가에서 멀어져라!"}
+        if w not in names:
+            return False
+        self.weather, self.weather_until = w, self.t + secs
+        self.broadcast(names[w], "danger" if w == "storm" else "weather")
+        return True
+
+    def _flood_damage(self):
+        for f in list(self.fires.values()):
+            if self.flooded(f.x, f.y):
+                del self.fires[f.id]
+                self.broadcast("불어난 강물이 모닥불을 쓸어 갔다!", "danger", f.x, f.y, 120)
+        for s in list(self.structs.values()):
+            if self.flooded(s.x, s.y):
+                self._remove_struct(s)
+                self.broadcast(f"강물이 {s.kind}을(를) 쓸어 갔다!", "danger", s.x, s.y, 150)
+        for g in list(self.graves.values()):
+            if self.flooded(g.x, g.y) and g.cause == "drop":
+                del self.graves[g.id]
+                self.graves_changed = True
+
+    def _step_flood_current(self, dt):
+        """홍수 물살에 사람이 떠내려간다"""
+        if self.flood > 0.5:
+            for p in self.people.values():
+                if p.active and self.flooded(p.x, p.y) and not p.has("떼배"):
+                    p.y = clamp(p.y + B["weather.flood_push"] * dt, 40, H - 40)
+                    p.hp -= B["weather.flood_damage"] * dt
+                    p.cause = "홍수"
+                    if self.rng.random() < dt * 0.3:
+                        p.say("물살에 휩쓸리고 있다! 강에서 멀리 벗어나라!", "danger")
+
+    def weather_cold(self, p):
+        """날씨·계절·옷·움막에 따른 추위 배율"""
+        k = 1.0
+        s = self.season
+        if s == "겨울":
+            k *= B["cold.winter"]
+        elif s == "여름":
+            k *= B["cold.summer"]
+        wet = self.weather in ("rain", "storm") and not self.in_shelter(p.x, p.y) and not in_wreck(p.x, p.y)
+        if wet:
+            k *= B["cold.wet"]
+        if p.has("가죽옷"):
+            k *= B["cold.leather"]
+        if self.in_shelter(p.x, p.y):
+            k *= B["cold.shelter"]
+        return k

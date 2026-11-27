@@ -1,0 +1,405 @@
+"use strict";
+const JOSA = { "이(가)": ["이", "가"], "을(를)": ["을", "를"], "은(는)": ["은", "는"], "과(와)": ["과", "와"], "와(과)": ["과", "와"], "으로(로)": ["으로", "로"] };
+function josa(text) {
+  return String(text).replace(/(이\(가\)|을\(를\)|은\(는\)|과\(와\)|와\(과\)|으로\(로\))/g, (m, _g, off, all) => {
+    const before = all.slice(Math.max(0, off - 12), off);
+    const hs = before.match(/[가-힣]/g);
+    if (!hs) return m;
+    const code = hs[hs.length - 1].charCodeAt(0) - 0xac00;
+    const jong = code % 28;
+    if (m === "으로(로)") return jong === 0 || jong === 8 ? "로" : "으로";
+    return JOSA[m][jong ? 0 : 1];
+  });
+}
+function onEvent(e) {
+  const k = e.k;
+  if (e.m) e.m = josa(e.m);
+  if (e.snd) Snd.play(e.snd, k === "growl_far" ? 0.7 : 1);
+  switch (k) {
+    case "chat": {
+      addLog(`<span class="who">${esc(e.name)}</span>: ${esc(e.m)}`);
+      S.bubbles.set(e.who, { m: e.m, until: performance.now() + 6000 });
+      break;
+    }
+    case "greet": addLog(`<span class="who">${esc(e.m)}</span>`); S.bubbles.set(e.who, { m: e.m.split(": ").slice(1).join(": ").replace(/"/g, ""), until: performance.now() + 6000 }); break;
+    case "memory": S.mem.unshift({ m: e.m, t: clockText() }); if (S.mem.length > 60) S.mem.pop(); addLog(`<span class="mem">기억: ${esc(e.m)}</span>`); renderMemory(); break;
+    case "got": Snd.play("pick", 0.8); floatText("+" + e.item); break;
+    case "eat": toast(e.m, "info"); break;
+    case "arrive": if (S.me && S.me.alive) S.flash = 1; break;
+    case "train": addLog(`<span class="sys">${esc(e.m)}</span>`); S.fx.push({ kind: "train", x: e.x2, y: e.y2, t: performance.now() }); break;
+    case "dead": onDeath(e); break;
+    case "survived":
+      Snd.play("dawn");
+      banner(S.firstNight ? "첫날 밤을 버텼다" : "또 하룻밤을 버텼다", `${e.n}번째 밤. 동이 튼다.`);
+      S.firstNight = false;
+      break;
+    case "dusk": banner("해가 졌다", "불빛 밖으로 나가지 마라."); addLog(`<span class="sys">${esc(e.m)}</span>`); break;
+    case "dawn": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
+    case "fx":
+      if (e.fx === "spark") { Snd.play("spark"); sparks(e.x, e.y, 10); }
+      if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
+      break;
+    case "records": S.records = e.data; renderRecords(); break;
+    case "weather": case "season": toast(e.m, "warn"); addLog(`<span class="sys">${esc(e.m)}</span>`); break;
+    case "death": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
+    case "legend": banner("전설", e.m); toast(e.m, "legend"); break;
+    case "fire": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
+    case "good": if (/불을 붙였다/.test(e.m)) Snd.play("ignite"); toast(e.m, k); break;
+    case "hurt": S.shake = 1; toast(e.m, k); break;
+    default:
+      if (e.m) toast(e.m, k);
+      if (["growl", "alarm", "danger", "scream", "attack", "fireout", "sound", "growl_far"].includes(k)) addLog(`<span class="sys">${esc(e.m)}</span>`);
+  }
+}
+
+function onDeath(e) {
+  S.playing = false; S.deathShown = true;
+  $("hud").classList.add("hidden");
+  const h = Math.floor(e.lived / 3600), mi = Math.floor((e.lived % 3600) / 60);
+  $("deathName").textContent = `${e.name} (${e.job})`;
+  $("deathInfo").innerHTML = `사인: <b>${esc(e.m)}</b><br>${h ? h + "시간 " : ""}${mi}분 살았다 · 넘긴 밤 ${e.nights}번`;
+  $("nameInput2").value = RANDOM_NAMES[Math.random() * RANDOM_NAMES.length | 0];
+  buildJobs($("jobs2"), null, true);
+  $("btnRespawn").disabled = false;
+  setTimeout(() => show("death"), 1800);
+  S.shake = 1;
+}
+$("btnRespawn").onclick = () => {
+  S.waitingTrain = true; $("btnRespawn").disabled = true;
+  send({ t: "respawn", job: S.job, name: $("nameInput2").value.trim() });
+};
+
+// ── HUD ───────────────────────────────────────
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function addLog(html) {
+  const d = document.createElement("div"); d.innerHTML = html; $("log").appendChild(d);
+  while ($("log").children.length > 8) $("log").firstChild.remove();
+  setTimeout(() => { d.style.opacity = "0.35"; }, 14000);
+}
+function toast(m, kind = "info") {
+  const d = document.createElement("div"); d.className = "toast " + kind; d.textContent = m; $("toast").appendChild(d);
+  while ($("toast").children.length > 3) $("toast").firstChild.remove();
+  setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 700); }, kind === "danger" || kind === "alarm" ? 5000 : 3200);
+}
+function banner(title, sub) {
+  const b = $("banner"); b.innerHTML = `<h2>${esc(title)}</h2><p>${esc(sub)}</p>`; b.classList.remove("hidden");
+  b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
+  clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.add("hidden"), 4500);
+}
+function floatText(t) { if (S.pos) S.particles.push({ x: S.pos.x, y: S.pos.y - 1, vx: 0, vy: -1.2, life: 1.2, max: 1.2, text: t }); }
+function clockText() {
+  const m = S.snaps[S.snaps.length - 1]; if (!m) return "";
+  const mins = Math.floor((m.tod / 3600) * 24 * 60) + 6 * 60; // 낮 시작 = 오전 6시
+  const hh = Math.floor(mins / 60) % 24, mm = mins % 60;
+  return `${m.dayNo}일째 ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+function fmtMin(s) { const m = Math.floor(s / 60); return m >= 1 ? `${m}분` : `${Math.max(0, Math.floor(s))}초`; }
+
+let lastHud = "";
+function updateHud(m) {
+  const me = m.me; if (!me || !S.playing) return;
+  // 시계: 해·달이 하늘 반원을 따라 움직인다
+  let phase, cls, left;
+  if (m.night) { phase = "밤"; cls = "night"; left = `동트기까지 ${fmtMin(3600 - m.tod)}`; }
+  else if (m.dusk < 300) { phase = "해질녘"; cls = "dusk"; left = `해 지기까지 ${fmtMin(m.dusk)}`; }
+  else { phase = "낮"; cls = "day"; left = `해 지기까지 ${fmtMin(m.dusk)}`; }
+  const WXN = { clear: "맑음", cloudy: "흐림", rain: S.wx.season === "겨울" ? "눈" : "비", storm: "폭우" };
+  const k = m.night ? clamp((m.tod - 2400) / 1200, 0, 1) : clamp(m.tod / 2400, 0, 1);
+  const ang = Math.PI * (1 - k), sx = 30 + Math.cos(ang) * 22, sy = 30 - Math.sin(ang) * 22;
+  const orb = m.night
+    ? `<circle cx="${sx}" cy="${sy}" r="7" fill="#f3ecd2" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx + 3}" cy="${sy - 2}" r="5.5" fill="#33405e"/>`
+    : `<circle cx="${sx}" cy="${sy}" r="7.5" fill="${cls === "dusk" ? "#ff8a3a" : "#ffd25a"}" stroke="#2b1d14" stroke-width="2"/>`;
+  const dial = `<svg class="dial ${cls}" viewBox="0 0 60 36" aria-hidden="true"><path d="M6 30 A24 24 0 0 1 54 30" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/><line x1="2" y1="31" x2="58" y2="31" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/>${orb}</svg>`;
+  const lived = me.lived, lh = Math.floor(lived / 3600), lm = Math.floor((lived % 3600) / 60);
+  $("clock").className = "panel clock " + cls;
+  $("clock").innerHTML = `${dial}<div class="ct"><div class="phase"><b>${phase}</b><span>${left}</span></div>
+    <div class="meta">${m.dayNo}일째 · ${S.wx.season} · ${WXN[S.wx.w] || ""}${S.wx.flood > 1 ? ' · <em>홍수!</em>' : ""}</div>
+    <div class="who">${esc(me.name)} <small>${esc(me.job)} · ${lh ? lh + "시간 " : ""}${lm}분 생존</small></div></div>`;
+  // 몸
+  const bar = (label, v, col, warn) => `<div class="bar${warn ? " warn" : ""}"><span>${label}</span><i><b style="width:${clamp(v, 0, 100)}%;background:${col}"></b></i></div>`;
+  let state = [];
+  if (me.hunger < 20) state.push("배가 고파 힘이 없다");
+  if (me.warmth < 25) state.push("몸이 덜덜 떨린다");
+  if (me.hp < 35) state.push("피를 많이 흘렸다");
+  if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
+  if (me.safe === "shelter") state.push("움막 안: 바람이 막힌다");
+  if (me.safe === "fire") state.push("불 곁은 따뜻하다");
+  else if (me.safe === "wreck") state.push("열차 칸 안: 맹수는 못 들어온다");
+  else if (me.safe === "group") state.push("사람들 곁이라 덜 무섭다");
+  let extra = "";
+  if (me.torch > 0) extra += bar("횃불", me.torch / 2.4, "#ff9a3c");
+  if (me.phoneOn) extra += bar("폰", me.phone / 1.8, "#8fd3ff");
+  $("body").innerHTML = bar("체력", me.hp, "#e8574a", me.hp < 35) + bar("배", me.hunger, "#e7b23e", me.hunger < 20) + bar("체온", me.warmth, me.warmth < 25 ? "#7fb2ff" : "#ff8f5a", me.warmth < 25) +
+    bar("기력", me.stamina, "#b9d97a") + extra + (state.length ? `<div class="state">${state.join("<br>")}</div>` : "");
+  // 쓰러짐
+  if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>말하기(Enter)로 도움을 청할 수 있다</small>`; }
+  else $("downed").classList.add("hidden");
+  // 목표 안내
+  $("goal").textContent = goalText(m);
+  // 가방
+  const invKey = JSON.stringify(me.inv) + me.torch + (S.selItem || "") + me.phoneOn;
+  if (invKey !== lastHud) { lastHud = invKey; renderInv(me); }
+  if (!$("craft").classList.contains("hidden")) renderCraft();
+}
+
+function myFire(radius = 4) {
+  if (!S.pos) return null;
+  let best = null, bd = radius;
+  for (const f of S.fires) { const d = dist(f[1], f[2], S.pos.x, S.pos.y); if (d < bd) { best = f; bd = d; } }
+  return best;
+}
+function goalText(m) {
+  const me = m.me;
+  if (me.downed) return "";
+  const lit = S.fires.filter((f) => f[4]);
+  const anyFire = S.fires.length > 0;
+  const nearLit = lit.find((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < f[6]);
+  if (m.night) {
+    if (nearLit) return nearLit[3] < 150 ? "불이 약해진다! 나뭇가지나 장작을 넣어라" : "불을 꺼뜨리지 말고 날이 밝을 때까지 버텨라";
+    if (me.safe === "wreck") return "열차 칸 안은 안전하지만 춥다. 날이 밝을 때까지 버텨라";
+    if (me.torch > 0) return "횃불이 꺼지기 전에 불빛으로 돌아가라";
+    return lit.length ? "어둠 속은 위험하다. 불빛 쪽으로 가라" : "불이 없다. 열차 칸으로 숨거나 불을 피워라";
+  }
+  if (!anyFire) {
+    if (m.dusk < 600) return "해가 지기 전에 돌 3개, 나뭇가지 4개로 모닥불 자리를 만들자 (C)";
+    return "주변을 살펴보자. 나뭇가지, 돌, 마른풀을 모으고 사람들에게 인사해 보자";
+  }
+  if (!lit.length) return "모닥불에 불을 붙이자: 라이터, 부싯돌+돌날(마른풀 필요), 또는 활비비";
+  if (m.dusk < 240) return "곧 해가 진다. 땔감을 챙겨 불 곁으로 가라";
+  if (!(me.inv["횃불"] || me.torch)) return "밤에 쓸 땔감을 장작더미에 모으자. 횃불도 하나 만들어 두면 좋다";
+  return "땔감을 모아 두자. 해가 지면 불빛 밖은 위험하다";
+}
+
+function renderInv(me) {
+  const el = $("inv"); el.innerHTML = "";
+  const items = Object.entries(me.inv);
+  if (me.torch > 0) items.unshift(["__torch", 1]);
+  for (const [item, n] of items) {
+    const d = document.createElement("div");
+    if (item === "__torch") {
+      d.className = "slot lit"; d.innerHTML = `${iconImg("__torch")}<span class="nm">타는 횃불</span>`;
+      d.title = "들고 있는 횃불. 맹수가 덮치지 못한다.";
+    } else {
+      d.className = "slot" + (S.selItem === item ? " sel" : "") + (item === "휴대폰" && me.phoneOn ? " lit" : "");
+      d.innerHTML = `${iconImg(item)}<span class="nm">${esc(item)}</span>${n > 1 ? `<span class="n">${n}</span>` : ""}`; d.title = itemInfo[item] || item;
+      d.onclick = () => { S.selItem = S.selItem === item ? null : item; lastHud = ""; renderItemMenu(); };
+    }
+    el.appendChild(d);
+  }
+  if (!items.length) el.innerHTML = `<div class="slot empty">빈손</div>`;
+  renderItemMenu();
+}
+function renderItemMenu() {
+  const el = $("itemMenu"); const item = S.selItem; const me = S.me;
+  if (!item || !me || !me.inv[item]) { el.classList.add("hidden"); S.selItem = null; return; }
+  el.classList.remove("hidden");
+  const btns = [];
+  if (item === "열매" || item === "초코바") btns.push(["먹기", () => send({ t: "use", item })]);
+  if (item === "반창고") btns.push(["붙이기", () => send({ t: "use", item })]);
+  if (item === "휴대폰") btns.push([me.phoneOn ? "손전등 끄기" : `손전등 켜기 (${me.phone}초)`, () => send({ t: "use", item })]);
+  if (item === "호루라기") btns.push([`불기 (${me.whistle}번)`, () => send({ t: "use", item })]);
+  const near = nearestPerson(3.5);
+  if (near) btns.push([`${near[5]}에게 건네기`, () => send({ t: "give", id: near[0], item })]);
+  const f = myFire(3.5);
+  if (f && ["나뭇가지", "장작", "마른풀"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
+  btns.push(["내려놓기", () => { send({ t: "drop", item }); S.selItem = null; }]);
+  el.innerHTML = `<p><b>${esc(item)}</b> ${me.inv[item] > 1 ? "× " + me.inv[item] : ""} · ${esc(itemInfo[item] || "")}</p><div class="row"></div>`;
+  const row = el.querySelector(".row");
+  for (const [label, fn] of btns) { const b = document.createElement("button"); b.textContent = label; b.onclick = () => { fn(); setTimeout(renderItemMenu, 150); }; row.appendChild(b); }
+}
+
+function canCraft(name) {
+  const me = S.me; const r = recipes[name]; if (!me || !r) return false;
+  if (r.job && me.job !== r.job) return false;
+  for (const [item, n] of Object.entries(r.need)) {
+    let have = me.inv[item] || 0; if (item === "끈") have += me.inv["넥타이"] || 0;
+    if (have < n) return false;
+  }
+  return true;
+}
+function knowsRecipe(name) {
+  const me = S.me, r = recipes[name];
+  if (r.invent) return (me.knows || []).includes(name);
+  if (r.after) return (me.knows || []).includes(r.after) || !!me.inv[r.after];
+  return true;
+}
+function renderCraft() {
+  const me = S.me; if (!me) return;
+  let html = `<h3>만들기</h3><p class="hint" style="margin:0 0 6px">현대의 기억을 더듬는다. 재료가 있으면 만들 수 있다.</p>`;
+  const mem = S.memories.filter((n) => !(me.mastered || []).includes(n));
+  if (mem.length) html += `<div class="memchip"><b>기억 조각</b> · ${esc(me.job)} 시절 떠오르는 것: ${mem.map((n) => `<b>${n}</b>`).join(", ")}<br><small>처음 만들 땐 자주 실패한다. 할수록 손에 익는다.</small></div>`;
+  for (const [name, r] of Object.entries(recipes)) {
+    if (r.job && me.job !== r.job) continue;
+    if (!knowsRecipe(name)) continue;
+    const need = Object.entries(r.need).map(([it, n]) => {
+      let have = me.inv[it] || 0; if (it === "끈") have += me.inv["넥타이"] || 0;
+      return `<span class="${have >= n ? "" : "miss"}">${it} ${have}/${n}</span>`;
+    }).join(" · ");
+    const ok = canCraft(name);
+    const tools = (r.tools || []).map((t) => `<span class="${me.inv[t] ? "" : "miss"}">도구 ${t}</span>`).join(" · ");
+    const tags = [r.fire ? "불 곁에서" : "", r.place ? "그 자리에 짓기" : "", r.invent && !(me.mastered || []).includes(name) ? "시제품 (실패할 수 있음)" : "", r.yield > 1 ? `${r.yield}개` : ""].filter(Boolean).join(" · ");
+    const flagInput = name === "마을 깃발" ? `<input id="flagName" maxlength="12" placeholder="마을 이름" style="grid-column:1/-1;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,0.06);color:var(--ink)">` : "";
+    html += `<div class="recipe${ok ? " can" : ""}"><div class="rtext">${iconImg(name, "ric")}<b>${name}</b>${tags ? ` <small class="tags">${tags}</small>` : ""}<div class="need">${need}${tools ? " · " + tools : ""}</div></div>
+      <button data-r="${name}" ${ok ? "" : "disabled"}>만들기</button><p class="hint">"${esc(r.hint)}"</p>${flagInput}</div>`;
+  }
+  const key = html;
+  if ($("craft").dataset.key !== key && document.activeElement !== $("flagName")) {
+    $("craft").innerHTML = html; $("craft").dataset.key = key;
+    for (const b of $("craft").querySelectorAll("button[data-r]")) b.onclick = () => send({ t: "craft", r: b.dataset.r, name: $("flagName") ? $("flagName").value.trim() : "" });
+  }
+}
+function renderMemory() {
+  const el = $("memory");
+  el.innerHTML = `<h3>기억</h3><p class="hint" style="margin:0 0 6px">눈으로 본 일만 기억한다. 누가 무엇을 했는지는 당신이 판단한다.</p>` +
+    (S.mem.length ? S.mem.map((x) => `<div class="mem-item"><small>${esc(x.t)}</small>${esc(x.m)}</div>`).join("") : `<p class="hint">아직 본 것이 없다.</p>`);
+}
+function renderRecords() {
+  const r = S.records; const el = $("records");
+  if (!r) { el.innerHTML = `<h3>기록</h3><p class="hint">불러오는 중...</p>`; return; }
+  const dur = (s) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return (h ? h + "시간 " : "") + m + "분"; };
+  el.innerHTML = `<h3>이 땅의 기록</h3>
+    <p class="hint" style="margin:4px 0">살아 있는 사람 (오래 산 순)</p>${r.alive.map((a, i) => `<div class="mem-item"><small>${i + 1}</small><b>${esc(a[0])}</b> (${esc(a[1])}) · ${dur(a[2])} · 밤 ${a[3]}번</div>`).join("") || "<p class='hint'>없음</p>"}
+    <p class="hint" style="margin:10px 0 4px">발명</p>${r.inventions.map((v) => `<div class="mem-item">${iconImg(v.name, "ric")}<b>${esc(v.name)}</b> · ${v.day}일째 ${esc(v.season)} · ${esc(v.by)}(${esc(v.job)}) 발명</div>`).join("") || "<p class='hint'>아직 아무도 발명하지 못했다.</p>"}
+    <p class="hint" style="margin:10px 0 4px">마을</p>${r.villages.map((v) => `<div class="mem-item">${iconImg("마을 깃발", "ric")}<b>${esc(v[0])}</b> · ${esc(josa(v[1] + "이(가)"))} ${v[3]}일째 세움 · ${v[2]}명</div>`).join("") || "<p class='hint'>아직 마을이 없다.</p>"}
+    <p class="hint" style="margin:10px 0 4px">먼저 간 사람들</p>${r.dead.map((d) => `<div class="mem-item">${iconImg("__grave", "ric")}<b>${esc(d.name)}</b> (${esc(d.job)}) · ${dur(d.lived)} · ${esc(d.cause)}</div>`).join("") || "<p class='hint'>아직 없다.</p>"}`;
+}
+function renderHelp() {
+  $("help").innerHTML = `<h3>살아남는 법</h3>
+  <p><b>목표:</b> 해가 지기 전에 불을 피우고, 호랑이가 도는 첫날 밤을 버텨라. 죽으면 그 캐릭터는 끝이고, 다음 열차로 새 사람이 되어 온다.</p>
+  <p><b>이동</b> WASD/방향키 · <b>달리기</b> Shift<br><b>줍기·행동</b> E (오른쪽 아래 목록은 1~9)<br>
+  <b>만들기</b> C · <b>기억</b> M · <b>기록</b> K · <b>말하기</b> Enter · <b>휘두르기</b> F · <b>활 쏘기</b> R · <b>휴대폰 손전등</b> L</p>
+  <p><b>발명:</b> 예전 직업마다 기억 조각이 있다(만들기 창 위쪽). 처음 만들 땐 자주 실패하지만 할수록 손에 익는다. 이 땅에서 처음 만든 사람의 이름이 기록에 남는다. 남이 만드는 걸 옆에서 보거나, 손에 익힌 사람이 가르쳐 주면 나도 만들 수 있다.</p>
+  <p><b>마을:</b> 가죽이 있으면 마을 깃발을 꽂아 마을을 세운다. 마을 사람만 그 마을 창고를 연다. 세운 사람은 사람을 받아들이거나 쫓아낼 수 있다. 움막 안은 덜 춥고 맹수가 못 들어온다.</p>
+  <p><b>날씨:</b> 하늘이 흐려지면 곧 비가 온다. 폭우 때는 강물이 불어나 강가의 불과 집을 쓸어 간다. 계절이 바뀌고 겨울은 춥다.</p>
+  <p><b>불 피우기:</b> 돌 3 + 나뭇가지 4로 모닥불 자리 → 라이터, 또는 부싯돌+돌날(마른풀 필요), 또는 활비비로 불을 붙인다. 불은 땔감을 넣지 않으면 꺼진다. 나뭇가지 1분, 장작 4분.</p>
+  <p><b>밤:</b> 불빛 안, 횃불을 든 사람, 열차 칸 안, 셋 이상 모인 곳은 호랑이가 덮치지 못한다. 어둠 속에서 숨소리가 들리면 바로 불빛으로 뛰어라. 돌창이 있으면 맞설 수 있다.</p>
+  <p><b>사람:</b> 처음엔 서로 이름을 모른다. 가까이 가서 인사(G)하면 이름을 알려 준다. 건네기, 훔치기, 쓰러진 사람 일으키기도 할 수 있다. 같이 온 사람들이 모두 좋은 사람은 아닐 수 있다.</p>
+  <button id="helpClose">알겠다</button>`;
+  $("helpClose").onclick = () => toggleDrawer("help", false);
+}
+function toggleDrawer(id, force) {
+  for (const d of ["craft", "memory", "help", "records"]) {
+    const el = $(d);
+    const want = d === id ? (force !== undefined ? force : el.classList.contains("hidden")) : false;
+    el.classList.toggle("hidden", !want);
+  }
+  if (id === "craft") { $("craft").dataset.key = ""; renderCraft(); }
+  if (id === "memory") renderMemory();
+  if (id === "help") renderHelp();
+  if (id === "records" && !$("records").classList.contains("hidden")) { send({ t: "records" }); renderRecords(); }
+}
+$("btnCraft").onclick = () => toggleDrawer("craft");
+$("btnMemory").onclick = () => toggleDrawer("memory");
+$("btnHelp").onclick = () => toggleDrawer("help");
+$("btnRecords").onclick = () => toggleDrawer("records");
+$("btnChat").onclick = () => openChat();
+
+// ── 주변 행동 목록 ─────────────────────────────
+function curPeople() { const m = S.snaps[S.snaps.length - 1]; return m ? m.ps : []; }
+function nearestPerson(r) {
+  if (!S.pos || !S.me) return null;
+  let best = null, bd = r;
+  for (const p of curPeople()) { if (p[0] === S.me.id) continue; const d = dist(p[1], p[2], S.pos.x, S.pos.y); if (d < bd) { best = p; bd = d; } }
+  return best;
+}
+function nearbyRes(r) {
+  const out = []; if (!S.pos) return out;
+  const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0;
+  for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) {
+    for (const res of S.buckets.get(i + "," + j) || []) { const d = dist(res.x, res.y, S.pos.x, S.pos.y); if (d <= r) out.push([d, res]); }
+  }
+  return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+}
+const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"] };
+
+function contextActions() {
+  const me = S.me; const acts = [];
+  if (!me || !me.alive || me.downed || !S.pos) return acts;
+  const inv = me.inv;
+  // 사람
+  const pp = nearestPerson(3.2);
+  if (pp) {
+    const nm = pp[5];
+    if (pp[4] & 2) acts.push([`${nm} 일으켜 세우기`, () => send({ t: "revive", id: pp[0] }), "G"]);
+    else {
+      acts.push([`${nm}에게 인사하기`, () => send({ t: "greet", id: pp[0] }), "G"]);
+      if (dist(pp[1], pp[2], S.pos.x, S.pos.y) < 2.2) acts.push([`${nm}의 주머니 슬쩍하기`, () => send({ t: "steal", id: pp[0] })]);
+      const v = S.villages.find((v) => v[0] === me.village);
+      if (v && !v[5].includes(pp[0])) acts.push([josa(`${nm}을(를) '${v[1]}'에 받아들이기`), () => send({ t: "invite", id: pp[0] })]);
+      if (v && v[4] === me.id && v[5].includes(pp[0])) acts.push([josa(`${nm}을(를) 마을에서 쫓아내기`), () => send({ t: "kick", id: pp[0] })]);
+      for (const r of (me.mastered || []).slice(0, 2)) acts.push([`${nm}에게 ${r} 만드는 법 가르치기`, () => send({ t: "teach", id: pp[0], r })]);
+    }
+  }
+  // 불
+  const f = myFire(3.5);
+  if (f) {
+    const [fid, , , fuel, lit, pile] = f;
+    if (!lit && fuel > 0) {
+      const how = me.torch > 0 ? "횃불로" : me.lighter > 0 ? "라이터로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"]) ? "부싯돌로" : null;
+      if (how) acts.push([`${how} 불 붙이기`, () => send({ t: "light", id: fid })]);
+      else acts.push(["불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid })]);
+    }
+    if (lit && inv["횃불"]) acts.push(["횃불에 불 옮기기", () => send({ t: "torch", id: fid })]);
+    for (const it of ["장작", "나뭇가지"]) if (inv[it]) acts.push([`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it })]);
+    for (const it of ["장작", "나뭇가지"]) if (inv[it] > 0) acts.push([`장작더미에 ${it} 모두 두기`, () => send({ t: "pile_put", id: fid, item: it, n: inv[it] })]);
+    for (const it of Object.keys(pile)) acts.push([`장작더미에서 ${it} 가져오기 (${pile[it]})`, () => send({ t: "pile_take", id: fid, item: it, n: 1 })]);
+  }
+  // 불 곁 요리
+  if (f && f[4] && inv["생고기"]) acts.push(["고기 굽기", () => send({ t: "craft", r: "구운 고기" })]);
+  if (f && f[4] && inv["생고기"] && inv["열매"] && inv["토기"]) acts.push(["토기에 고기 국 끓이기", () => send({ t: "craft", r: "고기 국" })]);
+  // 창고
+  for (const st of S.structs) {
+    if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const sid = st[0];
+    for (const it of Object.keys(st[5]).slice(0, 4)) acts.push([`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 })]);
+    if (S.selItem && inv[S.selItem]) { const it = S.selItem; acts.push([`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] })]); }
+    else acts.push(["창고에 넣기: 가방에서 물건을 먼저 고르세요", null]);
+    break;
+  }
+  // 활
+  if (inv["활"] && inv["화살"]) {
+    let near = null, bd = 20;
+    for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
+    if (near) acts.push([`활 쏘기: ${near[1] === "deer" ? "사슴" : "토끼"} ${Math.round(bd)}m`, () => send({ t: "shoot" }), "R"]);
+  }
+  // 무덤·짐
+  for (const g of S.graves) {
+    if (dist(g[1], g[2], S.pos.x, S.pos.y) < 2.8 && Object.keys(g[7]).length) {
+      acts.push([g[3] ? `${g[3]}의 무덤에서 짐 챙기기` : "떨어진 물건 줍기", () => send({ t: "loot", id: g[0] })]);
+      break;
+    }
+  }
+  // 자원
+  const rs = nearbyRes(2.6).filter((r) => r.amt > 0);
+  const seen = new Set();
+  for (const r of rs) {
+    if (seen.has(r.kind)) continue; seen.add(r.kind);
+    acts.push([(RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1], () => send({ t: "gather", id: r.id })]);
+    if (r.kind === "tree" && inv["돌도끼"] && r.amt >= 2) acts.push(["장작 패기 (돌도끼)", () => send({ t: "gather", id: r.id, mode: "log" })]);
+  }
+  if (!rs.length && !acts.length) { const empty = nearbyRes(2.6)[0]; if (empty) acts.push([`${RES_NAME[empty.kind][0]}: 지금은 남은 게 없다`, null]); }
+  // 먹기
+  if (me.hunger < 60) for (const it of ["열매", "초코바"]) if (inv[it]) { acts.push([`${it} 먹기`, () => send({ t: "use", item: it })]); break; }
+  return acts;
+}
+let ctxActs = [];
+let ctxKey = "";
+function renderContext() {
+  const acts = contextActions();
+  ctxActs = acts;
+  const key = acts.map((a) => a[0]).join("|") + (S.me && S.me.act ? "busy" : "");
+  if (key === ctxKey) return;
+  ctxKey = key;
+  const el = $("context"); el.innerHTML = "";
+  if (S.me && S.me.act && S.me.act[0] !== "swing") {
+    const b = document.createElement("button"); b.innerHTML = `<span class="k">X</span> 하던 일 멈추기`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
+  }
+  acts.slice(0, 9).forEach(([label, fn, hot], i) => {
+    const b = document.createElement("button");
+    b.className = i === 0 ? "primary" : "";
+    b.innerHTML = `<span class="k">${i === 0 ? "E" : i + 1}</span> ${esc(label)}${hot ? ` <kbd>${hot}</kbd>` : ""}`;
+    if (fn) b.onclick = () => fn(); else b.disabled = true;
+    el.appendChild(b);
+  });
+}
+

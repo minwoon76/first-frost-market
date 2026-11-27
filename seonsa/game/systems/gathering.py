@@ -1,0 +1,98 @@
+"""채집과 땅에 놓인 짐: 줍기, 나무 패기, 자원 다시 자라기, 내려놓기, 무덤·짐 챙기기."""
+import math
+
+from ..config import B, RESOURCES
+from ..entities import Grave
+from ..terrain import dist
+
+
+class GatheringSystem:
+    COMMANDS = {
+        "gather": ("_cmd_gather", True),
+        "drop": ("_cmd_drop", True),
+        "loot": ("_cmd_loot", True),
+    }
+
+    def _cmd_gather(self, p, msg):
+        return self._start_gather(p, msg.get("id"), msg.get("mode"))
+
+    def _cmd_drop(self, p, msg):
+        return self._drop(p, msg.get("item"))
+
+    def _cmd_loot(self, p, msg):
+        return self._loot(p, msg.get("id"))
+
+    def _start_gather(self, p, rid, mode=None):
+        r = self.res.get(rid)
+        if not r or dist(p.x, p.y, r.x, r.y) > 2.8:
+            return p.say("너무 멀다.")
+        if r.amt <= 0:
+            return p.say("남은 게 없다. 시간이 지나면 다시 생긴다.")
+        spec = RESOURCES[r.kind]
+        item, dur = spec["item"], spec["time"]
+        if mode == "log":
+            if r.kind != "tree" or not p.has("돌도끼"):
+                return
+            if r.amt < 2:
+                return p.say("이 나무는 더 팰 게 없다.")
+            item, dur = "장작", 3.0
+        if p.count() >= B["person.inv_limit"]:
+            return p.say("더 들 수 없다.")
+        self._set_action(p, "gather", dur, {"id": rid, "item": item})
+
+    def _finish_gather(self, p, a):
+        r = self.res.get(a["id"])
+        if not r or r.amt <= 0:
+            return
+        cost = 2 if a["item"] == "장작" else 1
+        if r.amt < cost:
+            return
+        if p.add(a["item"]) == 0:
+            return p.say("더 들 수 없다.")
+        r.amt -= cost
+        if r.regrow_at is None:
+            r.regrow_at = self.t + RESOURCES[r.kind]["regrow"]
+        self.res_changed.add(r.id)
+        p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
+
+    def _step_regrow(self, dt):
+        self._regrow_acc += dt
+        if self._regrow_acc >= 1.0:
+            self._regrow_acc = 0.0
+            for r in self.res.values():
+                if r.regrow_at is not None and self.t >= r.regrow_at:
+                    r.amt += 1
+                    self.res_changed.add(r.id)
+                    r.regrow_at = self.t + RESOURCES[r.kind]["regrow"] if r.amt < r.max else None
+
+    def _drop(self, p, item):
+        if not p.has(item):
+            return
+        # 땅에 내려놓은 물건은 작은 '짐'으로 남는다 (무덤과 같은 구조)
+        n = p.inv[item]
+        g = Grave.bundle(self.nid(), p.x + math.cos(p.facing), p.y + math.sin(p.facing), {item: n})
+        p.take(item, n)
+        if item == "휴대폰":
+            p.phone_on = False
+        self.graves[g.id] = g
+        self.graves_changed = True
+
+    def _loot(self, p, gid):
+        g = self.graves.get(gid)
+        if not g or dist(p.x, p.y, g.x, g.y) > 2.8:
+            return
+        took = []
+        for item in list(g.inv):
+            n = p.add(item, g.inv[item])
+            if n:
+                took.append(f"{item} {n}")
+                g.inv[item] -= n
+                if g.inv[item] <= 0:
+                    del g.inv[item]
+        if took:
+            p.say("주웠다: " + ", ".join(took))
+            if g.name:
+                self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {g.name}의 무덤에서 물건을 챙겼다.", p.x, p.y)
+        if not g.inv and g.cause == "drop":
+            del self.graves[gid]
+        self.graves_changed = True

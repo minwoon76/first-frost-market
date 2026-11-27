@@ -3,6 +3,7 @@
 Python 3.8+ 표준 라이브러리만 쓴다 (설치할 것 없음).
 - HTTP: static/ 폴더의 화면 파일
 - WebSocket(/ws): 실시간 이동·행동·상태
+- /admin: 운영자 화면 (밸런스 실시간 조정, 이력, 되돌리기, 공지) — admin_api.py
 실행: python server.py [--open] [--port 8770] [--host 127.0.0.1]
 """
 import argparse
@@ -21,10 +22,15 @@ import webbrowser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from world import World, TICK  # noqa: E402
+from game.world import World  # noqa: E402
+from game.terrain import TICK  # noqa: E402
 from bots import spawn_bots  # noqa: E402
+from admin_api import AdminAPI, MAX_BODY  # noqa: E402
+from analytics import Analytics  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent
+mimetypes.add_type("font/woff2", ".woff2")
+mimetypes.add_type("font/woff", ".woff")
 STATIC = ROOT / "static"
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 SEND_EVERY = 2          # 20틱/초 시뮬레이션, 10회/초 전송
@@ -124,9 +130,25 @@ class Game:
         self.by_token = {}
         self.bots = spawn_bots(self.world)
         self.tick_n = 0
+        self.max_players = MAX_PLAYERS
+        self.content_pending = False
+        self.stop = None          # main() 이 넣는 종료 신호
+        self.restart = False
+        self.admin = AdminAPI(self)
+        self.analytics = Analytics(self.save_path.with_name("analytics.json"))
+        self.world.on_life_end = lambda p, cause: self.analytics.life_ended(p.token, cause, p.nights)
         # 사람이 한 번이라도 들어온 세계만 다시 켜자마자 시계가 돈다
         self.started = os.environ.get("SEONSA_AUTOSTART") == "1" or (
             self.loaded and any(getattr(q, "bot_role", None) is None for q in self.world.people.values()))
+
+    def push_content(self):
+        """관리자가 테이블을 바꾸면 다음 전송 때 접속한 모두에게 새 레시피·물건·직업을 보낸다."""
+        self.content_pending = True
+
+    def request_restart(self):
+        self.restart = True
+        if self.stop:
+            asyncio.get_running_loop().call_later(0.5, self.stop.set)   # 응답을 먼저 보내고 끈다
 
     def players_online(self):
         return sum(1 for c in self.clients if c.person is not None and not c.closed)
@@ -178,11 +200,31 @@ class Game:
         if path.startswith("/ws") and headers.get("upgrade", "").lower() == "websocket":
             await self.websocket(reader, writer, headers)
             return
-        await self.http(writer, method, path)
+        body = b""
+        try:
+            n = int(headers.get("content-length", "0") or 0)
+        except ValueError:
+            n = -1
+        if n < 0 or n > MAX_BODY:
+            writer.close()
+            return
+        if n:
+            try:
+                body = await asyncio.wait_for(reader.readexactly(n), 10)
+            except Exception:
+                writer.close()
+                return
+        await self.http(writer, method, path, headers, body)
 
-    async def http(self, writer, method, path):
+    async def http(self, writer, method, path, headers=None, body=b""):
         path = path.split("?", 1)[0]
-        if path == "/health":
+        extra = {}
+        if path == "/admin" or path.startswith("/admin/"):
+            peer = (writer.get_extra_info("peername") or ("?",))[0]
+            code, ctype, body, extra = self.admin.handle(method, path, headers or {}, body, peer)
+            code = {200: "200 OK", 301: "301 Moved Permanently", 400: "400 Bad Request", 401: "401 Unauthorized", 403: "403 Forbidden",
+                    404: "404 Not Found", 429: "429 Too Many Requests"}.get(code, "500 Internal Server Error")
+        elif path == "/health":
             body = json.dumps({"ok": True, "people": len(self.world.people), "time": self.world.t}).encode()
             ctype = "application/json"
             code = "200 OK"
@@ -197,8 +239,12 @@ class Game:
                 if ctype.startswith("text/") or ctype.endswith("javascript"):
                     ctype += "; charset=utf-8"
                 code = "200 OK"
+                if rel.startswith("fonts/"):   # 글꼴은 잘 안 바뀌니 브라우저가 일주일 기억하게
+                    extra["Cache-Control"] = "public, max-age=604800"
+        extra.setdefault("Cache-Control", "no-store")
+        more = "".join(f"{k}: {v}\r\n" for k, v in extra.items())
         writer.write(f"HTTP/1.1 {code}\r\nContent-Type: {ctype}\r\nContent-Length: {len(body)}\r\n"
-                     f"Cache-Control: no-store\r\nConnection: close\r\n\r\n".encode() + (body if method != "HEAD" else b""))
+                     f"{more}Connection: close\r\n\r\n".encode() + (body if method != "HEAD" else b""))
         try:
             await writer.drain()
         finally:
@@ -244,6 +290,8 @@ class Game:
                         await c.send({"t": "full", "m": f"지금 {MAX_PLAYERS}명이 살고 있어 자리가 없습니다. 잠시 뒤에 다시 와 주세요."})
                         continue
                     token, p = self.attach(c, msg)
+                    self.analytics.session_end(id(c))
+                    self.analytics.session_start(id(c), token)
                     await c.send({"t": "token", "token": token})
                     await c.send(self.world.welcome(p))
                     c.need_full_graves = True
@@ -263,6 +311,7 @@ class Game:
         finally:
             c.closed = True
             self.clients.discard(c)
+            self.analytics.session_end(id(c))
             p = self._current(c) if c.person else None
             if p:
                 p.connected = False
@@ -298,6 +347,8 @@ class Game:
                     b.think()
                 w.step(TICK)
             self.tick_n += 1
+            if self.tick_n % 1200 == 0:
+                self.analytics.save()
             if self.tick_n % SEND_EVERY == 0:
                 await self.broadcast()
             delay = nxt - time.perf_counter()
@@ -316,6 +367,12 @@ class Game:
         events = w.events
         w.events = []
         sends = []
+        if self.content_pending:
+            self.content_pending = False
+            content = w.content_message()
+            for c in list(self.clients):
+                if c.person is not None:
+                    sends.append(c.send(content))
         for c in list(self.clients):
             if c.person is None:
                 continue
@@ -348,6 +405,7 @@ async def main():
     if a.open:
         webbrowser.open(url)
     stop = asyncio.Event()
+    game.stop = stop
     loop = asyncio.get_running_loop()
     for sig in (getattr(signal, "SIGTERM", None), getattr(signal, "SIGINT", None)):
         if sig is None:
@@ -365,6 +423,7 @@ async def main():
                 raise t.exception()
     finally:
         game.world.save()
+        game.analytics.save()
         print("세계를 저장했습니다.")
         for t in tasks:
             t.cancel()
@@ -379,9 +438,14 @@ async def main():
             await asyncio.wait_for(server.wait_closed(), 5)
         except Exception:
             pass
+    return game
 
 if __name__ == "__main__":
+    g = None
     try:
-        asyncio.run(main())
+        g = asyncio.run(main())
     except KeyboardInterrupt:
         pass
+    if g is not None and g.restart:   # 관리자 화면의 "저장하고 다시 켜기"
+        print("서버를 다시 켭니다...")
+        os.execv(sys.executable, [sys.executable] + [a for a in sys.argv if a != "--open"])

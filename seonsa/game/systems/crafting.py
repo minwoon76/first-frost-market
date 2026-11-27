@@ -1,0 +1,186 @@
+"""제작과 발명: 레시피 확인, 만들기, 시제품 실패, 발명자 기록, 보고 배우기, 가르치기.
+
+어떤 걸 만들 수 있는지는 data/recipes.json, 누가 무엇을 기억하는지는 data/jobs.json 에 있다.
+"""
+import math
+
+from ..config import B, RECIPES, JOBS, SUBSTITUTES
+from ..entities import Fire
+from ..terrain import WATER, GRAVEL, CLIFF, in_wreck, dist
+
+
+class CraftingSystem:
+    COMMANDS = {
+        "craft": ("_cmd_craft", True),
+        "teach": ("_cmd_teach", True),
+    }
+
+    def _cmd_craft(self, p, msg):
+        p._pending_name = msg.get("name")
+        return self._start_craft(p, msg.get("r"))
+
+    def _cmd_teach(self, p, msg):
+        return self._teach(p, msg.get("id"), msg.get("r"))
+
+    # ── 기억 ──
+    def memories_for(self, p):
+        return JOBS.get(p.job, {}).get("memories", [])
+
+    def learn_memories(self, p):
+        p.knows = set(self.memories_for(p))
+        p.mastered = set()
+        p.fails = {}
+        p.village = None
+
+    def knows(self, p, name):
+        rec = RECIPES.get(name)
+        if not rec:
+            return False
+        if rec.get("invent"):
+            return name in p.knows
+        if rec.get("after"):
+            return rec["after"] in p.knows or p.has(rec["after"])
+        return True
+
+    # ── 재료 (넥타이는 끈 대신 쓸 수 있다: items.json 의 counts_as) ──
+    def _have(self, p, item):
+        return p.inv.get(item, 0) + sum(p.inv.get(s, 0) for s in SUBSTITUTES.get(item, ()))
+
+    def _take_one(self, p, item):
+        if p.take(item):
+            return True
+        for s in SUBSTITUTES.get(item, ()):
+            if p.take(s):
+                return True
+        return False
+
+    def can_craft(self, p, name):
+        rec = RECIPES.get(name)
+        if not rec:
+            return False
+        if rec.get("job") and p.job != rec["job"] and not p.has("활비비"):
+            return False
+        if not self.knows(p, name):
+            return False
+        for tool in rec.get("tools", ()):
+            if not p.has(tool):
+                return False
+        for item, n in rec["need"].items():
+            if self._have(p, item) < n:
+                return False
+        return True
+
+    def _start_craft(self, p, name):
+        rec = RECIPES.get(name)
+        if not rec or not self.can_craft(p, name):
+            return p.say("재료가 모자란다.")
+        if rec.get("job") and p.job != rec["job"]:
+            return p.say("어떻게 만드는지 기억나지 않는다.")
+        if rec.get("fire") and not self.fire_at(p.x, p.y, 3.0):
+            return p.say("불 곁에서만 할 수 있다.")
+        place = rec.get("place")
+        if place == "fire":
+            if self.cell(p.x, p.y) in (WATER, GRAVEL, CLIFF):
+                return p.say("여기는 불을 피우기에 너무 축축하다.")
+            if in_wreck(p.x, p.y):
+                return p.say("열차 칸 안에서 불을 피우면 연기에 질식한다.")
+            for f in self.fires.values():
+                if dist(f.x, f.y, p.x, p.y) < 8:
+                    return p.say("가까이에 이미 모닥불 자리가 있다.")
+        elif place:
+            why = self.check_place(p, name)
+            if why:
+                return p.say(why)
+        dur = rec["time"] * p.perk("craft.time_mult")
+        self._set_action(p, "craft", dur, {"r": name, "name": str(getattr(p, "_pending_name", "") or "")})
+
+    def _finish_craft(self, p, a):
+        name = a["r"]
+        rec = RECIPES.get(name)
+        if not rec or not self.can_craft(p, name):
+            return
+        if rec.get("invent") and not self.invent_roll(p, name):
+            # 시제품 실패: 재료 절반을 잃는다
+            for item, n in rec["need"].items():
+                for _ in range(max(1, n // 2)):
+                    self._take_one(p, item)
+            p.say(rec.get("fail", "실패했다.") + " 다시 해 보자. 할수록 손에 익는다.", "warn")
+            p.out.append({"k": "fx", "fx": "spark", "x": p.x, "y": p.y})
+            return
+        for item, n in rec["need"].items():
+            for _ in range(n):
+                self._take_one(p, item)
+        if rec.get("invent"):
+            self.record_invention(p, name)
+            self._witness_craft(p, name)
+        place = rec.get("place")
+        if place == "fire":
+            ang = p.facing
+            fx, fy = p.x + math.cos(ang) * 1.6, p.y + math.sin(ang) * 1.6
+            f = Fire(self.nid(), fx, fy, p.id)
+            self.fires[f.id] = f
+            p.say("모닥불 자리를 만들었다. 이제 불을 붙여야 한다.", "good")
+            self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 모닥불 자리를 만들었다.", p.x, p.y)
+        elif place:
+            if self.check_place(p, name):
+                for item, n in rec["need"].items():
+                    p.add(item, n)
+                return p.say(self.check_place(p, name))
+            self._place_struct(p, name, a.get("name"))
+            p.say(f"{name}을(를) 지었다.", "good")
+            self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {name}을(를) 지었다.", p.x, p.y)
+        else:
+            p.add(name, rec.get("yield", 1))
+            p.out.append({"k": "got", "m": f"+{name}", "item": name})
+
+    # ── 발명 ──
+    def invent_roll(self, p, name):
+        """시제품: 아직 손에 익지 않았으면 실패할 수 있다. True=성공"""
+        if name in p.mastered:
+            return True
+        fails = p.fails.get(name, 0)
+        bonus = B["invent.memory_bonus"] if name in self.memories_for(p) else 0
+        chance = min(1.0, B["invent.base_chance"] + B["invent.per_fail"] * fails + bonus)
+        if self.rng.random() < chance:
+            p.mastered.add(name)
+            return True
+        p.fails[name] = fails + 1
+        return False
+
+    def record_invention(self, p, name):
+        if any(i["name"] == name for i in self.inventions):
+            return
+        season = self.season
+        self.inventions.append({"name": name, "by": p.name, "job": p.job, "day": self.day_no, "season": season,
+                                "t": self.t})
+        self.broadcast(f"{p.name}({p.job})이(가) 이 땅에서 처음으로 {name}을(를) 만들었다! "
+                       f"\"{name}, {self.day_no}일째 {season}, {p.name} 발명\"", "legend")
+
+    def _teach(self, p, pid, name):
+        o = self._person_near(p, pid, 3.5)
+        if not o or name not in getattr(p, "mastered", set()):
+            return p.say("내가 손에 익힌 것만 가르칠 수 있다.")
+        if name in o.knows:
+            return p.say("이미 아는 사람이다.")
+        self._set_action(p, "teach", B["invent.teach_time"], {"id": pid, "r": name})
+
+    def _finish_teach(self, p, a):
+        o = self._person_near(p, a["id"], 4.0)
+        if not o:
+            return
+        o.knows.add(a["r"])
+        o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) {a['r']} 만드는 법을 가르쳐 줬다."})
+        p.say(f"{a['r']} 만드는 법을 가르쳤다.", "good")
+        self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {self.label_for(w, o)}에게 {a['r']} 만드는 법을 가르쳤다.",
+                     p.x, p.y, exclude=(o.id,))
+        if o.bot:
+            o.bot.on_gift(p, a["r"])
+
+    def _witness_craft(self, p, name):
+        """만드는 걸 본 사람은 방법을 익힌다"""
+        for o in self.people.values():
+            if o is p or not o.active or name in o.knows:
+                continue
+            if dist(o.x, o.y, p.x, p.y) < B["invent.watch_range"] and self.lit_by(p.x, p.y):
+                o.knows.add(name)
+                o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) {name} 만드는 걸 지켜봤다. 어떻게 하는지 알 것 같다."})

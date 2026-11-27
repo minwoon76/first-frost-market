@@ -1,0 +1,103 @@
+"use strict";
+// ── 접속 ───────────────────────────────────────
+let reconnectDelay = 500;
+function connect() {
+  if (S.ws && S.ws.readyState <= 1) return;
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  S.ws = ws;
+  ws.onopen = () => {
+    reconnectDelay = 500;
+    ws.send(JSON.stringify({ t: "join", token: S.token, name: S.name, job: S.job, new: S.pendingNew }));
+    S.pendingNew = false;
+  };
+  ws.onmessage = (e) => onMsg(JSON.parse(e.data));
+  ws.onclose = () => {
+    if (S.joined) toast("서버와 연결이 끊겼다. 다시 잇는 중...", "warn");
+    setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(5000, reconnectDelay * 2);
+  };
+}
+function send(m) { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(m)); }
+
+function decodeTerrain(rows, GN) {
+  const g = new Uint8Array(GN * GN);
+  rows.forEach((row, y) => {
+    let x = 0; const re = /(\d+)([a-z])/g; let m;
+    while ((m = re.exec(row))) { const n = +m[1], v = TERRAIN[m[2]]; g.fill(v, y * GN + x, y * GN + x + n); x += n; }
+  });
+  return g;
+}
+
+function onMsg(m) {
+  if (m.t === "full") { show("black"); $("blackText").textContent = m.m; return; }
+  if (m.t === "token") { S.token = m.token; localStorage.setItem("seonsa.token", m.token); return; }
+  if (m.t === "welcome") {
+    S.you = m.you; S.world = m; S.cell = m.cell; S.GN = Math.round(m.W / m.cell);
+    S.grid = decodeTerrain(m.terrain, S.GN); chunkCache.clear();
+    recipes = m.recipes; itemInfo = m.items; jobs = {};
+    for (const [k, v] of Object.entries(m.jobs)) jobs[k] = { ...v, pocket: DEFAULT_JOBS[k] ? DEFAULT_JOBS[k].pocket : "" };
+    S.res.clear(); S.buckets.clear();
+    for (const [id, kind, x, y, amt] of m.res) {
+      const r = { id, kind, x, y, amt }; S.res.set(id, r);
+      const k = (x / 20 | 0) + "," + (y / 20 | 0);
+      if (!S.buckets.has(k)) S.buckets.set(k, []); S.buckets.get(k).push(r);
+    }
+    S.wreck = m.wreck; S.joined = true; S.memories = m.memories || [];
+    return;
+  }
+  if (m.t === "content") { // 관리자 화면에서 레시피·물건·직업을 바꿨을 때
+    if (m.recipes) recipes = m.recipes;
+    if (m.items) itemInfo = m.items;
+    if (m.jobs) for (const [k, v] of Object.entries(m.jobs)) jobs[k] = { ...v, pocket: DEFAULT_JOBS[k] ? DEFAULT_JOBS[k].pocket : "" };
+    lastHud = ""; ctxKey = ""; spriteCache.clear();
+    return;
+  }
+  if (m.t === "s") onSnap(m);
+}
+
+function onSnap(m) {
+  m.at = performance.now();
+  S.snaps.push(m);
+  if (S.snaps.length > 4) S.snaps.shift();
+  if (m.r) for (const [id, amt] of m.r) { const r = S.res.get(id); if (r) r.amt = amt; }
+  if (m.g) S.graves = m.g;
+  if (m.st) S.structs = m.st;
+  if (m.vl) S.villages = m.vl;
+  if (m.wx) S.wx = m.wx;
+  if (m.an) S.animals = m.an;
+  S.fires = m.fi; S.tigers = m.ti;
+  const me = m.me;
+  const prev = S.me;
+  S.me = me;
+  if (me) {
+    const mine = m.ps.find((p) => p[0] === me.id);
+    if (mine && (!S.pos || !prev || prev.id !== me.id || prev.waiting)) S.pos = { x: mine[1], y: mine[2] };
+    if (mine) S.serverPos = { x: mine[1], y: mine[2] };
+    if (me.alive && !me.waiting && !S.playing && !S.arriving) startPlaying(prev && prev.id === me.id);
+    if (!me.alive && !S.deathShown && S.playing) { /* dead 사건에서 처리 */ }
+    if (me.alive && me.waiting) {
+      show("black");
+      $("blackText").textContent = `열차가 달리는 중...\n${Math.max(0, Math.ceil(m.train))}초`;
+    }
+    if (!me.alive && S.deathShown) {
+      $("trainWait").textContent = S.waitingTrain ? `다음 열차까지 ${Math.max(0, Math.ceil(m.train))}초` : `다음 열차는 ${Math.max(0, Math.ceil(m.train))}초 뒤 출발`;
+    }
+  }
+  if (m.ev) for (const e of m.ev) onEvent(e);
+  updateHud(m);
+}
+
+function startPlaying(resumed) {
+  S.playing = true; S.deathShown = false; S.waitingTrain = false;
+  show(null);
+  $("hud").classList.remove("hidden");
+  if (!resumed) {
+    S.flash = 1;
+    const sn = S.snaps[S.snaps.length - 1];
+    banner("...눈을 떴다", sn && sn.night ? "부서진 지하철 칸. 낯선 강가. 사방이 캄캄하다." : "부서진 지하철 칸. 낯선 강가. 해가 기울고 있다.");
+    if (!localStorage.getItem("seonsa.helpSeen")) { setTimeout(() => toggleDrawer("help", true), 2500); localStorage.setItem("seonsa.helpSeen", "1"); }
+  }
+}
+
+// ── 사건 ───────────────────────────────────────
+// "토기을(를)" 같은 조사를 받침에 맞게 고친다

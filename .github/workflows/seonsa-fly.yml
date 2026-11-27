@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: 규칙 시험
         working-directory: seonsa
-        run: timeout 300 python3 -m unittest -v test_world
+        run: timeout 400 python3 -m unittest -v test_world test_admin
       - name: 토큰 확인
         id: tok
         env:

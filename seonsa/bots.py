@@ -8,7 +8,7 @@
 import math
 import random
 
-from world import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist, in_wreck, clamp, river_x)
+from game.terrain import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist, in_wreck, clamp, river_x)
 
 LINES = {
     "keeper": {

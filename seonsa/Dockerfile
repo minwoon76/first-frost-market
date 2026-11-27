@@ -2,6 +2,9 @@
 FROM python:3.12-slim
 WORKDIR /app
 COPY *.py ./
+COPY game ./game
+COPY data ./data
+COPY admin ./admin
 COPY static ./static
 ENV PYTHONUNBUFFERED=1 \
     SEONSA_HOST=0.0.0.0 \

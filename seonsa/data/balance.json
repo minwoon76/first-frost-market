@@ -1,0 +1,160 @@
+{
+  "_about": "선사시대 밸런스 테이블. 숫자만 바꾸면 게임이 바뀐다. 관리자 화면에서 고친 값은 서버 디스크의 덮어쓰기 파일에 따로 저장되고, 이 파일은 기본값이다. live=false 인 값은 서버를 다시 켜야 적용된다.",
+  "groups": [
+    {"id": "time", "name": "시간과 열차", "items": [
+      {"key": "time.day_len", "label": "낮 길이", "unit": "초", "default": 2400.0, "min": 300, "max": 7200, "step": 60, "live": false, "desc": "해 뜬 뒤 해 질 때까지."},
+      {"key": "time.night_len", "label": "밤 길이", "unit": "초", "default": 1200.0, "min": 120, "max": 3600, "step": 60, "live": false, "desc": "호랑이가 나오는 시간."},
+      {"key": "time.fade", "label": "해질녘·새벽 전환", "unit": "초", "default": 150.0, "min": 10, "max": 600, "step": 10, "live": false, "desc": "밝기가 바뀌는 시간."},
+      {"key": "time.dusk_in", "label": "첫 접속 후 해 질 때까지", "unit": "초", "default": 840.0, "min": 60, "max": 2400, "step": 30, "live": false, "desc": "새 세계가 시작될 때 첫 해 질 녘까지 남은 시간."},
+      {"key": "time.train_every", "label": "다음 열차 간격", "unit": "초", "default": 45.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": "새로 오는 사람과 죽은 사람이 다음 열차를 기다리는 시간."},
+      {"key": "time.season_days", "label": "계절 길이", "unit": "일", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": "계절 하나가 이어지는 날수."}
+    ]},
+    {"id": "body", "name": "몸 상태", "items": [
+      {"key": "person.start_hp", "label": "처음 체력", "unit": "", "default": 100.0, "min": 10, "max": 100, "step": 5, "live": true, "desc": "열차에서 깨어날 때."},
+      {"key": "person.start_hunger", "label": "처음 배부름", "unit": "", "default": 70.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "person.start_warmth", "label": "처음 체온", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "person.hunger_drain_secs", "label": "배가 다 꺼지는 시간", "unit": "초", "default": 2400.0, "min": 300, "max": 14400, "step": 60, "live": true, "desc": "배부름 100이 0이 될 때까지. 클수록 덜 배고프다."},
+      {"key": "person.starve_damage", "label": "굶주림 피해", "unit": "/초", "default": 0.2, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "배부름 0일 때 체력이 깎이는 속도."},
+      {"key": "person.freeze_damage", "label": "얼어붙음 피해", "unit": "/초", "default": 0.3, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "체온 0일 때 체력이 깎이는 속도."},
+      {"key": "person.regen", "label": "자연 회복", "unit": "/초", "default": 0.15, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "배부름·체온이 40 넘을 때 체력이 차는 속도."},
+      {"key": "person.fire_warm", "label": "불 곁 체온 회복", "unit": "/초", "default": 1.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "person.night_cold", "label": "밤 체온 손실", "unit": "/초", "default": 0.12, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": "불빛 밖 맨몸 기준."},
+      {"key": "person.night_cold_wreck", "label": "밤 체온 손실 (열차 칸 안)", "unit": "/초", "default": 0.08, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "person.night_cold_torch", "label": "밤 체온 손실 (횃불 들고)", "unit": "/초", "default": 0.06, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "person.cold_mult", "label": "추위 배율 (기본)", "unit": "배", "default": 1.0, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": "직업 재능으로 바뀔 수 있다 (회사원 0.8)."},
+      {"key": "person.day_cold_threshold", "label": "낮에도 식는 추위 배율", "unit": "배", "default": 1.3, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": "날씨·계절 추위가 이보다 크면 낮에도 체온이 내려간다."},
+      {"key": "person.day_cold", "label": "낮 추위 체온 손실", "unit": "/초", "default": 0.05, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "person.day_warm", "label": "낮 체온 회복", "unit": "/초", "default": 0.06, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": "낮에는 75까지 저절로 오른다."},
+      {"key": "person.day_warm_cap", "label": "낮 체온 회복 한도", "unit": "", "default": 75.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "person.water_cold", "label": "물속 체온 손실", "unit": "/초", "default": 0.5, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "강을 헤엄쳐 건널 때."},
+      {"key": "person.inv_limit", "label": "주머니 칸", "unit": "개", "default": 24, "min": 4, "max": 200, "step": 1, "live": true, "desc": "들 수 있는 물건 수."}
+    ]},
+    {"id": "move", "name": "이동", "items": [
+      {"key": "person.walk_speed", "label": "걷기 속도", "unit": "m/초", "default": 3.6, "min": 0.5, "max": 15, "step": 0.1, "live": true, "desc": ""},
+      {"key": "person.run_speed", "label": "달리기 속도", "unit": "m/초", "default": 6.0, "min": 1, "max": 20, "step": 0.1, "live": true, "desc": "직업 재능으로 바뀔 수 있다 (체육교사 6.6)."},
+      {"key": "person.stamina_drain", "label": "달릴 때 기력 소모", "unit": "/초", "default": 10.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "person.stamina_regen", "label": "기력 회복", "unit": "/초", "default": 8.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "move.water_mult", "label": "물속 속도 배율", "unit": "배", "default": 0.45, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "move.raft_mult", "label": "떼배 물속 속도 배율", "unit": "배", "default": 1.1, "min": 0.05, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "move.forest_mult", "label": "숲 속도 배율", "unit": "배", "default": 0.9, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "move.hungry_below", "label": "배고파 느려지는 기준", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "move.hungry_mult", "label": "배고플 때 속도 배율", "unit": "배", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "move.cold_below", "label": "추워 느려지는 기준", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "move.cold_mult", "label": "추울 때 속도 배율", "unit": "배", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "move.hurt_below", "label": "다쳐 느려지는 기준", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "move.hurt_mult", "label": "다쳤을 때 속도 배율", "unit": "배", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "death", "name": "쓰러짐과 구조", "items": [
+      {"key": "person.downed_time", "label": "쓰러진 뒤 숨 멎기까지", "unit": "초", "default": 45.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": "이 안에 누군가 일으켜야 산다."},
+      {"key": "person.revive_time", "label": "일으켜 세우는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": "직업 재능으로 바뀔 수 있다 (간호사 2초)."},
+      {"key": "person.revive_hp", "label": "일어난 뒤 체력", "unit": "", "default": 25.0, "min": 1, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "tools", "name": "현대 물건", "items": [
+      {"key": "tools.phone_battery", "label": "휴대폰 손전등 시간", "unit": "초", "default": 180.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": "새로 오는 사람부터."},
+      {"key": "tools.lighter_uses", "label": "라이터 횟수", "unit": "번", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "tools.whistle_uses", "label": "호루라기 횟수", "unit": "번", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "tools.whistle_range", "label": "호루라기가 쫓는 거리", "unit": "m", "default": 20.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "tools.whistle_flee", "label": "호루라기로 쫓는 시간", "unit": "초", "default": 25.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "tools.torch_time", "label": "횃불 타는 시간", "unit": "초", "default": 240.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "tools.torch_water_out", "label": "물속 횃불 꺼질 확률", "unit": "/초", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "fire", "name": "불", "items": [
+      {"key": "fire.start_fuel", "label": "새 모닥불 자리 땔감", "unit": "초", "default": 120.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "fire.max_fuel", "label": "최대 땔감", "unit": "초", "default": 900.0, "min": 60, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "fire.radius_min", "label": "불빛 최소 반지름", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "호랑이가 못 들어오는 안전 거리."},
+      {"key": "fire.radius_extra", "label": "땔감 많을 때 더 넓어지는 반지름", "unit": "m", "default": 10.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fire.radius_full_fuel", "label": "최대 반지름이 되는 땔감", "unit": "초", "default": 600.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "fire.night_burn", "label": "밤 땔감 소모 배율", "unit": "배", "default": 1.3, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "fire.rain_burn", "label": "비 올 때 소모 배율", "unit": "배", "default": 1.6, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": "지붕(움막) 없는 불."},
+      {"key": "fire.storm_burn", "label": "폭우 때 소모 배율", "unit": "배", "default": 2.5, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "fire.bowdrill_chance", "label": "활비비 성공 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "fire.bowdrill_time", "label": "활비비 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fire.flint_chance", "label": "부싯돌 성공 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "fire.flint_time", "label": "부싯돌 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""}
+    ]},
+    {"id": "tiger", "name": "호랑이", "items": [
+      {"key": "tiger.base_count", "label": "첫날 밤 호랑이 수", "unit": "마리", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": "다음 밤부터 적용."},
+      {"key": "tiger.extra_every", "label": "호랑이가 늘어나는 간격", "unit": "밤", "default": 2, "min": 1, "max": 100, "step": 1, "live": true, "desc": "이 밤 수마다 한 마리씩 는다."},
+      {"key": "tiger.wake_delay", "label": "해 진 뒤 깨어나기까지", "unit": "초", "default": 30.0, "min": 0, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "tiger.wake_stagger", "label": "다음 호랑이가 깨는 간격", "unit": "초", "default": 60.0, "min": 0, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "tiger.hp", "label": "호랑이 체력", "unit": "", "default": 5.0, "min": 0.5, "max": 100, "step": 0.5, "live": true, "desc": "돌창 한 번 2, 돌도끼 1.5, 화살 1.5."},
+      {"key": "tiger.smell_range", "label": "혼자인 사람 냄새 맡는 거리", "unit": "m", "default": 600.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "tiger.pick_rate", "label": "사냥감 고르는 빈도", "unit": "/초", "default": 0.8, "min": 0, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tiger.prowl_speed", "label": "배회 속도", "unit": "m/초", "default": 3.2, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tiger.approach_speed", "label": "다가오는 속도", "unit": "m/초", "default": 4.0, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tiger.stalk_range", "label": "숨소리 경고 거리", "unit": "m", "default": 26.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": "이 거리에서 맴돌기 시작한다."},
+      {"key": "tiger.stalk_min", "label": "맴도는 시간 (최소)", "unit": "초", "default": 4.5, "min": 0, "max": 60, "step": 0.5, "live": true, "desc": "덮치기 전 도망칠 시간."},
+      {"key": "tiger.stalk_max", "label": "맴도는 시간 (최대)", "unit": "초", "default": 7.5, "min": 0, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "tiger.circle_dist", "label": "맴도는 거리", "unit": "m", "default": 18.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "tiger.stalk_speed", "label": "맴도는 속도", "unit": "m/초", "default": 3.4, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tiger.charge_speed", "label": "덮치는 속도", "unit": "m/초", "default": 8.5, "min": 1, "max": 30, "step": 0.1, "live": true, "desc": "사람 달리기 6.0과 비교."},
+      {"key": "tiger.charge_time", "label": "덮치기 지속 시간", "unit": "초", "default": 5.0, "min": 0.5, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "tiger.bite_damage", "label": "물기 피해", "unit": "", "default": 45.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": "체력 100 기준, 45면 세 번에 쓰러진다."},
+      {"key": "tiger.bite_cooldown", "label": "물기 간격", "unit": "초", "default": 2.0, "min": 0.1, "max": 30, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tiger.fed_time", "label": "사람을 쓰러뜨린 뒤 쉬는 시간", "unit": "초", "default": 90.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "tiger.flee_speed", "label": "도망 속도", "unit": "m/초", "default": 7.5, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "tiger.home_speed", "label": "새벽에 굴로 돌아가는 속도", "unit": "m/초", "default": 5.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "tiger.torch_keepaway", "label": "횃불 든 사람에게 못 다가오는 거리", "unit": "m", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "tiger.group_size", "label": "덮치지 못하는 무리 크기", "unit": "명", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": "나 말고 6m 안에 이만큼 있으면 안전."}
+    ]},
+    {"id": "combat", "name": "싸움", "items": [
+      {"key": "combat.spear_tiger", "label": "돌창 → 호랑이 피해", "unit": "", "default": 2.0, "min": 0, "max": 50, "step": 0.25, "live": true, "desc": ""},
+      {"key": "combat.axe_tiger", "label": "돌도끼 → 호랑이 피해", "unit": "", "default": 1.5, "min": 0, "max": 50, "step": 0.25, "live": true, "desc": ""},
+      {"key": "combat.fist_tiger", "label": "맨손 → 호랑이 피해", "unit": "", "default": 0.25, "min": 0, "max": 50, "step": 0.25, "live": true, "desc": ""},
+      {"key": "combat.spear_reach", "label": "돌창 닿는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "combat.reach", "label": "그 밖의 닿는 거리", "unit": "m", "default": 2.2, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "combat.tiger_flee_armed", "label": "무기로 맞으면 호랑이가 도망가는 시간", "unit": "초", "default": 6.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "combat.tiger_flee_fist", "label": "맨손으로 맞으면 도망가는 시간", "unit": "초", "default": 3.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "combat.spear_person", "label": "돌창 → 사람 피해", "unit": "", "default": 22.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "combat.axe_person", "label": "돌도끼 → 사람 피해", "unit": "", "default": 18.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "combat.fist_person", "label": "맨손 → 사람 피해", "unit": "", "default": 6.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "combat.swing_stamina", "label": "사람을 칠 때 기력 소모", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "combat.steal_time", "label": "훔치는 시간", "unit": "초", "default": 2.0, "min": 0.2, "max": 30, "step": 0.2, "live": true, "desc": ""},
+      {"key": "combat.steal_caught", "label": "훔치다 들킬 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "combat.steal_caught_idle", "label": "가만히 있는 사람에게 추가로 들킬 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "hunt", "name": "사냥과 음식", "items": [
+      {"key": "hunt.spear_animal", "label": "돌창 → 동물 피해", "unit": "", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "hunt.axe_animal", "label": "돌도끼 → 동물 피해", "unit": "", "default": 1, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "hunt.fist_animal", "label": "맨손 → 동물 피해", "unit": "", "default": 0.5, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hunt.bow_range", "label": "활 사거리", "unit": "m", "default": 20.0, "min": 2, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hunt.bow_accuracy", "label": "활 기본 명중률", "unit": "", "default": 0.85, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hunt.bow_falloff", "label": "명중률이 0이 되는 거리 계수", "unit": "m", "default": 40.0, "min": 1, "max": 400, "step": 1, "live": true, "desc": "명중률 = 기본 - 거리/이 값."},
+      {"key": "hunt.arrow_animal", "label": "화살 → 동물 피해", "unit": "", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "hunt.arrow_tiger", "label": "화살 → 호랑이 피해", "unit": "", "default": 1.5, "min": 0, "max": 20, "step": 0.25, "live": true, "desc": ""},
+      {"key": "hunt.arrow_tiger_flee", "label": "화살 맞은 호랑이가 도망가는 시간", "unit": "초", "default": 8.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "hunt.respawn_every", "label": "동물이 다시 나타나는 간격", "unit": "초", "default": 30.0, "min": 1, "max": 3600, "step": 5, "live": true, "desc": "모자란 종마다 한 마리씩."}
+    ]},
+    {"id": "craft", "name": "제작과 발명", "items": [
+      {"key": "craft.time_mult", "label": "만드는 시간 배율", "unit": "배", "default": 1.0, "min": 0.1, "max": 5, "step": 0.05, "live": true, "desc": "직업 재능으로 바뀔 수 있다 (공대생 0.7)."},
+      {"key": "invent.base_chance", "label": "시제품 첫 성공 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "invent.per_fail", "label": "실패할 때마다 오르는 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "invent.memory_bonus", "label": "직업 기억이 있을 때 더하는 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "invent.teach_time", "label": "가르치는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "invent.watch_range", "label": "만드는 걸 보고 배우는 거리", "unit": "m", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "weather", "name": "날씨와 계절", "items": [
+      {"key": "weather.cloudy_chance", "label": "맑은 날 흐려질 확률", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "맑음이 끝날 때마다 굴린다."},
+      {"key": "weather.storm_chance", "label": "흐린 뒤 폭우가 될 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "겨울엔 눈만 온다."},
+      {"key": "weather.flood_max", "label": "폭우 때 강이 넘치는 폭", "unit": "m", "default": 11.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "weather.flood_rise", "label": "강물 불어나는 속도", "unit": "m/초", "default": 0.05, "min": 0.001, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "weather.flood_fall", "label": "강물 빠지는 속도", "unit": "m/초", "default": 0.03, "min": 0.001, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "weather.flood_push", "label": "물살에 떠내려가는 속도", "unit": "m/초", "default": 1.6, "min": 0, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "weather.flood_damage", "label": "물살 피해", "unit": "/초", "default": 0.6, "min": 0, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "cold.winter", "label": "겨울 추위 배율", "unit": "배", "default": 1.8, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "cold.summer", "label": "여름 추위 배율", "unit": "배", "default": 0.7, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "cold.wet", "label": "비 맞을 때 추위 배율", "unit": "배", "default": 1.6, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "cold.leather", "label": "가죽옷 추위 배율", "unit": "배", "default": 0.45, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cold.shelter", "label": "움막 안 추위 배율", "unit": "배", "default": 0.35, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "village", "name": "마을", "items": [
+      {"key": "village.radius", "label": "마을 땅 반지름", "unit": "m", "default": 60.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": "이 안에 지은 것은 그 마을 것."},
+      {"key": "village.min_gap", "label": "마을 사이 최소 거리", "unit": "m", "default": 120.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "village.shelter_radius", "label": "움막 지붕 반지름", "unit": "m", "default": 2.6, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "village.store_capacity", "label": "창고 칸", "unit": "개", "default": 60, "min": 1, "max": 1000, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "server", "name": "서버", "items": [
+      {"key": "server.save_every", "label": "자동 저장 간격", "unit": "초", "default": 30.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""}
+    ]}
+  ]
+}

@@ -1,0 +1,290 @@
+"""세계의 뼈대: 시간, 지형 조회, 자원 배치, 사람 만들기, 보기·목격·알림, 명령 배달, 매 틱 순서.
+
+규칙은 systems/ 의 각 모듈이 맡는다. 모듈은 COMMANDS 표로 자기가 받는 명령을 알리고,
+World 가 모든 모듈의 표를 모아 명령을 배달한다. 새 기능은 새 모듈 하나를 만들어 World 에 끼우면 된다.
+"""
+import math
+import random
+
+from . import config as cfg
+from .config import B, WORLD, RESOURCES
+from .entities import Res, Person
+from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
+                      CAMP, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
+
+
+class WorldCore:
+    # 각 시스템 모듈이 자기 명령을 적는 표: {"명령": ("메서드 이름", 살아서 움직일 수 있어야 하는가)}
+    COMMANDS = {}
+
+    def __init__(self, seed=20261126):
+        self.seed = seed
+        self.rng = random.Random(seed)
+        self.terrain = gen_terrain(seed)
+        self.rle = [rle(r) for r in self.terrain]
+        self.t = DAY_LEN - B["time.dusk_in"]
+        self.DAY_LEN_START = self.t
+        self.next_id = 1
+        self.res = {}
+        self.buckets = {}
+        self.fires = {}
+        self.graves = {}
+        self.people = {}
+        self.tigers = {}
+        self.events = []        # 모두에게 보낼 사건
+        self.res_changed = set()
+        self.graves_changed = True
+        self.next_train = self.t + 8.0
+        self.train_count = 0
+        self.night_index = -1
+        self.was_night = False
+        self.used_names = set()
+        self._regrow_acc = 0.0
+        self.flood = 0.0
+        self.on_life_end = None   # 서버가 운영 지표용으로 넣는 함수 (사람, 사인)
+        self._gen_resources()
+        self._init_systems()
+        cfg.listen(self._on_config_changed)
+
+    # 모든 시스템 모듈의 명령 표를 하나로 모은다
+    @classmethod
+    def command_table(cls):
+        if "_cmd_table" not in cls.__dict__:
+            table = {}
+            for klass in reversed(cls.__mro__):
+                table.update(klass.__dict__.get("COMMANDS", {}))
+            cls._cmd_table = table
+        return cls._cmd_table
+
+    def _init_systems(self):
+        """모듈마다 init_<이름> 이 있으면 정해진 순서로 부른다 (World.SYSTEM_INIT)."""
+        for name in self.SYSTEM_INIT:
+            getattr(self, name)()
+
+    def _on_config_changed(self):
+        """관리자가 값을 바꾸면: 자원 최대량을 맞추고, 화면에 새 테이블을 보낸다."""
+        for r in self.res.values():
+            spec = RESOURCES.get(r.kind)
+            if spec and r.max != spec["max"]:
+                r.max = spec["max"]
+                if r.amt > r.max:
+                    r.amt = r.max
+                    self.res_changed.add(r.id)
+                elif r.amt < r.max and r.regrow_at is None:
+                    r.regrow_at = self.t + spec["regrow"]
+
+    def nid(self):
+        self.next_id += 1
+        return self.next_id
+
+    # ── 지형 조회 ──
+    def cell(self, x, y):
+        gx, gy = int(x / CELL), int(y / CELL)
+        if gx < 0 or gy < 0 or gx >= GN or gy >= GN:
+            return CLIFF
+        c = self.terrain[gy][gx]
+        if self.flood > 0 and c != CLIFF and c != WATER and self.flooded(x, y):
+            return WATER
+        return c
+
+    def _gen_resources(self):
+        rng = random.Random(self.seed + 99)
+        dens = {FOREST: (("tree", 0.026), ("bush", 0.007), ("grass", 0.004)),
+                MEADOW: (("grass", 0.016), ("bush", 0.004), ("tree", 0.003), ("stone", 0.002)),
+                ROCK: (("stone", 0.050), ("grass", 0.006)),
+                GRAVEL: (("stone", 0.030), ("flint", 0.010))}
+        for gy in range(0, GN, 2):
+            for gx in range(0, GN, 2):
+                c = self.terrain[gy][gx]
+                for kind, p in dens.get(c, ()):
+                    if kind == "flint" and gy * CELL > 760:
+                        p *= 0.3   # 부싯돌은 상류(북쪽) 자갈밭에 많다
+                    if rng.random() < p * 4:
+                        x = (gx + rng.random() * 2) * CELL
+                        y = (gy + rng.random() * 2) * CELL
+                        if in_wreck(x, y) or dist(x, y, *CAMP) < 10:
+                            continue
+                        self._add_res(kind, x, y)
+        # 도착 지점 근처에 첫 재료를 조금 보장
+        for kind, n, rad in (("grass", 10, 35), ("stone", 6, 35), ("tree", 6, 50), ("bush", 3, 45), ("flint", 1, 25)):
+            for _ in range(n):
+                for _try in range(30):
+                    a = rng.random() * math.tau
+                    r = 12 + rng.random() * rad
+                    x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
+                    want = GRAVEL if kind == "flint" else None
+                    c = self.cell(x, y)
+                    if c in (WATER, CLIFF) or in_wreck(x, y):
+                        continue
+                    if want and c != want:
+                        x, y = river_x(CAMP[1]) + river_w(CAMP[1]) / 2 + 2.5, CAMP[1] + rng.uniform(-30, 30)
+                        y = clamp(y, 30, H - 30)
+                        x = river_x(y) + river_w(y) / 2 + 2.5
+                    self._add_res(kind, x, y)
+                    break
+
+    def _add_res(self, kind, x, y):
+        r = Res(self.nid(), kind, x, y)
+        self.res[r.id] = r
+        self.buckets.setdefault((int(x // 20), int(y // 20)), []).append(r)
+        return r
+
+    def res_near(self, x, y, radius, kind=None, need_amt=True):
+        out = []
+        r = int(radius // 20) + 1
+        bx, by = int(x // 20), int(y // 20)
+        for i in range(bx - r, bx + r + 1):
+            for j in range(by - r, by + r + 1):
+                for res in self.buckets.get((i, j), ()):
+                    if kind and res.kind != kind:
+                        continue
+                    if need_amt and res.amt <= 0:
+                        continue
+                    d = dist(x, y, res.x, res.y)
+                    if d <= radius:
+                        out.append((d, res))
+        out.sort(key=lambda e: e[0])
+        return out
+
+    # ── 시간 ──
+    @property
+    def tod(self):
+        return self.t % CYCLE
+
+    @property
+    def day_no(self):
+        return int(self.t // CYCLE) + 1
+
+    @property
+    def is_night(self):
+        return self.tod >= DAY_LEN
+
+    @property
+    def dark(self):
+        tod = self.tod
+        if tod >= DAY_LEN:
+            if tod > CYCLE - FADE:
+                return (CYCLE - tod) / FADE
+            return 1.0
+        if tod > DAY_LEN - FADE:
+            return (tod - (DAY_LEN - FADE)) / FADE
+        return 0.0
+
+    def until_dusk(self):
+        tod = self.tod
+        return DAY_LEN - tod if tod < DAY_LEN else CYCLE - tod + DAY_LEN
+
+    # ── 사람 ──
+    def new_name(self):
+        for _ in range(200):
+            n = self.rng.choice(WORLD["names_family"]) + self.rng.choice(WORLD["names_given"])
+            if n not in self.used_names:
+                self.used_names.add(n)
+                return n
+        return "이름모를" + str(self.nid())
+
+    def create_person(self, name, job, token=None):
+        from .config import JOBS
+        if job not in JOBS:
+            job = "회사원"
+        name = (name or "").strip()[:8] or self.new_name()
+        p = Person(self.nid(), name, job, self.t, token)
+        extra = self.rng.choice(WORLD["extra_pocket"])
+        p.add(extra)
+        if extra == "휴대폰":
+            p.phone_batt = B["tools.phone_battery"]
+        p.waiting_train = True
+        p.known.add(p.id)
+        self.learn_memories(p)
+        self.people[p.id] = p
+        return p
+
+    def lit_by(self, x, y):
+        """사람 눈에 보일 만큼 밝은가"""
+        if self.dark < 0.6:
+            return True
+        if self.fire_at(x, y, 2):
+            return True
+        for p in self.people.values():
+            if p.active and (p.torch > 0 or p.phone_on) and dist(x, y, p.x, p.y) < 8:
+                return True
+        return False
+
+    def is_safe(self, p):
+        """맹수가 덮치지 못하는 곳인가. 이유를 돌려준다."""
+        if self.fire_at(p.x, p.y):
+            return "fire"
+        if in_wreck(p.x, p.y):
+            return "wreck"
+        if self.in_shelter(p.x, p.y):
+            return "shelter"
+        if p.torch > 0:
+            return "torch"
+        group = sum(1 for o in self.people.values() if o is not p and o.active and dist(o.x, o.y, p.x, p.y) < 6)
+        if group >= B["tiger.group_size"]:
+            return "group"
+        return None
+
+    def label_for(self, viewer, p):
+        if viewer is None or p.id in viewer.known:
+            return p.name
+        return f"낯선 사람 ({p.clothes})"
+
+    def witness(self, actor, text_fn, x, y, exclude=()):
+        """주변에서 본 사람의 기억에 남긴다. text_fn(viewer) -> str"""
+        rng = 25 if self.dark < 0.6 else 12
+        if not self.lit_by(x, y):
+            rng = 4
+        for o in self.people.values():
+            if o is actor or o.id in exclude or not o.active:
+                continue
+            if dist(o.x, o.y, x, y) <= rng:
+                txt = text_fn(o)
+                o.out.append({"k": "memory", "m": txt, "who": actor.id})
+                if o.bot:
+                    o.bot.on_witness(actor, txt)
+
+    def broadcast(self, text, kind="world", x=None, y=None, radius=None, **extra):
+        ev = {"k": kind, "m": text}
+        ev.update(extra)
+        if x is None:
+            self.events.append(ev)
+        else:
+            for o in self.people.values():
+                if o.alive and not o.waiting_train and dist(o.x, o.y, x, y) <= radius:
+                    o.out.append(dict(ev))
+
+    def bots_near(self, x, y, r, exclude=None):
+        return [o for o in self.people.values() if o.bot and o is not exclude and dist(o.x, o.y, x, y) < r]
+
+    # ── 명령 배달 (사람과 AI 주민 공통) ──
+    def command(self, p, msg):
+        entry = self.command_table().get(msg.get("t"))
+        if not entry:
+            return
+        method, need_active = entry
+        if need_active and not p.active:
+            return
+        return getattr(self, method)(p, msg)
+
+    # ── 낮과 밤이 바뀌는 순간 ──
+    def _step_clock(self, dt):
+        night = self.is_night
+        if night and not self.was_night:
+            self.night_index += 1
+            self.broadcast("해가 졌다. 숲 쪽이 조용해졌다.", "dusk", snd="dusk")
+            self.on_dusk()
+        if not night and self.was_night:
+            self.broadcast(f"동이 튼다. {self.day_no}일째 아침.", "dawn", snd="dawn")
+            for p in self.people.values():
+                if p.active:
+                    p.nights += 1
+                    p.out.append({"k": "survived", "m": f"밤을 버텼다! ({p.nights}번째 밤)", "n": p.nights})
+            self.on_dawn()
+        self.was_night = night
+
+    # ── 매 틱: World.SYSTEM_STEPS 순서대로 ──
+    def step(self, dt=TICK):
+        self.t += dt
+        for name in self.SYSTEM_STEPS:
+            getattr(self, name)(dt)

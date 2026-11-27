@@ -1,0 +1,9 @@
+{
+ "_about": "관리자 화면 처음 비밀번호의 해시(원래 비밀번호는 여기 없다). 관리자 화면 설정에서 바꾸면 서버 디스크의 admin_password.json 이 대신 쓰인다. 환경 변수 SEONSA_ADMIN_PASSWORD 로도 정할 수 있다.",
+ "password": {
+  "algo": "pbkdf2_sha256",
+  "rounds": 200000,
+  "salt": "d7e01ea535ecbdbd876d09bd1e3bdd96",
+  "hash": "83613c8f54e4b73691274a3cf294e86c17b96bf92aa36fc947027999f4e61dda"
+ }
+}

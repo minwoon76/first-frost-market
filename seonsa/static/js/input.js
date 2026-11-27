@@ -2,13 +2,13 @@
 // ── 입력 ───────────────────────────────────────
 const keys = new Set();
 function chatOpen() { return !$("chatForm").classList.contains("hidden"); }
-function openChat() { $("chatForm").classList.remove("hidden"); $("chatInput").focus(); }
+function openChat() { setPanel("chat"); }
 $("chatForm").onsubmit = (e) => {
   e.preventDefault(); const v = $("chatInput").value.trim();
   if (v) send({ t: "chat", m: v });
-  $("chatInput").value = ""; $("chatForm").classList.add("hidden"); $("chatInput").blur();
+  $("chatInput").value = ""; setPanel(null);
 };
-$("chatInput").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("chatForm").classList.add("hidden"); e.target.blur(); } e.stopPropagation(); });
+$("chatInput").addEventListener("keydown", (e) => { if (e.key === "Escape") setPanel(null); e.stopPropagation(); });
 window.addEventListener("keydown", (e) => {
   if (e.target.tagName === "INPUT") return;
   if (!S.playing) return;
@@ -26,7 +26,8 @@ window.addEventListener("keydown", (e) => {
   else if (k === "r") send({ t: "shoot" });
   else if (k === "k") toggleDrawer("records");
   else if (k === "l") { if (S.me && S.me.inv["휴대폰"]) send({ t: "use", item: "휴대폰" }); }
-  else if (k === "x" || k === "escape") { cancelAuto(); send({ t: "cancel" }); toggleDrawer("none"); S.selItem = null; renderItemMenu(); }
+  else if (k === "escape") { if (openPanel) setPanel(null); else toggleDrawer("menu"); }
+  else if (k === "x") { cancelAuto(); send({ t: "cancel" }); setPanel(null); }
   else if (k === "g") { const p = nearestPerson(3.2); if (p) send({ t: p[4] & 2 ? "revive" : "greet", id: p[0] }); }
 });
 window.addEventListener("keyup", (e) => keys.delete(e.code));

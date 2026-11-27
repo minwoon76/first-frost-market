@@ -145,7 +145,8 @@ function updateHud(m) {
   let extra = "";
   if (me.torch > 0) extra += bar("횃불", me.torch / 2.4, "#ff9a3c");
   if (me.phoneOn) extra += bar("폰", me.phone / 1.8, "#8fd3ff");
-  $("body").innerHTML = bar("체력", me.hp, "#e8574a", me.hp < 35) + bar("배", me.hunger, "#e7b23e", me.hunger < 20) + bar("체온", me.warmth, me.warmth < 25 ? "#7fb2ff" : "#ff8f5a", me.warmth < 25) +
+  drawMoodBadge(me);
+  $("bodyBars").innerHTML = bar("체력", me.hp, "#e8574a", me.hp < 35) + bar("배", me.hunger, "#e7b23e", me.hunger < 20) + bar("체온", me.warmth, me.warmth < 25 ? "#7fb2ff" : "#ff8f5a", me.warmth < 25) +
     bar("기력", me.stamina, "#b9d97a") + extra + (state.length ? `<div class="state">${state.join("<br>")}</div>` : "");
   // 쓰러짐
   if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>말하기(Enter)로 도움을 청할 수 있다</small>`; }
@@ -245,6 +246,17 @@ function stallPrice(st, it) {
   let v = (prices[it] ?? 1) * market.price_mult;
   if (!stallGoods(st).includes("*")) v *= market.specialty_mult;
   return Math.max(1, Math.floor(v + 0.5));
+}
+// 내 얼굴: 지금 기분이 크게 보이는 작은 얼굴 그림
+const MOOD_TEXT = { calm: "괜찮다", happy: "기분이 좋다", tired: "지쳤다", hungry: "배고프다", cold: "춥다", scared: "무섭다", hurt: "아프다", down: "쓰러졌다", sleep: "자는 중" };
+let moodPaintAt = 0, moodLast = "";
+function drawMoodBadge(me) {
+  const mine = curPeople().find((p) => p[0] === me.id); if (!mine) return;
+  const mood = mine[8] || "calm", now = performance.now();
+  if (mood === moodLast && now - moodPaintAt < 250) return;
+  moodPaintAt = now;
+  if (mood !== moodLast) { moodLast = mood; $("moodText").textContent = MOOD_TEXT[mood] || ""; $("moodText").className = "m-" + mood; }
+  const cv = $("moodCv"); paintPortrait(cv, mine[6], mine[0], Math.PI / 2, mine[4] & ~(4 | 8 | 2), now, mood === "down" || mood === "sleep" ? "hurt" : mood);
 }
 function canCraft(name) {
   const me = S.me; const r = recipes[name]; if (!me || !r) return false;

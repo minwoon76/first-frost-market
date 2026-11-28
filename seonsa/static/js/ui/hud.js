@@ -312,6 +312,21 @@ function craftWhy(name, blocked) {
   const tools = (r.tools || []).filter((t) => !me.inv[t]).map((t) => `도구 ${t}`);
   return "모자람: " + miss.concat(tools).join(", ");
 }
+// 지을 자리가 막혔는가 (서버 check_place 와 같은 규칙: 4m 안에 지은 것이 있으면 못 짓는다. 고쳐 짓기는 예외)
+function placeBlocked(name) {
+  const r = recipes[name];
+  return !!(r && r.place && r.place !== "fire" && r.place !== "fence" && !upgradeTarget(name) && S.pos && S.structs.some((st) => dist(st[2], st[3], S.pos.x, S.pos.y) < 4));
+}
+// 막혔으면 가까운 빈 땅 (4m 안에 아무것도 없는 곳)
+function freeSpotNear() {
+  if (!S.pos) return null;
+  for (let r = 5; r <= 15; r += 2.5) for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * TAU, x = S.pos.x + Math.cos(a) * r, y = S.pos.y + Math.sin(a) * r;
+    const c = S.grid ? S.grid[(y / S.cell | 0) * S.GN + (x / S.cell | 0)] : 1;
+    if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => dist(st[2], st[3], x, y) < 5) && !inWreck(x, y)) return { x, y, kind: "spot" };
+  }
+  return null;
+}
 function renderCraft() {
   const me = S.me; if (!me) return;
   let html = `<h3>${iconImg("__craft", "hic")} 만들기</h3>`;
@@ -322,7 +337,7 @@ function renderCraft() {
     if (r.job && me.job !== r.job) return;
     if (!knowsRecipe(name)) return;
     const up = upgradeTarget(name);
-    const blocked = r.place && r.place !== "fire" && r.place !== "fence" && !up && S.pos && S.structs.some((st) => dist(st[2], st[3], S.pos.x, S.pos.y) < 4);
+    const blocked = placeBlocked(name);
     const ok = canCraft(name) && !blocked;
     const need = Object.entries(recipeNeed(name)).map(([it, n]) => {
       let have = me.inv[it] || 0; if (it === "끈") have += me.inv["넥타이"] || 0;
@@ -505,7 +520,11 @@ function contextActions() {
       if (st[5]["조가비"]) A(`판 돈 챙기기 (조가비 ${st[5]["조가비"]})`, () => send({ t: "stall_collect", id: sid }), null, at, "loot");
       if (S.selItem && inv[S.selItem] && stallSells(st, S.selItem)) { const it = S.selItem; A(`가판에 ${it} 올리기 (하나에 조가비 ${stallPrice(st, it)})`, () => send({ t: "stall_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
       else if (S.selItem && inv[S.selItem]) A(`${S.selItem}은(는) 내 가판에서 못 판다`, null, null, at, "none");
-      else A("가판에 올리기: 가방에서 팔 물건을 고르세요", null, null, at, "none");
+      else { // 고르지 않았으면 팔 수 있는 물건 두 가지를 바로 올리게 한다
+        const can = Object.keys(inv).filter((it) => inv[it] > 0 && stallSells(st, it) && it !== "휴대폰");
+        for (const it of can.slice(0, 2)) A(`가판에 ${it} 올리기 (하나에 조가비 ${stallPrice(st, it)})`, () => send({ t: "stall_put", id: sid, item: it, n: inv[it] }), null, at, "store");
+        if (!can.length) A("가판에 올릴 물건이 없다 (내 직업 물건만 판다)", null, null, at, "none");
+      }
       for (const it of goods.slice(0, 3)) A(`가판에서 ${it} 내리기 (${st[5][it]})`, () => send({ t: "stall_take", id: sid, item: it }), null, at, "store");
     } else {
       for (const it of goods.slice(0, 4)) {
@@ -526,7 +545,7 @@ function contextActions() {
     for (const [it, n] of Object.entries(need)) {
       const left = n - (st[5][it] || 0); if (left <= 0) continue;
       const have = (inv[it] || 0) + (it === "끈" ? inv["넥타이"] || 0 : 0);
-      if (have > 0) { any = true; A(`터에 ${it} 보태기 (${Math.min(have, left)}/${left})`, () => send({ t: "site_give", id: sid, item: it, n: left }), null, at, "store"); }
+      if (have > 0) { any = true; A(`터에 ${it} 보태기 (${Math.min(have, left)}/${left})`, () => { send({ t: "site_give", id: sid, item: it, n: left }); if (st[4] !== S.me.id) GUIDE.helped = true; }, null, at, "store"); }
     }
     if (!any) A(`${st[7]} 터: ${Object.entries(need).filter(([it, n]) => (st[5][it] || 0) < n).map(([it, n]) => `${it} ${n - (st[5][it] || 0)}`).join(", ")} 모자람`, null, null, at, "none");
     if (st[4] === S.me.id) A("터 거두기 (모은 재료는 땅에 남는다)", () => send({ t: "site_cancel", id: sid }), null, at, "none");

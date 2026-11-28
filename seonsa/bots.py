@@ -320,6 +320,7 @@ class Bot:
             return
         if who.id in self.greeted:
             return
+        self.greeted.add(who.id)   # 대답을 기다리는 사이 또 인사해도 한 번만 소개한다
         self.later(1.0, lambda: self._greet_back(who))
         if self.role == "timid" and who.id not in self.thanked:
             self.thanked.add(who.id)

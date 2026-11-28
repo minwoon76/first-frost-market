@@ -11,7 +11,7 @@ const GUIDE_STEPS = [
   { id: "stone", text: "돌 줍기", item: "돌", n: 3, res: "stone", how: "회색 돌을 누르거나 옆에서 E" },
   { id: "pit", text: "모닥불 자리 만들기", craft: "모닥불 자리", how: "만들기(C)에서 모닥불 자리", done: () => !!nearFire(40) },
   { id: "light", text: "불 붙이기", fire: "unlit", how: "불 자리 옆에서 E", done: () => !!nearFire(40, true) },
-  { id: "wood", text: "장작더미에 나뭇가지 쌓기", res: "tree", fire: "lit", how: "가지를 모아 불 옆에서 E", done: () => { const f = nearFire(40, true); return f && pileCount(f) >= 4; } },
+  { id: "wood", text: "밤새 탈 땔감 모으기", res: "tree", fire: "lit", how: "가지를 모아 불 옆에서 E. 불이 약하면 불에, 넉넉하면 장작더미에 쌓인다", done: () => { const f = nearFire(40, true); return f && (pileCount(f) >= 4 || f[3] >= 360); } },
   { id: "torch", text: "횃불 만들기", item: "횃불", n: 1, craft: "횃불", how: "만들기(C)에서 횃불 (가지 1 + 풀 1)", done: (me) => me.torch > 0 },
   // 둘째 장: 사람과 도구와 발명
   { ch: 2, id: "greet", icon: "__chat", text: "누군가와 인사해 이름 알기", how: "사람 옆에서 G 또는 사람을 누르기", done: () => curPeople().some((p) => S.me && p[0] !== S.me.id && !/^낯선 /.test(p[5])) },
@@ -153,7 +153,7 @@ function guideUpdate(m) {
   if (miss.length && !GUIDE.target) { const k = ITEM_RES[miss[0][0]]; if (k) GUIDE.target = nearestRes(k); }
   // 만들 수 있으면 만들기 버튼을 반짝인다
   const blockedHere = !sub && craftName && placeBlocked(craftName);
-  if (blockedHere) GUIDE.target = freeSpotNear();   // 지을 자리가 막혔으면 빈 땅으로 데려간다
+  if (blockedHere) GUIDE.target = freeSpotNear(recipes[craftName] && recipes[craftName].place === "fire");   // 지을 자리가 막혔으면 빈 땅으로 데려간다
   const ready = !blockedHere && craftName && canCraft(craftName);
   setCraftHint(sub || (ready ? craftName : null));
   GUIDE.craft = sub || (ready ? craftName : null);
@@ -161,9 +161,9 @@ function guideUpdate(m) {
   const idx = chSteps.indexOf(cur);
   let prog = "";
   if (cur.item && cur.n > 1) prog = ` <span class="gp">${Math.min(me.inv[cur.item] || 0, cur.n)}/${cur.n}</span>`;
-  if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? pileCount(f) : 0, 4)}/4</span>`; }
+  if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? Math.max(pileCount(f), Math.floor(f[3] / 90)) : 0, 4)}/4</span>`; }
   let how = cur.how;
-  if (blockedHere) how = "여기는 다른 것과 너무 붙어 있다. 조금 떨어진 빈 땅으로 가자";
+  if (blockedHere) how = blockedHere;
   else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");

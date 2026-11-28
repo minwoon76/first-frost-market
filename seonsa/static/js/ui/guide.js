@@ -119,7 +119,8 @@ function groundItem(item, r = 40) {
 }
 function animalTarget(kinds) {
   if (!S.pos) return null; let bd = 200, t = null;
-  for (const a of S.animals) { if (!kinds.includes(a[1])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }
+  const now = performance.now();
+  for (const a of S.animals) { if (!kinds.includes(a[1]) || (S.wary && S.wary[a[0]] > now)) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) * (a[1] === "rabbit" ? 0.7 : 1); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 토끼가 잡기 쉽다
   return t || (S.trail ? { x: S.trail[0], y: S.trail[1], kind: "animal" } : null);
 }
 function bagFull(me) { return Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) >= (me.cap || 30); }

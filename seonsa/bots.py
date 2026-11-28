@@ -341,6 +341,18 @@ class Bot:
         else:
             self.later(0.8, lambda: self.line("thanks", who=self.label(who)))
 
+    def on_ask_teach(self, who, name):
+        """만드는 법을 물어 왔다: 알고 믿을 만하면 알려 주고, 모르면 모른다고."""
+        say = lambda m: self.later(1.0, lambda: self.w.command(self.p, {"t": "chat", "m": m}))
+        if name not in self.p.knows:
+            return say(f"{name}요? 저도 그건 몰라요. 다른 분께 물어봐요.")
+        if self.memory_bad.get(who.id, 0) >= 2 or self.role == "thief":
+            return say("그걸 왜 알려 줘야 하죠?")
+        if self.helped.get(who.id, 0) >= 1 or self.role in ("keeper", "explorer"):
+            self.later(1.5, lambda: (self.w.learn_from(self.p, who, name), self.w.command(self.p, {"t": "chat", "m": f"{name}요? 가지를 이렇게 엮고, 위를 이렇게 덮으면 돼요. 해 보면 알아요."})))
+        else:
+            say(f"{self.label(who)}, 알려 줄게요. 대신 먼저 하나만 거들어 줘요. 먹을 거나 땔감 하나면 돼요.")
+
     def on_ask_join(self, who, v):
         """누가 마을에 들어오고 싶다고 했다: 믿을 만하면 받고, 아니면 먼저 거들어 달라고 한다."""
         bad = self.memory_bad.get(who.id, 0)

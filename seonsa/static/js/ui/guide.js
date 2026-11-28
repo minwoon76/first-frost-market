@@ -197,7 +197,7 @@ function guideUpdate(m) {
   if (cur.item && cur.n > 1) prog = ` <span class="gp">${Math.min(me.inv[cur.item] || 0, cur.n)}/${cur.n}</span>`;
   if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? Math.max(pileCount(f), Math.floor(f[3] / 90)) : 0, 4)}/4</span>`; }
   let how = cur.how;
-  if (GUIDE.learn) how = `${GUIDE.learn} 짓는 법을 아직 모른다. 밤에 불가 이야기를 듣거나, 불 곁에서 잠들어 꿈을 꾸거나, 아는 사람에게 배우자`;
+  if (GUIDE.learn) how = `${GUIDE.learn} 짓는 법을 아직 모른다. 아는 사람 곁에서 "물어보기", 또는 밤에 불가 이야기를 듣자`;
   if (blockedHere) how = blockedHere;
   else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;

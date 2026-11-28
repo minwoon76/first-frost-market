@@ -35,7 +35,7 @@ class SurvivalSystem:
 
     # 행동 진행 (채집·제작·불 붙이기...): 시간이 다 되면 그 시스템의 _finish_<종류> 를 부른다
     FINISH = {"gather": "_finish_gather", "craft": "_finish_craft", "light": "_finish_light",
-              "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach"}
+              "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach", "story": "_finish_story"}
 
     def _busy(self, p):
         return p.action is not None

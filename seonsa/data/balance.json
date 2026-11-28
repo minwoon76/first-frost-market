@@ -85,6 +85,14 @@
       {"key": "site.max_per_person", "label": "한 사람이 잡아 둘 수 있는 터", "unit": "곳", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": "재료가 모자라도 터를 먼저 잡고 누구든 재료를 보탠다."},
       {"key": "site.bot_help_rate", "label": "다른 사람(봇)이 터에 보태는 빈도", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "터 15m 안에 있고 그 재료를 가졌을 때."}
     ]},
+    {"id": "story", "name": "불가 이야기 (밤)", "items": [
+      {"key": "story.time", "label": "이야기하는 시간", "unit": "초", "default": 6.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "story.cooldown", "label": "다시 이야기할 때까지", "unit": "초", "default": 90.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "한 사람 기준."},
+      {"key": "story.range", "label": "들리는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "story.joy", "label": "들은 사람 웃는 시간", "unit": "초", "default": 120.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "story.teach_chance", "label": "이야기로 발명을 떠올릴 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "이야기한 사람이 아는 발명 중 하나."},
+      {"key": "story.bot_rate", "label": "주민이 이야기를 꺼내는 빈도", "unit": "/초", "default": 0.01, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": "밤에 불가에 사람이 있을 때."}
+    ]},
     {"id": "mood", "name": "얼굴 표정", "items": [
       {"key": "mood.hurt_below", "label": "아파 보이는 체력", "unit": "", "default": 40, "min": 0, "max": 100, "step": 1, "live": true, "desc": "체력이 이보다 낮으면 찡그린다."},
       {"key": "mood.cold_below", "label": "떠는 체온", "unit": "", "default": 35, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

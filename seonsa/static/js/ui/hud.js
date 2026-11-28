@@ -307,22 +307,32 @@ function knowsRecipe(name) {
 // 만들 수 있으면 카드가 밝고, 누르면 바로 만든다. 못 만들면 눌렀을 때 무엇이 모자란지 알려 준다.
 function craftWhy(name, blocked) {
   const r = recipes[name], me = S.me;
-  if (blocked) return `가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? `. ${r.upgrade_from} 곁에서 고쳐 짓자` : ""}`;
+  if (blocked) return placeBlocked(name) || "여기엔 못 짓는다";
   const miss = Object.entries(recipeNeed(name)).map(([it, n]) => { let h = me.inv[it] || 0; if (it === "끈") h += me.inv["넥타이"] || 0; return h < n ? `${it} ${n - h}` : null; }).filter(Boolean);
   const tools = (r.tools || []).filter((t) => !me.inv[t]).map((t) => `도구 ${t}`);
   return "모자람: " + miss.concat(tools).join(", ");
 }
 // 지을 자리가 막혔는가 (서버 check_place 와 같은 규칙: 4m 안에 지은 것이 있으면 못 짓는다. 고쳐 짓기는 예외)
-function placeBlocked(name) {
+function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 ""
   const r = recipes[name];
-  return !!(r && r.place && r.place !== "fire" && r.place !== "fence" && !upgradeTarget(name) && S.pos && S.structs.some((st) => dist(st[2], st[3], S.pos.x, S.pos.y) < 4));
+  if (!r || !r.place || !S.pos) return "";
+  if (r.place === "fire") {   // 서버 _start_craft 와 같은 규칙
+    const c = cellAt(S.pos.x, S.pos.y);
+    if (c === TERRAIN.w || c === TERRAIN.g || c === TERRAIN.c) return "강가 자갈밭은 너무 축축하다. 풀밭으로 올라가자";
+    if (inWreck(S.pos.x, S.pos.y)) return "열차 칸 안에서는 불을 못 피운다";
+    if (S.fires.some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < 8)) return "가까이에 이미 모닥불 자리가 있다";
+    return "";
+  }
+  if (r.place === "fence" || upgradeTarget(name)) return "";
+  return S.structs.some((st) => dist(st[2], st[3], S.pos.x, S.pos.y) < 4) ? `가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? `. ${r.upgrade_from} 곁에서 고쳐 짓자` : ""}` : "";
 }
 // 막혔으면 가까운 빈 땅 (4m 안에 아무것도 없는 곳)
-function freeSpotNear() {
+function freeSpotNear(fire) {
   if (!S.pos) return null;
-  for (let r = 5; r <= 15; r += 2.5) for (let k = 0; k < 12; k++) {
+  for (let r = 5; r <= 25; r += 2.5) for (let k = 0; k < 12; k++) {
     const a = (k / 12) * TAU, x = S.pos.x + Math.cos(a) * r, y = S.pos.y + Math.sin(a) * r;
     const c = S.grid ? S.grid[(y / S.cell | 0) * S.GN + (x / S.cell | 0)] : 1;
+    if (fire && (c === TERRAIN.g || S.fires.some((f) => dist(f[1], f[2], x, y) < 8))) continue;
     if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => dist(st[2], st[3], x, y) < 5) && !inWreck(x, y)) return { x, y, kind: "spot" };
   }
   return null;

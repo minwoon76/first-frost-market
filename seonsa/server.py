@@ -31,6 +31,7 @@ from analytics import Analytics  # noqa: E402
 ROOT = Path(__file__).resolve().parent
 mimetypes.add_type("font/woff2", ".woff2")
 mimetypes.add_type("font/woff", ".woff")
+mimetypes.add_type("image/webp", ".webp")
 STATIC = ROOT / "static"
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 SEND_EVERY = 2          # 20틱/초 시뮬레이션, 10회/초 전송
@@ -239,8 +240,8 @@ class Game:
                 if ctype.startswith("text/") or ctype.endswith("javascript"):
                     ctype += "; charset=utf-8"
                 code = "200 OK"
-                if rel.startswith("fonts/"):   # 글꼴은 잘 안 바뀌니 브라우저가 일주일 기억하게
-                    extra["Cache-Control"] = "public, max-age=604800"
+                if rel.startswith("fonts/") or (rel.startswith("art/") and not rel.endswith(".json")):   # 글꼴·그림 파일은 잘 안 바뀌니 브라우저가 일주일 기억하게
+                    extra["Cache-Control"] = "public, max-age=86400"
         extra.setdefault("Cache-Control", "no-store")
         more = "".join(f"{k}: {v}\r\n" for k, v in extra.items())
         writer.write(f"HTTP/1.1 {code}\r\nContent-Type: {ctype}\r\nContent-Length: {len(body)}\r\n"

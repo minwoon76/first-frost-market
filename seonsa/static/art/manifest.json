@@ -1,0 +1,174 @@
+{
+ "_about": "손그림 그림 파일 목록. 설명은 js/art/atlas.js 맨 위. 키는 cachedSprite 키와 같다.",
+ "tree0": {
+  "src": "nature/oak.webp",
+  "w": 5.2,
+  "h": 6.22,
+  "oy": 6.1
+ },
+ "tree1": {
+  "src": "nature/oak.webp",
+  "w": 5.7,
+  "h": 6.82,
+  "oy": 6.68
+ },
+ "tree2": {
+  "src": "nature/oak.webp",
+  "w": 6.2,
+  "h": 7.42,
+  "oy": 7.27
+ },
+ "tree3": {
+  "src": "nature/pine.webp",
+  "w": 4.3,
+  "h": 7.13,
+  "oy": 6.99
+ },
+ "bush0": {
+  "src": "nature/bush.webp",
+  "w": 2.1,
+  "h": 1.97,
+  "oy": 1.91
+ },
+ "bush1": {
+  "src": "nature/bush.webp",
+  "w": 2.3,
+  "h": 2.16,
+  "oy": 2.1
+ },
+ "bush2": {
+  "src": "nature/bush.webp",
+  "w": 2.5,
+  "h": 2.35,
+  "oy": 2.28
+ },
+ "stone0": {
+  "src": "nature/boulder.webp",
+  "w": 1.4,
+  "h": 1.07,
+  "oy": 1.02
+ },
+ "stone1": {
+  "src": "nature/boulder.webp",
+  "w": 1.6,
+  "h": 1.23,
+  "oy": 1.17
+ },
+ "stone2": {
+  "src": "nature/boulder.webp",
+  "w": 1.8,
+  "h": 1.38,
+  "oy": 1.31
+ },
+ "hut": {
+  "src": "nature/tent.webp",
+  "w": 4.4,
+  "h": 5.12,
+  "oy": 5.02
+ },
+ "tent": {
+  "src": "build/grasstent.webp",
+  "w": 4.4,
+  "h": 4.17,
+  "oy": 4.04,
+  "shadow": 0.42
+ },
+ "mudhouse": {
+  "src": "build/mudhouse.webp",
+  "w": 5.0,
+  "h": 6.34,
+  "oy": 6.15,
+  "shadow": 0.42
+ },
+ "woodhouse": {
+  "src": "build/woodhouse.webp",
+  "w": 7.0,
+  "h": 6.82,
+  "oy": 6.48,
+  "shadow": 0.42
+ },
+ "store": {
+  "src": "build/store.webp",
+  "w": 2.8,
+  "h": 3.58,
+  "oy": 3.47
+ },
+ "stall": {
+  "src": "build/stall.webp",
+  "w": 4.2,
+  "h": 4.43,
+  "oy": 4.3
+ },
+ "icon:나뭇가지": {
+  "src": "icons/branch.webp"
+ },
+ "icon:장작": {
+  "src": "icons/firewood.webp"
+ },
+ "icon:마른풀": {
+  "src": "icons/drygrass.webp"
+ },
+ "icon:돌": {
+  "src": "icons/stone.webp"
+ },
+ "icon:부싯돌": {
+  "src": "icons/flint.webp"
+ },
+ "icon:열매": {
+  "src": "icons/berry.webp"
+ },
+ "icon:끈": {
+  "src": "icons/rope.webp"
+ },
+ "icon:돌날": {
+  "src": "icons/blade.webp"
+ },
+ "icon:돌도끼": {
+  "src": "icons/axe.webp"
+ },
+ "icon:돌창": {
+  "src": "icons/spear.webp"
+ },
+ "icon:횃불": {
+  "src": "icons/torch.webp"
+ },
+ "icon:활비비": {
+  "src": "icons/bowdrill.webp"
+ },
+ "icon:생고기": {
+  "src": "icons/rawmeat.webp"
+ },
+ "icon:구운 고기": {
+  "src": "icons/cookedmeat.webp"
+ },
+ "icon:가죽": {
+  "src": "icons/hide.webp"
+ },
+ "icon:진흙": {
+  "src": "icons/clay.webp"
+ },
+ "icon:토기": {
+  "src": "icons/pot.webp"
+ },
+ "icon:등잔": {
+  "src": "icons/lamp.webp"
+ },
+ "icon:수레": {
+  "src": "icons/cart.webp"
+ },
+ "icon:고기 국": {
+  "src": "icons/stew.webp"
+ },
+ "icon:활": {
+  "src": "icons/bow.webp"
+ },
+ "icon:화살": {
+  "src": "icons/arrow.webp"
+ },
+ "icon:가죽옷": {
+  "src": "icons/leather.webp"
+ },
+ "icon:호랑이 가죽": {
+  "src": "icons/tigerpelt.webp"
+ }
+}

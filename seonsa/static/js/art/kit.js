@@ -37,6 +37,11 @@ function cachedSprite(key, wM, hM, oxM, oyM, paint) {
   let s = spriteCache.get(k);
   if (s) return s;
   if (spriteCache.size > 300) spriteCache.clear();
+  const a = typeof ART !== "undefined" && ART.img[key] && ART.list[key];
+  if (a) { // 손그림 그림 파일이 있으면 그 크기로 (js/art/atlas.js)
+    wM = a.w || wM; hM = a.h || hM; oxM = a.ox != null ? a.ox : wM / 2; oyM = a.oy != null ? a.oy : hM;
+    const p0 = paint; paint = (g, u) => artPaint(key, g, u, wM, hM, oxM, oyM) || p0(g, u);
+  }
   const cv2 = document.createElement("canvas");
   cv2.width = Math.ceil(wM * sc * DPR); cv2.height = Math.ceil(hM * sc * DPR);
   const g = cv2.getContext("2d"); g.scale(DPR, DPR); g.translate(oxM * sc, oyM * sc);

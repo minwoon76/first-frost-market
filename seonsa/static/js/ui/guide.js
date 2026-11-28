@@ -189,6 +189,11 @@ function guideUpdate(m) {
     if (home) { GUIDE.target = { x: home[2], y: home[3], kind: "struct" }; return `<div class="gt" title="밤인데 불이 없다. 집 안으로 들어가자">${iconImg("__moon", "gic")}${iconImg(home[1], "gic")}</div>`; }
   }
   const nightSafe = !!(litFire && (!cur || !cur.night));
+  // 추위: 몸이 많이 식으면 불 곁에서 녹이기가 먼저 (겨울엔 낮에도 식는다)
+  if (me.warmth < 30 && (!cur || (cur.ch || 1) > 1) && !["fire", "shelter"].includes(me.safe)) {
+    const wf = nearFire(400, true);
+    if (wf) { setCraftHint(null); GUIDE.target = { x: wf[1], y: wf[2], kind: "fire" }; return `<div class="gt" title="몸이 덜덜 떨린다. 불 곁에서 녹이자${me.inv["가죽옷"] ? "" : " (가죽옷이 있으면 덜 춥다)"}">${iconImg("__fire", "gic")}</div>`; }
+  }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
   const food = me.hunger < 30 && foods.find((it) => it !== "생고기" && me.inv[it]);
   const bush = me.hunger < 30 && !food && nearestRes("bush", 1, 160);

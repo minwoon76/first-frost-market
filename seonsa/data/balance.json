@@ -181,7 +181,10 @@
       {"key": "cold.summer", "label": "여름 추위 배율", "unit": "배", "default": 0.7, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
       {"key": "cold.wet", "label": "비 맞을 때 추위 배율", "unit": "배", "default": 1.6, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
       {"key": "cold.leather", "label": "가죽옷 추위 배율", "unit": "배", "default": 0.45, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""},
-      {"key": "cold.shelter", "label": "움막 안 추위 배율", "unit": "배", "default": 0.35, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""}
+      {"key": "cold.shelter", "label": "움막 안 추위 배율", "unit": "배", "default": 0.35, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "season.winter_bush_regrow", "label": "겨울에 열매가 다시 열리는 데 드는 배수", "unit": "배", "default": 8, "min": 1, "max": 100, "step": 1, "live": true, "desc": "클수록 겨울에 먹을 게 귀하다 (창고에 쌓아 둔 먹을거리가 중요해진다)"},
+      {"key": "season.autumn_bush_regrow", "label": "가을에 열매가 다시 열리는 데 드는 배수", "unit": "배", "default": 0.6, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": "1보다 작으면 가을이 풍성하다"},
+      {"key": "season.winter_animal_respawn", "label": "겨울에 짐승이 다시 나타나는 간격 배수", "unit": "배", "default": 3, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""}
     ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
@@ -198,7 +201,9 @@
       {"key": "village.min_gap", "label": "마을 사이 최소 거리", "unit": "m", "default": 120.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": ""},
       {"key": "village.fence_radius", "label": "가시 울타리 안쪽 반지름", "unit": "m", "default": 5.5, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "이 안으로는 호랑이가 들어오지 못한다."},
       {"key": "village.shelter_radius", "label": "움막 지붕 반지름", "unit": "m", "default": 2.6, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
-      {"key": "village.store_capacity", "label": "창고 칸", "unit": "개", "default": 60, "min": 1, "max": 1000, "step": 5, "live": true, "desc": ""}
+      {"key": "village.store_capacity", "label": "창고 칸", "unit": "개", "default": 60, "min": 1, "max": 1000, "step": 5, "live": true, "desc": ""},
+      {"key": "bot.warm_seek", "label": "주민이 불을 찾아가는 체온", "unit": "", "default": 35, "min": 0, "max": 100, "step": 5, "live": true, "desc": "체온이 이보다 낮으면 불 곁으로 가서 녹인다"},
+      {"key": "bot.warm_enough", "label": "주민이 다 녹았다고 보는 체온", "unit": "", "default": 85, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
     ]},
     {"id": "server", "name": "서버", "items": [
       {"key": "server.save_every", "label": "자동 저장 간격", "unit": "초", "default": 30.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""}

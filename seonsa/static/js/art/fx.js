@@ -15,7 +15,7 @@ function drawWeather(dt) {
   if (S.wx.season === "겨울") { ctx.fillStyle = "rgba(220,230,255,0.10)"; ctx.fillRect(0, 0, W, H); }
   else if (S.wx.season === "가을") { ctx.fillStyle = "rgba(255,140,40,0.05)"; ctx.fillRect(0, 0, W, H); }
   if (w === "cloudy" || w === "rain" || w === "storm") { ctx.fillStyle = `rgba(20,25,35,${w === "storm" ? 0.3 : w === "rain" ? 0.2 : 0.1})`; ctx.fillRect(0, 0, W, H); }
-  const want = w === "storm" ? 420 : w === "rain" ? 220 : 0;
+  const want = w === "storm" ? 420 : w === "rain" ? 220 : snow ? 70 : 0;   // 겨울엔 맑은 날에도 눈발이 조금 날린다
   while (S.rain.length < want) S.rain.push({ x: Math.random() * W, y: Math.random() * H, v: 0.7 + Math.random() * 0.6 });
   if (S.rain.length > want) S.rain.length = want;
   if (!want) return;

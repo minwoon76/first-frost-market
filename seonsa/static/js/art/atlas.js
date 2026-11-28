@@ -21,6 +21,7 @@ function artLoad() {
       im.decoding = "async";
       im.onload = () => {
         ART.img[key] = im; spriteCache.clear();
+        if (key.startsWith("decor:") && typeof chunkCache !== "undefined") chunkCache.clear();
         if (key.startsWith("icon:") && typeof iconCache !== "undefined") { iconCache.clear(); iconCanvasCache.clear(); if (typeof lastHud !== "undefined") lastHud = ""; }
       };
       im.src = ART.base + a.src;
@@ -46,11 +47,29 @@ function artDraw(key, x, y, sc, alpha = 1, flip = false) {
   if (!im) return false;
   const a = ART.list[key], w = a.w, h = a.h, ox = a.ox != null ? a.ox : w / 2, oy = a.oy != null ? a.oy : h;
   if (alpha < 1) ctx.globalAlpha = alpha;
+  if (a.shadow !== 0) groundShadow(ctx, x, y, sc * w * (a.shadow || 0.4), sc * w * (a.shadow || 0.4) * 0.3);
   if (flip) { ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(im, -ox * sc, -oy * sc, w * sc, h * sc); ctx.restore(); }
   else ctx.drawImage(im, x - ox * sc, y - oy * sc, w * sc, h * sc);
   if (alpha < 1) ctx.globalAlpha = 1;
   return true;
 }
 function artHas(key) { return !!ART.img[key]; }
+
+// 땅 조각(terrain.js getChunk)에 납작하게 찍는 작은 꾸밈 (꽃, 버섯, 고사리, 그루터기). 사람보다 낮아 앞뒤 순서가 필요 없다
+const DECOR = { 4: ["decor:flowers", "decor:flowers", "decor:fern"], 2: ["decor:mushrooms", "decor:fern", "decor:fern", "decor:stump"] };
+function artDecor(g, x0, y0, cx, cy, sc, CH) {
+  if (!ART.img["decor:fern"]) return;
+  for (let i = 0; i < CH * CH / 90; i++) {
+    const wx = x0 + 1.5 + hash(i * 11 + 5, cx * 431 + cy * 17) * (CH - 3), wy = y0 + 1.5 + hash(i * 13 + 3, cy * 433 + cx * 19) * (CH - 3);
+    const list = DECOR[cellAt(wx, wy)];
+    if (!list) continue;
+    const key = list[Math.floor(hash(i, cx * 7 + cy * 11 + 9) * list.length)], im = ART.img[key], a = ART.list[key];
+    if (!im) continue;
+    const k = 0.8 + hash(i, 41) * 0.4, w = a.w * k, h = a.h * k, oy = (a.oy != null ? a.oy : a.h) * k;
+    const sx = (wx - x0) * sc, sy = (wy - y0) * sc;
+    groundShadow(g, sx, sy, sc * w * 0.35, sc * w * 0.1);
+    g.drawImage(im, sx - w * sc / 2, sy - oy * sc, w * sc, h * sc);
+  }
+}
 
 artLoad();

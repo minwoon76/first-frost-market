@@ -139,6 +139,7 @@ function drawRes(r, x, y, sc, now) {
     blit(s, x, y, empty ? 0.5 : 1);
     if (r.amt > 1) { blit(s, x + u * 0.5, y + u * 0.15, 0.95); }
   } else if (r.kind === "flint") {
+    if (artDraw("res:flint", x, y, u, empty ? 0.45 : 1)) { if (!empty && Math.sin(now / 350 + r.id) > 0.8) sparkle(g, u * 0.8, x / (u * 0.8) + 0.12, y / (u * 0.8) - 0.7); return; }
     groundShadow(g, x, y, u * 0.4, u * 0.13);
     inked(g, empty ? "#6d7685" : THEME.flint, lw, (c) => { c.moveTo(x - u * 0.32, y); c.lineTo(x - u * 0.18, y - u * 0.55); c.lineTo(x + u * 0.05, y - u * 0.7); c.lineTo(x + u * 0.3, y - u * 0.3); c.lineTo(x + u * 0.28, y); c.closePath(); });
     g.fillStyle = "rgba(170,200,235,0.6)"; g.beginPath(); g.moveTo(x - u * 0.14, y - u * 0.5); g.lineTo(x + u * 0.04, y - u * 0.62); g.lineTo(x + u * 0.02, y - u * 0.3); g.fill();
@@ -148,6 +149,7 @@ function drawRes(r, x, y, sc, now) {
       g.beginPath(); g.moveTo(sx - k, sy); g.lineTo(sx, sy + k * 0.2); g.lineTo(sx + k, sy); g.lineTo(sx, sy - k * 0.2); g.fill();
     }
   } else if (r.kind === "shell") { // 조개껍데기: 부채꼴에 골 무늬
+    if (!empty && artDraw("res:shell", x, y, u * (r.amt > 1 ? 1 : 0.8))) return;
     for (const [dx, dy, s, rot] of empty ? [] : [[-0.18, 0, 1, -0.4], [0.2, 0.06, 0.8, 0.5]].slice(0, Math.max(1, r.amt))) {
       const sx = x + dx * u, sy = y + dy * u, k = u * 0.3 * s;
       groundShadow(g, sx, sy + k * 0.1, k * 0.9, k * 0.3);
@@ -160,6 +162,7 @@ function drawRes(r, x, y, sc, now) {
     }
     if (empty) { g.fillStyle = "rgba(240,220,196,0.5)"; g.beginPath(); g.ellipse(x, y, u * 0.12, u * 0.06, 0, 0, TAU); g.fill(); }
   } else if (r.kind === "clay") {
+    if (artDraw("res:clay", x, y, u, empty ? 0.45 : 1)) return;
     groundShadow(g, x, y, u * 0.65, u * 0.18);
     inked(g, empty ? "#7a6450" : THEME.clay, lw, (c) => { c.moveTo(x - u * 0.62, y); c.quadraticCurveTo(x - u * 0.4, y - u * 0.45, x, y - u * 0.42); c.quadraticCurveTo(x + u * 0.5, y - u * 0.4, x + u * 0.62, y); c.quadraticCurveTo(x, y + u * 0.1, x - u * 0.62, y); });
     if (!empty) { g.fillStyle = "rgba(255,230,200,0.5)"; g.beginPath(); g.ellipse(x - u * 0.15, y - u * 0.3, u * 0.16, u * 0.05, -0.2, 0, TAU); g.fill(); }
@@ -219,11 +222,13 @@ function drawGrave(gr, x, y, sc) {
     g.strokeStyle = "#6a4a24"; g.lineWidth = lw; g.beginPath(); g.moveTo(x - u * 0.15, y - u * 0.55); g.lineTo(x + u * 0.15, y - u * 0.55); g.stroke();
     return;
   }
+  if (!artDraw("grave", x, y, u)) {
   inked(g, "#7a6046", lw, (c) => c.ellipse(x, y, u * 1.0, u * 0.42, 0, Math.PI, TAU));
   g.fillStyle = "#7a6046"; g.beginPath(); g.ellipse(x, y, u * 1.0, u * 0.2, 0, 0, Math.PI); g.fill();
   inked(g, "#b8b1a4", lw, (c) => { c.moveTo(x - u * 0.32, y - u * 0.2); c.lineTo(x - u * 0.32, y - u * 1.05); c.quadraticCurveTo(x, y - u * 1.35, x + u * 0.32, y - u * 1.05); c.lineTo(x + u * 0.32, y - u * 0.2); c.closePath(); });
   g.strokeStyle = "rgba(60,50,40,0.6)"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(x, y - u * 1.0); g.lineTo(x, y - u * 0.5); g.moveTo(x - u * 0.15, y - u * 0.82); g.lineTo(x + u * 0.15, y - u * 0.82); g.stroke();
   g.fillStyle = "#ffd25a"; g.beginPath(); g.arc(x + u * 0.55, y - u * 0.12, u * 0.08, 0, TAU); g.fill();
+  }
   const notes = gr[8] || [];
   if (notes.length) { // 새김 말뚝: 죽은 이가 알던 발명이 그림으로 새겨져 있다
     const px = x - u * 0.85, top = y - u * 1.25;

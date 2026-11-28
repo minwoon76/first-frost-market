@@ -101,6 +101,9 @@ function getChunk(cx, cy) {
     }
   }
 
+  // 2.5) 손그림 꾸밈 (js/art/atlas.js, 그림 파일이 있을 때만)
+  if (typeof artDecor === "function") artDecor(g, x0, y0, cx, cy, sc, CHUNK);
+
   // 3) 강: 젖은 모래 → 얕은 물 → 깊은 물 → 물가 거품선
   if (x0 < 760 && x0 + CHUNK > 440 && y0 < S.GN * S.cell - 20 && y0 + CHUNK > 20) {
     const ys = []; for (let y = y0 - 2; y <= y0 + CHUNK + 2; y += 0.5) ys.push(y);

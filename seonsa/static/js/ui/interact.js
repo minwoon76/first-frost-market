@@ -81,6 +81,8 @@ function pickAt(sx, sy) {
   return best;
 }
 function startAuto(t) {
+  // 이미 그 자리에서 하고 있는 일을 다시 눌러도 처음부터 다시 하지 않는다
+  if (S.me && S.me.act && S.pos && dist(t.x, t.y, S.pos.x, S.pos.y) <= INTERACT.reach) return;
   S.auto = Object.assign({ since: performance.now() }, t);
   Snd.play && Snd.play("pick", 0.3);
 }

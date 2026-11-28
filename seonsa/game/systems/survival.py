@@ -41,6 +41,9 @@ class SurvivalSystem:
         return p.action is not None
 
     def _set_action(self, p, kind, dur, data):
+        a = p.action
+        if a and a["kind"] == kind and all(a.get(k) == v for k, v in data.items()) and self.t < a["end"]:
+            return   # 같은 일을 또 눌렀다: 하던 것을 처음부터 다시 하지 않는다
         p.action = {"kind": kind, "end": self.t + dur, "dur": dur, "x": p.x, "y": p.y, **data}
         p.mx = p.my = 0.0
 

@@ -24,7 +24,9 @@ const GUIDE_STEPS = [
   { ch: 3, id: "home", icon: "풀 천막", text: "내 집 짓기 (풀 천막)", craft: "풀 천막", how: "만들기에서 풀 천막. 재료가 모자라면 터부터 잡아도 된다", done: () => myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home) },
   { ch: 3, id: "help", icon: "__give", text: "이웃의 터에 재료 보태기", how: "남이 잡은 터 곁에서 E", done: () => GUIDE.helped || !S.structs.some((st) => st[1] === "터" && S.me && st[4] !== S.me.id), site: true },
   { ch: 3, id: "stall", icon: "가판", text: "가판 세우기", craft: "가판", how: "만들기에서 가판. 내 직업에 맞는 물건을 팔 수 있다", done: () => myStructs().some((st) => st[1] === "가판") },
-  { ch: 3, id: "earn", icon: "조가비", text: "조가비 벌기", item: "조가비", n: 5, how: "가판에 물건을 올려 두면 지나가는 사람이 사 간다. 판 돈은 가판에서 챙긴다", stallTarget: true },
+  { ch: 3, id: "earn", icon: "조가비", text: "조가비 벌기", item: "조가비", n: 5, how: "가판에 물건을 올려 두면 지나가는 사람이 사 간다. 기다리는 동안 강가에서 조가비를 주워도 된다", stallTarget: true },
+  { ch: 3, id: "hunt", icon: "가죽", text: "짐승 사냥해 가죽 얻기", item: "가죽", n: 1, how: "돌창을 들고 짐승을 누르면 살금살금 다가가 찌른다. 뛰어가면 달아난다 (PC: Ctrl 누른 채 걷기, 휴대폰: 조이스틱 살짝)", animal: ["deer", "rabbit"] },
+  { ch: 3, id: "flag", icon: "마을 깃발", text: "마을 세우기 (또는 들어가기)", craft: "마을 깃발", how: "만들기에서 마을 깃발. 이미 마을이 있으면 세운 사람에게 받아 달라고 하자", done: (me) => !!me.village || (S.villages || []).some((v) => S.pos && dist(v[2], v[3], S.pos.x, S.pos.y) < 120) },
   { ch: 3, id: "upgrade", icon: "움막", text: "집 고쳐 짓기", how: "집 곁에서 만들기. 한 단계 위 집 카드가 ▲로 보인다", done: () => myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && recipes[st[1]].home.tier >= 2) },
 ];
 const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터" };
@@ -124,11 +126,16 @@ function guideUpdate(m) {
   if (cur.id === "greet" && S.pos) { // 가장 가까운 낯선 사람을 가리킨다
     let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0] }; } }
   }
+  if (cur.animal && S.pos) { // 가장 가까운 짐승
+    let bd = 200; for (const a of S.animals) { if (!cur.animal.includes(a[1])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: a[2], y: a[3], kind: "animal" }; } }
+    if (bd >= 200 && !GUIDE.craft && S.trail) GUIDE.target = { x: S.trail[0], y: S.trail[1], kind: "animal" }; // 안 보이면 자취를 따라간다
+  }
   if (cur.site && S.pos) { // 가장 가까운 남의 터
     let bd = 150; for (const st of S.structs) { if (st[1] !== "터" || st[4] === me.id) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; } }
   }
-  if (cur.stallTarget) { const st = myStructs().find((x) => x[1] === "가판"); if (st && (st[5]["조가비"] || !Object.keys(st[5]).some((k) => k !== "조가비"))) GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; }
+  if (cur.stallTarget) { const st = myStructs().find((x) => x[1] === "가판"); if (st && (st[5]["조가비"] || !Object.keys(st[5]).some((k) => k !== "조가비"))) GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; else GUIDE.target = nearestRes("shell"); } // 팔리길 기다리는 동안 강가 조가비도 줍자
   let craftName = cur.id === "invent" ? inventPick(me) : cur.craft;
+  if (cur.id === "hunt" && !me.inv["돌창"] && !(me.inv["활"] && me.inv["화살"])) { craftName = "돌창"; GUIDE.target = null; } // 맨손으론 못 잡는다
   if (cur.id === "upgrade") { // 내 집의 다음 단계
     const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
     const next = home && Object.keys(recipes).find((n) => recipes[n].upgrade_from === home[1] && knowsRecipe(n));
@@ -218,6 +225,6 @@ function drawGuideArrow(toX, toY, sc, now) {
   ctx.fillStyle = "#ffd36a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 3; ctx.lineJoin = "round";
   ctx.beginPath(); ctx.moveTo(16 + bob, 0); ctx.lineTo(-8 + bob, -12); ctx.lineTo(-3 + bob, 0); ctx.lineTo(-8 + bob, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  const ic = iconCanvas(t.kind === "fire" ? "__fire" : t.kind === "person" ? "__wave" : RES_ITEM[t.kind] || "__hand", 64);
+  const ic = iconCanvas(t.kind === "fire" ? "__fire" : t.kind === "person" ? "__wave" : t.kind === "animal" ? "가죽" : RES_ITEM[t.kind] || "__hand", 64);
   if (ic) ctx.drawImage(ic, ax - Math.cos(a) * 36 - 15, ay - Math.sin(a) * 32 - 15, 30, 30);
 }

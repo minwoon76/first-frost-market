@@ -62,6 +62,8 @@ class AnimalSystem:
                 d = dist(p.x, p.y, a.x, a.y)
                 running = p.run and abs(p.mx) + abs(p.my) > 0
                 r = spec["notice_run"] if running else spec["notice_walk"]
+                if not running and math.hypot(p.mx, p.my) <= B["hunt.sneak_input"]:
+                    r *= B["hunt.sneak_mul"]   # 살금살금(조이스틱 살짝·C 키)이나 가만히 있으면 잘 못 알아챈다
                 if d < r:
                     threat = p
                     break

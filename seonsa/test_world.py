@@ -522,6 +522,20 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "use", "item": "구운 고기"})
         self.assertGreater(p.hunger, 55)
 
+    def test_sneaking_gets_close_to_deer_but_walking_scares_it(self):
+        w = fresh_world()
+        p = arrive(w)
+        a = next(a for a in w.animals.values() if a.kind == "deer")
+        a.rest_until = w.t + 100
+        p.x, p.y = a.x - 4.0, a.y
+        p.mx, p.my = 1.0, 0.0   # 그냥 걷기: 6m 안이면 알아챈다
+        w._step_animals(0.05)
+        self.assertGreater(a.flee_until, w.t)
+        a.flee_until = 0
+        p.mx = 0.4               # 살금살금
+        w._step_animals(0.05)
+        self.assertLessEqual(a.flee_until, w.t)
+
     def test_shelter_village_storage_lock_and_kick(self):
         w = fresh_world()
         chief = arrive(w, "촌장", "간호사")

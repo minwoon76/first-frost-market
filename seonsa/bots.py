@@ -340,6 +340,16 @@ class Bot:
         else:
             self.later(0.8, lambda: self.line("thanks", who=self.label(who)))
 
+    def on_ask_join(self, who, v):
+        """누가 마을에 들어오고 싶다고 했다: 믿을 만하면 받고, 아니면 먼저 거들어 달라고 한다."""
+        bad = self.memory_bad.get(who.id, 0)
+        if bad >= 2 or self.role == "thief":
+            self.later(1.0, lambda: self.w.command(self.p, {"t": "chat", "m": "음... 당신은 좀 더 지켜볼게요."}))
+        elif self.helped.get(who.id, 0) >= 1 or self.role == "explorer":
+            self.later(1.0, lambda: (self.cmd(t="invite", id=who.id), self.line("invite", who=self.label(who))))
+        else:
+            self.later(1.0, lambda: self.w.command(self.p, {"t": "chat", "m": f"{self.label(who)}, 좋아요. 대신 먼저 우리 일 하나만 거들어 줘요. 장작이든 먹을 거든 하나 나눠 주면 같이 살아요."}))
+
     def on_helped_fire(self, who, big=False):
         self.helped[who.id] = self.helped.get(who.id, 0) + 1
         if self.role == "keeper" and not who.bot and (big or self.rng.random() < 0.5):

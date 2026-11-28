@@ -10,9 +10,11 @@ import random
 
 from game.terrain import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist, in_wreck, clamp, river_x)
 from game.config import B
+from game.systems.village import struct_role
 
 LINES = {
     "keeper": {
+        "my_site": ["여기에 천막 하나 치려고요. 풀이나 가지 남으면 좀 놔 주세요!"],
         "story_reply": ["하하, 그땐 그랬죠.", "그 얘기 들으니 집 생각 나네요...", "또 해 줘요, 또!"],
         "help_site": ["집 짓는구나! 이것도 보태요.", "혼자 짓기 힘들죠. 거들게요."],
         "arrive": ["여기가... 어디죠? 다들 괜찮으세요?", "정신 차려요! 해 지기 전에 불부터 피워야 해요."],
@@ -56,6 +58,7 @@ LINES = {
         "hit": ["아야! 왜 이래요, 말로 해요!", "알았어요, 알았어! 그만!"],
     },
     "explorer": {
+        "my_site": ["저도 집 하나 지어 볼래요! 재료 남으면 여기 던져 주세요."],
         "story_reply": ["와, 그거 진짜 있었던 거죠?", "내일은 제가 하나 해 줄게요!"],
         "help_site": ["오, 터 잡았네요? 저 가진 거 좀 놓고 갈게요.", "같이 지으면 금방이에요!"],
         "arrive": ["와... 진짜 선사시대야? 미쳤다.", "저 산 너머엔 뭐가 있을까요?"],
@@ -73,6 +76,7 @@ LINES = {
         "hit": ["한 판 붙자는 거예요?", "어이, 선 넘지 마요."],
     },
     "timid": {
+        "my_site": ["저... 불 가까이에 작은 천막 하나만... 도와주실 수 있어요?"],
         "story_reply": ["...무서운 얘기 아니죠? 아, 재밌다.", "저, 저 그거 알아요!"],
         "help_site": ["저, 저도 보태도 돼요...? 같이 살면 안 무서울 것 같아서요."],
         "arrive": ["흐윽... 집에 가고 싶어요.", "여기 무서워요... 아무도 가지 마요..."],
@@ -451,6 +455,8 @@ class Bot:
             return
         if self.site_help_maybe():
             return
+        if self.home_site_maybe():
+            return
         if (not self.busy() and w.story_ready(p) and self.rng.random() < B["story.bot_rate"] * 0.25
                 and any(not o.bot for o in w.story_listeners(p))):
             self.cmd(t="story")
@@ -460,6 +466,34 @@ class Bot:
     def on_story(self, who):
         self.helped[who.id] = self.helped.get(who.id, 0) + 1
         self.later(1.0 + self.rng.random() * 2, lambda: self.chat_maybe("story_reply", 30))
+
+    # ── 내 집 터 잡기: 둘째 날부터 낮에, 집도 터도 없으면 불 자리 곁에 풀 천막 터를 잡는다 ──
+    def home_site_maybe(self):
+        w, p = self.w, self.p
+        spot = getattr(self, "home_spot", None)
+        if spot:
+            if w.dark > 0.4:
+                self.home_spot = None
+                return False
+            if not self.go(*spot, near=0.8):
+                return True
+            self.home_spot = None
+            self.cmd(t="site_start", r="풀 천막")
+            self.later(1.0, lambda: self.chat_maybe("my_site", 30))
+            return True
+        if (self.role == "thief" or w.dark > 0.4 or w.day_no < 2
+                or self.rng.random() > B["site.bot_home_rate"] * 0.25):
+            return False
+        if any(s.owner == p.id and (s.kind == "터" or struct_role(s.kind) == "shelter") for s in w.structs.values()):
+            return False
+        for _ in range(8):
+            a = self.rng.random() * math.tau
+            r = 9 + self.rng.random() * 8
+            x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
+            if w.cell(x, y) not in (WATER, CLIFF) and not in_wreck(x, y) and all(dist(s.x, s.y, x, y) > 6 for s in w.structs.values()):
+                self.home_spot = (x, y)
+                return False
+        return False
 
     # ── 터 돕기: 가까운 남의 터에 가진 재료를 보탠다 (도둑은 안 돕는다) ──
     def site_help_maybe(self):
@@ -479,13 +513,19 @@ class Bot:
                     self.cmd(t="site_give", id=s.id, item=it, n=give)
                     break
             return True
-        if self.role == "thief" or w.dark > 0.5 or self.rng.random() > B["site.bot_help_rate"] * 0.25:
+        if w.dark > 0.5 or self.rng.random() > B["site.bot_help_rate"] * 0.25:
             return False
+        # 내 터에 끈이 모자라면 마른풀로 꼰다
+        mine = next((s for s in w.structs.values() if s.kind == "터" and s.owner == p.id), None)
+        if mine and "끈" in w.site_need(mine) and not p.has("끈") and p.inv.get("마른풀", 0) >= 3 and not self.busy():
+            self.cmd(t="craft", r="끈")
+            return True
         for s in w.structs.values():
-            if s.kind == "터" and s.owner != p.id and dist(s.x, s.y, p.x, p.y) < 15:
+            if s.kind == "터" and dist(s.x, s.y, p.x, p.y) < 15 and (self.role != "thief" or s.owner == p.id):
                 if any(p.inv.get(it, 0) > 0 for it in w.site_need(s)):
                     self.helping = s.id
-                    self.later(0.5, lambda: self.chat_maybe("help_site", 45))
+                    if s.owner != p.id:
+                        self.later(0.5, lambda: self.chat_maybe("help_site", 45))
                     return False
         return False
 

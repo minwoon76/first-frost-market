@@ -83,6 +83,7 @@
     ]},
     {"id": "site", "name": "터 (함께 짓기)", "items": [
       {"key": "site.max_per_person", "label": "한 사람이 잡아 둘 수 있는 터", "unit": "곳", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": "재료가 모자라도 터를 먼저 잡고 누구든 재료를 보탠다."},
+      {"key": "site.bot_home_rate", "label": "주민이 집 터를 잡는 빈도", "unit": "/초", "default": 0.004, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": "둘째 날부터 낮에, 집도 터도 없는 주민이 불 곁에 풀 천막 터를 잡는다."},
       {"key": "site.bot_help_rate", "label": "다른 사람(봇)이 터에 보태는 빈도", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "터 15m 안에 있고 그 재료를 가졌을 때."}
     ]},
     {"id": "story", "name": "불가 이야기 (밤)", "items": [

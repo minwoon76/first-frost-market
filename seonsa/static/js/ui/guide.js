@@ -122,7 +122,7 @@ function guideUpdate(m) {
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   else if (cur.res && !(cur.fire === "lit" && (me.inv["나뭇가지"] || 0) >= 4)) GUIDE.target = nearestRes(cur.res);
   else if (cur.fire === "lit") { const f = nearFire(60, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
-  if (cur.id === "dream" && nightish && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
+  if (cur.id === "dream" && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   if (cur.id === "greet" && S.pos) { // 가장 가까운 낯선 사람을 가리킨다
     let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0] }; } }
   }

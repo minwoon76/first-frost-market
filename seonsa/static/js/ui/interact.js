@@ -98,6 +98,7 @@ function autoSteer() {
     if (da < 0.8) { S.auto = null; return null; }
     return { x: (a.x - S.pos.x) / da, y: (a.y - S.pos.y) / da };
   }
+  if (a.kind === "person" && a.pid != null) { const q = curPeople().find((q) => q[0] === a.pid); if (q) { a.x = q[1]; a.y = q[2]; } }   // 사람도 움직인다
   const d = dist(a.x, a.y, S.pos.x, S.pos.y);
   if (d <= INTERACT.reach) {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다

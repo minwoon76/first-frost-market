@@ -619,6 +619,37 @@ class FirstVillage(unittest.TestCase):
         p.inv["가죽옷"] = 1
         self.assertLess(w.weather_cold(p), 1.0)
 
+    def test_ask_to_join_village_bot_wants_help_first(self):
+        w = fresh_world()
+        bots = spawn_bots(w)
+        b = next(b for b in bots if b.role == "keeper")
+        chief, me = b.p, arrive(w, "나그네", "회사원")
+        chief.x, chief.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        chief.facing = 0
+        chief.inv.update({"나뭇가지": 20, "끈": 6, "가죽": 1, "마른풀": 6})
+        w.command(chief, {"t": "craft", "r": "마을 깃발", "name": "강가 마을"})
+        run(w, 4.2)
+        v = next(iter(w.villages.values()))
+        me.x, me.y = chief.x + 1.5, chief.y
+
+        def flush():
+            for _, fn in b.pending:
+                fn()
+            b.pending.clear()
+        w.command(me, {"t": "ask_join", "id": chief.id})
+        flush()
+        self.assertIsNone(getattr(me, "village", None))     # 처음 보는 사람: 먼저 거들어 달라
+        self.assertTrue(any("들어오고 싶어" in e.get("m", "") for e in chief.out))
+        me.inv["열매"] = 2
+        w.command(me, {"t": "give", "id": chief.id, "item": "열매"})
+        b.pending.clear()
+        w.command(me, {"t": "ask_join", "id": chief.id})     # 너무 빨리 다시 말하면 기다리라고
+        self.assertEqual(b.pending, [])
+        w.t += 21
+        w.command(me, {"t": "ask_join", "id": chief.id})
+        flush()
+        self.assertEqual(getattr(me, "village", None), v["id"])
+
     def test_save_and_load_keeps_village(self):
         import tempfile
         w = fresh_world()

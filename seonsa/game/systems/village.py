@@ -26,6 +26,7 @@ class VillageSystem:
         "store_take": ("_cmd_store_take", True),
         "invite": ("_cmd_invite", True),
         "kick": ("_cmd_kick", True),
+        "ask_join": ("_cmd_ask_join", True),
     }
 
     def init_village(self):
@@ -41,6 +42,26 @@ class VillageSystem:
 
     def _cmd_invite(self, p, msg):
         return self._village_invite(p, msg.get("id"))
+
+    def _cmd_ask_join(self, p, msg):
+        """마을 사람에게 '들어가고 싶다'고 말한다. 받아들이는 건 그 사람이 정한다."""
+        o = self._person_near(p, msg.get("id"), 4.0)
+        v = self.villages.get(getattr(o, "village", None)) if o else None
+        if not v:
+            return p.say("마을 사람에게 가까이 가서 말해야 한다.")
+        if getattr(p, "village", None) == v["id"]:
+            return p.say("이미 이 마을 사람이다.")
+        if p.id in v["banned"]:
+            return p.say(f"'{v['name']}'에서 쫓겨났다. 세운 사람만 다시 받아 줄 수 있다.")
+        if self.t < getattr(p, "ask_join_at", -1e9):
+            return p.say("방금 말했다. 대답을 기다리자.")
+        p.ask_join_at = self.t + 20
+        p.say(f"{self.label_for(p, o)}에게 '{v['name']}'에 들어가고 싶다고 말했다.")
+        o.out.append({"k": "good", "who": p.id,
+                      "m": f"{self.label_for(o, p)}이(가) '{v['name']}'에 들어오고 싶어 한다. 다가가서 받아들일 수 있다."})
+        if o.bot:
+            o.bot.on_ask_join(p, v)
+        return True
 
     def _cmd_kick(self, p, msg):
         return self._village_kick(p, msg.get("id"))

@@ -24,6 +24,8 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   g.save();
   g.translate(x + (flags & 32 ? (Math.random() - 0.5) * sc * 0.06 : 0), y);
   g.scale(THEME.personScale, THEME.personScale);
+  // 살금살금: 몸을 낮추고 앞으로 살짝 숙인다
+  if (isMe && moving && !downed && S.input && !S.input.run && Math.hypot(S.input.x, S.input.y) <= 0.5) { g.transform(1.06, 0, -(S.input.x || 0) * 0.15, 0.82, 0, 0); }
   if (downed) {
     if (sleeping) { // 마른풀 깔개
       inked(g, THEME.dryGrass, lineW(sc) * 0.7, (c) => c.ellipse(-u * 0.6, u * 0.02, u * 1.05, u * 0.42, 0, 0, TAU));

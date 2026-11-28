@@ -68,6 +68,7 @@ function onSnap(m) {
   if (m.vl) S.villages = m.vl;
   if (m.wx) S.wx = m.wx;
   if (m.an) S.animals = m.an;
+  if (m.an) S.trail = m.tr || null;
   S.fires = m.fi; S.tigers = m.ti;
   const me = m.me;
   const prev = S.me;

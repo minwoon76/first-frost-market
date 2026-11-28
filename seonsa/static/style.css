@@ -535,3 +535,6 @@ body.panel-open #hud .howto { display: none; }
 .rwhy .sitebtn { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; background: #dff1d3; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); padding: 6px 12px; font: inherit; font-weight: 700; }
 .rwhy .sitebtn small { font-weight: 400; color: #4a5a40; }
 #log .xn { color: #e88a2a; font-size: .9em; }
+.rcard:hover { background: #f6ead0; }
+.rcard.can:hover { background: #fff8e6; }
+.rcard:focus:not(:focus-visible) { outline: none; }

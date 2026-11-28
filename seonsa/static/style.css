@@ -509,6 +509,9 @@ body.panel-open #hud .howto { display: none; }
 #craft .hic { width: 26px; height: 26px; vertical-align: middle; }
 #craft .memchip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 10px; }
 #craft .memchip .mic { width: 34px; height: 34px; }
+#craft .memchip .memlbl { font-weight: 700; color: #3c5230; margin-right: 4px; }
+#craft .memchip .memit { display: inline-flex; align-items: center; gap: 2px; background: #f3fbe9; border-radius: 8px; padding: 0 6px 0 2px; }
+#craft .memchip .memit i { font-style: normal; font-size: 13px; color: #3c5230; }
 .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .rcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; min-height: 0;
   background: #efe3c8; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); opacity: .62; font: inherit; cursor: pointer; }

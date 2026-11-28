@@ -224,14 +224,16 @@ function draw(now, dt) {
   drawPaper();
   drawVignette();
   drawDread(ti, meX, meY, darkness, now, dt);
-  drawGuideArrow(toX, toY, sc, now);
+  const ga = drawGuideArrow(toX, toY, sc, now);
   // 화면 밖 모닥불 방향
   for (const f of S.fires) {
     if (!f[4]) continue;
     const sx = toX(f[1]), sy = toY(f[2]);
     if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
     const a = Math.atan2(sy - H / 2, sx - W / 2);
-    const r = Math.min(W, H) / 2 - 34;
+    const near = ga && Math.abs(Math.atan2(Math.sin(a - ga.a), Math.cos(a - ga.a))) < 0.35;
+    if (near && ga.fire) continue;                         // 안내 화살표가 이미 이 불을 가리킨다
+    const r = Math.min(W, H) / 2 - (near ? 110 : 34);      // 겹치면 안쪽으로 비켜 그린다
     const ax = W / 2 + Math.cos(a) * r, ay = H / 2 + Math.sin(a) * r;
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
     ctx.fillStyle = "#ffa64a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2.5; ctx.lineJoin = "round";

@@ -192,7 +192,7 @@ function draw(now, dt) {
       ctx.shadowBlur = 0;
     }
   }
-  const placed = []; // 이름표가 겹치면 위로 비켜 쌓는다
+  const placed = [], bubbles = []; // 이름표가 겹치면 위로 비켜 쌓는다
   const placeLabel = (text, x, y) => {
     const w = String(text).length * 13 + 16, h = 22;
     for (let k = 0; k < 6; k++) {
@@ -207,15 +207,17 @@ function draw(now, dt) {
     if (!visible) continue;
     const sx = toX(x), sy = toY(y) - headTop(sc);
     if (p[7] === "sleep") drawZzz(sx - sc * 0.4, toY(y) - sc * 0.9, sc, now, p[0]);
-    else if (!isMe && (!/^낯선 /.test(p[5]) || p[4] & 2)) worldLabel(p[5], sx, placeLabel(p[5], sx, sy - 8), sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc");
+    let ly = null;
+    if (p[7] !== "sleep" && !isMe && (!/^낯선 /.test(p[5]) || p[4] & 2)) { ly = placeLabel(p[5], sx, sy - 8); worldLabel(p[5], sx, ly, sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc"); }
     const bub = S.bubbles.get(p[0]);
-    if (bub && bub.until > performance.now()) drawBubble(bub.m, sx, sy - (isMe ? 4 : 24), sc);
+    if (bub && bub.until > performance.now()) bubbles.push([bub.m, sx, ly != null ? ly - 14 : sy - (isMe ? 4 : 24)]);   // 말풍선은 이름표를 다 그린 뒤 위에
     if (isMe && S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
       const w = sc * 2.2, by = toY(y) + sc * 0.5;
       ctx.fillStyle = "rgba(34,24,16,0.8)"; ctx.beginPath(); rrect(ctx, sx - w / 2 - 2, by - 2, w + 4, 10, 5); ctx.fill();
       ctx.fillStyle = "#ffb347"; ctx.beginPath(); rrect(ctx, sx - w / 2, by, Math.max(6, w * clamp(S.me.act[1], 0, 1)), 6, 3); ctx.fill();
     }
   }
+  for (const [m, bx, by] of bubbles) drawBubble(m, bx, by, sc);
   if (S.me && S.me.act && S.me.act[0] === "sleep") { ctx.fillStyle = "rgba(14,10,40,0.42)"; ctx.fillRect(0, 0, W, H); }
   drawFocusLabel(toX, toY, sc, now);
   // 6) 날씨, 화면 색

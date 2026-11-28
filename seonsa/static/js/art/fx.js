@@ -33,11 +33,13 @@ function drawBubble(text, x, y, sc) {
   g.font = `${clamp(sc * 0.55, 13, 16)}px ${THEME.font}`;
   const t = text.length > 34 ? text.slice(0, 33) + "…" : text;
   const w = g.measureText(t).width + 18, h = clamp(sc * 0.95, 24, 28);
+  const tx = x; x = clamp(x, w / 2 + 8, W - w / 2 - 8);   // 화면 밖으로 잘리지 않게 (꼬리는 말하는 사람 쪽)
   g.fillStyle = "#fffaf0"; g.strokeStyle = THEME.ink; g.lineWidth = 2; g.lineJoin = "round";
   g.beginPath(); rrect(g, x - w / 2, y - h, w, h, h / 2);
-  g.moveTo(x - 6, y - 1); g.lineTo(x - 2, y + 7); g.lineTo(x + 6, y - 1);
+  const kx = clamp(tx, x - w / 2 + 12, x + w / 2 - 12);
+  g.moveTo(kx - 6, y - 1); g.lineTo(kx - 2, y + 7); g.lineTo(kx + 6, y - 1);
   g.fill(); g.stroke();
-  g.fillStyle = "#fffaf0"; g.fillRect(x - 5, y - 3, 10, 3);
+  g.fillStyle = "#fffaf0"; g.fillRect(kx - 5, y - 3, 10, 3);
   g.fillStyle = THEME.ink; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x, y - h / 2 + 1); g.textBaseline = "alphabetic";
 }
 

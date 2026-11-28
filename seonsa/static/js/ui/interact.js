@@ -90,12 +90,12 @@ function cancelAuto() { S.auto = null; }
 // 매 장면: 눌렀던 대상으로 걸어가는 방향 (readInput 이 쓴다)
 function autoSteer() {
   const a = S.auto; if (!a || !S.pos) return null;
-  if (performance.now() - a.since > INTERACT.giveUp * 1000) { S.auto = null; return null; }
+  if (performance.now() - a.since > INTERACT.giveUp * (a.kind === "animal" ? 4 : 1) * 1000) { S.auto = null; return null; }   // 짐승 쫓기는 더 오래
   if (a.kind === "animal") { // 짐승은 움직인다: 따라가며, 가까우면 살금살금, 닿으면 찌른다
     const an = a.aid != null ? S.animals.find((x) => x[0] === a.aid) : null;
     if (an) { a.x = an[2]; a.y = an[3]; }
     const da = dist(a.x, a.y, S.pos.x, S.pos.y);
-    a.sneak = da < 14;
+    a.sneak = da < 8;   // 사슴은 걸어서 6m, 토끼는 3.5m 에서 알아챈다
     if (da <= 2.6 && (S.me.inv["돌창"] || S.me.inv["돌도끼"])) { send({ t: "attack" }); S.auto = null; return null; }
     if (da < 0.8) { S.auto = null; return null; }
     return { x: (a.x - S.pos.x) / da, y: (a.y - S.pos.y) / da };
@@ -105,7 +105,8 @@ function autoSteer() {
   if (d <= INTERACT.reach) {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다
     // 돈이 드는 일(가판에서 사기)은 닿자마자 하지 않는다. 가서 고르게 한다
-    const act = ctxActs.find((c) => c[1] && c[3] && dist(c[3].x, c[3].y, a.x, a.y) < 0.5 && !/ 사기 · /.test(c[0]));
+    const here = (c) => c[1] && c[3] && dist(c[3].x, c[3].y, a.x, a.y) < 0.5 && !/ 사기 · /.test(c[0]);
+    const act = (a.want && ctxActs.find((c) => here(c) && c[0].includes(a.want))) || ctxActs.find(here);   // 안내가 바라는 일(예: 장작 패기)이 먼저
     if (act) act[1]();
     else if (a.kind === "person" && a.pid) send({ t: "greet", id: a.pid });
     S.auto = null; return null;

@@ -622,10 +622,17 @@ function contextActions() {
   }
   if (me.act && me.act[0] === "sleep") A("잠에서 깨기", () => send({ t: "sleep" }), null, null, "revive");
   else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck", "fence"].includes(me.safe)) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
+  // 가방이 꽉 차서 안내가 바라는 재료를 못 들 때: 남는 것을 내려놓기
+  if (GUIDE.craftName && bagFull(me)) {
+    const sp = bagSurplus(me);
+    if (sp) A(`가방이 꽉 찼다: ${sp[0]} ${sp[1]}개 내려놓기`, () => send({ t: "drop", item: sp[0], n: sp[1] }), null, null, "store");
+  }
   // 먹기
   if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기") { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
   // 우선순위대로 (같으면 넣은 순서)
-  return acts.map((a, i) => [a, i]).sort((x, y) => x[0][4] - y[0][4] || x[1] - y[1]).map((e) => e[0]);
+  const want = GUIDE.target && GUIDE.target.want;   // 안내가 바라는 일(예: 장작 패기)을 같은 대상의 다른 일보다 앞에
+  const pri = (a) => a[4] - (want && a[1] && a[0].includes(want) ? 0.5 : 0);
+  return acts.map((a, i) => [a, i]).sort((x, y) => pri(x[0]) - pri(y[0]) || x[1] - y[1]).map((e) => e[0]);
 }
 let ctxActs = [];
 let ctxKey = "";

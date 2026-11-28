@@ -17,7 +17,8 @@ class GatheringSystem:
         return self._start_gather(p, msg.get("id"), msg.get("mode"))
 
     def _cmd_drop(self, p, msg):
-        return self._drop(p, msg.get("item"))
+        n = msg.get("n")
+        return self._drop(p, msg.get("item"), int(n) if isinstance(n, (int, float)) and n >= 1 else None)
 
     def _cmd_loot(self, p, msg):
         return self._loot(p, msg.get("id"))
@@ -69,11 +70,11 @@ class GatheringSystem:
                     self.res_changed.add(r.id)
                     r.regrow_at = self.t + RESOURCES[r.kind]["regrow"] if r.amt < r.max else None
 
-    def _drop(self, p, item):
+    def _drop(self, p, item, n=None):
         if not p.has(item):
             return
-        # 땅에 내려놓은 물건은 작은 '짐'으로 남는다 (무덤과 같은 구조)
-        n = p.inv[item]
+        # 땅에 내려놓은 물건은 작은 '짐'으로 남는다 (무덤과 같은 구조). n 을 주면 그만큼만
+        n = min(n or p.inv[item], p.inv[item])
         g = Grave.bundle(self.nid(), p.x + math.cos(p.facing), p.y + math.sin(p.facing), {item: n})
         p.take(item, n)
         if item == "휴대폰":

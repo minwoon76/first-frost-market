@@ -63,7 +63,7 @@ function readInput() {
   if (x || y) cancelAuto();               // 직접 움직이면 눌렀던 곳 가기는 그만
   else if (S.auto) { const st = autoSteer(); if (st) { x = st.x; y = st.y; } }
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-  if (keys.has("ControlLeft") || keys.has("ControlRight") || (S.auto && S.auto.sneak)) { x *= 0.45; y *= 0.45; }   // 살금살금
+  if (keys.has("ControlLeft") || keys.has("ControlRight") || (S.auto && S.auto.sneak)) { x *= 0.52; y *= 0.52; }   // 살금살금
   const run = (keys.has("ShiftLeft") || keys.has("ShiftRight") || touchRun) && !(S.auto && S.auto.sneak);
   return { x, y, run };
 }

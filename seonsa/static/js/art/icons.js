@@ -114,7 +114,11 @@ function paintIcon(name, size) {
   const g = c.getContext("2d"); const u = size / 2.5, L = Math.max(1.5, size / 26);
   g.translate(size / 2, size / 2);
   const paint = ICON_PAINT[name];
-  if (paint) paint(g, u, L);
+  const art = typeof ART !== "undefined" && ART.img["icon:" + name];
+  if (art) { // 손그림 그림 파일 (js/art/atlas.js): 칸 안에 비율 그대로
+    const k = size * 0.92 / Math.max(art.width, art.height);
+    g.drawImage(art, -art.width * k / 2, -art.height * k / 2, art.width * k, art.height * k);
+  } else if (paint) paint(g, u, L);
   else { // 모르는 물건: 주머니에 첫 글자
     blob(g, 0, 0.15 * u, 0.75 * u, 0.65 * u, "#c9a368", L);
     g.fillStyle = THEME.ink; g.font = `${0.7 * u}px ${THEME.fontBold}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(name).slice(0, 1), 0, 0.2 * u);

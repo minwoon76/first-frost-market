@@ -19,7 +19,10 @@ function artLoad() {
       if (!a || !a.src || key.startsWith("_")) continue;
       const im = new Image();
       im.decoding = "async";
-      im.onload = () => { ART.img[key] = im; spriteCache.clear(); };
+      im.onload = () => {
+        ART.img[key] = im; spriteCache.clear();
+        if (key.startsWith("icon:") && typeof iconCache !== "undefined") { iconCache.clear(); iconCanvasCache.clear(); if (typeof lastHud !== "undefined") lastHud = ""; }
+      };
       im.src = ART.base + a.src;
     }
     ART.ready = true;
@@ -32,6 +35,7 @@ function artPaint(key, g, sc, wM, hM, oxM, oyM) {
   if (!im) return null;
   const a = ART.list[key];
   const w = a.w || wM, h = a.h || hM, ox = a.ox != null ? a.ox : w / 2, oy = a.oy != null ? a.oy : h;
+  if (a.shadow !== 0) groundShadow(g, 0, 0, sc * w * (a.shadow || 0.36), sc * w * (a.shadow || 0.36) * 0.32);
   g.drawImage(im, -ox * sc, -oy * sc, w * sc, h * sc);
   return { w, h, ox, oy };
 }

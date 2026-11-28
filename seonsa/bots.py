@@ -13,6 +13,7 @@ from game.config import B
 
 LINES = {
     "keeper": {
+        "story_reply": ["하하, 그땐 그랬죠.", "그 얘기 들으니 집 생각 나네요...", "또 해 줘요, 또!"],
         "help_site": ["집 짓는구나! 이것도 보태요.", "혼자 짓기 힘들죠. 거들게요."],
         "arrive": ["여기가... 어디죠? 다들 괜찮으세요?", "정신 차려요! 해 지기 전에 불부터 피워야 해요."],
         "greet": ["반가워요. 저는 {name}, 식당 했었어요. 불은 제가 맡을게요.",
@@ -37,6 +38,7 @@ LINES = {
         "meat": ["고기다! 오늘은 구워 먹어요.", "고마워요. 불에 구워서 나눠요."],
     },
     "thief": {
+        "story_reply": ["에이, 설마~ 그래서요?", "그거 저도 아는 얘긴데."],
         "arrive": ["아이고 허리야... 이게 무슨 일이야.", "다들 진정해요. 나만 믿어요, 하하."],
         "greet": ["아, 네~ {name}입니다. 영업팀이었어요. 우리 잘 지내 봐요!",
                   "{name}이요. 필요한 거 있으면 저한테 말해요. 다 구해 드리지."],
@@ -54,6 +56,7 @@ LINES = {
         "hit": ["아야! 왜 이래요, 말로 해요!", "알았어요, 알았어! 그만!"],
     },
     "explorer": {
+        "story_reply": ["와, 그거 진짜 있었던 거죠?", "내일은 제가 하나 해 줄게요!"],
         "help_site": ["오, 터 잡았네요? 저 가진 거 좀 놓고 갈게요.", "같이 지으면 금방이에요!"],
         "arrive": ["와... 진짜 선사시대야? 미쳤다.", "저 산 너머엔 뭐가 있을까요?"],
         "greet": ["{name}! 체육 가르쳤어요. 저 위쪽 상류 가 볼 건데 같이 갈래요?",
@@ -70,6 +73,7 @@ LINES = {
         "hit": ["한 판 붙자는 거예요?", "어이, 선 넘지 마요."],
     },
     "timid": {
+        "story_reply": ["...무서운 얘기 아니죠? 아, 재밌다.", "저, 저 그거 알아요!"],
         "help_site": ["저, 저도 보태도 돼요...? 같이 살면 안 무서울 것 같아서요."],
         "arrive": ["흐윽... 집에 가고 싶어요.", "여기 무서워요... 아무도 가지 마요..."],
         "greet": ["저, 저는 {name}이에요... 공대 다녔어요. 저 혼자 두지 마세요...",
@@ -447,7 +451,15 @@ class Bot:
             return
         if self.site_help_maybe():
             return
+        if (not self.busy() and w.story_ready(p) and self.rng.random() < B["story.bot_rate"] * 0.25
+                and any(not o.bot for o in w.story_listeners(p))):
+            self.cmd(t="story")
+            return
         getattr(self, "think_" + self.role)()
+
+    def on_story(self, who):
+        self.helped[who.id] = self.helped.get(who.id, 0) + 1
+        self.later(1.0 + self.rng.random() * 2, lambda: self.chat_maybe("story_reply", 30))
 
     # ── 터 돕기: 가까운 남의 터에 가진 재료를 보탠다 (도둑은 안 돕는다) ──
     def site_help_maybe(self):

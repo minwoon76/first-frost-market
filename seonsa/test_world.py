@@ -306,6 +306,25 @@ class Rules(unittest.TestCase):
         w.command(p, {"t": "shoot"})   # 화살 그림 사건에 x, y 가 실려도 터지지 않아야 한다
         self.assertTrue(any(e.get("fx") == "arrow" and "x" in e for e in p.out) or p.inv.get("화살", 0) <= 3)
 
+    def test_campfire_story_cheers_and_teaches(self):
+        w = fresh_world()
+        a, b = arrive(w, "이야기꾼", "공대생"), arrive(w, "듣는이", "회사원")
+        w.t = W.DAY_LEN + 60   # 밤
+        f = W.Fire(w.nid(), a.x, a.y, a.id); f.lit = True; f.fuel = 500; w.fires[f.id] = f
+        b.x, b.y = a.x + 1.5, a.y
+        a.knows.add("활")
+        W.B["story.teach_chance"] = 1.0
+        try:
+            w.command(a, {"t": "story"})
+            self.assertEqual(a.action["kind"], "story")
+            run(w, W.B["story.time"] + 0.5)
+            self.assertGreater(getattr(b, "joy", 0), 0)
+            self.assertTrue(b.knows & {"활", "토기"})       # 이야기꾼이 아는 발명 하나를 떠올린다
+            w.command(a, {"t": "story"})
+            self.assertIsNone(a.action)                      # 쉬는 시간
+        finally:
+            W.B["story.teach_chance"] = 0.35
+
     def test_face_shows_mood(self):
         w = fresh_world()
         p = arrive(w, "표정")

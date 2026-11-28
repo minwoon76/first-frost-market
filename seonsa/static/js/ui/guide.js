@@ -99,12 +99,13 @@ function guideUpdate(m) {
   GUIDE.cur = cur ? cur.id : null;
   GUIDE.target = null; GUIDE.craft = null;
   if (me.act && me.act[0] === "sleep") { setCraftHint(null); return null; }
-  if (m.night && (!cur || !cur.night)) {
-    // 밤: 할 일보다 살아남기가 먼저. 불빛 밖이면 가까운 불을 가리킨다
+  const nightish = m.night || (m.dark || 0) > 0.6;   // 해질녘 어스름부터는 불이 먼저
+  const litFire = nightish && nearFire(200, true);
+  // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
+  if (litFire && (!cur || !cur.night)) {
     setCraftHint(null);
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) return null;
-    const f = nearFire(200, true); if (!f) return null;
-    GUIDE.target = { x: f[1], y: f[2], kind: "fire" };
+    GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" };
     return `<div class="gt" title="밤이다. 불빛 안으로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`;
   }
   if (!cur) { setCraftHint(null); return null; }
@@ -112,7 +113,7 @@ function guideUpdate(m) {
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   else if (cur.res && !(cur.fire === "lit" && (me.inv["나뭇가지"] || 0) >= 4)) GUIDE.target = nearestRes(cur.res);
   else if (cur.fire === "lit") { const f = nearFire(60, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
-  if (cur.id === "dream" && m.night && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
+  if (cur.id === "dream" && nightish && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   if (cur.id === "greet" && S.pos) { // 가장 가까운 낯선 사람을 가리킨다
     let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0] }; } }
   }

@@ -100,9 +100,17 @@ $("btnRespawn").onclick = () => {
 // ── HUD ───────────────────────────────────────
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function addLog(html) {
-  const d = document.createElement("div"); d.innerHTML = html; $("log").appendChild(d);
+  // 같은 줄(숫자만 다른 것 포함)이 최근 세 줄 안에 있으면 새로 쌓지 않고 ×n 으로 센다
+  const key = html.replace(/\d+/g, "#");
+  for (const d of [...$("log").children].slice(-3)) {
+    if (d.dataset.key !== key) continue;
+    const n = (+d.dataset.n || 1) + 1; d.dataset.n = n; d.innerHTML = html + ` <b class="xn">×${n}</b>`;
+    d.style.opacity = ""; $("log").appendChild(d); clearTimeout(d._fade); d._fade = setTimeout(() => { d.style.opacity = "0.35"; }, 14000);
+    return;
+  }
+  const d = document.createElement("div"); d.innerHTML = html; d.dataset.key = key; $("log").appendChild(d);
   while ($("log").children.length > 8) $("log").firstChild.remove();
-  setTimeout(() => { d.style.opacity = "0.35"; }, 14000);
+  d._fade = setTimeout(() => { d.style.opacity = "0.35"; }, 14000);
 }
 const TOAST_KINDS = new Set(["danger", "alarm", "attack", "scream"]);   // 글씨는 급할 때만
 function toast(m, kind = "info") {
@@ -447,12 +455,12 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
-const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, eat: 6, greet: 7, teach: 8, greetKnown: 9, village: 9, steal: 10, none: 11 };
+const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, none: 11 };
 function contextActions() {
   const me = S.me; const acts = [];
   if (!me || !me.alive || me.downed || !S.pos) return acts;
   const inv = me.inv;
-  const A = (label, fn, hot, tgt, pri) => acts.push([label, fn, hot, tgt, ACT_PRI[pri] ?? 6]);
+  const A = (label, fn, hot, tgt, pri) => acts.push([label, fn, hot, tgt, ACT_PRI[pri] ?? 6, pri]);   // [5] = 종류 (그림을 고른다)
   // 사람
   const pp = nearestPerson(3.2);
   if (pp) {
@@ -561,6 +569,11 @@ function contextActions() {
   if (!rs.length && !acts.length) { const empty = nearbyRes(2.6)[0]; if (empty) A(`${RES_NAME[empty.kind][0]}: 지금은 남은 게 없다`, null, null, { x: empty.x, y: empty.y, kind: empty.kind }, "none"); }
   // 잠
   const snap = S.snaps[S.snaps.length - 1];
+  // 불가 이야기: 밤, 타는 불 곁, 깨어 있는 사람이 곁에 있을 때
+  if (snap && snap.dark > 0.45 && me.safe === "fire" && !(me.act && me.act[0] === "sleep")
+      && curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 6)) {
+    A("불가에서 예전 세상 이야기하기", () => send({ t: "story" }), null, null, "story");
+  }
   if (me.act && me.act[0] === "sleep") A("잠에서 깨기", () => send({ t: "sleep" }), null, null, "revive");
   else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck", "fence"].includes(me.safe)) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
   // 먹기
@@ -571,7 +584,7 @@ function contextActions() {
 let ctxActs = [];
 let ctxKey = "";
 // 행동 그림: 무엇을 하는지(손·불·냄비…) + 무엇에 하는지(물건 그림)
-const ACT_ICON = { revive: "__heart", light: "__fire", cook: "__pot", loot: "__bagopen", gather: "__hand", fuel: "__fire", store: "__box", shoot: "활", eat: "__eat", greet: "__wave", teach: "__bulb", greetKnown: "__wave", village: "마을 깃발", steal: "__grab", none: "__hand" };
+const ACT_ICON = { revive: "__heart", light: "__fire", cook: "__pot", loot: "__bagopen", gather: "__hand", fuel: "__fire", store: "__box", shoot: "활", eat: "__eat", greet: "__wave", teach: "__bulb", greetKnown: "__wave", story: "__chat", village: "마을 깃발", steal: "__grab", none: "__hand" };
 const RES_ITEM = { tree: "나뭇가지", bush: "열매", grass: "마른풀", stone: "돌", flint: "부싯돌", clay: "진흙", shell: "조가비" };
 let itemNamesByLen = null;
 function labelItem(label, tgt) {
@@ -589,11 +602,11 @@ function renderContext() {
   // 휴대폰 큰 E 버튼에 할 일을 적는다
   const first = acts.find((a) => a[1]);
   const fi = first && labelItem(first[0], first[3]);
-  $("mAct").innerHTML = first ? `${iconImg(ACT_ICON[first[4]] || "__hand", "aic")}${fi ? iconImg(fi, "tic") : ""}` : iconImg("__hand", "aic");
+  $("mAct").innerHTML = first ? `${iconImg(ACT_ICON[first[5]] || "__hand", "aic")}${fi ? iconImg(fi, "tic") : ""}` : iconImg("__hand", "aic");
   if (S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
     const b = document.createElement("button"); b.className = "ib"; b.title = "하던 일 멈추기"; b.innerHTML = `${iconImg("__stop", "aic")}<span class="k">X</span>`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
   }
-  acts.slice(0, isTouch ? (innerHeight < 700 ? 3 : 4) : 7).forEach(([label, fn, hot, tgt, pri], i) => {
+  acts.slice(0, isTouch ? (innerHeight < 700 ? 3 : 4) : 7).forEach(([label, fn, hot, tgt, , pri], i) => {
     if (!fn) return;   // 할 수 없는 일은 글씨로 알리지 않는다
     const b = document.createElement("button");
     b.className = "ib" + (i === 0 ? " primary" : "");

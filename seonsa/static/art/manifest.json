@@ -218,5 +218,69 @@
   "w": 1.1,
   "h": 0.89,
   "oy": 0.78
+ },
+ "tiger:walk0": {
+  "src": "animals/tiger_walk0.webp",
+  "w": 3.3,
+  "h": 1.78,
+  "oy": 1.73,
+  "ox": 1.65,
+  "shadow": 0.3
+ },
+ "tiger:walk1": {
+  "src": "animals/tiger_walk1.webp",
+  "w": 3.4,
+  "h": 1.64,
+  "oy": 1.59,
+  "ox": 1.7,
+  "shadow": 0.3
+ },
+ "tiger:stalk": {
+  "src": "animals/tiger_stalk.webp",
+  "w": 3.54,
+  "h": 1.13,
+  "oy": 1.1,
+  "ox": 1.77,
+  "shadow": 0.3
+ },
+ "tiger:charge": {
+  "src": "animals/tiger_charge.webp",
+  "w": 3.67,
+  "h": 1.76,
+  "oy": 1.9,
+  "ox": 1.83,
+  "shadow": 0.3
+ },
+ "deer:walk0": {
+  "src": "animals/deer_walk0.webp",
+  "w": 2.1,
+  "h": 2.14,
+  "oy": 2.08,
+  "ox": 1.05,
+  "shadow": 0.3
+ },
+ "deer:walk1": {
+  "src": "animals/deer_walk1.webp",
+  "w": 1.95,
+  "h": 2.17,
+  "oy": 2.1,
+  "ox": 0.97,
+  "shadow": 0.3
+ },
+ "rabbit:sit": {
+  "src": "animals/rabbit_sit.webp",
+  "w": 0.8,
+  "h": 0.83,
+  "oy": 0.81,
+  "ox": 0.4,
+  "shadow": 0.3
+ },
+ "rabbit:hop": {
+  "src": "animals/rabbit_hop.webp",
+  "w": 1.09,
+  "h": 0.81,
+  "oy": 0.93,
+  "ox": 0.55,
+  "shadow": 0.3
  }
 }

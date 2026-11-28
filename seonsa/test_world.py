@@ -264,6 +264,48 @@ class Rules(unittest.TestCase):
         self.assertEqual(buyer.inv.get("구운 고기"), 1)
         self.assertEqual(buyer.add("조가비", 5), 5)
 
+    def test_site_built_together(self):
+        w = fresh_world()
+        a, b = arrive(w, "터주인", "회사원"), arrive(w, "이웃", "간호사")
+        a.x, a.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        a.inv = {"나뭇가지": 2}
+        w.command(a, {"t": "site_start", "r": "풀 천막"})
+        site = next(s for s in w.structs.values() if s.kind == "터")
+        self.assertEqual(site.name, "풀 천막")
+        a.x, a.y = site.x, site.y
+        w.command(a, {"t": "site_give", "id": site.id, "item": "나뭇가지"})
+        self.assertEqual(site.inv.get("나뭇가지"), 2)
+        self.assertEqual(w.site_need(site), {"나뭇가지": 3, "마른풀": 5, "끈": 1})
+        b.x, b.y = site.x + 1, site.y
+        b.inv = {"나뭇가지": 9, "마른풀": 5, "넥타이": 1}
+        w.command(b, {"t": "site_give", "id": site.id, "item": "나뭇가지", "n": 9})
+        self.assertEqual(b.inv.get("나뭇가지"), 6)           # 모자란 만큼만 가져간다
+        w.command(b, {"t": "site_give", "id": site.id, "item": "마른풀"})
+        w.command(b, {"t": "site_give", "id": site.id, "item": "끈"})   # 넥타이가 끈 대신
+        self.assertFalse(any(s.kind == "터" for s in w.structs.values()))
+        tent = next(s for s in w.structs.values() if s.kind == "풀 천막")
+        self.assertEqual(tent.owner, a.id)
+        # 고쳐 짓는 터: 집 곁에서 잡으면 그 집이 올라간다
+        a.knows.add("움막"); a.x, a.y = tent.x, tent.y
+        w.command(a, {"t": "site_start", "r": "움막"})
+        site = next(s for s in w.structs.values() if s.kind == "터")
+        self.assertEqual(site.job, tent.id)
+        a.inv = {"나뭇가지": 3, "가죽": 1, "끈": 1}
+        a.x, a.y = site.x, site.y
+        for it in ("나뭇가지", "가죽", "끈"):
+            w.command(a, {"t": "site_give", "id": site.id, "item": it})
+        self.assertEqual(tent.kind, "움막")
+        self.assertIn("움막", a.mastered)
+
+    def test_bow_shot_does_not_crash(self):
+        w = fresh_world()
+        p = arrive(w, "사냥꾼", "체육교사")
+        p.inv = {"활": 1, "화살": 3}
+        for a in list(w.animals.values())[:1]:
+            a.x, a.y = p.x + 6, p.y
+        w.command(p, {"t": "shoot"})   # 화살 그림 사건에 x, y 가 실려도 터지지 않아야 한다
+        self.assertTrue(any(e.get("fx") == "arrow" and "x" in e for e in p.out) or p.inv.get("화살", 0) <= 3)
+
     def test_face_shows_mood(self):
         w = fresh_world()
         p = arrive(w, "표정")

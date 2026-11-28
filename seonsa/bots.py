@@ -13,6 +13,7 @@ from game.config import B
 
 LINES = {
     "keeper": {
+        "help_site": ["집 짓는구나! 이것도 보태요.", "혼자 짓기 힘들죠. 거들게요."],
         "arrive": ["여기가... 어디죠? 다들 괜찮으세요?", "정신 차려요! 해 지기 전에 불부터 피워야 해요."],
         "greet": ["반가워요. 저는 {name}, 식당 했었어요. 불은 제가 맡을게요.",
                   "{name}이에요. 밤에는 무조건 불 옆에 있어요, 알았죠?"],
@@ -53,6 +54,7 @@ LINES = {
         "hit": ["아야! 왜 이래요, 말로 해요!", "알았어요, 알았어! 그만!"],
     },
     "explorer": {
+        "help_site": ["오, 터 잡았네요? 저 가진 거 좀 놓고 갈게요.", "같이 지으면 금방이에요!"],
         "arrive": ["와... 진짜 선사시대야? 미쳤다.", "저 산 너머엔 뭐가 있을까요?"],
         "greet": ["{name}! 체육 가르쳤어요. 저 위쪽 상류 가 볼 건데 같이 갈래요?",
                   "{name}이에요. 지도 없는 세상이라니, 설레지 않아요?"],
@@ -68,6 +70,7 @@ LINES = {
         "hit": ["한 판 붙자는 거예요?", "어이, 선 넘지 마요."],
     },
     "timid": {
+        "help_site": ["저, 저도 보태도 돼요...? 같이 살면 안 무서울 것 같아서요."],
         "arrive": ["흐윽... 집에 가고 싶어요.", "여기 무서워요... 아무도 가지 마요..."],
         "greet": ["저, 저는 {name}이에요... 공대 다녔어요. 저 혼자 두지 마세요...",
                   "{name}... 이에요. 혹시 밤에 같이 있어 주실 수 있어요?"],
@@ -442,7 +445,37 @@ class Bot:
             return
         if self.shop_maybe():
             return
+        if self.site_help_maybe():
+            return
         getattr(self, "think_" + self.role)()
+
+    # ── 터 돕기: 가까운 남의 터에 가진 재료를 보탠다 (도둑은 안 돕는다) ──
+    def site_help_maybe(self):
+        w, p = self.w, self.p
+        sid = getattr(self, "helping", None)
+        if sid is not None:
+            s = w.structs.get(sid)
+            if not s or s.kind != "터" or w.dark > 0.5:
+                self.helping = None
+                return False
+            if not self.go(s.x, s.y, near=2.2):
+                return True
+            self.helping = None
+            for it, n in w.site_need(s).items():
+                if p.inv.get(it, 0) > 0:
+                    give = min(n, max(1, p.inv[it] // 2))   # 가진 것의 절반까지만
+                    self.cmd(t="site_give", id=s.id, item=it, n=give)
+                    break
+            return True
+        if self.role == "thief" or w.dark > 0.5 or self.rng.random() > B["site.bot_help_rate"] * 0.25:
+            return False
+        for s in w.structs.values():
+            if s.kind == "터" and s.owner != p.id and dist(s.x, s.y, p.x, p.y) < 15:
+                if any(p.inv.get(it, 0) > 0 for it in w.site_need(s)):
+                    self.helping = s.id
+                    self.later(0.5, lambda: self.chat_maybe("help_site", 20))
+                    return False
+        return False
 
     # ── 장보기: 낮에 가까운 가판에 들러 조가비로 산다 ──
     def shop_maybe(self):
@@ -469,7 +502,7 @@ class Bot:
         if w.dark > 0.4 or self.rng.random() > B["market.bot_buy_rate"] * 0.25 or p.inv.get("조가비", 0) <= 0:
             return False
         for s in w.structs.values():
-            if (s.owner != p.id and s.job is not None and any(i != "조가비" for i in s.inv)
+            if (s.owner != p.id and s.kind == "가판" and any(i != "조가비" for i in s.inv)
                     and dist(s.x, s.y, p.x, p.y) < 20):
                 self.shopping = s.id
                 return False

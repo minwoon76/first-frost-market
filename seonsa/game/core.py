@@ -246,14 +246,15 @@ class WorldCore:
                 if o.bot:
                     o.bot.on_witness(actor, txt)
 
-    def broadcast(self, text, kind="world", x=None, y=None, radius=None, **extra):
+    def broadcast(self, text, kind="world", at_x=None, at_y=None, radius=None, /, **extra):
+        """at_x/at_y/radius 를 주면 그 둘레 사람에게만. extra 는 사건에 그대로 실린다 (x, y 도 실을 수 있다)."""
         ev = {"k": kind, "m": text}
         ev.update(extra)
-        if x is None:
+        if at_x is None:
             self.events.append(ev)
         else:
             for o in self.people.values():
-                if o.alive and not o.waiting_train and dist(o.x, o.y, x, y) <= radius:
+                if o.alive and not o.waiting_train and dist(o.x, o.y, at_x, at_y) <= radius:
                     o.out.append(dict(ev))
 
     def bots_near(self, x, y, r, exclude=None):

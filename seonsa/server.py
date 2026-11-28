@@ -336,6 +336,12 @@ class Game:
             return c.person
         return None
 
+    def _log_crash(self, where):
+        import traceback
+        self.crashes = getattr(self, "crashes", 0) + 1
+        if self.crashes <= 50 or self.crashes % 1000 == 0:
+            print(f"[오류 {self.crashes}] {where}\n{traceback.format_exc()}", flush=True)
+
     async def loop(self):
         w = self.world
         nxt = time.perf_counter()
@@ -343,9 +349,16 @@ class Game:
         while True:
             nxt += TICK / scale
             if self.started:
+                # 한 주민이나 한 규칙에서 탈이 나도 세계 시계는 멈추지 않는다 (기록만 남긴다)
                 for b in self.bots:
-                    b.think()
-                w.step(TICK)
+                    try:
+                        b.think()
+                    except Exception:
+                        self._log_crash("bot " + getattr(b, "role", "?"))
+                try:
+                    w.step(TICK)
+                except Exception:
+                    self._log_crash("step")
             self.tick_n += 1
             if self.tick_n % 1200 == 0:
                 self.analytics.save()

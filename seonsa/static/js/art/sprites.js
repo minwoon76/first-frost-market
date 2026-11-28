@@ -263,8 +263,59 @@ function drawStake(x, y, sc, seed, ang) {
 }
 
 // 움막·창고·마을 깃발: st = [id, 종류, x, y, 주인, 짐, 마을, 이름]
+// 터: 지을 집이 흐린 밑그림으로 서 있고, 네 귀퉁이 말뚝과 새끼줄, 모인 재료 더미, 얼마나 모였는지 고리
+function siteNeedTotal(st) {
+  const r = recipes[st[7]]; if (!r) return [0, 0];
+  const need = st[8] && r.upgrade_need ? r.upgrade_need : r.need;
+  let tot = 0, got = 0;
+  for (const [it, n] of Object.entries(need)) { tot += n; got += Math.min(n, st[5][it] || 0); }
+  return [got, tot];
+}
+function drawSite(st, x, y, sc, now) {
+  if (!onScreen(x, y, 160)) return;
+  const u = sc, lw = lineW(sc), g = ctx, name = st[7];
+  const upgrading = !!st[8];
+  // 밑그림 (고쳐 짓는 터는 집이 이미 서 있으니 생략)
+  if (!upgrading && recipes[name]) {
+    g.save(); g.globalAlpha = 0.28 + 0.06 * Math.sin(now / 600);
+    drawStruct([0, name, 0, 0, st[4], {}, null, ""], x, y - u * 1.0, sc, now, false);
+    g.restore();
+  }
+  // 말뚝과 줄
+  const pts = [[-1.6, -1.6], [1.6, -1.6], [1.6, 0.3], [-1.6, 0.3]].map(([a, b]) => [x + a * u, y - u * 1.0 + b * u * 0.8]);
+  if (!upgrading) {
+    g.save(); g.strokeStyle = "#d9c08a"; g.lineWidth = Math.max(1, u * 0.05); g.setLineDash([u * 0.18, u * 0.1]);
+    g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1] - u * 0.35) : g.moveTo(p[0], p[1] - u * 0.35))); g.closePath(); g.stroke(); g.restore();
+    for (const [px, py] of pts) {
+      g.lineCap = "round"; g.strokeStyle = THEME.ink; g.lineWidth = u * 0.16 + lw * 2;
+      g.beginPath(); g.moveTo(px, py); g.lineTo(px, py - u * 0.5); g.stroke();
+      g.strokeStyle = THEME.trunk; g.lineWidth = u * 0.16; g.stroke();
+    }
+  }
+  // 재료 더미: 모인 것들의 그림을 겹쳐 쌓는다
+  const items = Object.entries(st[5]).filter(([, n]) => n > 0);
+  let k = 0;
+  for (const [it, n] of items) {
+    const ic = iconCanvas(it, 64); if (!ic) continue;
+    for (let i = 0; i < Math.min(3, Math.ceil(n / 3)); i++, k++) {
+      const a = k * 2.399, r = u * 0.25 * Math.sqrt(k);
+      g.drawImage(ic, x + Math.cos(a) * r - u * 0.45, y + Math.sin(a) * r * 0.5 - u * 0.75, u * 0.9, u * 0.9);
+    }
+  }
+  if (!k) groundShadow(g, x, y, u * 0.6, u * 0.18);
+  // 고리: 모인 만큼 채운다
+  const [got, tot] = siteNeedTotal(st), cx = x + u * 1.6, cy = y - u * 2.6, R = u * 0.42;
+  g.save();
+  g.fillStyle = "#fff4da"; g.strokeStyle = THEME.ink; g.lineWidth = lw;
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.stroke();
+  g.strokeStyle = "#e88a2a"; g.lineWidth = R * 0.42; g.lineCap = "round";
+  if (got > 0) { g.beginPath(); g.arc(cx, cy, R * 0.62, -Math.PI / 2, -Math.PI / 2 + TAU * (got / Math.max(1, tot))); g.stroke(); }
+  const ic = iconCanvas(name, 64); if (ic) g.drawImage(ic, cx - R * 0.55, cy - R * 0.55, R * 1.1, R * 1.1);
+  g.restore();
+}
 function drawStruct(st, x, y, sc, now, behind) {
   const [id, kind, sx, sy, owner, inv, vid, name] = st;
+  if (kind === "터") return drawSite(st, x, y, sc, now);
   if (!onScreen(x, y, 140)) return;
   const u = sc, lw = lineW(sc), g = ctx;
   if (kind === "움막") {

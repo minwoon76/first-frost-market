@@ -52,13 +52,22 @@ class GatheringSystem:
             return p.say("더 들 수 없다.")
         r.amt -= cost
         if r.regrow_at is None:
-            r.regrow_at = self.t + RESOURCES[r.kind]["regrow"]
+            r.regrow_at = self.t + self.regrow_secs(r.kind)
         self.res_changed.add(r.id)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
         if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
             dur = 3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]
             self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
+
+    def regrow_secs(self, kind):
+        """다시 나는 데 걸리는 시간. 겨울엔 열매가 거의 안 열린다 (그래서 창고가 필요하다)."""
+        base = RESOURCES[kind]["regrow"]
+        if kind == "bush" and self.season == "겨울":
+            return base * B["season.winter_bush_regrow"]
+        if kind == "bush" and self.season == "가을":
+            return base * B["season.autumn_bush_regrow"]
+        return base
 
     def _step_regrow(self, dt):
         self._regrow_acc += dt
@@ -68,7 +77,7 @@ class GatheringSystem:
                 if r.regrow_at is not None and self.t >= r.regrow_at:
                     r.amt += 1
                     self.res_changed.add(r.id)
-                    r.regrow_at = self.t + RESOURCES[r.kind]["regrow"] if r.amt < r.max else None
+                    r.regrow_at = self.t + self.regrow_secs(r.kind) if r.amt < r.max else None
 
     def _drop(self, p, item, n=None):
         if not p.has(item):

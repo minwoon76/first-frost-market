@@ -28,7 +28,10 @@ class WeatherSystem:
         s = self.season
         if s != getattr(self, "_last_season", None):
             if getattr(self, "_last_season", None) is not None:
-                self.broadcast(f"계절이 바뀌었다: {s}.", "season", snd="dawn")
+                extra = {"가을": " 덤불마다 열매가 주렁주렁하다. 겨울을 대비해 창고에 쌓아 두자.",
+                         "겨울": " 찬바람이 분다. 열매는 거의 열리지 않고 짐승도 드물다. 창고와 불이 목숨줄이다.",
+                         "봄": " 얼었던 땅이 녹는다. 살아남았다!"}.get(s, "")
+                self.broadcast(f"계절이 바뀌었다: {s}.{extra}", "season", snd="dawn")
             self._last_season = s
         if self.t >= self.weather_until:
             w = self.weather

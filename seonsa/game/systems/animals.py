@@ -95,7 +95,7 @@ class AnimalSystem:
                 continue
             a.x, a.y, a.facing = nx, ny, ang
         self._animal_acc += dt
-        if self._animal_acc > B["hunt.respawn_every"]:
+        if self._animal_acc > B["hunt.respawn_every"] * (B["season.winter_animal_respawn"] if self.season == "겨울" else 1):   # 겨울엔 짐승도 드물다
             self._animal_acc = 0
             for kind, spec in ANIMALS.items():
                 n = sum(1 for a in self.animals.values() if a.kind == kind)

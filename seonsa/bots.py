@@ -97,6 +97,9 @@ LINES = {
 JOB_OF = {"keeper": "요리사", "thief": "회사원", "explorer": "체육교사", "timid": "공대생"}
 
 
+for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
+    _r.setdefault("cold", ["으, 손이 곱아요. 불 좀 쬘게요.", "겨울 바람이 뼈까지 들어오네요.", "가죽옷 하나만 있었으면..."])
+
 class Bot:
     def __init__(self, world, role, person=None):
         self.w = world
@@ -233,6 +236,27 @@ class Bot:
                 spot = (f.x + math.cos(a) * r, f.y + math.sin(a) * r)
                 self.watch = {"spot": spot, "until": self.w.t + 20 + self.rng.random() * 20}
         self.go(*spot, near=0.8)
+
+    def warm_up_maybe(self):
+        """몸이 식으면 불 곁(없으면 열차 칸)으로 가서 녹인다. 겨울 낮에도 식기 때문."""
+        p = self.p
+        if p.warmth < B["bot.warm_seek"]:
+            self.warming = True
+        elif p.warmth > B["bot.warm_enough"]:
+            self.warming = False
+        if not getattr(self, "warming", False) or self.busy() or self.w.dark > 0.5 or self.w.fire_at(p.x, p.y):
+            return False   # 밤엔 원래대로 불을 지키고, 이미 불 곁이면 하던 일을 한다
+        f = self.nearest_lit(400)
+        if f:
+            if dist(p.x, p.y, f.x, f.y) > f.radius * 0.7:
+                self.go(f.x, f.y, run=p.warmth < 15)
+            else:
+                self.stay_in_light(f)
+                if self.rng.random() < 0.002:
+                    self.chat_maybe("cold", 60)
+            return True
+        self.go(WRECK[0], WRECK[1], run=p.warmth < 15, near=1.0)
+        return True
 
     def eat_if_hungry(self):
         hu = self.p.hunger
@@ -497,6 +521,8 @@ class Bot:
                     self.chat_maybe("tiger", 8)
                     return
         if self.eat_if_hungry():
+            return
+        if self.warm_up_maybe():
             return
         if self.relight_nearby():
             return

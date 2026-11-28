@@ -90,7 +90,10 @@ function cancelAuto() { S.auto = null; }
 // 매 장면: 눌렀던 대상으로 걸어가는 방향 (readInput 이 쓴다)
 function autoSteer() {
   const a = S.auto; if (!a || !S.pos) return null;
-  if (performance.now() - a.since > INTERACT.giveUp * (a.kind === "animal" ? 4 : 1) * 1000) { S.auto = null; return null; }   // 짐승 쫓기는 더 오래
+  if (performance.now() - a.since > INTERACT.giveUp * (a.kind === "animal" ? 4 : 1) * 1000) {
+    if (a.kind === "animal" && a.aid != null) { S.wary = S.wary || {}; S.wary[a.aid] = performance.now() + 60000; }   // 놓친 짐승은 한동안 다른 짐승을 노린다
+    S.auto = null; return null;
+  }   // 짐승 쫓기는 더 오래
   if (a.kind === "animal") { // 짐승은 움직인다: 따라가며, 가까우면 살금살금, 닿으면 찌른다
     const an = a.aid != null ? S.animals.find((x) => x[0] === a.aid) : null;
     if (an) { a.x = an[2]; a.y = an[3]; }

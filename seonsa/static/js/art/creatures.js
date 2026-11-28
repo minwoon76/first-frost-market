@@ -12,6 +12,12 @@ function legsSide(g, u, xs, top, len, ph, col, lw, amp) {
 function drawTiger(t, x, y, sc, now, moving) {
   const [id, , , face, state] = t;
   if (!onScreen(x, y, 120)) return;
+  if (artHas("tiger:walk0")) { // 손그림 그림: 걸음 두 장을 번갈아, 웅크림·덮침은 따로 (js/art/atlas.js)
+    const step = moving ? now / (state === "charge" ? 90 : 210) + id : 0;
+    const key = state === "charge" ? "tiger:charge" : state === "stalk" ? "tiger:stalk" : moving && Math.sin(step * Math.PI) > 0 ? "tiger:walk0" : "tiger:walk1";
+    const bob = moving ? Math.abs(Math.sin(step * Math.PI)) * sc * (state === "charge" ? 0.25 : 0.05) : 0;
+    if (artDraw(key, x, y - bob, sc, 1, Math.cos(face) < 0)) return;
+  }
   const T = THEME.tiger, u = sc, lw = lineW(sc), g = ctx;
   const charge = state === "charge";
   const ph = moving ? now / (charge ? 55 : 150) + id : 0;
@@ -65,6 +71,12 @@ function drawTiger(t, x, y, sc, now, moving) {
 function drawAnimal(a, x, y, sc, now, moving) {
   const [id, kind, , , face] = a;
   if (!onScreen(x, y)) return;
+  if (artHas(kind === "rabbit" ? "rabbit:sit" : "deer:walk0")) { // 손그림 그림 두 장을 번갈아
+    const ph2 = now / (kind === "rabbit" ? 160 : 200) + id, on = moving && Math.sin(ph2 * Math.PI) > 0;
+    const key = kind === "rabbit" ? (on ? "rabbit:hop" : "rabbit:sit") : (on ? "deer:walk0" : "deer:walk1");
+    const bob = moving ? Math.abs(Math.sin(ph2 * Math.PI)) * sc * (kind === "rabbit" ? 0.12 : 0.03) : 0;
+    if (artDraw(key, x, y - bob, sc, 1, Math.cos(face) < 0)) return;
+  }
   const u = sc, lw = lineW(sc), g = ctx;
   const ph = moving ? now / 90 + id : 0;
   g.save(); g.translate(x, y);

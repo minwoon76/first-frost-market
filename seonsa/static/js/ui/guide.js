@@ -14,7 +14,7 @@ const GUIDE_STEPS = [
   { id: "wood", text: "장작더미에 나뭇가지 쌓기", res: "tree", fire: "lit", how: "가지를 모아 불 옆에서 E", done: () => { const f = nearFire(40, true); return f && pileCount(f) >= 4; } },
   { id: "torch", text: "횃불 만들기", item: "횃불", n: 1, craft: "횃불", how: "만들기(C)에서 횃불 (가지 1 + 풀 1)", done: (me) => me.torch > 0 },
   // 둘째 장: 사람과 도구와 발명
-  { ch: 2, id: "greet", icon: "__wave", text: "누군가와 인사해 이름 알기", how: "사람 옆에서 G 또는 사람을 누르기", done: () => curPeople().some((p) => S.me && p[0] !== S.me.id && !/^낯선 /.test(p[5])) },
+  { ch: 2, id: "greet", icon: "__chat", text: "누군가와 인사해 이름 알기", how: "사람 옆에서 G 또는 사람을 누르기", done: () => curPeople().some((p) => S.me && p[0] !== S.me.id && !/^낯선 /.test(p[5])) },
   { ch: 2, id: "rope", text: "끈 꼬기", item: "끈", n: 1, craft: "끈", how: "마른풀 3개로 끈 (넥타이도 끈 대신 된다)", done: (me) => (me.inv["넥타이"] || 0) > 0 && (me.inv["끈"] || 0) > 0 },
   { ch: 2, id: "blade", text: "돌날 깨기", item: "돌날", n: 1, craft: "돌날", how: "돌 2개를 부딪쳐 돌날" },
   { ch: 2, id: "spear", text: "돌창 만들기", item: "돌창", n: 1, craft: "돌창", how: "호랑이와 맞설 수 있는 첫 무기" },
@@ -220,9 +220,9 @@ function drawGuideGround(toX, toY, sc, now) {
 }
 // 화면 밖이면 가장자리에 방향 화살표
 function drawGuideArrow(toX, toY, sc, now) {
-  const t = GUIDE.target; if (!t || !S.playing) return;
+  const t = GUIDE.target; if (!t || !S.playing) return null;
   const sx = toX(t.x), sy = toY(t.y);
-  if (sx > 40 && sx < W - 40 && sy > 60 && sy < H - 40) return;
+  if (sx > 40 && sx < W - 40 && sy > 60 && sy < H - 40) return null;
   const a = Math.atan2(sy - H / 2, sx - W / 2), r = Math.min(W, H) / 2 - 46;
   const ax = W / 2 + Math.cos(a) * r, ay = H / 2 + Math.sin(a) * r;
   ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
@@ -230,6 +230,8 @@ function drawGuideArrow(toX, toY, sc, now) {
   ctx.fillStyle = "#ffd36a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 3; ctx.lineJoin = "round";
   ctx.beginPath(); ctx.moveTo(16 + bob, 0); ctx.lineTo(-8 + bob, -12); ctx.lineTo(-3 + bob, 0); ctx.lineTo(-8 + bob, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
-  const ic = iconCanvas(t.kind === "fire" ? "__fire" : t.kind === "person" ? "__wave" : t.kind === "animal" ? "가죽" : RES_ITEM[t.kind] || "__hand", 64);
+  const ic = iconCanvas(t.kind === "fire" ? "__fire" : t.kind === "person" ? "__chat" : t.kind === "animal" ? "가죽" : RES_ITEM[t.kind] || "__hand", 64);
   if (ic) ctx.drawImage(ic, ax - Math.cos(a) * 36 - 15, ay - Math.sin(a) * 32 - 15, 30, 30);
+  if (S.pos) worldLabel(`${Math.round(dist(t.x, t.y, S.pos.x, S.pos.y))}m`, ax - Math.cos(a) * 36, ay - Math.sin(a) * 32 + 26, 18, "#fff1c9");
+  return { a, fire: t.kind === "fire" };   // 불 방향 표시가 겹치지 않게 알려 준다
 }

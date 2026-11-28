@@ -331,7 +331,7 @@ function renderCraft() {
   const me = S.me; if (!me) return;
   let html = `<h3>${iconImg("__craft", "hic")} 만들기</h3>`;
   const mem = S.memories.filter((n) => !(me.mastered || []).includes(n));
-  if (mem.length) html += `<div class="memchip" title="${esc(me.job)} 시절 기억. 처음 만들 땐 자주 실패한다. 할수록 손에 익는다.">${iconImg("__bulb", "hic")}${mem.map((n) => iconImg(n, "mic")).join("")}</div>`;
+  if (mem.length) html += `<div class="memchip" title="${esc(me.job)} 시절 기억. 처음 만들 땐 자주 실패한다. 할수록 손에 익는다.">${iconImg("__bulb", "hic")}<span class="memlbl">${esc(me.job)} 시절 기억</span>${mem.map((n) => `<span class="memit">${iconImg(n, "mic")}<i>${esc(n)}</i></span>`).join("")}</div>`;
   const cards = [];
   Object.entries(recipes).forEach(([name, r], i) => {
     if (r.job && me.job !== r.job) return;

@@ -3,7 +3,7 @@
 메시지 모양을 바꾸면 static/game.js 도 함께 바꿔야 한다 (디자인팀과 약속된 형식).
 """
 from ..config import B, ITEMS, RECIPES, JOBS
-from ..terrain import W, H, CELL, WRECK, WRECK_ANGLE, WRECK_LEN, WRECK_WID, DAY_LEN, NIGHT_LEN
+from ..terrain import W, H, CELL, WRECK, WRECK_ANGLE, WRECK_LEN, WRECK_WID, DAY_LEN, NIGHT_LEN, dist
 
 
 class ViewSystem:
@@ -96,6 +96,12 @@ class ViewSystem:
         vx, vy = (viewer.x, viewer.y) if viewer is not None else (None, None)
         s["an"] = [[a.id, a.kind, round(a.x, 2), round(a.y, 2), round(a.facing, 2)] for a in self.animals.values()
                    if vx is None or (abs(a.x - vx) < 90 and abs(a.y - vy) < 90)]
+        if viewer is not None and not any(a[1] in ("deer", "rabbit") for a in s["an"]):
+            # 보이는 짐승이 없으면 가장 가까운 사냥감 자취를 알려 준다 (안내 화살표용)
+            near = min((a for a in self.animals.values() if a.kind in ("deer", "rabbit")),
+                       key=lambda a: dist(a.x, a.y, vx, vy), default=None)
+            if near is not None and dist(near.x, near.y, vx, vy) < 400:
+                s["tr"] = [round(near.x, 1), round(near.y, 1), near.kind]
         s["wx"] = {"w": self.weather, "flood": round(self.flood, 2), "season": self.season}
         if viewer:
             a = viewer.action

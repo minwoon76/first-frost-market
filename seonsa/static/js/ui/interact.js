@@ -72,6 +72,7 @@ function pickAt(sx, sy) {
   for (const f of S.fires) consider(f[1], f[2], "fire", 1.2);
   for (const st of S.structs) consider(st[2], st[3], "struct", 2.2);
   for (const g of S.graves) consider(g[1], g[2], "grave", 1);
+  for (const a of S.animals) consider(a[2], a[3], "animal", 1.2, { aid: a[0] });
   const bx = Math.floor(wx / 20), by = Math.floor(wy / 20);
   for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 2; j++) for (const r of S.buckets.get(i + "," + j) || []) {
     if (r.amt <= 0) continue;
@@ -88,6 +89,15 @@ function cancelAuto() { S.auto = null; }
 function autoSteer() {
   const a = S.auto; if (!a || !S.pos) return null;
   if (performance.now() - a.since > INTERACT.giveUp * 1000) { S.auto = null; return null; }
+  if (a.kind === "animal") { // 짐승은 움직인다: 따라가며, 가까우면 살금살금, 닿으면 찌른다
+    const an = a.aid != null ? S.animals.find((x) => x[0] === a.aid) : null;
+    if (an) { a.x = an[2]; a.y = an[3]; }
+    const da = dist(a.x, a.y, S.pos.x, S.pos.y);
+    a.sneak = da < 14;
+    if (da <= 2.6 && (S.me.inv["돌창"] || S.me.inv["돌도끼"])) { send({ t: "attack" }); S.auto = null; return null; }
+    if (da < 0.8) { S.auto = null; return null; }
+    return { x: (a.x - S.pos.x) / da, y: (a.y - S.pos.y) / da };
+  }
   const d = dist(a.x, a.y, S.pos.x, S.pos.y);
   if (d <= INTERACT.reach) {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다

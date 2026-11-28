@@ -470,7 +470,7 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
-const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, none: 11 };
+const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, none: 11 };
 function contextActions() {
   const me = S.me; const acts = [];
   if (!me || !me.alive || me.downed || !S.pos) return acts;
@@ -560,6 +560,16 @@ function contextActions() {
     else A("창고에 넣기: 가방에서 물건을 먼저 고르세요", null, null, at, "none");
     break;
   }
+  // 창·도끼로 짐승 찌르기 (멀면 살금살금 다가가는 법을 알려 준다)
+  if (inv["돌창"] || inv["돌도끼"]) {
+    let near = null, bd = 12;
+    for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
+    if (near) {
+      const nm = near[1] === "deer" ? "사슴" : "토끼", at = { x: near[2], y: near[3], kind: "animal", aid: near[0] }, w = inv["돌창"] ? "돌창" : "돌도끼";
+      if (bd <= 3.2) A(`${w}으로 ${nm} 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
+      else A(`${nm}에게 살금살금 다가가기 (Ctrl·조이스틱 살짝)`, () => startAuto(at), null, at, "sneak");
+    }
+  }
   // 활
   if (inv["활"] && inv["화살"]) {
     let near = null, bd = 20;
@@ -603,7 +613,7 @@ function contextActions() {
 let ctxActs = [];
 let ctxKey = "";
 // 행동 그림: 무엇을 하는지(손·불·냄비…) + 무엇에 하는지(물건 그림)
-const ACT_ICON = { revive: "__heart", light: "__fire", cook: "__pot", loot: "__bagopen", gather: "__hand", fuel: "__fire", store: "__box", shoot: "활", eat: "__eat", greet: "__wave", teach: "__bulb", greetKnown: "__wave", story: "__chat", village: "마을 깃발", steal: "__grab", none: "__hand" };
+const ACT_ICON = { revive: "__heart", light: "__fire", cook: "__pot", loot: "__bagopen", gather: "__hand", fuel: "__fire", store: "__box", shoot: "활", stab: "돌창", sneak: "가죽", eat: "__eat", greet: "__wave", teach: "__bulb", greetKnown: "__wave", story: "__chat", village: "마을 깃발", steal: "__grab", none: "__hand" };
 const RES_ITEM = { tree: "나뭇가지", bush: "열매", grass: "마른풀", stone: "돌", flint: "부싯돌", clay: "진흙", shell: "조가비" };
 let itemNamesByLen = null;
 function labelItem(label, tgt) {

@@ -81,6 +81,10 @@
       {"key": "market.bot_shells", "label": "다른 사람(봇)이 처음 가진 조가비", "unit": "개", "default": 12, "min": 0, "max": 99, "step": 1, "live": true, "desc": ""},
       {"key": "market.bot_buy_rate", "label": "봇이 가판에 들르는 빈도", "unit": "/초", "default": 0.02, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "가판 20m 안에 있을 때."}
     ]},
+    {"id": "site", "name": "터 (함께 짓기)", "items": [
+      {"key": "site.max_per_person", "label": "한 사람이 잡아 둘 수 있는 터", "unit": "곳", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": "재료가 모자라도 터를 먼저 잡고 누구든 재료를 보탠다."},
+      {"key": "site.bot_help_rate", "label": "다른 사람(봇)이 터에 보태는 빈도", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "터 15m 안에 있고 그 재료를 가졌을 때."}
+    ]},
     {"id": "mood", "name": "얼굴 표정", "items": [
       {"key": "mood.hurt_below", "label": "아파 보이는 체력", "unit": "", "default": 40, "min": 0, "max": 100, "step": 1, "live": true, "desc": "체력이 이보다 낮으면 찡그린다."},
       {"key": "mood.cold_below", "label": "떠는 체온", "unit": "", "default": 35, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

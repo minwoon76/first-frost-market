@@ -21,10 +21,11 @@ from .systems.view import ViewSystem
 from .systems.sleep import SleepSystem
 from .systems.market import MarketSystem
 from .systems.mood import MoodSystem
+from .systems.sites import SiteSystem
 
 
 class World(SurvivalSystem, SleepSystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, VillageSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
     SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals")

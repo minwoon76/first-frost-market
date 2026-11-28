@@ -336,7 +336,10 @@ function renderCraft() {
     for (const b of $("craft").querySelectorAll("button[data-r]")) b.onclick = () => {
       const name = b.dataset.r, r = recipes[name];
       if (b.dataset.ok !== "1") {
-        $("craftWhy").innerHTML = `${iconImg(name, "hic")} <b>${esc(name)}</b> · ${esc(craftWhy(name, b.classList.contains("blocked")))}<br><small>"${esc(r.hint)}"</small>`;
+        const siteable = ["shelter", "store", "stall", "fence"].includes(r.place) && !b.classList.contains("blocked") && !(r.tools || []).some((t) => !S.me.inv[t]);
+        $("craftWhy").innerHTML = `${iconImg(name, "hic")} <b>${esc(name)}</b> · ${esc(craftWhy(name, b.classList.contains("blocked")))}<br><small>"${esc(r.hint)}"</small>` +
+          (siteable ? `<br><button class="sitebtn" id="siteBtn">${iconImg("__hand", "hic")} 여기에 터 잡기 <small>재료는 나중에, 누구든 보탤 수 있다</small></button>` : "");
+        if (siteable) $("siteBtn").onclick = () => { send({ t: "site_start", r: name }); setPanel(null); };
         Snd.play && Snd.play("pick", 0.2); return;
       }
       $("craftWhy").innerHTML = `<small>"${esc(r.hint)}"</small>`;
@@ -503,6 +506,22 @@ function contextActions() {
       }
       if (!goods.length) A(`${st[7] || "가판"}: 아직 올린 물건이 없다`, null, null, at, "none");
     }
+    break;
+  }
+  // 터: 모자란 재료를 보탠다 (누구든)
+  for (const st of S.structs) {
+    if (st[1] !== "터" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" }, r = recipes[st[7]];
+    if (!r) break;
+    const need = st[8] && r.upgrade_need ? r.upgrade_need : r.need;
+    let any = false;
+    for (const [it, n] of Object.entries(need)) {
+      const left = n - (st[5][it] || 0); if (left <= 0) continue;
+      const have = (inv[it] || 0) + (it === "끈" ? inv["넥타이"] || 0 : 0);
+      if (have > 0) { any = true; A(`터에 ${it} 보태기 (${Math.min(have, left)}/${left})`, () => send({ t: "site_give", id: sid, item: it, n: left }), null, at, "store"); }
+    }
+    if (!any) A(`${st[7]} 터: ${Object.entries(need).filter(([it, n]) => (st[5][it] || 0) < n).map(([it, n]) => `${it} ${n - (st[5][it] || 0)}`).join(", ")} 모자람`, null, null, at, "none");
+    if (st[4] === S.me.id) A("터 거두기 (모은 재료는 땅에 남는다)", () => send({ t: "site_cancel", id: sid }), null, at, "none");
     break;
   }
   // 창고

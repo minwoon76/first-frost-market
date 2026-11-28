@@ -49,7 +49,8 @@ function cachedSprite(key, wM, hM, oxM, oyM, paint) {
 let XRAY = null;            // {x, y, r} 화면 좌표, render 가 매 장면 정한다
 let xrayCv = null;
 function blit(s, x, y, alpha = 1) {
-  if (alpha < 1 && XRAY) return blitHole(s, x, y, alpha);
+  // 가림(behind)일 때만 구멍을 뚫는다: 0.45 아래 + 내 둘레가 그림에 닿을 때 (빈 덤불처럼 옅게만 그리는 것은 그대로)
+  if (alpha < 0.45 && XRAY && XRAY.x > x - s.ox - XRAY.r && XRAY.x < x - s.ox + s.w + XRAY.r && XRAY.y > y - s.oy - XRAY.r && XRAY.y < y - s.oy + s.h + XRAY.r) return blitHole(s, x, y, alpha);
   if (alpha < 1) ctx.globalAlpha = alpha;
   ctx.drawImage(s.cv, x - s.ox, y - s.oy, s.w, s.h);
   if (alpha < 1) ctx.globalAlpha = 1;

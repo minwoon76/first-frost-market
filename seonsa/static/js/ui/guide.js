@@ -44,7 +44,9 @@ function myStructs() { return S.me ? S.structs.filter((st) => st[4] === S.me.id)
 const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay", "조가비": "shell" };
 function missingFor(name, upgrade) {
   const r = recipes[name]; if (!r || !S.me) return [];
-  return Object.entries(upgrade && r.upgrade_need ? r.upgrade_need : r.need).map(([it, n]) => [it, n, (S.me.inv[it] || 0) + (it === "끈" ? S.me.inv["넥타이"] || 0 : 0)]).filter(([, n, h]) => h < n);
+  const need = Object.entries(upgrade && r.upgrade_need ? r.upgrade_need : r.need).map(([it, n]) => [it, n, (S.me.inv[it] || 0) + (it === "끈" ? S.me.inv["넥타이"] || 0 : 0)]);
+  for (const t of r.tools || []) need.push([t, 1, S.me.inv[t] ? 1 : 0]);   // 손에 쥘 도구 (예: 가죽옷엔 돌날)
+  return need.filter(([, n, h]) => h < n);
 }
 // 불 붙이기에 모자란 것: 라이터·횃불이 없으면 부싯돌+돌(또는 활비비)과 불쏘시개(마른풀)가 있어야 한다
 function lightMissing(me) {

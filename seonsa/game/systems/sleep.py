@@ -34,6 +34,14 @@ class SleepSystem:
                 p.action = None
                 p.say("아침 햇살에 눈을 떴다. 몸이 한결 가볍다.", "good")
                 continue
+            if not self._sleep_place_ok(p):   # 불이 꺼졌다: 자는 사이 위험해지면 깬다
+                p.action = None
+                p.say("으슬으슬 추워서 눈을 떴다. 불이 꺼졌다!", "warn")
+                continue
+            if p.hunger < B["sleep.wake_hunger"]:
+                p.action = None
+                p.say("배가 너무 고파 잠이 깼다. 뭘 좀 먹자.", "warn")
+                continue
             sh = self.in_shelter(p.x, p.y)
             rest = home_of(sh.kind)["sleep"] if sh else 1.0   # 좋은 집일수록 푹 잔다
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)

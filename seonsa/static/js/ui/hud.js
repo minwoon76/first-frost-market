@@ -497,6 +497,7 @@ function contextActions() {
       if (dist(pp[1], pp[2], S.pos.x, S.pos.y) < 2.2) A(`${nm}의 주머니 슬쩍하기`, () => send({ t: "steal", id: pp[0] }), null, at, "steal");
       const v = S.villages.find((v) => v[0] === me.village);
       if (v && !v[5].includes(pp[0])) A(josa(`${nm}을(를) '${v[1]}'에 받아들이기`), () => send({ t: "invite", id: pp[0] }), null, at, "village");
+      if (GUIDE.learn && !/^낯선 /.test(nm)) A(`${nm}에게 ${GUIDE.learn} 짓는 법 물어보기`, () => send({ t: "ask_teach", id: pp[0], r: GUIDE.learn }), null, at, "join");
       const ov = !me.village && S.villages.find((v) => v[5].includes(pp[0]));
       if (ov) A(`'${ov[1]}'에 들어가고 싶다고 말하기`, () => send({ t: "ask_join", id: pp[0] }), null, at, "join");
       if (v && v[4] === me.id && v[5].includes(pp[0])) A(josa(`${nm}을(를) 마을에서 쫓아내기`), () => send({ t: "kick", id: pp[0] }), null, at, "village");

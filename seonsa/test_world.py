@@ -662,6 +662,20 @@ class FirstVillage(unittest.TestCase):
         flush()
         self.assertEqual(getattr(me, "village", None), v["id"])
 
+    def test_ask_bot_to_teach_invention(self):
+        w = fresh_world()
+        bots = spawn_bots(w)
+        b = next(b for b in bots if "움막" in b.p.knows and b.role != "thief")
+        me = arrive(w, "배우는이", "회사원")
+        me.x, me.y = b.p.x + 1.5, b.p.y
+        w.command(me, {"t": "ask_teach", "id": b.p.id, "r": "움막"})
+        for _, fn in b.pending:
+            fn()
+        b.pending.clear()
+        if b.role in ("keeper", "explorer"):
+            self.assertIn("움막", me.knows)
+        w.command(me, {"t": "ask_teach", "id": b.p.id, "r": "없는것"})   # 엉뚱한 이름은 그냥 거절
+
     def test_save_and_load_keeps_village(self):
         import tempfile
         w = fresh_world()

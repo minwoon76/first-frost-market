@@ -12,10 +12,35 @@ class SocialSystem:
         "give": ("_cmd_give", True),
         "steal": ("_cmd_steal", True),
         "revive": ("_cmd_revive", True),
+        "ask_teach": ("_cmd_ask_teach", True),
     }
 
     def _cmd_chat(self, p, msg):
         return self._chat(p, str(msg.get("m", ""))[:120])
+
+    def _cmd_ask_teach(self, p, msg):
+        """아는 사람에게 만드는 법을 물어본다. 가르쳐 줄지는 그 사람이 정한다."""
+        from ..config import RECIPES
+        o, name = self._person_near(p, msg.get("id"), 4.0), str(msg.get("r", ""))
+        if not o or not (RECIPES.get(name) or {}).get("invent"):
+            return p.say("가까이 가서 물어야 한다.")
+        if name in p.knows:
+            return p.say("이미 아는 것이다.")
+        if self.t < getattr(p, "ask_teach_at", -1e9):
+            return p.say("방금 물었다. 대답을 기다리자.")
+        p.ask_teach_at = self.t + 15
+        p.say(f"{self.label_for(p, o)}에게 {name} 만드는 법을 물었다.")
+        o.out.append({"k": "good", "who": p.id, "m": f"{self.label_for(o, p)}이(가) {name} 만드는 법을 묻는다. 손에 익혔다면 가르쳐 줄 수 있다."})
+        if o.bot:
+            o.bot.on_ask_teach(p, name)
+        return True
+
+    def learn_from(self, teacher, p, name):
+        """말로 배운다: 만드는 법만 알고, 손에 익히는 건 직접 해 봐야 한다."""
+        p.knows.add(name)
+        p.out.append({"k": "good", "item": name, "m": f"{self.label_for(p, teacher)}에게 {name} 만드는 법을 배웠다. 처음엔 자주 실패할 것이다."})
+        self.witness(teacher, lambda o: f"{self.label_for(o, teacher)}이(가) {self.label_for(o, p)}에게 {name} 만드는 법을 알려 주었다.",
+                     teacher.x, teacher.y, exclude=(p.id,))
 
     def _cmd_greet(self, p, msg):
         return self._greet(p, msg.get("id"))

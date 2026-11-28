@@ -117,6 +117,14 @@ function guideUpdate(m) {
     GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" };
     return `<div class="gt" title="밤이다. 불빛 안으로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`;
   }
+  // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
+  if (me.hunger < 30 && !(me.act && me.act[0] === "sleep")) {
+    const food = foods.find((it) => it !== "생고기" && me.inv[it]);
+    setCraftHint(null);
+    if (!food) GUIDE.target = nearestRes("bush");
+    const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
+    return `<div class="gt" title="${esc(tip)}">${iconImg("__eat", "gic")}${iconImg(food || "열매", "gic")}</div>`;
+  }
   if (!cur) { setCraftHint(null); return null; }
   // 가리킬 곳
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }

@@ -29,6 +29,7 @@ class SocialSystem:
         if self.t < getattr(p, "ask_teach_at", -1e9):
             return p.say("방금 물었다. 대답을 기다리자.")
         p.ask_teach_at = self.t + 15
+        p.dream_want = name
         p.say(f"{self.label_for(p, o)}에게 {name} 만드는 법을 물었다.")
         o.out.append({"k": "good", "who": p.id, "m": f"{self.label_for(o, p)}이(가) {name} 만드는 법을 묻는다. 손에 익혔다면 가르쳐 줄 수 있다."})
         if o.bot:

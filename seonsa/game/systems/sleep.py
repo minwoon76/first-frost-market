@@ -48,7 +48,8 @@ class SleepSystem:
     def _dream(self, p):
         unknown = [n for n, r in RECIPES.items() if r.get("invent") and n not in p.knows]
         if unknown and self.rng.random() < B["sleep.invent_chance"]:
-            name = self.rng.choice(unknown)
+            want = getattr(p, "dream_want", None)   # 애타게 배우려던 것이 꿈에 잘 나온다
+            name = want if want in unknown and self.rng.random() < B["sleep.dream_want_chance"] else self.rng.choice(unknown)
             p.knows.add(name)
             if not hasattr(p, "dreamed"):
                 p.dreamed = set()

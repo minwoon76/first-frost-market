@@ -676,6 +676,19 @@ class FirstVillage(unittest.TestCase):
             self.assertIn("움막", me.knows)
         w.command(me, {"t": "ask_teach", "id": b.p.id, "r": "없는것"})   # 엉뚱한 이름은 그냥 거절
 
+    def test_dream_prefers_what_you_asked_about(self):
+        w = fresh_world()
+        p = arrive(w, "꿈꾸는이", "회사원")
+        p.dream_want = "가죽옷"
+        hits = 0
+        for i in range(40):
+            p.knows.discard("가죽옷")
+            p.out.clear()
+            w.rng.seed(i)
+            w._dream(p)
+            hits += "가죽옷" in p.knows
+        self.assertGreater(hits, 8)   # 꿈 확률 × 바라던 것 확률
+
     def test_bot_who_doesnt_know_points_to_someone_who_does(self):
         w = fresh_world()
         bots = spawn_bots(w)

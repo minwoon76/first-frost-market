@@ -364,7 +364,10 @@ class Game:
             if self.tick_n % 1200 == 0:
                 self.analytics.save()
             if self.tick_n % SEND_EVERY == 0:
-                await self.broadcast()
+                try:
+                    await self.broadcast()
+                except Exception:
+                    self._log_crash("broadcast")
             delay = nxt - time.perf_counter()
             if delay < -1:
                 nxt = time.perf_counter()
@@ -395,7 +398,11 @@ class Game:
             if c.need_full_graves:
                 g, st = w.graves_list(), w.structs_list()
                 c.need_full_graves = False
-            snap = w.snapshot(p, res_diff, g, st)
+            try:
+                snap = w.snapshot(p, res_diff, g, st)
+            except Exception:   # 한 사람 화면 만들다 탈이 나도 다른 사람은 계속 받는다
+                self._log_crash("snapshot")
+                continue
             if events:
                 snap["ev"] = events + snap.get("ev", [])
             sends.append(c.send(snap))

@@ -522,6 +522,18 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "use", "item": "구운 고기"})
         self.assertGreater(p.hunger, 55)
 
+    def test_newcomer_train_comes_soon_but_dead_wait_full(self):
+        w = fresh_world()
+        w.next_train = w.t + 40
+        p = w.create_person("새사람", "회사원")
+        p.connected = True
+        run(w, W.B["time.train_new_wait"] + 0.5)
+        self.assertFalse(p.waiting_train)
+        p.alive, p.waiting_train = False, True     # 죽어서 기다리는 사람은 당겨 주지 않는다
+        w.next_train = w.t + 40
+        run(w, W.B["time.train_new_wait"] + 0.5)
+        self.assertGreater(w.next_train - w.t, 30)
+
     def test_sneaking_gets_close_to_deer_but_walking_scares_it(self):
         w = fresh_world()
         p = arrive(w)

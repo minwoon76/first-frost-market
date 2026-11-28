@@ -46,6 +46,11 @@ class SurvivalSystem:
 
     # ── 열차 ──
     def _step_train(self, dt):
+        # 처음 온 사람은 오래 기다리지 않게: 다음 열차를 당겨 온다 (죽어서 다시 오는 사람은 제 간격대로)
+        wait = B["time.train_new_wait"]
+        if self.next_train - self.t > wait and any(p.waiting_train and p.alive and p.connected and not p.bot
+                                                   for p in self.people.values()):
+            self.next_train = self.t + wait
         if self.t >= self.next_train:
             self._train()
 

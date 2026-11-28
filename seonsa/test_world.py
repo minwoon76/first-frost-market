@@ -676,6 +676,23 @@ class FirstVillage(unittest.TestCase):
             self.assertIn("움막", me.knows)
         w.command(me, {"t": "ask_teach", "id": b.p.id, "r": "없는것"})   # 엉뚱한 이름은 그냥 거절
 
+    def test_bot_who_doesnt_know_points_to_someone_who_does(self):
+        w = fresh_world()
+        bots = spawn_bots(w)
+        b = next((b for b in bots if "움막" not in b.p.knows), None)
+        k = next((b for b in bots if "움막" in b.p.knows), None)
+        if not b or not k:
+            self.skipTest("주민 구성이 맞지 않음")
+        me = arrive(w, "묻는이", "회사원")
+        me.x, me.y = b.p.x + 1.5, b.p.y
+        me.out.clear()
+        w.command(me, {"t": "ask_teach", "id": b.p.id, "r": "움막"})
+        for _, fn in b.pending:
+            fn()
+        ev = next(e for e in me.out if e.get("k") == "ask")
+        self.assertEqual(ev["res"], "no")
+        self.assertIn(ev.get("hint"), [x.p.id for x in bots if "움막" in x.p.knows])
+
     def test_save_and_load_keeps_village(self):
         import tempfile
         w = fresh_world()

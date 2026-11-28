@@ -87,7 +87,7 @@ class AnimalSystem:
                     a.rest_until = t + self.rng.uniform(2, 8)
                     continue
                 ang = math.atan2(a.wander[1] - a.y, a.wander[0] - a.x)
-                speed = 1.3
+                speed = B["hunt.wander_speed"]
             nx, ny = a.x + math.cos(ang) * speed * dt, a.y + math.sin(ang) * speed * dt
             if self.cell(nx, ny) in (CLIFF, WATER):
                 a.flee_dir += 1.2

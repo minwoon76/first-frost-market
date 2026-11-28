@@ -156,6 +156,7 @@
       {"key": "hunt.arrow_tiger_flee", "label": "화살 맞은 호랑이가 도망가는 시간", "unit": "초", "default": 8.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
       {"key": "hunt.sneak_mul", "label": "살금살금 다가갈 때 동물이 알아채는 거리 배수", "unit": "", "default": 0.4, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": "천천히 걷거나 멈춰 있으면 알아채는 거리에 이 값을 곱한다"},
       {"key": "hunt.sneak_input", "label": "살금살금으로 치는 걸음 세기", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "조이스틱을 이만큼 이하로 기울이면 살금살금"},
+      {"key": "hunt.wander_speed", "label": "짐승이 풀 뜯으며 거니는 속도", "unit": "m/초", "default": 1.0, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": "살금살금 걸음(걷기×0.52)보다 느려야 따라잡는다"},
       {"key": "hunt.respawn_every", "label": "동물이 다시 나타나는 간격", "unit": "초", "default": 30.0, "min": 1, "max": 3600, "step": 5, "live": true, "desc": "모자란 종마다 한 마리씩."}
     ]},
     {"id": "craft", "name": "제작과 발명", "items": [

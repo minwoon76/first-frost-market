@@ -95,8 +95,8 @@ function autoSteer() {
     const an = a.aid != null ? S.animals.find((x) => x[0] === a.aid) : null;
     if (an) { a.x = an[2]; a.y = an[3]; }
     const da = dist(a.x, a.y, S.pos.x, S.pos.y);
-    a.sneak = da < 8;   // 사슴은 걸어서 6m, 토끼는 3.5m 에서 알아챈다
-    if (da <= 2.6 && (S.me.inv["돌창"] || S.me.inv["돌도끼"])) { send({ t: "attack" }); S.auto = null; return null; }
+    a.sneak = da < 10;   // 사슴은 걸어서 6m, 토끼는 3.5m 에서 알아챈다 (지연을 생각해 넉넉히)
+    if (da <= (S.me.inv["돌창"] ? 2.8 : 2.0) && (S.me.inv["돌창"] || S.me.inv["돌도끼"])) { send({ t: "attack" }); S.auto = null; return null; }
     if (da < 0.8) { S.auto = null; return null; }
     return { x: (a.x - S.pos.x) / da, y: (a.y - S.pos.y) / da };
   }

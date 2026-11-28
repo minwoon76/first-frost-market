@@ -66,13 +66,28 @@ function inventPick(me) {
 // 모자란 재료 하나를 얻는 다음 걸음: 자원으로 가거나(target) 먼저 만들 것(craft)
 function nextStepFor(item, depth = 0) {
   const me = S.me; if (!me || depth > 3) return {};
+  const lying = groundItem(item); if (lying) return { target: lying };   // 땅에 떨어진 것(잡은 짐승의 가죽 등)부터 줍자
   if (ITEM_RES[item]) return { target: nearestRes(ITEM_RES[item]) };
+  if (item === "가죽" || item === "생고기") { // 짐승에게서: 창이 없으면 창부터
+    if (!me.inv["돌창"] && !(me.inv["활"] && me.inv["화살"])) { if (canCraft("돌창")) return { craft: "돌창" }; const m = missingFor("돌창")[0]; return m ? nextStepFor(m[0], depth + 1) : {}; }
+    return { target: animalTarget(["deer", "rabbit"]) };
+  }
   if (item === "장작") return me.inv["돌도끼"] ? { target: (() => { const t = nearestRes("tree", 2); return t && Object.assign(t, { want: "장작" }); })() } : canCraft("돌도끼") ? { craft: "돌도끼" } : nextStepFor(missingFor("돌도끼")[0][0], depth + 1);
   if (recipes[item] && !recipes[item].place && !recipes[item].invent) {
     if (canCraft(item)) return { craft: item };
     const m = missingFor(item)[0]; if (m) return nextStepFor(m[0], depth + 1);
   }
   return {};
+}
+function groundItem(item, r = 40) {
+  if (!S.pos) return null; let bd = r, t = null;
+  for (const g of S.graves) { if (g[3] || !(g[7] || {})[item]) continue; const d = dist(g[1], g[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; t = { x: g[1], y: g[2], kind: "grave" }; } }
+  return t;
+}
+function animalTarget(kinds) {
+  if (!S.pos) return null; let bd = 200, t = null;
+  for (const a of S.animals) { if (!kinds.includes(a[1])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }
+  return t || (S.trail ? { x: S.trail[0], y: S.trail[1], kind: "animal" } : null);
 }
 function bagFull(me) { return Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) >= (me.cap || 30); }
 // 가방이 꽉 찼을 때 내려놓을 것: 지금 만들려는 것에 드는 만큼은 남기고 가장 많이 남는 것
@@ -152,7 +167,7 @@ function guideUpdate(m) {
     if (bd >= 200 && !GUIDE.craft && S.trail) GUIDE.target = { x: S.trail[0], y: S.trail[1], kind: "animal" }; // 안 보이면 자취를 따라간다
   }
   if (cur.item && S.pos) { // 바라는 물건이 땅에 떨어져 있으면 (잡은 짐승의 가죽 등) 그것부터 줍자
-    let bd = 40; for (const g of S.graves) { if (g[3] || !(g[7] || {})[cur.item]) continue; const d = dist(g[1], g[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: g[1], y: g[2], kind: "grave" }; } }
+    const lying = groundItem(cur.item); if (lying) GUIDE.target = lying;
   }
   if (cur.site && S.pos) { // 가장 가까운 남의 터
     let bd = 150; for (const st of S.structs) { if (st[1] !== "터" || st[4] === me.id) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; } }
@@ -175,9 +190,22 @@ function guideUpdate(m) {
         GUIDE.learn = up;
         const f = nearFire(150, true);
         if ((m.dark || 0) > 0.45 && f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" };
-        else { let bd = 100; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2) || /^낯선 /.test(q[5])) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0] }; } } }
+        else if (S.askHelp && curPeople().some((q) => q[0] === S.askHelp)) { // 먼저 거들어 달랬다: 그 사람에게 건네러
+          const q = curPeople().find((q) => q[0] === S.askHelp);
+          GUIDE.target = GIFTS.some((it) => me.inv[it]) ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "건네며" } : nearestRes("bush", 1, 200) || nearestRes("tree", 1, 200);
+        }
+        else if (S.askHint && !(S.ask && S.ask[S.askHint.pid])) { // 아는 사람을 일러 줬다
+          const q = curPeople().find((q) => q[0] === S.askHint.pid);
+          GUIDE.target = q ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "물어보기" } : { x: S.askHint.x, y: S.askHint.y, kind: "person", pid: S.askHint.pid };
+        }
+        else { // 아는 사람 → 없으면 낯선 사람(먼저 인사) → 없으면 불가(밤에 이야기). 모른다고 한 사람은 건너뛴다
+          let bd = 1e9;
+          for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2) || (S.ask && S.ask[q[0]] === "no")) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y) + (/^낯선 /.test(q[5]) ? 120 : 0); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0] }; } }
+          if (!GUIDE.target && f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" };
+        }
       }
     }
+    else { const h1 = Object.keys(recipes).find((n) => recipes[n].home && !recipes[n].upgrade_from && knowsRecipe(n)); if (h1) craftName = h1; } // 집이 없어졌으면 다시 짓기부터
   }
   GUIDE.craftName = craftName || null;
   const miss = craftName ? missingFor(craftName, cur.id === "upgrade") : cur.id === "light" ? lightMissing(me) : [];
@@ -198,6 +226,8 @@ function guideUpdate(m) {
   if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? Math.max(pileCount(f), Math.floor(f[3] / 90)) : 0, 4)}/4</span>`; }
   let how = cur.how;
   if (GUIDE.learn) how = `${GUIDE.learn} 짓는 법을 아직 모른다. 아는 사람 곁에서 "물어보기", 또는 밤에 불가 이야기를 듣자`;
+  if (GUIDE.learn && S.askHelp) { const q = curPeople().find((q) => q[0] === S.askHelp); if (q) how = josa(`${q[5]}이(가) 먼저 거들어 달란다. ${GIFTS.some((it) => me.inv[it]) ? "먹을 것이나 땔감 하나를 건네자" : "열매나 나뭇가지를 구해 건네자"}`); }
+  else if (GUIDE.learn && S.askHint && !(S.ask && S.ask[S.askHint.pid])) how = `${GUIDE.learn} 짓는 법을 아는 사람이 있단다. 찾아가 물어보자`;
   if (blockedHere) how = blockedHere;
   else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;

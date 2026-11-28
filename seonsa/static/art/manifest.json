@@ -2,27 +2,27 @@
  "_about": "손그림 그림 파일 목록. 설명은 js/art/atlas.js 맨 위. 키는 cachedSprite 키와 같다.",
  "tree0": {
   "src": "nature/oak.webp",
-  "w": 4.6,
-  "h": 5.5,
-  "oy": 5.39
+  "w": 5.2,
+  "h": 6.22,
+  "oy": 6.1
  },
  "tree1": {
   "src": "nature/oak.webp",
-  "w": 5.0,
-  "h": 5.98,
-  "oy": 5.86
+  "w": 5.7,
+  "h": 6.82,
+  "oy": 6.68
  },
  "tree2": {
   "src": "nature/oak.webp",
-  "w": 5.4,
-  "h": 6.46,
-  "oy": 6.33
+  "w": 6.2,
+  "h": 7.42,
+  "oy": 7.27
  },
  "tree3": {
   "src": "nature/pine.webp",
-  "w": 3.6,
-  "h": 5.97,
-  "oy": 5.85
+  "w": 4.3,
+  "h": 7.13,
+  "oy": 6.99
  },
  "bush0": {
   "src": "nature/bush.webp",

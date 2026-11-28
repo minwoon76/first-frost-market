@@ -22,7 +22,7 @@ function onEvent(e) {
       break;
     }
     case "greet": Snd.play("greet"); addLog(`<span class="who">${esc(e.m)}</span>`); S.bubbles.set(e.who, { m: e.m.split(": ").slice(1).join(": ").replace(/"/g, ""), until: performance.now() + 6000 }); break;
-    case "ask": S.ask = S.ask || {}; S.ask[e.who] = e.res; S.askHelp = e.res === "help" ? e.who : null; S.askHint = e.hint ? { pid: e.hint, x: e.hx, y: e.hy } : null; break;
+    case "ask": S.ask = S.ask || {}; S.ask[e.who + ":" + e.r] = e.res; S.askHelp = e.res === "help" ? e.who : null; S.askHint = e.hint ? { pid: e.hint, x: e.hx, y: e.hy, r: e.r } : null; break;
     case "memory": S.mem.unshift({ m: e.m, t: clockText() }); if (S.mem.length > 60) S.mem.pop(); addLog(`<span class="mem">기억: ${esc(e.m)}</span>`); renderMemory(); break;
     case "got": Snd.play(gotSound(e.item), 0.9); floatText("+" + e.item); flyToBag(e.item); break;
     case "eat": Snd.play("eat"); toast(e.m, "info"); break;
@@ -57,6 +57,7 @@ function onEvent(e) {
     case "legend": banner("전설", e.m); toast(e.m, "legend"); Snd.play("invent"); break;
     case "fire": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "good":
+      if (/만드는 법을 가르쳤다/.test(e.m) && !/에게/.test(e.m)) GUIDE.taught = true;   // 내가 가르친 것만 (본 사람에게 가는 소식은 빼고)
       if (/불을 붙였다/.test(e.m)) Snd.play("ignite");
       else if (/지었다|만들었다|가르쳤다/.test(e.m)) Snd.play("craft");
       else if (/조가비|팔렸다/.test(e.m)) Snd.play("coin");
@@ -206,6 +207,13 @@ function goalText(m) {
     if (me.torch > 0) return "횃불이 꺼지기 전에 불빛으로 돌아가라";
     return lit.length ? "어둠 속은 위험하다. 불빛 쪽으로 가라" : "불이 없다. 열차 칸으로 숨거나 불을 피워라";
   }
+  if (!GUIDE.cur && GUIDE.done && GUIDE.done.size >= GUIDE_STEPS.length) {   // 안내를 다 마쳤다: 계절에 맞춘 큰 목표
+    const sd = (S.balance && S.balance["time.season_days"]) || 6, ssn = (S.wx && S.wx.season) || "", left = sd * 2 + 1 - (m.dayNo || 1);
+    if (ssn === "겨울") return "겨울이다. 불을 꺼뜨리지 말고 창고의 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자";
+    if (ssn === "봄") return "살아남았다! 이제 나무집을 짓고, 새 발명을 꿈꾸고, 마을을 키우자";
+    if (left > 0) return `겨울까지 ${left}일. 창고를 채우고 땔감을 쌓아 두자. 나무집(토기 2개 필요)을 지으면 더 따뜻하다`;
+    return "곧 겨울이다. 창고와 장작더미를 채우자";
+  }
   if (!anyFire) {
     if (m.dusk < 600) return "해가 지기 전에 돌 3개, 나뭇가지 4개로 모닥불 자리를 만들자 (C)";
     return "주변을 살펴보자. 나뭇가지, 돌, 마른풀을 모으고 사람들에게 인사해 보자";
@@ -316,6 +324,7 @@ function craftWhy(name, blocked) {
 // 지을 자리가 막혔는가 (서버 check_place 와 같은 규칙: 4m 안에 지은 것이 있으면 못 짓는다. 고쳐 짓기는 예외)
 function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 ""
   const r = recipes[name];
+  if (r && r.fire && S.pos && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) < (f[6] || 0) + 3)) return "불 곁에서만 할 수 있다. 타는 불 곁으로 가자";
   if (!r || !r.place || !S.pos) return "";
   if (r.place === "fire") {   // 서버 _start_craft 와 같은 규칙
     const c = cellAt(S.pos.x, S.pos.y);
@@ -500,8 +509,8 @@ function contextActions() {
       const v = S.villages.find((v) => v[0] === me.village);
       if (v && !v[5].includes(pp[0])) A(josa(`${nm}을(를) '${v[1]}'에 받아들이기`), () => send({ t: "invite", id: pp[0] }), null, at, "village");
       const gift = S.askHelp === pp[0] && GIFTS.find((it) => inv[it]);
-      if (gift) A(`${nm}에게 ${gift} 건네며 거들기`, () => { send({ t: "give", id: pp[0], item: gift }); S.askHelp = null; if (S.ask) delete S.ask[pp[0]]; }, null, at, "join");
-      else if (GUIDE.learn) A(`${nm}에게 ${GUIDE.learn} 짓는 법 물어보기`, () => send({ t: "ask_teach", id: pp[0], r: GUIDE.learn }), null, at, "join");
+      if (gift) A(`${nm}에게 ${gift} 건네며 거들기`, () => { send({ t: "give", id: pp[0], item: gift }); S.askHelp = null; if (S.ask && GUIDE.learn) delete S.ask[pp[0] + ":" + GUIDE.learn]; }, null, at, "join");
+      else if (GUIDE.learn) A(`${nm}에게 ${GUIDE.learn} 만드는 법 물어보기`, () => send({ t: "ask_teach", id: pp[0], r: GUIDE.learn }), null, at, "join");
       const ov = !me.village && S.villages.find((v) => v[5].includes(pp[0]));
       if (ov) A(`'${ov[1]}'에 들어가고 싶다고 말하기`, () => send({ t: "ask_join", id: pp[0] }), null, at, "join");
       if (v && v[4] === me.id && v[5].includes(pp[0])) A(josa(`${nm}을(를) 마을에서 쫓아내기`), () => send({ t: "kick", id: pp[0] }), null, at, "village");
@@ -573,6 +582,7 @@ function contextActions() {
     if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" };
     for (const it of Object.keys(st[5]).slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
+    if (GUIDE.cur === "stock") for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
       const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기"];

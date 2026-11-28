@@ -356,10 +356,17 @@ class Bot:
             return reply("no", f"{name}요? 저도 그건 몰라요. 다른 분께 물어봐요.")
         if self.memory_bad.get(who.id, 0) >= 2 or self.role == "thief":
             return reply("no", "그걸 왜 알려 줘야 하죠?")
-        if self.helped.get(who.id, 0) >= 1 or self.role in ("keeper", "explorer"):
-            self.later(1.5, lambda: (self.w.learn_from(self.p, who, name), self.w.command(self.p, {"t": "chat", "m": f"{name}요? 가지를 이렇게 엮고, 위를 이렇게 덮으면 돼요. 해 보면 알아요."})))
+        by_fire = self.w.dark > 0.45 and self.w.fire_at(self.p.x, self.p.y, 2.0) is not None   # 밤 불가에선 다들 너그럽다
+        if self.helped.get(who.id, 0) >= 1 or self.role in ("keeper", "explorer") or by_fire:
+            self.later(1.5, lambda: (self.w.learn_from(self.p, who, name), self.w.command(self.p, {"t": "chat", "m": f"{name}요? {self.how_to(name)} 해 보면 알아요."})))
         else:
             reply("help", f"{self.label(who)}, 알려 줄게요. 대신 먼저 하나만 거들어 줘요. 먹을 거나 땔감 하나 건네 주면 돼요.")
+
+    @staticmethod
+    def how_to(name):
+        from game.config import RECIPES
+        h = (RECIPES.get(name) or {}).get("hint") or "이렇게 저렇게 하면 돼요."
+        return h.split(". ")[0].rstrip(".") + "."
 
     def knower(self, name, asker):
         """이 만드는 법을 아는 가까운 사람 (묻는 사람에게 일러 줄 사람)."""

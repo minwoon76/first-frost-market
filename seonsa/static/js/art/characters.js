@@ -20,6 +20,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const lw = lineW(sc);
   const u = sc;
   const g = artCtx || ctx;
+  THEME.paper.k = THEME.paper.personShade || 2.2; // 몸·얼굴 그늘을 넓게: 손그림 나무·집처럼 한 겹 그늘이 또렷하게
   g.save();
   g.translate(x + (flags & 32 ? (Math.random() - 0.5) * sc * 0.06 : 0), y);
   g.scale(THEME.personScale, THEME.personScale);
@@ -142,6 +143,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.beginPath(); g.arc(u * 0.1, bodyTop + u * 0.4, u * 1.1, -1.4 + k * 0.8, -0.2 + k * 0.8); g.stroke();
   }
   g.restore();
+  THEME.paper.k = 1;
   // 내 캐릭터 표시: 발밑 고리
   if (isMe && !downed) {
     g.strokeStyle = "rgba(255,214,120,0.9)"; g.lineWidth = Math.max(1.5, sc * 0.07);

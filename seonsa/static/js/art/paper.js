@@ -73,9 +73,9 @@ inked = function (g, fill, lw, path) {
   g.beginPath(); path(g);
   if (fill) { g.fillStyle = fill; g.fill(); }
   if (fill && lw && lw > 1.1) {
-    const o = lw * 1.25;
+    const o = lw * 1.25 * (P.k || 1); // P.k: 그늘 폭 배율 (사람은 손그림 그림과 맞추려고 넓게)
     if (P.shade) crescent(g, path, -o, -o * 0.9, "rgb(43,29,20)", P.shade);
-    if (P.hatch) crescent(g, path, -o * 1.6, -o * 1.4, hatchPattern(g), P.hatch);
+    if (P.hatch && !(P.k > 1)) crescent(g, path, -o * 1.6, -o * 1.4, hatchPattern(g), P.hatch); // 넓은 그늘일 땐 빗금 없이 깔끔하게
     if (P.light) crescent(g, path, o * 0.8, o * 0.8, "rgb(255,250,235)", P.light);
   }
   if (lw) {

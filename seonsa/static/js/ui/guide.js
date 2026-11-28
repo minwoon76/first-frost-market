@@ -26,7 +26,7 @@ const GUIDE_STEPS = [
   { ch: 3, id: "stall", icon: "가판", text: "가판 세우기", craft: "가판", how: "만들기에서 가판. 내 직업에 맞는 물건을 팔 수 있다", done: () => myStructs().some((st) => st[1] === "가판") },
   { ch: 3, id: "earn", icon: "조가비", text: "조가비 벌기", item: "조가비", n: 5, how: "가판에 물건을 올려 두면 지나가는 사람이 사 간다. 기다리는 동안 강가에서 조가비를 주워도 된다", stallTarget: true },
   { ch: 3, id: "hunt", icon: "가죽", text: "짐승 사냥해 가죽 얻기", item: "가죽", n: 1, how: "돌창을 들고 짐승을 누르면 살금살금 다가가 찌른다. 뛰어가면 달아난다 (PC: Ctrl 누른 채 걷기, 휴대폰: 조이스틱 살짝)", animal: ["deer", "rabbit"] },
-  { ch: 3, id: "flag", icon: "마을 깃발", text: "마을 세우기 (또는 들어가기)", craft: "마을 깃발", how: "만들기에서 마을 깃발. 이미 마을이 있으면 세운 사람에게 받아 달라고 하자", done: (me) => !!me.village || (S.villages || []).some((v) => S.pos && dist(v[2], v[3], S.pos.x, S.pos.y) < 120) },
+  { ch: 3, id: "flag", icon: "마을 깃발", text: "마을에 들어가기 (또는 세우기)", craft: "마을 깃발", how: "마을 사람에게 다가가 '들어가고 싶다'고 말하자. 먼저 장작이나 먹을 것을 나눠 주면 잘 받아 준다", done: (me) => !!me.village },
   { ch: 3, id: "upgrade", icon: "움막", text: "집 고쳐 짓기", how: "집 곁에서 만들기. 한 단계 위 집 카드가 ▲로 보인다", done: () => myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && recipes[st[1]].home.tier >= 2) },
 ];
 const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터" };
@@ -135,6 +135,11 @@ function guideUpdate(m) {
   }
   if (cur.stallTarget) { const st = myStructs().find((x) => x[1] === "가판"); if (st && (st[5]["조가비"] || !Object.keys(st[5]).some((k) => k !== "조가비"))) GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; else GUIDE.target = nearestRes("shell"); } // 팔리길 기다리는 동안 강가 조가비도 줍자
   let craftName = cur.id === "invent" ? inventPick(me) : cur.craft;
+  if (cur.id === "flag" && S.pos && (S.villages || []).length) { // 마을이 있으면 깃발 대신 마을 사람에게
+    let bd = 150, who = null;
+    for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2) || !S.villages.some((v) => v[5].includes(q[0]))) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; who = q; } }
+    if (who) { craftName = null; GUIDE.target = { x: who[1], y: who[2], kind: "person", pid: who[0] }; }
+  }
   if (cur.id === "hunt" && !me.inv["돌창"] && !(me.inv["활"] && me.inv["화살"])) { craftName = "돌창"; GUIDE.target = null; } // 맨손으론 못 잡는다
   if (cur.id === "upgrade") { // 내 집의 다음 단계
     const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);

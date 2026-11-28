@@ -282,5 +282,41 @@
   "oy": 0.93,
   "ox": 0.55,
   "shadow": 0.3
+ },
+ "icon:__craft": {
+  "src": "ui/craft.webp"
+ },
+ "icon:__bag": {
+  "src": "ui/bag.webp"
+ },
+ "icon:__bagopen": {
+  "src": "ui/bagopen.webp"
+ },
+ "icon:__hand": {
+  "src": "ui/hand.webp"
+ },
+ "icon:__grab": {
+  "src": "ui/grab.webp"
+ },
+ "icon:__run": {
+  "src": "ui/run.webp"
+ },
+ "icon:__fire": {
+  "src": "ui/fire.webp"
+ },
+ "icon:__chat": {
+  "src": "ui/chat.webp"
+ },
+ "icon:__bulb": {
+  "src": "ui/bulb.webp"
+ },
+ "icon:__scroll": {
+  "src": "ui/scroll.webp"
+ },
+ "icon:__wave": {
+  "src": "ui/wave.webp"
+ },
+ "icon:__grave": {
+  "src": "ui/grave.webp"
  }
 }

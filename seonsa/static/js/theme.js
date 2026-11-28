@@ -28,11 +28,11 @@ const THEME = {
   pants: "#3b3a4a",
   // 예전 직업별 겉모습 (서버가 보내는 옷 색으로 찾는다)
   jobs: {
-    "회사원": { shirt: "#2d3a4f", trim: "#e9e4d8", acc: "tie" },
-    "간호사": { shirt: "#7fb7c9", trim: "#ffffff", acc: "cap" },
-    "요리사": { shirt: "#f1ece0", trim: "#d0c6b0", acc: "toque" },
-    "체육교사": { shirt: "#3f7a4a", trim: "#f4f0e6", acc: "stripes" },
-    "공대생": { shirt: "#7a5b8c", trim: "#b49ac4", acc: "glasses" },
+    "회사원": { shirt: "#2d3a4f", trim: "#e9e4d8", acc: "tie", hair: "spiky", pants: "#26324a", shoes: "#5a3520" },
+    "간호사": { shirt: "#7fb7c9", trim: "#ffffff", acc: "cap", hair: "ponytail", pants: "#6fa3b8", shoes: "#e8e4dc" },
+    "요리사": { shirt: "#f1ece0", trim: "#d0c6b0", acc: "toque", hair: "short", beard: true, pants: "#3a3a48", shoes: "#5a3520" },
+    "체육교사": { shirt: "#3f7a4a", trim: "#f4f0e6", acc: "stripes", hair: "sporty", band: "#3f9a52", pants: "#3f7a4a", shoes: "#e8e4dc" },
+    "공대생": { shirt: "#7a5b8c", trim: "#b49ac4", acc: "glasses", hair: "curly", pants: "#6b6448", shoes: "#d8d4cc" },
   },
   personScale: 1.25,       // 사람 그림 크기 배율 (카툰처럼 조금 크게)
   personHeight: 1.9,       // 사람 키 (m, 배율 적용 전)

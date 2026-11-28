@@ -559,7 +559,12 @@ function contextActions() {
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" };
     for (const it of Object.keys(st[5]).slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
-    else A("창고에 넣기: 가방에서 물건을 먼저 고르세요", null, null, at, "none");
+    else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
+      const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기"];
+      const put = Object.entries(inv).filter(([it]) => !KEEP.includes(it)).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => send({ t: "store_put", id: sid, item: it, n }), null, at, "store");
+      if (!put.length) A("창고에 넣을 것이 없다", null, null, at, "none");
+    }
     break;
   }
   // 창·도끼로 짐승 찌르기 (멀면 살금살금 다가가는 법을 알려 준다)

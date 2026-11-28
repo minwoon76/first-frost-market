@@ -473,7 +473,7 @@ class Bot:
             if s.kind == "터" and s.owner != p.id and dist(s.x, s.y, p.x, p.y) < 15:
                 if any(p.inv.get(it, 0) > 0 for it in w.site_need(s)):
                     self.helping = s.id
-                    self.later(0.5, lambda: self.chat_maybe("help_site", 20))
+                    self.later(0.5, lambda: self.chat_maybe("help_site", 45))
                     return False
         return False
 

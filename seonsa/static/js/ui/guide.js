@@ -20,13 +20,20 @@ const GUIDE_STEPS = [
   { ch: 2, id: "spear", text: "돌창 만들기", item: "돌창", n: 1, craft: "돌창", how: "호랑이와 맞설 수 있는 첫 무기" },
   { ch: 2, id: "invent", icon: "__bulb", text: "기억 조각으로 발명하기", how: "만들기 창 위 초록 칸의 발명. 처음엔 실패해도 계속 해 본다", done: (me) => (me.mastered || []).length > 0 },
   { ch: 2, id: "dream", icon: "__moon", text: "밤에 불 곁에서 잠들어 꿈꾸기", how: "밤에 불 곁에서 E (눈 붙이기). 꿈에서 새 발명이 떠오른다", done: () => GUIDE.dreamt, night: true },
+  // 셋째 장: 내 자리 잡기와 이웃 (집, 함께 짓기, 장사)
+  { ch: 3, id: "home", icon: "풀 천막", text: "내 집 짓기 (풀 천막)", craft: "풀 천막", how: "만들기에서 풀 천막. 재료가 모자라면 터부터 잡아도 된다", done: () => myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home) },
+  { ch: 3, id: "help", icon: "__give", text: "이웃의 터에 재료 보태기", how: "남이 잡은 터 곁에서 E", done: () => GUIDE.helped || !S.structs.some((st) => st[1] === "터" && S.me && st[4] !== S.me.id), site: true },
+  { ch: 3, id: "stall", icon: "가판", text: "가판 세우기", craft: "가판", how: "만들기에서 가판. 내 직업에 맞는 물건을 팔 수 있다", done: () => myStructs().some((st) => st[1] === "가판") },
+  { ch: 3, id: "earn", icon: "조가비", text: "조가비 벌기", item: "조가비", n: 5, how: "가판에 물건을 올려 두면 지나가는 사람이 사 간다. 판 돈은 가판에서 챙긴다", stallTarget: true },
+  { ch: 3, id: "upgrade", icon: "움막", text: "집 고쳐 짓기", how: "집 곁에서 만들기. 한 단계 위 집 카드가 ▲로 보인다", done: () => myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && recipes[st[1]].home.tier >= 2) },
 ];
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터" };
+function myStructs() { return S.me ? S.structs.filter((st) => st[4] === S.me.id) : []; }
 // 재료 → 그 재료가 나는 자원
 const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay", "조가비": "shell" };
-function missingFor(name) {
+function missingFor(name, upgrade) {
   const r = recipes[name]; if (!r || !S.me) return [];
-  return Object.entries(r.need).map(([it, n]) => [it, n, (S.me.inv[it] || 0) + (it === "끈" ? S.me.inv["넥타이"] || 0 : 0)]).filter(([, n, h]) => h < n);
+  return Object.entries(upgrade && r.upgrade_need ? r.upgrade_need : r.need).map(([it, n]) => [it, n, (S.me.inv[it] || 0) + (it === "끈" ? S.me.inv["넥타이"] || 0 : 0)]).filter(([, n, h]) => h < n);
 }
 // 불 붙이기에 모자란 것: 라이터·횃불이 없으면 부싯돌+돌(또는 활비비)과 불쏘시개(마른풀)가 있어야 한다
 function lightMissing(me) {
@@ -99,12 +106,13 @@ function guideUpdate(m) {
   GUIDE.cur = cur ? cur.id : null;
   GUIDE.target = null; GUIDE.craft = null;
   if (me.act && me.act[0] === "sleep") { setCraftHint(null); return null; }
-  if (m.night && (!cur || !cur.night)) {
-    // 밤: 할 일보다 살아남기가 먼저. 불빛 밖이면 가까운 불을 가리킨다
+  const nightish = m.night || (m.dark || 0) > 0.6;   // 해질녘 어스름부터는 불이 먼저
+  const litFire = nightish && nearFire(200, true);
+  // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
+  if (litFire && (!cur || !cur.night)) {
     setCraftHint(null);
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) return null;
-    const f = nearFire(200, true); if (!f) return null;
-    GUIDE.target = { x: f[1], y: f[2], kind: "fire" };
+    GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" };
     return `<div class="gt" title="밤이다. 불빛 안으로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`;
   }
   if (!cur) { setCraftHint(null); return null; }
@@ -112,31 +120,44 @@ function guideUpdate(m) {
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   else if (cur.res && !(cur.fire === "lit" && (me.inv["나뭇가지"] || 0) >= 4)) GUIDE.target = nearestRes(cur.res);
   else if (cur.fire === "lit") { const f = nearFire(60, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
-  if (cur.id === "dream" && m.night && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
+  if (cur.id === "dream" && nightish && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   if (cur.id === "greet" && S.pos) { // 가장 가까운 낯선 사람을 가리킨다
     let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0] }; } }
   }
-  const craftName = cur.id === "invent" ? inventPick(me) : cur.craft;
-  const miss = craftName ? missingFor(craftName) : cur.id === "light" ? lightMissing(me) : [];
+  if (cur.site && S.pos) { // 가장 가까운 남의 터
+    let bd = 150; for (const st of S.structs) { if (st[1] !== "터" || st[4] === me.id) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; } }
+  }
+  if (cur.stallTarget) { const st = myStructs().find((x) => x[1] === "가판"); if (st && (st[5]["조가비"] || !Object.keys(st[5]).some((k) => k !== "조가비"))) GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; }
+  let craftName = cur.id === "invent" ? inventPick(me) : cur.craft;
+  if (cur.id === "upgrade") { // 내 집의 다음 단계
+    const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
+    const next = home && Object.keys(recipes).find((n) => recipes[n].upgrade_from === home[1] && knowsRecipe(n));
+    if (next) { craftName = next; if (dist(home[2], home[3], S.pos.x, S.pos.y) > 3.5) GUIDE.target = { x: home[2], y: home[3], kind: "struct" }; }
+  }
+  const miss = craftName ? missingFor(craftName, cur.id === "upgrade") : cur.id === "light" ? lightMissing(me) : [];
   let sub = null; // 재료를 먼저 만들어야 하면 그것 (예: 끈)
   if (craftName && miss.length) { const ns = nextStepFor(miss[0][0]); if (ns.target) GUIDE.target = ns.target; sub = ns.craft || null; }
   if (cur.id === "light" && miss.length) { const k = ITEM_RES[miss[0][0]]; GUIDE.target = k ? nearestRes(k) : null; }
   if (miss.length && !GUIDE.target) { const k = ITEM_RES[miss[0][0]]; if (k) GUIDE.target = nearestRes(k); }
   // 만들 수 있으면 만들기 버튼을 반짝인다
-  setCraftHint(sub || (craftName && canCraft(craftName) ? craftName : null));
-  GUIDE.craft = sub || (craftName && canCraft(craftName) ? craftName : null);
+  const blockedHere = !sub && craftName && placeBlocked(craftName);
+  if (blockedHere) GUIDE.target = freeSpotNear();   // 지을 자리가 막혔으면 빈 땅으로 데려간다
+  const ready = !blockedHere && craftName && canCraft(craftName);
+  setCraftHint(sub || (ready ? craftName : null));
+  GUIDE.craft = sub || (ready ? craftName : null);
   const ch = cur.ch || 1, chSteps = GUIDE_STEPS.filter((s) => (s.ch || 1) === ch);
   const idx = chSteps.indexOf(cur);
   let prog = "";
   if (cur.item && cur.n > 1) prog = ` <span class="gp">${Math.min(me.inv[cur.item] || 0, cur.n)}/${cur.n}</span>`;
   if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? pileCount(f) : 0, 4)}/4</span>`; }
   let how = cur.how;
-  if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
+  if (blockedHere) how = "여기는 다른 것과 너무 붙어 있다. 조금 떨어진 빈 땅으로 가자";
+  else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");
   else if (miss.length) how = "재료 모으기: " + miss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
   const dots = chSteps.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");
-  const gic = (cur.id === "invent" && craftName) || cur.icon || cur.item || cur.craft || (cur.fire ? "__fire" : RES_ITEM[cur.res]) || "__hand";
+  const gic = ((cur.id === "invent" || cur.id === "upgrade") && craftName) || cur.icon || cur.item || cur.craft || (cur.fire ? "__fire" : RES_ITEM[cur.res]) || "__hand";
   const missI = miss.map(([it]) => iconImg(it, "gmi")).join("");
   return `<div class="gt" title="${esc(cur.text)} · ${esc(how)}">${iconImg(gic, "gic")}${prog}${missI ? `<span class="gmiss">${missI}</span>` : ""}</div><div class="gd">${dots}</div>`;
 }

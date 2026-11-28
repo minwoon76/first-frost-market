@@ -22,9 +22,10 @@ from .systems.sleep import SleepSystem
 from .systems.market import MarketSystem
 from .systems.mood import MoodSystem
 from .systems.sites import SiteSystem
+from .systems.stories import StorySystem
 
 
-class World(SurvivalSystem, SleepSystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
+class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
             TigerSystem, AnimalSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)

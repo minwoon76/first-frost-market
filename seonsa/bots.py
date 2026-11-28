@@ -342,16 +342,35 @@ class Bot:
             self.later(0.8, lambda: self.line("thanks", who=self.label(who)))
 
     def on_ask_teach(self, who, name):
-        """만드는 법을 물어 왔다: 알고 믿을 만하면 알려 주고, 모르면 모른다고."""
-        say = lambda m: self.later(1.0, lambda: self.w.command(self.p, {"t": "chat", "m": m}))
+        """만드는 법을 물어 왔다: 알고 믿을 만하면 알려 주고, 모르면 아는 사람을 일러 준다.
+        묻는 사람 화면의 안내가 다음 길을 알도록 대답 종류(ask)를 함께 보낸다."""
+        def reply(res, m, hint=None):
+            ev = {"k": "ask", "who": self.p.id, "r": name, "res": res}
+            if hint:
+                ev.update(hint=hint.id, hx=round(hint.x, 1), hy=round(hint.y, 1))
+            self.later(1.0, lambda: (self.w.command(self.p, {"t": "chat", "m": m}), who.out.append(ev)))
         if name not in self.p.knows:
-            return say(f"{name}요? 저도 그건 몰라요. 다른 분께 물어봐요.")
+            o = self.knower(name, who)
+            if o:
+                return reply("no", f"{name}요? 저는 몰라요. {self.label(o)}이(가) 알 거예요.", o)
+            return reply("no", f"{name}요? 저도 그건 몰라요. 다른 분께 물어봐요.")
         if self.memory_bad.get(who.id, 0) >= 2 or self.role == "thief":
-            return say("그걸 왜 알려 줘야 하죠?")
+            return reply("no", "그걸 왜 알려 줘야 하죠?")
         if self.helped.get(who.id, 0) >= 1 or self.role in ("keeper", "explorer"):
             self.later(1.5, lambda: (self.w.learn_from(self.p, who, name), self.w.command(self.p, {"t": "chat", "m": f"{name}요? 가지를 이렇게 엮고, 위를 이렇게 덮으면 돼요. 해 보면 알아요."})))
         else:
-            say(f"{self.label(who)}, 알려 줄게요. 대신 먼저 하나만 거들어 줘요. 먹을 거나 땔감 하나면 돼요.")
+            reply("help", f"{self.label(who)}, 알려 줄게요. 대신 먼저 하나만 거들어 줘요. 먹을 거나 땔감 하나 건네 주면 돼요.")
+
+    def knower(self, name, asker):
+        """이 만드는 법을 아는 가까운 사람 (묻는 사람에게 일러 줄 사람)."""
+        best, bd = None, 600
+        for o in self.w.people.values():
+            if o is self.p or o is asker or not o.present or not o.alive or name not in getattr(o, "knows", ()):
+                continue
+            d = dist(o.x, o.y, asker.x, asker.y)
+            if d < bd:
+                best, bd = o, d
+        return best
 
     def on_ask_join(self, who, v):
         """누가 마을에 들어오고 싶다고 했다: 믿을 만하면 받고, 아니면 먼저 거들어 달라고 한다."""

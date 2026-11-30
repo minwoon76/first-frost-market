@@ -7,6 +7,7 @@ import math
 from ..config import B, RECIPES, JOBS, SUBSTITUTES
 from ..entities import Fire
 from ..terrain import WATER, GRAVEL, CLIFF, in_wreck, dist
+from .village import struct_role
 
 
 class CraftingSystem:
@@ -43,16 +44,35 @@ class CraftingSystem:
         return True
 
     # ── 재료 (넥타이는 끈 대신 쓸 수 있다: items.json 의 counts_as) ──
-    def _have(self, p, item):
-        return p.inv.get(item, 0) + sum(p.inv.get(s, 0) for s in SUBSTITUTES.get(item, ()))
+    def _have(self, p, item, sup=()):
+        return p.inv.get(item, 0) + sum(p.inv.get(s, 0) for s in SUBSTITUTES.get(item, ())) + sum(d.get(item, 0) for d in sup)
 
-    def _take_one(self, p, item):
+    def _take_one(self, p, item, sup=()):
         if p.take(item):
             return True
         for s in SUBSTITUTES.get(item, ()):
             if p.take(s):
                 return True
+        for d in sup:   # 곁의 장작더미·내 창고에서 꺼내 쓴다
+            if d.get(item, 0) > 0:
+                d[item] -= 1
+                if d[item] <= 0:
+                    del d[item]
+                self.structs_changed = True
+                return True
         return False
+
+    def build_supplies(self, p, name):
+        """집·울타리처럼 땅에 짓는 것은 곁의 장작더미와 (열 수 있는) 창고에 둔 재료도 쓴다.
+        주머니 칸보다 재료가 많이 드는 나무집도 쌓아 두고 지을 수 있게."""
+        rec = RECIPES.get(name) or {}
+        if not rec.get("place") or rec["place"] == "fire":
+            return ()
+        r = B["craft.build_supply_range"]
+        sup = [f.pile for f in self.fires.values() if f.pile and dist(f.x, f.y, p.x, p.y) <= r]
+        sup += [st.inv for st in self.structs.values()
+                if st.inv and struct_role(st.kind) == "store" and dist(st.x, st.y, p.x, p.y) <= r and self.may_use(p, st)]
+        return sup
 
     def can_craft(self, p, name):
         rec = RECIPES.get(name)
@@ -65,8 +85,9 @@ class CraftingSystem:
         for tool in rec.get("tools", ()):
             if not p.has(tool):
                 return False
+        sup = self.build_supplies(p, name)
         for item, n in self.recipe_need(p, name).items():
-            if self._have(p, item) < n:
+            if self._have(p, item, sup) < n:
                 return False
         return True
 
@@ -100,18 +121,19 @@ class CraftingSystem:
         if not rec or not self.can_craft(p, name):
             return
         need = dict(self.recipe_need(p, name))
+        sup = self.build_supplies(p, name)
         upgrading = bool(rec.get("upgrade_need") and self.upgrade_target(p, name))
         if rec.get("invent") and not self.invent_roll(p, name):
             # 시제품 실패: 재료 절반을 잃는다
             for item, n in need.items():
                 for _ in range(max(1, n // 2)):
-                    self._take_one(p, item)
+                    self._take_one(p, item, sup)
             p.say(rec.get("fail", "실패했다.") + " 다시 해 보자. 할수록 손에 익는다.", "warn")
             p.out.append({"k": "fx", "fx": "spark", "x": p.x, "y": p.y})
             return
         for item, n in need.items():
             for _ in range(n):
-                self._take_one(p, item)
+                self._take_one(p, item, sup)
         if rec.get("invent"):
             self.record_invention(p, name)
             self._witness_craft(p, name)

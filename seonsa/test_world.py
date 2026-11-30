@@ -556,6 +556,119 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "use", "item": "구운 고기"})
         self.assertGreater(p.hunger, 55)
 
+    def test_bow_shoots_the_aimed_animal_and_arrows_come_back(self):
+        w = fresh_world()
+        p = arrive(w)
+        rs = [a for a in w.animals.values() if a.kind == "rabbit"][:2]
+        for a in w.animals.values():
+            a.rest_until = w.t + 100
+        near, far = rs
+        near.x, near.y = p.x + 4, p.y
+        far.x, far.y = p.x + 9, p.y + 1
+        p.inv.update({"활": 1, "화살": 2})
+        W.B["hunt.bow_accuracy"], W.B["hunt.bow_falloff"] = 10.0, 400.0   # 반드시 맞는다
+        try:
+            w.command(p, {"t": "shoot", "id": far.id})
+        finally:
+            W.B["hunt.bow_accuracy"], W.B["hunt.bow_falloff"] = 0.85, 40.0
+        self.assertNotIn(far.id, w.animals)      # 누른 짐승을 맞힌다 (더 가까운 짐승이 아니라)
+        self.assertIn(near.id, w.animals)
+        self.assertEqual(p.bow_kills, 1)
+        drop = next(g for g in w.graves.values() if g.inv.get("생고기"))
+        self.assertEqual(drop.inv.get("화살"), 1)  # 잡은 짐승에서 화살을 빼 온다
+        p.action = None
+        W.B["hunt.bow_accuracy"], W.B["hunt.arrow_recover"] = -5.0, 1.0   # 반드시 빗나가고 화살은 땅에 남는다
+        try:
+            w.command(p, {"t": "shoot", "id": near.id})
+        finally:
+            W.B["hunt.bow_accuracy"], W.B["hunt.arrow_recover"] = 0.85, 0.75
+        self.assertEqual(p.inv.get("화살", 0), 0)
+        self.assertEqual(sum(g.inv.get("화살", 0) for g in w.graves.values()), 2)
+
+    def test_winter_animals_notice_from_farther(self):
+        w = fresh_world()
+        p = arrive(w)
+        a = next(a for a in w.animals.values() if a.kind == "deer")
+        a.rest_until = w.t + 100
+        p.x, p.y = a.x + 7.5, a.y   # 걸어서 6m 에서 알아채니 여름엔 가만히 있다
+        p.mx = p.my = 0.8
+        w._step_animals(0.1)
+        self.assertLess(a.flee_until, w.t)
+        w.t = (W.B["time.season_days"] * 2) * W.CYCLE + 10   # 겨울
+        self.assertEqual(w.season, "겨울")
+        a.flee_until = 0
+        w._step_animals(0.1)
+        self.assertGreater(a.flee_until, w.t)
+
+    def test_farm_sow_grow_harvest_and_porridge(self):
+        w = fresh_world()
+        p = arrive(w, "농부", "요리사")
+        self.assertTrue(w.knows(p, "돌괭이"))   # 요리사는 텃밭을 기억한다
+        p.inv.update({"마른풀": 12, "나뭇가지": 5, "돌날": 1, "끈": 1})
+        w.command(p, {"t": "craft", "r": "씨앗"})
+        run(w, 2.2)
+        self.assertEqual(p.inv.get("씨앗"), 1)
+        p.inv["씨앗"] = 4
+        p.mastered.add("돌괭이")
+        w.command(p, {"t": "craft", "r": "돌괭이"})
+        run(w, 4.2)
+        self.assertEqual(p.inv.get("돌괭이"), 1)
+        w.command(p, {"t": "craft", "r": "밭"})
+        run(w, 8.2)
+        fl = next(s for s in w.structs.values() if s.kind == "밭")
+        p.x, p.y = fl.x + 1, fl.y
+        w.command(p, {"t": "harvest", "id": fl.id})
+        self.assertFalse(p.has("조"))
+        w.command(p, {"t": "sow", "id": fl.id})
+        self.assertEqual(fl.inv, {"씨앗": 4, "자람": 0})
+        self.assertFalse(p.has("씨앗"))
+        for a in list(w.animals.values()):   # 토끼 없이 자라는 것만 본다
+            if a.kind == "rabbit":
+                del w.animals[a.id]
+        w.weather = "clear"
+        w._farm_acc = W.B["farm.grow_time"] / 2
+        w._step_farming(0)
+        self.assertTrue(0 < fl.inv["자람"] < 100)
+        w._farm_acc = W.B["farm.grow_time"] / 2 + 10
+        w._step_farming(0)
+        self.assertEqual(fl.inv["자람"], 100)
+        w.command(p, {"t": "harvest", "id": fl.id})
+        lying = sum(g.inv.get("조", 0) for g in w.graves.values())
+        self.assertEqual(p.inv.get("조", 0) + lying, 4 * W.B["farm.yield"])   # 가방이 차면 나머지는 곁에
+        self.assertEqual(fl.inv, {})
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 600
+        w.fires[f.id] = f
+        p.inv["토기"] = 1
+        w.command(p, {"t": "craft", "r": "조 죽"})
+        run(w, 5.2)
+        self.assertEqual(p.inv.get("조 죽"), 1)
+
+    def test_rabbits_eat_unguarded_field_but_not_fenced_or_winter(self):
+        w = fresh_world()
+        p = arrive(w)
+        fl = W.Struct(w.nid(), "밭", p.x + 40, p.y, p.id)
+        fl.inv = {"씨앗": 3, "자람": 20}
+        w.structs[fl.id] = fl
+        r = next(a for a in w.animals.values() if a.kind == "rabbit")
+        r.x, r.y = fl.x + 1, fl.y
+        W.B["farm.pest_chance"] = 1000.0
+        try:
+            w._farm_acc = 10
+            w._step_farming(0)
+            self.assertEqual(fl.inv["씨앗"], 2)
+            p.x, p.y = fl.x + 2, fl.y   # 곁을 지키면 오지 않는다
+            w._farm_acc = 10
+            w._step_farming(0)
+            self.assertEqual(fl.inv["씨앗"], 2)
+        finally:
+            W.B["farm.pest_chance"] = 0.5
+        w.t = (W.B["time.season_days"] * 2) * W.CYCLE + 10   # 겨울엔 자라지 않는다
+        before = fl.inv["자람"]
+        w._farm_acc = 100
+        w._step_farming(0)
+        self.assertEqual(fl.inv["자람"], before)
+
     def test_newcomer_train_comes_soon_but_dead_wait_full(self):
         w = fresh_world()
         w.next_train = w.t + 40

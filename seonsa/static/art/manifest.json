@@ -318,5 +318,23 @@
  },
  "icon:__grave": {
   "src": "ui/grave.webp"
+ },
+ "icon:씨앗": {
+  "src": "icons/seed.webp"
+ },
+ "icon:돌괭이": {
+  "src": "icons/hoe.webp"
+ },
+ "icon:조": {
+  "src": "icons/millet.webp"
+ },
+ "icon:조 죽": {
+  "src": "icons/porridge.webp"
+ },
+ "icon:밭": {
+  "src": "icons/field.webp"
+ },
+ "icon:__sprout": {
+  "src": "icons/sprout.webp"
  }
 }

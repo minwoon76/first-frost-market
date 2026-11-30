@@ -44,10 +44,19 @@ const GUIDE_STEPS = [
   // 여섯째 장: 겨울을 넘어 (멀리서 잡는 활, 짐을 더 나르는 수레, 그리고 봄)
   { ch: 6, id: "bow", icon: "활", text: "활 만들기", item: "활", n: 1, craft: "활", how: "휜 나뭇가지에 끈을 맨다. 겨울 짐승은 겁이 많아 멀리서 쏴야 한다" },
   { ch: 6, id: "arrow", icon: "화살", text: "화살 다섯 대 깎기", item: "화살", n: 5, craft: "화살", how: "나뭇가지에 돌날을 묶는다. 쏜 화살은 주워 다시 쓸 수 있다" },
+  { ch: 6, id: "whunt", icon: "활", text: "활로 겨울 짐승 잡기", how: "짐승을 누르면 열 걸음쯤에서 멈춰 쏜다. 빗나간 화살은 땅에 꽂히니 주워 오자", animal: ["deer", "rabbit"], done: (me) => (me.bowKills || 0) > 0 && !groundItem("화살", 40) },
   { ch: 6, id: "cart", icon: "수레", text: "수레 만들기", item: "수레", n: 1, craft: "수레", how: "바퀴를 굴리면 한 번에 훨씬 많이 나른다. 마트 카트처럼" },
+  { ch: 6, id: "seed", icon: "씨앗", text: "강아지풀 씨앗 모으기", item: "씨앗", n: 6, craft: "씨앗", how: "마른풀 이삭을 비비면 낟알이 떨어진다. 봄에 뿌릴 씨앗이다" },
   { ch: 6, id: "spring", icon: "__fire", text: "겨울을 나고 봄 맞이하기", how: "불을 지키고 창고의 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자", done: () => S.wx && S.wx.season === "봄" },
+  // 일곱째 장: 첫 농사 (돌괭이, 밭, 씨 뿌리기, 싹 지키기, 거두기, 조 죽)
+  { ch: 7, id: "hoe", icon: "돌괭이", text: "돌괭이 만들기", item: "돌괭이", n: 1, craft: "돌괭이", how: "돌날을 자루에 가로로 묶는다. 땅을 가는 도구" },
+  { ch: 7, id: "field", icon: "밭", text: "집 곁에 밭 갈기", craft: "밭", how: "집 곁 울타리 안에 밭을 갈면 토끼가 못 들어온다", done: () => myStructs().some((st) => st[1] === "밭") },
+  { ch: 7, id: "sow", icon: "씨앗", text: "밭에 씨 뿌리기", how: "씨앗을 들고 밭 곁에서 E", done: () => myStructs().some((st) => st[1] === "밭" && ((st[5] || {})["씨앗"] || (st[5] || {})["자람"] >= 100)) || (S.me && S.me.inv["조"] > 0) },
+  { ch: 7, id: "sprout", icon: "__sprout", text: "싹 지키기", how: "울타리 밖 밭엔 토끼가 꼬인다. 곁을 지키거나 활로 쫓자. 비가 오면 쑥쑥 자란다", done: () => myStructs().some((st) => st[1] === "밭" && (st[5] || {})["자람"] >= 100) || (S.me && S.me.inv["조"] > 0) },
+  { ch: 7, id: "harvest", icon: "조", text: "조 거두기", item: "조", n: 3, how: "누렇게 여문 밭 곁에서 E. 씨앗 하나가 조 세 개로 돌아온다" },
+  { ch: 7, id: "porridge", icon: "조 죽", text: "조 죽 쑤기", item: "조 죽", n: 1, craft: "조 죽", how: "불 곁에서 토기에 조 3개를 끓인다. 고기 없이도 든든하다" },
 ];
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사" };
 function stockCount() { const st = myStructs().find((x) => x[1] === "창고"); return st ? Object.entries(st[5] || {}).reduce((a, [k, n]) => a + (foods.includes(k) ? n : 0), 0) : 0; }
 // 창고의 먹을거리로 며칠을 버티나 (배부름 합 ÷ 하루에 꺼지는 배부름)
 function stockDays() { const st = myStructs().find((x) => x[1] === "창고"); if (!st) return 0; let h = 0; for (const [k, n] of Object.entries(st[5] || {})) if (foods.includes(k) || k === "생고기") h += (foodVal[k] || 10) * n; return Math.floor(h / Math.max(1, dayHunger)); }
@@ -154,7 +163,7 @@ function bagSurplus(me) {
   const need = (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {};
   let best = null;
   for (const [it, n] of Object.entries(me.inv)) {
-    if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불"].includes(it)) continue;
+    if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기"].includes(it)) continue;
     const extra = n - (need[it] || 0);
     if (extra > 0 && (!best || extra > best[1])) best = [it, extra];
   }
@@ -266,6 +275,13 @@ function guideUpdate(m) {
   let springHow = null, springProg = "";
   if ((cur.id === "spring" || cur.id === "prep") && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
     const sp = springPrep(me); GUIDE.target = sp.target || null; springHow = sp.how; springProg = sp.prog || "";
+    if (cur.id === "spring" && sp.ready && me.inv["활"] && (m.dark || 0) < 0.45) {   // 채비가 끝나도 겨울은 길다: 낮엔 활 사냥 (화살 줍기 먼저)
+      const lying = groundItem("화살", 60) || groundItem("생고기", 40) || groundItem("가죽", 40);
+      if (lying) { GUIDE.target = lying; springHow = "잡은 짐승과 화살을 챙기자"; }
+      else if (me.inv["화살"]) { GUIDE.target = animalTarget(["deer", "rabbit"]); springHow = "채비 끝! 봄까지 낮엔 활 사냥: 고기는 창고에, 가죽은 옷과 장사 밑천"; }
+      else if (canCraft("화살")) { GUIDE.target = null; springHow = "화살을 다시 깎자 (나뭇가지 + 돌날)"; }
+      if ((me.inv["생고기"] || 0) >= 3) { const st = myStructs().find((x) => x[1] === "창고"); if (st) { GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "먹을거리" }; springHow = "고기를 창고에 쌓아 두자"; } }
+    }
   }
   if (cur.id === "teach" && S.pos) { // 가장 가까운 사람에게 (손에 익힌 것을 가르친다)
     let bd = 300; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "가르치기" }; } }
@@ -277,6 +293,30 @@ function guideUpdate(m) {
     if (who) { craftName = null; GUIDE.target = { x: who[1], y: who[2], kind: "person", pid: who[0] }; }
   }
   if (cur.id === "hunt" && !me.inv["돌창"] && !(me.inv["활"] && me.inv["화살"])) { craftName = "돌창"; GUIDE.target = null; } // 맨손으론 못 잡는다
+  if (cur.id === "whunt") { // 활 사냥: 떨어진 화살부터 줍고, 화살이 없으면 깎는다
+    const lying = groundItem("화살", 60);
+    if (lying) GUIDE.target = lying;
+    else if (!me.inv["활"]) { craftName = "활"; GUIDE.target = null; }
+    else if (!me.inv["화살"]) { craftName = "화살"; GUIDE.target = null; }
+  }
+  let farmHow = null;
+  if (S.pos && ["field", "sow", "sprout", "harvest"].includes(cur.id)) {
+    const fl = myStructs().find((st) => st[1] === "밭"), fd = fl ? fl[5] || {} : {}, h = homeStruct();
+    if (cur.id === "field" && h && dist(h[2], h[3], S.pos.x, S.pos.y) > 9) GUIDE.target = { x: h[2] + 4, y: h[3] + 1, kind: "spot" };   // 집 곁에 가서 간다
+    if (fl && cur.id !== "field") {
+      const at = { x: fl[2], y: fl[3], kind: "struct" };
+      const stS = myStructs().find((x) => x[1] === "창고" && (x[5] || {})["씨앗"]);   // 창고에 둔 씨앗이 있으면 꺼내 온다
+      if (cur.id === "sow") { if (me.inv["씨앗"]) GUIDE.target = Object.assign(at, { want: "씨" }); else if (stS) { GUIDE.target = { x: stS[2], y: stS[3], kind: "struct", want: "씨앗 꺼내기" }; farmHow = "창고에 둔 씨앗을 꺼내 오자"; } else { craftName = "씨앗"; GUIDE.target = null; } }
+      else if (cur.id === "harvest" && fd["자람"] >= 100) GUIDE.target = Object.assign(at, { want: "거두" });
+      else if (!fd["씨앗"] && !(me.inv["조"] > 0)) { GUIDE.target = me.inv["씨앗"] ? Object.assign(at, { want: "씨" }) : null; if (!me.inv["씨앗"]) craftName = "씨앗"; farmHow = "싹이 다 먹혔다. 씨앗을 다시 모아 뿌리자"; }
+      else { // 자라는 동안: 밭 곁을 지키고, 토끼가 오면 활로 쫓는다
+        let rb = null, bd = 25; for (const a of S.animals) { if (a[1] !== "rabbit") continue; const d = dist(a[2], a[3], fl[2], fl[3]); if (d < bd) { bd = d; rb = a; } }
+        if (rb && me.inv["활"] && me.inv["화살"]) { GUIDE.target = { x: rb[2], y: rb[3], kind: "animal", aid: rb[0] }; farmHow = "토끼가 밭에 다가온다! 활로 쫓자"; }
+        else if (dist(fl[2], fl[3], S.pos.x, S.pos.y) > 7) GUIDE.target = at;
+        if (!farmHow) farmHow = S.wx && S.wx.season === "겨울" ? "땅이 얼어 자라지 않는다. 봄을 기다리자" : `${Math.floor(fd["자람"] || 0)}% 자람 · 곁에서 나무를 하거나 불을 지키며 기다리자`;
+      }
+    }
+  }
   if (cur.upgrade) { // 내 집의 다음 단계
     const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
     const next = home && Object.keys(recipes).find((n) => recipes[n].upgrade_from === home[1]);
@@ -310,6 +350,10 @@ function guideUpdate(m) {
   else if (GUIDE.learn && learnMiss && bagFull(me) && !(GUIDE.target && GUIDE.target.kind === "person")) {   // 배울 때를 기다리며 재료를 모으는데 가방이 꽉 찼다
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두자. 집·울타리를 지을 때 곁에서 꺼내 쓴다"; }
   }
+  if (!bagHow && bagFull(me) && GUIDE.target && Object.values(ITEM_RES).includes(GUIDE.target.kind)) {   // 주우러 가는데 가방이 꽉 찼다: 먼저 비우자 (안 그러면 주워도 안 들어간다)
+    const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 창고나 장작더미에 덜어 두고 오자"; }
+    else bagHow = "가방이 꽉 찼다. 가방에서 덜 쓰는 것을 골라 내려놓자";
+  }
   // 만들 수 있으면 만들기 버튼을 반짝인다
   const blockedHere = !sub && craftName && !(miss.length && recipes[craftName] && recipes[craftName].fire && !recipes[craftName].place) && placeBlocked(craftName);   // 불에서 만드는 것은 재료가 다 모인 뒤에 불가로
   let fireHow = null;
@@ -340,12 +384,13 @@ function guideUpdate(m) {
   if (GUIDE.learn && learnIdle) how = `미리 해 둘 일은 다 했다. 불가에서 밤을 기다리자. 밤에 불 곁에서 잠들면 ${GUIDE.learn} 만드는 법이 꿈에 떠오를 수 있다 (낮에 지나가는 사람에게 물어봐도 된다)`;
   if (GUIDE.learn && S.askHelp) { const q = curPeople().find((q) => q[0] === S.askHelp); if (q) how = josa(`${q[5]}이(가) 먼저 거들어 달란다. ${GIFTS.some((it) => me.inv[it]) ? "먹을 것이나 땔감 하나를 건네자" : "열매나 나뭇가지를 구해 건네자"}`); }
   else if (GUIDE.learn && S.askHint && !(S.ask && S.ask[S.askHint.pid + ":" + GUIDE.learn])) how = `${GUIDE.learn} 만드는 법을 아는 사람이 있단다. 찾아가 물어보자`;
-  if (bagHow && GUIDE.learn) how = bagHow;
+  if (bagHow && (GUIDE.learn || !craftName || miss.length)) how = bagHow;
   if (blockedHere) how = fireHow || blockedHere;
   else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");
   else if (cur.id === "prep") how = springHow || cur.how;
+  else if (farmHow) how = farmHow;
   else if (cur.id === "spring") how = springHow ? `${springHow} · ${seasonGoal(m, true)}` : seasonGoal(m);
   else if (nightWait) how = "밤이다. 불빛 밖 일은 날이 밝으면 하고, 지금은 눈을 붙여 두자 (꿈에서 발명이 떠오른다)";
   else if (bagHow) how = bagHow;

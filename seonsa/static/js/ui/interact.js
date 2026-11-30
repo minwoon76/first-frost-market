@@ -8,6 +8,7 @@ const INTERACT = {
   reach: 1.9,        // 이만큼 가까워지면 눌렀던 일을 한다 (m)
   pickRadius: 1.6,   // 누른 곳에서 이 거리 안의 것을 고른다 (m)
   giveUp: 12,        // 이 초 안에 못 닿으면 그만둔다
+  bowShoot: 10,      // 활이 있으면 짐승과 이만큼 떨어져 멈춰 쏜다 (가까울수록 잘 맞는다, 겨울 사슴은 8m 넘게서 알아챈다)
 };
 
 // 지금 화면의 카메라 (render.js 가 매 장면 채운다)
@@ -98,8 +99,10 @@ function autoSteer() {
     const an = a.aid != null ? S.animals.find((x) => x[0] === a.aid) : null;
     if (an) { a.x = an[2]; a.y = an[3]; }
     const da = dist(a.x, a.y, S.pos.x, S.pos.y);
-    a.sneak = da < 10;   // 사슴은 걸어서 6m, 토끼는 3.5m 에서 알아챈다 (지연을 생각해 넉넉히)
+    const bow = S.me.inv["활"] && S.me.inv["화살"];
+    a.sneak = da < (bow ? 16 : 10);   // 사슴은 걸어서 6m, 토끼는 3.5m 에서 알아챈다 (겨울엔 더 멀리서. 지연을 생각해 넉넉히)
     if (da <= (S.me.inv["돌창"] ? 2.8 : 2.0) && (S.me.inv["돌창"] || S.me.inv["돌도끼"])) { send({ t: "attack" }); S.auto = null; return null; }
+    if (bow && an && da <= INTERACT.bowShoot) { send({ t: "shoot", id: an[0] }); S.auto = null; return null; }   // 활이 있으면 맞히기 좋은 거리에서 멈춰 쏜다
     if (da < 0.8) { S.auto = null; return null; }
     return { x: (a.x - S.pos.x) / da, y: (a.y - S.pos.y) / da };
   }

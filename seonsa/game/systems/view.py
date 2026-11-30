@@ -6,6 +6,10 @@ from ..config import B, ITEMS, RECIPES, JOBS
 from ..terrain import W, H, CELL, WRECK, WRECK_ANGLE, WRECK_LEN, WRECK_WID, DAY_LEN, NIGHT_LEN, dist
 
 
+CLIENT_BALANCE = ("time.season_days", "craft.build_supply_range", "craft.store_supply_range", "village.fence_radius",
+                  "guide.winter_food_days", "guide.winter_wood")
+
+
 class ViewSystem:
     def content_tables(self):
         return {
@@ -19,6 +23,10 @@ class ViewSystem:
             "jobs": {k: {"clothes": v["clothes"], "talent": v["talent"], "color": v["color"], "stall": v.get("stall")} for k, v in JOBS.items()},
             "prices": {k: v.get("value", 1) for k, v in ITEMS.items()},
             "market": {"price_mult": B["market.price_mult"], "specialty_mult": B["market.specialty_mult"]},
+            "food_val": {k: v["food"].get("hunger", 0) for k, v in ITEMS.items() if v.get("food")},
+            # 화면의 안내가 쓰는 조정값 (관리자에서 바꾸면 content 로 다시 간다)
+            "balance": {k: B[k] for k in CLIENT_BALANCE},
+            "day_hunger": round(100 * (DAY_LEN + NIGHT_LEN * B["sleep.hunger_save"]) / max(1, B["person.hunger_drain_secs"])),
         }
 
     def welcome(self, p):

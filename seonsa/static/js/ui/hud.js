@@ -194,11 +194,11 @@ function myFire(radius = 4) {
   return best;
 }
 // 계절에 맞춘 큰 목표 (안내 마지막 장 "봄을 기다리며"와 다 마친 뒤에 쓴다)
-function seasonGoal(m) {
+function seasonGoal(m, short) {
   const sd = (S.balance && S.balance["time.season_days"]) || 6, ssn = (S.wx && S.wx.season) || "", dy = ((m.dayNo || 1) - 1) % (sd * 4) + 1, left = sd * 2 + 1 - dy;   // 한 해: 여름·가을·겨울·봄
   if (ssn === "겨울") return `겨울이다. 봄까지 ${Math.max(1, sd * 3 + 1 - dy)}일. 불을 꺼뜨리지 말고 창고의 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자`;
   if (ssn === "봄") return "살아남았다! 이제 새 발명을 꿈꾸고, 이웃을 모아 마을을 키우자";
-  if (left > 0) return `겨울까지 ${left}일. 창고에 먹을거리를, 장작더미에 땔감을 채워 두자`;
+  if (left > 0) return short ? `겨울까지 ${left}일` : `겨울까지 ${left}일. 창고에 먹을거리를, 장작더미에 땔감을 채워 두자`;
   return "곧 겨울이다. 창고와 장작더미를 채우자";
 }
 function goalText(m) {

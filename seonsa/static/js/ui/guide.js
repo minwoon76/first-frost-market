@@ -40,9 +40,14 @@ const GUIDE_STEPS = [
   { ch: 5, id: "fence", icon: "가시 울타리", text: "가시 울타리 두르기", craft: "가시 울타리", how: "집이나 불 곁에 울타리를 두르면 호랑이가 넘어오지 못한다", done: () => myStructs().some((st) => st[1] === "가시 울타리") },
   { ch: 5, id: "lamp", icon: "등잔", text: "등잔 만들기", item: "등잔", n: 1, craft: "등잔", how: "토기에 기름(생고기)과 심지(마른풀). 겨울밤을 밝힌다" },
   { ch: 5, id: "wood4", icon: "나무집", upgrade: 4, text: "나무집으로 고쳐 짓기", how: "장작, 돌, 끈, 토기 2개와 돌도끼. 가장 따뜻하고 푹 잔다", done: () => myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && recipes[st[1]].home.tier >= 4) },
-  { ch: 5, id: "spring", icon: "__fire", text: "겨울을 나고 봄 맞이하기", how: "불을 지키고 창고의 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자", done: () => S.wx && S.wx.season === "봄" },
+  { ch: 5, id: "prep", icon: "창고", text: "겨울 먹을거리와 땔감 채우기", how: "창고엔 먹을거리, 집 곁 장작더미엔 땔감. 겨울엔 열매가 거의 안 열린다", done: () => springPrep(S.me).ready },
+  // 여섯째 장: 겨울을 넘어 (멀리서 잡는 활, 짐을 더 나르는 수레, 그리고 봄)
+  { ch: 6, id: "bow", icon: "활", text: "활 만들기", item: "활", n: 1, craft: "활", how: "휜 나뭇가지에 끈을 맨다. 겨울 짐승은 겁이 많아 멀리서 쏴야 한다" },
+  { ch: 6, id: "arrow", icon: "화살", text: "화살 다섯 대 깎기", item: "화살", n: 5, craft: "화살", how: "나뭇가지에 돌날을 묶는다. 쏜 화살은 주워 다시 쓸 수 있다" },
+  { ch: 6, id: "cart", icon: "수레", text: "수레 만들기", item: "수레", n: 1, craft: "수레", how: "바퀴를 굴리면 한 번에 훨씬 많이 나른다. 마트 카트처럼" },
+  { ch: 6, id: "spring", icon: "__fire", text: "겨울을 나고 봄 맞이하기", how: "불을 지키고 창고의 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자", done: () => S.wx && S.wx.season === "봄" },
 ];
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어" };
 function stockCount() { const st = myStructs().find((x) => x[1] === "창고"); return st ? Object.entries(st[5] || {}).reduce((a, [k, n]) => a + (foods.includes(k) ? n : 0), 0) : 0; }
 function myStructs() { return S.me ? S.structs.filter((st) => st[4] === S.me.id) : []; }
 // 재료 → 그 재료가 나는 자원
@@ -256,6 +261,10 @@ function guideUpdate(m) {
     const st = myStructs().find((x) => x[1] === "창고"), has = [...foods, "생고기"].some((it) => me.inv[it]);
     GUIDE.target = has && st ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || animalTarget(["deer", "rabbit"]);
   }
+  let springHow = null, springProg = "";
+  if ((cur.id === "spring" || cur.id === "prep") && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
+    const sp = springPrep(me); GUIDE.target = sp.target || null; springHow = sp.how; springProg = sp.prog || "";
+  }
   if (cur.id === "teach" && S.pos) { // 가장 가까운 사람에게 (손에 익힌 것을 가르친다)
     let bd = 300; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "가르치기" }; } }
   }
@@ -321,6 +330,7 @@ function guideUpdate(m) {
   const idx = chSteps.indexOf(cur);
   let prog = "";
   if (cur.item && cur.n > 1) prog = ` <span class="gp">${Math.min(me.inv[cur.item] || 0, cur.n)}/${cur.n}</span>`;
+  if (springProg) prog = ` <span class="gp">${springProg}</span>`;
   if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? Math.max(pileCount(f), Math.floor(f[3] / 90)) : 0, 4)}/4</span>`; }
   let how = cur.how;
   if (GUIDE.learn) how = `${GUIDE.learn} 만드는 법을 아직 모른다. 아는 사람 곁에서 "물어보기". 아무도 모르면 밤에 불 곁에서 잠들어 꿈에서 떠올리자`;
@@ -333,7 +343,8 @@ function guideUpdate(m) {
   else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");
-  else if (cur.id === "spring") how = seasonGoal(m);
+  else if (cur.id === "prep") how = springHow || cur.how;
+  else if (cur.id === "spring") how = springHow ? `${springHow} · ${seasonGoal(m, true)}` : seasonGoal(m);
   else if (nightWait) how = "밤이다. 불빛 밖 일은 날이 밝으면 하고, 지금은 눈을 붙여 두자 (꿈에서 발명이 떠오른다)";
   else if (bagHow) how = bagHow;
   else if (miss.length && bagFull(me)) how = "가방이 꽉 찼다. 남는 것을 내려놓자 (행동 단추)";
@@ -342,6 +353,29 @@ function guideUpdate(m) {
   const gic = ((cur.id === "invent" || cur.id === "upgrade") && craftName) || cur.icon || cur.item || cur.craft || (cur.fire ? "__fire" : RES_ITEM[cur.res]) || "__hand";
   const missI = miss.map(([it]) => iconImg(it, "gmi")).join("");
   return `<div class="gt" title="${esc(cur.text)} · ${esc(how)}">${iconImg(gic, "gic")}${prog}${missI ? `<span class="gmiss">${missI}</span>` : ""}</div><div class="gd">${dots}</div>`;
+}
+// 겨울 채비 목표: 창고 먹을거리와 집 곁 장작더미 (관리자에서 바꿀 수 있게 balance 값이 오면 그것을 쓴다)
+function springPrep(me) {
+  if (!me) return {};
+  const B_ = S.balance || {}, foodGoal = B_["guide.winter_food"] ?? 24, woodGoal = B_["guide.winter_wood"] ?? 24;
+  const st = myStructs().find((x) => x[1] === "창고"), h = homeStruct();
+  const at = h ? { x: h[2], y: h[3] } : S.pos;
+  let f = null, bd = 60; for (const q of S.fires) { const d = dist(q[1], q[2], at.x, at.y); if (d < bd) { bd = d; f = q; } }
+  if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자" }; }
+  const food = stockCount(), wood = f ? (f[5]["장작"] || 0) + (f[5]["나뭇가지"] || 0) : 0;
+  if (st && food < foodGoal) {
+    const has = [...foods, "생고기"].find((it) => me.inv[it]);
+    const t = has && (me.inv[has] >= 3 || !nearestRes("bush", 1, 120)) ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || (has ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : animalTarget(["deer", "rabbit"]));
+    return { target: t, how: `겨울 먹을거리를 창고에 쌓자 (${food}/${foodGoal})`, prog: `${food}/${foodGoal}` };
+  }
+  if (f && wood < woodGoal) {
+    const carry = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null;
+    const t = carry && (me.inv[carry] >= 4 || !nearestRes("tree", 1, 120)) ? { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + carry } : (() => { const r = nearestRes("tree", me.inv["돌도끼"] ? 2 : 1, 300); return r && me.inv["돌도끼"] ? Object.assign(r, { want: "장작" }) : r; })();
+    return { target: t, how: `겨울 땔감을 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
+  }
+  if (f && !f[4] && !lightMissing(me).length) return { target: { x: f[1], y: f[2], kind: "fire" }, how: "불이 꺼졌다. 다시 붙이자" };
+  if (!st) { const ss = myStructs().length; return { target: null, how: ss ? "창고가 없다. 만들기에서 창고부터 짓자" : null }; }
+  return { target: null, how: "겨울 채비 끝! 불을 지키고 이웃을 돕자", ready: true };
 }
 function nearestRes(kind, min = 1, range = 80) {
   if (!S.pos) return null; let best = null, bd = range;

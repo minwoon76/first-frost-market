@@ -696,6 +696,14 @@ class FirstVillage(unittest.TestCase):
         flush()
         self.assertEqual(getattr(me, "village", None), v["id"])
 
+    def test_content_tables_carry_guide_numbers(self):
+        w = fresh_world()
+        t = w.content_tables()
+        self.assertEqual(t["food_val"]["구운 고기"], W.ITEMS["구운 고기"]["food"]["hunger"])
+        self.assertIn("guide.winter_food_days", t["balance"])
+        self.assertIn("craft.store_supply_range", t["balance"])
+        self.assertGreater(t["day_hunger"], 0)
+
     def test_thief_spares_sleepers_at_home_and_once_a_night(self):
         w = fresh_world()
         bots = spawn_bots(w)

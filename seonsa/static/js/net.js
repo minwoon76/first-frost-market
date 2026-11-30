@@ -35,6 +35,7 @@ function onMsg(m) {
     S.you = m.you; S.world = m; S.cell = m.cell; S.GN = Math.round(m.W / m.cell);
     S.grid = decodeTerrain(m.terrain, S.GN); chunkCache.clear();
     recipes = m.recipes; itemInfo = m.items; if (m.foods) foods = m.foods; jobs = {};
+    if (m.balance) S.balance = m.balance; if (m.food_val) foodVal = m.food_val; if (m.day_hunger) dayHunger = m.day_hunger;
     if (m.prices) prices = m.prices; if (m.market) market = m.market;
     for (const [k, v] of Object.entries(m.jobs)) jobs[k] = { ...v, pocket: DEFAULT_JOBS[k] ? DEFAULT_JOBS[k].pocket : "" };
     S.res.clear(); S.buckets.clear();
@@ -50,6 +51,7 @@ function onMsg(m) {
     if (m.recipes) recipes = m.recipes;
     if (m.items) itemInfo = m.items;
     if (m.foods) foods = m.foods;
+    if (m.balance) S.balance = m.balance; if (m.food_val) foodVal = m.food_val; if (m.day_hunger) dayHunger = m.day_hunger;
     if (m.prices) prices = m.prices; if (m.market) market = m.market;
     if (m.jobs) for (const [k, v] of Object.entries(m.jobs)) jobs[k] = { ...v, pocket: DEFAULT_JOBS[k] ? DEFAULT_JOBS[k].pocket : "" };
     lastHud = ""; ctxKey = ""; spriteCache.clear();

@@ -49,6 +49,8 @@ const GUIDE_STEPS = [
 ];
 const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어" };
 function stockCount() { const st = myStructs().find((x) => x[1] === "창고"); return st ? Object.entries(st[5] || {}).reduce((a, [k, n]) => a + (foods.includes(k) ? n : 0), 0) : 0; }
+// 창고의 먹을거리로 며칠을 버티나 (배부름 합 ÷ 하루에 꺼지는 배부름)
+function stockDays() { const st = myStructs().find((x) => x[1] === "창고"); if (!st) return 0; let h = 0; for (const [k, n] of Object.entries(st[5] || {})) if (foods.includes(k) || k === "생고기") h += (foodVal[k] || 10) * n; return Math.floor(h / Math.max(1, dayHunger)); }
 function myStructs() { return S.me ? S.structs.filter((st) => st[4] === S.me.id) : []; }
 // 재료 → 그 재료가 나는 자원
 const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay", "조가비": "shell" };
@@ -186,7 +188,7 @@ function guideSave() { try { localStorage.setItem(GUIDE.key, JSON.stringify([...
 
 // 매번 HUD 갱신 때 부른다. 진행 중이면 안내판 HTML 을, 끝났으면 null 을 돌려준다.
 function guideUpdate(m) {
-  const me = m.me; guideLoad();
+  const me = m.me; guideLoad(); S.clockDay = m.dayNo;
   let changed = false;
   for (let i = 0; i < GUIDE_STEPS.length; i++) {
     const st = GUIDE_STEPS[i]; if (GUIDE.done.has(st.id)) continue;
@@ -357,16 +359,18 @@ function guideUpdate(m) {
 // 겨울 채비 목표: 창고 먹을거리와 집 곁 장작더미 (관리자에서 바꿀 수 있게 balance 값이 오면 그것을 쓴다)
 function springPrep(me) {
   if (!me) return {};
-  const B_ = S.balance || {}, foodGoal = B_["guide.winter_food"] ?? 24, woodGoal = B_["guide.winter_wood"] ?? 24;
+  const B_ = S.balance || {}, woodGoal = B_["guide.winter_wood"] ?? 24;
+  let foodGoal = B_["guide.winter_food_days"] ?? 4;
+  if (S.wx && S.wx.season === "겨울" && S.clockDay) { const sd = B_["time.season_days"] || 6, dy = (S.clockDay - 1) % (sd * 4) + 1; foodGoal = Math.max(1, sd * 3 + 1 - dy); }   // 겨울엔 봄까지 남은 날수만큼
   const st = myStructs().find((x) => x[1] === "창고"), h = homeStruct();
   const at = h ? { x: h[2], y: h[3] } : S.pos;
   let f = null, bd = 60; for (const q of S.fires) { const d = dist(q[1], q[2], at.x, at.y); if (d < bd) { bd = d; f = q; } }
   if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자" }; }
-  const food = stockCount(), wood = f ? (f[5]["장작"] || 0) + (f[5]["나뭇가지"] || 0) : 0;
+  const food = stockDays(), wood = f ? (f[5]["장작"] || 0) + (f[5]["나뭇가지"] || 0) : 0;
   if (st && food < foodGoal) {
     const has = [...foods, "생고기"].find((it) => me.inv[it]);
     const t = has && (me.inv[has] >= 3 || !nearestRes("bush", 1, 120)) ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || (has ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : animalTarget(["deer", "rabbit"]));
-    return { target: t, how: `겨울 먹을거리를 창고에 쌓자 (${food}/${foodGoal})`, prog: `${food}/${foodGoal}` };
+    return { target: t, how: `겨울 먹을거리를 창고에 쌓자: ${food}일치 / ${foodGoal}일치 (구운 고기는 열매 세 개보다 배부르다)`, prog: `${food}/${foodGoal}일` };
   }
   if (f && wood < woodGoal) {
     const carry = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null;

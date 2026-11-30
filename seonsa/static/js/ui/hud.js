@@ -196,6 +196,7 @@ function myFire(radius = 4) {
 // 계절에 맞춘 큰 목표 (안내 마지막 장 "봄을 기다리며"와 다 마친 뒤에 쓴다)
 function seasonGoal(m, short) {
   const sd = (S.balance && S.balance["time.season_days"]) || 6, ssn = (S.wx && S.wx.season) || "", dy = ((m.dayNo || 1) - 1) % (sd * 4) + 1, left = sd * 2 + 1 - dy;   // 한 해: 여름·가을·겨울·봄
+  if (ssn === "겨울" && short) return `봄까지 ${Math.max(1, sd * 3 + 1 - dy)}일`;
   if (ssn === "겨울") return `겨울이다. 봄까지 ${Math.max(1, sd * 3 + 1 - dy)}일. 불을 꺼뜨리지 말고 창고의 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자`;
   if (ssn === "봄") return "살아남았다! 이제 새 발명을 꿈꾸고, 이웃을 모아 마을을 키우자";
   if (left > 0) return short ? `겨울까지 ${left}일` : `겨울까지 ${left}일. 창고에 먹을거리를, 장작더미에 땔감을 채워 두자`;
@@ -600,7 +601,7 @@ function contextActions() {
     if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" };
     for (const it of Object.keys(st[5]).slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
-    if (GUIDE.cur === "stock") for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
+    if (["stock", "prep", "spring"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
       const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기"];

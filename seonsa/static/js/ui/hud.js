@@ -299,15 +299,17 @@ function drawMoodBadge(me) {
   const cv = $("moodCv"); paintPortrait(cv, mine[6], mine[0], Math.PI / 2, mine[4] & ~(4 | 8 | 2), now, mood === "down" || mood === "sleep" ? "hurt" : mood);
 }
 // 땅에 짓는 것(집·울타리)은 곁의 장작더미와 내 창고에 둔 재료도 쓴다 (서버 build_supplies 와 같은 규칙)
-function buildSupply(name) {
+// plan: 안내가 재료를 셀 때는 지금 선 자리가 아니라 내 집 둘레로 센다 (집에 돌아가서 지으면 되니까)
+function buildSupply(name, plan) {
   const r = recipes[name], out = {}; if (!r || !r.place || r.place === "fire" || !S.pos) return out;
-  const rng = (S.balance && S.balance["craft.build_supply_range"]) || 10, add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
-  const home = r.upgrade_from && S.structs.find((st) => st[4] === S.me.id && st[1] === r.upgrade_from);   // 고쳐 짓기는 집 자리에서 하니 집 둘레로 센다
+  const B_ = S.balance || {}, rng = B_["craft.build_supply_range"] ?? 10, rs = Math.max(rng, B_["craft.store_supply_range"] ?? 40), add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
+  const home = (r.upgrade_from && S.structs.find((st) => st[4] === S.me.id && st[1] === r.upgrade_from)) || (plan && homeStruct());   // 고쳐 짓기는 집 자리에서 하니 집 둘레로 센다
   const cx = home ? home[2] : S.pos.x, cy = home ? home[3] : S.pos.y;
   for (const f of S.fires) if (dist(f[1], f[2], cx, cy) <= rng) add(f[5]);
-  for (const st of S.structs) if (st[1] === "창고" && st[4] === S.me.id && dist(st[2], st[3], cx, cy) <= rng) add(st[5]);
+  for (const st of S.structs) if (st[1] === "창고" && st[4] === S.me.id && dist(st[2], st[3], cx, cy) <= rs) add(st[5]);
   return out;
 }
+function homeStruct() { return S.me && S.structs.find((st) => st[4] === S.me.id && recipes[st[1]] && recipes[st[1]].home); }
 function canCraft(name) {
   const me = S.me; const r = recipes[name]; if (!me || !r) return false;
   if (r.job && me.job !== r.job) return false;
@@ -511,7 +513,10 @@ function contextActions() {
   const inv = me.inv;
   const A = (label, fn, hot, tgt, pri) => acts.push([label, fn, hot, tgt, ACT_PRI[pri] ?? 6, pri]);   // [5] = 종류 (그림을 고른다)
   // 사람
-  const pp = nearestPerson(3.2);
+  // 눌러서 찾아가는 사람(또는 안내가 가리키는 사람)이 곁에 있으면, 더 가까운 다른 사람보다 그 사람에게 한다
+  const fpid = (S.auto && S.auto.kind === "person" && S.auto.pid) || (GUIDE.target && GUIDE.target.kind === "person" && GUIDE.target.pid);
+  const fp = fpid && curPeople().find((q) => q[0] === fpid && dist(q[1], q[2], S.pos.x, S.pos.y) < 3.2);
+  const pp = fp || nearestPerson(3.2);
   if (pp) {
     const nm = pp[5], at = { x: pp[1], y: pp[2], kind: "person" };
     if (pp[4] & 2) A(`${nm} 일으켜 세우기`, () => send({ t: "revive", id: pp[0] }), "G", at, "revive");
@@ -523,7 +528,7 @@ function contextActions() {
       if (v && !v[5].includes(pp[0])) A(josa(`${nm}을(를) '${v[1]}'에 받아들이기`), () => send({ t: "invite", id: pp[0] }), null, at, "village");
       const gift = S.askHelp === pp[0] && GIFTS.find((it) => inv[it]);
       if (gift) A(`${nm}에게 ${gift} 건네며 거들기`, () => { send({ t: "give", id: pp[0], item: gift }); S.askHelp = null; if (S.ask && GUIDE.learn) delete S.ask[pp[0] + ":" + GUIDE.learn]; }, null, at, "join");
-      else if (GUIDE.learn) A(`${nm}에게 ${GUIDE.learn} 만드는 법 물어보기`, () => send({ t: "ask_teach", id: pp[0], r: GUIDE.learn }), null, at, "join");
+      else if (GUIDE.learn && !(S.ask && S.ask[pp[0] + ":" + GUIDE.learn] === "no")) A(`${nm}에게 ${GUIDE.learn} 만드는 법 물어보기`, () => send({ t: "ask_teach", id: pp[0], r: GUIDE.learn }), null, at, "join");
       const ov = !me.village && S.villages.find((v) => v[5].includes(pp[0]));
       if (ov) A(`'${ov[1]}'에 들어가고 싶다고 말하기`, () => send({ t: "ask_join", id: pp[0] }), null, at, "join");
       if (v && v[4] === me.id && v[5].includes(pp[0])) A(josa(`${nm}을(를) 마을에서 쫓아내기`), () => send({ t: "kick", id: pp[0] }), null, at, "village");

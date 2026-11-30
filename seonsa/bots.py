@@ -830,10 +830,17 @@ class Bot:
                 for o in self.humans_near(14):
                     if o.bot and o.bot.role == "keeper":
                         continue
+                    robbed = getattr(self, "robbed", {})
+                    if w.t - robbed.get(o.id, -1e9) < B["combat.thief_victim_gap"]:
+                        continue   # 한 사람만 밤새 털지는 않는다
+                    sh = w.in_shelter(o.x, o.y)
+                    if sh and sh.owner == o.id:
+                        continue   # 제 집 안에 든 사람은 건드리지 못한다
                     still = w.t - o.last_move > 5 and o.inv
                     if still and self.rng.random() < 0.3:
                         self.stealing_from = o.id
                         self.last_steal = w.t
+                        self.robbed = robbed; robbed[o.id] = w.t
                         return
             if w.is_night:
                 self.chat_maybe("night", 90)

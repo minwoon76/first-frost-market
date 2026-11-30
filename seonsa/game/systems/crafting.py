@@ -68,10 +68,10 @@ class CraftingSystem:
         rec = RECIPES.get(name) or {}
         if not rec.get("place") or rec["place"] == "fire":
             return ()
-        r = B["craft.build_supply_range"]
+        r, rs = B["craft.build_supply_range"], max(B["craft.build_supply_range"], B["craft.store_supply_range"])
         sup = [f.pile for f in self.fires.values() if f.pile and dist(f.x, f.y, p.x, p.y) <= r]
-        sup += [st.inv for st in self.structs.values()
-                if st.inv and struct_role(st.kind) == "store" and dist(st.x, st.y, p.x, p.y) <= r and self.may_use(p, st)]
+        sup += [st.inv for st in self.structs.values()   # 내 집 둘레 창고는 조금 떨어져 있어도 쓴다 (집터 안)
+                if st.inv and struct_role(st.kind) == "store" and dist(st.x, st.y, p.x, p.y) <= rs and self.may_use(p, st)]
         return sup
 
     def can_craft(self, p, name):

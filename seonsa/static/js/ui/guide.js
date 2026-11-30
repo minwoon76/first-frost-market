@@ -49,7 +49,7 @@ function myStructs() { return S.me ? S.structs.filter((st) => st[4] === S.me.id)
 const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay", "조가비": "shell" };
 function missingFor(name, upgrade) {
   const r = recipes[name]; if (!r || !S.me) return [];
-  const sup = buildSupply(name);
+  const sup = buildSupply(name, true);
   const need = Object.entries(upgrade && r.upgrade_need ? r.upgrade_need : r.need).map(([it, n]) => [it, n, (S.me.inv[it] || 0) + (sup[it] || 0) + (it === "끈" ? S.me.inv["넥타이"] || 0 : 0)]);
   for (const t of r.tools || []) need.push([t, 1, S.me.inv[t] ? 1 : 0]);   // 손에 쥘 도구 (예: 가죽옷엔 돌날)
   return need.filter(([, n, h]) => h < n);
@@ -114,10 +114,20 @@ function learnTarget(r, m, me) {
   }
   let bd = 1e9, t = null;   // 멀리 떠나는 사람을 끝없이 쫓지 않게 가까운 사람만
   for (const q of ps) { if (q[0] === me.id || (q[4] & 2) || ask(q[0]) === "no" || dist(q[1], q[2], S.pos.x, S.pos.y) > 60) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y) + (/^낯선 /.test(q[5]) ? 120 : 0); if (d < bd) { bd = d; t = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "물어보기" }; } }
-  if (t) return t;
-  const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home), anyF = f || nearFire(3000);   // 물을 사람이 없으면 집이나 불가로 돌아가 밤을 기다린다
-  if (home && dist(home[2], home[3], S.pos.x, S.pos.y) > 6) return { x: home[2], y: home[3], kind: "struct" };
-  return anyF && dist(anyF[1], anyF[2], S.pos.x, S.pos.y) > 6 ? { x: anyF[1], y: anyF[2], kind: "fire" } : null;
+  return t;   // 물을 사람이 없으면 null: 부른 쪽이 그동안 할 일(재료 모으기)을 고른다
+}
+// 낮에 배울 길이 없을 때: 이 장의 뒤 단계에 쓸 재료를 미리 모은다 (예: 울타리를 기다리며 나무집 장작)
+function prepAhead(cur) {
+  const ch = cur.ch || 1;
+  for (const s of GUIDE_STEPS) {
+    if ((s.ch || 1) !== ch || s === cur || GUIDE.done.has(s.id)) continue;
+    let name = s.craft, up = false;
+    if (s.upgrade) { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home); name = home && Object.keys(recipes).find((n) => recipes[n].upgrade_from === home[1]); up = true; }
+    if (!name || !recipes[name]) continue;
+    const lm = missingFor(name, up).filter(([it]) => !(recipes[it] && recipes[it].invent && !knowsRecipe(it)));
+    for (const [it] of lm) { const ns = nextStepFor(it); if (ns.target || ns.craft) return Object.assign(ns, { name, miss: lm }); }
+  }
+  return null;
 }
 function groundItem(item, r = 40) {
   if (!S.pos) return null; let bd = r, t = null;
@@ -145,7 +155,9 @@ function bagSurplus(me) {
 }
 // 가방이 꽉 찼을 때 짐을 둘 곳: 장작은 장작더미, 나머지는 내 창고 (지을 때 곁에서 꺼내 쓴다)
 function unloadTarget(me) {
-  const st = myStructs().find((x) => x[1] === "창고"), f = nearFire(80);
+  const h = homeStruct(), sts = myStructs().filter((x) => x[1] === "창고");   // 집에 가까운 창고가 먼저 (지을 때 꺼내 쓰게)
+  if (h) sts.sort((a, b) => dist(a[2], a[3], h[2], h[3]) - dist(b[2], b[3], h[2], h[3]));
+  const st = sts[0], f = nearFire(80);
   if (st) return { x: st[2], y: st[3], kind: "struct", want: "넣기" };   // 창고가 먼저 (무엇이든 넣는다)
   if (f && (me.inv["장작"] || me.inv["나뭇가지"])) return { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + (me.inv["장작"] ? "장작" : "나뭇가지") };
   return null;
@@ -260,13 +272,15 @@ function guideUpdate(m) {
     if (next) { craftName = next; if (knowsRecipe(next) && dist(home[2], home[3], S.pos.x, S.pos.y) > 3.5) GUIDE.target = { x: home[2], y: home[3], kind: "struct" }; }
     else if (!home) { const h1 = Object.keys(recipes).find((n) => recipes[n].home && !recipes[n].upgrade_from && knowsRecipe(n)); if (h1) craftName = h1; } // 집이 없어졌으면 다시 짓기부터
   }
-  let learnSub = null, learnMiss = null;
+  let learnSub = null, learnMiss = null, learnAhead = null, learnIdle = false;
   // 만드는 법을 아직 모른다: 배울 길로 데려간다 (밤엔 불가 이야기, 낮엔 아는 사람에게 묻기)
   if (craftName && cur.id !== "invent" && recipes[craftName] && recipes[craftName].invent && !knowsRecipe(craftName)) {
     GUIDE.learn = craftName; craftName = null; GUIDE.target = learnTarget(GUIDE.learn, m, me);
     if (!GUIDE.target && (m.dark || 0) <= 0.45) {   // 낮인데 물을 사람이 곁에 없다: 기다리지 말고 재료부터 모아 두자
       const lm = missingFor(GUIDE.learn);
       if (lm.length) { const ns = nextStepFor(lm[0][0]); GUIDE.target = ns.target || null; learnSub = ns.craft || null; learnMiss = lm; }
+      else { const pa = prepAhead(cur); if (pa) { GUIDE.target = pa.target || null; learnSub = pa.craft || null; learnMiss = pa.miss; learnAhead = pa.name; } }
+      if (!GUIDE.target && !learnSub) { learnIdle = true; const f = nearFire(3000, true) || nearFire(3000); if (f && dist(f[1], f[2], S.pos.x, S.pos.y) > 8) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }   // 할 일이 없으면 불가에서 밤을 기다린다
     }
   }
   GUIDE.craftName = craftName || null;
@@ -275,9 +289,15 @@ function guideUpdate(m) {
   if (craftName && miss.length) { const ns = nextStepFor(miss[0][0]); if (ns.target) GUIDE.target = ns.target; sub = ns.craft || null; }
   if (cur.id === "light" && miss.length) { const k = ITEM_RES[miss[0][0]]; GUIDE.target = k ? nearestRes(k) : null; }
   if (miss.length && !GUIDE.target) { const k = ITEM_RES[miss[0][0]]; if (k) GUIDE.target = nearestRes(k); }
+  if (craftName && !miss.length && recipes[craftName] && recipes[craftName].place && recipes[craftName].place !== "fire" && !canCraft(craftName)) {   // 재료는 집 둘레에 다 있다: 집으로 가서 짓자
+    const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 3.5) GUIDE.target = { x: h[2], y: h[3], kind: "struct" };
+  }
   let bagHow = null;   // 짓는 데 재료가 많이 들어 가방이 넘친다: 집 곁 장작더미·창고에 쌓아 두게
   if (craftName && miss.length && bagFull(me) && recipes[craftName] && recipes[craftName].place && recipes[craftName].place !== "fire") {
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두면 곁에서 지을 때 꺼내 쓴다"; }
+  }
+  else if (GUIDE.learn && learnMiss && bagFull(me) && !(GUIDE.target && GUIDE.target.kind === "person")) {   // 배울 때를 기다리며 재료를 모으는데 가방이 꽉 찼다
+    const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두자. 집·울타리를 지을 때 곁에서 꺼내 쓴다"; }
   }
   // 만들 수 있으면 만들기 버튼을 반짝인다
   const blockedHere = !sub && craftName && !(miss.length && recipes[craftName] && recipes[craftName].fire && !recipes[craftName].place) && placeBlocked(craftName);   // 불에서 만드는 것은 재료가 다 모인 뒤에 불가로
@@ -304,9 +324,11 @@ function guideUpdate(m) {
   if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? Math.max(pileCount(f), Math.floor(f[3] / 90)) : 0, 4)}/4</span>`; }
   let how = cur.how;
   if (GUIDE.learn) how = `${GUIDE.learn} 만드는 법을 아직 모른다. 아는 사람 곁에서 "물어보기". 아무도 모르면 밤에 불 곁에서 잠들어 꿈에서 떠올리자`;
-  if (GUIDE.learn && learnMiss) how = `${GUIDE.learn} 만드는 법은 아는 사람에게 묻거나 밤에 불 곁에서 꿈꾸자. 그동안 재료 모으기: ` + learnMiss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
+  if (GUIDE.learn && learnMiss) how = `${GUIDE.learn} 만드는 법은 아는 사람에게 묻거나 밤에 불 곁에서 꿈꾸자. 그동안 ${learnAhead ? learnAhead + " " : ""}재료 모으기: ` + learnMiss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
+  if (GUIDE.learn && learnIdle) how = `미리 해 둘 일은 다 했다. 불가에서 밤을 기다리자. 밤에 불 곁에서 잠들면 ${GUIDE.learn} 만드는 법이 꿈에 떠오를 수 있다 (낮에 지나가는 사람에게 물어봐도 된다)`;
   if (GUIDE.learn && S.askHelp) { const q = curPeople().find((q) => q[0] === S.askHelp); if (q) how = josa(`${q[5]}이(가) 먼저 거들어 달란다. ${GIFTS.some((it) => me.inv[it]) ? "먹을 것이나 땔감 하나를 건네자" : "열매나 나뭇가지를 구해 건네자"}`); }
   else if (GUIDE.learn && S.askHint && !(S.ask && S.ask[S.askHint.pid + ":" + GUIDE.learn])) how = `${GUIDE.learn} 만드는 법을 아는 사람이 있단다. 찾아가 물어보자`;
+  if (bagHow && GUIDE.learn) how = bagHow;
   if (blockedHere) how = fireHow || blockedHere;
   else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;

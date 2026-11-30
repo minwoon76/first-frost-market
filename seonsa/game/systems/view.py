@@ -127,6 +127,7 @@ class ViewSystem:
                 "mastered": sorted(getattr(viewer, "mastered", ())),
                 "village": getattr(viewer, "village", None),
                 "shelter": bool(self.in_shelter(viewer.x, viewer.y)),
+                "bowKills": getattr(viewer, "bow_kills", 0),
             }
             if viewer.out:
                 s["ev"] = viewer.out

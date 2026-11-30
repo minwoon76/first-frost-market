@@ -16,7 +16,7 @@ class AnimalSystem:
     }
 
     def _cmd_shoot(self, p, msg):
-        return self._shoot(p)
+        return self._shoot(p, msg.get("id"))
 
     def init_animals(self):
         self.animals = {}
@@ -62,6 +62,8 @@ class AnimalSystem:
                 d = dist(p.x, p.y, a.x, a.y)
                 running = p.run and abs(p.mx) + abs(p.my) > 0
                 r = spec["notice_run"] if running else spec["notice_walk"]
+                if self.season == "겨울":
+                    r *= B["season.winter_animal_notice"]   # 겨울 짐승은 겁이 많다: 창보다 활이 낫다
                 if not running and math.hypot(p.mx, p.my) <= B["hunt.sneak_input"]:
                     r *= B["hunt.sneak_mul"]   # 살금살금(조이스틱 살짝·C 키)이나 가만히 있으면 잘 못 알아챈다
                 if d < r:
@@ -102,7 +104,18 @@ class AnimalSystem:
                 if n < spec["pop"]:
                     self._spawn_animal(kind, far_from_people=True)
 
-    def _hit_animal(self, p, a, dmg):
+    def _drop_arrow(self, x, y):
+        """쏜 화살은 땅에 꽂힌다: 주워서 다시 쓴다 (곁에 떨어진 화살이 있으면 거기에 모은다)"""
+        for g in self.graves.values():
+            if g.name is None and g.inv.get("화살") and dist(g.x, g.y, x, y) < 2.5:
+                g.inv["화살"] += 1
+                self.graves_changed = True
+                return
+        g = Grave.bundle(self.nid(), x, y, {"화살": 1})
+        self.graves[g.id] = g
+        self.graves_changed = True
+
+    def _hit_animal(self, p, a, dmg, arrow=False):
         spec = ANIMALS.get(a.kind, {"name": a.kind, "meat": 0, "hide": 0})
         a.hp -= dmg
         a.flee_until = self.t + 4
@@ -111,14 +124,18 @@ class AnimalSystem:
             p.say(f"{spec['name']}이(가) 다쳐서 달아난다!", "warn")
             return
         del self.animals[a.id]
-        g = Grave.bundle(self.nid(), a.x, a.y, {"생고기": spec["meat"], "가죽": spec["hide"]})
+        loot = {"생고기": spec["meat"], "가죽": spec["hide"]}
+        if arrow:
+            loot["화살"] = 1   # 잡은 짐승에서 화살도 빼 온다
+            p.bow_kills = getattr(p, "bow_kills", 0) + 1
+        g = Grave.bundle(self.nid(), a.x, a.y, loot)
         self.graves[g.id] = g
         self.graves_changed = True
         p.say(f"{spec['name']}을(를) 잡았다! 고기와 가죽을 챙기자.", "good")
         p.hunts = getattr(p, "hunts", 0) + 1
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {spec['name']}을(를) 잡았다.", p.x, p.y)
 
-    def _shoot(self, p):
+    def _shoot(self, p, aid=None):
         if not p.has("활"):
             return p.say("활이 없다.")
         if not p.has("화살"):
@@ -126,7 +143,10 @@ class AnimalSystem:
         if p.action:
             return
         best, bd = None, B["hunt.bow_range"]
-        for a in self.animals.values():
+        aimed = self.animals.get(aid) if aid is not None else None
+        if aimed is not None and dist(aimed.x, aimed.y, p.x, p.y) < bd:   # 누른 짐승을 노린다
+            best, bd = aimed, dist(aimed.x, aimed.y, p.x, p.y)
+        for a in (() if best is not None else self.animals.values()):
             d = dist(a.x, a.y, p.x, p.y)
             if d < bd:
                 best, bd = a, d
@@ -142,12 +162,17 @@ class AnimalSystem:
         self.broadcast("", "fx", p.x, p.y, 60, fx="arrow", x=p.x, y=p.y, x3=best.x, y3=best.y)
         chance = B["hunt.bow_accuracy"] - bd / B["hunt.bow_falloff"]
         if self.rng.random() > chance:
+            ang = math.atan2(best.y - p.y, best.x - p.x)
             if isinstance(best, Animal):
                 best.flee_until = self.t + 3
-                best.flee_dir = math.atan2(best.y - p.y, best.x - p.x)
-            return p.say("빗나갔다!", "warn")
+                best.flee_dir = ang
+            if self.rng.random() < B["hunt.arrow_recover"]:
+                over = self.rng.uniform(1.5, 4)
+                self._drop_arrow(best.x + math.cos(ang) * over, best.y + math.sin(ang) * over)
+                return p.say("빗나갔다! 화살이 저 너머 땅에 꽂혔다. 주워 오자.", "warn")
+            return p.say("빗나갔다! 화살이 덤불 속으로 사라졌다.", "warn")
         if isinstance(best, Animal):
-            self._hit_animal(p, best, B["hunt.arrow_animal"])
+            self._hit_animal(p, best, B["hunt.arrow_animal"], arrow=True)
         else:
             best.hp -= B["hunt.arrow_tiger"]
             if best.hp <= 0:

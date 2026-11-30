@@ -99,6 +99,8 @@ JOB_OF = {"keeper": "요리사", "thief": "회사원", "explorer": "체육교사
 
 for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("cold", ["으, 손이 곱아요. 불 좀 쬘게요.", "겨울 바람이 뼈까지 들어오네요.", "가죽옷 하나만 있었으면..."])
+    _r.setdefault("sow", ["씨 뿌렸어요. 토끼만 안 오면 돼요.", "주말농장 하던 게 여기서 쓸모 있네요."])
+    _r.setdefault("harvest", ["조를 거뒀어요! 씨앗 한 줌이 이만큼이나!", "올해는 굶지 않겠어요. 죽 쒀 먹어요!"])
 
 class Bot:
     def __init__(self, world, role, person=None):
@@ -532,6 +534,8 @@ class Bot:
             return
         if self.home_site_maybe():
             return
+        if self.farm_maybe():
+            return
         if (not self.busy() and w.story_ready(p) and self.rng.random() < B["story.bot_rate"] * 0.25
                 and any(not o.bot for o in w.story_listeners(p))):
             self.cmd(t="story")
@@ -569,6 +573,57 @@ class Bot:
                 self.home_spot = (x, y)
                 return False
         return False
+
+    # ── 농사: 돌괭이를 아는 주민은 봄~가을 낮에 집 곁에 밭을 갈고, 씨를 뿌리고, 거둔다 ──
+    def farm_maybe(self):
+        w, p = self.w, self.p
+        if w.season == "겨울" or w.dark > 0.4 or self.busy() or not w.knows(p, "돌괭이"):
+            return False
+        home = next((s for s in w.structs.values() if s.owner == p.id and struct_role(s.kind) == "shelter"), None)
+        if not home:
+            return False
+        field = next((s for s in w.structs.values() if s.owner == p.id and s.kind == "밭"), None)
+        if field and field.inv.get("자람", 0) >= 100:
+            if self.go(field.x, field.y, near=2.5):
+                self.cmd(t="harvest", id=field.id)
+                self.chat_maybe("harvest", 20)
+            return True
+        if field and field.inv.get("씨앗"):
+            return False   # 자라는 중
+        if self.rng.random() > 0.15 and not getattr(self, "farm_goal", None):
+            return False   # 다른 일도 한다
+        if p.inv.get("씨앗", 0) < 3:
+            if p.has("마른풀", 2):
+                self.cmd(t="craft", r="씨앗")
+                return True
+            self.farm_goal = "grass"
+            if self.gather("grass", 60):
+                return True
+            self.farm_goal = None
+            return False
+        if not field:
+            if not p.has("돌괭이"):
+                if w.can_craft(p, "돌괭이"):
+                    self.cmd(t="craft", r="돌괭이")
+                    return True
+                return False
+            spot = (home.x + 4.5, home.y + 1.0)
+            self.farm_goal = "field"
+            if not self.go(*spot, near=0.8):
+                return True
+            self.farm_goal = None
+            if w.can_craft(p, "밭") and not w.check_place(p, "밭"):
+                self.cmd(t="craft", r="밭")
+                return True
+            if not p.has("나뭇가지", 4):
+                return self.gather("tree", 40)
+            return False
+        self.farm_goal = "sow"
+        if self.go(field.x, field.y, near=2.5):
+            self.farm_goal = None
+            self.cmd(t="sow", id=field.id)
+            self.chat_maybe("sow", 20)
+        return True
 
     # ── 터 돕기: 가까운 남의 터에 가진 재료를 보탠다 (도둑은 안 돕는다) ──
     def site_help_maybe(self):

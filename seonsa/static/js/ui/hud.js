@@ -193,6 +193,14 @@ function myFire(radius = 4) {
   for (const f of S.fires) { const d = dist(f[1], f[2], S.pos.x, S.pos.y); if (d < bd) { best = f; bd = d; } }
   return best;
 }
+// 계절에 맞춘 큰 목표 (안내 마지막 장 "봄을 기다리며"와 다 마친 뒤에 쓴다)
+function seasonGoal(m) {
+  const sd = (S.balance && S.balance["time.season_days"]) || 6, ssn = (S.wx && S.wx.season) || "", dy = ((m.dayNo || 1) - 1) % (sd * 4) + 1, left = sd * 2 + 1 - dy;   // 한 해: 여름·가을·겨울·봄
+  if (ssn === "겨울") return `겨울이다. 봄까지 ${Math.max(1, sd * 3 + 1 - dy)}일. 불을 꺼뜨리지 말고 창고의 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자`;
+  if (ssn === "봄") return "살아남았다! 이제 새 발명을 꿈꾸고, 이웃을 모아 마을을 키우자";
+  if (left > 0) return `겨울까지 ${left}일. 창고에 먹을거리를, 장작더미에 땔감을 채워 두자`;
+  return "곧 겨울이다. 창고와 장작더미를 채우자";
+}
 function goalText(m) {
   const me = m.me;
   if (me.downed) return "";
@@ -207,13 +215,7 @@ function goalText(m) {
     if (me.torch > 0) return "횃불이 꺼지기 전에 불빛으로 돌아가라";
     return lit.length ? "어둠 속은 위험하다. 불빛 쪽으로 가라" : "불이 없다. 열차 칸으로 숨거나 불을 피워라";
   }
-  if (!GUIDE.cur && GUIDE.done && GUIDE.done.size >= GUIDE_STEPS.length) {   // 안내를 다 마쳤다: 계절에 맞춘 큰 목표
-    const sd = (S.balance && S.balance["time.season_days"]) || 6, ssn = (S.wx && S.wx.season) || "", left = sd * 2 + 1 - (m.dayNo || 1);
-    if (ssn === "겨울") return "겨울이다. 불을 꺼뜨리지 말고 창고의 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자";
-    if (ssn === "봄") return "살아남았다! 이제 나무집을 짓고, 새 발명을 꿈꾸고, 마을을 키우자";
-    if (left > 0) return `겨울까지 ${left}일. 창고를 채우고 땔감을 쌓아 두자. 나무집(토기 2개 필요)을 지으면 더 따뜻하다`;
-    return "곧 겨울이다. 창고와 장작더미를 채우자";
-  }
+  if (!GUIDE.cur && GUIDE.done && GUIDE.done.size >= GUIDE_STEPS.length) return seasonGoal(m);   // 안내를 다 마쳤다: 계절에 맞춘 큰 목표
   if (!anyFire) {
     if (m.dusk < 600) return "해가 지기 전에 돌 3개, 나뭇가지 4개로 모닥불 자리를 만들자 (C)";
     return "주변을 살펴보자. 나뭇가지, 돌, 마른풀을 모으고 사람들에게 인사해 보자";
@@ -296,12 +298,23 @@ function drawMoodBadge(me) {
   if (mood !== moodLast) { moodLast = mood; $("moodText").textContent = MOOD_TEXT[mood] || ""; $("moodText").className = "m-" + mood; }
   const cv = $("moodCv"); paintPortrait(cv, mine[6], mine[0], Math.PI / 2, mine[4] & ~(4 | 8 | 2), now, mood === "down" || mood === "sleep" ? "hurt" : mood);
 }
+// 땅에 짓는 것(집·울타리)은 곁의 장작더미와 내 창고에 둔 재료도 쓴다 (서버 build_supplies 와 같은 규칙)
+function buildSupply(name) {
+  const r = recipes[name], out = {}; if (!r || !r.place || r.place === "fire" || !S.pos) return out;
+  const rng = (S.balance && S.balance["craft.build_supply_range"]) || 10, add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
+  const home = r.upgrade_from && S.structs.find((st) => st[4] === S.me.id && st[1] === r.upgrade_from);   // 고쳐 짓기는 집 자리에서 하니 집 둘레로 센다
+  const cx = home ? home[2] : S.pos.x, cy = home ? home[3] : S.pos.y;
+  for (const f of S.fires) if (dist(f[1], f[2], cx, cy) <= rng) add(f[5]);
+  for (const st of S.structs) if (st[1] === "창고" && st[4] === S.me.id && dist(st[2], st[3], cx, cy) <= rng) add(st[5]);
+  return out;
+}
 function canCraft(name) {
   const me = S.me; const r = recipes[name]; if (!me || !r) return false;
   if (r.job && me.job !== r.job) return false;
   for (const t of r.tools || []) if (!me.inv[t]) return false;
+  const sup = buildSupply(name);
   for (const [item, n] of Object.entries(recipeNeed(name))) {
-    let have = me.inv[item] || 0; if (item === "끈") have += me.inv["넥타이"] || 0;
+    let have = (me.inv[item] || 0) + (sup[item] || 0); if (item === "끈") have += me.inv["넥타이"] || 0;
     if (have < n) return false;
   }
   return true;
@@ -482,7 +495,7 @@ function nearbyRes(r) {
   const out = []; if (!S.pos) return out;
   const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0;
   for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) {
-    for (const res of S.buckets.get(i + "," + j) || []) { const d = dist(res.x, res.y, S.pos.x, S.pos.y); if (d <= r) out.push([d, res]); }
+    for (const res of S.buckets.get(i + "," + j) || []) { const d = dist(res.x, res.y, S.pos.x, S.pos.y); if (d <= r && !underBuilt(res)) out.push([d, res]); }
   }
   return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }

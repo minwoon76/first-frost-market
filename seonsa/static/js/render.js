@@ -128,7 +128,9 @@ function draw(now, dt) {
   const res = [];
   const bx0 = Math.floor(left / 20) - 1, by0 = Math.floor(top / 20) - 1, bx1 = Math.floor((left + vw) / 20) + 1, by1 = Math.floor((top + vh) / 20) + 2;
   for (let i = bx0; i <= bx1; i++) for (let j = by0; j <= by1; j++) for (const r of S.buckets.get(i + "," + j) || []) res.push(r);
+  // 집·창고를 지은 자리의 나무와 덤불은 터를 닦으며 베어 낸 셈 (지붕을 뚫고 나무가 솟지 않게)
   for (const r of res) {
+    if (underBuilt(r)) continue;
     if (r.kind === "tree") {
       const behind = meY < r.y && meY > r.y - 5.5 && Math.abs(meX - r.x) < 2.4;
       add(r.y, () => drawTree(r, toX(r.x), toY(r.y), sc, behind));
@@ -335,3 +337,12 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   ctx.globalCompositeOperation = "source-over";
 }
 
+// 집·창고를 지은 자리의 나무와 덤불은 터를 닦으며 베어 낸 셈 (지붕을 뚫고 나무가 솟지 않게, 안내도 그리로 보내지 않는다)
+function underBuilt(r) {
+  if (r.kind !== "tree" && r.kind !== "bush") return false;
+  for (const st of S.structs) {
+    if (Math.abs(st[2] - r.x) >= 2.2 || Math.abs(st[3] - r.y) >= 2.2) continue;
+    const rc = recipes[st[1]]; if (rc && rc.place && rc.place !== "fence" && rc.place !== "flag") return true;
+  }
+  return false;
+}

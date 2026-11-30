@@ -163,6 +163,7 @@
       {"key": "grave.learn_max", "label": "무덤에서 한 번에 배우는 발명 수", "unit": "개", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": "죽은 사람이 알던 발명이 무덤 곁에 새겨진다. 0이면 배울 수 없다."},
       {"key": "craft.gather_repeat", "label": "채집 이어서 하기", "unit": "", "default": 1, "min": 0, "max": 1, "step": 1, "live": true, "desc": "1이면 사람이 E 한 번으로 그 자리가 빌 때까지 줍는다. 움직이면 멈춘다."},
       {"key": "craft.time_mult", "label": "만드는 시간 배율", "unit": "배", "default": 1.0, "min": 0.1, "max": 5, "step": 0.05, "live": true, "desc": "직업 재능으로 바뀔 수 있다 (공대생 0.7)."},
+      {"key": "craft.build_supply_range", "label": "짓기 재료를 꺼내 쓰는 거리", "unit": "m", "default": 10, "min": 0, "max": 50, "step": 1, "live": true, "desc": "집·울타리를 지을 때 이 거리 안의 장작더미와 열 수 있는 창고에 둔 재료도 쓴다."},
       {"key": "invent.base_chance", "label": "시제품 첫 성공 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "invent.per_fail", "label": "실패할 때마다 오르는 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "invent.memory_bonus", "label": "직업 기억이 있을 때 더하는 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

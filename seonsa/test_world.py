@@ -232,6 +232,32 @@ class Rules(unittest.TestCase):
         self.assertIn(tent.id, w.structs)
         self.assertFalse(any(s.kind == "풀 천막" for s in w.structs.values()))
 
+    def test_building_uses_nearby_woodpile_and_store(self):
+        w = fresh_world()
+        p = arrive(w, "목수")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        p.inv = {"나뭇가지": 5, "마른풀": 5, "끈": 1}
+        w._finish_craft(p, {"r": "풀 천막"})
+        home = next(s for s in w.structs.values() if s.kind == "풀 천막")
+        home.kind = "흙집"
+        p.knows.update({"나무집", "움막"}); p.mastered.add("나무집")
+        f = W.Fire(w.nid(), home.x + 4, home.y, p.id); f.pile = {"장작": 12}
+        w.fires[f.id] = f
+        st = W.Struct(w.nid(), "창고", home.x - 4, home.y, p.id); st.inv = {"돌": 4, "끈": 4}
+        w.structs[st.id] = st
+        p.x, p.y = home.x, home.y
+        p.inv = {"토기": 2, "돌도끼": 1}
+        self.assertTrue(w.can_craft(p, "나무집"))
+        w._finish_craft(p, {"r": "나무집"})
+        self.assertEqual(home.kind, "나무집")
+        self.assertEqual(f.pile, {})
+        self.assertEqual(st.inv, {})
+        # 남의 잠긴 창고는 못 쓴다
+        q = arrive(w, "남")
+        q.x, q.y = st.x + 1, st.y
+        st.inv = {"돌": 4}
+        self.assertEqual(w.build_supplies(q, "나무집"), [])
+
     def test_stall_sells_job_goods_for_shells(self):
         w = fresh_world()
         cook, buyer = arrive(w, "요리", "요리사"), arrive(w, "손님", "회사원")

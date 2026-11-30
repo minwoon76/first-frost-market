@@ -30,13 +30,14 @@ class WeatherSystem:
             if getattr(self, "_last_season", None) is not None:
                 extra = {"가을": " 덤불마다 열매가 주렁주렁하다. 겨울을 대비해 창고에 쌓아 두자.",
                          "겨울": " 찬바람이 분다. 열매는 거의 열리지 않고 짐승도 드물다. 창고와 불이 목숨줄이다.",
-                         "봄": " 얼었던 땅이 녹는다. 살아남았다!"}.get(s, "")
+                         "봄": " 얼었던 땅이 녹는다. 살아남았다!",
+                         "여름": " 해가 뜨겁다. 밭이 금방 마르니 물을 대자. 덤불 덩굴에 콩 꼬투리가 달렸다."}.get(s, "")
                 self.broadcast(f"계절이 바뀌었다: {s}.{extra}", "season", snd="dawn")
             self._last_season = s
         if self.t >= self.weather_until:
             w = self.weather
             if w == "clear":
-                if self.rng.random() < B["weather.cloudy_chance"]:
+                if self.rng.random() < B["weather.cloudy_chance"] * (B["weather.summer_rain_mult"] if s == "여름" else 1.0):
                     self.weather, self.weather_until = "cloudy", self.t + self.rng.uniform(300, 600)
                     self.broadcast("하늘이 낮게 깔리고 바람 냄새가 바뀌었다. 곧 " + ("눈이" if s == "겨울" else "비가") + " 올 것 같다.",
                                    "weather")

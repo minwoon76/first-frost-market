@@ -153,6 +153,8 @@ class CraftingSystem:
             self._place_struct(p, name, a.get("name"))
             verb = "고쳐 지었다" if upgrading else "지었다"
             p.say(f"{name}을(를) {verb}.", "good")
+            if name == "물독" and not any(dist(f.x, f.y, p.x, p.y) <= B["farm.jar_range"] + 1.6 for f in self.fields()):
+                p.say(f"곁에 밭이 없다. 물독은 밭에서 {int(B['farm.jar_range'])}m 안에 있어야 물을 댄다. 물을 길어 가는 데는 쓸 수 있다.", "warn")
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {name}을(를) {verb}.", p.x, p.y)
         else:
             p.add(name, rec.get("yield", 1))

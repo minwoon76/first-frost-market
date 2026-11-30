@@ -55,6 +55,10 @@ class GatheringSystem:
             r.regrow_at = self.t + self.regrow_secs(r.kind)
         self.res_changed.add(r.id)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
+        if r.kind == "bush" and self.season != "겨울":   # 여름 덤불 덩굴엔 콩 꼬투리가 섞여 달린다
+            ch = B["farm.bean_chance"] * (1.0 if self.season == "여름" else 0.5)
+            if self.rng.random() < ch and p.add("콩"):
+                p.out.append({"k": "got", "m": "+콩", "item": "콩"})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
         if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
             dur = 3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]

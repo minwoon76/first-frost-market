@@ -336,5 +336,23 @@
  },
  "icon:__sprout": {
   "src": "icons/sprout.webp"
+ },
+ "icon:물 토기": {
+  "src": "icons/waterpot.webp"
+ },
+ "icon:물독": {
+  "src": "icons/jar.webp"
+ },
+ "icon:콩": {
+  "src": "icons/bean.webp"
+ },
+ "icon:콩조밥": {
+  "src": "icons/beanrice.webp"
+ },
+ "icon:__water": {
+  "src": "icons/water.webp"
+ },
+ "icon:__beansprout": {
+  "src": "icons/beansprout.webp"
  }
 }

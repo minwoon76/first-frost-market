@@ -257,6 +257,14 @@ class Rules(unittest.TestCase):
         q.x, q.y = st.x + 1, st.y
         st.inv = {"돌": 4}
         self.assertEqual(w.build_supplies(q, "나무집"), [])
+        # 내 창고는 집터 안(창고 거리)이면 조금 떨어져 있어도 쓰고, 장작더미는 가까이 있어야 쓴다
+        st.x, st.y = p.x + 30, p.y
+        f.x, f.y = p.x + 30, p.y + 1; f.pile = {"장작": 3}
+        sup = w.build_supplies(p, "나무집")
+        self.assertIn(st.inv, sup)
+        self.assertNotIn(f.pile, sup)
+        st.x = p.x + W.B["craft.store_supply_range"] + 5
+        self.assertNotIn(st.inv, w.build_supplies(p, "나무집"))
 
     def test_stall_sells_job_goods_for_shells(self):
         w = fresh_world()
@@ -687,6 +695,32 @@ class FirstVillage(unittest.TestCase):
         w.command(me, {"t": "ask_join", "id": chief.id})
         flush()
         self.assertEqual(getattr(me, "village", None), v["id"])
+
+    def test_thief_spares_sleepers_at_home_and_once_a_night(self):
+        w = fresh_world()
+        bots = spawn_bots(w)
+        b = next(b for b in bots if b.role == "thief")
+        if not any(f for f in w.fires.values() if W.dist(f.x, f.y, *W.CAMP) < 60):
+            f = W.Fire(w.nid(), W.CAMP[0], W.CAMP[1], b.p.id); w.fires[f.id] = f
+        type(w).is_night = property(lambda self: True)
+        try:
+            me = arrive(w, "자는이")
+            me.x, me.y = b.p.x + 3, b.p.y
+            me.inv = {"열매": 3}; me.last_move = w.t - 60
+            b.rng.random = lambda: 0.0
+            for f in w.fires.values():
+                f.pile = {}
+            home = W.Struct(w.nid(), "움막", me.x, me.y, me.id); w.structs[home.id] = home
+            b.last_steal = -1e9; b.think_thief()
+            self.assertNotEqual(b.stealing_from, me.id)  # 제 집 안이면 못 건드린다
+            del w.structs[home.id]
+            b.last_steal = -1e9; b.think_thief()
+            self.assertEqual(b.stealing_from, me.id)    # 집 밖에서 가만히 자면 노린다
+            b.stealing_from = None; b.last_steal = -1e9; w.t += 200; me.last_move = w.t - 60
+            b.think_thief()
+            self.assertNotEqual(b.stealing_from, me.id)  # 같은 사람을 금방 다시 털지는 않는다
+        finally:
+            del type(w).is_night
 
     def test_ask_bot_to_teach_invention(self):
         w = fresh_world()

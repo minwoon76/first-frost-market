@@ -274,7 +274,8 @@ function renderItemMenu() {
 // 고쳐 짓기: 가까이에 내(또는 우리 마을) 아랫단 집이 있으면 그 집을 고쳐 짓는다
 function upgradeTarget(name) {
   const r = recipes[name]; if (!r || !r.upgrade_from || !S.me) return null;
-  return S.structs.find((st) => st[1] === r.upgrade_from && (st[4] === S.me.id || st[6]) && dist(st[2], st[3], S.pos.x, S.pos.y) < 4) || null;
+  const near = (st) => st[1] === r.upgrade_from && dist(st[2], st[3], S.pos.x, S.pos.y) < 4;
+  return S.structs.find((st) => near(st) && st[4] === S.me.id) || S.structs.find((st) => near(st) && st[6]) || null;   // 내 집이 먼저
 }
 function recipeNeed(name) {
   const r = recipes[name];
@@ -303,7 +304,7 @@ function drawMoodBadge(me) {
 // plan: 안내가 재료를 셀 때는 지금 선 자리가 아니라 내 집 둘레로 센다 (집에 돌아가서 지으면 되니까)
 function buildSupply(name, plan) {
   const r = recipes[name], out = {}; if (!r || !r.place || r.place === "fire" || !S.pos) return out;
-  const B_ = S.balance || {}, rng = B_["craft.build_supply_range"] ?? 10, rs = Math.max(rng, B_["craft.store_supply_range"] ?? 40), add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
+  const B_ = S.balance || {}, rng = B_["craft.build_supply_range"] ?? 10, rs = Math.max(rng, B_["craft.store_supply_range"] ?? 80), add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
   const home = (r.upgrade_from && S.structs.find((st) => st[4] === S.me.id && st[1] === r.upgrade_from)) || (plan && homeStruct());   // 고쳐 짓기는 집 자리에서 하니 집 둘레로 센다
   const cx = home ? home[2] : S.pos.x, cy = home ? home[3] : S.pos.y;
   for (const f of S.fires) if (dist(f[1], f[2], cx, cy) <= rng) add(f[5]);

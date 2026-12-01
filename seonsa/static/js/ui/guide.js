@@ -241,7 +241,8 @@ function bagSurplus(me) {
 }
 // 가방이 꽉 찼을 때 짐을 둘 곳: 장작은 장작더미, 나머지는 내 창고 (지을 때 곁에서 꺼내 쓴다)
 function unloadTarget(me) {
-  const h = homeStruct(), sts = myStructs().filter((x) => x[1] === "창고");   // 집에 가까운 창고가 먼저 (지을 때 꺼내 쓰게)
+  const cap = (S.balance || {})["village.store_capacity"] || 100;
+  const h = homeStruct(), sts = myStructs().filter((x) => x[1] === "창고" && Object.values(x[5] || {}).reduce((a, b) => a + b, 0) < cap);   // 집에 가까운 창고가 먼저 (지을 때 꺼내 쓰게). 꽉 찬 창고 앞에서 서 있지 않게
   if (h) sts.sort((a, b) => dist(a[2], a[3], h[2], h[3]) - dist(b[2], b[3], h[2], h[3]));
   const st = sts[0], f = nearFire(80);
   if (st) return { x: st[2], y: st[3], kind: "struct", want: "넣기" };   // 창고가 먼저 (무엇이든 넣는다)

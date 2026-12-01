@@ -255,7 +255,7 @@ function nearFire(r, lit) {
 }
 function pileCount(f) { return Object.values(f[5] || {}).reduce((a, b) => a + b, 0); }
 
-const GUIDE = { done: new Set(), cur: null, key: "", target: null, dreamt: false };
+const GUIDE = { done: new Set(), cur: null, key: "", target: null, dreamt: false, defer: new Set() };
 function guideLoad() {
   if (!S.me) return;
   const k = "seonsa.guide." + S.me.id;
@@ -278,7 +278,10 @@ function guideUpdate(m) {
     if (ok) { GUIDE.done.add(st.id); changed = true; if (S.playing && GUIDE.cur === st.id) guideCheer(st); }
   }
   if (changed) guideSave();
-  const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id));
+  // 만드는 법을 밤에 꿈으로 배워야 하는데 낮에 할 일이 없으면, 그 단계는 밤까지 미뤄 두고 다음 일을 먼저 한다 (한나절 멍하니 기다리지 않게)
+  const daytime = (m.dark || 0) <= 0.45;
+  if (!daytime) GUIDE.defer.clear();
+  const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !(daytime && GUIDE.defer.has(s.id))) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id));
   GUIDE.cur = cur ? cur.id : null;
   GUIDE.target = null; GUIDE.craft = null; GUIDE.craftName = null; GUIDE.learn = null;
   if (me.act && me.act[0] === "sleep") { setCraftHint(null); return null; }
@@ -455,6 +458,7 @@ function guideUpdate(m) {
       const lm = missingFor(GUIDE.learn);
       if (lm.length) { const ns = nextStepFor(lm[0][0]); GUIDE.target = ns.target || null; learnSub = ns.craft || null; learnMiss = lm; }
       else { const pa = prepAhead(cur); if (pa) { GUIDE.target = pa.target || null; learnSub = pa.craft || null; learnMiss = pa.miss; learnAhead = pa.name; } }
+      if (!GUIDE.target && !learnSub && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id))) GUIDE.defer.add(cur.id);   // 다음 갱신부터 뒤 단계를 먼저
       if (!GUIDE.target && !learnSub) { learnIdle = true; const f = nearFire(3000, true) || nearFire(3000); if (f && dist(f[1], f[2], S.pos.x, S.pos.y) > 8) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }   // 할 일이 없으면 불가에서 밤을 기다린다
     }
   }

@@ -1007,7 +1007,10 @@ class FirstVillage(unittest.TestCase):
     def test_dream_prefers_what_you_asked_about(self):
         w = fresh_world()
         p = arrive(w, "꿈꾸는이", "회사원")
-        p.dream_want = "가죽옷"
+        w.command(p, {"t": "dream_want", "r": "가죽옷"})   # 아무도 모르는 것도 안내판이 바라면 꿈에 잘 나온다
+        self.assertEqual(p.dream_want, "가죽옷")
+        w.command(p, {"t": "dream_want", "r": "열매"})   # 발명이 아니면 무시
+        self.assertEqual(p.dream_want, "가죽옷")
         hits = 0
         for i in range(40):
             p.knows.discard("가죽옷")

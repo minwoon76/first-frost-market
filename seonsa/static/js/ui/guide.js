@@ -285,7 +285,11 @@ function guideUpdate(m) {
   GUIDE.cur = cur ? cur.id : null;
   GUIDE.target = null; GUIDE.craft = null; GUIDE.craftName = null; GUIDE.learn = null;
   if (me.act && me.act[0] === "sleep") { setCraftHint(null); return null; }
-  const nightish = m.night || (m.dark || 0) > 0.6;   // 해질녘 어스름부터는 불이 먼저
+  // 해 지기 전에 돌아갈 길: 멀리 사냥·채집 나갔으면 걸어서 돌아갈 시간을 남기고 불가로 (해 진 뒤 길에서 호랑이를 만나지 않게)
+  const backTo = S.pos && (myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home) || null), backF = S.pos && nearFire(3000, true);
+  const backD = S.pos ? Math.min(backTo ? dist(backTo[2], backTo[3], S.pos.x, S.pos.y) : 1e9, backF ? dist(backF[1], backF[2], S.pos.x, S.pos.y) : 1e9) : 0;
+  const duskSoon = !m.night && m.dusk != null && backD < 1e8 && backD > 12 && backD / 3.2 + 60 > m.dusk;
+  const nightish = m.night || (m.dark || 0) > 0.6 || duskSoon;   // 해질녘 어스름부터는 불이 먼저
   const litFire = nightish && (nearFire(200, true) || nearFire(3000, true));   // 멀어도 타는 불이 있으면 그리로
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
   if (litFire && (!cur || !cur.night)) {
@@ -293,7 +297,7 @@ function guideUpdate(m) {
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) { if (!cur) return null; }   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       GUIDE.target = home && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
-    return `<div class="gt" title="밤이다. 불빛 안으로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+    return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
   }
   if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) > 1) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게)
     setCraftHint(null);
@@ -453,7 +457,8 @@ function guideUpdate(m) {
   let learnSub = null, learnMiss = null, learnAhead = null, learnIdle = false;
   // 만드는 법을 아직 모른다: 배울 길로 데려간다 (밤엔 불가 이야기, 낮엔 아는 사람에게 묻기)
   if (craftName && cur.id !== "invent" && recipes[craftName] && recipes[craftName].invent && !knowsRecipe(craftName)) {
-    GUIDE.learn = craftName; craftName = null; GUIDE.target = learnTarget(GUIDE.learn, m, me);
+    GUIDE.learn = craftName; craftName = null;
+    if (GUIDE.wantSent !== GUIDE.learn) { GUIDE.wantSent = GUIDE.learn; send({ t: "dream_want", r: GUIDE.learn }); }   // 꿈에 잘 나오게 서버에 알린다 GUIDE.target = learnTarget(GUIDE.learn, m, me);
     if (!GUIDE.target && (m.dark || 0) <= 0.45) {   // 낮인데 물을 사람이 곁에 없다: 기다리지 말고 재료부터 모아 두자
       const lm = missingFor(GUIDE.learn);
       if (lm.length) { const ns = nextStepFor(lm[0][0]); GUIDE.target = ns.target || null; learnSub = ns.craft || null; learnMiss = lm; }

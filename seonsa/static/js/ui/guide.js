@@ -307,7 +307,7 @@ function guideUpdate(m) {
   const nightish = m.night || (m.dark || 0) > 0.6 || duskSoon;   // 해질녘 어스름부터는 불이 먼저
   const litFire = nightish && (nearFire(200, true) || nearFire(3000, true));   // 멀어도 타는 불이 있으면 그리로
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
-  if (litFire && (!cur || !cur.night) && me.hunger >= 8) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
+  if (litFire && (!cur || !cur.night) && !(me.hunger < 1 && me.hp < 60)) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
     setCraftHint(null);
     const fw = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null, pl = litFire[5] || {};
     if (fw && me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && litFire[3] + (pl["장작"] || 0) * 240 + (pl["나뭇가지"] || 0) * 60 < 1500) {   // 밤새 불이 버티게 (잠든 사이 꺼지면 호랑이가 온다)
@@ -345,8 +345,8 @@ function guideUpdate(m) {
   }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
   const food = me.hunger < 30 && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])));   // 씨로 쓸 콩·조는 정말 배고플 때만
-  const starving = me.hunger < 8;   // 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다
-  const outOfLight = (t) => nightish && !starving && t && !(litFire && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5);   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
+  const starving = me.hunger < 1 && me.hp < 60;   // 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다
+  const outOfLight = (t) => nightish && !starving && t && !(litFire && me.safe === "fire" && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5);   // 밤엔 불빛 안에 있을 때 불빛 안의 것만 (열차 칸·집에서 나서지 않는다)   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
   const full = me.hunger < 30 && !food && bagFull(me);
   let unload = full && unloadTarget(me);
   if (outOfLight(unload)) unload = null;   // 밤엔 창고까지 짐 풀러 나가지 않는다 (먹을 것도 아침에)

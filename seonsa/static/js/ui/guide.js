@@ -63,8 +63,32 @@ const GUIDE_STEPS = [
   { ch: 8, id: "beansow", icon: "__beansprout", text: "지친 밭에 콩 심기", how: "조를 거둔 밭은 땅심이 준다. 콩을 심으면 땅이 되살아난다", done: (me) => (me.beanHarv || 0) > 0 || myStructs().some((st) => st[1] === "밭" && (st[5] || {})["콩"]) },
   { ch: 8, id: "beanharv", icon: "콩", text: "콩 거두기", how: "물기를 살피며 기다리자. 콩은 조보다 빨리 여문다", done: (me) => (me.beanHarv || 0) > 0 },
   { ch: 8, id: "bap", icon: "콩조밥", text: "콩조밥 짓기", item: "콩조밥", n: 1, craft: "콩조밥", how: "불 곁에서 토기에 조 2와 콩 2. 가장 든든한 밥이다" },
+  // 아홉째 장: 가을걷이 (육포, 곡식 창고, 씨앗 갈무리, 첫서리 전에 거두기, 두 번째 겨울 채비)
+  { ch: 9, id: "jerky", icon: "육포", text: "육포 말리기", item: "육포", n: 2, craft: "육포", how: "불 곁에서 생고기 2와 마른풀 1. 생고기는 금방 상하지만 육포는 겨우내 간다" },
+  { ch: 9, id: "grain", icon: "__grain", text: "창고에 곡식 쌓기", how: "조와 콩은 상하지 않는다. 밭에서 거둬 창고에 모으자", done: () => storeCount(["조", "콩"]) >= 10 },
+  { ch: 9, id: "seedkeep", icon: "씨앗", text: "내년 씨앗 갈무리", how: "씨앗 6과 콩 3은 먹지 말고 창고에. 다 먹으면 봄에 뿌릴 게 없다", done: () => storeCount(["씨앗"]) >= 6 && storeCount(["콩"]) >= 3 },
+  { ch: 9, id: "frost", icon: "__frost", text: "첫서리 전에 가을걷이", how: "겨울이 오면 덜 여문 밭은 얼어 죽는다. 가을에 여문 밭을 거두자", done: (me) => (me.fallHarv || 0) > 0 || (S.wx && S.wx.season === "겨울") },
+  { ch: 9, id: "prep9", icon: "창고", text: "두 번째 겨울 채비", how: "창고엔 먹을거리, 집 곁 장작더미엔 땔감. 곡식과 육포는 상하지 않는다", done: () => springPrep(S.me).ready },
 ];
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭" };
+function storeCount(items) { return myStructs().filter((x) => x[1] === "창고").reduce((a, st) => a + items.reduce((b, it) => b + ((st[5] || {})[it] || 0), 0), 0); }
+// 밭을 거두기까지 다음 일: 여문 밭 거두기 → 자라는 밭 돌보기 → 빈 밭에 심기 → 밭 갈기 ({target, how, craft})
+function farmNext(me) {
+  const fls = myStructs().filter((st) => st[1] === "밭");
+  if (!fls.length) return { craft: "밭", how: "밭이 없다. 집 곁에 밭부터 갈자" };
+  const ripe = fls.find((st) => fieldCrop(st[5] || {}) && (st[5] || {})["자람"] >= 100);
+  if (ripe) return { target: { x: ripe[2], y: ripe[3], kind: "struct", want: "거두" }, how: "여문 밭을 거두자" };
+  const empty = fls.find((st) => !fieldCrop(st[5] || {}));
+  if (empty) {
+    const tired = fieldSoil(empty[5] || {}) < 60, at = { x: empty[2], y: empty[3], kind: "struct" };
+    if (me.inv["콩"] && (tired || !me.inv["씨앗"])) return { target: Object.assign(at, { want: "콩 심" }), how: tired ? "지친 밭엔 콩을 심자" : "빈 밭에 콩을 심자" };
+    if (me.inv["씨앗"]) return { target: Object.assign(at, { want: "조 씨" }), how: "빈 밭에 조 씨를 뿌리자" };
+    if ((me.inv["마른풀"] || 0) >= 2) return { craft: "씨앗", how: "마른풀로 씨앗을 모아 빈 밭에 뿌리자" };
+    return { target: nearestRes("grass", 1, 200), how: "빈 밭에 뿌릴 씨앗이 없다. 마른풀을 뜯어 씨앗을 모으자" };
+  }
+  const g = fls.find((st) => fieldCrop(st[5] || {}));
+  return farmCare(g, me);
+}
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -148,7 +172,7 @@ function nextStepFor(item, depth = 0) {
   }
   if (item === "장작") return me.inv["돌도끼"] ? { target: (() => { const t = nearestRes("tree", 2); return t && Object.assign(t, { want: "장작" }); })() } : canCraft("돌도끼") ? { craft: "돌도끼" } : nextStepFor(missingFor("돌도끼")[0][0], depth + 1);
   if (recipes[item] && !recipes[item].place && (!recipes[item].invent || knowsRecipe(item))) {
-    if (canCraft(item) && recipes[item].fire && placeBlocked(item)) { const f = nearFire(400, true); return f ? { target: { x: f[1], y: f[2], kind: "fire" } } : {}; }   // 불에서 만드는 것 (토기)
+    if (canCraft(item) && recipes[item].fire && placeBlocked(item)) { const f = nearFire(400, true); return f ? { target: { x: f[1], y: f[2], kind: "fire", strict: true } } : {}; }   // 불에서 만드는 것 (토기)
     if (canCraft(item)) return { craft: item };
     const m = missingFor(item)[0]; if (m) return nextStepFor(m[0], depth + 1);
   }
@@ -314,7 +338,7 @@ function guideUpdate(m) {
     GUIDE.target = has && st ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || animalTarget(["deer", "rabbit"]);
   }
   let springHow = null, springProg = "";
-  if ((cur.id === "spring" || cur.id === "prep") && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
+  if ((cur.id === "spring" || cur.id === "prep" || cur.id === "prep9") && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
     const sp = springPrep(me); GUIDE.target = sp.target || null; springHow = sp.how; springProg = sp.prog || "";
     if (cur.id === "spring" && sp.ready && me.inv["활"] && (m.dark || 0) < 0.45) {   // 채비가 끝나도 겨울은 길다: 낮엔 활 사냥 (화살 줍기 먼저)
       const lying = groundItem("화살", 60) || groundItem("생고기", 40) || groundItem("가죽", 40);
@@ -389,6 +413,25 @@ function guideUpdate(m) {
       } else if (!me.inv["토기"] && !me.inv["물 토기"]) fetchPot();
     }
   }
+  if (S.pos && ["grain", "seedkeep", "frost"].includes(cur.id)) {   // 가을걷이
+    const stS = myStructs().find((x) => x[1] === "창고"), toStore = (it, why) => { GUIDE.target = { x: stS[2], y: stS[3], kind: "struct", want: why }; farmHow = josa(`${it}을(를) 창고에 넣자`); };
+    const fn = farmNext(me), season = S.wx && S.wx.season;
+    const applyFarm = (pre) => { GUIDE.target = fn.target || null; farmHow = (pre || "") + fn.how; if (fn.craft) { craftName = fn.craft; farmHow = null; } };
+    if (!stS) { craftName = "창고"; }
+    else if (cur.id === "grain") {
+      const it = ["조", "콩"].find((x) => (me.inv[x] || 0) >= 2);
+      if (it) toStore(it, "곡식");
+      else applyFarm(`창고 곡식 ${storeCount(["조", "콩"])}/10 · `);
+    } else if (cur.id === "seedkeep") {
+      if (me.inv["씨앗"] && storeCount(["씨앗"]) < 6) toStore("씨앗", "씨앗 갈무리");
+      else if (me.inv["콩"] && storeCount(["콩"]) < 3) toStore("콩", "씨앗 갈무리");
+      else if (storeCount(["씨앗"]) < 6) { craftName = "씨앗"; farmHow = null; }
+      else { const ripe = myStructs().find((st) => st[1] === "밭" && (st[5] || {})["콩"] && (st[5] || {})["자람"] >= 100); GUIDE.target = ripe ? { x: ripe[2], y: ripe[3], kind: "struct", want: "거두" } : nearestRes("bush", 1, 300); farmHow = "콩이 모자라다. 덤불에서 콩 꼬투리를 찾거나 콩밭을 거두자"; }
+    } else {   // 첫서리 전에
+      if (season === "가을") applyFarm("겨울이 오기 전에 · ");
+      else { const sd = (S.balance || {})["time.season_days"] || 6, days = S.clockDay ? Math.max(1, sd - ((S.clockDay - 1) % (sd * 4))) : 0; applyFarm(season === "여름" && days ? `가을까지 ${days}일 · 밭을 키워 두자 · ` : "가을까지 밭을 키워 두자 · "); }
+    }
+  }
   if (cur.upgrade) { // 내 집의 다음 단계
     const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
     const next = home && Object.keys(recipes).find((n) => recipes[n].upgrade_from === home[1]);
@@ -431,7 +474,7 @@ function guideUpdate(m) {
   let fireHow = null;
   if (blockedHere && recipes[craftName].fire && !recipes[craftName].place) {   // 불이 있어야 만드는 것 (토기 굽기 등)
     const lit = nearFire(400, true), u = nearFire(400, false), lm = lightMissing(me);
-    if (lit) GUIDE.target = { x: lit[1], y: lit[2], kind: "fire" };
+    if (lit) GUIDE.target = { x: lit[1], y: lit[2], kind: "fire", strict: true };   // 불가에 가서 다른 일(고기 굽기 등)을 하지 않게: 닿으면 만들기 단추로
     else if (!lm.length) { GUIDE.target = u ? { x: u[1], y: u[2], kind: "fire" } : null; fireHow = "불이 꺼져 있다. 불 자리 옆에서 불을 붙이자"; }
     else { const it = lm[0][0]; if (it === "활비비") sub = "활비비"; else GUIDE.target = nearestRes(ITEM_RES[it], 1, 300); fireHow = "불이 꺼졌는데 불 붙일 도구가 없다. " + lm.map(([x]) => x).join(" · ") + "부터 구하자"; }
   }
@@ -464,7 +507,7 @@ function guideUpdate(m) {
   else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");
-  else if (cur.id === "prep") how = springHow || cur.how;
+  else if (cur.id === "prep" || cur.id === "prep9") how = springHow || cur.how;
   else if (farmHow) how = farmHow;
   else if (cur.id === "spring") how = springHow ? `${springHow} · ${seasonGoal(m, true)}` : seasonGoal(m);
   else if (nightWait) how = "밤이다. 불빛 밖 일은 날이 밝으면 하고, 지금은 눈을 붙여 두자 (꿈에서 발명이 떠오른다)";

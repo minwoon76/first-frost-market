@@ -509,6 +509,10 @@ function guideUpdate(m) {
   let sub = learnSub; // 재료를 먼저 만들어야 하면 그것 (예: 끈)
   if (craftName && miss.length) { const ns = nextStepFor(miss[0][0]); if (ns.target) GUIDE.target = ns.target; sub = ns.craft || null; }
   if (cur.id === "light" && miss.length) { const k = ITEM_RES[miss[0][0]]; GUIDE.target = k ? nearestRes(k) : null; }
+  GUIDE.fetch = null;
+  if (miss.length && !GUIDE.target && !bagFull(me)) {   // 모자란 재료가 내 창고에 있으면 꺼내 온다 (다시 캐러 다니지 않게)
+    for (const [it, n, h] of miss) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[it]); if (st) { GUIDE.fetch = [it, Math.min(n - h, st[5][it])]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; break; } }
+  }
   if (miss.length && !GUIDE.target) { const k = ITEM_RES[miss[0][0]]; if (k) GUIDE.target = nearestRes(k); }
   if (craftName && !miss.length && recipes[craftName] && recipes[craftName].place && recipes[craftName].place !== "fire" && !canCraft(craftName)) {   // 재료는 집 둘레에 다 있다: 집으로 가서 짓자
     const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 3.5) GUIDE.target = { x: h[2], y: h[3], kind: "struct" };

@@ -640,6 +640,7 @@ function contextActions() {
     if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" };
     if (["draw", "water", "beansow", "bap"].includes(GUIDE.cur)) for (const [it, k] of [["토기", 1], ["콩", 2], ["조", 2]]) if (st[5][it] && (inv[it] || 0) < k && !(it === "토기" && inv["물 토기"])) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(st[5][it], it === "토기" ? 1 : 6) }), null, at, "store");   // 한여름 밭에 쓸 것
+    if (GUIDE.fetch && st[4] === me.id && st[5][GUIDE.fetch[0]]) { const [it, n] = GUIDE.fetch; A(`창고에서 ${it} ${n}개 꺼내기 · 만들 재료`, () => send({ t: "store_take", id: sid, item: it, n }), null, at, "store"); }
     if (st[5]["씨앗"] && ["sow", "seed"].includes(GUIDE.cur)) A(`창고에서 씨앗 꺼내기 (${st[5]["씨앗"]})`, () => send({ t: "store_take", id: sid, item: "씨앗", n: st[5]["씨앗"] }), null, at, "store");
     if (me.hunger < 30) { const it = foods.find((k) => st[5][k] && !inv[k]); if (it) A(`창고에서 ${it} 꺼내기 · 배고플 때 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(2, st[5][it]) }), null, at, "store"); }
     if (!bagFull(me)) for (const it of Object.keys(st[5]).slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
@@ -706,7 +707,7 @@ function contextActions() {
     if (sp) A(`가방이 꽉 찼다: ${sp[0]} ${sp[1]}개 내려놓기`, () => send({ t: "drop", item: sp[0], n: sp[1] }), null, null, "store");
   }
   // 먹기
-  if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기") { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
+  if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기" && (me.hunger < 15 || !["조", "콩"].includes(it))) { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
   // 우선순위대로 (같으면 넣은 순서)
   const want = GUIDE.target && GUIDE.target.want;   // 안내가 바라는 일(예: 장작 패기)을 같은 대상의 다른 일보다 앞에
   const pri = (a) => a[4] - (want && a[1] && a[0].includes(want) ? 0.5 : 0);

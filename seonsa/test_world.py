@@ -620,22 +620,25 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "harvest", "id": fl.id})
         self.assertFalse(p.has("조"))
         w.command(p, {"t": "sow", "id": fl.id})
-        self.assertEqual(fl.inv, {"씨앗": 4, "자람": 0})
+        self.assertEqual((fl.inv["씨앗"], fl.inv["자람"]), (4, 0))
         self.assertFalse(p.has("씨앗"))
         for a in list(w.animals.values()):   # 토끼 없이 자라는 것만 본다
             if a.kind == "rabbit":
                 del w.animals[a.id]
         w.weather = "clear"
+        fl.inv["물"] = 100   # 물기 걱정 없이 자라는 것만 본다 (마르기는 따로 시험)
         w._farm_acc = W.B["farm.grow_time"] / 2
         w._step_farming(0)
         self.assertTrue(0 < fl.inv["자람"] < 100)
+        fl.inv["물"] = 100
         w._farm_acc = W.B["farm.grow_time"] / 2 + 10
         w._step_farming(0)
         self.assertEqual(fl.inv["자람"], 100)
         w.command(p, {"t": "harvest", "id": fl.id})
         lying = sum(g.inv.get("조", 0) for g in w.graves.values())
         self.assertEqual(p.inv.get("조", 0) + lying, 4 * W.B["farm.yield"])   # 가방이 차면 나머지는 곁에
-        self.assertEqual(fl.inv, {})
+        self.assertNotIn("씨앗", fl.inv)
+        self.assertEqual(fl.inv["땅심"], 100 - W.B["farm.soil_millet"])   # 조를 거두면 땅이 지친다
         f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
         f.lit, f.fuel = True, 600
         w.fires[f.id] = f
@@ -643,6 +646,119 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "craft", "r": "조 죽"})
         run(w, 5.2)
         self.assertEqual(p.inv.get("조 죽"), 1)
+
+    def test_summer_field_dries_wilts_and_is_watered_from_river_or_jar(self):
+        w = fresh_world()
+        self.assertEqual(w.season, "여름")
+        p = arrive(w)
+        for a in list(w.animals.values()):
+            if a.kind == "rabbit":
+                del w.animals[a.id]
+        fl = W.Struct(w.nid(), "밭", p.x + 2, p.y, p.id)
+        fl.inv = {"씨앗": 3, "자람": 10, "물": 30}
+        w.structs[fl.id] = fl
+        w.weather = "clear"
+        w._farm_acc = 60 * 9.9   # 한여름 10분: 바싹 마른다
+        w._step_farming(0)
+        self.assertLess(fl.inv["물"], 1)
+        w._farm_acc = 10
+        w._step_farming(0)
+        self.assertEqual(fl.inv["물"], 0)
+        g0 = fl.inv["자람"]
+        w._farm_acc = W.B["farm.wilt_time"] + 5   # 바닥난 채 오래 두면 포기가 시든다
+        w._step_farming(0)
+        self.assertEqual(fl.inv["씨앗"], 2)
+        self.assertEqual(fl.inv["자람"], g0)
+        # 강가에서 물 긷기 → 밭에 붓기
+        p.inv["토기"] = 1
+        w.command(p, {"t": "draw"})
+        self.assertFalse(p.has("물 토기"))   # 강가가 아니다
+        p.x, p.y = W.river_x(p.y) + W.river_w(p.y) / 2 + 1, p.y
+        w.command(p, {"t": "draw"})
+        self.assertTrue(p.has("물 토기"))
+        self.assertFalse(p.has("토기"))
+        p.x, p.y = fl.x + 1, fl.y
+        w.command(p, {"t": "water", "id": fl.id})
+        self.assertEqual(fl.inv["물"], W.B["farm.pot_water"] * 1.5)
+        self.assertTrue(p.has("토기"))
+        self.assertEqual(p.waterings, 1)
+        # 물독: 비를 받아 두었다가 마른 밭에 댄다
+        jar = W.Struct(w.nid(), "물독", fl.x + 5, fl.y, p.id)
+        w.structs[jar.id] = jar
+        w.weather = "rain"
+        w._farm_acc = 60 * 12
+        w._step_farming(0)
+        self.assertGreater(jar.inv["물"], 50)
+        w.weather = "clear"
+        fl.inv["물"] = 5
+        full = jar.inv["물"]
+        w._farm_acc = 5
+        w._step_farming(0)
+        self.assertGreater(fl.inv["물"], 90)
+        self.assertLess(jar.inv["물"], full)
+        p.x, p.y = jar.x + 1, jar.y   # 물독에서 길어 갈 수도 있다
+        w.command(p, {"t": "draw", "id": jar.id})
+        self.assertTrue(p.has("물 토기"))
+
+    def test_beans_restore_tired_soil_and_cook_with_millet(self):
+        w = fresh_world()
+        p = arrive(w, "농부", "요리사")
+        for a in list(w.animals.values()):
+            if a.kind == "rabbit":
+                del w.animals[a.id]
+        fl = W.Struct(w.nid(), "밭", p.x + 2, p.y, p.id)
+        fl.inv = {"물": 100, "땅심": 30}
+        w.structs[fl.id] = fl
+        p.x, p.y = fl.x + 1, fl.y
+        p.inv.update({"씨앗": 3, "콩": 3})
+        w.command(p, {"t": "sow", "id": fl.id})   # 지친 땅엔 콩을 먼저
+        self.assertEqual(fl.inv.get("콩"), 3)
+        self.assertNotIn("씨앗", fl.inv)
+        w.weather = "clear"
+        fl.inv["자람"] = 100
+        w.command(p, {"t": "harvest", "id": fl.id})
+        self.assertEqual(p.inv.get("콩"), 3 * W.B["farm.bean_yield"])
+        self.assertEqual(fl.inv["땅심"], 30 + W.B["farm.soil_bean"])
+        self.assertEqual(p.bean_harvests, 1)
+        # 지친 땅의 조는 덜 여문다
+        fl.inv.update({"씨앗": 3, "자람": 100, "땅심": 0})
+        p.inv.pop("조", None)
+        w.command(p, {"t": "harvest", "id": fl.id})
+        self.assertLess(p.inv["조"], 3 * W.B["farm.yield"])
+        # 콩조밥
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 600
+        w.fires[f.id] = f
+        p.inv.update({"토기": 1, "조": 2, "콩": 2})
+        w.command(p, {"t": "craft", "r": "콩조밥"})
+        run(w, 6.2)
+        self.assertEqual(p.inv.get("콩조밥"), 1)
+
+    def test_farmer_bot_fetches_river_water_for_dry_field(self):
+        w = fresh_world()
+        bots = spawn_bots(w)
+        b = next(b for b in bots if b.role == "keeper")
+        p = b.p
+        p.x, p.y = W.CAMP[0] + 20, W.CAMP[1]
+        p.knows.add("돌괭이")
+        home = W.Struct(w.nid(), "움막", p.x, p.y, p.id); w.structs[home.id] = home
+        fl = W.Struct(w.nid(), "밭", p.x + 4.5, p.y + 1, p.id); w.structs[fl.id] = fl
+        fl.inv = {"씨앗": 3, "자람": 20, "물": 5}
+        p.inv = {"토기": 1}
+        w.weather = "clear"
+        type(w).dark = property(lambda self: 0.0)
+        try:
+            for _ in range(4000):
+                if b.farm_maybe():
+                    w.step()
+                    if fl.inv["물"] > 50:
+                        break
+                else:
+                    break
+        finally:
+            del type(w).dark
+        self.assertGreater(fl.inv["물"], 50, "주민이 강물을 길어 마른 밭에 부어야 한다")
+        self.assertTrue(p.has("토기"))
 
     def test_rabbits_eat_unguarded_field_but_not_fenced_or_winter(self):
         w = fresh_world()

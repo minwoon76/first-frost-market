@@ -8,7 +8,7 @@
 import math
 import random
 
-from game.terrain import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist, in_wreck, clamp, river_x)
+from game.terrain import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist, in_wreck, clamp, river_x, river_w)
 from game.config import B
 from game.systems.village import struct_role
 
@@ -100,7 +100,8 @@ JOB_OF = {"keeper": "요리사", "thief": "회사원", "explorer": "체육교사
 for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("cold", ["으, 손이 곱아요. 불 좀 쬘게요.", "겨울 바람이 뼈까지 들어오네요.", "가죽옷 하나만 있었으면..."])
     _r.setdefault("sow", ["씨 뿌렸어요. 토끼만 안 오면 돼요.", "주말농장 하던 게 여기서 쓸모 있네요."])
-    _r.setdefault("harvest", ["조를 거뒀어요! 씨앗 한 줌이 이만큼이나!", "올해는 굶지 않겠어요. 죽 쒀 먹어요!"])
+    _r.setdefault("harvest", ["거뒀어요! 씨앗 한 줌이 이만큼이나!", "올해는 굶지 않겠어요. 죽 쒀 먹어요!"])
+    _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
 class Bot:
     def __init__(self, world, role, person=None):
@@ -588,11 +589,11 @@ class Bot:
                 self.cmd(t="harvest", id=field.id)
                 self.chat_maybe("harvest", 20)
             return True
-        if field and field.inv.get("씨앗"):
-            return False   # 자라는 중
+        if field and (field.inv.get("씨앗") or field.inv.get("콩")):
+            return self.water_maybe(field)   # 자라는 중: 마르면 물을 댄다
         if self.rng.random() > 0.15 and not getattr(self, "farm_goal", None):
             return False   # 다른 일도 한다
-        if p.inv.get("씨앗", 0) < 3:
+        if p.inv.get("씨앗", 0) < 3 and not (p.inv.get("콩", 0) >= 2 and field and field.inv.get("땅심", 100) < B["farm.soil_tired"]):
             if p.has("마른풀", 2):
                 self.cmd(t="craft", r="씨앗")
                 return True
@@ -623,6 +624,31 @@ class Bot:
             self.farm_goal = None
             self.cmd(t="sow", id=field.id)
             self.chat_maybe("sow", 20)
+        return True
+
+    def water_maybe(self, field):
+        """밭이 마르면: 물 토기가 있으면 붓고, 빈 토기가 있으면 물독이나 강가에서 긷는다."""
+        w, p = self.w, self.p
+        if field.inv.get("물", 100) >= B["farm.thirsty"] + 5 or w.weather in ("rain", "storm"):
+            return False
+        if p.has("물 토기"):
+            if self.go(field.x, field.y, near=2.5):
+                self.cmd(t="water", id=field.id)
+                self.chat_maybe("water", 30)
+            return True
+        if not p.has("토기"):
+            return False
+        jar = next((s for s in w.structs.values() if s.kind == "물독" and s.owner == p.id
+                    and s.inv.get("물", 0) >= B["farm.pot_water"]), None)
+        if jar:
+            if self.go(jar.x, jar.y, near=2.5):
+                self.cmd(t="draw", id=jar.id)
+            return True
+        rx = river_x(p.y)
+        side = 1 if p.x > rx else -1
+        bx = rx + side * (river_w(p.y) / 2 + 1.0)
+        if self.go(bx, p.y, near=1.2):
+            self.cmd(t="draw")
         return True
 
     # ── 터 돕기: 가까운 남의 터에 가진 재료를 보탠다 (도둑은 안 돕는다) ──

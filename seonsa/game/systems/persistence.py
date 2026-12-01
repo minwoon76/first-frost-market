@@ -12,7 +12,7 @@ SAVE_VERSION = 2
 class PersistenceSystem:
     PERSON_FIELDS = ("id", "name", "job", "token", "clothes", "color", "x", "y", "facing", "hp", "hunger", "warmth",
                      "stamina", "inv", "torch", "phone_batt", "lighter", "whistle", "alive", "downed", "downed_left",
-                     "born", "nights", "kills", "cause", "waiting_train", "lives", "hunts", "village", "bow_kills")
+                     "born", "nights", "kills", "cause", "waiting_train", "lives", "hunts", "village", "bow_kills", "harvests", "waterings", "bean_harvests")
 
     def init_persistence(self):
         self._save_acc = 0.0

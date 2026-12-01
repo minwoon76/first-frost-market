@@ -1,22 +1,45 @@
-"""농사: 강아지풀 씨앗을 밭에 뿌려 조를 거둔다 (일곱째 장 "첫 농사").
+"""농사: 강아지풀 씨앗으로 조를, 덤불에서 찾은 콩을 밭에 심어 거둔다 (일곱째 장 "첫 농사", 여덟째 장 "한여름 밭").
 
-밭은 돌괭이로 가는 땅(Struct kind "밭", recipes.json place "field")이다. 밭의 상태는 짐(inv)에 적는다:
-  {"씨앗": 뿌린 수, "자람": 0~100}   비어 있으면 {}.
-- 봄·여름·가을에 자라고 겨울엔 멈춘다. 비가 오면 더 빨리 자란다 (farm.rain_mult).
+밭은 돌괭이로 가는 땅(Struct kind "밭", recipes.json place "field")이다. 밭의 상태는 짐(inv)에 숫자로 적는다:
+  "씨앗": 심은 조 포기 수 · "콩": 심은 콩 포기 수 (둘 중 하나만) · "자람": 0~100
+  "물": 땅의 물기 0~100 · "땅심": 땅의 기운 0~100 · "마름": 물기가 바닥난 채 지난 초
+- 봄·여름·가을에 자라고 겨울엔 멈춘다. 비가 오면 더 빨리 자라고 땅이 젖는다.
+- 땅은 마른다. 한여름엔 훨씬 빨리 (farm.summer_dry). 물기가 적으면 더디 자라고, 바닥나면 포기가 시든다.
+  토기에 강물을 길어 붓거나, 밭 곁에 물독을 놓으면 빗물을 모아 두었다가 마른 밭에 스스로 댄다.
+- 조를 거두면 땅심이 준다. 땅심이 낮으면 덜 거둔다. 콩을 심어 거두면 땅심이 되살아난다 (돌려짓기).
 - 울타리 밖 밭에는 토끼가 꼬여 싹을 갉아먹는다. 곁에 사람이 있으면 다가오지 않는다.
-- 다 자라면 씨앗 하나에 조 farm.yield 개를 거둔다. 조는 토기에 끓여 조 죽을 쑨다.
 """
-import math
-
 from ..config import B
 from ..entities import Grave
-from ..terrain import dist
+from ..terrain import dist, river_x, river_w
+
+CROPS = ("씨앗", "콩")          # 밭 짐에 적는 심은 것의 열쇠
+CROP_NAME = {"씨앗": "조", "콩": "콩"}
+
+
+def planted(s):
+    """밭에 심은 것: (열쇠, 포기 수). 비었으면 (None, 0)."""
+    for k in CROPS:
+        n = s.inv.get(k, 0)
+        if n:
+            return k, n
+    return None, 0
+
+
+def soil(s):
+    return s.inv.get("땅심", 100.0)
+
+
+def water(s):
+    return s.inv.get("물", B["farm.start_water"])
 
 
 class FarmingSystem:
     COMMANDS = {
         "sow": ("_cmd_sow", True),
         "harvest": ("_cmd_harvest", True),
+        "draw": ("_cmd_draw", True),
+        "water": ("_cmd_water", True),
     }
 
     def init_farming(self):
@@ -25,62 +48,182 @@ class FarmingSystem:
     def fields(self):
         return [s for s in self.structs.values() if s.kind == "밭"]
 
+    def jars(self):
+        return [s for s in self.structs.values() if s.kind == "물독"]
+
+    def near_river(self, x, y, pad=None):
+        pad = B["farm.river_reach"] if pad is None else pad
+        return abs(x - river_x(y)) < river_w(y) / 2 + pad
+
+    def _clear_field(self, s):
+        """거둔 뒤나 다 먹힌 뒤: 심은 것만 지우고 물기·땅심은 남긴다."""
+        keep = {k: s.inv[k] for k in ("물", "땅심") if k in s.inv}
+        s.inv = keep
+
+    # ── 씨 뿌리기 ──
     def _cmd_sow(self, p, msg):
         s = self._struct_near(p, msg.get("id"), 3.5)
         if not s or s.kind != "밭":
             return p.say("밭 곁에서 씨를 뿌릴 수 있다.")
         if not self.may_use(p, s):
             return p.say("남의 밭이다.")
-        if s.inv.get("씨앗"):
-            return p.say("이미 씨를 뿌린 밭이다.")
-        n = min(p.inv.get("씨앗", 0), int(B["farm.max_seeds"]))
+        if planted(s)[0]:
+            return p.say("이미 무언가 심은 밭이다.")
+        crop = msg.get("crop")
+        if crop not in CROPS:   # 고르지 않았으면: 땅이 지쳤고 콩이 있으면 콩, 아니면 조
+            crop = "콩" if p.inv.get("콩") and (soil(s) < B["farm.soil_tired"] or not p.inv.get("씨앗")) else "씨앗"
+        n = min(p.inv.get(crop, 0), int(B["farm.max_seeds"]))
         if n <= 0:
-            return p.say("뿌릴 씨앗이 없다. 마른풀을 털어 강아지풀 씨앗을 모으자.")
+            return p.say("뿌릴 씨앗이 없다. 마른풀을 털어 강아지풀 씨앗을 모으자." if crop == "씨앗"
+                         else "심을 콩이 없다. 여름 덤불 덩굴에서 콩 꼬투리를 찾자.")
         for _ in range(n):
-            p.take("씨앗")
-        s.inv = {"씨앗": n, "자람": 0}
+            p.take(crop)
+        s.inv[crop] = n
+        s.inv["자람"] = 0
+        s.inv["마름"] = 0
+        s.inv.setdefault("물", B["farm.start_water"])
         self.structs_changed = True
-        winter = " 겨울엔 땅이 얼어 자라지 않는다." if self.season == "겨울" else ""
-        p.say(f"밭에 씨앗 {n}개를 뿌렸다. 싹이 날 때까지 토끼를 쫓자.{winter}", "good")
-        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 밭에 씨를 뿌렸다.", p.x, p.y)
+        name = CROP_NAME[crop]
+        tip = " 겨울엔 땅이 얼어 자라지 않는다." if self.season == "겨울" else \
+            " 땅이 마르면 물을 대자." if water(s) < 40 else " 싹이 날 때까지 토끼를 쫓자."
+        if crop == "콩":
+            p.say(f"밭에 콩 {n}알을 심었다. 콩은 지친 땅을 살린다.{tip}", "good")
+        else:
+            p.say(f"밭에 씨앗 {n}개를 뿌렸다.{tip}", "good")
+        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 밭에 {name}을(를) 심었다.", p.x, p.y)
         return True
 
+    # ── 거두기 ──
     def _cmd_harvest(self, p, msg):
         s = self._struct_near(p, msg.get("id"), 3.5)
         if not s or s.kind != "밭":
             return p.say("밭 곁에서 거둘 수 있다.")
         if not self.may_use(p, s):
             return p.say("남의 밭이다.")
-        if not s.inv.get("씨앗") or s.inv.get("자람", 0) < 100:
+        crop, k = planted(s)
+        if not crop or s.inv.get("자람", 0) < 100:
             return p.say("아직 덜 여물었다.")
-        n = s.inv["씨앗"] * int(B["farm.yield"])
-        s.inv = {}
+        sl = soil(s)
+        if crop == "콩":
+            item, n = "콩", k * int(B["farm.bean_yield"])
+            s.inv["땅심"] = round(min(100.0, sl + B["farm.soil_bean"]), 1)
+            note = f" 콩 뿌리가 땅을 살렸다 (땅심 {int(s.inv['땅심'])})."
+            p.bean_harvests = getattr(p, "bean_harvests", 0) + 1
+        else:
+            item = "조"
+            n = max(k, round(k * B["farm.yield"] * (0.4 + 0.6 * sl / 100.0)))
+            s.inv["땅심"] = round(max(0.0, sl - B["farm.soil_millet"]), 1)
+            note = " 땅이 지쳤다. 다음엔 콩을 심어 땅심을 되살리자." if s.inv["땅심"] < B["farm.soil_tired"] else ""
+            if sl < B["farm.soil_tired"]:
+                note = " 지친 땅이라 이삭이 가늘었다." + note
+        self._clear_field(s)
         self.structs_changed = True
-        got = p.add("조", n)
+        got = p.add(item, n)
         if got < n:   # 가방이 차면 나머지는 밭 곁에 둔다
-            g = Grave.bundle(self.nid(), s.x, s.y + 1.5, {"조": n - got})
+            g = Grave.bundle(self.nid(), s.x, s.y + 1.5, {item: n - got})
             self.graves[g.id] = g
             self.graves_changed = True
-        p.out.append({"k": "got", "m": f"+조 {got}", "item": "조"})
+        p.out.append({"k": "got", "m": f"+{item} {got}", "item": item})
         p.harvests = getattr(p, "harvests", 0) + 1
-        p.say(f"조 {n}개를 거뒀다! 씨앗 한 줌이 이만큼 돌아왔다." + (" 가방에 다 안 들어가 나머지는 밭 곁에 두었다." if got < n else ""), "good")
-        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 밭에서 조를 거뒀다.", p.x, p.y)
+        p.say(f"{item} {n}개를 거뒀다!" + note + (" 가방에 다 안 들어가 나머지는 밭 곁에 두었다." if got < n else ""), "good")
+        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 밭에서 {item}을(를) 거뒀다.", p.x, p.y)
         return True
 
+    # ── 물 긷기와 물 주기 ──
+    def _cmd_draw(self, p, msg):
+        """빈 토기에 물을 긷는다: 강가에서, 또는 물이 든 물독 곁에서."""
+        if not p.has("토기"):
+            return p.say("물을 담을 빈 토기가 없다.")
+        jar = self._struct_near(p, msg.get("id"), 3.5) if msg.get("id") is not None else None
+        if jar and jar.kind == "물독":
+            if jar.inv.get("물", 0) < B["farm.pot_water"]:
+                return p.say("물독이 거의 비었다. 비를 기다리거나 강물을 길어 채우자.")
+            jar.inv["물"] = round(jar.inv["물"] - B["farm.pot_water"], 1)
+            self.structs_changed = True
+        elif not self.near_river(p.x, p.y):
+            return p.say("강가에서 물을 길을 수 있다.")
+        p.take("토기")
+        p.add("물 토기")
+        p.out.append({"k": "got", "m": "+물 토기", "item": "물 토기"})
+        p.say("토기에 물을 가득 길었다. 마른 밭에 부어 주자.", "good")
+        return True
+
+    def _cmd_water(self, p, msg):
+        """물 토기를 밭에 붓거나 물독에 채운다. 남의 밭에 물을 줘도 된다 (이웃 돕기)."""
+        s = self._struct_near(p, msg.get("id"), 3.5)
+        if not s or s.kind not in ("밭", "물독"):
+            return p.say("밭이나 물독 곁에서 부을 수 있다.")
+        if not p.has("물 토기"):
+            return p.say("물 토기가 없다. 빈 토기를 들고 강가에서 길어 오자.")
+        p.take("물 토기")
+        p.add("토기")
+        if s.kind == "물독":
+            s.inv["물"] = round(min(B["farm.jar_cap"], s.inv.get("물", 0) + B["farm.pot_water"]), 1)
+            p.say(f"물독에 물을 부었다 ({int(s.inv['물'])}/{int(B['farm.jar_cap'])}).", "good")
+        else:
+            s.inv["물"] = round(min(100.0, water(s) + B["farm.pot_water"] * 1.5), 1)
+            s.inv["마름"] = 0
+            p.waterings = getattr(p, "waterings", 0) + 1
+            p.say(f"밭에 물을 듬뿍 주었다. 흙이 촉촉해졌다 (물기 {int(s.inv['물'])}).", "good")
+            if s.owner != p.id:
+                o = self.people.get(s.owner)
+                if o and o.active:
+                    o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) 내 밭에 물을 주었다."})
+        self.structs_changed = True
+        return True
+
+    # ── 시간이 흐르며: 마르기, 비, 물독, 자라기, 토끼 ──
     def _step_farming(self, dt):
         self._farm_acc += dt
         if self._farm_acc < 5.0:
             return
         step, self._farm_acc = self._farm_acc, 0.0
-        if self.season == "겨울":
-            return
-        grow = 100.0 * step / max(1.0, B["farm.grow_time"])
-        if self.weather in ("rain", "storm"):
-            grow *= B["farm.rain_mult"]
+        mins = step / 60.0
+        wet = self.weather in ("rain", "storm")
+        winter = self.season == "겨울"
+        dry = B["farm.dry_per_min"] * (B["farm.summer_dry"] if self.season == "여름" else 1.0) * mins
+        if winter:
+            dry *= 0.2
+        elif self.dark > 0.5:   # 밤엔 해가 없어 덜 마른다
+            dry *= 0.5
+        for j in self.jars():   # 물독: 빗물을 받는다
+            if wet and not winter and j.inv.get("물", 0) < B["farm.jar_cap"]:
+                before = int(j.inv.get("물", 0)) // 10
+                j.inv["물"] = round(min(B["farm.jar_cap"], j.inv.get("물", 0) + B["farm.jar_rain"] * mins), 1)
+                if int(j.inv["물"]) // 10 != before:
+                    self.structs_changed = True
         for s in self.fields():
-            n = s.inv.get("씨앗", 0)
-            if not n or s.inv.get("자람", 0) >= 100:
+            crop, n = planted(s)
+            w0 = water(s)
+            w = min(100.0, w0 + B["farm.rain_water"] * mins) if wet else max(0.0, w0 - dry)
+            if w < B["farm.jar_give_below"] and not winter:   # 곁의 물독이 마른 밭에 물을 댄다
+                for j in self.jars():
+                    if j.inv.get("물", 0) >= 1 and dist(j.x, j.y, s.x, s.y) <= B["farm.jar_range"]:
+                        give = min(j.inv["물"], 100.0 - w)
+                        j.inv["물"] = round(j.inv["물"] - give, 1)
+                        w += give
+                        self.structs_changed = True
+                        break
+            s.inv["물"] = round(w, 1)
+            if int(w) // 10 != int(w0) // 10:
+                self.structs_changed = True
+            if not crop or winter or s.inv.get("자람", 0) >= 100:
                 continue
+            grow = 100.0 * step / max(1.0, B["farm.grow_time"])
+            if crop == "콩":
+                grow /= max(0.1, B["farm.bean_time_mult"])
+            if wet:
+                grow *= B["farm.rain_mult"]
+            if w <= 0:
+                grow = 0.0
+                self._field_wilt(s, step)
+                if not planted(s)[0]:
+                    continue
+            elif w < B["farm.thirsty"]:
+                grow *= B["farm.thirsty_mult"]
+                s.inv["마름"] = 0
+            else:
+                s.inv["마름"] = 0
             before = int(s.inv.get("자람", 0))
             s.inv["자람"] = round(min(100.0, s.inv.get("자람", 0) + grow), 2)
             if int(s.inv["자람"]) // 5 != before // 5 or s.inv["자람"] >= 100:
@@ -89,8 +232,28 @@ class FarmingSystem:
                 if s.inv["자람"] >= 100:
                     o = self.people.get(s.owner)
                     if o and o.active:
-                        o.out.append({"k": "good", "m": "밭의 조가 누렇게 여물었다! 밭 곁에서 거두자."})
+                        what = "콩 꼬투리가 통통하게 여물었다" if crop == "콩" else "조가 누렇게 여물었다"
+                        o.out.append({"k": "good", "m": f"밭의 {what}! 밭 곁에서 거두자."})
             self._field_pests(s, step)
+
+    def _field_wilt(self, s, step):
+        """물기가 바닥난 채 오래 두면 포기가 하나씩 시든다."""
+        s.inv["마름"] = s.inv.get("마름", 0) + step
+        o = self.people.get(s.owner)
+        if s.inv["마름"] < B["farm.wilt_time"]:
+            if s.inv["마름"] - step < B["farm.wilt_time"] / 2 <= s.inv["마름"] and o and o.active:
+                o.out.append({"k": "warn", "m": "밭이 바싹 말라 싹이 축 늘어졌다! 물을 주자."})
+            return
+        s.inv["마름"] = 0
+        crop, n = planted(s)
+        s.inv[crop] = n - 1
+        self.structs_changed = True
+        if n - 1 <= 0:
+            self._clear_field(s)
+            if o and o.active:
+                o.out.append({"k": "warn", "m": "밭의 싹이 모두 말라 죽었다... 한여름엔 물을 대야 한다."})
+        elif o and o.active:
+            o.out.append({"k": "warn", "m": f"가뭄에 밭의 포기 하나가 말라 죽었다 (남은 포기 {n - 1}). 물을 주자!"})
 
     def _field_pests(self, s, step):
         """울타리 밖 밭의 싹은 토끼가 갉아먹는다. 사람이 곁에 있으면 오지 않는다."""
@@ -109,13 +272,14 @@ class FarmingSystem:
                 a.wander = (s.x + self.rng.uniform(-1.5, 1.5), s.y + self.rng.uniform(-1.5, 1.5))
                 continue
             if self.rng.random() < B["farm.pest_chance"] * step / 60.0:
-                s.inv["씨앗"] -= 1
+                crop, n = planted(s)
+                s.inv[crop] = n - 1
                 self.structs_changed = True
                 o = self.people.get(s.owner)
-                if s.inv["씨앗"] <= 0:
-                    s.inv = {}
+                if n - 1 <= 0:
+                    self._clear_field(s)
                     if o and o.active:
                         o.out.append({"k": "warn", "m": "토끼가 밭의 싹을 모두 갉아먹었다... 울타리를 두르거나 곁을 지키자."})
                 elif o and o.active:
-                    o.out.append({"k": "warn", "m": f"토끼가 밭의 싹을 갉아먹는다! (남은 포기 {s.inv['씨앗']})"})
+                    o.out.append({"k": "warn", "m": f"토끼가 밭의 싹을 갉아먹는다! (남은 포기 {n - 1})"})
                 return

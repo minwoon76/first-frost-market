@@ -319,8 +319,9 @@ function guideUpdate(m) {
   const food = me.hunger < 30 && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])));   // 씨로 쓸 콩·조는 정말 배고플 때만
   const full = me.hunger < 30 && !food && bagFull(me), unload = full && unloadTarget(me);
   // 창고에 쌓아 둔 먹을거리가 있으면 그것부터 (덤불까지 헤매지 않게). 씨로 쓸 조·콩은 정말 배고플 때만
-  const pantry = me.hunger < 30 && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();
-  let bush = me.hunger < 30 && !food && !unload && !pantry && nearestRes("bush", 1, 160);
+  let pantry = me.hunger < 30 && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();
+  if (pantry && nightish && !(litFire && dist(pantry.x, pantry.y, litFire[1], litFire[2]) <= (litFire[6] || 8))) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
+  let bush = me.hunger < 30 && !food && !unload && !pantry && !(me.hunger < 30 && nightish && !litFire) && nearestRes("bush", 1, 160);
   if (bush && nightish && litFire && dist(bush.x, bush.y, litFire[1], litFire[2]) > (litFire[6] || 8)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
   if ((food || pantry || bush || unload) && !(me.act && me.act[0] === "sleep")) {   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
     setCraftHint(null);

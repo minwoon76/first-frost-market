@@ -50,13 +50,14 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     const st = await p.evaluate(() => {
       const S = window.__seonsa, me = S.me, g = document.querySelector('#goal .gt');
       const m = S.snaps[S.snaps.length - 1] || {};
-      return { clock: typeof clockText === 'function' ? clockText() : '', hp: Math.round(me.hp), hunger: Math.round(me.hunger), step: GUIDE.cur, how: g ? g.title : '', target: GUIDE.target, craft: GUIDE.craft, act: me.act && me.act[0], auto: !!S.auto,
+      return { clock: typeof clockText === 'function' ? clockText() : '', hp: Math.round(me.hp), hunger: Math.round(me.hunger), step: GUIDE.cur, allDone: GUIDE_STEPS.every((x) => GUIDE.done.has(x.id)), how: g ? g.title : '', target: GUIDE.target, craft: GUIDE.craft, act: me.act && me.act[0], auto: !!S.auto,
         inv: me.inv, mine: S.structs.filter((x) => x[4] === me.id).map((x) => x[1] + '@' + Math.round(x[2]) + ',' + Math.round(x[3])).join(' '), safe: me.safe, warm: Math.round(me.warmth || 0), pos: S.pos && [Math.round(S.pos.x), Math.round(S.pos.y)], day: S.clockDay, season: S.wx && S.wx.season, dark: (S.snaps[S.snaps.length - 1] || {}).dark };
     });
     if (st.step !== last) { log.push(`[${T()}] 단계 ${st.step} · 날 ${st.day} ${st.season} ${st.clock} 체력${st.hp} 배${st.hunger} · 가방 ${JSON.stringify(st.inv)}`); if (process.env.SHOTS) await p.screenshot({ path: `${OUT}/${String(shot++).padStart(2, '0')}-${st.step}.png` }); last = st.step; }
     if (process.env.INVLOG && Date.now() - (globalThis.lastBeat || 0) > 15000) { globalThis.lastBeat = Date.now(); log.push(`[${T()}]   ♥ ${st.clock} ${st.safe || '-'} 체온${st.warm} 체력${st.hp} 배${st.hunger} ${st.pos} ${st.act || ''}`); }
     if (st.how !== lastHow) { log.push(`[${T()}]   ${st.how}` + (process.env.INVLOG ? ` · ${st.safe || '-'} 체온${st.warm} 체력${st.hp} ${st.pos} → ${st.target ? st.target.kind + '@' + Math.round(st.target.x) + ',' + Math.round(st.target.y) + (st.target.want ? '/' + st.target.want : '') : '-'} [${st.mine}] ` + JSON.stringify(st.inv) : '')); lastHow = st.how; }
-    if (!st.step || st.step === STOP) break;
+    if ((!st.step && st.allDone) || (STOP && st.step === STOP)) break;
+    if (!st.step) { await p.waitForTimeout(500); continue; }
     if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n'));
     if (st.act) { await p.waitForTimeout(500); continue; }
     if (st.craft) {

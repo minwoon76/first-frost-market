@@ -476,7 +476,9 @@ function guideUpdate(m) {
       if (it) toStore(it, "곡식");
       else applyFarm(`창고 곡식 ${storeCount(["조", "콩"])}/10 · `);
     } else if (cur.id === "seedkeep") {
-      if (me.inv["씨앗"] && storeCount(["씨앗"]) < 6) toStore("씨앗", "씨앗 갈무리");
+      const seedShort = 6 - storeCount(["씨앗"]);
+      if (seedShort > 0 && (me.inv["씨앗"] || 0) < seedShort && !bagFull(me)) { craftName = "씨앗"; farmHow = null; }   // 모자란 만큼 다 만든 뒤 한 번에 넣는다
+      else if (me.inv["씨앗"] && seedShort > 0) toStore("씨앗", "씨앗 갈무리");
       else if (me.inv["콩"] && storeCount(["콩"]) < 3) toStore("콩", "씨앗 갈무리");
       else if (storeCount(["씨앗"]) < 6) { craftName = "씨앗"; farmHow = null; }
       else { const ripe = myStructs().find((st) => st[1] === "밭" && (st[5] || {})["콩"] && (st[5] || {})["자람"] >= 100); GUIDE.target = ripe ? { x: ripe[2], y: ripe[3], kind: "struct", want: "거두" } : nearestRes("bush", 1, 300); farmHow = "콩이 모자라다. 덤불에서 콩 꼬투리를 찾거나 콩밭을 거두자"; }

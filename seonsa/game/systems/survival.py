@@ -70,6 +70,9 @@ class SurvivalSystem:
             a = -0.6 + i * 0.55
             p.x = WRECK[0] + math.cos(WRECK_ANGLE) * (i * 3 - 4) + 4 * math.cos(a + 1.2)
             p.y = WRECK[1] + math.sin(WRECK_ANGLE) * (i * 3 - 4) + 5 + i * 0.8
+            if self.dark > 0.45:   # 밤에 온 사람은 열차 칸 안에서 눈을 뜬다 (눈 뜨자마자 호랑이에게 죽지 않게)
+                k = ((i % 6) - 2.5) * 3.0
+                p.x, p.y = WRECK[0] + math.cos(WRECK_ANGLE) * k, WRECK[1] + math.sin(WRECK_ANGLE) * k
             p.waiting_train = False
             p.born = self.t
             p.facing = 0.3

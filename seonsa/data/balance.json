@@ -239,7 +239,7 @@
       {"key": "village.min_gap", "label": "마을 사이 최소 거리", "unit": "m", "default": 120.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": ""},
       {"key": "village.fence_radius", "label": "가시 울타리 안쪽 반지름", "unit": "m", "default": 5.5, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "이 안으로는 호랑이가 들어오지 못한다."},
       {"key": "village.shelter_radius", "label": "움막 지붕 반지름", "unit": "m", "default": 2.6, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
-      {"key": "village.store_capacity", "label": "창고 칸", "unit": "개", "default": 60, "min": 1, "max": 1000, "step": 5, "live": true, "desc": ""},
+      {"key": "village.store_capacity", "label": "창고 칸", "unit": "개", "default": 100, "min": 1, "max": 1000, "step": 5, "live": true, "desc": "겨울 먹을거리 24·곡식 10·씨앗 9를 한 창고에 담을 만큼. 가득 차면 안내가 창고를 하나 더 짓게 한다."},
       {"key": "bot.warm_seek", "label": "주민이 불을 찾아가는 체온", "unit": "", "default": 35, "min": 0, "max": 100, "step": 5, "live": true, "desc": "체온이 이보다 낮으면 불 곁으로 가서 녹인다"},
       {"key": "bot.warm_enough", "label": "주민이 다 녹았다고 보는 체온", "unit": "", "default": 85, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
     ]},

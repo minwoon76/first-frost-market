@@ -7,7 +7,7 @@ from ..terrain import W, H, CELL, WRECK, WRECK_ANGLE, WRECK_LEN, WRECK_WID, DAY_
 
 
 CLIENT_BALANCE = ("time.season_days", "craft.build_supply_range", "craft.store_supply_range", "village.fence_radius",
-                  "guide.winter_food_days", "guide.winter_wood")
+                  "guide.winter_food_days", "guide.winter_wood", "village.store_capacity")
 
 
 class ViewSystem:

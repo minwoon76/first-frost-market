@@ -432,7 +432,9 @@ function guideUpdate(m) {
     }
   }
   if (S.pos && ["grain", "seedkeep", "frost"].includes(cur.id)) {   // 가을걷이
-    const stS = myStructs().find((x) => x[1] === "창고"), toStore = (it, why) => { GUIDE.target = { x: stS[2], y: stS[3], kind: "struct", want: why }; farmHow = josa(`${it}을(를) 창고에 넣자`); };
+    const cap = (S.balance || {})["village.store_capacity"] || 100, room = (st) => cap - Object.values(st[5] || {}).reduce((a, b) => a + b, 0);
+    const stores = myStructs().filter((x) => x[1] === "창고"), stS = stores.find((x) => room(x) > 0) || stores[0];
+    const toStore = (it, why) => { if (room(stS) <= 0) { craftName = "창고"; farmHow = null; return; } GUIDE.target = { x: stS[2], y: stS[3], kind: "struct", want: why }; farmHow = josa(`${it}을(를) 창고에 넣자`); };
     const fn = farmNext(me), season = S.wx && S.wx.season;
     const applyFarm = (pre) => { GUIDE.target = fn.target || null; farmHow = (pre || "") + fn.how; if (fn.craft) { craftName = fn.craft; farmHow = null; } };
     if (!stS) { craftName = "창고"; }
@@ -460,7 +462,8 @@ function guideUpdate(m) {
   // 만드는 법을 아직 모른다: 배울 길로 데려간다 (밤엔 불가 이야기, 낮엔 아는 사람에게 묻기)
   if (craftName && cur.id !== "invent" && recipes[craftName] && recipes[craftName].invent && !knowsRecipe(craftName)) {
     GUIDE.learn = craftName; craftName = null;
-    if (GUIDE.wantSent !== GUIDE.learn) { GUIDE.wantSent = GUIDE.learn; send({ t: "dream_want", r: GUIDE.learn }); }   // 꿈에 잘 나오게 서버에 알린다 GUIDE.target = learnTarget(GUIDE.learn, m, me);
+    if (GUIDE.wantSent !== GUIDE.learn) { GUIDE.wantSent = GUIDE.learn; send({ t: "dream_want", r: GUIDE.learn }); }   // 꿈에 잘 나오게 서버에 알린다
+    GUIDE.target = learnTarget(GUIDE.learn, m, me);
     if (!GUIDE.target && (m.dark || 0) <= 0.45) {   // 낮인데 물을 사람이 곁에 없다: 기다리지 말고 재료부터 모아 두자
       const lm = missingFor(GUIDE.learn);
       if (lm.length) { const ns = nextStepFor(lm[0][0]); GUIDE.target = ns.target || null; learnSub = ns.craft || null; learnMiss = lm; }

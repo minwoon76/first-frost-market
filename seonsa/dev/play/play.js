@@ -50,7 +50,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     const st = await p.evaluate(() => {
       const S = window.__seonsa, me = S.me, g = document.querySelector('#goal .gt');
       const m = S.snaps[S.snaps.length - 1] || {};
-      return { clock: typeof clockText === 'function' ? clockText() : '', hp: Math.round(me.hp), hunger: Math.round(me.hunger), step: GUIDE.cur, allDone: GUIDE_STEPS.every((x) => GUIDE.done.has(x.id)), how: g ? g.title : '', target: GUIDE.target, craft: GUIDE.craft, act: me.act && me.act[0], auto: !!S.auto,
+      return { clock: typeof clockText === 'function' ? clockText() : '', hp: Math.round(me.hp), hunger: Math.round(me.hunger), step: GUIDE.cur, allDone: GUIDE_STEPS.every((x) => GUIDE.done.has(x.id)), how: g ? g.title : '', target: GUIDE.target, craft: GUIDE.craft, act: me.act && me.act[0], auto: !!S.auto, autoT: S.auto && { x: S.auto.x, y: S.auto.y, kind: S.auto.kind },
         inv: me.inv, mine: S.structs.filter((x) => x[4] === me.id).map((x) => x[1] + '@' + Math.round(x[2]) + ',' + Math.round(x[3])).join(' '), safe: me.safe, warm: Math.round(me.warmth || 0), pos: S.pos && [Math.round(S.pos.x), Math.round(S.pos.y)], day: S.clockDay, season: S.wx && S.wx.season, dark: (S.snaps[S.snaps.length - 1] || {}).dark };
     });
     if (st.step !== last) { log.push(`[${T()}] 단계 ${st.step} · 날 ${st.day} ${st.season} ${st.clock} 체력${st.hp} 배${st.hunger} · 가방 ${JSON.stringify(st.inv)}`); if (process.env.SHOTS) await p.screenshot({ path: `${OUT}/${String(shot++).padStart(2, '0')}-${st.step}.png` }); last = st.step; }
@@ -66,7 +66,8 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
       if (btn) await btn.click({ force: true, timeout: 3000 }).catch((e) => log.push('만들기 실패 ' + e.message)); else log.push('만들기 단추 없음 ' + st.craft);
       await p.waitForTimeout(300); await p.evaluate(() => setPanel(null)); await p.waitForTimeout(1200); continue;
     }
-    if (st.target && !st.auto) await p.evaluate((t) => startAuto(t), st.target);
+    const moved = st.target && st.autoT && (st.autoT.kind !== st.target.kind || Math.hypot(st.autoT.x - st.target.x, st.autoT.y - st.target.y) > 15);   // 안내가 바뀌면 사람처럼 새 목표로
+    if (st.target && (!st.auto || moved)) await p.evaluate((t) => startAuto(t), st.target);
     else if (!st.target && !st.auto) {
       const did = await p.evaluate(() => { const a = ctxActs.find((a) => a[1] && !/잠에서|내리기|내려놓기|거두기 \(모은/.test(a[0])); if (a) { a[1](); return a[0]; } return null; });
       if (did) log.push(`[${T()}]   행동: ${did}`);

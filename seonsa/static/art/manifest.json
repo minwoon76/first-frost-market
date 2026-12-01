@@ -354,5 +354,14 @@
  },
  "icon:__beansprout": {
   "src": "icons/beansprout.webp"
+ },
+ "icon:육포": {
+  "src": "icons/jerky.webp"
+ },
+ "icon:__frost": {
+  "src": "icons/frost.webp"
+ },
+ "icon:__grain": {
+  "src": "icons/grainsack.webp"
  }
 }

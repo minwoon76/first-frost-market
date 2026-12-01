@@ -760,6 +760,37 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(fl.inv["물"], 50, "주민이 강물을 길어 마른 밭에 부어야 한다")
         self.assertTrue(p.has("토기"))
 
+    def test_first_frost_kills_unripe_fields_and_meat_spoils_but_jerky_keeps(self):
+        w = fresh_world()
+        p = arrive(w, "가을이", "요리사")
+        a = W.Struct(w.nid(), "밭", p.x + 5, p.y, p.id); a.inv = {"씨앗": 4, "자람": 60, "땅심": 80}
+        b = W.Struct(w.nid(), "밭", p.x + 10, p.y, p.id); b.inv = {"콩": 3, "자람": 100}
+        w.structs[a.id] = a; w.structs[b.id] = b
+        w.t = (W.B["time.season_days"] * 2) * W.CYCLE + 10   # 겨울
+        w._step_weather(0.1)
+        self.assertNotIn("씨앗", a.inv)
+        self.assertEqual(a.inv["땅심"], 80)
+        self.assertEqual(b.inv["콩"], 3)   # 다 여문 것은 남는다
+        # 생고기는 여름에 상하고 겨울엔 멀쩡하다
+        w.t = 30
+        self.assertEqual(w.season, "여름")
+        p.inv = {"생고기": 5, "육포": 3}
+        st = W.Struct(w.nid(), "창고", p.x - 5, p.y, p.id); st.inv = {"생고기": 5}; w.structs[st.id] = st
+        w._step_spoil(60 * 30)
+        self.assertLess(p.inv.get("생고기", 0), 5)
+        self.assertLess(st.inv.get("생고기", 0), 5)
+        self.assertEqual(p.inv["육포"], 3)
+        w.t = (W.B["time.season_days"] * 2) * W.CYCLE + 10
+        p.inv["생고기"] = 5
+        w._step_spoil(60 * 30)
+        self.assertEqual(p.inv["생고기"], 5)
+        # 육포: 생고기 2 + 마른풀 → 육포 2
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id); f.lit, f.fuel = True, 600; w.fires[f.id] = f
+        p.inv = {"생고기": 2, "마른풀": 1}
+        w.command(p, {"t": "craft", "r": "육포"})
+        run(w, 6.2)
+        self.assertEqual(p.inv.get("육포"), 2)
+
     def test_rabbits_eat_unguarded_field_but_not_fenced_or_winter(self):
         w = fresh_world()
         p = arrive(w)

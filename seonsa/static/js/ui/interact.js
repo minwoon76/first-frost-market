@@ -112,7 +112,7 @@ function autoSteer() {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다
     // 돈이 드는 일(가판에서 사기)은 닿자마자 하지 않는다. 가서 고르게 한다
     const here = (c) => c[1] && c[3] && (dist(c[3].x, c[3].y, a.x, a.y) < 0.5 || (a.kind === "river" && c[3].kind === "river")) && !/ 사기 · /.test(c[0]);   // 강가는 어디서든 긷는다
-    const act = (a.want && ctxActs.find((c) => here(c) && c[0].includes(a.want))) || ctxActs.find(here);   // 안내가 바라는 일(예: 장작 패기)이 먼저
+    const act = (a.want && ctxActs.find((c) => here(c) && c[0].includes(a.want))) || (a.strict ? null : ctxActs.find(here));   // strict: 가기만 한다 (만들러 불가에 갈 때)   // 안내가 바라는 일(예: 장작 패기)이 먼저
     if (act) act[1]();
     else if (a.kind === "person" && a.pid) send({ t: "greet", id: a.pid });
     S.auto = null; return null;

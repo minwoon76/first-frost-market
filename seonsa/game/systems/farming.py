@@ -12,6 +12,7 @@
 from ..config import B
 from ..entities import Grave
 from ..terrain import dist, river_x, river_w
+from .village import struct_role
 
 CROPS = ("씨앗", "콩")          # 밭 짐에 적는 심은 것의 열쇠
 CROP_NAME = {"씨앗": "조", "콩": "콩"}
@@ -125,6 +126,8 @@ class FarmingSystem:
             self.graves_changed = True
         p.out.append({"k": "got", "m": f"+{item} {got}", "item": item})
         p.harvests = getattr(p, "harvests", 0) + 1
+        if self.season == "가을":
+            p.autumn_harvests = getattr(p, "autumn_harvests", 0) + 1
         p.say(f"{item} {n}개를 거뒀다!" + note + (" 가방에 다 안 들어가 나머지는 밭 곁에 두었다." if got < n else ""), "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 밭에서 {item}을(를) 거뒀다.", p.x, p.y)
         return True
@@ -179,6 +182,7 @@ class FarmingSystem:
             return
         step, self._farm_acc = self._farm_acc, 0.0
         mins = step / 60.0
+        self._step_spoil(mins)
         wet = self.weather in ("rain", "storm")
         winter = self.season == "겨울"
         dry = B["farm.dry_per_min"] * (B["farm.summer_dry"] if self.season == "여름" else 1.0) * mins
@@ -235,6 +239,44 @@ class FarmingSystem:
                         what = "콩 꼬투리가 통통하게 여물었다" if crop == "콩" else "조가 누렇게 여물었다"
                         o.out.append({"k": "good", "m": f"밭의 {what}! 밭 곁에서 거두자."})
             self._field_pests(s, step)
+
+    def first_frost(self):
+        """겨울이 오면 첫서리: 덜 여문 밭은 얼어 죽는다 (다 여문 것은 남는다). 가을걷이를 서두르게."""
+        lost = {}
+        for s in self.fields():
+            crop, n = planted(s)
+            if crop and s.inv.get("자람", 0) < 100:
+                self._clear_field(s)
+                self.structs_changed = True
+                lost[s.owner] = lost.get(s.owner, 0) + n
+        for pid, n in lost.items():
+            o = self.people.get(pid)
+            if o and o.active:
+                o.out.append({"k": "warn", "m": f"첫서리가 내렸다. 덜 여문 밭의 포기 {n}개가 얼어 죽었다... 다음 가을엔 서리 전에 거두자."})
+
+    def _step_spoil(self, mins):
+        """생고기는 상한다: 가방 속(몸이 따뜻하다)은 빨리, 창고는 덜. 여름에 가장 빠르고 겨울엔 얼어서 멀쩡하다.
+        불에 말린 육포, 구운 고기, 곡식은 상하지 않는다."""
+        mult = {"여름": 1.0, "가을": 0.5, "봄": 0.5}.get(self.season, 0.0)
+        rate = B["food.meat_rot"] * mult * mins
+        if rate <= 0:
+            return
+        for p in self.people.values():
+            n = p.inv.get("생고기", 0)
+            if n and p.alive and self.rng.random() < rate * n:
+                p.take("생고기")
+                if p.active:
+                    p.say("가방 속 생고기 하나가 상해 버렸다. 불에 말려 육포로 만들면 오래 간다.", "warn")
+        for s in self.structs.values():
+            n = s.inv.get("생고기", 0) if struct_role(s.kind) == "store" else 0
+            if n and self.rng.random() < rate * n * B["food.store_rot_mult"]:
+                s.inv["생고기"] = n - 1
+                if s.inv["생고기"] <= 0:
+                    del s.inv["생고기"]
+                self.structs_changed = True
+                o = self.people.get(s.owner)
+                if o and o.active:
+                    o.out.append({"k": "warn", "m": "창고의 생고기 하나가 상했다. 말려서 육포로 쌓아 두자."})
 
     def _field_wilt(self, s, step):
         """물기가 바닥난 채 오래 두면 포기가 하나씩 시든다."""

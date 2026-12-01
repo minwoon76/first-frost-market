@@ -185,7 +185,7 @@ function learnTarget(r, m, me) {
     const asked = S.ask && Object.keys(S.ask).some((k) => k.endsWith(":" + r));
     if (asked && ["fire", "shelter"].includes(me.safe)) return { x: f[1], y: f[2], kind: "fire", want: "눈 붙이기" };
     const q = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && !ask(q[0]) && dist(q[1], q[2], f[1], f[2]) < (f[6] || 8));
-    return q ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "물어보기" } : { x: f[1], y: f[2], kind: "fire" };
+    return q ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "물어보기" } : { x: f[1] + 1.5, y: f[2] + 1, kind: "spot", want: "눈 붙이기", strict: true };   // 물을 사람이 없으면 잠들어 꿈으로 (불가의 다른 단추는 누르지 않게)
   }
   const ps = curPeople();
   if (S.askHelp) { const q = ps.find((q) => q[0] === S.askHelp); if (q) return GIFTS.some((it) => me.inv[it]) ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "건네며" } : nearestRes("bush", 1, 200) || nearestRes("tree", 1, 200); }
@@ -298,7 +298,7 @@ function guideUpdate(m) {
   const nightish = m.night || (m.dark || 0) > 0.6 || duskSoon;   // 해질녘 어스름부터는 불이 먼저
   const litFire = nightish && (nearFire(200, true) || nearFire(3000, true));   // 멀어도 타는 불이 있으면 그리로
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
-  if (litFire && (!cur || !cur.night)) {
+  if (litFire && (!cur || !cur.night) && me.hunger >= 8) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
     setCraftHint(null);
     const fw = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null, pl = litFire[5] || {};
     if (fw && me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && litFire[3] + (pl["장작"] || 0) * 240 + (pl["나뭇가지"] || 0) * 60 < 1500) {   // 밤새 불이 버티게 (잠든 사이 꺼지면 호랑이가 온다)
@@ -309,6 +309,10 @@ function guideUpdate(m) {
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       GUIDE.target = home && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
     return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+  }
+  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && (me.safe === "shelter" || me.safe === "wreck")) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다)
+    setCraftHint(null); GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true } : null;
+    return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
   if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) > 1) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게)
     setCraftHint(null);
@@ -328,12 +332,16 @@ function guideUpdate(m) {
   }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
   const food = me.hunger < 30 && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])));   // 씨로 쓸 콩·조는 정말 배고플 때만
-  const full = me.hunger < 30 && !food && bagFull(me), unload = full && unloadTarget(me);
+  const starving = me.hunger < 8;   // 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다
+  const outOfLight = (t) => nightish && !starving && t && !(litFire && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8));
+  const full = me.hunger < 30 && !food && bagFull(me);
+  let unload = full && unloadTarget(me);
+  if (outOfLight(unload)) unload = null;   // 밤엔 창고까지 짐 풀러 나가지 않는다 (먹을 것도 아침에)
   // 창고에 쌓아 둔 먹을거리가 있으면 그것부터 (덤불까지 헤매지 않게). 씨로 쓸 조·콩은 정말 배고플 때만
   let pantry = me.hunger < 30 && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();
-  if (pantry && nightish && !(litFire && dist(pantry.x, pantry.y, litFire[1], litFire[2]) <= (litFire[6] || 8))) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
-  let bush = me.hunger < 30 && !food && !unload && !pantry && !(me.hunger < 30 && nightish && !litFire) && nearestRes("bush", 1, 160);
-  if (bush && nightish && litFire && dist(bush.x, bush.y, litFire[1], litFire[2]) > (litFire[6] || 8)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
+  if (outOfLight(pantry)) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
+  let bush = me.hunger < 30 && !food && !unload && !pantry && !(nightish && !litFire && !starving) && nearestRes("bush", 1, 160);
+  if (outOfLight(bush)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
   if ((food || pantry || bush || unload) && !(me.act && me.act[0] === "sleep")) {   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
     setCraftHint(null);
     if (!food) GUIDE.target = unload || pantry || bush;

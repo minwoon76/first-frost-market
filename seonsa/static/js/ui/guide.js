@@ -288,7 +288,8 @@ function guideUpdate(m) {
   // 해 지기 전에 돌아갈 길: 멀리 사냥·채집 나갔으면 걸어서 돌아갈 시간을 남기고 불가로 (해 진 뒤 길에서 호랑이를 만나지 않게)
   const backTo = S.pos && (myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home) || null), backF = S.pos && nearFire(3000, true);
   const backD = S.pos ? Math.min(backTo ? dist(backTo[2], backTo[3], S.pos.x, S.pos.y) : 1e9, backF ? dist(backF[1], backF[2], S.pos.x, S.pos.y) : 1e9) : 0;
-  const duskSoon = !m.night && m.dusk != null && backD < 1e8 && backD > 12 && backD / 2.5 + 150 > m.dusk;
+  let duskSoon = !m.night && m.dusk != null && backD < 1e8 && backD > 12 && backD / 2.5 + 150 > m.dusk;
+  if (duskSoon) GUIDE.duskDay = m.dayNo; else if (!m.night && GUIDE.duskDay === m.dayNo && backD > 4) duskSoon = true;   // 한 번 돌아가기 시작하면 해 질 때까지 (가까워졌다고 다시 사냥하러 나가지 않게)
   const nightish = m.night || (m.dark || 0) > 0.6 || duskSoon;   // 해질녘 어스름부터는 불이 먼저
   const litFire = nightish && (nearFire(200, true) || nearFire(3000, true));   // 멀어도 타는 불이 있으면 그리로
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)

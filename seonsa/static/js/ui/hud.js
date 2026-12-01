@@ -640,6 +640,7 @@ function contextActions() {
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" };
     if (["draw", "water", "beansow", "bap"].includes(GUIDE.cur)) for (const [it, k] of [["토기", 1], ["콩", 2], ["조", 2]]) if (st[5][it] && (inv[it] || 0) < k && !(it === "토기" && inv["물 토기"])) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(st[5][it], it === "토기" ? 1 : 6) }), null, at, "store");   // 한여름 밭에 쓸 것
     if (st[5]["씨앗"] && ["sow", "seed"].includes(GUIDE.cur)) A(`창고에서 씨앗 꺼내기 (${st[5]["씨앗"]})`, () => send({ t: "store_take", id: sid, item: "씨앗", n: st[5]["씨앗"] }), null, at, "store");
+    if (me.hunger < 30) { const it = foods.find((k) => st[5][k] && !inv[k]); if (it) A(`창고에서 ${it} 꺼내기 · 배고플 때 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(2, st[5][it]) }), null, at, "store"); }
     for (const it of Object.keys(st[5]).slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
     if (["grain", "seedkeep"].includes(GUIDE.cur)) for (const it of ["조", "콩", "씨앗"]) if (inv[it]) A(`창고에 ${it === "씨앗" || GUIDE.cur === "seedkeep" ? "씨앗 갈무리로" : "곡식으로"} ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (["stock", "prep", "spring", "prep9"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");

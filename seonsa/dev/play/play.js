@@ -1,0 +1,79 @@
+// 할 일 안내를 사람처럼 따라가는 자동 플레이 (TESTTOK 사람으로 이어 하기).
+// 환경변수: DONE_CH=8 (이 장까지 끝낸 셈) DONE_IDS=a,b (더 끝낸 단계) STOP=단계id (여기서 멈춤)
+//           DUR=초 (최대 시간) OUT=스크린샷 폴더 SHOTS=1 (단계마다 찍기)
+const { chromium } = require('playwright');
+const OUT = process.env.OUT || '/tmp/claude-0/play/shots';
+const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
+(async () => {
+  require('fs').mkdirSync(OUT, { recursive: true });
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
+  await p.goto('http://127.0.0.1:8770/?mute=1');
+  await p.evaluate(({ ch, ids }) => {
+    localStorage.setItem('seonsa.token', 'TESTTOK'); localStorage.setItem('seonsa.name', '시험'); localStorage.setItem('seonsa.job', '요리사');
+    localStorage.setItem('seonsa.howto', '1'); localStorage.setItem('seonsa.helpSeen', '1');
+    window.__pre = { ch, ids };
+  }, { ch: +(process.env.DONE_CH || 0), ids: (process.env.DONE_IDS || '').split(',').filter(Boolean) });
+  await p.reload(); await p.waitForTimeout(600);
+  if (process.env.NEW === '1') {   // 새 사람: 시작 → 이야기 넘기기 → 직업 고르고 열차 타기
+    await p.evaluate(() => localStorage.removeItem('seonsa.token')); await p.reload(); await p.waitForTimeout(600);
+    await p.click('#btnStart'); await p.waitForTimeout(500);
+    for (let i = 0; i < 4; i++) { await p.click('#intro').catch(() => {}); await p.waitForTimeout(300); }
+    await p.waitForSelector('#setup.show', { timeout: 10000 });
+    if (process.env.JOB) await p.click(`#jobs [data-job="${process.env.JOB}"]`).catch(() => {});
+    await p.click('#btnBoard');
+  } else await p.click('#btnContinue');
+  await p.waitForFunction(() => window.__seonsa && window.__seonsa.playing && window.__seonsa.me, null, { timeout: 30000 });
+  await p.evaluate(({ ch, ids }) => {
+    const done = GUIDE_STEPS.filter((s) => (s.ch || 1) <= ch).map((s) => s.id).concat(ids);
+    localStorage.setItem('seonsa.guide.' + window.__seonsa.me.id, JSON.stringify(done)); GUIDE.key = '';
+  }, { ch: +(process.env.DONE_CH || 0), ids: (process.env.DONE_IDS || '').split(',').filter(Boolean) });
+  await p.waitForTimeout(1500);
+  const t0 = Date.now(); let last = null, lastHow = '', shot = 0; const log = [];
+  const T = () => ((Date.now() - t0) / 1000).toFixed(0) + 's';
+  while (Date.now() - t0 < DUR * 1000) {
+    const dead = await p.evaluate(() => document.querySelector('#death.show') ? (document.querySelector('#deathInfo') || {}).textContent || '죽음' : null);
+    if (dead) {   // 죽었다: 기록하고 다음 열차로 (CARRY=1 이면 끝낸 단계를 새 사람에게 넘겨 이어 간다)
+      log.push(`[${T()}] *** 죽음: ${dead}`);
+      if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n'));
+      if (process.env.STOP_ON_DEATH) break;
+      const prev = await p.evaluate(() => [...GUIDE.done]);
+      await p.waitForTimeout(2000); await p.click('#btnRespawn').catch(() => {});
+      await p.waitForFunction(() => window.__seonsa.playing && window.__seonsa.me && window.__seonsa.me.alive, null, { timeout: 120000 }).catch(() => {});
+      if (process.env.CARRY) await p.evaluate((ids) => { localStorage.setItem('seonsa.guide.' + window.__seonsa.me.id, JSON.stringify(ids)); GUIDE.key = ''; }, prev);
+      continue;
+    }
+    const st = await p.evaluate(() => {
+      const S = window.__seonsa, me = S.me, g = document.querySelector('#goal .gt');
+      const m = S.snaps[S.snaps.length - 1] || {};
+      return { clock: typeof clockText === 'function' ? clockText() : '', hp: Math.round(me.hp), hunger: Math.round(me.hunger), step: GUIDE.cur, how: g ? g.title : '', target: GUIDE.target, craft: GUIDE.craft, act: me.act && me.act[0], auto: !!S.auto,
+        inv: me.inv, day: S.clockDay, season: S.wx && S.wx.season, dark: (S.snaps[S.snaps.length - 1] || {}).dark };
+    });
+    if (st.step !== last) { log.push(`[${T()}] 단계 ${st.step} · 날 ${st.day} ${st.season} ${st.clock} 체력${st.hp} 배${st.hunger} · 가방 ${JSON.stringify(st.inv)}`); if (process.env.SHOTS) await p.screenshot({ path: `${OUT}/${String(shot++).padStart(2, '0')}-${st.step}.png` }); last = st.step; }
+    if (st.how !== lastHow) { log.push(`[${T()}]   ${st.how}`); lastHow = st.how; }
+    if (!st.step || st.step === STOP) break;
+    if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n'));
+    if (st.act) { await p.waitForTimeout(500); continue; }
+    if (st.craft) {
+      await p.evaluate(() => setPanel('craft')); await p.waitForTimeout(250);
+      const btn = await p.$(`#craft button[data-r="${st.craft}"]`);
+      if (btn) await btn.click({ force: true, timeout: 3000 }).catch((e) => log.push('만들기 실패 ' + e.message)); else log.push('만들기 단추 없음 ' + st.craft);
+      await p.waitForTimeout(300); await p.evaluate(() => setPanel(null)); await p.waitForTimeout(1200); continue;
+    }
+    if (st.target && !st.auto) await p.evaluate((t) => startAuto(t), st.target);
+    else if (!st.target && !st.auto) {
+      const did = await p.evaluate(() => { const a = ctxActs.find((a) => a[1] && !/잠에서|내리기|내려놓기|거두기 \(모은/.test(a[0])); if (a) { a[1](); return a[0]; } return null; });
+      if (did) log.push(`[${T()}]   행동: ${did}`);
+      await p.waitForTimeout(1500);
+    }
+    await p.waitForTimeout(600);
+  }
+  await p.screenshot({ path: `${OUT}/zz-end.png` });
+  const fin = await p.evaluate(() => [...document.querySelectorAll('#log > *')].slice(-12).map((e) => e.textContent));
+  console.log(log.join('\n')); console.log('--- 기록'); console.log(fin.join('\n')); console.log('--- 오류'); console.log(errs.join('\n') || '없음');
+  await b.close();
+})();

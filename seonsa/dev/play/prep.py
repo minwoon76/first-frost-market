@@ -1,0 +1,57 @@
+"""장별 자동 플레이 시험용 세계 저장 파일을 만든다 (로컬 서버 SEONSA_SAVE 로 켠다).
+
+쓰기: python3 seonsa/dev/play/prep.py OUT.json
+환경변수
+  DAY=7        시작 날 (6일마다 계절: 1~6 여름, 7~12 가을, 13~18 겨울, 19~24 봄)
+  TOD=0.15     하루 중 때 (0=해 뜰 녘, 0.6쯤 해질녘)
+  INV='{"씨앗":6}'   시험하는 사람(TESTTOK, 요리사) 가방에 더할 것
+  KNOWS='돌괭이,토기'   아는 발명
+  FIELD='[{"씨앗":4,"자람":80}]'  집 곁에 둘 밭들의 짐 (빈 밭은 {})
+  STORE='{"열매":10}'   창고 짐
+  NOSTRUCT=1   집·창고·밭·불 없이
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve()
+sys.path.insert(0, str(HERE.parents[2]))
+os.environ.setdefault("SEONSA_BALANCE", "")
+import world as W  # noqa: E402
+from game.entities import Struct, Fire  # noqa: E402
+
+out = sys.argv[1]
+w = W.World(int(os.environ.get("SEONSA_SEED", "20261126")))
+p = w.create_person("시험", "요리사", token="TESTTOK")
+w.next_train = w.t
+for _ in range(50):
+    w.step()
+    if not p.waiting_train:
+        break
+day = int(os.environ.get("DAY", "1"))
+w.t = (day - 1) * W.CYCLE + W.CYCLE * float(os.environ.get("TOD", "0.15"))
+w.next_train = w.t + 30
+p.hunger, p.warmth = 90.0, 90.0
+p.inv.update(json.loads(os.environ.get("INV", "{}")))
+for k in filter(None, os.environ.get("KNOWS", "돌괭이,토기").split(",")):
+    p.knows.add(k)
+    p.mastered.add(k)
+hx, hy = W.CAMP[0] + 22, W.CAMP[1] + 6
+p.x, p.y = hx + 2, hy + 3
+if os.environ.get("NOSTRUCT") != "1":
+    def put(kind, x, y, inv=None):
+        s = Struct(w.nid(), kind, x, y, p.id)
+        s.inv = dict(inv or {})
+        w.structs[s.id] = s
+        return s
+    put("흙집", hx, hy)
+    put("창고", hx - 5, hy + 1, json.loads(os.environ.get("STORE", "{}")))
+    for i, fd in enumerate(json.loads(os.environ.get("FIELD", "[{}]"))):
+        put("밭", hx + 5 + i * 5, hy + 1, fd)
+    f = Fire(w.nid(), hx, hy + 6, p.id)
+    f.lit, f.fuel, f.pile = True, 900, {"장작": 6}
+    w.fires[f.id] = f
+w.weather, w.weather_until = "clear", w.t + 3000
+w.save(out)
+print("saved", out, "day", w.day_no, "season", w.season, "person", p.id)

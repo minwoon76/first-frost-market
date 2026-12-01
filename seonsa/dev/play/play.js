@@ -54,7 +54,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
         inv: me.inv, day: S.clockDay, season: S.wx && S.wx.season, dark: (S.snaps[S.snaps.length - 1] || {}).dark };
     });
     if (st.step !== last) { log.push(`[${T()}] 단계 ${st.step} · 날 ${st.day} ${st.season} ${st.clock} 체력${st.hp} 배${st.hunger} · 가방 ${JSON.stringify(st.inv)}`); if (process.env.SHOTS) await p.screenshot({ path: `${OUT}/${String(shot++).padStart(2, '0')}-${st.step}.png` }); last = st.step; }
-    if (st.how !== lastHow) { log.push(`[${T()}]   ${st.how}`); lastHow = st.how; }
+    if (st.how !== lastHow) { log.push(`[${T()}]   ${st.how}` + (process.env.INVLOG ? ' · ' + JSON.stringify(st.inv) : '')); lastHow = st.how; }
     if (!st.step || st.step === STOP) break;
     if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n'));
     if (st.act) { await p.waitForTimeout(500); continue; }

@@ -285,6 +285,11 @@ function guideUpdate(m) {
   GUIDE.cur = cur ? cur.id : null;
   GUIDE.target = null; GUIDE.craft = null; GUIDE.craftName = null; GUIDE.learn = null;
   if (me.act && me.act[0] === "sleep") { setCraftHint(null); return null; }
+  if (S.pos && floodedAt(S.pos.x, S.pos.y, 2)) {   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
+    const side = S.pos.x < riverX(S.pos.y) ? -1 : 1, f = (S.wx && S.wx.flood) || 0;
+    GUIDE.target = { x: riverX(S.pos.y) + side * (riverW(S.pos.y) / 2 + f + 8), y: S.pos.y, kind: "spot", strict: true }; setCraftHint(null);
+    return `<div class="gt" title="강물이 불었다! 물가에서 멀리 떨어지자">${iconImg("__walk", "gic")}</div>`;
+  }
   // 해 지기 전에 돌아갈 길: 멀리 사냥·채집 나갔으면 걸어서 돌아갈 시간을 남기고 불가로 (해 진 뒤 길에서 호랑이를 만나지 않게)
   const backTo = S.pos && (myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home) || null), backF = S.pos && nearFire(3000, true);
   const backD = S.pos ? Math.min(backTo ? dist(backTo[2], backTo[3], S.pos.x, S.pos.y) : 1e9, backF ? dist(backF[1], backF[2], S.pos.x, S.pos.y) : 1e9) : 0;
@@ -295,6 +300,11 @@ function guideUpdate(m) {
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
   if (litFire && (!cur || !cur.night)) {
     setCraftHint(null);
+    const fw = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null, pl = litFire[5] || {};
+    if (fw && me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && litFire[3] + (pl["장작"] || 0) * 240 + (pl["나뭇가지"] || 0) * 60 < 1500) {   // 밤새 불이 버티게 (잠든 사이 꺼지면 호랑이가 온다)
+      GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire", want: "장작더미에 " + fw };
+      return `<div class="gt" title="밤새 불이 꺼지지 않게 장작더미에 땔감을 쌓아 두자">${iconImg("__fire", "gic")}${iconImg(fw, "gic")}</div>`;
+    }
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) { if (!cur) return null; }   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       GUIDE.target = home && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
@@ -567,11 +577,13 @@ function springPrep(me) {
   if (!st) { const ss = myStructs().length; return { target: null, how: ss ? "창고가 없다. 만들기에서 창고부터 짓자" : null }; }
   return { target: null, how: "겨울 채비 끝! 불을 지키고 이웃을 돕자", ready: true };
 }
+// 큰물: 불어난 강가 (자원 찾기·안내가 물속으로 데려가지 않게)
+function floodedAt(x, y, margin = 0) { const f = (S.wx && S.wx.flood) || 0; return f > 0.3 && Math.abs(x - riverX(y)) < riverW(y) / 2 + f + margin; }
 function nearestRes(kind, min = 1, range = 80) {
   if (!S.pos) return null; let best = null, bd = range;
   const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0, k = Math.ceil(range / 20);
   for (let i = bx - k; i <= bx + k; i++) for (let j = by - k; j <= by + k; j++) for (const r of S.buckets.get(i + "," + j) || []) {
-    if (r.kind !== kind || r.amt < min || underBuilt(r)) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }
+    if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3)) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }
   }
   return best ? { x: best.x, y: best.y, kind, id: best.id } : null;
 }

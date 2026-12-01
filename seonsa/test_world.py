@@ -180,6 +180,15 @@ class Rules(unittest.TestCase):
             w2.load(Path(d) / "s.json")
         self.assertIn("수레", w2.graves[g.id].notes)
 
+    def test_woodpile_keeps_fire_burning_while_asleep(self):
+        w = fresh_world()
+        p = arrive(w)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id); f.lit = True; f.fuel = 30; f.pile = {"장작": 2}; w.fires[f.id] = f
+        for _ in range(int(400 / W.TICK)):
+            w.step()
+        self.assertTrue(f.lit)
+        self.assertLess(f.pile.get("장작", 0), 2)
+
     def test_thorn_fence_keeps_tiger_out_without_fire(self):
         w = fresh_world()
         p = arrive(w, "울타리")

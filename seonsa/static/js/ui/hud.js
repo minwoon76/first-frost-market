@@ -274,7 +274,8 @@ function renderItemMenu() {
 // 고쳐 짓기: 가까이에 내(또는 우리 마을) 아랫단 집이 있으면 그 집을 고쳐 짓는다
 function upgradeTarget(name) {
   const r = recipes[name]; if (!r || !r.upgrade_from || !S.me) return null;
-  return S.structs.find((st) => st[1] === r.upgrade_from && (st[4] === S.me.id || st[6]) && dist(st[2], st[3], S.pos.x, S.pos.y) < 4) || null;
+  const near = (st) => st[1] === r.upgrade_from && dist(st[2], st[3], S.pos.x, S.pos.y) < 4;
+  return S.structs.find((st) => near(st) && st[4] === S.me.id) || S.structs.find((st) => near(st) && st[6]) || null;   // 내 집이 먼저
 }
 function recipeNeed(name) {
   const r = recipes[name];
@@ -303,7 +304,7 @@ function drawMoodBadge(me) {
 // plan: 안내가 재료를 셀 때는 지금 선 자리가 아니라 내 집 둘레로 센다 (집에 돌아가서 지으면 되니까)
 function buildSupply(name, plan) {
   const r = recipes[name], out = {}; if (!r || !r.place || r.place === "fire" || !S.pos) return out;
-  const B_ = S.balance || {}, rng = B_["craft.build_supply_range"] ?? 10, rs = Math.max(rng, B_["craft.store_supply_range"] ?? 40), add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
+  const B_ = S.balance || {}, rng = B_["craft.build_supply_range"] ?? 10, rs = Math.max(rng, B_["craft.store_supply_range"] ?? 80), add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
   const home = (r.upgrade_from && S.structs.find((st) => st[4] === S.me.id && st[1] === r.upgrade_from)) || (plan && homeStruct());   // 고쳐 짓기는 집 자리에서 하니 집 둘레로 센다
   const cx = home ? home[2] : S.pos.x, cy = home ? home[3] : S.pos.y;
   for (const f of S.fires) if (dist(f[1], f[2], cx, cy) <= rng) add(f[5]);
@@ -639,14 +640,17 @@ function contextActions() {
     if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" };
     if (["draw", "water", "beansow", "bap"].includes(GUIDE.cur)) for (const [it, k] of [["토기", 1], ["콩", 2], ["조", 2]]) if (st[5][it] && (inv[it] || 0) < k && !(it === "토기" && inv["물 토기"])) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(st[5][it], it === "토기" ? 1 : 6) }), null, at, "store");   // 한여름 밭에 쓸 것
+    if (GUIDE.fetch && st[4] === me.id && st[5][GUIDE.fetch[0]]) { const [it, n] = GUIDE.fetch; A(`창고에서 ${it} ${n}개 꺼내기 · 만들 재료`, () => send({ t: "store_take", id: sid, item: it, n }), null, at, "store"); }
     if (st[5]["씨앗"] && ["sow", "seed"].includes(GUIDE.cur)) A(`창고에서 씨앗 꺼내기 (${st[5]["씨앗"]})`, () => send({ t: "store_take", id: sid, item: "씨앗", n: st[5]["씨앗"] }), null, at, "store");
-    for (const it of Object.keys(st[5]).slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
+    if (me.hunger < 30) { const it = foods.find((k) => st[5][k] && !inv[k]); if (it) A(`창고에서 ${it} 꺼내기 · 배고플 때 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(2, st[5][it]) }), null, at, "store"); }
+    if (!bagFull(me)) for (const it of Object.keys(st[5]).slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
     if (["grain", "seedkeep"].includes(GUIDE.cur)) for (const it of ["조", "콩", "씨앗"]) if (inv[it]) A(`창고에 ${it === "씨앗" || GUIDE.cur === "seedkeep" ? "씨앗 갈무리로" : "곡식으로"} ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (["stock", "prep", "spring", "prep9"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
       const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩"];
-      const put = Object.entries(inv).filter(([it]) => !KEEP.includes(it)).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      const need = (GUIDE.craftName && recipes[GUIDE.craftName] && !recipes[GUIDE.craftName].place && recipes[GUIDE.craftName].need) || {};   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
+      const put = Object.entries(inv).filter(([it]) => !KEEP.includes(it)).map(([it, n]) => [it, n - (need[it] || 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
       for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => send({ t: "store_put", id: sid, item: it, n }), null, at, "store");
       if (!put.length) A("창고에 넣을 것이 없다", null, null, at, "none");
     }
@@ -703,7 +707,7 @@ function contextActions() {
     if (sp) A(`가방이 꽉 찼다: ${sp[0]} ${sp[1]}개 내려놓기`, () => send({ t: "drop", item: sp[0], n: sp[1] }), null, null, "store");
   }
   // 먹기
-  if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기") { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
+  if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기" && (me.hunger < 15 || !["조", "콩"].includes(it))) { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
   // 우선순위대로 (같으면 넣은 순서)
   const want = GUIDE.target && GUIDE.target.want;   // 안내가 바라는 일(예: 장작 패기)을 같은 대상의 다른 일보다 앞에
   const pri = (a) => a[4] - (want && a[1] && a[0].includes(want) ? 0.5 : 0);

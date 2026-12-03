@@ -180,6 +180,15 @@ class Rules(unittest.TestCase):
             w2.load(Path(d) / "s.json")
         self.assertIn("수레", w2.graves[g.id].notes)
 
+    def test_woodpile_keeps_fire_burning_while_asleep(self):
+        w = fresh_world()
+        p = arrive(w)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id); f.lit = True; f.fuel = 30; f.pile = {"장작": 2}; w.fires[f.id] = f
+        for _ in range(int(400 / W.TICK)):
+            w.step()
+        self.assertTrue(f.lit)
+        self.assertLess(f.pile.get("장작", 0), 2)
+
     def test_thorn_fence_keeps_tiger_out_without_fire(self):
         w = fresh_world()
         p = arrive(w, "울타리")
@@ -1007,7 +1016,10 @@ class FirstVillage(unittest.TestCase):
     def test_dream_prefers_what_you_asked_about(self):
         w = fresh_world()
         p = arrive(w, "꿈꾸는이", "회사원")
-        p.dream_want = "가죽옷"
+        w.command(p, {"t": "dream_want", "r": "가죽옷"})   # 아무도 모르는 것도 안내판이 바라면 꿈에 잘 나온다
+        self.assertEqual(p.dream_want, "가죽옷")
+        w.command(p, {"t": "dream_want", "r": "열매"})   # 발명이 아니면 무시
+        self.assertEqual(p.dream_want, "가죽옷")
         hits = 0
         for i in range(40):
             p.knows.discard("가죽옷")

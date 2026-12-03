@@ -9,7 +9,15 @@ from .village import home_of
 class SleepSystem:
     COMMANDS = {
         "sleep": ("_cmd_sleep", True),
+        "dream_want": ("_cmd_dream_want", True),
     }
+
+    def _cmd_dream_want(self, p, msg):
+        """배우려고 애쓰는 발명 (안내판이 알려 준다): 아무도 모르는 것이어도 꿈에 잘 나오게."""
+        name = str(msg.get("r", ""))
+        if (RECIPES.get(name) or {}).get("invent") and name not in p.knows:
+            p.dream_want = name
+        return True
 
     def _sleep_place_ok(self, p):
         return self.is_safe(p) in ("fire", "shelter", "wreck", "fence")

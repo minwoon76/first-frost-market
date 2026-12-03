@@ -143,12 +143,13 @@ class VillageSystem:
         base = (RECIPES.get(name) or {}).get("upgrade_from")
         if not base:
             return None
-        best, bd = None, 4.0
+        best, bk = None, None
         for s in self.structs.values():
             if s.kind == base and self.may_use(p, s) and (s.owner == p.id or s.village):
                 d = dist(p.x, p.y, s.x, s.y)
-                if d < bd:
-                    best, bd = s, d
+                k = (s.owner != p.id, d)   # 내 집이 먼저 (이웃 집을 대신 고쳐 짓지 않게)
+                if d < 4.0 and (bk is None or k < bk):
+                    best, bk = s, k
         return best
 
     def recipe_need(self, p, name):

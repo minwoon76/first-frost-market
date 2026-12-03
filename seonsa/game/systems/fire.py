@@ -152,6 +152,14 @@ class FireSystem:
             if not f.lit:
                 continue
             f.fuel -= dt * self.fire_burn_rate(f)   # 밤바람·비에 더 빨리 탄다
+            if f.fuel < B["fire.pile_feed_below"] and f.pile:   # 곁에 쌓아 둔 장작더미에서 한 개씩 무너져 들어간다 (잠든 사이 불이 꺼지지 않게)
+                for item in ("장작", "나뭇가지"):
+                    if f.pile.get(item, 0) > 0:
+                        f.pile[item] -= 1
+                        if f.pile[item] <= 0:
+                            del f.pile[item]
+                        f.fuel = min(B["fire.max_fuel"], f.fuel + ITEMS.get(item, {}).get("fuel", 0))
+                        break
             if f.fuel <= 0:
                 f.fuel = 0
                 f.lit = False

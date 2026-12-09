@@ -131,6 +131,15 @@ function trapSpot() {   // 집(불)에서 굴 쪽으로 18m 넘게, 불에서 13
   return null;
 }
 function nearVillage() { const v = S.me && S.villages && S.villages.find((v) => v[0] === S.me.village); return !!v; }
+function bellSpot() {   // 불가 곁 빈 자리 (불빛 안, 다른 지은 것과 4m 넘게)
+  const h = homeStruct(), f = h ? S.fires.find((x) => dist(x[1], x[2], h[2], h[3]) < 15) : nearFire(60, false); if (!f) return null;
+  for (const r of [4, 5, 6]) for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * TAU, x = f[1] + Math.cos(a) * r, y = f[2] + Math.sin(a) * r, c = cellAt(x, y);
+    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y) || S.structs.some((st) => dist(st[2], st[3], x, y) < 4.4)) continue;
+    return { x, y, kind: "spot", strict: true };
+  }
+  return null;
+}
 function myTable() { return myStructs().find((st) => st[1] === "잔칫상"); }
 function tableDishes(t) { return t ? Object.entries(t[5] || {}).filter(([k, n]) => k !== "잔치" && n > 0) : []; }
 function feastReady() { const t = myTable(), d = tableDishes(t); return !!t && d.length >= 2 && d.reduce((a, [, n]) => a + n, 0) >= ((S.balance || {})["feast.min_dishes"] || 4); }
@@ -539,11 +548,11 @@ function guideUpdate(m) {
     else if (cur.id === "smelt") copper(1);
     else if (cur.id === "axe" && !me.inv["구리"]) { craftName = null; copper(1); }
     else if (cur.id === "bell" && (me.inv["구리"] || 0) < 2) { craftName = null; copper(2); }
-    else if (cur.id === "bell" && canCraft("마을 종") && fire && dist(fire[1] + 4, fire[2] - 2, S.pos.x, S.pos.y) > 1.5) { GUIDE.target = { x: fire[1] + 4, y: fire[2] - 2, kind: "spot", strict: true }; farmHow = "종은 불가 곁에 달자 (밤에 불빛 안에서 칠 수 있게)"; }
+    else if (cur.id === "bell" && canCraft("마을 종") && bellSpot() && dist(bellSpot().x, bellSpot().y, S.pos.x, S.pos.y) > 1.5) { GUIDE.target = bellSpot(); farmHow = "종은 불가 곁에 달자 (밤에 불빛 안에서 칠 수 있게)"; }
     else if (cur.id === "ring") {
       const b = S.structs.find((st) => st[1] === "마을 종" && st[4] === me.id);
       if (!b) { GUIDE.done.delete("bell"); guideSave(); }
-      else if ((m.dark || 0) > 0.45) { GUIDE.target = dist(b[2], b[3], S.pos.x, S.pos.y) > 2.4 ? { x: b[2], y: b[3], kind: "struct", strict: true } : { x: S.pos.x, y: S.pos.y, kind: "spot", want: "종 치기", strict: true }; farmHow = (S.tigers || []).some((t) => t[4] !== "trapped" && dist(t[1], t[2], b[2], b[3]) < 90) ? "호랑이가 가까이 왔다! 종을 치자" : "밤이다. 종을 쳐서 마을을 깨우고 호랑이를 쫓자"; }
+      else if ((m.dark || 0) > 0.45) { GUIDE.target = { x: b[2], y: b[3], kind: "struct", want: "종 치기", strict: true }; farmHow = (S.tigers || []).some((t) => t[4] !== "trapped" && dist(t[1], t[2], b[2], b[3]) < 90) ? "호랑이가 가까이 왔다! 종을 치자" : "밤이다. 종을 쳐서 마을을 깨우고 호랑이를 쫓자"; }
       else farmHow = "밤이 되면 종 곁에서 마을을 지키자";
     }
   }
@@ -767,13 +776,13 @@ function guideUpdate(m) {
   const farFromField = craftName === "물독" && !myStructs().some((st) => st[1] === "밭" && dist(st[2], st[3], S.pos.x, S.pos.y) < 6.5);   // 물독은 밭 곁에 놓아야 물이 닿는다
   if (farFromField && canCraft("물독") && !GUIDE.fetch) { const fl = myStructs().find((st) => st[1] === "밭"), sp = fl && jarSpot(fl); if (sp) GUIDE.target = sp; }
   const farFromTrap = craftName === "함정" && (() => { const sp = trapSpot(); return sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5; })();   // 함정은 굴 쪽 길목에서 판다
-  const farFromBell = craftName === "마을 종" && (() => { const h = homeStruct(), f = h ? S.fires.find((x) => dist(x[1], x[2], h[2], h[3]) < 15) : nearFire(60, false); return f && dist(f[1] + 4, f[2] - 2, S.pos.x, S.pos.y) > 1.5; })();   // 종은 불가 곁에 (밤에 불빛 안에서 치게)
+  const farFromBell = craftName === "마을 종" && (() => { const sp = bellSpot(); return sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5; })();   // 종은 불가 곁에 (밤에 불빛 안에서 치게)
   const ready = !blockedHere && !farFromField && !farFromTrap && !farFromBell && craftName && canCraft(craftName) && !(upHome && dist(upHome[2], upHome[3], S.pos.x, S.pos.y) > 3.5) && !(craftName === "창고" && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > 9);   // 고쳐 짓기는 집에 가서
   let nightWait = false;
   if (nightSafe && GUIDE.target && GUIDE.target.kind !== "tiger" && dist(GUIDE.target.x, GUIDE.target.y, litFire[1], litFire[2]) > (litFire[6] || 8) - 2.5 - INTERACT.reach) {   // 밤엔 불빛 밖으로 내보내지 않는다
     GUIDE.target = ["fire", "shelter", "wreck", "fence"].includes(me.safe) && S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기" } : null; nightWait = true;   // 할 일은 날이 밝으면: 그동안 자 두자
   }
-  if (!nightWait && (m.night || (m.dark || 0) > 0.6) && GUIDE.target && GUIDE.target.kind !== "tiger" && ["shelter", "wreck"].includes(me.safe) && !(me.warmth < 8) && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > INTERACT.reach + 1.5
+  if (!nightWait && nightish && GUIDE.target && GUIDE.target.kind !== "tiger" && ["shelter", "wreck"].includes(me.safe) && !(me.warmth < 8) && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > INTERACT.reach + 1.5
       && !S.structs.some((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], GUIDE.target.x, GUIDE.target.y) < ((recipes[st[1]].home.radius || 3) - 0.5) && dist(st[2], st[3], S.pos.x, S.pos.y) < (recipes[st[1]].home.radius || 3) + 1)
       && !S.fires.some((fi) => fi[4] && fi[3] > 0 && dist(fi[1], fi[2], GUIDE.target.x, GUIDE.target.y) < (fi[6] || 4) - 2 && dist(fi[1], fi[2], S.pos.x, S.pos.y) < (fi[6] || 4) + 6)) {   // 밤에 집·열차 칸 안이면 어둠을 가로질러 나서지 않는다
     GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기" } : null; nightWait = true;

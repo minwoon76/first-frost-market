@@ -9,6 +9,7 @@
   FIELD='[{"씨앗":4,"자람":80}]'  집 곁에 둘 밭들의 짐 (빈 밭은 {})
   STORE='{"열매":10}'   창고 짐
   NOSTRUCT=1   집·창고·밭·불 없이
+  DOG=1        길든 개 한 마리를 곁에
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
 import json
@@ -56,6 +57,11 @@ if os.environ.get("NOSTRUCT") != "1":
     for e in json.loads(os.environ.get("EXTRA", "[]")):
         ey = hy + e.get("dy", 0)
         put(e["kind"], W.river_x(ey) if e.get("river") else hx + e.get("dx", 0), ey, e.get("inv"))
+if os.environ.get("DOG"):   # DOG=1: 길든 개 한 마리를 곁에
+    from game.systems.dogs import Dog
+    d = Dog(w.nid(), p.x + 2, p.y)
+    d.owner, d.trust, d.fed_at, d.name = p.id, 100.0, w.t, "누렁이"
+    w.dogs[d.id] = d
 w.weather, w.weather_until = "clear", w.t + 3000
 w.save(out)
 print("saved", out, "day", w.day_no, "season", w.season, "person", p.id)

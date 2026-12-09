@@ -114,6 +114,8 @@ class SurvivalSystem:
             base *= B["move.raft_mult"] if p.has("떼배") else B["move.water_mult"]
         elif c == FOREST:
             base *= B["move.forest_mult"]
+        if getattr(p, "sled_on", False) and self.season == "겨울":   # 개썰매: 눈밭·언 강을 미끄러진다
+            base *= B["sled.speed"]
         if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
             base *= B["shoe.speed"]
         if p.hunger < B["move.hungry_below"]:
@@ -157,6 +159,8 @@ class SurvivalSystem:
                 p.action = None
             sp = self._speed(p)
             nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
+            if getattr(p, "sled_on", False):
+                p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if p.inv.get("짚신") and self.cell(p.x, p.y) != WATER:
                 self._wear_shoes(p, math.hypot(p.mx, p.my) * sp * dt)
             if self.cell(nx, p.y) != CLIFF:

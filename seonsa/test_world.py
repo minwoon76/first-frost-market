@@ -1985,6 +1985,26 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "grainjar_take", "id": jar.id, "item": "콩", "n": 2})
         self.assertEqual(p.inv.get("콩"), 2)
 
+    def test_dog_sled_carries_more_and_glides_in_winter(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.systems.dogs import Dog
+        d = Dog(w.nid(), p.x + 2, p.y)
+        d.owner, d.trust = p.id, 100.0
+        w.dogs[d.id] = d
+        cap = p.inv_cap()
+        w._step_sled(1.0)
+        self.assertFalse(p.sled_on)                          # 썰매가 없으면 아무 일 없다
+        p.inv["썰매"] = 1
+        w._step_sled(1.0)
+        self.assertTrue(p.sled_on)
+        self.assertEqual(p.inv_cap(), cap + W.B["sled.cap"])
+        w.season_override = None
+        d.stay = (d.x, d.y)
+        d.x += 20
+        w._step_sled(1.0)
+        self.assertFalse(p.sled_on)                          # 개가 곁에 없으면 못 끈다
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

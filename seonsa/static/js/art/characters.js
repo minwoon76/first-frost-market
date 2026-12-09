@@ -183,6 +183,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   }
   // 급한 상태 말풍선: 머리 오른쪽 위에 작은 손그림 (평온·기쁨일 땐 없음)
   if (!artCtx && !downed && MOOD_BUBBLE[mood]) drawMoodBubble(g, mood, x + sc * 0.55, y - headTop(sc) + sc * 0.1, sc, now, id);
+  if (!artCtx && has("sled")) {   // 개썰매: 몸 뒤로 나무 날 썰매와 짐 보따리
+    const bx = x - sc * 1.0, by = y + sc * 0.05;
+    g.strokeStyle = "#6b4a2a"; g.lineWidth = Math.max(1, sc * 0.07); g.lineCap = "round";
+    g.beginPath(); g.moveTo(bx - sc * 0.7, by); g.lineTo(bx + sc * 0.5, by); g.quadraticCurveTo(bx + sc * 0.75, by, bx + sc * 0.7, by - sc * 0.25); g.stroke();
+    inked(g, "#a57a4a", lw * 0.7, (c) => rrect(c, bx - sc * 0.65, by - sc * 0.32, sc * 1.1, sc * 0.18, sc * 0.05));
+    inked(g, "#c9a777", lw * 0.7, (c) => c.ellipse(bx - sc * 0.1, by - sc * 0.5, sc * 0.4, sc * 0.22, 0, 0, TAU));
+    g.strokeStyle = "rgba(90,60,30,0.6)"; g.lineWidth = Math.max(1, sc * 0.03); g.beginPath(); g.moveTo(bx + sc * 0.5, by - sc * 0.3); g.lineTo(x - sc * 0.15, y - sc * 0.6); g.stroke();
+  }
   const kite = !artCtx && gear.find((it) => typeof it === "string" && it.startsWith("kite:"));   // 연: 손에서 하늘로 처진 연줄, 마름모 연과 꼬리가 바람에 흔들린다
   if (kite) {
     const h = +kite.slice(5), kx = x + sc * (2 + h * 0.12) + Math.sin(now / 900 + id) * sc * 0.4, ky = y - sc * (2.5 + h * 0.28) + Math.cos(now / 700 + id) * sc * 0.25, hx = x + sc * 0.4, hy = y - sc * 1.1;

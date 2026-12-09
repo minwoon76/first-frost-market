@@ -372,6 +372,15 @@
       {"key": "well.drink_gap", "label": "우물물을 다시 마실 수 있는 간격", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "well.bot_chance", "label": "주민이 우물물을 마시러 오는 빠르기", "unit": "/분", "default": 0.1, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "80m 안의 우물, 낮에만."}
     ]},
+    {"id": "ondol", "name": "구들", "items": [
+      {"key": "ondol.near", "label": "구들을 놓을 수 있는 집 지붕 밖 거리", "unit": "m", "default": 3.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": "집 지붕 반지름 + 이 거리 안."},
+      {"key": "ondol.wood", "label": "아궁이에 한 번 넣는 장작", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ondol.time", "label": "장작 한 번에 구들이 따뜻한 시간", "unit": "초", "default": 900.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": "밤 길이가 1200초."},
+      {"key": "ondol.cap", "label": "구들에 쌓이는 온기 최대", "unit": "초", "default": 1800.0, "min": 30, "max": 14400, "step": 30, "live": true, "desc": ""},
+      {"key": "ondol.warm", "label": "구들방 몸 데움 (모닥불 곁 대비)", "unit": "배", "default": 0.8, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ondol.sleep", "label": "구들방 잠 회복", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "집 잠 회복에 곱한다."},
+      {"key": "ondol.night_secs", "label": "구들방에서 하룻밤 잤다고 셀 잠", "unit": "초", "default": 300.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
       {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

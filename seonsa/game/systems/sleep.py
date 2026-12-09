@@ -52,6 +52,8 @@ class SleepSystem:
                 continue
             sh = self.in_shelter(p.x, p.y)
             rest = home_of(sh.kind)["sleep"] if sh else 1.0   # 좋은 집일수록 푹 잔다
+            if sh and self.ondol_warm(p.x, p.y):
+                rest *= B["ondol.sleep"]   # 뜨끈한 구들방
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])
             if p.hunger > 30 and p.warmth > 30:

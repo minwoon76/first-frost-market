@@ -360,6 +360,13 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["net.bank"] ?? 3.5)) return "그물은 강가에 쳐야 한다. 물가로 가자";
     if (S.structs.some((st) => st[1] === "그물" && Math.abs(st[3] - S.pos.y) < ((S.balance || {})["net.gap"] ?? 20))) return "곁에 이미 그물이 있다. 강을 따라 더 가서 치자";
   }
+  if (r.place === "ondol") {
+    const near = (S.balance || {})["ondol.near"] ?? 3;
+    const h = S.structs.find((st) => st[4] === S.me.id && recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) < (recipes[st[1]].home.radius || 2) + near);
+    if (!h) return "구들은 내 집 바로 곁에 놓아야 방바닥이 데워진다";
+    if (S.structs.some((st) => st[1] === "구들" && dist(st[2], st[3], h[2], h[3]) < (recipes[h[1]].home.radius || 2) + near)) return "이 집엔 이미 구들이 있다";
+    return S.structs.some((st) => st !== h && !(recipes[st[1]] && recipes[st[1]].place === "shelter") && dist(st[2], st[3], S.pos.x, S.pos.y) < 2.5) ? "곁에 다른 것이 있어 아궁이를 낼 수 없다" : "";
+  }
   if (r.place === "well") {
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 < ((S.balance || {})["well.river_gap"] ?? 30)) return "강에서 멀리 떨어진 곳에 파야 우물이 쓸모 있다";
     if (S.structs.some((st) => st[1] === "우물" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["well.gap"] ?? 40))) return "가까이에 이미 우물이 있다";
@@ -662,6 +669,14 @@ function contextActions() {
     else A(`물꼬 트기 (강물 대기 · 물기 ${Math.round(wet)})`, () => send({ t: "sluice", id: sid }), !storm && (!crop || wet < 60) ? "E" : null, at, "gather");
     if (!crop) { if (inv["볍씨"]) A(`논에 볍씨 뿌리기 (볍씨 ${Math.min(inv["볍씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "볍씨" }), open || wet >= 60 ? "E" : null, at, "gather"); else A("빈 논: 강 하류 습지의 들벼에서 볍씨를 훑어 오자", null, null, at, "none"); }
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
+    break;
+  }
+  // 구들: 아궁이에 불 때기
+  for (const st of S.structs) {
+    if (st[1] !== "구들" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const B_ = S.balance || {}, wood = B_["ondol.wood"] ?? 3, left = (st[5] || {})["데움"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (left < (B_["ondol.time"] ?? 900) * 1.5 && (inv["장작"] || 0) >= wood) A(`구들 불 때기 (장작 ${wood})${left > 0 ? " · 더 넣기" : ""}`, () => send({ t: "ondol_fire", id: st[0] }), left > 0 ? null : "E", at, "fuel");
+    A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
   // 우물: 마르지 않고 얼지 않는 물

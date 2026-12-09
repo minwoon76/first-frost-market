@@ -1609,6 +1609,42 @@ class FirstVillage(unittest.TestCase):
         finally:
             W.B["well.bot_chance"] = old
 
+    def test_ondol_by_home_warms_the_room_and_counts_warm_nights(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 10
+        self.assertIsNotNone(w.ondol_check_place(p))           # 집이 없으면 못 놓는다
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        self.assertIsNone(w.ondol_check_place(p))
+        g = W.Struct(w.nid(), "구들", p.x + 2, p.y, p.id)
+        w.structs[g.id] = g
+        self.assertIsNotNone(w.ondol_check_place(p))           # 집 하나에 구들 하나
+        w.command(p, {"t": "ondol_fire", "id": g.id})
+        self.assertNotIn("데움", g.inv)                        # 장작이 없다
+        p.inv["장작"] = 6
+        p.inv["부싯돌"] = 1
+        w.command(p, {"t": "ondol_fire", "id": g.id})
+        self.assertEqual(g.inv["데움"], W.B["ondol.time"])
+        self.assertEqual(p.ondol_fires, 1)
+        # 밤: 불 없이 구들방에서 몸이 데워지고, 자면 하룻밤으로 센다
+        w.t = W.DAY_LEN + 60
+        w.fires.clear()
+        p.warmth = 50.0
+        w.step(1.0)
+        self.assertGreater(p.warmth, 50.0)
+        w.command(p, {"t": "sleep"})
+        self.assertEqual(p.action["kind"], "sleep")
+        for _ in range(int(W.B["ondol.night_secs"]) + 5):
+            w.step(1.0)
+            if p.action is None:
+                break
+        self.assertEqual(getattr(p, "ondol_nights", 0), 1)
+        # 식으면 밖처럼 식는다
+        g.inv["데움"] = 0
+        w._ondol_hot_list = None
+        self.assertIsNone(w.ondol_warm(p.x, p.y))
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

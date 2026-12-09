@@ -645,6 +645,28 @@ function drawMill(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `물레방아 · 가루 ${fi["가루"]}되!` : busy ? `물레방아 · 쿵덕 (${fi["곡식"]}되)` : frozen ? "물레방아 · 얼었다" : "물레방아", x, y - u * 3.3, u, "#f3ead8");
 }
 // 베틀: 기둥 둘과 가로대, 팽팽한 날실. 짜는 동안 북이 오가고 아래에서부터 삼베가 차오른다 (inv: 짜는 = 남은 초, 삼베 = 꺼낼 필)
+function drawOndol(st, x, y, u, lw, g, now) {   // 구들: 집 곁 낮은 돌 아궁이와 흙 굴뚝. 데워지면 아궁이에 잉걸불, 굴뚝에 흰 연기
+  const left = (st[5] || {})["데움"] || 0, on = left > 0;
+  const s = cachedSprite("ondol", 3.2, 3.6, 1.6, 3.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.3, uu * 0.32);
+    inked(c, "#9a9184", l, (p) => rrect(p, -uu * 1.25, -uu * 0.75, uu * 2.5, uu * 0.75, uu * 0.18));   // 돌로 쌓은 아궁이 둔덕
+    c.strokeStyle = "rgba(60,55,50,0.4)"; c.lineWidth = Math.max(1, uu * 0.04);
+    for (const xx of [-0.7, 0.05, 0.75]) { c.beginPath(); c.moveTo(xx * uu, -uu * 0.75); c.lineTo(xx * uu, -uu * 0.38); c.stroke(); }
+    c.beginPath(); c.moveTo(-uu * 1.2, -uu * 0.38); c.lineTo(uu * 1.2, -uu * 0.38); c.stroke();
+    c.fillStyle = "#2b2420"; c.beginPath(); c.moveTo(-uu * 0.45, 0); c.lineTo(-uu * 0.45, -uu * 0.3); c.arc(-uu * 0.05, -uu * 0.3, uu * 0.4, Math.PI, 0); c.lineTo(uu * 0.35, 0); c.closePath(); c.fill();   // 아궁이 입
+    inked(c, "#a0714a", l, (p) => { p.moveTo(uu * 0.7, -uu * 0.7); p.lineTo(uu * 0.78, -uu * 3.0); p.lineTo(uu * 1.18, -uu * 3.0); p.lineTo(uu * 1.2, -uu * 0.7); p.closePath(); });   // 흙 굴뚝
+    inked(c, "#8a5f3c", l * 0.8, (p) => rrect(p, uu * 0.66, -uu * 3.15, uu * 0.6, uu * 0.2, uu * 0.05));
+  });
+  blit(s, x, y);
+  if (on) {
+    const fl = 0.6 + Math.sin(now / 140) * 0.25;   // 잉걸불
+    g.fillStyle = `rgba(255,140,50,${fl})`; g.beginPath(); g.ellipse(x - u * 0.05, y - u * 0.12, u * 0.3, u * 0.12, 0, 0, TAU); g.fill();
+    g.fillStyle = `rgba(255,210,110,${fl * 0.8})`; g.beginPath(); g.ellipse(x - u * 0.05, y - u * 0.15, u * 0.15, u * 0.06, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 5; i++) { const t = (now / 2600 + i / 5) % 1; g.fillStyle = `rgba(240,240,235,${0.6 * (1 - t)})`; g.beginPath(); g.arc(x + u * 0.98 + Math.sin(t * 4 + i) * u * 0.25 + t * u * 0.6, y - u * 3.2 - t * u * 3.5, u * (0.22 + t * 0.5), 0, TAU); g.fill(); }
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `구들 · 따끈 ${Math.ceil(left / 60)}분` : "구들 · 식음", x, y - u * 3.5, u, "#f3ead8");
+}
 function drawWell(st, x, y, u, lw, g, now) {   // 우물: 돌을 둥글게 쌓은 우물 둔덕, 나무 기둥 둘과 가로대에 두레박 줄. 물이 찰랑
   const s = cachedSprite("well", 3.4, 4.0, 1.7, 3.6, (c, uu) => {
     const l = lineW(uu);
@@ -1003,6 +1025,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {
     drawLoom(st, x, y, u, lw, g, now);
+  } else if (kind === "구들") {
+    drawOndol(st, x, y, u, lw, g, now);
   } else if (kind === "우물") {
     drawWell(st, x, y, u, lw, g, now);
   } else if (kind === "새김 바위") {

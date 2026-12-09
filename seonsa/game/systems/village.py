@@ -114,6 +114,8 @@ class VillageSystem:
             if self.in_fence(p.x, p.y, B["village.fence_radius"]):
                 return "가까이에 이미 울타리가 있다."
             return None
+        if struct_role(name) == "ondol":   # 구들은 집에 붙여 놓는다 (집과 4m 규칙 없이)
+            return self.ondol_check_place(p)
         for s in self.structs.values():
             if dist(s.x, s.y, p.x, p.y) < 4:
                 return "가까이에 이미 지은 것이 있다."

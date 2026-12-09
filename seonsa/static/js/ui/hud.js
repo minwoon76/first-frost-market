@@ -907,6 +907,13 @@ function contextActions() {
     else if (!fi["실"]) A(`물레: 삼 줄기 ${inv["삼 줄기"] || 0}/${need} 있어야 실을 잣는다`, null, null, at, "none");
     break;
   }
+  // 기우제: 여름 가뭄에 불가·돌탑·솟대 곁에서 제물을 올리고 비를 빈다
+  if (S.wx && S.wx.season === "여름" && S.wx.w !== "rain" && S.wx.w !== "storm" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.45) {
+    const near = S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) || S.structs.some((st) => ["돌탑", "솟대", "고인돌", "장승", "마을 깃발"].includes(st[1]) && dist(st[2], st[3], S.pos.x, S.pos.y) < 8);
+    const off = ["떡", "막걸리", "구운 고기", "꿀떡", "쌀밥", "삶은 알", "구운 물고기"].find((k) => inv[k]);
+    if (near && me.giujeing > 0) A(`기우제를 지내는 중 (${me.giujeing}초)`, null, null, null, "none");
+    else if (near && off && !(me.giujeRest > 0)) A(`${off}을(를) 올리고 기우제 지내기`, () => send({ t: "giuje" }), null, null, "give");
+  }
   // 보부상: 마을 깃발에 걸린 주문 채우기
   for (const o of (me.orders || [])) {
     if (dist(o[1], o[2], S.pos.x, S.pos.y) > ((S.balance || {})["order.range"] ?? 8) - 0.3) continue;

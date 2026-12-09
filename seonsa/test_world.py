@@ -2145,6 +2145,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("약초"), n + 3)
         self.assertEqual(p.herbbed_herbs, 3)
 
+    def test_giuje_calls_rain(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        w.t = 1 * W.CYCLE * 0 + W.CYCLE * 0.1   # 1일째 낮 (여름)
+        w.weather, w.weather_until = "clear", w.t + 5000
+        p.inv = {"구운 고기": 2}
+        w.command(p, {"t": "giuje"})
+        self.assertFalse(getattr(p, "giuje_count", 0))   # 불가·돌탑이 없다
+        from game.entities import Fire
+        f = Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 600
+        w.fires[f.id] = f
+        bots = [b for b in spawn_bots(w) if b.role != "thief"]
+        for b in bots:
+            b.p.x, b.p.y, b.p.waiting_train = p.x + 3, p.y + 2, False
+        with unittest.mock.patch.dict(W.B, {"giuje.base": 2.0}):
+            w.command(p, {"t": "giuje"})
+            self.assertEqual(p.giuje_count, 1)
+            self.assertNotIn("구운 고기", p.inv.keys() - {"구운 고기"})
+            self.assertEqual(p.inv.get("구운 고기"), 1)
+            self.assertTrue(all(b.listen_to == p.id for b in bots))
+            self.assertIn("pray", w.gear_of(p))
+            w.command(p, {"t": "giuje"})
+            self.assertEqual(p.giuje_count, 1)
+            w.t += W.B["giuje.time"] + 1
+            w._step_giuje(1)
+        self.assertEqual(p.giuje_rain, 1)
+        self.assertEqual(p.giuje_best, len(bots))
+        self.assertEqual(w.weather, "cloudy")
+
     def test_jangnal_market_day_brings_buyers(self):
         w = fresh_world()
         cook = arrive(w, "요리", "요리사")

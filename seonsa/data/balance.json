@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "giuje", "name": "기우제", "items": [
+      {"key": "giuje.time", "label": "비는 시간", "unit": "초", "default": 40, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "giuje.rest", "label": "다시 빌 수 있기까지", "unit": "초", "default": 300, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "giuje.call", "label": "주민이 모여드는 거리", "unit": "m", "default": 50, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "giuje.crowd", "label": "함께 빈 사람으로 치는 거리", "unit": "m", "default": 10, "min": 2, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "giuje.base", "label": "혼자 빌 때 비 올 확률", "unit": "", "default": 0.2, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": "1 넘으면 늘 (시험용)"},
+      {"key": "giuje.per", "label": "한 사람 더 모일 때마다 더하는 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "giuje.drum", "label": "북을 쳐 흥이 났을 때 더하는 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "giuje.delay", "label": "하늘이 흐려진 뒤 비가 오기까지", "unit": "초", "default": 60, "min": 5, "max": 900, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "jangnal", "name": "장날", "items": [
       {"key": "jangnal.every", "label": "장이 서는 간격", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": "날 번호가 이 수로 나눠떨어지는 날 낮"},
       {"key": "jangnal.shells", "label": "장날 주민이 더 챙겨 나오는 조가비", "unit": "개", "default": 8, "min": 0, "max": 99, "step": 1, "live": true, "desc": ""},

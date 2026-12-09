@@ -2028,6 +2028,27 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
 
+    def test_canoe_rows_fast_stays_dry_and_fishes_deep(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x = W.river_x(p.y)
+        self.assertEqual(w.cell(p.x, p.y), W.WATER)
+        wet = w._speed(p)
+        p.inv["통나무배"] = 1
+        self.assertGreater(w._speed(p), wet)
+        p.warmth = 80.0
+        p.mx, p.my = 0.0, 1.0
+        w._step_person(p, 1.0)
+        self.assertGreater(p.canoe_walk, 0)
+        p.mx, p.my = 0.0, 0.0
+        p.inv["낚싯대"] = 1
+        W.B["fish.bite"] = 5.0
+        try:
+            w._finish_fish(p, {})
+        finally:
+            W.B["fish.bite"] = 0.5
+        self.assertEqual(p.canoe_fish, 1)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

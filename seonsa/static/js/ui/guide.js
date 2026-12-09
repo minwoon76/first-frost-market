@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 45, id: "canoemake", icon: "통나무배", text: "통나무 속을 태워 통나무배 파기", craft: "통나무배", item: "통나무배", n: 1, how: "장작 6, 끈 2, 돌도끼. 불 곁에서 태우고 긁어내기를 거듭한다", done: (me) => !!me.inv["통나무배"] || (me.canoeFish || 0) >= 2 },
+  { ch: 45, id: "canoerow", icon: "통나무배", text: "통나무배로 강물 100m 저어 가기", how: "들고 물에 들어가면 배를 띄운다. 젖지 않고 떼배보다 훨씬 빠르다", done: (me) => (me.canoeWalk || 0) >= 100 || (me.canoeFish || 0) >= 2 },
+  { ch: 45, id: "canoefish", icon: "물고기", text: "강 한가운데서 물고기 두 마리 낚기", how: "깊은 물엔 큰 놈이 많아 물가보다 잘 문다", done: (me) => (me.canoeFish || 0) >= 2 },
   { ch: 44, id: "leveebuild", icon: "둑", text: "밭 앞 물가에 둑 쌓기", craft: "둑", how: "돌 6, 진흙 4. 장마 큰물에 강가 밭·집이 쓸려 간다. 둑 뒤는 잠기지 않는다", done: () => myStructs().some((st) => st[1] === "둑") },
   { ch: 44, id: "leveefield", icon: "밭", text: "둑 뒤에 밭 두기", how: "둑이 강을 따라 위아래로 막아 준다. 그 뒤에 밭을 일구자", done: () => myStructs().some((st) => st[1] === "밭" && leveeShields(st[2], st[3])) },
   { ch: 43, id: "sledmake", icon: "썰매", text: "개가 끌 썰매 만들기", craft: "썰매", item: "썰매", n: 1, how: "나뭇가지 6, 끈 3, 가죽 1. 길든 개가 곁에 있으면 끌어 준다", done: (me) => !!me.inv["썰매"] || (me.sledWalk || 0) >= 200 },
@@ -412,7 +415,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -868,6 +871,22 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 45) {   // 통나무배
+    if (cur.id === "canoerow" || cur.id === "canoefish") {
+      const frozen = S.wx && S.wx.season === "겨울";
+      if (!me.inv["통나무배"]) { GUIDE.done.delete("canoemake"); guideSave(); }
+      else if (frozen) { GUIDE.target = null; farmHow = "강이 얼었다. 봄에 배를 띄우자"; }
+      else if (cur.id === "canoefish" && !me.inv["낚싯대"]) { craftName = "낚싯대"; farmHow = "배에서 낚을 낚싯대부터"; }
+      else {
+        const onWater = cellAt(S.pos.x, S.pos.y) === TERRAIN.w;
+        if (cur.id === "canoerow") {
+          if (!GUIDE.rowTo || dist(GUIDE.rowTo.x, GUIDE.rowTo.y, S.pos.x, S.pos.y) < 4) { const dy = (GUIDE.rowDir = -(GUIDE.rowDir || -1)) * 45, y = S.pos.y + dy; GUIDE.rowTo = { x: riverX(y), y, kind: "spot", strict: true }; }
+          GUIDE.target = GUIDE.rowTo; farmHow = `강물을 따라 저어 가자 (${me.canoeWalk || 0}/100m)`;
+        } else if (!onWater || Math.abs(S.pos.x - riverX(S.pos.y)) > 2) { GUIDE.target = { x: riverX(S.pos.y), y: S.pos.y, kind: "spot", strict: true }; farmHow = "배를 저어 강 한가운데로 가자"; }
+        else { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "낚싯줄" }; farmHow = `강 한가운데서 낚자 (${me.canoeFish || 0}/2)`; }
+      }
     }
   }
   if (S.pos && (cur.ch || 1) === 44) {   // 둑을 쌓다

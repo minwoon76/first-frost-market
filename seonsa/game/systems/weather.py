@@ -102,7 +102,7 @@ class WeatherSystem:
         """홍수 물살에 사람이 떠내려간다"""
         if self.flood > 0.5:
             for p in self.people.values():
-                if p.active and self.flooded(p.x, p.y) and not p.has("떼배"):
+                if p.active and self.flooded(p.x, p.y) and not p.has("떼배") and not p.has("통나무배"):
                     p.y = clamp(p.y + B["weather.flood_push"] * dt, 40, H - 40)
                     p.hp -= B["weather.flood_damage"] * dt
                     p.cause = "홍수"

@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "canoe", "name": "통나무배", "items": [
+      {"key": "canoe.mult", "label": "통나무배로 물 위를 가는 속도 배율", "unit": "배", "default": 1.6, "min": 0.1, "max": 4, "step": 0.1, "live": true, "desc": "떼배는 move.raft_mult."},
+      {"key": "canoe.bite", "label": "배를 띄워 강 한가운데서 낚으면 입질 배율", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "levee", "name": "둑", "items": [
       {"key": "levee.bank", "label": "둑을 쌓을 수 있는 물가 거리", "unit": "m", "default": 6.0, "min": 1, "max": 40, "step": 0.5, "live": true, "desc": ""},
       {"key": "levee.gap", "label": "둑끼리 떨어져야 하는 거리 (강 따라)", "unit": "m", "default": 16.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},

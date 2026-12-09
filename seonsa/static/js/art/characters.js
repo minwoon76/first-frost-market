@@ -183,6 +183,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   }
   // 급한 상태 말풍선: 머리 오른쪽 위에 작은 손그림 (평온·기쁨일 땐 없음)
   if (!artCtx && !downed && MOOD_BUBBLE[mood]) drawMoodBubble(g, mood, x + sc * 0.55, y - headTop(sc) + sc * 0.1, sc, now, id);
+  if (!artCtx && has("canoe")) {   // 통나무배: 몸 아래로 길쭉한 통나무 배, 물결, 노
+    const t = now / 600 + id;
+    g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = Math.max(1, sc * 0.04);
+    for (const k of [0, 1]) { g.beginPath(); g.ellipse(x, y + sc * 0.05, sc * (1.5 + k * 0.35 + Math.sin(t) * 0.05), sc * (0.35 + k * 0.1), 0, 0, Math.PI); g.stroke(); }
+    inked(g, "#7a5228", lw, (c) => { c.moveTo(x - sc * 1.4, y - sc * 0.35); c.quadraticCurveTo(x, y + sc * 0.35, x + sc * 1.4, y - sc * 0.35); c.quadraticCurveTo(x, y - sc * 0.15, x - sc * 1.4, y - sc * 0.35); c.closePath(); });
+    g.strokeStyle = "#5a3a1e"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x - sc * 1.3, y - sc * 0.33); g.quadraticCurveTo(x, y - sc * 0.12, x + sc * 1.3, y - sc * 0.33); g.stroke();
+    const oa = Math.sin(t * 2) * 0.5; g.strokeStyle = "#8a6237"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x + sc * 0.35, y - sc * 1.0); g.lineTo(x + sc * (0.9 + oa * 0.3), y + sc * 0.2); g.stroke();
+  }
   if (!artCtx && has("sled")) {   // 개썰매: 몸 뒤로 나무 날 썰매와 짐 보따리
     const bx = x - sc * 1.0, by = y + sc * 0.05;
     g.strokeStyle = "#6b4a2a"; g.lineWidth = Math.max(1, sc * 0.07); g.lineCap = "round";

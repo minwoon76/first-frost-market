@@ -111,7 +111,7 @@ class SurvivalSystem:
         if c == WATER and self.season == "겨울":   # 겨울엔 강이 얼어 걸어서 건넌다
             base *= B["fish.ice_walk"]
         elif c == WATER:
-            base *= B["move.raft_mult"] if p.has("떼배") else B["move.water_mult"]
+            base *= B["canoe.mult"] if p.has("통나무배") else B["move.raft_mult"] if p.has("떼배") else B["move.water_mult"]
         elif c == FOREST:
             base *= B["move.forest_mult"]
         if getattr(p, "sled_on", False) and self.season == "겨울":   # 개썰매: 눈밭·언 강을 미끄러진다
@@ -159,6 +159,8 @@ class SurvivalSystem:
                 p.action = None
             sp = self._speed(p)
             nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
+            if p.inv.get("통나무배") and self.cell(p.x, p.y) == WATER and not self.river_frozen:   # 노 저어 간 물길
+                p.canoe_walk = getattr(p, "canoe_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if getattr(p, "sled_on", False):
                 p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if p.inv.get("짚신") and self.cell(p.x, p.y) != WATER:
@@ -216,7 +218,7 @@ class SurvivalSystem:
                 p.warmth = min(B["person.day_warm_cap"], p.warmth + B["person.day_warm"] * dt)
         if c == WATER and self.on_bridge(p.x, p.y):
             c = None
-        if c == WATER and not p.has("떼배") and self.season != "겨울":
+        if c == WATER and not p.has("떼배") and not p.has("통나무배") and self.season != "겨울":
             p.warmth = max(0.0, p.warmth - B["person.water_cold"] * dt)
         if p.torch > 0:
             p.torch -= dt

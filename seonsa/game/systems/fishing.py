@@ -9,7 +9,7 @@
 """
 from ..config import B
 from ..entities import Struct
-from ..terrain import dist, river_x, river_w
+from ..terrain import dist, river_x, river_w, WATER
 
 HOLE = "얼음 구멍"
 SEG = 25.0
@@ -96,6 +96,9 @@ class FishingSystem:
         bite = B["fish.bite"] * (B["fish.winter_bite"] if self.river_frozen else 1.0) * (0.25 + 0.75 * k)
         if self.weather in ("rain", "storm") and not self.river_frozen:
             bite *= B["fish.rain_bite"]
+        boat = not self.river_frozen and p.has("통나무배") and self.cell(p.x, p.y) == WATER   # 배를 띄워 강 한가운데 깊은 물에서
+        if boat:
+            bite *= B["canoe.bite"]
         if left <= 0 or self.rng.random() >= bite:
             if left <= 1:
                 return p.say("한참을 기다려도 입질이 없다. 이 언저리 물고기는 다 낚였나 보다. 다른 곳으로 옮기자.", "warn")
@@ -104,6 +107,8 @@ class FishingSystem:
             return p.say("물고기를 낚았지만 가방이 꽉 찼다. 놓아주었다.", "warn")
         self.fish_stock[self._fish_seg(y)] = left - 1
         p.fish_caught = getattr(p, "fish_caught", 0) + 1
+        if boat:
+            p.canoe_fish = getattr(p, "canoe_fish", 0) + 1
         if self.river_frozen:
             p.ice_fish = getattr(p, "ice_fish", 0) + 1
         p.out.append({"k": "got", "m": "+물고기", "item": "물고기"})

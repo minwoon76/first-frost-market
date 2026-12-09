@@ -34,11 +34,18 @@ class TigerSystem:
         tg.flee_from = (from_p.x, from_p.y)
 
     def _kill_tiger(self, p, tg):
+        hide_to = p
         if tg.state == "trapped":
+            s = self.structs.get(getattr(tg, "trap", None))
+            owner = self.people.get(s.owner) if s else None
             self.tiger_killed_in_trap(p, tg)
+            if owner and owner is not p and p.bot:   # 이웃이 내 덫의 호랑이를 잡아 주면 가죽은 덫 주인에게 가져다준다
+                hide_to = owner
+                owner.out.append({"k": "good", "m": f"{self.label_for(owner, p)}이(가) 내 함정에 빠진 호랑이를 함께 잡고 가죽을 건네주었다!"})
         self.tigers.pop(tg.id, None)
         p.kills += 1
-        p.add("호랑이 가죽")
+        if not hide_to.add("호랑이 가죽"):
+            p.add("호랑이 가죽")
         self.broadcast(f"{p.name}이(가) 호랑이를 쓰러뜨렸다!", "legend")
         for o in self.people.values():
             o.known.add(p.id)

@@ -1139,6 +1139,18 @@ class FirstVillage(unittest.TestCase):
         w._step_tiger(tg2, 0.1)
         self.assertEqual(tg2.state, "flee")
         self.assertNotIn(tr2.id, w.structs)
+        # 이웃(주민)이 내 함정의 호랑이를 잡으면 가죽은 덫 주인에게
+        tr3 = W.Struct(w.nid(), "함정", p.x - 30, p.y, p.id)
+        w.structs[tr3.id] = tr3
+        tg3 = W.Tiger(w.nid(), tr3.x, tr3.y)
+        w.tigers[tg3.id] = tg3
+        tg3.state, tg3.trap, tg3.state_t = "trapped", tr3.id, w.t + 100
+        nb = spawn_bots(w)[0].p
+        hides = p.inv.get("호랑이 가죽", 0)
+        w._kill_tiger(nb, tg3)
+        self.assertEqual(p.inv.get("호랑이 가죽", 0), hides + 1)
+        self.assertEqual(p.trap_kills, 2)
+        self.assertFalse(nb.has("호랑이 가죽"))
         # 호랑이 이야기
         v = {"id": 78, "name": "범마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
         w.villages[78] = v

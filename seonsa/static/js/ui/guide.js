@@ -93,7 +93,7 @@ const GUIDE_STEPS = [
   { ch: 13, id: "pit", icon: "함정", text: "호랑이 함정 파기", craft: "함정", how: "돌괭이를 들고 나뭇가지 6, 마른풀 4. 불에서 12m 넘게 떨어진, 호랑이 굴 쪽 길목에 판다", done: (me) => myStructs().some((st) => st[1] === "함정") || (me.trapCatch || 0) > 0 },
   { ch: 13, id: "bait", icon: "생고기", text: "함정에 미끼 얹기", how: "생고기를 얹어 두면 밤에 호랑이가 사람보다 미끼 냄새를 먼저 쫓는다", done: (me) => (me.baits || 0) >= 1 },
   { ch: 13, id: "caught", icon: "__tiger", text: "호랑이가 빠지기를 기다리기", how: "밤엔 불가에서 기다리자. 구덩이에 빠지면 울부짖는 소리가 난다. 돌창이나 활을 챙겨 두자", done: (me) => (me.trapCatch || 0) >= 1 },
-  { ch: 13, id: "slay", icon: "호랑이 가죽", text: "구덩이에 빠진 호랑이 잡기", how: "구덩이는 오래 못 버틴다. 돌창은 앞발이 안 닿는 거리에서 닿는다. 이웃과 함께 찌르자", done: (me) => (me.tigerKills || 0) >= 1 },
+  { ch: 13, id: "slay", icon: "호랑이 가죽", text: "구덩이에 빠진 호랑이 잡기", how: "구덩이는 오래 못 버틴다. 돌창은 앞발이 안 닿는 거리에서 닿는다. 이웃과 함께 찌르자", done: (me) => (me.tigerKills || 0) >= 1 || (me.trapKills || 0) >= 1 },
   { ch: 13, id: "tale", icon: "__chat", text: "불가에서 호랑이 이야기 들려주기", how: "밤에 사람들이 모인 불가에서 호랑이 잡은 이야기를 하자. 마을 없는 이웃이 들어와 살고 싶어 한다", done: (me) => (me.tigerTales || 0) >= 1 },
   { ch: 14, id: "ore", icon: "구리돌", text: "구리돌 캐기", how: "바위 지대에 푸른 줄무늬가 든 돌이 있다. 두 개 캐 오자 (멀다. 아침 일찍 나서자)", done: (me) => (me.inv["구리돌"] || 0) >= 2 || (me.kilnFires || 0) > 0 },
   { ch: 14, id: "kiln", icon: "가마", text: "가마 짓기", craft: "가마", how: "진흙 10, 돌 6, 장작 2. 집 곁에 둥근 가마를 쌓자", done: () => myStructs().some((st) => st[1] === "가마") },

@@ -39,6 +39,7 @@ class GatheringSystem:
             item, dur = "장작", 3.0
         if p.has("구리 도끼") and r.kind in ("tree", "stone", "copper"):   # 구리 날은 빠르다
             dur *= B["copper.axe_speed"]
+        dur *= self.drum_speed(p)   # 북소리에 흥이 나면 빠르다 (drum.py)
         if p.count() >= p.inv_cap():
             return p.say("더 들 수 없다.")
         self._set_action(p, "gather", dur, {"id": rid, "item": item})
@@ -60,6 +61,7 @@ class GatheringSystem:
         self.res_changed.add(r.id)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
         self.silk_gather(p, r)
+        self.drum_gathered(p)
         if p.inv.get("지게") and p.inv.get("장작", 0) >= B["jige.load"] and not getattr(p, "jige_loads", 0):   # 지게로 장작 한 짐
             p.jige_loads = 1
             if not p.bot:
@@ -70,7 +72,7 @@ class GatheringSystem:
                 p.out.append({"k": "got", "m": "+콩", "item": "콩"})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
         if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
-            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * (B["copper.axe_speed"] if p.has("구리 도끼") and r.kind in ("tree", "stone", "copper") else 1.0)
+            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * (B["copper.axe_speed"] if p.has("구리 도끼") and r.kind in ("tree", "stone", "copper") else 1.0) * self.drum_speed(p)
             self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
 
     def regrow_secs(self, kind):

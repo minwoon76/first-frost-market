@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 56, id: "drummake", icon: "북", text: "가죽을 메워 북 만들기", craft: "북", item: "북", n: 1, how: "가죽 1, 장작 1, 끈 2, 돌날. 통나무 테에 가죽을 팽팽히", done: (me) => !!me.inv["북"] || (me.drumBeats || 0) > 0 },
+  { ch: 56, id: "drumbeat", icon: "북", text: "이웃 곁에서 북 치기", how: "북소리가 닿는 사람마다 흥이 나 일이 빨라진다", done: (me) => (me.drumListeners || 0) > 0 },
+  { ch: 56, id: "drumwork", icon: "장작", text: "흥 난 김에 열 가지 거두기", how: "흥이 이어지는 동안 나무·풀·열매를 거두자. 손이 착착 붙는다", done: (me) => (me.heungGathers || 0) >= 10 },
   { ch: 55, id: "yutmake", icon: "윷", text: "가지를 쪼개 윷 깎기", craft: "윷", item: "윷", n: 1, how: "나뭇가지 2, 돌날. 가락 넷이 한 벌이다", done: (me) => !!me.inv["윷"] || (me.yutPlays || 0) > 0 },
   { ch: 55, id: "yutplay", icon: "윷", text: "이웃과 윷놀이 한 판", how: "이웃 곁에서 윷을 던진다. 윷과 모가 나오면 한 번 더", done: (me) => (me.yutPlays || 0) > 0 },
   { ch: 55, id: "yutwin", icon: "윷", text: "윷놀이에서 이기기", how: "지면 숨 돌리고 다시 한 판. 구경꾼이 모이면 더 신난다", done: (me) => (me.yutWins || 0) > 0 },
@@ -452,7 +455,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -912,6 +915,19 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 56) {   // 가죽 북
+    if (cur.id === "drummake" && !me.inv["가죽"]) { GUIDE.target = animalTarget(["deer", "boar"]); farmHow = "북에 메울 가죽부터. 사슴을 잡자"; }
+    else if ((cur.id === "drumbeat" || cur.id === "drumwork") && !me.inv["북"]) { GUIDE.done.delete("drummake"); guideSave(); }
+    else if (cur.id === "drumbeat") {
+      const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
+      if (v && dist(v[1], v[2], S.pos.x, S.pos.y) > 25) { GUIDE.target = { x: v[1], y: v[2], kind: "spot", strict: true }; farmHow = `${v[5]} 곁으로 가서 북을 치자`; }
+      else if (v) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "북 치기" }; farmHow = me.drumRest > 0 ? `팔을 쉬는 중 (${me.drumRest}초)` : "둥둥 북을 울리자"; }
+      else { GUIDE.target = null; farmHow = "북소리를 들을 이웃이 없다. 마을로 가 보자"; }
+    } else if (cur.id === "drumwork") {
+      if (!(me.heung > 0) && !(me.drumRest > 0)) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "북 치기" }; farmHow = "북을 쳐 흥을 돋우자"; }
+      else { GUIDE.target = nearestRes(["tree", "bush", "grass", "stone"].find((k) => nearestRes(k, 1, 80)) || "grass", 1, 200); farmHow = `흥 난 김에 거두자 (${me.heungGathers || 0}/10${me.heung > 0 ? `, 흥 ${me.heung}초` : ""})`; }
     }
   }
   if (S.pos && (cur.ch || 1) === 55) {   // 윷놀이

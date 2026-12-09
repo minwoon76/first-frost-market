@@ -2098,6 +2098,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_drum_heung_speeds_gathering(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"가죽": 1, "장작": 1, "끈": 2, "돌날": 1})
+        self.assertTrue(w.can_craft(p, "북"))
+        b = [x for x in spawn_bots(w) if x.role != "thief"][0].p
+        b.x, b.y, b.waiting_train = p.x + 5, p.y, False
+        p.inv["북"] = 1
+        r = min((r for r in w.res.values() if r.kind == "grass" and r.amt > 0), key=lambda r: (r.x - p.x) ** 2 + (r.y - p.y) ** 2)
+        p.x, p.y = r.x + 1, r.y
+        b.x, b.y = r.x + 4, r.y
+        w.command(p, {"t": "drum_beat"})
+        self.assertEqual(p.drum_beats, 1)
+        self.assertEqual(p.drum_listeners, 1)
+        self.assertTrue(w.heung(b))
+        self.assertAlmostEqual(w.drum_speed(p), W.B["drum.speed"])
+        w.command(p, {"t": "drum_beat"})
+        self.assertEqual(p.drum_beats, 1)   # 팔을 쉰다
+        w._finish_gather(p, {"id": r.id, "item": "마른풀"})
+        self.assertEqual(p.heung_gathers, 1)
+        w.t += W.B["drum.time"] + 1
+        self.assertFalse(w.heung(p))
+
     def test_yut_game_with_neighbour(self):
         w = fresh_world()
         p = arrive(w)

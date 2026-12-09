@@ -810,6 +810,7 @@ function contextActions() {
   // 지도
   if (inv["지도"]) A("지도 펼쳐 보기 (N)", () => setPanel("map"), null, null, "none");
   // 흙피리 불기
+  if (inv["북"]) A(me.drumRest > 0 ? `북 · 팔을 쉬는 중 (${me.drumRest}초)` : "북 치기 (곁 사람들 흥이 난다)", me.drumRest > 0 ? null : () => send({ t: "drum_beat" }), null, null, me.drumRest > 0 ? "none" : "story");
   if (inv["흙피리"] && !(me.fluting > 0)) A("흙피리 불기 (이웃이 모여든다)", () => send({ t: "flute_play" }), null, null, "story");
   else if (me.fluting > 0) A(`흙피리 가락이 퍼진다 (${me.fluting}초)`, null, null, null, "none");
   // 구들: 아궁이에 불 때기

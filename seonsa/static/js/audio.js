@@ -143,6 +143,11 @@ const Snd = {
         let tt = t; seq.forEach((f, i) => { const d = i % 4 === 3 ? 0.7 : 0.36; o("sine", f, f * 0.998, tt, d + 0.08, 0.22, 0.05); o("triangle", f * 2, null, tt, d, 0.03, 0.05); nz("bandpass", f * 2, 4, tt, 0.06, 0.05, 0.02); tt += d; });
         break;
       }
+      case "drum": {   // 가죽 북: 둥 둥 둥 따닥, 낮게 울리는 가죽 소리와 테 두드리는 소리
+        const pat = [[0, 1], [0.42, 1], [0.84, 1], [1.12, 0], [1.26, 0], [1.68, 1], [2.1, 1], [2.38, 0], [2.52, 1]];
+        for (const [d, big] of pat) { if (big) { o("sine", 95 + R() * 6, 52, t + d, 0.45, 0.7, 0.005); nz("lowpass", 380, 1, t + d, 0.12, 0.35, 0.003); } else { nz("bandpass", 2100 + R() * 400, 5, t + d, 0.035, 0.7); o("sine", 700, 500, t + d, 0.03, 0.12); } }
+        break;
+      }
       case "chime": for (let i = 0; i < 4; i++) o("sine", 1320 + i * 330, null, t + i * 0.06, 0.5, 0.12); break;   // 거울 번쩍: 맑게 흩어지는 쇳소리
       case "coin": o("sine", 1760, null, t, 0.25, 0.2); o("sine", 2349, null, t + 0.08, 0.35, 0.22); break;
       // 손으로 하는 일의 소리

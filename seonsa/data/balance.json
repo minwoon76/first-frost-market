@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "drum", "name": "가죽 북", "items": [
+      {"key": "drum.range", "label": "북소리가 닿는 거리", "unit": "m", "default": 40, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "drum.time", "label": "흥이 이어지는 시간", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "drum.speed", "label": "흥 날 때 채집 시간 배율", "unit": "배", "default": 0.7, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": "작을수록 빠르다"},
+      {"key": "drum.rest", "label": "한 번 치고 쉬는 시간", "unit": "초", "default": 150, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "yut", "name": "윷놀이", "items": [
       {"key": "yut.goal", "label": "먼저 닿으면 이기는 칸", "unit": "칸", "default": 20, "min": 5, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "yut.flat", "label": "가락이 엎어질 확률", "unit": "", "default": 0.5, "min": 0.1, "max": 0.9, "step": 0.01, "live": true, "desc": "낮을수록 모가 잘 나온다"},

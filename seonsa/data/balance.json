@@ -372,6 +372,14 @@
       {"key": "well.drink_gap", "label": "우물물을 다시 마실 수 있는 간격", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "well.bot_chance", "label": "주민이 우물물을 마시러 오는 빠르기", "unit": "/분", "default": 0.1, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "80m 안의 우물, 낮에만."}
     ]},
+    {"id": "boar", "name": "멧돼지", "items": [
+      {"key": "boar.charge_range", "label": "멧돼지가 사람을 보고 들이받으러 오는 거리", "unit": "m", "default": 3.0, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": "다치게 하면 거리와 상관없이 성이 난다."},
+      {"key": "boar.hit", "label": "멧돼지에게 받히면 잃는 체력", "unit": "", "default": 14.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "boar.hit_gap", "label": "다시 들이받기까지", "unit": "초", "default": 2.5, "min": 0.2, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "boar.angry_time", "label": "다친 멧돼지가 성나 있는 시간", "unit": "초", "default": 30.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "boar.flee_hp", "label": "이 체력 아래면 달아난다", "unit": "", "default": 1.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "멧돼지 체력 6."},
+      {"key": "boar.share_window", "label": "잡은 뒤 고기를 나누면 세는 시간", "unit": "초", "default": 3600.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": ""}
+    ]},
     {"id": "rabbitry", "name": "토끼 기르기", "items": [
       {"key": "snare.fire_gap", "label": "올가미를 놓을 수 있는 불에서 거리", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "snare.range", "label": "미끼 냄새를 맡고 토끼가 오는 거리", "unit": "m", "default": 40.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},

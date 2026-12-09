@@ -7,7 +7,7 @@ import random
 
 from ..config import B, ANIMALS
 from ..entities import Animal, Grave
-from ..terrain import W, H, WATER, CLIFF, MEADOW, FOREST, GRAVEL, river_x, river_w, in_wreck, dist, clamp
+from ..terrain import W, H, WATER, CLIFF, MEADOW, FOREST, GRAVEL, DEN, river_x, river_w, in_wreck, dist, clamp
 
 
 class AnimalSystem:
@@ -42,6 +42,8 @@ class AnimalSystem:
                 continue
             if kind == "deer" and c not in (MEADOW, FOREST):
                 continue
+            if kind == "boar" and (c != FOREST or dist(x, y, *DEN) < 120):
+                continue
             if far_from_people and any(dist(x, y, p.x, p.y) < 80 for p in self.people.values() if p.present):
                 continue
             a = Animal(self.nid(), kind, x, y)
@@ -54,6 +56,8 @@ class AnimalSystem:
         for a in list(self.animals.values()):
             spec = ANIMALS.get(a.kind)
             if spec is None:
+                continue
+            if a.kind == "boar" and self._boar_step(a, spec, dt):   # 멧돼지: 건드리면 들이받는다 (boar.py)
                 continue
             threat = None
             for p in self.people.values():
@@ -120,6 +124,12 @@ class AnimalSystem:
         a.hp -= dmg
         a.flee_until = self.t + 4
         a.flee_dir = math.atan2(a.y - p.y, a.x - p.x)
+        if a.kind == "boar" and a.hp > 0:   # 멧돼지는 달아나지 않고 성나서 들이받는다
+            a.flee_until = 0.0
+            a.angry_at, a.angry_until = p.id, self.t + B["boar.angry_time"]
+            if a.hp <= B["boar.flee_hp"]:
+                a.flee_until = self.t + 6
+            return p.say("멧돼지가 꽥 소리를 지르며 성이 났다! " + ("피를 흘리며 달아난다!" if a.hp <= B["boar.flee_hp"] else "들이받으러 온다!"), "danger")
         if a.hp > 0:
             p.say(f"{spec['name']}이(가) 다쳐서 달아난다!", "warn")
             return
@@ -127,6 +137,10 @@ class AnimalSystem:
         loot = {"생고기": spec["meat"], "가죽": spec["hide"]}
         if spec.get("bone"):
             loot["뼈"] = spec["bone"]
+        if a.kind == "boar":
+            loot["엄니"] = 1
+            p.boar_kills = getattr(p, "boar_kills", 0) + 1
+            p.boar_kill_t = self.t
         if arrow:
             loot["화살"] = 1   # 잡은 짐승에서 화살도 빼 온다
             p.bow_kills = getattr(p, "bow_kills", 0) + 1

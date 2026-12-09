@@ -1765,6 +1765,30 @@ class FirstVillage(unittest.TestCase):
             w._step_rabbitry(1.0)
         self.assertEqual(h.inv["토끼"], 1)
 
+    def test_boar_charges_when_hurt_and_drops_tusk(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.fires.clear()
+        boars = [a for a in w.animals.values() if a.kind == "boar"]
+        self.assertTrue(boars)
+        b = boars[0]
+        p.x, p.y, p.hp = b.x + 4, b.y, 100.0
+        p.inv["돌창"] = 1
+        b.x = p.x - 2.0
+        w._hit_animal(p, b, W.B["hunt.spear_animal"])
+        self.assertEqual(b.angry_at, p.id)                       # 다치면 성이 난다
+        for _ in range(40):
+            w._step_animals(0.1)
+        self.assertLess(p.hp, 100.0)                             # 들이받혔다
+        b.hp = 1
+        b.x, b.y = p.x + 1, p.y
+        w._hit_animal(p, b, W.B["hunt.spear_animal"])
+        self.assertNotIn(b.id, w.animals)
+        self.assertEqual(p.boar_kills, 1)
+        loot = [g for g in w.graves.values() if g.inv.get("엄니")]
+        self.assertTrue(loot)
+        self.assertEqual(loot[0].inv["생고기"], 4)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

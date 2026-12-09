@@ -109,7 +109,7 @@ function drawDog(d, x, y, sc, now, moving) {
 function drawAnimal(a, x, y, sc, now, moving) {
   const [id, kind, , , face] = a;
   if (!onScreen(x, y)) return;
-  if (artHas(kind === "rabbit" ? "rabbit:sit" : "deer:walk0")) { // 손그림 그림 두 장을 번갈아
+  if (kind !== "boar" && artHas(kind === "rabbit" ? "rabbit:sit" : "deer:walk0")) { // 손그림 그림 두 장을 번갈아
     const ph2 = now / (kind === "rabbit" ? 160 : 200) + id, on = moving && Math.sin(ph2 * Math.PI) > 0;
     const key = kind === "rabbit" ? (on ? "rabbit:hop" : "rabbit:sit") : (on ? "deer:walk0" : "deer:walk1");
     const bob = moving ? Math.abs(Math.sin(ph2 * Math.PI)) * sc * (kind === "rabbit" ? 0.12 : 0.03) : 0;
@@ -119,7 +119,22 @@ function drawAnimal(a, x, y, sc, now, moving) {
   const ph = moving ? now / 90 + id : 0;
   g.save(); g.translate(x, y);
   if (Math.cos(face) < 0) g.scale(-1, 1);
-  if (kind === "rabbit") {
+  if (kind === "boar") {   // 멧돼지: 낮고 땅딸막한 검갈색 몸, 등 갈기, 흰 엄니. 달리면 다리가 바쁘다
+    const bob = moving ? Math.abs(Math.sin(ph * 1.6)) * u * 0.05 : 0;
+    groundShadow(g, 0, 0, u * 0.75, u * 0.2);
+    legsSide(g, u, [-u * 0.45, u * 0.35], -u * 0.5 + bob, u * 0.5, ph, "#3b2a20", lw, 0.4);
+    blob(g, -u * 0.05, -u * 0.75 + bob, u * 0.72, u * 0.38, "#5a4232", lw);
+    g.strokeStyle = "#2b1e16"; g.lineWidth = u * 0.06; g.lineCap = "round";
+    for (let i = 0; i < 7; i++) { const bx = -u * 0.5 + i * u * 0.15; g.beginPath(); g.moveTo(bx, -u * 1.08 + bob); g.lineTo(bx - u * 0.05, -u * 1.24 + bob); g.stroke(); }   // 갈기
+    legsSide(g, u, [-u * 0.3, u * 0.5], -u * 0.5 + bob, u * 0.5, ph + 1.6, "#4a3628", lw, 0.4);
+    blob(g, u * 0.7, -u * 0.72 + bob, u * 0.3, u * 0.24, "#5a4232", lw, 0.2);   // 머리
+    inked(g, "#6b4f3c", lw, (c) => c.ellipse(u * 0.98, -u * 0.66 + bob, u * 0.1, u * 0.12, 0, 0, TAU));   // 코
+    g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 0.96, -u * 0.66 + bob, u * 0.025, 0, TAU); g.arc(u * 1.0, -u * 0.62 + bob, u * 0.025, 0, TAU); g.fill();
+    inked(g, "#f3ecd8", lw * 0.7, (c) => { c.moveTo(u * 0.86, -u * 0.58 + bob); c.quadraticCurveTo(u * 0.95, -u * 0.42 + bob, u * 1.02, -u * 0.5 + bob); c.lineTo(u * 0.9, -u * 0.55 + bob); c.closePath(); });   // 엄니
+    blob(g, u * 0.6, -u * 0.98 + bob, u * 0.08, u * 0.11, "#4a3628", lw * 0.7, -0.3);   // 귀
+    g.fillStyle = "#e8d070"; g.beginPath(); g.arc(u * 0.78, -u * 0.8 + bob, u * 0.04, 0, TAU); g.fill(); g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 0.79, -u * 0.8 + bob, u * 0.02, 0, TAU); g.fill();
+    g.strokeStyle = "#3b2a20"; g.lineWidth = u * 0.04; g.beginPath(); g.moveTo(-u * 0.75, -u * 0.8 + bob); g.quadraticCurveTo(-u * 0.92, -u * 0.7 + bob, -u * 0.85, -u * 0.58 + bob); g.stroke();   // 꼬리
+  } else if (kind === "rabbit") {
     const R = THEME.rabbit, hop = moving ? -Math.abs(Math.sin(ph)) * u * 0.25 : 0;
     groundShadow(g, 0, 0, u * 0.32, u * 0.1);
     g.translate(0, hop);

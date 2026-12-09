@@ -563,6 +563,7 @@ function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y)
 const GIFTS = ["열매", "구운 고기", "생고기", "장작", "나뭇가지", "마른풀"]; // 거들어 달라고 할 때 건넬 만한 것
 const FEAST_DISHES = ["쌀밥", "된장국", "떡", "콩조밥", "고기 국", "구운 물고기", "구운 고기", "조 죽", "육포"];   // 잔칫상에 올릴 익힌 음식 (서버 feast.py 와 같게)
 const DOG_FOODS = ["구운 물고기", "구운 고기", "육포", "생고기", "물고기", "뼈"];   // 개에게 줄 것 (길들일 땐 뒤에서부터)
+const ANIMAL_NM = { deer: "사슴", rabbit: "토끼", boar: "멧돼지" };
 function shareFood(inv) { const raw = ["생고기", "물고기"], keep = ["씨앗", "콩", "조"]; return foods.filter((k) => inv[k] && !raw.includes(k) && !keep.includes(k)).sort((a, b) => (foodVal[b] || 0) - (foodVal[a] || 0))[0] || raw.find((k) => inv[k]) || null; }
 function contextActions() {
   const me = S.me; const acts = [];
@@ -588,6 +589,7 @@ function contextActions() {
         if (food) A(`${nm}에게 ${food} 나눠 주기${pp[8] === "hungry" ? " · 배고파 보인다" : ""}`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join");
       }
       if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
+      if (inv["생고기"] && GUIDE.cur === "boarshare") A(`${nm}에게 멧돼지 고기 나눠 주기`, () => send({ t: "give", id: pp[0], item: "생고기" }), null, at, "join");
       if (inv["소금"] && GUIDE.cur === "saltshare") A(`${nm}에게 소금 나눠 주기`, () => send({ t: "give", id: pp[0], item: "소금" }), null, at, "join");
       if (inv["된장"] && GUIDE.cur === "jangshare") A(`${nm}에게 된장 나눠 주기`, () => send({ t: "give", id: pp[0], item: "된장" }), null, at, "join");
       if (inv["떡"] && GUIDE.cur === "tteokshare") A(`${nm}에게 떡 나눠 주기`, () => send({ t: "give", id: pp[0], item: "떡" }), null, at, "join");
@@ -942,16 +944,16 @@ function contextActions() {
     let near = null, bd = 12;
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
     if (near) {
-      const nm = near[1] === "deer" ? "사슴" : "토끼", at = { x: near[2], y: near[3], kind: "animal", aid: near[0] }, w = inv["청동 검"] ? "청동 검" : inv["돌창"] ? "돌창" : "돌도끼";
+      const nm = ANIMAL_NM[near[1]] || "짐승", at = { x: near[2], y: near[3], kind: "animal", aid: near[0] }, w = inv["청동 검"] ? "청동 검" : inv["돌창"] ? "돌창" : "돌도끼";
       if (bd <= (w !== "돌도끼" ? 3.2 : 2.4)) A(`${w}으로 ${nm} 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
-      else A(`${nm}에게 살금살금 다가가기 (Ctrl·조이스틱 살짝)`, () => startAuto(at), null, at, "sneak");
+      else A(near[1] === "boar" ? `멧돼지 · 가까이 가면 들이받는다! 다가가 찌르기` : `${nm}에게 살금살금 다가가기 (Ctrl·조이스틱 살짝)`, () => startAuto(at), null, at, "sneak");
     }
   }
   // 활
   if (inv["활"] && inv["화살"]) {
     let near = null, bd = 20;
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
-    if (near) { const aid = near[0]; A(`활 쏘기: ${near[1] === "deer" ? "사슴" : "토끼"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
+    if (near) { const aid = near[0]; A(`활 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
   // 무덤·짐
   for (const g of S.graves) {

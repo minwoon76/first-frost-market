@@ -182,6 +182,10 @@ const GUIDE_STEPS = [
   { ch: 32, id: "mapmake", icon: "지도", text: "가죽에 지도 그리기", craft: "지도", item: "지도", n: 1, how: "가죽 1, 진흙 1, 나뭇가지 1. 다녀온 강과 숲, 집을 진흙 물감으로 그린다", done: (me) => !!me.inv["지도"] || (typeof MAPV !== "undefined" && MAPV.opened > 0) },
   { ch: 32, id: "mapopen", icon: "지도", text: "지도 펼쳐 보기 (N)", how: "다닌 곳만 그려진다. 소금밭·벌집·구리돌도 본 곳이면 표시된다", done: () => typeof MAPV !== "undefined" && MAPV.opened > 0 },
   { ch: 32, id: "mapwalk", icon: "지도", text: "지도에서 가 볼 곳을 눌러 걸어가기", how: "지도를 펼쳐 가고 싶은 곳을 누르면 그리로 걸어간다", done: () => typeof MAPV !== "undefined" && MAPV.walks > 0 },
+  { ch: 33, id: "boararm", icon: "돌창", text: "멧돼지 잡을 창이나 활 챙기기", how: "멧돼지는 달아나지 않고 들이받는다. 창(청동 검)이나 활과 화살을 들자", done: (me) => !!(me.inv["돌창"] || me.inv["청동 검"] || (me.inv["활"] && me.inv["화살"])) || (me.boarKills || 0) > 0 },
+  { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
+  { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
+  { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
   { ch: 12, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
 ];
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
@@ -362,7 +366,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -818,6 +822,22 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 33) {   // 멧돼지 사냥
+    const boarNear = S.animals.find((a) => a[1] === "boar" && dist(a[2], a[3], S.pos.x, S.pos.y) < 15);
+    const fire = nearFire(300, true);
+    if (cur.id === "boararm") { const ns = nextStepFor("돌창"); if (ns.target) GUIDE.target = ns.target; if (ns.craft) craftName = ns.craft; farmHow = "멧돼지를 잡을 돌창부터 만들자"; }
+    else if (cur.id === "boarhunt") {
+      if (me.hp < 45) { if (fire) { GUIDE.target = { x: fire[1], y: fire[2], kind: "spot", strict: true }; farmHow = boarNear ? "다쳤다! 불가로 물러서자. 멧돼지는 불빛 안으로 오지 않는다" : "다친 몸이 나을 때까지 불가에서 쉬자"; } else farmHow = "다쳤다. 몸이 나을 때까지 멀리 피하자"; }
+      else { const t = animalTarget(["boar"]); GUIDE.target = t; farmHow = t ? (boarNear ? "멧돼지다! 찌르고, 들이받으면 버티자" : `숲에서 멧돼지를 찾자 (${Math.round(dist(t.x, t.y, S.pos.x, S.pos.y))}m)`) : "멧돼지가 보이지 않는다. 숲 깊이 가 보자"; }
+    }
+    else if (cur.id === "tusk" && !me.inv["엄니"]) { craftName = null; const gt = groundItem("엄니", 120); if (gt) { GUIDE.target = gt; farmHow = "잡은 멧돼지 곁에서 엄니를 챙기자"; } else { const t = animalTarget(["boar"]); GUIDE.target = me.hp < 45 ? null : t; farmHow = "엄니가 없다. 멧돼지를 한 마리 더 잡자"; } }
+    else if (cur.id === "boarshare") {
+      if (!me.inv["생고기"]) { const gt = groundItem("생고기", 120); if (gt) { GUIDE.target = gt; farmHow = "멧돼지 고기를 챙기자"; } else farmHow = "나눌 고기가 없다. 다시 사냥하자"; }
+      else { const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
+        if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "멧돼지 고기" }; farmHow = `${v[5]}에게 고기를 나누자`; }
+        else { const vl = S.villages.find((x) => x[0] === me.village); GUIDE.target = vl ? { x: vl[2], y: vl[3], kind: "spot", strict: true } : null; farmHow = "이웃이 보이지 않는다. 마을로 가 보자"; } }
     }
   }
   GUIDE.mapPick = null;

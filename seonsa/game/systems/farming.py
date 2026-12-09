@@ -129,14 +129,15 @@ class FarmingSystem:
         s.inv.setdefault("물", B["farm.start_water"])
         self.structs_changed = True
         name = CROP_NAME[crop]
+        plow_note = self.plow_sow_note(p, s)
         tip = " 겨울엔 땅이 얼어 자라지 않는다." if self.season == "겨울" else \
             " 땅이 마르면 물을 대자." if water(s) < 40 else " 싹이 날 때까지 토끼를 쫓자."
         if crop == "볍씨":
-            p.say(f"논에 볍씨 {n}줌을 뿌렸다. 물이 마르지 않게 물꼬를 지키자.", "good")
+            p.say(f"논에 볍씨 {n}줌을 뿌렸다. 물이 마르지 않게 물꼬를 지키자.{plow_note}", "good")
         elif crop == "콩":
-            p.say(f"밭에 콩 {n}알을 심었다. 콩은 지친 땅을 살린다.{tip}", "good")
+            p.say(f"밭에 콩 {n}알을 심었다. 콩은 지친 땅을 살린다.{plow_note}{tip}", "good")
         else:
-            p.say(f"밭에 씨앗 {n}개를 뿌렸다.{tip}", "good")
+            p.say(f"밭에 씨앗 {n}개를 뿌렸다.{plow_note}{tip}", "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 밭에 {name}을(를) 심었다.", p.x, p.y)
         return True
 
@@ -169,6 +170,8 @@ class FarmingSystem:
             note = " 땅이 지쳤다. 다음엔 콩을 심어 땅심을 되살리자." if s.inv["땅심"] < B["farm.soil_tired"] else ""
             if sl < B["farm.soil_tired"]:
                 note = " 지친 땅이라 이삭이 가늘었다." + note
+        n, pn = self.plow_yield(p, s, n)
+        note = pn + note
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)

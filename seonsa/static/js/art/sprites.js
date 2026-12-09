@@ -524,6 +524,15 @@ function drawField(st, x, y, u, lw, g, now) {
     g.strokeStyle = mixC("#a8743f", "#d2bc94", dryK); g.lineWidth = u * 0.28; g.beginPath(); g.moveTo(x - half, ry); g.quadraticCurveTo(x, ry - u * 0.12, x + half, ry + u * 0.03); g.stroke();
     g.strokeStyle = "rgba(50,28,10,0.6)"; g.lineWidth = Math.max(1, u * 0.07); g.beginPath(); g.moveTo(x - half, ry + u * 0.22); g.quadraticCurveTo(x, ry + u * 0.12, x + half, ry + u * 0.25); g.stroke();
   }
+  if (fd["갈이"]) {   // 말 쟁기로 깊이 간 밭: 이랑 사이에 짙은 고랑이 하나씩 더, 뒤집힌 흙덩이가 점점이
+    g.lineCap = "round";
+    for (let i = 0; i < rows - 1; i++) {
+      const ry = y - H2 * 0.27 + i * H2 * 0.55, half = W2 * 0.74;
+      g.strokeStyle = "rgba(38,20,8,0.7)"; g.lineWidth = Math.max(1, u * 0.11); g.beginPath(); g.moveTo(x - half, ry); g.quadraticCurveTo(x, ry - u * 0.08, x + half, ry + u * 0.04); g.stroke();
+    }
+    g.fillStyle = "#4a2c14";
+    for (let k = 0; k < 9; k++) { const cx = x + Math.sin(seed * 0.7 + k * 1.9) * W2 * 0.7, cy = y + Math.cos(seed + k * 2.3) * H2 * 0.6; g.beginPath(); g.ellipse(cx, cy, u * 0.09, u * 0.06, k, 0, TAU); g.fill(); }
+  }
   if (dryK > 0.4) {   // 갈라진 흙
     g.strokeStyle = "rgba(90,60,30,0.55)"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath();
     for (let k = 0; k < 5; k++) { const cx = x + Math.sin(seed + k * 2.1) * W2 * 0.6, cy = y + Math.cos(seed * 1.3 + k) * H2 * 0.5; g.moveTo(cx - u * 0.2, cy); g.lineTo(cx, cy + u * 0.08); g.lineTo(cx + u * 0.18, cy - u * 0.05); }

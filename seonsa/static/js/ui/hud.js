@@ -682,6 +682,7 @@ function contextActions() {
     const crop = fieldCrop(fd), wet = fieldWater(fd), soil = fieldSoil(fd);
     const soilTxt = soil < 60 ? ` · 땅심 ${Math.round(soil)} (지친 땅)` : "";
     if (inv["물 토기"] && wet < 90) A(`${mine ? "" : "이웃 "}밭에 물 주기 (물기 ${Math.round(wet)})`, () => send({ t: "water", id: sid }), crop && wet < 25 ? "E" : null, at, "gather");
+    if (!crop && inv["쟁기"] && inv["말"] && !fd["갈이"] && mine) A(`말 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");
     if (!crop) {
       const tired = soil < 60 && inv["콩"];
       if (inv["콩"]) A(`밭에 콩 심기 (콩 ${Math.min(inv["콩"], 6)})${tired ? " · 땅을 살린다" : ""}`, () => send({ t: "sow", id: sid, crop: "콩" }), tired || !inv["씨앗"] ? "E" : null, at, "gather");

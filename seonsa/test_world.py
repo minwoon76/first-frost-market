@@ -2127,6 +2127,35 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_plow_field_with_horse_yields_more(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"장작": 3, "청동": 1, "끈": 2, "돌도끼": 1})
+        self.assertFalse(w.can_craft(p, "쟁기"))   # 말이 먼저
+        p.inv["말"] = 1
+        self.assertTrue(w.can_craft(p, "쟁기"))
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        s.inv = {"땅심": 50.0}
+        w.structs[s.id] = s
+        w.command(p, {"t": "plow", "id": s.id})
+        self.assertFalse(s.inv.get("갈이"))   # 쟁기가 없다
+        p.inv["쟁기"] = 1
+        w.command(p, {"t": "plow", "id": s.id})
+        self.assertEqual(s.inv.get("갈이"), 1)
+        self.assertEqual(s.inv["땅심"], 50.0 + W.B["plow.soil"])
+        self.assertEqual(p.plowed, 1)
+        p.inv["씨앗"] = 4
+        w.command(p, {"t": "sow", "id": s.id, "crop": "씨앗"})
+        self.assertEqual(p.plow_sown, 1)
+        s.inv["자람"] = 100
+        p.inv.pop("조", None)
+        w.command(p, {"t": "harvest", "id": s.id})
+        sl = 50.0 + W.B["plow.soil"]
+        plain = max(4, round(4 * W.B["farm.yield"] * (0.4 + 0.6 * sl / 100.0)))
+        self.assertEqual(p.inv.get("조", 0), max(plain + 1, round(plain * W.B["plow.yield"])))
+        self.assertFalse(s.inv.get("갈이"))   # 한 철 지나면 다시 갈아야
+        self.assertEqual(p.plow_harvests, 1)
+
     def test_yeonja_mill_turns_only_with_horse(self):
         w = fresh_world()
         p = arrive(w)

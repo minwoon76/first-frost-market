@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 65, id: "plowmake", icon: "쟁기", text: "청동 보습 쟁기 만들기", craft: "쟁기", how: "장작 3, 청동 1, 끈 2, 돌도끼. 말이 있어야 멜 수 있다", done: (me) => !!me.inv["쟁기"] || (me.plowed || 0) > 0 },
+  { ch: 65, id: "plowfield", icon: "밭", text: "말 쟁기로 빈 밭 갈아엎기", how: "말을 데리고 빈 밭 곁에서 쟁기질. 땅심이 오르고 한 철 동안 더 거둔다", done: (me) => (me.plowed || 0) > 0 },
+  { ch: 65, id: "plowsow", icon: "씨앗", text: "갈아 둔 밭에 씨 뿌리기", how: "깊이 간 밭에 조나 콩을 심자. 거둘 때 한 배 반을 거둔다", done: (me) => (me.plowSown || 0) > 0 },
   { ch: 64, id: "pumasicall", icon: "마을 깃발", text: "이웃에게 품앗이 청하기", how: "마을 이웃 곁에서 청하면 일손이 따라와 거들어 준다. 하루 한 번", done: (me) => (me.pumasiCalls || 0) > 0 },
   { ch: 64, id: "pumasiwork", icon: "장작", text: "일손과 함께 열 개 더 거두기", how: "일손이 곁에 있으면 거둘 때마다 한 사람에 하나씩 더 나온다", done: (me) => (me.pumasiExtra || 0) >= 10 },
   { ch: 64, id: "pumasirepay", icon: "구운 고기", text: "먹을 것으로 품 갚기", how: "도와준 이웃에게 먹을 것을 건네자. 품은 갚아야 다음에도 온다", done: (me) => (me.pumasiRepaid || 0) > 0 },
@@ -481,7 +484,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -950,6 +953,30 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 65) {   // 말 쟁기
+    const h = homeStruct(), store = myStructs().find((st) => st[1] === "창고"), fields = myStructs().filter((st) => st[1] === "밭");
+    const fetch = (it, n, why) => { if (store && (store[5] || {})[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(store[5][it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; return true; } return false; };
+    const empty = (st) => !fieldCrop(st[5] || {});
+    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); }
+    else if (cur.id === "plowmake" && !canCraft("쟁기")) {
+      const lack = [["장작", 3], ["청동", 1], ["끈", 2]].find(([k, n]) => (me.inv[k] || 0) < n);
+      if (lack && !fetch(lack[0], lack[1] - (me.inv[lack[0]] || 0), `창고의 ${lack[0]}을 꺼내자`) && lack[0] === "청동") { craftName = null; farmHow = "청동이 없다. 가마에서 구리와 주석돌로 청동을 부어 오자"; }
+    } else if (cur.id === "plowfield") {
+      const f = fields.filter((st) => empty(st) && !(st[5] || {})["갈이"]).sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0];
+      if (f) { GUIDE.target = { x: f[2], y: f[3], kind: "struct", want: "쟁기로 밭", strict: true }; farmHow = "말 쟁기로 밭을 갈자"; }
+      else if (h) {   // 빈 밭이 없으면 하나 더 일군다
+        const sx = h[2] - 5, sy = h[3] - 6;
+        if (dist(sx, sy, S.pos.x, S.pos.y) > 2.5) { GUIDE.target = { x: sx, y: sy, kind: "spot", strict: true }; craftName = null; farmHow = "빈 밭이 없다. 집 곁에 밭을 하나 더 일구자"; }
+        else craftName = "밭";
+      }
+    } else if (cur.id === "plowsow") {
+      const f = fields.find((st) => empty(st) && (st[5] || {})["갈이"]);
+      const seed = ["씨앗", "콩"].find((k) => me.inv[k]);
+      if (!f) { GUIDE.done.delete("plowfield"); guideSave(); }
+      else if (!seed) { if (!fetch("씨앗", 6, "창고의 씨앗을 꺼내자") && !fetch("콩", 6, "창고의 콩을 꺼내자")) { craftName = "씨앗"; farmHow = "뿌릴 씨앗을 모으자"; } }
+      else { GUIDE.target = { x: f[2], y: f[3], kind: "struct", want: seed === "콩" ? "콩 심기" : "씨 뿌리기", strict: true }; farmHow = "갈아 둔 밭에 씨를 뿌리자"; }
     }
   }
   if (S.pos && (cur.ch || 1) === 64) {   // 품앗이

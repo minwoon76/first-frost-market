@@ -137,6 +137,10 @@ const Snd = {
       case "pick_berry": o("sine", 620, 1240, t, 0.07, 0.35); o("sine", 900, 1500, t + 0.07, 0.07, 0.2); break;
       case "pick_shell": for (let i = 0; i < 3; i++) o("sine", 2400 + i * 520 + R() * 200, null, t + i * 0.05, 0.18, 0.12); break;
       case "pick_clay": nz("lowpass", 520, 2, t, 0.14, 0.6, 0.01, 260); o("sine", 120, 70, t, 0.1, 0.3); break;
+      case "dadum": {   // 다듬이: 똑딱똑딱 나무 방망이 두 짝이 엇갈려 두드린다
+        for (let i = 0; i < 8; i++) { const tt = t + i * 0.16 + (i % 2 ? 0.02 : 0); nz("bandpass", i % 2 ? 1500 : 1250, 7, tt, 0.04, 0.35); o("sine", i % 2 ? 420 : 380, 300, tt, 0.05, 0.15); }
+        break;
+      }
       case "flute": {   // 흙피리: 오음계 가락 열두 음, 숨결 섞인 부드러운 소리
         const PENTA = [523, 587, 659, 784, 880, 1046, 1175], seq = []; let k = 2 + (R() * 3 | 0);
         for (let i = 0; i < 12; i++) { k = Math.max(0, Math.min(PENTA.length - 1, k + [-2, -1, -1, 0, 1, 1, 2][R() * 7 | 0])); seq.push(PENTA[k]); }

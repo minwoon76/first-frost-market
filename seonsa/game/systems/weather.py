@@ -137,6 +137,7 @@ class WeatherSystem:
         if p.has("곰가죽 옷"):
             k *= B["bear.cold"]
         k *= self.wed_warm(p)   # 짝이 곁에 있으면 덜 춥다
+        k *= self.dadum_cold(p)   # 두루마기
         if self.kiln_warm(p.x, p.y):
             k *= B["kiln.warm"]
         s = self.in_shelter(p.x, p.y)

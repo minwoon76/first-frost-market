@@ -371,6 +371,11 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
     g.strokeStyle = "rgba(120,100,60,0.35)"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); for (let i = 1; i < 5; i++) { const yy = bodyTop + (bodyBot - bodyTop) * i / 5; g.moveTo(-u * (w - 0.04), yy); g.lineTo(u * (w - 0.04), yy); } g.stroke();
     if (d === "front") { g.strokeStyle = "#8a6a3a"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(-u * 0.12, bodyTop + u * 0.06); g.lineTo(u * 0.08, bodyTop + u * 0.42); g.stroke(); g.beginPath(); g.moveTo(u * 0.08, bodyTop + u * 0.4); g.quadraticCurveTo(u * 0.2, bodyTop + u * 0.5, u * 0.16, bodyTop + u * 0.62); g.stroke(); }
   }
+  if (has("두루마기")) {   // 두루마기: 반들반들한 흰 베 겉옷, 무릎까지 내려온 자락과 고름
+    inked(g, "#ece4cc", lw, (c) => { c.moveTo(-u * (w + 0.04), bodyBot + u * 0.3); c.lineTo(-u * (w - 0.02), bodyTop + u * 0.1); c.quadraticCurveTo(0, bodyTop - u * 0.05, u * (w - 0.02), bodyTop + u * 0.1); c.lineTo(u * (w + 0.04), bodyBot + u * 0.3); c.closePath(); });
+    g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(-u * (w - 0.1), bodyTop + u * 0.2); g.lineTo(-u * (w - 0.05), bodyBot + u * 0.2); g.stroke();   // 반들한 윤기
+    if (d === "front") { g.strokeStyle = "#8a7a5a"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(-u * 0.1, bodyTop + u * 0.05); g.lineTo(u * 0.06, bodyBot + u * 0.28); g.stroke(); g.strokeStyle = "#a33b32"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(u * 0.02, bodyTop + u * 0.35); g.quadraticCurveTo(u * 0.16, bodyTop + u * 0.45, u * 0.1, bodyTop + u * 0.62); g.stroke(); }
+  }
   if (has("넥타이") && look.acc !== "tie" && d === "front") inked(g, "#c8443a", lw * 0.6, (c) => { c.moveTo(0, bodyTop + u * 0.1); c.lineTo(u * 0.06, bodyTop + u * 0.4); c.lineTo(0, bodyTop + u * 0.5); c.lineTo(-u * 0.06, bodyTop + u * 0.4); c.closePath(); });
   // 허리띠에 찬 것
   const beltX = d === "side" ? u * 0.05 : -u * 0.26, beltY = bodyBot - u * 0.12;

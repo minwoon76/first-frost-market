@@ -850,6 +850,14 @@ function contextActions() {
     else A(`쇠부리 가마 · 사철 ${inv["사철"] || 0}/${ore}, 숯 ${inv["숯"] || 0}/${coal}`, null, null, at, "none");
     break;
   }
+  // 다듬잇돌: 방망이로 삼베 두드리기
+  for (const st of S.structs) {
+    if (st[1] !== "다듬잇돌" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" };
+    if (inv["방망이"] && inv["삼베"]) A(`다듬잇돌에 삼베 두드리기 (삼베 ${inv["삼베"]})`, () => send({ t: "dadum", id: st[0] }), "E", at, "gather");
+    else A(inv["방망이"] ? "다듬잇돌 · 두드릴 삼베가 없다" : "다듬잇돌 · 방망이가 있어야 한다", null, null, at, "none");
+    break;
+  }
   // 허수아비: 삿갓 씌우기
   for (const st of S.structs) {
     if (st[1] !== "허수아비" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

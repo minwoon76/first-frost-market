@@ -2378,6 +2378,24 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(p.x, x0 + 2.0, delta=0.01)
         self.assertEqual(p.mx, 0.0)
 
+    def test_dadum_and_durumagi(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        ds = W.Struct(w.nid(), "다듬잇돌", p.x + 1, p.y, p.id)
+        w.structs[ds.id] = ds
+        p.inv = {"삼베": 3, "방망이": 1}
+        for _ in range(3):
+            w.command(p, {"t": "dadum", "id": ds.id})
+            w.t += W.B["dadum.time"] + 0.1
+        self.assertEqual(p.inv.get("다듬은 삼베"), 3)
+        self.assertEqual(p.dadums, 3)
+        p.inv.update({"실": 1, "뼈바늘": 1})
+        self.assertTrue(w.can_craft(p, "두루마기"))
+        k0 = w.weather_cold(p)
+        p.inv["두루마기"] = 1
+        self.assertLess(w.weather_cold(p), k0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

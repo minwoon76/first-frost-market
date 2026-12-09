@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dadum", "name": "다듬이질", "items": [
+      {"key": "dadum.time", "label": "삼베 한 필 다듬는 시간", "unit": "초", "default": 6, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "dadum.range", "label": "밤 다듬이 소리가 들리는 거리", "unit": "m", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": "이웃 고마움 +1"},
+      {"key": "dadum.coat_cold", "label": "두루마기 입으면 추위 배율", "unit": "배", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "smith", "name": "대장간", "items": [
       {"key": "smith.pay", "label": "쇠 연장 부탁 값", "unit": "조가비", "default": 12, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "smith.far", "label": "남의 마을 주민이 쳐 주는 값 배율", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},

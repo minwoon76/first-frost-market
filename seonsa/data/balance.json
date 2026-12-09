@@ -377,7 +377,7 @@
     ]},
     {"id": "wildfire", "name": "산불", "items": [
       {"key": "wildfire.dry", "label": "산불이 날 만큼 가무는 시간", "unit": "초", "default": 5400, "min": 60, "max": 60000, "step": 60, "live": true, "desc": "마지막 비 뒤로. 여름·가을 맑은 날만"},
-      {"key": "wildfire.ignite", "label": "지키는 이 없는 모닥불에서 불똥이 튈 확률", "unit": "/초", "default": 0.0008, "min": 0, "max": 2, "step": 0.0001, "live": true, "desc": "8m 안에 사람이 있으면 안 튄다"},
+      {"key": "wildfire.ignite", "label": "지키는 이 없는 모닥불에서 불똥이 튈 확률", "unit": "/초", "default": 0.0003, "min": 0, "max": 2, "step": 0.0001, "live": true, "desc": "8m 안에 사람이 있으면 안 튄다"},
       {"key": "wildfire.spread", "label": "타는 나무가 곁 나무로 번질 확률", "unit": "/초", "default": 0.04, "min": 0, "max": 2, "step": 0.005, "live": true, "desc": ""},
       {"key": "wildfire.reach", "label": "불이 번지는 거리", "unit": "m", "default": 9, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "wildfire.burn", "label": "나무 한 그루가 다 타는 시간", "unit": "초", "default": 180, "min": 5, "max": 900, "step": 5, "live": true, "desc": ""},

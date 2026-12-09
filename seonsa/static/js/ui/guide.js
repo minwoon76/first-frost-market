@@ -343,8 +343,9 @@ const GUIDE_STEPS = [
   { ch: 34, id: "acornflour", icon: "도토리 가루", text: "도토리를 갈아 가루 2줌 내기", craft: "도토리 가루", item: "도토리 가루", n: 2, how: "도토리 4개를 갈돌에 갈아 떫은맛을 우려낸다", done: (me) => (me.inv["도토리 가루"] || 0) >= 2 || !!me.inv["도토리묵"] || (me.mukGifts || 0) > 0 },
   { ch: 34, id: "muk", icon: "도토리묵", text: "물을 붓고 쑤어 도토리묵 만들기", craft: "도토리묵", item: "도토리묵", n: 1, how: "도토리 가루 2와 물 토기 1. 불 곁에서 쑨다 (토기는 돌려받는다)", done: (me) => !!me.inv["도토리묵"] || (me.mukGifts || 0) > 0 },
   { ch: 34, id: "mukshare", icon: "도토리묵", text: "이웃에게 도토리묵 나누기", how: "탱글탱글한 묵 한 모면 이웃이 반긴다", done: (me) => (me.mukGifts || 0) > 0 },
-  { ch: 12, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
+  { ch: 12, late: true, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
 ];
+GUIDE_STEPS.sort((a, b) => (a.late ? 1e9 : a.ch || 1) - (b.late ? 1e9 : b.ch || 1));   // 장 순서대로 (새 장 단계를 앞쪽에 끼워 넣어도 1장부터 차례로)
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
 function fishSpot(me) {
   if (!S.pos) return null;
@@ -2301,6 +2302,13 @@ function guideUpdate(m) {
   if (!nightWait && !m.night && m.dusk != null && GUIDE.target && S.pos && (backTo || backF)) {
     const bx = backTo ? backTo[2] : backF[1], by = backTo ? backTo[3] : backF[2], far = dist(GUIDE.target.x, GUIDE.target.y, bx, by);
     if (far > 20 && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) { GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
+  }
+  const wfHeat = (S.balance || {})["wildfire.heat"] ?? 2.5, wfs = S.wf || [];   // 산불: 어느 장에서든 불길 속엔 서 있지 않는다 (물이 있으면 끼얹는다)
+  if (S.pos && wfs.length && (cur.ch || 1) !== 81) {
+    const burn = wfs.find((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < wfHeat + 0.6);
+    if (burn && me.inv["물 토기"]) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "불 끄기", strict: true }; farmHow = "산불이다! 물을 끼얹자"; craftName = null; sub = null; }
+    else if (burn) { const d = Math.max(dist(burn[1], burn[2], S.pos.x, S.pos.y), 0.01); GUIDE.target = { x: S.pos.x + (S.pos.x - burn[1]) / d * 5, y: S.pos.y + (S.pos.y - burn[2]) / d * 5, kind: "spot", strict: true }; farmHow = "산불이다! 불길에서 물러서자"; craftName = null; sub = null; }
+    else if (GUIDE.target && wfs.some((f) => dist(f[1], f[2], GUIDE.target.x, GUIDE.target.y) < wfHeat + 0.5)) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "그쪽은 산불이 타고 있다. 불이 잦아들 때까지 다른 일을 하자"; }
   }
   setCraftHint(sub || (ready ? craftName : null));
   GUIDE.craft = sub || (ready ? craftName : null);

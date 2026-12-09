@@ -119,7 +119,7 @@ function autoSteer() {
     const stand = spear ? 2.7 : 2.0;
     if (spear && dt < 2.25) return { x: (S.pos.x - a.x) / Math.max(dt, 0.01), y: (S.pos.y - a.y) / Math.max(dt, 0.01) };   // 앞발이 닿는 거리: 한 걸음 물러선다
     if (dt <= stand + 0.2) { if (spear || S.me.inv["돌도끼"]) send({ t: "attack" }); S.auto = null; return null; }
-    a.sneak = dt < stand + 2.5;   // 창 끝 거리 가까이에선 살금살금 (한 걸음에 앞발 안으로 넘어 들어가지 않게, 느린 연결·빠른 배속에서도)
+    a.sneak = dt < stand + 6;   // 창 끝 거리 가까이에선 살금살금 (빠른 배속 시험에서 서버 쪽 걸음이 앞질러 앞발 안으로 들어가던 것) (한 걸음에 앞발 안으로 넘어 들어가지 않게, 느린 연결·빠른 배속에서도)
     return { x: (a.x - S.pos.x) / dt, y: (a.y - S.pos.y) / dt };
   }
   if (a.kind === "person" && a.pid != null) { const q = curPeople().find((q) => q[0] === a.pid); if (q) { a.x = q[1]; a.y = q[2]; } }   // 사람도 움직인다

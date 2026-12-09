@@ -1,6 +1,6 @@
 """산불 (여든한째 장 "산불").
 
-- 비가 B["wildfire.dry"]초 넘게 오지 않은 여름·가을 맑은 날, 지키는 사람 없는(8m 안에 아무도 없는) 모닥불 곁(5m) 나무에
+- 비가 B["wildfire.dry"]초 넘게 오지 않은 여름·가을 맑은 날, 지키는 사람 없는(8m 안에 아무도 없는) 모닥불 곁(4m) 나무에
   불똥이 튈 수 있다 (B["wildfire.ignite"]/초).
 - 타는 나무(self.wildfires)는 B["wildfire.spread"]/초 확률로 B["wildfire.reach"] 안의 다른 나무로 번지고,
   B["wildfire.burn"]초 뒤 다 타서 그루터기가 된다 (amt 0, 두 배 늦게 다시 자람). 한꺼번에 B["wildfire.max"]그루까지.
@@ -64,7 +64,7 @@ class WildfireSystem:
                     continue
                 if any(p.active and dist(p.x, p.y, f.x, f.y) < 8 for p in self.people.values()):
                     continue
-                trees = [r for _, r in self.res_near(f.x, f.y, 5, "tree")]
+                trees = [r for _, r in self.res_near(f.x, f.y, 4, "tree")]
                 if trees:
                     wf = self.wildfire_ignite(trees[0])
                     if wf:

@@ -24,11 +24,11 @@ class BoarSystem:
         if tgt is None or not tgt.active:
             tgt = None
             for p in self.people.values():
-                if p.active and dist(p.x, p.y, a.x, a.y) < B["boar.charge_range"] and not self.fire_at(p.x, p.y):
+                if p.active and dist(p.x, p.y, a.x, a.y) < B["boar.charge_range"] and not self.fire_at(p.x, p.y) and not self.torchpost_at(p.x, p.y):
                     tgt = p
                     a.angry_at, a.angry_until = p.id, t + B["boar.angry_time"] * 0.5
                     break
-        if tgt is None or self.fire_at(tgt.x, tgt.y):   # 불빛 안으론 오지 않는다
+        if tgt is None or self.fire_at(tgt.x, tgt.y) or self.torchpost_at(tgt.x, tgt.y):   # 불빛 안으론 오지 않는다
             return False
         d = dist(a.x, a.y, tgt.x, tgt.y)
         if d > 40:

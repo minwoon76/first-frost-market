@@ -464,7 +464,7 @@ class WorldCore:
         """사람 눈에 보일 만큼 밝은가"""
         if self.dark < 0.6:
             return True
-        if self.fire_at(x, y, 2):
+        if self.fire_at(x, y, 2) or self.torchpost_at(x, y, 1):
             return True
         for p in self.people.values():
             if p.active and (p.torch > 0 or p.phone_on) and dist(x, y, p.x, p.y) < 8:
@@ -483,7 +483,7 @@ class WorldCore:
             return "fence"
         if p.torch > 0:
             return "torch"
-        if self.beacon_safe(p.x, p.y):
+        if self.beacon_safe(p.x, p.y) or self.torchpost_at(p.x, p.y):
             return "fire"
         group = sum(1 for o in self.people.values() if o is not p and o.active and dist(o.x, o.y, p.x, p.y) < 6)
         if group >= B["tiger.group_size"]:

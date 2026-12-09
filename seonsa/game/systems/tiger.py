@@ -64,6 +64,7 @@ class TigerSystem:
             if fd < r:
                 nx = f.x + (nx - f.x) / max(fd, 0.01) * r
                 ny = f.y + (ny - f.y) / max(fd, 0.01) * r
+        nx, ny = self.torchpost_push(tg, nx, ny)   # 타는 횃대 불빛도
         fr = B["village.fence_radius"] + 0.6
         for s in self.structs.values():
             if struct_role(s.kind) == "fence":

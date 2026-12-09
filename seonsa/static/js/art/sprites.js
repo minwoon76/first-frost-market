@@ -852,6 +852,23 @@ function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂�
   blit(frame, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
 }
+function drawTorchpost(st, x, y, u, lw, g, now) {   // 횃대: 돌무더기에 꽂은 장대, 끝에 관솔 묶음. 타면 흔들리는 불꽃
+  const fi = st[5] || {}, lit = (fi["불"] || 0) > 0;
+  const frame = cachedSprite("torchpost", 1.6, 3.2, 0.8, 2.9, (c, uu) => {
+    const l = lineW(uu);
+    for (const [dx, dy, r] of [[-0.35, 0, 0.26], [0.32, 0.02, 0.24], [0, 0.1, 0.28], [-0.12, -0.18, 0.22], [0.18, -0.16, 0.2]]) inked(c, r > 0.24 ? THEME.stone : THEME.stoneTop, l * 0.6, (p) => p.ellipse(dx * uu, dy * uu, r * uu, r * 0.7 * uu, 0, 0, TAU));
+    inked(c, "#7a5228", l * 0.7, (p) => rrect(p, -0.06 * uu, -2.2 * uu, 0.12 * uu, 2.2 * uu, 0.04 * uu));
+    inked(c, "#5a3a1c", l * 0.6, (p) => p.ellipse(0, -2.25 * uu, 0.2 * uu, 0.28 * uu, 0, 0, TAU));
+    c.strokeStyle = "#c9a86a"; c.lineWidth = l * 0.8; for (const yy of [-2.1, -2.35]) { c.beginPath(); c.moveTo(-0.2 * uu, yy * uu); c.lineTo(0.2 * uu, (yy + 0.05) * uu); c.stroke(); }
+  });
+  blit(frame, x, y);
+  if (lit) {
+    const fx = x, fy = y - u * 2.45, fl = 1 + Math.sin(now / 70 + st[0]) * 0.12 + Math.sin(now / 37) * 0.06;
+    blob(g, fx, fy - u * 0.15 * fl, u * 0.24, u * 0.38 * fl, "#e8762a", lw * 0.5, Math.sin(now / 160) * 0.15);
+    blob(g, fx, fy - u * 0.05, u * 0.13, u * 0.22 * fl, "#ffd36a", 0, Math.sin(now / 120) * 0.2);
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(lit ? `횃대 · ${Math.round((fi["불"] || 0) / 60)}분` : "횃대", x, y - u * 3.2, u, "#f3ead8");
+}
 function drawHerbbed(st, x, y, u, lw, g, now) {   // 약초밭: 돌로 테를 두른 작은 두둑, 잎이 갈라진 약초 포기들 (자란 만큼 많이·크게)
   const fi = st[5] || {}, n = Math.min(5, fi["약초"] || 0), grow = Math.min(1, (fi["자람"] || 0) / ((S.balance || {})["herbbed.grow"] ?? 200));
   const frame = cachedSprite("herbbed", 3.2, 2.0, 1.6, 1.0, (c, uu) => {
@@ -1546,6 +1563,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
+  } else if (kind === "횃대") {
+    drawTorchpost(st, x, y, u, lw, g, now);
   } else if (kind === "약초밭") {
     drawHerbbed(st, x, y, u, lw, g, now);
   } else if (kind === "닭장") {

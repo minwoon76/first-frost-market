@@ -2145,6 +2145,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("약초"), n + 3)
         self.assertEqual(p.herbbed_herbs, 3)
 
+    def test_torchpost_lights_and_keeps_beasts_off(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"장작": 4, "돌": 3, "마른풀": 1, "돌도끼": 1, "부싯돌": 1})
+        self.assertTrue(w.can_craft(p, "횃대"))
+        s = W.Struct(w.nid(), "횃대", p.x + 1, p.y, p.id)
+        s.inv = {}
+        w.structs[s.id] = s
+        self.assertIsNone(w.torchpost_at(s.x + 2, s.y))
+        w.weather = "clear"
+        w.command(p, {"t": "torchpost_light", "id": s.id})
+        self.assertEqual(p.torchpost_lights, 1)
+        self.assertEqual(p.inv.get("장작"), 3)
+        self.assertIsNotNone(w.torchpost_at(s.x + 2, s.y))
+        self.assertTrue(w.is_safe(p))
+        nx, ny = w.torchpost_push(None, s.x + 1, s.y)
+        self.assertGreaterEqual(W.dist(nx, ny, s.x, s.y), W.B["torchpost.radius"])
+        self.assertEqual(p.torchpost_wards, 1)
+        w.torchpost_push(None, s.x + 1, s.y)
+        self.assertEqual(p.torchpost_wards, 1)   # 하룻밤 한 번
+        w._step_torchpost(W.B["torchpost.burn"] + 1)
+        self.assertIsNone(w.torchpost_at(s.x + 2, s.y))
+
     def test_coop_hatches_feeds_and_lays(self):
         w = fresh_world()
         p = arrive(w)

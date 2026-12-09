@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "torchpost", "name": "횃대", "items": [
+      {"key": "torchpost.radius", "label": "타는 횃대가 밝히는 반지름", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": "이 안엔 맹수가 들어오지 못한다"},
+      {"key": "torchpost.burn", "label": "장작 한 번에 타는 시간", "unit": "초", "default": 600, "min": 10, "max": 3600, "step": 10, "live": true, "desc": "더 묶으면 두 배까지 쌓인다"},
+      {"key": "torchpost.wood", "label": "한 번 붙이는 데 드는 장작", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "torchpost.rain", "label": "비 올 때 닳는 배율", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": "폭우엔 꺼진다"},
+      {"key": "torchpost.gap", "label": "횃대끼리 떨어질 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "herbbed", "name": "약초밭", "items": [
       {"key": "herbbed.grow", "label": "약초 한 포기가 자라는 시간", "unit": "초", "default": 200, "min": 5, "max": 3000, "step": 5, "live": true, "desc": "비 오면 두 배 빨리, 겨울엔 멈춤"},
       {"key": "herbbed.cap", "label": "약초밭에 자라는 약초 최대", "unit": "포기", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}

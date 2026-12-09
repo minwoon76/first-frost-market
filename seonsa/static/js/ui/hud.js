@@ -906,6 +906,16 @@ function contextActions() {
     else if (!fi["실"]) A(`물레: 삼 줄기 ${inv["삼 줄기"] || 0}/${need} 있어야 실을 잣는다`, null, null, at, "none");
     break;
   }
+  // 횃대: 불 붙이기 / 장작 더 묶기
+  for (const st of S.structs) {
+    if (st[1] !== "횃대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, left = Math.round((fi["불"] || 0) / 60), wood = (S.balance || {})["torchpost.wood"] ?? 1;
+    const flame = S.me && (S.me.torch > 0 || inv["라이터"] || inv["부싯돌"] || inv["횃불"]) || S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 6);
+    if ((inv["장작"] || 0) < wood) A(fi["불"] > 0 ? `횃대: 타는 중 (${left}분)` : `횃대: 장작 ${wood}개가 있어야 불을 붙인다`, null, null, at, "none");
+    else if (!flame) A("횃대: 불씨가 없다 (부싯돌·횃불, 모닥불 곁)", null, null, at, "none");
+    else A(fi["불"] > 0 ? `횃대에 장작 더 묶기 (${left}분 남음)` : "횃대에 불 붙이기", () => send({ t: "torchpost_light", id: st[0] }), "E", at, "fuel");
+    break;
+  }
   // 약초밭: 자란 약초 캐기
   for (const st of S.structs) {
     if (st[1] !== "약초밭" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

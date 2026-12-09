@@ -32,7 +32,7 @@ class BearSystem:
         if tgt is None or not tgt.active:
             tgt = None
             for p in self.people.values():
-                if not p.active or self.fire_at(p.x, p.y):
+                if not p.active or self.fire_at(p.x, p.y) or self.torchpost_at(p.x, p.y):
                     continue
                 d = dist(p.x, p.y, a.x, a.y)
                 if d < B["bear.charge_range"] or (d < B["bear.honey_range"] and any(p.has(h) for h in HONEY)):
@@ -41,7 +41,7 @@ class BearSystem:
                     if not p.bot:
                         p.say("크르릉! 반달곰이 이쪽을 노려본다. " + ("꿀 냄새를 맡았다!" if d >= B["bear.charge_range"] else "너무 가까이 왔다!"), "danger")
                     break
-        if tgt is None or self.fire_at(tgt.x, tgt.y):
+        if tgt is None or self.fire_at(tgt.x, tgt.y) or self.torchpost_at(tgt.x, tgt.y):
             return False
         d = dist(a.x, a.y, tgt.x, tgt.y)
         if d > 50:

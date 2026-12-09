@@ -196,6 +196,15 @@ function drawRes(r, x, y, sc, now) {
       }
     });
     blit(s, x, y);
+  } else if (r.kind === "jade") {   // 옥돌: 자갈 사이 푸르스름하게 빛나는 매끈한 돌
+    const s = cachedSprite("jade" + (empty ? "e" : ""), 1.4, 1.0, 0.7, 0.8, (c, uu) => {
+      const l = lineW(uu);
+      for (const [px, py, rr] of [[-0.35, 0.05, 0.16], [0.38, 0.1, 0.13], [0.05, 0.2, 0.12]]) inked(c, "#a39d90", l * 0.5, (p) => p.ellipse(px * uu, py * uu, rr * uu, rr * 0.7 * uu, 0, 0, TAU));
+      if (empty) return;
+      inked(c, "#7fae96", l * 0.8, (p) => p.ellipse(0, -0.12 * uu, 0.28 * uu, 0.2 * uu, -0.2, 0, TAU));
+      c.fillStyle = "rgba(255,255,255,0.55)"; c.beginPath(); c.ellipse(-0.08 * uu, -0.2 * uu, 0.1 * uu, 0.04 * uu, -0.3, 0, TAU); c.fill();
+    });
+    blit(s, x, y);
   } else if (r.kind === "indigo") {   // 쪽: 길쭉한 잎이 모여난 포기, 끝에 자잘한 붉은 꽃이삭
     const s = cachedSprite("indigo" + (empty ? "e" : ""), 1.8, 1.8, 0.9, 1.6, (c, uu) => {
       const l = lineW(uu);

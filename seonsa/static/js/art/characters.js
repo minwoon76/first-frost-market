@@ -151,6 +151,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       else { g.arc(-u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(u * 0.23, eyeY); g.arc(u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(-u * 0.03, eyeY); g.lineTo(u * 0.03, eyeY); }
       g.stroke();
     }
+    if (has("jade")) {   // 옥 귀걸이: 귓불 아래 한쪽이 트인 푸른 옥 고리
+      const ears = d === "side" ? [-headR * 0.15] : [-headR * 0.98, headR * 0.98];
+      for (const ex of ears) {
+        const ey = headY + headR * 0.45, r = u * 0.075;
+        g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.9; g.beginPath(); g.arc(ex, ey, r, -1.2, 4.3); g.stroke();
+        g.strokeStyle = "#6fb59a"; g.lineWidth = lw * 0.55; g.beginPath(); g.arc(ex, ey, r, -1.2, 4.3); g.stroke();
+      }
+    }
   }
   if (look.band) { // 머리띠
     inked(g, look.band, lw * 0.8, (c) => { c.moveTo(-headR * 1.0, headY - headR * 0.28); c.quadraticCurveTo(0, headY - headR * 0.52, headR * 1.0, headY - headR * 0.28); c.lineTo(headR * 0.98, headY - headR * 0.05); c.quadraticCurveTo(0, headY - headR * 0.3, -headR * 0.98, headY - headR * 0.05); c.closePath(); });

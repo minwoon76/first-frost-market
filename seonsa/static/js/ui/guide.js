@@ -186,6 +186,10 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 46, id: "jadefind", icon: "옥돌", text: "강가 자갈밭에서 옥돌 줍기", item: "옥돌", n: 1, res: "jade", how: "자갈 사이 푸르스름하게 빛나는 매끈한 돌. 아주 드물다", done: (me) => !!me.inv["옥돌"] || !!me.inv["옥 귀걸이"] || (me.jadePledges || 0) > 0 },
+  { ch: 46, id: "whetstone", icon: "숫돌", text: "돌 둘로 숫돌 만들기", craft: "숫돌", item: "숫돌", n: 1, how: "거친 돌 둘을 맞대어 문지른다", done: (me) => !!me.inv["숫돌"] || !!me.inv["옥 귀걸이"] || (me.jadePledges || 0) > 0 },
+  { ch: 46, id: "earring", icon: "옥 귀걸이", text: "옥돌을 갈아 옥 귀걸이 한 쌍 만들기", craft: "옥 귀걸이", item: "옥 귀걸이", n: 2, how: "숫돌에 오래 갈아 고리를 만들고 한쪽을 틔운다. 한 쌍이 나온다", done: (me) => (me.inv["옥 귀걸이"] || 0) >= 2 || (me.jadePledges || 0) > 0 },
+  { ch: 46, id: "jadepledge", icon: "옥 귀걸이", text: "이웃에게 한 짝 건네 벗 맺기", how: "벗은 내가 몹시 배고프거나 짐승에게 쫓길 때 달려온다", done: (me) => (me.jadePledges || 0) > 0 },
   { ch: 45, id: "canoemake", icon: "통나무배", text: "통나무 속을 태워 통나무배 파기", craft: "통나무배", item: "통나무배", n: 1, how: "장작 6, 끈 2, 돌도끼. 불 곁에서 태우고 긁어내기를 거듭한다", done: (me) => !!me.inv["통나무배"] || (me.canoeFish || 0) >= 2 },
   { ch: 45, id: "canoerow", icon: "통나무배", text: "통나무배로 강물 100m 저어 가기", how: "들고 물에 들어가면 배를 띄운다. 젖지 않고 떼배보다 훨씬 빠르다", done: (me) => (me.canoeWalk || 0) >= 100 || (me.canoeFish || 0) >= 2 },
   { ch: 45, id: "canoefish", icon: "물고기", text: "강 한가운데서 물고기 두 마리 낚기", how: "깊은 물엔 큰 놈이 많아 물가보다 잘 문다", done: (me) => (me.canoeFish || 0) >= 2 },
@@ -415,7 +419,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -871,6 +875,16 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 46) {   // 옥 귀걸이
+    if (cur.id === "earring" && !me.inv["옥돌"] && !me.inv["옥 귀걸이"]) { GUIDE.done.delete("jadefind"); guideSave(); }
+    else if (cur.id === "whetstone" && (me.inv["돌"] || 0) < 2) { GUIDE.target = nearestRes("stone", 1, 300); farmHow = "숫돌 만들 돌 둘을 줍자"; }
+    else if (cur.id === "jadepledge") {
+      if ((me.inv["옥 귀걸이"] || 0) < 2) { GUIDE.done.delete("earring"); if (!me.inv["옥돌"]) GUIDE.done.delete("jadefind"); guideSave(); }
+      else { const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
+        if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "옥 귀걸이 한 짝" }; farmHow = `${v[5]}에게 한 짝을 건네 벗을 맺자`; }
+        else { GUIDE.target = null; farmHow = "이웃이 보이지 않는다. 마을로 가 보자"; } }
     }
   }
   if (S.pos && (cur.ch || 1) === 45) {   // 통나무배

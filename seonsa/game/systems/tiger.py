@@ -186,6 +186,8 @@ class TigerSystem:
                         o.bot.on_tiger(tg)
         elif tg.state in ("stalk", "charge") and self.dog_scares_tiger(tg, target, dt):
             return
+        elif tg.state in ("stalk", "charge") and self.jade_scares_tiger(tg, target, dt):
+            return
         elif tg.state == "stalk":
             ang = math.atan2(tg.y - target.y, tg.x - target.x) + tg.circle_dir * 0.6
             want = B["tiger.circle_dist"]

@@ -47,6 +47,7 @@ def fresh_world():
     w._gen_acorn()
     w._gen_mushroom()
     w._gen_indigo()
+    w._gen_jade()
     w._init_systems()
     return w
 
@@ -2027,6 +2028,49 @@ class FirstVillage(unittest.TestCase):
         p.inv["돌"] = 2
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
+
+    def test_jade_earring_pledges_friend_who_feeds_and_guards(self):
+        w = fresh_world()
+        p = arrive(w)
+        jades = [r for r in w.res.values() if r.kind == "jade"]
+        self.assertTrue([r for r in jades if 50 <= W.dist(r.x, r.y, *W.CAMP) <= 160])
+        p.inv.update({"옥돌": 1, "돌": 2})
+        w._finish_craft(p, {"r": "숫돌"})
+        self.assertEqual(p.inv.get("숫돌"), 1)
+        w._finish_craft(p, {"r": "옥 귀걸이"})
+        self.assertEqual(p.inv.get("옥 귀걸이"), 2)
+        self.assertIn("jade", w.gear_of(p))
+        bots = spawn_bots(w)
+        bot = bots[0]
+        b = bot.p
+        b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+        w.command(p, {"t": "give", "id": b.id, "item": "옥 귀걸이"})
+        self.assertEqual(b.jade_friend, p.id)
+        self.assertEqual(p.jade_pledges, 1)
+        self.assertEqual(w.jade_friends(p), [b])
+        # 배고프면 벗이 먹을 것을 들고 온다
+        b.x = p.x + 40
+        b.inv["구운 고기"] = 2
+        p.hunger = 10
+        w._step_jade(1.0)
+        self.assertEqual(bot.jade_help, (p.id, "feed"))
+        b.x = p.x + 2
+        bot.jade_maybe()
+        self.assertEqual(p.jade_feeds, 1)
+        self.assertEqual(p.inv.get("구운 고기"), 1)
+        self.assertIsNone(bot.jade_help)
+        # 호랑이가 노리면 벗이 막아선다
+        tg = W.Tiger(w.nid(), p.x - 8, p.y)
+        w.tigers[tg.id] = tg
+        tg.state, tg.target = "stalk", p.id
+        self.assertIs(w.jade_danger(p), tg)
+        W.B["jade.guard_rate"] = 1e6
+        try:
+            self.assertTrue(w.jade_scares_tiger(tg, p, 1.0))
+        finally:
+            W.B["jade.guard_rate"] = 0.4
+        self.assertEqual(tg.state, "flee")
+        self.assertEqual(p.jade_saves, 1)
 
     def test_canoe_rows_fast_stays_dry_and_fishes_deep(self):
         w = fresh_world()

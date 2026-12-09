@@ -20,6 +20,7 @@ HIVE_ID0 = 8_600_000     # 숲 나무의 벌집 번호
 ACORN_ID0 = 8_700_000    # 참나무 밑 도토리 번호
 MUSH_ID0 = 8_800_000     # 숲 버섯·독버섯 번호
 INDIGO_ID0 = 8_900_000   # 들판 쪽 번호
+JADE_ID0 = 9_000_000     # 강가 옥돌 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, DEN, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -64,6 +65,7 @@ class WorldCore:
         self._gen_acorn()
         self._gen_mushroom()
         self._gen_indigo()
+        self._gen_jade()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -287,6 +289,30 @@ class WorldCore:
                 continue
             n += 1
             self._add_res("acorn", x, y, rid=ACORN_ID0 + n)
+
+    def _gen_jade(self):
+        """옥돌: 강가 자갈밭에 아주 드물게. 도착 지점 50~160m 자갈밭·바위에 셋은 꼭."""
+        rng = random.Random(self.seed + 7171)
+        n = 0
+        for gy in range(0, GN, 3):
+            for gx in range(0, GN, 3):
+                if self.terrain[gy][gx] != GRAVEL or rng.random() >= 0.01:
+                    continue
+                x, y = (gx + rng.random() * 3) * CELL, (gy + rng.random() * 3) * CELL
+                if self.cell(x, y) != GRAVEL or in_wreck(x, y):
+                    continue
+                n += 1
+                self._add_res("jade", x, y, rid=JADE_ID0 + n)
+        got = 0
+        for _try in range(3000):
+            if got >= 3:
+                break
+            a, r = rng.random() * math.tau, 50 + rng.random() * 110
+            x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
+            if self.cell(x, y) in (GRAVEL, ROCK) and not in_wreck(x, y):
+                n += 1
+                got += 1
+                self._add_res("jade", x, y, rid=JADE_ID0 + n)
 
     def _gen_indigo(self):
         """쪽: 들판 덤불 곁에 포기째 자란다. 도착 지점 30~130m 덤불 네 곳엔 꼭."""

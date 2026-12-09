@@ -111,6 +111,8 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("kite", ["와, 연이다! 어릴 때 한강에서 날리던 거 생각나요.", "높이도 난다! 저 위에선 우리 마을이 다 보이겠어요.", "저도 하나 만들어 볼래요!"])
     _r.setdefault("archery_win", ["하하, 제가 맞혔죠? 예전에 활쏘기 체험 좀 했거든요.", "한 판 더 해요!"])
     _r.setdefault("archery_lose", ["와, 한가운데라니! 솜씨 좋네요.", "다음엔 제가 이길 거예요.", "손이 떨렸어요... 한 판 더!"])
+    _r.setdefault("jade", ["옥 귀걸이라니... 반지 주고받던 생각이 나네요. 평생 벗이에요!", "어려울 땐 꼭 불러요. 바로 달려갈게요.", "귀에 거니 예쁘네요. 고마워요, 벗님."])
+    _r.setdefault("jade_come", ["괜찮아요? 제가 왔어요!", "배고프죠? 이거 먹어요.", "벗이 부르면 와야죠!"])
     _r.setdefault("dye", ["와, 제 옷이 이렇게 고와졌어요! 고마워요.", "쪽빛이라니... 청바지 생각나네요.", "물든 옷 입으니 사람 사는 것 같아요!"])
     _r.setdefault("cairn", ["돌 하나 얹고 갈게요. 다들 무사하길.", "어릴 때 산에 가면 꼭 돌 하나씩 얹었죠.", "집에 돌아가게 해 주세요... 아니, 여기서도 잘 살게 해 주세요.", "제 돌은 맨 위에 얹었어요!"])
     _r.setdefault("mush", ["버섯 땄어요! 마트 표고보다 실하네요.", "비 온 뒤라 버섯이 쑥쑥 올라왔어요.", "이 빨간 건 예쁘기도 하네요. 이따 구워 먹어야지."])
@@ -133,6 +135,7 @@ class Bot:
         self.next_chat = 0.0
         self.memory_bad = {}     # 나쁜 짓을 본 사람 id -> 횟수
         self.helped = {}         # 도와준 사람 id -> 횟수
+        self.jade_help = None    # (벗 id, "guard"|"feed"): 옥 귀걸이 벗을 도우러 간다 (jade.py)
         self.arrived_said = False
         self.night_plan = None
         self.flee_until = 0.0
@@ -554,6 +557,8 @@ class Bot:
                         self.cmd(t="attack")
                     self.chat_maybe("tiger", 8)
                     return
+        if self.jade_maybe():
+            return
         if self.eat_if_hungry():
             return
         if self.warm_up_maybe():
@@ -754,6 +759,32 @@ class Bot:
             return False
         if self.go(o.x, o.y, near=B["flute.listen"] - 1.5):
             self.chat_maybe("music", 60)
+        return True
+
+    def jade_maybe(self):
+        """옥 귀걸이 벗이 위험하거나 몹시 배고프면 달려간다 (jade.py 가 jade_help 를 정한다)."""
+        w = self.w
+        h = self.jade_help
+        if not h:
+            return False
+        o = w.people.get(h[0])
+        if not o or not o.alive or not o.present:
+            self.jade_help = None
+            return False
+        if h[1] == "guard":
+            if not w.jade_danger(o):
+                self.jade_help = None
+                return False
+            self.go(o.x + 1.5, o.y + 1.0, run=True, near=2.0)
+            self.chat_maybe("jade_come", 15)
+            return True
+        if o.hunger >= B["jade.hungry"] + 20:
+            self.jade_help = None
+            return False
+        if self.go(o.x + 1.5, o.y, run=True, near=2.5):
+            w.jade_feed(self.p, o)
+            self.line("jade_come")
+            self.jade_help = None
         return True
 
     def kite_watch_maybe(self):

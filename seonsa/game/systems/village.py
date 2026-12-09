@@ -198,6 +198,8 @@ class VillageSystem:
     def may_use(self, p, s):
         if s.owner == p.id:
             return True
+        if s.owner is not None and getattr(p, "spouse", None) == s.owner and self.spouse_of(p):   # 짝의 집·창고는 내 것처럼
+            return True
         v = self.villages.get(s.village) if s.village else None
         if v:
             if p.id in v["banned"]:

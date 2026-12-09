@@ -333,6 +333,12 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
 }
 function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   const w = d === "side" ? 0.27 : 0.33;
+  if (has("wed") && !has("도롱이")) { // 짝: 허리에 매듭지어 늘어뜨린 청실홍실
+    const bx = d === "side" ? u * 0.05 : u * 0.17, by = bodyBot - u * 0.12;
+    g.lineCap = "round";
+    for (const [col, ox] of [["#3d5f9e", -0.025], ["#c2403a", 0.025]]) { g.strokeStyle = col; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(bx + u * ox, by); g.quadraticCurveTo(bx + u * (ox + 0.05), by + u * 0.12, bx + u * (ox - 0.01), by + u * 0.24); g.stroke(); }
+    inked(g, "#c2403a", lw * 0.4, (c) => c.ellipse(bx, by, u * 0.05, u * 0.04, 0, 0, TAU));
+  }
   if (has("도롱이")) { // 도롱이: 어깨에서 무릎 위까지 늘어진 마른풀 다발, 층층이 삐죽한 풀잎 끝
     for (let k = 0; k < 3; k++) {
       const y0 = bodyTop - u * 0.04 + k * u * 0.17, ww = w + 0.05 + k * 0.035, y1 = y0 + u * 0.24;

@@ -590,11 +590,13 @@ function contextActions() {
     if (pp[4] & 2) A(`${nm} 일으켜 세우기`, () => send({ t: "revive", id: pp[0] }), "G", at, "revive");
     else {
       const stranger = /^낯선 /.test(nm);
+      if (me.wedOffer === pp[0]) A(`${nm}의 청혼 받아들이기`, () => send({ t: "wed_accept", id: pp[0] }), null, at, "join");
+      else if (inv["청실홍실"] && !(me.spouse && me.spouse[2])) A(`${nm}에게 청실홍실 내밀며 청혼하기`, () => send({ t: "wed_propose", id: pp[0] }), null, at, "join");
       A(stranger ? `${nm}에게 인사하기` : `${nm}에게 인사`, () => send({ t: "greet", id: pp[0] }), "G", at, stranger ? "greet" : "greetKnown");
       if (dist(pp[1], pp[2], S.pos.x, S.pos.y) < 2.2) A(`${nm}의 주머니 슬쩍하기`, () => send({ t: "steal", id: pp[0] }), null, at, "steal");
       const v = S.villages.find((v) => v[0] === me.village);
       if (v && !v[5].includes(pp[0])) A(josa(`${nm}을(를) '${v[1]}'에 받아들이기`), () => send({ t: "invite", id: pp[0] }), null, at, "village");
-      if (pp[8] === "hungry" || GUIDE.cur === "share" || GUIDE.cur === "sotshare") {   // 배고파 보이는 이웃에게 먹을 것 나누기 (익힌 것, 든든한 것부터)
+      if (pp[8] === "hungry" || GUIDE.cur === "share" || GUIDE.cur === "sotshare" || GUIDE.cur === "wedfriend") {   // 배고파 보이는 이웃에게 먹을 것 나누기 (익힌 것, 든든한 것부터)
         const food = (GUIDE.cur === "sotshare" && GUIDE.share && inv[GUIDE.share]) ? GUIDE.share : shareFood(inv);
         if (food) A(`${nm}에게 ${food} 나눠 주기${pp[8] === "hungry" ? " · 배고파 보인다" : ""}`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join");
       }

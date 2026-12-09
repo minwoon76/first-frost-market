@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "wed", "name": "혼례", "items": [
+      {"key": "wed.trust", "label": "주민이 청혼을 받아 주는 고마움", "unit": "번", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": "먹을 것을 건네거나 도우면 쌓인다"},
+      {"key": "wed.guest_range", "label": "하객으로 치는 거리", "unit": "m", "default": 15, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "wed.near", "label": "짝이 곁에 있다고 치는 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "wed.warm", "label": "짝이 곁에 있을 때 추위 배율", "unit": "배", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "wed.revive", "label": "짝을 일으키는 시간 배율", "unit": "배", "default": 0.5, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "wildfire", "name": "산불", "items": [
       {"key": "wildfire.dry", "label": "산불이 날 만큼 가무는 시간", "unit": "초", "default": 5400, "min": 60, "max": 60000, "step": 60, "live": true, "desc": "마지막 비 뒤로. 여름·가을 맑은 날만"},
       {"key": "wildfire.ignite", "label": "지키는 이 없는 모닥불에서 불똥이 튈 확률", "unit": "/초", "default": 0.0003, "min": 0, "max": 2, "step": 0.0001, "live": true, "desc": "8m 안에 사람이 있으면 안 튄다"},

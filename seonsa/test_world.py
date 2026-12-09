@@ -2145,6 +2145,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("약초"), n + 3)
         self.assertEqual(p.herbbed_herbs, 3)
 
+    def test_wedding_with_neighbour_and_person(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        p.inv = {"실": 2, "쪽물": 1, "열매물": 1}
+        self.assertTrue(w.can_craft(p, "청실홍실"))
+        p.inv = {"청실홍실": 1}
+        b = next(b for b in spawn_bots(w) if b.role != "thief")
+        o = b.p
+        o.x, o.y, o.waiting_train = p.x + 1, p.y, False
+        self.assertEqual(w.wed_candidates(p)[0][0], o.id)
+        w.command(p, {"t": "wed_propose", "id": o.id})
+        self.assertFalse(getattr(p, "spouse", None))   # 아직 서로 모른다
+        b.helped[p.id] = W.B["wed.trust"]
+        w.command(p, {"t": "wed_propose", "id": o.id})
+        self.assertEqual(p.spouse, o.id)
+        self.assertEqual(o.spouse, p.id)
+        self.assertNotIn("청실홍실", p.inv)
+        self.assertIn("wed", w.gear_of(p))
+        home = W.Struct(w.nid(), "창고", o.x, o.y, o.id)
+        home.inv = {}
+        w.structs[home.id] = home
+        self.assertTrue(w.may_use(p, home))
+        w.weather = "clear"
+        near = w.weather_cold(p)
+        o.x += 30
+        self.assertLess(near, w.weather_cold(p))
+        # 사람끼리: 청혼 받고 받아들이기
+        q, r = arrive(w, "갑", "회사원"), arrive(w, "을", "요리사")
+        q.x, q.y, r.x, r.y = p.x + 60, p.y, p.x + 61, p.y
+        q.inv["청실홍실"] = 1
+        w.command(q, {"t": "wed_propose", "id": r.id})
+        self.assertEqual(r.wed_offer, q.id)
+        self.assertFalse(getattr(q, "spouse", None))
+        w.command(r, {"t": "wed_accept", "id": q.id})
+        self.assertEqual(q.spouse, r.id)
+
     def test_wildfire_spreads_scorches_and_douses(self):
         from game.entities import Fire
         from game.systems.wildfire import burnable

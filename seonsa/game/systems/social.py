@@ -182,7 +182,7 @@ class SocialSystem:
         o = self.people.get(pid)
         if not o or not o.downed or dist(p.x, p.y, o.x, o.y) > 2.8:
             return
-        self._set_action(p, "revive", p.perk("person.revive_time"), {"id": pid})
+        self._set_action(p, "revive", p.perk("person.revive_time") * self.wed_revive(p, o), {"id": pid})
 
     def _finish_revive(self, p, a):
         o = self.people.get(a["id"])

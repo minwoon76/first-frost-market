@@ -239,6 +239,17 @@
       {"key": "fish.ice_walk", "label": "언 강 위 걷기 빠르기 배수", "unit": "배", "default": 0.85, "min": 0.1, "max": 1.5, "step": 0.05, "live": true, "desc": "겨울엔 강이 얼어 걸어서 건넌다."},
       {"key": "cold.boots", "label": "털신 추위 배율", "unit": "배", "default": 0.75, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": "가죽옷과 함께 신으면 곱해진다."}
     ]},
+    {"id": "dog", "name": "개", "items": [
+      {"key": "dog.wild_pop", "label": "숲의 늑대 강아지 수", "unit": "마리", "default": 4, "min": 0, "max": 40, "step": 1, "live": true, "desc": "길들지 않은 강아지가 이만큼 되도록 봄·여름·가을에 새로 나온다."},
+      {"key": "dog.respawn_every", "label": "강아지가 새로 나오는 간격", "unit": "초", "default": 600.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "dog.trust_mult", "label": "먹이 한 번에 쌓이는 믿음 배수", "unit": "배", "default": 1.0, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": "뼈 14, 날고기·물고기 22, 구운 것 30, 육포 20에 곱한다. 100이면 길든다."},
+      {"key": "dog.feed_gap", "label": "먹은 뒤 배부른 시간", "unit": "초", "default": 150.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": "이 동안은 먹이를 받지 않는다. 길들이는 데 며칠이 걸리게."},
+      {"key": "dog.hungry_secs", "label": "길든 개가 배고파지는 시간", "unit": "초", "default": 3000.0, "min": 60, "max": 20000, "step": 60, "live": true, "desc": "이만큼 굶으면 낑낑대며 짖지도 사냥하지도 않는다. 두 배면 숲으로 떠난다."},
+      {"key": "dog.run_speed", "label": "개 달리기 빠르기", "unit": "m/초", "default": 7.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dog.bark_range", "label": "호랑이를 맡고 짖는 거리", "unit": "m", "default": 28.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dog.scare_rate", "label": "호랑이에게 달려들어 쫓는 빠르기", "unit": "/초", "default": 0.25, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "주인을 노리는 호랑이를 1초에 물러나게 할 확률."},
+      {"key": "dog.hunt_chance", "label": "토끼를 보고 쫓아갈 빠르기", "unit": "/초", "default": 0.15, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "낮에 주인 곁 12m 안의 토끼."}
+    ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
       {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},

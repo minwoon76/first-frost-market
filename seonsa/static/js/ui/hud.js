@@ -520,6 +520,7 @@ function fieldWater(fd) { return fd["물"] ?? 70; }
 function fieldSoil(fd) { return fd["땅심"] ?? 100; }
 function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y) / 2 + pad; }
 const GIFTS = ["열매", "구운 고기", "생고기", "장작", "나뭇가지", "마른풀"]; // 거들어 달라고 할 때 건넬 만한 것
+const DOG_FOODS = ["구운 물고기", "구운 고기", "육포", "생고기", "물고기", "뼈"];   // 개에게 줄 것 (길들일 땐 뒤에서부터)
 function shareFood(inv) { const raw = ["생고기", "물고기"], keep = ["씨앗", "콩", "조"]; return foods.filter((k) => inv[k] && !raw.includes(k) && !keep.includes(k)).sort((a, b) => (foodVal[b] || 0) - (foodVal[a] || 0))[0] || raw.find((k) => inv[k]) || null; }
 function contextActions() {
   const me = S.me; const acts = [];
@@ -624,6 +625,22 @@ function contextActions() {
     if (inv["토기"] && wv >= 40) A(`물독에서 물 긷기 (${wv}/200)`, () => send({ t: "draw", id: sid }), "E", at, "store");
     else if (!inv["물 토기"]) A(`물독: 물 ${wv}/200 · 비가 오면 찬다`, null, null, at, "none");
     break;
+  }
+  // 개: 들개 강아지에게 먹이 주며 길들이기, 내 개에게 먹이·"기다려"·"따라와"
+  {
+    let dg = null, bd = 3.2; for (const d of S.dogs || []) { if (d[4] && d[4] !== me.id) continue; const dd = dist(d[1], d[2], S.pos.x, S.pos.y); if (dd < bd) { bd = dd; dg = d; } }
+    if (dg) {
+      const at = { x: dg[1], y: dg[2], kind: "dog", did: dg[0] }, nm = dg[7] || "개", full = dg[6] & 8;
+      const food = (dg[4] ? DOG_FOODS : [...DOG_FOODS].reverse()).find((it) => inv[it]);   // 길들일 땐 뼈부터 (아까운 고기는 나중에)
+      if (!dg[4]) {
+        if (full) A(`강아지가 배불러 한다 · 믿음 ${dg[5]}% (조금 있다 다시)`, null, null, at, "none");
+        else if (food) A(`늑대 강아지에게 ${food} 주기 · 믿음 ${dg[5]}%`, () => send({ t: "dog_feed", id: dg[0], item: food }), "E", at, "eat");
+        else A("강아지에게 줄 뼈나 고기가 없다", null, null, at, "none");
+      } else {
+        if (food && !full) A(`${nm}에게 ${food} 주기${dg[6] & 2 ? " · 배고파 낑낑댄다" : ""}`, () => send({ t: "dog_feed", id: dg[0], item: food }), dg[6] & 2 ? "E" : null, at, dg[6] & 2 ? "eat" : "store");
+        A(dg[6] & 4 ? `${nm}에게 "따라와!"` : `${nm}에게 "기다려" (이 자리를 지킨다)`, () => send({ t: "dog_stay", stay: !(dg[6] & 4) }), null, at, "village");
+      }
+    }
   }
   // 강가: 빈 토기에 물 긷기
   if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A("토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }

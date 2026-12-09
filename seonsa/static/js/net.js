@@ -71,6 +71,7 @@ function onSnap(m) {
   if (m.wx) S.wx = m.wx;
   if (m.an) S.animals = m.an;
   if (m.an) S.trail = m.tr || null;
+  if (m.dg) { S.dogs = m.dg; S.dogTrail = m.dt || null; }
   S.fires = m.fi; S.tigers = m.ti;
   const me = m.me;
   const prev = S.me;

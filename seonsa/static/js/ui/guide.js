@@ -75,10 +75,16 @@ const GUIDE_STEPS = [
   { ch: 10, id: "boots", icon: "털신", text: "털신 짓기", item: "털신", n: 1, craft: "털신", how: "가죽 1과 끈 1을 뼈바늘로 꿰맨다. 발이 따뜻하면 겨울이 덜 춥다" },
   { ch: 10, id: "rod", icon: "낚싯대", text: "낚싯대 만들기", item: "낚싯대", n: 1, craft: "낚싯대", how: "나뭇가지 2와 끈 1에 뼈를 깎은 낚싯바늘. 처음엔 바늘이 쪼개지기도 한다", done: (me) => !!me.inv["낚싯대"] || (me.fish || 0) > 0 },
   { ch: 10, id: "fish", icon: "물고기", text: "물고기 세 마리 낚기", how: "낚싯대를 들고 강가에서 낚싯줄을 드리운다. 한곳에서 너무 많이 낚으면 입질이 끊기니 자리를 옮기자", done: (me) => (me.fish || 0) >= 3 },
-  { ch: 10, id: "grill", icon: "구운 물고기", text: "물고기 굽기", item: "구운 물고기", n: 1, craft: "구운 물고기", how: "불 곁에서 꼬챙이에 꿰어 굽는다. 날로 먹으면 탈이 난다", done: (me) => !!me.inv["구운 물고기"] || (me.fed || 0) > 0 },
+  { ch: 10, id: "grill", icon: "구운 물고기", text: "물고기 굽기", item: "구운 물고기", n: 1, craft: "구운 물고기", how: "불 곁에서 꼬챙이에 꿰어 굽는다. 날로 먹으면 탈이 난다" },
   { ch: 10, id: "share", icon: "__share", text: "굶주린 이웃에게 먹을 것 나누기", how: "배고파 보이는 사람에게 다가가 먹을 것을 건네자. 겨울은 혼자서는 못 넘는다", done: (me) => (me.fed || 0) > 0 },
   { ch: 10, id: "icefish", icon: "얼음 구멍", text: "언 강에 구멍 뚫고 낚기", how: "겨울엔 강이 꽁꽁 언다. 얼음 위를 걸어가 돌도끼로 구멍을 뚫고 낚싯줄을 드리우자. 구멍은 시간이 지나면 다시 언다", done: (me) => (me.iceFish || 0) > 0 },
   { ch: 10, id: "thaw", icon: "__sprout", text: "첫 겨울을 넘기고 봄 맞이하기", how: "얼음 구멍 낚시와 창고 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자", done: () => S.wx && S.wx.season === "봄" },
+  // 열한째 장: 곁을 지키는 개 (늑대 강아지 길들이기, 개와 사냥, 개 밥, 밤 지키기)
+  { ch: 11, id: "pup", icon: "__dog", text: "숲에서 늑대 강아지 찾기", how: "어미 잃은 강아지가 숲을 헤맨다. 뛰어가면 달아나니 뼈나 고기를 들고 천천히 다가가자", done: () => !!myDog() || (S.pos && (S.dogs || []).some((d) => !d[4] && dist(d[1], d[2], S.pos.x, S.pos.y) < 10)) },
+  { ch: 11, id: "tame", icon: "__dog", text: "강아지 길들이기", how: "먹이를 건넬 때마다 믿음이 쌓인다. 한 번 먹으면 한동안 배불러 하니, 틈틈이 다시 주자", done: () => !!myDog() },
+  { ch: 11, id: "dfeed", icon: "뼈", text: "개 밥 챙기기", how: "개도 하루 한 번은 먹어야 한다. 굶기면 낑낑대다 숲으로 떠난다. 잡은 짐승의 뼈를 주자", done: (me) => (me.dogFeeds || 0) > 0 },
+  { ch: 11, id: "dhunt", icon: "가죽", text: "개와 함께 토끼 사냥", how: "낮에 개와 함께 토끼가 있는 풀밭을 걸으면 개가 쫓아가 물어 온다", done: (me) => (me.dogCatch || 0) > 0 },
+  { ch: 11, id: "dguard", icon: "__moon", text: "개와 함께 밤 지키기", how: "배부른 개는 밤에 호랑이를 맡으면 짖어 알리고, 나를 노리는 호랑이에게 달려든다. 집 곁에서 \"기다려\" 하면 집을 지킨다", done: (me) => (me.dogNights || 0) > 0 || (me.dogBarks || 0) > 0 },
 ];
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
 function fishSpot(me) {
@@ -92,6 +98,7 @@ function fishSpot(me) {
   }
   return Object.assign(riverSpot(y), { want: "낚싯줄" });
 }
+function myDog() { return S.me ? (S.dogs || []).find((d) => d[4] === S.me.id) : null; }
 function storeCount(items) { return myStructs().filter((x) => x[1] === "창고").reduce((a, st) => a + items.reduce((b, it) => b + ((st[5] || {})[it] || 0), 0), 0); }
 // 밭을 거두기까지 다음 일: 여문 밭 거두기 → 자라는 밭 돌보기 → 빈 밭에 심기 → 밭 갈기 ({target, how, craft})
 function farmNext(me) {
@@ -110,7 +117,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -206,7 +213,7 @@ function learnTarget(r, m, me) {
   const f = nearFire(150, true), ask = (pid) => S.ask && S.ask[pid + ":" + r];
   if ((m.dark || 0) > 0.45 && f) { // 밤: 불가 사람에게 묻고, 아무도 모르면 잠들어 꿈에서 떠올리자
     const asked = S.ask && Object.keys(S.ask).some((k) => k.endsWith(":" + r));
-    if (asked && ["fire", "shelter"].includes(me.safe)) return { x: f[1], y: f[2], kind: "fire", want: "눈 붙이기" };
+    if (asked && ["fire", "shelter"].includes(me.safe)) return { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true };   // 이미 물어봤다: 그 자리에서 잠든다 (불 곁 다른 단추, 예: 장작더미에서 가져오기를 누르지 않게)
     const q = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && !ask(q[0]) && dist(q[1], q[2], f[1], f[2]) < (f[6] || 8));
     return q ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "물어보기" } : { x: f[1] + 1.5, y: f[2] + 1, kind: "spot", want: "눈 붙이기", strict: true };   // 물을 사람이 없으면 잠들어 꿈으로 (불가의 다른 단추는 누르지 않게)
   }
@@ -342,7 +349,7 @@ function guideUpdate(m) {
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) { if (!cur) return null; }   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       GUIDE.target = home && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
-      if (S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: "눈 붙이기", strict: true };   // 열차 칸이 더 가까우면 그리로
+      if (S.wreck && !(S.wx && S.wx.season === "겨울") && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: "눈 붙이기", strict: true };   // 열차 칸이 더 가까우면 그리로
     return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
   }
   if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && (me.safe === "shelter" || me.safe === "wreck")) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다)
@@ -371,7 +378,7 @@ function guideUpdate(m) {
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
   const food = me.hunger < 30 && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])));   // 씨로 쓸 콩·조는 정말 배고플 때만
   const starving = me.hunger < 1 && me.hp < 60;   // 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다
-  const outOfLight = (t) => nightish && !starving && t && !(litFire && me.safe === "fire" && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5);   // 밤엔 불빛 안에 있을 때 불빛 안의 것만 (열차 칸·집에서 나서지 않는다)   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
+  const outOfLight = (t) => nightish && !starving && t && !(litFire && me.safe === "fire" && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5 - (t.kind === "struct" ? INTERACT.reach : 0));   // 창고는 손 닿는 거리에 서니 그만큼 더 안쪽이어야   // 밤엔 불빛 안에 있을 때 불빛 안의 것만 (열차 칸·집에서 나서지 않는다)   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
   const full = me.hunger < 30 && !food && bagFull(me);
   let unload = full && unloadTarget(me);
   if (outOfLight(unload)) unload = null;   // 밤엔 창고까지 짐 풀러 나가지 않는다 (먹을 것도 아침에)
@@ -439,6 +446,38 @@ function guideUpdate(m) {
     else if (!me.inv["화살"]) { craftName = "화살"; GUIDE.target = null; }
   }
   let farmHow = null;
+  if (S.pos && (cur.ch || 1) === 11) {   // 곁을 지키는 개
+    const dog = myDog(), food = DOG_FOODS.find((it) => me.inv[it]);
+    const getFood = (pre) => { const ns = nextStepFor("뼈"); GUIDE.target = ns.target || null; if (ns.craft) craftName = ns.craft; farmHow = pre + "뼈나 고기가 없다. 짐승을 잡자"; };
+    if (cur.id === "pup" || cur.id === "tame") {
+      let pup = null, bd = 400; for (const d of S.dogs || []) { if (d[4]) continue; const dd = dist(d[1], d[2], S.pos.x, S.pos.y) - d[5] * 2; if (dd < bd) { bd = dd; pup = d; } }   // 믿음이 쌓인 강아지부터
+      if (!food) getFood("");
+      else if (pup && (pup[6] & 8)) { GUIDE.target = dist(pup[1], pup[2], S.pos.x, S.pos.y) > 6 ? { x: pup[1], y: pup[2], kind: "dog", did: pup[0], strict: true } : null; farmHow = `강아지가 배불러 한다 (믿음 ${pup[5]}%). 곁에서 조금 기다렸다 다시 주자`; }
+      else if (pup) { GUIDE.target = { x: pup[1], y: pup[2], kind: "dog", did: pup[0], want: "강아지에게" }; farmHow = cur.id === "pup" ? "강아지다! 천천히 다가가 먹이를 건네자" : josa(`${food}을(를) 들고 천천히 다가가 건네자 (믿음 ${pup[5]}%)`); }
+      else if (S.dogTrail) { GUIDE.target = { x: S.dogTrail[0], y: S.dogTrail[1], kind: "spot" }; farmHow = "숲 쪽에서 강아지 낑낑대는 소리가 난다. 가 보자"; }
+      else farmHow = "강아지가 보이지 않는다. 숲 가장자리를 걸어 보자";
+    } else if (cur.id === "dfeed") {
+      if (!dog) { GUIDE.done.delete("tame"); guideSave(); }
+      else if (!food) getFood("개 밥 · ");
+      else if (dog[6] & 8) { GUIDE.target = null; farmHow = josa(`${dog[7] || "개"}이(가) 아직 배부르다. 조금 있다 밥을 주자`); }
+      else { GUIDE.target = { x: dog[1], y: dog[2], kind: "dog", did: dog[0], want: "에게 " + food }; farmHow = josa(`${dog[7] || "개"}에게 ${food}을(를) 주자`); }
+    } else if (cur.id === "dhunt") {
+      if (!dog) { GUIDE.done.delete("tame"); guideSave(); }
+      else if (dog[6] & 2) { GUIDE.target = food ? { x: dog[1], y: dog[2], kind: "dog", did: dog[0], want: "에게 " + food } : null; if (!food) getFood("배고픈 개는 사냥을 안 한다 · "); else farmHow = "배고픈 개는 사냥을 안 한다. 먼저 밥을 주자"; }
+      else if (dog[6] & 4) { GUIDE.target = { x: dog[1], y: dog[2], kind: "dog", did: dog[0], want: "따라와" }; farmHow = "개가 기다리고 있다. \"따라와\" 하고 데려가자"; }
+      else {
+        let rb = null, bd = 120; for (const a of S.animals) { if (a[1] !== "rabbit") continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; rb = a; } }
+        if (rb) { GUIDE.target = bd > 8 ? { x: rb[2], y: rb[3], kind: "spot", strict: true } : null; farmHow = "토끼 쪽으로 개와 함께 걷자. 개가 쫓아가 물어 온다"; }
+        else if (S.trail && S.trail[2] === "rabbit") { GUIDE.target = { x: S.trail[0], y: S.trail[1], kind: "spot", strict: true }; farmHow = "토끼 자취를 따라 개와 함께 풀밭으로"; }
+        else { GUIDE.target = animalTarget(["rabbit", "deer"]); if (GUIDE.target) GUIDE.target = { x: GUIDE.target.x, y: GUIDE.target.y, kind: "spot", strict: true }; farmHow = "풀밭으로 가서 토끼를 찾자. 개가 냄새를 맡는다"; }
+      }
+    } else if (cur.id === "dguard") {
+      const home = homeStruct();
+      if (!dog) { GUIDE.done.delete("tame"); guideSave(); }
+      else if ((dog[6] & 2) && food) { GUIDE.target = { x: dog[1], y: dog[2], kind: "dog", did: dog[0], want: "에게 " + food }; farmHow = "배고픈 개는 짖지도 않는다. 밤이 오기 전에 밥을 주자"; }
+      else { const f = nearFire(400, true); GUIDE.target = home && dist(home[2], home[3], S.pos.x, S.pos.y) > 8 ? { x: home[2], y: home[3], kind: "struct", strict: true } : f && dist(f[1], f[2], S.pos.x, S.pos.y) > 6 ? { x: f[1], y: f[2], kind: "fire", strict: true } : null; farmHow = (m.dark || 0) > 0.45 ? "개와 함께 불가에서 밤을 지키자. 호랑이가 오면 개가 먼저 안다" : "밤이 오면 개와 함께 집 곁 불가에서 지내자"; }
+    }
+  }
   if (S.pos && (cur.ch || 1) === 10) {   // 얼어붙은 강
     const winter = S.wx && S.wx.season === "겨울", tool = me.inv["돌도끼"] || me.inv["돌창"] || me.inv["돌"];
     const goFish = (pre) => {   // 낚싯대가 없으면 만들고, 겨울엔 얼음 깰 것부터

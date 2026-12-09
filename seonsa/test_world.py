@@ -995,6 +995,52 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.food_gifts, 1)
         self.assertEqual(o.inv.get("육포"), 1)
 
+    def test_wild_pup_is_tamed_by_feeding_then_barks_hunts_and_leaves_if_starved(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertTrue(any(g.owner is None for g in w.dogs.values()))
+        from game.systems.dogs import Dog
+        g = Dog(w.nid(), p.x + 1.5, p.y)
+        w.dogs[g.id] = g
+        p.inv["뼈"], p.inv["구운 고기"] = 2, 6
+        w.command(p, {"t": "dog_feed", "id": g.id, "item": "뼈"})
+        self.assertGreater(g.trust, 0)
+        t0 = g.trust
+        w.command(p, {"t": "dog_feed", "id": g.id, "item": "뼈"})   # 아직 배부르다
+        self.assertEqual(g.trust, t0)
+        self.assertEqual(p.inv["뼈"], 1)
+        for _ in range(5):
+            w.t += W.B["dog.feed_gap"] + 1
+            w.command(p, {"t": "dog_feed", "id": g.id, "item": "구운 고기"})
+        self.assertEqual(g.owner, p.id)
+        self.assertIs(w.dog_of(p), g)
+        # 따라온다
+        p.x += 20
+        for _ in range(60):
+            w._step_dogs(0.1)
+        self.assertLess(math.hypot(g.x - p.x, g.y - p.y), 4)
+        # 밤에 호랑이를 맡으면 짖어 잠든 주인을 깨운다
+        tg = W.Tiger(w.nid(), g.x + 10, g.y)
+        tg.state = "prowl"
+        w.tigers[tg.id] = tg
+        p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
+        w._dog_acc = 1.0
+        w._step_dogs(0.0)
+        self.assertIsNone(p.action)
+        self.assertEqual(p.dog_barks, 1)
+        # 주인을 노리는 호랑이를 쫓아낸다
+        w.rng.random = lambda: 0.0
+        try:
+            tg.state, tg.target = "stalk", p.id
+            self.assertTrue(w.dog_scares_tiger(tg, p, 1.0))
+            self.assertEqual(tg.state, "flee")
+        finally:
+            del w.rng.random
+        # 너무 오래 굶기면 떠난다
+        w.t += W.B["dog.hungry_secs"] * 2 + 5
+        w._step_dogs(0.1)
+        self.assertIsNone(g.owner)
+
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()
         p = arrive(w)

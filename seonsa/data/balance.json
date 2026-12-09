@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "silk", "name": "누에치기", "items": [
+      {"key": "silk.worm_find", "label": "뽕잎을 딸 때 누에를 찾을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "처음 한 번은 꼭 찾는다."},
+      {"key": "silk.cap", "label": "채반 하나에 넣는 누에 수", "unit": "마리", "default": 6.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "silk.leaf_cap", "label": "채반에 쌓아 둘 수 있는 뽕잎", "unit": "장", "default": 12.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "silk.time", "label": "누에가 다 자라 고치를 짓기까지", "unit": "초", "default": 480.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": "잎이 있을 때만 자란다. 겨울엔 두 배."},
+      {"key": "silk.leaf_time", "label": "누에가 뽕잎 하나를 다 먹는 시간", "unit": "초", "default": 60.0, "min": 5, "max": 3600, "step": 5, "live": true, "desc": ""},
+      {"key": "silk.starve", "label": "잎이 떨어진 뒤 누에 하나가 굶어 죽기까지", "unit": "초", "default": 240.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},
+      {"key": "silk.cold", "label": "명주옷 추위 배율", "unit": "배", "default": 0.8, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": "가죽옷과 함께 입으면 곱해진다."}
+    ]},
     {"id": "jade", "name": "옥 귀걸이와 벗", "items": [
       {"key": "jade.joy", "label": "벗을 맺으면 기분 좋은 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
       {"key": "jade.call_range", "label": "벗이 듣고 달려오는 거리", "unit": "m", "default": 120.0, "min": 0, "max": 1000, "step": 5, "live": true, "desc": ""},

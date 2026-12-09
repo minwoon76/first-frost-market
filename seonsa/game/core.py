@@ -21,6 +21,7 @@ ACORN_ID0 = 8_700_000    # 참나무 밑 도토리 번호
 MUSH_ID0 = 8_800_000     # 숲 버섯·독버섯 번호
 INDIGO_ID0 = 8_900_000   # 들판 쪽 번호
 JADE_ID0 = 9_000_000     # 강가 옥돌 번호
+MULB_ID0 = 9_100_000     # 숲 가장자리 뽕나무 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, DEN, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -66,6 +67,7 @@ class WorldCore:
         self._gen_mushroom()
         self._gen_indigo()
         self._gen_jade()
+        self._gen_mulberry()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -289,6 +291,29 @@ class WorldCore:
                 continue
             n += 1
             self._add_res("acorn", x, y, rid=ACORN_ID0 + n)
+
+    def _gen_mulberry(self):
+        """뽕나무: 숲 가장자리(들판과 맞닿은 숲)에 드문드문. 도착 지점 40~90m에 셋은 꼭."""
+        rng = random.Random(self.seed + 8181)
+        n = 0
+        got = 0
+        for _try in range(4000):
+            if got >= 3:
+                break
+            a, r = rng.random() * math.tau, 40 + rng.random() * 50
+            x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
+            if self.cell(x, y) == MEADOW and not in_wreck(x, y) and any(self.cell(x + dx, y + dy) == FOREST for dx, dy in ((6, 0), (-6, 0), (0, 6), (0, -6))):
+                n += 1
+                got += 1
+                self._add_res("mulberry", x, y, rid=MULB_ID0 + n)
+        for gy in range(0, GN, 4):
+            for gx in range(0, GN, 4):
+                if self.terrain[gy][gx] != MEADOW or rng.random() >= 0.004:
+                    continue
+                x, y = (gx + rng.random() * 4) * CELL, (gy + rng.random() * 4) * CELL
+                if self.cell(x, y) == MEADOW and not in_wreck(x, y):
+                    n += 1
+                    self._add_res("mulberry", x, y, rid=MULB_ID0 + n)
 
     def _gen_jade(self):
         """옥돌: 강가 자갈밭에 아주 드물게. 도착 지점 50~160m 자갈밭·바위에 셋은 꼭."""

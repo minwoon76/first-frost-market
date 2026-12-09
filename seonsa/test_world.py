@@ -48,6 +48,7 @@ def fresh_world():
     w._gen_mushroom()
     w._gen_indigo()
     w._gen_jade()
+    w._gen_mulberry()
     w._init_systems()
     return w
 
@@ -2028,6 +2029,48 @@ class FirstVillage(unittest.TestCase):
         p.inv["돌"] = 2
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
+
+    def test_silkworms_eat_mulberry_spin_cocoons_into_silk_clothes(self):
+        w = fresh_world()
+        p = arrive(w)
+        mul = [r for r in w.res.values() if r.kind == "mulberry"]
+        self.assertTrue([r for r in mul if W.dist(r.x, r.y, *W.CAMP) <= 140])
+        r = mul[0]
+        p.x, p.y = r.x + 1, r.y
+        w._finish_gather(p, {"id": r.id, "item": "뽕잎"})
+        self.assertEqual(p.inv.get("누에"), 1)   # 처음엔 꼭 찾는다
+        s = W.Struct(w.nid(), "누에 채반", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        p.inv.update({"누에": 3, "뽕잎": 4})
+        w.command(p, {"t": "silk_put", "id": s.id})
+        self.assertEqual(s.inv["누에"], 3)
+        self.assertEqual(s.inv["뽕잎"], 4)
+        old = (W.B["silk.time"], W.B["silk.leaf_time"])
+        W.B["silk.time"], W.B["silk.leaf_time"] = 10.0, 4.0
+        try:
+            w._silk_acc = 0.0
+            for _ in range(6):
+                w._step_silk(2.0)
+        finally:
+            W.B["silk.time"], W.B["silk.leaf_time"] = old
+        self.assertEqual(s.inv.get("고치"), 3)
+        self.assertNotIn("누에", s.inv)
+        w.command(p, {"t": "silk_take", "id": s.id})
+        self.assertEqual(p.inv.get("고치"), 3)
+        self.assertEqual(p.silk_cocoons, 3)
+        cold = w.weather_cold(p)
+        p.inv["명주옷"] = 1
+        self.assertLess(w.weather_cold(p), cold)
+
+    def test_silkworms_starve_without_leaves(self):
+        w = fresh_world()
+        p = arrive(w)
+        s = W.Struct(w.nid(), "누에 채반", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        s.inv["누에"] = 2
+        for _ in range(int(W.B["silk.starve"] / 2) + 1):
+            w._step_silk(2.0)
+        self.assertEqual(s.inv.get("누에"), 1)
 
     def test_jade_earring_pledges_friend_who_feeds_and_guards(self):
         w = fresh_world()

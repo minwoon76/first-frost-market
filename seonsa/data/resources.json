@@ -97,6 +97,7 @@
     "mushroom": {"item": "버섯", "time": 1.0, "max": 3, "regrow": 900.0, "label": "버섯"},
     "toadstool": {"item": "독버섯", "time": 1.0, "max": 2, "regrow": 900.0, "label": "독버섯"},
     "indigo": {"item": "쪽 잎", "time": 1.0, "max": 4, "regrow": 700.0, "label": "쪽"},
-    "jade": {"item": "옥돌", "time": 2.0, "max": 1, "regrow": 2400.0, "label": "옥돌"}
+    "jade": {"item": "옥돌", "time": 2.0, "max": 1, "regrow": 2400.0, "label": "옥돌"},
+    "mulberry": {"item": "뽕잎", "time": 1.0, "max": 5, "regrow": 500.0, "label": "뽕나무"}
   }
 }

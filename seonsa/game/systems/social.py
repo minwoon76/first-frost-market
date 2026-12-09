@@ -118,6 +118,7 @@ class SocialSystem:
         self.dried_gift(p, o, item)
         self.dye_gift(p, o, item)
         self.jade_gift(p, o, item)
+        self.silk_gift(p, o, item)
         if item == "짚신":
             p.shoe_gifts = getattr(p, "shoe_gifts", 0) + 1
             if o.bot:

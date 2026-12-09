@@ -59,6 +59,7 @@ class GatheringSystem:
             r.regrow_at = self.t + self.regrow_secs(r.kind)
         self.res_changed.add(r.id)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
+        self.silk_gather(p, r)
         if r.kind == "bush" and self.season != "겨울":   # 여름 덤불 덩굴엔 콩 꼬투리가 섞여 달린다
             ch = B["farm.bean_chance"] * (1.0 if self.season == "여름" else 0.5)
             if self.rng.random() < ch and p.add("콩"):
@@ -75,6 +76,8 @@ class GatheringSystem:
             return base * B["season.winter_bush_regrow"]
         if kind == "bush" and self.season == "가을":
             return base * B["season.autumn_bush_regrow"]
+        if kind == "mulberry" and self.season == "겨울":   # 겨울 뽕나무는 잎이 없다
+            return base * B["acorn.offseason"]
         if kind == "acorn" and self.season != "가을":   # 도토리는 가을에만 떨어진다
             return base * B["acorn.offseason"]
         if kind in ("mushroom", "toadstool"):

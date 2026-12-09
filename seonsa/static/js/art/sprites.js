@@ -196,6 +196,17 @@ function drawRes(r, x, y, sc, now) {
       }
     });
     blit(s, x, y);
+  } else if (r.kind === "mulberry") {   // 뽕나무: 둥근 잎이 우거진 키 작은 나무, 잎을 다 따면 가지만
+    const s = cachedSprite("mulberry" + (empty ? "e" : ""), 3.0, 3.6, 1.5, 3.4, (c, uu) => {
+      const l = lineW(uu);
+      groundShadow(c, 0, 0, uu * 1.0, uu * 0.25);
+      inked(c, "#6e4a2a", l * 0.7, (p) => { p.moveTo(-uu * 0.12, 0); p.lineTo(-uu * 0.08, -uu * 1.5); p.lineTo(uu * 0.08, -uu * 1.5); p.lineTo(uu * 0.12, 0); p.closePath(); });
+      c.strokeStyle = "#6e4a2a"; c.lineWidth = uu * 0.07; c.lineCap = "round"; c.beginPath(); c.moveTo(0, -uu * 1.3); c.lineTo(-uu * 0.6, -uu * 2.1); c.moveTo(0, -uu * 1.4); c.lineTo(uu * 0.6, -uu * 2.2); c.moveTo(0, -uu * 1.5); c.lineTo(0, -uu * 2.4); c.stroke();
+      if (empty) return;
+      for (const [lx, ly, rr, col] of [[-0.6, -2.2, 0.62, "#5f9a52"], [0.6, -2.3, 0.62, "#4f8a4a"], [0, -2.7, 0.7, "#6aa85a"], [-0.2, -2.05, 0.5, "#57914c"]]) inked(c, col, l * 0.7, (p) => p.arc(lx * uu, ly * uu, rr * uu, 0, TAU));
+      c.fillStyle = "#4a2240"; for (const [bx, by] of [[-0.5, -2.0], [0.4, -2.1], [0.1, -2.5], [-0.15, -2.35]]) { c.beginPath(); c.arc(bx * uu, by * uu, uu * 0.07, 0, TAU); c.fill(); }
+    });
+    blit(s, x, y);
   } else if (r.kind === "jade") {   // 옥돌: 자갈 사이 푸르스름하게 빛나는 매끈한 돌
     const s = cachedSprite("jade" + (empty ? "e" : ""), 1.4, 1.0, 0.7, 0.8, (c, uu) => {
       const l = lineW(uu);
@@ -796,6 +807,25 @@ function drawCairn(st, x, y, u, lw, g, now) {   // 돌탑: 쌓인 돌 수만큼 
   blit(s, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`돌탑 · 돌 ${n}개`, x, y - u * (tall + 0.5), u, "#f3ead8");
 }
+function drawSilkTray(st, x, y, u, lw, g, now) {   // 누에 채반: 다리 넷 달린 둥근 채반, 뽕잎 위 꼬물대는 누에, 다 자라면 하얀 고치
+  const fi = st[5] || {}, worms = fi["누에"] || 0, leaves = fi["뽕잎"] || 0, coc = fi["고치"] || 0;
+  const frame = cachedSprite("silktray", 3.0, 2.0, 1.5, 1.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.3, uu * 0.3);
+    for (const sx of [-0.95, 0.95]) inked(c, "#7a5228", l * 0.6, (p) => rrect(p, sx * uu - uu * 0.06, -uu * 0.75, uu * 0.12, uu * 0.75, uu * 0.04));
+    inked(c, "#b8915a", l * 0.8, (p) => p.ellipse(0, -uu * 0.85, uu * 1.3, uu * 0.45, 0, 0, TAU));
+    c.strokeStyle = "rgba(110,75,35,0.5)"; c.lineWidth = uu * 0.03;
+    for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(k * uu * 0.3, -uu * 1.22); c.lineTo(k * uu * 0.3, -uu * 0.48); c.stroke(); }
+    c.beginPath(); c.ellipse(0, -uu * 0.85, uu * 1.0, uu * 0.32, 0, 0, TAU); c.stroke();
+  });
+  blit(frame, x, y);
+  for (let i = 0; i < Math.min(5, leaves); i++) { const a = i * 1.3, lx = x + Math.cos(a) * u * 0.6, ly = y - u * 0.85 + Math.sin(a) * u * 0.18; inked(g, i % 2 ? "#4f8a4a" : "#5f9a52", lw * 0.5, (c) => c.ellipse(lx, ly, u * 0.28, u * 0.13, a, 0, TAU)); }
+  for (let i = 0; i < Math.min(6, worms); i++) { const wx = x + (-0.7 + 1.4 * (i + 0.5) / Math.min(6, worms)) * u, wy = y - u * (0.8 + (i % 2) * 0.12), wig = Math.sin(now / 300 + i * 2) * u * 0.04;
+    g.strokeStyle = THEME.ink; g.lineWidth = u * 0.13; g.lineCap = "round"; g.beginPath(); g.moveTo(wx - u * 0.14, wy); g.quadraticCurveTo(wx, wy + wig, wx + u * 0.14, wy); g.stroke();
+    g.strokeStyle = "#f2eee2"; g.lineWidth = u * 0.08; g.beginPath(); g.moveTo(wx - u * 0.14, wy); g.quadraticCurveTo(wx, wy + wig, wx + u * 0.14, wy); g.stroke(); }
+  for (let i = 0; i < Math.min(6, coc); i++) { const cx = x + (-0.7 + 1.4 * (i + 0.5) / Math.min(6, coc)) * u, cy = y - u * (0.88 + (i % 2) * 0.1); inked(g, "#fbf7ea", lw * 0.6, (c) => c.ellipse(cx, cy, u * 0.16, u * 0.1, 0.3, 0, TAU)); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(coc ? "누에 채반 · 고치!" : worms ? `누에 ${worms} · ${Math.floor(fi["자람"] || 0)}%${leaves ? "" : " · 잎이 없다"}` : "누에 채반", x, y - u * 1.8, u, "#f3ead8");
+}
 function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 가로대, 줄줄이 걸린 물고기·고기. 마를수록 색이 짙어지고 바람에 살랑
   const fi = st[5] || {}, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0);
   const frame = cachedSprite("rack", 3.6, 3.0, 1.8, 2.8, (c, uu) => {
@@ -1235,6 +1265,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawTarget(st, x, y, u, lw, g, now);
   } else if (kind === "돌탑") {
     drawCairn(st, x, y, u, lw, g, now);
+  } else if (kind === "누에 채반") {
+    drawSilkTray(st, x, y, u, lw, g, now);
   } else if (kind === "덕장") {
     drawRack(st, x, y, u, lw, g, now);
   } else if (kind === "구들") {

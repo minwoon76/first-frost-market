@@ -35,7 +35,8 @@ class SurvivalSystem:
 
     # 행동 진행 (채집·제작·불 붙이기...): 시간이 다 되면 그 시스템의 _finish_<종류> 를 부른다
     FINISH = {"gather": "_finish_gather", "craft": "_finish_craft", "light": "_finish_light",
-              "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach", "story": "_finish_story"}
+              "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach", "story": "_finish_story",
+              "fish": "_finish_fish", "ice": "_finish_ice"}
 
     def _busy(self, p):
         return p.action is not None
@@ -105,7 +106,9 @@ class SurvivalSystem:
         if p.run and p.stamina > 1:
             base = p.perk("person.run_speed")
         c = self.cell(p.x, p.y)
-        if c == WATER:
+        if c == WATER and self.season == "겨울":   # 겨울엔 강이 얼어 걸어서 건넌다
+            base *= B["fish.ice_walk"]
+        elif c == WATER:
             base *= B["move.raft_mult"] if p.has("떼배") else B["move.water_mult"]
         elif c == FOREST:
             base *= B["move.forest_mult"]
@@ -184,11 +187,11 @@ class SurvivalSystem:
                 p.warmth = max(0.0, p.warmth - B["person.day_cold"] * cold * dt)
             elif p.warmth < B["person.day_warm_cap"]:
                 p.warmth = min(B["person.day_warm_cap"], p.warmth + B["person.day_warm"] * dt)
-        if c == WATER and not p.has("떼배"):
+        if c == WATER and not p.has("떼배") and self.season != "겨울":
             p.warmth = max(0.0, p.warmth - B["person.water_cold"] * dt)
         if p.torch > 0:
             p.torch -= dt
-            if c == WATER and self.rng.random() < dt * B["tools.torch_water_out"]:
+            if c == WATER and self.season != "겨울" and self.rng.random() < dt * B["tools.torch_water_out"]:
                 p.torch = 0
             if p.torch <= 0:
                 p.torch = 0

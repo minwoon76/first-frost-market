@@ -24,13 +24,14 @@ from .systems.mood import MoodSystem
 from .systems.sites import SiteSystem
 from .systems.stories import StorySystem
 from .systems.farming import FarmingSystem
+from .systems.fishing import FishingSystem
 
 
 class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, FarmingSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
-    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming")
+    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing")
     # 매 틱 순서
     SYSTEM_STEPS = (
         "_step_clock",          # 해 지고 뜨는 순간 (호랑이 깨우기 / 돌려보내기)
@@ -42,6 +43,7 @@ class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingS
         "_step_tigers",         # 호랑이
         "_step_animals",        # 동물
         "_step_farming",        # 밭: 자라기, 토끼
+        "_step_fishing",        # 물고기 다시 늘기, 얼음 구멍 다시 얼기
         "_step_weather",        # 계절·날씨·홍수 피해
         "_step_flood_current",  # 물살
         "_step_autosave",       # 자동 저장

@@ -233,6 +233,8 @@ class Config:
                     errs.append(f"동물 {name}: {f}는 0 이상 숫자")
             if _is_num(a.get("pop")) and a["pop"] > 500:
                 errs.append(f"동물 {name}: 수는 500 이하")
+            if "bone" in a and (not isinstance(a["bone"], int) or a["bone"] < 0):
+                errs.append(f"동물 {name}: bone은 0 이상 정수")
             for f in ("meat", "hide", "pop"):
                 if f in a and not isinstance(a[f], int):
                     errs.append(f"동물 {name}: {f}는 정수")

@@ -69,7 +69,29 @@ const GUIDE_STEPS = [
   { ch: 9, id: "seedkeep", icon: "씨앗", text: "내년 씨앗 갈무리", how: "씨앗 6과 콩 3은 먹지 말고 창고에. 다 먹으면 봄에 뿌릴 게 없다", done: () => storeCount(["씨앗"]) >= 6 && storeCount(["콩"]) >= 3 },
   { ch: 9, id: "frost", icon: "__frost", text: "첫서리 전에 가을걷이", how: "겨울이 오면 덜 여문 밭은 얼어 죽는다. 가을에 여문 밭을 거두자", done: (me) => (me.fallHarv || 0) > 0 || (S.wx && S.wx.season === "겨울") },
   { ch: 9, id: "prep9", icon: "창고", text: "두 번째 겨울 채비", how: "창고엔 먹을거리, 집 곁 장작더미엔 땔감. 곡식과 육포는 상하지 않는다", done: () => springPrep(S.me).ready },
+  // 열째 장: 얼어붙은 강 (뼈 → 뼈바늘·털신, 낚싯대와 물고기, 굶주린 이웃과 나누기, 언 강 얼음 구멍 낚시, 첫 겨울 넘기기)
+  { ch: 10, id: "bone", icon: "뼈", text: "짐승을 잡아 뼈 얻기", item: "뼈", n: 2, animal: ["deer", "rabbit"], how: "잡은 짐승에게서 고기·가죽과 함께 뼈가 나온다. 뼈를 깎으면 바늘과 낚싯바늘이 된다", done: (me) => (me.inv["뼈"] || 0) >= 2 || !!me.inv["뼈바늘"] || !!me.inv["낚싯대"] || (me.fish || 0) > 0 },
+  { ch: 10, id: "needle", icon: "뼈바늘", text: "뼈바늘 깎기", item: "뼈바늘", n: 1, craft: "뼈바늘", how: "돌날로 뼈를 갈아 바늘을 만든다. 가죽을 촘촘히 꿰맬 수 있다" },
+  { ch: 10, id: "boots", icon: "털신", text: "털신 짓기", item: "털신", n: 1, craft: "털신", how: "가죽 1과 끈 1을 뼈바늘로 꿰맨다. 발이 따뜻하면 겨울이 덜 춥다" },
+  { ch: 10, id: "rod", icon: "낚싯대", text: "낚싯대 만들기", item: "낚싯대", n: 1, craft: "낚싯대", how: "나뭇가지 2와 끈 1에 뼈를 깎은 낚싯바늘. 처음엔 바늘이 쪼개지기도 한다", done: (me) => !!me.inv["낚싯대"] || (me.fish || 0) > 0 },
+  { ch: 10, id: "fish", icon: "물고기", text: "물고기 세 마리 낚기", how: "낚싯대를 들고 강가에서 낚싯줄을 드리운다. 한곳에서 너무 많이 낚으면 입질이 끊기니 자리를 옮기자", done: (me) => (me.fish || 0) >= 3 },
+  { ch: 10, id: "grill", icon: "구운 물고기", text: "물고기 굽기", item: "구운 물고기", n: 1, craft: "구운 물고기", how: "불 곁에서 꼬챙이에 꿰어 굽는다. 날로 먹으면 탈이 난다", done: (me) => !!me.inv["구운 물고기"] || (me.fed || 0) > 0 },
+  { ch: 10, id: "share", icon: "__share", text: "굶주린 이웃에게 먹을 것 나누기", how: "배고파 보이는 사람에게 다가가 먹을 것을 건네자. 겨울은 혼자서는 못 넘는다", done: (me) => (me.fed || 0) > 0 },
+  { ch: 10, id: "icefish", icon: "얼음 구멍", text: "언 강에 구멍 뚫고 낚기", how: "겨울엔 강이 꽁꽁 언다. 얼음 위를 걸어가 돌도끼로 구멍을 뚫고 낚싯줄을 드리우자. 구멍은 시간이 지나면 다시 언다", done: (me) => (me.iceFish || 0) > 0 },
+  { ch: 10, id: "thaw", icon: "__sprout", text: "첫 겨울을 넘기고 봄 맞이하기", how: "얼음 구멍 낚시와 창고 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자", done: () => S.wx && S.wx.season === "봄" },
 ];
+// 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
+function fishSpot(me) {
+  if (!S.pos) return null;
+  const y = S.pos.y + (GUIDE.fishShift || 0);
+  if (S.wx && S.wx.season === "겨울") {
+    let hole = null, bd = 60; for (const st of S.structs) { if (st[1] !== "얼음 구멍" || Math.abs(st[3] - y) > 20) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; hole = st; } }
+    if (hole) return { x: hole[2], y: hole[3], kind: "struct", want: "낚싯줄" };
+    const rx = riverX(y), side = S.pos.x > rx ? 1 : -1;
+    return { x: rx + side * (riverW(y) / 2 - 1.5), y, kind: "river", want: "얼음" };
+  }
+  return Object.assign(riverSpot(y), { want: "낚싯줄" });
+}
 function storeCount(items) { return myStructs().filter((x) => x[1] === "창고").reduce((a, st) => a + items.reduce((b, it) => b + ((st[5] || {})[it] || 0), 0), 0); }
 // 밭을 거두기까지 다음 일: 여문 밭 거두기 → 자라는 밭 돌보기 → 빈 밭에 심기 → 밭 갈기 ({target, how, craft})
 function farmNext(me) {
@@ -88,7 +110,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -166,7 +188,8 @@ function nextStepFor(item, depth = 0) {
   const me = S.me; if (!me || depth > 3) return {};
   const lying = groundItem(item); if (lying) return { target: lying };   // 땅에 떨어진 것(잡은 짐승의 가죽 등)부터 줍자
   if (ITEM_RES[item]) return { target: nearestRes(ITEM_RES[item]) || nearestRes(ITEM_RES[item], 1, 300) };   // 가까이 없으면 더 멀리 (진흙은 강가에만)
-  if (item === "가죽" || item === "생고기") { // 짐승에게서: 창이 없으면 창부터
+  if (item === "물고기") return me.inv["낚싯대"] ? { target: fishSpot(me) } : nextStepFor("낚싯대", depth + 1);
+  if (item === "가죽" || item === "생고기" || item === "뼈") { // 짐승에게서: 창이 없으면 창부터
     if (!me.inv["돌창"] && !(me.inv["활"] && me.inv["화살"])) { if (canCraft("돌창")) return { craft: "돌창" }; const m = missingFor("돌창")[0]; return m ? nextStepFor(m[0], depth + 1) : {}; }
     return { target: animalTarget(["deer", "rabbit"]) };
   }
@@ -295,7 +318,7 @@ function guideUpdate(m) {
     if (me.warmth < 15 && me.safe !== "fire" && performance.now() - (GUIDE.wokeAt || 0) > 20000) { GUIDE.wokeAt = performance.now(); send({ t: "sleep" }); }   // 자다가 얼어 죽지 않게 깨운다 (불을 찾아 녹이자)
     setCraftHint(null); return null;
   }
-  const inRiver = S.pos && Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2 && me.warmth < 50;   // 물에 젖어 몸이 식는다
+  const inRiver = S.pos && !(S.wx && S.wx.season === "겨울") && Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2 && me.warmth < 50;   // 겨울엔 언 강 위라 젖지 않는다   // 물에 젖어 몸이 식는다
   if (S.pos && (floodedAt(S.pos.x, S.pos.y, 2) || inRiver)) {   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
     const side = S.pos.x < riverX(S.pos.y) ? -1 : 1, f = (S.wx && S.wx.flood) || 0;
     GUIDE.target = { x: riverX(S.pos.y) + side * (riverW(S.pos.y) / 2 + f + 8), y: S.pos.y, kind: "spot", strict: true }; setCraftHint(null);
@@ -389,7 +412,7 @@ function guideUpdate(m) {
     GUIDE.target = has && st ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || animalTarget(["deer", "rabbit"]);
   }
   let springHow = null, springProg = "";
-  if ((cur.id === "spring" || cur.id === "prep" || cur.id === "prep9") && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
+  if ((cur.id === "spring" || cur.id === "prep" || cur.id === "prep9" || cur.id === "thaw" || (cur.id === "icefish" && !(S.wx && S.wx.season === "겨울"))) && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
     const sp = springPrep(me); GUIDE.target = sp.target || null; springHow = sp.how; springProg = sp.prog || "";
     if (cur.id === "spring" && sp.ready && me.inv["활"] && (m.dark || 0) < 0.45) {   // 채비가 끝나도 겨울은 길다: 낮엔 활 사냥 (화살 줍기 먼저)
       const lying = groundItem("화살", 60) || groundItem("생고기", 40) || groundItem("가죽", 40);
@@ -416,6 +439,31 @@ function guideUpdate(m) {
     else if (!me.inv["화살"]) { craftName = "화살"; GUIDE.target = null; }
   }
   let farmHow = null;
+  if (S.pos && (cur.ch || 1) === 10) {   // 얼어붙은 강
+    const winter = S.wx && S.wx.season === "겨울", tool = me.inv["돌도끼"] || me.inv["돌창"] || me.inv["돌"];
+    const goFish = (pre) => {   // 낚싯대가 없으면 만들고, 겨울엔 얼음 깰 것부터
+      if (!me.inv["낚싯대"]) { craftName = "낚싯대"; GUIDE.target = null; farmHow = null; return; }
+      const sp = fishSpot(me);
+      if (winter && sp.want === "얼음" && !tool) { GUIDE.target = nearestRes("stone", 1, 300); farmHow = "얼음을 깰 돌이 없다. 돌을 주워 오자"; return; }
+      GUIDE.target = sp; farmHow = pre + (sp.want === "얼음" ? "언 강 위로 가서 얼음에 구멍을 뚫자" : winter ? "얼음 구멍에 낚싯줄을 드리우자" : "강가에서 낚싯줄을 드리우자");
+    };
+    if (cur.id === "fish") goFish(`물고기 ${me.fish || 0}/3 · `);
+    else if (cur.id === "grill" && !me.inv["물고기"] && !me.inv["구운 물고기"]) { craftName = null; goFish("구울 물고기가 없다 · "); }
+    else if (cur.id === "share") {
+      const food = shareFood(me.inv);
+      let who = null, bd = 250; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y) * (q[8] === "hungry" ? 0.4 : 1); if (d < bd) { bd = d; who = q; } }
+      if (!food) { if (me.inv["물고기"]) { craftName = "구운 물고기"; farmHow = null; } else goFish("나눌 먹을 것이 없다 · "); }
+      else if (who) { GUIDE.target = { x: who[1], y: who[2], kind: "person", pid: who[0], want: "나눠 주기" }; farmHow = josa(`${who[5]}에게 ${food}을(를) 나눠 주자${who[8] === "hungry" ? " (배고파 보인다)" : ""}`); }
+      else { const f = nearFire(400, true); GUIDE.target = f ? { x: f[1], y: f[2], kind: "fire" } : null; farmHow = "곁에 사람이 없다. 불가에서 이웃을 기다리자"; }
+    } else if (cur.id === "icefish" && winter) goFish("");
+    if (cur.id === "icefish" && !winter && springHow) springHow = "강이 얼기를 기다리며 겨울 채비 · " + springHow;
+    else if (cur.id === "icefish" && !winter) farmHow = "겨울이 오면 강이 언다. 그때까지 겨울 채비를 하자";
+    if (cur.id === "thaw" && springPrep(me).ready && me.inv["낚싯대"] && (m.dark || 0) < 0.45 && winter) {   // 채비가 끝나도 겨울은 길다: 낮엔 얼음 구멍 낚시
+      const st = myStructs().find((x) => x[1] === "창고");
+      if ((me.inv["물고기"] || 0) >= 3 && st) { GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "먹을거리" }; springHow = "얼어서 상하지 않는 물고기를 창고에 쌓자"; }
+      else { goFish("겨울 낮엔 얼음 구멍 낚시 · "); springHow = farmHow; farmHow = null; }
+    }
+  }
   if (S.pos && ["field", "sow", "sprout", "harvest"].includes(cur.id)) {
     const fl = myStructs().find((st) => st[1] === "밭"), fd = fl ? fl[5] || {} : {}, h = homeStruct();
     if (cur.id === "field" && h && dist(h[2], h[3], S.pos.x, S.pos.y) > 9) GUIDE.target = { x: h[2] + 4, y: h[3] + 1, kind: "spot" };   // 집 곁에 가서 간다
@@ -580,9 +628,9 @@ function guideUpdate(m) {
   else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");
-  else if (cur.id === "prep" || cur.id === "prep9") how = springHow || cur.how;
+  else if (cur.id === "prep" || cur.id === "prep9" || (cur.id === "icefish" && springHow)) how = springHow || cur.how;
   else if (farmHow) how = farmHow;
-  else if (cur.id === "spring") how = springHow ? `${springHow} · ${seasonGoal(m, true)}` : seasonGoal(m);
+  else if (cur.id === "spring" || cur.id === "thaw") how = springHow ? `${springHow} · ${seasonGoal(m, true)}` : seasonGoal(m);
   else if (nightWait) how = "밤이다. 불빛 밖 일은 날이 밝으면 하고, 지금은 눈을 붙여 두자 (꿈에서 발명이 떠오른다)";
   else if (duskHold) how = "곧 해가 진다. 멀리 가는 일은 내일 하고, 집 곁에 있자";
   else if (bagHow) how = bagHow;

@@ -389,6 +389,21 @@ function drawJar(st, x, y, u, lw, g, now) {
   g.restore();
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`물독 ${Math.round(wv)}`, x, y - u * 2.2, u, "#cfe8ff");
 }
+// 얼음 구멍: 깨진 얼음 조각이 둘레에 흩어진 검은 물구멍. 다시 얼어 갈수록 가장자리에 살얼음이 낀다 (inv = {"남은": 초})
+function drawIceHole(st, x, y, u, lw, g, now) {
+  const left = (st[5] || {})["남은"] || 0, k = Math.max(0, Math.min(1, left / ((S.balance || {})["fish.hole_life"] || 600)));
+  g.save(); g.translate(x, y);
+  for (let i = 0; i < 7; i++) {   // 깨 낸 얼음 조각
+    const a = i * 0.9 + st[0] * 0.37, r = u * (0.95 + (i % 3) * 0.12);
+    inked(g, "#eef6fb", lw * 0.6, (c) => { const cx = Math.cos(a) * r, cy = Math.sin(a) * r * 0.55; c.moveTo(cx - u * 0.14, cy); c.lineTo(cx, cy - u * 0.1); c.lineTo(cx + u * 0.16, cy + u * 0.02); c.lineTo(cx + u * 0.02, cy + u * 0.09); c.closePath(); });
+  }
+  blob(g, 0, 0, u * 0.75, u * 0.42, "#cfe3ee", lw);
+  const ir = 0.25 + 0.4 * k;   // 남은 시간만큼 물구멍이 크다
+  blob(g, 0, u * 0.02, u * ir, u * ir * 0.55, "#24404f", 0);
+  g.strokeStyle = "rgba(150,200,230,0.6)"; g.lineWidth = Math.max(1, u * 0.04);
+  const t = (now / 900) % 1; g.beginPath(); g.ellipse(0, u * 0.02, u * ir * (0.4 + t * 0.5), u * ir * 0.55 * (0.4 + t * 0.5), 0, 0, TAU); g.globalAlpha = 1 - t; g.stroke(); g.globalAlpha = 1;   // 물결
+  g.restore();
+}
 function drawStruct(st, x, y, sc, now, behind) {
   const [id, kind, sx, sy, owner, inv, vid, name] = st;
   if (kind === "터") return drawSite(st, x, y, sc, now);
@@ -511,6 +526,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawField(st, x, y, u, lw, g, now);
   } else if (kind === "물독") {
     drawJar(st, x, y, u, lw, g, now);
+  } else if (kind === "얼음 구멍") {
+    drawIceHole(st, x, y, u, lw, g, now);
   } else if (kind === "창고") {
     const s = cachedSprite("store", 3, 2.6, 1.5, 2.2, (c, uu) => {
       const l = lineW(uu);

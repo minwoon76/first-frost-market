@@ -131,6 +131,10 @@ class ViewSystem:
                 "waterings": getattr(viewer, "waterings", 0),
                 "beanHarv": getattr(viewer, "bean_harvests", 0),
                 "fallHarv": getattr(viewer, "autumn_harvests", 0),
+                "fish": getattr(viewer, "fish_caught", 0),
+                "holes": getattr(viewer, "ice_holes", 0),
+                "iceFish": getattr(viewer, "ice_fish", 0),
+                "fed": getattr(viewer, "food_gifts", 0),
             }
             if viewer.out:
                 s["ev"] = viewer.out

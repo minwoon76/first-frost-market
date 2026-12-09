@@ -125,13 +125,15 @@ class AnimalSystem:
             return
         del self.animals[a.id]
         loot = {"생고기": spec["meat"], "가죽": spec["hide"]}
+        if spec.get("bone"):
+            loot["뼈"] = spec["bone"]
         if arrow:
             loot["화살"] = 1   # 잡은 짐승에서 화살도 빼 온다
             p.bow_kills = getattr(p, "bow_kills", 0) + 1
         g = Grave.bundle(self.nid(), a.x, a.y, loot)
         self.graves[g.id] = g
         self.graves_changed = True
-        p.say(f"{spec['name']}을(를) 잡았다! 고기와 가죽을 챙기자.", "good")
+        p.say(f"{spec['name']}을(를) 잡았다! 고기와 가죽" + ("과 뼈" if spec.get("bone") else "") + "를 챙기자.", "good")
         p.hunts = getattr(p, "hunts", 0) + 1
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {spec['name']}을(를) 잡았다.", p.x, p.y)
 

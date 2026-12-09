@@ -123,6 +123,8 @@ class WeatherSystem:
             k *= B["cold.wet"]
         if p.has("가죽옷"):
             k *= B["cold.leather"]
+        if p.has("털신"):
+            k *= B["cold.boots"]
         s = self.in_shelter(p.x, p.y)
         if s:
             k *= home_of(s.kind)["cold"]

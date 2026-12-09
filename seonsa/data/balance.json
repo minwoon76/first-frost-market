@@ -225,6 +225,20 @@
       {"key": "food.store_rot_mult", "label": "창고 속 생고기가 상하는 배수", "unit": "배", "default": 0.5, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": "창고는 서늘해 덜 상한다."},
       {"key": "weather.summer_rain_mult", "label": "한여름 비 오는 확률 배수", "unit": "배", "default": 0.6, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": "맑은 날 흐려질 확률에 곱한다. 낮으면 가뭄."}
     ]},
+    {"id": "fish", "name": "물고기와 언 강", "items": [
+      {"key": "fish.reach", "label": "낚시할 수 있는 강가 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": "강물 가장자리에서 이만큼 안."},
+      {"key": "fish.time", "label": "한 번 낚싯줄을 드리우는 시간", "unit": "초", "default": 9.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fish.bite", "label": "입질 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "물고기가 가득한 곳에서 한 번 드리울 때 낚을 확률."},
+      {"key": "fish.winter_bite", "label": "얼음 구멍 입질 배수", "unit": "배", "default": 1.3, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": "겨울 물고기는 숨 쉬러 구멍 밑으로 모인다."},
+      {"key": "fish.rain_bite", "label": "비 올 때 입질 배수", "unit": "배", "default": 1.3, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "fish.stock", "label": "강 한 토막(25m)의 물고기 수", "unit": "마리", "default": 6, "min": 1, "max": 50, "step": 1, "live": true, "desc": "다 낚으면 그 토막은 입질이 끊긴다."},
+      {"key": "fish.regrow", "label": "물고기 한 마리가 다시 느는 시간", "unit": "초", "default": 240.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": "토막마다."},
+      {"key": "fish.rod_break", "label": "큰 놈이 낚싯줄을 끊을 확률", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "낚을 때마다. 끊기면 낚싯대를 새로 만든다."},
+      {"key": "fish.ice_time", "label": "돌도끼로 얼음 깨는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": "돌창은 1.6배, 맨 돌은 2.5배."},
+      {"key": "fish.hole_life", "label": "얼음 구멍이 다시 어는 시간", "unit": "초", "default": 600.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": "밤엔 두 배 빨리 언다."},
+      {"key": "fish.ice_walk", "label": "언 강 위 걷기 빠르기 배수", "unit": "배", "default": 0.85, "min": 0.1, "max": 1.5, "step": 0.05, "live": true, "desc": "겨울엔 강이 얼어 걸어서 건넌다."},
+      {"key": "cold.boots", "label": "털신 추위 배율", "unit": "배", "default": 0.75, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": "가죽옷과 함께 신으면 곱해진다."}
+    ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
       {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},

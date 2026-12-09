@@ -924,6 +924,77 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(p.y, y + 10)              # 물살에 떠내려갔다
         self.assertLess(low, 100)
 
+    def test_frozen_river_ice_hole_fishing_and_fish_run_out(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 1
+        # 여름: 낚싯대로 강가에서 바로 낚는다
+        w.command(p, {"t": "fish"})
+        self.assertIsNone(p.action)          # 낚싯대가 없다
+        p.inv["낚싯대"] = 1
+        w.command(p, {"t": "fish"})
+        self.assertEqual(p.action["kind"], "fish")
+        w.rng.random = lambda: 0.0           # 반드시 문다
+        W.B["fish.rod_break"], rb = 0.0, W.B["fish.rod_break"]
+        try:
+            w._finish_fish(p, p.action)
+            self.assertEqual(p.inv.get("물고기"), 1)
+            self.assertEqual(p.fish_caught, 1)
+            # 한 토막에서 다 낚으면 입질이 끊긴다
+            for _ in range(int(W.B["fish.stock"]) + 2):
+                w._finish_fish(p, {})
+            self.assertEqual(w.fish_left(p.y), 0)
+            n = p.inv["물고기"]
+            w._finish_fish(p, {})
+            self.assertEqual(p.inv["물고기"], n)
+            w._fish_acc = W.B["fish.regrow"] * 2   # 시간이 지나면 다시 는다
+            w._step_fishing(0)
+            self.assertGreaterEqual(w.fish_left(p.y), 2)
+            # 겨울: 강이 얼어 구멍을 뚫어야 하고, 얼음 위는 젖지 않는다
+            w.t += W.CYCLE * 12
+            self.assertEqual(w.season, "겨울")
+            p.action = None
+            w.command(p, {"t": "fish"})
+            self.assertIsNone(p.action)
+            p.inv["돌도끼"] = 1
+            w.command(p, {"t": "ice"})
+            self.assertEqual(p.action["kind"], "ice")
+            w._finish_ice(p, p.action)
+            holes = w.holes()
+            self.assertEqual(len(holes), 1)
+            self.assertLess(abs(holes[0].x - W.river_x(holes[0].y)), W.river_w(holes[0].y) / 2)
+            p.action = None
+            w.command(p, {"t": "fish"})
+            self.assertEqual(p.action["kind"], "fish")
+            w._fish_acc = W.B["fish.hole_life"] + 5   # 구멍은 다시 언다
+            w._step_fishing(0)
+            self.assertEqual(w.holes(), [])
+            p.x, p.y = W.river_x(p.y), p.y            # 얼음 위: 물에 젖어 식지 않는다
+            p.warmth = 80
+            w._step_people(1.0)
+            self.assertGreater(p.warmth, 79)
+        finally:
+            W.B["fish.rod_break"] = rb
+            del w.rng.random   # 같이 쓰는 rng에 붙인 가짜를 뗀다
+
+    def test_animals_drop_bones_boots_warm_and_sharing_food_counts(self):
+        w = fresh_world()
+        p = arrive(w)
+        a = next(a for a in w.animals.values() if a.kind == "deer")
+        w._hit_animal(p, a, 99)
+        g = max(w.graves.values(), key=lambda g: g.id)
+        self.assertEqual(g.inv.get("뼈"), 2)
+        w.t += W.CYCLE * 12
+        cold = w.weather_cold(p)
+        p.inv["털신"] = 1
+        self.assertLess(w.weather_cold(p), cold)
+        o = arrive(w, "이웃")
+        o.x, o.y = p.x + 1, p.y
+        p.inv["육포"] = 1
+        w.command(p, {"t": "give", "id": o.id, "item": "육포"})
+        self.assertEqual(p.food_gifts, 1)
+        self.assertEqual(o.inv.get("육포"), 1)
+
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()
         p = arrive(w)

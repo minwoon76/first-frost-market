@@ -110,8 +110,8 @@ function draw(now, dt) {
     const ch = getChunk(cx, cy);
     ctx.drawImage(ch, Math.floor(toX(cx * CHUNK)), Math.floor(toY(cy * CHUNK)), Math.ceil(CHUNK * sc) + 1, Math.ceil(CHUNK * sc) + 1);
   }
-  drawRiverRipples(top, vh, toX, toY, sc, now);
-  if (S.wx.season === "겨울") { ctx.fillStyle = "rgba(248,251,255,0.58)"; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }   // 겨울: 땅에 눈이 덮인다 (물건·사람은 그 위에 그린다)
+  if (S.wx.season !== "겨울") drawRiverRipples(top, vh, toX, toY, sc, now);
+  if (S.wx.season === "겨울") { ctx.fillStyle = "rgba(248,251,255,0.58)"; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); drawRiverIce(top, vh, toX, toY, sc); }   // 겨울: 땅에 눈이 덮이고 강이 언다 (물건·사람은 그 위에 그린다)
   if (S.wx.flood > 0.2) drawFlood(top, vh, toX, toY, sc, now);
   // 마을 경계 (땅에 그린 점선)
   for (const v of S.villages) {

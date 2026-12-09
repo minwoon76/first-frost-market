@@ -12,7 +12,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
   const errs = [];
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
   p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text()); });
-  await p.goto('http://127.0.0.1:8770/?mute=1');
+  await p.goto(`http://127.0.0.1:${process.env.PORT || 8770}/?mute=1`);
   await p.evaluate(({ ch, ids }) => {
     localStorage.setItem('seonsa.token', 'TESTTOK'); localStorage.setItem('seonsa.name', '시험'); localStorage.setItem('seonsa.job', '요리사');
     localStorage.setItem('seonsa.howto', '1'); localStorage.setItem('seonsa.helpSeen', '1');
@@ -22,9 +22,9 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
   if (process.env.NEW === '1') {   // 새 사람: 시작 → 이야기 넘기기 → 직업 고르고 열차 타기
     await p.evaluate(() => localStorage.removeItem('seonsa.token')); await p.reload(); await p.waitForTimeout(600);
     await p.click('#btnStart'); await p.waitForTimeout(500);
-    for (let i = 0; i < 4; i++) { await p.click('#intro').catch(() => {}); await p.waitForTimeout(300); }
+    for (let i = 0; i < 4; i++) { await p.click('#intro', { timeout: 1500 }).catch(() => {}); await p.waitForTimeout(300); }
     await p.waitForSelector('#setup.show', { timeout: 10000 });
-    if (process.env.JOB) await p.click(`#jobs [data-job="${process.env.JOB}"]`).catch(() => {});
+    if (process.env.JOB) await p.click(`#jobs [data-job="${process.env.JOB}"]`, { timeout: 3000 }).catch(() => {});
     await p.click('#btnBoard');
   } else await p.click('#btnContinue');
   await p.waitForFunction(() => window.__seonsa && window.__seonsa.playing && window.__seonsa.me, null, { timeout: 30000 });
@@ -57,8 +57,8 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     if (process.env.INVLOG && Date.now() - (globalThis.lastBeat || 0) > 15000) { globalThis.lastBeat = Date.now(); log.push(`[${T()}]   ♥ ${st.clock} ${st.safe || '-'} 체온${st.warm} 체력${st.hp} 배${st.hunger} ${st.pos} ${st.act || ''}`); }
     if (st.how !== lastHow) { log.push(`[${T()}]   ${st.how}` + (process.env.INVLOG ? ` · ${st.safe || '-'} 체온${st.warm} 체력${st.hp} ${st.pos} → ${st.target ? st.target.kind + '@' + Math.round(st.target.x) + ',' + Math.round(st.target.y) + (st.target.want ? '/' + st.target.want : '') : '-'} [${st.mine}] ` + JSON.stringify(st.inv) : '')); lastHow = st.how; }
     if ((!st.step && st.allDone) || (STOP && st.step === STOP)) break;
+    if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n') + `\n(지금 ${st.clock} 단계 ${st.step || '-'} ${st.pos})`);
     if (!st.step) { await p.waitForTimeout(500); continue; }
-    if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n'));
     if (st.act) { await p.waitForTimeout(500); continue; }
     if (st.craft) {
       await p.evaluate(() => setPanel('craft')); await p.waitForTimeout(250);

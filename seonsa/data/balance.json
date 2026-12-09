@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "plague", "name": "돌림병", "items": [
+      {"key": "plague.chance", "label": "하루에 돌림병이 들어올 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "여름은 빼고. 주민 하나가 앓는다"},
+      {"key": "plague.time", "label": "돌림병 앓는 시간", "unit": "초", "default": 900, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "plague.range", "label": "옮는 거리", "unit": "m", "default": 3, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "plague.spread", "label": "곁에 있으면 옮을 확률", "unit": "/분", "default": 0.5, "min": 0, "max": 30, "step": 0.05, "live": true, "desc": ""},
+      {"key": "plague.smudge", "label": "쑥 다발 하나가 연기를 내는 시간", "unit": "초", "default": 400, "min": 10, "max": 3600, "step": 10, "live": true, "desc": "그 불빛 안에선 옮지 않는다"},
+      {"key": "plague.smudge_heal", "label": "쑥 연기 곁에서 낫는 빠르기", "unit": "배", "default": 2, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "wed", "name": "혼례", "items": [
       {"key": "wed.trust", "label": "주민이 청혼을 받아 주는 고마움", "unit": "번", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": "먹을 것을 건네거나 도우면 쌓인다"},
       {"key": "wed.guest_range", "label": "하객으로 치는 거리", "unit": "m", "default": 15, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},

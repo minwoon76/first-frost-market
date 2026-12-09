@@ -618,7 +618,7 @@ function contextActions() {
       if (inv["된장"] && GUIDE.cur === "jangshare") A(`${nm}에게 된장 나눠 주기`, () => send({ t: "give", id: pp[0], item: "된장" }), null, at, "join");
       if (inv["떡"] && GUIDE.cur === "tteokshare") A(`${nm}에게 떡 나눠 주기`, () => send({ t: "give", id: pp[0], item: "떡" }), null, at, "join");
       if (pp[4] & 256) A(`${nm}에게 독버섯이라고 알려 주기 · 빨간 버섯을 들었다`, () => send({ t: "mush_warn", id: pp[0] }), null, at, "revive");
-      if ((pp[4] & 128) && inv["약탕"]) A(`${nm}에게 약탕 건네기 · 아파 보인다`, () => send({ t: "give", id: pp[0], item: "약탕" }), null, at, "revive");
+      if ((pp[4] & 128) && inv["약탕"]) A(`${nm}에게 약탕 건네기 · ${pp[4] & 512 ? "돌림병을 앓는다" : "아파 보인다"}`, () => send({ t: "give", id: pp[0], item: "약탕" }), null, at, "revive");
       if (inv["삼베옷"] && (GUIDE.cur === "clothgift" || inv["삼베옷"] >= 2)) A(`${nm}에게 삼베옷 지어 주기`, () => send({ t: "give", id: pp[0], item: "삼베옷" }), null, at, "join");
       const gift = S.askHelp === pp[0] && GIFTS.find((it) => inv[it]);
       if (gift) A(`${nm}에게 ${gift} 건네며 거들기`, () => { send({ t: "give", id: pp[0], item: gift }); S.askHelp = null; if (S.ask && GUIDE.learn) delete S.ask[pp[0] + ":" + GUIDE.learn]; }, null, at, "join");
@@ -644,6 +644,7 @@ function contextActions() {
     if (lit && inv["등잔"] && !inv["횃불"]) A("등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["밀초"] && !inv["횃불"]) A("밀초에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["횃불"]) A("횃불에 불 옮기기", () => send({ t: "torch", id: fid }), null, at, "fuel");
+    if (lit && inv["쑥 다발"]) A((S.sm || []).includes(fid) ? "쑥 다발 더 얹기 (연기를 늘린다)" : "불에 쑥 다발 얹어 연기 피우기", () => send({ t: "smudge", id: fid }), null, at, "fuel");
     // 불이 약하면 넣기가 먼저, 넉넉하면 장작더미에 쌓기가 먼저
     const weak = lit && fuel < 150;
     for (const it of ["장작", "나뭇가지", "숯"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it }), null, at, weak ? "light" : "fuel");

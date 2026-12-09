@@ -330,6 +330,10 @@ function drawFire(f, x, y, sc, now) {
   const [id, fx, fy, fuel, lit, pile] = f;
   if (!onScreen(x, y)) return;
   const u = sc, lw = lineW(sc), g = ctx;
+  if (lit && (S.sm || []).includes(id)) for (let k = 0; k < 5; k++) {   // 쑥 연기: 푸르스름한 연기가 느릿느릿 감겨 오른다
+    const t = ((now / 3200 + k / 5 + id * 0.13) % 1), sx = x + Math.sin(now / 900 + k * 1.7) * u * (0.4 + t), sy = y - u * (1.4 + t * 4);
+    g.fillStyle = `rgba(170,200,170,${0.45 * (1 - t)})`; g.beginPath(); g.ellipse(sx, sy, u * (0.5 + t * 1.3), u * (0.35 + t * 0.9), 0, 0, TAU); g.fill();
+  }
   const stones = 9;
   const stone = (i) => { const a = i / stones * TAU; blob(g, x + Math.cos(a) * u * 0.85, y + Math.sin(a) * u * 0.4 - u * 0.12, u * 0.24, u * 0.17, i % 2 ? "#9b958b" : "#b3ada3", lw * 0.8); };
   g.fillStyle = lit ? "rgba(60,30,10,0.55)" : "rgba(50,40,30,0.4)"; g.beginPath(); g.ellipse(x, y - u * 0.1, u * 0.75, u * 0.34, 0, 0, TAU); g.fill();

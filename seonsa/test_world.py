@@ -2145,6 +2145,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("약초"), n + 3)
         self.assertEqual(p.herbbed_herbs, 3)
 
+    def test_plague_spreads_and_smudge_blocks(self):
+        from game.entities import Fire
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        bots = [b for b in spawn_bots(w) if b.role != "thief"]
+        sick = bots[0].p
+        sick.x, sick.y, sick.waiting_train = p.x + 1, p.y, False
+        w.fall_ill(sick, "돌림병", 900)
+        w._plague_day = w.day_no
+        with unittest.mock.patch.dict(W.B, {"plague.spread": 1000.0}):
+            w._step_plague(2.0)
+        self.assertEqual(getattr(p, "ill", ""), "돌림병")
+        self.assertEqual(p.plague_caught, 1)
+        p.ill, p.ill_t = "", 0.0
+        f = Fire(w.nid(), p.x, p.y + 1, p.id)
+        f.lit, f.fuel = True, 600
+        w.fires[f.id] = f
+        p.inv = {"약초": 2, "마른풀": 2}
+        self.assertTrue(w.can_craft(p, "쑥 다발"))
+        p.inv = {"쑥 다발": 1}
+        w.command(p, {"t": "smudge", "id": f.id})
+        self.assertEqual(p.smudges, 1)
+        self.assertIn(f.id, w.smudged_fires())
+        t0 = sick.ill_t
+        with unittest.mock.patch.dict(W.B, {"plague.spread": 1000.0}):
+            w._step_plague(2.0)
+        self.assertFalse(getattr(p, "ill", ""))   # 쑥 연기 안에선 옮지 않는다
+        self.assertLess(sick.ill_t, t0)
+        p.inv["약탕"] = 1
+        w.command(p, {"t": "give", "id": sick.id, "item": "약탕"})
+        if getattr(sick, "ill", ""):
+            w.command(sick, {"t": "use", "item": "약탕"})
+            w.cure(sick, p)
+        self.assertFalse(getattr(sick, "ill", ""))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -8,6 +8,7 @@
   KNOWS='돌괭이,토기'   아는 발명
   FIELD='[{"씨앗":4,"자람":80}]'  집 곁에 둘 밭들의 짐 (빈 밭은 {})
   STORE='{"열매":10}'   창고 짐
+  PLAGUE=1     주민 하나가 돌림병 (집 곁)
   NOSTRUCT=1   집·창고·밭·불 없이
   DOG=1        길든 개 한 마리를 곁에
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
@@ -71,6 +72,16 @@ if os.environ.get("DOG"):   # DOG=1: 길든 개 한 마리를 곁에
     d.owner, d.trust, d.fed_at, d.name = p.id, 100.0, w.t, "누렁이"
     w.dogs[d.id] = d
 w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + 3000   # WEATHER=rain: 비 오는 날 시험
+if os.environ.get("PLAGUE"):   # PLAGUE=1: 주민 하나가 돌림병 (집 곁으로 데려온다)
+    from bots import spawn_bots
+    if not any(o.bot for o in w.people.values()):
+        spawn_bots(w)
+    for o in [o for o in w.people.values() if o.bot and o.bot.role != "thief"][:int(os.environ.get("PLAGUE"))]:
+        o.ill = ""
+        w.fall_ill(o, "돌림병", 900)
+        o.x, o.y = hx + 5, hy + 4
+        o.waiting_train = False
+    w._plague_day = w.day_no
 if os.environ.get("WILDFIRE"):   # WILDFIRE=1: 집 곁 숲에 산불 (가문 날)
     w.last_rain = w.t - 99999
     tr = sorted((r for r in w.res.values() if r.kind == "tree" and r.amt > 0 and 10 < W.dist(r.x, r.y, hx, hy) < 40), key=lambda r: W.dist(r.x, r.y, hx, hy))

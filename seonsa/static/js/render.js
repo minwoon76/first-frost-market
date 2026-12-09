@@ -164,7 +164,10 @@ function draw(now, dt) {
     const pp = isMe ? [...p] : p;
     if (isMe) { pp[1] = meX; pp[2] = meY; if (S.input.x || S.input.y) pp[3] = S.myFacing; }
     const mv = isMe ? !!(S.input.x || S.input.y) : isMoving("p" + p[0], p[1], p[2], now);
-    add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv));
+    add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => {
+      drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv);
+      if (pp[4] & 512) { const t = (now / 1400 + pp[0] * 0.37) % 1; if (t < 0.5) { const k = t / 0.5; ctx.fillStyle = `rgba(150,170,130,${0.55 * (1 - k)})`; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(toX(pp[1]) + sc * (0.35 + k * 0.6 + i * 0.12), toY(pp[2]) - sc * (1.55 + i * 0.1 - k * 0.1), sc * (0.08 + k * 0.12), 0, TAU); ctx.fill(); } } }   // 돌림병: 콜록 기침
+    });
   }
   for (const t of ti) { const mv = isMoving("t" + t[0], t[1], t[2], now); add(wreckSortKey(t[1], t[2]), () => {
     if (t[4] !== "trapped") return drawTiger(t, toX(t[1]), toY(t[2]), sc, now, mv);

@@ -28,6 +28,7 @@ class SicknessSystem:
         p.ills = getattr(p, "ills", 0) + 1
         if not p.bot:
             tip = "속이 뒤틀린다. 숲 그늘의 약초를 달여 마시면 낫는다." if kind == "배탈" else \
+                "기침이 멎지 않고 열이 끓는다. 곁 사람에게 옮는다. 쑥 연기 곁에서 쉬거나 약탕을 마시자." if kind == "돌림병" else \
                 "콧물이 흐르고 으슬으슬 떨린다. 불가에서 쉬거나 약초를 달여 마시자."
             p.out.append({"k": "warn", "m": f"{kind}에 걸렸다! {tip}"})
         return True
@@ -37,6 +38,8 @@ class SicknessSystem:
             return False
         kind = p.ill
         p.ill, p.ill_t = "", 0.0
+        if kind == "돌림병":
+            self.plague_cured(p, by)
         if by is not None and by is not p:
             by.ill_cures = getattr(by, "ill_cures", 0) + 1
             if p.bot:

@@ -2098,6 +2098,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_yut_game_with_neighbour(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"나뭇가지": 2, "돌날": 1})
+        self.assertTrue(w.can_craft(p, "윷"))
+        b = [x for x in spawn_bots(w) if x.role != "thief"][0].p
+        b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+        w.command(p, {"t": "yut_play", "id": b.id})
+        self.assertEqual(getattr(p, "yut_plays", 0), 0)   # 윷이 없다
+        p.inv["윷"] = 1
+        W.B["yut.flat"] = 0.0   # 늘 모가 나온다 → 먼저 던진 내가 이긴다
+        w.command(p, {"t": "yut_play", "id": b.id})
+        self.assertEqual(p.yut_plays, 1)
+        self.assertEqual(b.yut_plays, 1)
+        self.assertEqual(p.yut_wins, 1)
+        self.assertGreater(p.yut_mo, 0)
+        w.command(p, {"t": "yut_play", "id": b.id})
+        self.assertEqual(p.yut_plays, 1)   # 숨 돌릴 때까지 못 논다
+        W.B["yut.flat"] = 0.5
+        for _ in range(50):
+            side, score, shown, mo = w.yut_game()
+            self.assertGreaterEqual(score[side], W.B["yut.goal"])
+
     def test_sotdae_prayer_wards_tiger_and_draws_wanderers(self):
         w = fresh_world()
         p = arrive(w)

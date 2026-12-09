@@ -112,6 +112,7 @@ class SocialSystem:
         p.out.append({"k": "info", "m": f"{item}을(를) 건넸다."})
         self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {self.label_for(w, o)}에게 {item}을(를) 나눠 줬다.",
                      p.x, p.y, exclude=(o.id,))
+        self.cloth_gift(p, o, item)
         if o.bot:
             o.bot.on_gift(p, item)
 

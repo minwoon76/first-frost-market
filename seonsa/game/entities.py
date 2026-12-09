@@ -108,7 +108,7 @@ class Person:
 
     def inv_cap(self):
         """들 수 있는 물건 수. 수레가 있으면 더 든다."""
-        return B["person.inv_limit"] + (B["tools.cart_bonus"] if self.inv.get("수레") else 0)
+        return B["person.inv_limit"] + (B["tools.cart_bonus"] if self.inv.get("수레") else 0) + (B["cloth.sack"] if self.inv.get("삼베 자루") else 0)
 
     def add(self, item, n=1):
         if item not in self.WEIGHTLESS:

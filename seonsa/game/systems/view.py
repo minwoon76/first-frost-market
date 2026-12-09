@@ -7,7 +7,7 @@ from ..terrain import W, H, CELL, WRECK, WRECK_ANGLE, WRECK_LEN, WRECK_WID, DAY_
 
 
 CLIENT_BALANCE = ("time.season_days", "craft.build_supply_range", "craft.store_supply_range", "village.fence_radius",
-                  "guide.winter_food_days", "guide.winter_wood", "village.store_capacity")
+                  "guide.winter_food_days", "guide.winter_wood", "village.store_capacity", "spin.stalks", "loom.threads", "loom.time")
 
 
 class ViewSystem:
@@ -154,6 +154,7 @@ class ViewSystem:
                 "kilnFires": getattr(viewer, "kiln_fires", 0), "smelts": getattr(viewer, "smelts", 0),
                 "bellRings": getattr(viewer, "bell_rings", 0), "bellScares": getattr(viewer, "bell_scares", 0),
                 "spins": getattr(viewer, "spins", 0), "threads": getattr(viewer, "threads", 0), "netFish": getattr(viewer, "net_fish", 0),
+                "weaves": getattr(viewer, "weaves", 0), "cloths": getattr(viewer, "cloths", 0), "clothGifts": getattr(viewer, "cloth_gifts", 0),
                 "hauls": getattr(viewer, "hauls", 0), "stonesHauled": getattr(viewer, "stones_hauled", 0), "dolmens": getattr(viewer, "dolmens", 0), "rites": getattr(viewer, "rites", 0), "riceHarv": getattr(viewer, "rice_harvests", 0), "sluices": getattr(viewer, "sluices", 0),
                 "feastGuests": getattr(viewer, "feast_guests", 0),
                 "feasts": getattr(viewer, "feasts", 0),

@@ -117,6 +117,11 @@ const GUIDE_STEPS = [
   { ch: 17, id: "ricesow", icon: "볍씨", text: "논에 볍씨 뿌리기", how: "물이 찬 논에 볍씨를 뿌리자", done: (me) => (me.riceHarv || 0) > 0 || myStructs().some((st) => st[1] === "논" && (st[5] || {})["볍씨"]) },
   { ch: 17, id: "riceharv", icon: "쌀", text: "벼 거두기", how: "벼는 물에 잠겨 자란다. 폭우가 오면 물꼬를 막아야 벼가 안 쓸려 간다", done: (me) => (me.riceHarv || 0) > 0 },
   { ch: 17, id: "ricebap", icon: "쌀밥", text: "쌀밥 짓기", craft: "쌀밥", how: "쌀 3을 토기에 안쳐 불 곁에서 뜸을 들인다. 이 땅에서 가장 귀한 밥", done: (me) => !!me.inv["쌀밥"] },
+  { ch: 18, id: "loom", icon: "베틀", text: "베틀 짓기", craft: "베틀", how: "나뭇가지 6, 끈 3, 돌 2. 집 곁에 기둥 둘을 세우고 날실을 걸 가로대를 얹자", done: () => myStructs().some((st) => st[1] === "베틀") },
+  { ch: 18, id: "weave", icon: "삼베", text: "삼베 2필 짜기", how: "베틀에 실 2타래를 걸면 북이 오가며 삼베 한 필이 짜인다. 실은 물레로 잣자", done: (me) => (me.cloths || 0) >= 2 },
+  { ch: 18, id: "sack", icon: "삼베 자루", text: "삼베 자루 짓기", craft: "삼베 자루", how: "삼베 1, 끈 2, 뼈바늘. 등에 메면 짐을 훨씬 많이 든다", done: (me) => !!me.inv["삼베 자루"] },
+  { ch: 18, id: "shirt", icon: "삼베옷", text: "삼베옷 짓기", craft: "삼베옷", how: "삼베 2, 뼈바늘. 비에 젖어도 덜 춥다", done: (me) => !!me.inv["삼베옷"] || (me.clothGifts || 0) > 0 },
+  { ch: 18, id: "clothgift", icon: "삼베옷", text: "이웃에게 삼베옷 지어 주기", how: "한 벌 더 지어 이웃에게 건네자. 마을 없는 이웃은 고마워하며 내 마을로 온다", done: (me) => (me.clothGifts || 0) > 0 },
   { ch: 12, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
 ];
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
@@ -228,7 +233,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -655,6 +660,31 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 18) {   // 베틀과 삼베
+    const lm = myStructs().find((st) => st[1] === "베틀"), tn = (S.balance || {})["loom.threads"] ?? 2;
+    const cloth = (want) => {   // 삼베가 want 필이 될 때까지: 끊어 내기 → 짜는 중 기다리기 → 실 걸기 → 실 잣기
+      if (!lm) { GUIDE.done.delete("loom"); guideSave(); return; }
+      const fi = lm[5] || {};
+      craftName = null;
+      if (fi["삼베"]) { GUIDE.target = { x: lm[2], y: lm[3], kind: "struct", want: "삼베", strict: true }; farmHow = "베틀에 삼베가 다 짜였다. 끊어 내자"; }
+      else if ((fi["짜는"] || 0) > 0) { GUIDE.target = dist(lm[2], lm[3], S.pos.x, S.pos.y) > 6 ? { x: lm[2], y: lm[3], kind: "struct", strict: true } : null; farmHow = `베를 짜는 중 (${Math.ceil(fi["짜는"])}초). 곁에서 기다리자`; }
+      else if ((me.inv["실"] || 0) >= tn) { GUIDE.target = { x: lm[2], y: lm[3], kind: "struct", want: "실 걸기", strict: true }; farmHow = `베틀에 실 ${tn}타래를 걸자 (삼베 ${me.inv["삼베"] || 0}/${want})`; }
+      else { const p = threadPlan(me, tn); GUIDE.target = p.target; if (p.craft) craftName = p.craft; farmHow = `삼베를 짤 실 · ${p.how}`; }
+    };
+    if (cur.id === "loom" && canCraft("베틀")) { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 10) { GUIDE.target = { x: h[2] - 5, y: h[3] - 4, kind: "spot", strict: true }; craftName = null; farmHow = "베틀은 집 곁에 세우자"; } }
+    else if (cur.id === "weave") cloth(2);
+    else if (cur.id === "sack" && !me.inv["삼베"]) cloth(1);
+    else if (cur.id === "shirt" && (me.inv["삼베"] || 0) < 2) cloth(2);
+    else if (cur.id === "clothgift") {
+      if ((me.inv["삼베옷"] || 0) < 2) {   // 내 옷은 두고, 한 벌 더 지어 건넨다
+        if ((me.inv["삼베"] || 0) >= 2) { craftName = "삼베옷"; farmHow = "이웃에게 줄 삼베옷을 한 벌 짓자"; } else cloth(2);
+      } else {
+        let who = null, bd = 300; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; who = q; } }
+        if (who) { GUIDE.target = { x: who[1], y: who[2], kind: "person", pid: who[0], want: "삼베옷 지어" }; farmHow = josa(`${who[5]}에게 삼베옷을 건네자`); }
+        else { const f = nearFire(400, true); GUIDE.target = f ? { x: f[1], y: f[2], kind: "fire" } : null; farmHow = "곁에 사람이 없다. 불가에서 이웃을 기다리자"; }
+      }
     }
   }
   if (S.pos && (cur.ch || 1) === 15) {   // 삼실과 그물

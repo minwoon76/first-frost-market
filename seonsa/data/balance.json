@@ -296,6 +296,14 @@
       {"key": "net.cap", "label": "그물 한 채에 걸리는 최대 물고기", "unit": "마리", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "net.wear", "label": "물고기 한 마리 건질 때 닳는 질김", "unit": "", "default": 4.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": "질김 100에서 시작해 0이면 찢어진다."}
     ]},
+    {"id": "loom", "name": "베틀과 삼베", "items": [
+      {"key": "loom.threads", "label": "베틀에 한 번 거는 실", "unit": "타래", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "loom.time", "label": "삼베 한 필 짜는 시간", "unit": "초", "default": 120.0, "min": 5, "max": 3600, "step": 5, "live": true, "desc": ""},
+      {"key": "loom.yield", "label": "한 번에 나오는 삼베", "unit": "필", "default": 1, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "cloth.sack", "label": "삼베 자루로 더 드는 짐", "unit": "개", "default": 6, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "cloth.wet", "label": "삼베옷: 비 젖음 추위가 남는 몫", "unit": "배", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0이면 비에 젖어도 전혀 안 춥다."},
+      {"key": "cloth.gift_join", "label": "삼베옷을 받은 마을 없는 주민이 내 마을에 들어올 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
       {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

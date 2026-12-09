@@ -241,8 +241,16 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
     for (let i = 0; i < 4; i++) { const yy = bodyTop + u * (0.2 + i * 0.17); g.moveTo(-u * 0.3, yy); g.quadraticCurveTo(-u * 0.18, yy + u * 0.05, -u * 0.08, yy - u * 0.02); g.moveTo(u * 0.3, yy + u * 0.03); g.quadraticCurveTo(u * 0.18, yy + u * 0.08, u * 0.08, yy); }
     g.stroke();
   }
+  // 삼베 자루: 등에 멘 큼직한 자루 (보따리 대신)
+  if (has("삼베 자루")) {
+    const r = u * (0.24 + load * 0.04), by = bodyTop + u * 0.3, bx = d === "side" ? -u * 0.32 - r * 0.5 : 0;
+    if (back || d === "side") {
+      inked(g, "#d2bf8c", lw, (c) => { c.moveTo(bx - r * 0.5, by - r * 1.1); c.quadraticCurveTo(bx - r * 1.2, by, bx - r * 0.9, by + r * 0.9); c.quadraticCurveTo(bx, by + r * 1.2, bx + r * 0.9, by + r * 0.9); c.quadraticCurveTo(bx + r * 1.2, by, bx + r * 0.5, by - r * 1.1); c.closePath(); });
+      g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(bx - r * 0.55, by - r * 1.05); g.quadraticCurveTo(bx, by - r * 0.8, bx + r * 0.55, by - r * 1.05); g.stroke();
+    } else { g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(-u * 0.2, bodyTop + u * 0.02); g.lineTo(-u * 0.24, bodyBot - u * 0.1); g.moveTo(u * 0.2, bodyTop + u * 0.02); g.lineTo(u * 0.24, bodyBot - u * 0.1); g.stroke(); }
+  }
   // 짐 보따리: 많이 들수록 커진다
-  if (load > 0) {
+  if (load > 0 && !has("삼베 자루")) {
     const r = u * (0.13 + load * 0.06), by = bodyTop + u * 0.28 - load * u * 0.05;
     const bx = d === "side" ? -u * 0.3 - r * 0.6 : back ? 0 : u * 0.05;
     if (back || d === "side" || load >= 2) {
@@ -261,6 +269,11 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
     });
     g.strokeStyle = "rgba(250,230,190,0.7)"; g.lineWidth = lw * 0.5; g.setLineDash([u * 0.05, u * 0.05]); g.beginPath(); g.moveTo(-u * (w - 0.08), bodyTop + u * 0.2); g.lineTo(-u * (w - 0.06), bodyBot - u * 0.05); g.moveTo(u * (w - 0.08), bodyTop + u * 0.2); g.lineTo(u * (w - 0.06), bodyBot - u * 0.05); g.stroke(); g.setLineDash([]);
     g.strokeStyle = "#7a5228"; g.lineWidth = lw * 0.7; g.beginPath(); for (let i = -3; i <= 3; i++) { g.moveTo(i * u * 0.09, bodyBot + u * 0.02); g.lineTo(i * u * 0.09 + u * 0.01, bodyBot + u * 0.13); } g.stroke();
+  }
+  if (has("삼베옷") && !has("가죽옷")) { // 삼베 저고리: 옅은 베 빛, 앞섶과 고름
+    inked(g, "#dccb9c", lw, (c) => { c.moveTo(-u * w, bodyBot + u * 0.02); c.lineTo(-u * (w - 0.02), bodyTop + u * 0.1); c.quadraticCurveTo(0, bodyTop - u * 0.04, u * (w - 0.02), bodyTop + u * 0.1); c.lineTo(u * w, bodyBot + u * 0.02); c.closePath(); });
+    g.strokeStyle = "rgba(120,100,60,0.35)"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); for (let i = 1; i < 5; i++) { const yy = bodyTop + (bodyBot - bodyTop) * i / 5; g.moveTo(-u * (w - 0.04), yy); g.lineTo(u * (w - 0.04), yy); } g.stroke();
+    if (d === "front") { g.strokeStyle = "#8a6a3a"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(-u * 0.12, bodyTop + u * 0.06); g.lineTo(u * 0.08, bodyTop + u * 0.42); g.stroke(); g.beginPath(); g.moveTo(u * 0.08, bodyTop + u * 0.4); g.quadraticCurveTo(u * 0.2, bodyTop + u * 0.5, u * 0.16, bodyTop + u * 0.62); g.stroke(); }
   }
   if (has("넥타이") && look.acc !== "tie" && d === "front") inked(g, "#c8443a", lw * 0.6, (c) => { c.moveTo(0, bodyTop + u * 0.1); c.lineTo(u * 0.06, bodyTop + u * 0.4); c.lineTo(0, bodyTop + u * 0.5); c.lineTo(-u * 0.06, bodyTop + u * 0.4); c.closePath(); });
   // 허리띠에 찬 것

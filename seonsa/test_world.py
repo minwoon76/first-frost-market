@@ -1213,6 +1213,49 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "bell_ring", "id": bell.id})   # 쉬는 동안엔 안 울린다
         self.assertEqual(p.bell_rings, 1)
 
+    def test_loom_weaves_cloth_sack_holds_more_and_shirt_gift_wins_neighbor(self):
+        w = fresh_world()
+        p = arrive(w)
+        lm = W.Struct(w.nid(), "베틀", p.x + 1, p.y, p.id)
+        w.structs[lm.id] = lm
+        p.inv["실"] = W.B["loom.threads"] - 1
+        w.command(p, {"t": "loom_put", "id": lm.id})
+        self.assertNotIn("짜는", lm.inv)
+        p.inv["실"] = W.B["loom.threads"]
+        w.command(p, {"t": "loom_put", "id": lm.id})
+        self.assertGreater(lm.inv.get("짜는", 0), 0)
+        w._loom_acc = W.B["loom.time"] + 1
+        w._step_loom(0)
+        w.command(p, {"t": "loom_take", "id": lm.id})
+        self.assertEqual(p.inv.get("삼베"), W.B["loom.yield"])
+        self.assertEqual(p.cloths, W.B["loom.yield"])
+        # 자루: 짐을 더 든다
+        cap = p.inv_cap()
+        p.inv["삼베 자루"] = 1
+        self.assertEqual(p.inv_cap(), cap + W.B["cloth.sack"])
+        # 삼베옷: 비에 덜 춥다
+        w.weather = "rain"
+        p.x, p.y = W.WRECK[0] + 60, W.WRECK[1] + 60
+        k0 = w.weather_cold(p)
+        p.inv["삼베옷"] = 1
+        self.assertLess(w.weather_cold(p), k0)
+        # 옷 선물: 마을 없는 이웃이 내 마을로
+        v = {"id": 91, "name": "베마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
+        w.villages[91] = v
+        p.village = 91
+        nb = spawn_bots(w)[0].p
+        nb.village = None
+        nb.x, nb.y = p.x + 1, p.y
+        nb.waiting_train, nb.alive = False, True
+        W.B["cloth.gift_join"], gj = 1.0, W.B["cloth.gift_join"]
+        try:
+            w.command(p, {"t": "give", "id": nb.id, "item": "삼베옷"})
+        finally:
+            W.B["cloth.gift_join"] = gj
+        self.assertTrue(nb.has("삼베옷"))
+        self.assertEqual(p.cloth_gifts, 1)
+        self.assertEqual(nb.village, 91)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

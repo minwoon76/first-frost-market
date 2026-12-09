@@ -554,6 +554,34 @@ function drawSpin(st, x, y, u, lw, g, now) {
   if (sp > 0) { inked(g, "#e9dcb0", lw * 0.6, (c) => c.ellipse(x + u * 0.92, y - u * 0.62, u * (0.1 + sp * 0.12), u * (0.14 + sp * 0.12), 0, 0, TAU)); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `물레 · ${Math.ceil(fi["잣는"])}초` : fi["실"] ? "물레 · 실!" : "물레", x, y - u * 2.7, u, "#f3ead8");
 }
+// 베틀: 기둥 둘과 가로대, 팽팽한 날실. 짜는 동안 북이 오가고 아래에서부터 삼베가 차오른다 (inv: 짜는 = 남은 초, 삼베 = 꺼낼 필)
+function drawLoom(st, x, y, u, lw, g, now) {
+  const fi = st[5] || {}, on = (fi["짜는"] || 0) > 0, T = (S.balance || {})["loom.time"] ?? 120;
+  const s = cachedSprite("loombase", 3.4, 3.6, 1.7, 3.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.5, uu * 0.32);
+    inked(c, "#8a6237", l, (p) => rrect(p, -uu * 1.4, -uu * 0.3, uu * 2.8, uu * 0.28, uu * 0.08));   // 앉는 받침
+    for (const px of [-1.15, 1.0]) inked(c, "#8a6237", l, (p) => rrect(p, px * uu, -uu * 3.0, uu * 0.17, uu * 2.8, uu * 0.05));   // 기둥
+    inked(c, "#9a7044", l, (p) => rrect(p, -uu * 1.3, -uu * 3.1, uu * 2.6, uu * 0.2, uu * 0.06));   // 위 가로대
+    inked(c, "#9a7044", l, (p) => rrect(p, -uu * 1.2, -uu * 0.75, uu * 2.4, uu * 0.17, uu * 0.05));   // 천 감는 대
+    c.strokeStyle = "rgba(235,222,180,0.95)"; c.lineWidth = Math.max(1, uu * 0.035); c.beginPath();
+    for (let i = 0; i < 11; i++) { const xx = -uu * 0.9 + i * uu * 0.18; c.moveTo(xx, -uu * 2.9); c.lineTo(xx, -uu * 0.75); } c.stroke();   // 날실
+    for (const [xx, yy] of [[-0.95, -2.95], [0.95, -2.95]]) { c.fillStyle = "#6f6b64"; c.beginPath(); c.arc(xx * uu, yy * uu + uu * 0.35, uu * 0.12, 0, TAU); c.fill(); }   // 돌 추
+  });
+  blit(s, x, y);
+  const prog = on ? 1 - Math.min(1, fi["짜는"] / T) : fi["삼베"] ? 1 : 0;
+  if (prog > 0) {   // 짜인 삼베
+    const h = u * 2.0 * prog, top = y - u * 0.75 - h;
+    inked(g, "#dccb9c", lw * 0.7, (c) => rrect(c, x - u * 0.95, top, u * 1.9, h, u * 0.04));
+    g.strokeStyle = "rgba(120,100,60,0.35)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath();
+    for (let yy = top + u * 0.12; yy < y - u * 0.8; yy += u * 0.12) { g.moveTo(x - u * 0.9, yy); g.lineTo(x + u * 0.9, yy); } g.stroke();
+  }
+  if (on) {   // 북이 오간다
+    const sx = x + Math.sin(now / 260) * u * 0.85, sy = y - u * 0.85 - u * 2.0 * prog;
+    inked(g, "#b08a55", lw * 0.6, (c) => c.ellipse(sx, sy, u * 0.28, u * 0.08, 0, 0, TAU));
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `베틀 · ${Math.ceil(fi["짜는"])}초` : fi["삼베"] ? "베틀 · 삼베!" : "베틀", x, y - u * 3.6, u, "#f3ead8");
+}
 // 그물: 강가 말뚝 두 개 사이 늘어진 그물코. 걸린 물고기가 은빛으로 퍼덕인다 (inv: 물고기, 질김)
 function drawNet(st, x, y, u, lw, g, now) {
   const fi = st[5] || {}, n = fi["물고기"] || 0, worn = (fi["질김"] ?? 100) < 30;
@@ -801,6 +829,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawDolmen(st, x, y, u, lw, g, now);
   } else if (kind === "물레") {
     drawSpin(st, x, y, u, lw, g, now);
+  } else if (kind === "베틀") {
+    drawLoom(st, x, y, u, lw, g, now);
   } else if (kind === "그물") {
     drawNet(st, x, y, u, lw, g, now);
   } else if (kind === "함정") {

@@ -312,6 +312,10 @@ function buildSupply(name, plan) {
   for (const st of S.structs) if (st[1] === "창고" && st[4] === S.me.id && dist(st[2], st[3], cx, cy) <= rs) add(st[5]);
   return out;
 }
+function leveeShields(x, y) {   // 서버 levee_shields 와 같은 규칙
+  const sh = (S.balance || {})["levee.shield"] ?? 14;
+  return S.structs.find((st) => st[1] === "둑" && Math.abs(y - st[3]) <= sh && (x > riverX(y)) === (st[2] > riverX(st[3])) && Math.abs(x - riverX(y)) >= Math.abs(st[2] - riverX(st[3])) - 1);
+}
 function homeStruct() { return S.me && S.structs.find((st) => st[4] === S.me.id && recipes[st[1]] && recipes[st[1]].home); }
 function canCraft(name) {
   const me = S.me; const r = recipes[name]; if (!me || !r) return false;
@@ -355,6 +359,12 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
   if (r.place === "trap" && S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12) + 6) return "열차 칸 곁은 호랑이가 돌아 다니지 않는다. 숲 쪽 길목에 파자";
   if (r.place === "flag") { const gap = (S.balance || {})["village.min_gap"] ?? 120, v = (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gap); if (v) return `가까이에 이미 '${v[1]}'이(가) 있다. 그 마을에 들어가거나 더 멀리 가자`; }
   if (r.place === "paddy" && Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["farm.paddy_reach"] ?? 7)) return "논은 강물을 끌어 댈 수 있는 강가에 일구자";
+  if (r.place === "levee") {
+    const B_ = S.balance || {}, edge = Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2, side = S.pos.x > riverX(S.pos.y);
+    if (edge > (B_["levee.bank"] ?? 6)) return "둑은 강가에 쌓는다. 물가로 가자";
+    if (edge < 0.5) return "물속에는 쌓을 수 없다";
+    if (S.structs.some((st) => st[1] === "둑" && Math.abs(st[3] - S.pos.y) < (B_["levee.gap"] ?? 16) && (st[2] > riverX(st[3])) === side)) return "가까이에 이미 둑이 있다";
+  }
   if (r.place === "net") {
     if (S.wx && S.wx.season === "겨울") return "강이 꽁꽁 얼었다. 그물은 봄에 치자";
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["net.bank"] ?? 3.5)) return "그물은 강가에 쳐야 한다. 물가로 가자";
@@ -684,6 +694,14 @@ function contextActions() {
     else A(`물꼬 트기 (강물 대기 · 물기 ${Math.round(wet)})`, () => send({ t: "sluice", id: sid }), !storm && (!crop || wet < 60) ? "E" : null, at, "gather");
     if (!crop) { if (inv["볍씨"]) A(`논에 볍씨 뿌리기 (볍씨 ${Math.min(inv["볍씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "볍씨" }), open || wet >= 60 ? "E" : null, at, "gather"); else A("빈 논: 강 하류 습지의 들벼에서 볍씨를 훑어 오자", null, null, at, "none"); }
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
+    break;
+  }
+  // 둑: 깎였으면 돌로 메우기
+  for (const st of S.structs) {
+    if (st[1] !== "둑" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const hp = (st[5] || {})["튼튼"] ?? 100, at = { x: st[2], y: st[3], kind: "struct" };
+    if (hp < 100 && (inv["돌"] || 0) >= 2) A(`둑 메우기 (돌 2, 튼튼함 ${Math.round(hp)})`, () => send({ t: "levee_fix", id: st[0] }), "E", at, "village");
+    else A(`둑 · 튼튼함 ${Math.round(hp)}`, null, null, at, "none");
     break;
   }
   // 곡식 독: 곡식 넣기 (쥐가 못 든다)

@@ -80,6 +80,9 @@ class VillageSystem:
             x, y = river_x(p.y), p.y
         s = Struct(self.nid(), kind, x, y, p.id)
         s.village = self.village_at(x, y)
+        if struct_role(kind) == "levee":
+            s.inv["튼튼"] = 100
+            p.levees = getattr(p, "levees", 0) + 1
         if struct_role(kind) == "cairn":   # 밑단에 놓은 돌도 센다
             s.inv["돌"] = int(RECIPES[kind]["need"].get("돌", 0))
         if struct_role(kind) == "stall":
@@ -137,6 +140,8 @@ class VillageSystem:
             return self.carving_check_place(p)
         if struct_role(name) == "well":
             return self.well_check_place(p)
+        if struct_role(name) == "levee":
+            return self.levee_check_place(p)
         if struct_role(name) == "snare":
             return self.snare_check_place(p)
         if struct_role(name) == "flag":

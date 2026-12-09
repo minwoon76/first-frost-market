@@ -715,6 +715,22 @@ function drawSnare(st, x, y, u, lw, g, now) {   // 올가미: 작은 말뚝에 �
   if (fi["토끼"]) { const hop = Math.abs(Math.sin(now / 160)) * u * 0.12; inked(g, "#f3efe6", lw, (c) => c.ellipse(x + u * 0.2, y - u * 0.3 - hop, u * 0.3, u * 0.22, 0, 0, TAU)); inked(g, "#f3efe6", lw * 0.8, (c) => { c.ellipse(x + u * 0.38, y - u * 0.62 - hop, u * 0.06, u * 0.2, 0.3, 0, TAU); c.ellipse(x + u * 0.26, y - u * 0.64 - hop, u * 0.06, u * 0.2, -0.1, 0, TAU); }); g.fillStyle = THEME.ink; g.beginPath(); g.arc(x + u * 0.34, y - u * 0.36 - hop, u * 0.03, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["토끼"] ? "올가미 · 토끼가 걸렸다!" : fi["미끼"] ? "올가미 · 미끼" : "올가미", x, y - u * 1.3, u, "#f3ead8");
 }
+function drawLevee(st, x, y, u, lw, g, now) {   // 둑: 강을 따라 길게 쌓은 돌 둔덕, 진흙으로 메운 틈. 깎이면 돌이 빠진 자리가 보인다
+  const hp = (st[5] || {})["튼튼"] ?? 100, key = "levee" + Math.round(hp / 25);
+  const s = cachedSprite(key, 2.4, 4.6, 1.2, 2.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.0, uu * 2.1);
+    inked(c, "#8a6a48", l * 0.7, (p) => p.ellipse(0, -uu * 0.15, uu * 0.85, uu * 2.1, 0, 0, TAU));   // 진흙 둔덕
+    const cols = ["#9c978c", "#a8a397", "#8f8a80", "#b3ad9f"], miss = Math.round((100 - hp) / 25);
+    let k = 0;
+    for (let j = -4; j <= 4; j++) for (const sx of [-0.35, 0.3]) {
+      k++; if (miss && (k * 7) % 9 < miss) continue;
+      inked(c, cols[k % 4], l * 0.6, (p) => p.ellipse(sx * uu, (j * 0.45 - 0.3) * uu, uu * 0.3, uu * 0.2, (k % 3 - 1) * 0.15, 0, TAU));
+    }
+  });
+  blit(s, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`둑 · 튼튼함 ${Math.round(hp)}`, x, y - u * 2.6, u, "#f3ead8");
+}
 function drawGrainJar(st, x, y, u, lw, g, now) {   // 곡식 독: 땅에 반쯤 묻힌 빗살무늬 독 둘, 넓적한 뚜껑돌. 빗금이 비스듬히
   const s = cachedSprite("grainjar", 2.8, 2.0, 1.4, 1.6, (c, uu) => {
     const l = lineW(uu);
@@ -1202,6 +1218,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnare(st, x, y, u, lw, g, now);
   } else if (kind === "토끼 우리") {
     drawHutch(st, x, y, u, lw, g, now);
+  } else if (kind === "둑") {
+    drawLevee(st, x, y, u, lw, g, now);
   } else if (kind === "곡식 독") {
     drawGrainJar(st, x, y, u, lw, g, now);
   } else if (kind === "과녁") {

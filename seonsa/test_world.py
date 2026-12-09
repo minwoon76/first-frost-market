@@ -2005,6 +2005,29 @@ class FirstVillage(unittest.TestCase):
         w._step_sled(1.0)
         self.assertFalse(p.sled_on)                          # 개가 곁에 없으면 못 끈다
 
+    def test_levee_keeps_flood_off_and_wears_down(self):
+        w = fresh_world()
+        p = arrive(w)
+        y = p.y
+        rx = W.river_x(y)
+        side = 1 if p.x > rx else -1
+        lx = rx + side * (W.river_w(y) / 2 + 2)
+        p.x, p.y = lx, y
+        self.assertIsNone(w.levee_check_place(p))
+        lv = W.Struct(w.nid(), "둑", lx, y, p.id)
+        lv.inv = {"튼튼": 100}
+        w.structs[lv.id] = lv
+        fx = rx + side * (W.river_w(y) / 2 + 5)
+        w.flood = 8.0
+        self.assertFalse(w.flooded(fx, y))                        # 둑 뒤는 안 잠긴다
+        self.assertTrue(w.flooded(fx, y + W.B["levee.shield"] + 10))   # 둑 옆 멀리는 잠긴다
+        w._flood_damage()
+        self.assertEqual(lv.inv["튼튼"], 100 - W.B["levee.wear"])
+        self.assertEqual(p.levee_saves, 1)
+        p.inv["돌"] = 2
+        w.command(p, {"t": "levee_fix", "id": lv.id})
+        self.assertEqual(lv.inv["튼튼"], 100)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

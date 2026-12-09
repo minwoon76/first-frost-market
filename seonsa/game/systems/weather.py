@@ -22,7 +22,7 @@ class WeatherSystem:
 
     def flooded(self, x, y):
         """홍수 때 물에 잠기는가"""
-        return self.flood > 0 and abs(x - river_x(y)) < river_w(y) / 2 + self.flood
+        return self.flood > 0 and abs(x - river_x(y)) < river_w(y) / 2 + self.flood and not self.levee_shields(x, y)
 
     def _step_weather(self, dt):
         s = self.season
@@ -78,6 +78,7 @@ class WeatherSystem:
         return True
 
     def _flood_damage(self):
+        self.levee_flood()
         for f in list(self.fires.values()):
             if self.flooded(f.x, f.y):
                 del self.fires[f.id]

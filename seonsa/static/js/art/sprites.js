@@ -196,6 +196,15 @@ function drawRes(r, x, y, sc, now) {
       }
     });
     blit(s, x, y);
+  } else if (r.kind === "indigo") {   // 쪽: 길쭉한 잎이 모여난 포기, 끝에 자잘한 붉은 꽃이삭
+    const s = cachedSprite("indigo" + (empty ? "e" : ""), 1.8, 1.8, 0.9, 1.6, (c, uu) => {
+      const l = lineW(uu);
+      const n = empty ? 3 : 7;
+      for (let j = 0; j < n; j++) { const a = -Math.PI / 2 + (j - (n - 1) / 2) * 0.32, len = uu * (empty ? 0.35 : 0.6 + (j % 2) * 0.15); inked(c, j % 2 ? "#3f6e4a" : "#4f7f55", l * 0.6, (p) => p.ellipse(Math.cos(a) * len * 0.5, -uu * 0.05 + Math.sin(a) * len * 0.5, len * 0.5, uu * 0.09, a, 0, TAU)); }
+      if (empty) return;
+      for (const [fx, fy] of [[-0.25, -0.95], [0.05, -1.1], [0.3, -0.9]]) { c.fillStyle = "#c2566b"; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(fx * uu, (fy + k * 0.08) * uu, uu * 0.045, 0, TAU); c.fill(); } }
+    });
+    blit(s, x, y);
   } else if (r.kind === "mushroom" || r.kind === "toadstool") {   // 버섯: 갈색 갓 셋 (나무 그늘 이끼 위) / 독버섯: 빨간 갓에 흰 점, 더 곱다
     const toad = r.kind === "toadstool";
     const s = cachedSprite(r.kind + (empty ? "e" : ""), 1.4, 1.2, 0.7, 1.0, (c, uu) => {

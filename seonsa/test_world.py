@@ -46,6 +46,7 @@ def fresh_world():
     w._gen_hive()
     w._gen_acorn()
     w._gen_mushroom()
+    w._gen_indigo()
     w._init_systems()
     return w
 
@@ -1900,6 +1901,28 @@ class FirstVillage(unittest.TestCase):
         w._wear_shoes(p, W.B["shoe.life"])
         self.assertFalse(p.has("짚신"))                      # 다 닳아 해졌다
         self.assertEqual(p.shoes_worn, 1)
+
+    def test_indigo_dye_colors_shirt_and_gift_dyes_neighbor(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertTrue([r for r in w.res.values() if r.kind == "indigo"])
+        p.inv.update({"쪽 잎": 4, "물 토기": 1})
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 300
+        w.fires[f.id] = f
+        w._finish_craft(p, {"r": "쪽물"})
+        self.assertEqual(p.inv.get("쪽물"), 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        w.command(p, {"t": "use", "item": "쪽물"})
+        self.assertEqual(p.dye, W.ITEMS["쪽물"]["dye"])
+        self.assertIn("dye:" + p.dye, w.gear_of(p))
+        bots = spawn_bots(w)
+        b = bots[0].p
+        b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+        p.inv["열매물"] = 1
+        w.command(p, {"t": "give", "id": b.id, "item": "열매물"})
+        self.assertEqual(b.dye, W.ITEMS["열매물"]["dye"])
+        self.assertEqual(p.dye_gifts, 1)
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

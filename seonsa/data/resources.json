@@ -95,6 +95,7 @@
     "hive": {"item": "꿀", "time": 2.5, "max": 2, "regrow": 1800.0, "label": "벌집"},
     "acorn": {"item": "도토리", "time": 1.2, "max": 4, "regrow": 600.0, "label": "도토리"},
     "mushroom": {"item": "버섯", "time": 1.0, "max": 3, "regrow": 900.0, "label": "버섯"},
-    "toadstool": {"item": "독버섯", "time": 1.0, "max": 2, "regrow": 900.0, "label": "독버섯"}
+    "toadstool": {"item": "독버섯", "time": 1.0, "max": 2, "regrow": 900.0, "label": "독버섯"},
+    "indigo": {"item": "쪽 잎", "time": 1.0, "max": 4, "regrow": 700.0, "label": "쪽"}
   }
 }

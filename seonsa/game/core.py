@@ -19,6 +19,7 @@ SALT_ID0 = 8_500_000     # 먼 소금밭 번호
 HIVE_ID0 = 8_600_000     # 숲 나무의 벌집 번호
 ACORN_ID0 = 8_700_000    # 참나무 밑 도토리 번호
 MUSH_ID0 = 8_800_000     # 숲 버섯·독버섯 번호
+INDIGO_ID0 = 8_900_000   # 들판 쪽 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, DEN, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -62,6 +63,7 @@ class WorldCore:
         self._gen_hive()
         self._gen_acorn()
         self._gen_mushroom()
+        self._gen_indigo()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -285,6 +287,20 @@ class WorldCore:
                 continue
             n += 1
             self._add_res("acorn", x, y, rid=ACORN_ID0 + n)
+
+    def _gen_indigo(self):
+        """쪽: 들판 덤불 곁에 포기째 자란다. 도착 지점 30~130m 덤불 네 곳엔 꼭."""
+        rng = random.Random(self.seed + 6161)
+        bushes = sorted((r for r in self.res.values() if r.kind == "bush"), key=lambda r: r.id)
+        near = sorted(bushes, key=lambda r: dist(r.x, r.y, *CAMP))
+        pick = [b for b in near if 30 < dist(b.x, b.y, *CAMP) < 130][:4] + [b for b in bushes if rng.random() < 0.03]
+        n = 0
+        for b in pick:
+            x, y = b.x + 1.6, b.y - 0.6
+            if self.cell(x, y) in (WATER, CLIFF) or in_wreck(x, y):
+                continue
+            n += 1
+            self._add_res("indigo", x, y, rid=INDIGO_ID0 + n)
 
     def _gen_mushroom(self):
         """버섯과 독버섯: 숲 나무 밑 그늘에 섞여 난다. 도착 지점 30~110m 나무 여섯 그루엔 꼭 (버섯·독버섯 번갈아)."""

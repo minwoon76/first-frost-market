@@ -550,7 +550,7 @@ function nearbyRes(r) {
   }
   return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }
-const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], salt: ["소금밭", "소금 흙 긁기"], hive: ["벌집", "벌집에서 꿀 따기"], acorn: ["도토리", "도토리 줍기"], mushroom: ["버섯", "버섯 따기"], toadstool: ["독버섯", "빨간 버섯 따기"], shell: ["조개껍데기", "조가비 줍기"] };
+const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], salt: ["소금밭", "소금 흙 긁기"], hive: ["벌집", "벌집에서 꿀 따기"], acorn: ["도토리", "도토리 줍기"], mushroom: ["버섯", "버섯 따기"], toadstool: ["독버섯", "빨간 버섯 따기"], indigo: ["쪽", "쪽 잎 뜯기"], shell: ["조개껍데기", "조가비 줍기"] };
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
@@ -589,6 +589,7 @@ function contextActions() {
         if (food) A(`${nm}에게 ${food} 나눠 주기${pp[8] === "hungry" ? " · 배고파 보인다" : ""}`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join");
       }
       if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
+      { const dy = ["쪽물", "열매물"].find((k) => inv[k]); if (dy && GUIDE.cur === "dyegift") A(`${nm}에게 ${dy} 건네기 · 옷을 물들여 준다`, () => send({ t: "give", id: pp[0], item: dy }), null, at, "join"); }
       if (inv["짚신"] && GUIDE.cur === "shoegift") A(`${nm}에게 짚신 한 켤레 삼아 주기`, () => send({ t: "give", id: pp[0], item: "짚신" }), null, at, "join");
       if (inv["말린 생선"] && GUIDE.cur === "dryshare") A(`${nm}에게 말린 생선 나눠 주기`, () => send({ t: "give", id: pp[0], item: "말린 생선" }), null, at, "join");
       if (inv["도토리묵"] && GUIDE.cur === "mukshare") A(`${nm}에게 도토리묵 나눠 주기`, () => send({ t: "give", id: pp[0], item: "도토리묵" }), null, at, "join");
@@ -685,6 +686,8 @@ function contextActions() {
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
   }
+  // 물감: 내 윗옷 물들이기 (이웃에게 줄 것은 남긴다)
+  { const dy = ["쪽물", "열매물"].find((k) => inv[k]); if (dy && GUIDE.cur !== "dyegift") A(`${dy}로 윗옷 물들이기`, () => send({ t: "use", item: dy }), null, null, "none"); }
   // 돌탑: 돌 얹고 소원 빌기
   for (const st of S.structs) {
     if (st[1] !== "돌탑" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

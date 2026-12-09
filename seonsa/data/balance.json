@@ -375,6 +375,9 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dye", "name": "물들이기", "items": [
+      {"key": "dye.joy", "label": "옷을 물들이면 기분 좋은 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "shoe", "name": "짚신", "items": [
       {"key": "shoe.speed", "label": "짚신을 신으면 걸음 배율", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": "물 위는 빼고."},
       {"key": "shoe.life", "label": "짚신 한 켤레로 걷는 거리", "unit": "m", "default": 1500.0, "min": 50, "max": 50000, "step": 50, "live": true, "desc": "다 닳으면 해져 없어진다."}

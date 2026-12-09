@@ -567,6 +567,41 @@ function drawSpin(st, x, y, u, lw, g, now) {
   if (sp > 0) { inked(g, "#e9dcb0", lw * 0.6, (c) => c.ellipse(x + u * 0.92, y - u * 0.62, u * (0.1 + sp * 0.12), u * (0.14 + sp * 0.12), 0, 0, TAU)); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `물레 · ${Math.ceil(fi["잣는"])}초` : fi["실"] ? "물레 · 실!" : "물레", x, y - u * 2.7, u, "#f3ead8");
 }
+// 물레방아: 강 쪽으로 큰 나무 바퀴(물살에 돈다), 뭍 쪽에 디딜 공이와 돌확. 찧는 동안 공이가 오르내린다 (inv: 곡식·가루)
+function drawMill(st, x, y, u, lw, g, now) {
+  const fi = st[5] || {}, frozen = S.wx && S.wx.season === "겨울", side = riverX(st[3]) > st[2] ? 1 : -1;
+  const wx = x + side * u * 1.6, wy = y - u * 1.3, R = u * 1.35, rot = frozen ? 0.2 : now / 700 * side;
+  const base = cachedSprite("millbase" + side, 4.6, 3.4, 2.3, 3.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.6, uu * 0.35);
+    inked(c, "#8a6237", l, (p) => rrect(p, -uu * 1.5, -uu * 0.35, uu * 3.0, uu * 0.3, uu * 0.08));   // 받침
+    inked(c, "#7d7a72", l, (p) => p.ellipse(-side * uu * 0.8, -uu * 0.35, uu * 0.42, uu * 0.2, 0, 0, TAU));   // 돌확
+    c.fillStyle = "#3e3026"; c.beginPath(); c.ellipse(-side * uu * 0.8, -uu * 0.38, uu * 0.25, uu * 0.1, 0, 0, TAU); c.fill();
+    for (const px of [-0.25, 0.25]) inked(c, "#8a6237", l, (p) => rrect(p, (px - 0.07) * uu, -uu * 2.4, uu * 0.14, uu * 2.1, uu * 0.04));   // 굴대 기둥
+    inked(c, "#c9a368", l * 0.8, (p) => { p.moveTo(-uu * 0.6, -uu * 2.4); p.lineTo(0, -uu * 3.0); p.lineTo(uu * 0.6, -uu * 2.4); p.closePath(); });   // 짚 지붕
+  });
+  blit(base, x, y);
+  // 물보라
+  if (!frozen) { g.fillStyle = "rgba(220,240,250,0.75)"; for (let k = 0; k < 4; k++) { const a = now / 200 + k * 1.7; g.beginPath(); g.arc(wx + Math.cos(a) * u * 0.9, y - u * 0.15 + Math.sin(a * 1.3) * u * 0.1, u * 0.12, 0, TAU); g.fill(); } }
+  // 바퀴: 테와 물받이 판
+  g.strokeStyle = THEME.ink; g.lineWidth = lw + u * 0.16; g.beginPath(); g.arc(wx, wy, R, 0, TAU); g.stroke();
+  g.strokeStyle = "#9a7044"; g.lineWidth = u * 0.16; g.beginPath(); g.arc(wx, wy, R, 0, TAU); g.stroke();
+  for (let k = 0; k < 8; k++) {
+    const a = rot + k * Math.PI / 4, ex = wx + Math.cos(a) * R, ey = wy + Math.sin(a) * R;
+    g.strokeStyle = "#7a5228"; g.lineWidth = u * 0.07; g.beginPath(); g.moveTo(wx, wy); g.lineTo(ex, ey); g.stroke();
+    g.save(); g.translate(ex, ey); g.rotate(a); inked(g, "#b08a55", lw * 0.6, (c) => rrect(c, -u * 0.05, -u * 0.22, u * 0.32, u * 0.44, u * 0.04)); g.restore();
+  }
+  inked(g, "#6b4a2a", lw * 0.6, (c) => c.arc(wx, wy, u * 0.18, 0, TAU));
+  // 굴대와 공이: 찧는 동안 오르내린다
+  const busy = (fi["곡식"] || 0) > 0 && !frozen, lift = busy ? Math.max(0, Math.sin(now / 180)) * u * 0.45 : 0;
+  g.strokeStyle = "#6b4a2a"; g.lineWidth = u * 0.1; g.beginPath(); g.moveTo(wx, wy); g.lineTo(x, y - u * 1.9); g.stroke();
+  const px = x - side * u * 0.8;
+  inked(g, "#8a6237", lw * 0.7, (c) => rrect(c, px - u * 0.09, y - u * 1.45 - lift, u * 0.18, u * 1.0, u * 0.05));
+  inked(g, "#8a6237", lw * 0.7, (c) => { c.moveTo(px, y - u * 1.4 - lift); c.lineTo(x + side * u * 0.2, y - u * 1.85); c.lineTo(x + side * u * 0.2, y - u * 1.7); c.lineTo(px, y - u * 1.25 - lift); c.closePath(); });
+  if (fi["가루"]) { inked(g, "#f3ecd8", lw * 0.5, (c) => c.ellipse(px, y - u * 0.42, u * 0.22, u * 0.08, 0, 0, TAU)); }
+  if (frozen) { g.fillStyle = "rgba(225,240,250,0.85)"; g.beginPath(); g.ellipse(wx, y - u * 0.1, u * 1.2, u * 0.25, 0, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `물레방아 · 가루 ${fi["가루"]}되!` : busy ? `물레방아 · 쿵덕 (${fi["곡식"]}되)` : frozen ? "물레방아 · 얼었다" : "물레방아", x, y - u * 3.3, u, "#f3ead8");
+}
 // 베틀: 기둥 둘과 가로대, 팽팽한 날실. 짜는 동안 북이 오가고 아래에서부터 삼베가 차오른다 (inv: 짜는 = 남은 초, 삼베 = 꺼낼 필)
 function drawLoom(st, x, y, u, lw, g, now) {
   const fi = st[5] || {}, on = (fi["짜는"] || 0) > 0, T = (S.balance || {})["loom.time"] ?? 120;
@@ -842,6 +877,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawDolmen(st, x, y, u, lw, g, now);
   } else if (kind === "물레") {
     drawSpin(st, x, y, u, lw, g, now);
+  } else if (kind === "물레방아") {
+    drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {
     drawLoom(st, x, y, u, lw, g, now);
   } else if (kind === "그물") {

@@ -270,7 +270,7 @@ class Bot:
         hu = self.p.hunger
         # 일하는 중이어도 많이 배고프면 손을 멈추고 먹는다
         if hu < 45 and (not self.busy() or hu < 25):
-            foods = ["쌀밥", "고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "열매", "초코바"]
+            foods = ["쌀밥", "떡", "고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "열매", "초코바"]
             if hu < 15:
                 foods.append("생고기")
             for item in foods:
@@ -554,6 +554,8 @@ class Bot:
             return
         if self.haul_maybe():
             return
+        if self.mill_maybe():
+            return
         if self.feast_maybe():
             return
         if self.home_site_maybe():
@@ -692,6 +694,37 @@ class Bot:
         return True
 
     # ── 큰 돌 끌기: "영차!" 소리가 들리면 거들러 간다 (같은 마을이면 늘, 아니면 가끔) ──
+    def mill_maybe(self):
+        """곡식이 있으면 가끔 가까운 물레방아에 찧으러 간다 (삯은 주인에게). 찧은 가루는 다 되면 퍼 간다."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.milling = None
+            return False
+        sid = getattr(self, "milling", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "물레방아":
+            self.milling = None
+            if w.t < getattr(self, "mill_next", 0) or B["mill.bot_chance"] <= 0:
+                return False
+            self.mill_next = w.t + self.rng.expovariate(B["mill.bot_chance"]) * 60.0
+            grain = next((g for g in ("조", "쌀") if p.inv.get(g, 0) >= 2), None)
+            if not grain:
+                return False
+            near = [st for st in w.structs.values() if st.kind == "물레방아" and st.owner != p.id and dist(st.x, st.y, p.x, p.y) < 200
+                    and st.inv.get("곡식", 0) < B["mill.cap"]]
+            if not near:
+                return False
+            s = min(near, key=lambda st: dist(st.x, st.y, p.x, p.y))
+            self.milling, self.mill_grain = s.id, grain
+        if not self.go(s.x, s.y, near=2.5):
+            return True
+        if not self.busy():
+            g = getattr(self, "mill_grain", "조")
+            if p.inv.get(g, 0) >= 1:
+                self.cmd(t="mill_put", id=s.id, item=g, n=min(3, p.inv[g]))
+            self.milling = None
+        return True
+
     def haul_maybe(self):
         w, p = self.w, self.p
         if w.dark > 0.5 or self.role == "thief":

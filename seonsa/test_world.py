@@ -1,3 +1,4 @@
+import unittest.mock
 """선사시대 규칙 검증. 실행: python -m unittest test_world (seonsa 폴더에서)"""
 import asyncio
 import json
@@ -1303,6 +1304,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(nb.ill, "")
         self.assertEqual(p.ill_cures, 1)
         self.assertFalse(nb.has("약탕"))
+
+    def test_water_mill_grinds_grain_charges_fee_and_tteok_cheers(self):
+        w = fresh_world()
+        p = arrive(w)
+        y = p.y
+        p.x = W.river_x(y) + W.river_w(y) / 2 + 1.0
+        self.assertIsNone(w.mill_check_place(p))
+        mill = W.Struct(w.nid(), "물레방아", p.x, p.y, p.id)
+        w.structs[mill.id] = mill
+        self.assertIsNotNone(w.mill_check_place(p))    # 곁에 이미 있다
+        p.x += 1.5
+        p.inv["조"] = 4
+        w.command(p, {"t": "mill_put", "id": mill.id})
+        self.assertEqual(mill.inv.get("곡식"), 4)
+        for _ in range(10):
+            w._mill_acc = W.B["mill.time"] + 1
+            w._step_mill(0)
+        self.assertEqual(mill.inv.get("가루"), 4)
+        self.assertNotIn("곡식", mill.inv)
+        w.command(p, {"t": "mill_take", "id": mill.id})
+        self.assertEqual(p.inv.get("가루"), 4)
+        # 이웃이 찧으면 삯
+        nb = spawn_bots(w)[0].p
+        nb.waiting_train, nb.alive = False, True
+        nb.x, nb.y = mill.x + 1, mill.y
+        nb.inv.update({"쌀": 2, "조가비": 5})
+        shells = p.inv.get("조가비", 0)
+        w.command(nb, {"t": "mill_put", "id": mill.id, "item": "쌀"})
+        self.assertEqual(p.inv.get("조가비", 0), shells + 2 * W.B["mill.fee"])
+        self.assertEqual(p.mill_guests, 1)
+        # 얼면 멈춘다
+        with unittest.mock.patch.object(type(w), "river_frozen", new=property(lambda self: True)):
+            w._mill_acc = W.B["mill.time"] + 1
+            w._step_mill(0)
+            self.assertEqual(mill.inv.get("곡식"), 2)
+        # 떡: 기분이 좋아진다
+        p.inv["떡"] = 1
+        p.joy = 0
+        w.command(p, {"t": "use", "item": "떡"})
+        self.assertGreater(p.joy, 0)
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

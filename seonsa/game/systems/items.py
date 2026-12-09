@@ -50,6 +50,8 @@ class ItemSystem:
         p.hunger = min(100.0, p.hunger + gain)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
+        if food.get("joy"):
+            p.joy = max(getattr(p, "joy", 0.0), food["joy"])
         if food.get("sick_chance"):
             if self.rng.random() < food["sick_chance"]:
                 p.hp -= food.get("sick_damage", 0)

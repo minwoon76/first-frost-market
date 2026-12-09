@@ -121,6 +121,8 @@ class VillageSystem:
             return self.net_check_place(p)
         if struct_role(name) == "paddy":
             return self.paddy_check_place(p)
+        if struct_role(name) == "mill":
+            return self.mill_check_place(p)
         if struct_role(name) == "flag":
             for v in self.villages.values():
                 if dist(v["x"], v["y"], p.x, p.y) < B["village.min_gap"]:

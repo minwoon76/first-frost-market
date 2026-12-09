@@ -317,6 +317,14 @@
       {"key": "ill.hunger_mult", "label": "배탈: 배 꺼지는 빠르기", "unit": "배", "default": 1.8, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
       {"key": "ill.chill", "label": "고뿔: 더 식는 체온", "unit": "/분", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""}
     ]},
+    {"id": "mill", "name": "물레방아", "items": [
+      {"key": "mill.bank", "label": "물레방아를 세울 수 있는 강가 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": "강물 가장자리에서 이만큼 안."},
+      {"key": "mill.gap", "label": "물레방아끼리 떨어질 거리", "unit": "m", "default": 40.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "mill.cap", "label": "확에 한 번에 붓는 곡식", "unit": "되", "default": 6, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "mill.time", "label": "한 되 찧는 시간", "unit": "초", "default": 30.0, "min": 2, "max": 600, "step": 2, "live": true, "desc": ""},
+      {"key": "mill.fee", "label": "남의 물레방아 삯 (한 되에)", "unit": "조가비", "default": 1, "min": 0, "max": 20, "step": 1, "live": true, "desc": "주인에게 간다."},
+      {"key": "mill.bot_chance", "label": "곡식 가진 주민이 물레방아에 찧으러 가는 빠르기", "unit": "/분", "default": 0.05, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""}
+    ]},
     {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
       {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

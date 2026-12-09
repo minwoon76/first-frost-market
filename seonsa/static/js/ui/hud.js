@@ -836,6 +836,19 @@ function contextActions() {
   if (inv["탈"] && !(me.dancing > 0)) A(me.talchumRest > 0 ? `탈춤: 숨 고르는 중 (${me.talchumRest}초)` : "탈 쓰고 춤판 벌이기 (구경꾼이 모인다)", me.talchumRest > 0 ? null : () => send({ t: "talchum" }), null, null, me.talchumRest > 0 ? "none" : "story");
   if (inv["흙피리"] && !(me.fluting > 0)) A("흙피리 불기 (이웃이 모여든다)", () => send({ t: "flute_play" }), null, null, "story");
   else if (me.fluting > 0) A(`흙피리 가락이 퍼진다 (${me.fluting}초)`, null, null, null, "none");
+  // 쇠부리: 강가 모래톱에서 사철 일기, 쇠부리 가마 지피기·꺼내기
+  { const edge = Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2;
+    if ((inv["토기"] || inv["물 토기"]) && edge > -1 && edge < ((S.balance || {})["iron.bank"] ?? 3) && !(S.wx && S.wx.season === "겨울") && (inv["사철"] || recipes["쇠부리 가마"] && (GUIDE.cur === "sachul" || myStructs().some((st) => st[1] === "쇠부리 가마"))))
+      A(`토기로 모래 일어 사철 거르기 (사철 ${inv["사철"] || 0})`, () => send({ t: "iron_pan" }), GUIDE.cur === "sachul" ? "E" : null, null, "gather"); }
+  for (const st of S.structs) {
+    if (st[1] !== "쇠부리 가마" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, ore = B_["iron.ore"] ?? 4, coal = B_["iron.coal"] ?? 3;
+    if (fi["쇠"] > 0) A(`쇠부리 가마에서 쇠 꺼내기 (${fi["쇠"]}덩이)`, () => send({ t: "iron_take", id: st[0] }), "E", at, "loot");
+    else if (fi["부리는"] > 0) A(`쇠가 녹는 중 · ${Math.ceil(fi["부리는"])}초 (곁에서 풀무를 밟으면 빨라진다)`, null, null, at, "none");
+    else if ((inv["사철"] || 0) >= ore && (inv["숯"] || 0) >= coal) A(`쇠부리 가마 지피기 (사철 ${ore}, 숯 ${coal})`, () => send({ t: "iron_smelt", id: st[0] }), "E", at, "fuel");
+    else A(`쇠부리 가마 · 사철 ${inv["사철"] || 0}/${ore}, 숯 ${inv["숯"] || 0}/${coal}`, null, null, at, "none");
+    break;
+  }
   // 허수아비: 삿갓 씌우기
   for (const st of S.structs) {
     if (st[1] !== "허수아비" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
@@ -1121,7 +1134,7 @@ function contextActions() {
       let hole = null, bd = 2.6; for (const st of S.structs) { if (st[1] !== "얼음 구멍") continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; hole = st; } }
       const tool = inv["돌도끼"] ? "돌도끼" : inv["돌창"] ? "돌창" : inv["돌"] ? "돌" : null;
       if (hole && inv["낚싯대"]) A("얼음 구멍에 낚싯줄 드리우기", () => send({ t: "fish", id: hole[0] }), "E", { x: hole[2], y: hole[3], kind: "struct" }, "gather");
-      if (!hole && (inv["돌도끼"] || inv["구리 도끼"]) && GUIDE.cur === "icecut") A("도끼로 얼음을 깨 얼음덩이 떠내기", () => send({ t: "ice" }), "E", at, "gather");
+      if (!hole && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && GUIDE.cur === "icecut") A("도끼로 얼음을 깨 얼음덩이 떠내기", () => send({ t: "ice" }), "E", at, "gather");
       else if (!hole && tool && (inv["낚싯대"] || GUIDE.cur === "icefish")) A(`${tool}(으)로 얼음 깨서 구멍 뚫기`, () => send({ t: "ice" }), inv["낚싯대"] ? "E" : null, at, "gather");
       else if (!hole && inv["낚싯대"]) A("얼음을 깰 돌이나 도끼가 없다", null, null, at, "none");
     } else if (inv["낚싯대"]) A("강에 낚싯줄 드리우기", () => send({ t: "fish" }), null, at, "gather");
@@ -1156,7 +1169,7 @@ function contextActions() {
     if (["stock", "prep", "spring", "prep9", "icefish", "thaw"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
-      const KEEP = ["조가비", "말", "달구지", "지게", "곰가죽 옷", "북", "윷", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울", "메주", "된장", "소금", "소금 흙", "절인 고기", "자반", "짚신", "지도", "낚싯대", "흙피리"];
+      const KEEP = ["조가비", "말", "달구지", "지게", "곰가죽 옷", "북", "윷", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "쇠도끼", "쇠", "사철", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울", "메주", "된장", "소금", "소금 흙", "절인 고기", "자반", "짚신", "지도", "낚싯대", "흙피리"];
       const rc = GUIDE.craftName && recipes[GUIDE.craftName], need = (rc && (!rc.place || GUIDE.craftName === "물독" || ["beacon", "carving", "net", "paddy", "mill", "bridge"].includes(rc.place)) && rc.need) || (["beaconfuel", "beaconlight", "beaconcall"].includes(GUIDE.cur) ? { "장작": (S.balance || {})["beacon.wood"] ?? 4, "마른풀": 1 } : {});   // 집에서 먼 곳에 짓는 것(봉화대·물레방아 등)의 재료, 봉화 땔감도 들고 간다   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
       const KEEP_N = { "부싯돌": 1, "콩": ["jangbean", "meju"].includes(GUIDE.cur) ? 12 : 4, "휴대폰": 1, "사원증": 1, "돌창": 1, "씨앗": 6, "볍씨": 6 };   // 지니는 것이라도 이만큼 넘으면 창고로 (가방이 이것들로 꽉 차지 않게)
       const put = Object.entries(inv).map(([it, n]) => [it, n - Math.max(need[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
@@ -1199,7 +1212,7 @@ function contextActions() {
     if (seen.has(r.kind)) continue; seen.add(r.kind);
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
     A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : ""), () => send({ t: "gather", id: r.id }), null, at, "gather");
-    if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
+    if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["쇠도끼"] ? "쇠도끼" : inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
   }
   if (!rs.length && !acts.length) { const empty = nearbyRes(2.6)[0]; if (empty) A(`${RES_NAME[empty.kind][0]}: 지금은 남은 게 없다`, null, null, { x: empty.x, y: empty.y, kind: empty.kind }, "none"); }
   // 잠

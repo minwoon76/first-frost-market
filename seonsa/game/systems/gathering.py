@@ -32,13 +32,12 @@ class GatheringSystem:
         spec = RESOURCES[r.kind]
         item, dur = spec["item"], spec["time"]
         if mode == "log":
-            if r.kind != "tree" or not (p.has("돌도끼") or p.has("구리 도끼")):
+            if r.kind != "tree" or not (p.has("돌도끼") or p.has("구리 도끼") or p.has("쇠도끼")):
                 return
             if r.amt < 2:
                 return p.say("이 나무는 더 팰 게 없다.")
             item, dur = "장작", 3.0
-        if p.has("구리 도끼") and r.kind in ("tree", "stone", "copper"):   # 구리 날은 빠르다
-            dur *= B["copper.axe_speed"]
+        dur *= self.axe_speed(p, r.kind)   # 구리·쇠 날은 빠르다 (iron.py)
         dur *= self.drum_speed(p)   # 북소리에 흥이 나면 빠르다 (drum.py)
         dur *= self.sickle_speed(p, r.kind)   # 청동 낫이면 풀·삼·벼를 빨리 벤다 (sickle.py)
         if p.count() >= p.inv_cap():
@@ -78,7 +77,7 @@ class GatheringSystem:
                 p.out.append({"k": "got", "m": "+콩", "item": "콩"})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
         if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
-            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * (B["copper.axe_speed"] if p.has("구리 도끼") and r.kind in ("tree", "stone", "copper") else 1.0) * self.drum_speed(p) * self.sickle_speed(p, r.kind)
+            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * self.axe_speed(p, r.kind) * self.drum_speed(p) * self.sickle_speed(p, r.kind)
             self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
 
     def regrow_secs(self, kind):

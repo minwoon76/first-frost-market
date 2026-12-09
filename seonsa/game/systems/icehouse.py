@@ -27,7 +27,7 @@ class IcehouseSystem:
         self._ice_acc = 0.0
 
     def ice_blocks_from_hole(self, p):
-        if not (p.has("돌도끼") or p.has("구리 도끼")):
+        if not (p.has("돌도끼") or p.has("구리 도끼") or p.has("쇠도끼")):
             return
         n = max(0, p.add(ICE, int(B["ice.blocks"])))
         if n:

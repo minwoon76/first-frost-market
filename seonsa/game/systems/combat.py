@@ -13,11 +13,11 @@ class CombatSystem:
 
     @staticmethod
     def _weapon(p):
-        return "청동 검" if p.has("청동 검") else "돌창" if p.has("돌창") else "구리 도끼" if p.has("구리 도끼") else "돌도끼" if p.has("돌도끼") else None
+        return "청동 검" if p.has("청동 검") else "돌창" if p.has("돌창") else "쇠도끼" if p.has("쇠도끼") else "구리 도끼" if p.has("구리 도끼") else "돌도끼" if p.has("돌도끼") else None
 
     def _attack(self, p):
         weapon = self._weapon(p)
-        dmg = {"돌창": B["combat.spear_tiger"], "돌도끼": B["combat.axe_tiger"], "구리 도끼": B["copper.axe_tiger"], "청동 검": B["bronze.sword_tiger"]}.get(weapon, B["combat.fist_tiger"])
+        dmg = {"돌창": B["combat.spear_tiger"], "돌도끼": B["combat.axe_tiger"], "구리 도끼": B["copper.axe_tiger"], "청동 검": B["bronze.sword_tiger"], "쇠도끼": B["iron.axe_tiger"]}.get(weapon, B["combat.fist_tiger"])
         reach = B["combat.spear_reach"] if weapon in ("돌창", "청동 검") else B["combat.reach"]
         if p.action:
             return
@@ -52,7 +52,7 @@ class CombatSystem:
                 best, bd = o, d
         if not best:
             return False
-        dmg = {"돌창": B["combat.spear_person"], "돌도끼": B["combat.axe_person"], "구리 도끼": B["combat.axe_person"], "청동 검": B["combat.spear_person"]}.get(weapon, B["combat.fist_person"])
+        dmg = {"돌창": B["combat.spear_person"], "돌도끼": B["combat.axe_person"], "구리 도끼": B["combat.axe_person"], "쇠도끼": B["combat.axe_person"], "청동 검": B["combat.spear_person"]}.get(weapon, B["combat.fist_person"])
         p.stamina = max(0.0, p.stamina - B["combat.swing_stamina"])
         best.hp -= dmg
         best.action = None

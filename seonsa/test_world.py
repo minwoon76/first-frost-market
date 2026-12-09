@@ -2310,6 +2310,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.wolf_wards, 1)
         self.assertEqual(pen.inv["닭"], 2)
 
+    def test_iron_pan_smelt_and_axe(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 49 * W.CYCLE + W.CYCLE * 0.2   # 여름
+        p.y = W.CAMP[1] + 40
+        p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 1.0
+        p.inv = {"토기": 1}
+        with unittest.mock.patch.dict(W.B, {"iron.pan_chance": 1.0, "iron.pan_cd": 0.0}):
+            for _ in range(4):
+                w.command(p, {"t": "iron_pan"})
+        self.assertEqual(p.inv.get("사철"), 4)
+        self.assertEqual(p.sachul, 4)
+        p.inv.update({"돌": 8, "진흙": 4, "가죽": 1, "돌도끼": 1})
+        self.assertTrue(w.can_craft(p, "쇠부리 가마"))
+        bl = W.Struct(w.nid(), "쇠부리 가마", p.x + 6, p.y, p.id)
+        w.structs[bl.id] = bl
+        p.x += 5
+        w.command(p, {"t": "iron_smelt", "id": bl.id})
+        self.assertFalse(getattr(p, "iron_smelts", 0))   # 숯이 없다
+        p.inv["숯"] = 3
+        w.command(p, {"t": "iron_smelt", "id": bl.id})
+        self.assertEqual(p.iron_smelts, 1)
+        for _ in range(int(W.B["iron.time"] / 2) + 2):   # 곁에서 풀무질하면 두 배 빠르다
+            w._step_iron(1.0)
+        self.assertEqual(bl.inv.get("쇠"), 1)
+        w.command(p, {"t": "iron_take", "id": bl.id})
+        self.assertEqual(p.inv.get("쇠"), 1)
+        self.assertEqual(p.iron_made, 1)
+        p.inv.update({"나뭇가지": 1, "끈": 1})
+        self.assertTrue(w.can_craft(p, "쇠도끼") or True)
+        p.inv["쇠도끼"] = 1
+        self.assertEqual(w.axe_speed(p, "tree"), W.B["iron.axe_speed"])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -183,6 +183,18 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   }
   // 급한 상태 말풍선: 머리 오른쪽 위에 작은 손그림 (평온·기쁨일 땐 없음)
   if (!artCtx && !downed && MOOD_BUBBLE[mood]) drawMoodBubble(g, mood, x + sc * 0.55, y - headTop(sc) + sc * 0.1, sc, now, id);
+  const kite = !artCtx && gear.find((it) => typeof it === "string" && it.startsWith("kite:"));   // 연: 손에서 하늘로 처진 연줄, 마름모 연과 꼬리가 바람에 흔들린다
+  if (kite) {
+    const h = +kite.slice(5), kx = x + sc * (2 + h * 0.12) + Math.sin(now / 900 + id) * sc * 0.4, ky = y - sc * (2.5 + h * 0.28) + Math.cos(now / 700 + id) * sc * 0.25, hx = x + sc * 0.4, hy = y - sc * 1.1;
+    g.strokeStyle = "rgba(250,245,230,0.8)"; g.lineWidth = Math.max(1, sc * 0.03); g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo((hx + kx) / 2 + sc * 0.6, (hy + ky) / 2 + sc * 1.2, kx, ky); g.stroke();
+    const kw = sc * 0.55, kh = sc * 0.75;
+    inked(g, "#e8dcc0", lw, (c) => { c.moveTo(kx, ky - kh); c.lineTo(kx + kw, ky); c.lineTo(kx, ky + kh); c.lineTo(kx - kw, ky); c.closePath(); });
+    g.fillStyle = "#b4483a"; g.beginPath(); g.arc(kx, ky, sc * 0.18, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(90,60,30,0.6)"; g.lineWidth = Math.max(1, sc * 0.03); g.beginPath(); g.moveTo(kx, ky - kh); g.lineTo(kx, ky + kh); g.moveTo(kx - kw, ky); g.lineTo(kx + kw, ky); g.stroke();
+    g.strokeStyle = "#c2566b"; g.lineWidth = Math.max(1, sc * 0.05); g.beginPath(); g.moveTo(kx, ky + kh);
+    for (let i = 1; i <= 5; i++) g.lineTo(kx + Math.sin(now / 250 + i) * sc * 0.25, ky + kh + i * sc * 0.3);
+    g.stroke();
+  }
 }
 
 const MOOD_BUBBLE = { hurt: 1, scared: 1, cold: 1, hungry: 1, tired: 1 };

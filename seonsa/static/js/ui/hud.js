@@ -686,6 +686,8 @@ function contextActions() {
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
   }
+  // 연: 띄우기 / 내리기
+  if (inv["연"]) { if (me.kiteH > 0) A(`연 내리기 (높이 ${Math.round(me.kiteH)}m)`, () => send({ t: "kite_fly" }), null, null, "none"); else if (S.wx && !/rain|storm/.test(S.wx.w || "")) A("연 띄우기", () => send({ t: "kite_fly" }), null, null, "none"); }
   // 과녁: 곁에선 화살 뽑기, 6~20m 떨어져선 쏘기
   for (const st of S.structs) {
     if (st[1] !== "과녁") continue;

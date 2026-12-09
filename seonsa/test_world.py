@@ -1944,6 +1944,24 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "target_pull", "id": tg.id})
         self.assertEqual(p.inv["화살"], 20)
 
+    def test_kite_rises_with_wind_cheers_neighbors_and_snaps_in_storm(self):
+        w = fresh_world()
+        p = arrive(w)
+        o = arrive(w, "이웃")
+        o.x, o.y = p.x + 5, p.y
+        w.weather = "cloudy"
+        p.inv["연"] = 1
+        w.command(p, {"t": "kite_fly"})
+        self.assertTrue(w.kite_flying(p))
+        for _ in range(10):
+            w._step_kite(1.0)
+        self.assertGreater(p.kite_h, 8)
+        self.assertEqual(p.kite_watchers, 1)
+        self.assertTrue(any(str(g).startswith("kite:") for g in w.gear_of(p)))
+        w.weather = "storm"
+        w._step_kite(1.0)
+        self.assertFalse(p.has("연"))
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

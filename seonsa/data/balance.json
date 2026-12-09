@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kite", "name": "연날리기", "items": [
+      {"key": "kite.time", "label": "연을 한 번 띄워 두는 시간", "unit": "초", "default": 120.0, "min": 10, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "kite.rise", "label": "맑은 날 연이 오르는 빠르기", "unit": "m/초", "default": 0.6, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "kite.rise_wind", "label": "바람 부는 흐린 날 연이 오르는 빠르기", "unit": "m/초", "default": 1.5, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "kite.max", "label": "연이 오르는 가장 높은 곳", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "kite.watch", "label": "연을 올려다보며 즐거워하는 거리", "unit": "m", "default": 30.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": "연이 8m 넘게 떠야."},
+      {"key": "kite.joy", "label": "높이 뜬 연을 보면 기분 좋은 시간", "unit": "초", "default": 180.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "archery", "name": "과녁 쏘기", "items": [
       {"key": "archery.min_dist", "label": "과녁에서 물러서야 하는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "archery.base", "label": "과녁 기본 명중률", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "멀수록 조금 덜 맞는다."},

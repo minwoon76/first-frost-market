@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 41, id: "kitemake", icon: "연", text: "삼베로 연 만들기", craft: "연", item: "연", n: 1, how: "삼베 1, 나뭇가지 2, 끈 2. 열십자 살에 천을 팽팽하게", done: (me) => !!me.inv["연"] || (me.kiteBest || 0) >= 15 },
+  { ch: 41, id: "kitefly", icon: "연", text: "연을 15m 높이로 띄우기", how: "비 안 오는 낮에 띄운다. 바람 부는 흐린 날이 가장 잘 난다. 뛰면 연이 흔들려 내려온다", done: (me) => (me.kiteBest || 0) >= 15 },
+  { ch: 41, id: "kitecrowd", icon: "연", text: "이웃 둘이 연을 올려다보게 하기", how: "마을 가까이에서 띄우면 이웃들이 올려다보며 즐거워한다", done: (me) => (me.kiteWatchers || 0) >= 2 },
   { ch: 40, id: "targetbuild", icon: "과녁", text: "마른풀 짚단으로 과녁 세우기", craft: "과녁", how: "마른풀 8, 나뭇가지 4. 활이 있어야 쓸모가 있다", done: () => myStructs().some((st) => st[1] === "과녁") },
   { ch: 40, id: "targethit", icon: "활", text: "과녁을 다섯 번 맞히기", how: "6걸음 넘게 물러나 쏜다. 맞힐수록 활 솜씨가 늘어 사냥할 때도 잘 맞는다", done: (me) => (me.archeryHits || 0) >= 5 },
   { ch: 40, id: "targetmatch", icon: "과녁", text: "이웃과 활쏘기 겨뤄 이기기", how: "활 소리를 듣고 이웃이 구경 온다. 곁에 있으면 한 발씩 겨룬다", done: (me) => (me.archeryWins || 0) > 0 },
@@ -392,7 +395,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -848,6 +851,16 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 41) {   // 연을 날리다
+    if (cur.id === "kitefly" || cur.id === "kitecrowd") {
+      const wet = S.wx && /rain|storm/.test(S.wx.w || ""), f = nearFire(300, true);
+      if (!me.inv["연"]) { GUIDE.done.delete("kitemake"); guideSave(); }
+      else if (cur.id === "kitecrowd" && f && dist(f[1], f[2], S.pos.x, S.pos.y) > 12) { GUIDE.target = { x: f[1], y: f[2], kind: "spot", strict: true }; farmHow = "이웃들이 모인 불가로 가서 띄우자"; }
+      else if (wet) { GUIDE.target = null; farmHow = "비가 온다. 갠 뒤에 띄우자"; }
+      else if (!(me.kiteH > 0)) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "연 띄우기" }; farmHow = "연을 띄우자"; }
+      else { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = `연이 오른다 (${Math.round(me.kiteH)}m${cur.id === "kitecrowd" ? `, 올려다본 이웃 ${me.kiteWatchers || 0}/2` : "/15m"}). 뛰지 말고 가만히`; }
     }
   }
   if (S.pos && (cur.ch || 1) === 40) {   // 과녁을 쏘다

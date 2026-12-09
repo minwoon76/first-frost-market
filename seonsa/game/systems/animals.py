@@ -166,6 +166,10 @@ class AnimalSystem:
         self.graves_changed = True
         p.say(f"{spec['name']}을(를) 잡았다! " + ("고기와 고운 깃털을 챙기자." if spec.get("feather") else "고기와 가죽" + ("과 뼈" if spec.get("bone") else "") + "를 챙기자."), "good")
         p.hunts = getattr(p, "hunts", 0) + 1
+        if arrow and self.riding(p):   # 말 위에서 쏘아 잡았다
+            p.mounted_kills = getattr(p, "mounted_kills", 0) + 1
+            if p.mounted_kills == 1 and not p.bot:
+                p.say("말을 달리며 시위를 당겨 짐승을 잡았다! 무덤 벽화 속 사냥꾼 같다.", "good")
         if getattr(p, "tower_looks", 0) > 0:   # 망루에서 살핀 뒤 잡은 짐승 (망루 장)
             p.tower_hunt = getattr(p, "tower_hunt", 0) + 1
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {spec['name']}을(를) 잡았다.", p.x, p.y)
@@ -179,7 +183,8 @@ class AnimalSystem:
         if p.action:
             return
         gak = p.has("각궁")   # 쉰한째 장 각궁: 멀리, 세게, 잘 맞는다
-        best, bd = None, B["hunt.bow_range"] * (B["gak.range"] if gak else 1.0)
+        mounted = self.riding(p)   # 말 위에서 쏘면 멀리 본다 (예순둘째 장 "말 위의 활", horse.py)
+        best, bd = None, B["hunt.bow_range"] * (B["gak.range"] if gak else 1.0) * (B["horse.bow_range"] if mounted else 1.0)
         aimed = self.animals.get(aid) if aid is not None else None
         if aimed is not None and dist(aimed.x, aimed.y, p.x, p.y) < bd:   # 누른 짐승을 노린다
             best, bd = aimed, dist(aimed.x, aimed.y, p.x, p.y)
@@ -213,6 +218,8 @@ class AnimalSystem:
                 p.gak_hits = getattr(p, "gak_hits", 0) + 1
             if shaft == "깃 화살":
                 p.feather_hits = getattr(p, "feather_hits", 0) + 1
+            if mounted:
+                p.mounted_hits = getattr(p, "mounted_hits", 0) + 1
             self._hit_animal(p, best, B["hunt.arrow_animal"] * (B["gak.dmg"] if gak else 1.0), arrow=shaft)
         else:
             best.hp -= B["hunt.arrow_tiger"] * (B["gak.dmg"] if gak else 1.0)

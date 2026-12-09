@@ -2098,6 +2098,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_mounted_archery_reaches_further(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.terrain import WATER
+        while w.cell(p.x, p.y) == WATER:
+            p.x += 5
+        for a in list(w.animals.values()):
+            del w.animals[a.id]
+        d = W.B["hunt.bow_range"] * 1.2
+        a = W.Animal(w.nid(), "deer", p.x + d, p.y)
+        w.animals[a.id] = a
+        p.inv.update({"활": 1, "화살": 3})
+        W.B["hunt.bow_accuracy"] = 5.0
+        try:
+            w.command(p, {"t": "shoot", "id": a.id})
+            self.assertEqual(getattr(p, "mounted_hits", 0), 0)
+            hp0 = a.hp
+            p.inv["말"] = 1
+            p.action = None
+            w.command(p, {"t": "shoot", "id": a.id})
+            self.assertEqual(p.mounted_hits, 1)
+            self.assertTrue(a.id not in w.animals or a.hp < hp0)
+        finally:
+            W.B["hunt.bow_accuracy"] = 0.85
+
     def test_horse_cart_carries_more(self):
         w = fresh_world()
         p = arrive(w)

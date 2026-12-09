@@ -264,7 +264,7 @@ function renderItemMenu() {
   const near = nearestPerson(3.5);
   if (near) btns.push([`${near[5]}에게 건네기`, () => send({ t: "give", id: near[0], item })]);
   const f = myFire(3.5);
-  if (f && ["나뭇가지", "장작", "마른풀"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
+  if (f && ["나뭇가지", "장작", "마른풀", "숯"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
   btns.push(["내려놓기", () => { send({ t: "drop", item }); S.selItem = null; }]);
   el.innerHTML = `<p title="${esc(itemInfo[item] || "")}">${iconImg(item, "ric")}${me.inv[item] > 1 ? `<b>×${me.inv[item]}</b>` : ""}</p><div class="row"></div>`;
   const row = el.querySelector(".row");
@@ -638,7 +638,7 @@ function contextActions() {
     if (lit && inv["횃불"]) A("횃불에 불 옮기기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     // 불이 약하면 넣기가 먼저, 넉넉하면 장작더미에 쌓기가 먼저
     const weak = lit && fuel < 150;
-    for (const it of ["장작", "나뭇가지"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it }), null, at, weak ? "light" : "fuel");
+    for (const it of ["장작", "나뭇가지", "숯"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it }), null, at, weak ? "light" : "fuel");
     for (const it of ["장작", "나뭇가지"]) if (inv[it] > 0) A(`장작더미에 ${it} 모두 두기`, () => send({ t: "pile_put", id: fid, item: it, n: inv[it] }), null, at, "fuel");
     for (const it of Object.keys(pile)) A(`장작더미에서 ${it} 가져오기 (${pile[it]})`, () => send({ t: "pile_take", id: fid, item: it, n: 1 }), null, at, "store");
     if (lit && inv["생고기"]) A("고기 굽기", () => send({ t: "craft", r: "구운 고기" }), null, at, "cook");
@@ -736,6 +736,14 @@ function contextActions() {
     if (inv["돌"]) A(me.wishedToday ? `돌탑에 돌 얹기 (${n}개)` : `돌탑에 돌 얹고 소원 빌기 (${n}개)`, () => send({ t: "cairn_add", id: st[0] }), "E", at, "store");
     else A(`돌탑 · 돌 ${n}개 · 얹을 돌이 없다`, null, null, at, "none");
     break;
+  }
+  // 숯가마: 장작 넣어 뜸 들이기, 숯 꺼내기
+  for (const st of S.structs) {
+    if (st[1] !== "숯가마" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, cap = (S.balance || {})["char.cap"] ?? 8;
+    if (fi["숯"]) A(`숯가마에서 숯 꺼내기 (${fi["숯"]})`, () => send({ t: "char_take", id: st[0] }), "E", at, "loot");
+    else if (!fi["굽는"] && (inv["장작"] || 0) >= 2) A(`숯가마에 장작 ${Math.min(cap, inv["장작"])}개 넣고 뜸 들이기`, () => send({ t: "char_put", id: st[0] }), "E", at, "store");
+    A(fi["숯"] ? "숯가마 · 숯이 다 되었다!" : fi["굽는"] ? `숯가마 · 뜸 들이는 중 (${Math.ceil(fi["굽는"] / 60)}분)` : "숯가마 · 비었다 (장작 둘 이상)", null, null, at, "none");
   }
   // 누에 채반: 누에·뽕잎 넣기, 고치 거두기
   for (const st of S.structs) {

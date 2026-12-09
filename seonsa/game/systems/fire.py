@@ -58,6 +58,7 @@ class FireSystem:
         if not f or not burn or not p.take(item):
             return
         f.fuel = min(B["fire.max_fuel"], f.fuel + burn)
+        self.coal_burned(p, item)
         p.out.append({"k": "fuel", "m": f"불에 {item}을(를) 넣었다."})
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 불에 {item}을(를) 넣었다.", f.x, f.y)
         if f.lit:

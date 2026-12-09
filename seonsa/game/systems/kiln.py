@@ -31,11 +31,13 @@ class KilnSystem:
         if s.inv.get("굽는", 0) > 0:
             return p.say("가마가 이미 뜨겁게 타고 있다.")
         ore, wood = B["kiln.ore"], B["kiln.wood"]
-        if p.inv.get("구리돌", 0) < ore or p.inv.get("장작", 0) < wood:
-            return p.say(f"구리돌 {ore}개와 장작 {wood}개가 있어야 가마를 지필 수 있다.")
+        fuel = self.kiln_fuel(p, wood)   # 장작이 모자라면 숯으로 (charcoal.py)
+        if p.inv.get("구리돌", 0) < ore or not fuel:
+            return p.say(f"구리돌 {ore}개와 장작 {wood}개(숯이면 그 절반)가 있어야 가마를 지필 수 있다.")
+        (fu, fn), mult = fuel
         p.take("구리돌", ore)
-        p.take("장작", wood)
-        s.inv["굽는"] = B["kiln.time"]
+        p.take(fu, fn)
+        s.inv["굽는"] = B["kiln.time"] * mult
         s.smelter = p.id
         self.structs_changed = True
         p.kiln_fires = getattr(p, "kiln_fires", 0) + 1

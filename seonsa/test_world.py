@@ -2030,6 +2030,37 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
 
+    def test_charcoal_kiln_bakes_wood_into_long_burning_coal(self):
+        w = fresh_world()
+        p = arrive(w)
+        s = W.Struct(w.nid(), "숯가마", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        p.inv["장작"] = 8
+        w.command(p, {"t": "char_put", "id": s.id})
+        self.assertEqual(s.inv["장작"], 8)
+        self.assertNotIn("장작", p.inv)
+        w.command(p, {"t": "char_take", "id": s.id})
+        self.assertNotIn("숯", p.inv)
+        for _ in range(int(W.B["char.time"]) + 2):
+            w._step_charcoal(1.0)
+        self.assertEqual(s.inv.get("숯"), 4)
+        w.command(p, {"t": "char_take", "id": s.id})
+        self.assertEqual(p.inv.get("숯"), 4)
+        self.assertEqual(p.char_made, 4)
+        self.assertGreater(W.ITEMS["숯"]["fuel"], W.ITEMS["장작"]["fuel"])
+        f = W.Fire(w.nid(), p.x, p.y + 1, p.id)
+        f.lit, f.fuel = True, 10
+        w.fires[f.id] = f
+        w.command(p, {"t": "fuel", "id": f.id, "item": "숯"})
+        self.assertEqual(p.coal_burns, 1)
+        # 숯으로 지핀 구리 가마는 더 빨리 녹는다
+        k = W.Struct(w.nid(), "가마", p.x - 1, p.y, p.id)
+        w.structs[k.id] = k
+        p.inv.update({"구리돌": int(W.B["kiln.ore"])})
+        w.command(p, {"t": "kiln_smelt", "id": k.id})
+        self.assertAlmostEqual(k.inv["굽는"], W.B["kiln.time"] * W.B["char.kiln_speed"])
+        self.assertEqual(p.inv.get("숯", 0), 3 - int(-(-W.B["kiln.wood"] // 2)))
+
     def test_silkworms_eat_mulberry_spin_cocoons_into_silk_clothes(self):
         w = fresh_world()
         p = arrive(w)

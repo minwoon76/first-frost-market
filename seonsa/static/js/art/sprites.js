@@ -807,6 +807,25 @@ function drawCairn(st, x, y, u, lw, g, now) {   // 돌탑: 쌓인 돌 수만큼 
   blit(s, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`돌탑 · 돌 ${n}개`, x, y - u * (tall + 0.5), u, "#f3ead8");
 }
+function drawCharKiln(st, x, y, u, lw, g, now) {   // 숯가마: 진흙을 두껍게 바른 둥근 무덤 모양, 뜸 들일 땐 꼭대기 구멍에서 가는 연기, 다 되면 아가리 앞 까만 숯
+  const fi = st[5] || {}, burning = (fi["굽는"] || 0) > 0;
+  const frame = cachedSprite("charkiln", 3.4, 2.6, 1.7, 2.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.5, uu * 0.35);
+    inked(c, "#9a7a5a", l, (p) => { p.moveTo(-uu * 1.45, 0); p.quadraticCurveTo(-uu * 1.4, -uu * 1.9, 0, -uu * 2.0); p.quadraticCurveTo(uu * 1.4, -uu * 1.9, uu * 1.45, 0); p.closePath(); });
+    c.fillStyle = "rgba(255,255,255,0.18)"; c.beginPath(); c.ellipse(-uu * 0.55, -uu * 1.25, uu * 0.35, uu * 0.6, -0.3, 0, TAU); c.fill();
+    for (const [sx, sy] of [[-0.9, -0.35], [0.85, -0.5], [-0.3, -0.25], [0.4, -0.95], [-0.6, -1.1]]) inked(c, "#8a8478", l * 0.4, (p) => p.ellipse(sx * uu, sy * uu, uu * 0.17, uu * 0.11, 0, 0, TAU));
+    inked(c, "#3a2a1e", l * 0.7, (p) => { p.moveTo(-uu * 0.38, 0); p.quadraticCurveTo(-uu * 0.38, -uu * 0.6, 0, -uu * 0.62); p.quadraticCurveTo(uu * 0.38, -uu * 0.6, uu * 0.38, 0); p.closePath(); });
+    inked(c, "#5a4a3a", l * 0.5, (p) => p.ellipse(0, -uu * 1.98, uu * 0.18, uu * 0.07, 0, 0, TAU));
+  });
+  blit(frame, x, y);
+  if (burning) {
+    g.fillStyle = `rgba(255,${120 + Math.sin(now / 200) * 40 | 0},40,0.55)`; g.beginPath(); g.ellipse(x, y - u * 0.2, u * 0.25, u * 0.15, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 3; i++) { const k = ((now / 2200) + i / 3) % 1, sx = x + Math.sin(k * 6 + i) * u * 0.25 * k, sy = y - u * (2.1 + k * 1.6); g.fillStyle = `rgba(200,200,200,${0.45 * (1 - k)})`; g.beginPath(); g.arc(sx, sy, u * (0.12 + k * 0.25), 0, TAU); g.fill(); }
+  }
+  if (fi["숯"]) for (let i = 0; i < Math.min(4, fi["숯"]); i++) inked(g, "#26221f", lw * 0.5, (c) => rrect(c, x + (i - 1.5) * u * 0.28 - u * 0.11, y + u * 0.15, u * 0.22, u * 0.14, u * 0.04));
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["숯"] ? "숯가마 · 숯이 다 되었다!" : burning ? `숯가마 · 뜸 들이는 중 ${Math.ceil(fi["굽는"] / 60)}분` : "숯가마 · 비었다", x, y - u * 2.6, u, "#f3ead8");
+}
 function drawSilkTray(st, x, y, u, lw, g, now) {   // 누에 채반: 다리 넷 달린 둥근 채반, 뽕잎 위 꼬물대는 누에, 다 자라면 하얀 고치
   const fi = st[5] || {}, worms = fi["누에"] || 0, leaves = fi["뽕잎"] || 0, coc = fi["고치"] || 0;
   const frame = cachedSprite("silktray", 3.0, 2.0, 1.5, 1.6, (c, uu) => {
@@ -1265,6 +1284,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawTarget(st, x, y, u, lw, g, now);
   } else if (kind === "돌탑") {
     drawCairn(st, x, y, u, lw, g, now);
+  } else if (kind === "숯가마") {
+    drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {
     drawSilkTray(st, x, y, u, lw, g, now);
   } else if (kind === "덕장") {

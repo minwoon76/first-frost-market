@@ -29,12 +29,14 @@ class BronzeSystem:
         if not p.has("거푸집"):
             return p.say("쇳물을 부을 거푸집이 있어야 한다.")
         cu, tin, wood = B["bronze.copper"], B["bronze.tin"], B["kiln.wood"]
-        if p.inv.get("구리", 0) < cu or p.inv.get("주석돌", 0) < tin or p.inv.get("장작", 0) < wood:
-            return p.say(f"구리 {cu}, 주석돌 {tin}, 장작 {wood}이 있어야 청동을 부을 수 있다.")
+        fuel = self.kiln_fuel(p, wood)   # 장작이 모자라면 숯으로 (charcoal.py)
+        if p.inv.get("구리", 0) < cu or p.inv.get("주석돌", 0) < tin or not fuel:
+            return p.say(f"구리 {cu}, 주석돌 {tin}, 장작 {wood}(숯이면 그 절반)이 있어야 청동을 부을 수 있다.")
+        (fu, fn), mult = fuel
         p.take("구리", cu)
         p.take("주석돌", tin)
-        p.take("장작", wood)
-        s.inv["굽는"] = B["bronze.time"]
+        p.take(fu, fn)
+        s.inv["굽는"] = B["bronze.time"] * mult
         s.inv["붓는"] = 1
         s.smelter = p.id
         self.structs_changed = True

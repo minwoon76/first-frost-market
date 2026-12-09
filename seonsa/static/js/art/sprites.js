@@ -389,6 +389,41 @@ function drawJar(st, x, y, u, lw, g, now) {
   g.restore();
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`물독 ${Math.round(wv)}`, x, y - u * 2.2, u, "#cfe8ff");
 }
+// 잔칫상: 돌 받침 위 통나무 상. 올린 음식이 그릇째 보이고, 잔치가 열리면 줄에 단 천 조각이 나부끼고 김이 오른다
+function drawFeastTable(st, x, y, u, lw, g, now) {
+  const fi = st[5] || {}, on = (fi["잔치"] || 0) > 0;
+  const dishes = Object.entries(fi).filter(([k, n]) => k !== "잔치" && n > 0).sort((a, b) => b[1] - a[1]);
+  const s = cachedSprite("feastTable", 4.4, 2.4, 2.2, 2.0, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, uu * 0.1, 0, uu * 2.0, uu * 0.45);
+    for (const bx of [-1.45, 1.45]) rockAt(c, bx * uu, -uu * 0.15, uu * 0.42, uu * 0.3, l);
+    inked(c, "#b9864e", l, (p) => rrect(p, -uu * 1.95, -uu * 0.85, uu * 3.9, uu * 0.5, uu * 0.18));
+    c.strokeStyle = "rgba(90,56,24,0.55)"; c.lineWidth = l * 0.6; c.beginPath(); c.moveTo(-uu * 1.8, -uu * 0.62); c.quadraticCurveTo(0, -uu * 0.55, uu * 1.8, -uu * 0.64); c.stroke();
+    for (const ex of [-1.95, 1.95]) blob(c, ex * uu, -uu * 0.6, uu * 0.1, uu * 0.24, "#d9a86a", l * 0.7);   // 통나무 나이테
+  });
+  blit(s, x, y);
+  dishes.slice(0, 5).forEach(([it, n], i) => {   // 그릇과 음식
+    const bx = x + u * (-1.45 + i * 0.72), by = y - u * 0.95;
+    blob(g, bx, by + u * 0.05, u * 0.3, u * 0.12, "#a8683a", lw * 0.7);
+    const im = iconCanvas(it); if (im) g.drawImage(im, bx - u * 0.28, by - u * 0.5, u * 0.56, u * 0.56);
+    if (n > 1) { g.fillStyle = "rgba(0,0,0,0.5)"; g.font = `bold ${Math.round(u * 0.26)}px ${THEME.fontBold}`; g.textAlign = "center"; g.fillText(n, bx + u * 0.25, by - u * 0.45); }
+  });
+  if (on) {
+    g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, lw * 0.7);   // 장대와 줄
+    for (const px of [-2.2, 2.2]) { g.beginPath(); g.moveTo(x + px * u, y); g.lineTo(x + px * u, y - u * 2.4); g.stroke(); }
+    g.beginPath(); g.moveTo(x - 2.2 * u, y - u * 2.3); g.quadraticCurveTo(x, y - u * 1.7, x + 2.2 * u, y - u * 2.3); g.stroke();
+    const cols = ["#d9534f", "#f0c24b", "#5aa6d6", "#6dbb5a", "#e88ab4"];
+    for (let i = 0; i < 9; i++) {   // 줄에 단 천 조각이 나부낀다
+      const t = (i + 0.5) / 9, fx = x + (-2.2 + 4.4 * t) * u, fy = y - u * 2.3 + Math.sin(t * Math.PI) * u * 0.6 * 0.5 * 2 * (1 - 0.5);
+      const sw = Math.sin(now / 260 + i) * u * 0.06;
+      g.fillStyle = cols[i % cols.length]; g.beginPath(); g.moveTo(fx - u * 0.14, fy); g.lineTo(fx + u * 0.14, fy); g.lineTo(fx + sw, fy + u * 0.32); g.closePath(); g.fill();
+    }
+    g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = Math.max(1, u * 0.05);   // 김
+    for (let i = 0; i < 3; i++) { const sx = x + u * (-0.9 + i * 0.9), t = (now / 1400 + i * 0.3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(sx, y - u * 1.3 - t * u * 0.8); g.quadraticCurveTo(sx + u * 0.15, y - u * 1.5 - t * u * 0.8, sx, y - u * 1.75 - t * u * 0.8); g.stroke(); }
+    g.globalAlpha = 1;
+    worldLabel("잔치!", x, y - u * 2.75, u, "#ffe3b0", true);
+  } else if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("잔칫상", x, y - u * 1.9, u, "#f3ead8");
+}
 // 얼음 구멍: 깨진 얼음 조각이 둘레에 흩어진 검은 물구멍. 다시 얼어 갈수록 가장자리에 살얼음이 낀다 (inv = {"남은": 초})
 function drawIceHole(st, x, y, u, lw, g, now) {
   const left = (st[5] || {})["남은"] || 0, k = Math.max(0, Math.min(1, left / ((S.balance || {})["fish.hole_life"] || 600)));
@@ -526,6 +561,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawField(st, x, y, u, lw, g, now);
   } else if (kind === "물독") {
     drawJar(st, x, y, u, lw, g, now);
+  } else if (kind === "잔칫상") {
+    drawFeastTable(st, x, y, u, lw, g, now);
   } else if (kind === "얼음 구멍") {
     drawIceHole(st, x, y, u, lw, g, now);
   } else if (kind === "창고") {

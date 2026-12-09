@@ -250,6 +250,12 @@
       {"key": "dog.scare_rate", "label": "호랑이에게 달려들어 쫓는 빠르기", "unit": "/초", "default": 0.25, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "주인을 노리는 호랑이를 1초에 물러나게 할 확률."},
       {"key": "dog.hunt_chance", "label": "토끼를 보고 쫓아갈 빠르기", "unit": "/초", "default": 0.15, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "낮에 주인 곁 12m 안의 토끼."}
     ]},
+    {"id": "feast", "name": "잔치", "items": [
+      {"key": "feast.min_dishes", "label": "잔치를 열 음식 수", "unit": "개", "default": 4, "min": 1, "max": 40, "step": 1, "live": true, "desc": "잔칫상에 이만큼, 두 가지 넘게 올라야 잔치를 알릴 수 있다."},
+      {"key": "feast.time", "label": "잔치가 열리는 시간", "unit": "초", "default": 300.0, "min": 30, "max": 3600, "step": 30, "live": true, "desc": "음식이 다 떨어지거나 날이 저물면 일찍 끝난다."},
+      {"key": "feast.call_range", "label": "잔치 소식이 닿는 거리", "unit": "m", "default": 160.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": "이 안의 주민이 잔칫상으로 모여든다."},
+      {"key": "feast.join_chance", "label": "손님 주민이 마을에 들어올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "잔치를 연 사람의 마을에, 마을 없는 손님이 잔치가 끝날 때."}
+    ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
       {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},

@@ -520,6 +520,7 @@ function fieldWater(fd) { return fd["물"] ?? 70; }
 function fieldSoil(fd) { return fd["땅심"] ?? 100; }
 function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y) / 2 + pad; }
 const GIFTS = ["열매", "구운 고기", "생고기", "장작", "나뭇가지", "마른풀"]; // 거들어 달라고 할 때 건넬 만한 것
+const FEAST_DISHES = ["콩조밥", "고기 국", "구운 물고기", "구운 고기", "조 죽", "육포"];   // 잔칫상에 올릴 익힌 음식 (서버 feast.py 와 같게)
 const DOG_FOODS = ["구운 물고기", "구운 고기", "육포", "생고기", "물고기", "뼈"];   // 개에게 줄 것 (길들일 땐 뒤에서부터)
 function shareFood(inv) { const raw = ["생고기", "물고기"], keep = ["씨앗", "콩", "조"]; return foods.filter((k) => inv[k] && !raw.includes(k) && !keep.includes(k)).sort((a, b) => (foodVal[b] || 0) - (foodVal[a] || 0))[0] || raw.find((k) => inv[k]) || null; }
 function contextActions() {
@@ -642,6 +643,19 @@ function contextActions() {
       }
     }
   }
+  // 잔칫상: 음식 올리기, 잔치 알리기, 손님은 한 그릇 얻어먹기
+  for (const st of S.structs) {
+    if (st[1] !== "잔칫상" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, on = (fi["잔치"] || 0) > 0, mine = st[4] === me.id;
+    const dishes = Object.entries(fi).filter(([k, n]) => k !== "잔치" && n > 0), total = dishes.reduce((a, [, n]) => a + n, 0), need = (S.balance || {})["feast.min_dishes"] || 4;
+    if (on && !mine) A("잔칫상에서 한 그릇 얻어먹기", () => send({ t: "feast_eat", id: sid }), "E", at, "eat");
+    const put = FEAST_DISHES.filter((it) => inv[it]).slice(0, 2);
+    for (const it of put) A(`잔칫상에 ${it} ${inv[it]}개 올리기`, () => send({ t: "feast_put", id: sid, item: it, n: inv[it] }), mine && !on ? "E" : null, at, "store");
+    if (mine && !on && total >= need && dishes.length >= 2) A("잔치를 알리기! 사람들을 부른다", () => send({ t: "feast_call", id: sid }), "E", at, "join");
+    else if (mine && !on && !put.length) A(`잔칫상: 음식 ${total}/${need}개 · ${dishes.length}가지 (익힌 음식 두 가지 넘게)`, null, null, at, "none");
+    if (on && mine) A(`잔치가 한창이다 · 남은 음식 ${total}개`, null, null, at, "none");
+    break;
+  }
   // 강가: 빈 토기에 물 긷기
   if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A("토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
   // 낚시: 여름·가을엔 강가에서, 겨울엔 언 강에 구멍을 뚫고
@@ -678,7 +692,7 @@ function contextActions() {
     if (["draw", "water", "beansow", "bap"].includes(GUIDE.cur)) for (const [it, k] of [["토기", 1], ["콩", 2], ["조", 2]]) if (st[5][it] && (inv[it] || 0) < k && !(it === "토기" && inv["물 토기"])) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(st[5][it], it === "토기" ? 1 : 6) }), null, at, "store");   // 한여름 밭에 쓸 것
     if (GUIDE.fetch && st[4] === me.id && st[5][GUIDE.fetch[0]]) { const [it, n] = GUIDE.fetch; A(`창고에서 ${it} ${n}개 꺼내기 · 만들 재료`, () => send({ t: "store_take", id: sid, item: it, n }), null, at, "store"); }
     if (st[5]["씨앗"] && ["sow", "seed"].includes(GUIDE.cur)) A(`창고에서 씨앗 꺼내기 (${st[5]["씨앗"]})`, () => send({ t: "store_take", id: sid, item: "씨앗", n: st[5]["씨앗"] }), null, at, "store");
-    if (me.hunger < 30) { const it = foods.find((k) => st[5][k] && !inv[k]); if (it) A(`창고에서 ${it} 꺼내기 · 배고플 때 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(2, st[5][it]) }), null, at, "store"); }
+    if (me.hunger < 30 || (me.hunger < 60 && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.25)) { const it = foods.find((k) => st[5][k] && !inv[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) A(`창고에서 ${it} 꺼내기 · ${me.hunger < 30 ? "배고플 때" : "밤에 먹을 것"} (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(2, st[5][it]) }), null, at, "store"); }
     if (!bagFull(me)) for (const it of Object.keys(st[5]).slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
     if (["grain", "seedkeep"].includes(GUIDE.cur)) for (const it of ["조", "콩", "씨앗"]) if (inv[it]) A(`창고에 ${it === "씨앗" || GUIDE.cur === "seedkeep" ? "씨앗 갈무리로" : "곡식으로"} ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (["stock", "prep", "spring", "prep9", "icefish", "thaw"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");

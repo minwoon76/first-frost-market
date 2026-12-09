@@ -101,6 +101,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("cold", ["으, 손이 곱아요. 불 좀 쬘게요.", "겨울 바람이 뼈까지 들어오네요.", "가죽옷 하나만 있었으면..."])
     _r.setdefault("sow", ["씨 뿌렸어요. 토끼만 안 오면 돼요.", "주말농장 하던 게 여기서 쓸모 있네요."])
     _r.setdefault("harvest", ["거뒀어요! 씨앗 한 줌이 이만큼이나!", "올해는 굶지 않겠어요. 죽 쒀 먹어요!"])
+    _r.setdefault("feast", ["잔치라니, 출근하던 시절 회식보다 낫네요!", "와, 이게 다 차린 거예요? 잘 먹을게요!", "이런 날엔 다들 웃는 얼굴이네요.", "다음엔 제가 한 상 차릴게요."])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
 class Bot:
@@ -533,6 +534,8 @@ class Bot:
             return
         if self.site_help_maybe():
             return
+        if self.feast_maybe():
+            return
         if self.home_site_maybe():
             return
         if self.farm_maybe():
@@ -652,6 +655,22 @@ class Bot:
         return True
 
     # ── 터 돕기: 가까운 남의 터에 가진 재료를 보탠다 (도둑은 안 돕는다) ──
+    # ── 잔치: 소식을 들으면 하던 일을 멈추고 잔칫상으로 가서 한 그릇 얻어먹는다 ──
+    def feast_maybe(self):
+        w, p = self.w, self.p
+        sid = getattr(self, "feast_at", None)
+        if sid is None:
+            return False
+        s = w.structs.get(sid)
+        if not s or not w.feast_on(s) or p.id in getattr(s, "guests", ()) or w.dark > 0.5:
+            self.feast_at = None
+            return False
+        if not self.go(s.x, s.y, near=2.4):
+            return True
+        self.feast_at = None
+        self.cmd(t="feast_eat", id=s.id)
+        return True
+
     def site_help_maybe(self):
         w, p = self.w, self.p
         sid = getattr(self, "helping", None)

@@ -14,7 +14,8 @@ class PersistenceSystem:
                      "stamina", "inv", "torch", "phone_batt", "lighter", "whistle", "alive", "downed", "downed_left",
                      "born", "nights", "kills", "cause", "waiting_train", "lives", "hunts", "village", "bow_kills", "harvests", "waterings", "bean_harvests", "autumn_harvests",
                      "fish_caught", "ice_holes", "ice_fish", "food_gifts",
-                     "dog_feeds", "dog_catches", "dog_barks", "dog_saves", "dog_nights")
+                     "dog_feeds", "dog_catches", "dog_barks", "dog_saves", "dog_nights",
+                     "feast_calls", "feast_guests", "feasts", "feast_brought")
 
     def init_persistence(self):
         self._save_acc = 0.0

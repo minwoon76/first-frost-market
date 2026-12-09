@@ -147,6 +147,9 @@ class ViewSystem:
                 "dogBarks": getattr(viewer, "dog_barks", 0),
                 "dogSaves": getattr(viewer, "dog_saves", 0),
                 "dogNights": getattr(viewer, "dog_nights", 0),
+                "feastCalls": getattr(viewer, "feast_calls", 0),
+                "feastGuests": getattr(viewer, "feast_guests", 0),
+                "feasts": getattr(viewer, "feasts", 0),
                 "fed": getattr(viewer, "food_gifts", 0),
             }
             if viewer.out:

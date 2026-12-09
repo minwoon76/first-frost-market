@@ -85,6 +85,12 @@ const GUIDE_STEPS = [
   { ch: 11, id: "dfeed", icon: "뼈", text: "개 밥 챙기기", how: "개도 하루 한 번은 먹어야 한다. 굶기면 낑낑대다 숲으로 떠난다. 잡은 짐승의 뼈를 주자", done: (me) => (me.dogFeeds || 0) > 0 },
   { ch: 11, id: "dhunt", icon: "가죽", text: "개와 함께 토끼 사냥", how: "낮에 개와 함께 토끼가 있는 풀밭을 걸으면 개가 쫓아가 물어 온다", done: (me) => (me.dogCatch || 0) > 0 },
   { ch: 11, id: "dguard", icon: "__moon", text: "개와 함께 밤 지키기", how: "배부른 개는 밤에 호랑이를 맡으면 짖어 알리고, 나를 노리는 호랑이에게 달려든다. 집 곁에서 \"기다려\" 하면 집을 지킨다", done: (me) => (me.dogNights || 0) > 0 || (me.dogBarks || 0) > 0 },
+  // 열두째 장: 여름 잔치 (잔칫상, 음식 올리기, 잔치 알리기, 손님 대접, 잔치로 마을 키우기)
+  { ch: 12, id: "table", icon: "잔칫상", text: "잔칫상 차리기", craft: "잔칫상", how: "장작 4, 나뭇가지 4, 돌 2. 집 곁 넓은 곳에 놓자", done: () => myStructs().some((st) => st[1] === "잔칫상") },
+  { ch: 12, id: "dishes", icon: "콩조밥", text: "잔칫상에 음식 올리기", how: "익힌 음식 네 개, 두 가지 넘게. 창고의 곡식과 고기로 지어 오자", done: (me) => (me.feastCalls || 0) > 0 || feastReady() },
+  { ch: 12, id: "call", icon: "__feast", text: "잔치 알리기", how: "낮에 잔칫상 곁에서. 주민들이 하던 일을 멈추고 모여든다", done: (me) => (me.feastCalls || 0) > 0 },
+  { ch: 12, id: "guests", icon: "__share", text: "손님 셋 대접하기", how: "잔치에서 함께 먹은 사람들은 서로 이름을 알고 나를 오래 기억한다", done: (me) => (me.feastGuests || 0) >= 3 },
+  { ch: 12, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
 ];
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
 function fishSpot(me) {
@@ -97,6 +103,16 @@ function fishSpot(me) {
     return { x: rx + side * (riverW(y) / 2 - 1.5), y, kind: "river", want: "얼음" };
   }
   return Object.assign(riverSpot(y), { want: "낚싯줄" });
+}
+function myTable() { return myStructs().find((st) => st[1] === "잔칫상"); }
+function tableDishes(t) { return t ? Object.entries(t[5] || {}).filter(([k, n]) => k !== "잔치" && n > 0) : []; }
+function feastReady() { const t = myTable(), d = tableDishes(t); return !!t && d.length >= 2 && d.reduce((a, [, n]) => a + n, 0) >= ((S.balance || {})["feast.min_dishes"] || 4); }
+function villageSize(me) { const v = (S.villages || []).find((v) => v[0] === me.village); return v ? v[5].length : 0; }
+// 잔칫상에 올릴 음식을 하나 더 짓는다: 지을 수 있는 것부터, 상에 없는 종류부터, 창고 곡식으로 지을 수 있는 것
+function feastDishPick(me) {
+  const onTable = new Set(tableDishes(myTable()).map(([k]) => k)), sc = (it) => storeCount([it]) + (me.inv[it] || 0);
+  const order = ["콩조밥", "조 죽", "구운 물고기", "구운 고기", "고기 국", "육포"].sort((a, b) => onTable.has(a) - onTable.has(b));
+  return order.find((r) => canCraft(r) && knowsRecipe(r)) || order.find((r) => knowsRecipe(r) && (r === "콩조밥" ? sc("조") >= 2 && sc("콩") >= 2 : r === "조 죽" ? sc("조") >= 3 : r === "구운 물고기" ? me.inv["물고기"] || me.inv["낚싯대"] : r === "구운 고기" ? me.inv["생고기"] : false)) || (me.inv["낚싯대"] ? "구운 물고기" : "구운 고기");
 }
 function myDog() { return S.me ? (S.dogs || []).find((d) => d[4] === S.me.id) : null; }
 function storeCount(items) { return myStructs().filter((x) => x[1] === "창고").reduce((a, st) => a + items.reduce((b, it) => b + ((st[5] || {})[it] || 0), 0), 0); }
@@ -117,7 +133,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -383,14 +399,15 @@ function guideUpdate(m) {
   let unload = full && unloadTarget(me);
   if (outOfLight(unload)) unload = null;   // 밤엔 창고까지 짐 풀러 나가지 않는다 (먹을 것도 아침에)
   // 창고에 쌓아 둔 먹을거리가 있으면 그것부터 (덤불까지 헤매지 않게). 씨로 쓸 조·콩은 정말 배고플 때만
-  let pantry = me.hunger < 30 && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();
+  const supper = !food && !unload && me.hunger < 60 && (m.dark || 0) > 0.25 && !m.night && !foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && me.inv[k]);   // 해 질 녘: 밤에 먹을 것을 미리 가방에 (밤엔 불빛 밖 창고에 못 간다)
+  let pantry = (me.hunger < 30 || supper) && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();
   if (outOfLight(pantry)) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
   let bush = me.hunger < 30 && !food && !unload && !pantry && !(nightish && !litFire && !starving) && nearestRes("bush", 1, me.hunger < 15 ? 600 : 160);   // 아주 배고프면 멀리까지
   if (outOfLight(bush)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
   if ((food || pantry || bush || unload) && !(me.act && me.act[0] === "sleep")) {   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
     setCraftHint(null);
     if (!food) GUIDE.target = unload || pantry || bush;
-    const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : unload ? "배가 고픈데 가방이 꽉 찼다. 짐을 장작더미나 창고에 두고 열매를 따자" : pantry ? josa(`배가 고프다. 창고에 둔 ${pantry.item}을(를) 꺼내 먹자`) : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
+    const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : unload ? "배가 고픈데 가방이 꽉 찼다. 짐을 장작더미나 창고에 두고 열매를 따자" : pantry ? josa(me.hunger < 30 ? `배가 고프다. 창고에 둔 ${pantry.item}을(를) 꺼내 먹자` : `해가 진다. 밤에 먹을 ${pantry.item}을(를) 창고에서 챙겨 두자`) : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
     return `<div class="gt" title="${esc(tip)}">${iconImg("__eat", "gic")}${iconImg(food || (pantry && pantry.item) || "열매", "gic")}</div>`;
   }
   if (!cur) { setCraftHint(null); return null; }
@@ -446,6 +463,17 @@ function guideUpdate(m) {
     else if (!me.inv["화살"]) { craftName = "화살"; GUIDE.target = null; }
   }
   let farmHow = null;
+  if (S.pos && (cur.ch || 1) === 12 && cur.id !== "table") {   // 여름 잔치
+    const t = myTable(), d = tableDishes(t), on = t && ((t[5] || {})["잔치"] || 0) > 0, total = d.reduce((a, [, n]) => a + n, 0), need = (S.balance || {})["feast.min_dishes"] || 4;
+    const dish = FEAST_DISHES.find((it) => me.inv[it]);
+    if (!t) { GUIDE.done.delete("table"); guideSave(); }
+    else if (on) { GUIDE.target = dist(t[2], t[3], S.pos.x, S.pos.y) > 4 ? { x: t[2], y: t[3], kind: "struct", strict: true } : null; farmHow = `잔치가 한창이다! 손님을 맞자 (대접한 손님 ${me.feastGuests || 0}명)`; }
+    else if (total >= need && d.length >= 2 && cur.id !== "dishes") {
+      if ((m.dark || 0) > 0.4) farmHow = "잔치는 해가 있을 때 열자. 내일 아침에";
+      else { GUIDE.target = { x: t[2], y: t[3], kind: "struct", want: "잔치를 알리기" }; farmHow = cur.id === "call" ? "잔칫상이 그득하다. 잔치를 알리자!" : "음식이 다시 그득하다. 한 번 더 잔치를 열자"; }
+    } else if (dish && !(d.length === 1 && d[0][0] === dish && total >= need)) { GUIDE.target = { x: t[2], y: t[3], kind: "struct", want: "잔칫상에 " + dish }; farmHow = josa(`잔칫상에 ${dish}을(를) 올리자 (음식 ${total}/${need}개 · ${d.length}가지)`); }
+    else { craftName = feastDishPick(me); farmHow = null; }
+  }
   if (S.pos && (cur.ch || 1) === 11) {   // 곁을 지키는 개
     const dog = myDog(), food = DOG_FOODS.find((it) => me.inv[it]);
     const getFood = (pre) => { const ns = nextStepFor("뼈"); GUIDE.target = ns.target || null; if (ns.craft) craftName = ns.craft; farmHow = pre + "뼈나 고기가 없다. 짐승을 잡자"; };
@@ -639,7 +667,7 @@ function guideUpdate(m) {
   if (farFromField && canCraft("물독")) { const fl = myStructs().find((st) => st[1] === "밭"), sp = fl && jarSpot(fl); if (sp) GUIDE.target = sp; }
   const ready = !blockedHere && !farFromField && craftName && canCraft(craftName) && !(upHome && dist(upHome[2], upHome[3], S.pos.x, S.pos.y) > 3.5) && !(craftName === "창고" && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > 9);   // 고쳐 짓기는 집에 가서
   let nightWait = false;
-  if (nightSafe && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, litFire[1], litFire[2]) > (litFire[6] || 8)) {   // 밤엔 불빛 밖으로 내보내지 않는다
+  if (nightSafe && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, litFire[1], litFire[2]) > (litFire[6] || 8) - 2.5 - INTERACT.reach) {   // 밤엔 불빛 밖으로 내보내지 않는다
     GUIDE.target = ["fire", "shelter", "wreck", "fence"].includes(me.safe) && S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기" } : null; nightWait = true;   // 할 일은 날이 밝으면: 그동안 자 두자
   }
   let duskHold = false;   // 해 지기 전에 다녀올 수 없는 먼 곳이면 내일로 (멀리 사냥 갔다 길에서 밤을 맞지 않게)

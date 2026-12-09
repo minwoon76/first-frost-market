@@ -1041,6 +1041,48 @@ class FirstVillage(unittest.TestCase):
         w._step_dogs(0.1)
         self.assertIsNone(g.owner)
 
+    def test_feast_needs_dishes_feeds_guests_once_and_bots_join_village(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 200   # 낮
+        tb = W.Struct(w.nid(), "잔칫상", p.x + 1, p.y, p.id)
+        w.structs[tb.id] = tb
+        p.inv.update({"구운 고기": 3, "생고기": 2})
+        w.command(p, {"t": "feast_put", "id": tb.id, "item": "생고기", "n": 2})
+        self.assertNotIn("생고기", tb.inv)          # 날고기는 안 올린다
+        w.command(p, {"t": "feast_put", "id": tb.id, "item": "구운 고기", "n": 3})
+        w.command(p, {"t": "feast_call", "id": tb.id})
+        self.assertFalse(w.feast_on(tb))             # 한 가지뿐이다
+        p.inv["콩조밥"] = 2
+        w.command(p, {"t": "feast_put", "id": tb.id, "item": "콩조밥", "n": 2})
+        v = {"id": 77, "name": "시험마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
+        w.villages[77] = v
+        p.village = 77
+        bots = [b.p for b in spawn_bots(w)]
+        for b in bots:
+            b.x, b.y, b.waiting_train, b.village = tb.x + 1, tb.y + 1, False, None
+        w.command(p, {"t": "feast_call", "id": tb.id})
+        self.assertTrue(w.feast_on(tb))
+        self.assertEqual(p.feast_calls, 1)
+        b = bots[0]
+        b.hunger = 20
+        w.command(b, {"t": "feast_eat", "id": tb.id})
+        self.assertGreater(b.hunger, 40)
+        self.assertEqual(sum(v for k, v in tb.inv.items() if k != "잔치"), 4)
+        w.command(b, {"t": "feast_eat", "id": tb.id})   # 한 번만
+        self.assertEqual(sum(v for k, v in tb.inv.items() if k != "잔치"), 4)
+        self.assertEqual(p.feast_guests, 1)
+        W.B["feast.join_chance"], jc = 1.0, W.B["feast.join_chance"]
+        try:
+            w._feast_acc = W.B["feast.time"] + 1
+            w._step_feast(0)
+        finally:
+            W.B["feast.join_chance"] = jc
+        self.assertFalse(w.feast_on(tb))
+        self.assertEqual(p.feasts, 1)
+        self.assertEqual(b.village, 77)
+        self.assertIn(b.id, v["members"])
+
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()
         p = arrive(w)

@@ -2268,6 +2268,21 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.scare_saves, 1)
         self.assertTrue(w.sparrow_view())
 
+    def test_maetdol_tofu_and_share(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv = {"돌": 6, "나뭇가지": 1, "돌도끼": 1}
+        self.assertTrue(w.can_craft(p, "맷돌"))
+        p.inv = {"맷돌": 1, "콩": 3, "물 토기": 1}
+        self.assertTrue(w.can_craft(p, "콩물"))
+        p.inv = {"콩물": 1, "소금": 1}
+        self.assertEqual(W.RECIPES["콩물"]["returns"]["비지"], 1)
+        nb = [b for b in spawn_bots(w) if b.role != "thief"][0].p
+        nb.x, nb.y, nb.waiting_train = p.x + 1, p.y, False
+        p.inv = {"두부": 2}
+        w.command(p, {"t": "give", "id": nb.id, "item": "두부"})
+        self.assertEqual(p.dubu_gifts, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -130,6 +130,10 @@ class SocialSystem:
                 o.bot.helped[p.id] = o.bot.helped.get(p.id, 0) + 2
         if item == "도토리묵":
             p.muk_gifts = getattr(p, "muk_gifts", 0) + 1
+        if item == "두부":   # 여든일곱째 장 "맷돌과 두부"
+            p.dubu_gifts = getattr(p, "dubu_gifts", 0) + 1
+            if o.bot:
+                o.bot.helped[p.id] = o.bot.helped.get(p.id, 0) + 2
         if item in ("생고기", "구운 고기") and getattr(p, "boar_kills", 0) > 0 and self.t - getattr(p, "boar_kill_t", -1e9) < B["boar.share_window"]:   # 잡은 멧돼지 고기를 나눈다
             p.boar_shares = getattr(p, "boar_shares", 0) + 1
         if item == "떡":

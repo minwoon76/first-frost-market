@@ -384,7 +384,7 @@ class FarmingSystem:
             if d > 2.0 and self.t >= a.flee_until:   # 싹 냄새를 맡고 밭으로 온다
                 a.wander = (s.x + self.rng.uniform(-1.5, 1.5), s.y + self.rng.uniform(-1.5, 1.5))
                 continue
-            if self.rng.random() < B["farm.pest_chance"] * step / 60.0:
+            if self.rng.random() < B["farm.pest_chance"] * step / 60.0 * self.scarecrow_rabbit(s):   # 허수아비 곁엔 토끼도 덜 온다
                 crop, n = planted(s)
                 s.inv[crop] = n - 1
                 self.structs_changed = True

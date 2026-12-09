@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "scare", "name": "허수아비와 참새", "items": [
+      {"key": "bird.ripe", "label": "참새가 꾀는 자람", "unit": "%", "default": 60, "min": 0, "max": 100, "step": 1, "live": true, "desc": "여물어 가는 밭"},
+      {"key": "bird.rate", "label": "참새 떼가 내려앉는 빈도", "unit": "/분", "default": 0.6, "min": 0, "max": 30, "step": 0.05, "live": true, "desc": "밭 하나에. 낮, 비 안 올 때"},
+      {"key": "scare.range", "label": "허수아비가 지키는 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "scare.block", "label": "허수아비가 참새를 쫓을 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "scare.dressed", "label": "삿갓 쓴 허수아비가 쫓을 확률", "unit": "", "default": 0.95, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "scare.rabbit", "label": "허수아비 곁 밭에 토끼가 꾀는 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "thatch", "name": "이엉 잇기", "items": [
       {"key": "thatch.decay", "label": "하루에 삭는 지붕", "unit": "", "default": 4, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": "사람이 사는 집만. 100에서 시작"},
       {"key": "thatch.rain", "label": "비 오는 날 삭는 빠르기", "unit": "배", "default": 2, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": "폭풍은 1.5배 더, 겨울은 1.3배"},

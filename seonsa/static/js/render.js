@@ -136,6 +136,7 @@ function draw(now, dt) {
       add(r.y, () => drawTree(r, toX(r.x), toY(r.y), sc, behind));
     } else add(r.y, () => drawRes(r, toX(r.x), toY(r.y), sc, now));
   }
+  for (const sp of (S.sp || [])) add(sp[2] + 0.2, () => drawSparrows(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 참새 떼
   for (const f of (S.wf || [])) add(f[2] + 0.3, () => drawWildfire(f, toX(f[1]), toY(f[2]), sc, now));   // 산불: 나무를 감싼 불길과 연기
   const meInWreck = inWreck(meX, meY);
   XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;

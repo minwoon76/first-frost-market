@@ -2240,6 +2240,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.thatch_helpers, 1)
         self.assertEqual(h.inv["지붕"], 20 + W.B["thatch.add"] + W.B["thatch.help"])
 
+    def test_scarecrow_scares_sparrows(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        w.t = 49 * W.CYCLE + W.CYCLE * 0.2   # 여름 낮
+        w.weather = "clear"
+        f = W.Struct(w.nid(), "밭", p.x + 20, p.y, p.id)
+        f.inv = {"씨앗": 6, "자람": 80.0}
+        w.structs[f.id] = f
+        with unittest.mock.patch.dict(W.B, {"bird.rate": 1000.0}):
+            w._step_scarecrow(3.0)
+        self.assertEqual(f.inv["씨앗"], 5)   # 허수아비가 없으면 쪼인다
+        self.assertEqual(p.sparrow_losses, 1)
+        p.inv = {"마른풀": 4, "나뭇가지": 3, "끈": 1}
+        self.assertTrue(w.can_craft(p, "허수아비"))
+        sc = W.Struct(w.nid(), "허수아비", f.x + 5, f.y, p.id)
+        w.structs[sc.id] = sc
+        p.x, p.y = sc.x + 1, sc.y
+        p.inv = {"삿갓": 1}
+        w.command(p, {"t": "scarecrow_dress", "id": sc.id})
+        self.assertEqual(p.scarecrows_dressed, 1)
+        p.x, p.y = f.x - 30, f.y
+        with unittest.mock.patch.dict(W.B, {"bird.rate": 1000.0, "scare.dressed": 1.0}):
+            w._step_scarecrow(3.0)
+        self.assertEqual(f.inv["씨앗"], 5)
+        self.assertEqual(p.scare_saves, 1)
+        self.assertTrue(w.sparrow_view())
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

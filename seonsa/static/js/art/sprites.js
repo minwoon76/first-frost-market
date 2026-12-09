@@ -896,6 +896,41 @@ function drawTorchpost(st, x, y, u, lw, g, now) {   // 횃대: 돌무더기에 �
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(lit ? `횃대 · ${Math.round((fi["불"] || 0) / 60)}분` : "횃대", x, y - u * 3.2, u, "#f3ead8");
 }
+function drawScarecrow(st, x, y, u, lw, g, now) {   // 허수아비: 열십자 장대에 짚 몸통, 헌 옷 팔이 바람에 펄럭. 삿갓을 쓰면 영락없는 사람
+  const fi = st[5] || {}, sway = Math.sin(now / 900 + st[0]) * 0.06;
+  const frame = cachedSprite("scarecrow", 2.6, 3.4, 1.3, 3.1, (c, uu) => {
+    const l = lineW(uu);
+    c.fillStyle = "rgba(40,24,10,0.25)"; c.beginPath(); c.ellipse(0, 0, uu * 0.5, uu * 0.16, 0, 0, TAU); c.fill();
+    inked(c, "#7a5228", l * 0.7, (p) => rrect(p, -0.06 * uu, -2.3 * uu, 0.12 * uu, 2.3 * uu, 0.04 * uu));   // 기둥
+    inked(c, "#7a5228", l * 0.7, (p) => rrect(p, -1.15 * uu, -1.75 * uu, 2.3 * uu, 0.12 * uu, 0.04 * uu));   // 팔 장대
+    inked(c, "#c9a764", l, (p) => { p.moveTo(-0.38 * uu, -1.85 * uu); p.quadraticCurveTo(-0.5 * uu, -1.0 * uu, -0.3 * uu, -0.65 * uu); p.lineTo(0.3 * uu, -0.65 * uu); p.quadraticCurveTo(0.5 * uu, -1.0 * uu, 0.38 * uu, -1.85 * uu); p.closePath(); });   // 짚 몸통
+    inked(c, "#9a6b4b", l * 0.8, (p) => { p.moveTo(-0.4 * uu, -1.9 * uu); p.lineTo(0.4 * uu, -1.9 * uu); p.lineTo(0.45 * uu, -1.2 * uu); p.lineTo(-0.45 * uu, -1.2 * uu); p.closePath(); });   // 헌 저고리
+    c.strokeStyle = "#a88a50"; c.lineWidth = l * 0.6; c.beginPath(); for (let i = -3; i <= 3; i++) { c.moveTo(i * 0.08 * uu, -0.7 * uu); c.lineTo(i * 0.11 * uu, -0.5 * uu); } c.stroke();   // 삐져나온 짚
+    inked(c, "#d8c090", l, (p) => p.ellipse(0, -2.2 * uu, 0.3 * uu, 0.32 * uu, 0, 0, TAU));   // 짚 얼굴
+    c.fillStyle = THEME.ink; c.beginPath(); c.arc(-0.1 * uu, -2.22 * uu, 0.04 * uu, 0, TAU); c.arc(0.1 * uu, -2.22 * uu, 0.04 * uu, 0, TAU); c.fill();
+    c.strokeStyle = THEME.ink; c.lineWidth = l * 0.5; c.beginPath(); c.arc(0, -2.12 * uu, 0.1 * uu, 0.2, Math.PI - 0.2); c.stroke();
+  });
+  g.save(); g.translate(x, y); g.rotate(sway); blit(frame, 0, 0);
+  for (const s of [-1, 1]) {   // 펄럭이는 소매 끝
+    const fl = Math.sin(now / 220 + s + st[0]) * 0.12;
+    blob(g, s * u * 1.0, -u * 1.62 + fl * u, u * 0.18, u * 0.14, "#9a6b4b", lw * 0.5, fl);
+  }
+  if (fi["삿갓"]) inked(g, "#cfae6a", lw, (c) => { c.moveTo(-0.6 * u, -2.3 * u); c.quadraticCurveTo(-0.2 * u, -2.45 * u, 0, -2.85 * u); c.quadraticCurveTo(0.2 * u, -2.45 * u, 0.6 * u, -2.3 * u); c.quadraticCurveTo(0, -2.2 * u, -0.6 * u, -2.3 * u); c.closePath(); });
+  g.restore();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["삿갓"] ? "허수아비 · 삿갓" : "허수아비", x, y - u * 3.2, u, "#f3ead8");
+}
+function drawSparrows(sp, x, y, u, now) {   // 참새 떼: 밭에 내려앉아 쪼거나(0), 놀라 흩어져 날아간다(1)
+  const g = ctx, n = 7;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4 + sp[0], ph = (now / 1000 + i * 0.37) % 1;
+    let bx = x + Math.cos(a) * u * 1.4, by = y + Math.sin(a) * u * 0.7, up = 0, flap = 0;
+    if (sp[3]) { const t = ((now / 1000 + i * 0.1) % 2) / 2; bx += Math.cos(a) * u * 6 * t; by -= u * 4 * t + Math.sin(t * 9 + i) * u * 0.3; flap = Math.sin(now / 50 + i) ; up = 1; }
+    else { by += (ph < 0.2 ? -Math.sin(ph / 0.2 * Math.PI) * u * 0.25 : 0); }
+    g.fillStyle = "#7a5534"; g.beginPath(); g.ellipse(bx, by, u * 0.14, u * 0.09, 0, 0, TAU); g.fill();
+    g.fillStyle = "#5a3a22"; g.beginPath(); g.arc(bx + u * 0.12, by - u * 0.05, u * 0.065, 0, TAU); g.fill();
+    if (up) { g.strokeStyle = "#5a3a22"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.moveTo(bx - u * 0.12, by - u * 0.1 * flap); g.lineTo(bx, by); g.lineTo(bx + u * 0.08, by - u * 0.12 * flap); g.stroke(); }
+  }
+}
 function drawHerbbed(st, x, y, u, lw, g, now) {   // 약초밭: 돌로 테를 두른 작은 두둑, 잎이 갈라진 약초 포기들 (자란 만큼 많이·크게)
   const fi = st[5] || {}, n = Math.min(5, fi["약초"] || 0), grow = Math.min(1, (fi["자람"] || 0) / ((S.balance || {})["herbbed.grow"] ?? 200));
   const frame = cachedSprite("herbbed", 3.2, 2.0, 1.6, 1.0, (c, uu) => {
@@ -1607,6 +1642,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeonja(st, x, y, u, lw, g, now);
   } else if (kind === "횃대") {
     drawTorchpost(st, x, y, u, lw, g, now);
+  } else if (kind === "허수아비") {
+    drawScarecrow(st, x, y, u, lw, g, now);
   } else if (kind === "약초밭") {
     drawHerbbed(st, x, y, u, lw, g, now);
   } else if (kind === "닭장") {

@@ -836,6 +836,14 @@ function contextActions() {
   if (inv["탈"] && !(me.dancing > 0)) A(me.talchumRest > 0 ? `탈춤: 숨 고르는 중 (${me.talchumRest}초)` : "탈 쓰고 춤판 벌이기 (구경꾼이 모인다)", me.talchumRest > 0 ? null : () => send({ t: "talchum" }), null, null, me.talchumRest > 0 ? "none" : "story");
   if (inv["흙피리"] && !(me.fluting > 0)) A("흙피리 불기 (이웃이 모여든다)", () => send({ t: "flute_play" }), null, null, "story");
   else if (me.fluting > 0) A(`흙피리 가락이 퍼진다 (${me.fluting}초)`, null, null, null, "none");
+  // 허수아비: 삿갓 씌우기
+  for (const st of S.structs) {
+    if (st[1] !== "허수아비" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {};
+    if (!fi["삿갓"] && inv["삿갓"]) A("허수아비에게 삿갓 씌우기 (참새가 더 잘 속는다)", () => send({ t: "scarecrow_dress", id: st[0] }), "E", at, "gather");
+    else A(fi["삿갓"] ? "허수아비 · 삿갓을 쓰고 밭을 지킨다" : "허수아비 · 삿갓을 씌우면 더 잘 속는다", null, null, at, "none");
+    break;
+  }
   // 이엉 잇기: 삭은 지붕에 새 이엉을 얹는다
   for (const st of S.structs) {
     if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].home) || dist(st[2], st[3], S.pos.x, S.pos.y) > 4.6) continue;

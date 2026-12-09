@@ -71,6 +71,7 @@ function onSnap(m) {
   if (m.wx) S.wx = m.wx;
   if (m.wf) S.wf = m.wf;
   if (m.sm) S.sm = m.sm;
+  if (m.sp) S.sp = m.sp;
   if (m.an) S.animals = m.an;
   if (m.an) { S.trail = m.tr || null; S.trailP = m.tp || null; S.trailB = m.tb || null; S.trailH = m.th || null; }
   if (m.dg) { S.dogs = m.dg; S.dogTrail = m.dt || null; }

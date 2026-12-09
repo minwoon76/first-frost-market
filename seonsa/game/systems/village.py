@@ -115,6 +115,8 @@ class VillageSystem:
         for s in self.structs.values():
             if dist(s.x, s.y, p.x, p.y) < 4:
                 return "가까이에 이미 지은 것이 있다."
+        if struct_role(name) == "trap":
+            return self.trap_check_place(p)
         if struct_role(name) == "flag":
             for v in self.villages.values():
                 if dist(v["x"], v["y"], p.x, p.y) < B["village.min_gap"]:

@@ -12,7 +12,11 @@ SAVE_VERSION = 2
 class PersistenceSystem:
     PERSON_FIELDS = ("id", "name", "job", "token", "clothes", "color", "x", "y", "facing", "hp", "hunger", "warmth",
                      "stamina", "inv", "torch", "phone_batt", "lighter", "whistle", "alive", "downed", "downed_left",
-                     "born", "nights", "kills", "cause", "waiting_train", "lives", "hunts", "village", "bow_kills", "harvests", "waterings", "bean_harvests", "autumn_harvests")
+                     "born", "nights", "kills", "cause", "waiting_train", "lives", "hunts", "village", "bow_kills", "harvests", "waterings", "bean_harvests", "autumn_harvests",
+                     "fish_caught", "ice_holes", "ice_fish", "food_gifts",
+                     "dog_feeds", "dog_catches", "dog_barks", "dog_saves", "dog_nights",
+                     "feast_calls", "feast_guests", "feasts", "feast_brought",
+                     "baits", "trap_catches", "trap_kills", "tiger_helps", "tiger_tales")
 
     def init_persistence(self):
         self._save_acc = 0.0
@@ -48,6 +52,8 @@ class PersistenceSystem:
             "villages": [dict(v, members=sorted(v["members"]), banned=sorted(v["banned"])) for v in self.villages.values()],
             "inventions": self.inventions, "lives": self.lives,
             "weather": self.weather, "weather_until": self.weather_until, "flood": self.flood,
+            "fish_stock": {str(k): round(v, 2) for k, v in self.fish_stock.items()},
+            "dogs": [g.to_list() for g in self.dogs.values()],
         }
 
     def save(self, path=None):
@@ -119,6 +125,10 @@ class PersistenceSystem:
             self.villages[v["id"]] = v
         self.inventions, self.lives = d["inventions"], d["lives"]
         self.weather, self.weather_until, self.flood = d["weather"], d["weather_until"], d["flood"]
+        self.fish_stock = {int(k): v for k, v in (d.get("fish_stock") or {}).items()}
+        if "dogs" in d:
+            from .dogs import Dog
+            self.dogs = {x[0]: Dog.from_list(x) for x in d["dogs"]}
         self.tigers = {}
         if self.is_night:   # 밤 도중에 켜면 호랑이도 다시 깬다
             self.was_night = False

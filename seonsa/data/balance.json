@@ -225,6 +225,48 @@
       {"key": "food.store_rot_mult", "label": "창고 속 생고기가 상하는 배수", "unit": "배", "default": 0.5, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": "창고는 서늘해 덜 상한다."},
       {"key": "weather.summer_rain_mult", "label": "한여름 비 오는 확률 배수", "unit": "배", "default": 0.6, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": "맑은 날 흐려질 확률에 곱한다. 낮으면 가뭄."}
     ]},
+    {"id": "fish", "name": "물고기와 언 강", "items": [
+      {"key": "fish.reach", "label": "낚시할 수 있는 강가 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": "강물 가장자리에서 이만큼 안."},
+      {"key": "fish.time", "label": "한 번 낚싯줄을 드리우는 시간", "unit": "초", "default": 9.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fish.bite", "label": "입질 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "물고기가 가득한 곳에서 한 번 드리울 때 낚을 확률."},
+      {"key": "fish.winter_bite", "label": "얼음 구멍 입질 배수", "unit": "배", "default": 1.3, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": "겨울 물고기는 숨 쉬러 구멍 밑으로 모인다."},
+      {"key": "fish.rain_bite", "label": "비 올 때 입질 배수", "unit": "배", "default": 1.3, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "fish.stock", "label": "강 한 토막(25m)의 물고기 수", "unit": "마리", "default": 6, "min": 1, "max": 50, "step": 1, "live": true, "desc": "다 낚으면 그 토막은 입질이 끊긴다."},
+      {"key": "fish.regrow", "label": "물고기 한 마리가 다시 느는 시간", "unit": "초", "default": 240.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": "토막마다."},
+      {"key": "fish.rod_break", "label": "큰 놈이 낚싯줄을 끊을 확률", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "낚을 때마다. 끊기면 낚싯대를 새로 만든다."},
+      {"key": "fish.ice_time", "label": "돌도끼로 얼음 깨는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": "돌창은 1.6배, 맨 돌은 2.5배."},
+      {"key": "fish.hole_life", "label": "얼음 구멍이 다시 어는 시간", "unit": "초", "default": 600.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": "밤엔 두 배 빨리 언다."},
+      {"key": "fish.ice_walk", "label": "언 강 위 걷기 빠르기 배수", "unit": "배", "default": 0.85, "min": 0.1, "max": 1.5, "step": 0.05, "live": true, "desc": "겨울엔 강이 얼어 걸어서 건넌다."},
+      {"key": "cold.boots", "label": "털신 추위 배율", "unit": "배", "default": 0.75, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": "가죽옷과 함께 신으면 곱해진다."}
+    ]},
+    {"id": "dog", "name": "개", "items": [
+      {"key": "dog.wild_pop", "label": "숲의 늑대 강아지 수", "unit": "마리", "default": 4, "min": 0, "max": 40, "step": 1, "live": true, "desc": "길들지 않은 강아지가 이만큼 되도록 봄·여름·가을에 새로 나온다."},
+      {"key": "dog.respawn_every", "label": "강아지가 새로 나오는 간격", "unit": "초", "default": 600.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "dog.trust_mult", "label": "먹이 한 번에 쌓이는 믿음 배수", "unit": "배", "default": 1.0, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": "뼈 14, 날고기·물고기 22, 구운 것 30, 육포 20에 곱한다. 100이면 길든다."},
+      {"key": "dog.feed_gap", "label": "먹은 뒤 배부른 시간", "unit": "초", "default": 150.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": "이 동안은 먹이를 받지 않는다. 길들이는 데 며칠이 걸리게."},
+      {"key": "dog.hungry_secs", "label": "길든 개가 배고파지는 시간", "unit": "초", "default": 3000.0, "min": 60, "max": 20000, "step": 60, "live": true, "desc": "이만큼 굶으면 낑낑대며 짖지도 사냥하지도 않는다. 두 배면 숲으로 떠난다."},
+      {"key": "dog.run_speed", "label": "개 달리기 빠르기", "unit": "m/초", "default": 7.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dog.bark_range", "label": "호랑이를 맡고 짖는 거리", "unit": "m", "default": 28.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dog.scare_rate", "label": "호랑이에게 달려들어 쫓는 빠르기", "unit": "/초", "default": 0.25, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "주인을 노리는 호랑이를 1초에 물러나게 할 확률."},
+      {"key": "dog.hunt_chance", "label": "토끼를 보고 쫓아갈 빠르기", "unit": "/초", "default": 0.15, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "낮에 주인 곁 12m 안의 토끼."}
+    ]},
+    {"id": "feast", "name": "잔치", "items": [
+      {"key": "feast.min_dishes", "label": "잔치를 열 음식 수", "unit": "개", "default": 4, "min": 1, "max": 40, "step": 1, "live": true, "desc": "잔칫상에 이만큼, 두 가지 넘게 올라야 잔치를 알릴 수 있다."},
+      {"key": "feast.time", "label": "잔치가 열리는 시간", "unit": "초", "default": 300.0, "min": 30, "max": 3600, "step": 30, "live": true, "desc": "음식이 다 떨어지거나 날이 저물면 일찍 끝난다."},
+      {"key": "feast.call_range", "label": "잔치 소식이 닿는 거리", "unit": "m", "default": 160.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": "이 안의 주민이 잔칫상으로 모여든다."},
+      {"key": "feast.join_chance", "label": "손님 주민이 마을에 들어올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "잔치를 연 사람의 마을에, 마을 없는 손님이 잔치가 끝날 때."}
+    ]},
+    {"id": "trap", "name": "호랑이 함정", "items": [
+      {"key": "trap.light_gap", "label": "불에서 떨어져야 하는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "함정은 불빛 밖, 호랑이가 다니는 곳에만 판다."},
+      {"key": "trap.lure_range", "label": "미끼 냄새가 닿는 거리", "unit": "m", "default": 120.0, "min": 5, "max": 1000, "step": 5, "live": true, "desc": "배회하는 호랑이가 이 안이면 사람보다 미끼로 간다."},
+      {"key": "trap.catch_dist", "label": "빠지는 거리", "unit": "m", "default": 1.3, "min": 0.3, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "trap.hold", "label": "구덩이가 버티는 시간", "unit": "초", "default": 150.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": "이 안에 잡지 못하면 함정을 부수고 달아난다."},
+      {"key": "trap.swipe_range", "label": "빠진 호랑이 앞발이 닿는 거리", "unit": "m", "default": 1.8, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": "돌창(3m)은 이보다 멀리서 닿는다."},
+      {"key": "trap.swipe_damage", "label": "앞발 피해", "unit": "", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "trap.call_range", "label": "울부짖음이 들리는 거리", "unit": "m", "default": 250.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "trap.help_range", "label": "함께 잡은 것으로 치는 거리", "unit": "m", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "trap.tale_join", "label": "호랑이 이야기에 마을로 들어올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "마을 없는 주민이 이야기를 듣고 들어올 확률."}
+    ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
       {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},

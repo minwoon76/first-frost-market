@@ -129,6 +129,22 @@ function getChunk(cx, cy) {
   return c;
 }
 
+// 겨울: 강이 언다. 물결 대신 얼음판과 금 간 자국을 그린다 (눈 덮개 위에)
+function drawRiverIce(top, vh, toX, toY, sc) {
+  const ys = []; for (let y = Math.floor(top) - 2; y <= top + vh + 2; y += 1) ys.push(y);
+  ctx.beginPath();
+  ys.forEach((y, i) => { const x = riverX(y) - riverW(y) / 2 + 0.3; i ? ctx.lineTo(toX(x), toY(y)) : ctx.moveTo(toX(x), toY(y)); });
+  for (let i = ys.length - 1; i >= 0; i--) { const y = ys[i]; ctx.lineTo(toX(riverX(y) + riverW(y) / 2 - 0.3), toY(y)); }
+  ctx.closePath(); ctx.fillStyle = "rgba(190,222,240,0.55)"; ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = Math.max(1, sc * 0.06); ctx.lineCap = "round"; ctx.beginPath();
+  for (let y = Math.floor(top / 6) * 6; y < top + vh; y += 6) {   // 얼음의 금: 자리마다 같은 모양
+    const rx = riverX(y), rw = riverW(y), h = hash(7, y);
+    const x0 = rx + (h - 0.5) * rw * 0.7, y0 = y + h * 3;
+    ctx.moveTo(toX(x0), toY(y0)); ctx.lineTo(toX(x0 + 1.6 + h), toY(y0 + 0.8)); ctx.lineTo(toX(x0 + 2.4), toY(y0 + 0.2 + h));
+    ctx.moveTo(toX(x0 + 1.6 + h), toY(y0 + 0.8)); ctx.lineTo(toX(x0 + 1.2), toY(y0 + 2));
+  }
+  ctx.stroke();
+}
 // 강물 위에 흐르는 물결 (매 프레임)
 function drawRiverRipples(top, vh, toX, toY, sc, now) {
   ctx.strokeStyle = THEME.water.ripple; ctx.lineWidth = Math.max(1.2, sc * 0.09); ctx.lineCap = "round";

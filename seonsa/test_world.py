@@ -924,6 +924,233 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(p.y, y + 10)              # 물살에 떠내려갔다
         self.assertLess(low, 100)
 
+    def test_frozen_river_ice_hole_fishing_and_fish_run_out(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 1
+        # 여름: 낚싯대로 강가에서 바로 낚는다
+        w.command(p, {"t": "fish"})
+        self.assertIsNone(p.action)          # 낚싯대가 없다
+        p.inv["낚싯대"] = 1
+        w.command(p, {"t": "fish"})
+        self.assertEqual(p.action["kind"], "fish")
+        w.rng.random = lambda: 0.0           # 반드시 문다
+        W.B["fish.rod_break"], rb = 0.0, W.B["fish.rod_break"]
+        try:
+            w._finish_fish(p, p.action)
+            self.assertEqual(p.inv.get("물고기"), 1)
+            self.assertEqual(p.fish_caught, 1)
+            # 한 토막에서 다 낚으면 입질이 끊긴다
+            for _ in range(int(W.B["fish.stock"]) + 2):
+                w._finish_fish(p, {})
+            self.assertEqual(w.fish_left(p.y), 0)
+            n = p.inv["물고기"]
+            w._finish_fish(p, {})
+            self.assertEqual(p.inv["물고기"], n)
+            w._fish_acc = W.B["fish.regrow"] * 2   # 시간이 지나면 다시 는다
+            w._step_fishing(0)
+            self.assertGreaterEqual(w.fish_left(p.y), 2)
+            # 겨울: 강이 얼어 구멍을 뚫어야 하고, 얼음 위는 젖지 않는다
+            w.t += W.CYCLE * 12
+            self.assertEqual(w.season, "겨울")
+            p.action = None
+            w.command(p, {"t": "fish"})
+            self.assertIsNone(p.action)
+            p.inv["돌도끼"] = 1
+            w.command(p, {"t": "ice"})
+            self.assertEqual(p.action["kind"], "ice")
+            w._finish_ice(p, p.action)
+            holes = w.holes()
+            self.assertEqual(len(holes), 1)
+            self.assertLess(abs(holes[0].x - W.river_x(holes[0].y)), W.river_w(holes[0].y) / 2)
+            p.action = None
+            w.command(p, {"t": "fish"})
+            self.assertEqual(p.action["kind"], "fish")
+            w._fish_acc = W.B["fish.hole_life"] + 5   # 구멍은 다시 언다
+            w._step_fishing(0)
+            self.assertEqual(w.holes(), [])
+            p.x, p.y = W.river_x(p.y), p.y            # 얼음 위: 물에 젖어 식지 않는다
+            p.warmth = 80
+            w._step_people(1.0)
+            self.assertGreater(p.warmth, 79)
+        finally:
+            W.B["fish.rod_break"] = rb
+            del w.rng.random   # 같이 쓰는 rng에 붙인 가짜를 뗀다
+
+    def test_animals_drop_bones_boots_warm_and_sharing_food_counts(self):
+        w = fresh_world()
+        p = arrive(w)
+        a = next(a for a in w.animals.values() if a.kind == "deer")
+        w._hit_animal(p, a, 99)
+        g = max(w.graves.values(), key=lambda g: g.id)
+        self.assertEqual(g.inv.get("뼈"), 2)
+        w.t += W.CYCLE * 12
+        cold = w.weather_cold(p)
+        p.inv["털신"] = 1
+        self.assertLess(w.weather_cold(p), cold)
+        o = arrive(w, "이웃")
+        o.x, o.y = p.x + 1, p.y
+        p.inv["육포"] = 1
+        w.command(p, {"t": "give", "id": o.id, "item": "육포"})
+        self.assertEqual(p.food_gifts, 1)
+        self.assertEqual(o.inv.get("육포"), 1)
+
+    def test_wild_pup_is_tamed_by_feeding_then_barks_hunts_and_leaves_if_starved(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertTrue(any(g.owner is None for g in w.dogs.values()))
+        from game.systems.dogs import Dog
+        g = Dog(w.nid(), p.x + 1.5, p.y)
+        w.dogs[g.id] = g
+        p.inv["뼈"], p.inv["구운 고기"] = 2, 6
+        w.command(p, {"t": "dog_feed", "id": g.id, "item": "뼈"})
+        self.assertGreater(g.trust, 0)
+        t0 = g.trust
+        w.command(p, {"t": "dog_feed", "id": g.id, "item": "뼈"})   # 아직 배부르다
+        self.assertEqual(g.trust, t0)
+        self.assertEqual(p.inv["뼈"], 1)
+        for _ in range(5):
+            w.t += W.B["dog.feed_gap"] + 1
+            w.command(p, {"t": "dog_feed", "id": g.id, "item": "구운 고기"})
+        self.assertEqual(g.owner, p.id)
+        self.assertIs(w.dog_of(p), g)
+        # 따라온다
+        p.x += 20
+        for _ in range(60):
+            w._step_dogs(0.1)
+        self.assertLess(math.hypot(g.x - p.x, g.y - p.y), 4)
+        # 밤에 호랑이를 맡으면 짖어 잠든 주인을 깨운다
+        tg = W.Tiger(w.nid(), g.x + 10, g.y)
+        tg.state = "prowl"
+        w.tigers[tg.id] = tg
+        p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
+        w._dog_acc = 1.0
+        w._step_dogs(0.0)
+        self.assertIsNone(p.action)
+        self.assertEqual(p.dog_barks, 1)
+        # 주인을 노리는 호랑이를 쫓아낸다
+        w.rng.random = lambda: 0.0
+        try:
+            tg.state, tg.target = "stalk", p.id
+            self.assertTrue(w.dog_scares_tiger(tg, p, 1.0))
+            self.assertEqual(tg.state, "flee")
+        finally:
+            del w.rng.random
+        # 너무 오래 굶기면 떠난다
+        w.t += W.B["dog.hungry_secs"] * 2 + 5
+        w._step_dogs(0.1)
+        self.assertIsNone(g.owner)
+
+    def test_feast_needs_dishes_feeds_guests_once_and_bots_join_village(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 200   # 낮
+        tb = W.Struct(w.nid(), "잔칫상", p.x + 1, p.y, p.id)
+        w.structs[tb.id] = tb
+        p.inv.update({"구운 고기": 3, "생고기": 2})
+        w.command(p, {"t": "feast_put", "id": tb.id, "item": "생고기", "n": 2})
+        self.assertNotIn("생고기", tb.inv)          # 날고기는 안 올린다
+        w.command(p, {"t": "feast_put", "id": tb.id, "item": "구운 고기", "n": 3})
+        w.command(p, {"t": "feast_call", "id": tb.id})
+        self.assertFalse(w.feast_on(tb))             # 한 가지뿐이다
+        p.inv["콩조밥"] = 2
+        w.command(p, {"t": "feast_put", "id": tb.id, "item": "콩조밥", "n": 2})
+        v = {"id": 77, "name": "시험마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
+        w.villages[77] = v
+        p.village = 77
+        bots = [b.p for b in spawn_bots(w)]
+        for b in bots:
+            b.x, b.y, b.waiting_train, b.village = tb.x + 1, tb.y + 1, False, None
+        w.command(p, {"t": "feast_call", "id": tb.id})
+        self.assertTrue(w.feast_on(tb))
+        self.assertEqual(p.feast_calls, 1)
+        b = bots[0]
+        b.hunger = 20
+        w.command(b, {"t": "feast_eat", "id": tb.id})
+        self.assertGreater(b.hunger, 40)
+        self.assertEqual(sum(v for k, v in tb.inv.items() if k != "잔치"), 4)
+        w.command(b, {"t": "feast_eat", "id": tb.id})   # 한 번만
+        self.assertEqual(sum(v for k, v in tb.inv.items() if k != "잔치"), 4)
+        self.assertEqual(p.feast_guests, 1)
+        W.B["feast.join_chance"], jc = 1.0, W.B["feast.join_chance"]
+        try:
+            w._feast_acc = W.B["feast.time"] + 1
+            w._step_feast(0)
+        finally:
+            W.B["feast.join_chance"] = jc
+        self.assertFalse(w.feast_on(tb))
+        self.assertEqual(p.feasts, 1)
+        self.assertEqual(b.village, 77)
+        self.assertIn(b.id, v["members"])
+
+    def test_baited_trap_catches_tiger_which_cannot_flee_and_tale_grows_village(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 200
+        p.x, p.y = W.WRECK[0] + 40, W.WRECK[1] + 30   # 열차 칸에서 떨어진 숲 쪽
+        for f in list(w.fires.values()):
+            f.x, f.y = p.x - 40, p.y
+        p.inv.update({"나뭇가지": 6, "마른풀": 4, "돌괭이": 1, "생고기": 1, "돌창": 1})
+        f0 = W.Fire(w.nid(), p.x + 5, p.y, p.id)
+        if f0:
+            w.fires[f0.id] = f0
+            self.assertTrue(w.check_place(p, "함정"))      # 불 곁엔 못 판다
+            del w.fires[f0.id]
+        self.assertIsNone(w.check_place(p, "함정"))
+        tr = W.Struct(w.nid(), "함정", p.x + 2, p.y, p.id)
+        w.structs[tr.id] = tr
+        w.command(p, {"t": "trap_bait", "id": tr.id})
+        self.assertEqual(tr.inv.get("미끼"), 1)
+        self.assertEqual(p.baits, 1)
+        tg = W.Tiger(w.nid(), tr.x + 30, tr.y)
+        w.tigers[tg.id] = tg
+        self.assertIs(w.tiger_lure(tg), tr)
+        tg.state, tg.lure = "lured", tr.id
+        for _ in range(200):
+            w._step_tiger(tg, 0.1)
+            if tg.state == "trapped":
+                break
+        self.assertEqual(tg.state, "trapped")
+        self.assertEqual(p.trap_catches, 1)
+        w.on_dawn()
+        self.assertEqual(tg.state, "trapped")          # 새벽에도 못 나간다
+        p.x, p.y = tr.x + 2.6, tr.y                    # 돌창 거리, 앞발은 안 닿는다
+        hp = p.hp
+        w._step_tiger(tg, 0.1)
+        self.assertEqual(p.hp, hp)
+        for _ in range(10):
+            p.action = None
+            w._attack(p)
+            if tg.id not in w.tigers:
+                break
+            self.assertEqual(tg.state, "trapped")      # 맞아도 달아나지 못한다
+        self.assertNotIn(tg.id, w.tigers)
+        self.assertTrue(p.has("호랑이 가죽"))
+        self.assertEqual(p.trap_kills, 1)
+        # 놓친 호랑이는 함정을 부수고 달아난다
+        tr2 = W.Struct(w.nid(), "함정", p.x + 30, p.y, p.id)
+        w.structs[tr2.id] = tr2
+        tg2 = W.Tiger(w.nid(), tr2.x, tr2.y)
+        w.tigers[tg2.id] = tg2
+        tg2.state, tg2.trap, tg2.state_t = "trapped", tr2.id, w.t - 1
+        w._step_tiger(tg2, 0.1)
+        self.assertEqual(tg2.state, "flee")
+        self.assertNotIn(tr2.id, w.structs)
+        # 호랑이 이야기
+        v = {"id": 78, "name": "범마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
+        w.villages[78] = v
+        p.village = 78
+        bots = [b.p for b in spawn_bots(w)]
+        for b in bots:
+            b.village = None
+        W.B["trap.tale_join"], tj = 1.0, W.B["trap.tale_join"]
+        try:
+            self.assertTrue(w.tiger_tale(p, bots[:2]))
+        finally:
+            W.B["trap.tale_join"] = tj
+        self.assertEqual(p.tiger_tales, 1)
+        self.assertEqual(bots[0].village, 78)
+
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()
         p = arrive(w)

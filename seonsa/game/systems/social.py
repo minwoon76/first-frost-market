@@ -1,7 +1,7 @@
 """사람 사이: 말하기, 인사(이름 알리기), 건네기, 훔치기, 쓰러진 사람 일으키기."""
 import math
 
-from ..config import B
+from ..config import B, ITEMS
 from ..terrain import dist
 
 
@@ -106,6 +106,8 @@ class SocialSystem:
             p.phone_on = False
             o.phone_batt = max(o.phone_batt, p.phone_batt)
         self._hand_over_state(p, o, item)
+        if (ITEMS.get(item) or {}).get("food"):
+            p.food_gifts = getattr(p, "food_gifts", 0) + 1
         o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) {item}을(를) 건넸다."})
         p.out.append({"k": "info", "m": f"{item}을(를) 건넸다."})
         self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {self.label_for(w, o)}에게 {item}을(를) 나눠 줬다.",

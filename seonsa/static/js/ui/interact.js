@@ -106,7 +106,18 @@ function autoSteer() {
     if (da < 0.8) { S.auto = null; return null; }
     return { x: (a.x - S.pos.x) / da, y: (a.y - S.pos.y) / da };
   }
+  if (a.kind === "tiger") {   // 구덩이 속 호랑이: 창 끝이 닿는 거리(앞발 밖)에 서서 찌른다. 활이면 멀찍이서 쏜다
+    const tg = (S.tigers || []).find((t) => t[0] === a.tid && t[4] === "trapped"); if (!tg) { S.auto = null; return null; }
+    a.x = tg[1]; a.y = tg[2];
+    const dt = dist(a.x, a.y, S.pos.x, S.pos.y), spear = S.me.inv["돌창"], bow = S.me.inv["활"] && S.me.inv["화살"];
+    if (bow && !spear && dt <= INTERACT.bowShoot) { send({ t: "shoot" }); S.auto = null; return null; }
+    const stand = spear ? 2.7 : 2.0;
+    if (spear && dt < 2.25) return { x: (S.pos.x - a.x) / Math.max(dt, 0.01), y: (S.pos.y - a.y) / Math.max(dt, 0.01) };   // 앞발이 닿는 거리: 한 걸음 물러선다
+    if (dt <= stand + 0.2) { if (spear || S.me.inv["돌도끼"]) send({ t: "attack" }); S.auto = null; return null; }
+    return { x: (a.x - S.pos.x) / dt, y: (a.y - S.pos.y) / dt };
+  }
   if (a.kind === "person" && a.pid != null) { const q = curPeople().find((q) => q[0] === a.pid); if (q) { a.x = q[1]; a.y = q[2]; } }   // 사람도 움직인다
+  if (a.kind === "dog" && a.did != null) { const dg = (S.dogs || []).find((d) => d[0] === a.did); if (dg) { a.x = dg[1]; a.y = dg[2]; a.sneak = !dg[4] && dist(dg[1], dg[2], S.pos.x, S.pos.y) < 10; } }   // 강아지는 움직인다: 가까우면 살금살금 (뛰면 달아난다)
   const d = dist(a.x, a.y, S.pos.x, S.pos.y);
   if (d <= INTERACT.reach) {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다

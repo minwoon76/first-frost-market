@@ -101,6 +101,8 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("cold", ["으, 손이 곱아요. 불 좀 쬘게요.", "겨울 바람이 뼈까지 들어오네요.", "가죽옷 하나만 있었으면..."])
     _r.setdefault("sow", ["씨 뿌렸어요. 토끼만 안 오면 돼요.", "주말농장 하던 게 여기서 쓸모 있네요."])
     _r.setdefault("harvest", ["거뒀어요! 씨앗 한 줌이 이만큼이나!", "올해는 굶지 않겠어요. 죽 쒀 먹어요!"])
+    _r.setdefault("trap", ["구덩이에 빠졌다! 창 들고 와요!", "앞발 조심해요, 창 끝으로만!", "오늘 밤 이야기는 이걸로 끝이네요!"])
+    _r.setdefault("feast", ["잔치라니, 출근하던 시절 회식보다 낫네요!", "와, 이게 다 차린 거예요? 잘 먹을게요!", "이런 날엔 다들 웃는 얼굴이네요.", "다음엔 제가 한 상 차릴게요."])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
 class Bot:
@@ -212,6 +214,8 @@ class Bot:
     def threat(self):
         """나를 노리는 호랑이"""
         for tg in self.w.tigers.values():
+            if tg.state == "trapped" and dist(tg.x, tg.y, self.p.x, self.p.y) > 2.4:   # 구덩이에 빠진 호랑이는 앞발만 피하면 된다
+                continue
             if tg.target == self.p.id and tg.state in ("stalk", "charge", "approach"):
                 return tg
             if tg.state not in ("home", "waking") and dist(tg.x, tg.y, self.p.x, self.p.y) < 14:
@@ -265,7 +269,7 @@ class Bot:
         hu = self.p.hunger
         # 일하는 중이어도 많이 배고프면 손을 멈추고 먹는다
         if hu < 45 and (not self.busy() or hu < 25):
-            foods = ["고기 국", "구운 고기", "열매", "초코바"]
+            foods = ["고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "열매", "초코바"]
             if hu < 15:
                 foods.append("생고기")
             for item in foods:
@@ -515,6 +519,20 @@ class Bot:
                 self.cmd(t="use", item="호루라기")
             self.run_to_safety()
             return
+        # 함정에 빠진 호랑이: 창이 있는 이웃은 함께 잡으러 간다 (앞발이 안 닿는 창 거리에서 찌른다)
+        if p.has("돌창") and not self.busy():
+            for tg in w.tigers.values():
+                if tg.state == "trapped" and dist(tg.x, tg.y, p.x, p.y) < 70:
+                    d = dist(tg.x, tg.y, p.x, p.y)
+                    if d > 2.7:
+                        self.go(tg.x, tg.y, run=True, near=2.6)
+                    elif d < 2.1:   # 너무 붙었다: 한 걸음 물러선다
+                        self.cmd(t="input", x=(p.x - tg.x) / max(d, 0.01), y=(p.y - tg.y) / max(d, 0.01))
+                    else:
+                        self.stop()
+                        self.cmd(t="attack")
+                    self.chat_maybe("trap", 10)
+                    return
         # 호랑이가 다른 사람을 물고 있을 때 탐험가는 창을 들고 덤빈다
         if self.role == "explorer" and (p.has("돌창")):
             for tg in w.tigers.values():
@@ -532,6 +550,8 @@ class Bot:
         if self.shop_maybe():
             return
         if self.site_help_maybe():
+            return
+        if self.feast_maybe():
             return
         if self.home_site_maybe():
             return
@@ -652,6 +672,22 @@ class Bot:
         return True
 
     # ── 터 돕기: 가까운 남의 터에 가진 재료를 보탠다 (도둑은 안 돕는다) ──
+    # ── 잔치: 소식을 들으면 하던 일을 멈추고 잔칫상으로 가서 한 그릇 얻어먹는다 ──
+    def feast_maybe(self):
+        w, p = self.w, self.p
+        sid = getattr(self, "feast_at", None)
+        if sid is None:
+            return False
+        s = w.structs.get(sid)
+        if not s or not w.feast_on(s) or p.id in getattr(s, "guests", ()) or w.dark > 0.5:
+            self.feast_at = None
+            return False
+        if not self.go(s.x, s.y, near=2.4):
+            return True
+        self.feast_at = None
+        self.cmd(t="feast_eat", id=s.id)
+        return True
+
     def site_help_maybe(self):
         w, p = self.w, self.p
         sid = getattr(self, "helping", None)

@@ -110,6 +110,14 @@ class ViewSystem:
                        key=lambda a: dist(a.x, a.y, vx, vy), default=None)
             if near is not None and dist(near.x, near.y, vx, vy) < 400:
                 s["tr"] = [round(near.x, 1), round(near.y, 1), near.kind]
+        # 개: [id, x, y, 바라보는 쪽, 주인 id, 믿음, 상태(1 짖음 2 배고픔 4 기다려 8 배부름), 이름]
+        s["dg"] = [[g.id, round(g.x, 2), round(g.y, 2), round(g.facing, 2), g.owner, round(g.trust),
+                    (1 if self.t < g.bark_until else 0) | (2 if self.dog_hungry(g) else 0) | (4 if g.stay else 0) | (8 if self.t < g.full_until else 0),
+                    g.name] for g in self.dogs.values() if vx is None or (abs(g.x - vx) < 90 and abs(g.y - vy) < 90)]
+        if viewer is not None and not s["dg"]:   # 보이는 강아지가 없으면 가장 가까운 들개 강아지 자취 (안내 화살표용)
+            pup = min((g for g in self.dogs.values() if g.owner is None), key=lambda g: dist(g.x, g.y, vx, vy), default=None)
+            if pup is not None and dist(pup.x, pup.y, vx, vy) < 500:
+                s["dt"] = [round(pup.x, 1), round(pup.y, 1)]
         s["wx"] = {"w": self.weather, "flood": round(self.flood, 2), "season": self.season}
         if viewer:
             a = viewer.action
@@ -131,6 +139,21 @@ class ViewSystem:
                 "waterings": getattr(viewer, "waterings", 0),
                 "beanHarv": getattr(viewer, "bean_harvests", 0),
                 "fallHarv": getattr(viewer, "autumn_harvests", 0),
+                "fish": getattr(viewer, "fish_caught", 0),
+                "holes": getattr(viewer, "ice_holes", 0),
+                "iceFish": getattr(viewer, "ice_fish", 0),
+                "dogFeeds": getattr(viewer, "dog_feeds", 0),
+                "dogCatch": getattr(viewer, "dog_catches", 0),
+                "dogBarks": getattr(viewer, "dog_barks", 0),
+                "dogSaves": getattr(viewer, "dog_saves", 0),
+                "dogNights": getattr(viewer, "dog_nights", 0),
+                "feastCalls": getattr(viewer, "feast_calls", 0),
+                "baits": getattr(viewer, "baits", 0), "trapCatch": getattr(viewer, "trap_catches", 0),
+                "trapKills": getattr(viewer, "trap_kills", 0), "tigerHelps": getattr(viewer, "tiger_helps", 0),
+                "tigerTales": getattr(viewer, "tiger_tales", 0), "tigerKills": getattr(viewer, "kills", 0),
+                "feastGuests": getattr(viewer, "feast_guests", 0),
+                "feasts": getattr(viewer, "feasts", 0),
+                "fed": getattr(viewer, "food_gifts", 0),
             }
             if viewer.out:
                 s["ev"] = viewer.out

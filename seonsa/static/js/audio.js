@@ -102,6 +102,9 @@ const Snd = {
         nz("lowpass", far ? 300 : 520, 1, t, 1.3, far ? 0.08 : 0.35, 0.2);
         break;
       }
+      case "bark": // 멍멍: 짧게 꺾이는 두 소리
+        for (const [dt, f] of [[0, 520], [0.22, 470]]) { o("sawtooth", f, f * 0.55, t + dt, 0.12, 0.35, 0.004); nz("bandpass", 900, 2, t + dt, 0.1, 0.25, 0.003); }
+        break;
       case "heart": // 두근: 낮은 두 박
         for (const [dt, v] of [[0, 1], [0.16, 0.7]]) o("sine", 64, 38, t + dt, 0.2, 0.9 * v, 0.01);
         break;

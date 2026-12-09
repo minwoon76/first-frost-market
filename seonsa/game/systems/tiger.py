@@ -21,15 +21,21 @@ class TigerSystem:
 
     def on_dawn(self):
         for tg in self.tigers.values():
+            if tg.state == "trapped":   # 함정에 빠진 호랑이는 새벽에도 못 나간다 (시간이 다 되면 부수고 달아난다)
+                continue
             tg.state, tg.target = "home", None
 
     def _tiger_flee(self, tg, from_p, secs):
+        if tg.state == "trapped":   # 구덩이에 빠졌으면 맞아도 달아나지 못한다
+            return
         tg.state = "flee"
         tg.state_t = self.t + secs
         tg.target = None
         tg.flee_from = (from_p.x, from_p.y)
 
     def _kill_tiger(self, p, tg):
+        if tg.state == "trapped":
+            self.tiger_killed_in_trap(p, tg)
         self.tigers.pop(tg.id, None)
         p.kills += 1
         p.add("호랑이 가죽")
@@ -118,6 +124,10 @@ class TigerSystem:
                 tg.state = "prowl"
             return
 
+        if tg.state == "trapped":
+            return self.step_tiger_trapped(tg, dt)
+        if tg.state == "lured":
+            return self.step_tiger_lured(tg, dt)
         target = self.people.get(tg.target) if tg.target else None
         if target and (not target.active or self.is_safe(target)):
             if target.active and tg.state in ("stalk", "charge"):
@@ -127,6 +137,11 @@ class TigerSystem:
             tg.state = "prowl"
             tg.wander = None
         if tg.state == "prowl":
+            if not target and self.rng.random() < dt * B["tiger.pick_rate"]:
+                bait = self.tiger_lure(tg)   # 미끼 냄새가 사람 냄새보다 먼저
+                if bait:
+                    tg.state, tg.lure = "lured", bait.id
+                    return
             if not target and self.rng.random() < dt * B["tiger.pick_rate"]:
                 target = self._tiger_pick(tg)
                 if target:
@@ -162,6 +177,8 @@ class TigerSystem:
                 for o in self.people.values():
                     if o.bot and dist(o.x, o.y, tg.x, tg.y) < 45:
                         o.bot.on_tiger(tg)
+        elif tg.state in ("stalk", "charge") and self.dog_scares_tiger(tg, target, dt):
+            return
         elif tg.state == "stalk":
             ang = math.atan2(tg.y - target.y, tg.x - target.x) + tg.circle_dir * 0.6
             want = B["tiger.circle_dist"]

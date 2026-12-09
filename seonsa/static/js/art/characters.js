@@ -62,7 +62,10 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, look.pants || THEME.pants, lw, (c) => rrect(c, lx - u * 0.11 + swing, -u * 0.38 - lift, u * 0.22, u * 0.38 + lift * 0.2, u * 0.08));
     // 신발: 발끝이 살짝 앞으로 나온 어두운 덩어리 (손그림 그림처럼 발이 땅을 딛는 느낌)
     const fy = -lift * 0.8 - u * 0.04, fx = lx + swing + (d === "side" ? u * 0.04 : 0);
-    inked(g, look.shoes || "#3b2a20", lw * 0.8, (c) => c.ellipse(fx, fy, u * (d === "side" ? 0.15 : 0.12), u * 0.065, 0, 0, TAU));
+    if (has("털신")) {   // 털신: 발목까지 덮는 가죽 신과 복슬한 털 테두리
+      inked(g, "#9a6a3e", lw * 0.8, (c) => { c.ellipse(fx, fy, u * (d === "side" ? 0.17 : 0.14), u * 0.085, 0, 0, TAU); c.rect(fx - u * 0.12, fy - u * 0.16, u * 0.24, u * 0.16); });
+      g.fillStyle = "#efe2c8"; g.beginPath(); for (let k = -2; k <= 2; k++) g.ellipse(fx + k * u * 0.055, fy - u * 0.16, u * 0.045, u * 0.035, 0, 0, TAU); g.fill();
+    } else inked(g, look.shoes || "#3b2a20", lw * 0.8, (c) => c.ellipse(fx, fy, u * (d === "side" ? 0.15 : 0.12), u * 0.065, 0, 0, TAU));
   };
   if (d === "side") { leg(0, 0, step * u * 0.14); leg(0, 0, -step * u * 0.14); }
   else { leg(-u * 0.14, Math.max(0, step) * u * 0.08, 0); leg(u * 0.14, Math.max(0, -step) * u * 0.08, 0); }
@@ -221,6 +224,13 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
     g.strokeStyle = THEME.ink; g.lineWidth = u * 0.06 + lw * 2; g.lineCap = "round"; g.beginPath(); g.arc(-u * 0.25, 0, u * 0.55, -1.0, 1.0); g.stroke();
     g.strokeStyle = "#9a6a3e"; g.lineWidth = u * 0.06; g.stroke();
     g.strokeStyle = "#efe6d2"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); g.moveTo(-u * 0.25 + Math.cos(-1) * u * 0.55, Math.sin(-1) * u * 0.55); g.lineTo(-u * 0.25 + Math.cos(1) * u * 0.55, Math.sin(1) * u * 0.55); g.stroke();
+    g.restore();
+  }
+  if (has("낚싯대")) {   // 낚싯대: 등 뒤로 길게, 끝에 낚싯줄이 늘어진다
+    g.save(); g.translate(sx, bodyTop + u * 0.4); g.rotate(back ? 0.35 : -0.35);
+    g.strokeStyle = THEME.ink; g.lineWidth = u * 0.05 + lw * 2; g.lineCap = "round"; g.beginPath(); g.moveTo(0, u * 0.5); g.lineTo(0, -u * 1.25); g.stroke();
+    g.strokeStyle = "#b08850"; g.lineWidth = u * 0.05; g.stroke();
+    g.strokeStyle = "rgba(240,235,220,0.9)"; g.lineWidth = Math.max(1, lw * 0.35); g.beginPath(); g.moveTo(0, -u * 1.25); g.quadraticCurveTo(u * 0.25, -u * 0.9, u * 0.18, -u * 0.55); g.stroke();
     g.restore();
   }
   // 호랑이 가죽 망토

@@ -261,22 +261,24 @@ class FarmingSystem:
         rate = B["food.meat_rot"] * mult * mins
         if rate <= 0:
             return
-        for p in self.people.values():
-            n = p.inv.get("생고기", 0)
-            if n and p.alive and self.rng.random() < rate * n:
-                p.take("생고기")
-                if p.active:
-                    p.say("가방 속 생고기 하나가 상해 버렸다. 불에 말려 육포로 만들면 오래 간다.", "warn")
-        for s in self.structs.values():
-            n = s.inv.get("생고기", 0) if struct_role(s.kind) == "store" else 0
-            if n and self.rng.random() < rate * n * B["food.store_rot_mult"]:
-                s.inv["생고기"] = n - 1
-                if s.inv["생고기"] <= 0:
-                    del s.inv["생고기"]
-                self.structs_changed = True
-                o = self.people.get(s.owner)
-                if o and o.active:
-                    o.out.append({"k": "warn", "m": "창고의 생고기 하나가 상했다. 말려서 육포로 쌓아 두자."})
+        tip = {"생고기": "불에 말려 육포로 만들면 오래 간다.", "물고기": "불에 구워 먹자."}
+        for raw in ("생고기", "물고기"):
+            for p in self.people.values():
+                n = p.inv.get(raw, 0)
+                if n and p.alive and self.rng.random() < rate * n:
+                    p.take(raw)
+                    if p.active:
+                        p.say(f"가방 속 {raw} 하나가 상해 버렸다. {tip[raw]}", "warn")
+            for s in self.structs.values():
+                n = s.inv.get(raw, 0) if struct_role(s.kind) == "store" else 0
+                if n and self.rng.random() < rate * n * B["food.store_rot_mult"]:
+                    s.inv[raw] = n - 1
+                    if s.inv[raw] <= 0:
+                        del s.inv[raw]
+                    self.structs_changed = True
+                    o = self.people.get(s.owner)
+                    if o and o.active:
+                        o.out.append({"k": "warn", "m": f"창고의 {raw} 하나가 상했다. " + ("말려서 육포로 쌓아 두자." if raw == "생고기" else "겨울이 아니면 물고기는 금방 상한다.")})
 
     def _field_wilt(self, s, step):
         """물기가 바닥난 채 오래 두면 포기가 하나씩 시든다."""

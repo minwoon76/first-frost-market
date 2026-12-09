@@ -68,6 +68,44 @@ function drawTiger(t, x, y, sc, now, moving) {
 }
 
 // 사슴·토끼: a = [id, 종류, x, y, 각도]
+// 개: 늑대 강아지 (회갈색, 뾰족 귀, 말린 꼬리). 길든 개는 붉은 목끈. 짖으면 입을 벌리고 '멍!' 글자, 배고프면 귀가 처진다
+// d = [id, x, y, 바라보는 쪽, 주인, 믿음, 상태(1 짖음 2 배고픔 4 기다려 8 배부름), 이름]
+function drawDog(d, x, y, sc, now, moving) {
+  const [id, , , face, owner, trust, st, name] = d;
+  if (!onScreen(x, y)) return;
+  const u = sc * (owner ? 0.95 : 0.75), lw = lineW(sc), g = ctx, ph = moving ? now / 85 + id : 0;
+  const fur = owner ? "#a08868" : "#8e8a82", belly = "#e8dcc6", barking = st & 1, hungry = st & 2, sitting = (st & 4) && !moving;
+  g.save(); g.translate(x, y);
+  if (Math.cos(face) < 0) g.scale(-1, 1);
+  groundShadow(g, 0, 0, u * 0.6, u * 0.16);
+  const bob = moving ? -Math.abs(Math.sin(ph)) * u * 0.08 : 0;
+  if (!sitting) legsSide(g, u, [-u * 0.35, u * 0.3], -u * 0.5 + bob, u * 0.5, ph, shade(fur, -0.2), lw, 0.35);
+  // 꼬리: 기분 좋으면 살랑살랑
+  const wag = (owner && !hungry ? Math.sin(now / 90) : Math.sin(now / 400) * 0.3) * 0.5;
+  g.save(); g.translate(-u * 0.5, -u * 0.72 + bob); g.rotate(-0.9 + wag);
+  inked(g, fur, lw, (c) => { c.moveTo(0, 0); c.quadraticCurveTo(-u * 0.25, -u * 0.25, -u * 0.05, -u * 0.5); c.quadraticCurveTo(u * 0.05, -u * 0.25, u * 0.12, 0); c.closePath(); });
+  g.restore();
+  blob(g, 0, (sitting ? -u * 0.45 : -u * 0.68) + bob, u * 0.55, u * 0.28, fur, lw, sitting ? -0.5 : 0);
+  g.fillStyle = belly; g.beginPath(); g.ellipse(u * 0.05, (sitting ? -u * 0.38 : -u * 0.55) + bob, u * 0.3, u * 0.1, 0, 0, TAU); g.fill();
+  if (!sitting) legsSide(g, u, [-u * 0.22, u * 0.42], -u * 0.5 + bob, u * 0.5, ph + 1.6, fur, lw, 0.35);
+  // 머리
+  const hx = u * 0.55, hy = (sitting ? -u * 1.0 : -u * 0.95) + bob;
+  const ear = hungry ? 0.7 : 0;   // 배고프면 귀가 처진다
+  for (const ex of [-0.12, 0.12]) inked(g, shade(fur, -0.1), lw, (c) => { c.moveTo(hx + (ex - 0.1) * u, hy - u * 0.12); c.lineTo(hx + (ex + 0.02) * u + ear * u * 0.25, hy - u * (0.48 - ear * 0.3)); c.lineTo(hx + (ex + 0.12) * u, hy - u * 0.1); c.closePath(); });
+  blob(g, hx, hy, u * 0.3, u * 0.25, fur, lw);
+  inked(g, belly, lw * 0.8, (c) => c.ellipse(hx + u * 0.25, hy + u * 0.07, u * 0.17, u * (barking ? 0.13 : 0.1), 0, 0, TAU));
+  g.fillStyle = THEME.ink; g.beginPath(); g.arc(hx + u * 0.4, hy + u * 0.02, u * 0.055, 0, TAU); g.fill();   // 코
+  if (hungry) { g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.arc(hx + u * 0.08, hy - u * 0.02, u * 0.05, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+  else { g.beginPath(); g.arc(hx + u * 0.08, hy - u * 0.04, u * 0.045, 0, TAU); g.fill(); }
+  if (barking) { g.fillStyle = "#c0392b"; g.beginPath(); g.ellipse(hx + u * 0.3, hy + u * 0.15, u * 0.08, u * 0.05, 0, 0, TAU); g.fill(); }
+  if (owner) { g.strokeStyle = "#c0392b"; g.lineWidth = Math.max(1.5, u * 0.07); g.beginPath(); g.moveTo(hx - u * 0.25, hy + u * 0.08); g.quadraticCurveTo(hx - u * 0.1, hy + u * 0.28, hx + u * 0.05, hy + u * 0.22); g.stroke(); }
+  g.restore();
+  if (barking) { g.save(); g.font = `bold ${Math.round(sc * 0.55)}px ${THEME.fontBold}`; g.textAlign = "center"; g.fillStyle = "#fff"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(2, sc * 0.08); const by = y - sc * 2.15 - Math.abs(Math.sin(now / 120)) * sc * 0.15; g.strokeText("멍!", x + sc * 0.3, by); g.fillText("멍!", x + sc * 0.3, by); g.restore(); }
+  if (S.pos && dist(d[1], d[2], S.pos.x, S.pos.y) < 9) {
+    if (owner && name) worldLabel(name, x, y - sc * 1.55, sc, "#ffe3b0");
+    else if (!owner && trust > 0) worldLabel(`믿음 ${trust}%`, x, y - sc * 1.3, sc, "#ffd2d2");
+  }
+}
 function drawAnimal(a, x, y, sc, now, moving) {
   const [id, kind, , , face] = a;
   if (!onScreen(x, y)) return;

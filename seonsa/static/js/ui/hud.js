@@ -552,7 +552,8 @@ function contextActions() {
       const ov = !me.village && S.villages.find((v) => v[5].includes(pp[0]));
       if (ov) A(`'${ov[1]}'에 들어가고 싶다고 말하기`, () => send({ t: "ask_join", id: pp[0] }), null, at, "join");
       if (v && v[4] === me.id && v[5].includes(pp[0])) A(josa(`${nm}을(를) 마을에서 쫓아내기`), () => send({ t: "kick", id: pp[0] }), null, at, "village");
-      for (const r of (me.mastered || []).slice(0, 2)) A(`${nm}에게 ${r} 만드는 법 가르치기`, () => send({ t: "teach", id: pp[0], r }), null, at, "teach");
+      const taught = S.taught || (S.taught = {});   // 한 번 가르친(또는 이미 아는) 사람에게는 다시 내밀지 않는다
+      for (const r of (me.mastered || []).filter((r) => !taught[pp[0] + ":" + r]).slice(0, 2)) A(`${nm}에게 ${r} 만드는 법 가르치기`, () => { taught[pp[0] + ":" + r] = 1; send({ t: "teach", id: pp[0], r }); }, null, at, "teach");
     }
   }
   // 불

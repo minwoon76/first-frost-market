@@ -112,7 +112,10 @@ function villageSize(me) { const v = (S.villages || []).find((v) => v[0] === me.
 function feastDishPick(me) {
   const onTable = new Set(tableDishes(myTable()).map(([k]) => k)), sc = (it) => storeCount([it]) + (me.inv[it] || 0);
   const order = ["콩조밥", "조 죽", "구운 물고기", "구운 고기", "고기 국", "육포"].sort((a, b) => onTable.has(a) - onTable.has(b));
-  return order.find((r) => canCraft(r) && knowsRecipe(r)) || order.find((r) => knowsRecipe(r) && (r === "콩조밥" ? sc("조") >= 2 && sc("콩") >= 2 : r === "조 죽" ? sc("조") >= 3 : r === "구운 물고기" ? me.inv["물고기"] || me.inv["낚싯대"] : r === "구운 고기" ? me.inv["생고기"] : false)) || (me.inv["낚싯대"] ? "구운 물고기" : "구운 고기");
+  const d = tableDishes(myTable()), need = (S.balance || {})["feast.min_dishes"] || 4, oneKind = d.length === 1 && d[0][1] >= need - 1;   // 한 가지만 그득하면 다른 종류를
+  const ok = (r) => !(oneKind && onTable.has(r));
+  return order.find((r) => ok(r) && canCraft(r) && knowsRecipe(r)) || order.find((r) => ok(r) && knowsRecipe(r) && (r === "콩조밥" ? sc("조") >= 2 && sc("콩") >= 2 : r === "조 죽" ? sc("조") >= 3 : r === "구운 물고기" ? me.inv["물고기"] || me.inv["낚싯대"] : r === "구운 고기" ? me.inv["생고기"] || sc("생고기") : r === "육포" ? sc("생고기") >= 2 : false))
+    || ["구운 물고기", "육포", "구운 고기"].find((r) => ok(r) && (r !== "구운 물고기" || knowsRecipe("낚싯대") || me.inv["낚싯대"]) && (r !== "육포" || knowsRecipe("육포"))) || "구운 고기";   // 강에서 낚거나 사냥해서
 }
 function myDog() { return S.me ? (S.dogs || []).find((d) => d[4] === S.me.id) : null; }
 function storeCount(items) { return myStructs().filter((x) => x[1] === "창고").reduce((a, st) => a + items.reduce((b, it) => b + ((st[5] || {})[it] || 0), 0), 0); }

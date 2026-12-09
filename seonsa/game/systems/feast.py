@@ -161,6 +161,8 @@ class FeastSystem:
                 host.out.append({"k": "info", "m": "잔치가 끝났다. 아무도 오지 않았다... 사람이 많은 낮에 다시 열어 보자."})
             else:
                 more = f" {', '.join(self.label_for(host, g) for g in joined)}이(가) '{v['name']}'에 살고 싶다며 들어왔다!" if joined else ""
+                if not v and any(g.bot and not getattr(g, "village", None) for g in guests):
+                    more = " 마을 없는 손님들이 '여기 마을이 있으면 살고 싶다'고 한다. 마을 깃발을 세워 보자."
                 host.out.append({"k": "good", "m": f"잔치가 끝났다. 손님 {n}명이 배불리 먹고 웃으며 돌아갔다.{more}"})
         if n >= 3:
             self.broadcast(f"{host.name}의 잔치 이야기가 골짜기에 퍼진다.", "legend", s.x, s.y, 300)

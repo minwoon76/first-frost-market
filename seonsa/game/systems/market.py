@@ -89,6 +89,8 @@ class MarketSystem:
             del s.inv[item]
         s.inv[MONEY] = s.inv.get(MONEY, 0) + price
         self.structs_changed = True
+        if p.id != s.owner:
+            self.jangnal_sold(s, item, price)
         p.out.append({"k": "got", "m": f"+{item}", "item": item})
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {s.name}에서 {item}을(를) 샀다.", s.x, s.y)
         owner = self.people.get(s.owner)

@@ -2145,6 +2145,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("약초"), n + 3)
         self.assertEqual(p.herbbed_herbs, 3)
 
+    def test_jangnal_market_day_brings_buyers(self):
+        w = fresh_world()
+        cook = arrive(w, "요리", "요리사")
+        cook.x, cook.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        cook.inv = {"장작": 3, "나뭇가지": 4, "끈": 1, "구운 고기": 4}
+        w._finish_craft(cook, {"r": "가판"})
+        st = next(s for s in w.structs.values() if s.kind == "가판")
+        cook.x, cook.y = st.x, st.y
+        w.command(cook, {"t": "stall_put", "id": st.id, "item": "구운 고기", "n": 4})
+        w.t = 1 * W.CYCLE + W.CYCLE * 0.1   # 2일째 낮: 장날 아님
+        self.assertFalse(w.jangnal_day())
+        w.command(cook, {"t": "jangnal_call", "id": st.id})
+        self.assertFalse(getattr(cook, "jangnal_calls", 0))
+        w.t = 2 * W.CYCLE + W.CYCLE * 0.1   # 3일째 낮: 장날
+        self.assertTrue(w.jangnal_day())
+        self.assertGreater(w.jangnal_shop_range(), 20)
+        bots = [b for b in spawn_bots(w) if b.role != "thief"]
+        for b in bots:
+            b.p.x, b.p.y, b.p.waiting_train = st.x + 10, st.y, False
+            b.p.inv["조가비"] = 50
+        w.command(cook, {"t": "jangnal_call", "id": st.id})
+        self.assertEqual(cook.jangnal_calls, 1)
+        self.assertTrue(all(b.shopping == st.id for b in bots))
+        w.command(cook, {"t": "jangnal_call", "id": st.id})
+        self.assertEqual(cook.jangnal_calls, 1)   # 목이 쉬었다
+        buyer = bots[0].p
+        buyer.x, buyer.y = st.x + 1, st.y
+        w.command(buyer, {"t": "stall_buy", "id": st.id, "item": "구운 고기"})
+        w.command(buyer, {"t": "stall_buy", "id": st.id, "item": "구운 고기"})
+        self.assertEqual(cook.jangnal_sales, 2)
+        self.assertEqual(cook.jangnal_best, 2)
+
     def test_straw_cape_keeps_rain_off(self):
         w = fresh_world()
         p = arrive(w)

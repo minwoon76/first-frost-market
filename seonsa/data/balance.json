@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jangnal", "name": "장날", "items": [
+      {"key": "jangnal.every", "label": "장이 서는 간격", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": "날 번호가 이 수로 나눠떨어지는 날 낮"},
+      {"key": "jangnal.shells", "label": "장날 주민이 더 챙겨 나오는 조가비", "unit": "개", "default": 8, "min": 0, "max": 99, "step": 1, "live": true, "desc": ""},
+      {"key": "jangnal.range", "label": "장날 주민이 가판을 찾는 거리", "unit": "m", "default": 120, "min": 20, "max": 600, "step": 10, "live": true, "desc": "평소 20m"},
+      {"key": "jangnal.rate", "label": "장날 가판에 들르는 빈도 배율", "unit": "배", "default": 4, "min": 1, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jangnal.call_range", "label": "손님 부르기가 닿는 거리", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "jangnal.call_rest", "label": "손님 부르기 쉬는 시간", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "straw", "name": "도롱이와 삿갓", "items": [
       {"key": "straw.cape", "label": "도롱이를 두르면 비에 젖어 식는 몫", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "1이면 안 막는다"},
       {"key": "straw.hat", "label": "삿갓을 쓰면 비에 젖어 식는 몫", "unit": "배", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "도롱이와 곱한다"},

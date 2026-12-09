@@ -1073,8 +1073,14 @@ class Bot:
     def shop_maybe(self):
         w, p = self.w, self.p
         if getattr(self, "shop_pid", None) != p.id:
-            self.shop_pid, self.shopping = p.id, None
+            if getattr(self, "shop_pid", None) is not None:   # 다시 태어난 몸: 전 몸의 장보기는 잊는다 (장날 부름은 남긴다)
+                self.shopping = None
+            self.shop_pid = p.id
             p.add("조가비", int(B["market.bot_shells"]))
+        jang = w.jangnal_day()
+        if jang and getattr(self, "jang_day", -1) != w.day_no:   # 장날: 조가비를 더 챙겨 나온다
+            self.jang_day = w.day_no
+            p.add("조가비", int(B["jangnal.shells"]))
         sid = getattr(self, "shopping", None)
         if sid is not None:
             s = w.structs.get(sid)
@@ -1091,11 +1097,13 @@ class Bot:
                 item = self.rng.choice(food if food and p.hunger < 70 else wares)
                 self.cmd(t="stall_buy", id=s.id, item=item)
             return True
-        if w.dark > 0.4 or self.rng.random() > B["market.bot_buy_rate"] * 0.25 or p.inv.get("조가비", 0) <= 0:
+        rate = B["market.bot_buy_rate"] * 0.25 * (B["jangnal.rate"] if jang else 1.0)
+        if w.dark > 0.4 or self.rng.random() > rate or p.inv.get("조가비", 0) <= 0:
             return False
+        rng = w.jangnal_shop_range()
         for s in w.structs.values():
             if (s.owner != p.id and s.kind == "가판" and any(i != "조가비" for i in s.inv)
-                    and dist(s.x, s.y, p.x, p.y) < 20):
+                    and dist(s.x, s.y, p.x, p.y) < rng):
                 self.shopping = s.id
                 return False
         return False

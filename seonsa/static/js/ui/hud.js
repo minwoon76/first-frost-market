@@ -658,6 +658,7 @@ function contextActions() {
     if (st[1] !== "가판" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" }, goods = Object.keys(st[5]).filter((k) => k !== "조가비");
     if (st[4] === S.me.id) {
+      if (goods.length && me.jangnalToday) A((me.jangnalRest || 0) > 0 ? `장날: 목이 쉬었다 (${me.jangnalRest}초)` : "장날! 손님 부르기", (me.jangnalRest || 0) > 0 ? null : () => send({ t: "jangnal_call", id: sid }), (me.jangnalRest || 0) > 0 ? null : "E", at, (me.jangnalRest || 0) > 0 ? "none" : "give");
       if (st[5]["조가비"]) A(`판 돈 챙기기 (조가비 ${st[5]["조가비"]})`, () => send({ t: "stall_collect", id: sid }), null, at, "loot");
       if (S.selItem && inv[S.selItem] && stallSells(st, S.selItem)) { const it = S.selItem; A(`가판에 ${it} 올리기 (하나에 조가비 ${stallPrice(st, it)})`, () => send({ t: "stall_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
       else if (S.selItem && inv[S.selItem]) A(`${S.selItem}은(는) 내 가판에서 못 판다`, null, null, at, "none");

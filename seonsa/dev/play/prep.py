@@ -8,6 +8,8 @@
   KNOWS='돌괭이,토기'   아는 발명
   FIELD='[{"씨앗":4,"자람":80}]'  집 곁에 둘 밭들의 짐 (빈 밭은 {})
   STORE='{"열매":10}'   창고 짐
+  ROOF=20      집 지붕 (이엉 잇기)
+  BOTS=1       주민을 미리 집 곁에
   PLAGUE=1     주민 하나가 돌림병 (집 곁)
   NOSTRUCT=1   집·창고·밭·불 없이
   DOG=1        길든 개 한 마리를 곁에
@@ -48,7 +50,9 @@ if os.environ.get("NOSTRUCT") != "1":
         s.inv = dict(inv or {})
         w.structs[s.id] = s
         return s
-    put("흙집", hx, hy)
+    home = put("흙집", hx, hy)
+    if os.environ.get("ROOF"):   # ROOF=20: 삭은 지붕
+        home.inv["지붕"] = float(os.environ["ROOF"])
     put("창고", hx - 5, hy + 1, json.loads(os.environ.get("STORE", "{}")))
     for i, fd in enumerate(json.loads(os.environ.get("FIELD", "[{}]"))):
         put("밭", hx + 5 + i * 5, hy + 1, fd)
@@ -58,6 +62,11 @@ if os.environ.get("NOSTRUCT") != "1":
     for e in json.loads(os.environ.get("EXTRA", "[]")):
         ey = hy + e.get("dy", 0)
         put(e["kind"], W.river_x(ey) if e.get("river") else hx + e.get("dx", 0), ey, e.get("inv"))
+if os.environ.get("BOTS"):   # BOTS=1: 주민을 미리 만들어 집 곁에 둔다 (VILLAGE 와 함께면 마을 사람)
+    from bots import spawn_bots
+    spawn_bots(w)
+    for i, o in enumerate(o for o in w.people.values() if o.bot and o.bot.role != "thief"):
+        o.x, o.y, o.waiting_train = hx - 6 + i * 3, hy + 9, False
 if os.environ.get("VILLAGE"):   # VILLAGE=1: 집에 마을을 세우고 지금 있는 주민을 모두 마을 사람으로
     vid = w.nid()
     w.villages[vid] = {"id": vid, "name": "시험마을", "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set(), "x": hx, "y": hy, "day": w.day_no}

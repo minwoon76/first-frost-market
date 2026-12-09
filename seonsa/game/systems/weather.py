@@ -125,7 +125,7 @@ class WeatherSystem:
             k *= B["cold.winter"]
         elif s == "여름":
             k *= B["cold.summer"]
-        wet = self.weather in ("rain", "storm") and not self.in_shelter(p.x, p.y) and not in_wreck(p.x, p.y)
+        wet = self.weather in ("rain", "storm") and not self.thatch_dry(self.in_shelter(p.x, p.y)) and not in_wreck(p.x, p.y)   # 지붕이 많이 새면 집 안도 젖는다
         if wet:
             k *= 1 + (B["cold.wet"] - 1) * (B["cloth.wet"] if p.has("삼베옷") else 1.0) * self.straw_wet(p)
         if p.has("가죽옷"):
@@ -141,5 +141,5 @@ class WeatherSystem:
             k *= B["kiln.warm"]
         s = self.in_shelter(p.x, p.y)
         if s:
-            k *= home_of(s.kind)["cold"]
+            k *= self.thatch_cold(s)   # 지붕이 새면 집이 추위를 덜 막는다
         return k

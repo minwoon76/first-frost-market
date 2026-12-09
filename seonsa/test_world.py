@@ -2211,6 +2211,35 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "jwibul", "id": f2.id})
         self.assertEqual(p.jwibul_fields, 1)
 
+    def test_thatch_roof_decays_and_neighbours_help(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x + 1, p.y, p.id)
+        w.structs[h.id] = h
+        w.weather = "clear"
+        w._step_thatch(W.CYCLE)   # 하루
+        self.assertAlmostEqual(h.inv["지붕"], 100 - W.B["thatch.decay"] * (1.3 if w.season == "겨울" else 1), delta=0.5)
+        cold_ok = w.thatch_cold(h)
+        h.inv["지붕"] = 10.0
+        self.assertGreater(w.thatch_cold(h), cold_ok)   # 새는 지붕은 덜 막는다
+        self.assertFalse(w.thatch_dry(h))
+        w.command(p, {"t": "thatch", "id": h.id})
+        self.assertFalse(getattr(p, "thatches", 0))   # 이엉이 없다
+        p.inv = {"마른풀": 6, "끈": 1}
+        self.assertTrue(w.can_craft(p, "이엉"))
+        p.inv = {"이엉": 2}
+        w.command(p, {"t": "thatch", "id": h.id})
+        self.assertEqual(p.thatches, 1)
+        self.assertEqual(h.inv["지붕"], 10 + W.B["thatch.add"])
+        self.assertTrue(w.thatch_dry(h))
+        nb = [b for b in spawn_bots(w) if b.role != "thief"][0].p
+        nb.x, nb.y, nb.waiting_train = h.x + 2, h.y, False
+        h.inv["지붕"] = 20.0
+        w.command(p, {"t": "thatch", "id": h.id})
+        self.assertEqual(p.thatch_helpers, 1)
+        self.assertEqual(h.inv["지붕"], 20 + W.B["thatch.add"] + W.B["thatch.help"])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

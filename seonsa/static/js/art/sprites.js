@@ -1414,6 +1414,21 @@ function drawIceHole(st, x, y, u, lw, g, now) {
   const t = (now / 900) % 1; g.beginPath(); g.ellipse(0, u * 0.02, u * ir * (0.4 + t * 0.5), u * ir * 0.55 * (0.4 + t * 0.5), 0, 0, TAU); g.globalAlpha = 1 - t; g.stroke(); g.globalAlpha = 1;   // 물결
   g.restore();
 }
+function drawRoofWear(st, x, y, u, now) {   // 삭은 지붕: 거뭇한 얼룩과 뚫린 구멍, 비 오면 처마로 물이 뚝뚝
+  const roof = st[5]["지붕"], k = Math.max(0, Math.min(1, (60 - roof) / 60)), g = ctx, seed = st[0] * 13;
+  if (!onScreen(x, y, 140)) return;
+  g.save();
+  for (let i = 0; i < 3 + Math.round(k * 5); i++) {
+    const px = x + Math.sin(seed + i * 2.3) * u * 1.6, py = y - u * (2.2 + Math.cos(seed * 0.7 + i * 1.7) * 0.6);
+    g.fillStyle = `rgba(70,55,35,${0.25 + 0.35 * k})`; g.beginPath(); g.ellipse(px, py, u * (0.25 + 0.15 * (i % 2)), u * 0.14, 0.3, 0, TAU); g.fill();
+    if (k > 0.5 && i % 3 === 0) { g.fillStyle = "rgba(25,18,12,0.75)"; g.beginPath(); g.ellipse(px, py, u * 0.12, u * 0.07, 0.3, 0, TAU); g.fill(); }   // 뚫린 구멍
+  }
+  if (S.wx && (S.wx.w === "rain" || S.wx.w === "storm")) {
+    g.fillStyle = "rgba(150,190,230,0.8)";
+    for (let i = 0; i < 3; i++) { const t = ((now / 700) + i * 0.33) % 1, px = x + (i - 1) * u * 1.1; g.beginPath(); g.ellipse(px, y - u * 1.2 + t * u * 1.2, u * 0.05, u * 0.09, 0, 0, TAU); g.fill(); }
+  }
+  g.restore();
+}
 function drawStruct(st, x, y, sc, now, behind) {
   const [id, kind, sx, sy, owner, inv, vid, name] = st;
   if (kind === "터") return drawSite(st, x, y, sc, now);

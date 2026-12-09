@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "thatch", "name": "이엉 잇기", "items": [
+      {"key": "thatch.decay", "label": "하루에 삭는 지붕", "unit": "", "default": 4, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": "사람이 사는 집만. 100에서 시작"},
+      {"key": "thatch.rain", "label": "비 오는 날 삭는 빠르기", "unit": "배", "default": 2, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": "폭풍은 1.5배 더, 겨울은 1.3배"},
+      {"key": "thatch.leak", "label": "지붕이 새기 시작하는 값", "unit": "", "default": 40, "min": 0, "max": 100, "step": 1, "live": true, "desc": "절반 아래면 비가 집 안까지 든다"},
+      {"key": "thatch.add", "label": "이엉 하나가 올리는 지붕", "unit": "", "default": 50, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "thatch.help", "label": "거드는 이웃 한 사람이 더하는 지붕", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "thatch.max_help", "label": "거드는 이웃 최대", "unit": "명", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "thatch.near", "label": "거들러 오는 이웃 거리", "unit": "m", "default": 10, "min": 0, "max": 50, "step": 1, "live": true, "desc": "품앗이 일손은 15m"},
+      {"key": "thatch.full", "label": "이엉을 얹을 수 없는 튼튼한 지붕", "unit": "", "default": 90, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jwibul", "name": "쥐불놀이", "items": [
       {"key": "jwibul.dark", "label": "쥐불을 놓을 수 있는 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "해가 진 뒤"},
       {"key": "jwibul.soil", "label": "쥐불이 올려 주는 땅심", "unit": "", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

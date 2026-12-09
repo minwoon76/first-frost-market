@@ -836,6 +836,16 @@ function contextActions() {
   if (inv["탈"] && !(me.dancing > 0)) A(me.talchumRest > 0 ? `탈춤: 숨 고르는 중 (${me.talchumRest}초)` : "탈 쓰고 춤판 벌이기 (구경꾼이 모인다)", me.talchumRest > 0 ? null : () => send({ t: "talchum" }), null, null, me.talchumRest > 0 ? "none" : "story");
   if (inv["흙피리"] && !(me.fluting > 0)) A("흙피리 불기 (이웃이 모여든다)", () => send({ t: "flute_play" }), null, null, "story");
   else if (me.fluting > 0) A(`흙피리 가락이 퍼진다 (${me.fluting}초)`, null, null, null, "none");
+  // 이엉 잇기: 삭은 지붕에 새 이엉을 얹는다
+  for (const st of S.structs) {
+    if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].home) || dist(st[2], st[3], S.pos.x, S.pos.y) > 4.6) continue;
+    const roof = (st[5] || {})["지붕"] ?? 100, B_ = S.balance || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (roof < (B_["thatch.full"] ?? 90)) {
+      if (inv["이엉"]) A(`지붕에 이엉 잇기 (지붕 ${Math.round(roof)}${roof < (B_["thatch.leak"] ?? 40) ? " · 샌다!" : ""})`, () => send({ t: "thatch", id: st[0] }), roof < (B_["thatch.leak"] ?? 40) ? "E" : null, at, "fuel");
+      else if (roof < (B_["thatch.leak"] ?? 40)) A(`지붕이 샌다 (${Math.round(roof)}) · 이엉(마른풀 6, 끈 1)을 엮자`, null, null, at, "none");
+    }
+    break;
+  }
   // 구들: 아궁이에 불 때기
   for (const st of S.structs) {
     if (st[1] !== "구들" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

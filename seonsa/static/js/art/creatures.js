@@ -109,7 +109,7 @@ function drawDog(d, x, y, sc, now, moving) {
 function drawAnimal(a, x, y, sc, now, moving) {
   const [id, kind, , , face] = a;
   if (!onScreen(x, y)) return;
-  if (kind !== "boar" && artHas(kind === "rabbit" ? "rabbit:sit" : "deer:walk0")) { // 손그림 그림 두 장을 번갈아
+  if ((kind === "deer" || kind === "rabbit") && artHas(kind === "rabbit" ? "rabbit:sit" : "deer:walk0")) { // 손그림 그림 두 장을 번갈아
     const ph2 = now / (kind === "rabbit" ? 160 : 200) + id, on = moving && Math.sin(ph2 * Math.PI) > 0;
     const key = kind === "rabbit" ? (on ? "rabbit:hop" : "rabbit:sit") : (on ? "deer:walk0" : "deer:walk1");
     const bob = moving ? Math.abs(Math.sin(ph2 * Math.PI)) * sc * (kind === "rabbit" ? 0.12 : 0.03) : 0;
@@ -119,7 +119,30 @@ function drawAnimal(a, x, y, sc, now, moving) {
   const ph = moving ? now / 90 + id : 0;
   g.save(); g.translate(x, y);
   if (Math.cos(face) < 0) g.scale(-1, 1);
-  if (kind === "boar") {   // 멧돼지: 낮고 땅딸막한 검갈색 몸, 등 갈기, 흰 엄니. 달리면 다리가 바쁘다
+  if (kind === "bear") {   // 반달곰: 크고 둥근 검은 몸, 가슴에 흰 반달, 둥근 귀. 겨울잠이면 웅크리고 Zz
+    const asleep = !!a[5], bob = moving ? Math.abs(Math.sin(ph * 1.2)) * u * 0.06 : 0, B2 = "#2a2420", B3 = "#3a322c";
+    groundShadow(g, 0, 0, u * 1.1, u * 0.28);
+    if (asleep) {
+      blob(g, 0, -u * 0.55, u * 1.0, u * 0.55, B2, lw);
+      blob(g, u * 0.75, -u * 0.45, u * 0.38, u * 0.3, B2, lw, 0.2);
+      blob(g, u * 0.6, -u * 0.78, u * 0.12, u * 0.12, B3, lw * 0.7);
+      inked(g, "#8a6a52", lw * 0.7, (c) => c.ellipse(u * 1.05, -u * 0.38, u * 0.14, u * 0.11, 0, 0, TAU));
+      g.strokeStyle = THEME.ink; g.lineWidth = u * 0.03; g.beginPath(); g.moveTo(u * 0.82, -u * 0.5); g.quadraticCurveTo(u * 0.88, -u * 0.46, u * 0.94, -u * 0.5); g.stroke();   // 감은 눈
+      g.restore();
+      const zt = (now / 1600) % 1; g.save(); g.globalAlpha = 1 - zt; g.font = `bold ${Math.round(sc * (0.35 + zt * 0.2))}px ${THEME.fontBold}`; g.fillStyle = "#f3ead8"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(2, sc * 0.06); g.strokeText("z", x + u * 0.9 + zt * u * 0.4, y - u * 1.3 - zt * u * 0.8); g.fillText("z", x + u * 0.9 + zt * u * 0.4, y - u * 1.3 - zt * u * 0.8); g.restore();
+      return;
+    }
+    legsSide(g, u, [-u * 0.6, u * 0.45], -u * 0.6 + bob, u * 0.6, ph, "#1e1a17", lw, 0.5);
+    blob(g, -u * 0.05, -u * 1.0 + bob, u * 0.95, u * 0.58, B2, lw);
+    g.strokeStyle = "rgba(255,255,255,0.08)"; g.lineWidth = u * 0.04; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-u * 0.7 + i * u * 0.25, -u * 1.45 + bob); g.lineTo(-u * 0.75 + i * u * 0.25, -u * 1.3 + bob); g.stroke(); }   // 털결
+    legsSide(g, u, [-u * 0.4, u * 0.65], -u * 0.6 + bob, u * 0.6, ph + 1.6, "#2a2420", lw, 0.5);
+    inked(g, "#f3ecd8", lw * 0.6, (c) => { c.moveTo(u * 0.45, -u * 1.25 + bob); c.quadraticCurveTo(u * 0.7, -u * 0.95 + bob, u * 0.6, -u * 0.7 + bob); c.quadraticCurveTo(u * 0.62, -u * 0.95 + bob, u * 0.45, -u * 1.25 + bob); c.closePath(); });   // 가슴 반달
+    blob(g, u * 0.95, -u * 1.25 + bob, u * 0.38, u * 0.33, B2, lw, 0.15);   // 머리
+    inked(g, "#8a6a52", lw * 0.7, (c) => c.ellipse(u * 1.25, -u * 1.15 + bob, u * 0.15, u * 0.12, 0, 0, TAU));   // 주둥이
+    g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 1.36, -u * 1.18 + bob, u * 0.045, 0, TAU); g.fill();
+    for (const ex of [0.72, 1.02]) blob(g, u * ex, -u * 1.58 + bob, u * 0.12, u * 0.12, B3, lw * 0.7);   // 둥근 귀
+    g.fillStyle = "#e8d070"; g.beginPath(); g.arc(u * 1.08, -u * 1.32 + bob, u * 0.04, 0, TAU); g.fill(); g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 1.09, -u * 1.32 + bob, u * 0.02, 0, TAU); g.fill();
+  } else if (kind === "boar") {   // 멧돼지: 낮고 땅딸막한 검갈색 몸, 등 갈기, 흰 엄니. 달리면 다리가 바쁘다
     const bob = moving ? Math.abs(Math.sin(ph * 1.6)) * u * 0.05 : 0;
     groundShadow(g, 0, 0, u * 0.75, u * 0.2);
     legsSide(g, u, [-u * 0.45, u * 0.35], -u * 0.5 + bob, u * 0.5, ph, "#3b2a20", lw, 0.4);

@@ -45,6 +45,17 @@
       "feather": 3,
       "pop": 22,
       "name": "꿩"
+    },
+    "bear": {
+      "hp": 10,
+      "speed": 3.3,
+      "notice_walk": 4.0,
+      "notice_run": 9,
+      "meat": 6,
+      "hide": 0,
+      "bone": 3,
+      "pop": 4,
+      "name": "반달곰"
     }
   }
 }

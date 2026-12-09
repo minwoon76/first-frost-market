@@ -573,7 +573,7 @@ function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y)
 const GIFTS = ["열매", "구운 고기", "생고기", "장작", "나뭇가지", "마른풀"]; // 거들어 달라고 할 때 건넬 만한 것
 const FEAST_DISHES = ["쌀밥", "된장국", "떡", "콩조밥", "고기 국", "구운 물고기", "구운 고기", "조 죽", "육포"];   // 잔칫상에 올릴 익힌 음식 (서버 feast.py 와 같게)
 const DOG_FOODS = ["구운 물고기", "구운 고기", "육포", "생고기", "물고기", "뼈"];   // 개에게 줄 것 (길들일 땐 뒤에서부터)
-const ANIMAL_NM = { deer: "사슴", rabbit: "토끼", boar: "멧돼지", pheasant: "꿩" };
+const ANIMAL_NM = { deer: "사슴", rabbit: "토끼", boar: "멧돼지", pheasant: "꿩", bear: "반달곰" };
 function shareFood(inv) { const raw = ["생고기", "물고기"], keep = ["씨앗", "콩", "조"]; return foods.filter((k) => inv[k] && !raw.includes(k) && !keep.includes(k)).sort((a, b) => (foodVal[b] || 0) - (foodVal[a] || 0))[0] || raw.find((k) => inv[k]) || null; }
 function contextActions() {
   const me = S.me; const acts = [];
@@ -1068,7 +1068,7 @@ function contextActions() {
     if (near) {
       const nm = ANIMAL_NM[near[1]] || "짐승", at = { x: near[2], y: near[3], kind: "animal", aid: near[0] }, w = inv["청동 검"] ? "청동 검" : inv["돌창"] ? "돌창" : "돌도끼";
       if (bd <= (w !== "돌도끼" ? 3.2 : 2.4)) A(`${w}으로 ${nm} 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
-      else A(near[1] === "boar" ? `멧돼지 · 가까이 가면 들이받는다! 다가가 찌르기` : `${nm}에게 살금살금 다가가기 (Ctrl·조이스틱 살짝)`, () => startAuto(at), null, at, "sneak");
+      else A(near[1] === "bear" ? (near[5] ? "반달곰 · 겨울잠을 잔다. 깨우지 말자" : "반달곰 · 가까이 가면 덮친다! 활로 멀리서") : near[1] === "boar" ? `멧돼지 · 가까이 가면 들이받는다! 다가가 찌르기` : `${nm}에게 살금살금 다가가기 (Ctrl·조이스틱 살짝)`, () => startAuto(at), null, at, "sneak");
     }
   }
   // 활

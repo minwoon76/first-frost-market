@@ -7,7 +7,7 @@ import random
 
 from ..config import B, ANIMALS
 from ..entities import Animal, Grave
-from ..terrain import W, H, WATER, CLIFF, MEADOW, FOREST, GRAVEL, DEN, river_x, river_w, in_wreck, dist, clamp
+from ..terrain import W, H, WATER, CLIFF, MEADOW, FOREST, GRAVEL, DEN, WRECK, river_x, river_w, in_wreck, dist, clamp
 
 
 class AnimalSystem:
@@ -44,6 +44,8 @@ class AnimalSystem:
                 continue
             if kind == "boar" and (c != FOREST or dist(x, y, *DEN) < 120):
                 continue
+            if kind == "bear" and (c != FOREST or dist(x, y, *DEN) < 150 or dist(x, y, *WRECK) < B["bear.far"]):   # 반달곰: 깊은 숲
+                continue
             if far_from_people and any(dist(x, y, p.x, p.y) < 80 for p in self.people.values() if p.present):
                 continue
             a = Animal(self.nid(), kind, x, y)
@@ -58,6 +60,8 @@ class AnimalSystem:
             if spec is None:
                 continue
             if a.kind == "boar" and self._boar_step(a, spec, dt):   # 멧돼지: 건드리면 들이받는다 (boar.py)
+                continue
+            if a.kind == "bear" and self._bear_step(a, spec, dt):   # 반달곰: 겨울잠, 꿀 냄새, 덮치기 (bear.py)
                 continue
             threat = None
             for p in self.people.values():
@@ -124,6 +128,8 @@ class AnimalSystem:
         a.hp -= dmg
         a.flee_until = self.t + 4
         a.flee_dir = math.atan2(a.y - p.y, a.x - p.x)
+        if a.kind == "bear" and a.hp > 0:   # 반달곰도 성나서 덮친다
+            return self.bear_hurt(p, a)
         if a.kind == "boar" and a.hp > 0:   # 멧돼지는 달아나지 않고 성나서 들이받는다
             a.flee_until = 0.0
             a.angry_at, a.angry_until = p.id, self.t + B["boar.angry_time"]
@@ -140,6 +146,10 @@ class AnimalSystem:
         if spec.get("feather"):   # 꿩: 깃털 (깃 화살 재료)
             loot["깃털"] = spec["feather"]
             p.pheasants = getattr(p, "pheasants", 0) + 1
+        if a.kind == "bear":
+            loot["곰가죽"] = 1
+            p.bear_kills = getattr(p, "bear_kills", 0) + 1
+            self.broadcast(f"{p.name}이(가) 반달곰을 잡았다! 온 마을이 술렁인다.", "legend")
         if a.kind == "boar":
             loot["엄니"] = 1
             p.boar_kills = getattr(p, "boar_kills", 0) + 1

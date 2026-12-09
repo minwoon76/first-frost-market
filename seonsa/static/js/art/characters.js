@@ -310,6 +310,11 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
 }
 function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   const w = d === "side" ? 0.27 : 0.33;
+  if (has("곰가죽 옷")) { // 곰가죽 옷: 두툼한 검은 털옷, 가슴에 흰 반달, 털이 삐죽
+    inked(g, "#2e2622", lw, (c) => { c.moveTo(-u * (w + 0.04), bodyBot + u * 0.06); c.lineTo(-u * (w + 0.01), bodyTop + u * 0.08); c.quadraticCurveTo(0, bodyTop - u * 0.08, u * (w + 0.01), bodyTop + u * 0.08); c.lineTo(u * (w + 0.04), bodyBot + u * 0.06); c.closePath(); });
+    g.strokeStyle = "#2e2622"; g.lineWidth = lw * 0.9; g.beginPath(); for (let i = -4; i <= 4; i++) { g.moveTo(i * u * 0.075, bodyBot + u * 0.04); g.lineTo(i * u * 0.075 + u * 0.02, bodyBot + u * 0.12); } g.stroke();
+    if (d === "front") inked(g, "#f3ecd8", lw * 0.5, (c) => { c.moveTo(-u * 0.14, bodyTop + u * 0.16); c.quadraticCurveTo(0, bodyTop + u * 0.34, u * 0.14, bodyTop + u * 0.16); c.quadraticCurveTo(0, bodyTop + u * 0.26, -u * 0.14, bodyTop + u * 0.16); c.closePath(); });
+  }
   if (has("가죽옷")) { // 가죽 조끼: 바느질 자국과 술
     inked(g, "#a5743f", lw, (c) => {
       if (d === "front") { c.moveTo(-u * w, bodyBot); c.lineTo(-u * (w - 0.04), bodyTop + u * 0.12); c.quadraticCurveTo(-u * 0.15, bodyTop, -u * 0.07, bodyTop + u * 0.06); c.lineTo(-u * 0.05, bodyBot + u * 0.04); c.closePath(); c.moveTo(u * w, bodyBot); c.lineTo(u * (w - 0.04), bodyTop + u * 0.12); c.quadraticCurveTo(u * 0.15, bodyTop, u * 0.07, bodyTop + u * 0.06); c.lineTo(u * 0.05, bodyBot + u * 0.04); c.closePath(); }

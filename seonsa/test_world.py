@@ -2098,6 +2098,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_bear_sleeps_in_winter_smells_honey_and_gives_fur(self):
+        w = fresh_world()
+        self.assertTrue(any(a.kind == "bear" for a in w.animals.values()))
+        p = arrive(w)
+        for a in [a for a in w.animals.values() if a.kind == "bear"]:
+            del w.animals[a.id]
+        a = W.Animal(w.nid(), "bear", p.x + 20, p.y)
+        w.animals[a.id] = a
+        from game.config import ANIMALS
+        spec = ANIMALS["bear"]
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            self.assertTrue(w._bear_step(a, spec, 1.0))
+            self.assertTrue(a.asleep)
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"):
+            with unittest.mock.patch.object(type(w), "fire_at", return_value=None):
+                x0 = a.x
+                w._bear_step(a, spec, 1.0)
+                self.assertEqual(a.x, x0)   # 꿀이 없고 멀면 오지 않는다
+                p.inv["꿀"] = 1
+                w._bear_step(a, spec, 1.0)
+                self.assertLess(a.x, x0)    # 꿀 냄새를 맡고 다가온다
+                self.assertEqual(a.angry_at, p.id)
+                a.x, a.y = p.x + 1.0, p.y
+                hp = p.hp
+                w._bear_step(a, spec, 0.1)
+                self.assertEqual(hp - p.hp, W.B["bear.hit"])
+                w._hit_animal(p, a, 100)
+        self.assertNotIn(a.id, w.animals)
+        self.assertEqual(p.bear_kills, 1)
+        g = [g for g in w.graves.values() if getattr(g, "inv", {}).get("곰가죽")]
+        self.assertTrue(g)
+        p.inv.update({"곰가죽": 1, "끈": 2, "뼈바늘": 1})
+        self.assertTrue(w.can_craft(p, "곰가죽 옷"))
+        k0 = w.weather_cold(p)
+        p.inv["곰가죽 옷"] = 1
+        self.assertLess(w.weather_cold(p), k0)
+
     def test_makgeolli_brews_and_gets_you_drunk(self):
         w = fresh_world()
         p = arrive(w)

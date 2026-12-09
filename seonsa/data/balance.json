@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bear", "name": "반달곰", "items": [
+      {"key": "bear.far", "label": "열차 칸에서 곰이 사는 거리", "unit": "m", "default": 300, "min": 0, "max": 3000, "step": 10, "live": false, "desc": "새로 생길 때만"},
+      {"key": "bear.charge_range", "label": "곰이 덮치러 오는 거리", "unit": "m", "default": 5, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bear.honey_range", "label": "꿀 냄새를 맡는 거리", "unit": "m", "default": 30, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "bear.hit", "label": "앞발에 맞으면 잃는 체력", "unit": "", "default": 18, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bear.hit_gap", "label": "다시 덮치기까지", "unit": "초", "default": 3.0, "min": 0.2, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bear.angry_time", "label": "다친 곰이 성나 있는 시간", "unit": "초", "default": 40, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "bear.flee_hp", "label": "이 체력 아래면 달아난다", "unit": "", "default": 1, "min": 0, "max": 14, "step": 0.5, "live": true, "desc": "곰 체력 10."},
+      {"key": "bear.cold", "label": "곰가죽 옷 추위 배율", "unit": "배", "default": 0.4, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": "작을수록 따뜻하다"}
+    ]},
     {"id": "sul", "name": "막걸리", "items": [
       {"key": "sul.time", "label": "막걸리가 익는 시간", "unit": "초", "default": 240, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
       {"key": "sul.winter", "label": "겨울 익는 빠르기", "unit": "배", "default": 0.5, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},

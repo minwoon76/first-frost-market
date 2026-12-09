@@ -71,5 +71,10 @@ if os.environ.get("DOG"):   # DOG=1: 길든 개 한 마리를 곁에
     d.owner, d.trust, d.fed_at, d.name = p.id, 100.0, w.t, "누렁이"
     w.dogs[d.id] = d
 w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + 3000   # WEATHER=rain: 비 오는 날 시험
+if os.environ.get("WILDFIRE"):   # WILDFIRE=1: 집 곁 숲에 산불 (가문 날)
+    w.last_rain = w.t - 99999
+    tr = sorted((r for r in w.res.values() if r.kind == "tree" and r.amt > 0 and 10 < W.dist(r.x, r.y, hx, hy) < 40), key=lambda r: W.dist(r.x, r.y, hx, hy))
+    for r in tr[:int(os.environ.get("WILDFIRE"))]:
+        w.wildfire_ignite(r)
 w.save(out)
 print("saved", out, "day", w.day_no, "season", w.season, "person", p.id)

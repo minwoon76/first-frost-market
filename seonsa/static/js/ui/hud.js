@@ -907,6 +907,9 @@ function contextActions() {
     else if (!fi["실"]) A(`물레: 삼 줄기 ${inv["삼 줄기"] || 0}/${need} 있어야 실을 잣는다`, null, null, at, "none");
     break;
   }
+  // 산불: 타는 나무에 물 끼얹기
+  const wfNear = (S.wf || []).filter((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["wildfire.heat"] ?? 2.5) + 1.4).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
+  if (wfNear) { const at = { x: wfNear[1], y: wfNear[2], kind: "fire" }; if (inv["물 토기"]) A("물을 끼얹어 불 끄기", () => send({ t: "douse", id: wfNear[0] }), "E", null, "light"); else A("산불! 물 토기가 없다 (강물을 길어 오자)", null, null, at, "none"); }
   // 기우제: 여름 가뭄에 불가·돌탑·솟대 곁에서 제물을 올리고 비를 빈다
   if (S.wx && S.wx.season === "여름" && S.wx.w !== "rain" && S.wx.w !== "storm" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.45) {
     const near = S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) || S.structs.some((st) => ["돌탑", "솟대", "고인돌", "장승", "마을 깃발"].includes(st[1]) && dist(st[2], st[3], S.pos.x, S.pos.y) < 8);

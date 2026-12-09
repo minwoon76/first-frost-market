@@ -2145,6 +2145,51 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("약초"), n + 3)
         self.assertEqual(p.herbbed_herbs, 3)
 
+    def test_wildfire_spreads_scorches_and_douses(self):
+        from game.entities import Fire
+        from game.systems.wildfire import burnable
+        w = fresh_world()
+        p = arrive(w)
+        self.assertTrue(burnable("움막") or burnable("풀 천막"))
+        self.assertFalse(burnable("흙집"))
+        trees = [r for r in w.res.values() if r.kind == "tree" and r.amt > 0]
+        t0 = trees[0]
+        near = [r for _, r in w.res_near(t0.x, t0.y, W.B["wildfire.reach"], "tree") if r.id != t0.id]
+        w.t = W.CYCLE * 0.1
+        w.weather, w.weather_until = "clear", w.t + 99999
+        w.last_rain = w.t - W.B["wildfire.dry"] - 1
+        self.assertTrue(w.wildfire_dry())
+        f = Fire(w.nid(), t0.x + 2, t0.y, p.id)
+        f.lit, f.fuel = True, 900
+        w.fires[f.id] = f
+        p.x, p.y = t0.x + 40, t0.y + 40
+        with unittest.mock.patch.dict(W.B, {"wildfire.ignite": 5.0, "wildfire.spread": 5.0 if near else 0.0}):
+            w._step_wildfire(1.0)
+        self.assertTrue(w.wildfires)
+        if near:
+            self.assertGreaterEqual(len(w.wildfires), 2)
+        kind = "움막" if burnable("움막") else "풀 천막"
+        s = W.Struct(w.nid(), kind, t0.x, t0.y + 1, p.id)
+        s.inv = {}
+        w.structs[s.id] = s
+        with unittest.mock.patch.dict(W.B, {"wildfire.spread": 0.0, "wildfire.burn": 9999}):
+            for _ in range(int(100 / W.B["wildfire.scorch"]) + 2):
+                w._step_wildfire(1.0)
+        self.assertNotIn(s.id, w.structs)   # 타서 무너졌다
+        wf = next(iter(w.wildfires.values()))
+        p.x, p.y = wf["x"] + 3, wf["y"]
+        hp = p.hp
+        w.command(p, {"t": "douse", "id": wf["id"]})
+        self.assertFalse(getattr(p, "douses", 0))
+        p.inv["물 토기"] = 1
+        w.command(p, {"t": "douse", "id": wf["id"]})
+        self.assertEqual(p.douses, 1)
+        self.assertNotIn(wf["id"], w.wildfires)
+        self.assertEqual(p.inv.get("토기"), 1)
+        w.weather = "rain"
+        w._step_wildfire(1.0)
+        self.assertFalse(w.wildfires)
+
     def test_giuje_calls_rain(self):
         w = fresh_world()
         p = arrive(w)

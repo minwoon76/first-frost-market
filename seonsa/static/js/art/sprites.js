@@ -852,6 +852,19 @@ function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂�
   blit(frame, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
 }
+function drawWildfire(f, x, y, u, now) {   // 산불: 나무 둘레를 핥는 불길 여러 갈래, 위로 피어오르는 잿빛 연기, 튀는 불똥
+  const g = ctx, lw = lineW(u), seed = f[0] * 1.7;
+  for (let k = 0; k < 4; k++) {   // 연기
+    const t = ((now / 2600 + k / 4 + seed) % 1), sx = x + Math.sin(seed + k * 2.1 + t * 3) * u * 0.8, sy = y - u * (3.2 + t * 4.5);
+    g.fillStyle = `rgba(80,74,70,${0.5 * (1 - t)})`; g.beginPath(); g.ellipse(sx, sy, u * (0.9 + t * 1.6), u * (0.7 + t * 1.2), 0, 0, TAU); g.fill();
+  }
+  for (const [dx, dy, s] of [[-0.7, -0.6, 0.8], [0.6, -0.9, 0.9], [0, -1.8, 1.1], [-0.4, -2.6, 0.8], [0.5, -2.4, 0.75], [0, 0, 0.7]]) {
+    const fl = 1 + Math.sin(now / 75 + seed + dx * 5) * 0.15 + Math.sin(now / 41 + dy) * 0.07;
+    blob(g, x + dx * u, y + dy * u - u * 0.4 * s * fl, u * 0.52 * s, u * 0.9 * s * fl, "#e2541f", lw * 0.4, Math.sin(now / 200 + dx) * 0.2);
+    blob(g, x + dx * u, y + dy * u - u * 0.25 * s, u * 0.3 * s, u * 0.52 * s * fl, "#ffc94a", 0, Math.sin(now / 150 + dy) * 0.2);
+  }
+  g.fillStyle = "#ffd36a"; for (let k = 0; k < 5; k++) { const t = ((now / 900 + k / 5 + seed) % 1); g.globalAlpha = 1 - t; g.beginPath(); g.arc(x + Math.sin(k * 3 + seed) * u * 1.2 * t, y - u * (1 + t * 3.5), u * 0.05, 0, TAU); g.fill(); } g.globalAlpha = 1;
+}
 function drawTorchpost(st, x, y, u, lw, g, now) {   // 횃대: 돌무더기에 꽂은 장대, 끝에 관솔 묶음. 타면 흔들리는 불꽃
   const fi = st[5] || {}, lit = (fi["불"] || 0) > 0;
   const frame = cachedSprite("torchpost", 1.6, 3.2, 0.8, 2.9, (c, uu) => {

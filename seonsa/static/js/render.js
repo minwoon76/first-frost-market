@@ -136,6 +136,7 @@ function draw(now, dt) {
       add(r.y, () => drawTree(r, toX(r.x), toY(r.y), sc, behind));
     } else add(r.y, () => drawRes(r, toX(r.x), toY(r.y), sc, now));
   }
+  for (const f of (S.wf || [])) add(f[2] + 0.3, () => drawWildfire(f, toX(f[1]), toY(f[2]), sc, now));   // 산불: 나무를 감싼 불길과 연기
   const meInWreck = inWreck(meX, meY);
   XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
@@ -308,6 +309,7 @@ function drawVignette() {
 function lightAt(x, y, ps) {
   for (const f of S.fires) if (f[4] && dist(x, y, f[1], f[2]) < f[6] + 1) return true;
   for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0 && dist(x, y, st[2], st[3]) < 8) return true;
+  for (const f of (S.wf || [])) if (dist(x, y, f[1], f[2]) < 7) return true;
   for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0 && dist(x, y, st[2], st[3]) < ((S.balance || {})["torchpost.radius"] ?? 5) + 1) return true;
   for (const p of ps) if ((p[4] & 4 || p[4] & 8) && dist(x, y, p[1], p[2]) < 7) return true;
   return false;
@@ -328,6 +330,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   // 내 눈은 아주 조금 보인다
   hole(toX(S.pos.x), toY(S.pos.y), sc * 3.2, 0.55);
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
+  for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
   for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 3, sc * (10 + Math.random() * 0.4), 1);   // 봉화: 높이 솟은 불이라 멀리까지 밝다
   for (const p of ps) {
@@ -344,6 +347,11 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
     const x = toX(f[1]), y = toY(f[2]) - sc * 0.6, r = sc * (f[6] + 1.5);
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     const L = THEME.fireLight; g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${0.34 * darkness})`); g.addColorStop(0.6, `rgba(${L[0]},${L[1] - 40},${L[2] - 30},${0.12 * darkness})`); g.addColorStop(1, "rgba(255,100,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  for (const f of (S.wf || [])) {
+    const x = toX(f[1]), y = toY(f[2]) - sc * 2.5, r = sc * 8, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255,120,40,${0.4 * darkness})`); g.addColorStop(1, "rgba(255,80,20,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }
   for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0) {

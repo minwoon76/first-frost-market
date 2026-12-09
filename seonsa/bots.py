@@ -31,6 +31,7 @@ LINES = {
         "revived": ["살았다... 고마워요, {who}."],
         "share": ["배고프죠? 이거 먹어요.", "열매 남는 거 있어요. 받아요."],
         "tiger": ["불 안으로 들어와요! 빨리!", "호랑이다! 불빛 밖으로 나가지 마요!"],
+        "wildfire": ["산불이야! 물 토기 가진 사람 없어요?", "불이 번져요! 강에서 물을 길어 와요!"],
         "dawn": ["해 뜬다... 우리 해냈어요.", "첫날 밤을 버텼네요. 다들 수고했어요."],
         "dead": ["불... 꺼지면 안 되는데..."],
         "village": ["여기를 우리 마을로 해요. 이름은 '{v}'. 같이 살아요.", "깃발 꽂았어요! 이제 여긴 '{v}'예요."],
@@ -551,6 +552,16 @@ class Bot:
             if p.whistle > 0 and dist(tg.x, tg.y, p.x, p.y) < 15 and tg.state == "charge":
                 self.cmd(t="use", item="호루라기")
             self.run_to_safety()
+            return
+        hot = w.wildfire_near(p.x, p.y, B["wildfire.heat"] + 2.5)   # 산불: 불길에서 물러선다 (물 토기가 있으면 끈다)
+        if hot:
+            f = min(hot, key=lambda h: dist(h["x"], h["y"], p.x, p.y))
+            if p.has("물 토기") and self.role != "thief":
+                self.cmd(t="douse", id=f["id"])
+            else:
+                d = max(dist(f["x"], f["y"], p.x, p.y), 0.01)
+                self.cmd(t="input", x=(p.x - f["x"]) / d, y=(p.y - f["y"]) / d)
+                self.chat_maybe("wildfire", 20)
             return
         # 함정에 빠진 호랑이: 창이 있는 이웃은 함께 잡으러 간다 (앞발이 안 닿는 창 거리에서 찌른다)
         if p.has("돌창") and not self.busy():

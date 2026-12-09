@@ -144,6 +144,8 @@ class AnimalSystem:
         if arrow:
             loot["화살"] = 1   # 잡은 짐승에서 화살도 빼 온다
             p.bow_kills = getattr(p, "bow_kills", 0) + 1
+            if p.has("각궁"):
+                p.gak_kills = getattr(p, "gak_kills", 0) + 1
         g = Grave.bundle(self.nid(), a.x, a.y, loot)
         self.graves[g.id] = g
         self.graves_changed = True
@@ -160,7 +162,8 @@ class AnimalSystem:
             return p.say("화살이 없다.")
         if p.action:
             return
-        best, bd = None, B["hunt.bow_range"]
+        gak = p.has("각궁")   # 쉰한째 장 각궁: 멀리, 세게, 잘 맞는다
+        best, bd = None, B["hunt.bow_range"] * (B["gak.range"] if gak else 1.0)
         aimed = self.animals.get(aid) if aid is not None else None
         if aimed is not None and dist(aimed.x, aimed.y, p.x, p.y) < bd:   # 누른 짐승을 노린다
             best, bd = aimed, dist(aimed.x, aimed.y, p.x, p.y)
@@ -178,7 +181,7 @@ class AnimalSystem:
             return p.say("쏠 만한 게 보이지 않는다. 화살 하나를 잃었다.")
         p.facing = math.atan2(best.y - p.y, best.x - p.x)
         self.broadcast("", "fx", p.x, p.y, 60, fx="arrow", x=p.x, y=p.y, x3=best.x, y3=best.y)
-        chance = B["hunt.bow_accuracy"] + self.archery_bonus(p) - bd / B["hunt.bow_falloff"]   # 과녁에서 익힌 활 솜씨만큼 더 맞는다
+        chance = B["hunt.bow_accuracy"] + self.archery_bonus(p) + (B["gak.acc"] if gak else 0.0) - bd / B["hunt.bow_falloff"]   # 과녁에서 익힌 활 솜씨만큼 더 맞는다
         if self.rng.random() > chance:
             ang = math.atan2(best.y - p.y, best.x - p.x)
             if isinstance(best, Animal):
@@ -190,9 +193,11 @@ class AnimalSystem:
                 return p.say("빗나갔다! 화살이 저 너머 땅에 꽂혔다. 주워 오자.", "warn")
             return p.say("빗나갔다! 화살이 덤불 속으로 사라졌다.", "warn")
         if isinstance(best, Animal):
-            self._hit_animal(p, best, B["hunt.arrow_animal"], arrow=True)
+            if gak:
+                p.gak_hits = getattr(p, "gak_hits", 0) + 1
+            self._hit_animal(p, best, B["hunt.arrow_animal"] * (B["gak.dmg"] if gak else 1.0), arrow=True)
         else:
-            best.hp -= B["hunt.arrow_tiger"]
+            best.hp -= B["hunt.arrow_tiger"] * (B["gak.dmg"] if gak else 1.0)
             if best.hp <= 0:
                 self._kill_tiger(p, best)
             else:

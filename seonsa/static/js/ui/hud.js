@@ -1051,9 +1051,9 @@ function contextActions() {
   }
   // 활
   if (inv["활"] && inv["화살"]) {
-    let near = null, bd = 20;
+    let near = null, bd = ((S.balance || {})["hunt.bow_range"] ?? 20) * (inv["각궁"] ? ((S.balance || {})["gak.range"] ?? 1.5) : 1);
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
-    if (near) { const aid = near[0]; A(`활 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
+    if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
   // 무덤·짐
   for (const g of S.graves) {

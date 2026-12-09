@@ -2030,6 +2030,37 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
 
+    def test_gakgung_shoots_farther_and_harder(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"가죽": 1, "물 토기": 1, "뼈": 2, "끈": 1, "활": 1, "화살": 5})
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 300
+        w.fires[f.id] = f
+        w._finish_craft(p, {"r": "아교"})
+        self.assertEqual(p.inv.get("아교"), 1)
+        w._finish_craft(p, {"r": "각궁"})
+        self.assertEqual(p.inv.get("각궁"), 1)
+        self.assertEqual(p.inv.get("활"), 1)   # 활은 그대로 (덧댄 것)
+        w.animals.clear()
+        far = W.B["hunt.bow_range"] * 1.3
+        a = W.Animal(w.nid(), "deer", p.x + far, p.y)
+        w.animals[a.id] = a
+        W.B["gak.acc"] = 5.0
+        try:
+            w._shoot(p, a.id)
+        finally:
+            W.B["gak.acc"] = 0.15
+        self.assertEqual(p.gak_hits, 1)
+        p.inv.pop("각궁")
+        p.action = None
+        b = W.Animal(w.nid(), "deer", p.x + far, p.y + 1)
+        w.animals = {b.id: b}
+        n = p.inv["화살"]
+        w._shoot(p, b.id)   # 보통 활로는 닿지 않는 거리: 쏘지 못하고 화살만 잃는다
+        self.assertEqual(p.inv["화살"], n - 1)
+        self.assertEqual(p.gak_hits, 1)
+
     def test_tower_sees_far_and_warns_of_tiger(self):
         w = fresh_world()
         p = arrive(w)

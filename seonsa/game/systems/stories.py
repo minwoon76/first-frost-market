@@ -38,7 +38,7 @@ class StorySystem:
             return p.say("방금 이야기했다. 목이 좀 쉬었다.")
         if not self.story_listeners(p):
             return p.say("들어 줄 사람이 없다.")
-        tale = self.rng.choice(TALES.get(p.job, DEFAULT_TALES))
+        tale = "호랑이를 잡던 밤 이야기" if p.has("호랑이 가죽") else self.rng.choice(TALES.get(p.job, DEFAULT_TALES))
         self._set_action(p, "story", B["story.time"], {"tale": tale})
         p.story_at = self.t + B["story.cooldown"]
         for o in self.people.values():
@@ -65,4 +65,6 @@ class StorySystem:
             if o.bot:
                 o.bot.on_story(p)
         p.joy = max(getattr(p, "joy", 0.0), B["story.joy"])
+        if a.get("tale") == "호랑이를 잡던 밤 이야기" and self.tiger_tale(p, listeners):
+            return
         p.say(f"{len(listeners)}명이 이야기를 들었다." + (f" {learned}명이 무언가를 떠올린 눈치다." if learned else ""), "good")

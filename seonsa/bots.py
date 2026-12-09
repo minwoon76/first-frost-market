@@ -101,6 +101,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("cold", ["으, 손이 곱아요. 불 좀 쬘게요.", "겨울 바람이 뼈까지 들어오네요.", "가죽옷 하나만 있었으면..."])
     _r.setdefault("sow", ["씨 뿌렸어요. 토끼만 안 오면 돼요.", "주말농장 하던 게 여기서 쓸모 있네요."])
     _r.setdefault("harvest", ["거뒀어요! 씨앗 한 줌이 이만큼이나!", "올해는 굶지 않겠어요. 죽 쒀 먹어요!"])
+    _r.setdefault("trap", ["구덩이에 빠졌다! 창 들고 와요!", "앞발 조심해요, 창 끝으로만!", "오늘 밤 이야기는 이걸로 끝이네요!"])
     _r.setdefault("feast", ["잔치라니, 출근하던 시절 회식보다 낫네요!", "와, 이게 다 차린 거예요? 잘 먹을게요!", "이런 날엔 다들 웃는 얼굴이네요.", "다음엔 제가 한 상 차릴게요."])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
@@ -213,6 +214,8 @@ class Bot:
     def threat(self):
         """나를 노리는 호랑이"""
         for tg in self.w.tigers.values():
+            if tg.state == "trapped" and dist(tg.x, tg.y, self.p.x, self.p.y) > 2.4:   # 구덩이에 빠진 호랑이는 앞발만 피하면 된다
+                continue
             if tg.target == self.p.id and tg.state in ("stalk", "charge", "approach"):
                 return tg
             if tg.state not in ("home", "waking") and dist(tg.x, tg.y, self.p.x, self.p.y) < 14:
@@ -516,6 +519,20 @@ class Bot:
                 self.cmd(t="use", item="호루라기")
             self.run_to_safety()
             return
+        # 함정에 빠진 호랑이: 창이 있는 이웃은 함께 잡으러 간다 (앞발이 안 닿는 창 거리에서 찌른다)
+        if p.has("돌창") and not self.busy():
+            for tg in w.tigers.values():
+                if tg.state == "trapped" and dist(tg.x, tg.y, p.x, p.y) < 70:
+                    d = dist(tg.x, tg.y, p.x, p.y)
+                    if d > 2.7:
+                        self.go(tg.x, tg.y, run=True, near=2.6)
+                    elif d < 2.1:   # 너무 붙었다: 한 걸음 물러선다
+                        self.cmd(t="input", x=(p.x - tg.x) / max(d, 0.01), y=(p.y - tg.y) / max(d, 0.01))
+                    else:
+                        self.stop()
+                        self.cmd(t="attack")
+                    self.chat_maybe("trap", 10)
+                    return
         # 호랑이가 다른 사람을 물고 있을 때 탐험가는 창을 들고 덤빈다
         if self.role == "explorer" and (p.has("돌창")):
             for tg in w.tigers.values():

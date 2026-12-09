@@ -1083,6 +1083,73 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(b.village, 77)
         self.assertIn(b.id, v["members"])
 
+    def test_baited_trap_catches_tiger_which_cannot_flee_and_tale_grows_village(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 200
+        for f in list(w.fires.values()):
+            f.x, f.y = p.x - 40, p.y
+        p.inv.update({"나뭇가지": 6, "마른풀": 4, "돌괭이": 1, "생고기": 1, "돌창": 1})
+        f0 = W.Fire(w.nid(), p.x + 5, p.y, p.id)
+        if f0:
+            w.fires[f0.id] = f0
+            self.assertTrue(w.check_place(p, "함정"))      # 불 곁엔 못 판다
+            del w.fires[f0.id]
+        self.assertIsNone(w.check_place(p, "함정"))
+        tr = W.Struct(w.nid(), "함정", p.x + 2, p.y, p.id)
+        w.structs[tr.id] = tr
+        w.command(p, {"t": "trap_bait", "id": tr.id})
+        self.assertEqual(tr.inv.get("미끼"), 1)
+        self.assertEqual(p.baits, 1)
+        tg = W.Tiger(w.nid(), tr.x + 30, tr.y)
+        w.tigers[tg.id] = tg
+        self.assertIs(w.tiger_lure(tg), tr)
+        tg.state, tg.lure = "lured", tr.id
+        for _ in range(200):
+            w._step_tiger(tg, 0.1)
+            if tg.state == "trapped":
+                break
+        self.assertEqual(tg.state, "trapped")
+        self.assertEqual(p.trap_catches, 1)
+        w.on_dawn()
+        self.assertEqual(tg.state, "trapped")          # 새벽에도 못 나간다
+        p.x, p.y = tr.x + 2.6, tr.y                    # 돌창 거리, 앞발은 안 닿는다
+        hp = p.hp
+        w._step_tiger(tg, 0.1)
+        self.assertEqual(p.hp, hp)
+        for _ in range(10):
+            p.action = None
+            w._attack(p)
+            if tg.id not in w.tigers:
+                break
+            self.assertEqual(tg.state, "trapped")      # 맞아도 달아나지 못한다
+        self.assertNotIn(tg.id, w.tigers)
+        self.assertTrue(p.has("호랑이 가죽"))
+        self.assertEqual(p.trap_kills, 1)
+        # 놓친 호랑이는 함정을 부수고 달아난다
+        tr2 = W.Struct(w.nid(), "함정", p.x + 30, p.y, p.id)
+        w.structs[tr2.id] = tr2
+        tg2 = W.Tiger(w.nid(), tr2.x, tr2.y)
+        w.tigers[tg2.id] = tg2
+        tg2.state, tg2.trap, tg2.state_t = "trapped", tr2.id, w.t - 1
+        w._step_tiger(tg2, 0.1)
+        self.assertEqual(tg2.state, "flee")
+        self.assertNotIn(tr2.id, w.structs)
+        # 호랑이 이야기
+        v = {"id": 78, "name": "범마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
+        w.villages[78] = v
+        p.village = 78
+        bots = [b.p for b in spawn_bots(w)]
+        for b in bots:
+            b.village = None
+        W.B["trap.tale_join"], tj = 1.0, W.B["trap.tale_join"]
+        try:
+            self.assertTrue(w.tiger_tale(p, bots[:2]))
+        finally:
+            W.B["trap.tale_join"] = tj
+        self.assertEqual(p.tiger_tales, 1)
+        self.assertEqual(bots[0].village, 78)
+
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()
         p = arrive(w)

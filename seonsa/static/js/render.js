@@ -149,7 +149,7 @@ function draw(now, dt) {
       }
       continue;
     }
-    if (st[1] === "밭" || st[1] === "얼음 구멍") { add(st[3] - 1.4, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 밭은 땅에 붙어 있다: 위에 선 사람이 앞에 보이게
+    if (st[1] === "밭" || st[1] === "얼음 구멍" || st[1] === "함정") { add(st[3] - 1.4, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 밭은 땅에 붙어 있다: 위에 선 사람이 앞에 보이게
     const behind = recipes[st[1]] && recipes[st[1]].home && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
     add(wreckSortKey(st[2], st[3]), () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind));
   }
@@ -164,7 +164,12 @@ function draw(now, dt) {
     const mv = isMe ? !!(S.input.x || S.input.y) : isMoving("p" + p[0], p[1], p[2], now);
     add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv));
   }
-  for (const t of ti) { const mv = isMoving("t" + t[0], t[1], t[2], now); add(wreckSortKey(t[1], t[2]), () => drawTiger(t, toX(t[1]), toY(t[2]), sc, now, mv)); }
+  for (const t of ti) { const mv = isMoving("t" + t[0], t[1], t[2], now); add(wreckSortKey(t[1], t[2]), () => {
+    if (t[4] !== "trapped") return drawTiger(t, toX(t[1]), toY(t[2]), sc, now, mv);
+    const x = toX(t[1]) + Math.sin(now / 70) * sc * 0.08, y = toY(t[2]);   // 구덩이에 빠졌다: 허리 아래는 구멍 속, 몸부림친다
+    ctx.save(); ctx.beginPath(); ctx.rect(x - sc * 3, y - sc * 4, sc * 6, sc * 4 - sc * 0.05); ctx.clip();
+    drawTiger(t, x, y + sc * 0.6, sc, now, true); ctx.restore();
+  }); }
   items.sort((a, b) => a[0] - b[0]);
   for (const it of items) it[1]();
   // 3) 효과

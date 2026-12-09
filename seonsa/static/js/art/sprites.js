@@ -424,6 +424,31 @@ function drawFeastTable(st, x, y, u, lw, g, now) {
     worldLabel("잔치!", x, y - u * 2.75, u, "#ffe3b0", true);
   } else if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("잔칫상", x, y - u * 1.9, u, "#f3ead8");
 }
+// 함정: 나뭇가지를 엇갈려 덮고 마른풀을 흩은 구덩이. 미끼가 있으면 위에 고기가 얹혀 있다.
+// 호랑이가 빠지면 덮개가 무너져 시커먼 구멍이 드러나고 흙먼지가 튄다 (호랑이는 creatures 가 그 위에 그린다)
+function drawTrap(st, x, y, u, lw, g, now) {
+  const fi = st[5] || {}, caught = (S.tigers || []).some((t) => t[4] === "trapped" && dist(t[1], t[2], st[2], st[3]) < 1.5);
+  blob(g, x, y, u * 1.25, u * 0.62, "#6b4a2b", lw);   // 파낸 흙 둔덕
+  blob(g, x, y + u * 0.04, u * 1.0, u * 0.48, caught ? "#1d140c" : "#3b2a1a", lw * 0.8);
+  if (!caught) {
+    g.strokeStyle = "#8a6237"; g.lineCap = "round";
+    for (let i = 0; i < 6; i++) {   // 엇갈린 나뭇가지
+      const a = (i / 6) * Math.PI + 0.3, r = u * 0.95;
+      g.lineWidth = Math.max(1.5, u * 0.09); g.beginPath(); g.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r * 0.46); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.46); g.stroke();
+    }
+    g.strokeStyle = "#d8c27a"; g.lineWidth = Math.max(1, u * 0.05);
+    for (let i = 0; i < 14; i++) {   // 흩은 마른풀
+      const a = i * 2.4, r = u * (0.2 + (i % 5) * 0.16), px = x + Math.cos(a) * r, py = y + Math.sin(a) * r * 0.45;
+      g.beginPath(); g.moveTo(px, py); g.lineTo(px + u * 0.12, py - u * 0.14); g.stroke();
+    }
+    if (fi["미끼"]) { const im = iconCanvas("생고기"); if (im) g.drawImage(im, x - u * 0.35, y - u * 0.55, u * 0.7, u * 0.7); }
+  } else {
+    g.fillStyle = "rgba(120,90,60,0.55)";   // 튀는 흙먼지
+    for (let i = 0; i < 6; i++) { const t = ((now / 700) + i / 6) % 1, a = i * 1.05; g.globalAlpha = 1 - t; g.beginPath(); g.arc(x + Math.cos(a) * u * (0.8 + t), y - u * 0.2 - t * u * 0.6, u * 0.12, 0, TAU); g.fill(); }
+    g.globalAlpha = 1;
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["미끼"] ? "함정 · 미끼" : "함정", x, y - u * 1.1, u, "#f3ead8");
+}
 // 얼음 구멍: 깨진 얼음 조각이 둘레에 흩어진 검은 물구멍. 다시 얼어 갈수록 가장자리에 살얼음이 낀다 (inv = {"남은": 초})
 function drawIceHole(st, x, y, u, lw, g, now) {
   const left = (st[5] || {})["남은"] || 0, k = Math.max(0, Math.min(1, left / ((S.balance || {})["fish.hole_life"] || 600)));
@@ -563,6 +588,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawJar(st, x, y, u, lw, g, now);
   } else if (kind === "잔칫상") {
     drawFeastTable(st, x, y, u, lw, g, now);
+  } else if (kind === "함정") {
+    drawTrap(st, x, y, u, lw, g, now);
   } else if (kind === "얼음 구멍") {
     drawIceHole(st, x, y, u, lw, g, now);
   } else if (kind === "창고") {

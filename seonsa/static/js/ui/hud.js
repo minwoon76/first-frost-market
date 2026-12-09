@@ -352,6 +352,8 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     return "";
   }
   if (r.place === "fence" || upgradeTarget(name)) return "";
+  if (r.place === "trap" && S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12) + 6) return "열차 칸 곁은 호랑이가 돌아 다니지 않는다. 숲 쪽 길목에 파자";
+  if (r.place === "trap" && S.fires.some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12))) return "함정은 불에서 멀리, 호랑이가 다니는 길목에 파야 한다";
   return S.structs.some((st) => dist(st[2], st[3], S.pos.x, S.pos.y) < 4) ? `가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? `. ${r.upgrade_from} 곁에서 고쳐 짓자` : ""}` : "";
 }
 // 막혔으면 가까운 빈 땅 (4m 안에 아무것도 없는 곳)
@@ -657,6 +659,24 @@ function contextActions() {
     if (on && mine) A(`잔치가 한창이다 · 남은 음식 ${total}개`, null, null, at, "none");
     break;
   }
+  // 함정: 생고기 미끼 놓기
+  for (const st of S.structs) {
+    if (st[1] !== "함정" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {};
+    if (!fi["미끼"] && inv["생고기"]) A("함정에 생고기 미끼 얹기", () => send({ t: "trap_bait", id: st[0] }), "E", at, "store");
+    else if (!fi["미끼"]) A("함정: 미끼가 없다 (생고기를 얹어 두면 밤에 호랑이가 온다)", null, null, at, "none");
+    else A("함정: 미끼가 놓여 있다. 밤엔 불가에서 기다리자", null, null, at, "none");
+    break;
+  }
+  // 구덩이에 빠진 호랑이: 창 거리(앞발 밖)에서 찌르거나 활로
+  { let tg = null, bd = 40; for (const t of S.tigers || []) { if (t[4] !== "trapped") continue; const d = dist(t[1], t[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; tg = t; } }
+    if (tg) {
+      const at = { x: tg[1], y: tg[2], kind: "tiger", tid: tg[0] }, w = inv["돌창"] ? "돌창" : inv["돌도끼"] ? "돌도끼" : null;
+      if (inv["활"] && inv["화살"] && bd < 16) A(`활 쏘기: 구덩이 속 호랑이 ${Math.round(bd)}m`, () => send({ t: "shoot" }), "R", at, "shoot");
+      if (w && bd <= (w === "돌창" ? 3.0 : 2.2)) A(`${w}으로 구덩이 속 호랑이 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
+      else if (w || (inv["활"] && inv["화살"])) A(`구덩이에 빠진 호랑이에게 다가가기 (${w === "돌도끼" ? "앞발 조심" : "앞발 거리 밖에서"})`, () => startAuto(at), null, at, "sneak");
+    }
+  }
   // 강가: 빈 토기에 물 긷기
   if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A("토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
   // 낚시: 여름·가을엔 강가에서, 겨울엔 언 강에 구멍을 뚫고
@@ -749,7 +769,7 @@ function contextActions() {
   // 불가 이야기: 밤, 타는 불 곁, 깨어 있는 사람이 곁에 있을 때
   if (snap && snap.dark > 0.45 && me.safe === "fire" && !(me.act && me.act[0] === "sleep")
       && curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 6)) {
-    A("불가에서 예전 세상 이야기하기", () => send({ t: "story" }), null, null, "story");
+    A(inv["호랑이 가죽"] ? "불가에서 호랑이 잡은 이야기하기" : "불가에서 예전 세상 이야기하기", () => send({ t: "story" }), null, null, "story");
   }
   if (me.act && me.act[0] === "sleep") A("잠에서 깨기", () => send({ t: "sleep" }), null, null, "revive");
   else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck", "fence"].includes(me.safe)) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");

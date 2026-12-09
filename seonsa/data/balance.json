@@ -256,6 +256,17 @@
       {"key": "feast.call_range", "label": "잔치 소식이 닿는 거리", "unit": "m", "default": 160.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": "이 안의 주민이 잔칫상으로 모여든다."},
       {"key": "feast.join_chance", "label": "손님 주민이 마을에 들어올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "잔치를 연 사람의 마을에, 마을 없는 손님이 잔치가 끝날 때."}
     ]},
+    {"id": "trap", "name": "호랑이 함정", "items": [
+      {"key": "trap.light_gap", "label": "불에서 떨어져야 하는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "함정은 불빛 밖, 호랑이가 다니는 곳에만 판다."},
+      {"key": "trap.lure_range", "label": "미끼 냄새가 닿는 거리", "unit": "m", "default": 120.0, "min": 5, "max": 1000, "step": 5, "live": true, "desc": "배회하는 호랑이가 이 안이면 사람보다 미끼로 간다."},
+      {"key": "trap.catch_dist", "label": "빠지는 거리", "unit": "m", "default": 1.3, "min": 0.3, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "trap.hold", "label": "구덩이가 버티는 시간", "unit": "초", "default": 150.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": "이 안에 잡지 못하면 함정을 부수고 달아난다."},
+      {"key": "trap.swipe_range", "label": "빠진 호랑이 앞발이 닿는 거리", "unit": "m", "default": 1.8, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": "돌창(3m)은 이보다 멀리서 닿는다."},
+      {"key": "trap.swipe_damage", "label": "앞발 피해", "unit": "", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "trap.call_range", "label": "울부짖음이 들리는 거리", "unit": "m", "default": 250.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "trap.help_range", "label": "함께 잡은 것으로 치는 거리", "unit": "m", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "trap.tale_join", "label": "호랑이 이야기에 마을로 들어올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "마을 없는 주민이 이야기를 듣고 들어올 확률."}
+    ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
       {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},

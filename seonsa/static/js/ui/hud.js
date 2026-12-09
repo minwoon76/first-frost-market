@@ -589,6 +589,7 @@ function contextActions() {
         if (food) A(`${nm}에게 ${food} 나눠 주기${pp[8] === "hungry" ? " · 배고파 보인다" : ""}`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join");
       }
       if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
+      if (inv["말린 생선"] && GUIDE.cur === "dryshare") A(`${nm}에게 말린 생선 나눠 주기`, () => send({ t: "give", id: pp[0], item: "말린 생선" }), null, at, "join");
       if (inv["도토리묵"] && GUIDE.cur === "mukshare") A(`${nm}에게 도토리묵 나눠 주기`, () => send({ t: "give", id: pp[0], item: "도토리묵" }), null, at, "join");
       if (inv["생고기"] && GUIDE.cur === "boarshare") A(`${nm}에게 멧돼지 고기 나눠 주기`, () => send({ t: "give", id: pp[0], item: "생고기" }), null, at, "join");
       if (inv["소금"] && GUIDE.cur === "saltshare") A(`${nm}에게 소금 나눠 주기`, () => send({ t: "give", id: pp[0], item: "소금" }), null, at, "join");
@@ -681,6 +682,15 @@ function contextActions() {
     else A(`물꼬 트기 (강물 대기 · 물기 ${Math.round(wet)})`, () => send({ t: "sluice", id: sid }), !storm && (!crop || wet < 60) ? "E" : null, at, "gather");
     if (!crop) { if (inv["볍씨"]) A(`논에 볍씨 뿌리기 (볍씨 ${Math.min(inv["볍씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "볍씨" }), open || wet >= 60 ? "E" : null, at, "gather"); else A("빈 논: 강 하류 습지의 들벼에서 볍씨를 훑어 오자", null, null, at, "none"); }
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
+    break;
+  }
+  // 덕장: 물고기·생고기 걸기, 다 마르면 거두기
+  for (const st of S.structs) {
+    if (st[1] !== "덕장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
+    if (dry) A(`덕장에서 마른 것 거두기 (${dry})`, () => send({ t: "rack_take", id: st[0] }), "E", at, "loot");
+    else if ((inv["물고기"] || inv["생고기"]) && raw < cap) A(`덕장에 물고기·고기 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
+    A(dry ? "덕장 · 다 말랐다" : raw ? `덕장 · 마르는 중 (${Math.ceil((fi["말림"] || 0) / 60)}분)` : "덕장 · 비었다", null, null, at, "none");
     break;
   }
   // 올가미와 토끼 우리

@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "rack", "name": "덕장", "items": [
+      {"key": "rack.time", "label": "덕장에 건 것이 다 마르는 데 걸리는 시간", "unit": "초", "default": 600.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": "비 오는 동안은 멈춘다."},
+      {"key": "rack.cap", "label": "덕장 하나에 걸 수 있는 수", "unit": "개", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "rack.winter", "label": "겨울에 마르는 데 걸리는 배율", "unit": "배", "default": 2.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "mush", "name": "버섯", "items": [
       {"key": "mush.rain", "label": "비 올 때 버섯이 다시 돋는 데 걸리는 배율", "unit": "배", "default": 0.25, "min": 0.01, "max": 10, "step": 0.05, "live": true, "desc": "작을수록 빨리 돋는다."},
       {"key": "mush.winter", "label": "겨울에 버섯이 다시 돋는 데 걸리는 배율", "unit": "배", "default": 20.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},

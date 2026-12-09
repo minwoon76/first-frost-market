@@ -706,6 +706,31 @@ function drawSnare(st, x, y, u, lw, g, now) {   // 올가미: 작은 말뚝에 �
   if (fi["토끼"]) { const hop = Math.abs(Math.sin(now / 160)) * u * 0.12; inked(g, "#f3efe6", lw, (c) => c.ellipse(x + u * 0.2, y - u * 0.3 - hop, u * 0.3, u * 0.22, 0, 0, TAU)); inked(g, "#f3efe6", lw * 0.8, (c) => { c.ellipse(x + u * 0.38, y - u * 0.62 - hop, u * 0.06, u * 0.2, 0.3, 0, TAU); c.ellipse(x + u * 0.26, y - u * 0.64 - hop, u * 0.06, u * 0.2, -0.1, 0, TAU); }); g.fillStyle = THEME.ink; g.beginPath(); g.arc(x + u * 0.34, y - u * 0.36 - hop, u * 0.03, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["토끼"] ? "올가미 · 토끼가 걸렸다!" : fi["미끼"] ? "올가미 · 미끼" : "올가미", x, y - u * 1.3, u, "#f3ead8");
 }
+function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 가로대, 줄줄이 걸린 물고기·고기. 마를수록 색이 짙어지고 바람에 살랑
+  const fi = st[5] || {}, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0);
+  const frame = cachedSprite("rack", 3.6, 3.0, 1.8, 2.8, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.5, uu * 0.35);
+    for (const sx of [-1.3, 1.3]) {
+      inked(c, "#7a5228", l * 0.7, (p) => rrect(p, sx * uu - uu * 0.08, -uu * 2.2, uu * 0.16, uu * 2.2, uu * 0.05));
+      c.strokeStyle = "#7a5228"; c.lineWidth = uu * 0.1; c.lineCap = "round"; c.beginPath(); c.moveTo(sx * uu, -uu * 2.1); c.lineTo(sx * uu - uu * 0.2, -uu * 2.45); c.moveTo(sx * uu, -uu * 2.1); c.lineTo(sx * uu + uu * 0.2, -uu * 2.45); c.stroke();
+    }
+    inked(c, "#8a6237", l * 0.7, (p) => rrect(p, -uu * 1.55, -uu * 2.25, uu * 3.1, uu * 0.14, uu * 0.05));   // 가로대
+  });
+  blit(frame, x, y);
+  const items = [];
+  for (const [k, n] of Object.entries(fi)) if (["물고기", "생고기", "말린 생선", "육포"].includes(k)) for (let i = 0; i < n; i++) items.push(k);
+  const N = Math.min(8, items.length);
+  for (let i = 0; i < N; i++) {
+    const k = items[i], fx = x + (-1.1 + 2.2 * (i + 0.5) / N) * u, sway = Math.sin(now / 700 + i * 1.3) * u * 0.05, top = y - u * 2.1;
+    g.strokeStyle = "#c9b48a"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(fx, top); g.lineTo(fx + sway, top + u * 0.2); g.stroke();
+    const fish = k === "물고기" || k === "말린 생선", dried = k === "말린 생선" || k === "육포";
+    const col = fish ? (dried ? "#a88b5c" : "#7d94a8") : (dried ? "#7a3a22" : "#c0574a");
+    if (fish) inked(g, col, lw * 0.6, (c) => { const cx = fx + sway, cy = top + u * 0.55; c.moveTo(cx, cy - u * 0.35); c.quadraticCurveTo(cx + u * 0.16, cy, cx, cy + u * 0.3); c.lineTo(cx + u * 0.12, cy + u * 0.45); c.lineTo(cx - u * 0.12, cy + u * 0.45); c.lineTo(cx, cy + u * 0.3); c.quadraticCurveTo(cx - u * 0.16, cy, cx, cy - u * 0.35); c.closePath(); });
+    else inked(g, col, lw * 0.6, (c) => rrect(c, fx + sway - u * 0.1, top + u * 0.2, u * 0.2, u * 0.5, u * 0.06));
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(dry ? "덕장 · 다 말랐다!" : raw ? `덕장 · 마르는 중 ${Math.ceil((fi["말림"] || 0) / 60)}분` : "덕장 · 비었다", x, y - u * 3.0, u, "#f3ead8");
+}
 function drawHutch(st, x, y, u, lw, g, now) {   // 토끼 우리: 나뭇가지를 엮은 둥근 울, 마른풀 바닥. 토끼 수만큼 하얀 토끼가 깡충
   const fi = st[5] || {}, n = Math.min(8, fi["토끼"] || 0);
   const back = cachedSprite("hutchb", 3.4, 2.2, 1.7, 1.6, (c, uu) => {
@@ -1112,6 +1137,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnare(st, x, y, u, lw, g, now);
   } else if (kind === "토끼 우리") {
     drawHutch(st, x, y, u, lw, g, now);
+  } else if (kind === "덕장") {
+    drawRack(st, x, y, u, lw, g, now);
   } else if (kind === "구들") {
     drawOndol(st, x, y, u, lw, g, now);
   } else if (kind === "우물") {

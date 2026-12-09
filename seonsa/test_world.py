@@ -1841,6 +1841,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(b2.ill, "배탈")
         self.assertLess(b2.hp, hp)
 
+    def test_rack_dries_fish_and_meat_but_not_in_rain(self):
+        w = fresh_world()
+        p = arrive(w)
+        rk = W.Struct(w.nid(), "덕장", p.x + 1.5, p.y, p.id)
+        w.structs[rk.id] = rk
+        p.inv.update({"물고기": 4, "생고기": 1})
+        w.command(p, {"t": "rack_put", "id": rk.id})
+        self.assertEqual(rk.inv.get("물고기"), 4)
+        self.assertEqual(rk.inv.get("생고기"), 1)
+        self.assertNotIn("물고기", p.inv)
+        w.weather = "rain"
+        left = rk.inv["말림"]
+        w._step_rack(10.0)
+        self.assertEqual(rk.inv["말림"], left)                 # 비 오면 안 마른다
+        w.weather = "clear"
+        w._step_rack(W.B["rack.time"] + 5)
+        self.assertEqual(rk.inv.get("말린 생선"), 4)
+        self.assertEqual(rk.inv.get("육포"), 1)
+        w.command(p, {"t": "rack_take", "id": rk.id})
+        self.assertEqual(p.inv.get("말린 생선"), 4)
+        self.assertEqual(p.inv.get("육포"), 1)
+        self.assertEqual(p.dried_takes, 1)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

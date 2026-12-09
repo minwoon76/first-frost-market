@@ -128,6 +128,8 @@ class VillageSystem:
             return self.trap_check_place(p)
         if struct_role(name) == "sot":
             return self.sot_check_place(p)
+        if struct_role(name) == "swing":
+            return self.swing_check_place(p)
         if struct_role(name) == "net":
             return self.net_check_place(p)
         if struct_role(name) == "paddy":

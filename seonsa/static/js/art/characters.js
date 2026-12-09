@@ -29,6 +29,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   g.translate(x + (flags & 32 ? (Math.random() - 0.5) * sc * 0.06 : 0), y);
   g.scale(THEME.personScale, THEME.personScale);
   if (has("drunk") && !downed) g.rotate(Math.sin(now / 420 + id) * 0.12);   // 막걸리에 취해 갈지자로 흔들흔들
+  if (act === "swing" && !downed) { const ph = Math.sin(now / 520 + id); g.translate(ph * sc * 0.9, -Math.abs(ph) * sc * 0.55 - sc * 0.25); g.rotate(-ph * 0.25); }   // 그네: 앞뒤로 크게 흔들리며 오른다
   if (has("tal") && !downed) { g.translate(0, -Math.abs(Math.sin(now / 260 + id)) * sc * 0.12); g.rotate(Math.sin(now / 520 + id) * 0.16); }   // 탈춤: 덩실덩실 뛰며 어깨를 흔든다
   // 살금살금: 몸을 낮추고 앞으로 살짝 숙인다
   if (isMe && moving && !downed && S.input && !S.input.run && Math.hypot(S.input.x, S.input.y) <= 0.5) { g.transform(1.06, 0, -(S.input.x || 0) * 0.15, 0.82, 0, 0); }

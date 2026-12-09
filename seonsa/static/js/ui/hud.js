@@ -906,6 +906,12 @@ function contextActions() {
     else if (!fi["실"]) A(`물레: 삼 줄기 ${inv["삼 줄기"] || 0}/${need} 있어야 실을 잣는다`, null, null, at, "none");
     break;
   }
+  // 그네: 발을 굴러 높이 오르기
+  for (const st of S.structs) {
+    if (st[1] !== "그네" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
+    break;
+  }
   // 벌통: 벌이 들기를 기다리고, 고인 꿀을 연기를 쐬며 뜬다
   for (const st of S.structs) {
     if (st[1] !== "벌통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

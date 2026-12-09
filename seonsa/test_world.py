@@ -2127,6 +2127,29 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_swing_needs_tree_and_grows_skill(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"끈": 4, "장작": 1})
+        self.assertTrue(w.can_craft(p, "그네"))
+        tree = next(r for r in _WORLD.res.values() if r.kind == "tree")
+        w.res[tree.id] = tree
+        w.buckets.setdefault((int(tree.x // 20), int(tree.y // 20)), []).append(tree)
+        p.x, p.y = tree.x + 60, tree.y
+        self.assertIsNotNone(w.swing_check_place(p))
+        p.x, p.y = tree.x + 2, tree.y
+        self.assertIsNone(w.swing_check_place(p))
+        s = W.Struct(w.nid(), "그네", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        for _ in range(6):
+            w.command(p, {"t": "swing", "id": s.id})
+            self.assertEqual(p.action["kind"], "swing")
+            w._finish_swing(p, p.action)
+            p.action = None
+        self.assertEqual(p.swings, 6)
+        self.assertEqual(p.swing_skill, 6)
+        self.assertGreater(p.swing_best, 0)
+
     def test_beebox_settles_fills_and_stings_without_smoke(self):
         w = fresh_world()
         p = arrive(w)

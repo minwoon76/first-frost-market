@@ -852,6 +852,17 @@ function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂�
   blit(frame, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
 }
+function drawSwing(st, x, y, u, lw, g, now) {   // 그네: 머리 위 굵은 가지에 맨 두 가닥 동아줄과 널빤지. 아무도 안 타면 바람에 살랑
+  const top = y - u * 4.2, rider = curPeople().find((q) => q[7] === "swing" && dist(q[1], q[2], st[2], st[3]) < 3.6);
+  const ph = rider ? Math.sin(now / 520 + rider[0]) : Math.sin(now / 1500) * 0.08, sx = x + ph * u * 0.9, sy = y - u * 0.55 - Math.abs(ph) * u * 0.55;
+  g.lineCap = "round";
+  for (const [c, w] of [[THEME.ink, 0.2], ["#7a5228", 0.13]]) { g.strokeStyle = c; g.lineWidth = u * w; g.beginPath(); g.moveTo(x - u * 1.6, top + u * 0.15); g.quadraticCurveTo(x, top - u * 0.2, x + u * 1.6, top + u * 0.05); g.stroke(); }   // 굵은 가지
+  g.fillStyle = "#5f9f38"; for (const [dx, dy, r] of [[-1.5, 0.0, 0.35], [1.5, -0.1, 0.3], [-1.0, -0.2, 0.25]]) { g.beginPath(); g.arc(x + dx * u, top + dy * u, r * u, 0, TAU); g.fill(); }
+  g.strokeStyle = "#c9a46a"; g.lineWidth = Math.max(1, u * 0.06);
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * u * 0.45, top + u * 0.05); g.lineTo(sx + s * u * 0.4, sy); g.stroke(); }
+  inked(g, "#9c6a3a", lw * 0.8, (c) => rrect(c, sx - u * 0.5, sy - u * 0.06, u * 1.0, u * 0.14, u * 0.04));   // 널빤지
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("그네", x, top - u * 0.4, u, "#f3ead8");
+}
 function drawBeebox(st, x, y, u, lw, g, now) {   // 벌통: 돌 받침 위에 세운 속 파낸 통나무, 마른풀 고깔 지붕, 아래쪽 작은 드나드는 구멍. 벌이 들면 주위를 벌이 맴돈다
   const fi = st[5] || {};
   const frame = cachedSprite("beebox", 2.0, 2.8, 1.0, 2.5, (c, uu) => {
@@ -1493,6 +1504,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
+  } else if (kind === "그네") {
+    drawSwing(st, x, y, u, lw, g, now);
   } else if (kind === "벌통") {
     drawBeebox(st, x, y, u, lw, g, now);
   } else if (kind === "가마솥") {

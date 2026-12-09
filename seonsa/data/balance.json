@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "swing", "name": "그네", "items": [
+      {"key": "swing.tree", "label": "그네를 맬 나무와의 거리", "unit": "m", "default": 5, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},
+      {"key": "swing.time", "label": "한 번 타는 시간", "unit": "초", "default": 8, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "swing.base", "label": "처음 오르는 높이", "unit": "m", "default": 3, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "swing.skill", "label": "솜씨 한 칸에 더 오르는 몫", "unit": "", "default": 0.08, "min": 0, "max": 0.5, "step": 0.01, "live": true, "desc": "솜씨는 탈 때마다 1씩, 10까지"},
+      {"key": "swing.crowd", "label": "구경꾼으로 치는 거리", "unit": "m", "default": 10, "min": 2, "max": 40, "step": 1, "live": true, "desc": "여름에 둘 넘으면 단오놀이"}
+    ]},
     {"id": "beebox", "name": "벌통", "items": [
       {"key": "beebox.settle", "label": "벌 떼가 깃들기까지", "unit": "초", "default": 240, "min": 5, "max": 3000, "step": 5, "live": true, "desc": "겨울엔 멈춘다"},
       {"key": "beebox.honey_time", "label": "꿀 한 덩이가 고이는 시간", "unit": "초", "default": 180, "min": 5, "max": 3000, "step": 5, "live": true, "desc": ""},

@@ -78,7 +78,7 @@ const GUIDE_STEPS = [
   { ch: 10, id: "grill", icon: "구운 물고기", text: "물고기 굽기", item: "구운 물고기", n: 1, craft: "구운 물고기", how: "불 곁에서 꼬챙이에 꿰어 굽는다. 날로 먹으면 탈이 난다" },
   { ch: 10, id: "share", icon: "__share", text: "굶주린 이웃에게 먹을 것 나누기", how: "배고파 보이는 사람에게 다가가 먹을 것을 건네자. 겨울은 혼자서는 못 넘는다", done: (me) => (me.fed || 0) > 0 },
   { ch: 10, id: "icefish", season: ["겨울"], icon: "얼음 구멍", text: "언 강에 구멍 뚫고 낚기", how: "겨울엔 강이 꽁꽁 언다. 얼음 위를 걸어가 돌도끼로 구멍을 뚫고 낚싯줄을 드리우자. 구멍은 시간이 지나면 다시 언다", done: (me) => (me.iceFish || 0) > 0 },
-  { ch: 10, id: "thaw", season: ["겨울", "봄"], icon: "__sprout", text: "첫 겨울을 넘기고 봄 맞이하기", how: "얼음 구멍 낚시와 창고 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자", done: () => S.wx && S.wx.season === "봄" },
+  { ch: 10, id: "thaw", season: ["겨울", "봄"], wait: true, icon: "__sprout", text: "첫 겨울을 넘기고 봄 맞이하기", how: "얼음 구멍 낚시와 창고 먹을거리로 버티자. 이웃이 쓰러지면 일으켜 주자", done: () => S.wx && S.wx.season === "봄" },
   // 열한째 장: 곁을 지키는 개 (늑대 강아지 길들이기, 개와 사냥, 개 밥, 밤 지키기)
   { ch: 11, id: "pup", icon: "__dog", text: "숲에서 늑대 강아지 찾기", how: "어미 잃은 강아지가 숲을 헤맨다. 뛰어가면 달아나니 뼈나 고기를 들고 천천히 다가가자", done: () => !!myDog() || (S.pos && (S.dogs || []).some((d) => !d[4] && dist(d[1], d[2], S.pos.x, S.pos.y) < 10)) },
   { ch: 11, id: "tame", icon: "__dog", text: "강아지 길들이기", how: "먹이를 건넬 때마다 믿음이 쌓인다. 한 번 먹으면 한동안 배불러 하니, 틈틈이 다시 주자", done: () => !!myDog() },
@@ -704,7 +704,9 @@ function guideUpdate(m) {
   if (!daytime) GUIDE.defer.clear();
   // 철이 맞아야 하는 단계(언 강 낚시는 겨울, 배 띄우기는 강이 녹았을 때)는 철이 올 때까지 미뤄 두고 뒤 단계를 먼저 (몇 날을 멍하니 기다리지 않게)
   const inSeason = (s) => !s.season || !S.wx || s.season.includes(S.wx.season);
-  const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id))) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id));
+  // 기다리기만 하는 단계(봄 맞이)는 겨울 채비가 다 됐으면 낮엔 뒤 장 일을 먼저 한다 (밤엔 다시 불가로)
+  let prepReady = null; const waitOk = (s) => !(s.wait && daytime && (prepReady ??= !!springPrep(me).ready));
+  const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id));
   GUIDE.cur = cur ? cur.id : null;
   GUIDE.target = null; GUIDE.craft = null; GUIDE.craftName = null; GUIDE.learn = null;
   if (me.act && me.act[0] === "sleep") {

@@ -2382,6 +2382,12 @@ function guideUpdate(m) {
     const bx = backTo ? backTo[2] : backF[1], by = backTo ? backTo[3] : backF[2], far = dist(GUIDE.target.x, GUIDE.target.y, bx, by);
     if (far > 20 && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) { GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
   }
+  { const h = homeStruct(), roof = h ? ((h[5] || {})["지붕"] ?? 100) : 100;   // 이엉: 어느 장에서든 지붕이 새면 낮에 손본다 (재료가 있을 때만)
+    if (h && S.pos && !m.night && !nightWait && (cur.ch || 1) !== 85 && roof < ((S.balance || {})["thatch.leak"] ?? 40) && !duskHold) {
+      if (me.inv["이엉"]) { GUIDE.target = { x: h[2], y: h[3], kind: "struct", want: "이엉" }; farmHow = `지붕이 샌다 (${Math.round(roof)}). 이엉을 잇자`; craftName = null; sub = null; }
+      else if (canCraft("이엉")) { sub = "이엉"; farmHow = `지붕이 샌다 (${Math.round(roof)}). 이엉을 엮자`; }
+    }
+  }
   const wfHeat = (S.balance || {})["wildfire.heat"] ?? 2.5, wfs = S.wf || [];   // 산불: 어느 장에서든 불길 속엔 서 있지 않는다 (물이 있으면 끼얹는다)
   if (S.pos && wfs.length && (cur.ch || 1) !== 81) {
     const burn = wfs.find((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < wfHeat + 0.6);

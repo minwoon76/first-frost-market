@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sul", "name": "막걸리", "items": [
+      {"key": "sul.time", "label": "막걸리가 익는 시간", "unit": "초", "default": 240, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "sul.winter", "label": "겨울 익는 빠르기", "unit": "배", "default": 0.5, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sul.yield", "label": "한 독에서 뜨는 사발", "unit": "사발", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sul.tipsy", "label": "한 사발에 얼큰한 시간", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "sul.limit", "label": "취하지 않는 사발 수", "unit": "사발", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sul.drunk_speed", "label": "취했을 때 걸음 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "drum", "name": "가죽 북", "items": [
       {"key": "drum.range", "label": "북소리가 닿는 거리", "unit": "m", "default": 40, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "drum.time", "label": "흥이 이어지는 시간", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},

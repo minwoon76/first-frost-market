@@ -2098,6 +2098,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_makgeolli_brews_and_gets_you_drunk(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"조": 2, "물 토기": 1})
+        p.knows.add("토기")
+        self.assertTrue(w.can_craft(p, "누룩"))
+        p.inv.update({"누룩": 1, "진흙": 5, "토기": 1, "마른풀": 2})
+        self.assertTrue(w.can_craft(p, "술독"))
+        s = W.Struct(w.nid(), "술독", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        w.command(p, {"t": "brew_put", "id": s.id})
+        self.assertEqual(getattr(p, "brews", 0), 0)   # 쌀밥이 없다
+        p.inv["쌀밥"] = 2
+        w.command(p, {"t": "brew_put", "id": s.id})
+        self.assertEqual(p.brews, 1)
+        self.assertNotIn("누룩", p.inv)
+        for _ in range(int(W.B["sul.time"] / 2.0) + 30):
+            w._step_brew(2.0)
+        self.assertEqual(s.inv.get("막걸리"), W.B["sul.yield"])
+        w.command(p, {"t": "brew_take", "id": s.id})
+        self.assertEqual(p.inv.get("막걸리"), W.B["sul.yield"])
+        for i in range(int(W.B["sul.limit"])):
+            w.command(p, {"t": "use", "item": "막걸리"})
+        self.assertTrue(w.tipsy(p))
+        self.assertFalse(w.drunk(p))
+        w.command(p, {"t": "use", "item": "막걸리"})
+        self.assertTrue(w.drunk(p))
+        self.assertEqual(p.sul_drunk, 1)
+        self.assertIn("drunk", w.gear_of(p))
+        b = [x for x in spawn_bots(w) if x.role != "thief"][0].p
+        b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+        w.command(p, {"t": "give", "id": b.id, "item": "막걸리"})
+        self.assertEqual(p.sul_gifts, 1)
+        w.t += W.B["sul.tipsy"] * 5
+        self.assertFalse(w.drunk(p))
+
     def test_drum_heung_speeds_gathering(self):
         w = fresh_world()
         p = arrive(w)

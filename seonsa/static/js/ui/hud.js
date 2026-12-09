@@ -564,7 +564,7 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
-const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, none: 11 };
+const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11 };
 // 밭 짐 읽기: 심은 것 ["조"|"콩", 포기], 물기, 땅심
 function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : null; }
 function fieldWater(fd) { return fd["물"] ?? 70; }
@@ -603,6 +603,7 @@ function contextActions() {
       if (inv["얼음덩이"] && GUIDE.cur === "icesummer") A(`${nm}에게 얼음덩이 건네기 · 시원하다`, () => send({ t: "give", id: pp[0], item: "얼음덩이" }), null, at, "join");
       if (inv["명주옷"] && GUIDE.cur === "silkgift") A(`${nm}에게 명주옷 지어 주기`, () => send({ t: "give", id: pp[0], item: "명주옷" }), null, at, "join");
       if (inv["윷"] && !(pp[4] & 2)) A(`${nm}와 윷놀이 한 판`, () => send({ t: "yut_play", id: pp[0] }), null, at, "join");
+      if (inv["막걸리"]) A(`${nm}에게 막걸리 한 사발 건네기`, () => send({ t: "give", id: pp[0], item: "막걸리" }), null, at, "join");
       if (inv["옥 귀걸이"] >= 2 && GUIDE.cur === "jadepledge") A(`${nm}에게 옥 귀걸이 한 짝 건네기 · 벗을 맺는다`, () => send({ t: "give", id: pp[0], item: "옥 귀걸이" }), null, at, "join");
       if (inv["짚신"] && GUIDE.cur === "shoegift") A(`${nm}에게 짚신 한 켤레 삼아 주기`, () => send({ t: "give", id: pp[0], item: "짚신" }), null, at, "join");
       if (inv["말린 생선"] && GUIDE.cur === "dryshare") A(`${nm}에게 말린 생선 나눠 주기`, () => send({ t: "give", id: pp[0], item: "말린 생선" }), null, at, "join");
@@ -810,6 +811,7 @@ function contextActions() {
   // 지도
   if (inv["지도"]) A("지도 펼쳐 보기 (N)", () => setPanel("map"), null, null, "none");
   // 흙피리 불기
+  if (inv["막걸리"]) A(me.drunk ? "막걸리 · 이미 취했다" : `막걸리 한 사발 마시기${me.tipsy > 0 ? " · 얼큰하다" : ""}`, me.drunk ? null : () => send({ t: "use", item: "막걸리" }), null, null, me.drunk ? "none" : "drink");
   if (inv["북"]) A(me.drumRest > 0 ? `북 · 팔을 쉬는 중 (${me.drumRest}초)` : "북 치기 (곁 사람들 흥이 난다)", me.drumRest > 0 ? null : () => send({ t: "drum_beat" }), null, null, me.drumRest > 0 ? "none" : "story");
   if (inv["흙피리"] && !(me.fluting > 0)) A("흙피리 불기 (이웃이 모여든다)", () => send({ t: "flute_play" }), null, null, "story");
   else if (me.fluting > 0) A(`흙피리 가락이 퍼진다 (${me.fluting}초)`, null, null, null, "none");
@@ -959,6 +961,16 @@ function contextActions() {
     if ((fi["타는"] || 0) > 0) A(`봉화가 타오른다 · ${Math.ceil(fi["타는"])}초`, null, null, at, "none");
     else if ((inv["장작"] || 0) >= wood && inv["마른풀"] && spark) A(`봉화 올리기 (장작 ${wood} · 마른풀 1)`, () => send({ t: "beacon_light", id: st[0] }), "E", at, "light");
     else A(`봉화대: 장작 ${inv["장작"] || 0}/${wood} · 마른풀 ${inv["마른풀"] || 0}/1${spark ? "" : " · 불씨(부싯돌·라이터)"} 있어야 올린다`, null, null, at, "none");
+    break;
+  }
+  // 술독: 쌀밥·누룩·물을 안치고, 다 익으면 막걸리를 뜬다
+  for (const st of S.structs) {
+    if (st[1] !== "술독" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {};
+    if (fi["막걸리"]) A(`술독에서 막걸리 ${fi["막걸리"]}사발 뜨기`, () => send({ t: "brew_take", id: st[0] }), "E", at, "loot");
+    else if ((fi["익음"] || 0) > 0) A(`술이 괴는 중 · ${Math.floor(fi["익음"])}%`, null, null, at, "none");
+    else if ((inv["쌀밥"] || 0) >= 2 && inv["누룩"] && inv["물 토기"]) A("술 빚기 (쌀밥 2 · 누룩 1 · 물 토기 1)", () => send({ t: "brew_put", id: st[0] }), "E", at, "cook");
+    else A(`술독: 쌀밥 ${inv["쌀밥"] || 0}/2 · 누룩 ${inv["누룩"] || 0}/1 · 물 토기 ${inv["물 토기"] || 0}/1`, null, null, at, "none");
     break;
   }
   // 장독: 메주와 물을 담그고, 다 익으면 된장을 푼다
@@ -1116,7 +1128,7 @@ function contextActions() {
 let ctxActs = [];
 let ctxKey = "";
 // 행동 그림: 무엇을 하는지(손·불·냄비…) + 무엇에 하는지(물건 그림)
-const ACT_ICON = { revive: "__heart", light: "__fire", cook: "__pot", loot: "__bagopen", gather: "__hand", fuel: "__fire", store: "__box", shoot: "활", stab: "돌창", sneak: "가죽", join: "마을 깃발", eat: "__eat", greet: "__wave", teach: "__bulb", greetKnown: "__wave", story: "__chat", village: "마을 깃발", steal: "__grab", none: "__hand" };
+const ACT_ICON = { revive: "__heart", light: "__fire", cook: "__pot", loot: "__bagopen", gather: "__hand", fuel: "__fire", store: "__box", shoot: "활", stab: "돌창", sneak: "가죽", join: "마을 깃발", eat: "__eat", greet: "__wave", teach: "__bulb", greetKnown: "__wave", story: "__chat", village: "마을 깃발", steal: "__grab", drink: "막걸리", none: "__hand" };
 const RES_ITEM = { tree: "나뭇가지", bush: "열매", grass: "마른풀", stone: "돌", flint: "부싯돌", clay: "진흙", shell: "조가비" };
 let itemNamesByLen = null;
 function labelItem(label, tgt) {

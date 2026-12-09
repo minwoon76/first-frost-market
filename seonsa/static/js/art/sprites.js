@@ -1023,6 +1023,22 @@ function drawBeacon(st, x, y, u, lw, g, now) {   // 봉화대: 바위 언덕에 
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(on ? `봉화 · ${Math.ceil(fi["타는"])}초` : "봉화대", x, y - u * 4.4, u, "#f3ead8");
 }
+function drawBrewJar(st, x, y, u, lw, g, now) {   // 술독: 짚으로 허리를 감싼 뽀얀 질그릇 독, 괴는 중이면 거품이 뽀글, 다 익으면 용수가 꽂혀 있다
+  const fi = st[5] || {}, on = (fi["익음"] || 0) > 0, ripe = !!fi["막걸리"];
+  const s = cachedSprite("brewjar", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.95, uu * 0.26);
+    inked(c, "#b9a283", l, (p) => { p.moveTo(-uu * 0.42, -uu * 1.45); p.bezierCurveTo(-uu * 1.05, -uu * 1.25, -uu * 0.95, -uu * 0.05, -uu * 0.45, 0); p.lineTo(uu * 0.45, 0); p.bezierCurveTo(uu * 0.95, -uu * 0.05, uu * 1.05, -uu * 1.25, uu * 0.42, -uu * 1.45); p.closePath(); });
+    c.fillStyle = "rgba(255,250,235,0.35)"; c.beginPath(); c.ellipse(-uu * 0.42, -uu * 0.9, uu * 0.12, uu * 0.36, 0.2, 0, TAU); c.fill();
+    inked(c, "#d9c07a", l * 0.7, (p) => { p.moveTo(-uu * 0.98, -uu * 0.85); p.quadraticCurveTo(0, -uu * 0.62, uu * 0.98, -uu * 0.85); p.lineTo(uu * 0.95, -uu * 0.55); p.quadraticCurveTo(0, -uu * 0.32, -uu * 0.95, -uu * 0.55); p.closePath(); });   // 짚 띠
+    c.strokeStyle = "rgba(140,105,45,0.6)"; c.lineWidth = uu * 0.03; for (let k = -6; k <= 6; k++) { c.beginPath(); c.moveTo(k * uu * 0.14, -uu * (0.75 - Math.abs(k) * 0.008)); c.lineTo(k * uu * 0.15 + uu * 0.04, -uu * (0.45 - Math.abs(k) * 0.008)); c.stroke(); }
+    inked(c, "#8f7a5c", l, (p) => p.ellipse(0, -uu * 1.45, uu * 0.45, uu * 0.13, 0, 0, TAU));
+  });
+  blit(s, x, y);
+  if (on) { g.fillStyle = "rgba(250,246,230,0.85)"; for (let i = 0; i < 3; i++) { const t = (now / 900 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(x + (i - 1) * u * 0.18, y - u * 1.5 - t * u * 0.35, u * (0.05 + t * 0.04), 0, TAU); g.fill(); } g.globalAlpha = 1; }
+  if (ripe) { inked(g, "#c9a46a", lw * 0.6, (c) => { c.moveTo(x - u * 0.12, y - u * 1.4); c.lineTo(x - u * 0.16, y - u * 2.1); c.lineTo(x + u * 0.16, y - u * 2.1); c.lineTo(x + u * 0.12, y - u * 1.4); c.closePath(); }); }   // 용수
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(ripe ? `술독 · 막걸리 ${fi["막걸리"]}사발!` : on ? `술독 · ${Math.floor(fi["익음"])}%` : "술독", x, y - u * 2.4, u, "#f3ead8");
+}
 function drawCrock(st, x, y, u, lw, g, now) {   // 장독: 배부른 갈색 독에 둥근 뚜껑, 볕을 받아 반들반들. 익는 중이면 김이 살짝, 다 익으면 뚜껑이 들썩
   const fi = st[5] || {}, on = (fi["익음"] || 0) > 0, ripe = !!fi["된장"];
   const s = cachedSprite("crock", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
@@ -1356,6 +1372,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCarving(st, x, y, u, lw, g, now);
   } else if (kind === "봉화대") {
     drawBeacon(st, x, y, u, lw, g, now);
+  } else if (kind === "술독") {
+    drawBrewJar(st, x, y, u, lw, g, now);
   } else if (kind === "장독") {
     drawCrock(st, x, y, u, lw, g, now);
   } else if (kind === "그물") {

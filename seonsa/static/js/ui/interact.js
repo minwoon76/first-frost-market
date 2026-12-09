@@ -111,7 +111,8 @@ function autoSteer() {
     a.x = tg[1]; a.y = tg[2];
     const dt = dist(a.x, a.y, S.pos.x, S.pos.y), spear = S.me.inv["돌창"], bow = S.me.inv["활"] && S.me.inv["화살"];
     if (bow && !spear && dt <= INTERACT.bowShoot) { send({ t: "shoot" }); S.auto = null; return null; }
-    const stand = spear ? 2.6 : 2.0;
+    const stand = spear ? 2.7 : 2.0;
+    if (spear && dt < 2.25) return { x: (S.pos.x - a.x) / Math.max(dt, 0.01), y: (S.pos.y - a.y) / Math.max(dt, 0.01) };   // 앞발이 닿는 거리: 한 걸음 물러선다
     if (dt <= stand + 0.2) { if (spear || S.me.inv["돌도끼"]) send({ t: "attack" }); S.auto = null; return null; }
     return { x: (a.x - S.pos.x) / dt, y: (a.y - S.pos.y) / dt };
   }

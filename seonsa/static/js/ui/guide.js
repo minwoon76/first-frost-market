@@ -513,7 +513,11 @@ function guideUpdate(m) {
     if (cur.id === "tale") {
       if (!me.inv["호랑이 가죽"]) farmHow = "호랑이 가죽을 잃었다. 이야기할 거리가 없다... 다음 덫을 놓자";
       else if ((m.dark || 0) <= 0.45) farmHow = "밤이 되면 사람들이 모인 불가에서 호랑이 이야기를 하자";
-      else { const f = nearFire(60, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire", want: "이야기" }; farmHow = "불가에 모인 사람들에게 호랑이 잡은 이야기를 들려주자"; }
+      else {   // 사람이 모인 불가로 (내 불가에 아무도 없으면 이웃 불가로)
+        let f = null, bd = 250; for (const x of S.fires) { if (!x[4] || !(x[3] > 0)) continue; const d = dist(x[1], x[2], S.pos.x, S.pos.y); if (d < bd && curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], x[1], x[2]) < 7)) { bd = d; f = x; } }
+        if (f) { GUIDE.target = { x: f[1], y: f[2], kind: "fire", want: "이야기" }; farmHow = "불가에 모인 사람들에게 호랑이 잡은 이야기를 들려주자"; }
+        else farmHow = "불가에 들어 줄 사람이 없다. 이웃이 모인 불가가 보이면 그리로, 아니면 내일 밤에";
+      }
     } else if (cur.id !== "pit") {
       if (tg && armed) { GUIDE.target = { x: tg[1], y: tg[2], kind: "tiger", tid: tg[0] }; farmHow = me.inv["돌창"] ? "구덩이에 호랑이가 빠졌다! 앞발이 안 닿게 창 끝 거리에서 찌르자" : "구덩이에 호랑이가 빠졌다! 멀찍이서 활을 쏘자"; }
       else if (tg) { craftName = "돌창"; farmHow = "구덩이에 호랑이가 빠졌는데 맨손이다! 돌창부터"; }

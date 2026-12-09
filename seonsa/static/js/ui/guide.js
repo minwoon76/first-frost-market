@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 70, id: "sotmake", icon: "가마솥", text: "모닥불 곁에 가마솥 걸기", craft: "가마솥", how: "청동 2, 돌 4, 거푸집. 불에서 5m 안에 건다", done: () => myStructs().some((st) => st[1] === "가마솥") },
+  { ch: 70, id: "sotcook", icon: "고기 국", text: "가마솥에 국 끓이기", how: "가마솥 곁에서 익히면 두 배 빠르고, 국·죽은 한 솥에 두 그릇 더 나온다", done: (me) => (me.sotExtra || 0) > 0 },
+  { ch: 70, id: "sotshare", icon: "고기 국", text: "가마솥 국을 이웃과 나누기", how: "배고파 보이는 이웃에게 국 한 그릇. 한 솥 끓여 나눠 먹는 게 마을이다", done: (me) => (me.sotShared || 0) > 0 },
   { ch: 69, id: "sicklemake", icon: "청동 낫", text: "청동 낫 두드리기", craft: "청동 낫", item: "청동 낫", n: 1, how: "청동 1, 나뭇가지 1, 끈 1. 불 곁에서 돌로 두드려 휘게 한다", done: (me) => !!me.inv["청동 낫"] || (me.sickleReaps || 0) > 0 },
   { ch: 69, id: "sicklereap", icon: "마른풀", text: "낫으로 풀 열 번 베기", res: "grass", how: "낫을 들면 풀·삼·들벼·약초를 두 배 빨리 벤다. 한 움큼씩 더 나오기도 한다", done: (me) => (me.sickleReaps || 0) >= 10 },
   { ch: 68, id: "jangmake", icon: "장승", text: "집 어귀에 장승 세우기", craft: "장승", how: "장작 4, 숯 1, 돌도끼. 부릅뜬 눈의 천하대장군·지하여장군 한 쌍", done: () => myStructs().some((st) => st[1] === "장승") },
@@ -494,7 +497,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기", 66: "씨름", 67: "탈춤", 68: "장승", 69: "청동 낫" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기", 66: "씨름", 67: "탈춤", 68: "장승", 69: "청동 낫", 70: "가마솥" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -963,6 +966,31 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 70) {   // 가마솥
+    const h = homeStruct(), pot = myStructs().find((st) => st[1] === "가마솥"), store = myStructs().find((st) => st[1] === "창고");
+    const hf = h ? S.fires.filter((f) => dist(f[1], f[2], h[2], h[3]) < 40).sort((a, b) => dist(a[1], a[2], h[2], h[3]) - dist(b[1], b[2], h[2], h[3]))[0] : nearFire(40);
+    const fetch = (it, n, why) => { if (store && (store[5] || {})[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(store[5][it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; return true; } return false; };
+    if (cur.id === "sotmake" && hf) {
+      const lack = [["청동", 2], ["돌", 4]].find(([k, n]) => (me.inv[k] || 0) < n);
+      if (lack && !fetch(lack[0], lack[1] - (me.inv[lack[0]] || 0), `창고의 ${lack[0]}을 꺼내자`)) { if (lack[0] === "돌") { craftName = null; GUIDE.target = nearestRes("stone", 1, 300); } else { craftName = null; farmHow = "청동이 모자란다. 가마에서 청동을 부어 오자"; } }
+      else if (!lack) {
+        const sp = [[2.0, 1.0], [-2.0, 1.0], [0, 2.2], [1.8, -1.2], [-1.8, -1.2], [0, -2.2]].map(([dx, dy]) => ({ x: hf[1] + dx, y: hf[2] + dy })).find((q) => !S.structs.some((st) => dist(st[2], st[3], q.x, q.y) < 4.3)) || { x: hf[1] + 2.6, y: hf[2] + 1.2 };
+        if (dist(sp.x, sp.y, S.pos.x, S.pos.y) > 2.0) { GUIDE.target = { x: sp.x, y: sp.y, kind: "spot", strict: true }; craftName = null; farmHow = "가마솥은 모닥불 바로 곁에"; }
+      }
+    } else if ((cur.id === "sotcook" || cur.id === "sotshare") && pot) {
+      const soups = ["고기 국", "된장국", "버섯국", "조 죽"], ready = soups.find((n) => me.inv[n]);
+      if (cur.id === "sotshare" && ready) {
+        const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
+        if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: `${ready} 나눠` }; GUIDE.share = ready; farmHow = `${v[5]}에게 ${ready} 한 그릇`; } else farmHow = "나눌 이웃이 보이지 않는다";
+      } else {
+        const f = nearFire(12) || hf, mx = f ? (f[1] + pot[2]) / 2 : pot[2] + 1, my = f ? (f[2] + pot[3]) / 2 : pot[3];
+        const can = soups.find((n) => canCraft(n));
+        if (!can) { if (!me.inv["토기"] && !fetch("토기", 1, "창고의 토기를 꺼내자")) { craftName = "토기"; } else if (!me.inv["생고기"] && !fetch("생고기", 1, "국 끓일 고기를 꺼내자") && !fetch("조", 3, "죽 쑬 조를 꺼내자")) { GUIDE.target = animalTarget(["deer", "rabbit"]); farmHow = "국 끓일 고기를 잡자"; } else if (!me.inv["열매"] && me.inv["생고기"] && !fetch("열매", 1, "창고의 열매를 꺼내자")) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "국에 넣을 열매를 따자"; } }
+        else if (dist(mx, my, S.pos.x, S.pos.y) > 2.0) { GUIDE.target = { x: mx, y: my, kind: "spot", strict: true }; craftName = null; farmHow = "가마솥 곁으로 가자"; }
+        else craftName = can;
+      }
     }
   }
   if (S.pos && (cur.ch || 1) === 69) {   // 청동 낫

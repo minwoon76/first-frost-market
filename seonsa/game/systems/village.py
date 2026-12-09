@@ -126,6 +126,8 @@ class VillageSystem:
                 return "가까이에 이미 지은 것이 있다."
         if struct_role(name) == "trap":
             return self.trap_check_place(p)
+        if struct_role(name) == "sot":
+            return self.sot_check_place(p)
         if struct_role(name) == "net":
             return self.net_check_place(p)
         if struct_role(name) == "paddy":

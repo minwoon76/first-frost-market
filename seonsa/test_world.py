@@ -2127,6 +2127,31 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_sot_cooks_fast_and_more_soup(self):
+        w = fresh_world()
+        p = arrive(w)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.fuel = 100
+        w.fires[f.id] = f
+        p.inv.update({"청동": 2, "돌": 4, "거푸집": 1})
+        p.knows.add("청동")
+        self.assertTrue(w.can_craft(p, "가마솥"))
+        self.assertIsNone(w.sot_check_place(p))
+        self.assertEqual(w.sot_speed(p, "고기 국"), 1.0)
+        s = W.Struct(w.nid(), "가마솥", p.x - 1, p.y, p.id)
+        w.structs[s.id] = s
+        self.assertEqual(w.sot_speed(p, "고기 국"), W.B["sot.speed"])
+        self.assertEqual(w.sot_speed(p, "토기"), 1.0)
+        n0 = p.inv.get("고기 국", 0)
+        self.assertEqual(w.sot_bonus(p, "고기 국"), W.B["sot.extra"])
+        self.assertEqual(p.inv.get("고기 국", 0), n0 + W.B["sot.extra"])
+        self.assertEqual(w.sot_bonus(p, "구운 고기"), 0)   # 국·죽만 더 끓는다
+        self.assertEqual(p.sot_cooks, 2)
+        o = [b.p for b in spawn_bots(w) if b.role != "thief"][0]
+        o.x, o.y, o.waiting_train = p.x + 1, p.y + 1, False
+        w.command(p, {"t": "give", "id": o.id, "item": "고기 국"})
+        self.assertEqual(p.sot_shared, 1)
+
     def test_sickle_reaps_fast_and_extra(self):
         w = fresh_world()
         p = arrive(w)

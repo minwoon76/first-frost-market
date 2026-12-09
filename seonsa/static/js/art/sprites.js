@@ -852,6 +852,24 @@ function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂�
   blit(frame, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
 }
+function drawSot(st, x, y, u, lw, g, now) {   // 가마솥: 돌로 쌓은 낮은 아궁이 위에 배불뚝이 청동 솥, 두툼한 뚜껑과 꼭지, 귀 둘. 불이 곁에 있으면 김이 모락모락
+  const frame = cachedSprite("sot", 3.0, 2.6, 1.5, 2.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.3, uu * 0.35);
+    for (const [sx, sy, r] of [[-1.0, -0.15, 0.3], [-0.5, 0.02, 0.28], [0.05, 0.08, 0.3], [0.6, 0.0, 0.28], [1.05, -0.15, 0.27]]) inked(c, THEME.stone, l * 0.6, (p) => p.ellipse(sx * uu, sy * uu, r * uu, r * 0.7 * uu, 0, 0, TAU));
+    c.fillStyle = "#2a1a10"; c.beginPath(); c.ellipse(0, -uu * 0.2, uu * 0.55, uu * 0.18, 0, 0, TAU); c.fill();   // 아궁이 입
+    inked(c, "#4a4038", l, (p) => { p.moveTo(-uu * 0.95, -uu * 0.95); p.quadraticCurveTo(-uu * 1.05, -uu * 0.2, -uu * 0.35, -uu * 0.12); p.lineTo(uu * 0.35, -uu * 0.12); p.quadraticCurveTo(uu * 1.05, -uu * 0.2, uu * 0.95, -uu * 0.95); p.closePath(); });   // 솥 배
+    c.fillStyle = "rgba(255,230,180,0.18)"; c.beginPath(); c.ellipse(-uu * 0.45, -uu * 0.6, uu * 0.18, uu * 0.28, -0.3, 0, TAU); c.fill();
+    inked(c, "#5c5046", l * 0.8, (p) => p.ellipse(0, -uu * 0.95, uu * 1.12, uu * 0.18, 0, 0, TAU));   // 솥전
+    for (const s of [-1, 1]) inked(c, "#5c5046", l * 0.6, (p) => rrect(p, s * uu * 1.12 - uu * 0.12, -uu * 1.02, uu * 0.24, uu * 0.12, uu * 0.04));   // 귀
+    inked(c, "#6b5e52", l * 0.8, (p) => { p.ellipse(0, -uu * 1.05, uu * 0.92, uu * 0.32, 0, Math.PI, TAU); p.closePath(); });   // 뚜껑
+    inked(c, "#4a4038", l * 0.6, (p) => p.ellipse(0, -uu * 1.38, uu * 0.14, uu * 0.08, 0, 0, TAU));   // 꼭지
+  });
+  blit(frame, x, y);
+  const hot = S.fires.some((f) => f[4] && dist(f[1], f[2], st[2], st[3]) <= ((S.balance || {})["sot.fire"] ?? 4) + 1);
+  if (hot) for (let i = 0; i < 4; i++) { const t = (now / 1800 + i / 4) % 1; g.fillStyle = `rgba(250,250,245,${0.5 * (1 - t)})`; g.beginPath(); g.arc(x + Math.sin(t * 6 + i * 2) * u * 0.3 + (i - 1.5) * u * 0.2, y - u * 1.45 - t * u * 1.6, u * (0.12 + t * 0.25), 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(hot ? "가마솥 · 설설 끓는다" : "가마솥 · 불이 곁에 있어야 끓는다", x, y - u * 2.2, u, "#f3ead8");
+}
 function drawJangseung(st, x, y, u, lw, g, now) {   // 장승 한 쌍: 통나무 기둥 꼭대기에 관모 쓴 얼굴(부릅뜬 눈·주먹코·드러낸 이), 몸통엔 숯으로 쓴 글씨 줄
   const frame = cachedSprite("jangseung", 3.0, 3.6, 1.5, 3.4, (c, uu) => {
     const l = lineW(uu);
@@ -1458,6 +1476,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
+  } else if (kind === "가마솥") {
+    drawSot(st, x, y, u, lw, g, now);
   } else if (kind === "장승") {
     drawJangseung(st, x, y, u, lw, g, now);
   } else if (kind === "씨름판") {

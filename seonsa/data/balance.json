@@ -344,6 +344,13 @@
       {"key": "mirror.joy", "label": "거울 빛을 본 이웃이 기뻐하는 시간", "unit": "초", "default": 60.0, "min": 0, "max": 1000, "step": 5, "live": true, "desc": ""},
       {"key": "mirror.flee", "label": "거울 빛에 놀란 호랑이가 달아나는 시간", "unit": "초", "default": 25.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "낮에만 비출 수 있다."}
     ]},
+    {"id": "jang", "name": "장 담그기", "items": [
+      {"key": "jang.time", "label": "된장이 다 익는 시간 (한낮 기준)", "unit": "초", "default": 900.0, "min": 10, "max": 20000, "step": 30, "live": true, "desc": "하루는 약 20분."},
+      {"key": "jang.night", "label": "밤에 익는 빠르기", "unit": "배", "default": 0.5, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jang.winter", "label": "겨울에 익는 빠르기", "unit": "배", "default": 0.4, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jang.cap", "label": "장독 하나에 담는 메주", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jang.yield", "label": "메주 하나가 된장 몇 덩이", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
       {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

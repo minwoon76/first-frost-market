@@ -634,6 +634,27 @@ function drawMill(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `물레방아 · 가루 ${fi["가루"]}되!` : busy ? `물레방아 · 쿵덕 (${fi["곡식"]}되)` : frozen ? "물레방아 · 얼었다" : "물레방아", x, y - u * 3.3, u, "#f3ead8");
 }
 // 베틀: 기둥 둘과 가로대, 팽팽한 날실. 짜는 동안 북이 오가고 아래에서부터 삼베가 차오른다 (inv: 짜는 = 남은 초, 삼베 = 꺼낼 필)
+function drawCrock(st, x, y, u, lw, g, now) {   // 장독: 배부른 갈색 독에 둥근 뚜껑, 볕을 받아 반들반들. 익는 중이면 김이 살짝, 다 익으면 뚜껑이 들썩
+  const fi = st[5] || {}, on = (fi["익음"] || 0) > 0, ripe = !!fi["된장"];
+  const s = cachedSprite("crock", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.0, uu * 0.28);
+    for (const [ox, oy] of [[-0.9, -0.05], [0.85, 0.02], [0, 0.12]]) inked(c, "#8d8a80", l * 0.7, (p) => p.ellipse(ox * uu, oy * uu, uu * 0.28, uu * 0.14, 0, 0, TAU));   // 받침돌
+    inked(c, "#7a4a2a", l, (p) => { p.moveTo(-uu * 0.45, -uu * 1.55); p.bezierCurveTo(-uu * 1.15, -uu * 1.35, -uu * 1.05, -uu * 0.05, -uu * 0.5, 0); p.lineTo(uu * 0.5, 0); p.bezierCurveTo(uu * 1.05, -uu * 0.05, uu * 1.15, -uu * 1.35, uu * 0.45, -uu * 1.55); p.closePath(); });
+    c.fillStyle = "rgba(255,230,200,0.35)"; c.beginPath(); c.ellipse(-uu * 0.45, -uu * 0.95, uu * 0.14, uu * 0.42, 0.2, 0, TAU); c.fill();   // 볕 받은 윤
+    c.strokeStyle = "rgba(60,35,20,0.45)"; c.lineWidth = Math.max(1, uu * 0.04); c.beginPath(); c.ellipse(0, -uu * 0.75, uu * 0.85, uu * 0.12, 0, 0.1, Math.PI - 0.1); c.stroke();   // 띠
+    inked(c, "#6a3f24", l, (p) => p.ellipse(0, -uu * 1.55, uu * 0.5, uu * 0.14, 0, 0, TAU));   // 아가리
+  });
+  blit(s, x, y);
+  const lift = ripe ? Math.abs(Math.sin(now / 300)) * u * 0.08 : 0;
+  inked(g, "#8a5532", lw, (c) => c.ellipse(x, y - u * 1.62 - lift, u * 0.58, u * 0.17, 0, 0, TAU));   // 뚜껑
+  inked(g, "#8a5532", lw * 0.7, (c) => c.ellipse(x, y - u * 1.75 - lift, u * 0.12, u * 0.07, 0, 0, TAU));
+  if (on || ripe) {   // 구수한 김
+    g.strokeStyle = ripe ? "rgba(240,225,190,0.75)" : "rgba(240,235,220,0.4)"; g.lineWidth = Math.max(1, u * 0.05); g.lineCap = "round";
+    for (let i = 0; i < (ripe ? 3 : 1); i++) { const t = (now / 1400 + i / 3) % 1, sx = x + (i - 1) * u * 0.25; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(sx, y - u * 1.9 - t * u * 0.9); g.quadraticCurveTo(sx + u * 0.15, y - u * 2.1 - t * u * 0.9, sx, y - u * 2.3 - t * u * 0.9); g.stroke(); } g.globalAlpha = 1;
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(ripe ? "장독 · 된장!" : on ? `장독 · ${Math.floor(fi["익음"])}%` : "장독", x, y - u * 2.6, u, "#f3ead8");
+}
 function drawLoom(st, x, y, u, lw, g, now) {
   const fi = st[5] || {}, on = (fi["짜는"] || 0) > 0, T = (S.balance || {})["loom.time"] ?? 120;
   const s = cachedSprite("loombase", 3.4, 3.6, 1.7, 3.3, (c, uu) => {
@@ -914,6 +935,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {
     drawLoom(st, x, y, u, lw, g, now);
+  } else if (kind === "장독") {
+    drawCrock(st, x, y, u, lw, g, now);
   } else if (kind === "그물") {
     drawNet(st, x, y, u, lw, g, now);
   } else if (kind === "함정") {

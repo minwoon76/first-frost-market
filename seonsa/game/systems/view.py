@@ -7,7 +7,7 @@ from ..terrain import W, H, CELL, WRECK, WRECK_ANGLE, WRECK_LEN, WRECK_WID, DAY_
 
 
 CLIENT_BALANCE = ("time.season_days", "craft.build_supply_range", "craft.store_supply_range", "village.fence_radius",
-                  "guide.winter_food_days", "guide.winter_wood", "village.store_capacity", "spin.stalks", "loom.threads", "loom.time", "mill.cap", "mill.time", "mill.fee", "mill.bank", "mill.gap", "bridge.bank", "bridge.half", "bridge.gap", "bridge.max_width", "bronze.copper", "bronze.tin", "mirror.range")
+                  "guide.winter_food_days", "guide.winter_wood", "village.store_capacity", "spin.stalks", "loom.threads", "loom.time", "mill.cap", "mill.time", "mill.fee", "mill.bank", "mill.gap", "bridge.bank", "bridge.half", "bridge.gap", "bridge.max_width", "bronze.copper", "bronze.tin", "mirror.range", "jang.cap", "jang.time")
 
 
 class ViewSystem:
@@ -157,7 +157,7 @@ class ViewSystem:
                 "spins": getattr(viewer, "spins", 0), "threads": getattr(viewer, "threads", 0), "netFish": getattr(viewer, "net_fish", 0),
                 "weaves": getattr(viewer, "weaves", 0), "cloths": getattr(viewer, "cloths", 0), "clothGifts": getattr(viewer, "cloth_gifts", 0),
                 "ill": getattr(viewer, "ill", ""), "illT": round(getattr(viewer, "ill_t", 0.0)), "ills": getattr(viewer, "ills", 0), "illCures": getattr(viewer, "ill_cures", 0),
-                "mills": getattr(viewer, "mills", 0), "flour": getattr(viewer, "flour", 0), "millFees": getattr(viewer, "mill_fees", 0), "millGuests": getattr(viewer, "mill_guests", 0), "tteokGifts": getattr(viewer, "tteok_gifts", 0), "crossings": getattr(viewer, "bridge_crossings", 0), "bridgeUsers": getattr(viewer, "bridge_users", 0), "bronzeCasts": getattr(viewer, "bronze_casts", 0), "bronzes": getattr(viewer, "bronzes", 0), "mirrorFlashes": getattr(viewer, "mirror_flashes", 0), "mirrorSeen": getattr(viewer, "mirror_seen", 0),
+                "mills": getattr(viewer, "mills", 0), "flour": getattr(viewer, "flour", 0), "millFees": getattr(viewer, "mill_fees", 0), "millGuests": getattr(viewer, "mill_guests", 0), "tteokGifts": getattr(viewer, "tteok_gifts", 0), "crossings": getattr(viewer, "bridge_crossings", 0), "bridgeUsers": getattr(viewer, "bridge_users", 0), "bronzeCasts": getattr(viewer, "bronze_casts", 0), "bronzes": getattr(viewer, "bronzes", 0), "mirrorFlashes": getattr(viewer, "mirror_flashes", 0), "mirrorSeen": getattr(viewer, "mirror_seen", 0), "jangPuts": getattr(viewer, "jang_puts", 0), "jangMade": getattr(viewer, "jang_made", 0), "jangGifts": getattr(viewer, "jang_gifts", 0),
                 "hauls": getattr(viewer, "hauls", 0), "stonesHauled": getattr(viewer, "stones_hauled", 0), "dolmens": getattr(viewer, "dolmens", 0), "rites": getattr(viewer, "rites", 0), "riceHarv": getattr(viewer, "rice_harvests", 0), "sluices": getattr(viewer, "sluices", 0),
                 "feastGuests": getattr(viewer, "feast_guests", 0),
                 "feasts": getattr(viewer, "feasts", 0),

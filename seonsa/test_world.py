@@ -1435,6 +1435,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.mirror_seen, 1)
         self.assertGreater(nb.joy, 0)
 
+    def test_meju_steeps_in_crock_ripens_faster_by_day_and_gives_doenjang(self):
+        w = fresh_world()
+        p = arrive(w)
+        c = W.Struct(w.nid(), "장독", p.x + 1, p.y, p.id)
+        w.structs[c.id] = c
+        p.inv.update({"메주": 2})
+        w.command(p, {"t": "jang_put", "id": c.id})
+        self.assertNotIn("메주", c.inv)                       # 물이 없다
+        p.inv["물 토기"] = 1
+        w.command(p, {"t": "jang_put", "id": c.id})
+        self.assertEqual(c.inv.get("메주"), 2)
+        self.assertGreater(c.inv.get("익음", 0), 0)
+        self.assertEqual(p.inv.get("토기"), 1)                 # 빈 토기는 돌려받는다
+        self.assertEqual(p.jang_puts, 2)
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.8):
+            night = w.jang_rate()
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            day = w.jang_rate()
+            self.assertLess(night, day)
+            w._jang_acc = W.B["jang.time"] + 5
+            w._step_ferment(0)
+        self.assertNotIn("익음", c.inv)
+        self.assertEqual(c.inv.get("된장"), 2 * W.B["jang.yield"])
+        w.command(p, {"t": "jang_take", "id": c.id})
+        self.assertEqual(p.inv.get("된장"), 2 * W.B["jang.yield"])
+        self.assertEqual(p.jang_made, 2 * W.B["jang.yield"])
+        # 된장 나누기
+        nb = spawn_bots(w)[0].p
+        nb.waiting_train, nb.alive, nb.connected = False, True, True
+        nb.x, nb.y = p.x + 1, p.y
+        w.command(p, {"t": "give", "id": nb.id, "item": "된장"})
+        self.assertEqual(p.jang_gifts, 1)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

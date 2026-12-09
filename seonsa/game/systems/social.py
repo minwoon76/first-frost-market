@@ -113,6 +113,7 @@ class SocialSystem:
         self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {self.label_for(w, o)}에게 {item}을(를) 나눠 줬다.",
                      p.x, p.y, exclude=(o.id,))
         self.cloth_gift(p, o, item)
+        self.jang_gift(p, o, item)
         if item == "떡":
             p.tteok_gifts = getattr(p, "tteok_gifts", 0) + 1
         if (ITEMS.get(item) or {}).get("food", {}).get("cure") and getattr(o, "ill", "") and o.bot:   # 아픈 이웃은 받은 약탕을 바로 마신다

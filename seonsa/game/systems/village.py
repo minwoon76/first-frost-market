@@ -130,6 +130,8 @@ class VillageSystem:
             return self.sot_check_place(p)
         if struct_role(name) == "swing":
             return self.swing_check_place(p)
+        if struct_role(name) == "herbbed" and self.cell(p.x, p.y) == WATER:
+            return "물속엔 심을 수 없다."
         if struct_role(name) == "net":
             return self.net_check_place(p)
         if struct_role(name) == "paddy":

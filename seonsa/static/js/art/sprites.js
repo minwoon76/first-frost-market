@@ -852,6 +852,24 @@ function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂�
   blit(frame, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
 }
+function drawHerbbed(st, x, y, u, lw, g, now) {   // 약초밭: 돌로 테를 두른 작은 두둑, 잎이 갈라진 약초 포기들 (자란 만큼 많이·크게)
+  const fi = st[5] || {}, n = Math.min(5, fi["약초"] || 0), grow = Math.min(1, (fi["자람"] || 0) / ((S.balance || {})["herbbed.grow"] ?? 200));
+  const frame = cachedSprite("herbbed", 3.2, 2.0, 1.6, 1.0, (c, uu) => {
+    const l = lineW(uu);
+    c.fillStyle = "#6e4a2a"; c.beginPath(); c.ellipse(0, 0, uu * 1.35, uu * 0.6, 0, 0, TAU); c.fill();
+    c.fillStyle = "#83593a"; c.beginPath(); c.ellipse(-uu * 0.1, -uu * 0.08, uu * 1.1, uu * 0.42, 0, 0, TAU); c.fill();
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; inked(c, i % 2 ? THEME.stone : THEME.stoneTop, l * 0.5, (p) => p.ellipse(Math.cos(a) * uu * 1.38, Math.sin(a) * uu * 0.62, uu * 0.14, uu * 0.09, 0, 0, TAU)); }
+  });
+  blit(frame, x, y);
+  const spots = [[-0.7, -0.1], [0.0, -0.2], [0.7, -0.05], [-0.35, 0.2], [0.4, 0.22]];
+  for (let i = 0; i < 5; i++) {
+    const [dx, dy] = spots[i], k = i < n ? 1 : (i === n ? 0.35 + grow * 0.45 : 0.25), px = x + dx * u, py = y + dy * u, sway = Math.sin(now / 900 + i) * u * 0.03;
+    g.strokeStyle = "#4f7f2e"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.moveTo(px, py); g.lineTo(px + sway, py - u * 0.45 * k); g.stroke();
+    for (const [a, s] of [[-0.9, 1], [0.9, 1], [-0.4, 0.8], [0.4, 0.8], [0, 0.9]]) blob(g, px + sway + Math.sin(a) * u * 0.2 * k, py - u * (0.3 + 0.15 * s) * k - Math.cos(a) * u * 0.05, u * 0.1 * k * s, u * 0.05 * k, i < n ? "#5d9a3a" : "#7fae58", lw * 0.4, a);
+    if (i < n) { g.fillStyle = "#f3ead8"; g.beginPath(); g.arc(px + sway, py - u * 0.52, u * 0.04, 0, TAU); g.fill(); }   // 흰 꽃
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? `약초밭 · 약초 ${n}포기` : "약초밭", x, y - u * 1.0, u, "#f3ead8");
+}
 function drawCoop(st, x, y, u, lw, g, now) {   // 닭장: 나뭇가지를 엮은 둥근 우리, 마른풀 지붕, 앞에 쪼아 먹는 닭들과 둥지의 알
   const fi = st[5] || {}, birds = Math.min(4, fi["닭"] || 0), eggs = Math.min(4, fi["알"] || 0);
   const frame = cachedSprite("coop", 3.2, 2.8, 1.6, 2.3, (c, uu) => {
@@ -1528,6 +1546,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
+  } else if (kind === "약초밭") {
+    drawHerbbed(st, x, y, u, lw, g, now);
   } else if (kind === "닭장") {
     drawCoop(st, x, y, u, lw, g, now);
   } else if (kind === "그네") {

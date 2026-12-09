@@ -2127,6 +2127,24 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_herbbed_grows_herbs(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"약초": 3, "마른풀": 2, "돌괭이": 1})
+        self.assertTrue(w.can_craft(p, "약초밭"))
+        s = W.Struct(w.nid(), "약초밭", p.x + 1, p.y, p.id)
+        s.inv = {}
+        w.structs[s.id] = s
+        w.command(p, {"t": "herbbed_take", "id": s.id})
+        self.assertFalse(getattr(p, "herbbed_takes", 0))
+        for _ in range(3):
+            w._step_herbbed(W.B["herbbed.grow"] + 0.5)
+        self.assertEqual(s.inv.get("약초"), 3)
+        n = p.inv.get("약초", 0)
+        w.command(p, {"t": "herbbed_take", "id": s.id})
+        self.assertEqual(p.inv.get("약초"), n + 3)
+        self.assertEqual(p.herbbed_herbs, 3)
+
     def test_coop_hatches_feeds_and_lays(self):
         w = fresh_world()
         p = arrive(w)

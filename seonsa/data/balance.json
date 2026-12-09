@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "herbbed", "name": "약초밭", "items": [
+      {"key": "herbbed.grow", "label": "약초 한 포기가 자라는 시간", "unit": "초", "default": 200, "min": 5, "max": 3000, "step": 5, "live": true, "desc": "비 오면 두 배 빨리, 겨울엔 멈춤"},
+      {"key": "herbbed.cap", "label": "약초밭에 자라는 약초 최대", "unit": "포기", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "coop", "name": "닭 치기", "items": [
       {"key": "coop.nest_chance", "label": "풀을 뜯다 꿩 알을 줍는 확률", "unit": "", "default": 0.06, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": "봄·여름만. 1 넘으면 늘 (시험용)"},
       {"key": "coop.max_eggs", "label": "한 번에 품는 알", "unit": "개", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

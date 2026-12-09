@@ -906,6 +906,14 @@ function contextActions() {
     else if (!fi["실"]) A(`물레: 삼 줄기 ${inv["삼 줄기"] || 0}/${need} 있어야 실을 잣는다`, null, null, at, "none");
     break;
   }
+  // 약초밭: 자란 약초 캐기
+  for (const st of S.structs) {
+    if (st[1] !== "약초밭" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (fi["약초"] > 0) A(`약초밭에서 약초 캐기 (${fi["약초"]}포기)`, () => send({ t: "herbbed_take", id: st[0] }), "E", at, "gather");
+    else A(S.wx && S.wx.season === "겨울" ? "약초밭: 겨울엔 자라지 않는다" : `약초밭: 약초가 자라는 중 (${Math.max(0, Math.round(((S.balance || {})["herbbed.grow"] ?? 200) - (fi["자람"] || 0)))}초)`, null, null, at, "none");
+    break;
+  }
   // 닭장: 꿩 알 품히기, 모이 주기, 알 거두기
   for (const st of S.structs) {
     if (st[1] !== "닭장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

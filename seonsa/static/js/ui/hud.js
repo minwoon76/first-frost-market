@@ -738,6 +738,13 @@ function contextActions() {
     else A(`돌탑 · 돌 ${n}개 · 얹을 돌이 없다`, null, null, at, "none");
     break;
   }
+  // 망루: 올라가 멀리 살피기
+  for (const st of S.structs) {
+    if (st[1] !== "망루" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["tower.reach"] ?? 2.5)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" };
+    A(me.onTower ? "망루에서 내려오기" : "망루에 올라 멀리 살피기", () => send({ t: "tower_climb", id: st[0] }), "E", at, me.onTower ? "none" : "village");
+    break;
+  }
   // 얼음 굴: 얼음덩이·생고기·물고기 넣기, 꺼내기
   for (const st of S.structs) {
     if (st[1] !== "얼음 굴" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

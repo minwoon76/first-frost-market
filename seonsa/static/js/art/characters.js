@@ -14,6 +14,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const gear = gear0 || [], load = typeof gear[gear.length - 1] === "number" ? gear[gear.length - 1] : 0, has = (it) => gear.includes(it);
   const mood = mood0 || (flags & 64 ? "hurt" : flags & 32 ? "cold" : "calm");
   if (!artCtx && !onScreen(x, y)) return;
+  if (has("tower")) y -= sc * 2.75;   // 망루 발판 위에 서 있다
   let look = lookFor(color);
   const dyed = gear.find((it) => typeof it === "string" && it.startsWith("dye:"));   // 물들인 윗옷 (직업 겉모습은 그대로)
   if (dyed) look = Object.assign({}, look, { shirt: dyed.slice(4) });

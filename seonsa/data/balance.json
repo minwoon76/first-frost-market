@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "tower", "name": "망루", "items": [
+      {"key": "tower.reach", "label": "망루에 오를 수 있는 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": "이보다 멀어지면 내려온 것."},
+      {"key": "tower.sight", "label": "망루 위에서 짐승이 보이는 거리", "unit": "m", "default": 220.0, "min": 50, "max": 1000, "step": 10, "live": true, "desc": "땅에선 90m."},
+      {"key": "tower.range", "label": "망루가 호랑이를 알아보는 거리", "unit": "m", "default": 70.0, "min": 10, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "tower.hear", "label": "망루 알림이 들리는 거리", "unit": "m", "default": 100.0, "min": 10, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "tower.gap", "label": "같은 호랑이를 다시 알리기까지", "unit": "초", "default": 120.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "ice", "name": "얼음 굴", "items": [
       {"key": "ice.blocks", "label": "얼음 구멍 하나에서 떠내는 얼음덩이", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": "도끼가 있을 때."},
       {"key": "ice.cap", "label": "얼음 굴에 넣는 얼음덩이", "unit": "개", "default": 12.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},

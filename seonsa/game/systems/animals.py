@@ -149,6 +149,8 @@ class AnimalSystem:
         self.graves_changed = True
         p.say(f"{spec['name']}을(를) 잡았다! 고기와 가죽" + ("과 뼈" if spec.get("bone") else "") + "를 챙기자.", "good")
         p.hunts = getattr(p, "hunts", 0) + 1
+        if getattr(p, "tower_looks", 0) > 0:   # 망루에서 살핀 뒤 잡은 짐승 (망루 장)
+            p.tower_hunt = getattr(p, "tower_hunt", 0) + 1
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {spec['name']}을(를) 잡았다.", p.x, p.y)
 
     def _shoot(self, p, aid=None):

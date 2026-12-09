@@ -807,6 +807,23 @@ function drawCairn(st, x, y, u, lw, g, now) {   // 돌탑: 쌓인 돌 수만큼 
   blit(s, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`돌탑 · 돌 ${n}개`, x, y - u * (tall + 0.5), u, "#f3ead8");
 }
+function drawTower(st, x, y, u, lw, g, now) {   // 망루: 끈으로 묶은 네 기둥 위 발판과 짚 지붕, 기댄 사다리. 바람에 작은 깃발이 펄럭
+  const frame = cachedSprite("tower", 3.4, 5.4, 1.7, 5.0, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.2, uu * 0.3);
+    for (const [bx, tx] of [[-1.0, -0.75], [1.0, 0.75], [-0.55, -0.45], [0.55, 0.45]]) { c.strokeStyle = THEME.ink; c.lineWidth = uu * 0.2; c.lineCap = "round"; c.beginPath(); c.moveTo(bx * uu, 0); c.lineTo(tx * uu, -uu * 2.6); c.stroke(); c.strokeStyle = "#7a5228"; c.lineWidth = uu * 0.13; c.beginPath(); c.moveTo(bx * uu, 0); c.lineTo(tx * uu, -uu * 2.6); c.stroke(); }
+    c.strokeStyle = "#8a6237"; c.lineWidth = uu * 0.07; c.beginPath(); c.moveTo(-0.9 * uu, -uu * 1.0); c.lineTo(0.85 * uu, -uu * 1.9); c.moveTo(0.9 * uu, -uu * 1.0); c.lineTo(-0.85 * uu, -uu * 1.9); c.stroke();
+    c.fillStyle = "#c9b48a"; for (const yy of [-1.0, -1.9]) for (const xx of [-0.92, 0.88]) { c.beginPath(); c.arc(xx * uu, yy * uu, uu * 0.07, 0, TAU); c.fill(); }
+    inked(c, "#9a7346", l * 0.8, (p) => rrect(p, -uu * 1.0, -uu * 2.75, uu * 2.0, uu * 0.22, uu * 0.05));
+    for (const sx of [-0.85, 0.85]) inked(c, "#7a5228", l * 0.5, (p) => rrect(p, sx * uu - uu * 0.05, -uu * 3.9, uu * 0.1, uu * 1.2, uu * 0.03));
+    inked(c, "#d9c07a", l * 0.8, (p) => { p.moveTo(-uu * 1.2, -uu * 3.75); p.lineTo(0, -uu * 4.6); p.lineTo(uu * 1.2, -uu * 3.75); p.closePath(); });
+    c.strokeStyle = "#6e4a2a"; c.lineWidth = uu * 0.06; c.beginPath(); c.moveTo(uu * 1.25, 0); c.lineTo(uu * 0.7, -uu * 2.6); c.moveTo(uu * 1.55, 0); c.lineTo(uu * 1.0, -uu * 2.6); for (let k = 1; k < 7; k++) { const t = k / 7; c.moveTo(uu * (1.25 - 0.55 * t), -uu * 2.6 * t); c.lineTo(uu * (1.55 - 0.55 * t), -uu * 2.6 * t); } c.stroke();
+  });
+  blit(frame, x, y);
+  const wv = Math.sin(now / 260) * u * 0.08;
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.moveTo(x, y - u * 4.6); g.lineTo(x, y - u * 5.1); g.stroke();
+  inked(g, "#c2566b", lw * 0.5, (c) => { c.moveTo(x, y - u * 5.1); c.quadraticCurveTo(x + u * 0.25, y - u * 5.0 + wv, x + u * 0.5, y - u * 4.95 + wv); c.lineTo(x, y - u * 4.85); c.closePath(); });
+}
 function drawIcehouse(st, x, y, u, lw, g, now) {   // 얼음 굴: 반쯤 묻힌 돌 둔덕 위에 두툼한 짚 지붕, 앞에 나무 문. 얼음이 있으면 문틈으로 푸른 냉기
   const fi = st[5] || {}, ice = fi["얼음덩이"] || 0;
   const frame = cachedSprite("icehouse", 4.0, 2.8, 2.0, 2.5, (c, uu) => {
@@ -1300,6 +1317,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawTarget(st, x, y, u, lw, g, now);
   } else if (kind === "돌탑") {
     drawCairn(st, x, y, u, lw, g, now);
+  } else if (kind === "망루") {
+    drawTower(st, x, y, u, lw, g, now);
   } else if (kind === "얼음 굴") {
     drawIcehouse(st, x, y, u, lw, g, now);
   } else if (kind === "숯가마") {

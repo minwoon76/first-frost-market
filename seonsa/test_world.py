@@ -2030,6 +2030,27 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
 
+    def test_tower_sees_far_and_warns_of_tiger(self):
+        w = fresh_world()
+        p = arrive(w)
+        s = W.Struct(w.nid(), "망루", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        w.command(p, {"t": "tower_climb", "id": s.id})
+        self.assertIs(w.on_tower(p), s)
+        self.assertEqual(p.tower_looks, 1)
+        self.assertIn("tower", w.gear_of(p))
+        w.command(p, {"t": "tower_climb", "id": s.id})
+        self.assertIsNone(w.on_tower(p))
+        p.out.clear()
+        tg = W.Tiger(w.nid(), s.x + 40, s.y)
+        w.tigers[tg.id] = tg
+        tg.state, tg.target = "approach", p.id
+        w._step_tower(2.0)
+        self.assertEqual(p.tower_warns, 1)
+        self.assertTrue(any("망루" in m.get("m", "") for m in p.out))
+        w._step_tower(2.0)
+        self.assertEqual(p.tower_warns, 1)   # 같은 호랑이는 한동안 다시 알리지 않는다
+
     def test_icehouse_keeps_meat_with_winter_ice(self):
         w = fresh_world()
         p = arrive(w)

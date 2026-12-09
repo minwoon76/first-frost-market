@@ -49,6 +49,7 @@ from .systems.jade import JadeSystem
 from .systems.silk import SilkSystem
 from .systems.charcoal import CharcoalSystem
 from .systems.icehouse import IcehouseSystem
+from .systems.tower import TowerSystem
 from .systems.archery import ArcherySystem
 from .systems.kite import KiteSystem
 from .systems.grainjar import GrainJarSystem
@@ -61,10 +62,10 @@ from .systems.dolmen import DolmenSystem
 
 
 class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, JadeSystem, SilkSystem, CharcoalSystem, IcehouseSystem, ArcherySystem, KiteSystem, GrainJarSystem, SledSystem, LeveeSystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, JadeSystem, SilkSystem, CharcoalSystem, IcehouseSystem, TowerSystem, ArcherySystem, KiteSystem, GrainJarSystem, SledSystem, LeveeSystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
-    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_loom", "init_sickness", "init_mill", "init_bridge", "init_ferment", "init_beacon", "init_ondol", "init_music", "init_mushroom", "init_rack", "init_cairn", "init_kite", "init_grainjar", "init_sled", "init_jade", "init_silk", "init_charcoal", "init_icehouse", "init_rabbitry", "init_dolmen")
+    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_loom", "init_sickness", "init_mill", "init_bridge", "init_ferment", "init_beacon", "init_ondol", "init_music", "init_mushroom", "init_rack", "init_cairn", "init_kite", "init_grainjar", "init_sled", "init_jade", "init_silk", "init_charcoal", "init_icehouse", "init_tower", "init_rabbitry", "init_dolmen")
     # 매 틱 순서
     SYSTEM_STEPS = (
         "_step_clock",          # 해 지고 뜨는 순간 (호랑이 깨우기 / 돌려보내기)
@@ -93,6 +94,7 @@ class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingS
         "_step_silk",           # 채반 누에가 자라 고치를 짓는다
         "_step_charcoal",       # 숯가마 뜸 들이기
         "_step_icehouse",       # 얼음 굴 얼음이 녹고, 가방 얼음도 녹는다
+        "_step_tower",          # 망루: 다가오는 호랑이를 알린다
         "_step_grainjar",       # 창고 쥐
         "_step_kite",           # 연 높이, 올려다보는 이웃
         "_step_cairn",          # 높은 돌탑 곁은 기분이 좋다

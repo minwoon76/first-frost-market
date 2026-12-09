@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 63, id: "yeonjabuild", icon: "연자방아", text: "집 곁에 연자방아 세우기", craft: "연자방아", how: "돌 8, 장작 4, 끈 2, 돌도끼. 강이 없어도 말이 돌린다", done: () => myStructs().some((st) => st[1] === "연자방아") },
+  { ch: 63, id: "yeonjagrind", icon: "가루", text: "말을 곁에 두고 곡식 세 되 찧기", how: "돌확에 조나 쌀을 붓고 말과 함께 곁에 있으면 빙글빙글 돈다. 물레방아보다 두 배 빠르다", done: (me) => (me.yeonjaFlour || 0) >= 3 },
+  { ch: 63, id: "yeonjatteok", icon: "떡", text: "찧은 가루로 떡 찌기", craft: "떡", item: "떡", n: 1, how: "가루 3, 토기, 불 곁에서", done: (me) => !!me.inv["떡"] },
   { ch: 62, id: "mountarm", icon: "활", text: "말 위에서 쏠 활과 화살 여섯 대", how: "말을 탄 채로 쏘면 더 멀리 맞힌다", done: (me) => !!(me.inv["활"] || me.inv["각궁"]) && ((me.inv["화살"] || 0) + (me.inv["깃 화살"] || 0)) >= 6 || (me.mountedKills || 0) > 0 },
   { ch: 62, id: "mounthit", icon: "말", text: "말을 달리며 짐승 맞히기", how: "풀밭의 사슴을 말 위에서 쏘자. 멀리서도 닿는다", done: (me) => (me.mountedHits || 0) > 0 },
   { ch: 62, id: "mountkill", icon: "생고기", text: "말 위에서 짐승 두 마리 잡기", how: "옛 무덤 벽화의 사냥꾼처럼", done: (me) => (me.mountedKills || 0) >= 2 },
@@ -475,7 +478,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -939,6 +942,22 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 63) {   // 연자방아
+    const h = homeStruct(), yj = myStructs().find((st) => st[1] === "연자방아"), store = myStructs().find((st) => st[1] === "창고");
+    const fetch = (it, n, why) => { if (store && (store[5] || {})[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(store[5][it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; return true; } return false; };
+    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); }
+    else if (cur.id === "yeonjabuild") {
+      if (!canCraft("연자방아")) { const lack = [["돌", 8], ["장작", 4], ["끈", 2]].find(([k, n]) => (me.inv[k] || 0) < n); if (lack && !fetch(lack[0], lack[1] - (me.inv[lack[0]] || 0), `창고의 ${lack[0]}을 꺼내자`) && lack[0] === "돌") { GUIDE.target = nearestRes("stone", 1, 300); farmHow = `연자방아 돌을 모으자 (${me.inv["돌"] || 0}/8)`; } }
+      else if (h && dist(h[2] - 7, h[3] + 6, S.pos.x, S.pos.y) > 2.5) { GUIDE.target = { x: h[2] - 7, y: h[3] + 6, kind: "spot", strict: true }; craftName = null; farmHow = "연자방아는 집 곁 너른 땅에"; }
+    } else if ((cur.id === "yeonjagrind" || (cur.id === "yeonjatteok" && (me.inv["가루"] || 0) < 3)) && yj) {
+      if (cur.id === "yeonjatteok") craftName = null;
+      const fi = yj[5] || {}, g = ["쌀", "조"].find((k) => me.inv[k]);
+      if (fi["가루"] && ((fi["곡식"] || 0) < 1 || cur.id === "yeonjatteok")) { GUIDE.target = { x: yj[2], y: yj[3], kind: "struct", want: "가루", strict: true }; farmHow = "가루를 퍼 담자"; }
+      else if ((fi["곡식"] || 0) > 0) { GUIDE.target = dist(yj[2], yj[3], S.pos.x, S.pos.y) > 3 ? { x: yj[2] + 1.5, y: yj[3] + 1.5, kind: "spot", strict: true } : { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = `말과 함께 곁에서 기다리자 (곡식 ${fi["곡식"]}되)`; }
+      else if (!g) { if (!fetch("조", 3, "찧을 조를 창고에서 꺼내자") && !fetch("쌀", 3, "찧을 쌀을 창고에서 꺼내자")) { const f = myStructs().find((st) => (st[1] === "밭" || st[1] === "논") && fieldCrop(st[5] || {})); GUIDE.target = f ? { x: f[2], y: f[3], kind: "struct" } : null; farmHow = "찧을 곡식(조·쌀)을 거두자"; } }
+      else { GUIDE.target = { x: yj[2], y: yj[3], kind: "struct", want: "되 찧기", strict: true }; farmHow = "돌확에 곡식을 붓자"; }
     }
   }
   if (S.pos && (cur.ch || 1) === 62) {   // 말 위의 활

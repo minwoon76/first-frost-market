@@ -2098,6 +2098,26 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_yeonja_mill_turns_only_with_horse(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"말": 1, "돌": 8, "장작": 4, "끈": 2, "돌도끼": 1})
+        self.assertTrue(w.can_craft(p, "연자방아"))
+        s = W.Struct(w.nid(), "연자방아", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        p.inv["조"] = 2
+        w.command(p, {"t": "mill_put", "id": s.id, "item": "조", "n": 2})
+        self.assertEqual(s.inv.get("곡식"), 2)
+        p.inv.pop("말")
+        for _ in range(int(W.B["mill.time"])):
+            w._step_mill(2.0)
+        self.assertEqual(s.inv.get("곡식"), 2)   # 말이 없으면 안 돈다
+        p.inv["말"] = 1
+        for _ in range(int(W.B["mill.time"] * W.B["yeonja.speed"]) + 3):
+            w._step_mill(2.0)
+        self.assertEqual(s.inv.get("가루"), 2)
+        self.assertEqual(p.yeonja_flour, 2)
+
     def test_mounted_archery_reaches_further(self):
         w = fresh_world()
         p = arrive(w)

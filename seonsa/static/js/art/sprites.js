@@ -1023,6 +1023,25 @@ function drawBeacon(st, x, y, u, lw, g, now) {   // 봉화대: 바위 언덕에 
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(on ? `봉화 · ${Math.ceil(fi["타는"])}초` : "봉화대", x, y - u * 4.4, u, "#f3ead8");
 }
+function drawYeonja(st, x, y, u, lw, g, now) {   // 연자방아: 넓은 둥근 돌판 위에 세운 맷돌 바퀴, 가운데 굴대와 말에 멜 채. 돌 땐 바퀴가 돌판을 따라 빙글
+  const fi = st[5] || {}, busy = (fi["곡식"] || 0) > 0, horse = busy && curPeople().some((q) => (q[9] || []).includes("horse") && dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["yeonja.horse"] ?? 8));
+  const base = cachedSprite("yeonja", 4.2, 2.2, 2.1, 1.7, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.9, uu * 0.45);
+    inked(c, "#8f8a80", l, (p) => p.ellipse(0, -uu * 0.25, uu * 1.8, uu * 0.55, 0, 0, TAU));
+    inked(c, "#a39d90", l * 0.6, (p) => p.ellipse(0, -uu * 0.38, uu * 1.55, uu * 0.45, 0, 0, TAU));
+    c.strokeStyle = "rgba(255,255,255,0.18)"; c.lineWidth = uu * 0.05; c.beginPath(); c.ellipse(0, -uu * 0.38, uu * 1.2, uu * 0.33, 0, Math.PI * 1.1, Math.PI * 1.7); c.stroke();
+  });
+  blit(base, x, y);
+  const a = horse ? now / 900 : 0.6, wx = x + Math.cos(a) * u * 0.9, wy = y - u * 0.4 + Math.sin(a) * u * 0.25;
+  g.strokeStyle = THEME.ink; g.lineWidth = u * 0.12; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y - u * 0.9); g.lineTo(wx, wy - u * 0.55); g.stroke();
+  g.strokeStyle = "#8a6237"; g.lineWidth = u * 0.07; g.beginPath(); g.moveTo(x, y - u * 0.9); g.lineTo(wx + Math.cos(a) * u * 0.9, wy - u * 0.55 + Math.sin(a) * u * 0.25); g.stroke();   // 채
+  inked(g, "#7a5228", lw * 0.8, (c) => rrect(c, x - u * 0.09, y - u * 1.1, u * 0.18, u * 0.75, u * 0.05));   // 굴대
+  inked(g, "#9c968a", lw, (c) => c.ellipse(wx, wy - u * 0.55, u * 0.22 + Math.abs(Math.sin(a)) * u * 0.25, u * 0.55, 0, 0, TAU));   // 둥근 돌 바퀴
+  g.strokeStyle = "rgba(60,55,50,0.4)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.ellipse(wx, wy - u * 0.55, u * 0.08, u * 0.2, 0, 0, TAU); g.stroke();
+  if (fi["가루"]) { g.fillStyle = "#f3ecd8"; g.beginPath(); g.ellipse(x - u * 0.9, y - u * 0.35, u * 0.35, u * 0.1, 0, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["가루"] ? `연자방아 · 가루 ${fi["가루"]}되!` : busy ? (horse ? `연자방아 · 찧는 중 ${fi["곡식"]}되` : "연자방아 · 말이 곁에 있어야 돈다") : "연자방아", x, y - u * 1.9, u, "#f3ead8");
+}
 function drawWheel(st, x, y, u, lw, g, now) {   // 돌림판: 낮은 통나무 받침 위 넓적한 돌판, 위에 빚다 만 흙 그릇. 돌판 무늬가 천천히 돈다
   const s = cachedSprite("wheel", 2.4, 1.8, 1.2, 1.5, (c, uu) => {
     const l = lineW(uu);
@@ -1389,6 +1408,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCarving(st, x, y, u, lw, g, now);
   } else if (kind === "봉화대") {
     drawBeacon(st, x, y, u, lw, g, now);
+  } else if (kind === "연자방아") {
+    drawYeonja(st, x, y, u, lw, g, now);
   } else if (kind === "돌림판") {
     drawWheel(st, x, y, u, lw, g, now);
   } else if (kind === "술독") {

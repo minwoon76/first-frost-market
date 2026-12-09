@@ -105,6 +105,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("feast", ["잔치라니, 출근하던 시절 회식보다 낫네요!", "와, 이게 다 차린 거예요? 잘 먹을게요!", "이런 날엔 다들 웃는 얼굴이네요.", "다음엔 제가 한 상 차릴게요."])
     _r.setdefault("haul", ["영차! 영차! 다 같이 당겨요!", "어이쿠, 돌 한번 무겁네요. 이사할 때 냉장고 옮기던 생각나요.", "하나, 둘, 셋에 당겨요!", "이 돌로 뭘 하려고요? 고인돌? 멋지네요!"])
     _r.setdefault("beacon", ["연기 보고 왔어요! 무슨 일 있어요?", "봉화가 오르길래 뛰어왔죠. 화재경보인 줄 알았어요.", "멀리서도 잘 보이네요. 무슨 일이에요?", "불 올렸길래 왔어요. 다들 모이는 거죠?"])
+    _r.setdefault("well", ["아, 시원하다! 강까지 안 가도 되네요.", "우물물 맛이 정수기보다 낫네요.", "물 길으러 멀리 안 가도 되니 살 것 같아요.", "두레박 소리가 듣기 좋네요."])
     _r.setdefault("carve", ["바위에 그림이 있네요. 이게... 토기 굽는 법인가?", "누가 새겨 놨을까요? 덕분에 하나 배웠어요.", "옛날 사람들도 이렇게 남겼겠죠. 사내 위키처럼요.", "그림이 꽤 잘 그려졌네요. 따라 해 봐야지."])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
@@ -564,6 +565,8 @@ class Bot:
             return
         if self.carve_maybe():
             return
+        if self.well_maybe():
+            return
         if self.home_site_maybe():
             return
         if self.farm_maybe():
@@ -678,6 +681,11 @@ class Bot:
         rx = river_x(p.y)
         side = 1 if p.x > rx else -1
         bx = rx + side * (river_w(p.y) / 2 + 1.0)
+        well = min((s for s in w.structs.values() if s.kind == "우물"), key=lambda s: dist(s.x, s.y, p.x, p.y), default=None)
+        if well and dist(well.x, well.y, p.x, p.y) < abs(p.x - bx):   # 강보다 가까운 우물이 있으면 우물에서 긷는다 (남의 우물이어도)
+            if self.go(well.x, well.y, near=2.5):
+                self.cmd(t="draw", id=well.id)
+            return True
         if self.go(bx, p.y, near=1.2):
             self.cmd(t="draw")
         return True
@@ -713,6 +721,31 @@ class Bot:
             return True
         self.beacon_at = None
         self.chat_maybe("beacon", 60)
+        return True
+
+    def well_maybe(self):
+        """낮에 가끔 가까운 우물(누구 것이든)에 와서 물을 떠 마신다."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.drinking = None
+            return False
+        sid = getattr(self, "drinking", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "우물":
+            self.drinking = None
+            if w.t < getattr(self, "well_next", 0) or B["well.bot_chance"] <= 0:
+                return False
+            self.well_next = w.t + self.rng.expovariate(B["well.bot_chance"]) * 60.0
+            near = [st for st in w.structs.values() if st.kind == "우물" and dist(st.x, st.y, p.x, p.y) < 80]
+            if near:
+                self.drinking = min(near, key=lambda st: dist(st.x, st.y, p.x, p.y)).id
+                return True
+            return False
+        if not self.go(s.x, s.y, near=2.5):
+            return True
+        self.drinking = None
+        self.cmd(t="well_drink", id=s.id)
+        self.chat_maybe("well", 30)
         return True
 
     def carve_maybe(self):

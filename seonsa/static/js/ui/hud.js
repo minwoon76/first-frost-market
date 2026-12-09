@@ -360,6 +360,10 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["net.bank"] ?? 3.5)) return "그물은 강가에 쳐야 한다. 물가로 가자";
     if (S.structs.some((st) => st[1] === "그물" && Math.abs(st[3] - S.pos.y) < ((S.balance || {})["net.gap"] ?? 20))) return "곁에 이미 그물이 있다. 강을 따라 더 가서 치자";
   }
+  if (r.place === "well") {
+    if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 < ((S.balance || {})["well.river_gap"] ?? 30)) return "강에서 멀리 떨어진 곳에 파야 우물이 쓸모 있다";
+    if (S.structs.some((st) => st[1] === "우물" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["well.gap"] ?? 40))) return "가까이에 이미 우물이 있다";
+  }
   if (r.place === "carving" && cellAt(S.pos.x, S.pos.y) !== TERRAIN.r) return "새김 바위는 바위 언덕(회색 땅)의 너른 바위에 다듬자";
   if (r.place === "beacon") {
     if (cellAt(S.pos.x, S.pos.y) !== TERRAIN.r) return "봉화대는 멀리서 보이는 바위 언덕(회색 땅)에 쌓자";
@@ -658,6 +662,14 @@ function contextActions() {
     else A(`물꼬 트기 (강물 대기 · 물기 ${Math.round(wet)})`, () => send({ t: "sluice", id: sid }), !storm && (!crop || wet < 60) ? "E" : null, at, "gather");
     if (!crop) { if (inv["볍씨"]) A(`논에 볍씨 뿌리기 (볍씨 ${Math.min(inv["볍씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "볍씨" }), open || wet >= 60 ? "E" : null, at, "gather"); else A("빈 논: 강 하류 습지의 들벼에서 볍씨를 훑어 오자", null, null, at, "none"); }
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
+    break;
+  }
+  // 우물: 마르지 않고 얼지 않는 물
+  for (const st of S.structs) {
+    if (st[1] !== "우물" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    if (inv["토기"]) A(`우물물 긷기${st[4] !== me.id ? " · 이웃의 우물" : ""}`, () => send({ t: "draw", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "store");
+    else A("우물 · 빈 토기가 있으면 물을 길을 수 있다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    A("우물물 마시기", () => send({ t: "well_drink", id: st[0] }), inv["토기"] ? null : "E", { x: st[2], y: st[3], kind: "struct" }, "eat");
     break;
   }
   // 물독: 물 붓기, 물 긷기

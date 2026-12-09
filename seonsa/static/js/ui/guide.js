@@ -158,6 +158,10 @@ const GUIDE_STEPS = [
   { ch: 26, id: "saltboil", icon: "소금", text: "토기에 소금 2줌 졸이기", craft: "소금", item: "소금", n: 2, how: "소금 흙 3을 물에 풀어 거르고 토기에 졸인다. 불 곁에서", done: (me) => (me.inv["소금"] || 0) >= 2 || ((me.inv["소금"] || 0) >= 1 && (me.inv["절인 고기"] || me.inv["자반"])) || (me.saltGifts || 0) > 0 },
   { ch: 26, id: "saltmeat", icon: "절인 고기", text: "고기나 물고기를 소금에 절이기", how: "생고기 2나 물고기 2에 소금 1. 절이면 여름에도 상하지 않는다", done: (me) => !!me.inv["절인 고기"] || !!me.inv["자반"] || (me.saltGifts || 0) > 0 },
   { ch: 26, id: "saltshare", icon: "소금", text: "이웃에게 소금 나누기", how: "귀한 소금 한 줌이면 이웃은 오래 고마워한다", done: (me) => (me.saltGifts || 0) > 0 },
+  { ch: 27, id: "welldig", icon: "우물", text: "강에서 먼 곳에 우물 파기", craft: "우물", how: "돌 10, 진흙 4, 밧줄 1, 나뭇가지 4, 돌괭이. 강에서 30m 넘게 떨어진 집 곁을 깊이 파고 돌을 둘러 쌓자", done: () => myStructs().some((st) => st[1] === "우물") },
+  { ch: 27, id: "welldraw", icon: "물 토기", text: "우물에서 물 긷기", how: "빈 토기를 들고 우물 곁에서 E. 강까지 가지 않아도 마르지 않는 물이 나온다", done: (me) => (me.wellDraws || 0) > 0 },
+  { ch: 27, id: "welldrink", icon: "우물", text: "시원한 우물물 마시기", how: "두레박으로 떠 마시면 기운이 돈다. 한여름엔 더 시원하다", done: (me) => (me.wellDrinks || 0) > 0 },
+  { ch: 27, id: "wellshare", icon: "__share", text: "이웃이 내 우물을 쓰기", how: "가까운 이웃이 낮에 물을 마시러 온다. 그동안 다른 일을 하자", done: (me) => (me.wellUsers || 0) > 0 },
   { ch: 12, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
 ];
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
@@ -267,6 +271,15 @@ function bridgeSpot() {   // 다리 놓을 자리: 집에서 가까운, 강폭�
   }
   return best;
 }
+function wellSpot() {   // 우물 자리: 집에서 가까운, 강에서 well.river_gap 넘게 떨어진 빈 땅 (다른 우물과 떨어진 곳)
+  const h = homeStruct(), x0 = h ? h[2] : S.pos.x, y0 = h ? h[3] : S.pos.y, B_ = S.balance || {}, rg = (B_["well.river_gap"] ?? 30) + 2, gap = (B_["well.gap"] ?? 40) + 1;
+  const ok = (x, y) => { const c = cellAt(x, y); return c !== TERRAIN.w && c !== TERRAIN.c && !inWreck(x, y) && Math.abs(x - riverX(y)) - riverW(y) / 2 > rg && !S.structs.some((st) => (st[1] === "우물" && dist(st[2], st[3], x, y) < gap) || dist(st[2], st[3], x, y) < 4.5); };
+  for (let r = 6; r <= 200; r += 3) for (let a = 0; a < 24; a++) {
+    const x = x0 + Math.cos(a / 24 * TAU) * r, y = y0 + Math.sin(a / 24 * TAU) * r;
+    if (ok(x, y)) return { x, y, kind: "spot", strict: true };
+  }
+  return null;
+}
 function millSpot() {   // 물레방아 자리: 집에서 가까운 강가, 다른 물레방아와 떨어진 곳 (강물 가장자리 1m 안쪽 둑)
   const h = homeStruct(), y0 = h ? h[3] : S.pos.y, gap = ((S.balance || {})["mill.gap"] ?? 40) + 1;
   for (const dy of [0, 8, -8, 16, -16, 24, -24, 32, -32, 45, -45, 60, -60, 80, -80]) {
@@ -319,13 +332,15 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
   if (!me.inv["토기"]) return null;
   let jar = null, bd = 120; for (const st of myStructs()) { if (st[1] !== "물독" || ((st[5] || {})["물"] || 0) < 40) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; jar = st; } }
-  return jar ? { x: jar[2], y: jar[3], kind: "struct", want: "물 긷" } : riverSpot(S.pos.y);
+  const rs = riverSpot(S.pos.y); bd = Math.min(bd, dist(rs.x, rs.y, S.pos.x, S.pos.y));
+  for (const st of S.structs) { if (st[1] !== "우물") continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; jar = st; } }   // 우물(누구 것이든)이 더 가까우면 우물에서
+  return jar ? { x: jar[2], y: jar[3], kind: "struct", want: jar[1] === "우물" ? "우물물" : "물 긷" } : rs;
 }
 function farmCare(fl, me) {
   const fd = fl[5] || {}, at = { x: fl[2], y: fl[3], kind: "struct" };
@@ -775,6 +790,23 @@ function guideUpdate(m) {
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
     }
   }
+  if (S.pos && (cur.ch || 1) === 27) {   // 우물을 파다
+    const wl = myStructs().find((st) => st[1] === "우물"), store = myStructs().find((st) => st[1] === "창고");
+    const fetch = (it, n, why) => { if (store && (store[5] || {})[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(store[5][it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; return true; } return false; };
+    if (cur.id === "welldig" && canCraft("우물")) { const sp = wellSpot(); if (sp && placeBlocked("우물")) { GUIDE.target = sp; farmHow = `강에서 먼 집 곁으로 가서 파자 (${Math.round(dist(sp.x, sp.y, S.pos.x, S.pos.y))}m)`; } }
+    else if (cur.id === "welldraw" && wl) {
+      if (me.inv["토기"]) { GUIDE.target = { x: wl[2], y: wl[3], kind: "struct", want: "우물물 긷", strict: true }; farmHow = "빈 토기를 들고 우물에서 물을 긷자"; }
+      else if (!fetch("토기", 1, "물 길을 빈 토기를 창고에서 꺼내자")) {
+        if (me.inv["물 토기"]) { const jr = myStructs().find((st) => st[1] === "물독" && ((st[5] || {})["물"] || 0) < 180), fl = myStructs().find((st) => st[1] === "밭" && fieldWater(st[5] || {}) < 85);
+          if (jr) { GUIDE.target = { x: jr[2], y: jr[3], kind: "struct", want: "물독에 물 붓" }; farmHow = "물 토기를 물독에 붓고 빈 토기로 우물에 가자"; }
+          else if (fl) { GUIDE.target = { x: fl[2], y: fl[3], kind: "struct", want: "밭에 물 주" }; farmHow = "물 토기를 밭에 붓고 빈 토기로 우물에 가자"; }
+          else { craftName = "토기"; farmHow = "빈 토기를 하나 더 빚자"; } }
+        else { craftName = "토기"; farmHow = "물 길을 토기부터 빚자"; }
+      }
+    }
+    else if (cur.id === "welldrink" && wl) { GUIDE.target = { x: wl[2], y: wl[3], kind: "struct", want: "우물물 마시기", strict: true }; farmHow = "두레박으로 우물물을 떠 마시자"; }
+    else if (cur.id === "wellshare" && wl) farmHow = "이웃이 낮에 우물을 찾아온다. 그동안 다른 일을 하자";
+  }
   if (S.pos && (cur.ch || 1) === 26) {   // 소금을 찾아서
     const salt = me.inv["소금"] || 0;
     if (cur.id === "saltgo") { const r = nearestRes("salt", 1, 1200); if (r) { GUIDE.target = r; farmHow = `하얀 소금밭 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 소금 흙 ${me.inv["소금 흙"] || 0}/6`; } else farmHow = "소금밭이 보이지 않는다. 멀리 너른 땅을 찾아보자"; }
@@ -1169,7 +1201,7 @@ function guideUpdate(m) {
   }
   if (miss.length && !GUIDE.target) { const k = ITEM_RES[miss[0][0]]; if (k) GUIDE.target = nearestRes(k); }
   const bagLack = (name) => Object.entries(recipeNeed(name)).filter(([it, n]) => (me.inv[it] || 0) < n);   // 가방에 모자란 것 (창고에서 먼 곳에 지을 때)
-  const farBuild = craftName && (craftName === "물독" || ["beacon", "carving", "net", "paddy", "mill", "bridge"].includes(recipes[craftName] && recipes[craftName].place));   // 집에서 먼 곳에 짓는 것
+  const farBuild = craftName && (craftName === "물독" || ["beacon", "carving", "net", "paddy", "mill", "bridge", "well"].includes(recipes[craftName] && recipes[craftName].place));   // 집에서 먼 곳에 짓는 것
   let fetchingFar = false;
   if (farBuild && !miss.length && bagLack(craftName).length && !bagFull(me)) {   // 물독은 밭 곁, 봉화대는 바위 언덕 등: 창고 재료가 셈에 안 드는 먼 곳이면 가방에 챙겨 간다
     for (const [it, n] of bagLack(craftName)) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[it]); if (st) { GUIDE.fetch = [it, Math.min(n - (me.inv[it] || 0), st[5][it])]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; fetchingFar = true; break; } }
@@ -1214,6 +1246,7 @@ function guideUpdate(m) {
   else if (blockedHere && recipes[craftName].place === "bridge") GUIDE.target = bridgeSpot();
   else if (blockedHere && recipes[craftName].place === "beacon") GUIDE.target = beaconSpot();
   else if (blockedHere && recipes[craftName].place === "carving") GUIDE.target = carveSpot();
+  else if (blockedHere && recipes[craftName].place === "well") GUIDE.target = wellSpot();
   else if (blockedHere && flagAway) GUIDE.target = flagAway;
   else if (blockedHere && recipes[craftName].place === "paddy") GUIDE.target = paddySpot();   // 그물은 빈 땅이 아니라 강가로
   else if (blockedHere) GUIDE.target = freeSpotNear(recipes[craftName] && recipes[craftName].place === "fire");   // 지을 자리가 막혔으면 빈 땅으로 데려간다

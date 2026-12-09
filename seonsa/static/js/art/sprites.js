@@ -645,6 +645,24 @@ function drawMill(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `물레방아 · 가루 ${fi["가루"]}되!` : busy ? `물레방아 · 쿵덕 (${fi["곡식"]}되)` : frozen ? "물레방아 · 얼었다" : "물레방아", x, y - u * 3.3, u, "#f3ead8");
 }
 // 베틀: 기둥 둘과 가로대, 팽팽한 날실. 짜는 동안 북이 오가고 아래에서부터 삼베가 차오른다 (inv: 짜는 = 남은 초, 삼베 = 꺼낼 필)
+function drawWell(st, x, y, u, lw, g, now) {   // 우물: 돌을 둥글게 쌓은 우물 둔덕, 나무 기둥 둘과 가로대에 두레박 줄. 물이 찰랑
+  const s = cachedSprite("well", 3.4, 4.0, 1.7, 3.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.5, uu * 0.4);
+    inked(c, "#8f8a80", l, (p) => { p.moveTo(-uu * 1.2, -uu * 0.9); p.lineTo(-uu * 1.2, 0); p.quadraticCurveTo(0, uu * 0.45, uu * 1.2, 0); p.lineTo(uu * 1.2, -uu * 0.9); p.closePath(); });
+    c.strokeStyle = "rgba(60,55,50,0.45)"; c.lineWidth = Math.max(1, uu * 0.04);
+    for (let r = 0; r < 2; r++) { const yy = -uu * (0.3 + r * 0.35); c.beginPath(); c.moveTo(-uu * 1.2, yy); c.quadraticCurveTo(0, yy + uu * 0.4, uu * 1.2, yy); c.stroke(); for (let k = -2; k <= 2; k++) { const xx = (k + (r % 2) * 0.5) * uu * 0.45; c.beginPath(); c.moveTo(xx, yy + uu * 0.2); c.lineTo(xx, yy + uu * 0.52); c.stroke(); } }
+    inked(c, "#a29c90", l, (p) => p.ellipse(0, -uu * 0.9, uu * 1.2, uu * 0.38, 0, 0, TAU));   // 아가리 테
+    c.fillStyle = "#2c3a44"; c.beginPath(); c.ellipse(0, -uu * 0.9, uu * 0.92, uu * 0.26, 0, 0, TAU); c.fill();   // 깊은 물
+    for (const px of [-1.0, 1.0]) inked(c, "#7a5228", l, (p) => rrect(p, (px - 0.09) * uu, -uu * 3.1, uu * 0.18, uu * 2.3, uu * 0.05));   // 기둥
+    inked(c, "#8a6237", l, (p) => rrect(p, -uu * 1.25, -uu * 3.25, uu * 2.5, uu * 0.22, uu * 0.06));   // 가로대
+    c.strokeStyle = "#c8a86a"; c.lineWidth = Math.max(1, uu * 0.06); c.beginPath(); c.moveTo(uu * 0.1, -uu * 3.05); c.lineTo(uu * 0.1, -uu * 1.75); c.stroke();   // 두레박 줄
+    inked(c, "#8a5532", l * 0.8, (p) => rrect(p, -uu * 0.12, -uu * 1.8, uu * 0.44, uu * 0.36, uu * 0.08));   // 두레박
+  });
+  blit(s, x, y);
+  g.fillStyle = "rgba(220,240,255,0.55)"; g.beginPath(); g.ellipse(x - u * 0.3 + Math.sin(now / 700) * u * 0.15, y - u * 0.92, u * 0.28, u * 0.05, 0, 0, TAU); g.fill();   // 물빛
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("우물", x, y - u * 3.6, u, "#f3ead8");
+}
 function drawCarving(st, x, y, u, lw, g, now) {   // 새김 바위: 비스듬히 누운 너른 바위, 새긴 발명마다 쪼아 낸 작은 그림
   const carved = Object.keys(st[5] || {}).filter((k) => recipes[k] && recipes[k].invent);
   const s = cachedSprite("carving", 4.0, 2.8, 2.0, 2.5, (c, uu) => {
@@ -985,6 +1003,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {
     drawLoom(st, x, y, u, lw, g, now);
+  } else if (kind === "우물") {
+    drawWell(st, x, y, u, lw, g, now);
   } else if (kind === "새김 바위") {
     drawCarving(st, x, y, u, lw, g, now);
   } else if (kind === "봉화대") {

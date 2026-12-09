@@ -194,7 +194,10 @@ class FarmingSystem:
         if not p.has("토기"):
             return p.say("물을 담을 빈 토기가 없다.")
         jar = self._struct_near(p, msg.get("id"), 3.5) if msg.get("id") is not None else None
-        if jar and jar.kind == "물독":
+        if jar and jar.kind == "우물":   # 우물: 마르지 않고, 겨울에도 얼지 않는다
+            p.well_draws = getattr(p, "well_draws", 0) + 1
+            self.well_used(jar, p)
+        elif jar and jar.kind == "물독":
             if jar.inv.get("물", 0) < B["farm.pot_water"]:
                 return p.say("물독이 거의 비었다. 비를 기다리거나 강물을 길어 채우자.")
             jar.inv["물"] = round(jar.inv["물"] - B["farm.pot_water"], 1)

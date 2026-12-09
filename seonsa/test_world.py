@@ -1567,6 +1567,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.salt_gifts, 1)
         self.assertGreaterEqual(nb.helped.get(p.id, 0), 3)
 
+    def test_well_far_from_river_gives_endless_water_and_neighbors_drink(self):
+        w = fresh_world()
+        p = arrive(w)
+        y = p.y
+        p.x = W.river_x(y) + W.river_w(y) / 2 + 5
+        self.assertIsNotNone(w.well_check_place(p))           # 강가엔 못 판다
+        p.x = W.river_x(y) + W.river_w(y) / 2 + W.B["well.river_gap"] + 5
+        self.assertIsNone(w.well_check_place(p))
+        wl = W.Struct(w.nid(), "우물", p.x + 1, p.y, p.id)
+        w.structs[wl.id] = wl
+        p.x += 20
+        self.assertIsNotNone(w.well_check_place(p))           # 곁에 또 못 판다
+        p.x -= 20
+        p.inv["토기"] = 1
+        for _ in range(5):                                     # 몇 번이고 긷는다 (마르지 않는다)
+            w.command(p, {"t": "draw", "id": wl.id})
+            self.assertEqual(p.inv.get("물 토기"), 1)
+            p.inv.pop("물 토기")
+            p.inv["토기"] = 1
+        self.assertEqual(p.well_draws, 5)
+        self.assertEqual(getattr(p, "well_users", 0), 0)       # 내 우물은 세지 않는다
+        nb = spawn_bots(w)[0]
+        o = nb.p
+        o.waiting_train, o.alive, o.connected = False, True, True
+        o.x, o.y = wl.x + 1, wl.y
+        o.stamina = 40.0
+        w.command(o, {"t": "well_drink", "id": wl.id})
+        self.assertGreater(o.stamina, 40.0)
+        self.assertGreater(o.joy, 0)
+        self.assertEqual(p.well_users, 1)
+        w.command(o, {"t": "well_drink", "id": wl.id})
+        self.assertEqual(p.well_users, 1)                      # 바로 또 마시진 못한다
+        # 주민은 낮에 가까운 우물을 찾아와 마신다
+        o.x, o.y = wl.x + 30, wl.y
+        nb.well_next = 0
+        W.B["well.bot_chance"], old = 1000.0, W.B["well.bot_chance"]
+        try:
+            self.assertTrue(nb.well_maybe())
+            self.assertEqual(nb.drinking, wl.id)
+        finally:
+            W.B["well.bot_chance"] = old
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

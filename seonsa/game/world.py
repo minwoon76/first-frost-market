@@ -45,6 +45,7 @@ from .systems.mushroom import MushroomSystem
 from .systems.rack import RackSystem
 from .systems.cairn import CairnSystem
 from .systems.dye import DyeSystem
+from .systems.archery import ArcherySystem
 from .systems.music import MusicSystem
 from .systems.rabbitry import RabbitrySystem
 from .systems.boar import BoarSystem
@@ -52,7 +53,7 @@ from .systems.dolmen import DolmenSystem
 
 
 class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, ArcherySystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
     SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_loom", "init_sickness", "init_mill", "init_bridge", "init_ferment", "init_beacon", "init_ondol", "init_music", "init_mushroom", "init_rack", "init_cairn", "init_rabbitry", "init_dolmen")

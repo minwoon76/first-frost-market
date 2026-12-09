@@ -715,6 +715,26 @@ function drawSnare(st, x, y, u, lw, g, now) {   // 올가미: 작은 말뚝에 �
   if (fi["토끼"]) { const hop = Math.abs(Math.sin(now / 160)) * u * 0.12; inked(g, "#f3efe6", lw, (c) => c.ellipse(x + u * 0.2, y - u * 0.3 - hop, u * 0.3, u * 0.22, 0, 0, TAU)); inked(g, "#f3efe6", lw * 0.8, (c) => { c.ellipse(x + u * 0.38, y - u * 0.62 - hop, u * 0.06, u * 0.2, 0.3, 0, TAU); c.ellipse(x + u * 0.26, y - u * 0.64 - hop, u * 0.06, u * 0.2, -0.1, 0, TAU); }); g.fillStyle = THEME.ink; g.beginPath(); g.arc(x + u * 0.34, y - u * 0.36 - hop, u * 0.03, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["토끼"] ? "올가미 · 토끼가 걸렸다!" : fi["미끼"] ? "올가미 · 미끼" : "올가미", x, y - u * 1.3, u, "#f3ead8");
 }
+function drawTarget(st, x, y, u, lw, g, now) {   // 과녁: 나무 다리 셋 위에 둥근 짚단, 가운데 진흙 점. 꽂힌 화살이 보인다
+  const n = Math.min(8, (st[5] || {})["화살"] || 0);
+  const s = cachedSprite("target", 2.4, 3.0, 1.2, 2.8, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.9, uu * 0.25);
+    for (const [bx, tx] of [[-0.6, -0.2], [0.6, 0.2], [0.05, 0.0]]) { c.strokeStyle = "#7a5228"; c.lineWidth = uu * 0.1; c.lineCap = "round"; c.beginPath(); c.moveTo(bx * uu, 0); c.lineTo(tx * uu, -uu * 1.2); c.stroke(); }
+    inked(c, "#d9c07a", l, (p) => p.ellipse(0, -uu * 1.7, uu * 0.85, uu * 0.85, 0, 0, TAU));
+    c.strokeStyle = "rgba(140,100,40,0.55)"; c.lineWidth = uu * 0.05;
+    for (const r of [0.62, 0.4]) { c.beginPath(); c.ellipse(0, -uu * 1.7, uu * r, uu * r, 0, 0, TAU); c.stroke(); }
+    c.fillStyle = "#8a4a2a"; c.beginPath(); c.arc(0, -uu * 1.7, uu * 0.17, 0, TAU); c.fill();
+    c.strokeStyle = "rgba(120,90,40,0.4)"; c.lineWidth = uu * 0.03; for (let i = 0; i < 10; i++) { const a = i * 0.63; c.beginPath(); c.moveTo(Math.cos(a) * uu * 0.7, -uu * 1.7 + Math.sin(a) * uu * 0.7); c.lineTo(Math.cos(a) * uu * 0.82, -uu * 1.7 + Math.sin(a) * uu * 0.82); c.stroke(); }
+  });
+  blit(s, x, y);
+  for (let i = 0; i < n; i++) {   // 꽂힌 화살: 깃이 바깥으로 튀어나온다
+    const a = i * 2.39, r = u * (0.12 + (i % 3) * 0.18), ax = x + Math.cos(a) * r, ay = y - u * 1.7 + Math.sin(a) * r;
+    g.strokeStyle = "#6b4a2a"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + u * 0.25, ay + u * 0.18); g.stroke();
+    g.fillStyle = "#e9e4d8"; g.beginPath(); g.moveTo(ax + u * 0.22, ay + u * 0.15); g.lineTo(ax + u * 0.36, ay + u * 0.12); g.lineTo(ax + u * 0.3, ay + u * 0.26); g.closePath(); g.fill();
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 22) worldLabel(n ? `과녁 · 화살 ${n}` : "과녁", x, y - u * 2.8, u, "#f3ead8");
+}
 function drawCairn(st, x, y, u, lw, g, now) {   // 돌탑: 쌓인 돌 수만큼 둥근 돌이 층층이, 위로 갈수록 좁아진다. 돌마다 색이 조금씩 다르다
   const n = Math.min(80, (st[5] || {})["돌"] || 0), key = "cairn" + Math.min(n, 80);
   const tall = Math.min(4.2, 0.5 + n * 0.07);
@@ -1166,6 +1186,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnare(st, x, y, u, lw, g, now);
   } else if (kind === "토끼 우리") {
     drawHutch(st, x, y, u, lw, g, now);
+  } else if (kind === "과녁") {
+    drawTarget(st, x, y, u, lw, g, now);
   } else if (kind === "돌탑") {
     drawCairn(st, x, y, u, lw, g, now);
   } else if (kind === "덕장") {

@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 40, id: "targetbuild", icon: "과녁", text: "마른풀 짚단으로 과녁 세우기", craft: "과녁", how: "마른풀 8, 나뭇가지 4. 활이 있어야 쓸모가 있다", done: () => myStructs().some((st) => st[1] === "과녁") },
+  { ch: 40, id: "targethit", icon: "활", text: "과녁을 다섯 번 맞히기", how: "6걸음 넘게 물러나 쏜다. 맞힐수록 활 솜씨가 늘어 사냥할 때도 잘 맞는다", done: (me) => (me.archeryHits || 0) >= 5 },
+  { ch: 40, id: "targetmatch", icon: "과녁", text: "이웃과 활쏘기 겨뤄 이기기", how: "활 소리를 듣고 이웃이 구경 온다. 곁에 있으면 한 발씩 겨룬다", done: (me) => (me.archeryWins || 0) > 0 },
   { ch: 39, id: "indigo", icon: "쪽 잎", text: "들판에서 쪽 잎 4장 뜯기", item: "쪽 잎", n: 4, res: "indigo", how: "덤불 곁 길쭉한 잎에 붉은 꽃이삭이 달린 풀이 쪽이다", done: (me) => (me.inv["쪽 잎"] || 0) >= 4 || !!me.inv["쪽물"] || (me.dyes || 0) > 0 },
   { ch: 39, id: "indigodye", icon: "쪽물", text: "물 토기에 쪽물 우려내기", craft: "쪽물", item: "쪽물", n: 1, how: "쪽 잎 4와 물 토기 1. 불 곁에서 끓인다 (토기는 돌려받는다)", done: (me) => !!me.inv["쪽물"] || (me.dyes || 0) > 0 },
   { ch: 39, id: "dyeit", icon: "쪽물", text: "윗옷을 쪽빛으로 물들이기", how: "쪽물에 담갔다 말리면 옷이 곱게 물든다", done: (me) => (me.dyes || 0) > 0 },
@@ -389,7 +392,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -845,6 +848,23 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 40) {   // 과녁을 쏘다
+    const tg = myStructs().find((x) => x[1] === "과녁");
+    if ((cur.id === "targethit" || cur.id === "targetmatch") && tg) {
+      const stuck = (tg[5] || {})["화살"] || 0, lying = groundItem("화살");
+      if (!me.inv["활"]) { craftName = "활"; farmHow = "활이 없다. 활부터 만들자"; }
+      else if (!me.inv["화살"]) {
+        if (stuck) { GUIDE.target = { x: tg[2], y: tg[3], kind: "struct", want: "화살 뽑기", strict: true }; farmHow = "과녁에 꽂힌 화살을 뽑아 오자"; }
+        else if (lying && dist(lying.x, lying.y, tg[2], tg[3]) < 12) { GUIDE.target = lying; farmHow = "빗나간 화살을 주워 오자"; }
+        else { craftName = "화살"; farmHow = "화살을 깎자"; }
+      } else {
+        const d = dist(tg[2], tg[3], S.pos.x, S.pos.y), want = 9;
+        const ok = d >= ((S.balance || {})["archery.min_dist"] ?? 6) + 0.5 && d <= 14;
+        GUIDE.target = ok ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "과녁 쏘기" } : { x: tg[2] + (d > 0.5 ? (S.pos.x - tg[2]) / d : 1) * want, y: tg[3] + (d > 0.5 ? (S.pos.y - tg[3]) / d : 0) * want, kind: "spot", strict: true };
+        farmHow = cur.id === "targethit" ? `과녁을 맞히자 (${me.archeryHits || 0}/5, 화살 ${me.inv["화살"]})` : "이웃이 곁에 오면 한 발씩 겨룬다. 과녁을 쏘자";
+      }
     }
   }
   if (S.pos && (cur.ch || 1) === 39) {   // 쪽빛 물들이기

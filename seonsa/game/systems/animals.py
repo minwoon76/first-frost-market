@@ -176,7 +176,7 @@ class AnimalSystem:
             return p.say("쏠 만한 게 보이지 않는다. 화살 하나를 잃었다.")
         p.facing = math.atan2(best.y - p.y, best.x - p.x)
         self.broadcast("", "fx", p.x, p.y, 60, fx="arrow", x=p.x, y=p.y, x3=best.x, y3=best.y)
-        chance = B["hunt.bow_accuracy"] - bd / B["hunt.bow_falloff"]
+        chance = B["hunt.bow_accuracy"] + self.archery_bonus(p) - bd / B["hunt.bow_falloff"]   # 과녁에서 익힌 활 솜씨만큼 더 맞는다
         if self.rng.random() > chance:
             ang = math.atan2(best.y - p.y, best.x - p.x)
             if isinstance(best, Animal):

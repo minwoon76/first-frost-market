@@ -686,6 +686,15 @@ function contextActions() {
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
   }
+  // 과녁: 곁에선 화살 뽑기, 6~20m 떨어져선 쏘기
+  for (const st of S.structs) {
+    if (st[1] !== "과녁") continue;
+    const d = dist(st[2], st[3], S.pos.x, S.pos.y), at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, n = (st[5] || {})["화살"] || 0;
+    if (d <= 3.4 && n) A(`과녁에서 화살 뽑기 (${n})`, () => send({ t: "target_pull", id: st[0] }), "E", at, "loot");
+    else if (d >= (B_["archery.min_dist"] ?? 6) && d <= (B_["hunt.bow_range"] ?? 20) && inv["활"] && inv["화살"]) A(`과녁 쏘기 (${Math.round(d)}m, 화살 ${inv["화살"]})`, () => send({ t: "target_shoot", id: st[0] }), "E", null, "gather");
+    else continue;
+    break;
+  }
   // 물감: 내 윗옷 물들이기 (이웃에게 줄 것은 남긴다)
   { const dy = ["쪽물", "열매물"].find((k) => inv[k]); if (dy && GUIDE.cur !== "dyegift") A(`${dy}로 윗옷 물들이기`, () => send({ t: "use", item: dy }), null, null, "none"); }
   // 돌탑: 돌 얹고 소원 빌기

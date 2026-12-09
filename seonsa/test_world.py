@@ -1924,6 +1924,26 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(b.dye, W.ITEMS["열매물"]["dye"])
         self.assertEqual(p.dye_gifts, 1)
 
+    def test_target_practice_builds_bow_skill(self):
+        w = fresh_world()
+        p = arrive(w)
+        tg = W.Struct(w.nid(), "과녁", p.x + 10, p.y, p.id)
+        w.structs[tg.id] = tg
+        p.inv.update({"활": 1, "화살": 20})
+        W.B["archery.base"] = 1.0
+        try:
+            for _ in range(3):
+                p.action = None
+                w.command(p, {"t": "target_shoot", "id": tg.id})
+        finally:
+            W.B["archery.base"] = 0.55
+        self.assertEqual(p.archery_hits, 3)
+        self.assertEqual(tg.inv.get("화살"), 3)
+        self.assertAlmostEqual(w.archery_bonus(p), 3 * W.B["archery.per_hit"])
+        p.x = tg.x - 1
+        w.command(p, {"t": "target_pull", "id": tg.id})
+        self.assertEqual(p.inv["화살"], 20)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

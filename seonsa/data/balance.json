@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "archery", "name": "과녁 쏘기", "items": [
+      {"key": "archery.min_dist", "label": "과녁에서 물러서야 하는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "archery.base", "label": "과녁 기본 명중률", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "멀수록 조금 덜 맞는다."},
+      {"key": "archery.per_hit", "label": "과녁을 맞힐 때마다 느는 활 솜씨", "unit": "", "default": 0.02, "min": 0, "max": 0.5, "step": 0.01, "live": true, "desc": "사냥 명중률에 더해진다."},
+      {"key": "archery.max_bonus", "label": "활 솜씨 최대", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "archery.bot_chance", "label": "겨룰 때 이웃이 맞힐 확률", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "dye", "name": "물들이기", "items": [
       {"key": "dye.joy", "label": "옷을 물들이면 기분 좋은 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""}
     ]},

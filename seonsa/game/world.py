@@ -47,6 +47,7 @@ from .systems.cairn import CairnSystem
 from .systems.dye import DyeSystem
 from .systems.archery import ArcherySystem
 from .systems.kite import KiteSystem
+from .systems.grainjar import GrainJarSystem
 from .systems.music import MusicSystem
 from .systems.rabbitry import RabbitrySystem
 from .systems.boar import BoarSystem
@@ -54,10 +55,10 @@ from .systems.dolmen import DolmenSystem
 
 
 class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, ArcherySystem, KiteSystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, ArcherySystem, KiteSystem, GrainJarSystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
-    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_loom", "init_sickness", "init_mill", "init_bridge", "init_ferment", "init_beacon", "init_ondol", "init_music", "init_mushroom", "init_rack", "init_cairn", "init_kite", "init_rabbitry", "init_dolmen")
+    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_loom", "init_sickness", "init_mill", "init_bridge", "init_ferment", "init_beacon", "init_ondol", "init_music", "init_mushroom", "init_rack", "init_cairn", "init_kite", "init_grainjar", "init_rabbitry", "init_dolmen")
     # 매 틱 순서
     SYSTEM_STEPS = (
         "_step_clock",          # 해 지고 뜨는 순간 (호랑이 깨우기 / 돌려보내기)
@@ -81,6 +82,7 @@ class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingS
         "_step_ferment",        # 장독의 된장 익기
         "_step_beacon",         # 봉화
         "_step_ondol",          # 구들 식기, 구들방 잠
+        "_step_grainjar",       # 창고 쥐
         "_step_kite",           # 연 높이, 올려다보는 이웃
         "_step_cairn",          # 높은 돌탑 곁은 기분이 좋다
         "_step_rack",           # 덕장 말리기

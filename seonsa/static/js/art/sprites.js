@@ -715,6 +715,22 @@ function drawSnare(st, x, y, u, lw, g, now) {   // 올가미: 작은 말뚝에 �
   if (fi["토끼"]) { const hop = Math.abs(Math.sin(now / 160)) * u * 0.12; inked(g, "#f3efe6", lw, (c) => c.ellipse(x + u * 0.2, y - u * 0.3 - hop, u * 0.3, u * 0.22, 0, 0, TAU)); inked(g, "#f3efe6", lw * 0.8, (c) => { c.ellipse(x + u * 0.38, y - u * 0.62 - hop, u * 0.06, u * 0.2, 0.3, 0, TAU); c.ellipse(x + u * 0.26, y - u * 0.64 - hop, u * 0.06, u * 0.2, -0.1, 0, TAU); }); g.fillStyle = THEME.ink; g.beginPath(); g.arc(x + u * 0.34, y - u * 0.36 - hop, u * 0.03, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["토끼"] ? "올가미 · 토끼가 걸렸다!" : fi["미끼"] ? "올가미 · 미끼" : "올가미", x, y - u * 1.3, u, "#f3ead8");
 }
+function drawGrainJar(st, x, y, u, lw, g, now) {   // 곡식 독: 땅에 반쯤 묻힌 빗살무늬 독 둘, 넓적한 뚜껑돌. 빗금이 비스듬히
+  const s = cachedSprite("grainjar", 2.8, 2.0, 1.4, 1.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.3, uu * 0.35);
+    inked(c, "#8a6a48", l * 0.6, (p) => p.ellipse(0, -uu * 0.05, uu * 1.25, uu * 0.35, 0, 0, TAU));   // 메운 흙
+    for (const [jx, jw] of [[-0.5, 0.5], [0.55, 0.42]]) {
+      inked(c, "#b07a52", l, (p) => { p.moveTo((jx - jw) * uu, -uu * 0.1); p.quadraticCurveTo((jx - jw * 1.1) * uu, -uu * 0.9, (jx - jw * 0.45) * uu, -uu * 1.05); p.lineTo((jx + jw * 0.45) * uu, -uu * 1.05); p.quadraticCurveTo((jx + jw * 1.1) * uu, -uu * 0.9, (jx + jw) * uu, -uu * 0.1); p.closePath(); });
+      c.strokeStyle = "rgba(80,45,25,0.55)"; c.lineWidth = Math.max(1, uu * 0.035);
+      for (let r = 0; r < 3; r++) for (let k = -3; k <= 3; k++) { const yy = -uu * (0.3 + r * 0.22), xx = (jx + k * jw * 0.25) * uu; c.beginPath(); c.moveTo(xx - uu * 0.06, yy); c.lineTo(xx + uu * 0.06, yy - uu * 0.12); c.stroke(); }
+      inked(c, "#9c978c", l * 0.7, (p) => p.ellipse(jx * uu, -uu * 1.08, jw * 0.65 * uu, uu * 0.14, 0.05, 0, TAU));   // 뚜껑돌
+    }
+  });
+  blit(s, x, y);
+  const fi = st[5] || {}, n = Object.entries(fi).reduce((a, [k, v]) => a + (["조", "콩", "쌀", "도토리", "도토리 가루", "가루", "볍씨", "씨앗"].includes(k) ? v : 0), 0);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`곡식 독 · ${n}줌`, x, y - u * 1.8, u, "#f3ead8");
+}
 function drawTarget(st, x, y, u, lw, g, now) {   // 과녁: 나무 다리 셋 위에 둥근 짚단, 가운데 진흙 점. 꽂힌 화살이 보인다
   const n = Math.min(8, (st[5] || {})["화살"] || 0);
   const s = cachedSprite("target", 2.4, 3.0, 1.2, 2.8, (c, uu) => {
@@ -1186,6 +1202,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnare(st, x, y, u, lw, g, now);
   } else if (kind === "토끼 우리") {
     drawHutch(st, x, y, u, lw, g, now);
+  } else if (kind === "곡식 독") {
+    drawGrainJar(st, x, y, u, lw, g, now);
   } else if (kind === "과녁") {
     drawTarget(st, x, y, u, lw, g, now);
   } else if (kind === "돌탑") {

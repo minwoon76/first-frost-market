@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "grainjar", "name": "쥐와 곡식 독", "items": [
+      {"key": "mice.from_day", "label": "쥐가 꼬이기 시작하는 날", "unit": "일째", "default": 60.0, "min": 1, "max": 1000, "step": 1, "live": true, "desc": "그 전엔 창고 곡식이 많아도 괜찮다."},
+      {"key": "mice.min", "label": "창고 곡식이 이만큼 넘으면 쥐가 꼬인다", "unit": "줌", "default": 20.0, "min": 1, "max": 500, "step": 1, "live": true, "desc": ""},
+      {"key": "mice.every", "label": "쥐가 갉아 먹는 간격", "unit": "초", "default": 60.0, "min": 5, "max": 3600, "step": 5, "live": true, "desc": ""},
+      {"key": "mice.chance", "label": "그때마다 갉아 먹을 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "grainjar.cap", "label": "곡식 독 하나에 넣는 곡식", "unit": "줌", "default": 60.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "kite", "name": "연날리기", "items": [
       {"key": "kite.time", "label": "연을 한 번 띄워 두는 시간", "unit": "초", "default": 120.0, "min": 10, "max": 1800, "step": 10, "live": true, "desc": ""},
       {"key": "kite.rise", "label": "맑은 날 연이 오르는 빠르기", "unit": "m/초", "default": 0.6, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},

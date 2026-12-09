@@ -686,6 +686,16 @@ function contextActions() {
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
   }
+  // 곡식 독: 곡식 넣기 (쥐가 못 든다)
+  for (const st of S.structs) {
+    if (st[1] !== "곡식 독" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, GR = ["조", "콩", "쌀", "도토리", "도토리 가루", "가루", "볍씨", "씨앗"], fi = st[5] || {};
+    const mine = GR.reduce((a, k) => a + (inv[k] || 0), 0), inJar = GR.reduce((a, k) => a + (fi[k] || 0), 0);
+    if (mine && inJar < ((S.balance || {})["grainjar.cap"] ?? 60)) A(`곡식 독에 곡식 붓기 (${mine}줌)`, () => send({ t: "grainjar_put", id: st[0] }), "E", at, "store");
+    if (me.hunger < 30) { const k = GR.find((x) => fi[x] && foods.includes(x)); if (k) A(`곡식 독에서 ${k} 꺼내기`, () => send({ t: "grainjar_take", id: st[0], item: k, n: 2 }), null, at, "store"); }
+    A(`곡식 독 · ${inJar}줌`, null, null, at, "none");
+    break;
+  }
   // 연: 띄우기 / 내리기
   if (inv["연"]) { if (me.kiteH > 0) A(`연 내리기 (높이 ${Math.round(me.kiteH)}m)`, () => send({ t: "kite_fly" }), null, null, "none"); else if (S.wx && !/rain|storm/.test(S.wx.w || "")) A("연 띄우기", () => send({ t: "kite_fly" }), null, null, "none"); }
   // 과녁: 곁에선 화살 뽑기, 6~20m 떨어져선 쏘기

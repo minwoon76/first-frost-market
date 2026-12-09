@@ -1930,7 +1930,7 @@ class FirstVillage(unittest.TestCase):
         tg = W.Struct(w.nid(), "과녁", p.x + 10, p.y, p.id)
         w.structs[tg.id] = tg
         p.inv.update({"활": 1, "화살": 20})
-        W.B["archery.base"] = 1.0
+        W.B["archery.base"] = 2.0
         try:
             for _ in range(3):
                 p.action = None
@@ -1961,6 +1961,29 @@ class FirstVillage(unittest.TestCase):
         w.weather = "storm"
         w._step_kite(1.0)
         self.assertFalse(p.has("연"))
+
+    def test_mice_nibble_store_grain_but_not_grain_jar(self):
+        w = fresh_world()
+        p = arrive(w)
+        st = W.Struct(w.nid(), "창고", p.x + 3, p.y, p.id)
+        st.inv = {"조": 30}
+        w.structs[st.id] = st
+        jar = W.Struct(w.nid(), "곡식 독", p.x + 1.5, p.y, p.id)
+        w.structs[jar.id] = jar
+        W.B["mice.chance"] = 1.0
+        w.t = W.CYCLE * W.B["mice.from_day"]
+        try:
+            w._step_grainjar(W.B["mice.every"] + 1)
+        finally:
+            W.B["mice.chance"] = 0.25
+        self.assertEqual(st.inv["조"], 29)
+        self.assertEqual(p.mice_losses, 1)
+        p.inv.update({"조": 6, "콩": 4})
+        w.command(p, {"t": "grainjar_put", "id": jar.id})
+        self.assertEqual(w.grain_in(jar.inv), 10)
+        self.assertEqual(p.jar_grain_puts, 10)
+        w.command(p, {"t": "grainjar_take", "id": jar.id, "item": "콩", "n": 2})
+        self.assertEqual(p.inv.get("콩"), 2)
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

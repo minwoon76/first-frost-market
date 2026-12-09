@@ -17,6 +17,7 @@ HERB_ID0 = 8_300_000     # 숲 그늘의 약초 번호
 TIN_ID0 = 8_400_000      # 강 건너편의 주석돌 번호
 SALT_ID0 = 8_500_000     # 먼 소금밭 번호
 HIVE_ID0 = 8_600_000     # 숲 나무의 벌집 번호
+ACORN_ID0 = 8_700_000    # 참나무 밑 도토리 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, DEN, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -58,6 +59,7 @@ class WorldCore:
         self._gen_tin()
         self._gen_salt()
         self._gen_hive()
+        self._gen_acorn()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -267,6 +269,20 @@ class WorldCore:
                     continue
                 n += 1
                 self._add_res("salt", x, y, rid=SALT_ID0 + n)
+
+    def _gen_acorn(self):
+        """도토리: 참나무(숲 나무 몇 그루) 밑에 떨어진다. 도착 지점 40~120m 나무 네 그루엔 꼭."""
+        rng = random.Random(self.seed + 4141)
+        trees = sorted((r for r in self.res.values() if r.kind == "tree"), key=lambda r: r.id)
+        near = sorted(trees, key=lambda r: dist(r.x, r.y, *CAMP))
+        pick = [t for t in near if 40 < dist(t.x, t.y, *CAMP) < 120][:4] + [t for t in trees if rng.random() < 0.03]
+        n = 0
+        for t in pick:
+            x, y = t.x - 1.2, t.y + 0.8
+            if self.cell(x, y) in (WATER, CLIFF) or in_wreck(x, y):
+                continue
+            n += 1
+            self._add_res("acorn", x, y, rid=ACORN_ID0 + n)
 
     def _gen_hive(self):
         """벌집: 숲 큰 나무에 드문드문 (도착 지점에서 60~160m 나무 몇 그루엔 꼭, 호랑이 굴 곁은 빼고)."""

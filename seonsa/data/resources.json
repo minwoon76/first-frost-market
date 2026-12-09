@@ -92,6 +92,7 @@
       "regrow": 300.0,
       "label": "조개껍데기"
     },
-    "hive": {"item": "꿀", "time": 2.5, "max": 2, "regrow": 1800.0, "label": "벌집"}
+    "hive": {"item": "꿀", "time": 2.5, "max": 2, "regrow": 1800.0, "label": "벌집"},
+    "acorn": {"item": "도토리", "time": 1.2, "max": 4, "regrow": 600.0, "label": "도토리"}
   }
 }

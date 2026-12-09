@@ -44,6 +44,7 @@ def fresh_world():
     w._gen_tin()
     w._gen_salt()
     w._gen_hive()
+    w._gen_acorn()
     w._init_systems()
     return w
 
@@ -1788,6 +1789,24 @@ class FirstVillage(unittest.TestCase):
         loot = [g for g in w.graves.values() if g.inv.get("엄니")]
         self.assertTrue(loot)
         self.assertEqual(loot[0].inv["생고기"], 4)
+
+    def test_acorns_grind_into_muk_and_pot_comes_back(self):
+        w = fresh_world()
+        p = arrive(w)
+        ac = [r for r in w.res.values() if r.kind == "acorn"]
+        self.assertTrue(ac)
+        self.assertTrue(min(W.dist(r.x, r.y, *W.CAMP) for r in ac) < 130)
+        w.season_override = "여름"
+        self.assertGreater(w.regrow_secs("acorn"), W.RESOURCES["acorn"]["regrow"])   # 가을이 아니면 더디다
+        p.inv.update({"도토리 가루": 2, "물 토기": 1})
+        p.knows.update({"도토리묵", "도토리 가루"})
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 300
+        w.fires[f.id] = f
+        w._finish_craft(p, {"r": "도토리묵"})
+        self.assertEqual(p.inv.get("도토리묵"), 2)
+        self.assertEqual(p.inv.get("토기"), 1)                  # 그릇은 돌려받는다
+        self.assertNotIn("물 토기", p.inv)
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

@@ -372,6 +372,9 @@
       {"key": "well.drink_gap", "label": "우물물을 다시 마실 수 있는 간격", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "well.bot_chance", "label": "주민이 우물물을 마시러 오는 빠르기", "unit": "/분", "default": 0.1, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "80m 안의 우물, 낮에만."}
     ]},
+    {"id": "acorn", "name": "도토리", "items": [
+      {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
+    ]},
     {"id": "boar", "name": "멧돼지", "items": [
       {"key": "boar.charge_range", "label": "멧돼지가 사람을 보고 들이받으러 오는 거리", "unit": "m", "default": 3.0, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": "다치게 하면 거리와 상관없이 성이 난다."},
       {"key": "boar.hit", "label": "멧돼지에게 받히면 잃는 체력", "unit": "", "default": 14.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

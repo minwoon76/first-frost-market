@@ -115,6 +115,8 @@ class SocialSystem:
         self.cloth_gift(p, o, item)
         self.jang_gift(p, o, item)
         self.honey_gift(p, o, item)
+        if item == "도토리묵":
+            p.muk_gifts = getattr(p, "muk_gifts", 0) + 1
         if item in ("생고기", "구운 고기") and getattr(p, "boar_kills", 0) > 0 and self.t - getattr(p, "boar_kill_t", -1e9) < B["boar.share_window"]:   # 잡은 멧돼지 고기를 나눈다
             p.boar_shares = getattr(p, "boar_shares", 0) + 1
         if item == "떡":

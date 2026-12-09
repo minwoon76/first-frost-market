@@ -75,6 +75,8 @@ class GatheringSystem:
             return base * B["season.winter_bush_regrow"]
         if kind == "bush" and self.season == "가을":
             return base * B["season.autumn_bush_regrow"]
+        if kind == "acorn" and self.season != "가을":   # 도토리는 가을에만 떨어진다
+            return base * B["acorn.offseason"]
         return base
 
     def _step_regrow(self, dt):

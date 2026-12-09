@@ -159,6 +159,8 @@ class CraftingSystem:
         else:
             p.add(name, rec.get("yield", 1))
             p.out.append({"k": "got", "m": f"+{name}", "item": name})
+            for item, n in (rec.get("returns") or {}).items():   # 그릇은 돌려받는다 (물 토기 → 빈 토기)
+                p.add(item, n)
 
     # ── 발명 ──
     def invent_roll(self, p, name):

@@ -185,6 +185,17 @@ function drawRes(r, x, y, sc, now) {
       for (const [fx, fy] of [[0.05, -0.8], [-0.12, -0.68], [0.2, -0.66]]) { c.fillStyle = "#fbf6e4"; c.beginPath(); c.arc(fx * uu, fy * uu, uu * 0.08, 0, TAU); c.fill(); c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(fx * uu, fy * uu, uu * 0.03, 0, TAU); c.fill(); }
     });
     blit(s, x, y);
+  } else if (r.kind === "acorn") {   // 도토리: 참나무 밑 낙엽 위에 흩어진 갈색 도토리, 모자를 쓴 채로
+    const s = cachedSprite("acorn" + (empty ? "e" : ""), 1.6, 1.0, 0.8, 0.7, (c, uu) => {
+      const l = lineW(uu);
+      for (const [lx, ly, a] of [[-0.45, -0.1, 0.4], [0.35, -0.05, -0.6], [0.0, -0.22, 1.2]]) inked(c, "#c48a3e", l * 0.5, (p) => p.ellipse(lx * uu, ly * uu, uu * 0.2, uu * 0.1, a, 0, TAU));   // 낙엽
+      if (empty) return;
+      for (const [ax, ay] of [[-0.2, -0.15], [0.12, -0.08], [0.32, -0.22], [-0.05, -0.32]]) {
+        inked(c, "#8a5a2a", l * 0.6, (p) => p.ellipse(ax * uu, ay * uu, uu * 0.09, uu * 0.12, 0, 0, TAU));
+        inked(c, "#6b4a2a", l * 0.5, (p) => p.ellipse(ax * uu, (ay - 0.09) * uu, uu * 0.1, uu * 0.05, 0, 0, TAU));
+      }
+    });
+    blit(s, x, y);
   } else if (r.kind === "hive") {   // 벌집: 나뭇가지에 매달린 갈색 물방울꼴 벌집, 겹겹 띠. 꿀이 남았으면 벌이 붕붕 난다
     const s = cachedSprite("hive" + (empty ? "e" : ""), 1.6, 3.0, 0.8, 2.9, (c, uu) => {
       const l = lineW(uu);

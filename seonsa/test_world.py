@@ -1087,6 +1087,7 @@ class FirstVillage(unittest.TestCase):
         w = fresh_world()
         p = arrive(w)
         w.t = 200
+        p.x, p.y = W.WRECK[0] + 40, W.WRECK[1] + 30   # 열차 칸에서 떨어진 숲 쪽
         for f in list(w.fires.values()):
             f.x, f.y = p.x - 40, p.y
         p.inv.update({"나뭇가지": 6, "마른풀": 4, "돌괭이": 1, "생고기": 1, "돌창": 1})

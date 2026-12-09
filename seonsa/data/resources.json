@@ -43,6 +43,13 @@
       "regrow": 200.0,
       "label": "진흙"
     },
+    "copper": {
+      "item": "구리돌",
+      "time": 2.5,
+      "max": 2,
+      "regrow": 900.0,
+      "label": "구리돌"
+    },
     "shell": {
       "item": "조가비",
       "time": 0.8,

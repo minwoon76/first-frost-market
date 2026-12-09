@@ -511,7 +511,7 @@ function nearbyRes(r) {
   }
   return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }
-const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], shell: ["조개껍데기", "조가비 줍기"] };
+const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], shell: ["조개껍데기", "조가비 줍기"] };
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
@@ -659,6 +659,23 @@ function contextActions() {
     if (on && mine) A(`잔치가 한창이다 · 남은 음식 ${total}개`, null, null, at, "none");
     break;
   }
+  // 가마: 구리돌·장작 넣고 지피기, 다 되면 구리 꺼내기
+  for (const st of S.structs) {
+    if (st[1] !== "가마" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, B_ = S.balance || {}, ore = B_["kiln.ore"] ?? 2, wood = B_["kiln.wood"] ?? 3;
+    if (fi["구리"]) A(`가마에서 구리 ${fi["구리"]}덩이 꺼내기`, () => send({ t: "kiln_take", id: st[0] }), "E", at, "loot");
+    if ((fi["굽는"] || 0) > 0) A(`가마가 달아올랐다 · ${Math.ceil(fi["굽는"])}초 남음 (곁이 따뜻하다)`, null, null, at, "none");
+    else if ((inv["구리돌"] || 0) >= ore && (inv["장작"] || 0) >= wood) A(`가마 지피기 (구리돌 ${ore} · 장작 ${wood})`, () => send({ t: "kiln_smelt", id: st[0] }), "E", at, "cook");
+    else if (!fi["구리"]) A(`가마: 구리돌 ${inv["구리돌"] || 0}/${ore} · 장작 ${inv["장작"] || 0}/${wood} 있어야 지핀다`, null, null, at, "none");
+    break;
+  }
+  // 마을 종: 치면 가까운 호랑이가 달아나고 잠든 이웃이 깬다
+  for (const st of S.structs) {
+    if (st[1] !== "마을 종" || dist(st[2], st[3], S.pos.x, S.pos.y) > 2.9) continue;
+    const near = (S.tigers || []).some((t) => t[4] !== "trapped" && dist(t[1], t[2], st[2], st[3]) < ((S.balance || {})["bell.range"] ?? 70));
+    A(near ? "마을 종 치기! 호랑이를 쫓는다" : "마을 종 치기", () => send({ t: "bell_ring", id: st[0] }), near ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, near ? "revive" : "village");
+    break;
+  }
   // 함정: 생고기 미끼 놓기
   for (const st of S.structs) {
     if (st[1] !== "함정" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
@@ -761,7 +778,7 @@ function contextActions() {
     if (seen.has(r.kind)) continue; seen.add(r.kind);
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
     A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1], () => send({ t: "gather", id: r.id }), null, at, "gather");
-    if (r.kind === "tree" && inv["돌도끼"] && r.amt >= 2) A("장작 패기 (돌도끼)", () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
+    if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
   }
   if (!rs.length && !acts.length) { const empty = nearbyRes(2.6)[0]; if (empty) A(`${RES_NAME[empty.kind][0]}: 지금은 남은 게 없다`, null, null, { x: empty.x, y: empty.y, kind: empty.kind }, "none"); }
   // 잠

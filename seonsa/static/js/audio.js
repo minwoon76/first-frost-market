@@ -86,7 +86,7 @@ const Snd = {
   play(kind, vol = 1) {
     if (!this.ac || this.muted) return;
     const ac = this.ac, t = ac.currentTime + 0.005, R = Math.random;
-    const out = this._bus(vol, /dawn|dusk|craft|invent|death|roar|growl|whistle|train|coin/.test(kind) ? 1 : 0.3);
+    const out = this._bus(vol, /dawn|dusk|craft|invent|death|roar|growl|whistle|train|coin|bell/.test(kind) ? 1 : 0.3);
     const o = (...a) => this._osc(...a.slice(0, 6), out, a[6]), nz = (...a) => this._nz(...a.slice(0, 6), out, a[6], a[7]);
     switch (kind) {
       case "growl": case "growl_far": case "roar": {
@@ -102,6 +102,9 @@ const Snd = {
         nz("lowpass", far ? 300 : 520, 1, t, 1.3, far ? 0.08 : 0.35, 0.2);
         break;
       }
+      case "bell": // 댕- 댕-: 배음이 겹친 긴 쇠 울림 세 번
+        for (const dt of [0, 0.9, 1.8]) for (const [f, v] of [[392, 0.5], [784 * 1.01, 0.22], [1176 * 0.99, 0.12], [196, 0.18]]) o("sine", f, f * 0.995, t + dt, 1.6, v, 0.003);
+        break;
       case "bark": // 멍멍: 짧게 꺾이는 두 소리
         for (const [dt, f] of [[0, 520], [0.22, 470]]) { o("sawtooth", f, f * 0.55, t + dt, 0.12, 0.35, 0.004); nz("bandpass", 900, 2, t + dt, 0.1, 0.25, 0.003); }
         break;

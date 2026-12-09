@@ -32,11 +32,13 @@ class GatheringSystem:
         spec = RESOURCES[r.kind]
         item, dur = spec["item"], spec["time"]
         if mode == "log":
-            if r.kind != "tree" or not p.has("돌도끼"):
+            if r.kind != "tree" or not (p.has("돌도끼") or p.has("구리 도끼")):
                 return
             if r.amt < 2:
                 return p.say("이 나무는 더 팰 게 없다.")
             item, dur = "장작", 3.0
+        if p.has("구리 도끼") and r.kind in ("tree", "stone", "copper"):   # 구리 날은 빠르다
+            dur *= B["copper.axe_speed"]
         if p.count() >= p.inv_cap():
             return p.say("더 들 수 없다.")
         self._set_action(p, "gather", dur, {"id": rid, "item": item})
@@ -61,7 +63,7 @@ class GatheringSystem:
                 p.out.append({"k": "got", "m": "+콩", "item": "콩"})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
         if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
-            dur = 3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]
+            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * (B["copper.axe_speed"] if p.has("구리 도끼") and r.kind in ("tree", "stone", "copper") else 1.0)
             self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
 
     def regrow_secs(self, kind):

@@ -52,11 +52,11 @@ class FishingSystem:
             return p.say("강이 얼지 않았다. 그냥 강가에서 낚으면 된다.")
         if not self.near_river(p.x, p.y, B["fish.reach"]):
             return p.say("언 강 곁이나 얼음 위에서 구멍을 뚫을 수 있다.")
-        if not (p.has("돌도끼") or p.has("돌창") or p.has("돌")):
+        if not (p.has("돌도끼") or p.has("구리 도끼") or p.has("돌창") or p.has("돌")):
             return p.say("얼음을 깰 것이 없다. 돌도끼나 돌창, 하다못해 돌이라도.")
         if self._near_hole(p, None, 2.0):
             return p.say("곁에 이미 구멍이 있다.")
-        tool = "돌도끼" if p.has("돌도끼") else "돌창" if p.has("돌창") else "돌"
+        tool = "돌도끼" if (p.has("돌도끼") or p.has("구리 도끼")) else "돌창" if p.has("돌창") else "돌"
         dur = B["fish.ice_time"] * (1.0 if tool == "돌도끼" else 1.6 if tool == "돌창" else 2.5)
         self._set_action(p, "ice", dur, {"tool": tool})
         return True

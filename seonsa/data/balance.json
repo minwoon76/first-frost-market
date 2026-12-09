@@ -267,6 +267,20 @@
       {"key": "trap.help_range", "label": "함께 잡은 것으로 치는 거리", "unit": "m", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
       {"key": "trap.tale_join", "label": "호랑이 이야기에 마을로 들어올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "마을 없는 주민이 이야기를 듣고 들어올 확률."}
     ]},
+    {"id": "kiln", "name": "가마와 구리", "items": [
+      {"key": "kiln.ore", "label": "한 번에 넣는 구리돌", "unit": "개", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "kiln.wood", "label": "한 번에 넣는 장작", "unit": "개", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "kiln.time", "label": "구리가 녹아 나오는 시간", "unit": "초", "default": 180.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "kiln.warm_range", "label": "굽는 가마 곁 따뜻한 거리", "unit": "m", "default": 4.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kiln.warm", "label": "굽는 가마 곁 추위 배율", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "copper.axe_speed", "label": "구리 도끼 채집 시간 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "나무·돌·구리돌을 캐고 장작을 패는 시간."},
+      {"key": "copper.axe_tiger", "label": "구리 도끼 → 호랑이 피해", "unit": "", "default": 2.5, "min": 0, "max": 50, "step": 0.25, "live": true, "desc": ""},
+      {"key": "bell.range", "label": "종소리에 호랑이가 놀라는 거리", "unit": "m", "default": 70.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "bell.flee", "label": "놀란 호랑이가 달아나는 시간", "unit": "초", "default": 25.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "bell.cooldown", "label": "종을 다시 칠 수 있는 간격", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "bell.wake_range", "label": "종소리에 잠이 깨는 거리", "unit": "m", "default": 40.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "bell.hear_range", "label": "종소리가 들리는 거리", "unit": "m", "default": 220.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
       {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},

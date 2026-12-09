@@ -36,6 +36,7 @@ def fresh_world():
     w.night_index, w.was_night = -1, False
     w.flood = 0.0
     w._gen_resources()
+    w._gen_copper()
     w._init_systems()
     return w
 
@@ -1150,6 +1151,53 @@ class FirstVillage(unittest.TestCase):
             W.B["trap.tale_join"] = tj
         self.assertEqual(p.tiger_tales, 1)
         self.assertEqual(bots[0].village, 78)
+
+    def test_kiln_smelts_copper_axe_is_faster_and_bell_scares_tigers(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertTrue(any(r.kind == "copper" for r in w.res.values()))
+        w.t = 200
+        k = W.Struct(w.nid(), "가마", p.x + 1, p.y, p.id)
+        w.structs[k.id] = k
+        w.command(p, {"t": "kiln_smelt", "id": k.id})
+        self.assertNotIn("굽는", k.inv)                       # 재료가 없다
+        p.inv.update({"구리돌": 2, "장작": 3})
+        w.command(p, {"t": "kiln_smelt", "id": k.id})
+        self.assertGreater(k.inv.get("굽는", 0), 0)
+        self.assertNotIn("구리돌", p.inv)
+        self.assertTrue(w.kiln_warm(k.x + 1, k.y))
+        w._kiln_acc = W.B["kiln.time"] + 1
+        w._step_kiln(0)
+        self.assertEqual(k.inv.get("구리"), 1)
+        w.command(p, {"t": "kiln_take", "id": k.id})
+        self.assertEqual(p.inv.get("구리"), 1)
+        self.assertEqual(p.smelts, 1)
+        # 구리 도끼: 나무를 빨리 캔다
+        tree = min((r for r in w.res.values() if r.kind == "tree"), key=lambda r: (r.x - p.x) ** 2 + (r.y - p.y) ** 2)
+        p.x, p.y = tree.x + 1, tree.y
+        p.action = None
+        w._start_gather(p, tree.id)
+        slow = p.action["dur"] if "dur" in p.action else p.action["end"] - w.t
+        p.action = None
+        p.inv["구리 도끼"] = 1
+        w._start_gather(p, tree.id)
+        fast = p.action["dur"] if "dur" in p.action else p.action["end"] - w.t
+        self.assertLess(fast, slow)
+        self.assertEqual(w._weapon(p), "구리 도끼")
+        # 마을 종: 가까운 호랑이가 달아난다
+        p.action = None
+        bell = W.Struct(w.nid(), "마을 종", p.x + 1, p.y, p.id)
+        w.structs[bell.id] = bell
+        tg = W.Tiger(w.nid(), bell.x + 20, bell.y)
+        tg.state, tg.target = "approach", p.id
+        w.tigers[tg.id] = tg
+        w.t = W.DAY_LEN + 300   # 밤
+        w.command(p, {"t": "bell_ring", "id": bell.id})
+        self.assertEqual(tg.state, "flee")
+        self.assertEqual(p.bell_rings, 1)
+        self.assertEqual(p.bell_scares, 1)
+        w.command(p, {"t": "bell_ring", "id": bell.id})   # 쉬는 동안엔 안 울린다
+        self.assertEqual(p.bell_rings, 1)
 
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()

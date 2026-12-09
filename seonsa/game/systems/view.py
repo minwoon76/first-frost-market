@@ -151,6 +151,8 @@ class ViewSystem:
                 "baits": getattr(viewer, "baits", 0), "trapCatch": getattr(viewer, "trap_catches", 0),
                 "trapKills": getattr(viewer, "trap_kills", 0), "tigerHelps": getattr(viewer, "tiger_helps", 0),
                 "tigerTales": getattr(viewer, "tiger_tales", 0), "tigerKills": getattr(viewer, "kills", 0),
+                "kilnFires": getattr(viewer, "kiln_fires", 0), "smelts": getattr(viewer, "smelts", 0),
+                "bellRings": getattr(viewer, "bell_rings", 0), "bellScares": getattr(viewer, "bell_scares", 0),
                 "feastGuests": getattr(viewer, "feast_guests", 0),
                 "feasts": getattr(viewer, "feasts", 0),
                 "fed": getattr(viewer, "food_gifts", 0),

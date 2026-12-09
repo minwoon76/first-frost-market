@@ -9,6 +9,8 @@ import random
 from . import config as cfg
 from .config import B, WORLD, RESOURCES
 from .entities import Res, Person
+
+COPPER_ID0 = 8_000_000   # 구리돌 번호 (나중에 더해진 자원이라 따로 센다)
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -43,6 +45,7 @@ class WorldCore:
         self.flood = 0.0
         self.on_life_end = None   # 서버가 운영 지표용으로 넣는 함수 (사람, 사인)
         self._gen_resources()
+        self._gen_copper()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -123,8 +126,31 @@ class WorldCore:
                     self._add_res(kind, x, y)
                     break
 
-    def _add_res(self, kind, x, y):
-        r = Res(self.nid(), kind, x, y)
+    def _gen_copper(self):
+        """구리돌: 바위 지대에 드문드문. 다른 자원 뒤에, 따로 떨어진 번호로 만든다 (예전 저장 파일의 번호와 겹치지 않게)"""
+        rng = random.Random(self.seed + 1414)
+        n = 0
+        near = []
+        for gy in range(0, GN, 2):
+            for gx in range(0, GN, 2):
+                if self.terrain[gy][gx] != ROCK or rng.random() >= 0.006 * 4:
+                    continue
+                x, y = (gx + rng.random() * 2) * CELL, (gy + rng.random() * 2) * CELL
+                n += 1
+                self._add_res("copper", x, y, rid=COPPER_ID0 + n)
+                near.append(dist(x, y, *CAMP))
+        if not near or min(near) > 160:   # 도착 지점에서 너무 멀면 가까운 바위(없으면 강가 자갈밭)에 몇 개 보장
+            for k in range(3):
+                for _try in range(200):
+                    a, r = rng.random() * math.tau, 60 + rng.random() * 90
+                    x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
+                    if self.cell(x, y) in (ROCK, GRAVEL) and not in_wreck(x, y):
+                        n += 1
+                        self._add_res("copper", x, y, rid=COPPER_ID0 + n)
+                        break
+
+    def _add_res(self, kind, x, y, rid=None):
+        r = Res(rid if rid is not None else self.nid(), kind, x, y)
         self.res[r.id] = r
         self.buckets.setdefault((int(x // 20), int(y // 20)), []).append(r)
         return r

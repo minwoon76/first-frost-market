@@ -138,6 +138,18 @@ function drawRes(r, x, y, sc, now) {
     });
     blit(s, x, y, empty ? 0.5 : 1);
     if (r.amt > 1) { blit(s, x + u * 0.5, y + u * 0.15, 0.95); }
+  } else if (r.kind === "copper") {   // 구리돌: 회색 바위에 푸른 줄무늬, 가끔 초록빛이 반짝
+    const s = cachedSprite("copper" + (h * 3 | 0), 1.8, 1.3, 0.9, 1.0, (c, uu) => {
+      const l = lineW(uu);
+      groundShadow(c, uu * 0.05, 0, uu * 0.7, uu * 0.22);
+      inked(c, "#7d7a72", l, (p) => { p.moveTo(-uu * 0.62, 0); p.lineTo(-uu * 0.5, -uu * 0.55); p.lineTo(-uu * 0.05, -uu * 0.78); p.lineTo(uu * 0.48, -uu * 0.5); p.lineTo(uu * 0.62, -uu * 0.02); p.closePath(); });
+      c.strokeStyle = "#3fa38f"; c.lineWidth = uu * 0.1; c.lineCap = "round";
+      c.beginPath(); c.moveTo(-uu * 0.42, -uu * 0.2); c.quadraticCurveTo(-uu * 0.1, -uu * 0.48, uu * 0.3, -uu * 0.36); c.stroke();
+      c.strokeStyle = "#5cc7ae"; c.lineWidth = uu * 0.06; c.beginPath(); c.moveTo(-uu * 0.2, -uu * 0.6); c.lineTo(uu * 0.1, -uu * 0.12); c.stroke();
+      c.fillStyle = "#c97a45"; c.beginPath(); c.arc(uu * 0.2, -uu * 0.58, uu * 0.07, 0, TAU); c.fill();
+    });
+    blit(s, x, y, empty ? 0.45 : 1);
+    if (!empty && Math.sin(now / 420 + r.id) > 0.85) sparkle(g, u * 0.8, x / (u * 0.8) - 0.1, y / (u * 0.8) - 0.75);
   } else if (r.kind === "flint") {
     if (artDraw("res:flint", x, y, u, empty ? 0.45 : 1)) { if (!empty && Math.sin(now / 350 + r.id) > 0.8) sparkle(g, u * 0.8, x / (u * 0.8) + 0.12, y / (u * 0.8) - 0.7); return; }
     groundShadow(g, x, y, u * 0.4, u * 0.13);
@@ -424,6 +436,49 @@ function drawFeastTable(st, x, y, u, lw, g, now) {
     worldLabel("잔치!", x, y - u * 2.75, u, "#ffe3b0", true);
   } else if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("잔칫상", x, y - u * 1.9, u, "#f3ead8");
 }
+// 가마: 진흙을 둥글게 쌓은 굴뚝 가마. 구리를 굽는 동안 아가리가 주황빛으로 달아오르고 굴뚝에서 연기가 오른다.
+// 다 구워져 꺼낼 구리가 있으면 아가리 앞에 붉은 덩이가 보인다 (inv: 굽는 = 남은 초, 구리 = 꺼낼 수)
+function drawKiln(st, x, y, u, lw, g, now) {
+  const fi = st[5] || {}, hot = (fi["굽는"] || 0) > 0;
+  const s = cachedSprite("kiln", 3.2, 3.6, 1.6, 3.0, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.4, uu * 0.4);
+    inked(c, "#b9784a", l, (p) => { p.moveTo(-uu * 1.25, 0); p.quadraticCurveTo(-uu * 1.35, -uu * 1.7, 0, -uu * 1.85); p.quadraticCurveTo(uu * 1.35, -uu * 1.7, uu * 1.25, 0); p.closePath(); });
+    c.fillStyle = "rgba(255,230,190,0.25)"; c.beginPath(); c.ellipse(-uu * 0.45, -uu * 1.25, uu * 0.45, uu * 0.25, -0.4, 0, TAU); c.fill();
+    c.strokeStyle = "rgba(90,50,25,0.45)"; c.lineWidth = l * 0.6;   // 진흙 덧바른 자국
+    for (const [a, b] of [[-0.9, -0.6], [0.4, -1.1], [0.8, -0.5], [-0.3, -1.45]]) { c.beginPath(); c.moveTo(a * uu, b * uu); c.quadraticCurveTo((a + 0.2) * uu, (b - 0.08) * uu, (a + 0.4) * uu, b * uu); c.stroke(); }
+    inked(c, "#9c6238", l, (p) => rrect(p, uu * 0.35, -uu * 2.75, uu * 0.45, uu * 1.1, uu * 0.1));   // 굴뚝
+    inked(c, "#3a2416", l, (p) => { p.moveTo(-uu * 0.45, 0); p.quadraticCurveTo(-uu * 0.45, -uu * 0.75, 0, -uu * 0.78); p.quadraticCurveTo(uu * 0.45, -uu * 0.75, uu * 0.45, 0); p.closePath(); });   // 아가리
+  });
+  blit(s, x, y);
+  if (hot) {
+    const fl = 0.75 + Math.sin(now / 90) * 0.12 + Math.sin(now / 37) * 0.06;
+    const gr = g.createRadialGradient(x, y - u * 0.35, u * 0.05, x, y - u * 0.35, u * 0.55);
+    gr.addColorStop(0, `rgba(255,236,150,${fl})`); gr.addColorStop(0.6, `rgba(255,140,40,${fl * 0.8})`); gr.addColorStop(1, "rgba(200,60,20,0)");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y - u * 0.3, u * 0.42, u * 0.5, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 3; i++) {   // 굴뚝 연기
+      const t = ((now / 1600) + i / 3) % 1;
+      g.fillStyle = `rgba(120,115,110,${0.45 * (1 - t)})`; g.beginPath(); g.arc(x + u * 0.58 + Math.sin(t * 5 + i) * u * 0.2, y - u * 2.8 - t * u * 1.6, u * (0.18 + t * 0.3), 0, TAU); g.fill();
+    }
+  }
+  if (fi["구리"]) { const im = iconCanvas("구리"); if (im) g.drawImage(im, x - u * 1.1, y - u * 0.55, u * 0.6, u * 0.6); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(hot ? `가마 · ${Math.ceil(fi["굽는"])}초` : fi["구리"] ? "가마 · 구리!" : "가마", x, y - u * 3.0, u, "#f3ead8");
+}
+// 마을 종: 장대 두 개에 가로대, 가운데 구리 종. 가까이 가면 이름표
+function drawBell(st, x, y, u, lw, g, now) {
+  const s = cachedSprite("bell", 2.8, 3.8, 1.4, 3.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.1, uu * 0.3);
+    for (const px of [-0.9, 0.9]) inked(c, "#8a6237", l, (p) => rrect(p, px * uu - uu * 0.1, -uu * 3.0, uu * 0.2, uu * 3.0, uu * 0.06));
+    inked(c, "#8a6237", l, (p) => rrect(p, -uu * 1.15, -uu * 3.15, uu * 2.3, uu * 0.24, uu * 0.08));
+    c.strokeStyle = THEME.ink; c.lineWidth = l; c.beginPath(); c.moveTo(0, -uu * 2.92); c.lineTo(0, -uu * 2.6); c.stroke();
+    inked(c, "#c97a45", l, (p) => { p.moveTo(-uu * 0.18, -uu * 2.62); p.quadraticCurveTo(-uu * 0.5, -uu * 2.4, -uu * 0.58, -uu * 1.75); p.lineTo(uu * 0.58, -uu * 1.75); p.quadraticCurveTo(uu * 0.5, -uu * 2.4, uu * 0.18, -uu * 2.62); p.closePath(); });
+    c.fillStyle = "rgba(255,220,170,0.6)"; c.beginPath(); c.ellipse(-uu * 0.22, -uu * 2.25, uu * 0.08, uu * 0.28, 0.2, 0, TAU); c.fill();
+    c.fillStyle = "#6b3f1f"; c.beginPath(); c.arc(0, -uu * 1.7, uu * 0.1, 0, TAU); c.fill();
+  });
+  blit(s, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("마을 종", x, y - u * 3.5, u, "#f3ead8");
+}
 // 함정: 나뭇가지를 엇갈려 덮고 마른풀을 흩은 구덩이. 미끼가 있으면 위에 고기가 얹혀 있다.
 // 호랑이가 빠지면 덮개가 무너져 시커먼 구멍이 드러나고 흙먼지가 튄다 (호랑이는 creatures 가 그 위에 그린다)
 function drawTrap(st, x, y, u, lw, g, now) {
@@ -588,6 +643,10 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawJar(st, x, y, u, lw, g, now);
   } else if (kind === "잔칫상") {
     drawFeastTable(st, x, y, u, lw, g, now);
+  } else if (kind === "가마") {
+    drawKiln(st, x, y, u, lw, g, now);
+  } else if (kind === "마을 종") {
+    drawBell(st, x, y, u, lw, g, now);
   } else if (kind === "함정") {
     drawTrap(st, x, y, u, lw, g, now);
   } else if (kind === "얼음 구멍") {

@@ -72,6 +72,7 @@ class FishingSystem:
         self.structs[s.id] = s
         self.structs_changed = True
         p.ice_holes = getattr(p, "ice_holes", 0) + 1
+        self.ice_blocks_from_hole(p)   # 도끼로 떠낸 얼음덩이 (icehouse.py)
         p.say("쩡! 얼음에 구멍이 뚫렸다. 검은 물이 출렁인다. 낚싯줄을 드리우자.", "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 언 강에 구멍을 뚫었다.", p.x, p.y)
 

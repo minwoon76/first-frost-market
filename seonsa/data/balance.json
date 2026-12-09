@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ice", "name": "얼음 굴", "items": [
+      {"key": "ice.blocks", "label": "얼음 구멍 하나에서 떠내는 얼음덩이", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": "도끼가 있을 때."},
+      {"key": "ice.cap", "label": "얼음 굴에 넣는 얼음덩이", "unit": "개", "default": 12.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ice.food_cap", "label": "얼음 굴에 넣는 생고기·물고기", "unit": "개", "default": 20.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "ice.melt", "label": "여름에 굴 속 얼음 하나가 녹는 시간", "unit": "초", "default": 3600.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "봄·가을엔 두 배, 겨울엔 녹지 않는다."},
+      {"key": "ice.bag_melt", "label": "여름에 가방 속 얼음 하나가 녹는 시간", "unit": "초", "default": 240.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},
+      {"key": "ice.joy", "label": "여름에 얼음을 받은 이웃이 기분 좋은 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "char", "name": "숯 굽기", "items": [
       {"key": "char.cap", "label": "숯가마에 한 번에 넣는 장작", "unit": "개", "default": 8.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "char.time", "label": "숯이 다 구워지는 데 걸리는 시간", "unit": "초", "default": 300.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": "비가 와도 멈추지 않는다."},

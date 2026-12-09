@@ -54,7 +54,7 @@ class CharcoalSystem:
         n = s.inv.get("숯", 0)
         if not n:
             return p.say("아직 숯이 다 되지 않았다." if s.inv.get("굽는") else "숯가마가 비었다.")
-        got = p.add("숯", n)
+        got = max(0, p.add("숯", n))
         if not got:
             return p.say("가방이 꽉 찼다.")
         if n - got > 0:

@@ -807,6 +807,22 @@ function drawCairn(st, x, y, u, lw, g, now) {   // 돌탑: 쌓인 돌 수만큼 
   blit(s, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`돌탑 · 돌 ${n}개`, x, y - u * (tall + 0.5), u, "#f3ead8");
 }
+function drawIcehouse(st, x, y, u, lw, g, now) {   // 얼음 굴: 반쯤 묻힌 돌 둔덕 위에 두툼한 짚 지붕, 앞에 나무 문. 얼음이 있으면 문틈으로 푸른 냉기
+  const fi = st[5] || {}, ice = fi["얼음덩이"] || 0;
+  const frame = cachedSprite("icehouse", 4.0, 2.8, 2.0, 2.5, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.8, uu * 0.35);
+    inked(c, "#8f8a80", l, (p) => { p.moveTo(-uu * 1.7, 0); p.quadraticCurveTo(-uu * 1.6, -uu * 1.0, 0, -uu * 1.1); p.quadraticCurveTo(uu * 1.6, -uu * 1.0, uu * 1.7, 0); p.closePath(); });
+    for (const [sx, sy] of [[-1.2, -0.3], [-0.6, -0.6], [0.6, -0.65], [1.2, -0.3], [0, -0.85]]) inked(c, "#a39d90", l * 0.4, (p) => p.ellipse(sx * uu, sy * uu, uu * 0.22, uu * 0.13, 0, 0, TAU));
+    inked(c, "#d9c07a", l, (p) => { p.moveTo(-uu * 1.85, -uu * 0.75); p.quadraticCurveTo(0, -uu * 2.4, uu * 1.85, -uu * 0.75); p.quadraticCurveTo(0, -uu * 1.15, -uu * 1.85, -uu * 0.75); p.closePath(); });
+    c.strokeStyle = "rgba(140,105,45,0.55)"; c.lineWidth = uu * 0.035; for (let k = -4; k <= 4; k++) { c.beginPath(); c.moveTo(k * uu * 0.38, -uu * (1.05 + 0.6 * (1 - Math.abs(k) / 5))); c.lineTo(k * uu * 0.42, -uu * 0.85); c.stroke(); }
+    inked(c, "#7a5228", l * 0.7, (p) => rrect(p, -uu * 0.35, -uu * 0.7, uu * 0.7, uu * 0.7, uu * 0.08));
+    c.strokeStyle = "#5a3a1c"; c.lineWidth = uu * 0.04; c.beginPath(); c.moveTo(0, -uu * 0.68); c.lineTo(0, 0); c.stroke();
+  });
+  blit(frame, x, y);
+  if (ice) { const a = 0.35 + Math.sin(now / 600) * 0.12; g.fillStyle = `rgba(170,215,255,${a})`; g.beginPath(); g.ellipse(x, y - u * 0.05, u * 0.55, u * 0.12, 0, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`얼음 굴 · 얼음 ${ice}`, x, y - u * 2.5, u, "#f3ead8");
+}
 function drawCharKiln(st, x, y, u, lw, g, now) {   // 숯가마: 진흙을 두껍게 바른 둥근 무덤 모양, 뜸 들일 땐 꼭대기 구멍에서 가는 연기, 다 되면 아가리 앞 까만 숯
   const fi = st[5] || {}, burning = (fi["굽는"] || 0) > 0;
   const frame = cachedSprite("charkiln", 3.4, 2.6, 1.7, 2.3, (c, uu) => {
@@ -1284,6 +1300,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawTarget(st, x, y, u, lw, g, now);
   } else if (kind === "돌탑") {
     drawCairn(st, x, y, u, lw, g, now);
+  } else if (kind === "얼음 굴") {
+    drawIcehouse(st, x, y, u, lw, g, now);
   } else if (kind === "숯가마") {
     drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {

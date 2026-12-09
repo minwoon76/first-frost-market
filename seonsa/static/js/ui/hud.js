@@ -600,6 +600,7 @@ function contextActions() {
       }
       if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
       { const dy = ["쪽물", "열매물"].find((k) => inv[k]); if (dy && GUIDE.cur === "dyegift") A(`${nm}에게 ${dy} 건네기 · 옷을 물들여 준다`, () => send({ t: "give", id: pp[0], item: dy }), null, at, "join"); }
+      if (inv["얼음덩이"] && GUIDE.cur === "icesummer") A(`${nm}에게 얼음덩이 건네기 · 시원하다`, () => send({ t: "give", id: pp[0], item: "얼음덩이" }), null, at, "join");
       if (inv["명주옷"] && GUIDE.cur === "silkgift") A(`${nm}에게 명주옷 지어 주기`, () => send({ t: "give", id: pp[0], item: "명주옷" }), null, at, "join");
       if (inv["옥 귀걸이"] >= 2 && GUIDE.cur === "jadepledge") A(`${nm}에게 옥 귀걸이 한 짝 건네기 · 벗을 맺는다`, () => send({ t: "give", id: pp[0], item: "옥 귀걸이" }), null, at, "join");
       if (inv["짚신"] && GUIDE.cur === "shoegift") A(`${nm}에게 짚신 한 켤레 삼아 주기`, () => send({ t: "give", id: pp[0], item: "짚신" }), null, at, "join");
@@ -736,6 +737,15 @@ function contextActions() {
     if (inv["돌"]) A(me.wishedToday ? `돌탑에 돌 얹기 (${n}개)` : `돌탑에 돌 얹고 소원 빌기 (${n}개)`, () => send({ t: "cairn_add", id: st[0] }), "E", at, "store");
     else A(`돌탑 · 돌 ${n}개 · 얹을 돌이 없다`, null, null, at, "none");
     break;
+  }
+  // 얼음 굴: 얼음덩이·생고기·물고기 넣기, 꺼내기
+  for (const st of S.structs) {
+    if (st[1] !== "얼음 굴" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, bl = S.balance || {}, food = (fi["생고기"] || 0) + (fi["물고기"] || 0);
+    if ((inv["얼음덩이"] && (fi["얼음덩이"] || 0) < (bl["ice.cap"] ?? 12)) || ((inv["생고기"] || inv["물고기"]) && food < (bl["ice.food_cap"] ?? 20))) A(`얼음 굴에 ${inv["얼음덩이"] ? "얼음덩이" : ""}${inv["얼음덩이"] && (inv["생고기"] || inv["물고기"]) ? "·" : ""}${inv["생고기"] || inv["물고기"] ? "고기" : ""} 넣기`, () => send({ t: "ice_put", id: st[0] }), "E", at, "store");
+    if (st[4] === S.me.id && !bagFull(me)) for (const it of ["생고기", "물고기"]) if (fi[it] && (me.hunger < 60 || GUIDE.cur === "icesummer")) A(`얼음 굴에서 ${it} 꺼내기 (${fi[it]})`, () => send({ t: "ice_take", id: st[0], item: it, n: 2 }), null, at, "store");
+    if (st[4] === S.me.id && !bagFull(me) && fi["얼음덩이"] && GUIDE.cur === "icesummer") A(`얼음 굴에서 얼음덩이 꺼내기 (${fi["얼음덩이"]})`, () => send({ t: "ice_take", id: st[0], item: "얼음덩이", n: 1 }), null, at, "store");
+    A(`얼음 굴 · 얼음 ${fi["얼음덩이"] || 0} · 고기 ${food}${!fi["얼음덩이"] && food ? " · 얼음이 없어 상한다!" : ""}`, null, null, at, "none");
   }
   // 숯가마: 장작 넣어 뜸 들이기, 숯 꺼내기
   for (const st of S.structs) {
@@ -978,6 +988,7 @@ function contextActions() {
       let hole = null, bd = 2.6; for (const st of S.structs) { if (st[1] !== "얼음 구멍") continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; hole = st; } }
       const tool = inv["돌도끼"] ? "돌도끼" : inv["돌창"] ? "돌창" : inv["돌"] ? "돌" : null;
       if (hole && inv["낚싯대"]) A("얼음 구멍에 낚싯줄 드리우기", () => send({ t: "fish", id: hole[0] }), "E", { x: hole[2], y: hole[3], kind: "struct" }, "gather");
+      if (!hole && (inv["돌도끼"] || inv["구리 도끼"]) && GUIDE.cur === "icecut") A("도끼로 얼음을 깨 얼음덩이 떠내기", () => send({ t: "ice" }), "E", at, "gather");
       else if (!hole && tool && (inv["낚싯대"] || GUIDE.cur === "icefish")) A(`${tool}(으)로 얼음 깨서 구멍 뚫기`, () => send({ t: "ice" }), inv["낚싯대"] ? "E" : null, at, "gather");
       else if (!hole && inv["낚싯대"]) A("얼음을 깰 돌이나 도끼가 없다", null, null, at, "none");
     } else if (inv["낚싯대"]) A("강에 낚싯줄 드리우기", () => send({ t: "fish" }), null, at, "gather");

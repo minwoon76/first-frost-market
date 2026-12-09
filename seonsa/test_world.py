@@ -2030,6 +2030,39 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
 
+    def test_icehouse_keeps_meat_with_winter_ice(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv["돌도끼"] = 1
+        w.ice_blocks_from_hole(p)
+        self.assertEqual(p.inv.get("얼음덩이"), 2)
+        self.assertEqual(p.ice_blocks, 2)
+        s = W.Struct(w.nid(), "얼음 굴", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        p.inv.update({"생고기": 3})
+        w.command(p, {"t": "ice_put", "id": s.id})
+        self.assertEqual(s.inv["얼음덩이"], 2)
+        self.assertEqual(s.inv["생고기"], 3)
+        self.assertEqual(p.ice_food_puts, 3)
+        W.B["food.meat_rot"] = 50.0
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"):
+            try:
+                for _ in range(10):
+                    w._step_icehouse(2.0)
+                self.assertEqual(s.inv["생고기"], 3)   # 얼음이 있으면 상하지 않는다
+                s.inv.pop("얼음덩이")
+                for _ in range(10):
+                    w._step_icehouse(2.0)
+                self.assertLess(s.inv.get("생고기", 0), 3)
+            finally:
+                W.B["food.meat_rot"] = 0.03
+            bots = spawn_bots(w)
+            b = bots[0].p
+            b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+            p.inv["얼음덩이"] = 1
+            w.command(p, {"t": "give", "id": b.id, "item": "얼음덩이"})
+            self.assertEqual(p.ice_gifts, 1)
+
     def test_charcoal_kiln_bakes_wood_into_long_burning_coal(self):
         w = fresh_world()
         p = arrive(w)

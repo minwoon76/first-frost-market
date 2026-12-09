@@ -12,6 +12,7 @@ from .entities import Res, Person
 
 COPPER_ID0 = 8_000_000   # 구리돌 번호 (나중에 더해진 자원이라 따로 센다)
 HEMP_ID0 = 8_100_000     # 강가 삼 번호
+RICE_ID0 = 8_200_000     # 강 하류 습지의 들벼 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -48,6 +49,7 @@ class WorldCore:
         self._gen_resources()
         self._gen_copper()
         self._gen_hemp()
+        self._gen_rice()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -173,6 +175,28 @@ class WorldCore:
             if self.cell(x, yy) not in (WATER, CLIFF) and not in_wreck(x, yy):
                 n += 1
                 self._add_res("hemp", x, yy, rid=HEMP_ID0 + n)
+
+    def _gen_rice(self):
+        """들벼: 도착 지점에서 꽤 먼 강가 습지 몇 곳에 무리 지어 자란다 (멀리 나가 볼 까닭)"""
+        rng = random.Random(self.seed + 1717)
+        n = 0
+        spots = 0
+        for _try in range(400):
+            if spots >= 5:
+                break
+            y = rng.uniform(30, H - 30)
+            side = 1 if rng.random() < 0.5 else -1
+            x0 = river_x(y) + side * (river_w(y) / 2 + 2.5)
+            if not (220 < dist(x0, y, *CAMP) < 520) or self.cell(x0, y) in (WATER, CLIFF):
+                continue
+            spots += 1
+            for k in range(3 + int(rng.random() * 2)):
+                yy = clamp(y + rng.uniform(-5, 5), 10, H - 10)
+                x = river_x(yy) + side * (river_w(yy) / 2 + 1.5 + rng.random() * 3)
+                if self.cell(x, yy) in (WATER, CLIFF):
+                    continue
+                n += 1
+                self._add_res("wildrice", x, yy, rid=RICE_ID0 + n)
 
     def _add_res(self, kind, x, y, rid=None):
         r = Res(rid if rid is not None else self.nid(), kind, x, y)

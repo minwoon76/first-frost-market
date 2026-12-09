@@ -270,7 +270,7 @@ class Bot:
         hu = self.p.hunger
         # 일하는 중이어도 많이 배고프면 손을 멈추고 먹는다
         if hu < 45 and (not self.busy() or hu < 25):
-            foods = ["고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "열매", "초코바"]
+            foods = ["쌀밥", "고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "열매", "초코바"]
             if hu < 15:
                 foods.append("생고기")
             for item in foods:

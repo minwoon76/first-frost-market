@@ -83,7 +83,9 @@ class WeatherSystem:
                 del self.fires[f.id]
                 self.broadcast("불어난 강물이 모닥불을 쓸어 갔다!", "danger", f.x, f.y, 120)
         for s in list(self.structs.values()):
-            if self.flooded(s.x, s.y):
+            if self.flooded(s.x, s.y) and s.kind == "논":   # 논둑은 남는다 (물꼬가 트였으면 벼가 쓸려 간다)
+                self.paddy_flood(s)
+            elif self.flooded(s.x, s.y):
                 self._remove_struct(s)
                 self.broadcast(f"강물이 {s.kind}을(를) 쓸어 갔다!", "danger", s.x, s.y, 150)
         for g in list(self.graves.values()):

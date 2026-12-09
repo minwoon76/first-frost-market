@@ -18,7 +18,7 @@ from ..terrain import dist, in_wreck, CAMP, W, H, CELL, GN, WATER, CLIFF, ROCK, 
 from .village import struct_role
 
 STONE, DOLMEN = "큰 돌", "고인돌"
-RITE_FOODS = ("구운 물고기", "구운 고기", "콩조밥", "조 죽", "고기 국", "육포", "열매")
+RITE_FOODS = ("쌀밥", "구운 물고기", "구운 고기", "콩조밥", "조 죽", "고기 국", "육포", "열매")
 
 
 class DolmenSystem:

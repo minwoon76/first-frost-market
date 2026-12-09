@@ -138,6 +138,18 @@ function drawRes(r, x, y, sc, now) {
     });
     blit(s, x, y, empty ? 0.5 : 1);
     if (r.amt > 1) { blit(s, x + u * 0.5, y + u * 0.15, 0.95); }
+  } else if (r.kind === "wildrice") {   // 들벼: 물가 습지의 가는 줄기 다발, 고개 숙인 누런 이삭. 훑고 나면 줄기만
+    const s = cachedSprite("wildrice" + (h * 3 | 0) + (empty ? "e" : ""), 1.8, 2.0, 0.9, 1.8, (c, uu) => {
+      const l = lineW(uu);
+      c.fillStyle = "rgba(92,138,160,0.45)"; c.beginPath(); c.ellipse(0, 0, uu * 0.75, uu * 0.2, 0, 0, TAU); c.fill();   // 발목까지 물
+      for (let i = -3; i <= 3; i++) {
+        const bx = i * uu * 0.13, tx = bx + i * uu * 0.08, ty = -uu * (1.25 + (i % 2) * 0.15);
+        c.strokeStyle = THEME.ink; c.lineWidth = l + uu * 0.04; c.lineCap = "round"; c.beginPath(); c.moveTo(bx, 0); c.quadraticCurveTo(bx, ty * 0.6, tx, ty); c.stroke();
+        c.strokeStyle = "#9fb050"; c.lineWidth = uu * 0.05; c.stroke();
+        if (!empty && i % 2 === 0) inked(c, "#e2c25a", l * 0.6, (p) => p.ellipse(tx + uu * 0.12, ty + uu * 0.15, uu * 0.07, uu * 0.2, 0.7, 0, TAU));
+      }
+    });
+    blit(s, x, y);
   } else if (r.kind === "hemp") {   // 삼: 키 큰 줄기 서너 대, 손바닥 모양 잎. 다 베면 그루터기만
     const s = cachedSprite("hemp" + (h * 3 | 0) + (empty ? "e" : ""), 1.8, 3.2, 0.9, 3.0, (c, uu) => {
       const l = lineW(uu);
@@ -354,6 +366,38 @@ function drawSite(st, x, y, sc, now) {
 }
 // 밭: 갈아엎은 흙 이랑, 뿌린 포기만큼 조(또는 콩)가 자란다 (inv = {"씨앗"|"콩": 포기, "자람": 0~100, "물": 0~100, "땅심"})
 // 젖은 흙은 짙고, 마른 흙은 허옇게 갈라진다. 목마른 싹은 축 늘어진다.
+// 논: 흙둑을 두른 네모난 물판. 물꼬가 트이면 물이 반짝이고 둑 한쪽이 터져 있다. 벼는 초록 모 → 누렇게 고개 숙인 이삭
+function drawPaddy(st, x, y, u, lw, g, now) {
+  const fd = st[5] || {}, n = fd["볍씨"] || 0, gr = Math.min(100, fd["자람"] || 0), wet = fd["물"] ?? 50, open = !!fd["물꼬"], winter = S.wx && S.wx.season === "겨울";
+  const W2 = 2.1 * u, H2 = 1.3 * u;
+  g.save();
+  g.fillStyle = "rgba(40,24,10,0.25)"; g.beginPath(); g.ellipse(x, y + H2 * 0.2, W2 * 1.15, H2 * 1.1, 0, 0, TAU); g.fill();
+  const bank = (c) => { c.moveTo(x - W2, y - H2); c.lineTo(x + W2, y - H2 * 1.05); c.lineTo(x + W2 * 1.04, y + H2); c.lineTo(x - W2 * 0.98, y + H2 * 1.02); c.closePath(); };
+  inked(g, "#8a6a3e", lw, bank);   // 흙둑
+  const k = Math.max(0, Math.min(1, wet / 100)), inset = u * 0.28;
+  g.beginPath(); g.moveTo(x - W2 + inset, y - H2 + inset); g.lineTo(x + W2 - inset, y - H2 * 1.05 + inset); g.lineTo(x + W2 * 1.04 - inset, y + H2 - inset); g.lineTo(x - W2 * 0.98 + inset, y + H2 * 1.02 - inset); g.closePath();
+  g.fillStyle = winter ? "#cfe3ee" : k > 0.5 ? `rgba(92,138,160,${0.6 + k * 0.35})` : k > 0.15 ? "#6e5a3a" : "#9a8460"; g.fill();
+  if (!winter && k > 0.5) {   // 물결 반짝임
+    g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = Math.max(1, u * 0.04);
+    for (let i = 0; i < 3; i++) { const t = (now / 1400 + i / 3) % 1, wx = x - W2 * 0.6 + i * W2 * 0.55, wy = y - H2 * 0.4 + ((i * 37) % 3) * H2 * 0.35; g.globalAlpha = 0.3 + 0.5 * Math.sin(t * Math.PI); g.beginPath(); g.moveTo(wx - u * 0.25, wy); g.quadraticCurveTo(wx, wy - u * 0.06, wx + u * 0.25, wy); g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  g.restore();
+  if (open) {   // 트인 물꼬: 강 쪽 둑에 물길
+    const side = st[2] > riverX(st[3]) ? -1 : 1, mx = x + side * W2;
+    g.fillStyle = "#5c8aa0"; g.beginPath(); g.ellipse(mx, y, u * 0.28, u * 0.2, 0, 0, TAU); g.fill();
+  }
+  for (let i = 0; i < n; i++) {   // 벼 포기: 모 → 키 큰 줄기 → 누런 이삭이 고개를 숙인다
+    const row = i % 3, col = Math.floor(i / 3), cols = Math.max(1, Math.ceil(n / 3));
+    const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.2 : 0) + (row % 2 ? u * 0.25 : -u * 0.1), py = y - H2 * 0.5 + row * H2 * 0.5;
+    const h = u * (0.25 + gr / 100 * 0.85), ripe = gr >= 100, sway = Math.sin(now / 900 + i) * u * 0.05;
+    for (const dx of [-0.12, 0, 0.12]) for (const [c2, w2] of [[THEME.ink, u * 0.05 + lw * 1.1], [ripe ? "#c8b45a" : gr > 60 ? "#8fb848" : "#74b64a", u * 0.05]]) {
+      g.strokeStyle = c2; g.lineWidth = w2; g.lineCap = "round"; g.beginPath(); g.moveTo(px + dx * u, py); g.quadraticCurveTo(px + dx * u * 2, py - h * 0.6, px + dx * u * 3 + sway, py - h); g.stroke();
+    }
+    if (gr >= 70) blob(g, px + sway + u * 0.18, py - h + u * (ripe ? 0.2 : 0.05), u * 0.08, u * 0.22, ripe ? "#e2c25a" : "#b7c860", lw * 0.5, ripe ? 0.9 : 0.3);
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
+}
 function drawField(st, x, y, u, lw, g, now) {
   const fd = st[5] || {}, bean = !fd["씨앗"] && fd["콩"] > 0, n = fd["씨앗"] || fd["콩"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
   const wet = fd["물"] ?? 70, dryK = Math.max(0, Math.min(1, (40 - wet) / 40)), wilt = n && wet <= 0 ? 1 : n && wet < 25 ? 0.5 : 0;
@@ -741,6 +785,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     if (dist(sx, sy, S.pos.x, S.pos.y) < 9) worldLabel(name || "가판", x, y - u * 3.3, sc, "#ffe3b0", true);
   } else if (kind === "밭") {
     drawField(st, x, y, u, lw, g, now);
+  } else if (kind === "논") {
+    drawPaddy(st, x, y, u, lw, g, now);
   } else if (kind === "물독") {
     drawJar(st, x, y, u, lw, g, now);
   } else if (kind === "잔칫상") {

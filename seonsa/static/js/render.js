@@ -69,7 +69,7 @@ function gameSounds(dt, snap) {
       let k = "knock", gap = 0.42;
       if (act === "gather") {
         const r = nearbyRes(2.8)[0], kind = r ? r.kind : "grass";
-        k = { tree: "chop", stone: "clack", flint: "clack", grass: "rustle", bush: "rustle", clay: "dig", shell: "clack", copper: "clack", hemp: "rustle" }[kind] || "rustle";
+        k = { tree: "chop", stone: "clack", flint: "clack", grass: "rustle", bush: "rustle", clay: "dig", shell: "clack", copper: "clack", hemp: "rustle", wildrice: "rustle" }[kind] || "rustle";
         gap = k === "chop" ? 0.55 : k === "rustle" ? 0.32 : 0.45;
       } else if (act === "light") { k = Math.random() < 0.5 ? "rub" : "spark"; gap = 0.3; }
       else if (act === "revive" || act === "teach" || act === "steal") { k = "rustle"; gap = 0.6; }
@@ -149,7 +149,7 @@ function draw(now, dt) {
       }
       continue;
     }
-    if (st[1] === "밭" || st[1] === "얼음 구멍" || st[1] === "함정") { add(st[3] - 1.4, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 밭은 땅에 붙어 있다: 위에 선 사람이 앞에 보이게
+    if (st[1] === "밭" || st[1] === "논" || st[1] === "얼음 구멍" || st[1] === "함정") { add(st[3] - 1.4, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 밭은 땅에 붙어 있다: 위에 선 사람이 앞에 보이게
     const behind = recipes[st[1]] && recipes[st[1]].home && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
     add(wreckSortKey(st[2], st[3]), () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind));
   }

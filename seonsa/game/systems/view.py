@@ -154,7 +154,7 @@ class ViewSystem:
                 "kilnFires": getattr(viewer, "kiln_fires", 0), "smelts": getattr(viewer, "smelts", 0),
                 "bellRings": getattr(viewer, "bell_rings", 0), "bellScares": getattr(viewer, "bell_scares", 0),
                 "spins": getattr(viewer, "spins", 0), "threads": getattr(viewer, "threads", 0), "netFish": getattr(viewer, "net_fish", 0),
-                "hauls": getattr(viewer, "hauls", 0), "stonesHauled": getattr(viewer, "stones_hauled", 0), "dolmens": getattr(viewer, "dolmens", 0), "rites": getattr(viewer, "rites", 0),
+                "hauls": getattr(viewer, "hauls", 0), "stonesHauled": getattr(viewer, "stones_hauled", 0), "dolmens": getattr(viewer, "dolmens", 0), "rites": getattr(viewer, "rites", 0), "riceHarv": getattr(viewer, "rice_harvests", 0), "sluices": getattr(viewer, "sluices", 0),
                 "feastGuests": getattr(viewer, "feast_guests", 0),
                 "feasts": getattr(viewer, "feasts", 0),
                 "fed": getattr(viewer, "food_gifts", 0),

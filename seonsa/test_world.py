@@ -38,6 +38,7 @@ def fresh_world():
     w._gen_resources()
     w._gen_copper()
     w._gen_hemp()
+    w._gen_rice()
     w._init_systems()
     return w
 
@@ -1323,6 +1324,52 @@ class FirstVillage(unittest.TestCase):
         finally:
             del type(w).dark
         self.assertTrue(helped, "마을 주민이 영차 소리를 듣고 함께 끌어야 한다")
+
+    def test_paddy_by_river_grows_rice_with_open_sluice_and_flood_takes_it(self):
+        w = fresh_world()
+        p = arrive(w)
+        rice = [r for r in w.res.values() if r.kind == "wildrice"]
+        self.assertTrue(rice)
+        self.assertTrue(all(200 < W.dist(r.x, r.y, *W.CAMP) < 540 for r in rice))
+        y = p.y
+        p.x = W.river_x(y) + W.river_w(y) / 2 + 30
+        self.assertIsNotNone(w.paddy_check_place(p))       # 강에서 멀다
+        p.x = W.river_x(y) + W.river_w(y) / 2 + 3
+        self.assertIsNone(w.paddy_check_place(p))
+        pd = W.Struct(w.nid(), "논", p.x, p.y, p.id)
+        w.structs[pd.id] = pd
+        pd.inv = {"물": 10}
+        p.inv["볍씨"] = 4
+        w.command(p, {"t": "sow", "id": pd.id})
+        self.assertNotIn("볍씨", pd.inv)                    # 마른 논엔 못 심는다
+        w.command(p, {"t": "sluice", "id": pd.id})
+        self.assertEqual(pd.inv.get("물꼬"), 1)
+        w.command(p, {"t": "sow", "id": pd.id})
+        self.assertEqual(pd.inv.get("볍씨"), 4)
+        fl = W.Struct(w.nid(), "밭", p.x + 8, p.y, p.id); w.structs[fl.id] = fl
+        p.inv["볍씨"] = 2
+        w.command(p, {"t": "sow", "id": fl.id, "crop": "볍씨"})
+        self.assertNotIn("볍씨", fl.inv)                    # 볍씨는 밭에 못 심는다
+        w.t = 30   # 여름
+        w.weather = "clear"
+        for _ in range(400):
+            w._farm_acc = 30
+            w._step_farming(0)
+            if pd.inv.get("자람", 0) >= 100:
+                break
+        self.assertEqual(pd.inv["물"], 100.0)               # 트인 물꼬로 늘 물이 찬다
+        self.assertGreaterEqual(pd.inv["자람"], 100)
+        p.inv.pop("볍씨", None)
+        w.command(p, {"t": "harvest", "id": pd.id})
+        self.assertEqual(p.inv.get("쌀"), 4 * W.B["farm.rice_yield"])
+        self.assertEqual(p.inv.get("볍씨"), 4)
+        self.assertEqual(pd.inv.get("물꼬"), 1)
+        # 큰물: 트인 물꼬면 벼가 쓸려 가지만 논둑은 남는다
+        w.command(p, {"t": "sow", "id": pd.id})
+        w.flood = 10.0
+        w._flood_damage()
+        self.assertIn(pd.id, w.structs)
+        self.assertNotIn("볍씨", pd.inv)
 
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()

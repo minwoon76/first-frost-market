@@ -18,7 +18,7 @@ class PersistenceSystem:
                      "feast_calls", "feast_guests", "feasts", "feast_brought",
                      "baits", "trap_catches", "trap_kills", "tiger_helps", "tiger_tales",
                      "kiln_fires", "smelts", "bell_rings", "bell_scares",
-                     "spins", "threads", "net_fish", "hauls", "stones_hauled", "dolmens", "rites")
+                     "spins", "threads", "net_fish", "hauls", "stones_hauled", "dolmens", "rites", "rice_harvests", "sluices")
 
     def init_persistence(self):
         self._save_acc = 0.0

@@ -50,6 +50,13 @@
       "regrow": 900.0,
       "label": "구리돌"
     },
+    "wildrice": {
+      "item": "볍씨",
+      "time": 1.4,
+      "max": 2,
+      "regrow": 900.0,
+      "label": "들벼"
+    },
     "hemp": {
       "item": "삼 줄기",
       "time": 1.6,

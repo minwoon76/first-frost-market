@@ -25,6 +25,11 @@ class SurvivalSystem:
             mx, my = mx / l, my / l
         p.mx, p.my = mx, my
         p.run = bool(msg.get("run"))
+        st = msg.get("stop")   # 그 점에 닿으면 서버가 바로 멈춘다 (느린 화면·빠른 배속에서 지나치지 않게: 구덩이 호랑이 창 끝 거리)
+        try:
+            p.stop_at = (float(st[0]), float(st[1])) if st and (mx or my) else None
+        except (TypeError, ValueError, IndexError):
+            p.stop_at = None
 
     def _cmd_respawn(self, p, msg):
         if not p.alive:
@@ -162,6 +167,11 @@ class SurvivalSystem:
                 p.action = None
             sp = self._speed(p)
             nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
+            stop = getattr(p, "stop_at", None)
+            if stop and math.hypot(stop[0] - p.x, stop[1] - p.y) <= math.hypot(p.mx, p.my) * sp * dt + 0.05:
+                nx, ny = stop
+                p.mx = p.my = 0.0
+                p.stop_at = None
             if p.inv.get("통나무배") and self.cell(p.x, p.y) == WATER and not self.river_frozen:   # 노 저어 간 물길
                 p.canoe_walk = getattr(p, "canoe_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if self.riding(p):

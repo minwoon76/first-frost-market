@@ -72,9 +72,10 @@ function sendInput(now) {
   const inp = readInput();
   if (!S.me || !S.me.alive || S.me.downed) { inp.x = inp.y = 0; }
   S.input = inp;
-  const key = inp.x.toFixed(2) + "," + inp.y.toFixed(2) + "," + inp.run;
+  const stop = (inp.x || inp.y) && S.auto && S.auto.stopAt ? [+S.auto.stopAt.x.toFixed(2), +S.auto.stopAt.y.toFixed(2)] : null;   // 서버가 그 점에서 멈춘다
+  const key = inp.x.toFixed(2) + "," + inp.y.toFixed(2) + "," + inp.run + "," + stop;
   if (key !== S.sentInput || (now - S.lastInputSent > 500 && (inp.x || inp.y))) {
-    send({ t: "input", x: inp.x, y: inp.y, run: inp.run });
+    send(stop ? { t: "input", x: inp.x, y: inp.y, run: inp.run, stop } : { t: "input", x: inp.x, y: inp.y, run: inp.run });
     S.sentInput = key; S.lastInputSent = now;
   }
 }

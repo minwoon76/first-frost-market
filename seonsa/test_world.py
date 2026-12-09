@@ -2367,6 +2367,17 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(b.has("쇠도끼"))
         self.assertFalse(p.smith_order)
 
+    def test_input_stop_point(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        x0 = p.x
+        w.command(p, {"t": "input", "x": 1, "y": 0, "stop": [x0 + 2.0, p.y]})
+        for _ in range(30):
+            w._step_person(p, 0.5)   # 큰 걸음에도 멈출 점을 지나치지 않는다
+        self.assertAlmostEqual(p.x, x0 + 2.0, delta=0.01)
+        self.assertEqual(p.mx, 0.0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

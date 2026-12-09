@@ -2283,6 +2283,33 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "give", "id": nb.id, "item": "두부"})
         self.assertEqual(p.dubu_gifts, 1)
 
+    def test_wolves_raid_unguarded_pen(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 60, W.CAMP[1] + 30
+        pen = W.Struct(w.nid(), "닭장", p.x + 30, p.y, p.id)
+        pen.inv = {"닭": 3}
+        w.structs[pen.id] = pen
+        w.t = 14 * W.CYCLE + W.DAY_LEN + 5   # 겨울 해 질 녘 뒤
+        self.assertTrue(w.wolf_season())
+        with unittest.mock.patch.dict(W.B, {"wolf.chance": 1.0, "wolf.delay_min": 0, "wolf.delay_max": 0}):
+            for _ in range(int(W.NIGHT_LEN * 0.5)):
+                w.t += 1.0
+                w._step_wolf(1.0)
+                if getattr(p, "wolf_losses", 0):
+                    break
+        self.assertEqual(p.wolf_losses, 1)
+        self.assertEqual(pen.inv["닭"], 2)
+        post = W.Struct(w.nid(), "횃대", pen.x + 2, pen.y, p.id)
+        post.inv = {"불": 600}
+        w.structs[post.id] = post
+        self.assertEqual(w.wolf_guarded(pen), "횃대 불빛")
+        w.wolf_raids = {pen.id: {"x": pen.x, "y": pen.y, "owner": p.id, "at": w.t, "res": 0, "end": 0}}
+        w._wolf_acc = 1.0
+        w._step_wolf(0.0)
+        self.assertEqual(p.wolf_wards, 1)
+        self.assertEqual(pen.inv["닭"], 2)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

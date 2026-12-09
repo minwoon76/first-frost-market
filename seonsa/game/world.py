@@ -80,6 +80,7 @@ from .systems.plague import PlagueSystem
 from .systems.jwibul import JwibulSystem
 from .systems.thatch import ThatchSystem
 from .systems.scarecrow import ScarecrowSystem
+from .systems.wolf import WolfSystem
 from .systems.archery import ArcherySystem
 from .systems.kite import KiteSystem
 from .systems.grainjar import GrainJarSystem
@@ -92,10 +93,10 @@ from .systems.dolmen import DolmenSystem
 
 
 class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, JadeSystem, SilkSystem, CharcoalSystem, IcehouseSystem, TowerSystem, SotdaeSystem, YutSystem, DrumSystem, BrewSystem, BearSystem, WheelSystem, HorseSystem, PumasiSystem, PlowSystem, SsireumSystem, TalchumSystem, JangseungSystem, SickleSystem, SotSystem, ArmorSystem, BeeboxSystem, SwingSystem, CoopSystem, HerbbedSystem, TorchpostSystem, PeddlerSystem, StrawSystem, JangnalSystem, GiujeSystem, WildfireSystem, WeddingSystem, PlagueSystem, JwibulSystem, ThatchSystem, ScarecrowSystem, ArcherySystem, KiteSystem, GrainJarSystem, SledSystem, LeveeSystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, JadeSystem, SilkSystem, CharcoalSystem, IcehouseSystem, TowerSystem, SotdaeSystem, YutSystem, DrumSystem, BrewSystem, BearSystem, WheelSystem, HorseSystem, PumasiSystem, PlowSystem, SsireumSystem, TalchumSystem, JangseungSystem, SickleSystem, SotSystem, ArmorSystem, BeeboxSystem, SwingSystem, CoopSystem, HerbbedSystem, TorchpostSystem, PeddlerSystem, StrawSystem, JangnalSystem, GiujeSystem, WildfireSystem, WeddingSystem, PlagueSystem, JwibulSystem, ThatchSystem, ScarecrowSystem, WolfSystem, ArcherySystem, KiteSystem, GrainJarSystem, SledSystem, LeveeSystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
-    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_loom", "init_sickness", "init_mill", "init_bridge", "init_ferment", "init_beacon", "init_ondol", "init_music", "init_mushroom", "init_rack", "init_cairn", "init_kite", "init_grainjar", "init_sled", "init_jade", "init_silk", "init_charcoal", "init_icehouse", "init_tower", "init_sotdae", "init_brew", "init_rabbitry", "init_dolmen", "init_talchum", "init_beebox", "init_coop", "init_herbbed", "init_torchpost", "init_straw", "init_wildfire", "init_plague", "init_thatch", "init_scarecrow")
+    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_loom", "init_sickness", "init_mill", "init_bridge", "init_ferment", "init_beacon", "init_ondol", "init_music", "init_mushroom", "init_rack", "init_cairn", "init_kite", "init_grainjar", "init_sled", "init_jade", "init_silk", "init_charcoal", "init_icehouse", "init_tower", "init_sotdae", "init_brew", "init_rabbitry", "init_dolmen", "init_talchum", "init_beebox", "init_coop", "init_herbbed", "init_torchpost", "init_straw", "init_wildfire", "init_plague", "init_thatch", "init_scarecrow", "init_wolf")
     # 매 틱 순서
     SYSTEM_STEPS = (
         "_step_clock",          # 해 지고 뜨는 순간 (호랑이 깨우기 / 돌려보내기)
@@ -144,6 +145,7 @@ class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingS
         "_step_plague",         # 돌림병: 들어오고 옮고, 쑥 연기
         "_step_thatch",         # 이엉: 사람 집 지붕이 삭는다
         "_step_scarecrow",      # 참새 떼와 허수아비
+        "_step_wolf",           # 겨울밤 늑대 떼와 가축
         "_step_rabbitry",       # 올가미·토끼 우리
         "_step_dolmen",         # 큰 돌·고인돌
         "_step_weather",        # 계절·날씨·홍수 피해

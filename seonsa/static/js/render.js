@@ -136,6 +136,7 @@ function draw(now, dt) {
       add(r.y, () => drawTree(r, toX(r.x), toY(r.y), sc, behind));
     } else add(r.y, () => drawRes(r, toX(r.x), toY(r.y), sc, now));
   }
+  for (const wl of (S.wl || [])) add(wl[2] + 0.5, () => drawWolves(wl, sc, now, toX, toY));   // 늑대 떼: 어둠 속에서 우리로 다가왔다가 물러간다
   for (const sp of (S.sp || [])) add(sp[2] + 0.2, () => drawSparrows(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 참새 떼
   for (const f of (S.wf || [])) add(f[2] + 0.3, () => drawWildfire(f, toX(f[1]), toY(f[2]), sc, now));   // 산불: 나무를 감싼 불길과 연기
   const meInWreck = inWreck(meX, meY);

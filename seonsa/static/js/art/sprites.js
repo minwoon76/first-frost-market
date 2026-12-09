@@ -919,6 +919,22 @@ function drawScarecrow(st, x, y, u, lw, g, now) {   // 허수아비: 열십자 �
   g.restore();
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["삿갓"] ? "허수아비 · 삿갓" : "허수아비", x, y - u * 3.2, u, "#f3ead8");
 }
+function drawWolves(wl, u, now, toX, toY) {   // 늑대 떼 셋: 우리(wl[1],wl[2])로 어둠 속에서 다가온다. 지켜지면 멈칫하다 물러가고, 아니면 덮친 뒤 달아난다
+  const g = ctx, left = wl[3], res = wl[4];   // left: 덮치기까지 남은 초 (음수면 지난 뒤)
+  for (let i = 0; i < 3; i++) {
+    const a = (wl[0] * 1.3 + i * 0.5) % TAU, back = res === 1 ? Math.max(0, -left) * 1.6 : res === 2 ? Math.max(0, -left) * 2.2 : 0;
+    const d = Math.max(res === 2 ? 0.8 : 4.5, Math.min(26, left * 1.2 + 4.5)) + back + i * 1.2;
+    const wx = toX(wl[1] + Math.cos(a) * d), wy = toY(wl[2] + Math.sin(a) * d * 0.8), face = Math.cos(a) > 0 !== (back > 0) ? -1 : 1, step = Math.sin(now / 90 + i * 2) * u * 0.06;
+    g.save(); g.translate(wx, wy); g.scale(face, 1);
+    g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(0, u * 0.05, u * 0.9, u * 0.2, 0, 0, TAU); g.fill();
+    inked(g, "#5d5a58", lineW(u) * 0.6, (c) => { c.moveTo(-0.8 * u, -0.55 * u); c.quadraticCurveTo(-0.2 * u, -0.85 * u, 0.45 * u, -0.7 * u); c.lineTo(0.9 * u, -0.95 * u); c.lineTo(1.0 * u, -0.7 * u); c.lineTo(0.7 * u, -0.45 * u); c.quadraticCurveTo(0, -0.35 * u, -0.8 * u, -0.45 * u); c.quadraticCurveTo(-1.25 * u, -0.6 * u, -1.35 * u, -0.35 * u); c.closePath(); });   // 몸·꼬리·머리
+    g.strokeStyle = "#4a4746"; g.lineWidth = Math.max(1, u * 0.1); g.lineCap = "round"; g.beginPath();
+    for (const lx of [-0.55, -0.35, 0.35, 0.55]) { g.moveTo(lx * u, -0.45 * u); g.lineTo(lx * u + (lx > 0 ? step : -step), 0); } g.stroke();
+    g.fillStyle = "#4a4746"; g.beginPath(); g.moveTo(0.72 * u, -0.92 * u); g.lineTo(0.78 * u, -1.15 * u); g.lineTo(0.88 * u, -0.95 * u); g.fill();   // 귀
+    g.fillStyle = `rgba(255,220,90,${0.7 + 0.3 * Math.sin(now / 200 + i)})`; g.beginPath(); g.arc(0.85 * u, -0.8 * u, u * 0.05, 0, TAU); g.fill();   // 번뜩이는 눈
+    g.restore();
+  }
+}
 function drawSparrows(sp, x, y, u, now) {   // 참새 떼: 밭에 내려앉아 쪼거나(0), 놀라 흩어져 날아간다(1)
   const g = ctx, n = 7;
   for (let i = 0; i < n; i++) {

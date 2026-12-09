@@ -186,6 +186,8 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 88, id: "wolfpost", icon: "횃대", text: "가축 우리 곁에 횃대 세우기", craft: "횃대", how: "겨울밤엔 늑대 떼가 닭장·토끼 우리를 노린다. 우리 곁 불빛 안엔 들어오지 못한다", done: (me) => (me.wolfWards || 0) > 0 || !penOf() || myStructs().some((st) => st[1] === "횃대" && dist(st[2], st[3], penOf()[2], penOf()[3]) < ((S.balance || {})["torchpost.radius"] ?? 5) + 2) },
+  { ch: 88, id: "wolfnight", season: ["겨울"], night: true, icon: "횃대", text: "늑대 울음 들리는 밤 가축 지켜 내기", how: "해 질 녘 늑대 울음이 들리면 우리 곁 횃대에 불을 붙여 두자. 울타리나 개도 지켜 준다", done: (me) => (me.wolfWards || 0) > 0 || !penOf() },
   { ch: 87, id: "maetdol", icon: "맷돌", text: "돌을 쪼아 맷돌 만들기", item: "맷돌", n: 1, craft: "맷돌", how: "돌 6, 나뭇가지 1, 돌도끼. 두 짝을 맞춰 돌리면 콩이 갈린다", done: (me) => !!me.inv["맷돌"] },
   { ch: 87, id: "kongmul", icon: "콩물", text: "맷돌에 콩 갈아 콩물 짜기", item: "콩물", n: 1, craft: "콩물", how: "콩 3, 물 토기 1. 짜고 남은 비지는 찌개로 끓인다", done: (me) => !!me.inv["콩물"] || !!me.inv["두부"] || (me.dubuGifts || 0) > 0 },
   { ch: 87, id: "dubu", icon: "두부", text: "소금물 쳐서 두부 굳히기", item: "두부", n: 1, craft: "두부", how: "콩물 1, 소금 1. 불가에서 끓이며 소금물을 치면 몽글몽글 엉긴다", done: (me) => !!me.inv["두부"] || (me.dubuGifts || 0) > 0 },
@@ -551,7 +553,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기", 66: "씨름", 67: "탈춤", 68: "장승", 69: "청동 낫", 70: "가마솥", 71: "갑옷과 투구", 72: "벌통 치기", 73: "단오 그네", 74: "닭 치기", 75: "약초밭", 76: "횃대", 77: "보부상", 78: "도롱이와 삿갓", 79: "장날", 80: "기우제", 81: "산불", 82: "혼례", 83: "돌림병", 84: "쥐불놀이", 85: "이엉 잇기", 86: "허수아비", 87: "맷돌과 두부" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기", 66: "씨름", 67: "탈춤", 68: "장승", 69: "청동 낫", 70: "가마솥", 71: "갑옷과 투구", 72: "벌통 치기", 73: "단오 그네", 74: "닭 치기", 75: "약초밭", 76: "횃대", 77: "보부상", 78: "도롱이와 삿갓", 79: "장날", 80: "기우제", 81: "산불", 82: "혼례", 83: "돌림병", 84: "쥐불놀이", 85: "이엉 잇기", 86: "허수아비", 87: "맷돌과 두부", 88: "늑대 울음" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -579,6 +581,7 @@ function farmCare(fl, me) {
   return { target: dist(fl[2], fl[3], S.pos.x, S.pos.y) > 7 ? at : null, how: `${Math.floor(fd["자람"] || 0)}% 자람 · 물기 ${Math.round(fieldWater(fd))}${c && c[0] === "콩" ? " · 콩은 땅을 살린다" : ""} · 곁에서 나무를 하거나 불을 지키며 기다리자` };
 }
 // 물독 놓을 자리: 밭에서 5m쯤, 다른 지은 것과 4m 넘게 (곁의 밭에 물이 닿게)
+function penOf() { return myStructs().find((st) => (st[1] === "닭장" && ((st[5] || {})["닭"] || 0) > 0) || (st[1] === "토끼 우리" && ((st[5] || {})["토끼"] || 0) > 0)); }   // 늑대가 노리는 내 가축 우리
 function jarSpot(fl) {
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * TAU, r = k < 8 ? 5 : 6, x = fl[2] + Math.cos(a) * r, y = fl[3] + Math.sin(a) * r;
@@ -1020,6 +1023,32 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 88) {   // 늑대 울음: 우리 곁에 횃대를 세우고, 늑대가 오는 밤엔 불을 밝힌다
+    const pen = penOf(), h = homeStruct(), store = myStructs().find((st) => st[1] === "창고"), sv = (store && store[5]) || {};
+    const fetch = (it, n, why) => { if (sv[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(sv[it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; craftName = null; return true; } return false; };
+    const need = (it, n, res) => { if ((me.inv[it] || 0) >= n) return false; if (!fetch(it, n, `창고의 ${it}을(를) 챙기자`)) { craftName = it === "장작" && canCraft("장작") ? "장작" : null; if (!craftName) GUIDE.target = nearestRes(res, 1, 200); farmHow = `${it}을(를) 모으자`; } return true; };
+    const rad = ((S.balance || {})["torchpost.radius"] ?? 5) + 2, post = pen && myStructs().find((st) => st[1] === "횃대" && dist(st[2], st[3], pen[2], pen[3]) < rad);
+    const dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0, hf = h ? S.fires.filter((f) => f[4] && dist(f[1], f[2], h[2], h[3]) < 40).sort((a, b) => dist(a[1], a[2], h[2], h[3]) - dist(b[1], b[2], h[2], h[3]))[0] : nearFire(40, true);
+    const waitAt = (why) => { craftName = null; GUIDE.target = hf ? { x: hf[1] + 1.5, y: hf[2] + 1.5, kind: "spot", strict: true } : { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = why; };
+    if (pen && cur.id === "wolfpost" && !post) {
+      if (!canCraft("횃대")) { need("장작", 2, "tree") || need("돌", 3, "rock") || need("마른풀", 1, "grass"); }
+      else {
+        const ok = (q) => !S.structs.some((st) => dist(st[2], st[3], q.x, q.y) < (st[1] === "횃대" ? 6.5 : 4.3)) && !S.fires.some((f) => dist(f[1], f[2], q.x, q.y) < 3) && !inWreck(q.x, q.y) && cellAt(q.x, q.y) !== TERRAIN.w;
+        const sp = [[0, 4.6], [4.6, 0], [-4.6, 0], [0, -4.6], [3.4, 3.4], [-3.4, 3.4], [3.4, -3.4], [-3.4, -3.4], [0, 6], [6, 0], [-6, 0]].map(([dx, dy]) => ({ x: pen[2] + dx, y: pen[3] + dy })).find(ok);
+        if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 2.0) { GUIDE.target = { x: sp.x, y: sp.y, kind: "spot", strict: true }; craftName = null; farmHow = `횃대는 ${pen[1]} 바로 곁에`; }
+        else if (!sp) farmHow = `${pen[1]} 곁에 빈자리가 없다`;
+      }
+    } else if (pen && cur.id === "wolfnight") {
+      const warn = (me.wolfWarn || [])[0], left = post ? ((post[5] || {})["불"] || 0) : 0;
+      if (!(S.wx && S.wx.season === "겨울")) waitAt("늑대는 겨울밤에 내려온다. 겨울을 기다리자");
+      else if (!post) { GUIDE.done.delete("wolfpost"); guideSave(); }
+      else if ((warn || dk > 0.3) && left < 200) {
+        if (!me.inv["장작"] && need("장작", 1, "tree")) {}
+        else { craftName = null; GUIDE.target = { x: post[2], y: post[3], kind: "struct", want: "횃대에" }; farmHow = warn ? `늑대 울음! ${pen[1]} 곁 횃대에 불을 밝히자` : `밤새 ${pen[1]} 곁 횃대가 꺼지지 않게`; }
+      } else if (dk > 0.3) waitAt(warn ? josa(`횃대가 ${pen[1]}을(를) 지킨다. 불가에서 기다리자 (${warn[3] != null ? warn[3] + "초 뒤" : "밤이 깊으면"} 늑대)`) : "오늘 밤은 조용하다. 내일 밤을 기다리자");
+      else waitAt("해 질 녘 늑대 울음이 들리는지 귀 기울이자");
     }
   }
   if (S.pos && (cur.ch || 1) === 87) {   // 맷돌과 두부: 재료가 모자라면 창고에서, 콩물엔 물 토기, 나누기는 가까운 이웃에게

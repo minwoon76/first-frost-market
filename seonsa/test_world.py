@@ -2127,6 +2127,40 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_coop_hatches_feeds_and_lays(self):
+        w = fresh_world()
+        p = arrive(w)
+        r = next(r for r in _WORLD.res.values() if r.kind == "grass")
+        old = W.B["coop.nest_chance"]
+        W.B["coop.nest_chance"] = 2.0
+        try:
+            w.coop_nest(p, r)
+        finally:
+            W.B["coop.nest_chance"] = old
+        self.assertEqual(p.inv.get("꿩 알"), 1)
+        p.inv["꿩 알"] = 2
+        p.inv.update({"나뭇가지": 8, "끈": 2, "마른풀": 3, "돌도끼": 1})
+        self.assertTrue(w.can_craft(p, "닭장"))
+        s = W.Struct(w.nid(), "닭장", p.x + 1, p.y, p.id)
+        s.inv = {}
+        w.structs[s.id] = s
+        w.command(p, {"t": "coop_put", "id": s.id})
+        self.assertEqual(s.inv.get("품는 알"), 2)
+        w._step_coop(W.B["coop.hatch"] + 1)
+        self.assertEqual(s.inv.get("닭"), 2)
+        self.assertEqual(p.chicks, 2)
+        w._step_coop(W.B["coop.lay"])
+        self.assertFalse(s.inv.get("알"))   # 모이가 없으면 낳지 않는다
+        p.inv["씨앗"] = 3
+        w.command(p, {"t": "coop_feed", "id": s.id})
+        self.assertEqual(s.inv.get("모이"), 3)
+        w._step_coop(W.B["coop.lay"])
+        self.assertEqual(s.inv.get("알"), 1)
+        self.assertEqual(s.inv.get("모이"), 2)
+        w.command(p, {"t": "coop_take", "id": s.id})
+        self.assertEqual(p.inv.get("알"), 1)
+        self.assertEqual(p.coop_eggs, 1)
+
     def test_swing_needs_tree_and_grows_skill(self):
         w = fresh_world()
         p = arrive(w)

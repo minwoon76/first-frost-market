@@ -852,6 +852,30 @@ function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂�
   blit(frame, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
 }
+function drawCoop(st, x, y, u, lw, g, now) {   // 닭장: 나뭇가지를 엮은 둥근 우리, 마른풀 지붕, 앞에 쪼아 먹는 닭들과 둥지의 알
+  const fi = st[5] || {}, birds = Math.min(4, fi["닭"] || 0), eggs = Math.min(4, fi["알"] || 0);
+  const frame = cachedSprite("coop", 3.2, 2.8, 1.6, 2.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.4, uu * 0.35);
+    inked(c, "#a5814f", l, (p) => { p.moveTo(-uu * 1.3, 0); p.quadraticCurveTo(-uu * 1.4, -uu * 1.3, 0, -uu * 1.35); p.quadraticCurveTo(uu * 1.4, -uu * 1.3, uu * 1.3, 0); p.closePath(); });
+    c.strokeStyle = "rgba(70,45,20,0.55)"; c.lineWidth = uu * 0.04; c.beginPath();   // 엮은 가지 결
+    for (let k = -5; k <= 5; k++) { c.moveTo(k * uu * 0.23, 0); c.quadraticCurveTo(k * uu * 0.2, -uu * 0.7, k * uu * 0.12, -uu * 1.3); }
+    for (const yy of [-0.35, -0.7, -1.0]) { c.moveTo(-uu * 1.25, yy * uu); c.quadraticCurveTo(0, (yy - 0.1) * uu, uu * 1.25, yy * uu); }
+    c.stroke();
+    c.fillStyle = "#3a2614"; c.beginPath(); c.ellipse(uu * 0.3, -uu * 0.3, uu * 0.32, uu * 0.3, 0, Math.PI, TAU); c.fill(); c.fillRect(uu * -0.02, -uu * 0.3, uu * 0.64, uu * 0.3);   // 문
+    inked(c, "#d8bf7a", l * 0.8, (p) => { p.moveTo(-uu * 1.5, -uu * 1.05); p.quadraticCurveTo(-uu * 0.6, -uu * 2.1, 0, -uu * 2.15); p.quadraticCurveTo(uu * 0.6, -uu * 2.1, uu * 1.5, -uu * 1.05); p.quadraticCurveTo(0, -uu * 1.35, -uu * 1.5, -uu * 1.05); p.closePath(); });
+  });
+  blit(frame, x, y);
+  for (let i = 0; i < eggs; i++) inked(g, "#f3ead8", lw * 0.4, (c) => c.ellipse(x - u * 0.9 + i * u * 0.18, y + u * 0.15, u * 0.08, u * 0.1, 0, 0, TAU));
+  for (let i = 0; i < birds; i++) {   // 닭: 동그란 몸, 붉은 볏, 콕콕 쪼는 고개
+    const bx = x - u * 0.4 + i * u * 0.55 + Math.sin(now / 900 + i * 2) * u * 0.1, by = y + u * 0.45 + (i % 2) * u * 0.15, peck = Math.max(0, Math.sin(now / 300 + i * 1.7)) * u * 0.1;
+    inked(g, i % 2 ? "#b8743a" : "#e8dcc4", lw * 0.6, (c) => c.ellipse(bx, by - u * 0.18, u * 0.2, u * 0.15, 0, 0, TAU));
+    inked(g, i % 2 ? "#b8743a" : "#e8dcc4", lw * 0.5, (c) => c.arc(bx + u * 0.16, by - u * 0.32 + peck, u * 0.09, 0, TAU));
+    g.fillStyle = "#d0402f"; g.beginPath(); g.arc(bx + u * 0.17, by - u * 0.42 + peck, u * 0.04, 0, TAU); g.fill();
+    g.fillStyle = "#e0a030"; g.beginPath(); g.moveTo(bx + u * 0.24, by - u * 0.33 + peck); g.lineTo(bx + u * 0.32, by - u * 0.3 + peck); g.lineTo(bx + u * 0.24, by - u * 0.27 + peck); g.fill();
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["품는 알"] ? `닭장 · 알 ${fi["품는 알"]}개를 품는 중` : fi["닭"] ? `닭장 · 닭 ${fi["닭"]}마리${fi["알"] ? ` · 알 ${fi["알"]}` : ""}` : "닭장", x, y - u * 2.3, u, "#f3ead8");
+}
 function drawSwing(st, x, y, u, lw, g, now) {   // 그네: 머리 위 굵은 가지에 맨 두 가닥 동아줄과 널빤지. 아무도 안 타면 바람에 살랑
   const top = y - u * 4.2, rider = curPeople().find((q) => q[7] === "swing" && dist(q[1], q[2], st[2], st[3]) < 3.6);
   const ph = rider ? Math.sin(now / 520 + rider[0]) : Math.sin(now / 1500) * 0.08, sx = x + ph * u * 0.9, sy = y - u * 0.55 - Math.abs(ph) * u * 0.55;
@@ -1504,6 +1528,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
+  } else if (kind === "닭장") {
+    drawCoop(st, x, y, u, lw, g, now);
   } else if (kind === "그네") {
     drawSwing(st, x, y, u, lw, g, now);
   } else if (kind === "벌통") {

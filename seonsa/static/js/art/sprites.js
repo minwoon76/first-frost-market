@@ -1032,6 +1032,22 @@ function drawBeacon(st, x, y, u, lw, g, now) {   // 봉화대: 바위 언덕에 
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(on ? `봉화 · ${Math.ceil(fi["타는"])}초` : "봉화대", x, y - u * 4.4, u, "#f3ead8");
 }
+function drawSsireum(st, x, y, u, lw, g, now) {   // 씨름판: 마른풀을 두껍게 깐 둥근 모래판, 둘레엔 둥근 돌을 손으로 놓은 듯 띄엄띄엄
+  const s = cachedSprite("ssireum", 5.2, 3.0, 2.6, 1.5, (c, uu) => {
+    const l = lineW(uu), R = uu * 2.3, r = uu * 1.15;
+    c.fillStyle = "rgba(40,24,10,0.18)"; c.beginPath(); c.ellipse(uu * 0.08, uu * 0.1, R * 1.04, r * 1.04, 0, 0, TAU); c.fill();
+    c.fillStyle = "#e2c98f"; c.beginPath();
+    for (let i = 0; i <= 28; i++) { const a = (i / 28) * TAU, k = 1 + 0.035 * Math.sin(a * 6) + 0.02 * Math.sin(a * 11); const px = Math.cos(a) * R * k, py = Math.sin(a) * r * k; i ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.closePath(); c.fill(); c.strokeStyle = THEME.ink; c.globalAlpha = 0.45; c.lineWidth = l * 0.8; c.stroke(); c.globalAlpha = 1;
+    c.fillStyle = "#efdcaa"; c.beginPath(); c.ellipse(-uu * 0.3, -uu * 0.2, R * 0.55, r * 0.45, 0, 0, TAU); c.fill();   // 밟혀 반들거리는 가운데
+    c.strokeStyle = "rgba(150,110,50,0.55)"; c.lineWidth = Math.max(1, uu * 0.04); c.lineCap = "round"; c.beginPath();   // 깔아 둔 마른풀 결
+    for (let k = 0; k < 16; k++) { const px = Math.sin(k * 2.7) * R * 0.75, py = Math.cos(k * 1.9) * r * 0.7; c.moveTo(px - uu * 0.18, py); c.lineTo(px + uu * 0.18, py - uu * 0.04); }
+    c.stroke();
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU + 0.1, px = Math.cos(a) * R * 1.02, py = Math.sin(a) * r * 1.02, rr = uu * (0.17 + 0.05 * Math.sin(i * 3.1)); inked(c, i % 3 ? THEME.stone : THEME.stoneTop, l * 0.6, (p) => p.ellipse(px, py, rr * 1.2, rr * 0.8, 0, 0, TAU)); }
+  });
+  blit(s, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("씨름판", x, y - u * 1.6, u, "#f3ead8");
+}
 function drawYeonja(st, x, y, u, lw, g, now) {   // 연자방아: 넓은 둥근 돌판 위에 세운 맷돌 바퀴, 가운데 굴대와 말에 멜 채. 돌 땐 바퀴가 돌판을 따라 빙글
   const fi = st[5] || {}, busy = (fi["곡식"] || 0) > 0, horse = busy && curPeople().some((q) => (q[9] || []).includes("horse") && dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["yeonja.horse"] ?? 8));
   const base = cachedSprite("yeonja", 4.2, 2.2, 2.1, 1.7, (c, uu) => {
@@ -1419,6 +1435,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
+  } else if (kind === "씨름판") {
+    drawSsireum(st, x, y, u, lw, g, now);
   } else if (kind === "돌림판") {
     drawWheel(st, x, y, u, lw, g, now);
   } else if (kind === "술독") {

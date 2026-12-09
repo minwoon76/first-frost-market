@@ -2127,6 +2127,35 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_ssireum_streak_makes_champion(self):
+        w = fresh_world()
+        p = arrive(w)
+        bots = [b.p for b in spawn_bots(w) if b.role != "thief"][:3]
+        o = bots[0]
+        o.x, o.y, o.waiting_train = p.x + 1, p.y, False
+        w.command(p, {"t": "ssireum", "id": o.id})
+        self.assertEqual(getattr(p, "ssireum_plays", 0), 0)   # 씨름판이 없다
+        p.inv.update({"마른풀": 6, "돌": 6})
+        self.assertTrue(w.can_craft(p, "씨름판"))
+        s = W.Struct(w.nid(), "씨름판", p.x, p.y + 2, p.id)
+        w.structs[s.id] = s
+        old = W.B["ssireum.base"]
+        W.B["ssireum.base"] = 2.0
+        try:
+            w.command(p, {"t": "ssireum", "id": o.id})
+            self.assertEqual(p.ssireum_plays, 1)
+            self.assertEqual(p.ssireum_wins, 1)
+            w.command(p, {"t": "ssireum", "id": o.id})
+            self.assertEqual(p.ssireum_plays, 1)   # 같은 상대와는 숨 돌린 뒤에
+            rice = p.inv.get("쌀", 0)
+            for b in bots[1:]:
+                b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+                w.command(p, {"t": "ssireum", "id": b.id})
+            self.assertEqual(p.ssireum_champs, 1)
+            self.assertEqual(p.inv.get("쌀", 0), rice + W.B["ssireum.prize"])
+        finally:
+            W.B["ssireum.base"] = old
+
     def test_plow_field_with_horse_yields_more(self):
         w = fresh_world()
         p = arrive(w)

@@ -120,6 +120,7 @@ class CraftingSystem:
         rec = RECIPES.get(name)
         if not rec or not self.can_craft(p, name):
             return
+        self.straw_work(p)
         need = dict(self.recipe_need(p, name))
         sup = self.build_supplies(p, name)
         upgrading = bool(rec.get("upgrade_need") and self.upgrade_target(p, name))

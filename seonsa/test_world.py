@@ -2145,6 +2145,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("약초"), n + 3)
         self.assertEqual(p.herbbed_herbs, 3)
 
+    def test_straw_cape_keeps_rain_off(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = p.x + 30, p.y + 30   # 열차 칸 밖
+        p.inv = {"마른풀": 12, "끈": 3, "나뭇가지": 3}
+        self.assertTrue(w.can_craft(p, "도롱이") and w.can_craft(p, "삿갓"))
+        w.weather = "rain"
+        wet = w.weather_cold(p)
+        p.inv["도롱이"] = 1
+        cape = w.weather_cold(p)
+        p.inv["삿갓"] = 1
+        both = w.weather_cold(p)
+        self.assertLess(cape, wet)
+        self.assertLess(both, cape)
+        w._step_straw(31)
+        self.assertGreaterEqual(p.rain_dry, 31)
+        w.straw_work(p)
+        self.assertEqual(p.rain_work, 1)
+        w.weather = "clear"
+        w._step_straw(5)
+        w.straw_work(p)
+        self.assertEqual(p.rain_work, 1)
+        self.assertIn("도롱이", w.gear_of(p))
+
     def test_peddler_fills_village_orders(self):
         w = fresh_world()
         p = arrive(w)

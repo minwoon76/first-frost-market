@@ -70,6 +70,6 @@ if os.environ.get("DOG"):   # DOG=1: 길든 개 한 마리를 곁에
     d = Dog(w.nid(), p.x + 2, p.y)
     d.owner, d.trust, d.fed_at, d.name = p.id, 100.0, w.t, "누렁이"
     w.dogs[d.id] = d
-w.weather, w.weather_until = "clear", w.t + 3000
+w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + 3000   # WEATHER=rain: 비 오는 날 시험
 w.save(out)
 print("saved", out, "day", w.day_no, "season", w.season, "person", p.id)

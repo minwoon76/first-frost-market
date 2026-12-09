@@ -49,6 +49,7 @@ class GatheringSystem:
         r = self.res.get(a["id"])
         if not r or r.amt <= 0:
             return
+        self.straw_work(p)
         cost = 2 if a["item"] == "장작" else 1
         if r.amt < cost:
             return

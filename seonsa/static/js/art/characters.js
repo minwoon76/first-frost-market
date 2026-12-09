@@ -170,6 +170,11 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       inked(g, "#c9973e", lw * 0.6, (c) => c.ellipse(0, headY - headR * 1.3, headR * 0.14, headR * 0.2, 0, 0, TAU));
       g.fillStyle = "rgba(255,240,200,0.35)"; g.beginPath(); g.ellipse(-headR * 0.45, headY - headR * 0.85, headR * 0.18, headR * 0.3, -0.5, 0, TAU); g.fill();
     }
+    if (has("삿갓") && !has("tal")) {   // 삿갓: 머리보다 훨씬 넓은 납작한 고깔, 풀잎 결, 턱끈
+      g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(-headR * 0.75, headY - headR * 0.3); g.lineTo(-headR * 0.55, headY + headR * 0.7); g.moveTo(headR * 0.75, headY - headR * 0.3); g.lineTo(headR * 0.55, headY + headR * 0.7); g.stroke();
+      inked(g, "#cfae6a", lw, (c) => { c.moveTo(-headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(-headR * 0.6, headY - headR * 1.05, 0, headY - headR * 1.75); c.quadraticCurveTo(headR * 0.6, headY - headR * 1.05, headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(0, headY - headR * 0.12, -headR * 1.85, headY - headR * 0.35); c.closePath(); });
+      g.strokeStyle = "rgba(120,85,40,0.55)"; g.lineWidth = lw * 0.45; g.beginPath(); for (let i = -3; i <= 3; i++) { g.moveTo(0, headY - headR * 1.7); g.lineTo(i * headR * 0.52, headY - headR * (0.3 + Math.abs(i) * 0.02)); } g.stroke();
+    }
     if (has("jade")) {   // 옥 귀걸이: 귓불 아래 한쪽이 트인 푸른 옥 고리
       const ears = d === "side" ? [-headR * 0.15] : [-headR * 0.98, headR * 0.98];
       for (const ex of ears) {
@@ -327,6 +332,13 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
 }
 function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   const w = d === "side" ? 0.27 : 0.33;
+  if (has("도롱이")) { // 도롱이: 어깨에서 무릎 위까지 늘어진 마른풀 다발, 층층이 삐죽한 풀잎 끝
+    for (let k = 0; k < 3; k++) {
+      const y0 = bodyTop - u * 0.04 + k * u * 0.17, ww = w + 0.05 + k * 0.035, y1 = y0 + u * 0.24;
+      inked(g, k % 2 ? "#b89552" : "#c9a764", lw * 0.7, (c) => { c.moveTo(-u * (ww - 0.04), y0); c.quadraticCurveTo(0, y0 - u * 0.05, u * (ww - 0.04), y0); c.lineTo(u * ww, y1); for (let i = 6; i >= -6; i--) c.lineTo(i * u * ww / 6, y1 + (i % 2 ? u * 0.05 : 0)); c.closePath(); });
+    }
+    g.strokeStyle = "rgba(110,80,35,0.5)"; g.lineWidth = lw * 0.4; g.beginPath(); for (let i = -5; i <= 5; i++) { g.moveTo(i * u * 0.06, bodyTop + u * 0.02); g.lineTo(i * u * 0.075, bodyTop + u * 0.5); } g.stroke();
+  }
   if (has("가죽 갑옷")) { // 가죽 갑옷: 몸통을 감싼 두꺼운 가죽 판 세 줄, 가죽끈으로 엮은 자국
     for (let k = 0; k < 3; k++) {
       const y0 = bodyTop + u * (0.06 + k * 0.17), ww = w + 0.03 - k * 0.01;

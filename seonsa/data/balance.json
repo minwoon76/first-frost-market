@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "straw", "name": "도롱이와 삿갓", "items": [
+      {"key": "straw.cape", "label": "도롱이를 두르면 비에 젖어 식는 몫", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "1이면 안 막는다"},
+      {"key": "straw.hat", "label": "삿갓을 쓰면 비에 젖어 식는 몫", "unit": "배", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "도롱이와 곱한다"},
+      {"key": "straw.sun", "label": "여름 한낮 삿갓 쓰고 달릴 때 기력 소모", "unit": "배", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "order", "name": "보부상 주문", "items": [
       {"key": "order.range", "label": "주문을 받는 깃발 곁 거리", "unit": "m", "default": 8.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "order.mult", "label": "주문 값 배율", "unit": "배", "default": 1.5, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": "물건 값 x 개수에 곱한다"},

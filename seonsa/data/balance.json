@@ -292,6 +292,26 @@
       {"key": "net.cap", "label": "그물 한 채에 걸리는 최대 물고기", "unit": "마리", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "net.wear", "label": "물고기 한 마리 건질 때 닳는 질김", "unit": "", "default": 4.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": "질김 100에서 시작해 0이면 찢어진다."}
     ]},
+    {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
+      {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
+      {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dolmen.rollers_used", "label": "다 끌고 나면 닳는 굴림목", "unit": "개", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dolmen.reach", "label": "큰 돌을 끌 수 있는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dolmen.pull_time", "label": "한 번 당기는 시간", "unit": "초", "default": 2.5, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dolmen.step", "label": "혼자 한 번 당길 때 움직이는 거리", "unit": "m", "default": 0.7, "min": 0.05, "max": 10, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dolmen.team_pow", "label": "함께 끌 때 힘이 느는 정도", "unit": "제곱", "default": 1.5, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": "n명이 끌면 n의 이 제곱만큼 빨라진다. 1.5면 둘은 2.8배, 셋은 5.2배."},
+      {"key": "dolmen.lead_keep", "label": "앞잡이가 손을 놓았다고 보는 시간", "unit": "초", "default": 20.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": "이만큼 안 끌면 다른 사람이 새로 끌 수 있다."},
+      {"key": "dolmen.call_range", "label": "영차 소리가 들리는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": "주민이 듣고 거들러 온다."},
+      {"key": "dolmen.arrive", "label": "집 곁에 닿았다고 보는 거리", "unit": "m", "default": 9.0, "min": 3, "max": 40, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dolmen.stones", "label": "고인돌 받침에 드는 돌", "unit": "개", "default": 6, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "dolmen.clay", "label": "고인돌 받침에 드는 진흙", "unit": "개", "default": 4, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "dolmen.rite_range", "label": "제사에 함께하는 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "dolmen.rite_joy", "label": "제사로 기뻐하는 시간", "unit": "초", "default": 90.0, "min": 0, "max": 1000, "step": 5, "live": true, "desc": ""},
+      {"key": "dolmen.ward_time", "label": "제사 뒤 지켜 주는 시간", "unit": "초", "default": 900.0, "min": 0, "max": 5000, "step": 30, "live": true, "desc": "하루는 약 20분."},
+      {"key": "dolmen.ward_range", "label": "고인돌이 지켜 주는 거리", "unit": "m", "default": 35.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "제사를 지낸 뒤 이 안으로 다가온 호랑이는 물러난다."},
+      {"key": "dolmen.ward_flee", "label": "물러난 호랑이가 달아나는 시간", "unit": "초", "default": 30.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "dolmen.bot_help", "label": "주민이 영차 소리에 거들 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "소리를 들을 때마다. 마을 사람은 늘 거든다."}
+    ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
       {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},

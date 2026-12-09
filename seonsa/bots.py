@@ -103,6 +103,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("harvest", ["거뒀어요! 씨앗 한 줌이 이만큼이나!", "올해는 굶지 않겠어요. 죽 쒀 먹어요!"])
     _r.setdefault("trap", ["구덩이에 빠졌다! 창 들고 와요!", "앞발 조심해요, 창 끝으로만!", "오늘 밤 이야기는 이걸로 끝이네요!"])
     _r.setdefault("feast", ["잔치라니, 출근하던 시절 회식보다 낫네요!", "와, 이게 다 차린 거예요? 잘 먹을게요!", "이런 날엔 다들 웃는 얼굴이네요.", "다음엔 제가 한 상 차릴게요."])
+    _r.setdefault("haul", ["영차! 영차! 다 같이 당겨요!", "어이쿠, 돌 한번 무겁네요. 이사할 때 냉장고 옮기던 생각나요.", "하나, 둘, 셋에 당겨요!", "이 돌로 뭘 하려고요? 고인돌? 멋지네요!"])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
 class Bot:
@@ -551,6 +552,8 @@ class Bot:
             return
         if self.site_help_maybe():
             return
+        if self.haul_maybe():
+            return
         if self.feast_maybe():
             return
         if self.home_site_maybe():
@@ -686,6 +689,37 @@ class Bot:
             return True
         self.feast_at = None
         self.cmd(t="feast_eat", id=s.id)
+        return True
+
+    # ── 큰 돌 끌기: "영차!" 소리가 들리면 거들러 간다 (같은 마을이면 늘, 아니면 가끔) ──
+    def haul_maybe(self):
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.hauling = None
+            return False
+        sid = getattr(self, "hauling", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "큰 돌" or not w._leader(s):
+            self.hauling = None
+            if self.rng.random() > 0.3:
+                return False
+            for st in w.structs.values():
+                if st.kind != "큰 돌" or "앞잡이" not in st.inv or dist(st.x, st.y, p.x, p.y) > B["dolmen.call_range"]:
+                    continue
+                lead = w._leader(st)
+                if not lead or lead is p:
+                    continue
+                kin = getattr(p, "village", None) and getattr(p, "village", None) == getattr(lead, "village", None)
+                if kin or self.helped.get(lead.id) or self.rng.random() < B["dolmen.bot_help"]:
+                    self.hauling = st.id
+                    self.later(0.5, lambda: self.chat_maybe("haul", 25))
+                    return True
+            return False
+        if not self.go(s.x, s.y, near=B["dolmen.reach"] - 0.8):
+            return True
+        if not self.busy():
+            self.cmd(t="haul", id=s.id)
+            self.chat_maybe("haul", 40)
         return True
 
     def site_help_maybe(self):

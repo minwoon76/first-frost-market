@@ -30,13 +30,14 @@ from .systems.feast import FeastSystem
 from .systems.traps import TrapSystem
 from .systems.kiln import KilnSystem
 from .systems.weaving import WeavingSystem
+from .systems.dolmen import DolmenSystem
 
 
 class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
-    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving")
+    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_dolmen")
     # 매 틱 순서
     SYSTEM_STEPS = (
         "_step_clock",          # 해 지고 뜨는 순간 (호랑이 깨우기 / 돌려보내기)
@@ -53,6 +54,7 @@ class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingS
         "_step_feast",          # 잔치: 남은 시간, 끝나면 손님 셈
         "_step_kiln",           # 가마: 구리 굽기
         "_step_weaving",        # 물레·그물
+        "_step_dolmen",         # 큰 돌·고인돌
         "_step_weather",        # 계절·날씨·홍수 피해
         "_step_flood_current",  # 물살
         "_step_autosave",       # 자동 저장

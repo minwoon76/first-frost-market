@@ -106,6 +106,11 @@ const GUIDE_STEPS = [
   { ch: 15, id: "spin", icon: "실", text: "삼실 4타래 잣기", how: "물레에 삼 줄기 3개를 걸면 한참 돌아 실 2타래가 감긴다. 두 번 돌리자", done: (me) => (me.threads || 0) >= 4 || myStructs().some((st) => st[1] === "그물") },
   { ch: 15, id: "net", icon: "그물", text: "강가에 그물 치기", craft: "그물", how: "실 4, 끈 2, 뼈바늘로 엮는다. 강물 가장자리에서 떠서 그 자리에 친다", done: () => myStructs().some((st) => st[1] === "그물") },
   { ch: 15, id: "haul", icon: "물고기", text: "그물에 걸린 물고기 건지기", how: "그물은 내가 없을 때도 물고기를 잡는다 (밤에 더 잘 걸린다). 물고기 4마리를 건지자", done: (me) => (me.netFish || 0) >= 4 },
+  { ch: 16, id: "hawser", icon: "밧줄", text: "밧줄 꼬기", craft: "밧줄", how: "실 3, 끈 2를 세 가닥으로 꼰다. 실은 물레에서 잣자", done: (me) => !!me.inv["밧줄"] || (me.stonesHauled || 0) > 0 || (me.dolmens || 0) > 0 },
+  { ch: 16, id: "rollers", icon: "굴림목", text: "굴림목 4개 다듬기", craft: "굴림목", item: "굴림목", n: 4, how: "나뭇가지 3을 구리 도끼로 다듬으면 굴림목 2개. 큰 돌 밑에 깔면 굴러간다", done: (me) => (me.inv["굴림목"] || 0) >= 4 || (me.stonesHauled || 0) > 0 || (me.dolmens || 0) > 0 },
+  { ch: 16, id: "drag", icon: "큰 돌", text: "큰 돌을 집까지 끌기", how: "밧줄을 걸고 영차! 혼자면 아주 느리다. 이웃이 거들면 몇 배나 빨라진다", done: (me) => (me.stonesHauled || 0) > 0 || (me.dolmens || 0) > 0 },
+  { ch: 16, id: "raise", icon: "고인돌", text: "고인돌 세우기", how: "돌 6개로 받침을 괴고 진흙 4개로 틈을 메워 덮개돌을 올린다", done: (me) => (me.dolmens || 0) > 0 },
+  { ch: 16, id: "rite", icon: "__moon", text: "고인돌 앞에서 제사 지내기", how: "익힌 음식이나 열매를 올리고 절하자. 그날 밤 둘레엔 호랑이가 들지 못한다", done: (me) => (me.rites || 0) > 0 },
   { ch: 12, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
 ];
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
@@ -144,6 +149,27 @@ function bellSpot() {   // 불가 곁 빈 자리 (불빛 안, 다른 지은 것�
     return { x, y, kind: "spot", strict: true };
   }
   return null;
+}
+// 삼 베기·실 잣기 계획 ({target, how}): 15장과 16장(밧줄)이 함께 쓴다
+function hempPlan(me, n) {
+  const r = nearestRes("hemp", 1, 700);
+  return r ? { target: r, how: `강가 둔치의 삼 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 줄기 ${me.inv["삼 줄기"] || 0}/${n}` } : { target: null, how: "삼이 보이지 않는다. 강을 따라 둔치를 찾아보자" };
+}
+function threadPlan(me, want) {   // 실이 want 타래가 될 때까지: 물레에서 감아 내기 → 돌면 기다리기 → 삼 줄기 걸기 → 삼 베기
+  const sw = myStructs().find((st) => st[1] === "물레"), need = (S.balance || {})["spin.stalks"] ?? 3;
+  if (!sw) return { target: null, craft: "물레", how: "실을 자을 물레부터 세우자" };
+  const fi = sw[5] || {};
+  if (fi["실"]) return { target: { x: sw[2], y: sw[3], kind: "struct", want: "실", strict: true }, how: "물레에 실이 감겼다. 감아 내자" };
+  if ((fi["잣는"] || 0) > 0) return { target: dist(sw[2], sw[3], S.pos.x, S.pos.y) > 6 ? { x: sw[2], y: sw[3], kind: "struct", strict: true } : null, how: `물레가 돈다 (${Math.ceil(fi["잣는"])}초). 곁에서 기다리자` };
+  if ((me.inv["삼 줄기"] || 0) >= need) return { target: { x: sw[2], y: sw[3], kind: "struct", want: "삼 줄기 걸기", strict: true }, how: `물레에 삼 줄기 ${need}개를 걸자 (실 ${me.inv["실"] || 0}/${want})` };
+  return hempPlan(me, need);
+}
+function bigStonePick() {   // 끌 큰 돌: 내가 끌던 것, 아니면 집에서 가장 가까운 (남이 끌지 않는) 돌
+  const h = homeStruct(), ref = h ? [h[2], h[3]] : [S.pos.x, S.pos.y];
+  const mine = S.structs.find((st) => st[1] === "큰 돌" && ((st[5] || {})["앞잡이"] === S.me.id || ((st[5] || {})["닿음"] && st[4] === S.me.id)));
+  if (mine) return mine;
+  let best = null, bd = 260; for (const st of S.structs) { if (st[1] !== "큰 돌" || (st[5] || {})["앞잡이"] != null || (st[5] || {})["닿음"]) continue; const d = dist(st[2], st[3], ref[0], ref[1]); if (d < bd) { bd = d; best = st; } }
+  return best;
 }
 function netSpot() {   // 그물 칠 자리: 집에서 가까운 강가, 다른 그물과 강을 따라 떨어진 곳 (강물 가장자리 1m 안쪽 둑)
   const h = homeStruct(), y0 = h ? h[3] : S.pos.y, gap = ((S.balance || {})["net.gap"] ?? 20) + 1;
@@ -187,7 +213,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -283,7 +309,7 @@ function nextStepFor(item, depth = 0) {
   if (item === "장작") return (me.inv["돌도끼"] || me.inv["구리 도끼"]) ? { target: (() => { const t = nearestRes("tree", 2); return t && Object.assign(t, { want: "장작" }); })() } : canCraft("돌도끼") ? { craft: "돌도끼" } : nextStepFor(missingFor("돌도끼")[0][0], depth + 1);
   if (recipes[item] && !recipes[item].place && (!recipes[item].invent || knowsRecipe(item))) {
     if (canCraft(item) && recipes[item].fire && placeBlocked(item)) { const f = nearFire(400, true); if (f) return { target: { x: f[1], y: f[2], kind: "fire", strict: true } };
-      const u = nearFire(400, false); if (u && !lightMissing(me).length) return { target: { x: u[1], y: u[2], kind: "fire" } };   // 꺼진 불이면 다시 붙이자
+      const u = nearFire(400, false); if (u && !lightMissing(me).length) return { target: fireTarget(u, me) };   // 꺼진 불이면 다시 붙이자 (탈 것이 없으면 땔감부터)
       if (!u && canCraft("모닥불 자리")) return { craft: "모닥불 자리" };
       const lm = lightMissing(me)[0]; return lm && ITEM_RES[lm[0]] ? { target: nearestRes(ITEM_RES[lm[0]], 1, 300) } : {}; }   // 불에서 만드는 것 (토기)
     if (canCraft(item)) return { craft: item };
@@ -373,6 +399,15 @@ function nearFire(r, lit) {
   for (const f of S.fires) { if (lit !== undefined && !!f[4] !== lit) continue; const d = dist(f[1], f[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = f; } }
   return best;
 }
+// 꺼진 불을 다시 붙이러 갈 곳: 불 자리에 탈 것이 없고 가방에도 땔감이 없으면 장작더미·창고·나무에서 땔감부터
+function fireTarget(u, me) {
+  const at = { x: u[1], y: u[2], kind: "fire" };
+  if ((u[3] || 0) > 0 || me.inv["나뭇가지"] || me.inv["장작"]) return at;
+  if (pileCount(u) > 0) return Object.assign(at, { want: "가져오기" });
+  const st = myStructs().find((x) => x[1] === "창고" && ((x[5] || {})["장작"] || (x[5] || {})["나뭇가지"]));
+  if (st) return { x: st[2], y: st[3], kind: "struct", want: ((st[5] || {})["장작"] ? "장작" : "나뭇가지") + " 꺼내" };
+  return nearestRes("tree", 1, 200) || at;
+}
 function pileCount(f) { return Object.values(f[5] || {}).reduce((a, b) => a + b, 0); }
 
 const GUIDE = { done: new Set(), cur: null, key: "", target: null, dreamt: false, defer: new Set() };
@@ -438,16 +473,18 @@ function guideUpdate(m) {
       if (S.wreck && !(S.wx && S.wx.season === "겨울") && !(cur && cur.id === "tale") && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: "눈 붙이기", strict: true };   // 열차 칸이 더 가까우면 그리로
     return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
   }
-  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && (me.safe === "shelter" || me.safe === "wreck")) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다)
-    setCraftHint(null); GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true } : null;
+  const nearWreck = S.wreck && S.pos && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < 16;
+  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && (me.safe === "shelter" || me.safe === "wreck" || nearWreck)) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다. 막 내렸으면 칸 안으로 되돌아간다)
+    setCraftHint(null); GUIDE.target = !S.pos ? null : me.safe === "shelter" || me.safe === "wreck" ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true } : { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true };
     return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
   if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) > 1) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게)
     setCraftHint(null);
     if (me.safe === "shelter" || me.safe === "wreck") return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
     const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home), u = nearFire(300, false);
-    if (u && !lightMissing(me).length && (!home || dist(u[1], u[2], S.pos.x, S.pos.y) < dist(home[2], home[3], S.pos.x, S.pos.y))) {
-      GUIDE.target = { x: u[1], y: u[2], kind: "fire" };
+    const ut = u && fireTarget(u, me);   // 밤엔 땔감 찾아 어둠 속 나무로 가지 않는다: 탈 것이 없으면 집으로
+    if (u && !lightMissing(me).length && ut.kind === "fire" && (!home || dist(u[1], u[2], S.pos.x, S.pos.y) < dist(home[2], home[3], S.pos.x, S.pos.y))) {
+      GUIDE.target = ut;
       return `<div class="gt" title="불이 꺼졌다! 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`;
     }
     if (home) { GUIDE.target = { x: home[2], y: home[3], kind: "struct" }; return `<div class="gt" title="밤인데 불이 없다. 집 안으로 들어가자">${iconImg("__moon", "gic")}${iconImg(home[1], "gic")}</div>`; }
@@ -467,7 +504,7 @@ function guideUpdate(m) {
     const wf = nearFire(400, true);
     const uf = !wf && nearFire(400, false);
     if (!wf && !uf && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="몸이 덜덜 떨린다. 여기에 모닥불 자리를 만들어 불을 피우자">${iconImg("__fire", "gic")}</div>`; }
-    if (uf && !lightMissing(me).length) { setCraftHint(null); GUIDE.target = { x: uf[1], y: uf[2], kind: "fire" }; return `<div class="gt" title="몸이 덜덜 떨린다. 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
+    if (uf && !lightMissing(me).length) { setCraftHint(null); GUIDE.target = fireTarget(uf, me); return `<div class="gt" title="몸이 덜덜 떨린다. 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
     if (wf) { setCraftHint(null); GUIDE.target = { x: wf[1], y: wf[2], kind: "fire" }; return `<div class="gt" title="몸이 덜덜 떨린다. 불 곁에서 녹이자${me.inv["가죽옷"] ? "" : " (가죽옷이 있으면 덜 춥다)"}">${iconImg("__fire", "gic")}</div>`; }
   }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
@@ -491,7 +528,7 @@ function guideUpdate(m) {
   }
   if (!cur) { setCraftHint(null); return null; }
   // 가리킬 곳
-  if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
+  if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = fireTarget(f, me); }   // 탈 것이 없는 불 자리면 가지부터
   else if (cur.res && !(cur.fire === "lit" && (me.inv["나뭇가지"] || 0) >= 4)) GUIDE.target = nearestRes(cur.res);
   else if (cur.fire === "lit") { const f = nearFire(60, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   if (cur.id === "dream" && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
@@ -555,17 +592,33 @@ function guideUpdate(m) {
     } else if (dish && !(d.length === 1 && d[0][0] === dish && total >= need)) { GUIDE.target = { x: t[2], y: t[3], kind: "struct", want: "잔칫상에 " + dish }; farmHow = josa(`잔칫상에 ${dish}을(를) 올리자 (음식 ${total}/${need}개 · ${d.length}가지)`); }
     else { craftName = feastDishPick(me); farmHow = null; }
   }
+  if (S.pos && (cur.ch || 1) === 16) {   // 고인돌
+    const B_ = S.balance || {}, h = homeStruct();
+    if (cur.id === "hawser" && (me.inv["실"] || 0) < 3) { craftName = null; const p = threadPlan(me, 3); GUIDE.target = p.target; farmHow = p.how; if (p.craft) { craftName = p.craft; farmHow = null; } }
+    else if (cur.id === "drag") {
+      const st = bigStonePick();
+      if (!h) farmHow = "끌어 갈 집이 없다. 집부터 짓자";
+      else if (!st) farmHow = "큰 돌이 보이지 않는다. 들판과 바위 지대를 둘러보자";
+      else { const fi = st[5] || {}, d = Math.round(dist(st[2], st[3], h[2], h[3])); GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "끌", strict: true }; farmHow = fi["앞잡이"] === me.id ? `영차! 집까지 ${d}m 남았다. 이웃이 거들면 빨라진다` : `큰 돌 (집에서 ${d}m). 밧줄을 걸고 집으로 끌자`; }
+    }
+    else if (cur.id === "raise") {
+      const st = S.structs.find((x) => x[1] === "큰 돌" && (x[5] || {})["닿음"] && x[4] === me.id), ns = B_["dolmen.stones"] ?? 6, nc = B_["dolmen.clay"] ?? 4;
+      if (!st) { GUIDE.done.delete("drag"); guideSave(); }
+      else if ((me.inv["돌"] || 0) < ns) { const r = nearestRes("stone", 1, 300); GUIDE.target = r; farmHow = `받침돌로 쓸 돌 ${me.inv["돌"] || 0}/${ns}`; }
+      else if ((me.inv["진흙"] || 0) < nc) { const r = nearestRes("clay", 1, 400); GUIDE.target = r; farmHow = `틈을 메울 진흙 ${me.inv["진흙"] || 0}/${nc} (강가)`; }
+      else { GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "고인돌 세우기", strict: true }; farmHow = "받침돌을 괴고 덮개돌을 올리자!"; }
+    }
+    else if (cur.id === "rite") {
+      const dm = S.structs.find((x) => x[1] === "고인돌" && x[4] === me.id), food = ["구운 물고기", "구운 고기", "콩조밥", "조 죽", "고기 국", "육포", "열매"].find((f) => me.inv[f]);
+      if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
+      else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
+      else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
   if (S.pos && (cur.ch || 1) === 15) {   // 삼실과 그물
     const sw = myStructs().find((st) => st[1] === "물레"), need = (S.balance || {})["spin.stalks"] ?? 3;
-    const hemp = (n) => { const r = nearestRes("hemp", 1, 700); if (r) { GUIDE.target = r; farmHow = `강가 둔치의 삼 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 줄기 ${me.inv["삼 줄기"] || 0}/${n}`; } else farmHow = "삼이 보이지 않는다. 강을 따라 둔치를 찾아보자"; };
-    const thread = () => {   // 실 4타래가 될 때까지: 물레에서 감아 내기 → 돌고 있으면 기다리기 → 삼 줄기 걸기 → 삼 베기
-      const fi = sw ? sw[5] || {} : {};
-      if (!sw) { GUIDE.done.delete("wheel"); guideSave(); return; }
-      if (fi["실"]) { GUIDE.target = { x: sw[2], y: sw[3], kind: "struct", want: "실", strict: true }; farmHow = "물레에 실이 감겼다. 감아 내자"; }
-      else if ((fi["잣는"] || 0) > 0) { GUIDE.target = dist(sw[2], sw[3], S.pos.x, S.pos.y) > 6 ? { x: sw[2], y: sw[3], kind: "struct", strict: true } : null; farmHow = `물레가 돈다 (${Math.ceil(fi["잣는"])}초). 곁에서 기다리자`; }
-      else if ((me.inv["삼 줄기"] || 0) >= need) { GUIDE.target = { x: sw[2], y: sw[3], kind: "struct", want: "삼 줄기 걸기", strict: true }; farmHow = `물레에 삼 줄기 ${need}개를 걸자 (실 ${me.inv["실"] || 0}/4)`; }
-      else hemp(need);
-    };
+    const hemp = (n) => { const p = hempPlan(me, n); GUIDE.target = p.target; farmHow = p.how; };
+    const thread = () => { if (!sw) { GUIDE.done.delete("wheel"); guideSave(); return; } const p = threadPlan(me, 4); GUIDE.target = p.target; farmHow = p.how; };
     if (cur.id === "hemp") hemp(6);
     else if (cur.id === "wheel" && canCraft("물레")) { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 10) { GUIDE.target = { x: h[2] + 5, y: h[3] - 4, kind: "spot", strict: true }; farmHow = "물레는 집 곁에 세우자"; } }
     else if (cur.id === "spin") { craftName = null; thread(); }
@@ -806,7 +859,7 @@ function guideUpdate(m) {
   if (blockedHere && recipes[craftName].fire && !recipes[craftName].place) {   // 불이 있어야 만드는 것 (토기 굽기 등)
     const lit = nearFire(400, true), u = nearFire(400, false), lm = lightMissing(me);
     if (lit) GUIDE.target = { x: lit[1], y: lit[2], kind: "fire", strict: true };   // 불가에 가서 다른 일(고기 굽기 등)을 하지 않게: 닿으면 만들기 단추로
-    else if (!lm.length) { GUIDE.target = u ? { x: u[1], y: u[2], kind: "fire" } : null; fireHow = "불이 꺼져 있다. 불 자리 옆에서 불을 붙이자"; }
+    else if (!lm.length) { GUIDE.target = u ? fireTarget(u, me) : null; fireHow = u && GUIDE.target && GUIDE.target.kind !== "fire" ? "불 자리에 탈 것이 없다. 땔감부터 구해 오자" : "불이 꺼져 있다. 불 자리 옆에서 불을 붙이자"; }
     else { const it = lm[0][0]; if (it === "활비비") sub = "활비비"; else GUIDE.target = nearestRes(ITEM_RES[it], 1, 300); fireHow = "불이 꺼졌는데 불 붙일 도구가 없다. " + lm.map(([x]) => x).join(" · ") + "부터 구하자"; }
   }
   else if (blockedHere && recipes[craftName].upgrade_from && myStructs().some((st) => st[1] === recipes[craftName].upgrade_from)) {   // 고쳐 짓기는 빈 땅이 아니라 그 집 곁에서
@@ -889,7 +942,7 @@ function springPrep(me) {
     const t = carry && (me.inv[carry] >= 4 || !nearestRes("tree", 1, 120)) ? { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + carry } : (() => { const r = nearestRes("tree", me.inv["돌도끼"] ? 2 : 1, 300); return r && me.inv["돌도끼"] ? Object.assign(r, { want: "장작" }) : r; })();
     return { target: t, how: `겨울 땔감을 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
   }
-  if (f && !f[4] && !lightMissing(me).length) return { target: { x: f[1], y: f[2], kind: "fire" }, how: "불이 꺼졌다. 다시 붙이자" };
+  if (f && !f[4] && !lightMissing(me).length) return { target: fireTarget(f, me), how: "불이 꺼졌다. 다시 붙이자" };
   if (!st) { const ss = myStructs().length; return { target: null, how: ss ? "창고가 없다. 만들기에서 창고부터 짓자" : null }; }
   return { target: null, how: "겨울 채비 끝! 불을 지키고 이웃을 돕자", ready: true };
 }

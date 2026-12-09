@@ -1238,6 +1238,92 @@ class FirstVillage(unittest.TestCase):
         w._step_weaving(0)
         self.assertNotIn(net.id, w.structs)
 
+    def test_haul_big_stone_home_and_raise_dolmen_with_rite(self):
+        w = fresh_world()
+        p = arrive(w)
+        w._gen_stones()
+        stones = [s for s in w.structs.values() if s.kind == "큰 돌"]
+        self.assertGreaterEqual(len(stones), 5)
+        self.assertTrue(min(W.dist(s.x, s.y, *W.CAMP) for s in stones) < 150)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x + 14, p.y)
+        p.x, p.y = st.x + 2, st.y
+        w.command(p, {"t": "haul", "id": st.id})
+        self.assertIsNone(p.action)                       # 밧줄·굴림목이 없다
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+
+        def pull(who):
+            who.action = None
+            w.command(who, {"t": "haul", "id": st.id})
+            self.assertEqual(who.action["kind"], "haul")
+            w._finish_haul(who, who.action)
+            who.action = None
+        x0 = st.x
+        pull(p)
+        solo = x0 - st.x
+        self.assertGreater(solo, 0)                       # 집 쪽(서쪽)으로 움직였다
+        q = arrive(w, "이웃")
+        q.x, q.y = st.x + 1.5, st.y + 1
+        p.x = st.x + 1.5
+        x1 = st.x
+        q.pull_t = w.t
+        pull(p)
+        self.assertGreater(x1 - st.x, solo * 2)            # 둘이 끌면 훨씬 빠르다
+        for _ in range(40):
+            if st.inv.get("닿음"):
+                break
+            p.x = st.x + 1.5
+            pull(p)
+        self.assertEqual(st.inv.get("닿음"), 1)
+        self.assertEqual(st.owner, p.id)
+        self.assertEqual(p.inv.get("굴림목"), 2)
+        p.x, p.y = st.x + 1, st.y
+        p.inv.update({"돌": 6, "진흙": 4, "구운 물고기": 1})
+        w.command(p, {"t": "dolmen_raise", "id": st.id})
+        self.assertEqual(st.kind, "고인돌")
+        self.assertEqual(p.dolmens, 1)
+        w.command(p, {"t": "dolmen_rite", "id": st.id})
+        self.assertEqual(p.rites, 1)
+        self.assertNotIn("구운 물고기", p.inv)
+        self.assertTrue(w.dolmen_ward(st.x + 10, st.y))
+        tg = W.Tiger(w.nid(), st.x + 15, st.y)
+        tg.state, tg.target = "approach", p.id
+        w.tigers[tg.id] = tg
+        w._dolmen_acc = 2
+        w._step_dolmen(0)
+        self.assertEqual(tg.state, "flee")
+        w.command(p, {"t": "dolmen_rite", "id": st.id})   # 하루 한 번
+        self.assertEqual(p.rites, 1)
+
+    def test_villager_bot_hears_haul_and_helps_pull(self):
+        w = fresh_world()
+        bots = spawn_bots(w)
+        b = next(b for b in bots if b.role == "keeper")
+        q = b.p
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id); w.structs[home.id] = home
+        st = w._add_stone(p.x + 30, p.y)
+        p.x, p.y = st.x + 2, st.y
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        q.x, q.y = st.x + 12, st.y + 6
+        q.village = p.village = "v1"
+        type(w).dark = property(lambda self: 0.0)
+        try:
+            w.command(p, {"t": "haul", "id": st.id})
+            w._finish_haul(p, p.action); p.action = None
+            b.rng.random = lambda: 0.0
+            helped = False
+            for _ in range(600):
+                b.haul_maybe()
+                w.step()
+                if q.action and q.action.get("kind") == "haul":
+                    helped = True
+                    break
+        finally:
+            del type(w).dark
+        self.assertTrue(helped, "마을 주민이 영차 소리를 듣고 함께 끌어야 한다")
+
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()
         p = arrive(w)

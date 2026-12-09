@@ -527,6 +527,45 @@ function drawNet(st, x, y, u, lw, g, now) {
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(n ? `그물 · 물고기 ${n}` : "그물", x, y - u * 2.1, u, "#f3ead8");
 }
+// 큰 돌: 집채만 한 둥그스름한 바위 (주인 없음). 끄는 중이면 밑에 굴림목, 앞으로 밧줄이 팽팽하다
+function drawBigStone(st, x, y, u, lw, g, now) {
+  const fi = st[5] || {}, led = fi["앞잡이"] != null;
+  if (led || fi["닿음"]) for (const dx of [-1.1, 0, 1.1]) inked(g, "#9c7446", lw * 0.7, (c) => c.ellipse(x + dx * u + (led ? Math.sin(now / 300 + dx) * u * 0.08 : 0), y - u * 0.05, u * 0.18, u * 0.16, 0, 0, TAU));
+  const s = cachedSprite("bigstone" + (st[0] % 3), 4.2, 3.2, 2.1, 2.9, (c, uu) => {
+    const l = lineW(uu), k = 1 + (st[0] % 3) * 0.06;
+    groundShadow(c, 0, 0, uu * 1.9, uu * 0.45);
+    inked(c, "#8d8a80", l, (p) => { p.moveTo(-uu * 1.8 * k, -uu * 0.1); p.quadraticCurveTo(-uu * 1.9 * k, -uu * 1.3, -uu * 0.9, -uu * 1.9); p.quadraticCurveTo(uu * 0.3, -uu * 2.4, uu * 1.3 * k, -uu * 1.7); p.quadraticCurveTo(uu * 1.95 * k, -uu * 0.9, uu * 1.7 * k, -uu * 0.05); p.quadraticCurveTo(0, uu * 0.25, -uu * 1.8 * k, -uu * 0.1); });
+    c.fillStyle = "#a8a498"; c.beginPath(); c.ellipse(-uu * 0.25, -uu * 1.75, uu * 1.0, uu * 0.32, -0.12, 0, TAU); c.fill();   // 납작한 윗면
+    c.strokeStyle = "rgba(60,55,50,0.4)"; c.lineWidth = l * 0.6;
+    for (const [a, b, d] of [[-1.2, -0.9, 0.5], [0.6, -1.0, 0.4], [0.1, -0.5, 0.6]]) { c.beginPath(); c.moveTo(a * uu, b * uu); c.lineTo((a + d) * uu, (b + 0.12) * uu); c.stroke(); }
+    c.fillStyle = "#7a9a52"; for (const [a, b] of [[-1.5, -0.25], [1.35, -0.3]]) { c.beginPath(); c.ellipse(a * uu, b * uu, uu * 0.28, uu * 0.1, 0, 0, TAU); c.fill(); }   // 이끼
+  });
+  blit(s, x, y);
+  if (led) {   // 밧줄: 돌에서 앞잡이 쪽으로
+    const snap = S.snaps && S.snaps[S.snaps.length - 1], who = snap && snap.ps && snap.ps.find((p) => p[0] === fi["앞잡이"]), me = S.me && S.me.id === fi["앞잡이"];
+    const tx = me && S.pos ? S.pos.x : who ? who[1] : null, ty = me && S.pos ? S.pos.y : who ? who[2] : null;
+    if (tx != null && dist(tx, ty, st[2], st[3]) < 6) { const ex = x + (tx - st[2]) * u, ey = y + (ty - st[3]) * u; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(2.5, u * 0.13); g.beginPath(); g.moveTo(x, y - u * 1.0); g.quadraticCurveTo((x + ex) / 2, Math.max(y - u * 1.0, ey - u * 0.9) + u * 0.25, ex, ey - u * 0.9); g.stroke(); g.strokeStyle = "#c8a86a"; g.lineWidth = Math.max(1.5, u * 0.08); g.stroke(); }
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 10) worldLabel(fi["닿음"] ? "큰 돌 · 받침을 괴자" : led ? "큰 돌 · 영차!" : "큰 돌", x, y - u * 3.0, u, "#f3ead8");
+}
+// 고인돌: 받침돌 둘 위에 넓적한 덮개돌. 제사를 지낸 날엔 앞에 음식 그릇과 은은한 빛
+function drawDolmen(st, x, y, u, lw, g, now) {
+  const fi = st[5] || {}, ward = fi["지킴"] != null;
+  const s = cachedSprite("dolmen", 5.0, 3.8, 2.5, 3.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 2.2, uu * 0.5);
+    for (const px of [-1.15, 1.0]) inked(c, "#86837a", l, (p) => { p.moveTo(px * uu - uu * 0.4, 0); p.lineTo(px * uu - uu * 0.32, -uu * 1.6); p.lineTo(px * uu + uu * 0.35, -uu * 1.65); p.lineTo(px * uu + uu * 0.42, 0); p.closePath(); });
+    c.fillStyle = "rgba(40,35,30,0.55)"; c.fillRect(-uu * 0.75, -uu * 1.55, uu * 1.4, uu * 1.5);   // 돌방 그늘
+    inked(c, "#9a968b", l, (p) => { p.moveTo(-uu * 2.3, -uu * 1.6); p.quadraticCurveTo(-uu * 2.2, -uu * 2.5, -uu * 0.6, -uu * 2.65); p.quadraticCurveTo(uu * 1.4, -uu * 2.75, uu * 2.3, -uu * 2.2); p.quadraticCurveTo(uu * 2.4, -uu * 1.6, uu * 1.9, -uu * 1.5); p.quadraticCurveTo(0, -uu * 1.35, -uu * 2.3, -uu * 1.6); });
+    c.fillStyle = "#b3afa3"; c.beginPath(); c.ellipse(-uu * 0.1, -uu * 2.4, uu * 1.7, uu * 0.22, -0.05, 0, TAU); c.fill();
+    c.strokeStyle = "rgba(60,55,50,0.45)"; c.lineWidth = l * 0.7;   // 새긴 홈 (별자리 같은 구멍)
+    for (const [a, b] of [[-1.2, -2.35], [-0.6, -2.45], [0.2, -2.4], [0.9, -2.3]]) { c.beginPath(); c.arc(a * uu, b * uu, uu * 0.06, 0, TAU); c.stroke(); }
+  });
+  if (ward) { const a = 0.18 + Math.sin(now / 700) * 0.06; const gr = g.createRadialGradient(x, y - u, u * 0.3, x, y - u, u * 4); gr.addColorStop(0, `rgba(255,236,180,${a})`); gr.addColorStop(1, "rgba(255,236,180,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y - u, u * 4, 0, TAU); g.fill(); }
+  blit(s, x, y);
+  if (ward) { inked(g, "#b9784a", lw * 0.6, (c) => c.ellipse(x, y + u * 0.35, u * 0.35, u * 0.12, 0, 0, TAU)); g.fillStyle = "#e8c070"; g.beginPath(); g.ellipse(x, y + u * 0.28, u * 0.22, u * 0.08, 0, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 10) worldLabel(ward ? "고인돌 · 조상이 지켜 준다" : "고인돌", x, y - u * 3.2, u, "#f3ead8");
+}
 // 마을 종: 장대 두 개에 가로대, 가운데 구리 종. 가까이 가면 이름표
 function drawBell(st, x, y, u, lw, g, now) {
   const s = cachedSprite("bell", 2.8, 3.8, 1.4, 3.4, (c, uu) => {
@@ -710,6 +749,10 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawKiln(st, x, y, u, lw, g, now);
   } else if (kind === "마을 종") {
     drawBell(st, x, y, u, lw, g, now);
+  } else if (kind === "큰 돌") {
+    drawBigStone(st, x, y, u, lw, g, now);
+  } else if (kind === "고인돌") {
+    drawDolmen(st, x, y, u, lw, g, now);
   } else if (kind === "물레") {
     drawSpin(st, x, y, u, lw, g, now);
   } else if (kind === "그물") {

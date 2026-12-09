@@ -664,6 +664,27 @@ function contextActions() {
     if (on && mine) A(`잔치가 한창이다 · 남은 음식 ${total}개`, null, null, at, "none");
     break;
   }
+  // 큰 돌: 밧줄·굴림목으로 끌기 (누가 끌고 있으면 누구나 거든다), 집 곁에 닿으면 고인돌 세우기
+  for (const st of S.structs) {
+    if (st[1] !== "큰 돌" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["dolmen.reach"] ?? 3.5)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, B_ = S.balance || {}, rl = B_["dolmen.rollers"] ?? 4, ns = B_["dolmen.stones"] ?? 6, nc = B_["dolmen.clay"] ?? 4;
+    if (fi["닿음"]) {
+      if ((inv["돌"] || 0) >= ns && (inv["진흙"] || 0) >= nc) A(`고인돌 세우기 (돌 ${ns} · 진흙 ${nc})`, () => send({ t: "dolmen_raise", id: st[0] }), "E", at, "craft");
+      else A(`고인돌 받침: 돌 ${inv["돌"] || 0}/${ns} · 진흙 ${inv["진흙"] || 0}/${nc}`, null, null, at, "none");
+    } else if (fi["앞잡이"] != null && fi["앞잡이"] !== S.me.id) A("함께 끌기 (영차!)", () => send({ t: "haul", id: st[0] }), "E", at, "craft");
+    else if (inv["밧줄"] && (inv["굴림목"] || 0) >= rl) A(fi["앞잡이"] != null ? "큰 돌 끌기 (영차!) · 이웃이 거들면 빨라진다" : "큰 돌에 밧줄 걸고 집으로 끌기", () => send({ t: "haul", id: st[0] }), "E", at, "craft");
+    else A(`큰 돌: 밧줄 ${inv["밧줄"] ? 1 : 0}/1 · 굴림목 ${inv["굴림목"] || 0}/${rl} 있어야 끈다`, null, null, at, "none");
+    break;
+  }
+  // 고인돌: 하루 한 번 음식을 올려 제사
+  for (const st of S.structs) {
+    if (st[1] !== "고인돌" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, food = ["구운 물고기", "구운 고기", "콩조밥", "조 죽", "고기 국", "육포", "열매"].find((f) => inv[f]);
+    if (fi["지킴"] != null) A("고인돌: 오늘은 조상님이 이 둘레를 지켜 준다", null, null, at, "none");
+    else if (food) A(`고인돌 앞에 ${food} 올리고 제사 지내기`, () => send({ t: "dolmen_rite", id: st[0], item: food }), "E", at, "craft");
+    else A("고인돌: 올릴 음식이 있으면 제사를 지낼 수 있다", null, null, at, "none");
+    break;
+  }
   // 물레: 삼 줄기를 걸어 실 잣기, 다 되면 실 감아 내기
   for (const st of S.structs) {
     if (st[1] !== "물레" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
@@ -760,7 +781,7 @@ function contextActions() {
     if (["stock", "prep", "spring", "prep9", "icefish", "thaw"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
-      const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼"];
+      const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "밧줄", "굴림목"];
       const need = (GUIDE.craftName && recipes[GUIDE.craftName] && !recipes[GUIDE.craftName].place && recipes[GUIDE.craftName].need) || {};   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
       const put = Object.entries(inv).filter(([it]) => !KEEP.includes(it)).map(([it, n]) => [it, n - (need[it] || 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
       for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => send({ t: "store_put", id: sid, item: it, n }), null, at, "store");

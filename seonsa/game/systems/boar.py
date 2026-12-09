@@ -38,7 +38,7 @@ class BoarSystem:
         if d < 1.3:
             if t >= getattr(a, "hit_at", 0):
                 a.hit_at = t + B["boar.hit_gap"]
-                tgt.hp -= B["boar.hit"]
+                self.beast_hit(tgt, B["boar.hit"])
                 tgt.boar_hits = getattr(tgt, "boar_hits", 0) + 1
                 tgt.action = None
                 tgt.out.append({"k": "alarm", "m": "멧돼지가 들이받았다! 아프다!", "snd": "hit"})

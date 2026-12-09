@@ -163,6 +163,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       else { g.arc(-u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(u * 0.23, eyeY); g.arc(u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(-u * 0.03, eyeY); g.lineTo(u * 0.03, eyeY); }
       g.stroke();
     }
+    if (has("청동 투구") && !has("tal")) {   // 청동 투구: 머리를 덮는 둥근 청동 모자, 가운데 솟은 꼭지, 가장자리 띠
+      inked(g, "#b0813c", lw, (c) => { c.moveTo(-headR * 1.08, headY - headR * 0.15); c.quadraticCurveTo(-headR * 1.1, headY - headR * 1.25, 0, headY - headR * 1.28); c.quadraticCurveTo(headR * 1.1, headY - headR * 1.25, headR * 1.08, headY - headR * 0.15); c.closePath(); });
+      inked(g, "#8e6428", lw * 0.7, (c) => rrect(c, -headR * 1.12, headY - headR * 0.28, headR * 2.24, headR * 0.22, headR * 0.08));
+      inked(g, "#c9973e", lw * 0.6, (c) => c.ellipse(0, headY - headR * 1.3, headR * 0.14, headR * 0.2, 0, 0, TAU));
+      g.fillStyle = "rgba(255,240,200,0.35)"; g.beginPath(); g.ellipse(-headR * 0.45, headY - headR * 0.85, headR * 0.18, headR * 0.3, -0.5, 0, TAU); g.fill();
+    }
     if (has("jade")) {   // 옥 귀걸이: 귓불 아래 한쪽이 트인 푸른 옥 고리
       const ears = d === "side" ? [-headR * 0.15] : [-headR * 0.98, headR * 0.98];
       for (const ex of ears) {
@@ -320,6 +326,13 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
 }
 function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   const w = d === "side" ? 0.27 : 0.33;
+  if (has("가죽 갑옷")) { // 가죽 갑옷: 몸통을 감싼 두꺼운 가죽 판 세 줄, 가죽끈으로 엮은 자국
+    for (let k = 0; k < 3; k++) {
+      const y0 = bodyTop + u * (0.06 + k * 0.17), ww = w + 0.03 - k * 0.01;
+      inked(g, k % 2 ? "#8a5a2e" : "#9c6a38", lw * 0.8, (c) => rrect(c, -u * ww, y0, u * ww * 2, u * 0.18, u * 0.05));
+    }
+    g.strokeStyle = "#4a2e16"; g.lineWidth = lw * 0.6; g.beginPath(); for (let k = 0; k < 3; k++) { const yy = bodyTop + u * (0.15 + k * 0.17); g.moveTo(-u * 0.05, yy - u * 0.04); g.lineTo(u * 0.05, yy + u * 0.04); g.moveTo(u * 0.05, yy - u * 0.04); g.lineTo(-u * 0.05, yy + u * 0.04); } g.stroke();
+  }
   if (has("곰가죽 옷")) { // 곰가죽 옷: 두툼한 검은 털옷, 가슴에 흰 반달, 털이 삐죽
     inked(g, "#2e2622", lw, (c) => { c.moveTo(-u * (w + 0.04), bodyBot + u * 0.06); c.lineTo(-u * (w + 0.01), bodyTop + u * 0.08); c.quadraticCurveTo(0, bodyTop - u * 0.08, u * (w + 0.01), bodyTop + u * 0.08); c.lineTo(u * (w + 0.04), bodyBot + u * 0.06); c.closePath(); });
     g.strokeStyle = "#2e2622"; g.lineWidth = lw * 0.9; g.beginPath(); for (let i = -4; i <= 4; i++) { g.moveTo(i * u * 0.075, bodyBot + u * 0.04); g.lineTo(i * u * 0.075 + u * 0.02, bodyBot + u * 0.12); } g.stroke();

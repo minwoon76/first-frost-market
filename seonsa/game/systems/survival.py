@@ -119,6 +119,7 @@ class SurvivalSystem:
         if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
             base *= B["shoe.speed"]
         base *= self.sul_speed(p)
+        base *= self.armor_speed(p)   # 가죽 갑옷은 무겁다 (armor.py)
         base *= self.horse_speed(p)   # 말을 타면 빠르다 (horse.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]

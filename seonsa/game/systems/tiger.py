@@ -201,7 +201,7 @@ class TigerSystem:
             self._tiger_move(tg, target.x, target.y, B["tiger.charge_speed"], dt)
             if d < 1.5 and t >= tg.cool:
                 tg.cool = t + B["tiger.bite_cooldown"]
-                target.hp -= B["tiger.bite_damage"]
+                self.beast_hit(target, B["tiger.bite_damage"])
                 target.action = None
                 self.broadcast("호랑이가 누군가를 덮쳤다!", "attack", target.x, target.y, 40, snd="roar")
                 target.out.append({"k": "hurt", "m": "호랑이에게 물렸다!", "snd": "hit"})

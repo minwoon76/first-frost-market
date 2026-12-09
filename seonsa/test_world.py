@@ -2127,6 +2127,29 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_armor_softens_beast_hits_and_wears(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"가죽": 4, "끈": 3, "뼈바늘": 1})
+        self.assertTrue(w.can_craft(p, "가죽 갑옷"))
+        p.hp = 100.0
+        w.beast_hit(p, 20)
+        self.assertEqual(p.hp, 80.0)
+        p.inv["가죽 갑옷"] = 1
+        p.inv["청동 투구"] = 1
+        self.assertIn("가죽 갑옷", w.gear_of(p))
+        self.assertIn("청동 투구", w.gear_of(p))
+        k = 1 - W.B["armor.vest"] - W.B["armor.helm"]
+        w.beast_hit(p, 20)
+        self.assertAlmostEqual(p.hp, 80.0 - 20 * k)
+        self.assertGreater(p.armor_blocked, 0)
+        self.assertLess(w.armor_speed(p), 1.0)
+        for _ in range(int(100 / W.B["armor.wear"]) + 1):
+            w.beast_hit(p, 1)
+        self.assertFalse(p.inv.get("가죽 갑옷"))   # 해졌다
+        self.assertEqual(p.armor_worn_out, 1)
+        self.assertTrue(p.inv.get("청동 투구"))
+
     def test_sot_cooks_fast_and_more_soup(self):
         w = fresh_world()
         p = arrive(w)

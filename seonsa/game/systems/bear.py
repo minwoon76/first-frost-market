@@ -51,7 +51,7 @@ class BearSystem:
         if d < 1.6:
             if t >= getattr(a, "hit_at", 0):
                 a.hit_at = t + B["bear.hit_gap"]
-                tgt.hp -= B["bear.hit"]
+                self.beast_hit(tgt, B["bear.hit"])
                 tgt.bear_hits = getattr(tgt, "bear_hits", 0) + 1
                 tgt.action = None
                 tgt.out.append({"k": "alarm", "m": "반달곰의 앞발에 맞았다! 피가 난다!", "snd": "hit"})

@@ -1714,6 +1714,57 @@ class FirstVillage(unittest.TestCase):
         w.t = 100.0 + W.B["flute.time"] + 1                    # 곡이 끝나면 그만 듣는다
         self.assertFalse(bs[0].listen_maybe())
 
+    def test_snare_catches_live_rabbit_and_hutch_breeds(self):
+        w = fresh_world()
+        p = arrive(w)
+        sx, sy = None, None
+        for r in range(30, 300, 5):
+            for k in range(16):
+                x, y = W.CAMP[0] + r * math.cos(k), W.CAMP[1] + r * math.sin(k)
+                if w.cell(x, y) == W.MEADOW and all(W.dist(f.x, f.y, x, y) > 20 for f in w.fires.values()):
+                    sx, sy = x, y
+                    break
+            if sx:
+                break
+        p.x, p.y = sx, sy
+        self.assertIsNone(w.snare_check_place(p))
+        sn = W.Struct(w.nid(), "올가미", sx, sy, p.id)
+        w.structs[sn.id] = sn
+        p.inv["열매"] = 2
+        w.command(p, {"t": "snare_bait", "id": sn.id})
+        self.assertEqual(sn.inv.get("미끼"), 1)
+        self.assertEqual(p.snare_baits, 1)
+        a = W.Animal(w.nid(), "rabbit", sx + 0.5, sy)              # 토끼가 미끼에 다가왔다
+        w.animals[a.id] = a
+        w._step_rabbitry(1.1)
+        self.assertNotIn(a.id, w.animals)
+        self.assertEqual(sn.inv.get("토끼"), 1)
+        self.assertEqual(p.rabbits_caught, 1)
+        w.command(p, {"t": "snare_take", "id": sn.id})
+        self.assertEqual(p.inv.get("산 토끼"), 1)
+        p.inv["산 토끼"] = 2
+        h = W.Struct(w.nid(), "토끼 우리", sx + 2, sy, p.id)
+        w.structs[h.id] = h
+        w.command(p, {"t": "hutch_put", "id": h.id})
+        self.assertEqual(h.inv["토끼"], 2)
+        p.inv["마른풀"] = 3
+        w.command(p, {"t": "hutch_feed", "id": h.id})
+        self.assertGreater(h.inv["먹이"], 0)
+        for _ in range(int(W.B["hutch.breed_time"]) + 3):
+            w._step_rabbitry(1.0)
+        self.assertEqual(h.inv["토끼"], 3)
+        self.assertEqual(p.rabbits_born, 1)
+        w.command(p, {"t": "hutch_take", "id": h.id})
+        self.assertEqual(h.inv["토끼"], 2)
+        w.command(p, {"t": "hutch_take", "id": h.id})
+        self.assertEqual(h.inv["토끼"], 2)                     # 두 마리는 남긴다
+        self.assertGreaterEqual(p.inv.get("생고기", 0), 1)
+        # 먹이가 떨어지면 결국 달아난다
+        h.inv["먹이"] = 0
+        for _ in range(int(W.B["hutch.starve"]) + 3):
+            w._step_rabbitry(1.0)
+        self.assertEqual(h.inv["토끼"], 1)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

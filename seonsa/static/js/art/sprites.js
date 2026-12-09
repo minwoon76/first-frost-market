@@ -663,6 +663,44 @@ function drawMill(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `물레방아 · 가루 ${fi["가루"]}되!` : busy ? `물레방아 · 쿵덕 (${fi["곡식"]}되)` : frozen ? "물레방아 · 얼었다" : "물레방아", x, y - u * 3.3, u, "#f3ead8");
 }
 // 베틀: 기둥 둘과 가로대, 팽팽한 날실. 짜는 동안 북이 오가고 아래에서부터 삼베가 차오른다 (inv: 짜는 = 남은 초, 삼베 = 꺼낼 필)
+function drawSnare(st, x, y, u, lw, g, now) {   // 올가미: 작은 말뚝에 묶인 끈 고리. 미끼 열매, 걸리면 하얀 토끼가 버둥
+  const fi = st[5] || {};
+  const s = cachedSprite("snare", 2.0, 1.6, 1.0, 1.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.6, uu * 0.15);
+    inked(c, "#7a5228", l, (p) => rrect(p, -uu * 0.62, -uu * 0.9, uu * 0.14, uu * 0.9, uu * 0.04));   // 말뚝
+    c.strokeStyle = THEME.ink; c.lineWidth = l + uu * 0.04; c.beginPath(); c.moveTo(-uu * 0.55, -uu * 0.75); c.quadraticCurveTo(-uu * 0.1, -uu * 0.6, 0, -uu * 0.2); c.stroke();
+    c.strokeStyle = "#c8a86a"; c.lineWidth = uu * 0.05; c.stroke();
+    c.strokeStyle = THEME.ink; c.lineWidth = l + uu * 0.04; c.beginPath(); c.ellipse(uu * 0.2, -uu * 0.15, uu * 0.32, uu * 0.12, 0, 0, TAU); c.stroke();
+    c.strokeStyle = "#c8a86a"; c.lineWidth = uu * 0.05; c.stroke();   // 고리
+  });
+  blit(s, x, y);
+  if (fi["미끼"]) { g.fillStyle = "#c0304a"; for (const [bx, by] of [[0.15, -0.16], [0.28, -0.12]]) { g.beginPath(); g.arc(x + bx * u, y + by * u, u * 0.08, 0, TAU); g.fill(); } }
+  if (fi["토끼"]) { const hop = Math.abs(Math.sin(now / 160)) * u * 0.12; inked(g, "#f3efe6", lw, (c) => c.ellipse(x + u * 0.2, y - u * 0.3 - hop, u * 0.3, u * 0.22, 0, 0, TAU)); inked(g, "#f3efe6", lw * 0.8, (c) => { c.ellipse(x + u * 0.38, y - u * 0.62 - hop, u * 0.06, u * 0.2, 0.3, 0, TAU); c.ellipse(x + u * 0.26, y - u * 0.64 - hop, u * 0.06, u * 0.2, -0.1, 0, TAU); }); g.fillStyle = THEME.ink; g.beginPath(); g.arc(x + u * 0.34, y - u * 0.36 - hop, u * 0.03, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["토끼"] ? "올가미 · 토끼가 걸렸다!" : fi["미끼"] ? "올가미 · 미끼" : "올가미", x, y - u * 1.3, u, "#f3ead8");
+}
+function drawHutch(st, x, y, u, lw, g, now) {   // 토끼 우리: 나뭇가지를 엮은 둥근 울, 마른풀 바닥. 토끼 수만큼 하얀 토끼가 깡충
+  const fi = st[5] || {}, n = Math.min(8, fi["토끼"] || 0);
+  const back = cachedSprite("hutchb", 3.4, 2.2, 1.7, 1.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.5, uu * 0.45);
+    inked(c, "#d9c07a", l * 0.6, (p) => p.ellipse(0, -uu * 0.2, uu * 1.35, uu * 0.5, 0, 0, TAU));   // 마른풀 바닥
+    for (let i = 0; i <= 10; i++) { const a = Math.PI + i * Math.PI / 10, px = Math.cos(a) * uu * 1.4, py = -uu * 0.2 + Math.sin(a) * uu * 0.52; inked(c, "#7a5228", l * 0.6, (p) => rrect(p, px - uu * 0.05, py - uu * 0.8, uu * 0.1, uu * 0.85, uu * 0.03)); }
+  });
+  blit(back, x, y);
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4 + 0.5, rx = x + Math.cos(a) * u * 0.8 * ((i % 3) / 3 + 0.35), ry = y - u * 0.2 + Math.sin(a) * u * 0.3, hop = Math.max(0, Math.sin(now / 200 + i * 1.7)) * u * 0.15;
+    inked(g, i % 3 === 2 ? "#cdb59a" : "#f3efe6", lw * 0.8, (c) => c.ellipse(rx, ry - u * 0.15 - hop, u * 0.22, u * 0.15, 0, 0, TAU));
+    inked(g, i % 3 === 2 ? "#cdb59a" : "#f3efe6", lw * 0.6, (c) => c.ellipse(rx + u * 0.12, ry - u * 0.38 - hop, u * 0.05, u * 0.14, 0.2, 0, TAU));
+  }
+  const front = cachedSprite("hutchf", 3.4, 2.2, 1.7, 1.6, (c, uu) => {   // 앞쪽 울타리 (토끼 앞에)
+    const l = lineW(uu);
+    for (let i = 0; i <= 10; i++) { const a = i * Math.PI / 10, px = Math.cos(a) * uu * 1.4, py = -uu * 0.2 + Math.sin(a) * uu * 0.52; inked(c, "#8a6237", l * 0.6, (p) => rrect(p, px - uu * 0.05, py - uu * 0.65, uu * 0.1, uu * 0.7, uu * 0.03)); }
+    c.strokeStyle = "#6b4a2a"; c.lineWidth = uu * 0.07; c.beginPath(); c.ellipse(0, -uu * 0.62, uu * 1.4, uu * 0.52, 0, 0, Math.PI); c.stroke();
+  });
+  blit(front, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`토끼 우리 · ${fi["토끼"] || 0}마리` + ((fi["토끼"] || 0) && !(fi["먹이"] > 0) ? " · 배고프다!" : ""), x, y - u * 1.8, u, "#f3ead8");
+}
 function drawOndol(st, x, y, u, lw, g, now) {   // 구들: 집 곁 낮은 돌 아궁이와 흙 굴뚝. 데워지면 아궁이에 잉걸불, 굴뚝에 흰 연기
   const left = (st[5] || {})["데움"] || 0, on = left > 0;
   const s = cachedSprite("ondol", 3.2, 3.6, 1.6, 3.3, (c, uu) => {
@@ -1043,6 +1081,10 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {
     drawLoom(st, x, y, u, lw, g, now);
+  } else if (kind === "올가미") {
+    drawSnare(st, x, y, u, lw, g, now);
+  } else if (kind === "토끼 우리") {
+    drawHutch(st, x, y, u, lw, g, now);
   } else if (kind === "구들") {
     drawOndol(st, x, y, u, lw, g, now);
   } else if (kind === "우물") {

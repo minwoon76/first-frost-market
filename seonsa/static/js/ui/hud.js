@@ -360,6 +360,10 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["net.bank"] ?? 3.5)) return "그물은 강가에 쳐야 한다. 물가로 가자";
     if (S.structs.some((st) => st[1] === "그물" && Math.abs(st[3] - S.pos.y) < ((S.balance || {})["net.gap"] ?? 20))) return "곁에 이미 그물이 있다. 강을 따라 더 가서 치자";
   }
+  if (r.place === "snare") {
+    if (cellAt(S.pos.x, S.pos.y) !== TERRAIN.m) return "올가미는 토끼가 뛰노는 풀밭에 놓자";
+    if (S.fires.some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["snare.fire_gap"] ?? 12))) return "불 곁엔 토끼가 오지 않는다. 불에서 멀리 떨어진 풀밭에 놓자";
+  }
   if (r.place === "ondol") {
     const near = (S.balance || {})["ondol.near"] ?? 3;
     const h = S.structs.find((st) => st[4] === S.me.id && recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) < (recipes[st[1]].home.radius || 2) + near);
@@ -671,6 +675,24 @@ function contextActions() {
     else A(`물꼬 트기 (강물 대기 · 물기 ${Math.round(wet)})`, () => send({ t: "sluice", id: sid }), !storm && (!crop || wet < 60) ? "E" : null, at, "gather");
     if (!crop) { if (inv["볍씨"]) A(`논에 볍씨 뿌리기 (볍씨 ${Math.min(inv["볍씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "볍씨" }), open || wet >= 60 ? "E" : null, at, "gather"); else A("빈 논: 강 하류 습지의 들벼에서 볍씨를 훑어 오자", null, null, at, "none"); }
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
+    break;
+  }
+  // 올가미와 토끼 우리
+  for (const st of S.structs) {
+    if ((st[1] !== "올가미" && st[1] !== "토끼 우리") || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (st[1] === "올가미") {
+      if (fi["토끼"]) A("올가미에서 산 토끼 꺼내기", () => send({ t: "snare_take", id: st[0] }), "E", at, "loot");
+      else if (fi["미끼"]) A("올가미 · 미끼를 걸었다. 멀찍이 물러나 기다리자", null, null, at, "none");
+      else if (inv["열매"] || inv["콩"] || inv["조"]) A("올가미에 미끼 걸기 (열매)", () => send({ t: "snare_bait", id: st[0] }), "E", at, "gather");
+      else A("올가미 · 미끼로 걸 열매가 필요하다", null, null, at, "none");
+    } else {
+      const n = fi["토끼"] || 0, food = fi["먹이"] || 0;
+      if (inv["산 토끼"]) A(`우리에 산 토끼 넣기 (${n}마리)`, () => send({ t: "hutch_put", id: st[0] }), "E", at, "store");
+      if (n && (inv["마른풀"] || inv["열매"] || inv["콩"]) && food < ((S.balance || {})["hutch.food_cap"] ?? 6000) - 600) A(`우리에 먹이 주기 (${food > 0 ? "남은 먹이 " + Math.ceil(food / Math.max(1, n) / 60) + "분" : "먹이가 없다!"})`, () => send({ t: "hutch_feed", id: st[0] }), inv["산 토끼"] ? null : "E", at, "store");
+      A(`토끼 우리 · ${n}마리${n && !(food > 0) ? " · 배고프다!" : ""}${n === 1 ? " · 한 마리 더 넣어야 새끼를 친다" : ""}`, null, null, at, "none");
+      if (n >= 3) A(`우리 토끼 하나 잡기 (고기·가죽, 둘은 남긴다)`, () => send({ t: "hutch_take", id: st[0] }), null, at, "none");
+    }
     break;
   }
   // 흙피리 불기

@@ -372,6 +372,16 @@
       {"key": "well.drink_gap", "label": "우물물을 다시 마실 수 있는 간격", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "well.bot_chance", "label": "주민이 우물물을 마시러 오는 빠르기", "unit": "/분", "default": 0.1, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "80m 안의 우물, 낮에만."}
     ]},
+    {"id": "rabbitry", "name": "토끼 기르기", "items": [
+      {"key": "snare.fire_gap", "label": "올가미를 놓을 수 있는 불에서 거리", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "snare.range", "label": "미끼 냄새를 맡고 토끼가 오는 거리", "unit": "m", "default": 40.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "snare.lure", "label": "근처에 토끼가 없을 때 풀숲에서 나오는 빠르기", "unit": "/분", "default": 0.5, "min": 0, "max": 10, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hutch.cap", "label": "토끼 우리에 들어가는 토끼", "unit": "마리", "default": 8, "min": 2, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "hutch.feed_secs", "label": "마른풀 하나로 토끼 한 마리가 먹는 시간", "unit": "초", "default": 600.0, "min": 1, "max": 3600, "step": 10, "live": true, "desc": "열매 1.5배, 조·콩 2배."},
+      {"key": "hutch.food_cap", "label": "우리에 쌓아 둘 수 있는 먹이", "unit": "초", "default": 6000.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "토끼 한 마리 기준."},
+      {"key": "hutch.breed_time", "label": "먹이가 있을 때 새끼가 느는 간격", "unit": "초", "default": 600.0, "min": 10, "max": 36000, "step": 10, "live": true, "desc": "두 마리가 넘을 때."},
+      {"key": "hutch.starve", "label": "먹이가 떨어진 뒤 토끼가 달아나는 시간", "unit": "초", "default": 600.0, "min": 10, "max": 36000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "flute", "name": "흙피리", "items": [
       {"key": "flute.time", "label": "흙피리 한 곡 길이", "unit": "초", "default": 40.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "flute.range", "label": "가락이 들려 기분이 좋아지는 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},

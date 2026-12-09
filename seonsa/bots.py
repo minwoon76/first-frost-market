@@ -121,6 +121,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("pot", ["토기 고마워요! 마침 물 길을 그릇이 없었어요.", "반듯하네요. 돌림판으로 빚었어요?", "이 그릇에 국 끓여 먹을게요."])
     _r.setdefault("sul", ["막걸리라니! 크으, 이 맛이에요!", "파전만 있으면 완벽한데... 고마워요!", "한 사발 하니 세상 시름이 다 녹네요.", "회식 때보다 백배 맛있어요, 하하."])
     _r.setdefault("drum", ["얼쑤! 북소리 들으니 힘이 나네요!", "둥둥둥~ 일할 맛 난다!", "어깨가 절로 들썩여요. 좋다!", "운동회 생각나네요. 청군 이겨라!"])
+    _r.setdefault("jangseung", ["으, 저 눈 좀 봐... 오늘은 그냥 가자.", "장승이 노려보네. 괜히 찜찜하다.", "천하대장군이라... 여긴 건드리지 말자."])
     _r.setdefault("talchum_watch", ["얼쑤!", "좋다! 잘한다!", "하하, 탈 표정 좀 봐요!", "어깨춤이 절로 나네요.", "양반 흉내가 딱이네!"])
     _r.setdefault("ssireum_win", ["으라차! 제가 이겼네요. 힘 좀 더 기르고 와요!", "안다리 한 방이면 끝이죠, 하하.", "명절 씨름판 생각나네요. 한 판 더?"])
     _r.setdefault("ssireum_lose", ["아이고, 허리가... 장사시네요!", "들배지기에 하늘이 빙 돌았어요.", "다음엔 제가 이길 거예요!"])
@@ -1279,8 +1280,11 @@ class Bot:
                 return
         if f and (w.is_night or self.dusk_soon(100)):
             keeper = next((b.p for b in getattr(w, "bots", []) if b.role == "keeper" and b.p.active), None)
+            guard = w.jangseung_near(f.x, f.y)   # 장승이 지키는 불가엔 손대지 못한다 (예순여덟째 장)
+            if guard:
+                w.jangseung_deter(p, guard)
             # 장작더미 슬쩍
-            if f.pile and w.t - self.last_steal > 75:
+            if not guard and f.pile and w.t - self.last_steal > 75:
                 watchers = [o for o in w.people.values() if o.active and o is not p and dist(o.x, o.y, f.x, f.y) < 6]
                 if not watchers or self.rng.random() < 0.15:
                     if self.go(f.x, f.y, near=2.0):
@@ -1289,7 +1293,7 @@ class Bot:
                         self.last_steal = w.t
                     return
             # 가만히 있는 사람 주머니
-            if w.t - self.last_steal > 110:
+            if not guard and w.t - self.last_steal > 110:
                 for o in self.humans_near(14):
                     if o.bot and o.bot.role == "keeper":
                         continue
@@ -1299,6 +1303,8 @@ class Bot:
                     sh = w.in_shelter(o.x, o.y)
                     if sh and sh.owner == o.id:
                         continue   # 제 집 안에 든 사람은 건드리지 못한다
+                    if w.jangseung_near(o.x, o.y):
+                        continue   # 장승 곁 사람도
                     still = w.t - o.last_move > 5 and o.inv
                     if still and self.rng.random() < 0.3:
                         self.stealing_from = o.id

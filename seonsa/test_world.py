@@ -2127,6 +2127,21 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_jangseung_keeps_thief_off(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"장작": 4, "숯": 1, "돌도끼": 1})
+        self.assertTrue(w.can_craft(p, "장승"))
+        self.assertIsNone(w.jangseung_near(p.x, p.y))
+        s = W.Struct(w.nid(), "장승", p.x + 3, p.y, p.id)
+        w.structs[s.id] = s
+        self.assertIs(w.jangseung_near(p.x, p.y), s)
+        self.assertIsNone(w.jangseung_near(p.x + W.B["jangseung.range"] + 5, p.y))
+        thief = [b for b in spawn_bots(w) if b.role == "thief"][0]
+        self.assertTrue(w.jangseung_deter(thief.p, s))
+        self.assertFalse(w.jangseung_deter(thief.p, s))   # 하룻밤 한 번
+        self.assertEqual(p.jangseung_saves, 1)
+
     def test_talchum_draws_crowd_and_gifts(self):
         w = fresh_world()
         p = arrive(w)

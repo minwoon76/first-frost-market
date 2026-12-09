@@ -852,6 +852,29 @@ function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂�
   blit(frame, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
 }
+function drawJangseung(st, x, y, u, lw, g, now) {   // 장승 한 쌍: 통나무 기둥 꼭대기에 관모 쓴 얼굴(부릅뜬 눈·주먹코·드러낸 이), 몸통엔 숯으로 쓴 글씨 줄
+  const frame = cachedSprite("jangseung", 3.0, 3.6, 1.5, 3.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.2, uu * 0.3);
+    for (const [px, h, hat, cheek] of [[-0.55, 2.9, "#3a2f28", "#d0533f"], [0.55, 2.55, "#6b4a2e", "#e07a6a"]]) {
+      const w = 0.27 * uu, cx = px * uu;
+      inked(c, "#b48a5c", l, (p) => { p.moveTo(cx - w, 0); p.lineTo(cx - w * 0.92, -h * uu + uu * 0.5); p.quadraticCurveTo(cx, -h * uu + uu * 0.2, cx + w * 0.92, -h * uu + uu * 0.5); p.lineTo(cx + w, 0); p.closePath(); });
+      c.strokeStyle = "rgba(90,60,30,0.35)"; c.lineWidth = uu * 0.025; c.beginPath(); c.moveTo(cx - w * 0.5, -uu * 0.1); c.lineTo(cx - w * 0.45, -h * uu + uu * 1.3); c.stroke();   // 나뭇결
+      inked(c, hat, l * 0.8, (p) => { p.moveTo(cx - w * 1.15, -h * uu + uu * 0.42); p.lineTo(cx + w * 1.15, -h * uu + uu * 0.42); p.lineTo(cx + w * 0.7, -h * uu + uu * 0.05); p.quadraticCurveTo(cx, -h * uu - uu * 0.15, cx - w * 0.7, -h * uu + uu * 0.05); p.closePath(); });   // 관모
+      const ey = -h * uu + uu * 0.68;
+      for (const s of [-1, 1]) { inked(c, "#f3ead8", l * 0.5, (p) => p.arc(cx + s * w * 0.45, ey, uu * 0.085, 0, TAU)); c.fillStyle = THEME.ink; c.beginPath(); c.arc(cx + s * w * 0.45, ey, uu * 0.04, 0, TAU); c.fill(); c.strokeStyle = THEME.ink; c.lineWidth = uu * 0.04; c.beginPath(); c.moveTo(cx + s * w * 0.15, ey - uu * 0.12); c.lineTo(cx + s * w * 0.75, ey - uu * 0.2); c.stroke(); c.fillStyle = cheek; c.beginPath(); c.ellipse(cx + s * w * 0.62, ey + uu * 0.22, uu * 0.06, uu * 0.04, 0, 0, TAU); c.fill(); }
+      inked(c, "#a07448", l * 0.5, (p) => p.ellipse(cx, ey + uu * 0.2, uu * 0.08, uu * 0.11, 0, 0, TAU));   // 주먹코
+      inked(c, "#f3ead8", l * 0.6, (p) => rrect(p, cx - w * 0.55, ey + uu * 0.36, w * 1.1, uu * 0.13, uu * 0.04));   // 드러낸 이
+      c.strokeStyle = THEME.ink; c.lineWidth = uu * 0.02; c.beginPath(); for (let k = 1; k < 4; k++) { c.moveTo(cx - w * 0.55 + w * 1.1 * k / 4, ey + uu * 0.36); c.lineTo(cx - w * 0.55 + w * 1.1 * k / 4, ey + uu * 0.49); } c.stroke();
+      c.strokeStyle = "#2a2018"; c.lineWidth = uu * 0.05; c.lineCap = "round"; c.beginPath();   // 숯 글씨: 굵은 획 몇 줄
+      for (let k = 0; k < 4; k++) { const yy = -h * uu + uu * (1.45 + k * 0.32); c.moveTo(cx - w * 0.35, yy); c.lineTo(cx + w * 0.35, yy + uu * 0.02); if (k % 2) { c.moveTo(cx, yy - uu * 0.1); c.lineTo(cx, yy + uu * 0.12); } }
+      c.stroke();
+    }
+    for (const [sx, r] of [[-0.95, 0.18], [0.95, 0.16], [0, 0.14]]) inked(c, "#9c968a", l * 0.5, (p) => p.ellipse(sx * uu, -uu * 0.04, r * uu, r * 0.6 * uu, 0, 0, TAU));
+  });
+  blit(frame, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("장승 · 천하대장군 지하여장군", x, y - u * 3.3, u, "#f3ead8");
+}
 function drawIcehouse(st, x, y, u, lw, g, now) {   // 얼음 굴: 반쯤 묻힌 돌 둔덕 위에 두툼한 짚 지붕, 앞에 나무 문. 얼음이 있으면 문틈으로 푸른 냉기
   const fi = st[5] || {}, ice = fi["얼음덩이"] || 0;
   const frame = cachedSprite("icehouse", 4.0, 2.8, 2.0, 2.5, (c, uu) => {
@@ -1435,6 +1458,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
+  } else if (kind === "장승") {
+    drawJangseung(st, x, y, u, lw, g, now);
   } else if (kind === "씨름판") {
     drawSsireum(st, x, y, u, lw, g, now);
   } else if (kind === "돌림판") {

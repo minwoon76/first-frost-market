@@ -375,6 +375,9 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jangseung", "name": "장승", "items": [
+      {"key": "jangseung.range", "label": "장승이 지키는 거리", "unit": "m", "default": 25, "min": 3, "max": 120, "step": 1, "live": true, "desc": "밤도둑이 이 안의 장작더미·사람 주머니에 손대지 못한다"}
+    ]},
     {"id": "talchum", "name": "탈춤", "items": [
       {"key": "talchum.time", "label": "한 판 춤추는 시간", "unit": "초", "default": 45, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "talchum.rest", "label": "다시 추기까지 쉬는 시간", "unit": "초", "default": 120, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},

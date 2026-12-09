@@ -50,7 +50,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     const st = await p.evaluate(() => {
       const S = window.__seonsa, me = S.me, g = document.querySelector('#goal .gt');
       const m = S.snaps[S.snaps.length - 1] || {};
-      return { clock: typeof clockText === 'function' ? clockText() : '', hp: Math.round(me.hp), hunger: Math.round(me.hunger), step: GUIDE.cur, allDone: GUIDE_STEPS.every((x) => GUIDE.done.has(x.id)), how: g ? g.title : '', target: GUIDE.target, craft: GUIDE.craft, act: me.act && me.act[0], auto: !!S.auto, autoT: S.auto && { x: S.auto.x, y: S.auto.y, kind: S.auto.kind },
+      return { mapPick: GUIDE.mapPick || null, clock: typeof clockText === 'function' ? clockText() : '', hp: Math.round(me.hp), hunger: Math.round(me.hunger), step: GUIDE.cur, allDone: GUIDE_STEPS.every((x) => GUIDE.done.has(x.id)), how: g ? g.title : '', target: GUIDE.target, craft: GUIDE.craft, act: me.act && me.act[0], auto: !!S.auto, autoT: S.auto && { x: S.auto.x, y: S.auto.y, kind: S.auto.kind },
         inv: me.inv, mine: S.structs.filter((x) => x[4] === me.id).map((x) => x[1] + '@' + Math.round(x[2]) + ',' + Math.round(x[3])).join(' '), safe: me.safe, warm: Math.round(me.warmth || 0), pos: S.pos && [Math.round(S.pos.x), Math.round(S.pos.y)], day: S.clockDay, season: S.wx && S.wx.season, dark: (S.snaps[S.snaps.length - 1] || {}).dark };
     });
     if (st.step !== last) { log.push(`[${T()}] 단계 ${st.step} · 날 ${st.day} ${st.season} ${st.clock} 체력${st.hp} 배${st.hunger} · 가방 ${JSON.stringify(st.inv)}`); if (process.env.SHOTS) await p.screenshot({ path: `${OUT}/${String(shot++).padStart(2, '0')}-${st.step}.png` }); last = st.step; }
@@ -60,6 +60,12 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n') + `\n(지금 ${st.clock} 단계 ${st.step || '-'} ${st.pos})`);
     if (!st.step) { await p.waitForTimeout(500); continue; }
     if (st.act) { await p.waitForTimeout(500); continue; }
+    if (st.mapPick && !st.auto) {   // 지도를 펼쳐 그곳을 누른다 (사람처럼)
+      await p.evaluate(() => setPanel('map')); await p.waitForTimeout(400);
+      const pt = await p.evaluate((m) => { const cv = document.getElementById('mapCv'), v = MAPV.view; if (!cv || !v) return null; const r = cv.getBoundingClientRect(); return { x: r.left + (m.x - v.x0) / v.w * r.width, y: r.top + (m.y - v.y0) / v.w * r.height }; }, st.mapPick);
+      if (pt) { await p.mouse.click(pt.x, pt.y); log.push(`[${T()}]   지도에서 누름 ${Math.round(st.mapPick.x)},${Math.round(st.mapPick.y)}`); } else log.push('지도 창 없음');
+      await p.waitForTimeout(1500); continue;
+    }
     if (st.craft) {
       await p.evaluate(() => setPanel('craft')); await p.waitForTimeout(250);
       const btn = await p.$(`#craft button[data-r="${st.craft}"]`);

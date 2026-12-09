@@ -485,7 +485,7 @@ function renderHelp() {
 }
 // ── 메뉴·창: 한 번에 하나만 연다 ─────────────────────
 // 다른 것을 열면 앞의 것은 닫히고, 바탕(scrim)을 누르면 닫힌다.
-const PANEL_DRAWERS = ["craft", "memory", "help", "records"];
+const PANEL_DRAWERS = ["craft", "memory", "help", "records", "map"];
 let openPanel = null;
 function setPanel(id) {
   if (id === "none") id = null;
@@ -506,6 +506,7 @@ function setPanel(id) {
   if (id === "memory") renderMemory();
   if (id === "help") renderHelp();
   if (id === "records") { send({ t: "records" }); renderRecords(); }
+  if (id === "map") renderMap();
 }
 function toggleDrawer(id, force) {
   const want = force !== undefined ? force : openPanel !== id;
@@ -519,13 +520,14 @@ $("btnBag").onclick = () => toggleBag();
 $("btnMemory").onclick = () => toggleDrawer("memory");
 $("btnHelp").onclick = () => toggleDrawer("help");
 $("btnRecords").onclick = () => toggleDrawer("records");
+$("btnMap").onclick = () => toggleDrawer("map");
 $("btnChat").onclick = () => openChat();
 function syncSoundBtn() {
   $("btnSound").innerHTML = iconImg(Snd.muted ? "__mute" : "__sound", "bic"); $("btnSound").classList.toggle("off", Snd.muted);
   $("btnMusic").innerHTML = iconImg("__music", "bic"); $("btnMusic").classList.toggle("off", !Snd.musicOn || Snd.muted);
 }
 // 버튼은 그림만 (글씨는 마우스를 올리면)
-for (const [id, ic] of [["btnMenu", "__menu"], ["btnCraft", "__craft"], ["btnMemory", "__bulb"], ["btnRecords", "__scroll"], ["btnChat", "__chat"], ["btnHelp", "__help"]]) $(id).innerHTML = iconImg(ic, "bic");
+for (const [id, ic] of [["btnMenu", "__menu"], ["btnCraft", "__craft"], ["btnMemory", "__bulb"], ["btnRecords", "__scroll"], ["btnMap", "지도"], ["btnChat", "__chat"], ["btnHelp", "__help"]]) $(id).innerHTML = iconImg(ic, "bic");
 $("mRun").innerHTML = iconImg("__run", "aic");
 $("mAct").innerHTML = iconImg("__hand", "aic");
 $("btnSound").onclick = () => { Snd.setMuted(!Snd.muted); syncSoundBtn(); Snd.play("ui_tap"); };
@@ -695,6 +697,8 @@ function contextActions() {
     }
     break;
   }
+  // 지도
+  if (inv["지도"]) A("지도 펼쳐 보기 (N)", () => setPanel("map"), null, null, "none");
   // 흙피리 불기
   if (inv["흙피리"] && !(me.fluting > 0)) A("흙피리 불기 (이웃이 모여든다)", () => send({ t: "flute_play" }), null, null, "story");
   else if (me.fluting > 0) A(`흙피리 가락이 퍼진다 (${me.fluting}초)`, null, null, null, "none");

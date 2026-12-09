@@ -24,7 +24,7 @@ function frame(now) {
     Snd.scene({ title: !$("intro").classList.contains("show") && !$("title").classList.contains("show"), dead: $("intro").classList.contains("show") || $("title").classList.contains("show") });
     if ($("intro").classList.contains("show")) drawIntroScene(now, dt); else drawTitleScene(now, dt); return;
   }
-  if (S.playing) { sendInput(now); predict(dt); renderContext(); }
+  if (S.playing) { sendInput(now); predict(dt); renderContext(); if (typeof mapTick === "function") mapTick(now); }
   draw(now, dt);
   // 바탕 소리
   ambT -= dt;

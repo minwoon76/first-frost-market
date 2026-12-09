@@ -25,6 +25,7 @@ window.addEventListener("keydown", (e) => {
   else if (k === "f") send({ t: "attack" });
   else if (k === "r") send({ t: "shoot" });
   else if (k === "k") toggleDrawer("records");
+  else if (k === "n") toggleDrawer("map");
   else if (k === "l") { if (S.me && S.me.inv["휴대폰"]) send({ t: "use", item: "휴대폰" }); }
   else if (k === "escape") { if (openPanel) setPanel(null); else toggleDrawer("menu"); }
   else if (k === "x") { cancelAuto(); send({ t: "cancel" }); setPanel(null); }

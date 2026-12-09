@@ -567,6 +567,25 @@ function drawSpin(st, x, y, u, lw, g, now) {
   if (sp > 0) { inked(g, "#e9dcb0", lw * 0.6, (c) => c.ellipse(x + u * 0.92, y - u * 0.62, u * (0.1 + sp * 0.12), u * (0.14 + sp * 0.12), 0, 0, TAU)); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `물레 · ${Math.ceil(fi["잣는"])}초` : fi["실"] ? "물레 · 실!" : "물레", x, y - u * 2.7, u, "#f3ead8");
 }
+// 다리: 강을 가로지르는 굴림목 널빤지, 양쪽 둑의 돌 받침, 밧줄 난간. 바람에 난간이 살짝 출렁인다
+function drawBridge(st, x, y, u, lw, g, now) {
+  const L = (riverW(st[3]) / 2 + 2.5) * u, H = ((S.balance || {})["bridge.half"] ?? 1.6) * u;
+  g.fillStyle = "rgba(20,40,60,0.25)"; g.fillRect(x - L, y - H + u * 0.35, L * 2, H * 2);   // 물에 비친 그림자
+  for (const sx of [-1, 1]) inked(g, "#8d8a82", lw, (c) => c.ellipse(x + sx * (L - u * 0.9), y + H * 0.2, u * 1.1, H * 1.25, 0, 0, TAU));   // 돌 받침
+  const n = Math.max(6, Math.round(L * 2 / (u * 0.55)));
+  for (let i = 0; i < n; i++) {   // 굴림목 널빤지
+    const x0 = x - L + i * (L * 2 / n);
+    inked(g, i % 2 ? "#a77b4a" : "#b8895a", lw * 0.6, (c) => rrect(c, x0, y - H, L * 2 / n - u * 0.05, H * 2, u * 0.08));
+  }
+  const sway = Math.sin(now / 900) * u * 0.06;
+  for (const sy of [-H, H]) {   // 밧줄 난간과 말뚝
+    for (let i = 0; i <= 4; i++) { const px = x - L + i * L / 2; inked(g, "#7a5228", lw * 0.6, (c) => rrect(c, px - u * 0.07, y + sy - u * 0.75, u * 0.14, u * 0.8, u * 0.04)); }
+    g.strokeStyle = THEME.ink; g.lineWidth = lw + u * 0.05; g.beginPath(); g.moveTo(x - L, y + sy - u * 0.65);
+    for (let i = 1; i <= 4; i++) { const px = x - L + i * L / 2; g.quadraticCurveTo(px - L / 4, y + sy - u * 0.4 + sway, px, y + sy - u * 0.65); } g.stroke();
+    g.strokeStyle = "#c8a86a"; g.lineWidth = u * 0.05; g.stroke();
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < L / u + 4 && Math.abs(st[3] - S.pos.y) > H / u) worldLabel("다리", x, y - H - u * 1.2, u, "#f3ead8");
+}
 // 물레방아: 강 쪽으로 큰 나무 바퀴(물살에 돈다), 뭍 쪽에 디딜 공이와 돌확. 찧는 동안 공이가 오르내린다 (inv: 곡식·가루)
 function drawMill(st, x, y, u, lw, g, now) {
   const fi = st[5] || {}, frozen = S.wx && S.wx.season === "겨울", side = riverX(st[3]) > st[2] ? 1 : -1;
@@ -877,6 +896,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawDolmen(st, x, y, u, lw, g, now);
   } else if (kind === "물레") {
     drawSpin(st, x, y, u, lw, g, now);
+  } else if (kind === "다리") {
+    drawBridge(st, x, y, u, lw, g, now);
   } else if (kind === "물레방아") {
     drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {

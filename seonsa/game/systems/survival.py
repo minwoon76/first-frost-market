@@ -106,6 +106,8 @@ class SurvivalSystem:
         if p.run and p.stamina > 1:
             base = p.perk("person.run_speed")
         c = self.cell(p.x, p.y)
+        if c == WATER and self.on_bridge(p.x, p.y):   # 다리 위는 뭍처럼
+            c = None
         if c == WATER and self.season == "겨울":   # 겨울엔 강이 얼어 걸어서 건넌다
             base *= B["fish.ice_walk"]
         elif c == WATER:
@@ -187,6 +189,8 @@ class SurvivalSystem:
                 p.warmth = max(0.0, p.warmth - B["person.day_cold"] * cold * dt)
             elif p.warmth < B["person.day_warm_cap"]:
                 p.warmth = min(B["person.day_warm_cap"], p.warmth + B["person.day_warm"] * dt)
+        if c == WATER and self.on_bridge(p.x, p.y):
+            c = None
         if c == WATER and not p.has("떼배") and self.season != "겨울":
             p.warmth = max(0.0, p.warmth - B["person.water_cold"] * dt)
         if p.torch > 0:

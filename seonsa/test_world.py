@@ -1345,6 +1345,42 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "use", "item": "떡"})
         self.assertGreater(p.joy, 0)
 
+    def test_bridge_keeps_crossers_dry_counts_crossings_and_big_flood_may_take_it(self):
+        w = fresh_world()
+        p = arrive(w)
+        y = p.y
+        rx, rw = W.river_x(y), W.river_w(y)
+        p.x = rx + rw / 2 + 1.0
+        if rw <= W.B["bridge.max_width"]:
+            self.assertIsNone(w.bridge_check_place(p))
+        b = W.Struct(w.nid(), "다리", rx, y, p.id)
+        w.structs[b.id] = b
+        self.assertIsNotNone(w.bridge_check_place(p))
+        self.assertIs(w.on_bridge(rx, y), b)
+        self.assertIsNone(w.on_bridge(rx, y + W.B["bridge.half"] + 1))
+        # 다리 위에선 젖지 않는다
+        p.x, p.warmth = rx, 80.0
+        w.season_override = None
+        w._step_bridge(0.1)
+        side0 = 1 if p.x > rx else -1
+        # 건너기: 한쪽 둑 → 다리 → 다른 쪽 둑
+        nb = spawn_bots(w)[0].p
+        nb.waiting_train, nb.alive = False, True
+        nb.connected = True
+        for x in (rx + rw / 2 + 4, rx + 2, rx - 2, rx - rw / 2 - 4):
+            nb.x, nb.y = x, y
+            w._step_bridge(0.1)
+        self.assertEqual(nb.bridge_crossings, 1)
+        self.assertEqual(p.bridge_users, 1)
+        # 큰물: 떠내려갈 수 있다 (한 번만 굴린다)
+        w.flood = W.B["bridge.flood_level"] + 1
+        W.B["bridge.flood_break"], fb = 1.0, W.B["bridge.flood_break"]
+        try:
+            w.bridge_flood(b)
+        finally:
+            W.B["bridge.flood_break"] = fb
+        self.assertNotIn(b.id, w.structs)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

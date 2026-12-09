@@ -325,6 +325,14 @@
       {"key": "mill.fee", "label": "남의 물레방아 삯 (한 되에)", "unit": "조가비", "default": 1, "min": 0, "max": 20, "step": 1, "live": true, "desc": "주인에게 간다."},
       {"key": "mill.bot_chance", "label": "곡식 가진 주민이 물레방아에 찧으러 가는 빠르기", "unit": "/분", "default": 0.05, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""}
     ]},
+    {"id": "bridge", "name": "다리", "items": [
+      {"key": "bridge.bank", "label": "다리를 놓을 수 있는 강가 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bridge.max_width", "label": "다리를 놓을 수 있는 가장 넓은 강폭", "unit": "m", "default": 30.0, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "bridge.half", "label": "다리 폭의 절반", "unit": "m", "default": 1.6, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bridge.gap", "label": "다리끼리 강을 따라 떨어질 거리", "unit": "m", "default": 60.0, "min": 0, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "bridge.flood_level", "label": "다리가 위험한 큰물 높이", "unit": "m", "default": 2.5, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bridge.flood_break", "label": "그런 큰물에 다리가 떠내려갈 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "큰물 한 번에 한 번 굴린다."}
+    ]},
     {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
       {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

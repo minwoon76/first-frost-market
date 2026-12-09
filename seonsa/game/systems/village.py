@@ -6,7 +6,7 @@ import math
 
 from ..config import B, RECIPES, JOBS
 from ..entities import Struct
-from ..terrain import WATER, CLIFF, in_wreck, dist
+from ..terrain import WATER, CLIFF, in_wreck, dist, river_x
 
 
 def struct_role(kind):
@@ -76,6 +76,8 @@ class VillageSystem:
         x, y = p.x + math.cos(ang) * 2.0, p.y + math.sin(ang) * 2.0
         if struct_role(kind) == "fence":   # 울타리는 내가 선 자리를 가운데로 친다
             x, y = p.x, p.y
+        if struct_role(kind) == "bridge":   # 다리는 선 자리의 강 한가운데에 놓인다
+            x, y = river_x(p.y), p.y
         s = Struct(self.nid(), kind, x, y, p.id)
         s.village = self.village_at(x, y)
         if struct_role(kind) == "stall":
@@ -123,6 +125,8 @@ class VillageSystem:
             return self.paddy_check_place(p)
         if struct_role(name) == "mill":
             return self.mill_check_place(p)
+        if struct_role(name) == "bridge":
+            return self.bridge_check_place(p)
         if struct_role(name) == "flag":
             for v in self.villages.values():
                 if dist(v["x"], v["y"], p.x, p.y) < B["village.min_gap"]:

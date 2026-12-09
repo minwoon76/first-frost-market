@@ -85,6 +85,10 @@ class WeatherSystem:
         for s in list(self.structs.values()):
             if self.flooded(s.x, s.y) and s.kind == "논":   # 논둑은 남는다 (물꼬가 트였으면 벼가 쓸려 간다)
                 self.paddy_flood(s)
+            elif s.kind == "물레방아":   # 튼튼한 굴대: 큰물에도 남는다 (그동안은 멈춘다)
+                continue
+            elif s.kind == "다리":
+                self.bridge_flood(s)
             elif self.flooded(s.x, s.y):
                 self._remove_struct(s)
                 self.broadcast(f"강물이 {s.kind}을(를) 쓸어 갔다!", "danger", s.x, s.y, 150)

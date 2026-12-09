@@ -71,6 +71,13 @@
       "regrow": 900.0,
       "label": "약초"
     },
+    "tin": {
+      "item": "주석돌",
+      "time": 2.5,
+      "max": 2,
+      "regrow": 900.0,
+      "label": "주석돌"
+    },
     "shell": {
       "item": "조가비",
       "time": 0.8,

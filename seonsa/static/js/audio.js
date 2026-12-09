@@ -137,6 +137,7 @@ const Snd = {
       case "pick_berry": o("sine", 620, 1240, t, 0.07, 0.35); o("sine", 900, 1500, t + 0.07, 0.07, 0.2); break;
       case "pick_shell": for (let i = 0; i < 3; i++) o("sine", 2400 + i * 520 + R() * 200, null, t + i * 0.05, 0.18, 0.12); break;
       case "pick_clay": nz("lowpass", 520, 2, t, 0.14, 0.6, 0.01, 260); o("sine", 120, 70, t, 0.1, 0.3); break;
+      case "chime": for (let i = 0; i < 4; i++) o("sine", 1320 + i * 330, null, t + i * 0.06, 0.5, 0.12); break;   // 거울 번쩍: 맑게 흩어지는 쇳소리
       case "coin": o("sine", 1760, null, t, 0.25, 0.2); o("sine", 2349, null, t + 0.08, 0.35, 0.22); break;
       // 손으로 하는 일의 소리
       case "chop": o("sine", 140 + R() * 30, 70, t, 0.12, 0.6); nz("bandpass", 700 + R() * 200, 1.6, t, 0.09, 0.7); nz("highpass", 4000, 1, t, 0.02, 0.2); break;

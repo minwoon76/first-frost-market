@@ -14,6 +14,7 @@ COPPER_ID0 = 8_000_000   # 구리돌 번호 (나중에 더해진 자원이라 �
 HEMP_ID0 = 8_100_000     # 강가 삼 번호
 RICE_ID0 = 8_200_000     # 강 하류 습지의 들벼 번호
 HERB_ID0 = 8_300_000     # 숲 그늘의 약초 번호
+TIN_ID0 = 8_400_000      # 강 건너편의 주석돌 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -52,6 +53,7 @@ class WorldCore:
         self._gen_hemp()
         self._gen_rice()
         self._gen_herb()
+        self._gen_tin()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -214,6 +216,31 @@ class WorldCore:
                 continue
             n += 1
             self._add_res("herb", x, y, rid=HERB_ID0 + n)
+
+    def _gen_tin(self):
+        """주석돌: 강 건너편(도착 지점 반대쪽) 기슭에만. 도착 지점 곁 건너편 둔덕에 몇 덩이 + 건너편 바위 지대에 드문드문."""
+        rng = random.Random(self.seed + 2222)
+        side = -1 if CAMP[0] > river_x(CAMP[1]) else 1   # 건너편
+        n = 0
+        def put(x, y):
+            nonlocal n
+            if not (10 < x < W - 10 and 10 < y < H - 10) or self.cell(x, y) in (WATER, CLIFF) or in_wreck(x, y):
+                return False
+            n += 1
+            self._add_res("tin", x, y, rid=TIN_ID0 + n)
+            return True
+        for k in range(6):   # 도착 지점 건너편: 강에서 18~60m
+            for _try in range(40):
+                yy = CAMP[1] + rng.uniform(-90, 90)
+                if put(river_x(yy) + side * (river_w(yy) / 2 + 18 + rng.random() * 42), yy):
+                    break
+        for gy in range(0, GN, 3):   # 건너편 바위 지대에 드문드문
+            for gx in range(0, GN, 3):
+                if self.terrain[gy][gx] != ROCK or rng.random() >= 0.01 * 9:
+                    continue
+                x, y = (gx + rng.random() * 3) * CELL, (gy + rng.random() * 3) * CELL
+                if (x - river_x(y)) * side > river_w(y) / 2 + 5:
+                    put(x, y)
 
     def _add_res(self, kind, x, y, rid=None):
         r = Res(rid if rid is not None else self.nid(), kind, x, y)

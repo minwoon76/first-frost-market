@@ -283,6 +283,14 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   if (has("돌도끼")) { g.save(); g.translate(beltX, beltY); g.rotate(0.3); g.strokeStyle = THEME.ink; g.lineWidth = u * 0.06 + lw * 2; g.beginPath(); g.moveTo(0, -u * 0.1); g.lineTo(0, u * 0.35); g.stroke(); g.strokeStyle = THEME.trunk; g.lineWidth = u * 0.06; g.stroke(); inked(g, "#8d939c", lw * 0.7, (c) => { c.moveTo(-u * 0.03, -u * 0.15); c.lineTo(-u * 0.2, -u * 0.08); c.lineTo(-u * 0.17, u * 0.08); c.lineTo(-u * 0.02, u * 0.02); c.closePath(); }); g.restore(); }
   else if (has("횃불") && !(flags & 4)) { g.save(); g.translate(beltX, beltY); g.rotate(0.25); g.strokeStyle = THEME.ink; g.lineWidth = u * 0.07 + lw * 2; g.beginPath(); g.moveTo(0, -u * 0.12); g.lineTo(0, u * 0.3); g.stroke(); g.strokeStyle = THEME.trunk; g.lineWidth = u * 0.07; g.stroke(); blob(g, 0, -u * 0.15, u * 0.07, u * 0.06, "#4a3424", lw * 0.6); g.restore(); }
   else if (has("돌날")) inked(g, "#9aa0a8", lw * 0.6, (c) => { c.moveTo(beltX - u * 0.05, beltY - u * 0.05); c.lineTo(beltX + u * 0.06, beltY + u * 0.12); c.lineTo(beltX - u * 0.02, beltY + u * 0.14); c.closePath(); });
+  if (has("청동 검")) {   // 청동 검: 허리 반대편에 칼집 없이 찬 누런 날
+    const sx = d === "side" ? -u * 0.12 : u * 0.26;
+    g.save(); g.translate(sx, beltY); g.rotate(-0.35);
+    inked(g, "#c9a24e", lw * 0.6, (c) => { c.moveTo(-u * 0.035, u * 0.02); c.lineTo(u * 0.035, u * 0.02); c.lineTo(u * 0.025, u * 0.42); c.lineTo(0, u * 0.5); c.lineTo(-u * 0.025, u * 0.42); c.closePath(); });
+    inked(g, "#7a5a32", lw * 0.6, (c) => c.rect(-u * 0.08, -u * 0.01, u * 0.16, u * 0.04));
+    inked(g, "#5b4128", lw * 0.6, (c) => c.rect(-u * 0.025, -u * 0.16, u * 0.05, u * 0.15));
+    g.restore();
+  }
   // 손에 든 등잔
   if (has("등잔") && !(flags & 4) && d !== "back") {
     const hx = d === "side" ? u * 0.08 : -u * 0.38, hy = bodyTop + u * 0.62;

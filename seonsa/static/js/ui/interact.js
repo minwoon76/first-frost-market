@@ -101,7 +101,7 @@ function autoSteer() {
     const da = dist(a.x, a.y, S.pos.x, S.pos.y);
     const bow = S.me.inv["활"] && S.me.inv["화살"];
     a.sneak = da < (bow ? 16 : 10);   // 사슴은 걸어서 6m, 토끼는 3.5m 에서 알아챈다 (겨울엔 더 멀리서. 지연을 생각해 넉넉히)
-    if (da <= (S.me.inv["돌창"] ? 2.8 : 2.0) && (S.me.inv["돌창"] || S.me.inv["돌도끼"])) { send({ t: "attack" }); S.auto = null; return null; }
+    if (da <= (S.me.inv["돌창"] || S.me.inv["청동 검"] ? 2.8 : 2.0) && (S.me.inv["돌창"] || S.me.inv["돌도끼"] || S.me.inv["청동 검"])) { send({ t: "attack" }); S.auto = null; return null; }
     if (bow && an && da <= INTERACT.bowShoot) { send({ t: "shoot", id: an[0] }); S.auto = null; return null; }   // 활이 있으면 맞히기 좋은 거리에서 멈춰 쏜다
     if (da < 0.8) { S.auto = null; return null; }
     return { x: (a.x - S.pos.x) / da, y: (a.y - S.pos.y) / da };
@@ -109,7 +109,7 @@ function autoSteer() {
   if (a.kind === "tiger") {   // 구덩이 속 호랑이: 창 끝이 닿는 거리(앞발 밖)에 서서 찌른다. 활이면 멀찍이서 쏜다
     const tg = (S.tigers || []).find((t) => t[0] === a.tid && t[4] === "trapped"); if (!tg) { S.auto = null; return null; }
     a.x = tg[1]; a.y = tg[2];
-    const dt = dist(a.x, a.y, S.pos.x, S.pos.y), spear = S.me.inv["돌창"], bow = S.me.inv["활"] && S.me.inv["화살"];
+    const dt = dist(a.x, a.y, S.pos.x, S.pos.y), spear = S.me.inv["돌창"] || S.me.inv["청동 검"], bow = S.me.inv["활"] && S.me.inv["화살"];
     if (bow && !spear && dt <= INTERACT.bowShoot) { send({ t: "shoot" }); S.auto = null; return null; }
     const stand = spear ? 2.7 : 2.0;
     if (spear && dt < 2.25) return { x: (S.pos.x - a.x) / Math.max(dt, 0.01), y: (S.pos.y - a.y) / Math.max(dt, 0.01) };   // 앞발이 닿는 거리: 한 걸음 물러선다

@@ -41,6 +41,7 @@ def fresh_world():
     w._gen_hemp()
     w._gen_rice()
     w._gen_herb()
+    w._gen_tin()
     w._init_systems()
     return w
 
@@ -1380,6 +1381,59 @@ class FirstVillage(unittest.TestCase):
         finally:
             W.B["bridge.flood_break"] = fb
         self.assertNotIn(b.id, w.structs)
+
+    def test_tin_is_across_river_bronze_casts_sword_cuts_and_mirror_cheers(self):
+        w = fresh_world()
+        p = arrive(w)
+        tin = [r for r in w.res.values() if r.kind == "tin"]
+        self.assertTrue(tin)
+        side = 1 if W.CAMP[0] > W.river_x(W.CAMP[1]) else -1
+        for r in tin:   # 주석돌은 모두 도착 지점 건너편
+            self.assertLess((r.x - W.river_x(r.y)) * side, 0)
+        w.t = 200
+        k = W.Struct(w.nid(), "가마", p.x + 1, p.y, p.id)
+        w.structs[k.id] = k
+        p.inv.update({"구리": 1, "주석돌": 1, "장작": 3})
+        w.command(p, {"t": "kiln_cast", "id": k.id})
+        self.assertNotIn("굽는", k.inv)                       # 거푸집이 없다
+        p.inv["거푸집"] = 1
+        w.command(p, {"t": "kiln_cast", "id": k.id})
+        self.assertGreater(k.inv.get("굽는", 0), 0)
+        self.assertEqual(k.inv.get("붓는"), 1)
+        self.assertNotIn("주석돌", p.inv)
+        self.assertEqual(p.inv.get("거푸집"), 1)               # 거푸집은 닳지 않는다
+        w._kiln_acc = W.B["bronze.time"] + 1
+        w._step_kiln(0)
+        self.assertEqual(k.inv.get("청동"), 1)
+        self.assertNotIn("구리", k.inv)
+        w.command(p, {"t": "kiln_take", "id": k.id})
+        self.assertEqual(p.inv.get("청동"), 1)
+        self.assertEqual(p.bronzes, 1)
+        # 청동 검: 가장 센 무기, 창 거리에서 닿는다
+        p.inv["청동 검"], p.inv["돌창"] = 1, 1
+        self.assertEqual(w._weapon(p), "청동 검")
+        tg = W.Tiger(w.nid(), p.x + W.B["combat.spear_reach"] - 0.2, p.y) if hasattr(W, "Tiger") else None
+        if tg:
+            w.tigers[tg.id] = tg
+            hp = tg.hp
+            p.action = None
+            w._attack(p)
+            self.assertAlmostEqual(hp - tg.hp, W.B["bronze.sword_tiger"])
+            del w.tigers[tg.id]
+        # 청동 거울: 낮에 비추면 곁의 이웃이 기뻐한다, 밤엔 안 된다
+        nb = spawn_bots(w)[0].p
+        nb.waiting_train, nb.alive, nb.connected = False, True, True
+        nb.x, nb.y, nb.joy = p.x + 5, p.y, 0.0
+        p.inv["청동 거울"] = 1
+        w.weather = "clear"
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.8):
+            w.command(p, {"t": "mirror_flash"})
+        self.assertEqual(getattr(p, "mirror_flashes", 0), 0)
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w.command(p, {"t": "mirror_flash"})
+        self.assertEqual(p.mirror_flashes, 1)
+        self.assertEqual(p.mirror_seen, 1)
+        self.assertGreater(nb.joy, 0)
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

@@ -45,6 +45,16 @@ class KilnSystem:
 
     def _cmd_kiln_take(self, p, msg):
         s = self._struct_near(p, msg.get("id"), 3.5)
+        if s and s.kind == KILN and s.inv.get("청동", 0) >= 1:
+            n = s.inv.pop("청동")
+            got = p.add("청동", n)
+            if got < n:
+                s.inv["청동"] = n - got
+            self.structs_changed = True
+            if got:
+                p.bronzes = getattr(p, "bronzes", 0) + got
+                p.say(f"거푸집을 깨뜨리자 누런 청동 {got}덩이가 나왔다!", "good")
+            return got > 0
         if not s or s.kind != KILN or s.inv.get("구리", 0) < 1:
             return p.say("가마에 꺼낼 구리가 없다.")
         n = s.inv.pop("구리")
@@ -68,9 +78,11 @@ class KilnSystem:
             s.inv["굽는"] = max(0.0, s.inv["굽는"] - step)
             if s.inv["굽는"] <= 0:
                 s.inv.pop("굽는", None)
-                s.inv["구리"] = s.inv.get("구리", 0) + 1
                 self.structs_changed = True
                 who = self.people.get(getattr(s, "smelter", None) or s.owner)
+                if self.bronze_done(s, who):
+                    continue
+                s.inv["구리"] = s.inv.get("구리", 0) + 1
                 if who and who.active:
                     who.out.append({"k": "good", "m": "가마가 식었다. 돌 속에서 녹아 나온 구리가 반짝인다! 가마에서 꺼내자.", "x": s.x, "y": s.y})
                 if not getattr(self, "_first_copper", False):

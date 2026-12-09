@@ -134,6 +134,12 @@ const GUIDE_STEPS = [
   { ch: 21, id: "lashing", icon: "밧줄", text: "밧줄 2개 꼬기", craft: "밧줄", item: "밧줄", n: 2, how: "실 3, 끈 2를 꼬아 밧줄 하나. 굴림목을 단단히 묶는다", done: (me) => (me.inv["밧줄"] || 0) >= 2 || S.structs.some((st) => st[1] === "다리" && st[4] === S.me.id) },
   { ch: 21, id: "bridgebuild", icon: "다리", text: "강에 다리 놓기", craft: "다리", how: "굴림목 6, 밧줄 2, 돌 8, 구리 도끼. 강폭이 좁은 물가에서 놓는다", done: () => S.structs.some((st) => st[1] === "다리" && st[4] === S.me.id) },
   { ch: 21, id: "cross", icon: "__walk", text: "다리로 강을 건너 오가기", how: "젖지 않고, 떠내려가지 않고 강을 건넌다. 건너편에 다녀오자", done: (me) => (me.crossings || 0) >= 2 },
+  { ch: 22, id: "tin", icon: "주석돌", text: "강 건너편에서 주석돌 2개 캐기", item: "주석돌", n: 2, how: "희끗하고 무거운 돌은 이쪽 기슭엔 없다. 다리로 강을 건너 둔덕을 살피자", done: (me) => (me.inv["주석돌"] || 0) >= 2 || (me.bronzeCasts || 0) >= 2 },
+  { ch: 22, id: "mold", icon: "거푸집", text: "진흙 거푸집 굽기", craft: "거푸집", how: "진흙 3, 돌 1. 칼과 둥근 거울 모양을 파서 불에 굽는다. 닳지 않는다", done: (me) => !!me.inv["거푸집"] },
+  { ch: 22, id: "cast", icon: "청동", text: "가마에서 청동 2덩이 붓기", how: "구리 1과 주석돌 1, 장작 3을 넣고 거푸집을 대면 한참 뒤 청동이 굳는다. 두 번 붓자", done: (me) => (me.bronzes || 0) >= 2 || (me.inv["청동 검"] && me.inv["청동 거울"]) },
+  { ch: 22, id: "sword", icon: "청동 검", text: "청동 검 만들기", craft: "청동 검", how: "청동 1, 나뭇가지 1, 끈 1. 날을 갈아 자루에 박는다. 창이 닿는 거리에서 호랑이를 세게 벤다", done: (me) => !!me.inv["청동 검"] },
+  { ch: 22, id: "mirror", icon: "청동 거울", text: "청동 거울 만들기", craft: "청동 거울", how: "청동 1, 돌 1. 둥근 판을 돌로 오래 문질러 반들반들하게", done: (me) => !!me.inv["청동 거울"] },
+  { ch: 22, id: "shine", icon: "청동 거울", text: "해 있는 낮에 이웃 앞에서 거울 비추기", how: "번쩍이는 빛에 이웃이 기뻐한다. 호랑이도 눈이 부셔 달아난다", done: (me) => (me.mirrorSeen || 0) >= 1 },
   { ch: 12, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
 ];
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
@@ -204,6 +210,19 @@ function paddySpot() {   // 논 자리: 집에서 가까운 강가 (강물 가�
   }
   return null;
 }
+// 강 건너편 대상: 가까운 다리가 있으면 다리 머리로 가서 다리를 따라 건넌다 (강물로 걸어 들어가 젖지 않게)
+function viaBridge(t) {
+  if (!t || !S.pos) return t;
+  const sideOf = (x, y) => Math.sign(x - riverX(y)), mine = sideOf(S.pos.x, S.pos.y), there = sideOf(t.x, t.y);
+  const inRiver = Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2;
+  if (mine === there && !inRiver) return t;
+  const br = S.structs.filter((st) => st[1] === "다리").sort((a, b) => Math.abs(a[3] - S.pos.y) + Math.abs(a[3] - t.y) - Math.abs(b[3] - S.pos.y) - Math.abs(b[3] - t.y))[0];
+  if (!br || Math.abs(br[3] - S.pos.y) + Math.abs(br[3] - t.y) > 900) return t;
+  const half = ((S.balance || {})["bridge.half"] ?? 1.6) - 0.3, rx = riverX(br[3]), rw = riverW(br[3]);
+  const onLine = Math.abs(S.pos.y - br[3]) < half && Math.abs(S.pos.x - rx) < rw / 2 + 5;   // 다리 머리(+3m)에 닿으면 (멈추는 자리가 1m쯤 어긋난다)
+  if (onLine || inRiver) return { x: rx + there * (rw / 2 + 3), y: br[3], kind: "spot", strict: true };   // 다리 위: 건너편 머리까지
+  return { x: rx + mine * (rw / 2 + 3), y: br[3], kind: "spot", strict: true };   // 이쪽 다리 머리로
+}
 function bridgeSpot() {   // 다리 놓을 자리: 집에서 가까운, 강폭이 좁은 둑 (다른 다리와 떨어진 곳)
   const h = homeStruct(), y0 = h ? h[3] : S.pos.y, B_ = S.balance || {}, gap = (B_["bridge.gap"] ?? 60) + 1, maxW = B_["bridge.max_width"] ?? 30;
   let best = null;
@@ -267,7 +286,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -306,7 +325,7 @@ function stockCount() { const st = myStructs().find((x) => x[1] === "창고"); r
 function stockDays() { const st = myStructs().find((x) => x[1] === "창고"); if (!st) return 0; let h = 0; for (const [k, n] of Object.entries(st[5] || {})) if (foods.includes(k) || k === "생고기") h += (foodVal[k] || 10) * n; return Math.floor(h / Math.max(1, dayHunger)); }
 function myStructs() { return S.me ? S.structs.filter((st) => st[4] === S.me.id) : []; }
 // 재료 → 그 재료가 나는 자원
-const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay", "조가비": "shell", "구리돌": "copper", "약초": "herb", "삼 줄기": "hemp" };
+const ITEM_RES = { "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay", "조가비": "shell", "구리돌": "copper", "약초": "herb", "삼 줄기": "hemp", "주석돌": "tin" };
 function missingFor(name, upgrade) {
   const r = recipes[name]; if (!r || !S.me) return [];
   const sup = buildSupply(name, true);
@@ -354,11 +373,24 @@ function nextStepFor(item, depth = 0) {
   if (item === "구리") {   // 가마에서: 다 됐으면 꺼내고, 굽는 중이면 곁에서 기다리고, 아니면 구리돌·장작을 넣어 지핀다
     const k = myStructs().find((st) => st[1] === "가마"); if (!k) return canCraft("가마") ? { craft: "가마" } : (() => { const m = missingFor("가마")[0]; return m ? nextStepFor(m[0], depth + 1) : {}; })();
     const fi = k[5] || {}, B_ = S.balance || {};
+    if (fi["청동"]) return { target: { x: k[2], y: k[3], kind: "struct", want: "청동" } };
     if (fi["구리"]) return { target: { x: k[2], y: k[3], kind: "struct", want: "구리" } };
     if ((fi["굽는"] || 0) > 0) return { target: dist(k[2], k[3], S.pos.x, S.pos.y) > 3 ? { x: k[2], y: k[3], kind: "struct", strict: true } : null, wait: true };
     if ((me.inv["구리돌"] || 0) < (B_["kiln.ore"] ?? 2)) return nextStepFor("구리돌", depth + 1);
     if ((me.inv["장작"] || 0) < (B_["kiln.wood"] ?? 3)) return nextStepFor("장작", depth + 1);
     return { target: { x: k[2], y: k[3], kind: "struct", want: "가마 지피기" } };
+  }
+  if (item === "청동") {   // 가마에서 청동 붓기: 거푸집·구리·주석돌·장작을 챙겨 가마로
+    const k = myStructs().find((st) => st[1] === "가마"); if (!k) return nextStepFor("구리", depth + 1);
+    const fi = k[5] || {}, B_ = S.balance || {};
+    if (fi["청동"]) return { target: { x: k[2], y: k[3], kind: "struct", want: "청동" } };
+    if (fi["구리"]) return { target: { x: k[2], y: k[3], kind: "struct", want: "구리" } };
+    if ((fi["굽는"] || 0) > 0) return { target: dist(k[2], k[3], S.pos.x, S.pos.y) > 3 ? { x: k[2], y: k[3], kind: "struct", strict: true } : null, wait: true };
+    if (!me.inv["거푸집"]) { if (canCraft("거푸집")) return nextStepFor("거푸집", depth + 1); const m = missingFor("거푸집")[0]; return m ? nextStepFor(m[0], depth + 1) : {}; }
+    if ((me.inv["구리"] || 0) < (B_["bronze.copper"] ?? 1)) return nextStepFor("구리", depth + 1);
+    if ((me.inv["주석돌"] || 0) < (B_["bronze.tin"] ?? 1)) return { target: nearestRes("tin", 1, 600) };
+    if ((me.inv["장작"] || 0) < (B_["kiln.wood"] ?? 3)) return nextStepFor("장작", depth + 1);
+    return { target: { x: k[2], y: k[3], kind: "struct", want: "청동 붓기", strict: true } };
   }
   if (item === "장작") return (me.inv["돌도끼"] || me.inv["구리 도끼"]) ? { target: (() => { const t = nearestRes("tree", 2); return t && Object.assign(t, { want: "장작" }); })() } : canCraft("돌도끼") ? { craft: "돌도끼" } : nextStepFor(missingFor("돌도끼")[0][0], depth + 1);
   if (recipes[item] && !recipes[item].place && (!recipes[item].invent || knowsRecipe(item))) {
@@ -709,6 +741,21 @@ function guideUpdate(m) {
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
     }
+  }
+  if (S.pos && (cur.ch || 1) === 22) {   // 청동을 부어
+    const bronze = () => { const ns = nextStepFor("청동"); GUIDE.target = ns.target || null; craftName = ns.craft || null; farmHow = ns.wait ? "가마가 달아올랐다. 다 될 때까지 곁에서 기다리자 (따뜻하다)" : !me.inv["거푸집"] ? "청동을 부을 거푸집부터" : (me.inv["구리"] || 0) < ((S.balance || {})["bronze.copper"] ?? 1) ? "청동에 넣을 구리부터 녹이자" : (me.inv["주석돌"] || 0) < ((S.balance || {})["bronze.tin"] ?? 1) ? "강 건너편에서 주석돌을 캐 오자" : "가마에 구리와 주석돌을 넣고 청동을 붓자"; };
+    if (cur.id === "tin") { const r = nearestRes("tin", 1, 1500); if (r) { GUIDE.target = r; farmHow = `강 건너편 둔덕의 희끗한 주석돌 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m)${S.structs.some((st) => st[1] === "다리") ? " · 다리로 건너자" : ""}`; } else farmHow = "주석돌이 보이지 않는다. 강을 건너 둔덕을 찾아보자"; }
+    else if (cur.id === "cast") bronze();
+    else if ((cur.id === "sword" || cur.id === "mirror") && !me.inv["청동"]) bronze();
+    else if (cur.id === "shine") {
+      const dark = (S.snaps[S.snaps.length - 1] || {}).dark || 0, rainy = S.wx && ["rain", "storm", "snow"].includes(S.wx.w);
+      const range = (S.balance || {})["mirror.range"] ?? 30, ppl = curPeople().filter((q) => q[0] !== me.id);
+      const seen = ppl.some((q) => dist(q[1], q[2], S.pos.x, S.pos.y) < range - 4);
+      if (dark > 0.25 || rainy) { GUIDE.target = null; farmHow = rainy ? "구름이 걷히면 거울을 비추자" : "해가 뜨면 거울을 비추자"; }
+      else if (seen) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "청동 거울 비추기", strict: true }; farmHow = "이웃이 보는 앞에서 거울을 해에 비추자!"; }
+      else { const v = ppl.sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; GUIDE.target = v ? { x: v[1], y: v[2], kind: "spot", strict: true } : null; farmHow = v ? "이웃이 있는 곳으로 가서 거울을 비추자" : "이웃이 보이지 않는다. 마을로 가 보자"; if (!v) { const vl = S.villages.find((x) => x[0] === me.village); if (vl) GUIDE.target = { x: vl[2], y: vl[3], kind: "spot", strict: true }; } }
+    }
+    if (GUIDE.target) GUIDE.target = viaBridge(GUIDE.target);
   }
   if (S.pos && (cur.ch || 1) === 21) {   // 강을 건너는 다리
     const br = S.structs.find((st) => st[1] === "다리" && st[4] === me.id) || S.structs.filter((st) => st[1] === "다리").sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0];

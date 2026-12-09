@@ -528,7 +528,7 @@ function nearbyRes(r) {
   }
   return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }
-const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], shell: ["조개껍데기", "조가비 줍기"] };
+const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], shell: ["조개껍데기", "조가비 줍기"] };
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
@@ -755,8 +755,11 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "가마" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, B_ = S.balance || {}, ore = B_["kiln.ore"] ?? 2, wood = B_["kiln.wood"] ?? 3;
+    if (fi["청동"]) A(`가마에서 청동 ${fi["청동"]}덩이 꺼내기`, () => send({ t: "kiln_take", id: st[0] }), "E", at, "loot");
     if (fi["구리"]) A(`가마에서 구리 ${fi["구리"]}덩이 꺼내기`, () => send({ t: "kiln_take", id: st[0] }), "E", at, "loot");
-    if ((fi["굽는"] || 0) > 0) A(`가마가 달아올랐다 · ${Math.ceil(fi["굽는"])}초 남음 (곁이 따뜻하다)`, null, null, at, "none");
+    const cu = B_["bronze.copper"] ?? 1, tin = B_["bronze.tin"] ?? 1;
+    if ((fi["굽는"] || 0) > 0) A(`${fi["붓는"] ? "청동을 붓는 중" : "가마가 달아올랐다"} · ${Math.ceil(fi["굽는"])}초 남음 (곁이 따뜻하다)`, null, null, at, "none");
+    else if (inv["거푸집"] && (inv["구리"] || 0) >= cu && (inv["주석돌"] || 0) >= tin && (inv["장작"] || 0) >= wood) A(`청동 붓기 (구리 ${cu} · 주석돌 ${tin} · 장작 ${wood})`, () => send({ t: "kiln_cast", id: st[0] }), "E", at, "cook");
     else if ((inv["구리돌"] || 0) >= ore && (inv["장작"] || 0) >= wood) A(`가마 지피기 (구리돌 ${ore} · 장작 ${wood})`, () => send({ t: "kiln_smelt", id: st[0] }), "E", at, "cook");
     else if (!fi["구리"]) A(`가마: 구리돌 ${inv["구리돌"] || 0}/${ore} · 장작 ${inv["장작"] || 0}/${wood} 있어야 지핀다`, null, null, at, "none");
     break;
@@ -780,9 +783,9 @@ function contextActions() {
   // 구덩이에 빠진 호랑이: 창 거리(앞발 밖)에서 찌르거나 활로
   { let tg = null, bd = 40; for (const t of S.tigers || []) { if (t[4] !== "trapped") continue; const d = dist(t[1], t[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; tg = t; } }
     if (tg) {
-      const at = { x: tg[1], y: tg[2], kind: "tiger", tid: tg[0] }, w = inv["돌창"] ? "돌창" : inv["돌도끼"] ? "돌도끼" : null;
+      const at = { x: tg[1], y: tg[2], kind: "tiger", tid: tg[0] }, w = inv["청동 검"] ? "청동 검" : inv["돌창"] ? "돌창" : inv["돌도끼"] ? "돌도끼" : null;
       if (inv["활"] && inv["화살"] && bd < 16) A(`활 쏘기: 구덩이 속 호랑이 ${Math.round(bd)}m`, () => send({ t: "shoot" }), "R", at, "shoot");
-      if (w && bd <= (w === "돌창" ? 3.0 : 2.2)) A(`${w}으로 구덩이 속 호랑이 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
+      if (w && bd <= (w !== "돌도끼" ? 3.0 : 2.2)) A(`${w}으로 구덩이 속 호랑이 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
       else if (w || (inv["활"] && inv["화살"])) A(`구덩이에 빠진 호랑이에게 다가가기 (${w === "돌도끼" ? "앞발 조심" : "앞발 거리 밖에서"})`, () => startAuto(at), null, at, "sneak");
     }
   }
@@ -829,7 +832,7 @@ function contextActions() {
     if (["stock", "prep", "spring", "prep9", "icefish", "thaw"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
-      const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루"];
+      const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울"];
       const need = (GUIDE.craftName && recipes[GUIDE.craftName] && !recipes[GUIDE.craftName].place && recipes[GUIDE.craftName].need) || {};   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
       const KEEP_N = { "부싯돌": 1, "콩": 4, "휴대폰": 1, "사원증": 1, "돌창": 1, "씨앗": 6, "볍씨": 6 };   // 지니는 것이라도 이만큼 넘으면 창고로 (가방이 이것들로 꽉 차지 않게)
       const put = Object.entries(inv).map(([it, n]) => [it, n - Math.max(need[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
@@ -839,12 +842,12 @@ function contextActions() {
     break;
   }
   // 창·도끼로 짐승 찌르기 (멀면 살금살금 다가가는 법을 알려 준다)
-  if (inv["돌창"] || inv["돌도끼"]) {
+  if (inv["돌창"] || inv["돌도끼"] || inv["청동 검"]) {
     let near = null, bd = 12;
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
     if (near) {
-      const nm = near[1] === "deer" ? "사슴" : "토끼", at = { x: near[2], y: near[3], kind: "animal", aid: near[0] }, w = inv["돌창"] ? "돌창" : "돌도끼";
-      if (bd <= (inv["돌창"] ? 3.2 : 2.4)) A(`${w}으로 ${nm} 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
+      const nm = near[1] === "deer" ? "사슴" : "토끼", at = { x: near[2], y: near[3], kind: "animal", aid: near[0] }, w = inv["청동 검"] ? "청동 검" : inv["돌창"] ? "돌창" : "돌도끼";
+      if (bd <= (w !== "돌도끼" ? 3.2 : 2.4)) A(`${w}으로 ${nm} 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
       else A(`${nm}에게 살금살금 다가가기 (Ctrl·조이스틱 살짝)`, () => startAuto(at), null, at, "sneak");
     }
   }
@@ -887,6 +890,11 @@ function contextActions() {
   if (GUIDE.craftName && bagFull(me)) {
     const sp = bagSurplus(me);
     if (sp) A(`가방이 꽉 찼다: ${sp[0]} ${sp[1]}개 내려놓기`, () => send({ t: "drop", item: sp[0], n: sp[1] }), null, null, "store");
+  }
+  // 청동 거울: 해 있는 낮에 비추면 이웃이 기뻐하고 호랑이가 달아난다
+  if (inv["청동 거울"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.3 && !(S.wx && ["rain", "storm", "snow"].includes(S.wx.w))) {
+    const ppl = curPeople().filter((q) => q[0] !== S.me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < ((S.balance || {})["mirror.range"] ?? 30)).length;
+    A(ppl ? `청동 거울 비추기 · 이웃 ${ppl}명이 본다` : "청동 거울 비추기", () => send({ t: "mirror_flash" }), null, null, ppl ? "village" : "none");
   }
   // 앓으면 약탕부터
   if (me.ill && inv["약탕"]) A(`약탕 마시기 · ${me.ill}`, () => send({ t: "use", item: "약탕" }), null, null, "revive");

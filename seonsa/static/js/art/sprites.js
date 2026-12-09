@@ -197,6 +197,18 @@ function drawRes(r, x, y, sc, now) {
     });
     blit(s, x, y, empty ? 0.45 : 1);
     if (!empty && Math.sin(now / 420 + r.id) > 0.85) sparkle(g, u * 0.8, x / (u * 0.8) - 0.1, y / (u * 0.8) - 0.75);
+  } else if (r.kind === "tin") {   // 주석돌: 희끗한 은회색 덩이들, 하얀 결정이 반짝
+    const s = cachedSprite("tin" + (h * 3 | 0), 1.8, 1.3, 0.9, 1.0, (c, uu) => {
+      const l = lineW(uu);
+      groundShadow(c, uu * 0.05, 0, uu * 0.72, uu * 0.22);
+      inked(c, "#a7a9a6", l, (p) => { p.moveTo(-uu * 0.66, 0); p.lineTo(-uu * 0.56, -uu * 0.42); p.lineTo(-uu * 0.18, -uu * 0.62); p.lineTo(uu * 0.12, -uu * 0.46); p.lineTo(uu * 0.2, 0); p.closePath(); });
+      inked(c, "#bfc2bd", l, (p) => { p.moveTo(uu * 0.02, 0); p.lineTo(uu * 0.1, -uu * 0.38); p.lineTo(uu * 0.42, -uu * 0.5); p.lineTo(uu * 0.66, -uu * 0.22); p.lineTo(uu * 0.6, 0); p.closePath(); });
+      c.fillStyle = "rgba(255,255,255,0.85)";
+      for (const [fx, fy, rr] of [[-0.35, -0.38, 0.07], [-0.15, -0.22, 0.05], [0.38, -0.3, 0.06], [0.22, -0.14, 0.04]]) { c.beginPath(); c.moveTo(fx * uu, (fy - rr) * uu); c.lineTo((fx + rr * 0.6) * uu, fy * uu); c.lineTo(fx * uu, (fy + rr) * uu); c.lineTo((fx - rr * 0.6) * uu, fy * uu); c.closePath(); c.fill(); }
+      c.strokeStyle = "rgba(90,92,88,0.5)"; c.lineWidth = Math.max(1, uu * 0.04); c.beginPath(); c.moveTo(-uu * 0.5, -uu * 0.1); c.lineTo(-uu * 0.3, -uu * 0.3); c.stroke();
+    });
+    blit(s, x, y, empty ? 0.45 : 1);
+    if (!empty && Math.sin(now / 380 + r.id * 1.7) > 0.88) sparkle(g, u * 0.8, x / (u * 0.8) + 0.2, y / (u * 0.8) - 0.7);
   } else if (r.kind === "flint") {
     if (artDraw("res:flint", x, y, u, empty ? 0.45 : 1)) { if (!empty && Math.sin(now / 350 + r.id) > 0.8) sparkle(g, u * 0.8, x / (u * 0.8) + 0.12, y / (u * 0.8) - 0.7); return; }
     groundShadow(g, x, y, u * 0.4, u * 0.13);

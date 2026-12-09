@@ -522,7 +522,7 @@ function fireTarget(u, me) {
   if ((u[3] || 0) > 0 || me.inv["나뭇가지"] || me.inv["장작"]) return at;
   if (pileCount(u) > 0) return Object.assign(at, { want: "가져오기" });
   const st = myStructs().find((x) => x[1] === "창고" && ((x[5] || {})["장작"] || (x[5] || {})["나뭇가지"]));
-  if (st) return { x: st[2], y: st[3], kind: "struct", want: ((st[5] || {})["장작"] ? "장작" : "나뭇가지") + " 꺼내" };
+  if (st) return { x: st[2], y: st[3], kind: "struct", want: bagFull(me) ? "넣기" : ((st[5] || {})["장작"] ? "장작" : "나뭇가지") + " 꺼내" };   // 가방이 꽉 찼으면 먼저 덜고 꺼낸다
   return nearestRes("tree", 1, 200) || at;
 }
 function pileCount(f) { return Object.values(f[5] || {}).reduce((a, b) => a + b, 0); }

@@ -22,8 +22,17 @@ function drawHorseShape(g, u, lw, ph, moving, saddle) {
   g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 1.12, -u * 2.0 + bob, u * 0.04, 0, TAU); g.fill();
   inked(g, C, lw * 0.6, (c) => { c.moveTo(u * 0.98, -u * 2.18 + bob); c.lineTo(u * 1.02, -u * 2.38 + bob); c.lineTo(u * 1.1, -u * 2.2 + bob); c.closePath(); });   // 귀
 }
-function drawRiddenHorse(x, y, sc, now, moving, face) {
+function drawCartShape(g, u, lw, now, moving) {   // 달구지: 말 뒤에 끌리는 널빤지 짐칸과 통나무 바퀴, 짐 더미
+  const spin = moving ? now / 160 : 0;
+  g.strokeStyle = "#6e4626"; g.lineWidth = u * 0.07; g.lineCap = "round"; g.beginPath(); g.moveTo(-u * 0.8, -u * 1.05); g.lineTo(-u * 1.6, -u * 0.8); g.stroke();   // 끌채
+  inked(g, "#a07a4a", lw, (c) => rrect(c, -u * 3.0, -u * 1.15, u * 1.5, u * 0.45, u * 0.06));
+  for (const [bx, r] of [[-2.85, 0.3], [-2.55, 0.25], [-2.2, 0.28], [-1.85, 0.22]]) inked(g, "#c9a46a", lw * 0.6, (c) => c.ellipse(bx * u, -u * 1.25, r * u, r * 0.6 * u, 0, 0, TAU));   // 짐 더미
+  inked(g, "#7a5228", lw, (c) => c.arc(-u * 2.25, -u * 0.45, u * 0.45, 0, TAU));
+  g.strokeStyle = "#4a3018"; g.lineWidth = u * 0.05; for (let k = 0; k < 3; k++) { const a = spin + k * Math.PI / 3; g.beginPath(); g.moveTo(-u * 2.25 + Math.cos(a) * u * 0.4, -u * 0.45 + Math.sin(a) * u * 0.4); g.lineTo(-u * 2.25 - Math.cos(a) * u * 0.4, -u * 0.45 - Math.sin(a) * u * 0.4); g.stroke(); }
+}
+function drawRiddenHorse(x, y, sc, now, moving, face, cart) {
   const g = artCtx || ctx; g.save(); g.translate(x, y); g.scale(THEME.personScale || 1, THEME.personScale || 1); if (Math.cos(face) < 0) g.scale(-1, 1);
+  if (cart) drawCartShape(g, sc, lineW(sc), now, moving);
   drawHorseShape(g, sc, lineW(sc), now / 90, moving, true); g.restore();
 }
 

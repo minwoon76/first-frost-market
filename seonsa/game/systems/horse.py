@@ -12,6 +12,7 @@ from ..terrain import dist, WATER, FOREST
 
 HORSE = "말"
 FEED = "콩"
+CART = "달구지"
 
 
 class HorseSystem:
@@ -22,10 +23,23 @@ class HorseSystem:
     def riding(self, p):
         return bool(p.inv.get(HORSE)) and self.cell(p.x, p.y) != WATER
 
+    def carting(self, p):
+        """말이 달구지를 끈다 (예순하나째 장 "달구지": 짐 B["cart.cap"] 개 더, entities.inv_cap)."""
+        return bool(p.inv.get(HORSE)) and bool(p.inv.get(CART))
+
+    def cart_note(self, p, stored=0):
+        """달구지로 나른 짐을 센다: 한 번에 실은 가장 많은 짐(cart_haul), 창고에 부린 짐(cart_stored)."""
+        if not self.carting(p):
+            return
+        p.cart_haul = max(getattr(p, "cart_haul", 0), p.count())
+        if stored:
+            p.cart_stored = getattr(p, "cart_stored", 0) + stored
+
     def horse_speed(self, p):
         if not self.riding(p):
             return 1.0
-        return B["horse.forest"] if self.cell(p.x, p.y) == FOREST else B["horse.speed"]
+        k = B["horse.forest"] if self.cell(p.x, p.y) == FOREST else B["horse.speed"]
+        return k * (B["cart.slow"] if self.carting(p) else 1.0)   # 달구지를 끌면 조금 느리다
 
     def _cmd_horse_feed(self, p, msg):
         a = self.animals.get(msg.get("id"))

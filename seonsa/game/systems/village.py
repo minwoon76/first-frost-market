@@ -212,9 +212,11 @@ class VillageSystem:
         n = min(max(1, n), p.inv.get(item, 0), B["village.store_capacity"] - sum(s.inv.values()))
         if n <= 0:
             return p.say("창고가 가득 찼다.")
+        self.cart_note(p)
         p.take(item, n)
         s.inv[item] = s.inv.get(item, 0) + n
         self.structs_changed = True
+        self.cart_note(p, n)
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 창고에 {item} {n}개를 넣었다.", s.x, s.y)
 
     def _store_take(self, p, sid, item, n):

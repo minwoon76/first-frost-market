@@ -2098,6 +2098,24 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_horse_cart_carries_more(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"장작": 6, "나뭇가지": 4, "끈": 4, "돌도끼": 1})
+        self.assertFalse(w.can_craft(p, "달구지"))   # 말이 없다
+        p.inv["말"] = 1
+        self.assertTrue(w.can_craft(p, "달구지"))
+        cap = p.inv_cap()
+        p.inv["달구지"] = 1
+        self.assertEqual(p.inv_cap(), cap + W.B["cart.cap"])
+        self.assertTrue(w.carting(p))
+        w.cart_note(p)
+        self.assertEqual(p.cart_haul, p.count())
+        s = W.Struct(w.nid(), "창고", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        w._store_put(p, s.id, "장작", 6)
+        self.assertEqual(p.cart_stored, 6)
+
     def test_wild_horse_tamed_with_beans_and_ridden(self):
         w = fresh_world()
         self.assertTrue(any(a.kind == "horse" for a in w.animals.values()))

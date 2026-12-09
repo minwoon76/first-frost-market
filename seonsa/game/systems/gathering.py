@@ -62,6 +62,7 @@ class GatheringSystem:
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
         self.silk_gather(p, r)
         self.drum_gathered(p)
+        self.pumasi_extra(p, a["item"])
         self.cart_note(p)
         if p.inv.get("지게") and p.inv.get("장작", 0) >= B["jige.load"] and not getattr(p, "jige_loads", 0):   # 지게로 장작 한 짐
             p.jige_loads = 1

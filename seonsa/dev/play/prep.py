@@ -57,6 +57,14 @@ if os.environ.get("NOSTRUCT") != "1":
     for e in json.loads(os.environ.get("EXTRA", "[]")):
         ey = hy + e.get("dy", 0)
         put(e["kind"], W.river_x(ey) if e.get("river") else hx + e.get("dx", 0), ey, e.get("inv"))
+if os.environ.get("VILLAGE"):   # VILLAGE=1: 집에 마을을 세우고 지금 있는 주민을 모두 마을 사람으로
+    vid = w.nid()
+    w.villages[vid] = {"id": vid, "name": "시험마을", "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set(), "x": hx, "y": hy, "day": w.day_no}
+    p.village = vid
+    for o in w.people.values():
+        if o is not p:
+            w.villages[vid]["members"].add(o.id)
+            o.village = vid
 if os.environ.get("DOG"):   # DOG=1: 길든 개 한 마리를 곁에
     from game.systems.dogs import Dog
     d = Dog(w.nid(), p.x + 2, p.y)

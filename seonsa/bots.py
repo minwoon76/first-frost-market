@@ -116,6 +116,8 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("ice", ["얼음이라니! 이 더위에 살 것 같아요.", "아이스 아메리카노 생각나네요. 고마워요!", "시원하다~ 여름에 얼음이 어디서 났어요?"])
     _r.setdefault("silk", ["명주옷이라니! 이렇게 보드라운 건 처음이에요.", "실크 블라우스보다 낫네요. 고마워요!", "가볍고 따뜻해요. 아껴 입을게요."])
     _r.setdefault("dye", ["와, 제 옷이 이렇게 고와졌어요! 고마워요.", "쪽빛이라니... 청바지 생각나네요.", "물든 옷 입으니 사람 사는 것 같아요!"])
+    _r.setdefault("pumasi", ["품앗이요? 당연히 가야죠!", "일손 필요하면 언제든 불러요.", "같이 하면 금방 끝나요. 가요!"])
+    _r.setdefault("pumasi_thanks", ["품 갚아 줘서 고마워요. 다음에도 불러요!", "잘 먹을게요. 이웃 좋다는 게 이런 거죠.", "주고받는 게 정이죠!"])
     _r.setdefault("pot", ["토기 고마워요! 마침 물 길을 그릇이 없었어요.", "반듯하네요. 돌림판으로 빚었어요?", "이 그릇에 국 끓여 먹을게요."])
     _r.setdefault("sul", ["막걸리라니! 크으, 이 맛이에요!", "파전만 있으면 완벽한데... 고마워요!", "한 사발 하니 세상 시름이 다 녹네요.", "회식 때보다 백배 맛있어요, 하하."])
     _r.setdefault("drum", ["얼쑤! 북소리 들으니 힘이 나네요!", "둥둥둥~ 일할 맛 난다!", "어깨가 절로 들썩여요. 좋다!", "운동회 생각나네요. 청군 이겨라!"])
@@ -568,6 +570,8 @@ class Bot:
                     return
         if self.jade_maybe():
             return
+        if self.pumasi_maybe():
+            return
         if self.eat_if_hungry():
             return
         if self.warm_up_maybe():
@@ -770,6 +774,20 @@ class Bot:
             return False
         if self.go(o.x, o.y, near=B["flute.listen"] - 1.5):
             self.chat_maybe("music", 60)
+        return True
+
+    def pumasi_maybe(self):
+        """품앗이로 불려 오면 청한 사람 곁을 따라다니며 일손을 보탠다 (pumasi.py)."""
+        w, p = self.w, self.p
+        pid = getattr(p, "pumasi_for", None)
+        if pid is None:
+            return False
+        o = w.people.get(pid)
+        if not o or not o.alive or not o.present or w.t >= getattr(p, "pumasi_until", 0) or p.hunger < 25:
+            p.pumasi_for = None
+            return False
+        if self.go(o.x + 2.0, o.y + 1.5, near=3.0):
+            self.chat_maybe("pumasi", 60)
         return True
 
     def jade_maybe(self):

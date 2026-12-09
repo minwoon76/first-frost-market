@@ -122,6 +122,7 @@ class SocialSystem:
         self.ice_gift(p, o, item)
         self.sul_gift(p, o, item)
         self.pot_gift(p, o, item)
+        self.pumasi_repay(p, o, item)
         if item == "짚신":
             p.shoe_gifts = getattr(p, "shoe_gifts", 0) + 1
             if o.bot:

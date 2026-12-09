@@ -2098,6 +2098,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_pumasi_neighbours_help_and_must_be_repaid(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.command(p, {"t": "pumasi_call"})
+        self.assertEqual(getattr(p, "pumasi_calls", 0), 0)   # 마을이 없다
+        v = {"id": 81, "name": "시험마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
+        w.villages[81] = v
+        p.village = 81
+        bots = [b.p for b in spawn_bots(w) if b.role != "thief"]
+        for b in bots:
+            b.x, b.y, b.waiting_train = p.x + 2, p.y + 1, False
+            v["members"].add(b.id)
+        w.command(p, {"t": "pumasi_call"})
+        self.assertEqual(p.pumasi_calls, 1)
+        helpers = w.pumasi_helpers(p)
+        self.assertTrue(helpers)
+        self.assertLessEqual(len(helpers), W.B["pumasi.max"])
+        n0 = p.inv.get("나뭇가지", 0)
+        got = w.pumasi_extra(p, "나뭇가지")
+        self.assertEqual(got, len(helpers))
+        self.assertEqual(p.inv.get("나뭇가지", 0), n0 + got)
+        o = helpers[0]
+        p.inv["구운 고기"] = 1
+        w.command(p, {"t": "give", "id": o.id, "item": "구운 고기"})
+        self.assertEqual(p.pumasi_repaid, 1)
+        self.assertNotIn(str(o.id), p.pumasi_owe)
+        w.command(p, {"t": "pumasi_call"})
+        self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
+
     def test_yeonja_mill_turns_only_with_horse(self):
         w = fresh_world()
         p = arrive(w)

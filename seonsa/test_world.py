@@ -2098,6 +2098,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_sotdae_prayer_wards_tiger_and_draws_wanderers(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 200   # 낮
+        p.inv.update({"끈": 1, "장작": 2, "나뭇가지": 3, "돌": 3, "돌날": 1})
+        self.assertTrue(w.can_craft(p, "솟대"))
+        s = W.Struct(w.nid(), "솟대", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        w.command(p, {"t": "sotdae_pray", "id": s.id})
+        self.assertEqual(p.sotdae_prays, 1)
+        self.assertEqual(p.sotdae_day, w.day_no)
+        w.command(p, {"t": "sotdae_pray", "id": s.id})
+        self.assertEqual(p.sotdae_prays, 1)   # 하루 한 번
+        v = {"id": 79, "name": "시험마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
+        w.villages[79] = v
+        p.village = 79
+        bots = [b.p for b in spawn_bots(w)]
+        for b in bots:
+            b.x, b.y, b.waiting_train, b.village = s.x + 5, s.y + 3, False, None
+        W.B["sotdae.join"] = 2.0
+        w._step_sotdae(1.5)
+        self.assertGreater(p.sotdae_joins, 0)
+        self.assertTrue(any(b.village == 79 for b in bots))
+        W.B["sotdae.ward_rate"] = 5.0
+        tg = W.Tiger(w.nid(), s.x + 10, s.y)
+        w.tigers[tg.id] = tg
+        tg.state = "stalk"
+        w._step_sotdae(1.5)
+        self.assertEqual(tg.state, "flee")
+        self.assertEqual(p.sotdae_wards, 1)
+
     def test_tower_sees_far_and_warns_of_tiger(self):
         w = fresh_world()
         p = arrive(w)

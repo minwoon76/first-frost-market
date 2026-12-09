@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 54, id: "sotdaebuild", icon: "솟대", text: "마을 어귀에 솟대 세우기", craft: "솟대", how: "장작 2, 나뭇가지 3, 돌 3, 돌날. 장대 끝에 나무 오리를 얹는다", done: () => myStructs().some((st) => st[1] === "솟대") },
+  { ch: 54, id: "sotdaepray", icon: "솟대", text: "솟대 아래에서 빌기", how: "하루에 한 번 빌면 마음이 놓인다", done: (me) => (me.sotdaePrays || 0) > 0 },
+  { ch: 54, id: "sotdaeward", icon: "솟대", text: "솟대가 마을을 지키게 하기", how: "떠돌던 이웃이 솟대를 보고 마을에 들거나, 밤 호랑이가 솟대 앞에서 돌아선다", done: (me) => (me.sotdaeJoins || 0) + (me.sotdaeWards || 0) > 0 },
   { ch: 53, id: "pheasant", icon: "깃털", text: "들판에서 꿩 잡기", how: "풀밭에 숨은 꿩. 가까이 가면 푸드덕 날아간다. 활로 멀리서 쏘자", done: (me) => (me.pheasants || 0) > 0 },
   { ch: 53, id: "featherarrow", icon: "깃 화살", text: "깃털을 달아 깃 화살 만들기", craft: "깃 화살", item: "깃 화살", n: 3, how: "나뭇가지 1, 돌날 1, 깃털 1로 세 대. 곧게 날아 잘 맞는다", done: (me) => (me.inv["깃 화살"] || 0) >= 3 || (me.featherHits || 0) > 0 },
   { ch: 53, id: "featherhit", icon: "깃 화살", text: "깃 화살로 짐승 맞히기", how: "활을 쏘면 깃 화살부터 쓴다", done: (me) => (me.featherHits || 0) > 0 },
@@ -446,7 +449,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -907,6 +910,12 @@ function guideUpdate(m) {
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
     }
+  }
+  if (S.pos && (cur.ch || 1) === 54) {   // 솟대
+    const sd = myStructs().find((st) => st[1] === "솟대");
+    if (cur.id === "sotdaebuild" && !GUIDE.target) { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 15) GUIDE.target = { x: h[2] + 5, y: h[3] + 7, kind: "spot" }; }   // 마을 어귀에
+    else if (cur.id === "sotdaepray" && sd) { GUIDE.target = { x: sd[2], y: sd[3], kind: "struct", want: "솟대 아래에서 빌", strict: true }; farmHow = "솟대 아래에서 두 손을 모으자"; }
+    else if (cur.id === "sotdaeward" && sd) { GUIDE.target = dist(sd[2], sd[3], S.pos.x, S.pos.y) > 12 ? { x: sd[2], y: sd[3], kind: "spot", strict: true } : null; farmHow = "떠돌이가 솟대를 보러 오길 기다리자. 그동안 다른 일을 하자"; }
   }
   if (S.pos && (cur.ch || 1) === 53) {   // 꿩과 깃 화살
     const armed = me.inv["활"] && (me.inv["화살"] || me.inv["깃 화살"]);

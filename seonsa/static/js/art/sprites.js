@@ -824,6 +824,25 @@ function drawTower(st, x, y, u, lw, g, now) {   // 망루: 끈으로 묶은 네 
   g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.moveTo(x, y - u * 4.6); g.lineTo(x, y - u * 5.1); g.stroke();
   inked(g, "#c2566b", lw * 0.5, (c) => { c.moveTo(x, y - u * 5.1); c.quadraticCurveTo(x + u * 0.25, y - u * 5.0 + wv, x + u * 0.5, y - u * 4.95 + wv); c.lineTo(x, y - u * 4.85); c.closePath(); });
 }
+function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂은 장대 셋, 끝마다 나무로 깎은 오리가 하늘을 본다. 가운데 장대가 가장 높다
+  const frame = cachedSprite("sotdae", 2.6, 6.2, 1.3, 5.9, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.9, uu * 0.25);
+    const poles = [[-0.45, 3.6, -1], [0.0, 5.0, 1], [0.45, 4.1, 1]];
+    for (const [px, h] of poles) { const lean = px * 0.12; c.strokeStyle = THEME.ink; c.lineWidth = uu * 0.15; c.lineCap = "round"; c.beginPath(); c.moveTo(px * uu, 0); c.lineTo((px + lean) * uu, -h * uu); c.stroke(); c.strokeStyle = "#8a6237"; c.lineWidth = uu * 0.09; c.beginPath(); c.moveTo(px * uu, 0); c.lineTo((px + lean) * uu, -h * uu); c.stroke(); c.strokeStyle = "rgba(60,35,15,0.45)"; c.lineWidth = uu * 0.025; for (let k = 1; k < 5; k++) { const yy = -h * uu * k / 5; c.beginPath(); c.moveTo((px + lean * k / 5) * uu - uu * 0.04, yy); c.lineTo((px + lean * k / 5) * uu + uu * 0.04, yy - uu * 0.05); c.stroke(); } }
+    for (const [px, h, dir] of poles) {   // 나무 오리: 통통한 몸, 동그란 머리, 앞으로 내민 부리
+      const bx = (px + px * 0.12) * uu, by = -h * uu - uu * 0.12;
+      inked(c, "#c9a46a", l * 0.6, (p) => p.ellipse(bx, by, uu * 0.34, uu * 0.14, 0, 0, TAU));
+      inked(c, "#c9a46a", l * 0.6, (p) => p.arc(bx + dir * uu * 0.27, by - uu * 0.17, uu * 0.11, 0, TAU));
+      inked(c, "#b7742e", l * 0.4, (p) => { p.moveTo(bx + dir * uu * 0.36, by - uu * 0.2); p.lineTo(bx + dir * uu * 0.52, by - uu * 0.16); p.lineTo(bx + dir * uu * 0.36, by - uu * 0.13); p.closePath(); });
+      c.fillStyle = THEME.ink; c.beginPath(); c.arc(bx + dir * uu * 0.3, by - uu * 0.2, uu * 0.022, 0, TAU); c.fill();
+      inked(c, "#b08a52", l * 0.4, (p) => { p.moveTo(bx - dir * uu * 0.3, by - uu * 0.02); p.lineTo(bx - dir * uu * 0.45, by - uu * 0.14); p.lineTo(bx - dir * uu * 0.26, by + uu * 0.06); p.closePath(); });
+    }
+    for (const [sx, sy, r] of [[-0.55, -0.1, 0.22], [0.5, -0.08, 0.2], [0.0, -0.18, 0.25], [-0.25, -0.05, 0.18], [0.28, -0.02, 0.17]]) inked(c, "#9c968a", l * 0.5, (p) => p.ellipse(sx * uu, sy * uu, r * uu, r * 0.65 * uu, 0, 0, TAU));
+  });
+  blit(frame, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
+}
 function drawIcehouse(st, x, y, u, lw, g, now) {   // 얼음 굴: 반쯤 묻힌 돌 둔덕 위에 두툼한 짚 지붕, 앞에 나무 문. 얼음이 있으면 문틈으로 푸른 냉기
   const fi = st[5] || {}, ice = fi["얼음덩이"] || 0;
   const frame = cachedSprite("icehouse", 4.0, 2.8, 2.0, 2.5, (c, uu) => {
@@ -1319,6 +1338,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCairn(st, x, y, u, lw, g, now);
   } else if (kind === "망루") {
     drawTower(st, x, y, u, lw, g, now);
+  } else if (kind === "솟대") {
+    drawSotdae(st, x, y, u, lw, g, now);
   } else if (kind === "얼음 굴") {
     drawIcehouse(st, x, y, u, lw, g, now);
   } else if (kind === "숯가마") {

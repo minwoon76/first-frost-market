@@ -738,6 +738,14 @@ function contextActions() {
     else A(`돌탑 · 돌 ${n}개 · 얹을 돌이 없다`, null, null, at, "none");
     break;
   }
+  // 솟대: 하루 한 번 빌기
+  for (const st of S.structs) {
+    if (st[1] !== "솟대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" };
+    if (me.prayedToday) A("솟대 · 오늘은 이미 빌었다", null, null, at, "none");
+    else A("솟대 아래에서 빌기", () => send({ t: "sotdae_pray", id: st[0] }), "E", at, "village");
+    break;
+  }
   // 망루: 올라가 멀리 살피기
   for (const st of S.structs) {
     if (st[1] !== "망루" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["tower.reach"] ?? 2.5)) continue;

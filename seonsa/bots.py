@@ -116,6 +116,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("ice", ["얼음이라니! 이 더위에 살 것 같아요.", "아이스 아메리카노 생각나네요. 고마워요!", "시원하다~ 여름에 얼음이 어디서 났어요?"])
     _r.setdefault("silk", ["명주옷이라니! 이렇게 보드라운 건 처음이에요.", "실크 블라우스보다 낫네요. 고마워요!", "가볍고 따뜻해요. 아껴 입을게요."])
     _r.setdefault("dye", ["와, 제 옷이 이렇게 고와졌어요! 고마워요.", "쪽빛이라니... 청바지 생각나네요.", "물든 옷 입으니 사람 사는 것 같아요!"])
+    _r.setdefault("sotdae", ["저 나무새 보니 여기 살고 싶어졌어요.", "솟대가 선 마을이면 믿을 만하죠. 저도 끼워 주세요!", "떠돌기 지쳤어요. 여기 짐 풀게요."])
     _r.setdefault("cairn", ["돌 하나 얹고 갈게요. 다들 무사하길.", "어릴 때 산에 가면 꼭 돌 하나씩 얹었죠.", "집에 돌아가게 해 주세요... 아니, 여기서도 잘 살게 해 주세요.", "제 돌은 맨 위에 얹었어요!"])
     _r.setdefault("mush", ["버섯 땄어요! 마트 표고보다 실하네요.", "비 온 뒤라 버섯이 쑥쑥 올라왔어요.", "이 빨간 건 예쁘기도 하네요. 이따 구워 먹어야지."])
     _r.setdefault("mush_thanks", ["헉, 이게 독버섯이에요? 하마터면 큰일 날 뻔했네요. 고마워요!", "예쁘다고 다 먹는 게 아니군요... 버릴게요.", "알려 줘서 정말 고마워요. 생명의 은인이에요!"])
@@ -593,6 +594,8 @@ class Bot:
             return
         if self.cairn_maybe():
             return
+        if self.sotdae_maybe():
+            return
         if self.home_site_maybe():
             return
         if self.farm_maybe():
@@ -814,6 +817,29 @@ class Bot:
             return False
         self.go(o.x + 3, o.y + 2, near=2.0)
         return True
+
+    def sotdae_maybe(self):
+        """마을 없는 떠돌이가 낮에 가끔 가까운 솟대를 보러 간다 (가면 SotdaeSystem 이 마을에 들지 정한다)."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief" or getattr(p, "village", None):
+            self.sotdaeing = None
+            return False
+        sid = getattr(self, "sotdaeing", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "솟대":
+            self.sotdaeing = None
+            if w.t < getattr(self, "sotdae_next", 0) or B["sotdae.bot_chance"] <= 0:
+                return False
+            self.sotdae_next = w.t + self.rng.expovariate(B["sotdae.bot_chance"]) * 60.0
+            near = [st for st in w.structs.values() if st.kind == "솟대" and 8 < dist(st.x, st.y, p.x, p.y) < 200]
+            if near and getattr(p, "sotdae_seen_day", -1) != w.day_no:
+                self.sotdaeing = min(near, key=lambda st: dist(st.x, st.y, p.x, p.y)).id
+                return True
+            return False
+        if not self.go(s.x, s.y, near=6):
+            return True
+        self.sotdaeing = None
+        return False
 
     def cairn_maybe(self):
         """낮에 가끔 가까운 돌탑에 돌을 하나 주워 얹고 소원을 빈다."""

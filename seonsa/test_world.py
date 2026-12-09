@@ -1888,6 +1888,19 @@ class FirstVillage(unittest.TestCase):
         w._step_cairn(6.0)
         self.assertGreater(p.joy, 0)
 
+    def test_straw_shoes_speed_up_and_wear_out(self):
+        w = fresh_world()
+        p = arrive(w)
+        bare = w._speed(p)
+        p.inv["짚신"] = 1
+        self.assertGreater(w._speed(p), bare)
+        w._wear_shoes(p, 100.0)
+        self.assertEqual(p.shoe_walk, 100.0)
+        self.assertTrue(p.has("짚신"))
+        w._wear_shoes(p, W.B["shoe.life"])
+        self.assertFalse(p.has("짚신"))                      # 다 닳아 해졌다
+        self.assertEqual(p.shoes_worn, 1)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

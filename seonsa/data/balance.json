@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "shoe", "name": "짚신", "items": [
+      {"key": "shoe.speed", "label": "짚신을 신으면 걸음 배율", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": "물 위는 빼고."},
+      {"key": "shoe.life", "label": "짚신 한 켤레로 걷는 거리", "unit": "m", "default": 1500.0, "min": 50, "max": 50000, "step": 50, "live": true, "desc": "다 닳으면 해져 없어진다."}
+    ]},
     {"id": "cairn", "name": "돌탑", "items": [
       {"key": "cairn.tall", "label": "이만큼 쌓이면 마을의 자랑 (곁을 지나면 기분이 좋다)", "unit": "개", "default": 20.0, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "cairn.cap", "label": "돌탑에 얹을 수 있는 돌", "unit": "개", "default": 60.0, "min": 5, "max": 500, "step": 1, "live": true, "desc": ""},

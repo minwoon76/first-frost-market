@@ -114,6 +114,8 @@ class SurvivalSystem:
             base *= B["move.raft_mult"] if p.has("떼배") else B["move.water_mult"]
         elif c == FOREST:
             base *= B["move.forest_mult"]
+        if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
+            base *= B["shoe.speed"]
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]
         if p.warmth < B["move.cold_below"]:
@@ -121,6 +123,21 @@ class SurvivalSystem:
         if p.hp < B["move.hurt_below"]:
             base *= B["move.hurt_mult"]
         return base
+
+    def _wear_shoes(self, p, d):
+        """짚신은 걸은 만큼 닳는다 (B["shoe.life"] m). 다 닳으면 하나가 해져 없어진다."""
+        left = getattr(p, "shoe_left", 0.0)
+        if left <= 0:
+            left = B["shoe.life"]
+        left -= d
+        p.shoe_walk = getattr(p, "shoe_walk", 0.0) + d
+        if left <= 0:
+            p.take("짚신")
+            p.shoes_worn = getattr(p, "shoes_worn", 0) + 1
+            left = 0.0
+            if not p.bot:
+                p.say("짚신 바닥이 다 해져 너덜너덜하다. 벗어 버렸다. 마른풀과 끈으로 새로 삼자.", "warn")
+        p.shoe_left = left
 
     def _step_people(self, dt):
         for p in list(self.people.values()):
@@ -140,6 +157,8 @@ class SurvivalSystem:
                 p.action = None
             sp = self._speed(p)
             nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
+            if p.inv.get("짚신") and self.cell(p.x, p.y) != WATER:
+                self._wear_shoes(p, math.hypot(p.mx, p.my) * sp * dt)
             if self.cell(nx, p.y) != CLIFF:
                 p.x = nx
             if self.cell(p.x, ny) != CLIFF:

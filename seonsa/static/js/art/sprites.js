@@ -634,6 +634,23 @@ function drawMill(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `물레방아 · 가루 ${fi["가루"]}되!` : busy ? `물레방아 · 쿵덕 (${fi["곡식"]}되)` : frozen ? "물레방아 · 얼었다" : "물레방아", x, y - u * 3.3, u, "#f3ead8");
 }
 // 베틀: 기둥 둘과 가로대, 팽팽한 날실. 짜는 동안 북이 오가고 아래에서부터 삼베가 차오른다 (inv: 짜는 = 남은 초, 삼베 = 꺼낼 필)
+function drawCarving(st, x, y, u, lw, g, now) {   // 새김 바위: 비스듬히 누운 너른 바위, 새긴 발명마다 쪼아 낸 작은 그림
+  const carved = Object.keys(st[5] || {}).filter((k) => recipes[k] && recipes[k].invent);
+  const s = cachedSprite("carving", 4.0, 2.8, 2.0, 2.5, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.9, uu * 0.4);
+    inked(c, "#9b958a", l, (p) => { p.moveTo(-uu * 1.85, 0); p.lineTo(-uu * 1.6, -uu * 1.9); p.quadraticCurveTo(0, -uu * 2.35, uu * 1.6, -uu * 1.95); p.lineTo(uu * 1.85, 0); p.closePath(); });
+    c.fillStyle = "rgba(255,250,235,0.18)"; c.beginPath(); c.moveTo(-uu * 1.5, -uu * 1.8); c.quadraticCurveTo(0, -uu * 2.2, uu * 1.5, -uu * 1.85); c.lineTo(uu * 1.4, -uu * 1.6); c.quadraticCurveTo(0, -uu * 1.95, -uu * 1.4, -uu * 1.55); c.fill();
+    c.strokeStyle = "rgba(70,62,52,0.35)"; c.lineWidth = Math.max(1, uu * 0.04); c.beginPath(); c.moveTo(uu * 0.9, -uu * 0.2); c.lineTo(uu * 1.2, -uu * 0.9); c.stroke();
+  });
+  blit(s, x, y);
+  // 그림: 사람·사슴·고래 대신 발명 모양을 붉은 흙으로 (작은 아이콘을 바위에)
+  carved.slice(0, 8).forEach((k, i) => {
+    const cx = x + (-1.2 + (i % 4) * 0.8) * u, cy = y - (1.45 - Math.floor(i / 4) * 0.7) * u;
+    const ic = iconCanvas(k, 48), w = u * 0.62; g.save(); g.globalAlpha = 0.85; g.globalCompositeOperation = "multiply"; g.filter = "grayscale(1) sepia(1) saturate(5) hue-rotate(-28deg) brightness(0.85)"; g.drawImage(ic, cx - w / 2, cy - w / 2, w, w); g.restore();   // 붉은 흙을 바른 듯 바위에 스민다
+  });
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(carved.length ? `새김 바위 · ${carved.length}가지` : "새김 바위", x, y - u * 2.8, u, "#f3ead8");
+}
 function drawBeacon(st, x, y, u, lw, g, now) {   // 봉화대: 바위 언덕에 돌을 둥글게 쌓은 굴뚝. 타면 낮엔 흰 연기 기둥, 밤엔 불꽃
   const fi = st[5] || {}, on = (fi["타는"] || 0) > 0, night = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.45;
   const s = cachedSprite("beacon", 3.2, 4.2, 1.6, 3.9, (c, uu) => {
@@ -957,6 +974,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {
     drawLoom(st, x, y, u, lw, g, now);
+  } else if (kind === "새김 바위") {
+    drawCarving(st, x, y, u, lw, g, now);
   } else if (kind === "봉화대") {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "장독") {

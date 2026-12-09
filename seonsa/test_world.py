@@ -1509,6 +1509,39 @@ class FirstVillage(unittest.TestCase):
         w._step_beacon(0)
         self.assertFalse(w.beacon_lit(b))
 
+    def test_carving_keeps_inventions_for_others_and_bots_read_it(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP
+        if w.cell(p.x, p.y) != W.ROCK:
+            self.assertIsNotNone(w.carving_check_place(p))
+        c = W.Struct(w.nid(), "새김 바위", p.x + 1, p.y, p.id)
+        w.structs[c.id] = c
+        p.knows.update({"토기", "활"})
+        w.command(p, {"t": "carve", "id": c.id, "r": "토기"})
+        self.assertNotIn("토기", c.inv)                       # 돌날이 없다
+        p.inv["돌날"] = 1
+        w.command(p, {"t": "carve", "id": c.id, "r": "토기"})
+        w.command(p, {"t": "carve", "id": c.id, "r": "활"})
+        w.command(p, {"t": "carve", "id": c.id, "r": "수레"})   # 모르는 것은 못 새긴다
+        self.assertEqual(sorted(w.carved(c)), ["토기", "활"])
+        self.assertEqual(p.carvings, 2)
+        # 다른 사람(주민)이 읽으면 배운다
+        b = spawn_bots(w)[0]
+        o = b.p
+        o.waiting_train, o.alive, o.connected = False, True, True
+        o.knows.discard("토기")
+        o.knows.discard("활")
+        o.x, o.y = c.x + 1, c.y
+        w.command(o, {"t": "carve_read", "id": c.id})
+        self.assertIn("토기", o.knows)
+        self.assertIn("활", o.knows)
+        self.assertEqual(p.carve_taught, 2)
+        w.command(o, {"t": "carve_read", "id": c.id})
+        self.assertEqual(p.carve_taught, 2)                    # 다 아는 것은 다시 세지 않는다
+        # 주인이 죽어도 바위는 남는다 (구조물은 사람과 따로 저장)
+        self.assertIn(c.id, w.structs)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

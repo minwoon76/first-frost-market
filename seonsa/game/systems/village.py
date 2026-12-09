@@ -129,6 +129,8 @@ class VillageSystem:
             return self.bridge_check_place(p)
         if struct_role(name) == "beacon":
             return self.beacon_check_place(p)
+        if struct_role(name) == "carving":
+            return self.carving_check_place(p)
         if struct_role(name) == "flag":
             for v in self.villages.values():
                 if dist(v["x"], v["y"], p.x, p.y) < B["village.min_gap"]:

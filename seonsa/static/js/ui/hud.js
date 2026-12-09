@@ -360,6 +360,7 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["net.bank"] ?? 3.5)) return "그물은 강가에 쳐야 한다. 물가로 가자";
     if (S.structs.some((st) => st[1] === "그물" && Math.abs(st[3] - S.pos.y) < ((S.balance || {})["net.gap"] ?? 20))) return "곁에 이미 그물이 있다. 강을 따라 더 가서 치자";
   }
+  if (r.place === "carving" && cellAt(S.pos.x, S.pos.y) !== TERRAIN.r) return "새김 바위는 바위 언덕(회색 땅)의 너른 바위에 다듬자";
   if (r.place === "beacon") {
     if (cellAt(S.pos.x, S.pos.y) !== TERRAIN.r) return "봉화대는 멀리서 보이는 바위 언덕(회색 땅)에 쌓자";
     if (S.structs.some((st) => st[1] === "봉화대" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["beacon.gap"] ?? 150))) return "가까이에 이미 봉화대가 있다";
@@ -769,6 +770,17 @@ function contextActions() {
     else if (!fi["구리"]) A(`가마: 구리돌 ${inv["구리돌"] || 0}/${ore} · 장작 ${inv["장작"] || 0}/${wood} 있어야 지핀다`, null, null, at, "none");
     break;
   }
+  // 새김 바위: 아는 발명을 그림으로 새기고, 남이 새긴 것을 읽어 배운다
+  for (const st of S.structs) {
+    if (st[1] !== "새김 바위" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, carved = Object.keys(st[5] || {}).filter((k) => recipes[k] && recipes[k].invent), knows = me.knows || [];
+    const unknown = carved.filter((k) => !knows.includes(k)), cap = (S.balance || {})["carve.cap"] ?? 8;
+    if (unknown.length) A(`바위 그림 읽기 · ${unknown.join("·")}`, () => send({ t: "carve_read", id: st[0] }), "E", at, "loot");
+    const can = (inv["돌날"] || inv["청동 검"]) && carved.length < cap ? knows.filter((k) => recipes[k] && recipes[k].invent && !carved.includes(k)).slice(0, 3) : [];
+    can.forEach((k, i) => A(`바위에 ${k} 새기기`, () => send({ t: "carve", id: st[0], r: k }), !unknown.length && i === 0 ? "E" : null, at, "teach"));
+    if (!unknown.length && !can.length) A(carved.length ? `새김 바위 · ${carved.join("·")}` : "새김 바위 · 아직 아무것도 없다", null, null, at, "none");
+    break;
+  }
   // 봉화대: 장작과 마른풀로 불을 올린다
   for (const st of S.structs) {
     if (st[1] !== "봉화대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
@@ -858,7 +870,7 @@ function contextActions() {
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
       const KEEP = ["조가비", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울", "메주", "된장"];
-      const rc = GUIDE.craftName && recipes[GUIDE.craftName], need = (rc && (!rc.place || GUIDE.craftName === "물독" || ["beacon", "net", "paddy", "mill", "bridge"].includes(rc.place)) && rc.need) || (["beaconfuel", "beaconlight", "beaconcall"].includes(GUIDE.cur) ? { "장작": (S.balance || {})["beacon.wood"] ?? 4, "마른풀": 1 } : {});   // 집에서 먼 곳에 짓는 것(봉화대·물레방아 등)의 재료, 봉화 땔감도 들고 간다   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
+      const rc = GUIDE.craftName && recipes[GUIDE.craftName], need = (rc && (!rc.place || GUIDE.craftName === "물독" || ["beacon", "carving", "net", "paddy", "mill", "bridge"].includes(rc.place)) && rc.need) || (["beaconfuel", "beaconlight", "beaconcall"].includes(GUIDE.cur) ? { "장작": (S.balance || {})["beacon.wood"] ?? 4, "마른풀": 1 } : {});   // 집에서 먼 곳에 짓는 것(봉화대·물레방아 등)의 재료, 봉화 땔감도 들고 간다   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
       const KEEP_N = { "부싯돌": 1, "콩": ["jangbean", "meju"].includes(GUIDE.cur) ? 12 : 4, "휴대폰": 1, "사원증": 1, "돌창": 1, "씨앗": 6, "볍씨": 6 };   // 지니는 것이라도 이만큼 넘으면 창고로 (가방이 이것들로 꽉 차지 않게)
       const put = Object.entries(inv).map(([it, n]) => [it, n - Math.max(need[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
       for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => send({ t: "store_put", id: sid, item: it, n }), null, at, "store");

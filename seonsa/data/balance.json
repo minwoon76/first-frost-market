@@ -360,6 +360,10 @@
       {"key": "beacon.gap", "label": "봉화대끼리 떨어질 거리", "unit": "m", "default": 150.0, "min": 0, "max": 5000, "step": 10, "live": true, "desc": ""},
       {"key": "beacon.bot_come", "label": "마을 밖 주민이 봉화를 보고 올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "같은 마을·도움받은 주민은 늘 온다. 밤엔 오지 않는다."}
     ]},
+    {"id": "carve", "name": "새김 바위", "items": [
+      {"key": "carve.cap", "label": "새김 바위 하나에 새길 발명 수", "unit": "가지", "default": 8, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "carve.bot_chance", "label": "주민이 새김 바위를 읽으러 오는 빠르기", "unit": "/분", "default": 0.08, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "120m 안의 새김 바위, 낮에만."}
+    ]},
     {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
       {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

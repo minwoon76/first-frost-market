@@ -54,5 +54,12 @@ class ItemSystem:
             if self.rng.random() < food["sick_chance"]:
                 p.hp -= food.get("sick_damage", 0)
                 p.cause = food.get("sick_cause", "배탈")
+                self.fall_ill(p, "배탈", B["ill.time"] * B["ill.food_time"])
                 return p.say(food.get("sick_msg", "배탈이 났다."), "warn")
+        if food.get("cure"):
+            if food.get("heal"):
+                p.hp = min(100.0, p.hp + food["heal"])
+            if not self.cure(p):
+                p.say("쌉싸름한 약탕을 마셨다. 몸이 훈훈해진다.", "good")
+            return
         p.out.append({"k": "eat", "m": food.get("msg", "{item}을(를) 먹었다.").format(item=item)})

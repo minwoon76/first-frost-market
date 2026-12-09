@@ -80,6 +80,7 @@ class ViewSystem:
             if p.action: flags |= 16
             if p.warmth < 25: flags |= 32
             if p.hp < 35: flags |= 64
+            if getattr(p, "ill", ""): flags |= 128
             ps.append([p.id, round(p.x, 2), round(p.y, 2), round(p.facing, 2), flags,
                        self.label_for(viewer, p), p.color,
                        p.action["kind"] if p.action else None, self.mood_of(p), self.gear_of(p)])
@@ -155,6 +156,7 @@ class ViewSystem:
                 "bellRings": getattr(viewer, "bell_rings", 0), "bellScares": getattr(viewer, "bell_scares", 0),
                 "spins": getattr(viewer, "spins", 0), "threads": getattr(viewer, "threads", 0), "netFish": getattr(viewer, "net_fish", 0),
                 "weaves": getattr(viewer, "weaves", 0), "cloths": getattr(viewer, "cloths", 0), "clothGifts": getattr(viewer, "cloth_gifts", 0),
+                "ill": getattr(viewer, "ill", ""), "illT": round(getattr(viewer, "ill_t", 0.0)), "ills": getattr(viewer, "ills", 0), "illCures": getattr(viewer, "ill_cures", 0),
                 "hauls": getattr(viewer, "hauls", 0), "stonesHauled": getattr(viewer, "stones_hauled", 0), "dolmens": getattr(viewer, "dolmens", 0), "rites": getattr(viewer, "rites", 0), "riceHarv": getattr(viewer, "rice_harvests", 0), "sluices": getattr(viewer, "sluices", 0),
                 "feastGuests": getattr(viewer, "feast_guests", 0),
                 "feasts": getattr(viewer, "feasts", 0),

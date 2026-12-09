@@ -69,7 +69,7 @@ function gameSounds(dt, snap) {
       let k = "knock", gap = 0.42;
       if (act === "gather") {
         const r = nearbyRes(2.8)[0], kind = r ? r.kind : "grass";
-        k = { tree: "chop", stone: "clack", flint: "clack", grass: "rustle", bush: "rustle", clay: "dig", shell: "clack", copper: "clack", hemp: "rustle", wildrice: "rustle" }[kind] || "rustle";
+        k = { tree: "chop", stone: "clack", flint: "clack", grass: "rustle", bush: "rustle", clay: "dig", shell: "clack", copper: "clack", hemp: "rustle", wildrice: "rustle", herb: "rustle" }[kind] || "rustle";
         gap = k === "chop" ? 0.55 : k === "rustle" ? 0.32 : 0.45;
       } else if (act === "light") { k = Math.random() < 0.5 ? "rub" : "spark"; gap = 0.3; }
       else if (act === "revive" || act === "teach" || act === "steal") { k = "rustle"; gap = 0.6; }

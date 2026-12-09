@@ -172,6 +172,19 @@ function drawRes(r, x, y, sc, now) {
       }
     });
     blit(s, x, y);
+  } else if (r.kind === "herb") {   // 약초: 나무 그늘의 낮은 풀포기, 톱니 잎과 자잘한 흰 꽃. 다 캐면 흙 자국만
+    const s = cachedSprite("herb" + (h * 3 | 0) + (empty ? "e" : ""), 1.6, 1.4, 0.8, 1.1, (c, uu) => {
+      const l = lineW(uu);
+      groundShadow(c, 0, 0, uu * 0.55, uu * 0.16);
+      if (empty) { inked(c, "#8a6a44", l * 0.7, (p) => p.ellipse(0, -uu * 0.05, uu * 0.35, uu * 0.12, 0, 0, TAU)); return; }
+      for (let j = 0; j < 7; j++) {   // 톱니 잎 로제트
+        const a = -Math.PI + j * Math.PI / 6, lx = Math.cos(a) * uu * 0.32, ly = -uu * 0.15 + Math.sin(a) * uu * 0.18;
+        inked(c, j % 2 ? "#5f8f4a" : "#6fa257", l * 0.7, (p) => p.ellipse(lx, ly, uu * 0.28, uu * 0.11, a, 0, TAU));
+      }
+      c.strokeStyle = "#4f7a3a"; c.lineWidth = Math.max(1, uu * 0.05); c.beginPath(); c.moveTo(0, -uu * 0.15); c.lineTo(uu * 0.05, -uu * 0.75); c.stroke();
+      for (const [fx, fy] of [[0.05, -0.8], [-0.12, -0.68], [0.2, -0.66]]) { c.fillStyle = "#fbf6e4"; c.beginPath(); c.arc(fx * uu, fy * uu, uu * 0.08, 0, TAU); c.fill(); c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(fx * uu, fy * uu, uu * 0.03, 0, TAU); c.fill(); }
+    });
+    blit(s, x, y);
   } else if (r.kind === "copper") {   // 구리돌: 회색 바위에 푸른 줄무늬, 가끔 초록빛이 반짝
     const s = cachedSprite("copper" + (h * 3 | 0), 1.8, 1.3, 0.9, 1.0, (c, uu) => {
       const l = lineW(uu);

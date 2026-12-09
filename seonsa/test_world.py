@@ -39,6 +39,7 @@ def fresh_world():
     w._gen_copper()
     w._gen_hemp()
     w._gen_rice()
+    w._gen_herb()
     w._init_systems()
     return w
 
@@ -1255,6 +1256,53 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(nb.has("삼베옷"))
         self.assertEqual(p.cloth_gifts, 1)
         self.assertEqual(nb.village, 91)
+
+    def test_illness_from_cold_and_raw_food_cured_by_herb_brew_and_neighbor_care(self):
+        w = fresh_world()
+        p = arrive(w)
+        herbs = [r for r in w.res.values() if r.kind == "herb"]
+        self.assertTrue(herbs)
+        self.assertTrue(min(W.dist(r.x, r.y, *W.CAMP) for r in herbs) < 100)
+        # 언 몸으로 비를 맞으면 고뿔
+        p.x, p.y = W.WRECK[0] + 70, W.WRECK[1] + 70
+        for f in list(w.fires.values()):
+            f.x, f.y = p.x - 80, p.y
+        w.weather = "rain"
+        W.B["ill.cold_chance"], cc = 1000.0, W.B["ill.cold_chance"]
+        try:
+            p.warmth = 10
+            w._ill_acc = 3.0
+            w._step_sickness(0)
+        finally:
+            W.B["ill.cold_chance"] = cc
+        self.assertEqual(p.ill, "고뿔")
+        p.hp, p.stamina = 100.0, 100.0
+        w._ill_acc = 60.0
+        w._step_sickness(0)
+        self.assertLess(p.hp, 100.0)
+        self.assertLessEqual(p.stamina, W.B["ill.stamina_cap"])
+        # 약탕을 마시면 낫는다
+        p.inv["약탕"] = 1
+        w.command(p, {"t": "use", "item": "약탕"})
+        self.assertEqual(p.ill, "")
+        # 병만으로는 hp_floor 아래로 안 떨어진다
+        w.fall_ill(p, "배탈")
+        p.hp = W.B["ill.hp_floor"] + 0.5
+        for _ in range(5):
+            w._ill_acc = 60.0
+            w._step_sickness(0)
+        self.assertGreaterEqual(p.hp, W.B["ill.hp_floor"])
+        w.cure(p)
+        # 아픈 이웃에게 약탕을 건네면 낫는다
+        nb = spawn_bots(w)[0].p
+        nb.waiting_train, nb.alive = False, True
+        nb.x, nb.y = p.x + 1, p.y
+        w.fall_ill(nb, "배탈")
+        p.inv["약탕"] = 1
+        w.command(p, {"t": "give", "id": nb.id, "item": "약탕"})
+        self.assertEqual(nb.ill, "")
+        self.assertEqual(p.ill_cures, 1)
+        self.assertFalse(nb.has("약탕"))
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

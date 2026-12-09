@@ -195,6 +195,7 @@ function drawMoodBubble(g, mood, x, y, sc, now, id) {
   else if (mood === "hungry") { g.fillStyle = "#c98b4a"; g.beginPath(); g.ellipse(x - k * 0.15, y - k * 0.1, k * 0.7, k * 0.55, -0.5, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x + k * 0.35, y + k * 0.3); g.lineTo(x + k * 0.85, y + k * 0.8); g.lineWidth = lw * 1.6; g.strokeStyle = "#f4ead2"; g.stroke(); }
   else if (mood === "scared") { g.fillStyle = "#d8432f"; g.beginPath(); g.moveTo(x - k * 0.18, y - k * 0.95); g.lineTo(x + k * 0.18, y - k * 0.95); g.lineTo(x + k * 0.08, y + k * 0.3); g.lineTo(x - k * 0.08, y + k * 0.3); g.closePath(); g.fill(); g.beginPath(); g.arc(x, y + k * 0.7, k * 0.17, 0, TAU); g.fill(); }
   else if (mood === "hurt") { g.fillStyle = "#e05050"; g.beginPath(); g.moveTo(x, y + k * 0.85); g.bezierCurveTo(x - k * 1.1, y - k * 0.1, x - k * 0.5, y - k * 1.0, x, y - k * 0.35); g.bezierCurveTo(x + k * 0.5, y - k * 1.0, x + k * 1.1, y - k * 0.1, x, y + k * 0.85); g.fill(); g.strokeStyle = "#fbf3df"; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(x - k * 0.1, y - k * 0.4); g.lineTo(x + k * 0.15, y); g.lineTo(x - k * 0.05, y + k * 0.15); g.lineTo(x + k * 0.1, y + k * 0.55); g.stroke(); }
+  else if (mood === "sick") { g.strokeStyle = "#6aa24a"; g.lineWidth = lw * 1.4; g.lineCap = "round"; g.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 3.2, rr = k * 0.12 + i / 24 * k * 0.6; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.stroke(); }
   else if (mood === "tired") { g.font = `bold ${r * 0.95}px ${THEME.fontBold}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#6a5a9a"; g.fillText("z", x - k * 0.35, y + k * 0.25); g.font = `bold ${r * 0.7}px ${THEME.fontBold}`; g.fillText("z", x + k * 0.45, y - k * 0.4); }
   g.restore();
 }
@@ -309,6 +310,7 @@ const MOOD_FACE = {
   hurt:   { eye: "squeeze", brow: "angry", mouth: "frown", cheek: "rgba(240,100,100,0.5)", extra: "tear" },
   down:   { eye: "x", brow: null, mouth: "o", cheek: null },
   sleep:  { eye: "shut", brow: null, mouth: "smallo", cheek: "rgba(240,120,110,0.35)" },
+  sick:   { eye: "lid", brow: "sad", mouth: "wavy", cheek: "rgba(140,190,110,0.55)", extra: "sweat" },
 };
 function drawFace(g, mood, d, fx, eyeY, headR, u, lw, now, id) {
   const F = MOOD_FACE[mood] || MOOD_FACE.calm, side = d === "side";

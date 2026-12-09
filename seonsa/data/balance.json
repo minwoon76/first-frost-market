@@ -304,6 +304,19 @@
       {"key": "cloth.wet", "label": "삼베옷: 비 젖음 추위가 남는 몫", "unit": "배", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0이면 비에 젖어도 전혀 안 춥다."},
       {"key": "cloth.gift_join", "label": "삼베옷을 받은 마을 없는 주민이 내 마을에 들어올 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
     ]},
+    {"id": "ill", "name": "아픔과 약초", "items": [
+      {"key": "ill.time", "label": "그냥 두면 낫는 데 걸리는 시간", "unit": "초", "default": 1500.0, "min": 30, "max": 14400, "step": 30, "live": true, "desc": "쉬면 더 빨리 낫는다."},
+      {"key": "ill.food_time", "label": "배탈이 가는 시간 (위 시간의 배수)", "unit": "배", "default": 0.6, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": "0이면 날것을 먹어도 앓지 않는다."},
+      {"key": "ill.rest", "label": "집·불가에서 쉬면 낫는 빠르기", "unit": "배", "default": 2.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ill.cold_warmth", "label": "이 체온 아래에서 젖거나 겨울이면 고뿔", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ill.cold_chance", "label": "언 몸이 고뿔에 걸리는 빠르기", "unit": "/분", "default": 0.25, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ill.bot_chance", "label": "주민이 앓게 되는 빠르기", "unit": "/분", "default": 0.008, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": "한 사람이 1분에 앓기 시작할 확률."},
+      {"key": "ill.stamina_cap", "label": "앓는 동안 차는 기력 한도", "unit": "", "default": 55.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ill.hp_per_min", "label": "앓는 동안 빠지는 체력", "unit": "/분", "default": 1.2, "min": 0, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ill.hp_floor", "label": "병만으로는 이 아래로 체력이 안 빠진다", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ill.hunger_mult", "label": "배탈: 배 꺼지는 빠르기", "unit": "배", "default": 1.8, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ill.chill", "label": "고뿔: 더 식는 체온", "unit": "/분", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
       {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

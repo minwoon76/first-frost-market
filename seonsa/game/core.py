@@ -13,6 +13,7 @@ from .entities import Res, Person
 COPPER_ID0 = 8_000_000   # 구리돌 번호 (나중에 더해진 자원이라 따로 센다)
 HEMP_ID0 = 8_100_000     # 강가 삼 번호
 RICE_ID0 = 8_200_000     # 강 하류 습지의 들벼 번호
+HERB_ID0 = 8_300_000     # 숲 그늘의 약초 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -50,6 +51,7 @@ class WorldCore:
         self._gen_copper()
         self._gen_hemp()
         self._gen_rice()
+        self._gen_herb()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -197,6 +199,21 @@ class WorldCore:
                     continue
                 n += 1
                 self._add_res("wildrice", x, yy, rid=RICE_ID0 + n)
+
+    def _gen_herb(self):
+        """약초: 큰 나무 그늘에 드문드문 (도착 지점 곁 나무 몇 그루 밑엔 꼭)."""
+        rng = random.Random(self.seed + 1919)
+        trees = sorted((r for r in self.res.values() if r.kind == "tree"), key=lambda r: r.id)
+        near = sorted(trees, key=lambda r: dist(r.x, r.y, *CAMP))
+        pick = [t for t in near if 25 < dist(t.x, t.y, *CAMP) < 90][:3] + [t for t in trees if rng.random() < 0.05]
+        n = 0
+        for t in pick:
+            a = rng.random() * 6.283
+            x, y = clamp(t.x + math.cos(a) * 2.4, 10, W - 10), clamp(t.y + math.sin(a) * 2.4, 10, H - 10)
+            if self.cell(x, y) in (WATER, CLIFF) or in_wreck(x, y):
+                continue
+            n += 1
+            self._add_res("herb", x, y, rid=HERB_ID0 + n)
 
     def _add_res(self, kind, x, y, rid=None):
         r = Res(rid if rid is not None else self.nid(), kind, x, y)

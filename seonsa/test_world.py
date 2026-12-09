@@ -2127,6 +2127,26 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_sickle_reaps_fast_and_extra(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"청동": 1, "나뭇가지": 1, "끈": 1, "돌": 1})
+        self.assertEqual(w.sickle_speed(p, "grass"), 1.0)
+        p.inv["청동 낫"] = 1
+        self.assertEqual(w.sickle_speed(p, "grass"), W.B["sickle.speed"])
+        self.assertEqual(w.sickle_speed(p, "tree"), 1.0)
+        r = next(r for r in w.res.values() if r.kind == "grass")
+        old = W.B["sickle.extra"]
+        W.B["sickle.extra"] = 2.0
+        try:
+            n0 = p.inv.get("마른풀", 0)
+            self.assertEqual(w.sickle_reaped(p, r, "마른풀"), 1)
+            self.assertEqual(p.inv.get("마른풀", 0), n0 + 1)
+            self.assertEqual((p.sickle_reaps, p.sickle_extra), (1, 1))
+        finally:
+            W.B["sickle.extra"] = old
+        self.assertEqual(w.sickle_harvest(p, 10)[0], round(10 * W.B["sickle.harvest"]))
+
     def test_jangseung_keeps_thief_off(self):
         w = fresh_world()
         p = arrive(w)

@@ -171,7 +171,8 @@ class FarmingSystem:
             if sl < B["farm.soil_tired"]:
                 note = " 지친 땅이라 이삭이 가늘었다." + note
         n, pn = self.plow_yield(p, s, n)
-        note = pn + note
+        n, sn = self.sickle_harvest(p, n)
+        note = pn + sn + note
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)

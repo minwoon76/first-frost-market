@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sickle", "name": "청동 낫", "items": [
+      {"key": "sickle.speed", "label": "낫으로 벨 때 걸리는 시간 배수", "unit": "배", "default": 0.5, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "풀·삼·들벼·약초"},
+      {"key": "sickle.extra", "label": "한 움큼 더 나올 확률", "unit": "", "default": 0.35, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": "1 넘으면 늘 (시험용)"},
+      {"key": "sickle.harvest", "label": "밭을 거둘 때 배수", "unit": "배", "default": 1.2, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "jangseung", "name": "장승", "items": [
       {"key": "jangseung.range", "label": "장승이 지키는 거리", "unit": "m", "default": 25, "min": 3, "max": 120, "step": 1, "live": true, "desc": "밤도둑이 이 안의 장작더미·사람 주머니에 손대지 못한다"}
     ]},

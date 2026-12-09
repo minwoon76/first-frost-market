@@ -134,6 +134,21 @@ function drawAnimal(a, x, y, sc, now, moving) {
     blob(g, u * 0.6, -u * 0.98 + bob, u * 0.08, u * 0.11, "#4a3628", lw * 0.7, -0.3);   // 귀
     g.fillStyle = "#e8d070"; g.beginPath(); g.arc(u * 0.78, -u * 0.8 + bob, u * 0.04, 0, TAU); g.fill(); g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 0.79, -u * 0.8 + bob, u * 0.02, 0, TAU); g.fill();
     g.strokeStyle = "#3b2a20"; g.lineWidth = u * 0.04; g.beginPath(); g.moveTo(-u * 0.75, -u * 0.8 + bob); g.quadraticCurveTo(-u * 0.92, -u * 0.7 + bob, -u * 0.85, -u * 0.58 + bob); g.stroke();   // 꼬리
+  } else if (kind === "pheasant") {   // 꿩: 붉은 얼굴, 초록 목, 흰 목테, 구릿빛 몸에 긴 꽁지깃. 달리면 종종걸음
+    const bob = moving ? Math.abs(Math.sin(ph * 1.8)) * u * 0.06 : 0;
+    groundShadow(g, 0, 0, u * 0.4, u * 0.1);
+    g.strokeStyle = "#8a5a2a"; g.lineWidth = u * 0.05; g.lineCap = "round";
+    for (const [lx, k] of [[-u * 0.05, 0], [u * 0.12, 1.6]]) { const sw = moving ? Math.sin(ph * 1.8 + k) * u * 0.08 : 0; g.beginPath(); g.moveTo(lx, -u * 0.32 + bob); g.lineTo(lx + sw, 0); g.stroke(); }
+    inked(g, "#8a5a2a", lw * 0.7, (c) => { c.moveTo(-u * 0.25, -u * 0.5 + bob); c.quadraticCurveTo(-u * 0.8, -u * 0.62 + bob, -u * 1.15, -u * 0.48 + bob); c.lineTo(-u * 1.1, -u * 0.42 + bob); c.quadraticCurveTo(-u * 0.75, -u * 0.5 + bob, -u * 0.25, -u * 0.38 + bob); c.closePath(); });   // 꽁지
+    g.strokeStyle = "rgba(40,25,10,0.6)"; g.lineWidth = u * 0.02; for (let i = 1; i < 5; i++) { const t = i / 5; g.beginPath(); g.moveTo(-u * (0.3 + 0.8 * t), -u * (0.47 + 0.08 * t) + bob); g.lineTo(-u * (0.33 + 0.8 * t), -u * (0.42 + 0.05 * t) + bob); g.stroke(); }
+    blob(g, 0, -u * 0.5 + bob, u * 0.32, u * 0.2, "#b06a32", lw);
+    g.fillStyle = "rgba(60,35,15,0.45)"; for (const [sx, sy] of [[-0.12, -0.52], [0.05, -0.45], [-0.02, -0.58], [0.15, -0.55]]) { g.beginPath(); g.ellipse(sx * u, sy * u + bob, u * 0.04, u * 0.025, 0, 0, TAU); g.fill(); }
+    inked(g, "#2f6a52", lw * 0.7, (c) => { c.moveTo(u * 0.2, -u * 0.6 + bob); c.quadraticCurveTo(u * 0.3, -u * 0.9 + bob, u * 0.32, -u * 0.95 + bob); c.lineTo(u * 0.42, -u * 0.92 + bob); c.quadraticCurveTo(u * 0.36, -u * 0.7 + bob, u * 0.3, -u * 0.55 + bob); c.closePath(); });   // 초록 목
+    g.strokeStyle = "#f3ecd8"; g.lineWidth = u * 0.04; g.beginPath(); g.moveTo(u * 0.22, -u * 0.64 + bob); g.lineTo(u * 0.34, -u * 0.62 + bob); g.stroke();   // 흰 목테
+    blob(g, u * 0.38, -u * 0.98 + bob, u * 0.1, u * 0.09, "#2f6a52", lw * 0.7);
+    g.fillStyle = "#c8372a"; g.beginPath(); g.ellipse(u * 0.41, -u * 0.98 + bob, u * 0.05, u * 0.06, 0, 0, TAU); g.fill();   // 붉은 얼굴
+    g.fillStyle = "#e8c860"; g.beginPath(); g.moveTo(u * 0.47, -u * 0.99 + bob); g.lineTo(u * 0.55, -u * 0.96 + bob); g.lineTo(u * 0.47, -u * 0.94 + bob); g.closePath(); g.fill();
+    g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 0.42, -u * 1.0 + bob, u * 0.018, 0, TAU); g.fill();
   } else if (kind === "rabbit") {
     const R = THEME.rabbit, hop = moving ? -Math.abs(Math.sin(ph)) * u * 0.25 : 0;
     groundShadow(g, 0, 0, u * 0.32, u * 0.1);

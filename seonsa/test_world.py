@@ -2030,6 +2030,31 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
 
+    def test_pheasant_feathers_make_straighter_arrows(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertTrue(any(a.kind == "pheasant" for a in w.animals.values()))
+        w.animals.clear()
+        ph = W.Animal(w.nid(), "pheasant", p.x + 3, p.y)
+        w.animals[ph.id] = ph
+        w._hit_animal(p, ph, 5)
+        self.assertEqual(p.pheasants, 1)
+        loot = [g for g in w.graves.values() if g.inv.get("깃털")]
+        self.assertTrue(loot)
+        self.assertNotIn("가죽", loot[0].inv)
+        p.inv.update({"깃털": 1, "나뭇가지": 1, "돌날": 1, "활": 1})
+        w._finish_craft(p, {"r": "깃 화살"})
+        self.assertEqual(p.inv.get("깃 화살"), 3)
+        a = W.Animal(w.nid(), "deer", p.x + 5, p.y)
+        w.animals = {a.id: a}
+        W.B["feather.acc"] = 5.0
+        try:
+            w._shoot(p, a.id)
+        finally:
+            W.B["feather.acc"] = 0.12
+        self.assertEqual(p.inv.get("깃 화살"), 2)   # 깃 화살부터 쓴다
+        self.assertEqual(p.feather_hits, 1)
+
     def test_jige_carries_a_load_of_wood(self):
         w = fresh_world()
         p = arrive(w)

@@ -573,7 +573,7 @@ function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y)
 const GIFTS = ["열매", "구운 고기", "생고기", "장작", "나뭇가지", "마른풀"]; // 거들어 달라고 할 때 건넬 만한 것
 const FEAST_DISHES = ["쌀밥", "된장국", "떡", "콩조밥", "고기 국", "구운 물고기", "구운 고기", "조 죽", "육포"];   // 잔칫상에 올릴 익힌 음식 (서버 feast.py 와 같게)
 const DOG_FOODS = ["구운 물고기", "구운 고기", "육포", "생고기", "물고기", "뼈"];   // 개에게 줄 것 (길들일 땐 뒤에서부터)
-const ANIMAL_NM = { deer: "사슴", rabbit: "토끼", boar: "멧돼지" };
+const ANIMAL_NM = { deer: "사슴", rabbit: "토끼", boar: "멧돼지", pheasant: "꿩" };
 function shareFood(inv) { const raw = ["생고기", "물고기"], keep = ["씨앗", "콩", "조"]; return foods.filter((k) => inv[k] && !raw.includes(k) && !keep.includes(k)).sort((a, b) => (foodVal[b] || 0) - (foodVal[a] || 0))[0] || raw.find((k) => inv[k]) || null; }
 function contextActions() {
   const me = S.me; const acts = [];
@@ -981,9 +981,9 @@ function contextActions() {
   { let tg = null, bd = 40; for (const t of S.tigers || []) { if (t[4] !== "trapped") continue; const d = dist(t[1], t[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; tg = t; } }
     if (tg) {
       const at = { x: tg[1], y: tg[2], kind: "tiger", tid: tg[0] }, w = inv["청동 검"] ? "청동 검" : inv["돌창"] ? "돌창" : inv["돌도끼"] ? "돌도끼" : null;
-      if (inv["활"] && inv["화살"] && bd < 16) A(`활 쏘기: 구덩이 속 호랑이 ${Math.round(bd)}m`, () => send({ t: "shoot" }), "R", at, "shoot");
+      if (inv["활"] && (inv["화살"] || inv["깃 화살"]) && bd < 16) A(`활 쏘기: 구덩이 속 호랑이 ${Math.round(bd)}m`, () => send({ t: "shoot" }), "R", at, "shoot");
       if (w && bd <= (w !== "돌도끼" ? 3.0 : 2.2)) A(`${w}으로 구덩이 속 호랑이 찌르기`, () => send({ t: "attack" }), "F", at, "stab");
-      else if (w || (inv["활"] && inv["화살"])) A(`구덩이에 빠진 호랑이에게 다가가기 (${w === "돌도끼" ? "앞발 조심" : "앞발 거리 밖에서"})`, () => startAuto(at), null, at, "sneak");
+      else if (w || (inv["활"] && (inv["화살"] || inv["깃 화살"]))) A(`구덩이에 빠진 호랑이에게 다가가기 (${w === "돌도끼" ? "앞발 조심" : "앞발 거리 밖에서"})`, () => startAuto(at), null, at, "sneak");
     }
   }
   // 강가: 빈 토기에 물 긷기
@@ -1050,7 +1050,7 @@ function contextActions() {
     }
   }
   // 활
-  if (inv["활"] && inv["화살"]) {
+  if (inv["활"] && (inv["화살"] || inv["깃 화살"])) {
     let near = null, bd = ((S.balance || {})["hunt.bow_range"] ?? 20) * (inv["각궁"] ? ((S.balance || {})["gak.range"] ?? 1.5) : 1);
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }

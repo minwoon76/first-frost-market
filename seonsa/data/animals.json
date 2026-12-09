@@ -33,6 +33,18 @@
       "bone": 2,
       "pop": 8,
       "name": "멧돼지"
+    },
+    "pheasant": {
+      "hp": 1,
+      "speed": 9.5,
+      "notice_walk": 5.0,
+      "notice_run": 14,
+      "meat": 1,
+      "hide": 0,
+      "bone": 0,
+      "feather": 3,
+      "pop": 22,
+      "name": "꿩"
     }
   }
 }

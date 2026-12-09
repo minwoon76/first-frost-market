@@ -544,7 +544,7 @@ function nearbyRes(r) {
   }
   return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }
-const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], salt: ["소금밭", "소금 흙 긁기"], shell: ["조개껍데기", "조가비 줍기"] };
+const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], salt: ["소금밭", "소금 흙 긁기"], hive: ["벌집", "벌집에서 꿀 따기"], shell: ["조개껍데기", "조가비 줍기"] };
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
@@ -581,6 +581,7 @@ function contextActions() {
         const food = shareFood(inv);
         if (food) A(`${nm}에게 ${food} 나눠 주기${pp[8] === "hungry" ? " · 배고파 보인다" : ""}`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join");
       }
+      if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
       if (inv["소금"] && GUIDE.cur === "saltshare") A(`${nm}에게 소금 나눠 주기`, () => send({ t: "give", id: pp[0], item: "소금" }), null, at, "join");
       if (inv["된장"] && GUIDE.cur === "jangshare") A(`${nm}에게 된장 나눠 주기`, () => send({ t: "give", id: pp[0], item: "된장" }), null, at, "join");
       if (inv["떡"] && GUIDE.cur === "tteokshare") A(`${nm}에게 떡 나눠 주기`, () => send({ t: "give", id: pp[0], item: "떡" }), null, at, "join");
@@ -608,6 +609,7 @@ function contextActions() {
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
     }
     if (lit && inv["등잔"] && !inv["횃불"]) A("등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
+    if (lit && inv["밀초"] && !inv["횃불"]) A("밀초에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["횃불"]) A("횃불에 불 옮기기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     // 불이 약하면 넣기가 먼저, 넉넉하면 장작더미에 쌓기가 먼저
     const weak = lit && fuel < 150;
@@ -938,7 +940,7 @@ function contextActions() {
   for (const r of rs) {
     if (seen.has(r.kind)) continue; seen.add(r.kind);
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
-    A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1], () => send({ t: "gather", id: r.id }), null, at, "gather");
+    A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : ""), () => send({ t: "gather", id: r.id }), null, at, "gather");
     if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
   }
   if (!rs.length && !acts.length) { const empty = nearbyRes(2.6)[0]; if (empty) A(`${RES_NAME[empty.kind][0]}: 지금은 남은 게 없다`, null, null, { x: empty.x, y: empty.y, kind: empty.kind }, "none"); }

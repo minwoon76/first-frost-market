@@ -185,6 +185,24 @@ function drawRes(r, x, y, sc, now) {
       for (const [fx, fy] of [[0.05, -0.8], [-0.12, -0.68], [0.2, -0.66]]) { c.fillStyle = "#fbf6e4"; c.beginPath(); c.arc(fx * uu, fy * uu, uu * 0.08, 0, TAU); c.fill(); c.fillStyle = "#e8c84a"; c.beginPath(); c.arc(fx * uu, fy * uu, uu * 0.03, 0, TAU); c.fill(); }
     });
     blit(s, x, y);
+  } else if (r.kind === "hive") {   // 벌집: 나뭇가지에 매달린 갈색 물방울꼴 벌집, 겹겹 띠. 꿀이 남았으면 벌이 붕붕 난다
+    const s = cachedSprite("hive" + (empty ? "e" : ""), 1.6, 3.0, 0.8, 2.9, (c, uu) => {
+      const l = lineW(uu);
+      c.strokeStyle = "#6b4a2a"; c.lineWidth = uu * 0.1; c.beginPath(); c.moveTo(-uu * 0.7, -uu * 2.75); c.lineTo(uu * 0.6, -uu * 2.6); c.stroke();   // 가지
+      if (empty) { inked(c, "#8a6a44", l * 0.7, (p) => p.ellipse(0, -uu * 2.3, uu * 0.25, uu * 0.3, 0, 0, TAU)); return; }
+      inked(c, "#b98a3e", l, (p) => { p.moveTo(0, -uu * 2.7); p.bezierCurveTo(uu * 0.75, -uu * 2.5, uu * 0.65, -uu * 1.3, 0, -uu * 1.15); p.bezierCurveTo(-uu * 0.65, -uu * 1.3, -uu * 0.75, -uu * 2.5, 0, -uu * 2.7); p.closePath(); });
+      c.strokeStyle = "rgba(90,60,20,0.55)"; c.lineWidth = Math.max(1, uu * 0.05);
+      for (const yy of [-2.3, -1.95, -1.6]) { c.beginPath(); c.ellipse(0, yy * uu, uu * 0.55, uu * 0.1, 0, 0.15, Math.PI - 0.15); c.stroke(); }
+      c.fillStyle = "#3a2a18"; c.beginPath(); c.ellipse(0, -uu * 1.45, uu * 0.12, uu * 0.08, 0, 0, TAU); c.fill();   // 드나드는 구멍
+      c.fillStyle = "rgba(255,240,200,0.35)"; c.beginPath(); c.ellipse(-uu * 0.25, -uu * 2.2, uu * 0.08, uu * 0.3, 0.2, 0, TAU); c.fill();
+    });
+    blit(s, x, y);
+    if (!empty) for (let k = 0; k < 4; k++) {   // 벌
+      const a = now / (260 + k * 40) + k * 1.7, bx = x + Math.cos(a) * u * (0.6 + k * 0.12), by = y - u * (1.7 + Math.sin(a * 1.3) * 0.5);
+      g.fillStyle = "#f2c230"; g.beginPath(); g.ellipse(bx, by, u * 0.07, u * 0.05, 0, 0, TAU); g.fill();
+      g.fillStyle = "#2b2420"; g.fillRect(bx - u * 0.01, by - u * 0.05, u * 0.025, u * 0.1);
+      g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.ellipse(bx, by - u * 0.06, u * 0.05, u * 0.03, 0, 0, TAU); g.fill();
+    }
   } else if (r.kind === "copper") {   // 구리돌: 회색 바위에 푸른 줄무늬, 가끔 초록빛이 반짝
     const s = cachedSprite("copper" + (h * 3 | 0), 1.8, 1.3, 0.9, 1.0, (c, uu) => {
       const l = lineW(uu);

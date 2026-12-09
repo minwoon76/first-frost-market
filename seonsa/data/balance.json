@@ -372,6 +372,13 @@
       {"key": "well.drink_gap", "label": "우물물을 다시 마실 수 있는 간격", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "well.bot_chance", "label": "주민이 우물물을 마시러 오는 빠르기", "unit": "/분", "default": 0.1, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "80m 안의 우물, 낮에만."}
     ]},
+    {"id": "hive", "name": "벌꿀", "items": [
+      {"key": "hive.sting", "label": "연기 없이 벌집을 따면 쏘여 잃는 체력", "unit": "", "default": 18.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "체력 1 아래로는 안 내려간다."},
+      {"key": "hive.raw_chance", "label": "연기 없이 따도 꿀을 건질 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hive.honey", "label": "연기를 쐬고 한 번 따면 얻는 꿀", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "hive.wax_chance", "label": "꿀을 딸 때 밀랍이 함께 나올 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tools.candle_time", "label": "밀초 타는 시간", "unit": "초", "default": 1500.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": "횃불·등잔보다 오래."}
+    ]},
     {"id": "ondol", "name": "구들", "items": [
       {"key": "ondol.near", "label": "구들을 놓을 수 있는 집 지붕 밖 거리", "unit": "m", "default": 3.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": "집 지붕 반지름 + 이 거리 안."},
       {"key": "ondol.wood", "label": "아궁이에 한 번 넣는 장작", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

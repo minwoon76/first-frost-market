@@ -91,6 +91,7 @@
       "max": 2,
       "regrow": 300.0,
       "label": "조개껍데기"
-    }
+    },
+    "hive": {"item": "꿀", "time": 2.5, "max": 2, "regrow": 1800.0, "label": "벌집"}
   }
 }

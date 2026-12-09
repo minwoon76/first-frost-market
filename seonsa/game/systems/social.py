@@ -114,6 +114,7 @@ class SocialSystem:
                      p.x, p.y, exclude=(o.id,))
         self.cloth_gift(p, o, item)
         self.jang_gift(p, o, item)
+        self.honey_gift(p, o, item)
         if item == "떡":
             p.tteok_gifts = getattr(p, "tteok_gifts", 0) + 1
         if item == "소금":   # 귀한 소금: 받은 이웃이 무척 고마워한다

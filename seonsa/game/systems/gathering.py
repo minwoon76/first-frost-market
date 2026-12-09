@@ -50,6 +50,8 @@ class GatheringSystem:
         cost = 2 if a["item"] == "장작" else 1
         if r.amt < cost:
             return
+        if r.kind == "hive":   # 벌집: 연기가 없으면 쏘인다 (honey.py)
+            return self.hive_gather(p, r)
         if p.add(a["item"]) == 0:
             return p.say("더 들 수 없다.")
         r.amt -= cost

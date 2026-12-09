@@ -43,6 +43,7 @@ def fresh_world():
     w._gen_herb()
     w._gen_tin()
     w._gen_salt()
+    w._gen_hive()
     w._init_systems()
     return w
 
@@ -1644,6 +1645,48 @@ class FirstVillage(unittest.TestCase):
         g.inv["데움"] = 0
         w._ondol_hot_list = None
         self.assertIsNone(w.ondol_warm(p.x, p.y))
+
+    def test_hive_stings_without_smoke_gives_honey_and_wax_with_torch(self):
+        w = fresh_world()
+        p = arrive(w)
+        hs = [r for r in w.res.values() if r.kind == "hive"]
+        self.assertTrue(hs)
+        self.assertTrue(min(W.dist(r.x, r.y, *W.CAMP) for r in hs) < 170)
+        h = hs[0]
+        w.fires.clear()
+        p.x, p.y, p.torch, p.hp = h.x + 1, h.y, 0, 100.0
+        w._finish_gather(p, {"id": h.id, "item": "꿀"})
+        self.assertLess(p.hp, 100.0)                           # 연기 없이: 쏘인다
+        self.assertEqual(p.hive_stings, 1)
+        self.assertEqual(getattr(p, "honey_takes", 0), 0)
+        h.amt = 2
+        p.inv.pop("꿀", None)
+        p.torch = 60
+        W.B["hive.wax_chance"], old = 1.0, W.B["hive.wax_chance"]
+        try:
+            w._finish_gather(p, {"id": h.id, "item": "꿀"})
+        finally:
+            W.B["hive.wax_chance"] = old
+        self.assertEqual(p.hive_stings, 1)
+        self.assertEqual(p.inv.get("꿀"), int(W.B["hive.honey"]))
+        self.assertEqual(p.inv.get("밀랍"), 1)
+        self.assertEqual(p.honey_takes, 1)
+        # 밀초는 횃불보다 오래 탄다
+        p.inv.update({"밀초": 1})
+        p.torch = 0
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 300
+        w.fires[f.id] = f
+        w._light_torch(p, f.id)
+        self.assertEqual(p.torch, W.B["tools.candle_time"])
+        self.assertGreater(W.B["tools.candle_time"], W.B["tools.torch_time"])
+        # 꿀을 나누면 센다
+        nb = spawn_bots(w)[0]
+        o = nb.p
+        o.waiting_train, o.alive, o.connected = False, True, True
+        o.x, o.y = p.x + 1, p.y
+        w.command(p, {"t": "give", "id": o.id, "item": "꿀"})
+        self.assertEqual(p.honey_gifts, 1)
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

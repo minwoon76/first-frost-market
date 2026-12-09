@@ -136,6 +136,11 @@ class FireSystem:
         f = self._fire_near(p, fid)
         if not f or not f.lit:
             return p.say("불이 붙어 있는 곳에서만 횃불을 붙일 수 있다.")
+        if p.has("밀초") and not p.has("횃불"):   # 밀초: 밀랍으로 빚은 초, 오래 탄다
+            p.take("밀초")
+            p.torch = B["tools.candle_time"]
+            p.candles_lit = getattr(p, "candles_lit", 0) + 1
+            return p.say(f"밀초 심지에 불을 붙였다. 은은한 꿀 냄새. {round(p.torch / 60)}분은 탈 것 같다.", "good")
         if p.has("등잔") and not p.has("횃불"):
             p.take("등잔")
             p.torch = B["tools.lamp_time"]

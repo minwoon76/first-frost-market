@@ -75,7 +75,7 @@ class GrainJarSystem:
         if self.day_no < B["mice.from_day"]:   # 쥐는 마을이 자리 잡은 뒤에 꼬인다
             return
         for s in list(self.structs.values()):
-            if s.kind != "창고" or sum(s.inv.get(k, 0) for k in MICE_FOOD) < B["mice.min"] or self.rng.random() >= B["mice.chance"]:
+            if s.kind != "창고" or sum(s.inv.get(k, 0) for k in MICE_FOOD) < B["mice.min"] or self.rng.random() >= B["mice.chance"] * self.jwibul_mice(self.people.get(s.owner)):
                 continue
             k = max((g for g in MICE_FOOD if s.inv.get(g)), key=lambda g: s.inv[g])
             s.inv[k] -= 1

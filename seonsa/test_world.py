@@ -2181,6 +2181,36 @@ class FirstVillage(unittest.TestCase):
             w.cure(sick, p)
         self.assertFalse(getattr(sick, "ill", ""))
 
+    def test_jwibul_burns_field_edge(self):
+        from game.entities import Struct
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        f = Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        f.inv = {"땅심": 50.0}
+        w.structs[f.id] = f
+        w.t = 14 * W.CYCLE + W.CYCLE * 0.9   # 겨울 밤
+        self.assertEqual(w.season, "겨울")
+        w.command(p, {"t": "jwibul", "id": f.id})
+        self.assertFalse(getattr(p, "jwibul_fields", 0))   # 횃불이 없다
+        p.torch = 120
+        f.inv["씨앗"] = 3
+        w.command(p, {"t": "jwibul", "id": f.id})
+        self.assertFalse(getattr(p, "jwibul_fields", 0))   # 심어 둔 밭
+        del f.inv["씨앗"]
+        w.command(p, {"t": "jwibul", "id": f.id})
+        self.assertEqual(p.jwibul_fields, 1)
+        self.assertEqual(f.inv["땅심"], 50.0 + W.B["jwibul.soil"])
+        self.assertLess(p.torch, 120)
+        w.command(p, {"t": "jwibul", "id": f.id})
+        self.assertEqual(p.jwibul_fields, 1)   # 한 해에 한 번
+        self.assertEqual(w.jwibul_mice(p), W.B["jwibul.mice"])
+        w.t = 6 * W.CYCLE + W.CYCLE * 0.3   # 여름 낮엔 못 한다
+        f2 = Struct(w.nid(), "밭", p.x - 1, p.y, p.id)
+        w.structs[f2.id] = f2
+        w.command(p, {"t": "jwibul", "id": f2.id})
+        self.assertEqual(p.jwibul_fields, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

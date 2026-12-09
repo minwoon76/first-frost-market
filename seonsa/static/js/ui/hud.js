@@ -680,6 +680,17 @@ function contextActions() {
     }
     break;
   }
+  // 쥐불놀이: 겨울·봄 밤, 불 붙은 횃불로 빈 밭둑을 태운다
+  if (S.wx && ["겨울", "봄"].includes(S.wx.season) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= ((S.balance || {})["jwibul.dark"] ?? 0.4)) {
+    for (const st of S.structs) {
+      if ((st[1] !== "밭" && st[1] !== "논") || st[4] !== S.me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.8) continue;
+      const fd = st[5] || {};
+      if (fieldCrop(fd) || fd["쥐불"] === me.jwibulYear) continue;
+      if (me.torch > 0) A(`${st[1]}둑에 쥐불 놓기 (땅심 +${(S.balance || {})["jwibul.soil"] ?? 20}, 쥐가 덜 꾄다)`, () => send({ t: "jwibul", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "gather");
+      else A("쥐불을 놓으려면 불 붙은 횃불이 있어야 한다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+      break;
+    }
+  }
   // 밭: 씨 뿌리기, 물 주기, 자라는 모습, 거두기
   for (const st of S.structs) {
     if (st[1] !== "밭" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

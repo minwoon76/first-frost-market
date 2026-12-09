@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jwibul", "name": "쥐불놀이", "items": [
+      {"key": "jwibul.dark", "label": "쥐불을 놓을 수 있는 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "해가 진 뒤"},
+      {"key": "jwibul.soil", "label": "쥐불이 올려 주는 땅심", "unit": "", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jwibul.mice", "label": "쥐불 놓은 뒤 쥐가 꾀는 확률", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "내 창고"},
+      {"key": "jwibul.days", "label": "쥐가 덜 꾀는 날 수", "unit": "일", "default": 12, "min": 0, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "jwibul.torch", "label": "밭 하나에 닳는 횃불", "unit": "초", "default": 20, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "jwibul.tree_gap", "label": "불똥이 튀는 나무 거리", "unit": "m", "default": 4, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jwibul.spark", "label": "곁 나무로 불똥이 튈 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "산불이 난다"}
+    ]},
     {"id": "plague", "name": "돌림병", "items": [
       {"key": "plague.chance", "label": "하루에 돌림병이 들어올 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "여름은 빼고. 주민 하나가 앓는다"},
       {"key": "plague.time", "label": "돌림병 앓는 시간", "unit": "초", "default": 900, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},

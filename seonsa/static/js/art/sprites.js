@@ -537,6 +537,16 @@ function drawField(st, x, y, u, lw, g, now) {
     g.fillStyle = "#4a2c14";
     for (let k = 0; k < 9; k++) { const cx = x + Math.sin(seed * 0.7 + k * 1.9) * W2 * 0.7, cy = y + Math.cos(seed + k * 2.3) * H2 * 0.6; g.beginPath(); g.ellipse(cx, cy, u * 0.09, u * 0.06, k, 0, TAU); g.fill(); }
   }
+  if (fd["쥐불"] && S.me && fd["쥐불"] === S.me.jwibulYear) {   // 쥐불 놓은 밭둑: 그을린 테두리와 잿빛 얼룩, 갓 태웠으면 남은 불씨가 깜빡인다
+    g.save(); g.strokeStyle = "rgba(30,22,18,0.55)"; g.lineWidth = u * 0.32; g.beginPath();
+    for (let i = 0; i <= 24; i++) { const a = (i / 24) * TAU, r = 1.02 + 0.05 * Math.sin(a * 7 + seed); const px = x + Math.cos(a) * W2 * r, py = y + Math.sin(a) * H2 * r; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.closePath(); g.stroke();
+    g.fillStyle = "rgba(160,150,140,0.35)";
+    for (let k = 0; k < 6; k++) { const a = seed + k * 1.05; g.beginPath(); g.ellipse(x + Math.cos(a) * W2 * 0.95, y + Math.sin(a) * H2 * 0.95, u * 0.22, u * 0.1, a, 0, TAU); g.fill(); }
+    const dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+    if (dk > 0.4) { for (let k = 0; k < 4; k++) { const a = seed * 1.7 + k * 1.6, fl = 0.5 + 0.5 * Math.sin(now / 180 + k * 2); g.fillStyle = `rgba(255,${120 + 60 * fl | 0},40,${0.35 + 0.4 * fl})`; g.beginPath(); g.arc(x + Math.cos(a) * W2, y + Math.sin(a) * H2, u * (0.06 + 0.05 * fl), 0, TAU); g.fill(); } }
+    g.restore();
+  }
   if (dryK > 0.4) {   // 갈라진 흙
     g.strokeStyle = "rgba(90,60,30,0.55)"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath();
     for (let k = 0; k < 5; k++) { const cx = x + Math.sin(seed + k * 2.1) * W2 * 0.6, cy = y + Math.cos(seed * 1.3 + k) * H2 * 0.5; g.moveTo(cx - u * 0.2, cy); g.lineTo(cx, cy + u * 0.08); g.lineTo(cx + u * 0.18, cy - u * 0.05); }

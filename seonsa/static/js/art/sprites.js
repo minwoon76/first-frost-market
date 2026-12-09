@@ -852,6 +852,23 @@ function drawSotdae(st, x, y, u, lw, g, now) {   // 솟대: 돌무더기에 꽂�
   blit(frame, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("솟대", x, y - u * 5.8, u, "#f3ead8");
 }
+function drawBeebox(st, x, y, u, lw, g, now) {   // 벌통: 돌 받침 위에 세운 속 파낸 통나무, 마른풀 고깔 지붕, 아래쪽 작은 드나드는 구멍. 벌이 들면 주위를 벌이 맴돈다
+  const fi = st[5] || {};
+  const frame = cachedSprite("beebox", 2.0, 2.8, 1.0, 2.5, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.7, uu * 0.22);
+    inked(c, THEME.stone, l * 0.6, (p) => p.ellipse(0, -uu * 0.08, uu * 0.6, uu * 0.18, 0, 0, TAU));
+    inked(c, "#9c6a3a", l, (p) => rrect(p, -uu * 0.42, -uu * 1.6, uu * 0.84, uu * 1.48, uu * 0.18));
+    c.strokeStyle = "rgba(60,35,15,0.5)"; c.lineWidth = uu * 0.035; c.beginPath(); for (const yy of [-1.25, -0.85, -0.45]) { c.moveTo(-uu * 0.4, yy * uu); c.quadraticCurveTo(0, (yy + 0.06) * uu, uu * 0.4, yy * uu); } c.stroke();   // 나이테 결
+    c.fillStyle = "#2a1a10"; c.beginPath(); c.ellipse(0, -uu * 0.35, uu * 0.1, uu * 0.06, 0, 0, TAU); c.fill();   // 드나드는 구멍
+    inked(c, "#d8bf7a", l * 0.8, (p) => { p.moveTo(-uu * 0.62, -uu * 1.5); p.quadraticCurveTo(-uu * 0.2, -uu * 2.4, 0, -uu * 2.5); p.quadraticCurveTo(uu * 0.2, -uu * 2.4, uu * 0.62, -uu * 1.5); p.closePath(); });   // 마른풀 고깔
+    c.strokeStyle = "rgba(150,110,50,0.7)"; c.lineWidth = uu * 0.03; c.beginPath(); for (let k = -3; k <= 3; k++) { c.moveTo(k * uu * 0.08, -uu * 2.35); c.lineTo(k * uu * 0.17, -uu * 1.55); } c.stroke();
+  });
+  blit(frame, x, y);
+  if (fi["벌"]) for (let i = 0; i < 5; i++) { const a = now / 500 + i * 1.3, bx = x + Math.cos(a) * u * (0.6 + 0.2 * Math.sin(a * 1.7 + i)), by = y - u * 0.9 + Math.sin(a * 1.3) * u * 0.5; g.fillStyle = "#e8b830"; g.beginPath(); g.ellipse(bx, by, u * 0.06, u * 0.045, 0, 0, TAU); g.fill(); g.fillStyle = THEME.ink; g.fillRect(bx - u * 0.01, by - u * 0.04, u * 0.02, u * 0.08); }
+  if (fi["꿀"] > 0) { g.fillStyle = "rgba(230,170,40,0.9)"; g.beginPath(); g.ellipse(x, y - u * 0.25, u * 0.12, u * 0.07, 0, 0, TAU); g.fill(); }   // 구멍 아래 꿀 방울
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(!fi["벌"] ? "벌통 · 벌을 기다린다" : fi["꿀"] > 0 ? `벌통 · 꿀 ${fi["꿀"]}덩이` : "벌통 · 윙윙", x, y - u * 2.7, u, "#f3ead8");
+}
 function drawSot(st, x, y, u, lw, g, now) {   // 가마솥: 돌로 쌓은 낮은 아궁이 위에 배불뚝이 청동 솥, 두툼한 뚜껑과 꼭지, 귀 둘. 불이 곁에 있으면 김이 모락모락
   const frame = cachedSprite("sot", 3.0, 2.6, 1.5, 2.2, (c, uu) => {
     const l = lineW(uu);
@@ -1476,6 +1493,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
+  } else if (kind === "벌통") {
+    drawBeebox(st, x, y, u, lw, g, now);
   } else if (kind === "가마솥") {
     drawSot(st, x, y, u, lw, g, now);
   } else if (kind === "장승") {

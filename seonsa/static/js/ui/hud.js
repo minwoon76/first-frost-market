@@ -906,6 +906,15 @@ function contextActions() {
     else if (!fi["실"]) A(`물레: 삼 줄기 ${inv["삼 줄기"] || 0}/${need} 있어야 실을 잣는다`, null, null, at, "none");
     break;
   }
+  // 벌통: 벌이 들기를 기다리고, 고인 꿀을 연기를 쐬며 뜬다
+  for (const st of S.structs) {
+    if (st[1] !== "벌통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, smoked = me.torch > 0 || S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5);
+    if (!fi["벌"]) A(S.wx && S.wx.season === "겨울" ? "벌통: 겨울엔 벌이 오지 않는다" : `벌통: 벌 떼가 깃들기를 기다린다 (${Math.max(0, Math.round(((S.balance || {})["beebox.settle"] ?? 240) - (fi["벌집듦"] || 0)))}초)`, null, null, at, "none");
+    else if (fi["꿀"] > 0) A(`벌통에서 꿀 뜨기 (${fi["꿀"]}덩이)${smoked ? " · 연기로 달랜다" : " · 연기 없이 뜨면 쏘인다!"}`, () => send({ t: "beebox_take", id: st[0] }), smoked ? "E" : null, at, "loot");
+    else A("벌통: 윙윙, 꿀이 고이는 중", null, null, at, "none");
+    break;
+  }
   // 물레방아: 곡식을 부어 찧기, 다 되면 가루 퍼 담기 (남의 것이면 삯)
   for (const st of S.structs) {
     if ((st[1] !== "물레방아" && st[1] !== "연자방아") || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.6) continue;

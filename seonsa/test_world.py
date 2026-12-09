@@ -2127,6 +2127,32 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_beebox_settles_fills_and_stings_without_smoke(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"장작": 2, "마른풀": 3, "밀랍": 1, "돌도끼": 1})
+        self.assertTrue(w.can_craft(p, "벌통"))
+        s = W.Struct(w.nid(), "벌통", p.x + 1, p.y, p.id)
+        s.inv = {}
+        w.structs[s.id] = s
+        self.assertNotEqual(w.season, "겨울")
+        w._step_beebox(W.B["beebox.settle"] + 1)
+        self.assertEqual(s.inv.get("벌"), 1)
+        w._step_beebox(W.B["beebox.honey_time"] + 1)
+        w._step_beebox(W.B["beebox.honey_time"] + 1)
+        self.assertEqual(s.inv.get("꿀"), 2)
+        p.torch = 0
+        for f in list(w.fires.values()):
+            f.lit = False
+        hp = p.hp
+        w.command(p, {"t": "beebox_take", "id": s.id})
+        self.assertLess(p.hp, hp)   # 연기 없이 열면 쏘인다
+        self.assertEqual(s.inv.get("꿀"), 1)
+        p.torch = 30
+        w.command(p, {"t": "beebox_take", "id": s.id})
+        self.assertEqual(s.inv.get("꿀"), 0)
+        self.assertEqual(p.beebox_honey, 2)
+
     def test_armor_softens_beast_hits_and_wears(self):
         w = fresh_world()
         p = arrive(w)

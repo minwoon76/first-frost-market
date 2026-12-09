@@ -539,6 +539,9 @@ function guideUpdate(m) {
     if (!wf && !uf && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="몸이 덜덜 떨린다. 여기에 모닥불 자리를 만들어 불을 피우자">${iconImg("__fire", "gic")}</div>`; }
     if (uf && !lightMissing(me).length) { setCraftHint(null); GUIDE.target = fireTarget(uf, me); return `<div class="gt" title="몸이 덜덜 떨린다. 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
     if (wf) { setCraftHint(null); GUIDE.target = { x: wf[1], y: wf[2], kind: "fire" }; return `<div class="gt" title="몸이 덜덜 떨린다. 불 곁에서 녹이자${me.inv["가죽옷"] ? "" : " (가죽옷이 있으면 덜 춥다)"}">${iconImg("__fire", "gic")}</div>`; }
+    const hm = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 타는 불이 없고 불도 못 붙이면: 따뜻한 집 안으로, 아니면 불붙일 것부터 챙긴다
+    if (hm && ((recipes[hm[1]].home || {}).tier || 1) >= 2) { setCraftHint(null); GUIDE.target = { x: hm[2], y: hm[3], kind: "struct" }; return `<div class="gt" title="몸이 덜덜 떨린다. 집 안으로 들어가 녹이자">${iconImg(hm[1], "gic")}</div>`; }
+    if (uf) { setCraftHint(null); GUIDE.target = fireTarget(uf, me); return `<div class="gt" title="몸이 덜덜 떨린다. 불붙일 것을 챙겨 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
   }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
   const food = me.hunger < 30 && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])));   // 씨로 쓸 콩·조는 정말 배고플 때만
@@ -748,7 +751,8 @@ function guideUpdate(m) {
         if (bFire) { GUIDE.target = fireTarget(bFire, me); farmHow = "종 곁 불이 꺼져 있다. 밤에 불빛 안에서 종을 치게 불을 지피자"; }
         else { craftName = "모닥불 자리"; const sp = bellFireSpot(b); if (canCraft("모닥불 자리") && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5) GUIDE.target = sp; farmHow = "종이 불빛 밖이다. 종 곁에 모닥불을 피우자 (밤에 불빛 안에서 칠 수 있게)"; }
       }
-      else if (!bLit) farmHow = "종이 불빛 밖이라 밤엔 못 간다. 내일 해 지기 전에 종 곁에 불을 피우자";
+      else if (!bLit && (m.dark || 0) > 0.45) farmHow = "종이 불빛 밖이라 밤엔 못 간다. 내일 해 지기 전에 종 곁에 불을 피우자";
+      else if (!bLit) farmHow = "해 지기 전에 종 곁에 불을 피워 두자 (밤에 불빛 안에서 종을 치게)";
       else if ((m.dark || 0) > 0.45) { GUIDE.target = { x: b[2], y: b[3], kind: "struct", want: "종 치기", strict: true }; farmHow = (S.tigers || []).some((t) => t[4] !== "trapped" && dist(t[1], t[2], b[2], b[3]) < 90) ? "호랑이가 가까이 왔다! 종을 치자" : "밤이다. 종을 쳐서 마을을 깨우고 호랑이를 쫓자"; }
       else farmHow = "밤이 되면 종 곁에서 마을을 지키자";
     }

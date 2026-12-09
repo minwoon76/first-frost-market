@@ -29,6 +29,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   g.translate(x + (flags & 32 ? (Math.random() - 0.5) * sc * 0.06 : 0), y);
   g.scale(THEME.personScale, THEME.personScale);
   if (has("drunk") && !downed) g.rotate(Math.sin(now / 420 + id) * 0.12);   // 막걸리에 취해 갈지자로 흔들흔들
+  if (has("tal") && !downed) { g.translate(0, -Math.abs(Math.sin(now / 260 + id)) * sc * 0.12); g.rotate(Math.sin(now / 520 + id) * 0.16); }   // 탈춤: 덩실덩실 뛰며 어깨를 흔든다
   // 살금살금: 몸을 낮추고 앞으로 살짝 숙인다
   if (isMe && moving && !downed && S.input && !S.input.run && Math.hypot(S.input.x, S.input.y) <= 0.5) { g.transform(1.06, 0, -(S.input.x || 0) * 0.15, 0.82, 0, 0); }
   if (downed) {
@@ -148,6 +149,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = shade(skin, -0.05); g.beginPath(); g.ellipse(bx + (d === "side" ? headR * 0.15 : 0), headY + headR * 0.6, headR * 0.22, headR * 0.12, 0, 0, TAU); g.fill();
     }
     drawFace(g, downed ? (sleeping ? "sleep" : "down") : mood, d, fx, eyeY, headR, u, lw, now, id);
+    if (has("tal") && d !== "back") {   // 탈: 얼굴을 덮는 붉은 웃는 나무 탈 (초승달 눈, 함지박 입, 볼연지)
+      const mx = d === "side" ? headR * 0.3 : 0, mw = d === "side" ? headR * 0.72 : headR * 0.95;
+      inked(g, "#e9d2b0", lw * 0.9, (c) => c.ellipse(mx, headY + headR * 0.12, mw, headR * 1.02, 0, 0, TAU));
+      g.fillStyle = "#d0533f"; for (const cx of d === "side" ? [mx + mw * 0.35] : [mx - mw * 0.55, mx + mw * 0.55]) { g.beginPath(); g.ellipse(cx, headY + headR * 0.45, headR * 0.18, headR * 0.12, 0, 0, TAU); g.fill(); }
+      g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.9; g.lineCap = "round";
+      for (const ex of d === "side" ? [mx + mw * 0.3] : [mx - mw * 0.4, mx + mw * 0.4]) { g.beginPath(); g.arc(ex, headY + headR * 0.12, headR * 0.17, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.beginPath(); g.arc(ex, headY - headR * 0.22, headR * 0.2, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+      g.fillStyle = "#5a2418"; g.beginPath(); g.arc(mx + (d === "side" ? mw * 0.2 : 0), headY + headR * 0.55, headR * (d === "side" ? 0.25 : 0.42), 0.1, Math.PI - 0.1); g.closePath(); g.fill(); g.stroke();
+    }
     if (look.acc === "glasses") {
       g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath();
       if (d === "side") g.arc(fx + u * 0.04, eyeY, u * 0.1, 0, TAU);

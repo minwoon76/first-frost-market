@@ -121,6 +121,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("pot", ["토기 고마워요! 마침 물 길을 그릇이 없었어요.", "반듯하네요. 돌림판으로 빚었어요?", "이 그릇에 국 끓여 먹을게요."])
     _r.setdefault("sul", ["막걸리라니! 크으, 이 맛이에요!", "파전만 있으면 완벽한데... 고마워요!", "한 사발 하니 세상 시름이 다 녹네요.", "회식 때보다 백배 맛있어요, 하하."])
     _r.setdefault("drum", ["얼쑤! 북소리 들으니 힘이 나네요!", "둥둥둥~ 일할 맛 난다!", "어깨가 절로 들썩여요. 좋다!", "운동회 생각나네요. 청군 이겨라!"])
+    _r.setdefault("talchum_watch", ["얼쑤!", "좋다! 잘한다!", "하하, 탈 표정 좀 봐요!", "어깨춤이 절로 나네요.", "양반 흉내가 딱이네!"])
     _r.setdefault("ssireum_win", ["으라차! 제가 이겼네요. 힘 좀 더 기르고 와요!", "안다리 한 방이면 끝이죠, 하하.", "명절 씨름판 생각나네요. 한 판 더?"])
     _r.setdefault("ssireum_lose", ["아이고, 허리가... 장사시네요!", "들배지기에 하늘이 빙 돌았어요.", "다음엔 제가 이길 거예요!"])
     _r.setdefault("ssireum_watch", ["으라차!", "샅바 꽉 잡아요!", "넘겨라! 넘겨!", "모래판에 눕혀라!"])
@@ -772,11 +773,12 @@ class Bot:
         if pid is None:
             return False
         o = w.people.get(pid)
-        if not o or not o.active or w.t >= getattr(o, "flute_until", 0):
+        tal = w.t < getattr(o, "talchum_until", 0) if o else False
+        if not o or not o.active or (w.t >= getattr(o, "flute_until", 0) and not tal):
             self.listen_to = None
             return False
-        if self.go(o.x, o.y, near=B["flute.listen"] - 1.5):
-            self.chat_maybe("music", 60)
+        if self.go(o.x, o.y, near=(B["talchum.watch"] if tal else B["flute.listen"]) - 1.5):
+            self.chat_maybe("talchum_watch" if tal else "music", 60)
         return True
 
     def pumasi_maybe(self):

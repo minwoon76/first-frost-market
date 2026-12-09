@@ -2127,6 +2127,38 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "pumasi_call"})
         self.assertEqual(p.pumasi_calls, 1)   # 하루 한 번
 
+    def test_talchum_draws_crowd_and_gifts(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.command(p, {"t": "talchum"})
+        self.assertEqual(getattr(p, "talchum_plays", 0), 0)   # 탈이 없다
+        p.inv.update({"장작": 1, "열매물": 1, "끈": 1, "돌도끼": 1})
+        self.assertTrue(w.can_craft(p, "탈"))
+        p.inv["탈"] = 1
+        bots = [b.p for b in spawn_bots(w) if b.role != "thief"][:3]
+        for b in bots:
+            b.x, b.y, b.waiting_train = p.x + 2, p.y + 1, False
+            b.inv["구운 고기"] = 2
+        old = W.B["talchum.gift"]
+        W.B["talchum.gift"] = 2.0
+        try:
+            w.command(p, {"t": "talchum"})
+            self.assertEqual(p.talchum_plays, 1)
+            self.assertIn("tal", w.gear_of(p))
+            for _ in range(3):
+                w._step_talchum(1.0)
+            self.assertEqual(p.talchum_best, len(bots))
+            self.assertEqual(p.talchum_gifts, len(bots))
+            w.command(p, {"t": "talchum"})
+            self.assertEqual(p.talchum_plays, 1)   # 춤추는 중
+            w.t = p.talchum_until + 1
+            w._step_talchum(1.0)
+            self.assertIsNone(p.talchum_seen)
+            w.command(p, {"t": "talchum"})
+            self.assertEqual(p.talchum_plays, 1)   # 숨 고르는 중
+        finally:
+            W.B["talchum.gift"] = old
+
     def test_ssireum_streak_makes_champion(self):
         w = fresh_world()
         p = arrive(w)

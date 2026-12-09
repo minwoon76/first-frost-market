@@ -50,6 +50,13 @@
       "regrow": 900.0,
       "label": "구리돌"
     },
+    "hemp": {
+      "item": "삼 줄기",
+      "time": 1.6,
+      "max": 3,
+      "regrow": 600.0,
+      "label": "삼"
+    },
     "shell": {
       "item": "조가비",
       "time": 0.8,

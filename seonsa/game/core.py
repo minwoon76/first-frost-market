@@ -11,6 +11,7 @@ from .config import B, WORLD, RESOURCES
 from .entities import Res, Person
 
 COPPER_ID0 = 8_000_000   # 구리돌 번호 (나중에 더해진 자원이라 따로 센다)
+HEMP_ID0 = 8_100_000     # 강가 삼 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -46,6 +47,7 @@ class WorldCore:
         self.on_life_end = None   # 서버가 운영 지표용으로 넣는 함수 (사람, 사인)
         self._gen_resources()
         self._gen_copper()
+        self._gen_hemp()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -148,6 +150,29 @@ class WorldCore:
                         n += 1
                         self._add_res("copper", x, y, rid=COPPER_ID0 + n)
                         break
+
+    def _gen_hemp(self):
+        """삼: 강가 둔치에 무리 지어 자란다 (양쪽 강둑, 몇십 m마다 한 무리). 도착 지점 가까이에 한 무리 보장."""
+        rng = random.Random(self.seed + 1515)
+        n = 0
+        y = 20.0
+        while y < H - 20:
+            y += 25 + rng.random() * 45
+            if rng.random() < 0.55:
+                side = 1 if rng.random() < 0.5 else -1
+                for k in range(2 + int(rng.random() * 3)):
+                    yy = clamp(y + rng.uniform(-6, 6), 10, H - 10)
+                    x = river_x(yy) + side * (river_w(yy) / 2 + 2.0 + rng.random() * 4)
+                    if self.cell(x, yy) in (WATER, CLIFF) or in_wreck(x, yy):
+                        continue
+                    n += 1
+                    self._add_res("hemp", x, yy, rid=HEMP_ID0 + n)
+        for k in range(3):
+            yy = CAMP[1] + 40 + k * 3
+            x = river_x(yy) + (river_w(yy) / 2 + 2.5) * (1 if CAMP[0] > river_x(CAMP[1]) else -1)
+            if self.cell(x, yy) not in (WATER, CLIFF) and not in_wreck(x, yy):
+                n += 1
+                self._add_res("hemp", x, yy, rid=HEMP_ID0 + n)
 
     def _add_res(self, kind, x, y, rid=None):
         r = Res(rid if rid is not None else self.nid(), kind, x, y)

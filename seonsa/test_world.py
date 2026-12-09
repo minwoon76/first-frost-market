@@ -37,6 +37,7 @@ def fresh_world():
     w.flood = 0.0
     w._gen_resources()
     w._gen_copper()
+    w._gen_hemp()
     w._init_systems()
     return w
 
@@ -1198,6 +1199,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bell_scares, 1)
         w.command(p, {"t": "bell_ring", "id": bell.id})   # 쉬는 동안엔 안 울린다
         self.assertEqual(p.bell_rings, 1)
+
+    def test_hemp_spins_into_thread_and_net_catches_fish(self):
+        w = fresh_world()
+        p = arrive(w)
+        hemp = [r for r in w.res.values() if r.kind == "hemp"]
+        self.assertTrue(hemp)
+        self.assertTrue(min(W.dist(r.x, r.y, *W.CAMP) for r in hemp) < 120)
+        self.assertTrue(all(abs(r.x - W.river_x(r.y)) - W.river_w(r.y) / 2 < 8 for r in hemp))
+        sp = W.Struct(w.nid(), "물레", p.x + 1, p.y, p.id)
+        w.structs[sp.id] = sp
+        w.command(p, {"t": "spin_put", "id": sp.id})
+        self.assertNotIn("잣는", sp.inv)
+        p.inv["삼 줄기"] = 3
+        w.command(p, {"t": "spin_put", "id": sp.id})
+        self.assertGreater(sp.inv.get("잣는", 0), 0)
+        w._weave_acc = W.B["spin.time"] + 1
+        w._step_weaving(0)
+        w.command(p, {"t": "spin_take", "id": sp.id})
+        self.assertEqual(p.inv.get("실"), W.B["spin.yield"])
+        # 그물: 강가에서만 친다
+        y = p.y
+        self.assertIsNotNone(w.net_check_place(p) if abs(p.x - W.river_x(y)) - W.river_w(y) / 2 > W.B["net.bank"] else "x")
+        p.x = W.river_x(y) + W.river_w(y) / 2 + 1.0
+        self.assertIsNone(w.net_check_place(p))
+        net = W.Struct(w.nid(), "그물", p.x, p.y, p.id)
+        w.structs[net.id] = net
+        self.assertIsNotNone(w.net_check_place(p))     # 곁에 이미 그물
+        for _ in range(200):
+            w._weave_acc = 30
+            w._step_weaving(0)
+        self.assertEqual(net.inv.get("물고기"), W.B["net.cap"])
+        w.command(p, {"t": "net_take", "id": net.id})
+        self.assertEqual(p.net_fish, W.B["net.cap"])
+        self.assertLess(net.inv["질김"], 100)
+        w.flood = 5.0                                     # 큰물에 떠내려간다
+        w._weave_acc = 3
+        w._step_weaving(0)
+        self.assertNotIn(net.id, w.structs)
 
     def test_winter_is_colder_and_leather_helps(self):
         w = fresh_world()

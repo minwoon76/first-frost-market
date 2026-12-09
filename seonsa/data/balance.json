@@ -281,6 +281,17 @@
       {"key": "bell.wake_range", "label": "종소리에 잠이 깨는 거리", "unit": "m", "default": 40.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
       {"key": "bell.hear_range", "label": "종소리가 들리는 거리", "unit": "m", "default": 220.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""}
     ]},
+    {"id": "weave", "name": "삼실과 그물", "items": [
+      {"key": "spin.stalks", "label": "물레에 한 번 거는 삼 줄기", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "spin.time", "label": "실이 다 감기는 시간", "unit": "초", "default": 90.0, "min": 5, "max": 3600, "step": 5, "live": true, "desc": ""},
+      {"key": "spin.yield", "label": "한 번에 나오는 실", "unit": "타래", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "net.bank", "label": "그물을 칠 수 있는 강가 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": "강물 가장자리에서 이만큼 안."},
+      {"key": "net.gap", "label": "그물끼리 떨어질 거리 (강을 따라)", "unit": "m", "default": 20.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "net.rate", "label": "그물에 물고기가 걸리는 빠르기", "unit": "마리/분", "default": 0.25, "min": 0, "max": 10, "step": 0.05, "live": true, "desc": "물고기가 가득한 토막에서, 낮에."},
+      {"key": "net.night", "label": "밤에 더 잘 걸리는 배수", "unit": "배", "default": 2.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "net.cap", "label": "그물 한 채에 걸리는 최대 물고기", "unit": "마리", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "net.wear", "label": "물고기 한 마리 건질 때 닳는 질김", "unit": "", "default": 4.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": "질김 100에서 시작해 0이면 찢어진다."}
+    ]},
     {"id": "sleep", "name": "잠과 꿈", "items": [
       {"key": "sleep.min_dark", "label": "잠들 수 있는 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0은 낮에도, 1은 한밤에만. 이 값의 절반보다 밝아지면 깬다."},
       {"key": "sleep.stamina_regen", "label": "잘 때 기력 회복", "unit": "/초", "default": 6.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},

@@ -1864,6 +1864,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("육포"), 1)
         self.assertEqual(p.dried_takes, 1)
 
+    def test_cairn_grows_with_wishes_and_neighbors(self):
+        w = fresh_world()
+        p = arrive(w)
+        cn = W.Struct(w.nid(), "돌탑", p.x + 1.5, p.y, p.id)
+        cn.inv = {"돌": 5}
+        w.structs[cn.id] = cn
+        p.inv["돌"] = 2
+        w.command(p, {"t": "cairn_add", "id": cn.id})
+        w.command(p, {"t": "cairn_add", "id": cn.id})
+        self.assertEqual(cn.inv["돌"], 7)
+        self.assertEqual(p.cairn_wishes, 1)                  # 소원은 하루 한 번
+        self.assertEqual(p.cairn_stones, 2)
+        bots = spawn_bots(w)
+        b = bots[0]
+        b.p.x, b.p.y, b.p.waiting_train = p.x + 1, p.y, False
+        b.cairning = cn.id
+        b.cairn_maybe()
+        self.assertEqual(cn.inv["돌"], 8)
+        self.assertEqual(p.cairn_helpers, 1)
+        cn.inv["돌"] = int(W.B["cairn.tall"])
+        p.joy = 0
+        w._step_cairn(6.0)
+        self.assertGreater(p.joy, 0)
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

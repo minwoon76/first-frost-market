@@ -684,6 +684,14 @@ function contextActions() {
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
   }
+  // 돌탑: 돌 얹고 소원 빌기
+  for (const st of S.structs) {
+    if (st[1] !== "돌탑" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const n = (st[5] || {})["돌"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (inv["돌"]) A(me.wishedToday ? `돌탑에 돌 얹기 (${n}개)` : `돌탑에 돌 얹고 소원 빌기 (${n}개)`, () => send({ t: "cairn_add", id: st[0] }), "E", at, "store");
+    else A(`돌탑 · 돌 ${n}개 · 얹을 돌이 없다`, null, null, at, "none");
+    break;
+  }
   // 덕장: 물고기·생고기 걸기, 다 마르면 거두기
   for (const st of S.structs) {
     if (st[1] !== "덕장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

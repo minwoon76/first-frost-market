@@ -108,6 +108,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("music", ["가락이 참 곱네요. 어릴 적 리코더 생각이 나요.", "한 곡 더 불어 주세요!", "이런 데서 음악을 듣다니... 눈물이 나네요.", "흥이 나네요. 어깨가 절로 들썩여요."])
     _r.setdefault("well", ["아, 시원하다! 강까지 안 가도 되네요.", "우물물 맛이 정수기보다 낫네요.", "물 길으러 멀리 안 가도 되니 살 것 같아요.", "두레박 소리가 듣기 좋네요."])
     _r.setdefault("carve", ["바위에 그림이 있네요. 이게... 토기 굽는 법인가?", "누가 새겨 놨을까요? 덕분에 하나 배웠어요.", "옛날 사람들도 이렇게 남겼겠죠. 사내 위키처럼요.", "그림이 꽤 잘 그려졌네요. 따라 해 봐야지."])
+    _r.setdefault("cairn", ["돌 하나 얹고 갈게요. 다들 무사하길.", "어릴 때 산에 가면 꼭 돌 하나씩 얹었죠.", "집에 돌아가게 해 주세요... 아니, 여기서도 잘 살게 해 주세요.", "제 돌은 맨 위에 얹었어요!"])
     _r.setdefault("mush", ["버섯 땄어요! 마트 표고보다 실하네요.", "비 온 뒤라 버섯이 쑥쑥 올라왔어요.", "이 빨간 건 예쁘기도 하네요. 이따 구워 먹어야지."])
     _r.setdefault("mush_thanks", ["헉, 이게 독버섯이에요? 하마터면 큰일 날 뻔했네요. 고마워요!", "예쁘다고 다 먹는 게 아니군요... 버릴게요.", "알려 줘서 정말 고마워요. 생명의 은인이에요!"])
     _r.setdefault("mush_sick", ["으윽... 배가... 아까 그 버섯이...", "속이 뒤집혀요... 버섯 잘못 먹었나 봐요.", "어지러워요... 빨간 버섯은 먹는 게 아니었어..."])
@@ -575,6 +576,8 @@ class Bot:
             return
         if self.mush_maybe():
             return
+        if self.cairn_maybe():
+            return
         if self.home_site_maybe():
             return
         if self.farm_maybe():
@@ -743,6 +746,33 @@ class Bot:
             return False
         if self.go(o.x, o.y, near=B["flute.listen"] - 1.5):
             self.chat_maybe("music", 60)
+        return True
+
+    def cairn_maybe(self):
+        """낮에 가끔 가까운 돌탑에 돌을 하나 주워 얹고 소원을 빈다."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.cairning = None
+            return False
+        sid = getattr(self, "cairning", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "돌탑":
+            self.cairning = None
+            if w.t < getattr(self, "cairn_next", 0) or B["cairn.bot_chance"] <= 0:
+                return False
+            self.cairn_next = w.t + self.rng.expovariate(B["cairn.bot_chance"]) * 60.0
+            near = [st for st in w.structs.values() if st.kind == "돌탑" and dist(st.x, st.y, p.x, p.y) < 150 and st.inv.get("돌", 0) < B["cairn.cap"]]
+            if near:
+                self.cairning = min(near, key=lambda st: dist(st.x, st.y, p.x, p.y)).id
+                return True
+            return False
+        if not self.go(s.x, s.y, near=2.5):
+            return True
+        self.cairning = None
+        if not p.has("돌"):
+            p.add("돌")   # 길에서 주운 돌 하나
+        self.cmd(t="cairn_add", id=s.id)
+        self.chat_maybe("cairn", 30)
         return True
 
     def mush_maybe(self):

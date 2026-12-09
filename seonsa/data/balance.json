@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "cairn", "name": "돌탑", "items": [
+      {"key": "cairn.tall", "label": "이만큼 쌓이면 마을의 자랑 (곁을 지나면 기분이 좋다)", "unit": "개", "default": 20.0, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "cairn.cap", "label": "돌탑에 얹을 수 있는 돌", "unit": "개", "default": 60.0, "min": 5, "max": 500, "step": 1, "live": true, "desc": ""},
+      {"key": "cairn.joy", "label": "하루 한 번 소원을 빌면 기분 좋은 시간", "unit": "초", "default": 240.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "cairn.pass_joy", "label": "높은 돌탑 곁을 지날 때 기분 좋은 시간", "unit": "초", "default": 60.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "cairn.range", "label": "높은 돌탑이 기분을 북돋는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "cairn.bot_chance", "label": "이웃이 지나다 돌을 얹는 빈도", "unit": "번/분", "default": 0.3, "min": 0, "max": 10, "step": 0.05, "live": true, "desc": "낮에, 돌탑 150m 안에 있을 때."}
+    ]},
     {"id": "rack", "name": "덕장", "items": [
       {"key": "rack.time", "label": "덕장에 건 것이 다 마르는 데 걸리는 시간", "unit": "초", "default": 600.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": "비 오는 동안은 멈춘다."},
       {"key": "rack.cap", "label": "덕장 하나에 걸 수 있는 수", "unit": "개", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

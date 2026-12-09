@@ -80,6 +80,8 @@ class VillageSystem:
             x, y = river_x(p.y), p.y
         s = Struct(self.nid(), kind, x, y, p.id)
         s.village = self.village_at(x, y)
+        if struct_role(kind) == "cairn":   # 밑단에 놓은 돌도 센다
+            s.inv["돌"] = int(RECIPES[kind]["need"].get("돌", 0))
         if struct_role(kind) == "stall":
             st = (JOBS.get(p.job) or {}).get("stall", {})
             s.name = f"{p.name}네 {st.get('name', '가판')}"

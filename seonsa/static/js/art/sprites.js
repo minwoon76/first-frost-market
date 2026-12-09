@@ -706,6 +706,26 @@ function drawSnare(st, x, y, u, lw, g, now) {   // 올가미: 작은 말뚝에 �
   if (fi["토끼"]) { const hop = Math.abs(Math.sin(now / 160)) * u * 0.12; inked(g, "#f3efe6", lw, (c) => c.ellipse(x + u * 0.2, y - u * 0.3 - hop, u * 0.3, u * 0.22, 0, 0, TAU)); inked(g, "#f3efe6", lw * 0.8, (c) => { c.ellipse(x + u * 0.38, y - u * 0.62 - hop, u * 0.06, u * 0.2, 0.3, 0, TAU); c.ellipse(x + u * 0.26, y - u * 0.64 - hop, u * 0.06, u * 0.2, -0.1, 0, TAU); }); g.fillStyle = THEME.ink; g.beginPath(); g.arc(x + u * 0.34, y - u * 0.36 - hop, u * 0.03, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["토끼"] ? "올가미 · 토끼가 걸렸다!" : fi["미끼"] ? "올가미 · 미끼" : "올가미", x, y - u * 1.3, u, "#f3ead8");
 }
+function drawCairn(st, x, y, u, lw, g, now) {   // 돌탑: 쌓인 돌 수만큼 둥근 돌이 층층이, 위로 갈수록 좁아진다. 돌마다 색이 조금씩 다르다
+  const n = Math.min(80, (st[5] || {})["돌"] || 0), key = "cairn" + Math.min(n, 80);
+  const tall = Math.min(4.2, 0.5 + n * 0.07);
+  const s = cachedSprite(key, 2.6, tall + 0.6, 1.3, tall + 0.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.1, uu * 0.3);
+    const cols = ["#9c978c", "#a8a397", "#8f8a80", "#b3ad9f", "#979184"];
+    let y0 = -uu * 0.1, k = 0;
+    for (let i = 0; i < n; ) {
+      const row = Math.max(1, Math.round(4 - (y0 / -uu) * 1.0)), wid = Math.max(0.25, 1.0 - (-y0 / uu) * 0.2) * uu;
+      for (let j = 0; j < row && i < n; j++, i++, k++) {
+        const sx = row === 1 ? 0 : -wid + (2 * wid) * (j + 0.5) / row, rw = wid / row * 0.95 + uu * 0.08, rh = Math.min(uu * 0.22, rw * 0.55);
+        inked(c, cols[k % cols.length], l * 0.6, (p) => p.ellipse(sx, y0 - rh, rw, rh, (k % 3 - 1) * 0.08, 0, TAU));
+      }
+      y0 -= uu * 0.3;
+    }
+  });
+  blit(s, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`돌탑 · 돌 ${n}개`, x, y - u * (tall + 0.5), u, "#f3ead8");
+}
 function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 가로대, 줄줄이 걸린 물고기·고기. 마를수록 색이 짙어지고 바람에 살랑
   const fi = st[5] || {}, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0);
   const frame = cachedSprite("rack", 3.6, 3.0, 1.8, 2.8, (c, uu) => {
@@ -1137,6 +1157,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnare(st, x, y, u, lw, g, now);
   } else if (kind === "토끼 우리") {
     drawHutch(st, x, y, u, lw, g, now);
+  } else if (kind === "돌탑") {
+    drawCairn(st, x, y, u, lw, g, now);
   } else if (kind === "덕장") {
     drawRack(st, x, y, u, lw, g, now);
   } else if (kind === "구들") {

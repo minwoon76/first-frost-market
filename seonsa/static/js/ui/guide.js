@@ -186,6 +186,10 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 37, id: "cairnbuild", icon: "돌탑", text: "마을 어귀에 돌탑 밑단 놓기", craft: "돌탑", how: "돌 5. 넓적한 돌을 둥글게 놓는다", done: () => S.structs.some((st) => st[1] === "돌탑" && st[4] === S.me.id) },
+  { ch: 37, id: "cairnwish", icon: "돌", text: "돌을 얹고 소원 빌기", how: "돌 하나를 얹고 두 손을 모은다. 하루에 한 번 빌면 마음이 놓인다", done: (me) => (me.cairnWishes || 0) > 0 },
+  { ch: 37, id: "cairntall", icon: "돌탑", text: "돌탑을 사람 키보다 높이 쌓기", how: "돌을 주워 와 하나씩 얹자. 높아지면 지나는 사람마다 기분이 좋아진다", done: () => S.structs.some((st) => st[1] === "돌탑" && st[4] === S.me.id && ((st[5] || {})["돌"] || 0) >= ((S.balance || {})["cairn.tall"] ?? 20)) },
+  { ch: 37, id: "cairnhelp", icon: "돌탑", text: "이웃이 내 돌탑에 돌 얹기", how: "지나던 이웃도 돌을 하나씩 얹고 간다. 마을의 탑이 되어 간다", done: (me) => (me.cairnHelpers || 0) >= 2 },
   { ch: 36, id: "rackbuild", icon: "덕장", text: "바람 드는 곳에 덕장 세우기", craft: "덕장", how: "나뭇가지 8, 끈 2. 기둥 둘에 가로대를 걸친다", done: () => myStructs().some((st) => st[1] === "덕장") },
   { ch: 36, id: "rackhang", icon: "물고기", text: "덕장에 물고기 3마리 걸기", how: "낚시로 잡은 물고기(생고기도 된다)를 줄줄이 꿰어 건다", done: (me) => (me.rackHangs || 0) >= 3 || (me.driedTakes || 0) > 0 },
   { ch: 36, id: "rackdry", icon: "말린 생선", text: "다 마르면 거두기", how: "비 오는 동안은 안 마른다. 그동안 다른 일을 하자", done: (me) => (me.driedTakes || 0) > 0 },
@@ -378,7 +382,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -835,6 +839,16 @@ function guideUpdate(m) {
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
     }
+  }
+  if (S.pos && (cur.ch || 1) === 37) {   // 돌탑에 비는 마음
+    const cn = S.structs.find((x) => x[1] === "돌탑" && x[4] === me.id);
+    if ((cur.id === "cairnwish" || cur.id === "cairntall") && cn) {
+      const n = (cn[5] || {})["돌"] || 0, tall = (S.balance || {})["cairn.tall"] ?? 20;
+      const carry = cur.id === "cairnwish" ? 1 : Math.max(1, Math.min(6, tall - n));   // 돌을 몇 개씩 모아 한 번에 얹는다
+      if ((me.inv["돌"] || 0) >= carry || (me.inv["돌"] && bagFull(me)) || (me.inv["돌"] && dist(cn[2], cn[3], S.pos.x, S.pos.y) < 3.4)) { GUIDE.target = { x: cn[2], y: cn[3], kind: "struct", want: "돌탑에 돌 얹", strict: true }; farmHow = cur.id === "cairnwish" ? "돌을 얹고 소원을 빌자" : `돌을 얹자 (${n}/${tall})`; }
+      else { GUIDE.target = nearestRes("stone", 1, 300); farmHow = `얹을 돌을 줍자 (${n}/${tall})`; }
+    }
+    else if (cur.id === "cairnhelp" && cn) { GUIDE.target = dist(cn[2], cn[3], S.pos.x, S.pos.y) > 10 ? { x: cn[2], y: cn[3], kind: "spot", strict: true } : null; farmHow = `이웃이 지나다 돌을 얹길 기다리자 (${me.cairnHelpers || 0}/2). 그동안 다른 일을 하자`; }
   }
   if (S.pos && (cur.ch || 1) === 36) {   // 덕장에 말리다
     const rk = myStructs().find((x) => x[1] === "덕장"), fi = rk ? rk[5] || {} : {};

@@ -602,6 +602,7 @@ function contextActions() {
       }
       if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
       { const dy = ["쪽물", "열매물"].find((k) => inv[k]); if (dy && GUIDE.cur === "dyegift") A(`${nm}에게 ${dy} 건네기 · 옷을 물들여 준다`, () => send({ t: "give", id: pp[0], item: dy }), null, at, "join"); }
+      if (me.smithOrder && me.smithOrder[0] === pp[0] && inv[me.smithOrder[2]]) A(`${nm}에게 ${me.smithOrder[2]} 건네기 · 부탁한 것 (조가비 ${me.smithOrder[3]})`, () => send({ t: "give", id: pp[0], item: me.smithOrder[2] }), "E", at, "join");
       if (inv["얼음덩이"] && GUIDE.cur === "icesummer") A(`${nm}에게 얼음덩이 건네기 · 시원하다`, () => send({ t: "give", id: pp[0], item: "얼음덩이" }), null, at, "join");
       if (inv["명주옷"] && GUIDE.cur === "silkgift") A(`${nm}에게 명주옷 지어 주기`, () => send({ t: "give", id: pp[0], item: "명주옷" }), null, at, "join");
       if (!(pp[4] & 2) && S.structs.some((st) => st[1] === "씨름판" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["ssireum.ring"] ?? 10))) { const rs = ((S.me.ssireumRest || {})[pp[0]] || 0); A(rs > 0 ? `${nm}와 씨름: 숨 돌리는 중 (${rs}초)` : `${nm}와 씨름 한 판 (샅바 잡기)`, rs > 0 ? null : () => send({ t: "ssireum", id: pp[0] }), null, at, rs > 0 ? "none" : "join"); }

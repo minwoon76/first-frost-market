@@ -2343,6 +2343,30 @@ class FirstVillage(unittest.TestCase):
         p.inv["쇠도끼"] = 1
         self.assertEqual(w.axe_speed(p, "tree"), W.B["iron.axe_speed"])
 
+    def test_smith_order_paid(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 49 * W.CYCLE + W.CYCLE * 0.2
+        bots = [b for b in spawn_bots(w) if b.role != "thief"]
+        for b in bots:
+            b.p.waiting_train = False
+            b.p.x, b.p.y = p.x + 1, p.y
+        w._smith_acc = 5.0
+        w._step_smith(0.0)
+        self.assertFalse(getattr(p, "smith_order", None))   # 쇠를 부려 본 적이 없다
+        p.iron_made = 1
+        w._smith_acc = 5.0
+        w._step_smith(0.0)
+        od = p.smith_order
+        self.assertEqual(od[1], "쇠도끼")
+        b = w.people[od[0]]
+        p.inv = {"쇠도끼": 1}
+        w.command(p, {"t": "give", "id": b.id, "item": "쇠도끼"})
+        self.assertEqual(p.smith_jobs, 1)
+        self.assertEqual(p.inv.get("조가비"), od[2])
+        self.assertTrue(b.has("쇠도끼"))
+        self.assertFalse(p.smith_order)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -8,6 +8,7 @@
   KNOWS='돌괭이,토기'   아는 발명
   FIELD='[{"씨앗":4,"자람":80}]'  집 곁에 둘 밭들의 짐 (빈 밭은 {})
   STORE='{"열매":10}'   창고 짐
+  ATTR='{"iron_made":1}'  시험하는 사람 기록 값
   ROOF=20      집 지붕 (이엉 잇기)
   BOTS=1       주민을 미리 집 곁에
   PLAGUE=1     주민 하나가 돌림병 (집 곁)
@@ -39,6 +40,8 @@ w.t = (day - 1) * W.CYCLE + W.CYCLE * float(os.environ.get("TOD", "0.15"))
 w.next_train = w.t + 30
 p.hunger, p.warmth = 90.0, 90.0
 p.inv.update(json.loads(os.environ.get("INV", "{}")))
+for k, v in json.loads(os.environ.get("ATTR", "{}")).items():   # ATTR='{"iron_made":1}': 기록 값
+    setattr(p, k, v)
 for k in filter(None, os.environ.get("KNOWS", "돌괭이,토기").split(",")):
     p.knows.add(k)
     p.mastered.add(k)

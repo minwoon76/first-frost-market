@@ -390,7 +390,7 @@ function guideUpdate(m) {
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) { if (!cur) return null; }   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       GUIDE.target = home && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
-      if (S.wreck && !(S.wx && S.wx.season === "겨울") && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: "눈 붙이기", strict: true };   // 열차 칸이 더 가까우면 그리로
+      if (S.wreck && !(S.wx && S.wx.season === "겨울") && !(cur && cur.id === "tale") && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: "눈 붙이기", strict: true };   // 열차 칸이 더 가까우면 그리로
     return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
   }
   if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && (me.safe === "shelter" || me.safe === "wreck")) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다)
@@ -512,10 +512,13 @@ function guideUpdate(m) {
     const tr = myTrap(), tg = trappedTiger(), armed = me.inv["돌창"] || (me.inv["활"] && me.inv["화살"]);
     if (cur.id === "tale") {
       if (!me.inv["호랑이 가죽"]) farmHow = "호랑이 가죽을 잃었다. 이야기할 거리가 없다... 다음 덫을 놓자";
-      else if ((m.dark || 0) <= 0.45) farmHow = "밤이 되면 사람들이 모인 불가에서 호랑이 이야기를 하자";
+      else if ((m.dark || 0) <= 0.45) {   // 해 질 녘엔 미리 사람들이 모이는 불가로 (밤에 불빛 밖을 걷지 않게)
+        const f = (m.dark || 0) > 0.15 && nearFire(150, true); if (f && dist(f[1], f[2], S.pos.x, S.pos.y) > 5) GUIDE.target = { x: f[1], y: f[2], kind: "fire", strict: true };
+        farmHow = "밤이 되면 사람들이 모인 불가에서 호랑이 이야기를 하자" + (f ? ". 해가 지기 전에 불가로" : "");
+      }
       else {   // 사람이 모인 불가로 (내 불가에 아무도 없으면 이웃 불가로)
         let f = null, bd = 250; for (const x of S.fires) { if (!x[4] || !(x[3] > 0)) continue; const d = dist(x[1], x[2], S.pos.x, S.pos.y); if (d < bd && curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], x[1], x[2]) < 7)) { bd = d; f = x; } }
-        if (f) { GUIDE.target = { x: f[1], y: f[2], kind: "fire", want: "이야기" }; farmHow = "불가에 모인 사람들에게 호랑이 잡은 이야기를 들려주자"; }
+        if (f) { GUIDE.target = dist(f[1], f[2], S.pos.x, S.pos.y) > 4 ? { x: f[1], y: f[2], kind: "fire", strict: true } : { x: S.pos.x, y: S.pos.y, kind: "spot", want: "이야기", strict: true }; farmHow = "불가에 모인 사람들에게 호랑이 잡은 이야기를 들려주자"; }   // 불 곁이면 바로 이야기 (불 단추를 누르지 않게)
         else farmHow = "불가에 들어 줄 사람이 없다. 이웃이 모인 불가가 보이면 그리로, 아니면 내일 밤에";
       }
     } else if (cur.id !== "pit") {

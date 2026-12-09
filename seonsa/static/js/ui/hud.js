@@ -353,6 +353,7 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
   }
   if (r.place === "fence" || upgradeTarget(name)) return "";
   if (r.place === "trap" && S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12) + 6) return "열차 칸 곁은 호랑이가 돌아 다니지 않는다. 숲 쪽 길목에 파자";
+  if (r.place === "flag") { const gap = (S.balance || {})["village.min_gap"] ?? 120, v = (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gap); if (v) return `가까이에 이미 '${v[1]}'이(가) 있다. 그 마을에 들어가거나 더 멀리 가자`; }
   if (r.place === "paddy" && Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["farm.paddy_reach"] ?? 7)) return "논은 강물을 끌어 댈 수 있는 강가에 일구자";
   if (r.place === "net") {
     if (S.wx && S.wx.season === "겨울") return "강이 꽁꽁 얼었다. 그물은 봄에 치자";

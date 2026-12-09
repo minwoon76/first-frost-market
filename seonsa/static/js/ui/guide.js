@@ -583,11 +583,21 @@ function guideUpdate(m) {
   }
   let craftName = cur.id === "invent" ? inventPick(me) : cur.craft;
   if (cur.id === "flag" && GUIDE.flagDay == null) GUIDE.flagDay = m.dayNo;
-  const flagOwn = cur.id === "flag" && m.dayNo > GUIDE.flagDay && !nearVillage();   // 하루 넘게 받아 주는 마을이 없으면 내 마을을 세운다
+  const gapV = (S.balance || {})["village.min_gap"] ?? 120, closeV = cur.id === "flag" && S.pos && (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gapV);
+  const flagOwn = cur.id === "flag" && m.dayNo > GUIDE.flagDay + (closeV ? 3 : 0) && !nearVillage();   // 받아 주는 마을이 없으면 내 마을을 세운다 (가까운 마을이 있으면 사흘 더 들어가 보기)
   if (cur.id === "flag" && S.pos && (S.villages || []).length && !flagOwn) { // 마을이 있으면 깃발 대신 마을 사람에게
     let bd = 150, who = null;
     for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2) || !S.villages.some((v) => v[5].includes(q[0]))) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; who = q; } }
     if (who) { craftName = null; GUIDE.target = { x: who[1], y: who[2], kind: "person", pid: who[0], want: S.askHelp === who[0] ? "거들기" : "들어가고 싶다" }; }
+  }
+  let flagAway = null;
+  if (flagOwn && closeV && canCraft("마을 깃발")) {   // 가까운 마을 둘레에는 깃발을 못 꽂는다: 그 마을에서 멀찍이 떨어진 곳으로
+    const a0 = Math.atan2(S.pos.y - closeV[3], S.pos.x - closeV[2]), r = gapV + 10;
+    for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.2, -2.2, 3.1]) {
+      const x = closeV[2] + Math.cos(a0 + da) * r, y = closeV[3] + Math.sin(a0 + da) * r, c = x > 20 && y > 20 && x < 1180 && y < 1180 ? cellAt(x, y) : TERRAIN.w;
+      if (c === TERRAIN.w || c === TERRAIN.c || (S.villages || []).some((v) => dist(v[2], v[3], x, y) < gapV)) continue;
+      flagAway = GUIDE.target = { x, y, kind: "spot", strict: true }; break;
+    }
   }
   if (cur.id === "hunt" && !me.inv["돌창"] && !(me.inv["활"] && me.inv["화살"])) { craftName = "돌창"; GUIDE.target = null; } // 맨손으론 못 잡는다
   if (cur.id === "whunt") { // 활 사냥: 떨어진 화살부터 줍고, 화살이 없으면 깎는다
@@ -898,6 +908,7 @@ function guideUpdate(m) {
     const h = myStructs().find((st) => st[1] === recipes[craftName].upgrade_from); GUIDE.target = { x: h[2], y: h[3], kind: "struct", strict: true };
   }
   else if (blockedHere && recipes[craftName].place === "net") GUIDE.target = netSpot();
+  else if (blockedHere && flagAway) GUIDE.target = flagAway;
   else if (blockedHere && recipes[craftName].place === "paddy") GUIDE.target = paddySpot();   // 그물은 빈 땅이 아니라 강가로
   else if (blockedHere) GUIDE.target = freeSpotNear(recipes[craftName] && recipes[craftName].place === "fire");   // 지을 자리가 막혔으면 빈 땅으로 데려간다
   const upHome = cur.upgrade && myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);

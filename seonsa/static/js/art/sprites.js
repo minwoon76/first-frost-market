@@ -634,6 +634,28 @@ function drawMill(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `물레방아 · 가루 ${fi["가루"]}되!` : busy ? `물레방아 · 쿵덕 (${fi["곡식"]}되)` : frozen ? "물레방아 · 얼었다" : "물레방아", x, y - u * 3.3, u, "#f3ead8");
 }
 // 베틀: 기둥 둘과 가로대, 팽팽한 날실. 짜는 동안 북이 오가고 아래에서부터 삼베가 차오른다 (inv: 짜는 = 남은 초, 삼베 = 꺼낼 필)
+function drawBeacon(st, x, y, u, lw, g, now) {   // 봉화대: 바위 언덕에 돌을 둥글게 쌓은 굴뚝. 타면 낮엔 흰 연기 기둥, 밤엔 불꽃
+  const fi = st[5] || {}, on = (fi["타는"] || 0) > 0, night = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.45;
+  const s = cachedSprite("beacon", 3.2, 4.2, 1.6, 3.9, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.4, uu * 0.36);
+    inked(c, "#8f8a80", l, (p) => { p.moveTo(-uu * 1.25, 0); p.lineTo(-uu * 0.8, -uu * 3.2); p.lineTo(uu * 0.8, -uu * 3.2); p.lineTo(uu * 1.25, 0); p.closePath(); });
+    c.strokeStyle = "rgba(60,55,50,0.45)"; c.lineWidth = Math.max(1, uu * 0.04);
+    for (let r = 0; r < 6; r++) { const yy = -uu * (0.5 + r * 0.5), half = uu * (1.2 - r * 0.075); c.beginPath(); c.moveTo(-half, yy); c.lineTo(half, yy); c.stroke(); for (let k = -2; k <= 2; k++) { const xx = (k + (r % 2) * 0.5) * half * 0.4; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx, yy + uu * 0.5); c.stroke(); } }
+    inked(c, "#3a332c", l * 0.8, (p) => p.ellipse(0, -uu * 3.2, uu * 0.8, uu * 0.22, 0, 0, TAU));   // 아궁이 입
+    c.fillStyle = "#2b2420"; c.beginPath(); c.arc(0, -uu * 0.45, uu * 0.3, Math.PI, 0); c.fill();   // 아래 불 넣는 구멍
+  });
+  blit(s, x, y);
+  if (on) {
+    const top = y - u * 3.25;
+    if (night) {   // 불꽃
+      for (let i = 0; i < 3; i++) { const fl = Math.sin(now / (110 + i * 30) + i) * u * 0.12; inked(g, i === 1 ? "#ffd166" : "#ff8a3d", lw * 0.6, (c) => { c.moveTo(-u * (0.55 - i * 0.15), top); c.quadraticCurveTo(-u * 0.2 + fl, top - u * (1.4 - i * 0.3), fl, top - u * (2.0 - i * 0.4)); c.quadraticCurveTo(u * 0.2 + fl, top - u * (1.3 - i * 0.3), u * (0.55 - i * 0.15), top); c.closePath(); }); }
+    } else {   // 흰 연기 기둥: 멀리서도 보이게 높이 오른다
+      for (let i = 0; i < 9; i++) { const t = (now / 2200 + i / 9) % 1, r = u * (0.4 + t * 1.0), sx = x + Math.sin(t * 5 + i) * u * 0.3 + t * u * 0.8; g.fillStyle = `rgba(245,245,240,${0.75 * (1 - t)})`; g.beginPath(); g.arc(sx, top - u * 0.3 - t * u * 9, r, 0, TAU); g.fill(); }
+    }
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(on ? `봉화 · ${Math.ceil(fi["타는"])}초` : "봉화대", x, y - u * 4.4, u, "#f3ead8");
+}
 function drawCrock(st, x, y, u, lw, g, now) {   // 장독: 배부른 갈색 독에 둥근 뚜껑, 볕을 받아 반들반들. 익는 중이면 김이 살짝, 다 익으면 뚜껑이 들썩
   const fi = st[5] || {}, on = (fi["익음"] || 0) > 0, ripe = !!fi["된장"];
   const s = cachedSprite("crock", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
@@ -935,6 +957,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {
     drawLoom(st, x, y, u, lw, g, now);
+  } else if (kind === "봉화대") {
+    drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "장독") {
     drawCrock(st, x, y, u, lw, g, now);
   } else if (kind === "그물") {

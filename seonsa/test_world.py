@@ -1468,6 +1468,47 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "give", "id": nb.id, "item": "된장"})
         self.assertEqual(p.jang_gifts, 1)
 
+    def test_beacon_on_rock_lights_calls_kin_bots_and_counts_answers(self):
+        w = fresh_world()
+        p = arrive(w)
+        rock = next((gx, gy) for gy in range(len(w.terrain)) for gx in range(len(w.terrain)) if w.terrain[gy][gx] == W.ROCK
+                    and w.terrain[gy][gx + 1] == W.ROCK and w.terrain[gy + 1][gx] == W.ROCK)
+        rx, ry = (rock[0] + 0.5) * W.CELL, (rock[1] + 0.5) * W.CELL
+        p.x, p.y = rx, ry
+        self.assertIsNone(w.beacon_check_place(p))
+        p.x, p.y = W.CAMP
+        if w.cell(p.x, p.y) != W.ROCK:
+            self.assertIsNotNone(w.beacon_check_place(p))
+        b = W.Struct(w.nid(), "봉화대", rx, ry, p.id)
+        w.structs[b.id] = b
+        p.x, p.y = rx + 1, ry
+        p.inv.update({"장작": W.B["beacon.wood"], "라이터": 1})
+        w.command(p, {"t": "beacon_light", "id": b.id})
+        self.assertFalse(w.beacon_lit(b))                      # 마른풀이 없다
+        p.inv["마른풀"] = 1
+        nb = spawn_bots(w)[0]
+        o = nb.p
+        o.waiting_train, o.alive, o.connected = False, True, True
+        o.x, o.y = rx + 60, ry
+        nb.helped[p.id] = 1                                     # 도움받은 주민은 꼭 온다
+        nb.role = "keeper"
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w.command(p, {"t": "beacon_light", "id": b.id})
+        self.assertTrue(w.beacon_lit(b))
+        self.assertEqual(p.beacon_lights, 1)
+        self.assertEqual(nb.beacon_at, b.id)
+        self.assertEqual(w.is_safe(p), "fire")                 # 타는 봉화대 곁은 안전하다
+        o.x, o.y = rx + 2, ry
+        w._beacon_acc = 1.0
+        w._step_beacon(0)
+        self.assertEqual(p.beacon_answers, 1)
+        w._beacon_acc = 1.0
+        w._step_beacon(0)
+        self.assertEqual(p.beacon_answers, 1)                  # 한 사람은 한 번만
+        w._beacon_acc = W.B["beacon.time"] + 1
+        w._step_beacon(0)
+        self.assertFalse(w.beacon_lit(b))
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

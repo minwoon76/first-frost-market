@@ -104,6 +104,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("trap", ["구덩이에 빠졌다! 창 들고 와요!", "앞발 조심해요, 창 끝으로만!", "오늘 밤 이야기는 이걸로 끝이네요!"])
     _r.setdefault("feast", ["잔치라니, 출근하던 시절 회식보다 낫네요!", "와, 이게 다 차린 거예요? 잘 먹을게요!", "이런 날엔 다들 웃는 얼굴이네요.", "다음엔 제가 한 상 차릴게요."])
     _r.setdefault("haul", ["영차! 영차! 다 같이 당겨요!", "어이쿠, 돌 한번 무겁네요. 이사할 때 냉장고 옮기던 생각나요.", "하나, 둘, 셋에 당겨요!", "이 돌로 뭘 하려고요? 고인돌? 멋지네요!"])
+    _r.setdefault("beacon", ["연기 보고 왔어요! 무슨 일 있어요?", "봉화가 오르길래 뛰어왔죠. 화재경보인 줄 알았어요.", "멀리서도 잘 보이네요. 무슨 일이에요?", "불 올렸길래 왔어요. 다들 모이는 거죠?"])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
 class Bot:
@@ -558,6 +559,8 @@ class Bot:
             return
         if self.feast_maybe():
             return
+        if self.beacon_maybe():
+            return
         if self.home_site_maybe():
             return
         if self.farm_maybe():
@@ -691,6 +694,22 @@ class Bot:
             return True
         self.feast_at = None
         self.cmd(t="feast_eat", id=s.id)
+        return True
+
+    def beacon_maybe(self):
+        """봉화를 보면 봉화대로 모인다 (beacon.py 가 beacon_at 을 정한다). 꺼지거나 밤이 되면 그만둔다."""
+        w = self.w
+        sid = getattr(self, "beacon_at", None)
+        if sid is None:
+            return False
+        s = w.structs.get(sid)
+        if not s or not w.beacon_lit(s) or w.dark > 0.5:
+            self.beacon_at = None
+            return False
+        if not self.go(s.x, s.y, near=B["beacon.gather"] - 2):
+            return True
+        self.beacon_at = None
+        self.chat_maybe("beacon", 60)
         return True
 
     # ── 큰 돌 끌기: "영차!" 소리가 들리면 거들러 간다 (같은 마을이면 늘, 아니면 가끔) ──

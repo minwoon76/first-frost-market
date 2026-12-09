@@ -169,6 +169,9 @@ const GUIDE_STEPS = [
   { ch: 29, id: "honey", icon: "꿀", text: "연기를 쐬며 벌집에서 꿀 따기", how: "숲 큰 나무에 매달린 벌집. 횃불을 든 채로 따면 쏘이지 않는다", done: (me) => (me.honeyTakes || 0) > 0 },
   { ch: 29, id: "candle", icon: "밀초", text: "밀랍으로 밀초 빚기", craft: "밀초", item: "밀초", n: 1, how: "밀랍 2와 끈 1. 불 곁에서 녹여 심지에 입힌다. 횃불보다 훨씬 오래 탄다", done: (me) => !!me.inv["밀초"] || (me.candlesLit || 0) > 0 },
   { ch: 29, id: "honeyshare", icon: "꿀", text: "이웃에게 꿀 나누기", how: "달콤한 꿀 한 덩이면 이웃이 오래 고마워한다", done: (me) => (me.honeyGifts || 0) > 0 },
+  { ch: 30, id: "flutemake", icon: "흙피리", text: "흙피리 빚어 굽기", craft: "흙피리", item: "흙피리", n: 1, how: "진흙 2를 새알처럼 빚고 뼈바늘로 구멍을 뚫어 불 곁에서 굽는다", done: (me) => !!me.inv["흙피리"] || (me.flutePlays || 0) > 0 },
+  { ch: 30, id: "fluteplay", icon: "흙피리", text: "흙피리 불어 보기", how: "가락이 퍼지면 곁의 사람들 기분이 좋아진다", done: (me) => (me.flutePlays || 0) > 0 },
+  { ch: 30, id: "flutecrowd", icon: "__share", text: "이웃 둘이 모여 가락을 듣기", how: "이웃이 많은 곳(마을)에서 불면 하던 일을 멈추고 모여든다. 곡이 끝날 때까지 자리를 지키자", done: (me) => (me.fluteBest || 0) >= 2 },
   { ch: 12, id: "grow", icon: "마을 깃발", text: "잔치로 마을 키우기", how: "잔치를 즐긴 마을 없는 이웃은 내 마을에 들어오고 싶어 한다. 잔치를 두 번 열거나 마을 사람이 넷이 되면", done: (me) => (me.feasts || 0) >= 2 || villageSize(me) >= 4 },
 ];
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
@@ -339,7 +342,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -795,6 +798,18 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 30) {   // 흙피리 소리
+    if (cur.id === "fluteplay" || cur.id === "flutecrowd") {
+      if (!me.inv["흙피리"]) { GUIDE.done.delete("flutemake"); guideSave(); }
+      else if (me.fluting > 0) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "가락이 끝날 때까지 자리를 지키자"; }
+      else {
+        const near = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 50).length;
+        const vl = S.villages.find((x) => x[0] === me.village) || S.villages.slice().sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0];
+        if (cur.id === "fluteplay" || near >= 2 || !vl || dist(vl[2], vl[3], S.pos.x, S.pos.y) < 8) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "흙피리 불기", strict: true }; farmHow = near ? `곁에 ${near}명. 흙피리를 불자` : "흙피리를 불자"; }
+        else { GUIDE.target = { x: vl[2], y: vl[3], kind: "spot", strict: true }; farmHow = "이웃이 많은 마을로 가서 불자"; }
+      }
     }
   }
   if (S.pos && (cur.ch || 1) === 29) {   // 벌꿀 따기

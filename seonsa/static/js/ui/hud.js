@@ -673,6 +673,9 @@ function contextActions() {
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
   }
+  // 흙피리 불기
+  if (inv["흙피리"] && !(me.fluting > 0)) A("흙피리 불기 (이웃이 모여든다)", () => send({ t: "flute_play" }), null, null, "story");
+  else if (me.fluting > 0) A(`흙피리 가락이 퍼진다 (${me.fluting}초)`, null, null, null, "none");
   // 구들: 아궁이에 불 때기
   for (const st of S.structs) {
     if (st[1] !== "구들" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

@@ -105,6 +105,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("feast", ["잔치라니, 출근하던 시절 회식보다 낫네요!", "와, 이게 다 차린 거예요? 잘 먹을게요!", "이런 날엔 다들 웃는 얼굴이네요.", "다음엔 제가 한 상 차릴게요."])
     _r.setdefault("haul", ["영차! 영차! 다 같이 당겨요!", "어이쿠, 돌 한번 무겁네요. 이사할 때 냉장고 옮기던 생각나요.", "하나, 둘, 셋에 당겨요!", "이 돌로 뭘 하려고요? 고인돌? 멋지네요!"])
     _r.setdefault("beacon", ["연기 보고 왔어요! 무슨 일 있어요?", "봉화가 오르길래 뛰어왔죠. 화재경보인 줄 알았어요.", "멀리서도 잘 보이네요. 무슨 일이에요?", "불 올렸길래 왔어요. 다들 모이는 거죠?"])
+    _r.setdefault("music", ["가락이 참 곱네요. 어릴 적 리코더 생각이 나요.", "한 곡 더 불어 주세요!", "이런 데서 음악을 듣다니... 눈물이 나네요.", "흥이 나네요. 어깨가 절로 들썩여요."])
     _r.setdefault("well", ["아, 시원하다! 강까지 안 가도 되네요.", "우물물 맛이 정수기보다 낫네요.", "물 길으러 멀리 안 가도 되니 살 것 같아요.", "두레박 소리가 듣기 좋네요."])
     _r.setdefault("carve", ["바위에 그림이 있네요. 이게... 토기 굽는 법인가?", "누가 새겨 놨을까요? 덕분에 하나 배웠어요.", "옛날 사람들도 이렇게 남겼겠죠. 사내 위키처럼요.", "그림이 꽤 잘 그려졌네요. 따라 해 봐야지."])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
@@ -563,6 +564,8 @@ class Bot:
             return
         if self.beacon_maybe():
             return
+        if self.listen_maybe():
+            return
         if self.carve_maybe():
             return
         if self.well_maybe():
@@ -721,6 +724,20 @@ class Bot:
             return True
         self.beacon_at = None
         self.chat_maybe("beacon", 60)
+        return True
+
+    def listen_maybe(self):
+        """흙피리 소리가 들리면 다가가 곁에서 듣는다 (music.py 가 listen_to 를 정한다). 곡이 끝나면 그만둔다."""
+        w = self.w
+        pid = getattr(self, "listen_to", None)
+        if pid is None:
+            return False
+        o = w.people.get(pid)
+        if not o or not o.active or w.t >= getattr(o, "flute_until", 0):
+            self.listen_to = None
+            return False
+        if self.go(o.x, o.y, near=B["flute.listen"] - 1.5):
+            self.chat_maybe("music", 60)
         return True
 
     def well_maybe(self):

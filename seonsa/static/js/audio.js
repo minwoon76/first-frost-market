@@ -137,6 +137,12 @@ const Snd = {
       case "pick_berry": o("sine", 620, 1240, t, 0.07, 0.35); o("sine", 900, 1500, t + 0.07, 0.07, 0.2); break;
       case "pick_shell": for (let i = 0; i < 3; i++) o("sine", 2400 + i * 520 + R() * 200, null, t + i * 0.05, 0.18, 0.12); break;
       case "pick_clay": nz("lowpass", 520, 2, t, 0.14, 0.6, 0.01, 260); o("sine", 120, 70, t, 0.1, 0.3); break;
+      case "flute": {   // 흙피리: 오음계 가락 열두 음, 숨결 섞인 부드러운 소리
+        const PENTA = [523, 587, 659, 784, 880, 1046, 1175], seq = []; let k = 2 + (R() * 3 | 0);
+        for (let i = 0; i < 12; i++) { k = Math.max(0, Math.min(PENTA.length - 1, k + [-2, -1, -1, 0, 1, 1, 2][R() * 7 | 0])); seq.push(PENTA[k]); }
+        let tt = t; seq.forEach((f, i) => { const d = i % 4 === 3 ? 0.7 : 0.36; o("sine", f, f * 0.998, tt, d + 0.08, 0.22, 0.05); o("triangle", f * 2, null, tt, d, 0.03, 0.05); nz("bandpass", f * 2, 4, tt, 0.06, 0.05, 0.02); tt += d; });
+        break;
+      }
       case "chime": for (let i = 0; i < 4; i++) o("sine", 1320 + i * 330, null, t + i * 0.06, 0.5, 0.12); break;   // 거울 번쩍: 맑게 흩어지는 쇳소리
       case "coin": o("sine", 1760, null, t, 0.25, 0.2); o("sine", 2349, null, t + 0.08, 0.35, 0.22); break;
       // 손으로 하는 일의 소리

@@ -1688,6 +1688,32 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "give", "id": o.id, "item": "꿀"})
         self.assertEqual(p.honey_gifts, 1)
 
+    def test_flute_draws_bots_to_listen_and_counts_listeners(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.command(p, {"t": "flute_play"})
+        self.assertEqual(getattr(p, "flute_plays", 0), 0)      # 흙피리가 없다
+        p.inv["흙피리"] = 1
+        bs = [b for b in spawn_bots(w) if b.role != "thief"][:2]
+        for i, b in enumerate(bs):
+            b.p.waiting_train, b.p.alive, b.p.connected, b.p.action = False, True, True, None
+            b.p.x, b.p.y = p.x + 12 + i * 5, p.y
+        w.t = 100.0
+        w.command(p, {"t": "flute_play"})
+        self.assertEqual(p.flute_plays, 1)
+        for b in bs:
+            self.assertEqual(b.listen_to, p.id)
+            self.assertGreater(b.p.joy, 0)
+        for b in bs:                                            # 다가와 곁에서 듣는다
+            b.p.x, b.p.y = p.x + 2, p.y
+        w.step(1.2)
+        self.assertEqual(p.flute_listeners, 2)
+        self.assertEqual(p.flute_best, 2)
+        w.step(1.2)
+        self.assertEqual(p.flute_listeners, 2)                 # 한 곡에 한 번만 센다
+        w.t = 100.0 + W.B["flute.time"] + 1                    # 곡이 끝나면 그만 듣는다
+        self.assertFalse(bs[0].listen_maybe())
+
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()
         p = arrive(w)

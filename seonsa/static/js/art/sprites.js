@@ -1023,6 +1023,23 @@ function drawBeacon(st, x, y, u, lw, g, now) {   // 봉화대: 바위 언덕에 
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(on ? `봉화 · ${Math.ceil(fi["타는"])}초` : "봉화대", x, y - u * 4.4, u, "#f3ead8");
 }
+function drawWheel(st, x, y, u, lw, g, now) {   // 돌림판: 낮은 통나무 받침 위 넓적한 돌판, 위에 빚다 만 흙 그릇. 돌판 무늬가 천천히 돈다
+  const s = cachedSprite("wheel", 2.4, 1.8, 1.2, 1.5, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.9, uu * 0.25);
+    inked(c, "#8a6237", l, (p) => rrect(p, -uu * 0.28, -uu * 0.55, uu * 0.56, uu * 0.55, uu * 0.08));   // 굴대 받침
+    c.strokeStyle = "rgba(60,35,15,0.45)"; c.lineWidth = uu * 0.03; c.beginPath(); c.ellipse(0, -uu * 0.3, uu * 0.18, uu * 0.05, 0, 0, Math.PI); c.stroke();
+    inked(c, "#9c968a", l, (p) => p.ellipse(0, -uu * 0.62, uu * 0.85, uu * 0.26, 0, 0, TAU));   // 돌판
+    c.fillStyle = "rgba(255,255,255,0.18)"; c.beginPath(); c.ellipse(-uu * 0.3, -uu * 0.68, uu * 0.3, uu * 0.08, 0, 0, TAU); c.fill();
+  });
+  blit(s, x, y);
+  const a = now / 500;
+  g.strokeStyle = "rgba(70,60,50,0.45)"; g.lineWidth = Math.max(1, u * 0.03);
+  for (let i = 0; i < 3; i++) { const t = a + i * 2.1; g.beginPath(); g.moveTo(x + Math.cos(t) * u * 0.25, y - u * 0.62 + Math.sin(t) * u * 0.07); g.lineTo(x + Math.cos(t) * u * 0.7, y - u * 0.62 + Math.sin(t) * u * 0.2); g.stroke(); }
+  inked(g, "#b07a4a", lw * 0.8, (c) => { c.moveTo(x - u * 0.3, y - u * 0.66); c.quadraticCurveTo(x - u * 0.36, y - u * 1.05, x - u * 0.2, y - u * 1.15); c.lineTo(x + u * 0.2, y - u * 1.15); c.quadraticCurveTo(x + u * 0.36, y - u * 1.05, x + u * 0.3, y - u * 0.66); c.closePath(); });   // 빚는 그릇
+  g.strokeStyle = "rgba(255,240,220,0.35)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(x - u * 0.28, y - u * 0.85 + Math.sin(a) * u * 0.02); g.lineTo(x + u * 0.28, y - u * 0.85 + Math.sin(a) * u * 0.02); g.stroke();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel("돌림판 · 곁에서 토기를 빚으면 두 개", x, y - u * 1.6, u, "#f3ead8");
+}
 function drawBrewJar(st, x, y, u, lw, g, now) {   // 술독: 짚으로 허리를 감싼 뽀얀 질그릇 독, 괴는 중이면 거품이 뽀글, 다 익으면 용수가 꽂혀 있다
   const fi = st[5] || {}, on = (fi["익음"] || 0) > 0, ripe = !!fi["막걸리"];
   const s = cachedSprite("brewjar", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
@@ -1372,6 +1389,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCarving(st, x, y, u, lw, g, now);
   } else if (kind === "봉화대") {
     drawBeacon(st, x, y, u, lw, g, now);
+  } else if (kind === "돌림판") {
+    drawWheel(st, x, y, u, lw, g, now);
   } else if (kind === "술독") {
     drawBrewJar(st, x, y, u, lw, g, now);
   } else if (kind === "장독") {

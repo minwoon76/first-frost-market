@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "wheel", "name": "돌림판", "items": [
+      {"key": "wheel.reach", "label": "돌림판을 쓰는 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "wheel.speed", "label": "돌림판 곁 토기 빚는 시간 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "wheel.extra", "label": "한 번에 더 빚는 토기", "unit": "개", "default": 1, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bear", "name": "반달곰", "items": [
       {"key": "bear.far", "label": "열차 칸에서 곰이 사는 거리", "unit": "m", "default": 300, "min": 0, "max": 3000, "step": 10, "live": false, "desc": "새로 생길 때만"},
       {"key": "bear.charge_range", "label": "곰이 덮치러 오는 거리", "unit": "m", "default": 5, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": ""},

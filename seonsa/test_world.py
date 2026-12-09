@@ -2098,6 +2098,28 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_wheel_makes_pots_faster_and_two_at_once(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.knows.add("토기")
+        p.mastered.add("토기")
+        p.inv.update({"돌": 3, "나뭇가지": 2, "진흙": 2})
+        self.assertTrue(w.can_craft(p, "돌림판"))
+        p.inv.clear()
+        self.assertEqual(w.wheel_speed(p, "토기"), 1.0)
+        s = W.Struct(w.nid(), "돌림판", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        self.assertAlmostEqual(w.wheel_speed(p, "토기"), W.B["wheel.speed"])
+        p.inv["진흙"] = 3
+        with unittest.mock.patch.object(type(w), "fire_at", return_value=True):
+            w._finish_craft(p, {"r": "토기"})
+        self.assertEqual(p.inv.get("토기"), 2)
+        self.assertEqual(p.wheel_pots, 2)
+        b = [x for x in spawn_bots(w) if x.role != "thief"][0].p
+        b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+        w.command(p, {"t": "give", "id": b.id, "item": "토기"})
+        self.assertEqual(p.pot_gifts, 1)
+
     def test_bear_sleeps_in_winter_smells_honey_and_gives_fur(self):
         w = fresh_world()
         self.assertTrue(any(a.kind == "bear" for a in w.animals.values()))

@@ -112,7 +112,7 @@ class CraftingSystem:
             why = self.check_place(p, name)
             if why:
                 return p.say(why)
-        dur = rec["time"] * p.perk("craft.time_mult")
+        dur = rec["time"] * p.perk("craft.time_mult") * self.wheel_speed(p, name)   # 돌림판 곁 토기는 빠르다 (wheel.py)
         self._set_action(p, "craft", dur, {"r": name, "name": str(getattr(p, "_pending_name", "") or "")})
 
     def _finish_craft(self, p, a):
@@ -158,6 +158,7 @@ class CraftingSystem:
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {name}을(를) {verb}.", p.x, p.y)
         else:
             p.add(name, rec.get("yield", 1))
+            self.wheel_bonus(p, name)
             p.out.append({"k": "got", "m": f"+{name}", "item": name})
             for item, n in (rec.get("returns") or {}).items():   # 그릇은 돌려받는다 (물 토기 → 빈 토기)
                 p.add(item, n)

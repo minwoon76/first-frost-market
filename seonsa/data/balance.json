@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gam", "name": "곶감", "items": [
+      {"key": "gam.chance", "label": "가을 덤불에서 감을 딸 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "열매를 딸 때마다"},
+      {"key": "gam.thanks", "label": "곶감을 받은 주민의 고마움", "unit": "번", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "dadum", "name": "다듬이질", "items": [
       {"key": "dadum.time", "label": "삼베 한 필 다듬는 시간", "unit": "초", "default": 6, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
       {"key": "dadum.range", "label": "밤 다듬이 소리가 들리는 거리", "unit": "m", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": "이웃 고마움 +1"},

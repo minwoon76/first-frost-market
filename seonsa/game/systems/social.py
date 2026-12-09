@@ -125,6 +125,7 @@ class SocialSystem:
         self.pumasi_repay(p, o, item)
         self.sot_share(p, o, item)
         self.smith_deliver(p, o, item)
+        self.gotgam_gift(p, o, item)
         if item == "짚신":
             p.shoe_gifts = getattr(p, "shoe_gifts", 0) + 1
             if o.bot:

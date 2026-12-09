@@ -603,6 +603,7 @@ function contextActions() {
       if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
       { const dy = ["쪽물", "열매물"].find((k) => inv[k]); if (dy && GUIDE.cur === "dyegift") A(`${nm}에게 ${dy} 건네기 · 옷을 물들여 준다`, () => send({ t: "give", id: pp[0], item: dy }), null, at, "join"); }
       if (me.smithOrder && me.smithOrder[0] === pp[0] && inv[me.smithOrder[2]]) A(`${nm}에게 ${me.smithOrder[2]} 건네기 · 부탁한 것 (조가비 ${me.smithOrder[3]})`, () => send({ t: "give", id: pp[0], item: me.smithOrder[2] }), "E", at, "join");
+      if (inv["곶감"] && GUIDE.cur === "gotgamshare") A(`${nm}에게 곶감 건네기 · 달다`, () => send({ t: "give", id: pp[0], item: "곶감" }), null, at, "join");
       if (inv["얼음덩이"] && GUIDE.cur === "icesummer") A(`${nm}에게 얼음덩이 건네기 · 시원하다`, () => send({ t: "give", id: pp[0], item: "얼음덩이" }), null, at, "join");
       if (inv["명주옷"] && GUIDE.cur === "silkgift") A(`${nm}에게 명주옷 지어 주기`, () => send({ t: "give", id: pp[0], item: "명주옷" }), null, at, "join");
       if (!(pp[4] & 2) && S.structs.some((st) => st[1] === "씨름판" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["ssireum.ring"] ?? 10))) { const rs = ((S.me.ssireumRest || {})[pp[0]] || 0); A(rs > 0 ? `${nm}와 씨름: 숨 돌리는 중 (${rs}초)` : `${nm}와 씨름 한 판 (샅바 잡기)`, rs > 0 ? null : () => send({ t: "ssireum", id: pp[0] }), null, at, rs > 0 ? "none" : "join"); }
@@ -804,9 +805,9 @@ function contextActions() {
   // 덕장: 물고기·생고기 걸기, 다 마르면 거두기
   for (const st of S.structs) {
     if (st[1] !== "덕장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
-    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
     if (dry) A(`덕장에서 마른 것 거두기 (${dry})`, () => send({ t: "rack_take", id: st[0] }), "E", at, "loot");
-    else if ((inv["물고기"] || inv["생고기"]) && raw < cap) A(`덕장에 물고기·고기 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
+    else if ((inv["물고기"] || inv["생고기"] || inv["감"]) && raw < cap) A(`덕장에 ${inv["감"] && !inv["물고기"] && !inv["생고기"] ? "감" : "물고기·고기"} 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
     A(dry ? "덕장 · 다 말랐다" : raw ? `덕장 · 마르는 중 (${Math.ceil((fi["말림"] || 0) / 60)}분)` : "덕장 · 비었다", null, null, at, "none");
     break;
   }

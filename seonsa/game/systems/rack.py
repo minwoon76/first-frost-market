@@ -10,7 +10,7 @@
 from ..config import B
 
 RACK = "덕장"
-RAW = {"물고기": "말린 생선", "생고기": "육포"}
+RAW = {"물고기": "말린 생선", "생고기": "육포", "감": "곶감"}   # 감 → 곶감 (아흔둘째 장)
 
 
 class RackSystem:
@@ -51,7 +51,7 @@ class RackSystem:
                 s.inv[raw] = s.inv.get(raw, 0) + n
                 put += n
         if not put:
-            return p.say("걸어 말릴 물고기나 생고기가 없다.")
+            return p.say("걸어 말릴 물고기·생고기·감이 없다.")
         if s.inv.get("말림", 0) <= 0:
             s.inv["말림"] = B["rack.time"]
         self.structs_changed = True

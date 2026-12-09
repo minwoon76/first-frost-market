@@ -2396,6 +2396,26 @@ class FirstVillage(unittest.TestCase):
         p.inv["두루마기"] = 1
         self.assertLess(w.weather_cold(p), k0)
 
+    def test_gotgam_from_autumn_bush(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 55 * W.CYCLE + W.CYCLE * 0.2   # 가을
+        self.assertEqual(w.season, "가을")
+        r = next(r for r in w.res.values() if r.kind == "bush")
+        with unittest.mock.patch.dict(W.B, {"gam.chance": 1.0}):
+            w.gam_pick(p, r)
+        self.assertEqual(p.inv.get("감"), 1)
+        rk = W.Struct(w.nid(), "덕장", p.x + 1, p.y, p.id)
+        w.structs[rk.id] = rk
+        w.command(p, {"t": "rack_put", "id": rk.id})
+        self.assertEqual(rk.inv.get("감"), 1)
+        w.weather = "clear"
+        for _ in range(int(W.B["rack.time"] * 2) + 4):
+            w._step_rack(1.0)
+        self.assertEqual(rk.inv.get("곶감"), 1)
+        w.command(p, {"t": "rack_take", "id": rk.id})
+        self.assertEqual(p.inv.get("곶감"), 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

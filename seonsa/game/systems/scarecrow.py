@@ -1,6 +1,6 @@
 """허수아비와 참새 떼 (여든여섯째 장 "허수아비").
 
-- 겨울이 아닌 낮, 여물어 가는(자람 B["bird.ripe"] 넘는) 밭·논엔 분마다 B["bird.rate"] 번 **참새 떼**가 내려앉는다.
+- B["bird.from_day"]일째부터 (밭이 넓어진 뒤), 겨울이 아닌 낮, 여물어 가는(자람 B["bird.ripe"] 넘는) 밭·논엔 분마다 B["bird.rate"] 번 **참새 떼**가 내려앉는다.
   사람이 곁(B["farm.guard_range"]m)에 있으면 오지 않는다. 아니면 포기 하나를 쪼아 먹는다.
 - **허수아비**(Struct "허수아비", place "scarecrow": 마른풀 4, 나뭇가지 3, 끈 1)가 B["scare.range"]m 안에 있으면
   B["scare.block"] 확률로 참새가 놀라 달아난다. 삿갓을 씌우면(scarecrow_dress) B["scare.dressed"].
@@ -44,7 +44,7 @@ class ScarecrowSystem:
         step, self._scare_acc = self._scare_acc, 0.0
         for sid in [k for k, v in self.sparrows.items() if self.t - v[3] > 10]:
             del self.sparrows[sid]
-        if self.season == "겨울" or self.dark > 0.4 or getattr(self, "weather", None) in ("rain", "storm"):
+        if self.day_no < B["bird.from_day"] or self.season == "겨울" or self.dark > 0.4 or getattr(self, "weather", None) in ("rain", "storm"):
             return
         for s in list(self.structs.values()):
             if s.kind not in ("밭", "논") or s.inv.get("자람", 0) < B["bird.ripe"]:

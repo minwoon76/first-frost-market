@@ -2030,6 +2030,18 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "levee_fix", "id": lv.id})
         self.assertEqual(lv.inv["튼튼"], 100)
 
+    def test_jige_carries_a_load_of_wood(self):
+        w = fresh_world()
+        p = arrive(w)
+        cap = p.inv_cap()
+        p.inv["지게"] = 1
+        self.assertEqual(p.inv_cap(), cap + W.B["jige.cap"])
+        self.assertIn("jige", w.gear_of(p))
+        p.inv["장작"] = int(W.B["jige.load"]) - 1
+        tree = next(r for r in w.res.values() if r.kind == "tree" and r.amt >= 2)
+        w._finish_gather(p, {"id": tree.id, "item": "장작"})
+        self.assertEqual(p.jige_loads, 1)
+
     def test_gakgung_shoots_farther_and_harder(self):
         w = fresh_world()
         p = arrive(w)

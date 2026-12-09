@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 52, id: "jigemake", icon: "지게", text: "지게 만들기", craft: "지게", item: "지게", n: 1, how: "나뭇가지 6, 끈 3, 가죽 1, 돌도끼. 등에 지면 짐을 훨씬 많이 진다", done: (me) => !!me.inv["지게"] || (me.jigeLoads || 0) > 0 },
+  { ch: 52, id: "jigeload", icon: "장작", text: "지게로 장작 한 짐 지기", how: "장작을 한가득 패서 지게에 얹자. 겨울 땔감을 한 번에 나른다", done: (me) => (me.jigeLoads || 0) > 0 },
+  { ch: 52, id: "jigepile", icon: "장작", text: "한 짐을 장작더미에 부리기", how: "집 곁 불가 장작더미에 쌓아 두면 밤새 불이 이어 탄다", done: (me) => (me.jigeLoads || 0) > 0 && !(me.inv["장작"] >= 8) },
   { ch: 51, id: "glue", icon: "아교", text: "가죽을 고아 아교 만들기", craft: "아교", item: "아교", n: 1, how: "가죽 1과 물 토기 1. 불 곁에서 오래 곤다 (토기는 돌려받는다)", done: (me) => !!me.inv["아교"] || !!me.inv["각궁"] },
   { ch: 51, id: "gakgung", icon: "각궁", text: "활에 뼈를 덧대 각궁 만들기", craft: "각궁", item: "각궁", n: 1, how: "뼈 2, 아교 1, 끈 1, 그리고 활. 짧지만 멀리, 세게 나간다", done: (me) => !!me.inv["각궁"] },
   { ch: 51, id: "gakhunt", icon: "각궁", text: "각궁으로 짐승 잡기", how: "보통 활보다 멀리서 쏠 수 있다. 짐승이 알아채기 전에 쏘자", done: (me) => (me.gakKills || 0) > 0 },
@@ -440,7 +443,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -899,6 +902,21 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 52) {   // 지게
+    const load = (S.balance || {})["jige.load"] ?? 16;
+    if (cur.id === "jigemake" && !me.inv["가죽"] && !me.inv["지게"]) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})["가죽"]); if (st) { GUIDE.fetch = ["가죽", 1]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; farmHow = "창고에서 멜빵 가죽을 챙기자"; } else { GUIDE.target = animalTarget(["deer", "rabbit"]); farmHow = "멜빵에 쓸 가죽을 구하자"; } }
+    else if (cur.id === "jigeload") {
+      if (!me.inv["지게"]) { GUIDE.done.delete("jigemake"); guideSave(); }
+      else if (!me.inv["돌도끼"] && !me.inv["구리 도끼"]) { craftName = "돌도끼"; farmHow = "장작을 팰 도끼부터"; }
+      else if (bagFull(me)) { GUIDE.target = unloadTarget(me); farmHow = "지게에 자리가 없다. 다른 짐을 덜자"; }
+      else { const r = nearestRes("tree", 2, 300); GUIDE.target = r ? Object.assign(r, { want: "장작" }) : null; farmHow = `장작을 패서 지게에 얹자 (${me.inv["장작"] || 0}/${load})`; }
+    } else if (cur.id === "jigepile") {
+      const h = homeStruct(), at = h ? { x: h[2], y: h[3] } : S.pos;   // 집 곁 불 (멀리서 패 왔어도)
+      let f = null, bd = 1e9; for (const q of S.fires) { const d = dist(q[1], q[2], at.x, at.y); if (d < bd) { bd = d; f = q; } }
+      if (f && bd < 60) { GUIDE.target = { x: f[1], y: f[2], kind: "fire", want: "장작더미에 장작", strict: true }; farmHow = "집 곁 불가 장작더미에 한 짐을 부리자"; }
+      else if (h) { GUIDE.target = { x: h[2], y: h[3], kind: "spot", strict: true }; farmHow = "집으로 한 짐을 지고 가자"; }
     }
   }
   if (S.pos && (cur.ch || 1) === 51) {   // 각궁

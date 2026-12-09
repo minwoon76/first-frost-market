@@ -281,6 +281,13 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
     for (let i = 0; i < 4; i++) { const yy = bodyTop + u * (0.2 + i * 0.17); g.moveTo(-u * 0.3, yy); g.quadraticCurveTo(-u * 0.18, yy + u * 0.05, -u * 0.08, yy - u * 0.02); g.moveTo(u * 0.3, yy + u * 0.03); g.quadraticCurveTo(u * 0.18, yy + u * 0.08, u * 0.08, yy); }
     g.stroke();
   }
+  // 지게: 등에 진 나무 틀, 짐이 많으면 장작 단이 얹힌다
+  if (has("jige")) {
+    const bx = d === "side" ? -u * 0.38 : 0, top = bodyTop - u * 0.45, bot = bodyBot + u * 0.25;
+    for (const s of d === "side" ? [0] : [-1, 1]) { const x0 = bx + s * u * 0.26; g.strokeStyle = THEME.ink; g.lineWidth = u * 0.09 + lw * 2; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, bot); g.lineTo(x0 * 0.9, top); g.stroke(); g.strokeStyle = "#8a6237"; g.lineWidth = u * 0.09; g.stroke(); }
+    if (back || d === "side") { g.strokeStyle = "#7a5228"; g.lineWidth = u * 0.05; for (const t of [0.2, 0.55, 0.85]) { const yy = top + (bot - top) * t; g.beginPath(); g.moveTo(bx - u * 0.26, yy); g.lineTo(bx + u * 0.26, yy); g.stroke(); } }
+    if (load >= 2) for (let i = 0; i < load + 1; i++) inked(g, "#9a6a3e", lw * 0.6, (c) => rrect(c, bx - u * 0.32, top - u * (0.12 + i * 0.13), u * 0.64, u * 0.12, u * 0.05));
+  }
   // 삼베 자루: 등에 멘 큼직한 자루 (보따리 대신)
   if (has("삼베 자루")) {
     const r = u * (0.24 + load * 0.04), by = bodyTop + u * 0.3, bx = d === "side" ? -u * 0.32 - r * 0.5 : 0;
@@ -290,7 +297,7 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
     } else { g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(-u * 0.2, bodyTop + u * 0.02); g.lineTo(-u * 0.24, bodyBot - u * 0.1); g.moveTo(u * 0.2, bodyTop + u * 0.02); g.lineTo(u * 0.24, bodyBot - u * 0.1); g.stroke(); }
   }
   // 짐 보따리: 많이 들수록 커진다
-  if (load > 0 && !has("삼베 자루")) {
+  if (load > 0 && !has("삼베 자루") && !has("jige")) {
     const r = u * (0.13 + load * 0.06), by = bodyTop + u * 0.28 - load * u * 0.05;
     const bx = d === "side" ? -u * 0.3 - r * 0.6 : back ? 0 : u * 0.05;
     if (back || d === "side" || load >= 2) {

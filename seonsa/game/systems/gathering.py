@@ -60,6 +60,10 @@ class GatheringSystem:
         self.res_changed.add(r.id)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
         self.silk_gather(p, r)
+        if p.inv.get("지게") and p.inv.get("장작", 0) >= B["jige.load"] and not getattr(p, "jige_loads", 0):   # 지게로 장작 한 짐
+            p.jige_loads = 1
+            if not p.bot:
+                p.say(f"지게에 장작 {p.inv['장작']}개를 차곡차곡 얹었다. 한 짐이다! 허리가 펴진다.", "good")
         if r.kind == "bush" and self.season != "겨울":   # 여름 덤불 덩굴엔 콩 꼬투리가 섞여 달린다
             ch = B["farm.bean_chance"] * (1.0 if self.season == "여름" else 0.5)
             if self.rng.random() < ch and p.add("콩"):

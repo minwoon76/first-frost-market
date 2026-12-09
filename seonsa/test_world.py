@@ -2145,6 +2145,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("약초"), n + 3)
         self.assertEqual(p.herbbed_herbs, 3)
 
+    def test_peddler_fills_village_orders(self):
+        w = fresh_world()
+        p = arrive(w)
+        v = {"id": 82, "name": "건넛마을", "x": p.x + 3, "y": p.y, "founder": -1, "founder_name": "누구", "members": set(), "banned": set()}
+        w.villages[82] = v
+        o = w.village_order(82)
+        self.assertTrue(o["n"] > 0 and o["pay"] > 0)
+        self.assertEqual(w.orders_near(p)[0][3], o["item"])
+        w.command(p, {"t": "order_fill", "id": 82})
+        self.assertFalse(getattr(p, "order_fills", 0))
+        p.inv = {o["item"]: o["n"]}
+        far_pay = w.orders_near(p)[0][5]
+        self.assertGreater(far_pay, o["pay"] - 1)
+        w.command(p, {"t": "order_fill", "id": 82})
+        self.assertEqual(p.order_fills, 1)
+        self.assertEqual(p.order_far, 1)
+        self.assertEqual(p.inv.get("조가비"), far_pay)
+        self.assertNotIn(o["item"], p.inv)
+        p.inv = {o["item"]: o["n"]}
+        w.command(p, {"t": "order_fill", "id": 82})
+        self.assertEqual(p.order_fills, 1)   # 새 주문 전엔 못 채운다
+        w.t += W.B["order.refresh"] + 1
+        self.assertEqual(w.village_order(82)["round"], 2)
+
     def test_torchpost_lights_and_keeps_beasts_off(self):
         w = fresh_world()
         p = arrive(w)

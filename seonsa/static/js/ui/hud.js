@@ -906,6 +906,15 @@ function contextActions() {
     else if (!fi["실"]) A(`물레: 삼 줄기 ${inv["삼 줄기"] || 0}/${need} 있어야 실을 잣는다`, null, null, at, "none");
     break;
   }
+  // 보부상: 마을 깃발에 걸린 주문 채우기
+  for (const o of (me.orders || [])) {
+    if (dist(o[1], o[2], S.pos.x, S.pos.y) > ((S.balance || {})["order.range"] ?? 8) - 0.3) continue;
+    const at = { x: o[1], y: o[2], kind: "struct" };
+    if (o[7] > 0) A(`${o[6]}: 새 주문을 기다리는 중 (${o[7]}초)`, null, null, at, "none");
+    else if ((inv[o[3]] || 0) >= o[4]) A(`${o[6]} 주문 채우기: ${o[3]} ${o[4]} → 조가비 ${o[5]}`, () => send({ t: "order_fill", id: o[0] }), "E", at, "give");
+    else A(`${o[6]} 주문: ${o[3]} ${o[4]}개 (조가비 ${o[5]}) · ${inv[o[3]] || 0}/${o[4]}`, null, null, at, "none");
+    break;
+  }
   // 횃대: 불 붙이기 / 장작 더 묶기
   for (const st of S.structs) {
     if (st[1] !== "횃대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

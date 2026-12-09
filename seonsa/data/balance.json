@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "order", "name": "보부상 주문", "items": [
+      {"key": "order.range", "label": "주문을 받는 깃발 곁 거리", "unit": "m", "default": 8.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "order.mult", "label": "주문 값 배율", "unit": "배", "default": 1.5, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": "물건 값 x 개수에 곱한다"},
+      {"key": "order.tip", "label": "주문 수고비", "unit": "조가비", "default": 2, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "order.far_mult", "label": "남의 마을 주문 값 배율", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "먼 길 온 값. 그 마을 주민들이 고마워한다"},
+      {"key": "order.refresh", "label": "채운 뒤 새 주문이 걸리기까지", "unit": "초", "default": 240, "min": 5, "max": 3600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "torchpost", "name": "횃대", "items": [
       {"key": "torchpost.radius", "label": "타는 횃대가 밝히는 반지름", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": "이 안엔 맹수가 들어오지 못한다"},
       {"key": "torchpost.burn", "label": "장작 한 번에 타는 시간", "unit": "초", "default": 600, "min": 10, "max": 3600, "step": 10, "live": true, "desc": "더 묶으면 두 배까지 쌓인다"},

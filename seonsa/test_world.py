@@ -42,6 +42,7 @@ def fresh_world():
     w._gen_rice()
     w._gen_herb()
     w._gen_tin()
+    w._gen_salt()
     w._init_systems()
     return w
 
@@ -1541,6 +1542,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.carve_taught, 2)                    # 다 아는 것은 다시 세지 않는다
         # 주인이 죽어도 바위는 남는다 (구조물은 사람과 따로 저장)
         self.assertIn(c.id, w.structs)
+
+    def test_salt_flats_are_far_salt_cures_meat_and_gift_is_counted(self):
+        w = fresh_world()
+        p = arrive(w)
+        flats = [r for r in w.res.values() if r.kind == "salt"]
+        self.assertTrue(flats)
+        for r in flats:
+            self.assertGreater(W.dist(r.x, r.y, *W.CAMP), 440)
+            self.assertGreater(W.dist(r.x, r.y, *W.DEN), 200)
+        p.inv.update({"생고기": 2, "소금": 2})
+        self.assertTrue(W.RECIPES["절인 고기"]["need"]["소금"] == 1)
+        # 절인 고기는 상하지 않는다 (생고기만 상한다)
+        w.season_override = "여름"
+        p.inv["절인 고기"] = 3
+        for _ in range(50):
+            w._step_spoil(60)
+        self.assertEqual(p.inv.get("절인 고기"), 3)
+        nb = spawn_bots(w)[0]
+        o = nb.p
+        o.waiting_train, o.alive, o.connected = False, True, True
+        o.x, o.y = p.x + 1, p.y
+        w.command(p, {"t": "give", "id": o.id, "item": "소금"})
+        self.assertEqual(p.salt_gifts, 1)
+        self.assertGreaterEqual(nb.helped.get(p.id, 0), 3)
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

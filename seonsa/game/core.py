@@ -15,8 +15,9 @@ HEMP_ID0 = 8_100_000     # 강가 삼 번호
 RICE_ID0 = 8_200_000     # 강 하류 습지의 들벼 번호
 HERB_ID0 = 8_300_000     # 숲 그늘의 약초 번호
 TIN_ID0 = 8_400_000      # 강 건너편의 주석돌 번호
+SALT_ID0 = 8_500_000     # 먼 소금밭 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
-                      CAMP, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
+                      CAMP, DEN, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
 
 class WorldCore:
@@ -54,6 +55,7 @@ class WorldCore:
         self._gen_rice()
         self._gen_herb()
         self._gen_tin()
+        self._gen_salt()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -241,6 +243,28 @@ class WorldCore:
                 x, y = (gx + rng.random() * 3) * CELL, (gy + rng.random() * 3) * CELL
                 if (x - river_x(y)) * side > river_w(y) / 2 + 5:
                     put(x, y)
+
+    def _gen_salt(self):
+        """소금밭: 도착 지점에서 멀리(B 없이 450~750m), 강의 이쪽 기슭 너른 땅에 하얗게 소금이 앉은 곳 몇 군데. 호랑이 굴 곁은 피한다."""
+        rng = random.Random(self.seed + 2626)
+        side = 1 if CAMP[0] > river_x(CAMP[1]) else -1
+        n, flats = 0, 0
+        for _try in range(4000):
+            if flats >= 3:
+                break
+            a, r = rng.random() * math.tau, 450 + rng.random() * 300
+            cx, cy = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
+            if not (20 < cx < W - 20 and 20 < cy < H - 20) or (cx - river_x(cy)) * side < river_w(cy) / 2 + 12:
+                continue
+            if self.cell(cx, cy) not in (MEADOW, GRAVEL) or dist(cx, cy, *DEN) < 220 or in_wreck(cx, cy):
+                continue
+            flats += 1
+            for k in range(5):   # 한 소금밭에 다섯 무더기
+                x, y = cx + rng.uniform(-6, 6), cy + rng.uniform(-6, 6)
+                if self.cell(x, y) in (WATER, CLIFF):
+                    continue
+                n += 1
+                self._add_res("salt", x, y, rid=SALT_ID0 + n)
 
     def _add_res(self, kind, x, y, rid=None):
         r = Res(rid if rid is not None else self.nid(), kind, x, y)

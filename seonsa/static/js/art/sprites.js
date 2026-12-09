@@ -197,6 +197,17 @@ function drawRes(r, x, y, sc, now) {
     });
     blit(s, x, y, empty ? 0.45 : 1);
     if (!empty && Math.sin(now / 420 + r.id) > 0.85) sparkle(g, u * 0.8, x / (u * 0.8) - 0.1, y / (u * 0.8) - 0.75);
+  } else if (r.kind === "salt") {   // 소금밭: 마른 땅에 하얗게 앉은 소금 꽃, 다 긁으면 거무스름한 흙만
+    const s = cachedSprite("salt" + (h * 3 | 0) + (empty ? "e" : ""), 2.2, 1.2, 1.1, 0.8, (c, uu) => {
+      const l = lineW(uu);
+      inked(c, empty ? "#a89478" : "#e9e4d6", l * 0.7, (p) => p.ellipse(0, -uu * 0.12, uu * 0.95, uu * 0.32, 0, 0, TAU));
+      if (empty) return;
+      c.fillStyle = "#fbfaf4";
+      for (const [fx, fy, rr] of [[-0.5, -0.18, 0.18], [0.1, -0.28, 0.22], [0.55, -0.1, 0.16], [-0.1, -0.02, 0.14]]) { c.beginPath(); c.ellipse(fx * uu, fy * uu, rr * uu, rr * 0.55 * uu, 0, 0, TAU); c.fill(); }
+      c.strokeStyle = "rgba(150,140,120,0.5)"; c.lineWidth = Math.max(1, uu * 0.03); c.beginPath(); c.moveTo(-uu * 0.7, -uu * 0.05); c.lineTo(-uu * 0.3, -uu * 0.2); c.moveTo(uu * 0.3, -uu * 0.3); c.lineTo(uu * 0.7, -uu * 0.15); c.stroke();
+    });
+    blit(s, x, y);
+    if (!empty && Math.sin(now / 500 + r.id * 2.3) > 0.9) sparkle(g, u * 0.7, x / (u * 0.7), y / (u * 0.7) - 0.5);
   } else if (r.kind === "tin") {   // 주석돌: 희끗한 은회색 덩이들, 하얀 결정이 반짝
     const s = cachedSprite("tin" + (h * 3 | 0), 1.8, 1.3, 0.9, 1.0, (c, uu) => {
       const l = lineW(uu);

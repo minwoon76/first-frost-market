@@ -116,6 +116,10 @@ class SocialSystem:
         self.jang_gift(p, o, item)
         if item == "떡":
             p.tteok_gifts = getattr(p, "tteok_gifts", 0) + 1
+        if item == "소금":   # 귀한 소금: 받은 이웃이 무척 고마워한다
+            p.salt_gifts = getattr(p, "salt_gifts", 0) + 1
+            if o.bot:
+                o.bot.helped[p.id] = o.bot.helped.get(p.id, 0) + 3
         if (ITEMS.get(item) or {}).get("food", {}).get("cure") and getattr(o, "ill", "") and o.bot:   # 아픈 이웃은 받은 약탕을 바로 마신다
             o.take(item)
             self.cure(o, by=p)

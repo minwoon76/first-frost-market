@@ -78,6 +78,13 @@
       "regrow": 900.0,
       "label": "주석돌"
     },
+    "salt": {
+      "item": "소금 흙",
+      "time": 1.6,
+      "max": 3,
+      "regrow": 1200.0,
+      "label": "소금밭"
+    },
     "shell": {
       "item": "조가비",
       "time": 0.8,

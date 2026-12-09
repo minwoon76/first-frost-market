@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mush", "name": "버섯", "items": [
+      {"key": "mush.rain", "label": "비 올 때 버섯이 다시 돋는 데 걸리는 배율", "unit": "배", "default": 0.25, "min": 0.01, "max": 10, "step": 0.05, "live": true, "desc": "작을수록 빨리 돋는다."},
+      {"key": "mush.winter", "label": "겨울에 버섯이 다시 돋는 데 걸리는 배율", "unit": "배", "default": 20.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mush.bot_chance", "label": "주민이 버섯을 따러 가는 빈도", "unit": "번/분", "default": 0.2, "min": 0, "max": 10, "step": 0.05, "live": true, "desc": "낮에만. 버섯과 독버섯을 가리지 못한다."},
+      {"key": "mush.bot_eat_after", "label": "주민이 따 온 독버섯을 먹기까지", "unit": "초", "default": 240.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": "그 전에 알려 주면 버린다."},
+      {"key": "mush.bot_damage", "label": "주민이 독버섯을 먹고 잃는 체력", "unit": "", "default": 20.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": "체력 10 아래로는 안 빠진다."}
+    ]},
     {"id": "boar", "name": "멧돼지", "items": [
       {"key": "boar.charge_range", "label": "멧돼지가 사람을 보고 들이받으러 오는 거리", "unit": "m", "default": 3.0, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": "다치게 하면 거리와 상관없이 성이 난다."},
       {"key": "boar.hit", "label": "멧돼지에게 받히면 잃는 체력", "unit": "", "default": 14.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

@@ -550,7 +550,7 @@ function nearbyRes(r) {
   }
   return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }
-const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], salt: ["소금밭", "소금 흙 긁기"], hive: ["벌집", "벌집에서 꿀 따기"], acorn: ["도토리", "도토리 줍기"], shell: ["조개껍데기", "조가비 줍기"] };
+const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], salt: ["소금밭", "소금 흙 긁기"], hive: ["벌집", "벌집에서 꿀 따기"], acorn: ["도토리", "도토리 줍기"], mushroom: ["버섯", "버섯 따기"], toadstool: ["독버섯", "빨간 버섯 따기"], shell: ["조개껍데기", "조가비 줍기"] };
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
@@ -594,6 +594,7 @@ function contextActions() {
       if (inv["소금"] && GUIDE.cur === "saltshare") A(`${nm}에게 소금 나눠 주기`, () => send({ t: "give", id: pp[0], item: "소금" }), null, at, "join");
       if (inv["된장"] && GUIDE.cur === "jangshare") A(`${nm}에게 된장 나눠 주기`, () => send({ t: "give", id: pp[0], item: "된장" }), null, at, "join");
       if (inv["떡"] && GUIDE.cur === "tteokshare") A(`${nm}에게 떡 나눠 주기`, () => send({ t: "give", id: pp[0], item: "떡" }), null, at, "join");
+      if (pp[4] & 256) A(`${nm}에게 독버섯이라고 알려 주기 · 빨간 버섯을 들었다`, () => send({ t: "mush_warn", id: pp[0] }), null, at, "revive");
       if ((pp[4] & 128) && inv["약탕"]) A(`${nm}에게 약탕 건네기 · 아파 보인다`, () => send({ t: "give", id: pp[0], item: "약탕" }), null, at, "revive");
       if (inv["삼베옷"] && (GUIDE.cur === "clothgift" || inv["삼베옷"] >= 2)) A(`${nm}에게 삼베옷 지어 주기`, () => send({ t: "give", id: pp[0], item: "삼베옷" }), null, at, "join");
       const gift = S.askHelp === pp[0] && GIFTS.find((it) => inv[it]);

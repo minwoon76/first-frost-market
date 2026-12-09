@@ -18,6 +18,7 @@ TIN_ID0 = 8_400_000      # 강 건너편의 주석돌 번호
 SALT_ID0 = 8_500_000     # 먼 소금밭 번호
 HIVE_ID0 = 8_600_000     # 숲 나무의 벌집 번호
 ACORN_ID0 = 8_700_000    # 참나무 밑 도토리 번호
+MUSH_ID0 = 8_800_000     # 숲 버섯·독버섯 번호
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, DEN, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -60,6 +61,7 @@ class WorldCore:
         self._gen_salt()
         self._gen_hive()
         self._gen_acorn()
+        self._gen_mushroom()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -283,6 +285,21 @@ class WorldCore:
                 continue
             n += 1
             self._add_res("acorn", x, y, rid=ACORN_ID0 + n)
+
+    def _gen_mushroom(self):
+        """버섯과 독버섯: 숲 나무 밑 그늘에 섞여 난다. 도착 지점 30~110m 나무 여섯 그루엔 꼭 (버섯·독버섯 번갈아)."""
+        rng = random.Random(self.seed + 5151)
+        trees = sorted((r for r in self.res.values() if r.kind == "tree"), key=lambda r: r.id)
+        near = sorted(trees, key=lambda r: dist(r.x, r.y, *CAMP))
+        pick = [t for t in near if 30 < dist(t.x, t.y, *CAMP) < 110][:6] + [t for t in trees if rng.random() < 0.03]
+        n = 0
+        for i, t in enumerate(pick):
+            kind = "mushroom" if i % 2 == 0 else "toadstool"
+            x, y = t.x + 0.9, t.y + 1.3
+            if self.cell(x, y) in (WATER, CLIFF) or in_wreck(x, y):
+                continue
+            n += 1
+            self._add_res(kind, x, y, rid=MUSH_ID0 + n)
 
     def _gen_hive(self):
         """벌집: 숲 큰 나무에 드문드문 (도착 지점에서 60~160m 나무 몇 그루엔 꼭, 호랑이 굴 곁은 빼고)."""

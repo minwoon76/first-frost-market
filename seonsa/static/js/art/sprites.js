@@ -196,6 +196,22 @@ function drawRes(r, x, y, sc, now) {
       }
     });
     blit(s, x, y);
+  } else if (r.kind === "mushroom" || r.kind === "toadstool") {   // 버섯: 갈색 갓 셋 (나무 그늘 이끼 위) / 독버섯: 빨간 갓에 흰 점, 더 곱다
+    const toad = r.kind === "toadstool";
+    const s = cachedSprite(r.kind + (empty ? "e" : ""), 1.4, 1.2, 0.7, 1.0, (c, uu) => {
+      const l = lineW(uu);
+      inked(c, "#5d7f45", l * 0.4, (p) => p.ellipse(0, -0.05 * uu, uu * 0.5, uu * 0.14, 0, 0, TAU));   // 이끼
+      if (empty) return;
+      const caps = toad ? [[-0.12, -0.05, 0.22], [0.22, -0.02, 0.15]] : [[-0.22, -0.02, 0.16], [0.05, -0.08, 0.2], [0.28, 0.0, 0.12]];
+      for (const [mx, my, rr] of caps) {
+        const h = rr * 1.5;
+        inked(c, "#f1e7cf", l * 0.6, (p) => rrect(p, (mx - rr * 0.3) * uu, (my - h) * uu, rr * 0.6 * uu, h * uu, rr * 0.2 * uu));   // 대
+        inked(c, toad ? "#d4372a" : "#9a6a3e", l * 0.7, (p) => { p.moveTo((mx - rr) * uu, (my - h) * uu); p.quadraticCurveTo(mx * uu, (my - h - rr * 1.5) * uu, (mx + rr) * uu, (my - h) * uu); p.closePath(); });   // 갓
+        if (toad) { c.fillStyle = "#fbf6ea"; for (const [dx, dy] of [[-0.45, -0.2], [0.1, -0.55], [0.5, -0.25]]) { c.beginPath(); c.arc((mx + dx * rr) * uu, (my - h + dy * rr) * uu, rr * 0.15 * uu, 0, TAU); c.fill(); } }
+        else { c.fillStyle = "rgba(255,235,200,0.35)"; c.beginPath(); c.ellipse((mx - rr * 0.35) * uu, (my - h - rr * 0.4) * uu, rr * 0.25 * uu, rr * 0.12 * uu, -0.4, 0, TAU); c.fill(); }
+      }
+    });
+    blit(s, x, y);
   } else if (r.kind === "hive") {   // 벌집: 나뭇가지에 매달린 갈색 물방울꼴 벌집, 겹겹 띠. 꿀이 남았으면 벌이 붕붕 난다
     const s = cachedSprite("hive" + (empty ? "e" : ""), 1.6, 3.0, 0.8, 2.9, (c, uu) => {
       const l = lineW(uu);

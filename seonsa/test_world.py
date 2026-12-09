@@ -45,6 +45,7 @@ def fresh_world():
     w._gen_salt()
     w._gen_hive()
     w._gen_acorn()
+    w._gen_mushroom()
     w._init_systems()
     return w
 
@@ -1807,6 +1808,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("도토리묵"), 2)
         self.assertEqual(p.inv.get("토기"), 1)                  # 그릇은 돌려받는다
         self.assertNotIn("물 토기", p.inv)
+
+    def test_mushrooms_soup_and_warning_neighbor_of_toadstool(self):
+        w = fresh_world()
+        p = arrive(w)
+        ms = [r for r in w.res.values() if r.kind == "mushroom"]
+        ts = [r for r in w.res.values() if r.kind == "toadstool"]
+        self.assertTrue(ms and ts)
+        w.weather = "rain"
+        self.assertLess(w.regrow_secs("mushroom"), W.RESOURCES["mushroom"]["regrow"])   # 비 오면 금세
+        p.inv.update({"버섯": 3, "물 토기": 1})
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 300
+        w.fires[f.id] = f
+        w._finish_craft(p, {"r": "버섯국"})
+        self.assertEqual(p.inv.get("버섯국"), 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        bots = spawn_bots(w)
+        b = bots[0].p
+        b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+        self.assertTrue(w.mush_bot_pick(b, ts[0]))
+        self.assertEqual(b.inv.get("독버섯"), 1)
+        w.command(p, {"t": "mush_warn", "id": b.id})
+        self.assertFalse(b.inv.get("독버섯"))
+        self.assertEqual(p.mush_warns, 1)
+        b2 = bots[2].p
+        ts[0].amt = 2
+        w.mush_bot_pick(b2, ts[0])
+        b2.toad_eat_at = w.t - 1
+        hp = b2.hp
+        w._step_mushroom(3.0)
+        self.assertEqual(b2.ill, "배탈")
+        self.assertLess(b2.hp, hp)
 
     def test_hemp_spins_into_thread_and_net_catches_fish(self):
         w = fresh_world()

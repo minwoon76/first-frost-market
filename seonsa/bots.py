@@ -108,6 +108,9 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("music", ["가락이 참 곱네요. 어릴 적 리코더 생각이 나요.", "한 곡 더 불어 주세요!", "이런 데서 음악을 듣다니... 눈물이 나네요.", "흥이 나네요. 어깨가 절로 들썩여요."])
     _r.setdefault("well", ["아, 시원하다! 강까지 안 가도 되네요.", "우물물 맛이 정수기보다 낫네요.", "물 길으러 멀리 안 가도 되니 살 것 같아요.", "두레박 소리가 듣기 좋네요."])
     _r.setdefault("carve", ["바위에 그림이 있네요. 이게... 토기 굽는 법인가?", "누가 새겨 놨을까요? 덕분에 하나 배웠어요.", "옛날 사람들도 이렇게 남겼겠죠. 사내 위키처럼요.", "그림이 꽤 잘 그려졌네요. 따라 해 봐야지."])
+    _r.setdefault("mush", ["버섯 땄어요! 마트 표고보다 실하네요.", "비 온 뒤라 버섯이 쑥쑥 올라왔어요.", "이 빨간 건 예쁘기도 하네요. 이따 구워 먹어야지."])
+    _r.setdefault("mush_thanks", ["헉, 이게 독버섯이에요? 하마터면 큰일 날 뻔했네요. 고마워요!", "예쁘다고 다 먹는 게 아니군요... 버릴게요.", "알려 줘서 정말 고마워요. 생명의 은인이에요!"])
+    _r.setdefault("mush_sick", ["으윽... 배가... 아까 그 버섯이...", "속이 뒤집혀요... 버섯 잘못 먹었나 봐요.", "어지러워요... 빨간 버섯은 먹는 게 아니었어..."])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
 class Bot:
@@ -570,6 +573,8 @@ class Bot:
             return
         if self.well_maybe():
             return
+        if self.mush_maybe():
+            return
         if self.home_site_maybe():
             return
         if self.farm_maybe():
@@ -738,6 +743,31 @@ class Bot:
             return False
         if self.go(o.x, o.y, near=B["flute.listen"] - 1.5):
             self.chat_maybe("music", 60)
+        return True
+
+    def mush_maybe(self):
+        """낮에 가끔 숲 그늘의 버섯을 따러 간다. 버섯과 독버섯을 가리지 못한다 (mushroom.py)."""
+        w, p = self.w, self.p
+        if w.dark > 0.4 or self.role == "thief" or w.season == "겨울":
+            self.mushing = None
+            return False
+        rid = getattr(self, "mushing", None)
+        r = w.res.get(rid) if rid is not None else None
+        if r is None or r.amt < 1:
+            self.mushing = None
+            if w.t < getattr(self, "mush_next", 0) or B["mush.bot_chance"] <= 0:
+                return False
+            self.mush_next = w.t + self.rng.expovariate(B["mush.bot_chance"]) * 60.0
+            near = w.mush_near(p.x, p.y, 90)
+            if near and not p.inv.get("독버섯"):
+                self.mushing = self.rng.choice(near).id
+                return True
+            return False
+        if not self.go(r.x, r.y, near=1.5):
+            return True
+        self.mushing = None
+        if w.mush_bot_pick(p, r):
+            self.chat_maybe("mush", 30)
         return True
 
     def well_maybe(self):

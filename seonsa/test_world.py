@@ -2098,6 +2098,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv["화살"], n - 1)
         self.assertEqual(p.gak_hits, 1)
 
+    def test_wild_horse_tamed_with_beans_and_ridden(self):
+        w = fresh_world()
+        self.assertTrue(any(a.kind == "horse" for a in w.animals.values()))
+        p = arrive(w)
+        a = W.Animal(w.nid(), "horse", p.x + 2, p.y)
+        w.animals[a.id] = a
+        w.command(p, {"t": "horse_feed", "id": a.id})
+        self.assertNotIn("말", p.inv)   # 콩이 없다
+        p.inv["콩"] = 3
+        cap0 = p.inv_cap()
+        for _ in range(3):
+            w.command(p, {"t": "horse_feed", "id": a.id})
+        self.assertEqual(p.inv.get("말"), 1)
+        self.assertNotIn(a.id, w.animals)
+        self.assertEqual(p.horses_tamed, 1)
+        self.assertEqual(p.inv_cap(), cap0 + W.B["horse.cap"])
+        from game.terrain import WATER
+        if w.cell(p.x, p.y) != WATER:
+            self.assertTrue(w.riding(p))
+            self.assertIn("horse", w.gear_of(p))
+            self.assertGreater(w.horse_speed(p), 1.0)
+        w.command(p, {"t": "drop", "item": "말"})
+        self.assertEqual(p.inv.get("말"), 1)   # 버릴 수 없다
+
     def test_wheel_makes_pots_faster_and_two_at_once(self):
         w = fresh_world()
         p = arrive(w)

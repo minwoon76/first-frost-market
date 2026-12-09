@@ -205,7 +205,7 @@ class VillageSystem:
 
     def _store_put(self, p, sid, item, n):
         s = self._struct_near(p, sid)
-        if not s or struct_role(s.kind) != "store" or not p.has(item):
+        if not s or struct_role(s.kind) != "store" or not p.has(item) or item == "말":
             return
         if not self.may_use(p, s):
             return p.say("잠겨 있다. 이 마을 사람만 열 수 있다.", "warn")

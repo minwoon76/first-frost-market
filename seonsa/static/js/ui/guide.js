@@ -186,6 +186,9 @@ const GUIDE_STEPS = [
   { ch: 33, id: "boarhunt", icon: "생고기", text: "숲에서 멧돼지 잡기", how: "숲 속 멧돼지. 다치게 하면 성나서 들이받는다. 체력이 떨어지면 불가로 물러서자 (불빛 안엔 오지 않는다)", done: (me) => (me.boarKills || 0) > 0 },
   { ch: 33, id: "tusk", icon: "엄니 목걸이", text: "엄니 목걸이 꿰기", craft: "엄니 목걸이", item: "엄니 목걸이", n: 1, how: "잡은 멧돼지의 엄니를 챙겨 끈에 꿰자", done: (me) => !!me.inv["엄니 목걸이"] },
   { ch: 33, id: "boarshare", icon: "생고기", text: "멧돼지 고기를 이웃과 나누기", how: "큰 짐승을 잡으면 혼자 다 못 먹는다. 이웃에게 고기를 나누자", done: (me) => (me.boarShares || 0) > 0 },
+  { ch: 60, id: "horsebean", icon: "콩", text: "들말에게 줄 콩 세 알 챙기기", item: "콩", n: 3, how: "덤불 열매를 따면 콩이 섞여 나온다. 창고에 있으면 꺼내자", done: (me) => (me.inv["콩"] || 0) >= 3 || !!me.inv["말"] },
+  { ch: 60, id: "horsetame", icon: "말", text: "풀밭의 들말 길들이기", how: "콩을 쥐면 들말이 덜 놀란다. 살금살금 다가가 콩을 세 번 건네자", done: (me) => !!me.inv["말"] || (me.horsesTamed || 0) > 0 },
+  { ch: 60, id: "horseride", icon: "말", text: "말 타고 300m 달리기", how: "뭍에선 말을 타고 다닌다. 풀밭에선 두 배 가까이 빠르고 짐도 더 싣는다", done: (me) => (me.horseWalk || 0) >= 300 },
   { ch: 59, id: "wheelbuild", icon: "돌림판", text: "불 곁에 돌림판 놓기", craft: "돌림판", how: "돌 3, 나뭇가지 2, 진흙 2. 토기는 불 곁에서 빚으니 돌림판도 불 곁에", done: () => myStructs().some((st) => st[1] === "돌림판") },
   { ch: 59, id: "wheelpot", icon: "토기", text: "돌림판으로 토기 네 개 빚기", how: "돌림판과 불 사이에 서서 토기를 빚으면 빠르고, 한 번에 둘씩 나온다", done: (me) => (me.wheelPots || 0) >= 4 },
   { ch: 59, id: "potgift", icon: "토기", text: "이웃에게 토기 나눠 주기", how: "그릇이 없는 이웃이 많다. 하나 건네자", done: (me) => (me.potGifts || 0) > 0 },
@@ -466,7 +469,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -629,6 +632,7 @@ function animalTarget(kinds) {
   for (const a of S.animals) { if (!kinds.includes(a[1]) || (S.wary && S.wary[a[0]] > now)) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) * (a[1] === "rabbit" ? 0.7 : 1); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 토끼가 잡기 쉽다
   if (!t) for (const a of S.animals) { if (!kinds.includes(a[1])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd + 300) { bd = d - 300; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 가까이 없으면 놀란 짐승이라도, 더 멀리라도 찾아간다
   if (!t && kinds.includes("pheasant") && S.trailP) return { x: S.trailP[0], y: S.trailP[1], kind: "animal" };   // 꿩 우는 쪽으로
+  if (!t && kinds.includes("horse")) return S.trailH ? { x: S.trailH[0], y: S.trailH[1], kind: "animal" } : null;   // 말발굽 자국을 따라
   if (!t && kinds.includes("bear")) return S.trailB ? { x: S.trailB[0], y: S.trailB[1], kind: "animal" } : null;   // 곰 발자국을 따라
   return t || (S.trail ? { x: S.trail[0], y: S.trail[1], kind: "animal" } : null);
 }
@@ -929,6 +933,17 @@ function guideUpdate(m) {
       if (!dm) { GUIDE.done.delete("raise"); guideSave(); }
       else if (!food) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = "고인돌 앞에 올릴 음식을 구하자 (열매라도)"; }
       else { GUIDE.target = { x: dm[2], y: dm[3], kind: "struct", want: "제사", strict: true }; farmHow = josa(`고인돌 앞에 ${food}을(를) 올리자`); }
+    }
+  }
+  if (S.pos && (cur.ch || 1) === 60) {   // 들말 길들이기
+    const store = myStructs().find((st) => st[1] === "창고");
+    if (cur.id === "horsebean") { if (store && (store[5] || {})["콩"] && !bagFull(me)) { GUIDE.fetch = ["콩", Math.min(store[5]["콩"], 3 - (me.inv["콩"] || 0))]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = "창고의 콩을 꺼내자"; } else { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `덤불 열매를 따면 콩이 섞여 나온다 (콩 ${me.inv["콩"] || 0}/3)`; } }
+    else if (cur.id === "horsetame") {
+      if (!me.inv["콩"]) { GUIDE.done.delete("horsebean"); guideSave(); }
+      else { const t = animalTarget(["horse"]); GUIDE.target = t && t.aid != null ? Object.assign(t, { want: "콩 건네기" }) : t; farmHow = t && t.aid != null ? "콩을 쥐고 살금살금 다가가자 (Ctrl·조이스틱 살짝)" : "말발굽 자국을 따라 너른 풀밭으로"; }
+    } else if (cur.id === "horseride") {
+      if (!me.inv["말"]) { GUIDE.done.delete("horsetame"); guideSave(); }
+      else { const h = homeStruct(); const away = h && dist(h[2], h[3], S.pos.x, S.pos.y) < 120; GUIDE.target = h ? (away ? { x: h[2] + 160, y: h[3] - 40, kind: "spot", strict: true } : { x: h[2], y: h[3], kind: "spot", strict: true }) : null; farmHow = `말을 타고 들판을 달려 보자 (${me.horseWalk || 0}/300m)`; }
     }
   }
   if (S.pos && (cur.ch || 1) === 59) {   // 돌림판
@@ -1877,7 +1892,7 @@ function guideUpdate(m) {
   const farFromTrap = craftName === "함정" && (() => { const sp = trapSpot(); return sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5; })();   // 함정은 굴 쪽 길목에서 판다
   const farFromBellFire = craftName === "모닥불 자리" && cur.id === "ring" && (() => { const b = S.structs.find((st) => st[1] === "마을 종" && st[4] === me.id), sp = b && bellFireSpot(b); return sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5; })();   // 종 곁 불은 종 곁에서 피운다
   const farFromBell = craftName === "마을 종" && (() => { const sp = bellSpot(); return sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5; })();   // 종은 불가 곁에 (밤에 불빛 안에서 치게)
-  if (GUIDE.target && GUIDE.target.kind !== "spot" && floodedAt(GUIDE.target.x, GUIDE.target.y, 3)) { GUIDE.target = null; farmHow = "강물이 불었다. 물이 빠질 때까지 강가에 가지 말자"; }   // 큰물 때 강가 일은 미룬다
+  if (GUIDE.target && GUIDE.target.kind !== "spot" && floodedAt(GUIDE.target.x, GUIDE.target.y, 3)) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; craftName = null; farmHow = "강물이 불었다. 물이 빠질 때까지 강가에 가지 말자"; }   // 큰물 때 강가 일은 미룬다
   const farFromRiverSpot = (craftName === "논" || craftName === "그물" || craftName === "물레방아" || craftName === "다리") && (() => { const sp = craftName === "논" ? paddySpot() : craftName === "물레방아" ? millSpot() : craftName === "다리" ? bridgeSpot() : netSpot(); return sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5; })();   // 논·그물은 집 가까운 강가에 (먼 곳에서 바로 짓지 않게)
   const ready = !blockedHere && !farFromField && !farFromTrap && !farFromBell && !farFromBellFire && !farFromRiverSpot && craftName && canCraft(craftName) && !(upHome && dist(upHome[2], upHome[3], S.pos.x, S.pos.y) > 3.5) && !(craftName === "창고" && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > 9) && !((craftName === "장독" || craftName === "가마") && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > 12);   // 장독·가마는 집 곁에   // 고쳐 짓기는 집에 가서
   let nightWait = false;

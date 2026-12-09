@@ -8,6 +8,25 @@ function legsSide(g, u, xs, top, len, ph, col, lw, amp) {
   });
 }
 
+// 말: 밤색 몸, 검은 갈기·꼬리, 긴 다리. 오른쪽을 본다 (부르는 쪽에서 뒤집는다). saddle 이면 등에 담요
+function drawHorseShape(g, u, lw, ph, moving, saddle) {
+  const run = moving ? 1 : 0, bob = run ? Math.abs(Math.sin(ph * 1.4)) * u * 0.08 : 0, C = "#8a5a32", D = "#2a1d14";
+  groundShadow(g, 0, 0, u * 1.0, u * 0.22);
+  legsSide(g, u, [-u * 0.6, u * 0.5], -u * 0.95 + bob, u * 0.95, ph * 1.4, "#6e4626", lw, run ? 0.5 : 0.05);
+  inked(g, D, lw * 0.8, (c) => { c.moveTo(-u * 0.85, -u * 1.35 + bob); c.quadraticCurveTo(-u * 1.3, -u * 1.0 + bob + Math.sin(ph) * u * 0.08, -u * 1.15, -u * 0.55 + bob); c.quadraticCurveTo(-u * 1.05, -u * 1.0 + bob, -u * 0.8, -u * 1.2 + bob); c.closePath(); });   // 꼬리
+  blob(g, -u * 0.05, -u * 1.25 + bob, u * 0.9, u * 0.38, C, lw);
+  if (saddle) { inked(g, "#c2566b", lw * 0.6, (c) => rrect(c, -u * 0.45, -u * 1.62 + bob, u * 0.7, u * 0.3, u * 0.08)); g.strokeStyle = "#f3ead8"; g.lineWidth = u * 0.03; g.beginPath(); g.moveTo(-u * 0.4, -u * 1.38 + bob); g.lineTo(u * 0.2, -u * 1.38 + bob); g.stroke(); }
+  legsSide(g, u, [-u * 0.4, u * 0.7], -u * 0.95 + bob, u * 0.95, ph * 1.4 + 1.6, C, lw, run ? 0.5 : 0.05);
+  inked(g, C, lw, (c) => { c.moveTo(u * 0.55, -u * 1.45 + bob); c.lineTo(u * 0.95, -u * 2.1 + bob); c.quadraticCurveTo(u * 1.15, -u * 2.25 + bob, u * 1.45, -u * 1.85 + bob); c.quadraticCurveTo(u * 1.5, -u * 1.7 + bob, u * 1.35, -u * 1.65 + bob); c.lineTo(u * 1.0, -u * 1.75 + bob); c.lineTo(u * 0.8, -u * 1.15 + bob); c.closePath(); });   // 목과 머리
+  inked(g, D, lw * 0.7, (c) => { c.moveTo(u * 0.55, -u * 1.5 + bob); c.quadraticCurveTo(u * 0.65, -u * 2.0 + bob, u * 0.95, -u * 2.2 + bob); c.lineTo(u * 0.9, -u * 1.95 + bob); c.quadraticCurveTo(u * 0.75, -u * 1.75 + bob, u * 0.7, -u * 1.45 + bob); c.closePath(); });   // 갈기
+  g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 1.12, -u * 2.0 + bob, u * 0.04, 0, TAU); g.fill();
+  inked(g, C, lw * 0.6, (c) => { c.moveTo(u * 0.98, -u * 2.18 + bob); c.lineTo(u * 1.02, -u * 2.38 + bob); c.lineTo(u * 1.1, -u * 2.2 + bob); c.closePath(); });   // 귀
+}
+function drawRiddenHorse(x, y, sc, now, moving, face) {
+  const g = artCtx || ctx; g.save(); g.translate(x, y); g.scale(THEME.personScale || 1, THEME.personScale || 1); if (Math.cos(face) < 0) g.scale(-1, 1);
+  drawHorseShape(g, sc, lineW(sc), now / 90, moving, true); g.restore();
+}
+
 // 호랑이: t = [id, x, y, 각도, 상태]
 function drawTiger(t, x, y, sc, now, moving) {
   const [id, , , face, state] = t;
@@ -119,6 +138,7 @@ function drawAnimal(a, x, y, sc, now, moving) {
   const ph = moving ? now / 90 + id : 0;
   g.save(); g.translate(x, y);
   if (Math.cos(face) < 0) g.scale(-1, 1);
+  if (kind === "horse") { drawHorseShape(g, u, lw, ph, moving, false); g.restore(); return; }
   if (kind === "bear") {   // 반달곰: 크고 둥근 검은 몸, 가슴에 흰 반달, 둥근 귀. 겨울잠이면 웅크리고 Zz
     const asleep = !!a[5], bob = moving ? Math.abs(Math.sin(ph * 1.2)) * u * 0.06 : 0, B2 = "#2a2420", B3 = "#3a322c";
     groundShadow(g, 0, 0, u * 1.1, u * 0.28);

@@ -56,6 +56,18 @@
       "bone": 3,
       "pop": 4,
       "name": "반달곰"
+    },
+    "horse": {
+      "hp": 8,
+      "speed": 10,
+      "notice_walk": 9,
+      "notice_run": 24,
+      "meat": 5,
+      "hide": 2,
+      "bone": 2,
+      "pop": 8,
+      "calm": "콩",
+      "name": "들말"
     }
   }
 }

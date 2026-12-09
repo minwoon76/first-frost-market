@@ -99,6 +99,11 @@ function autoSteer() {
     const an = a.aid != null ? S.animals.find((x) => x[0] === a.aid) : null;
     if (an) { a.x = an[2]; a.y = an[3]; }
     const da = dist(a.x, a.y, S.pos.x, S.pos.y);
+    if (an && an[1] === "horse" && S.me.inv["콩"] && !S.me.inv["말"]) {   // 들말: 콩을 쥐고 살금살금 다가가 건넨다 (찌르거나 쏘지 않는다)
+      a.sneak = da < 14;
+      if (da <= ((S.balance || {})["horse.reach"] ?? 3) - 0.4) { send({ t: "horse_feed", id: an[0] }); S.auto = null; return null; }
+      return { x: (a.x - S.pos.x) / da, y: (a.y - S.pos.y) / da };
+    }
     const bow = S.me.inv["활"] && (S.me.inv["화살"] || S.me.inv["깃 화살"]);
     a.sneak = da < (bow ? 16 : 10);   // 사슴은 걸어서 6m, 토끼는 3.5m 에서 알아챈다 (겨울엔 더 멀리서. 지연을 생각해 넉넉히)
     if (da <= (S.me.inv["돌창"] || S.me.inv["청동 검"] ? 2.8 : 2.0) && (S.me.inv["돌창"] || S.me.inv["돌도끼"] || S.me.inv["청동 검"])) { send({ t: "attack" }); S.auto = null; return null; }

@@ -15,6 +15,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const mood = mood0 || (flags & 64 ? "hurt" : flags & 32 ? "cold" : "calm");
   if (!artCtx && !onScreen(x, y)) return;
   if (has("tower")) y -= sc * 2.75;   // 망루 발판 위에 서 있다
+  if (has("horse") && !(flags & 2) && act !== "sleep") { drawRiddenHorse(x, y, sc, now, moving, face); y -= sc * 1.15 * (THEME.personScale || 1); }   // 말 등에 올라탔다
   let look = lookFor(color);
   const dyed = gear.find((it) => typeof it === "string" && it.startsWith("dye:"));   // 물들인 윗옷 (직업 겉모습은 그대로)
   if (dyed) look = Object.assign({}, look, { shirt: dyed.slice(4) });

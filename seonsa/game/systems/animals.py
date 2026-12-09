@@ -38,7 +38,7 @@ class AnimalSystem:
         for _ in range(60):
             x, y = rng.uniform(60, W - 60), rng.uniform(60, H - 60)
             c = self.cell(x, y)
-            if kind in ("rabbit", "pheasant") and c != MEADOW:
+            if kind in ("rabbit", "pheasant", "horse") and c != MEADOW:
                 continue
             if kind == "deer" and c not in (MEADOW, FOREST):
                 continue
@@ -73,7 +73,9 @@ class AnimalSystem:
                 if self.season == "겨울":
                     r *= B["season.winter_animal_notice"]   # 겨울 짐승은 겁이 많다: 창보다 활이 낫다
                 if not running and math.hypot(p.mx, p.my) <= B["hunt.sneak_input"]:
-                    r *= B["hunt.sneak_mul"]   # 살금살금(조이스틱 살짝·C 키)이나 가만히 있으면 잘 못 알아챈다
+                    r *= B["hunt.sneak_mul"]
+                if spec.get("calm") and p.has(spec["calm"]):
+                    r *= B["horse.calm"]   # 들말은 콩을 쥔 사람을 덜 무서워한다 (horse.py)   # 살금살금(조이스틱 살짝·C 키)이나 가만히 있으면 잘 못 알아챈다
                 if d < r:
                     threat = p
                     break

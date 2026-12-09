@@ -152,7 +152,8 @@ const GUIDE_STEPS = [
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
 function fishSpot(me) {
   if (!S.pos) return null;
-  const y = S.pos.y + (GUIDE.fishShift || 0);
+  const h = homeStruct(), OFF = [0, 30, -30, 60, -60, 90, -90];   // 물고기가 바닥나면 집 앞 강에서 위아래로 번갈아 옮긴다 (내 자리 기준이면 걸을수록 끝없이 멀어진다)
+  const y = (h ? h[3] : S.pos.y) + OFF[Math.round((GUIDE.fishShift || 0) / 30) % OFF.length];
   if (S.wx && S.wx.season === "겨울") {
     let hole = null, bd = 60; for (const st of S.structs) { if (st[1] !== "얼음 구멍" || Math.abs(st[3] - y) > 20) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; hole = st; } }
     if (hole) return { x: hole[2], y: hole[3], kind: "struct", want: "낚싯줄" };

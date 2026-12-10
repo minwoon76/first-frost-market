@@ -4617,6 +4617,32 @@ class FirstVillage(unittest.TestCase):
         w.t += W.B["chik.secs"] + 1
         self.assertEqual(w.chik_hunger(p), 1.0)
 
+    def test_bureom_on_spring_full_moon_wards_illness(self):
+        w = fresh_world()
+        p = arrive(w)
+        n = int(W.B["moon.cycle"])
+        day = next(d for d in range(1, 200) if d % n == n // 2 and w._season_of(d) == "봄")
+        w.t = W.CYCLE * (day - 1) + W.CYCLE * 0.3
+        self.assertTrue(w.bureom_day())
+        p.inv.update({"밤": 1, "도토리": 1})
+        w.command(p, {"t": "bureom"})
+        self.assertEqual(p.action["kind"], "bureom")
+        w._finish_bureom(p, {})
+        self.assertNotIn("밤", p.inv)
+        self.assertNotIn("도토리", p.inv)
+        self.assertEqual(p.bureom_count, 1)
+        p.inv["밤"] = 2
+        p.action = None
+        w.command(p, {"t": "bureom"})
+        self.assertIsNone(p.action)   # 해마다 한 번
+        W.B["bureom.ward"], old = 1.0, W.B["bureom.ward"]
+        try:
+            self.assertFalse(w.fall_ill(p, "배탈"))
+        finally:
+            W.B["bureom.ward"] = old
+        self.assertEqual(p.bureom_wards, 1)
+        self.assertFalse(getattr(p, "ill", ""))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

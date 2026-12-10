@@ -223,6 +223,13 @@ function draw(now, dt) {
       ctx.fillText(Math.floor(ph) % 2 ? "덕!" : "쿵!", X, Y - sc * (2.2 + fx.h * 0.4));
       continue;
     }
+    if (fx.kind === "bureom") {   // 부럼 깨기 (168장): 입가에서 "딱!" 글씨가 튀고 껍데기 조각이 사방으로 흩어진다
+      if (age > 1.8) continue; const X = toX(fx.x), Y = toY(fx.y) - sc * 1.9, k = age / 1.8;
+      for (let i = 0; i < 8; i++) { const a = i * 0.785 + fx.t % 3, r = sc * (0.3 + k * 1.1), px = X + Math.cos(a) * r, py = Y + Math.sin(a) * r * 0.7 + k * k * sc * 1.2; ctx.globalAlpha = 1 - k; ctx.fillStyle = i % 2 ? "#7a3e1c" : "#c8a060"; ctx.beginPath(); ctx.moveTo(px, py - sc * 0.08); ctx.lineTo(px + sc * 0.08, py + sc * 0.06); ctx.lineTo(px - sc * 0.07, py + sc * 0.05); ctx.closePath(); ctx.fill(); }
+      ctx.globalAlpha = 1; const s = 1 + Math.max(0, 0.4 - age) * 1.5; ctx.font = `bold ${Math.round(sc * 0.6 * s)}px sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,250,235,${1 - k})`; ctx.fillStyle = `rgba(120,60,20,${1 - k})`;
+      ctx.strokeText("딱!", X + sc * 0.6, Y - sc * (0.4 + k * 0.6)); ctx.fillText("딱!", X + sc * 0.6, Y - sc * (0.4 + k * 0.6));
+      continue;
+    }
     if (fx.kind === "sebae") {   // 설날 세배: 절하는 쪽에서 "새해 복 많이 받으세요!" 글씨가 오르고 색동 꽃잎이 흩날린다
       if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y), k = age / 2.8, cols = ["#d8463a", "#f2c84b", "#3f7fc9", "#4ea25a", "#c560a8"];
       for (let i = 0; i < 12; i++) { const a = i * 0.52 + fx.t % 7, r = sc * (0.6 + k * 2.2), px = X + Math.cos(a) * r, py = Y - sc * 1.6 - Math.sin(a) * r * 0.6 + k * sc * 1.2; ctx.fillStyle = cols[i % 5]; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.ellipse(px, py, sc * 0.09, sc * 0.05, a + age * 4, 0, TAU); ctx.fill(); }

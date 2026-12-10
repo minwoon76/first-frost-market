@@ -1089,6 +1089,7 @@ function contextActions() {
   } }
   // 멱감기 (160장): 강물 곁, 해 있을 때 (겨울 빼고)
   if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5)) { const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6; if (!dk || me.torch > 0) A(dk ? "횃불 비춰 밤 다슬기 줍기 (많다)" : "돌 밑 다슬기 줍기", () => send({ t: "daseul_pick" }), GUIDE.cur === "daseulpick" ? "E" : null, null, "gather"); }   // 166장
+  if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["다슬기국"] && (GUIDE.cur === "daseulsoup" || (me.stamina ?? 100) < 30)) A("다슬기국 먹기 (기운이 돈다)", () => send({ t: "use", item: "다슬기국" }), "E", null, "gather");
   if (me.mukWater && me.inv["돌"] && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`물수제비 뜨기${me.mulsuBest ? ` (내 기록 ${me.mulsuBest}번)` : ""}`, () => send({ t: "skip_stone" }), GUIDE.cur === "mulsu" ? "E" : null, null, "story");   // 164장
   if (me.mukWater && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) { const fl = (S.wx.flood || 0) >= ((S.balance || {})["muk.flood"] ?? 0.5), hot = S.wx.season === "여름" && (me.heat || 0) >= 50; A(fl ? "멱 감기 · 물이 불었다! 휩쓸린다" : `멱 감기${S.wx.season === "여름" ? " (더위가 싹 가신다)" : " · 물이 차다"}`, () => send({ t: "mukgam" }), !fl && (GUIDE.cur === "mukgam" || hot) ? "E" : null, null, fl ? "none" : "story"); }

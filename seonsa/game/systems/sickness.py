@@ -24,6 +24,8 @@ class SicknessSystem:
         if getattr(p, "ill", ""):
             p.ill_t = max(getattr(p, "ill_t", 0.0), secs or B["ill.time"])
             return False
+        if self.bureom_ward(p, kind):   # 대보름 부럼 (bureom.py)
+            return False
         p.ill, p.ill_t = kind, secs or B["ill.time"]
         p.ills = getattr(p, "ills", 0) + 1
         if not p.bot:

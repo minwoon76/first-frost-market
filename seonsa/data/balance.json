@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bureom", "name": "부럼", "items": [
+      {"key": "bureom.need", "label": "깨물 밤·도토리 수", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bureom.time", "label": "깨무는 시간", "unit": "초", "default": 2.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bureom.days", "label": "부럼 기운 가는 날", "unit": "일", "default": 12, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bureom.ward", "label": "그동안 병을 털어낼 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bureom.joy", "label": "기쁨(초)", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "bureom.reach", "label": "소리 듣는 이웃 거리", "unit": "m", "default": 10, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "chik", "name": "칡", "items": [
       {"key": "chik.find", "label": "돌괭이로 칡뿌리 캘 확률 (칡 감긴 나무에서 가지 주울 때)", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "봄·가을·겨울"},
       {"key": "chik.secs", "label": "칡뿌리 씹은 뒤 배고픔 더딘 시간", "unit": "초", "default": 600, "min": 0, "max": 5000, "step": 30, "live": true, "desc": ""},

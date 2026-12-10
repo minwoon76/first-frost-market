@@ -1251,6 +1251,7 @@ function guideUpdate(m) {
     setCraftHint(null);
     const u0 = nearFire(30, false), ut0 = u0 && !lightMissing(me).length && fireTarget(u0, me);   // 곁의 꺼진 불은 바로 다시 붙인다 (run34 89일째 겨울밤: 기다리다 얼고 호랑이)
     if (ut0 && ut0.kind === "fire") { GUIDE.target = ut0; return `<div class="gt" title="불이 꺼졌다! 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+    if (ut0 && me.warmth < 50 && dist(ut0.x, ut0.y, S.pos.x, S.pos.y) < 22) { GUIDE.target = ut0; return `<div class="gt" title="몸이 식어 간다. 얼기 전에 코앞에서 땔감을 챙겨 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }   // run34 123일째: 라이터를 들고 체온 16까지 기다리다 굶주림·추위에 지쳐 호랑이
     GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true };
     return `<div class="gt" title="불이 꺼졌다. 이웃 곁에 붙어 날이 밝기를 기다리자">${iconImg("__moon", "gic")}</div>`;
   }

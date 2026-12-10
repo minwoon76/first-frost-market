@@ -1112,6 +1112,20 @@ function drawSilkTray(st, x, y, u, lw, g, now) {   // 누에 채반: 다리 넷 
   for (let i = 0; i < Math.min(6, coc); i++) { const cx = x + (-0.7 + 1.4 * (i + 0.5) / Math.min(6, coc)) * u, cy = y - u * (0.88 + (i % 2) * 0.1); inked(g, "#fbf7ea", lw * 0.6, (c) => c.ellipse(cx, cy, u * 0.16, u * 0.1, 0.3, 0, TAU)); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(coc ? "누에 채반 · 고치!" : worms ? `누에 ${worms} · ${Math.floor(fi["자람"] || 0)}%${leaves ? "" : " · 잎이 없다"}` : "누에 채반", x, y - u * 1.8, u, "#f3ead8");
 }
+function drawTongbal(st, x, y, u, lw, g, now) {   // 통발: 가지로 엮은 길쭉한 통이 물에 반쯤 잠겼다. 위로 끈 한 가닥이 말뚝에 매여 있다. 들면 물이 일렁인다
+  const fi = st[5] || {}, n = (fi["물고기"] || 0) + (fi["가재"] || 0);
+  g.fillStyle = "rgba(90,140,170,0.35)"; g.beginPath(); g.ellipse(x, y + u * 0.15, u * 1.0, u * 0.35, 0, 0, TAU); g.fill();
+  inked(g, "#a07a46", lw * 0.6, (c) => { c.moveTo(x - u * 0.75, y - u * 0.25); c.lineTo(x + u * 0.45, y - u * 0.38); c.lineTo(x + u * 0.75, y - u * 0.05); c.lineTo(x + u * 0.45, y + u * 0.25); c.lineTo(x - u * 0.75, y + u * 0.12); c.closePath(); });
+  g.strokeStyle = "rgba(70,45,20,0.7)"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath();
+  for (let i = 0; i < 5; i++) { const t = -0.6 + i * 0.27; g.moveTo(x + t * u, y - u * (0.28 + i * 0.02)); g.lineTo(x + t * u, y + u * (0.14 + i * 0.02)); }
+  g.stroke();
+  inked(g, "#5a3d1e", lw * 0.5, (c) => c.ellipse(x - u * 0.75, y - u * 0.06, u * 0.12, u * 0.2, 0, 0, TAU));   // 입구
+  inked(g, "#7a5228", lw * 0.5, (c) => rrect(c, x + u * 0.85, y - u * 0.9, u * 0.09, u * 0.9, u * 0.03));   // 말뚝
+  g.strokeStyle = "#d8c49a"; g.lineWidth = Math.max(1, lw * 0.35); g.beginPath(); g.moveTo(x + u * 0.6, y - u * 0.2); g.quadraticCurveTo(x + u * 0.8, y - u * 0.5, x + u * 0.9, y - u * 0.7); g.stroke();
+  if (n) { const k = Math.sin(now / 300) * 0.5 + 0.5; g.strokeStyle = `rgba(230,240,250,${0.35 + 0.3 * k})`; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); g.ellipse(x, y + u * 0.1, u * (0.5 + 0.3 * k), u * (0.18 + 0.1 * k), 0, 0, TAU); g.stroke(); }
+  if (fi["미끼"] && S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(n ? `통발 · ${n}` : "통발", x, y - u * 1.1, u, "#f3ead8");
+  else if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel("통발 · 미끼 없음", x, y - u * 1.1, u, "#e8c9a0");
+}
 function drawRoad(st, x, y, u, lw, g, now) {   // 돌길: 진흙 바탕에 손으로 고른 납작한 돌 다섯 장. 돌마다 크기·기울기가 조금씩 다르다
   const sd = (st[0] * 9301 + 49297) % 233280;
   inked(g, "#9c8058", lw * 0.4, (c) => c.ellipse(x, y, u * 1.25, u * 0.62, 0, 0, TAU));
@@ -1674,6 +1688,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {
     drawSilkTray(st, x, y, u, lw, g, now);
+  } else if (kind === "통발") {
+    drawTongbal(st, x, y, u, lw, g, now);
   } else if (kind === "돌길") {
     drawRoad(st, x, y, u, lw, g, now);
   } else if (kind === "해시계") {

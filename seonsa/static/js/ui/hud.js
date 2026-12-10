@@ -401,6 +401,10 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     if (S.structs.some((st) => st[1] === "물레방아" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["mill.gap"] ?? 40))) return "가까이에 이미 물레방아가 있다";
   }
   if (r.place === "trap" && S.fires.some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12))) return "함정은 불에서 멀리, 호랑이가 다니는 길목에 파야 한다";
+  if (r.place === "tongbal") {
+    if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["tongbal.bank"] ?? 5)) return "통발은 강가에 담근다. 물가로 가자";
+    if (S.structs.some((st) => st[1] === "통발" && Math.abs(st[3] - S.pos.y) < ((S.balance || {})["tongbal.gap"] ?? 12))) return "곁에 이미 통발이 있다. 강을 따라 더 가서 담그자";
+  }
   if (r.place === "road") {   // 돌길: 4m 규칙 없이 발밑에 이어 깐다
     if (S.structs.some((st) => st[1] === "돌길" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["road.gap"] ?? 1.8))) return "바로 곁에 돌길이 있다. 한 걸음 더 가서 잇자";
     return S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], S.pos.x, S.pos.y) < 1.2) ? "지은 것 바로 위에는 길을 깔 수 없다" : "";
@@ -813,6 +817,16 @@ function contextActions() {
     const at = { x: st[2], y: st[3], kind: "struct" }, dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
     if (dk <= 0.3) A(me.seasonDay ? `해시계 그림자 읽기 · ${S.wx ? S.wx.season : ""} ${me.seasonDay[0]}일째, 다음 철까지 ${me.seasonDay[1]}일` : "해시계 그림자 읽기 (날을 셀 줄 알게 된다)", () => send({ t: "sundial_read", id: st[0] }), me.calendar ? null : "E", at, "story");
     else A("해시계 · 밤엔 그림자가 없다", null, null, at, "none");
+    break;
+  }
+  // 통발: 미끼 넣기·건지기
+  for (const st of S.structs) {
+    if (st[1] !== "통발" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, n = (fi["물고기"] || 0) + (fi["가재"] || 0), bait = ["열매", "비지", "뼈", "생고기"].find((k) => inv[k]), mine = st[4] === S.me.id;
+    if (!mine) { A(`남의 통발${n ? ` · ${n}마리 들었다` : ""}`, null, null, at, "none"); break; }
+    if (n) A(`통발 건지기 (${[fi["물고기"] ? `물고기 ${fi["물고기"]}` : "", fi["가재"] ? `가재 ${fi["가재"]}` : ""].filter(Boolean).join(" · ")})`, () => send({ t: "tongbal_take", id: st[0] }), "E", at, "loot");
+    if (!fi["미끼"] && bait) A(`통발에 미끼 넣기 (${bait})`, () => send({ t: "tongbal_bait", id: st[0], item: bait }), n ? null : "E", at, "store");
+    A(fi["미끼"] ? `통발 · 미끼 냄새가 퍼진다${n ? ` (${n}/${(S.balance || {})["tongbal.cap"] ?? 3})` : ""}` : bait ? "통발 · 미끼가 없다" : "통발 · 미끼가 없다 (열매·비지·뼈·생고기)", null, null, at, "none");
     break;
   }
   // 두엄 더미: 쌓기·거름 푸기

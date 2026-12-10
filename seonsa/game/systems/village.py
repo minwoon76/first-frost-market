@@ -138,6 +138,8 @@ class VillageSystem:
             return "물속엔 심을 수 없다."
         if struct_role(name) == "net":
             return self.net_check_place(p)
+        if struct_role(name) == "tongbal":
+            return self.tongbal_check_place(p)
         if struct_role(name) == "paddy":
             return self.paddy_check_place(p)
         if struct_role(name) == "mill":

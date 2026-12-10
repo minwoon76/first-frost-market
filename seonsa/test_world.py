@@ -2487,6 +2487,32 @@ class FirstVillage(unittest.TestCase):
         run(w, 0.5)
         self.assertGreater(p.road_walk, 0.5)
 
+    def test_tongbal_catches_even_under_ice(self):
+        w = fresh_world()
+        p = arrive(w)
+        y = W.CAMP[1] + 30
+        p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 2.0, y
+        self.assertIsNone(w.check_place(p, "통발"))
+        tb = W.Struct(w.nid(), "통발", p.x, p.y, p.id)
+        w.structs[tb.id] = tb
+        self.assertIsNotNone(w.check_place(p, "통발"))   # 곁에 또 못 담근다
+        run(w, 10)
+        self.assertFalse(tb.inv.get("물고기") or tb.inv.get("가재"))   # 미끼가 없으면 안 든다
+        p.inv = {"열매": 2}
+        w.command(p, {"t": "tongbal_bait", "id": tb.id})
+        self.assertEqual(tb.inv.get("미끼"), 1)
+        w.t = 37 * W.CYCLE + W.CYCLE * 0.3   # 겨울: 강이 얼었다
+        self.assertTrue(w.river_frozen)
+        W.B["tongbal.rate"], W.B["tongbal.eat"] = 300.0, 0.0
+        try:
+            run(w, 3)
+        finally:
+            W.B["tongbal.rate"], W.B["tongbal.eat"] = 0.5, 0.4
+        self.assertGreater(tb.inv.get("물고기", 0) + tb.inv.get("가재", 0), 0)
+        w.command(p, {"t": "tongbal_take", "id": tb.id})
+        self.assertGreater(p.tongbal_fish + p.tongbal_crayfish, 0)
+        self.assertGreater(p.tongbal_winter, 0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

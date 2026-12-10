@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yg", "name": "약과", "items": [
+      {"key": "yg.joy", "label": "약과 기쁨", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "건넨 사람은 절반"},
+      {"key": "yg.bot", "label": "약과 받은 AI 주민이 기억하는 도움", "unit": "", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jin", "name": "진창·나막신", "items": [
       {"key": "jin.after", "label": "비 그친 뒤 진창이 남는 시간", "unit": "초", "default": 600.0, "min": 0, "max": 6000, "step": 30, "live": true, "desc": "겨울은 빼고"},
       {"key": "jin.slow", "label": "진창 걸음 배율", "unit": "배", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "나막신·돌길이면 안 느려진다"},

@@ -6270,6 +6270,32 @@ class FirstVillage(unittest.TestCase):
         w.t += W.B["jin.after"] + 5
         self.assertFalse(w.jin_mud())
 
+    def test_yakgwa_gift_makes_names_known(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 1, p.y
+        p.known.discard(q.id)
+        q.known.discard(p.id)
+        w.yg_made(p, "약과")
+        self.assertEqual(p.yg_made, 1)
+        p.inv["약과"] = 2
+        w.command(p, {"t": "give", "id": q.id, "item": "약과"})
+        self.assertEqual(q.inv.get("약과"), 1)
+        self.assertIn(p.id, q.known)
+        self.assertIn(q.id, p.known)
+        self.assertEqual(p.yg_new, 1)
+        self.assertEqual(q.yg_got, 1)
+        w.command(p, {"t": "give", "id": q.id, "item": "약과"})
+        self.assertEqual(p.yg_gifts, 2)
+        self.assertEqual(p.yg_new, 1)
+        q.joy = 0.0
+        w.command(q, {"t": "use", "item": "약과"})
+        self.assertEqual(q.yg_eaten, 1)
+        self.assertGreater(q.joy, 0)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

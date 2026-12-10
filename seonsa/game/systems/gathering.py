@@ -75,6 +75,7 @@ class GatheringSystem:
         self.namul_find(p, r)
         self.pine_find(p, r)
         self.dok_find(p, r)
+        self.cotton_find(p, r)
         self.jachul_find(p, r)
         self.hanji_bark(p, r)
         self.glass_sand(p, r)

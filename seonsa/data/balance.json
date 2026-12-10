@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "cotton", "name": "목화", "items": [
+      {"key": "cotton.find", "label": "여름·가을 열매 덤불에서 목화씨 나올 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "cotton.yield", "label": "목화 한 포기에 거두는 목화", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "땅심에 따라 절반~전부"},
+      {"key": "cotton.cold", "label": "솜옷 입으면 바깥 추위 배율", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "muk", "name": "멱감기", "items": [
       {"key": "muk.reach", "label": "강물 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "muk.time", "label": "멱 감는 시간", "unit": "초", "default": 5.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},

@@ -4386,6 +4386,39 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "mukgam"})
         self.assertIsNone(p.action)
 
+    def test_mokhwa_cotton_to_padded_clothes(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 4   # 여름 다섯째 날
+        self.assertEqual(w.season, "여름")
+        bush = next(r for r in w.res.values() if r.kind == "bush")
+        W.B["cotton.find"], old = 1.0, W.B["cotton.find"]
+        try:
+            self.assertTrue(w.cotton_find(p, bush))
+        finally:
+            W.B["cotton.find"] = old
+        self.assertEqual(p.inv.get("목화씨"), 2)
+        p.inv["목화씨"] = 4
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        s.inv = {"땅심": 100.0}
+        w.structs[s.id] = s
+        w.command(p, {"t": "sow", "id": s.id, "crop": "목화씨"})
+        self.assertEqual(s.inv.get("목화씨"), 4)
+        s.inv["자람"] = 100
+        w.command(p, {"t": "harvest", "id": s.id})
+        self.assertEqual(p.inv.get("목화"), 4 * W.B["cotton.yield"])
+        self.assertEqual(p.inv.get("목화씨"), 2)
+        self.assertEqual(p.cotton_harvests, 1)
+        p.inv.update({"목화": 6, "삼베": 2})
+        for _ in range(3):
+            w._finish_craft(p, {"r": "솜"})
+        self.assertEqual(p.inv.get("솜"), 3)
+        self.assertEqual(p.inv.get("목화씨"), 5)
+        w._finish_craft(p, {"r": "솜옷"})
+        self.assertTrue(p.has("솜옷"))
+        self.assertLess(w.cotton_cold(p), 1.0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -145,6 +145,7 @@ class WeatherSystem:
         k *= self.fox_scarf(p)   # 여우 목도리 (yeou.py)
         k *= self.glove_cold(p)   # 털장갑 (janggap.py)
         k *= self.seol_cold(p)   # 설날 떡국 (seol.py)
+        k *= self.cotton_cold(p)   # 솜옷 (mokhwa.py)
         if self.kiln_warm(p.x, p.y):
             k *= B["kiln.warm"]
         s = self.in_shelter(p.x, p.y)

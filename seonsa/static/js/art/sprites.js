@@ -531,7 +531,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawField(st, x, y, u, lw, g, now) {
-  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
+  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
   const wet = fd["물"] ?? 70, dryK = Math.max(0, Math.min(1, (40 - wet) / 40)), wilt = n && wet <= 0 ? 1 : n && wet < 25 ? 0.5 : 0;
   const mixC = (a, b, k) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
   const W2 = 1.9 * u, H2 = 1.2 * u, rows = 3, seed = st[0] * 7;
@@ -588,7 +588,8 @@ function drawField(st, x, y, u, lw, g, now) {
       for (const [c2, w2] of [[THEME.ink, u * 0.08 + lw * 1.4], ["#5f9f38", u * 0.08]]) { g.strokeStyle = c2; g.lineWidth = w2; g.lineCap = "round"; g.beginPath(); g.moveTo(px, py); g.lineTo(px + sway, py - h); g.stroke(); }
       const lc = wilt ? "#9aa64a" : ripe ? "#a3b04a" : "#6fb444", r = u * (0.12 + gr / 100 * 0.16);
       for (const [dx, dy, rot] of [[-0.7, 0.35, -0.6], [0.7, 0.35, 0.6], [0, -0.1, 0]]) blob(g, px + sway + dx * r * 1.4, py - h + dy * r * 1.4 + wilt * r * 0.6, r, r * 0.75, lc, lw * 0.6, rot + wilt * 0.5 * Math.sign(dx || 1));
-      if (gr >= 60) for (const dx of [-0.25, 0.3]) blob(g, px + dx * u, py - h * 0.45, u * 0.06, u * 0.2, ripe ? "#c9b25a" : "#8cc85a", lw * 0.5, dx);
+      if (cot && gr >= 55) for (const [dx, dy] of [[-0.3, -0.15], [0.32, -0.05], [0.02, -0.55]]) { const rr = u * (gr >= 100 ? 0.17 : 0.1); if (gr >= 100) { for (const [ox, oy] of [[-0.5, 0], [0.5, 0], [0, -0.55], [0, 0.3]]) blob(g, px + sway + dx * u + ox * rr, py - h * 0.75 + dy * u + oy * rr, rr * 0.75, rr * 0.7, "#fbfaf4", lw * 0.45, 0); } else blob(g, px + sway + dx * u, py - h * 0.75 + dy * u, rr * 0.7, rr, "#9cc05a", lw * 0.5, dx); }   // 목화: 초록 다래가 터지면 하얀 솜송이 (161장)
+      else if (gr >= 60) for (const dx of [-0.25, 0.3]) blob(g, px + dx * u, py - h * 0.45, u * 0.06, u * 0.2, ripe ? "#c9b25a" : "#8cc85a", lw * 0.5, dx);
     }
   }
   for (let i = 0; i < (bean ? 0 : n); i++) {   // 포기: 줄기 세 대가 부채처럼, 뒷줄부터

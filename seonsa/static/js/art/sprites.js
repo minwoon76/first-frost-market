@@ -1695,6 +1695,27 @@ function drawOnsen(os, x, y, u, now) {   // 온천: 둥근 바위가 둘러싼 �
   g.restore();
   if (S.pos && dist(os[0], os[1], S.pos.x, S.pos.y) < 9) worldLabel("온천", x, y - u * 1.6, u, "#e8fff8");
 }
+function drawSlide(ls, toX, toY, u, now) {   // 산사태: 경고 땐 벼랑에서 자갈이 통통 굴러 내리고 묻힐 자리에 붉은 점선, 무너진 뒤엔 바위 섞인 흙더미
+  const g = ctx, x = toX(ls[0]), y = toY(ls[1]), r = ls[2] * u, cx = toX(ls[5]), cy = toY(ls[6]);
+  if (!onScreen(x, y, r + 200)) return;
+  g.save();
+  if (!ls[3]) {
+    const pulse = 0.5 + 0.5 * Math.sin(now / 160);
+    g.strokeStyle = `rgba(200,60,40,${0.45 + 0.4 * pulse})`; g.lineWidth = Math.max(2, u * 0.1); g.setLineDash([u * 0.5, u * 0.35]);
+    g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "rgba(200,60,40,0.08)"; g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 9; i++) {   // 굴러 내리는 자갈
+      const k = ((now / 900 + i * 0.37) % 1), bx = cx + (x - cx) * k + Math.sin(i * 3.1) * u * 1.2, by = cy + (y - cy) * k - Math.abs(Math.sin(k * 9 + i)) * u * 0.6;
+      inked(g, i % 2 ? "#8a8070" : "#a39886", Math.max(1, u * 0.04), (c) => c.ellipse(bx, by, u * (0.18 + (i % 3) * 0.06), u * 0.14, k * 6, 0, TAU));
+    }
+    g.fillStyle = "rgba(150,120,80,0.25)"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(cx + Math.sin(now / 400 + i) * u, cy - u * 0.3 * i, u * (0.6 + i * 0.15), 0, TAU); g.fill(); }   // 흙먼지
+  } else {
+    inked(g, "#8a6a45", lineW(u), (c) => { c.moveTo(x - r, y + r * 0.15); c.quadraticCurveTo(x - r * 0.6, y - r * 0.45, x, y - r * 0.5); c.quadraticCurveTo(x + r * 0.7, y - r * 0.4, x + r, y + r * 0.15); c.quadraticCurveTo(x, y + r * 0.45, x - r, y + r * 0.15); });
+    g.fillStyle = "rgba(60,40,20,0.18)"; g.beginPath(); g.ellipse(x + r * 0.3, y, r * 0.5, r * 0.2, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 7; i++) { const bx = x + Math.sin(i * 2.3) * r * 0.6, by = y - r * 0.15 + Math.cos(i * 1.7) * r * 0.2; inked(g, "#9a917f", lineW(u) * 0.7, (c) => c.ellipse(bx, by, u * (0.35 + (i % 3) * 0.15), u * 0.25, 0, 0, TAU)); }
+  }
+  g.restore();
+}
 function drawSnake(sn, x, y, u, now) {   // 독사: 똬리 튼 몸에 S자로 쳐든 고개, 날름거리는 붉은 혀, 등의 마름모 무늬
   if (!onScreen(x, y, 60)) return;
   u *= 1.6;   // 풀숲에서도 눈에 띄게

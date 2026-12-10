@@ -3684,6 +3684,53 @@ class FirstVillage(unittest.TestCase):
         run(w, 5)
         self.assertGreater(getattr(p, "ibul_sleep", 0), 3)
 
+    def test_sansatae_buries_and_chukdae_guards(self):
+        w = fresh_world()
+        p = arrive(w)
+        spot = None
+        for r in range(40, 3000, 20):
+            for k in range(24):
+                a = k / 24 * 6.283
+                x, y = W.CAMP[0] + r * math.cos(a), W.CAMP[1] + r * math.sin(a)
+                if w.cell(x, y) == W.CLIFF:
+                    for dx, dy in ((0, 6), (0, -6), (6, 0), (-6, 0)):
+                        if w.cell(x + dx, y + dy) not in (W.CLIFF, W.WATER) and w.cell(x + dx * 2, y + dy * 2) not in (W.CLIFF, W.WATER):
+                            spot = (x + dx, y + dy)
+                            break
+                if spot:
+                    break
+            if spot:
+                break
+        self.assertIsNotNone(spot)
+        p.x, p.y = spot
+        sl = w.slide_start(p, warn=5)
+        self.assertIsNotNone(sl)
+        self.assertEqual(p.slide_seen, 1)
+        h = W.Struct(w.nid(), "흙집", sl["x"], sl["y"], p.id)
+        h2 = W.Struct(w.nid(), "흙집", sl["x"] + 1, sl["y"] + 1, p.id)
+        wall = W.Struct(w.nid(), "축대", sl["x"] + 2, sl["y"] + 4, p.id)
+        w.structs[h.id] = h
+        w._step_sansatae(0.1)
+        p.x, p.y = sl["x"] + 40, sl["y"] + 40   # 피했다
+        run(w, 6)
+        self.assertEqual(h.inv.get("지붕"), 100 - W.B["slide.roof"])
+        self.assertEqual(p.slide_dodged, 1)
+        self.assertTrue(any(g.inv.get("돌") for g in w.graves.values()))
+        # 축대 곁 집은 멀쩡하고, 묻힐 자리에 남은 사람은 다친다
+        w.structs[h2.id] = h2
+        w.structs[wall.id] = wall
+        p.x, p.y = spot
+        sl2 = w.slide_start(p, warn=1)
+        h2.x, h2.y = sl2["x"], sl2["y"]
+        wall.x, wall.y = sl2["x"] + 2, sl2["y"] + 3
+        p.x, p.y = sl2["x"], sl2["y"]
+        hp = p.hp
+        run(w, 2)
+        self.assertEqual(h2.inv.get("지붕", 100), 100)
+        self.assertGreaterEqual(p.chukdae_saves, 1)
+        self.assertEqual(p.slide_hits, 1)
+        self.assertLess(p.hp, hp - 20)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

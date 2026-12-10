@@ -375,6 +375,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "slide", "name": "산사태", "items": [
+      {"key": "slide.rain", "label": "땅이 물을 머금는 비 시간", "unit": "초", "default": 600, "min": 30, "max": 5000, "step": 30, "live": true, "desc": "폭우는 두 배로 센다"},
+      {"key": "slide.dry", "label": "맑을 때 마르는 빠르기", "unit": "배", "default": 0.3, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "slide.chance", "label": "30초마다 무너질 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "slide.near", "label": "사람 곁 벼랑 거리", "unit": "m", "default": 30, "min": 5, "max": 80, "step": 5, "live": true, "desc": ""},
+      {"key": "slide.warn", "label": "흙이 굴러 내린 뒤 무너지기까지", "unit": "초", "default": 30, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
+      {"key": "slide.reach", "label": "벼랑에서 흙더미가 밀려오는 거리", "unit": "m", "default": 7, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "slide.r", "label": "흙더미 반지름", "unit": "m", "default": 8, "min": 2, "max": 25, "step": 1, "live": true, "desc": ""},
+      {"key": "slide.hurt", "label": "묻히면 다치는 체력", "unit": "", "default": 40, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "slide.roof", "label": "집 지붕 깎임", "unit": "", "default": 50, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "slide.wall", "label": "축대가 지켜 주는 거리", "unit": "m", "default": 12, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "slide.stones", "label": "흙더미에 굴러온 돌", "unit": "개", "default": 6, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "ibul", "name": "이불", "items": [
       {"key": "ibul.reach", "label": "이불 펴는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "ibul.cold", "label": "이불 깐 집 추위 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},

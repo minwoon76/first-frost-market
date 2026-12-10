@@ -2579,3 +2579,25 @@ function drawJebiChick(c, toX, toY, uu, now) {
   g.fillStyle = "rgba(255,255,255,0.9)"; g.font = `bold ${Math.round(u * 0.28)}px sans-serif`; g.fillText("짹", x + u * 0.25, y - u * 0.45 - Math.abs(Math.sin(now / 300)) * u * 0.1);
   g.restore();
 }
+
+// 149장 장마: 땅 곳곳에 고인 흙탕 웅덩이, 빗방울이 떨어져 동심원이 번진다
+function drawPuddles(left, top, vw, vh, toX, toY, u, now) {
+  const g = ctx, cell = 6, x0 = Math.floor(left / cell) - 1, y0 = Math.floor(top / cell) - 1, x1 = Math.floor((left + vw) / cell) + 1, y1 = Math.floor((top + vh) / cell) + 1;
+  g.save();
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    if (hash(i * 3 + 11, j * 5 + 7) < 0.42) continue;
+    const wx = (i + hash(i, j * 2 + 1)) * cell, wy = (j + hash(i * 2 + 3, j)) * cell;
+    if (Math.abs(wx - riverX(wy)) < riverW(wy) / 2 + 3) continue;
+    const x = toX(wx), y = toY(wy), rx = u * (0.6 + hash(i + 5, j + 9) * 0.9), ry = rx * 0.38;
+    g.fillStyle = "rgba(92,74,52,0.35)"; g.beginPath(); g.ellipse(x, y + ry * 0.15, rx * 1.12, ry * 1.25, 0, 0, TAU); g.fill();   // 젖은 흙 테두리
+    g.fillStyle = "rgba(120,150,170,0.55)"; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill();
+    g.fillStyle = "rgba(220,235,245,0.4)"; g.beginPath(); g.ellipse(x - rx * 0.35, y - ry * 0.3, rx * 0.35, ry * 0.18, 0, 0, TAU); g.fill();   // 하늘빛
+    g.strokeStyle = "rgba(235,245,255,0.7)"; g.lineWidth = Math.max(1, u * 0.03);
+    for (let k = 0; k < 2; k++) {   // 빗방울 동심원
+      const ph = ((now / 900 + hash(i * 7 + k, j * 3)) % 1), cx = x + (hash(i + k, j) - 0.5) * rx, cy = y + (hash(i, j + k) - 0.5) * ry;
+      g.globalAlpha = 1 - ph; g.beginPath(); g.ellipse(cx, cy, rx * 0.4 * ph + 1, ry * 0.4 * ph + 0.5, 0, 0, TAU); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  g.restore();
+}

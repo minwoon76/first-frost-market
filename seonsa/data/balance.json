@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jangma", "name": "장마", "items": [
+      {"key": "jangma.start", "label": "장마가 드는 여름 날", "unit": "째 날", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "jangma.days", "label": "장마가 가는 날", "unit": "일", "default": 2, "min": 0.5, "max": 6, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jangma.storm", "label": "장마 비가 폭우가 될 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jangma.every", "label": "곰팡이 굴림 사이", "unit": "초", "default": 90, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "jangma.mold", "label": "창고에 곰팡이가 필 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "굴림마다 창고마다."},
+      {"key": "jangma.gamani", "label": "가마니 깐 창고 곰팡이 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jangma.ash", "label": "눅눅함을 막는 재", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": "숯은 1."}
+    ]},
     {"id": "jebi", "name": "제비와 박씨", "items": [
       {"key": "jebi.nest", "label": "봄날 처마에 제비가 둥지 틀 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "날이 바뀔 때 집마다."},
       {"key": "jebi.fall", "label": "제비 새끼가 떨어질 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "봄·여름 날이 바뀔 때."},

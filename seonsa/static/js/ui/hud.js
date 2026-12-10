@@ -151,7 +151,7 @@ function updateHud(m) {
   if (m.night) { phase = "밤"; cls = "night"; left = `동트기까지 ${fmtMin(3600 - m.tod)}`; }
   else if (m.dusk < 300) { phase = "해질녘"; cls = "dusk"; left = `해 지기까지 ${fmtMin(m.dusk)}`; }
   else { phase = "낮"; cls = "day"; left = `해 지기까지 ${fmtMin(m.dusk)}`; }
-  const WXN = { clear: "맑음", cloudy: "흐림", rain: S.wx.season === "겨울" ? "눈" : "비", storm: "폭우" };
+  const WXN = { clear: "맑음", cloudy: "흐림", rain: S.wx.season === "겨울" ? "눈" : S.wx.jangma ? "장마" : "비", storm: S.wx.jangma ? "장마 폭우" : "폭우" };
   const k = m.night ? clamp((m.tod - 2400) / 1200, 0, 1) : clamp(m.tod / 2400, 0, 1);
   const ang = Math.PI * (1 - k), sx = 30 + Math.cos(ang) * 22, sy = 30 - Math.sin(ang) * 22;
   const orb = m.night
@@ -818,7 +818,7 @@ function contextActions() {
     break;
   }
   // 비누: 불 곁 재 긁기, 물가에서 씻기
-  if (me.ashNear > 0) { const f = nearFireAt(S.pos.x, S.pos.y, (S.balance || {})["soap.reach"] ?? 3.5); A(`재 긁어 담기 (${me.ashNear})`, () => send({ t: "ash_take", id: f ? f[0] : undefined }), GUIDE.cur === "ash" ? "E" : null, null, "gather"); }
+  if (me.ashNear > 0) { const f = nearFireAt(S.pos.x, S.pos.y, (S.balance || {})["soap.reach"] ?? 3.5); A(`재 긁어 담기 (${me.ashNear})`, () => send({ t: "ash_take", id: f ? f[0] : undefined }), GUIDE.cur === "ash" || GUIDE.cur === "jangmadry" ? "E" : null, null, "gather"); }
   if (inv["비누"] && me.washWater && !(me.clean > 60)) A("비누로 씻기 (배탈·돌림병이 덜 든다)", () => send({ t: "soap_wash" }), GUIDE.cur === "wash" ? "E" : null, null, "gather");
   // 불볕더위: 물 토기 마시기
   if ((me.heat || 0) >= 30 && inv["물 토기"]) A("물 토기 마시기 (더위 식히기)", () => send({ t: "use", item: "물 토기" }), "E", null, "gather");
@@ -1061,6 +1061,14 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 장마 (149장): 내 창고에 숯·재를 넣어 눅눅함 막기
+  { const B_ = S.balance || {}, ash = B_["jangma.ash"] ?? 2; for (const st of S.structs) {
+    if (st[1] !== "창고" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const si = st[5] || {}, dry = (si["숯"] || 0) >= 1 || (si["재"] || 0) >= ash, at = { x: st[2], y: st[3], kind: "struct" };
+    if (!dry && inv["숯"]) A(`창고에 숯 넣어 눅눅함 막기${S.wx && S.wx.jangma ? " · 장마다!" : ""}`, () => send({ t: "store_put", id: st[0], item: "숯", n: 1 }), GUIDE.cur === "jangmadry" || (S.wx && S.wx.jangma) ? "E" : null, at, "store");
+    else if (!dry && (inv["재"] || 0) >= ash - (si["재"] || 0)) A(`창고에 재 ${ash - (si["재"] || 0)} 넣어 눅눅함 막기${S.wx && S.wx.jangma ? " · 장마다!" : ""}`, () => send({ t: "store_put", id: st[0], item: "재", n: ash - (si["재"] || 0) }), GUIDE.cur === "jangmadry" || (S.wx && S.wx.jangma) ? "E" : null, at, "store");
+    break;
+  } }
   // 제비와 박씨 (148장): 떨어진 새끼 다리 묶기, 박씨 심기, 지붕 박 따기
   for (const c of (S.jb || [])) if (dist(c[1], c[2], S.pos.x, S.pos.y) < 3) { A(`떨어진 제비 새끼 다리 묶어 주기${inv["끈"] ? " (끈 1)" : " · 끈이 없다"}`, () => send({ t: "jebi_mend", id: c[0] }), inv["끈"] ? "E" : null, null, "story"); break; }
   { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) < 3.5) {
@@ -1532,6 +1540,7 @@ function contextActions() {
   for (const g of S.graves) {
     if (dist(g[1], g[2], S.pos.x, S.pos.y) > 2.8) continue;
     const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n));
+    if (!g[3] && hasInv && bagFull(me) && !Object.keys(g[7]).every((k) => k === "조가비")) continue;   // 가방이 꽉 차면 떨어진 짐은 못 줍는다 (run31: 밤새 줍기만 되풀이)
     if (hasInv || unread) {
       const label = !g[3] ? "떨어진 물건 줍기" : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;
       A(label, () => send({ t: "loot", id: g[0] }), null, { x: g[1], y: g[2], kind: "grave" }, "loot");

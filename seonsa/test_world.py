@@ -2573,6 +2573,7 @@ class FirstVillage(unittest.TestCase):
         f.inv.update({"씨앗": 6, "자람": 50})
         w.structs[f.id] = f
         w._locust_day = w.day_no
+        w._jangma_day = w.day_no   # 여름 둘째 날: 장마가 들면 메뚜기가 앉지 않는다
         lid = w._locust_spawn(force=f)
         l = w.locusts[lid]
         run(w, 100)
@@ -4005,6 +4006,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.bagaji_k(p), 1.0)
         p.inv["바가지"] = 1
         self.assertEqual(w.bagaji_k(p), W.B["jebi.scoop"])
+
+    def test_jangma_mold_and_charcoal(self):
+        w = fresh_world()
+        p = arrive(w)
+        st = W.Struct(w.nid(), "창고", p.x + 3, p.y, p.id)
+        st.inv = {"조": 5, "열매": 2}
+        w.structs[st.id] = st
+        self.assertFalse(w.jangma_on())
+        w.jangma_start(1)
+        self.assertTrue(w.jangma_on())
+        self.assertEqual(w.weather, "rain")
+        w.weather_until = w.t - 1
+        w._step_weather(0.1)
+        self.assertIn(w.weather, ("rain", "storm"))
+        W.B["jangma.mold"], old = 1.0, W.B["jangma.mold"]
+        try:
+            w._jangma_acc = W.B["jangma.every"]
+            w._step_jangma(0.1)
+            self.assertEqual(st.inv["조"], 4)
+            self.assertEqual(p.jangma_mold, 1)
+            st.inv["숯"] = 1
+            w._jangma_acc = W.B["jangma.every"]
+            w._step_jangma(0.1)
+            self.assertEqual(st.inv["조"], 4)
+            self.assertEqual(p.jangma_saved, 1)
+        finally:
+            W.B["jangma.mold"] = old
+        w.t = w.jangma_until + 1
+        self.assertFalse(w.jangma_on())
 
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()

@@ -56,6 +56,8 @@ class WeatherSystem:
                     self._storm_breaks()
                 else:
                     self.broadcast("비가 내리기 시작했다. 지붕 없는 불은 빨리 꺼진다.", "weather")
+            elif (jw := self.jangma_weather()):   # 장마: 갤 차례에도 비가 이어진다 (jangma.py)
+                self.weather, self.weather_until = jw[0], self.t + jw[1]
             else:
                 self.weather, self.weather_until = "clear", self.t + self.rng.uniform(900, 2400)
                 self.broadcast("비가 그쳤다.", "weather")

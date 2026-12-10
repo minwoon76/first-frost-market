@@ -152,4 +152,5 @@ class WeatherSystem:
         s = self.in_shelter(p.x, p.y)
         if s:
             k *= self.thatch_cold(s)   # 지붕이 새면 집이 추위를 덜 막는다
+            k *= self.hwaro_cold(s)   # 숯불 든 화로 (hwaro.py)
         return k

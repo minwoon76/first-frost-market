@@ -1544,6 +1544,15 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 화로: 내 집에 들이기·숯 묻기 (193장)
+  for (const st of S.structs) {
+    if (!(recipes[st[1]] && recipes[st[1]].home) || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["hwaro.reach"] ?? 4) - 0.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (!fi["화로"]) { if (inv["화로"]) A("집 안에 화로 들이기", () => send({ t: "hwaro_set", id: st[0] }), GUIDE.cur === "hwaroset" ? "E" : null, at, "build"); }
+    else if ((inv["숯"] || inv["장작"]) && (fi["숯불"] || 0) < ((S.balance || {})["hwaro.cap"] ?? 3600) - 60) A(`화로에 ${inv["숯"] ? "숯" : "장작"} 묻기 (숯불 ${Math.round((fi["숯불"] || 0) / 150)}시간)`, () => send({ t: "hwaro_fill", id: st[0] }), GUIDE.cur === "hwarofill" || (S.wx && S.wx.season === "겨울" && !(fi["숯불"] > 0)) ? "E" : null, at, "fuel");
+    else continue;
+    break;
+  }
   // 달집: 대보름 밤에 불 놓기 (192장)
   for (const st of S.structs) {
     if (st[1] !== "달집" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["daljip.reach"] ?? 3.5) - 0.4) continue;

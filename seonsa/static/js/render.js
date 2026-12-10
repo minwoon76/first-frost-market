@@ -481,6 +481,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const sp of ((S.dk || [])[1] || [])) hole(toX(sp[1]), toY(sp[2]), sc * 2.2, 0.7);   // 도깨비 자리
   for (const sw of ((S.ff || [])[0] || [])) hole(toX(sw[1]), toY(sw[2]) - sc * 0.8, sc * 1.6, 0.3);   // 반딧불이 떼: 풀숲이 희미하게
   for (const p of ps) if (((S.ff || [])[1] || []).includes(p[0])) { const isMe = S.me && p[0] === S.me.id; hole(toX(isMe ? S.pos.x : p[1]), toY(isMe ? S.pos.y : p[2]) - sc * 0.7, sc * (4.2 + Math.sin(now / 300 + p[0]) * 0.3), 0.75); }   // 반딧불 주머니: 초롱처럼
+  for (const st of S.structs) if (((st[5] || {})["숯불"] || 0) > 0 && (st[5] || {})["화로"]) hole(toX(st[2] + 1.3), toY(st[3] + 1.25) - sc * 0.4, sc * (2.6 + Math.sin(now / 260 + st[0]) * 0.1), 0.85);   // 화로 숯불 (193장)
   { const tnow = (S.snaps[S.snaps.length - 1] || {}).time || 0; for (const st of S.structs) if (st[1] === "달집" && ((st[5] || {})["탐"] || 0) > tnow) hole(toX(st[2]), toY(st[3]) - sc * 2.5, sc * (((S.balance || {})["daljip.r"] ?? 12) + Math.random() * 0.5), 1); }   // 달집: 대보름 밤을 붉게 밝힌다 (192장)
   for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 3, sc * (10 + Math.random() * 0.4), 1);   // 봉화: 높이 솟은 불이라 멀리까지 밝다
   for (const p of ps) {

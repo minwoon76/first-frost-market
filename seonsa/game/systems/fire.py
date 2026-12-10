@@ -99,6 +99,9 @@ class FireSystem:
             return p.say("탈 것이 없다. 가지를 먼저 넣자.")
         if p.torch > 0:
             return self._ignite(p, f, "횃불")
+        if self.hwaro_ember(p):   # 화로 숯불에서 불씨를 옮긴다 (hwaro.py)
+            p.hwaro_embers = getattr(p, "hwaro_embers", 0) + 1
+            return self._ignite(p, f, "화롯불 불씨")
         if self.glass_light(p, f.id):   # 돋보기로 볕을 모은다: 라이터 가스를 아낀다 (glass.py)
             return
         if p.lighter > 0:

@@ -5267,6 +5267,39 @@ class FirstVillage(unittest.TestCase):
                 W.B["daljip.guard_rate"] = old
             flee.assert_called_once()
 
+    def test_hwaro_brazier_warms_home_and_gives_ember(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        h = W.Struct(w.nid(), "흙집", p.x + 30, p.y, p.id)
+        h.inv = {}
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        p.x, p.y = h.x + 0.5, h.y
+        self.assertIs(w.in_shelter(p.x, p.y), h)
+        cold0 = w.weather_cold(p)
+        w.command(p, {"t": "hwaro_set", "id": h.id})
+        self.assertNotIn("화로", h.inv)   # 화로가 없다
+        p.add("화로")
+        w.command(p, {"t": "hwaro_set", "id": h.id})
+        self.assertEqual(h.inv.get("화로"), 1)
+        p.add("숯")
+        w.command(p, {"t": "hwaro_fill", "id": h.id})
+        self.assertEqual(h.inv.get("숯불"), W.B["hwaro.char"])
+        self.assertAlmostEqual(w.weather_cold(p), cold0 * W.B["hwaro.cold"])
+        f = W.Fire(w.nid(), h.x + 3, h.y, p.id)
+        f.fuel = 300
+        w.fires[f.id] = f
+        self.addCleanup(w.fires.pop, f.id, None)
+        p.torch, p.lighter = 0, 0
+        p.x, p.y = f.x + 1, f.y
+        w._start_light(p, f.id)
+        self.assertTrue(f.lit)
+        self.assertEqual(p.hwaro_embers, 1)
+        w._hw_acc = W.B["hwaro.char"] + 5
+        w._step_hwaro(0.0)
+        self.assertNotIn("숯불", h.inv)
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

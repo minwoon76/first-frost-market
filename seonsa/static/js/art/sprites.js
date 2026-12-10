@@ -1932,6 +1932,7 @@ function drawStruct(st, x, y, sc, now, behind) {
   if (kind === "터") return drawSite(st, x, y, sc, now);
   if (!onScreen(x, y, 140)) return;
   const u = sc, lw = lineW(sc), g = ctx;
+  if ((inv || {})["화로"]) drawHwaro(inv, x, y, u, lw, g, now, id);   // 화로 (193장)
   if (kind === "움막") {
     const s = cachedSprite("hut", 6, 5.4, 3, 4.8, (c, uu) => {
       const l = lineW(uu);
@@ -3272,4 +3273,19 @@ function drawDaljip(st, x, y, u, lw, g, now) {
   }
   g.restore();
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(burning ? "달집 · 활활" : "달집", x, y - H - u * 1.0, u, "#f3ead8");
+}
+
+// 화로 (193장): 집 앞 문간에 놓인 둥근 흙 화로. 숯불이 남았으면 발갛게 달아 깜빡이고 실연기가 오른다
+function drawHwaro(inv, x, y, u, lw, g, now, id) {
+  const lit = (inv["숯불"] || 0) > 0, cx = x + u * 1.3, cy = y + u * 1.25, r = u * 0.42;
+  groundShadow(g, cx, cy, r * 1.3, r * 0.4);
+  inked(g, "#9a5a34", lw, (c) => { c.moveTo(cx - r, cy - r * 0.55); c.quadraticCurveTo(cx - r * 1.05, cy + r * 0.45, cx, cy + r * 0.5); c.quadraticCurveTo(cx + r * 1.05, cy + r * 0.45, cx + r, cy - r * 0.55); c.closePath(); });
+  for (const dx of [-0.55, 0.55]) inked(g, "#7a4424", lw * 0.6, (c) => c.ellipse(cx + dx * r, cy + r * 0.5, r * 0.16, r * 0.1, 0, 0, TAU));   // 다리
+  inked(g, "#6a3a1e", lw * 0.8, (c) => c.ellipse(cx, cy - r * 0.55, r, r * 0.3, 0, 0, TAU));
+  if (lit) {
+    const fl = 0.75 + 0.25 * Math.sin(now / 260 + id);
+    for (const [dx, dy, rr] of [[-0.35, 0, 0.2], [0.1, -0.05, 0.24], [0.42, 0.02, 0.18], [-0.05, 0.06, 0.16]]) { g.fillStyle = `rgba(${230 + 25 * fl | 0},${90 + 60 * fl | 0},40,0.95)`; g.beginPath(); g.ellipse(cx + dx * r, cy - r * 0.55 + dy * r, rr * r, rr * r * 0.55, 0, 0, TAU); g.fill(); }
+    g.globalCompositeOperation = "lighter"; const gr = g.createRadialGradient(cx, cy - r * 0.6, 0, cx, cy - r * 0.6, u * 1.6); gr.addColorStop(0, `rgba(255,140,60,${0.35 * fl})`); gr.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy - r * 0.6, u * 1.6, 0, TAU); g.fill(); g.globalCompositeOperation = "source-over";
+    g.strokeStyle = "rgba(220,220,220,0.45)"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath(); const t = now / 900 + id; g.moveTo(cx, cy - r * 0.7); g.bezierCurveTo(cx + Math.sin(t) * u * 0.3, cy - u * 0.8, cx - Math.sin(t * 1.3) * u * 0.3, cy - u * 1.2, cx + Math.sin(t * 0.7) * u * 0.2, cy - u * 1.6); g.stroke();
+  } else { g.fillStyle = "#8a8a86"; g.beginPath(); g.ellipse(cx, cy - r * 0.55, r * 0.75, r * 0.2, 0, 0, TAU); g.fill(); }   // 식은 재
 }

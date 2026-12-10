@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hwaro", "name": "화로", "items": [
+      {"key": "hwaro.reach", "label": "화로 다루는 집 거리", "unit": "m", "default": 4, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hwaro.char", "label": "숯 한 덩이 타는 시간", "unit": "초", "default": 900, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "hwaro.wood", "label": "장작 한 개 타는 시간", "unit": "초", "default": 300, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "hwaro.cap", "label": "화로 숯불 최대", "unit": "초", "default": 3600, "min": 60, "max": 14400, "step": 60, "live": true, "desc": ""},
+      {"key": "hwaro.cold", "label": "화로 든 집 안 추위", "unit": "배", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hwaro.ember_r", "label": "화로 불씨 옮기는 거리", "unit": "m", "default": 15, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "daljip", "name": "달집태우기", "items": [
       {"key": "daljip.reach", "label": "달집 불 놓는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "daljip.dark", "label": "불 놓을 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

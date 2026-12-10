@@ -203,6 +203,7 @@ const GUIDE_STEPS = [
   { ch: 112, id: "baechusow", icon: "배추씨", text: "밭에 배추씨 뿌리기", how: "빈 밭 곁에서 배추씨를 뿌린다. 물을 대며 기른다", done: (me) => !!me.inv["배추"] || (me.baechuHarvests || 0) > 0 || myStructs().some((st) => st[1] === "밭" && (st[5] || {})["배추씨"]) },
   { ch: 112, id: "baechuharvest", icon: "배추", text: "다 자란 배추 거두기", how: "속이 노랗게 차면 거둔다. 씨도 반쯤 받아 둔다", done: (me) => (me.baechuHarvests || 0) > 0 || (me.inv["배추"] || 0) > 0 },
   { ch: 112, id: "gimjang", season: ["가을", "겨울"], icon: "김치", text: "집 곁에서 이웃과 김장하기", how: "배추 6, 소금 2, 토기. 이웃이 거들면 더 담가 나눈다. 김치를 먹으면 고뿔을 막는다", done: (me) => (me.gimjangCount || 0) > 0 },
+  { ch: 113, id: "ganggang", night: true, icon: "__fire", text: "밤에 이웃과 강강술래 돌기", how: "갠 밤, 곁에 넷 넘게 모이면 손잡고 돈다. 도는 동안 호랑이·늑대가 물러나고 몸이 데워진다", done: (me) => (me.gangCount || 0) > 0 },
   { ch: 106, id: "chimmake", icon: "침", text: "뼈를 갈아 침 만들기", item: "침", n: 1, craft: "침", how: "뼈 2, 돌날로 간다. 앓거나 다친 이웃을 놓아 준다", done: (me) => !!me.inv["침"] || (me.chimCount || 0) > 0 },
   { ch: 106, id: "chimgive", icon: "침", text: "앓거나 다친 이웃에게 침 놓기", how: "곁에서 혈자리에 놓으면 앓는 시간이 확 줄고 체력이 돌아온다. 놓을수록 손이 익는다", done: (me) => (me.chimCount || 0) > 0 },
   { ch: 105, id: "slingmake", icon: "돌팔매", text: "돌팔매 만들기", item: "돌팔매", n: 1, craft: "돌팔매", how: "끈 2, 가죽 1. 흔한 돌을 던진다", done: (me) => !!me.inv["돌팔매"] || (me.slingThrows || 0) > 0 },
@@ -637,7 +638,7 @@ function farmNext(me) {
   const g = fls.find((st) => fieldCrop(st[5] || {}));
   return farmCare(g, me);
 }
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기", 66: "씨름", 67: "탈춤", 68: "장승", 69: "청동 낫", 70: "가마솥", 71: "갑옷과 투구", 72: "벌통 치기", 73: "단오 그네", 74: "닭 치기", 75: "약초밭", 76: "횃대", 77: "보부상", 78: "도롱이와 삿갓", 79: "장날", 80: "기우제", 81: "산불", 82: "혼례", 83: "돌림병", 84: "쥐불놀이", 85: "이엉 잇기", 86: "허수아비", 87: "맷돌과 두부", 88: "늑대 울음", 89: "쇠부리", 90: "대장간", 91: "다듬이", 92: "곶감", 93: "두엄", 94: "해시계", 95: "길을 닦다", 96: "통발", 97: "도랑을 내다", 98: "성묘", 99: "메뚜기 떼", 100: "대동제", 101: "모기와 모깃불", 102: "매듭 표지", 103: "심마니", 104: "돼지 치기", 105: "돌팔매", 106: "침술", 107: "기와집", 108: "매사냥", 109: "엿과 엿치기", 110: "벼락", 111: "줄다리기", 112: "배추와 김장" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기", 66: "씨름", 67: "탈춤", 68: "장승", 69: "청동 낫", 70: "가마솥", 71: "갑옷과 투구", 72: "벌통 치기", 73: "단오 그네", 74: "닭 치기", 75: "약초밭", 76: "횃대", 77: "보부상", 78: "도롱이와 삿갓", 79: "장날", 80: "기우제", 81: "산불", 82: "혼례", 83: "돌림병", 84: "쥐불놀이", 85: "이엉 잇기", 86: "허수아비", 87: "맷돌과 두부", 88: "늑대 울음", 89: "쇠부리", 90: "대장간", 91: "다듬이", 92: "곶감", 93: "두엄", 94: "해시계", 95: "길을 닦다", 96: "통발", 97: "도랑을 내다", 98: "성묘", 99: "메뚜기 떼", 100: "대동제", 101: "모기와 모깃불", 102: "매듭 표지", 103: "심마니", 104: "돼지 치기", 105: "돌팔매", 106: "침술", 107: "기와집", 108: "매사냥", 109: "엿과 엿치기", 110: "벼락", 111: "줄다리기", 112: "배추와 김장", 113: "강강술래" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -1124,6 +1125,19 @@ function guideUpdate(m) {
     }
   }
   GUIDE.wantGinseng = false;
+  if (S.pos && (cur.ch || 1) === 113) {   // 강강술래: 밤이 되면 사람이 가장 많이 모인 곳으로
+    const dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0, R = (S.balance || {})["gang.range"] ?? 10, h = homeStruct();
+    if (cur.id === "ganggang" && !me.ganging) {
+      craftName = null;
+      const ps = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2));
+      let best = null, bn = 0; for (const q of ps) { const n = ps.filter((o) => dist(o[1], o[2], q[1], q[2]) <= R - 3).length; if (n > bn) { bn = n; best = q; } }
+      if (dk <= 0.5) { GUIDE.target = h ? { x: h[2] + 2, y: h[3] + 2, kind: "spot", strict: true } : null; farmHow = "해가 지면 이웃과 강강술래를 돌자"; }
+      else if (S.wx && (S.wx.w === "rain" || S.wx.w === "storm")) farmHow = "비가 그친 밤에 돌자";
+      else if (best && dist(best[1], best[2], S.pos.x, S.pos.y) > R - 3) { GUIDE.target = { x: best[1], y: best[2], kind: "spot", strict: true }; farmHow = `이웃이 모인 곳으로 (${bn + 1}명)`; }
+      else if (best) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "강강술래" }; farmHow = "손을 잡고 강강술래를 열자"; }
+      else farmHow = "곁에 이웃이 없다. 마을로 가 보자";
+    } else if (me.ganging) { craftName = null; GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "강강~ 술래~ 함께 돈다"; }
+  }
   if (S.pos && (cur.ch || 1) === 112) {   // 배추와 김장: 씨 털기 → 빈 밭에 뿌리기 → 기다려 거두기 → 집 곁 김장
     const fields = myStructs().filter((st) => st[1] === "밭"), cabF = fields.find((st) => (st[5] || {})["배추씨"]), empty = fields.find((st) => !fieldCrop(st[5] || {}));
     const bl = S.balance || {}, h = homeStruct(), store = myStructs().find((st) => st[1] === "창고"), sv = (store && store[5]) || {};
@@ -2777,7 +2791,7 @@ function guideUpdate(m) {
   if (nightSafe && GUIDE.target && GUIDE.target.kind !== "tiger" && dist(GUIDE.target.x, GUIDE.target.y, litFire[1], litFire[2]) > (litFire[6] || 8) - 2.5 - INTERACT.reach) {   // 밤엔 불빛 밖으로 내보내지 않는다
     GUIDE.target = ["fire", "shelter", "wreck", "fence"].includes(me.safe) && S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기" } : null; nightWait = true;   // 할 일은 날이 밝으면: 그동안 자 두자
   }
-  if (!nightWait && nightish && GUIDE.target && GUIDE.target.kind !== "tiger" && ["shelter", "wreck"].includes(me.safe) && !(me.warmth < 8) && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > INTERACT.reach + 1.5
+  if (!nightWait && nightish && GUIDE.target && GUIDE.target.kind !== "tiger" && !(cur && cur.id === "ganggang") && ["shelter", "wreck"].includes(me.safe) && !(me.warmth < 8) && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > INTERACT.reach + 1.5
       && !S.structs.some((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], GUIDE.target.x, GUIDE.target.y) < ((recipes[st[1]].home.radius || 3) - 0.5) && dist(st[2], st[3], S.pos.x, S.pos.y) < (recipes[st[1]].home.radius || 3) + 1)
       && !S.fires.some((fi) => fi[4] && fi[3] > 0 && dist(fi[1], fi[2], GUIDE.target.x, GUIDE.target.y) < (fi[6] || 4) - 2 && dist(fi[1], fi[2], S.pos.x, S.pos.y) < (fi[6] || 4) + 6)) {   // 밤에 집·열차 칸 안이면 어둠을 가로질러 나서지 않는다
     GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기" } : null; nightWait = true;

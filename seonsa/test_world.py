@@ -2951,6 +2951,37 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "use", "item": "김치"})
         self.assertLess(w.kimchi_guard(p), 1.0)
 
+    def test_ganggang_circle_wards_tiger(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        w.t = 49 * W.CYCLE + 2400 + 400
+        w.weather = "clear"
+        self.assertGreater(w.dark, 0.5)
+        w.command(p, {"t": "ganggang"})
+        self.assertFalse(getattr(p, "gang_count", 0))   # 혼자다
+        bots = [b for b in spawn_bots(w) if b.role != "thief"][:3]
+        for i, b in enumerate(bots):
+            b.p.x, b.p.y, b.p.waiting_train = p.x + 2 + i, p.y + 1, False
+        w.command(p, {"t": "ganggang"})
+        self.assertEqual(getattr(p, "gang_count", 0), 1, p.out[-1:])
+        self.assertTrue(w.ganging(p))
+        cx, cy = next(iter(w.gang_rings.values()))["x"], next(iter(w.gang_rings.values()))["y"]
+        w._step_ganggang(0.5)
+        self.assertAlmostEqual(W.dist(p.x, p.y, cx, cy), W.B["gang.radius"], places=3)
+        tg = W.Tiger(w.nid(), cx + 15, cy)
+        if tg is not None:
+            tg.state = "approach"
+            w.tigers[tg.id] = tg
+            w._step_ganggang(0.1)
+            self.assertEqual(tg.state, "flee")
+            self.assertEqual(p.gang_wards, 1)
+        w.t += W.B["gang.time"] + 1
+        w._step_ganggang(0.1)
+        self.assertFalse(w.gang_rings)
+        w.command(p, {"t": "ganggang"})
+        self.assertEqual(p.gang_count, 1)   # 하룻밤 한 번
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

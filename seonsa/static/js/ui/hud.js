@@ -1306,6 +1306,13 @@ function contextActions() {
     else A(cur >= 0 ? `표지 · '${SG[cur]}'` : "표지 · 아직 매듭이 없다", null, null, at, "none");
     break;
   }
+  // 강강술래: 밤, 곁에 넷 넘게 모이면
+  { const bl = S.balance || {}, dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+    if (dk > 0.5 && !me.gangTonight && !me.ganging && !(S.wx && (S.wx.w === "rain" || S.wx.w === "storm"))) {
+      const n = curPeople().filter((q) => !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["gang.range"] ?? 10)).length, need = bl["gang.min"] ?? 4;
+      if (n >= 2) A(n >= need ? `강강술래 열기 (${n}명이 손을 잡는다)` : `강강술래 · 손잡을 사람이 모자란다 (${n}/${need})`, n >= need ? () => send({ t: "ganggang" }) : null, null, null, n >= need ? "story" : "none");
+    }
+  }
   // 김장: 가을·겨울, 내 집 곁에서 (철마다 한 번)
   { const h = homeStruct(), bl = S.balance || {}, ssn = S.wx && S.wx.season;
     if (h && (ssn === "가을" || ssn === "겨울") && !me.gimjangDone && (inv["배추"] || 0) > 0 && dist(h[2], h[3], S.pos.x, S.pos.y) <= (bl["kimchi.home"] ?? 6)) {

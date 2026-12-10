@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gang", "name": "강강술래", "items": [
+      {"key": "gang.range", "label": "손잡을 사람 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "gang.min", "label": "모여야 하는 사람 수", "unit": "명", "default": 4, "min": 2, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gang.time", "label": "도는 시간", "unit": "초", "default": 40.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "gang.radius", "label": "원 반지름", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gang.spin", "label": "도는 빠르기", "unit": "rad/초", "default": 0.6, "min": 0.1, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gang.ward", "label": "짐승을 물리치는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gang.warm", "label": "도는 동안 오르는 체온", "unit": "/초", "default": 0.5, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "kimchi", "name": "김장", "items": [
       {"key": "kimchi.seed_chance", "label": "풀 뜯다 배추씨 얻을 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "봄·가을."},
       {"key": "kimchi.yield", "label": "배추 한 줌에 거두는 포기", "unit": "포기", "default": 2.0, "min": 0.5, "max": 6, "step": 0.1, "live": true, "desc": ""},

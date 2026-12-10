@@ -138,6 +138,7 @@ function draw(now, dt) {
   }
   for (const wl of (S.wl || [])) add(wl[2] + 0.5, () => drawWolves(wl, sc, now, toX, toY));   // 늑대 떼: 어둠 속에서 우리로 다가왔다가 물러간다
   for (const sp of (S.sp || [])) add(sp[2] + 0.2, () => drawSparrows(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 참새 떼
+  for (const gg of (S.gg || [])) add(gg[1] - gg[4] - 0.5, () => drawGangRing(gg, toX(gg[0]), toY(gg[1]), sc, now));   // 강강술래: 발자국 둥근 길과 노래
   for (const bt of (S.bt || [])) add(bt[2] + 0.05, () => drawBoltScar(bt, toX(bt[1]), toY(bt[2]), sc, now));   // 벼락 맞은 나무: 그을린 땅·갈라진 줄기·연기
   for (const lc of (S.lc || [])) add(lc[2] + 0.4, () => drawLocusts(lc, toX(lc[1]), toY(lc[2]), sc, now));   // 메뚜기 떼
   for (const f of (S.wf || [])) add(f[2] + 0.3, () => drawWildfire(f, toX(f[1]), toY(f[2]), sc, now));   // 산불: 나무를 감싼 불길과 연기

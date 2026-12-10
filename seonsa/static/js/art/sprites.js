@@ -1988,3 +1988,13 @@ function drawBoltScar(bt, x, y, u, now) {   // 벼락 맞은 나무: 밑동 둘�
     g.fillStyle = `rgba(110,105,100,${0.45 * (1 - k)})`; g.beginPath(); g.arc(sx, sy, u * (0.22 + k * 0.4), 0, TAU); g.fill();
   }
 }
+
+function drawGangRing(gg, x, y, u, now) {   // 강강술래: 밟아 다진 둥근 길, 달빛 고리, 떠오르는 노랫말
+  const g = ctx, R = gg[4] * u, ry = R * 0.62;
+  g.save(); g.fillStyle = "rgba(255,244,210,0.12)"; g.beginPath(); g.ellipse(x, y, R * 1.35, ry * 1.35, 0, 0, TAU); g.fill();
+  g.strokeStyle = "rgba(120,90,50,0.45)"; g.lineWidth = u * 0.35; g.beginPath(); g.ellipse(x, y, R, ry, 0, 0, TAU); g.stroke();
+  g.strokeStyle = "rgba(255,240,190,0.55)"; g.lineWidth = Math.max(1, u * 0.06); g.setLineDash([u * 0.25, u * 0.2]); g.lineDashOffset = -now / 60; g.beginPath(); g.ellipse(x, y, R, ry, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+  const words = ["강강~", "술래~"];
+  for (let i = 0; i < 2; i++) { const k = ((now / 1800 + i * 0.5) % 1); g.font = `bold ${Math.round(u * 0.45)}px sans-serif`; g.textAlign = "center"; g.fillStyle = `rgba(255,236,180,${0.85 * (1 - k)})`; g.fillText(words[i], x + (i ? R * 0.5 : -R * 0.5), y - u * (2.4 + k * 1.4)); }
+  g.restore();
+}

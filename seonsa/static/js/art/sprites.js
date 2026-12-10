@@ -3494,6 +3494,25 @@ function drawSnowman(st, x, y, u, lw, g, now) {
 }
 
 // 연어 (187장): 강물 위로 은빛 연어가 상류 쪽으로 펄떡 뛰어오르고, 떨어진 자리에 물보라 동그라미
+function drawYaksu(wx, wy, x, y, u, now) {   // 약수터 (263장): 이끼 낀 바위 더미 틈의 대롱에서 맑은 물이 졸졸, 아래 돌확에 고여 넘치고 바가지가 걸려 있다
+  if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  groundShadow(g, x, y + u * 0.1, u * 1.7, u * 0.45);
+  inked(g, "#8f8a80", lw, (c) => { c.moveTo(-u * 1.5 + x, y); c.quadraticCurveTo(-u * 1.6 + x, -u * 1.3 + y, -u * 0.5 + x, -u * 1.7 + y); c.quadraticCurveTo(u * 0.4 + x, -u * 2.1 + y, u * 1.1 + x, -u * 1.4 + y); c.quadraticCurveTo(u * 1.6 + x, -u * 0.6 + y, u * 1.3 + x, y); c.closePath(); });   // 큰 바위
+  inked(g, "#a39e93", lw * 0.8, (c) => c.ellipse(x - u * 0.9, y - u * 0.35, u * 0.55, u * 0.4, -0.3, 0, TAU));
+  g.fillStyle = "#5f7a34"; for (const [dx, dy, r] of [[-0.8, -1.5, 0.25], [-0.4, -1.75, 0.2], [0.6, -1.55, 0.22], [1.15, -0.9, 0.18], [-1.35, -0.6, 0.16]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, r * u, 0, TAU); g.fill(); }   // 이끼
+  inked(g, "#7d9a4a", lw * 0.6, (c) => rrect(c, x - u * 0.05, y - u * 1.15, u * 0.75, u * 0.14, u * 0.05));   // 대나무 대롱
+  const sx = x + u * 0.7, sy = y - u * 1.08;
+  g.strokeStyle = "rgba(170,215,235,0.9)"; g.lineWidth = Math.max(1, u * 0.09); g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + u * 0.15, sy + u * 0.3, sx + u * 0.12, y - u * 0.25); g.stroke();   // 떨어지는 물줄기
+  g.fillStyle = "rgba(255,255,255,0.85)"; for (let i = 0; i < 3; i++) { const k = ((t * 1.6 + i / 3) % 1); g.beginPath(); g.arc(sx + u * 0.12, sy + k * (y - u * 0.25 - sy), u * 0.04, 0, TAU); g.fill(); }
+  inked(g, "#9c978c", lw, (c) => c.ellipse(sx + u * 0.15, y - u * 0.12, u * 0.55, u * 0.22, 0, 0, TAU));   // 돌확
+  g.fillStyle = "#8fc6dc"; g.beginPath(); g.ellipse(sx + u * 0.15, y - u * 0.14, u * 0.42, u * 0.14, 0, 0, TAU); g.fill();
+  g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = Math.max(1, u * 0.03); const q = (t * 0.8) % 1; g.beginPath(); g.ellipse(sx + u * 0.12, y - u * 0.14, u * 0.4 * q, u * 0.12 * q, 0, 0, TAU); g.stroke();   // 물결
+  inked(g, "#d9b56a", lw * 0.7, (c) => { c.ellipse(x - u * 0.35, y - u * 0.55, u * 0.22, u * 0.15, 0.3, 0, Math.PI); });   // 바가지
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(x - u * 0.15, y - u * 0.62); g.lineTo(x + u * 0.05, y - u * 0.95); g.stroke();
+  if (S.pos && dist(wx, wy, S.pos.x, S.pos.y) < 10) worldLabel(S.me && S.me.yaksuDone ? "약수터 · 오늘 마셨다" : "약수터", x, y - u * 2.5, u, "#f3ead8");
+}
+
 function drawOtters(ot, toX, toY, u, now) {   // 수달 (257장): 여울에서 둥글게 헤엄치는 한 쌍. 물 위로 동그란 머리와 수염, 뒤로 물살 V자. 봄엔 둑에 물고기를 죽 늘어놓는다 (달제어)
   const g = ctx, t = now / 1000, [ox, oy, side] = ot, cx = toX(ox), cy = toY(oy);
   if (!onScreen(cx, cy, u * 8)) return;

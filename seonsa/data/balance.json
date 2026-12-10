@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yaksu", "name": "약수터", "items": [
+      {"key": "yaksu.grid", "label": "약수터를 흩는 칸 크기", "unit": "m", "default": 160.0, "min": 40, "max": 1200, "step": 10, "live": false, "desc": "칸마다 한 곳까지."},
+      {"key": "yaksu.rate", "label": "칸마다 약수터가 있을 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": false, "desc": ""},
+      {"key": "yaksu.home", "label": "첫 자리(모닥불 터)에서 꼭 있는 약수터까지 거리", "unit": "m", "default": 70.0, "min": 10, "max": 400, "step": 5, "live": false, "desc": ""},
+      {"key": "yaksu.river", "label": "강가에서 떨어져야 하는 거리", "unit": "m", "default": 15.0, "min": 0, "max": 200, "step": 1, "live": false, "desc": ""},
+      {"key": "yaksu.reach", "label": "약수를 뜨는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yaksu.view", "label": "곁 약수터가 보이는 거리", "unit": "m", "default": 250.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "yaksu.heal", "label": "약수 체력 (새벽이면 두 배)", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "yaksu.dawn", "label": "새벽 약수로 치는 때 (낮의 앞쪽 비율)", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yaksu.meet", "label": "약수터에서 마주친다고 치는 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yaksu.joy", "label": "약수 마신 뒤 기쁨", "unit": "초", "default": 180.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "jindeugi", "name": "진드기", "items": [
       {"key": "tick.chance", "label": "여름 풀을 뜯을 때 진드기가 붙을 확률", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "tick.cloth", "label": "긴 옷(삼베옷·모시옷)을 입으면 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

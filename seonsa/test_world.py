@@ -7342,6 +7342,33 @@ class FirstVillage(unittest.TestCase):
         with unittest.mock.patch.object(w.rng, "random", return_value=k + 0.001):
             self.assertFalse(w.tick_bite(p, r))
 
+    def test_yaksu_springs_fixed_and_drink_once_a_day(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        spots = w.yaksu_spots(W.CAMP[0], W.CAMP[1], 400)
+        self.assertTrue(spots)
+        self.assertEqual(spots, w.yaksu_spots(W.CAMP[0], W.CAMP[1], 400))   # 늘 같은 자리
+        sx, sy = spots[0]
+        self.assertNotIn(w.cell(sx, sy), (W.WATER, W.CLIFF))
+        w.t = 2 * W.CYCLE + 5                            # 해 뜰 무렵
+        p.x, p.y = sx + 1, sy
+        q.x, q.y = sx - 1, sy
+        p.stamina, p.hp = 20.0, 50.0
+        p.ill = "고뿔"
+        w.command(p, {"t": "yaksu_drink"})
+        self.assertEqual(p.stamina, 100.0)
+        self.assertEqual(p.yaksu_dawn, 1)
+        self.assertEqual(p.ill, "")
+        self.assertIn(q.id, p.known)
+        self.assertTrue(w.yaksu_done(p))
+        w.command(p, {"t": "yaksu_drink"})
+        self.assertEqual(p.yaksu_drinks, 1)              # 하루 한 번
+        p.x += 50
+        self.assertEqual(w.yaksu_spots(p.x, p.y, W.B["yaksu.reach"]), [])
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

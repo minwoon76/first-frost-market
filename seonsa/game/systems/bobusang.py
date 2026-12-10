@@ -56,7 +56,8 @@ class BobusangSystem:
         for k in range(8):
             a = k * math.pi / 4 + 0.6
             x, y = h.x + math.cos(a) * 6.0, h.y + math.sin(a) * 6.0
-            if self.cell(x, y) not in (WATER, CLIFF) and not in_wreck(x, y) and not any(dist(o.x, o.y, x, y) < 2.5 for o in self.structs.values()):
+            if self.cell(x, y) not in (WATER, CLIFF) and not in_wreck(x, y) and not any(dist(o.x, o.y, x, y) < 2.5 for o in self.structs.values()) \
+                    and not self.yaksu_spots(x, y, 4.0):   # 약수터 (yaksu.py) 위는 비킨다
                 break
         else:
             return

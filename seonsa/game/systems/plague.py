@@ -79,6 +79,6 @@ class PlagueSystem:
                     continue
                 if dist(o.x, o.y, s.x, s.y) > B["plague.range"] or self.smudge_at(o.x, o.y):
                     continue
-                if self.rng.random() < B["plague.spread"] * mins * self.hoe_guard(o) * self.soap_plague(o):
+                if self.rng.random() < B["plague.spread"] * mins * self.hoe_guard(o) * self.soap_plague(o) * self.geumjul_guard(o):
                     self.fall_ill(o, PLAGUE, B["plague.time"])
                     o.plague_caught = getattr(o, "plague_caught", 0) + 1

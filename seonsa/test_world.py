@@ -6524,6 +6524,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.songjin_torch(p), "")   # 송진이 떨어졌다
         self.assertEqual(p.torch, 10.0)
 
+    def test_geumjul_hang_guards_plague(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        h = W.Struct(w.nid(), "움막", p.x + 1, p.y + 1, p.id)
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        p.inv = {}
+        w.command(p, {"t": "gj_hang", "id": h.id})
+        self.assertNotIn("금줄", h.inv)          # 금줄이 없다
+        p.inv = {"금줄": 1}
+        w.command(p, {"t": "gj_hang", "id": h.id})
+        self.assertEqual(p.gj_hung, 1)
+        self.assertEqual(h.inv["금줄"], w.day_no + int(W.B["gj.days"]))
+        self.assertNotIn("금줄", p.inv)
+        q = arrive(w)
+        q.x, q.y = h.x + 2, h.y
+        self.assertAlmostEqual(w.geumjul_guard(q), W.B["gj.plague"])
+        q.x, q.y = h.x + 50, h.y
+        self.assertEqual(w.geumjul_guard(q), 1.0)
+        h.inv["금줄"] = w.day_no - 1               # 날이 지나 걷힘
+        q.x, q.y = h.x + 2, h.y
+        self.assertEqual(w.geumjul_guard(q), 1.0)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

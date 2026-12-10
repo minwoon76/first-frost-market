@@ -3351,6 +3351,34 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "light", "id": f.id})
         self.assertEqual(p.lighter, 2)
 
+    def test_jijin_hurts_inside_and_jidong_warns_early(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "둘째")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        st = W.Struct(w.nid(), "창고", p.x - 5, p.y, p.id); st.inv = {"토기": 4}
+        w.structs[st.id] = st
+        q.x, q.y = p.x + 30, p.y
+        jd = W.Struct(w.nid(), "지동의", q.x + 3, q.y, q.id)
+        w.structs[jd.id] = jd
+        hp_p, hp_q = p.hp, q.hp
+        w.quake_start(60)
+        run(w, 20)
+        self.assertEqual(getattr(q, "jidong_warned", 0), 1)   # 지동의 곁은 먼저 안다
+        self.assertEqual(w.quake_state(), 0)
+        run(w, 30)
+        self.assertEqual(w.quake_state(), 1)   # 이제 모두 땅울림을 듣는다
+        run(w, 12)
+        self.assertEqual(w.quake_state(), 2)
+        self.assertLess(p.hp, hp_p - 20)   # 집 안에 있었다
+        self.assertEqual(p.jijin_hurt, 1)
+        self.assertEqual(q.jijin_safe, 1)
+        self.assertGreater(q.hp, hp_q - 5)
+        self.assertLess(h.inv["지붕"], 100)
+        self.assertEqual(st.inv["토기"], 2)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

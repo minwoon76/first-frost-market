@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jijin", "name": "지진", "items": [
+      {"key": "jijin.from_day", "label": "지진이 나기 시작하는 날", "unit": "일", "default": 8, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jijin.daily", "label": "하루에 지진 날 꼴", "unit": "", "default": 0.03, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "jijin.warn", "label": "땅울림 뒤 흔들리기까지", "unit": "초", "default": 15.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "jijin.scope_warn", "label": "지동의가 먼저 알리는 시간", "unit": "초", "default": 45.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "jijin.scope_range", "label": "지동의 소리가 닿는 거리", "unit": "m", "default": 80.0, "min": 5, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "jijin.shake", "label": "흔들리는 시간", "unit": "초", "default": 6.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "jijin.hurt", "label": "집 안에서 다치는 체력", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jijin.roof", "label": "지붕이 상하는 정도", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jijin.pot", "label": "창고 토기가 깨지는 꼴", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "glass", "name": "유리", "items": [
       {"key": "glass.sand", "label": "진흙·조개 자리에서 모래 나올 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "glass.kiln", "label": "유리 녹이는 가마 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

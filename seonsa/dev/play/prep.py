@@ -131,6 +131,10 @@ if os.environ.get("THIEF"):   # THIEF=1: 장작을 훔치다 들킨 떠돌이 �
 if os.environ.get("DOKKAEBI"):   # DOKKAEBI=1: 도깨비불 (TOD=0.7 과 함께)
     w.dk_spawn(p)
     w.wisps[p.id]["trick"] = False
+if os.environ.get("JIJIN"):   # JIJIN=초: 그 초 뒤 지진 (사람은 집 안에서 시작)
+    w.init_jijin()
+    w.quake_start(float(os.environ["JIJIN"]))
+    p.x, p.y = hx, hy + 1
 if os.environ.get("CAT"):   # CAT=1: 창고 곁에 들고양이
     st = next(s for s in w.structs.values() if s.kind == "창고")
     w.cat_spawn(st)

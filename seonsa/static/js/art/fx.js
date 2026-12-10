@@ -38,6 +38,19 @@ function drawWeather(dt) {
       ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a); ctx.fillStyle = d.v > 1.2 ? "#7c9a3c" : "#a8913a"; ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.6, 0, 0, TAU); ctx.fill(); ctx.restore();
     }
   } else if (S.leaves) S.leaves = null;
+  if (S.wx.heat) {   // 불볕더위: 누런 햇살 기운, 한낮엔 아지랑이가 바닥에서 일렁인다
+    const hot = S.wx.heat === 2;
+    ctx.fillStyle = hot ? "rgba(255,170,60,0.2)" : "rgba(255,200,120,0.08)"; ctx.fillRect(0, 0, W, H);
+    if (hot) { const gl = ctx.createRadialGradient(W * 0.8, -H * 0.1, 0, W * 0.8, -H * 0.1, Math.max(W, H) * 0.9); gl.addColorStop(0, "rgba(255,250,210,0.45)"); gl.addColorStop(1, "rgba(255,230,160,0)"); ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H); }   // 내리쬐는 햇살
+    if (hot) {
+      const tt = performance.now() / 1000;
+      ctx.strokeStyle = "rgba(255,245,220,0.22)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+      for (let i = 0; i < 22; i++) {
+        const x0 = ((i * 97.3) % 1) * W + ((i * 211) % W), y0 = H - ((tt * 40 + i * 53) % (H * 0.9));
+        ctx.beginPath(); for (let k = 0; k <= 6; k++) { const yy = y0 - k * 8, xx = x0 % W + Math.sin(tt * 3 + i + k * 0.9) * 5; k ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke();
+      }
+    }
+  }
   if (S.wx.typhoon === 1) { ctx.fillStyle = "rgba(190,70,40,0.08)"; ctx.fillRect(0, 0, W, H); }   // 징조: 하늘이 붉다
   if (S.wx.dust) {   // 황사: 화면 전체에 누런 흙안개, 가장자리는 더 짙고, 먼지 알갱이가 옆으로 흐른다
     ctx.fillStyle = "rgba(205,160,80,0.42)"; ctx.fillRect(0, 0, W, H);

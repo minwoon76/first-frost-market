@@ -3566,6 +3566,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.snake_bites, 1)
         self.assertEqual(p.snake_dodged, 1)
 
+    def test_heat_strokes_in_sun_and_shade_helps(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        while w.res_near(p.x, p.y, W.B["heat.shade"] + 0.5, "tree") or w.in_shelter(p.x, p.y) or w.cell(p.x, p.y) == W.WATER:
+            p.x += 3
+        w.weather = "clear"
+        w.heat_start(10000)
+        self.assertEqual(p.heat_seen, 1)
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            self.assertTrue(w.hot())
+            w._step_heat(50.0)
+            self.assertAlmostEqual(p.heat, 50.0 * W.B["heat.rise"], delta=1)
+            p.inv["물 토기"] = 1
+            w.command(p, {"t": "use", "item": "물 토기"})
+            self.assertLess(p.heat, 5)
+            self.assertEqual(p.inv.get("토기"), 1)
+            p.inv["부채"] = 1
+            k = w.heat_k(p)
+            self.assertAlmostEqual(k, W.B["heat.fan"])
+            for _ in range(400):
+                w._step_heat(1.0)
+                if getattr(p, "heat_strokes", 0):
+                    break
+        self.assertEqual(p.heat_strokes, 1)
+        self.assertEqual(p.ill, "더위먹음")
+        w.heat_until = w.t - 1
+        w._step_heat(1.0)
+        self.assertFalse(getattr(p, "heat_safe", 0))   # 더위먹었다
+        w.heat_start(100)
+        p.x, p.y = W.CAMP
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w._step_heat(1.0)
+        w.heat_until = w.t - 1
+        w._step_heat(1.0)
+        self.assertEqual(p.heat_safe, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

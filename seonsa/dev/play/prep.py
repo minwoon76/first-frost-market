@@ -141,6 +141,9 @@ if os.environ.get("TAEPUNG"):   # TAEPUNG=초: 그 초 뒤 태풍 (징조부터)
 if os.environ.get("CAT"):   # CAT=1: 창고 곁에 들고양이
     st = next(s for s in w.structs.values() if s.kind == "창고")
     w.cat_spawn(st)
+if os.environ.get("HEAT"):   # HEAT=초: 불볕더위가 와 있다 (날씨는 맑게)
+    w.heat_until = w.t + float(os.environ["HEAT"])
+    w.weather = "clear"
 if os.environ.get("HWANGSA"):   # HWANGSA=초: 황사가 와 있다
     w.hwangsa_until = w.t + float(os.environ["HWANGSA"])
 if os.environ.get("PLAGUE"):   # PLAGUE=1: 주민 하나가 돌림병 (집 곁으로 데려온다)

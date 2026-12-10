@@ -41,6 +41,8 @@ class ItemSystem:
                     self._tiger_flee(tg, p, B["tools.whistle_flee"])
             if p.whistle == 0:
                 p.take("호루라기")
+        elif item == "물 토기":
+            self.heat_drink(p)   # 불볕더위 (heat.py)
         elif item == "횃불" and p.torch > 0:
             p.say("이미 횃불을 들고 있다.")
         else:

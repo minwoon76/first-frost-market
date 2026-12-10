@@ -163,11 +163,12 @@ function updateHud(m) {
   const ck = dial + `<i class="daydots">${"<b></b>".repeat(Math.min(7, m.dayNo))}</i>`;
   if ($("clock").dataset.h !== ck) { $("clock").dataset.h = ck; $("clock").innerHTML = ck; $("clock").title = `${phase} · ${left} · ${m.dayNo}일째`; }
   // 몸
-  const GI = { "체력": "__hp", "배": "__food", "체온": "__warm", "기력": "__stam", "횃불": "횃불", "폰": "휴대폰" };
+  const GI = { "더위": "부채", "체력": "__hp", "배": "__food", "체온": "__warm", "기력": "__stam", "횃불": "횃불", "폰": "휴대폰" };
   const bar = (label, v, col, warn) => `<div class="bar gauge${warn ? " warn" : ""}" title="${label}">${iconImg(GI[label] || label, "gic")}<i><b style="width:${clamp(v, 0, 100)}%;background:${col}"></b></i></div>`;
   let state = [];
   if (me.hunger < 20) state.push("배가 고파 힘이 없다");
   if (me.warmth < 25) state.push("몸이 덜덜 떨린다");
+  if ((me.heat || 0) >= 70) state.push("땡볕에 머리가 지끈거린다");
   if (me.hp < 35) state.push("피를 많이 흘렸다");
   if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
   if (me.safe === "shelter") state.push("지붕 아래: 바람이 막힌다");
@@ -176,6 +177,7 @@ function updateHud(m) {
   else if (me.safe === "fence") state.push("울타리 안: 호랑이가 못 들어온다");
   else if (me.safe === "group") state.push("사람들 곁이라 덜 무섭다");
   let extra = "";
+  if ((me.heat || 0) > 0) extra += bar("더위", me.heat, "#ff6a2a", me.heat >= 70);   // 불볕더위 (heat.py)
   if (me.torch > 0) extra += bar("횃불", me.torch / 2.4, "#ff9a3c");
   if (me.phoneOn) extra += bar("폰", me.phone / 1.8, "#8fd3ff");
   drawMoodBadge(me);
@@ -803,6 +805,8 @@ function contextActions() {
     else A("솟대 아래에서 빌기", () => send({ t: "sotdae_pray", id: st[0] }), "E", at, "village");
     break;
   }
+  // 불볕더위: 물 토기 마시기
+  if ((me.heat || 0) >= 30 && inv["물 토기"]) A("물 토기 마시기 (더위 식히기)", () => send({ t: "use", item: "물 토기" }), "E", null, "gather");
   // 독사: 지팡이로 잡기 (없으면 물러서라는 표시)
   for (const sn of (S.sn || [])) {
     if (dist(sn[1], sn[2], S.pos.x, S.pos.y) > ((S.balance || {})["snake.catch"] ?? 3)) continue;

@@ -375,6 +375,22 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "heat", "name": "불볕더위", "items": [
+      {"key": "heat.chance", "label": "여름날 불볕더위 올 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "heat.secs", "label": "불볕더위 머무는 시간", "unit": "초", "default": 420, "min": 60, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "heat.dark", "label": "땡볕 판정 어둠 밑", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "heat.rise", "label": "땡볕 더위 쌓임", "unit": "/초", "default": 0.6, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "heat.cool", "label": "그늘 더위 식음", "unit": "/초", "default": 1.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": "물에 들어가면 4배"},
+      {"key": "heat.shade", "label": "나무 그늘 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 6, "step": 0.5, "live": true, "desc": ""},
+      {"key": "heat.shade_k", "label": "그늘 배율", "unit": "배", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "heat.hat", "label": "삿갓 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "heat.fan", "label": "부채 배율", "unit": "배", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "heat.fire", "label": "불 곁 배율", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "heat.drink", "label": "물 토기 마시면 식는 더위", "unit": "", "default": 50, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "heat.ill", "label": "더위먹음 앓는 시간", "unit": "초", "default": 240, "min": 30, "max": 1800, "step": 30, "live": true, "desc": ""},
+      {"key": "heat.hurt", "label": "더위먹을 때 체력", "unit": "", "default": 10, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "heat.after", "label": "더위먹은 뒤 남는 더위", "unit": "", "default": 50, "min": 0, "max": 99, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "snake", "name": "독사", "items": [
       {"key": "snake.chance", "label": "풀 뜯다 독사 나올 확률", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "봄·여름 낮, 풀·약초·덤불"},
       {"key": "snake.stick", "label": "지팡이 있을 때 나오는 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

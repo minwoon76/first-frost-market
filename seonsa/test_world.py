@@ -3498,6 +3498,38 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "manure", "id": fl.id})
         self.assertEqual(fl.inv["땅심"], 20 + W.B["cave.guano_soil"])
 
+    def test_hoebyeok_lime_plaster_warms_house(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        p.knows.update({"토기", "유리"})
+        p.inv = {"석회석": 2, "장작": 1}
+        w.command(p, {"t": "craft", "r": "석회"})
+        run(w, 9)
+        self.assertFalse(p.has("석회"))   # 가마가 없다
+        k = W.Struct(w.nid(), "가마", p.x + 2, p.y, p.id)
+        w.structs[k.id] = k
+        w.command(p, {"t": "craft", "r": "석회"})
+        run(w, 9)
+        self.assertTrue(p.has("석회"))
+        self.assertEqual(p.lime_made, 1)
+        p.inv.update({"모래": 1, "물 토기": 1})
+        w.command(p, {"t": "craft", "r": "회반죽"})
+        run(w, 6)
+        self.assertEqual(p.inv.get("회반죽"), 2)
+        self.assertEqual(p.inv.get("토기"), 1)
+        h = W.Struct(w.nid(), "흙집", p.x - 1.5, p.y, p.id)
+        w.structs[h.id] = h
+        c0 = w.thatch_cold(h)
+        w.command(p, {"t": "hoebyeok", "id": h.id})
+        self.assertFalse(h.inv.get("회벽"))   # 회반죽이 모자라다
+        p.inv["회반죽"] = 3
+        w.command(p, {"t": "hoebyeok", "id": h.id})
+        self.assertEqual(h.inv.get("회벽"), 1)
+        self.assertAlmostEqual(w.thatch_cold(h), c0 * W.B["hoe.cold"])
+        p.x, p.y = h.x, h.y
+        self.assertEqual(w.hoe_guard(p), W.B["hoe.plague"])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

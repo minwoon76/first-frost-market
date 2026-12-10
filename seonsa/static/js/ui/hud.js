@@ -975,6 +975,13 @@ function contextActions() {
     }
     break;
   }
+  // 회벽: 집 벽에 회칠 (남의 집도 발라 줄 수 있다)
+  for (const st of S.structs) {
+    if ((recipes[st[1]] || {}).place !== "shelter" || (st[5] || {})["회벽"] || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["hoe.reach"] ?? 4)) continue;
+    const need = (S.balance || {})["hoe.need"] ?? 3;
+    if ((inv["회반죽"] || 0) >= need) A(`${st[1]} 벽에 회칠 (회반죽 ${need}, 덜 춥고 돌림병이 덜 든다)`, () => send({ t: "hoebyeok", id: st[0] }), GUIDE.cur === "hoebyeok" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "build");
+    break;
+  }
   // 한지: 내 집에 창호 바르기
   for (const st of S.structs) {
     if (st[4] !== me.id || (recipes[st[1]] || {}).place !== "shelter" || (st[5] || {})["창호"] || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["hanji.reach"] ?? 4)) continue;

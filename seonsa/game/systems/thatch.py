@@ -37,7 +37,7 @@ class ThatchSystem:
     def thatch_cold(self, s):
         """weather_cold: 지붕이 새면 집이 추위를 덜 막는다"""
         c = home_of(s.kind)["cold"]
-        return (c + (1.0 - c) * self.roof_leak(s) * 0.8) * self.hanji_cold(s)   # 창호지 (hanji.py)
+        return (c + (1.0 - c) * self.roof_leak(s) * 0.8) * self.hanji_cold(s) * self.hoe_cold(s)   # 창호지 (hanji.py)
 
     def thatch_dry(self, s):
         """비가 오면 집 안도 젖나: 지붕이 절반 넘게 새면 젖는다"""

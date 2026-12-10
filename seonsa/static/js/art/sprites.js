@@ -1763,6 +1763,19 @@ function drawRoofRope(st, x, y, u, now) {   // 태풍 대비: 지붕 위로 엇�
   for (const s of [-1, 1]) inked(g, "#7a5228", Math.max(1.5, u * 0.05), (c) => rrect(c, x + s * w - u * 0.08, eave + u * 0.2, u * 0.16, u * 0.55, u * 0.04));   // 말뚝
   g.restore();
 }
+function drawLimeWall(st, x, y, u) {   // 회벽: 집 모퉁이에 회반죽 통과 흙손, 바닥에 튄 흰 자국 (회칠한 집 표시)
+  if (!onScreen(x, y, 140)) return;
+  const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", bx = x + u * (big ? 2.55 : 1.45), by = y + u * 0.35;
+  g.save();
+  g.fillStyle = "rgba(246,243,232,0.85)";
+  for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(bx - u * (0.5 + i * 0.32), by + u * (0.05 + (i % 2) * 0.1), u * 0.09, u * 0.04, 0, 0, TAU); g.fill(); }   // 바닥에 튄 회
+  inked(g, "#9a6a3a", Math.max(1.4, u * 0.05), (c) => { c.moveTo(bx - u * 0.32, by - u * 0.55); c.lineTo(bx + u * 0.32, by - u * 0.55); c.lineTo(bx + u * 0.26, by); c.lineTo(bx - u * 0.26, by); c.closePath(); });   // 통
+  g.strokeStyle = "rgba(70,40,15,0.6)"; g.lineWidth = Math.max(1, u * 0.035); g.beginPath(); g.moveTo(bx - u * 0.3, by - u * 0.32); g.lineTo(bx + u * 0.3, by - u * 0.32); g.stroke();   // 테
+  inked(g, "#f6f3e8", Math.max(1.2, u * 0.04), (c) => c.ellipse(bx, by - u * 0.56, u * 0.3, u * 0.1, 0, 0, TAU));   // 하얀 반죽
+  g.strokeStyle = "#6b4a2a"; g.lineWidth = Math.max(1.5, u * 0.07); g.lineCap = "round"; g.beginPath(); g.moveTo(bx + u * 0.05, by - u * 0.6); g.lineTo(bx + u * 0.4, by - u * 1.0); g.stroke();   // 흙손 자루
+  inked(g, "#b9bcc0", Math.max(1.2, u * 0.04), (c) => { c.moveTo(bx - u * 0.2, by - u * 0.58); c.lineTo(bx + u * 0.12, by - u * 0.66); c.lineTo(bx + u * 0.18, by - u * 0.56); c.lineTo(bx - u * 0.12, by - u * 0.5); c.closePath(); });   // 흙손 날
+  g.restore();
+}
 function drawRoofSnow(st, x, y, u, now) {   // 지붕 눈: 꼭대기부터 덮은 흰 고깔. 많이 쌓일수록 처마 쪽으로 내려오고, 무거우면 고드름과 삐걱 표시
   const sn = st[5]["눈"] || 0, k = Math.min(1, sn / 100), g = ctx, seed = st[0] * 7;
   if (!onScreen(x, y, 140) || sn < 3) return;

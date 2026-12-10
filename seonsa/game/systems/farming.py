@@ -129,7 +129,7 @@ class FarmingSystem:
         s.inv.setdefault("물", B["farm.start_water"])
         self.structs_changed = True
         name = CROP_NAME[crop]
-        plow_note = self.plow_sow_note(p, s)
+        plow_note = self.plow_sow_note(p, s) + self.sundial_sow(p, s)
         tip = " 겨울엔 땅이 얼어 자라지 않는다." if self.season == "겨울" else \
             " 땅이 마르면 물을 대자." if water(s) < 40 else " 싹이 날 때까지 토끼를 쫓자."
         if crop == "볍씨":
@@ -172,7 +172,8 @@ class FarmingSystem:
                 note = " 지친 땅이라 이삭이 가늘었다." + note
         n, pn = self.plow_yield(p, s, n)
         n, sn = self.sickle_harvest(p, n)
-        note = pn + sn + note
+        n, tn = self.sundial_yield(p, s, n)
+        note = pn + sn + tn + note
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)

@@ -1112,6 +1112,17 @@ function drawSilkTray(st, x, y, u, lw, g, now) {   // 누에 채반: 다리 넷 
   for (let i = 0; i < Math.min(6, coc); i++) { const cx = x + (-0.7 + 1.4 * (i + 0.5) / Math.min(6, coc)) * u, cy = y - u * (0.88 + (i % 2) * 0.1); inked(g, "#fbf7ea", lw * 0.6, (c) => c.ellipse(cx, cy, u * 0.16, u * 0.1, 0.3, 0, TAU)); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(coc ? "누에 채반 · 고치!" : worms ? `누에 ${worms} · ${Math.floor(fi["자람"] || 0)}%${leaves ? "" : " · 잎이 없다"}` : "누에 채반", x, y - u * 1.8, u, "#f3ead8");
 }
+function drawSundial(st, x, y, u, lw, g, now) {   // 해시계: 판판한 둥근 돌에 금, 곧은 막대. 낮엔 해 따라 그림자가 돈다
+  const snap = S.snaps[S.snaps.length - 1] || {}, dk = snap.dark || 0, tod = S.wx && S.wx.tod != null ? S.wx.tod : ((now / 60000) % 1);
+  inked(g, THEME.stone, lw, (c) => c.ellipse(x, y, u * 1.0, u * 0.55, 0, 0, TAU));
+  inked(g, THEME.stoneTop, lw * 0.6, (c) => c.ellipse(x, y - u * 0.08, u * 0.85, u * 0.44, 0, 0, TAU));
+  g.strokeStyle = "rgba(60,50,40,0.55)"; g.lineWidth = Math.max(1, lw * 0.5); g.beginPath();
+  for (let i = 0; i <= 6; i++) { const a = Math.PI + i * Math.PI / 6; g.moveTo(x + Math.cos(a) * u * 0.25, y - u * 0.08 + Math.sin(a) * u * 0.13); g.lineTo(x + Math.cos(a) * u * 0.75, y - u * 0.08 + Math.sin(a) * u * 0.38); }
+  g.stroke();
+  if (dk < 0.5) { const a = Math.PI + (((Date.now() / 20000) % 1)) * Math.PI; g.strokeStyle = `rgba(30,25,20,${0.45 * (1 - dk * 2)})`; g.lineWidth = Math.max(1, u * 0.08); g.beginPath(); g.moveTo(x, y - u * 0.08); g.lineTo(x + Math.cos(a) * u * 0.7, y - u * 0.08 + Math.sin(a) * u * 0.36); g.stroke(); }   // 그림자
+  inked(g, "#7a5228", lw * 0.6, (c) => rrect(c, x - u * 0.05, y - u * 0.95, u * 0.1, u * 0.9, u * 0.03));   // 막대
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("해시계", x, y - u * 1.2, u, "#f3ead8");
+}
 function drawCompost(st, x, y, u, lw, g, now) {   // 두엄 더미: 나뭇가지 테 안에 쌓인 풀더미. 많이 쌓일수록 높고, 삭는 중엔 김이 오른다. 거름은 검은 흙무더기
   const fi = st[5] || {}, n = Math.min(12, fi["삭는"] || 0), h = 0.3 + n * 0.06, ripe = fi["거름"] || 0;
   g.fillStyle = "rgba(40,24,10,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.2, u * 0.45, 0, 0, TAU); g.fill();
@@ -1654,6 +1665,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {
     drawSilkTray(st, x, y, u, lw, g, now);
+  } else if (kind === "해시계") {
+    drawSundial(st, x, y, u, lw, g, now);
   } else if (kind === "두엄 더미") {
     drawCompost(st, x, y, u, lw, g, now);
   } else if (kind === "덕장") {

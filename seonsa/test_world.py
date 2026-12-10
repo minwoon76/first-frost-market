@@ -2438,6 +2438,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(f.inv["땅심"], 40.0 + W.B["compost.soil"])
         self.assertEqual(p.manures, 1)
 
+    def test_sundial_timely_sow(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 42 * W.CYCLE + W.CYCLE * 0.2   # 43일째: 봄 첫날
+        self.assertEqual(w.season, "봄")
+        self.assertEqual(w.season_day()[0], 1)
+        dl = W.Struct(w.nid(), "해시계", p.x + 1, p.y, p.id)
+        w.structs[dl.id] = dl
+        f = W.Struct(w.nid(), "밭", p.x - 1, p.y, p.id)
+        w.structs[f.id] = f
+        p.inv = {"씨앗": 4}
+        w.command(p, {"t": "sow", "id": f.id, "crop": "씨앗"})
+        self.assertFalse(f.inv.get("때맞춤"))   # 날을 셀 줄 모르면 그냥 심은 것
+        w._clear_field(f)
+        w.command(p, {"t": "sundial_read", "id": dl.id})
+        self.assertTrue(p.calendar)
+        p.inv = {"씨앗": 4}
+        w.command(p, {"t": "sow", "id": f.id, "crop": "씨앗"})
+        self.assertEqual(f.inv.get("때맞춤"), 1)
+        self.assertEqual(p.timely_sows, 1)
+        f.inv["자람"] = 100
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertEqual(p.timely_harvests, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

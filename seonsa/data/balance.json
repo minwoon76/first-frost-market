@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sundial", "name": "해시계", "items": [
+      {"key": "sundial.window", "label": "때맞춰 심었다고 치는 철 첫 날 수", "unit": "일", "default": 2, "min": 1, "max": 30, "step": 1, "live": true, "desc": "봄·여름. 해시계를 읽어 날을 셀 줄 알아야"},
+      {"key": "sundial.bonus", "label": "때맞춰 심은 밭에서 더 거두는 양", "unit": "개", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "compost", "name": "두엄", "items": [
       {"key": "compost.batch", "label": "거름 하나에 드는 두엄 거리", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": "마른풀·비지·뼈 …"},
       {"key": "compost.time", "label": "거름 하나가 삭는 시간", "unit": "초", "default": 240, "min": 5, "max": 7200, "step": 5, "live": true, "desc": "비 오면 1.5배 빠르고 겨울엔 0.3배"},

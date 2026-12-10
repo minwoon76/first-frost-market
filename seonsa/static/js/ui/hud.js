@@ -803,6 +803,14 @@ function contextActions() {
     else if ((inv["누에"] && worms < cap) || (inv["뽕잎"] && (worms || inv["누에"]) && leaves < lcap)) A(`채반에 ${inv["누에"] && worms < cap ? "누에·" : ""}뽕잎 넣기 (잎 ${leaves}/${lcap})`, () => send({ t: "silk_put", id: st[0] }), "E", at, "store");
     A(worms ? `누에 채반 · ${worms}마리 ${Math.floor(fi["자람"] || 0)}% 자람 · 잎 ${leaves}${leaves ? "" : " · 배고프다!"}` : fi["고치"] ? "누에 채반 · 고치를 지었다!" : "누에 채반 · 비었다", null, null, at, "none");
   }
+  // 해시계: 그림자 읽기
+  for (const st of S.structs) {
+    if (st[1] !== "해시계" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+    if (dk <= 0.3) A(me.seasonDay ? `해시계 그림자 읽기 · ${S.wx ? S.wx.season : ""} ${me.seasonDay[0]}일째, 다음 철까지 ${me.seasonDay[1]}일` : "해시계 그림자 읽기 (날을 셀 줄 알게 된다)", () => send({ t: "sundial_read", id: st[0] }), me.calendar ? null : "E", at, "story");
+    else A("해시계 · 밤엔 그림자가 없다", null, null, at, "none");
+    break;
+  }
   // 두엄 더미: 쌓기·거름 푸기
   for (const st of S.structs) {
     if (st[1] !== "두엄 더미" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

@@ -2281,6 +2281,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "투호 항아리") {
+    drawTuhoPot(st, x, y, u, lw, g, now);
   } else if (kind === "어린 나무") {
     drawSapling(st, x, y, u, lw, g, now);
   } else if (kind === "멍석") {
@@ -3585,6 +3587,23 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   g.restore();
 }
 
+function drawTuhoPot(st, x, y, u, lw, g, now) {   // 투호 (251장): 돌로 괸 목 긴 항아리, 오늘 들어간 살이 주둥이에 꽂혀 있다
+  const fi = st[5] || {}, today = fi["오늘"] === ((S.wx && S.wx.dayNo) || 0), n = today ? Math.min(6, Math.max(0, fi["최고"] || 0)) : 0;
+  const frame = cachedSprite("tuhopot", 1.6, 2.4, 0.8, 2.1, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.6, uu * 0.18);
+    for (const sx of [-0.42, 0.42]) inked(c, "#8d877c", l, (p) => p.ellipse(sx * uu, -0.05 * uu, 0.18 * uu, 0.12 * uu, 0, 0, TAU));   // 괸 돌
+    inked(c, "#a8643a", l, (p) => { p.moveTo(-0.16 * uu, -1.75 * uu); p.quadraticCurveTo(-0.2 * uu, -1.2 * uu, -0.5 * uu, -0.85 * uu); p.quadraticCurveTo(-0.62 * uu, -0.3 * uu, -0.3 * uu, -0.05 * uu); p.lineTo(0.3 * uu, -0.05 * uu); p.quadraticCurveTo(0.62 * uu, -0.3 * uu, 0.5 * uu, -0.85 * uu); p.quadraticCurveTo(0.2 * uu, -1.2 * uu, 0.16 * uu, -1.75 * uu); p.closePath(); });
+    inked(c, "#7a4428", l, (p) => p.ellipse(0, -1.75 * uu, 0.2 * uu, 0.07 * uu, 0, 0, TAU));
+    c.strokeStyle = "rgba(255,230,190,0.35)"; c.lineWidth = l * 1.2; c.beginPath(); c.moveTo(-0.38 * uu, -0.75 * uu); c.quadraticCurveTo(-0.45 * uu, -0.45 * uu, -0.3 * uu, -0.25 * uu); c.stroke();
+    c.strokeStyle = "rgba(60,30,15,0.5)"; c.lineWidth = l * 0.6; c.beginPath(); c.moveTo(-0.5 * uu, -0.6 * uu); c.quadraticCurveTo(0, -0.5 * uu, 0.5 * uu, -0.6 * uu); c.stroke();
+  });
+  blit(frame, x, y);
+  for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 0.16, tx = x + Math.sin(a) * u * 0.9, ty = y - u * 1.75 - Math.cos(a) * u * 0.9;
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(x + a * u * 0.1, y - u * 1.72); g.lineTo(tx, ty); g.stroke(); g.strokeStyle = "#d8bf7a"; g.lineWidth = lw * 0.55; g.stroke();
+    g.fillStyle = i % 2 ? "#b8322a" : "#3a6aa8"; g.beginPath(); g.ellipse(tx, ty, u * 0.05, u * 0.1, a, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(today && fi["최고이"] ? `투호 · 오늘 으뜸 ${fi["최고이"]} ${fi["최고"]}점` : "투호 항아리", x, y - u * 2.9, u, "#f3ead8");
+}
 function drawSapling(st, x, y, u, lw, g, now) {   // 한식 나무 심기 (250장): 버팀목에 묶인 어린 나무가 날마다 자라 다 크면 제 나무가 된다
   const fi = st[5] || {}, need = (S.balance || {})["sik.days"] ?? 6, k = Math.min(1, (fi["자람"] || 0) / need);
   if (fi["다 큼"]) { const v = Math.floor(hash(st[0], 3) * 3), fall = S.wx && S.wx.season === "가을"; blit(treeSprite(v, fall), x, y, 1);

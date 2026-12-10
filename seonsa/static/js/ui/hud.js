@@ -1619,6 +1619,16 @@ function contextActions() {
     else A(`측우기 재기 (고인 물 ${fi["물"] || 0}mm)`, () => send({ t: "chuk_read", id: st[0] }), GUIDE.cur === "chukread" ? "E" : null, at, "gather");
     break;
   }
+  // 투호: 항아리에서 물러나 살 던지기 (251장)
+  for (const st of S.structs) {
+    if (st[1] !== "투호 항아리") continue;
+    const d = dist(st[2], st[3], S.pos.x, S.pos.y), mn = (S.balance || {})["tuho.min"] ?? 2.5, mx = (S.balance || {})["tuho.max"] ?? 6, at = { x: st[2], y: st[3], kind: "struct" };
+    if (d > mx) continue;
+    if ((inv["투호 살"] || 0) < ((S.balance || {})["tuho.arrows"] ?? 4)) A("투호 항아리 · 투호 살 4개가 있어야 던진다", null, null, at, "none");
+    else if (d < mn) A("투호 던지기 (두어 걸음 물러서서)", () => send({ t: "tuho_throw", id: st[0] }), GUIDE.cur === "tuhothrow" ? "E" : null, at, "story");
+    else A(`투호 던지기 (${d.toFixed(1)}m${d >= mn + 2 ? " · 두 점" : ""})`, () => send({ t: "tuho_throw", id: st[0] }), GUIDE.cur === "tuhothrow" ? "E" : null, null, "story");   // 던질 자리에 섰다: 그 자리에서 (항아리로 걸어가지 않게)
+    break;
+  }
   // 심은 나무: 자람 보기·가지치기 (250장)
   for (const st of S.structs) {
     if (st[1] !== "어린 나무" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

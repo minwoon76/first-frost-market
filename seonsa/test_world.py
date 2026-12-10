@@ -6993,6 +6993,39 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "sik_prune", "id": s.id})
         self.assertEqual(p.sik_prunes, 1)                # 하루 한 번
 
+    def test_tuho_throw_scores_and_marks_pot(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "투호 항아리", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        p.inv = {"투호 살": 4}
+        p.action = None
+        w.command(p, {"t": "tuho_throw", "id": s.id})
+        self.assertEqual(p.action["kind"], "tuho")         # 곁이면 물러서서 던진다
+        self.assertGreaterEqual(W.dist(p.x, p.y, s.x, s.y), W.B["tuho.min"])
+        self.assertIn(p.action["kind"], W.World.FINISH)    # 끝나면 던진 결과가 나온다
+        p.action = None
+        p.x = s.x - 5.0
+        p.inv = {"투호 살": 3}
+        w.command(p, {"t": "tuho_throw", "id": s.id})
+        self.assertIsNone(p.action)                       # 살이 모자란다
+        p.inv = {"투호 살": 4}
+        self.assertGreater(w.tuho_chance(p, 3.0), w.tuho_chance(p, 5.0))   # 멀수록 어렵다
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._finish_tuho(p, {"sid": s.id, "d": 5.0})
+        self.assertEqual(p.tuho_in, 4)
+        self.assertEqual(p.tuho_best, 8)                  # 멀리서 넣어 두 점씩
+        self.assertEqual(p.tuho_jeonho, 1)
+        self.assertEqual(s.inv["최고"], 8)
+        self.assertEqual(s.inv["최고이"], p.name)
+        self.assertEqual(p.inv["투호 살"], 4)             # 살은 닳지 않는다
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+            w._finish_tuho(p, {"sid": s.id, "d": 3.0})
+        self.assertEqual(p.tuho_in, 4)
+        self.assertEqual(s.inv["최고"], 8)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

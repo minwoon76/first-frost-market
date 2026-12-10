@@ -90,6 +90,8 @@ class WeatherSystem:
                 continue
             elif s.kind == "다리":
                 self.bridge_flood(s)
+            elif s.kind == "징검다리":   # 돌은 잠겼다가 남거나 굴러간다 (jinggeom.py)
+                self.jing_flood(s)
             elif self.flooded(s.x, s.y):
                 self._remove_struct(s)
                 self.broadcast(f"강물이 {s.kind}을(를) 쓸어 갔다!", "danger", s.x, s.y, 150)

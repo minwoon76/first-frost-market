@@ -3907,6 +3907,39 @@ class FirstVillage(unittest.TestCase):
                 run(w, 4)
             self.assertEqual(p.kkachi_warns, 1)
 
+    def test_jinggeom_stepping_stones(self):
+        w = fresh_world()
+        p = arrive(w)
+        y = None
+        for dy in range(0, 4000, 10):
+            for yy in (p.y + dy, p.y - dy):
+                if W.river_w(yy) <= W.B["jing.max_w"]:
+                    y = yy
+                    break
+            if y is not None:
+                break
+        self.assertIsNotNone(y)
+        rx, rw = W.river_x(y), W.river_w(y)
+        p.x, p.y = rx + rw / 2 + 1.0, y
+        self.assertIsNone(w.bridge_check_place(p, "징검다리"))
+        wide = next(yy for yy in range(int(y), int(y) + 20000, 10) if W.river_w(yy) > W.B["jing.max_w"] + 1)
+        p.y = wide
+        p.x = W.river_x(wide) + W.river_w(wide) / 2 + 1.0
+        self.assertIsNotNone(w.bridge_check_place(p, "징검다리"))
+        s = W.Struct(w.nid(), "징검다리", rx, y, p.id)
+        w.structs[s.id] = s
+        self.assertIs(w.on_bridge(rx, y), s)
+        self.assertEqual(w.jing_speed(s), W.B["jing.speed"])
+        w.flood = W.B["jing.flood"] + 0.1
+        self.assertIsNone(w.on_bridge(rx, y))   # 큰물엔 잠긴다
+        w.flood = W.B["bridge.flood_level"] + 1
+        W.B["jing.flood_break"], fb = 1.0, W.B["jing.flood_break"]
+        try:
+            w.jing_flood(s)
+        finally:
+            W.B["jing.flood_break"] = fb
+        self.assertNotIn(s.id, w.structs)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

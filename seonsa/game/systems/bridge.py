@@ -16,20 +16,22 @@ class BridgeSystem:
     def init_bridge(self):
         self._bridge_side = {}
 
-    def bridge_check_place(self, p):
+    def bridge_check_place(self, p, name=BRIDGE):
         edge = abs(p.x - river_x(p.y)) - river_w(p.y) / 2
         if edge > B["bridge.bank"]:
             return f"다리는 강가({int(B['bridge.bank'])}m 안)에서 놓는다. 물가로 가자."
+        if name == "징검다리" and river_w(p.y) > B["jing.max_w"]:
+            return f"징검다리는 강폭이 {int(B['jing.max_w'])}m 안인 얕은 여울에 놓는다. 강이 좁아지는 곳을 찾자."
         if river_w(p.y) > B["bridge.max_width"]:
             return "여기는 강폭이 너무 넓다. 강이 좁아지는 곳을 찾자."
         for s in self.structs.values():
-            if s.kind == BRIDGE and abs(s.y - p.y) < B["bridge.gap"]:
+            if s.kind in (BRIDGE, "징검다리") and abs(s.y - p.y) < B["bridge.gap"]:
                 return "가까이에 이미 다리가 있다."
         return None
 
     def on_bridge(self, x, y):
         for s in self.structs.values():
-            if s.kind == BRIDGE and abs(y - s.y) < B["bridge.half"] and abs(x - s.x) < river_w(s.y) / 2 + 2.5:
+            if s.kind in (BRIDGE, "징검다리") and abs(y - s.y) < B["bridge.half"] and abs(x - s.x) < river_w(s.y) / 2 + 2.5 and not self.jing_submerged(s):
                 return s
         return None
 
@@ -41,7 +43,7 @@ class BridgeSystem:
         """다리로 건넌 사람 세기: 둑 한쪽에서 다리를 타고 다른 쪽 둑에 닿으면 한 번"""
         if self.flood < 0.5:
             for s in self.structs.values():
-                if s.kind == BRIDGE and getattr(s, "flood_rolled", False):
+                if s.kind in (BRIDGE, "징검다리") and getattr(s, "flood_rolled", False):
                     s.flood_rolled = False
         for p in self.people.values():
             if not p.active:

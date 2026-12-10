@@ -111,7 +111,8 @@ class SurvivalSystem:
         if p.run and p.stamina > 1:
             base = p.perk("person.run_speed")
         c = self.cell(p.x, p.y)
-        if c == WATER and self.on_bridge(p.x, p.y):   # 다리 위는 뭍처럼
+        if c == WATER and self.on_bridge(p.x, p.y):   # 다리 위는 뭍처럼 (징검돌은 깡충깡충)
+            base *= self.jing_speed(self.on_bridge(p.x, p.y))
             c = None
         if c == WATER and self.season == "겨울":   # 겨울엔 강이 얼어 걸어서 건넌다
             base *= B["fish.ice_walk"]

@@ -403,6 +403,7 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
   }
   if (r.place === "bridge") {
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["bridge.bank"] ?? 3)) return "다리는 강가에서 놓는다. 물가로 가자";
+    if (name === "징검다리" && riverW(S.pos.y) > ((S.balance || {})["jing.max_w"] ?? 16)) return "징검다리는 강폭이 좁은 여울에 놓는다. 강이 좁아지는 곳을 찾자";
     if (riverW(S.pos.y) > ((S.balance || {})["bridge.max_width"] ?? 30)) return "여기는 강폭이 너무 넓다. 강이 좁아지는 곳을 찾자";
     if (S.structs.some((st) => st[1] === "다리" && Math.abs(st[3] - S.pos.y) < ((S.balance || {})["bridge.gap"] ?? 60))) return "가까이에 이미 다리가 있다";
   }

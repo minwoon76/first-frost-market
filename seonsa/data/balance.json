@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jing", "name": "징검다리", "items": [
+      {"key": "jing.max_w", "label": "징검다리 놓는 강폭", "unit": "m", "default": 16.0, "min": 2, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jing.speed", "label": "징검돌 건너는 걸음", "unit": "배", "default": 0.75, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jing.flood", "label": "돌이 잠기는 큰물", "unit": "", "default": 0.8, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jing.flood_break", "label": "큰물에 쓸려 갈 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "kkachi", "name": "까치", "items": [
       {"key": "kkachi.reach", "label": "까치밥 남길 나무 거리", "unit": "m", "default": 3.0, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
       {"key": "kkachi.days", "label": "까치가 곁에 머무는 날", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

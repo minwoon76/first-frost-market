@@ -2476,3 +2476,17 @@ function drawKkachi(pp, toX, toY, u, now, moving) {   // 까치: 검은 머리·
   else { g.fillStyle = "#f4f2ea"; g.beginPath(); g.ellipse(-0.08, -0.42, 0.16, 0.07, -0.3, 0, TAU); g.fill(); g.strokeStyle = "#333"; g.lineWidth = 0.05; g.beginPath(); g.moveTo(0, -0.12); g.lineTo(-0.03, 0); g.moveTo(0.1, -0.12); g.lineTo(0.12, 0); g.stroke(); }   // 어깨 흰 깃, 다리
   g.restore();
 }
+
+function drawJinggeom(st, toX, toY, u, now, flood) {   // 징검다리: 강을 가로지르는 넓적한 디딤돌 줄, 돌 둘레에 물살 고리. 큰물엔 잠겨 물결만
+  const g = ctx, rx = riverX(st[3]), rw = riverW(st[3]), n = Math.max(4, Math.round(rw / 1.6)), sub = flood >= (((S.balance || {})["jing.flood"]) ?? 0.8);
+  if (!onScreen(toX(rx), toY(st[3]), rw * u)) return;
+  for (let i = 0; i < n; i++) {
+    const wx = rx - rw / 2 + (i + 0.5) * rw / n, wy = st[3] + Math.sin(i * 2.3 + st[0]) * 0.25, x = toX(wx), y = toY(wy), w = u * (0.55 + ((i * 37 + st[0]) % 5) * 0.04), h = w * 0.55;
+    g.strokeStyle = `rgba(235,245,250,${0.55 + 0.25 * Math.sin(now / 300 + i)})`; g.lineWidth = Math.max(1, u * 0.05);
+    g.beginPath(); g.ellipse(x - u * 0.1, y + h * 0.3, w * 1.25, h * 0.9, 0, Math.PI * 0.1, Math.PI * 1.1); g.stroke();   // 물살 고리
+    if (sub) continue;
+    g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(x, y + h * 0.35, w, h * 0.6, 0, 0, TAU); g.fill();
+    inked(g, i % 2 ? "#9c968a" : "#a8a294", lineW(u) * 0.55, (c) => c.ellipse(x, y, w, h, 0.1 * Math.sin(i), 0, TAU));
+    g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x - w * 0.3, y - h * 0.3, w * 0.35, h * 0.25, -0.3, 0, TAU); g.fill();   // 젖은 윗면 빛
+  }
+}

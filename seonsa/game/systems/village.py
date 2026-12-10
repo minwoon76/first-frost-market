@@ -149,7 +149,7 @@ class VillageSystem:
         if struct_role(name) == "mill":
             return self.mill_check_place(p)
         if struct_role(name) == "bridge":
-            return self.bridge_check_place(p)
+            return self.bridge_check_place(p, name)
         if struct_role(name) == "beacon":
             return self.beacon_check_place(p)
         if struct_role(name) == "carving":

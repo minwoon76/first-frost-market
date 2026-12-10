@@ -41,6 +41,7 @@ function onEvent(e) {
     case "fx":
       if (e.fx === "spark") { Snd.play("spark"); sparks(e.x, e.y, 10); }
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
+      if (e.fx === "neol") { S.fx.push({ kind: "neol", x: e.x, y: e.y, h: e.h || 1, t: performance.now() }); }
       if (e.fx === "jul") { S.fx.push({ kind: "jul", x: e.x, y: e.y, n: e.n || 4, win: e.win, t: performance.now() }); }
       if (e.fx === "bolt") { S.flash = 0.85; S.fx.push({ kind: "bolt", x: e.x, y: e.y, t: performance.now() }); }
       if (e.fx === "hawk") { Snd.play("pick", 0.3); S.fx.push({ kind: "hawk", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
@@ -1317,6 +1318,17 @@ function contextActions() {
     const fd = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, hail = S.wx && S.wx.hail;
     if (fd["덮개"]) { if (!hail) A("밭의 거적 걷기 (볕이 고스란히 든다)", () => send({ t: "hail_uncover", id: st[0] }), null, at, "none"); }
     else if (inv["거적"]) A(`밭에 거적 덮기${hail ? " · 우박이다! 서두르자" : " (우박을 막는다, 볕은 조금 덜)"}`, () => send({ t: "hail_cover", id: st[0] }), hail || GUIDE.cur === "hailcover" ? "E" : null, at, hail ? "revive" : "build");
+    break;
+  }
+  // 널뛰기: 널 곁에서, 부르는 거리 안 사람과
+  for (const st of S.structs) {
+    const bl = S.balance || {};
+    if (st[1] !== "널" || dist(st[2], st[3], S.pos.x, S.pos.y) > (bl["neol.reach"] ?? 2.5)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, call = bl["neol.call"] ?? 12;
+    let o = null, od = call; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < od) { od = d; o = q; } }
+    if (!o) { A("널 · 맞은편에 올라설 사람이 곁에 있어야 한다", null, null, at, "none"); break; }
+    const nm = o[5] || "이웃", r = ((me.neolRest || {})[o[0]] || 0);
+    A(r > 0 ? `널뛰기: 숨 고르는 중 (${r}초)` : `${nm}와 널뛰기 (몸이 후끈, 담 너머가 보인다)`, r > 0 ? null : () => send({ t: "neol_jump", id: o[0] }), r > 0 ? null : "E", at, r > 0 ? "none" : "story");
     break;
   }
   // 나루터: 맞은편 짝이 있으면 배로 건넌다

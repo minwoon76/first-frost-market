@@ -187,6 +187,20 @@ function draw(now, dt) {
   drawParticles(toX, toY, sc, dt);
   for (const fx of S.fx) {
     const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "neol") {   // 널뛰기: 널 양 끝에서 두 사람이 번갈아 솟고 "쿵!" "덕!"
+      if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y) - sc * 0.5, ph = age / 0.32;
+      for (const e of [-1, 1]) {
+        const up = Math.max(0, Math.sin(ph * Math.PI / 2 + (e > 0 ? Math.PI / 2 : 0))) * sc * (0.8 + fx.h * 0.6), px = X + e * sc * 1.55, py = Y - sc * 0.9 - up;
+        ctx.fillStyle = "rgba(40,30,20,0.18)"; ctx.beginPath(); ctx.ellipse(px, Y + sc * 0.1, sc * 0.3, sc * 0.08, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = e < 0 ? "#c0392b" : "#2e6fb0"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px - sc * 0.32, py + sc * 0.75); ctx.quadraticCurveTo(px, py - sc * 0.1, px + sc * 0.32, py + sc * 0.75); ctx.closePath(); ctx.fill(); ctx.stroke();   // 치마저고리
+        ctx.fillStyle = "#f2d3b0"; ctx.beginPath(); ctx.arc(px, py - sc * 0.15, sc * 0.2, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = THEME.ink; ctx.beginPath(); ctx.arc(px, py - sc * 0.24, sc * 0.17, Math.PI, 0); ctx.fill();
+      }
+      ctx.font = `bold ${Math.round(sc * 0.55)}px sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = `rgba(60,40,20,${1 - age / 2.8})`;
+      ctx.fillText(Math.floor(ph) % 2 ? "덕!" : "쿵!", X, Y - sc * (2.2 + fx.h * 0.4));
+      continue;
+    }
     if (fx.kind === "jul") {   // 줄다리기: 깃발 앞 굵은 줄이 이쪽저쪽 출렁이고 "영차!" 글씨가 솟는다
       if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y) + sc * 2.2, len = sc * (2 + fx.n * 0.7), sway = Math.sin(age * 9) * sc * 0.35 * (1 - age / 2.8) + (fx.win ? -1 : 1) * sc * 0.6 * Math.min(1, age / 2.2);
       ctx.lineCap = "round"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = sc * 0.24; ctx.beginPath(); ctx.moveTo(X - len + sway, Y); ctx.quadraticCurveTo(X + sway, Y + sc * 0.25, X + len + sway, Y); ctx.stroke();

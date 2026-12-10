@@ -3043,6 +3043,31 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(p.has("거적"))
         self.assertNotIn("덮개", mat.inv)
 
+    def test_neol_jump_warms_and_looks_out(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "널 동무", "요리사")
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        q.x, q.y = p.x + 2.0, p.y
+        p.inv = {"장작": 4, "마른풀": 2, "돌도끼": 1}
+        self.assertTrue(w.can_craft(p, "널"))
+        s = W.Struct(w.nid(), "널", p.x + 1.0, p.y, p.id)
+        w.structs[s.id] = s
+        w.command(p, {"t": "neol_jump", "id": q.id})
+        self.assertEqual(p.action["kind"], "neol")
+        p.warmth = q.warmth = 40.0
+        run(w, W.B["neol.time"] + 0.5)
+        self.assertEqual(p.neol_plays, 1)
+        self.assertGreater(p.warmth, 40.0)
+        self.assertGreater(q.warmth, 40.0)
+        self.assertGreater(p.neol_best, 0)
+        w.command(p, {"t": "neol_jump", "id": q.id})
+        self.assertIsNone(p.action)   # 숨 고르기
+        q.x = p.x + 30
+        p.neol_rest = {}
+        w.command(p, {"t": "neol_jump", "id": q.id})
+        self.assertIsNone(p.action)   # 맞은편이 없다
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

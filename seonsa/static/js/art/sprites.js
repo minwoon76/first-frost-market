@@ -1827,6 +1827,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawTongbal(st, x, y, u, lw, g, now);
   } else if (kind === "나루터") {
     drawNaru(st, x, y, u, lw, g, now);
+  } else if (kind === "널") {
+    drawNeol(st, x, y, u, lw, g, now);
   } else if (kind === "돌길") {
     drawRoad(st, x, y, u, lw, g, now);
   } else if (kind === "해시계") {
@@ -2020,6 +2022,22 @@ function drawGangRing(gg, x, y, u, now) {   // 강강술래: 밟아 다진 둥�
   g.restore();
 }
 
+function drawNeol(st, x, y, u, lw, g, now) {   // 널: 짚단 받침 위 긴 널빤지. 누가 뛰면(fx) 시소처럼 끄덕인다
+  const fx = (S.fx || []).find((f) => f.kind === "neol" && Math.abs(f.x - st[2]) < 0.5 && Math.abs(f.y - st[3]) < 0.5 && now - f.t < 3000);
+  const tilt = fx ? Math.sin((now - fx.t) / 160) * 0.22 : 0.12;
+  groundShadow(g, x, y + u * 0.1, u * 1.9, u * 0.35);
+  blob(g, x, y - u * 0.18, u * 0.42, u * 0.3, "#d9b66a", lw);   // 짚단 받침
+  g.strokeStyle = "rgba(140,100,40,0.7)"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath();
+  for (let k = -2; k <= 2; k++) { g.moveTo(x + k * u * 0.12, y - u * 0.42); g.lineTo(x + k * u * 0.15, y + u * 0.05); }
+  g.stroke();
+  g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(1.5, u * 0.07); g.beginPath(); g.ellipse(x, y - u * 0.2, u * 0.43, u * 0.1, 0, 0, Math.PI); g.stroke();   // 새끼줄
+  g.save(); g.translate(x, y - u * 0.5); g.rotate(tilt);
+  inked(g, "#c99a5e", lw, (c) => rrect(c, -u * 1.8, -u * 0.12, u * 3.6, u * 0.24, u * 0.06));
+  g.strokeStyle = "rgba(120,80,40,0.55)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(-u * 1.7, 0); g.lineTo(u * 1.7, 0); g.stroke();
+  for (const e of [-1, 1]) blob(g, e * u * 1.55, -u * 0.02, u * 0.12, u * 0.08, "#b07a40", lw * 0.5);   // 발 디딤 자국
+  g.restore();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 7) worldLabel("널", x, y - u * 1.3, u, "#f3ead8");
+}
 function drawNaru(st, x, y, u, lw, g, now) {   // 나루터: 물 쪽으로 뻗은 널다리, 말뚝 넷, 밧줄에 매인 작은 나룻배가 출렁인다
   const d = st[2] > riverX(st[3]) ? -1 : 1, bob = Math.sin(now / 700 + st[0]) * u * 0.06;
   g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x + d * u * 0.9, y + u * 0.25, u * 1.9, u * 0.5, 0, 0, TAU); g.fill();

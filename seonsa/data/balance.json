@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "neol", "name": "널뛰기", "items": [
+      {"key": "neol.reach", "label": "널 곁 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "neol.call", "label": "같이 뛰자고 부르는 거리", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "neol.time", "label": "한 판 뛰는 시간", "unit": "초", "default": 6.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "neol.warm", "label": "한 판에 오르는 체온", "unit": "", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "neol.winter", "label": "겨울 체온 배율", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "neol.joy", "label": "기쁨(초)", "unit": "초", "default": 120.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "neol.sight", "label": "널 위에서 내다보는 거리", "unit": "m", "default": 70.0, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "neol.skill", "label": "손맛 한 단계당 높이", "unit": "m", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "neol.rest", "label": "한 사람과 다시 뛰기까지", "unit": "초", "default": 90.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "hail", "name": "우박", "items": [
       {"key": "hail.chance", "label": "폭우 때 우박이 올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "hail.secs", "label": "우박이 쏟아지는 시간", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},

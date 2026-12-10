@@ -147,6 +147,7 @@ class WeatherSystem:
         k *= self.glove_cold(p)   # 털장갑 (janggap.py)
         k *= self.seol_cold(p)   # 설날 떡국 (seol.py)
         k *= self.cotton_cold(p)   # 솜옷 (mokhwa.py)
+        k *= self.coat_cold(p)   # 겨울에 입고 온 출근 외투 (majung.py)
         k *= self.ggot_cold(p)   # 꽃샘추위 (ggotsaem.py)
         k *= self.seori_cold(p)   # 서리 내린 아침 (seori.py)
         k *= self.meoru_cold(p)   # 머루주 (darae.py)

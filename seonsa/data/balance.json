@@ -399,6 +399,8 @@
       {"key": "majung.window", "label": "갓 온 사람으로 치는 동안", "unit": "초", "default": 900.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": "열차 칸에서 눈뜬 뒤 이 동안 마중을 받을 수 있다."},
       {"key": "majung.buff", "label": "마중 받은 뒤 허기가 덜한 동안", "unit": "초", "default": 600.0, "min": 0, "max": 7200, "step": 30, "live": true, "desc": "여럿에게 받으면 늘어난다."},
       {"key": "majung.slow", "label": "마중 받은 동안 허기 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "majung.coat", "label": "겨울에 입고 온 출근 외투 추위 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "겨울에 처음 온 사람만. 해지기 전까지."},
+      {"key": "majung.coat_life", "label": "출근 외투가 해지기까지", "unit": "초", "default": 2400.0, "min": 0, "max": 20000, "step": 60, "live": true, "desc": ""},
       {"key": "majung.joy", "label": "마중 기쁨", "unit": "초", "default": 180.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
     ]},
     {"id": "gorani", "name": "고라니", "items": [

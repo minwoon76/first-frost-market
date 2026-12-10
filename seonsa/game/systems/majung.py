@@ -9,6 +9,7 @@
 """
 from ..config import B, ITEMS
 
+COAT = "출근 외투"
 KEEP = ("가죽옷", "털옷", "짚신", "횃불", "라이터", "도롱이", "삿갓", "명주옷", "솜옷", "모닥불 자리")
 
 
@@ -21,6 +22,19 @@ class MajungSystem:
         if p.nights > 0:
             return
         p.newcomer_until = self.t + B["majung.window"]
+        if self.season == "겨울" and p.add(COAT):   # 겨울 출근길이었다: 두툼한 외투를 입고 왔다 (해지기 전까지 덜 춥다)
+            p.coat_until = self.t + B["majung.coat_life"]
+
+    def coat_cold(self, p):
+        """겨울에 입고 온 외투: 해지기 전까지 추위 배율. 해지면 벗어 버린다"""
+        if not p.has(COAT):
+            return 1.0
+        if self.t >= getattr(p, "coat_until", 0.0):
+            p.take(COAT)
+            if not p.bot:
+                p.say("출근길에 입고 온 외투가 나뭇가지에 찢기고 해져 너덜너덜하다. 벗어 버렸다. 가죽옷을 지어 입자.", "warn")
+            return 1.0
+        return B["majung.coat"]
 
     def majung_new(self, p):
         return self.t < getattr(p, "newcomer_until", 0.0)

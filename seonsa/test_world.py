@@ -7695,6 +7695,15 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.majung_new(q))
         w.majung_arrive(q)                               # 다시 열차 칸에서 눈떠도 갓 온 사람이 아니다
         self.assertFalse(w.majung_new(q))
+        r = W.Person(w.nid(), "겨울손님", "회사원", w.t)        # 겨울에 처음 온 사람은 외투를 입고 온다
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd + 1) * W.CYCLE + 60
+        w.majung_arrive(r)
+        self.assertTrue(r.has("출근 외투"))
+        self.assertAlmostEqual(w.coat_cold(r), W.B["majung.coat"])
+        w.t = r.coat_until + 1
+        self.assertEqual(w.coat_cold(r), 1.0)
+        self.assertFalse(r.has("출근 외투"))
 
     def test_dalmuri_moon_halo_brings_rain(self):
         w = fresh_world()

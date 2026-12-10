@@ -109,6 +109,12 @@ function drawRes(r, x, y, sc, now) {
       c.fillStyle = THEME.leafLight; c.globalAlpha = 0.7; c.beginPath(); c.ellipse(-uu * 0.15, -uu * 1.05, uu * 0.25, uu * 0.12, -0.3, 0, TAU); c.fill(); c.globalAlpha = 1;
     });
     blit(s, x, y, empty ? 0.65 : 1);
+    if (S.wx && S.wx.season === "봄" && Math.floor(hash(r.id, 17) * 3) === 1) for (let i = 0; i < 13; i++) {   // 진달래 덤불 (177장): 봄이면 분홍 꽃이 다닥다닥
+      const fx = x + (hash(r.id, 30 + i) - 0.5) * u * 1.7, fy = y - u * (0.3 + hash(r.id, 50 + i) * 0.95) - Math.max(0, 0.5 - Math.abs(hash(r.id, 30 + i) - 0.5)) * u * 0.5, fs = u * 0.11;
+      g.fillStyle = i % 3 ? "#e86fa8" : "#f29cc4"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45;
+      for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + i; g.beginPath(); g.ellipse(fx + Math.cos(a) * fs, fy + Math.sin(a) * fs * 0.8, fs * 0.75, fs * 0.55, a, 0, TAU); g.fill(); g.stroke(); }
+      g.fillStyle = "#b8336f"; g.beginPath(); g.arc(fx, fy, fs * 0.35, 0, TAU); g.fill();
+    }
     for (let i = 0; i < r.amt; i++) {
       const bx = x + Math.cos(i * 2.1 + h * 6) * u * 0.5, by = y - u * 0.65 + Math.sin(i * 2.1 + h * 6) * u * 0.3;
       blob(g, bx, by, u * 0.13, u * 0.13, THEME.berry, lw * 0.7);

@@ -4761,6 +4761,31 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.fall_ill(p, "배탈"))
         self.assertEqual(p.patjuk_wards, 1)
 
+    def test_hwajeon_azalea_vs_cheol_and_samjit_party(self):
+        from game.systems.hwajeon import is_jindal
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (3 * sd + int(W.B["hwajeon.day"]) - 1)   # 봄 삼짇날
+        self.assertTrue(w.is_samjit())
+        bush = next(r for r in w.res.values() if is_jindal(r))
+        olds = {k: W.B[k] for k in ("hwajeon.find", "hwajeon.cheol")}
+        self.addCleanup(W.B.update, olds)
+        W.B["hwajeon.find"], W.B["hwajeon.cheol"] = 1.0, 1.0
+        self.assertTrue(w.jindal_find(p, bush))
+        self.assertEqual(p.inv.get("철쭉"), 1)
+        w.command(p, {"t": "use", "item": "철쭉"})
+        self.assertTrue(p.cheol_known)
+        self.assertEqual(p.ill, "배탈")
+        self.assertTrue(w.jindal_find(p, bush))   # 이제 가려 딴다
+        self.assertEqual(p.inv.get("진달래"), 2)
+        q = arrive(w)
+        q.x, q.y = p.x + 2, p.y
+        p.inv["화전"] = 4
+        w.hwajeon_made(p, "화전")
+        self.assertEqual(p.hwajeon_parties, 1)
+        self.assertGreater(getattr(q, "namul_until", 0), w.t)
+
     def test_bureom_on_spring_full_moon_wards_illness(self):
         w = fresh_world()
         p = arrive(w)

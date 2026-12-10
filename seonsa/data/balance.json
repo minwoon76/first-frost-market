@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hwajeon", "name": "진달래 화전", "items": [
+      {"key": "hwajeon.find", "label": "봄 진달래 덤불에서 꽃 딸 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hwajeon.cheol", "label": "그 가운데 철쭉이 섞일 확률 (가려 딸 줄 모를 때)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hwajeon.stamina", "label": "화전 먹으면 차는 기운", "unit": "", "default": 25, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "hwajeon.day", "label": "삼짇날 (봄 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "hwajeon.reach", "label": "화전놀이 이웃 거리", "unit": "m", "default": 8, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "hwajeon.party", "label": "화전놀이가 되는 이웃 수", "unit": "명", "default": 1, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "hwajeon.days", "label": "화전놀이 봄기운 날 수", "unit": "일", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "hwajeon.joy", "label": "화전놀이 기쁨", "unit": "초", "default": 180, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "patjuk", "name": "동지 팥죽", "items": [
       {"key": "patjuk.find", "label": "가을·겨울 덤불에서 팥 딸 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "patjuk.day", "label": "동지 (겨울 며칠째)", "unit": "일", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

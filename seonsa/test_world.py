@@ -4036,6 +4036,32 @@ class FirstVillage(unittest.TestCase):
         w.t = w.jangma_until + 1
         self.assertFalse(w.jangma_on())
 
+    def test_daram_squirrel_cache(self):
+        w = fresh_world()
+        p = arrive(w)
+        ac = min((r for r in w.res.values() if r.kind == "acorn"), key=lambda r: math.hypot(r.x - p.x, r.y - p.y))
+        p.x, p.y = ac.x + 1, ac.y
+        w.command(p, {"t": "daram_watch"})
+        self.assertFalse(getattr(p, "daram_caches", None))
+        W.B["daram.see"], old = 1.0, W.B["daram.see"]
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="가을"):
+                w.command(p, {"t": "daram_watch"})
+                self.assertEqual(len(p.daram_caches), 1)
+                w.command(p, {"t": "daram_watch"})   # 쉬는 중
+                self.assertEqual(len(p.daram_caches), 1)
+                self.assertTrue(w.daram_view(p.x, p.y))
+            c = p.daram_caches[0]
+            p.x, p.y = c[0], c[1]
+            p.inv["돌괭이"] = 1
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+                w.command(p, {"t": "daram_dig", "i": 0})
+        finally:
+            W.B["daram.see"] = old
+        self.assertEqual(p.inv.get("도토리"), int(W.B["daram.yield"]))
+        self.assertEqual(p.daram_caches, [])
+        self.assertEqual(p.daram_dug, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "daram", "name": "다람쥐", "items": [
+      {"key": "daram.reach", "label": "다람쥐 지켜볼 도토리 거리", "unit": "m", "default": 5.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daram.see", "label": "묻는 자리를 볼 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "daram.rest", "label": "다시 지켜보기까지", "unit": "초", "default": 40, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "daram.near", "label": "굴이 나무에서 가까운 끝", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daram.far", "label": "굴이 나무에서 먼 끝", "unit": "m", "default": 12.0, "min": 2, "max": 40, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daram.max", "label": "봐 둘 수 있는 굴", "unit": "곳", "default": 4, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "daram.dig", "label": "굴 파는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 6, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daram.yield", "label": "겨울 굴 하나에서 나오는 도토리", "unit": "알", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": "돌괭이가 없으면 하나 덜."}
+    ]},
     {"id": "jangma", "name": "장마", "items": [
       {"key": "jangma.start", "label": "장마가 드는 여름 날", "unit": "째 날", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "jangma.days", "label": "장마가 가는 날", "unit": "일", "default": 2, "min": 0.5, "max": 6, "step": 0.5, "live": true, "desc": ""},

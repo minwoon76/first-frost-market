@@ -84,6 +84,7 @@ function onSnap(m) {
   if (m.fo) S.fo = m.fo;
   if (m.kk) S.kk = m.kk;
   if (m.jb) S.jb = m.jb;
+  if (m.dr) S.dr = m.dr;
   if (m.gg) S.gg = m.gg;
   if (m.wl) S.wl = m.wl;
   if (m.an) S.animals = m.an;

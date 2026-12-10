@@ -1061,6 +1061,9 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 다람쥐 (150장): 가을 도토리 곁 지켜보기, 봐 둔 굴 파기
+  if (S.wx && S.wx.season === "가을" && !(me.daramRest > 0) && (me.daramCaches || []).length < ((S.balance || {})["daram.max"] ?? 4) && nearestRes("acorn", 0, (S.balance || {})["daram.reach"] ?? 5)) A("다람쥐가 도토리 묻는 자리 지켜보기", () => send({ t: "daram_watch" }), GUIDE.cur === "daramwatch" ? "E" : null, null, "gather");
+  { const cs = me.daramCaches || [], R = (S.balance || {})["daram.dig"] ?? 2.5; for (let i = 0; i < cs.length; i++) if (dist(cs[i][0], cs[i][1], S.pos.x, S.pos.y) < R) { A(`다람쥐 굴에서 도토리 파기${S.wx && S.wx.season === "겨울" ? "" : " · 아직 덜 모았다"}`, () => send({ t: "daram_dig", i }), GUIDE.cur === "daramdig" || (S.wx && S.wx.season === "겨울") ? "E" : null, null, "gather"); break; } }
   // 장마 (149장): 내 창고에 숯·재를 넣어 눅눅함 막기
   { const B_ = S.balance || {}, ash = B_["jangma.ash"] ?? 2; for (const st of S.structs) {
     if (st[1] !== "창고" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

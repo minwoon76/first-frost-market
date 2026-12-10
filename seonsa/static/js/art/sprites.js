@@ -2601,3 +2601,37 @@ function drawPuddles(left, top, vw, vh, toX, toY, u, now) {
   }
   g.restore();
 }
+
+// 150장 다람쥐: 도토리 자리 곁을 쪼르르 오가는 다람쥐 (볼이 불룩), 봐 둔 굴은 낙엽 둔덕과 발자국
+function drawSquirrel(d, toX, toY, u, now) {
+  const t = now / 1000 + d[0] * 1.7, cyc = t % 6, g = ctx; u *= 1.7;
+  let ox = 0, oy = 0, hop = 0, dir = 1;
+  if (cyc < 2) { ox = cyc * 1.2; hop = Math.abs(Math.sin(cyc * 9)) * 0.25; dir = 1; }
+  else if (cyc < 3) { ox = 2.4; }
+  else if (cyc < 5) { ox = 2.4 - (cyc - 3) * 1.2; hop = Math.abs(Math.sin(cyc * 9)) * 0.25; dir = -1; }
+  const x = toX(d[1] + 0.9 + ox), y = toY(d[2] + 0.6 + oy);
+  if (!onScreen(x, y, 60)) return;
+  const s = u * 0.55, L = Math.max(1, u * 0.035), up = hop * u;
+  g.save(); g.translate(x, y); groundShadow(g, 0, 0, s * 0.4, s * 0.12); g.translate(0, -up); g.scale(dir, 1);
+  g.lineWidth = L; g.strokeStyle = THEME.ink;
+  g.fillStyle = "#b0662e"; g.beginPath(); g.moveTo(-s * 0.25, -s * 0.2); g.bezierCurveTo(-s * 0.9, -s * 0.3, -s * 0.85, -s * 1.15, -s * 0.35, -s * 1.0); g.bezierCurveTo(-s * 0.6, -s * 0.75, -s * 0.5, -s * 0.4, -s * 0.15, -s * 0.35); g.closePath(); g.fill(); g.stroke();   // 꼬리
+  g.fillStyle = "#c17a3a"; g.beginPath(); g.ellipse(0, -s * 0.28, s * 0.3, s * 0.24, -0.3, 0, TAU); g.fill(); g.stroke();   // 몸
+  g.strokeStyle = "#5a3418"; g.lineWidth = s * 0.05; g.beginPath(); g.moveTo(-s * 0.2, -s * 0.38); g.lineTo(s * 0.12, -s * 0.46); g.stroke(); g.strokeStyle = "#f1dfb8"; g.beginPath(); g.moveTo(-s * 0.2, -s * 0.3); g.lineTo(s * 0.12, -s * 0.38); g.stroke();   // 줄무늬
+  g.lineWidth = L; g.strokeStyle = THEME.ink; g.fillStyle = "#c17a3a"; g.beginPath(); g.arc(s * 0.3, -s * 0.5, s * 0.17, 0, TAU); g.fill(); g.stroke();   // 머리
+  g.fillStyle = "#e9cfa0"; g.beginPath(); g.arc(s * 0.38, -s * 0.44, s * 0.1, 0, TAU); g.fill();   // 불룩한 볼
+  g.fillStyle = "#c17a3a"; g.beginPath(); g.moveTo(s * 0.2, -s * 0.62); g.lineTo(s * 0.24, -s * 0.78); g.lineTo(s * 0.3, -s * 0.64); g.closePath(); g.fill(); g.stroke();   // 귀
+  g.fillStyle = "#111"; g.beginPath(); g.arc(s * 0.36, -s * 0.54, s * 0.03, 0, TAU); g.fill();
+  if (cyc >= 2 && cyc < 3) { g.fillStyle = "#8a5a2e"; g.beginPath(); g.ellipse(s * 0.5, -s * 0.38, s * 0.07, s * 0.09, 0, 0, TAU); g.fill(); g.stroke(); }   // 앞발에 든 도토리
+  g.restore();
+}
+function drawDaramCache(c, x, y, u, now) {
+  if (!onScreen(x, y, 60)) return;
+  u *= 1.6; const g = ctx, L = Math.max(1, u * 0.03);
+  g.save();
+  blob(g, x, y, u * 0.38, u * 0.14, "#8a6a3e", L);   // 파헤친 흙 둔덕
+  for (const [dx, dy, col, a] of [[-0.15, -0.06, "#d08a2e", 0.4], [0.12, -0.08, "#b5532a", -0.6], [0.02, 0.02, "#e2b04a", 1.2]]) { g.save(); g.translate(x + dx * u, y + dy * u); g.rotate(a); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, u * 0.12, u * 0.06, 0, 0, TAU); g.fill(); g.restore(); }   // 낙엽
+  g.fillStyle = "rgba(70,45,25,0.55)"; for (let i = 0; i < 3; i++) { const px = x + u * (0.45 + i * 0.22), py = y + u * (0.05 - i * 0.04); for (const k of [-1, 1]) { g.beginPath(); g.arc(px, py + k * u * 0.04, u * 0.025, 0, TAU); g.fill(); } }   // 발자국
+  const b = Math.abs(Math.sin(now / 500)) * u * 0.08; g.fillStyle = "#fff3c4"; g.strokeStyle = THEME.ink; g.lineWidth = L; g.beginPath(); g.ellipse(x, y - u * 0.45 - b, u * 0.09, u * 0.11, 0, 0, TAU); g.fill(); g.stroke();   // 도토리 표시
+  g.fillStyle = "#8a5a2e"; g.beginPath(); g.ellipse(x, y - u * 0.53 - b, u * 0.1, u * 0.045, 0, 0, TAU); g.fill();
+  g.restore();
+}

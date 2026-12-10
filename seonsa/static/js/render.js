@@ -146,7 +146,9 @@ function draw(now, dt) {
   for (const wp of ((S.dk || [])[0] || [])) add(wp[2] + 3, () => drawWisp(wp, toX(wp[1]), toY(wp[2]), sc, now));   // 도깨비불
   for (const ls of (S.ls || [])) add(ls[1] - (ls[3] ? 0 : 50), () => drawSlide(ls, toX, toY, sc, now));   // 산사태: 경고 땐 위에, 무너진 뒤엔 흙더미
   for (const sn of (S.sn || [])) add(sn[2], () => drawSnake(sn, toX(sn[1]), toY(sn[2]), sc, now));
-  for (const c of (S.jb || [])) add(c[2], () => drawJebiChick(c, toX, toY, sc, now));   // 떨어진 제비 새끼 (148장)   // 독사: 풀숲에서 고개를 쳐든 똬리
+  for (const c of (S.jb || [])) add(c[2], () => drawJebiChick(c, toX, toY, sc, now));
+  for (const d of (S.dr || [])) add(d[2] + 0.3, () => drawSquirrel(d, toX, toY, sc, now));   // 가을 다람쥐 (150장)
+  if (S.me && (S.me.daramCaches || []).length) for (const c of S.me.daramCaches) add(c[1] - 0.2, () => drawDaramCache(c, toX(c[0]), toY(c[1]), sc, now));   // 떨어진 제비 새끼 (148장)   // 독사: 풀숲에서 고개를 쳐든 똬리
   for (const cv of (S.cv || [])) add(cv[2] - 1.5, () => drawCave(cv, toX(cv[1]), toY(cv[2]), sc, now));   // 굴 어귀: 벼랑 밑 시커먼 구멍
   for (const os of (S.os || [])) add(os[1] - 2.5, () => drawOnsen(os, toX(os[0]), toY(os[1]), sc, now));   // 온천: 바위에 둘러싸인 김 나는 샘
   for (const bt of (S.bt || [])) add(bt[2] + 0.05, () => drawBoltScar(bt, toX(bt[1]), toY(bt[2]), sc, now));   // 벼락 맞은 나무: 그을린 땅·갈라진 줄기·연기

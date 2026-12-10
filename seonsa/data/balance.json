@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bingeo", "name": "빙어", "items": [
+      {"key": "bing.bite", "label": "얼음낚시 입질이 없을 때 빙어가 물 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bing.min", "label": "빙어 한 번에 적게는", "unit": "마리", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bing.max", "label": "빙어 한 번에 많게는", "unit": "마리", "default": 4.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bing.crowd_r", "label": "함께 얼음낚시로 치는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "bing.crowd", "label": "함께 낚는 사람마다 더하는 몫", "unit": "", "default": 0.3, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bing.crowd_max", "label": "함께 낚기 배율 많아야", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bing.warm", "label": "빙어구이 체온", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bing.joy", "label": "빙어구이 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "gwibalgi", "name": "귀밝이술", "items": [
       {"key": "gwi.morning", "label": "귀밝이술을 마시는 아침 (낮의 앞 몫)", "unit": "", "default": 0.35, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "gwi.near", "label": "함께 귀를 적시는 거리", "unit": "m", "default": 5.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},

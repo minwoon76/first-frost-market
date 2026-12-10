@@ -108,6 +108,8 @@ class FishingSystem:
         otter = self.otter_bite(p)   # 수달 노는 여울 (sudal.py)
         bite *= otter
         if left <= 0 or self.rng.random() >= bite:
+            if self.bingeo_fish(p):   # 겨울 얼음 구멍 빙어 떼 (bingeo.py)
+                return
             if left <= 1:
                 return p.say("한참을 기다려도 입질이 없다. 이 언저리 물고기는 다 낚였나 보다. 다른 곳으로 옮기자.", "warn")
             return p.say("찌가 꼼짝도 않는다... 다시 드리워 보자.")

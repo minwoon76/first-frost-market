@@ -7533,6 +7533,34 @@ class FirstVillage(unittest.TestCase):
             w._step_gwibalgi(1.5)
             self.assertEqual(p.gwi_warns, 2)
 
+    def test_bingeo_ice_hole_smelt_and_crowd(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=False):
+            self.assertFalse(w.bingeo_fish(p))           # 얼지 않은 강엔 없다
+        with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=True):
+            q.x, q.y = p.x + 200, p.y
+            self.assertEqual(w.bing_crowd_n(p), 0)
+            q.x, q.y = p.x + 3, p.y
+            q.action = {"kind": "fish", "end": w.t + 5}
+            self.addCleanup(setattr, q, "action", None)
+            self.assertEqual(w.bing_crowd_n(p), 1)
+            p.inv = {}
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+                self.assertTrue(w.bingeo_fish(p))
+            self.assertEqual(p.inv.get("빙어"), int(W.B["bing.min"]))
+            self.assertEqual(p.bing_crowd, 1)
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+                self.assertFalse(w.bingeo_fish(p))
+        p.warmth = 40.0
+        p.inv["빙어구이"] = 1
+        w._use(p, "빙어구이")
+        self.assertEqual(p.bing_gui, 1)
+        self.assertEqual(p.warmth, 40.0 + W.B["bing.warm"])
+        self.assertIn("빙어구이", __import__("game.config", fromlist=["RECIPES"]).RECIPES)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

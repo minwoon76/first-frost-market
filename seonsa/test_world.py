@@ -5134,6 +5134,45 @@ class FirstVillage(unittest.TestCase):
         p.inv["우렁이"] = 0
         w.command(p, {"t": "urung_pick"})
 
+    def test_memil_fast_crop_bees_and_view(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.3 + W.CYCLE * 2   # 여름
+        for k, v in (("kim.chance", 0.0), ("mole.chance", 0.0)):
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = v
+        for a in list(w.animals.values()):
+            if a.kind == "rabbit":
+                del w.animals[a.id]
+        fl = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        fl.inv = {"물": 100, "땅심": 50}
+        box = W.Struct(w.nid(), "벌통", p.x + 6, p.y, p.id)
+        box.inv = {"벌": 1, "고임": 0}
+        for s in (fl, box):
+            w.structs[s.id] = s
+            self.addCleanup(w.structs.pop, s.id, None)
+        p.add("메밀", 4)
+        w.command(p, {"t": "sow", "id": fl.id, "crop": "메밀"})
+        self.assertEqual(fl.inv.get("메밀"), 4)
+        w.weather = "clear"
+        w._farm_acc = 60.0
+        w._step_farming(0)
+        g1 = fl.inv["자람"]
+        self.assertAlmostEqual(g1, 100.0 * 60 / W.B["farm.grow_time"] / W.B["memil.time_mult"], delta=0.5)
+        self.assertEqual(w.memil_bee(box), 1.0)
+        fl.inv["자람"] = 50.0
+        self.assertTrue(w.memil_blooming(fl))
+        self.assertGreater(w.memil_bee(box), 1.0)
+        w.command(p, {"t": "memil_view", "id": fl.id})
+        self.assertEqual(p.memil_views, 1)
+        w.command(p, {"t": "memil_view", "id": fl.id})
+        self.assertEqual(p.memil_views, 1)   # 하루 한 번
+        fl.inv["자람"] = 100.0
+        w.command(p, {"t": "harvest", "id": fl.id})
+        self.assertGreaterEqual(p.inv.get("메밀", 0), 4)
+        self.assertEqual(p.memil_harvests, 1)
+        self.assertEqual(fl.inv["땅심"], 50 - W.B["memil.soil"])
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

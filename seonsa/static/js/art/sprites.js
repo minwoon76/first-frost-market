@@ -549,7 +549,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawField(st, x, y, u, lw, g, now) {
-  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, hob = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && fd["호박씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel || hob, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || fd["호박씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
+  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, hob = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && fd["호박씨"] > 0, mem = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && fd["메밀"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel || hob, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || fd["호박씨"] || fd["메밀"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
   const wet = fd["물"] ?? 70, dryK = Math.max(0, Math.min(1, (40 - wet) / 40)), wilt = n && wet <= 0 ? 1 : n && wet < 25 ? 0.5 : 0;
   const mixC = (a, b, k) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
   const W2 = 1.9 * u, H2 = 1.2 * u, rows = 3, seed = st[0] * 7;
@@ -655,9 +655,12 @@ function drawField(st, x, y, u, lw, g, now) {
     for (let k = -1; k <= 1; k++) {
       const sway = Math.sin(now / 700 + i * 1.7 + k) * u * 0.06 + wilt * k * u * 0.25, tx = px + k * u * 0.22 + sway, ty = py - h * (k ? 0.85 : 1);
       g.lineCap = "round";
-      for (const [c2, w2] of [[THEME.ink, u * 0.1 + lw * 1.4], [ripe ? "#b8a24a" : wilt ? "#9aa64a" : "#5f9f38", u * 0.1]]) { g.strokeStyle = c2; g.lineWidth = w2; g.beginPath(); g.moveTo(px + k * u * 0.05, py); g.quadraticCurveTo(px + k * u * 0.1, py - h * 0.5, tx, ty); g.stroke(); }
+      for (const [c2, w2] of [[THEME.ink, u * 0.1 + lw * 1.4], [mem ? (ripe ? "#8a4a3a" : gr >= 30 ? "#c0605a" : "#7aa848") : ripe ? "#b8a24a" : wilt ? "#9aa64a" : "#5f9f38", u * 0.1]]) { g.strokeStyle = c2; g.lineWidth = w2; g.beginPath(); g.moveTo(px + k * u * 0.05, py); g.quadraticCurveTo(px + k * u * 0.1, py - h * 0.5, tx, ty); g.stroke(); }
       if (!ripe && gr < 70) blob(g, tx + k * u * 0.12, ty + h * 0.25, u * 0.2, u * 0.07, "#7cbc48", lw * 0.6, k * 0.7 || 0.4);
-      if (gr >= 55) {   // 이삭: 여물수록 누렇게, 고개를 숙인다
+      if (mem) {   // 메밀 (190장): 붉은 줄기 끝에 하얀 꽃송이가 소복, 여물면 세모난 까만 낟알
+        if (gr >= 30 && !ripe) { for (const [ox, oy] of [[0, 0], [-0.13, 0.08], [0.13, 0.06], [0, -0.1], [-0.07, -0.05], [0.08, -0.04]]) { g.fillStyle = gr < 95 ? "#fbfaf4" : "#e8e0d0"; g.strokeStyle = "rgba(120,100,90,0.6)"; g.lineWidth = lw * 0.35; g.beginPath(); g.arc(tx + ox * u, ty + oy * u, u * 0.075, 0, TAU); g.fill(); g.stroke(); } g.fillStyle = "#f2a0b0"; g.beginPath(); g.arc(tx, ty, u * 0.03, 0, TAU); g.fill(); }
+        else if (ripe) { g.fillStyle = "#3a2a22"; for (const [ox, oy] of [[0, 0], [-0.13, 0.08], [0.13, 0.06], [0, -0.12]]) { g.beginPath(); g.moveTo(tx + ox * u, ty + oy * u - u * 0.11); g.lineTo(tx + ox * u + u * 0.1, ty + oy * u + u * 0.07); g.lineTo(tx + ox * u - u * 0.1, ty + oy * u + u * 0.07); g.closePath(); g.fill(); } }
+      } else if (gr >= 55) {   // 이삭: 여물수록 누렇게, 고개를 숙인다
         const hx = tx + (ripe ? u * 0.16 * (k || 1) : 0), hy = ty + (ripe ? u * 0.1 : -u * 0.12);
         blob(g, hx, hy, u * 0.12, u * (ripe ? 0.32 : 0.22), ripe ? "#e7bf45" : "#a9c25a", lw * 0.7, ripe ? 0.8 * (k || 1) : 0.1 * k);
       }

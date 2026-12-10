@@ -14,8 +14,8 @@ from ..entities import Grave
 from ..terrain import dist, river_x, river_w
 from .village import struct_role
 
-CROPS = ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨")          # 밭·논 짐에 적는 심은 것의 열쇠
-CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추", "목화씨": "목화", "참외씨": "참외", "호박씨": "호박"}
+CROPS = ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀")          # 밭·논 짐에 적는 심은 것의 열쇠
+CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추", "목화씨": "목화", "참외씨": "참외", "호박씨": "호박", "메밀": "메밀"}
 FIELD_KINDS = ("밭", "논")      # 논: 강가에 둑을 쌓은 물 댄 밭. 볍씨만 자란다 (열일곱째 장 "물 대는 논")
 
 
@@ -124,6 +124,7 @@ class FarmingSystem:
                          else "목화씨가 없다. 여름·가을 열매 덤불에서 들목화를 찾자." if crop == "목화씨"
                          else "참외씨가 없다. 여름 풀숲에서 개똥참외를 찾자." if crop == "참외씨"
                          else "호박씨가 없다. 여름·가을 열매 덤불을 타고 오른 호박 넝쿨을 찾자." if crop == "호박씨"
+                         else "메밀이 없다. 여름·가을 풀숲에서 들메밀을 훑자." if crop == "메밀"
                          else "심을 콩이 없다. 여름 덤불 덩굴에서 콩 꼬투리를 찾자.")
         for _ in range(n):
             p.take(crop)
@@ -144,6 +145,8 @@ class FarmingSystem:
             p.say(f"밭에 참외씨 {n}알을 심었다. 넝쿨이 뻗고 노란 참외가 열린다. 익으면 밤에 너구리가 노린다.{plow_note}{tip}", "good")
         elif crop == "호박씨":
             p.say(f"밭에 호박씨 {n}알을 심었다. 넝쿨이 밭을 덮고 노란 꽃 진 자리에 호박이 열린다. 겨우내 썩지 않는다.{plow_note}{tip}", "good")
+        elif crop == "메밀":
+            p.say(f"밭에 메밀 {n}줌을 흩뿌렸다. 빨리 자라 하얀 꽃이 피고, 척박한 땅에서도 잘 여문다.{plow_note}{tip}", "good")
         elif crop == "목화씨":
             p.say(f"밭에 목화씨 {n}알을 심었다. 다래가 터지면 하얀 솜이 나온다.{plow_note}{tip}", "good")
         elif crop == "콩":
@@ -194,6 +197,11 @@ class FarmingSystem:
             seed_back = max(1, k // 2)
             note = f" 호박씨 {seed_back}알도 받아 두었다. 호박은 겨우내 썩지 않는다."
             p.hobak_harvests = getattr(p, "hobak_harvests", 0) + 1
+        elif crop == "메밀":   # 메밀 (memil.py): 낟알이 그대로 씨
+            item, n = "메밀", max(k, round(k * B["memil.yield"] * (0.7 + 0.3 * sl / 100.0)))
+            s.inv["땅심"] = round(max(0.0, sl - B["memil.soil"]), 1)
+            note = " 세모난 까만 낟알이 그대로 씨가 된다. 맷돌에 갈면 메밀가루."
+            p.memil_harvests = getattr(p, "memil_harvests", 0) + 1
         elif crop == "콩":
             item, n = "콩", k * int(B["farm.bean_yield"])
             s.inv["땅심"] = round(min(100.0, sl + B["farm.soil_bean"]), 1)
@@ -327,6 +335,8 @@ class FarmingSystem:
             grow = 100.0 * step / max(1.0, B["farm.grow_time"])
             if crop == "콩":
                 grow /= max(0.1, B["farm.bean_time_mult"])
+            elif crop == "메밀":
+                grow /= max(0.1, B["memil.time_mult"])   # 메밀은 빨리 여문다 (memil.py)
             elif crop == "볍씨":
                 grow /= max(0.1, B["farm.rice_time_mult"])
                 if w < B["farm.paddy_wet"]:   # 벼는 물에 잠겨야 자란다

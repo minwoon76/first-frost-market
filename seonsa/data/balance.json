@@ -375,6 +375,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "memil", "name": "메밀꽃", "items": [
+      {"key": "memil.find", "label": "풀숲에서 들메밀 찾을 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "memil.time_mult", "label": "메밀 자람 시간 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "memil.yield", "label": "메밀 거두는 배율", "unit": "배", "default": 1.6, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "memil.soil", "label": "메밀이 쓰는 땅심", "unit": "", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "memil.bloom_from", "label": "메밀꽃 피는 자람", "unit": "%", "default": 30, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "memil.bloom_to", "label": "메밀꽃 지는 자람", "unit": "%", "default": 95, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "memil.bee_r", "label": "메밀꽃 벌통 거리", "unit": "m", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "memil.bee", "label": "메밀꽃 곁 벌통 꿀 배율", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "memil.view_r", "label": "메밀꽃 바라보는 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "memil.joy", "label": "메밀꽃 바라본 뒤 기쁨", "unit": "초", "default": 300, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "memil.stamina", "label": "메밀꽃 바라보며 도는 기운", "unit": "", "default": 10, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "urung", "name": "우렁이", "items": [
       {"key": "urung.reach", "label": "우렁이 줍는 논 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "urung.wet", "label": "우렁이 사는 논 물기", "unit": "", "default": 50, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},

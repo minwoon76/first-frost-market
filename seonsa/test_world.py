@@ -235,6 +235,7 @@ class Rules(unittest.TestCase):
         cold_tent = w.weather_cold(p)
         # 움막은 발명: 알고 있으면 고쳐 짓기 재료만 든다
         p.inv = {"나뭇가지": 3, "가죽": 1, "끈": 1}
+        p.knows.add("움막"); p.mastered.add("움막")
         self.assertTrue(w.can_craft(p, "움막"))
         w._finish_craft(p, {"r": "움막"})
         self.assertEqual(tent.kind, "움막")

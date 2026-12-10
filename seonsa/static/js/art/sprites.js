@@ -1609,6 +1609,39 @@ function drawIceHole(st, x, y, u, lw, g, now) {
   const t = (now / 900) % 1; g.beginPath(); g.ellipse(0, u * 0.02, u * ir * (0.4 + t * 0.5), u * ir * 0.55 * (0.4 + t * 0.5), 0, 0, TAU); g.globalAlpha = 1 - t; g.stroke(); g.globalAlpha = 1;   // 물결
   g.restore();
 }
+function drawCat(ct, x, y, u, now) {   // 고양이: 얼룩 치즈 고양이. 걸을 땐 꼬리를 세우고, 밤엔 몸을 동그랗게 말고 잔다. 내 고양이는 빨간 목줄
+  const g = ctx, lw = lineW(u) * 0.8, id = ct[0], mine = S.me && ct[3] === S.me.id, sleep = ct[5], k = u * 0.6;
+  if (!onScreen(x, y, 60)) return;
+  const prev = (S.catPrev || (S.catPrev = {}))[id], face = prev && Math.abs(ct[1] - prev) > 0.01 ? (ct[1] < prev ? -1 : 1) : (S.catFace || (S.catFace = {}))[id] || 1;
+  S.catFace[id] = face; S.catPrev[id] = ct[1];
+  g.save(); g.translate(x, y);
+  groundShadow(g, 0, 0, k * 1.3, k * 0.35);
+  const fur = "#e7a65a", dark = "#b8743a";
+  if (sleep) {
+    blob(g, 0, -k * 0.45, k * 1.1, k * 0.6, fur, lw);
+    g.strokeStyle = dark; g.lineWidth = Math.max(1, k * 0.12); g.lineCap = "round"; g.beginPath(); g.arc(0, -k * 0.45, k * 0.75, 0.3, 2.3); g.stroke();
+    blob(g, face * k * 0.65, -k * 0.55, k * 0.45, k * 0.38, fur, lw);
+    for (const e of [-1, 1]) inked(g, fur, lw * 0.7, (c) => { c.moveTo(face * k * 0.65 + e * k * 0.32, -k * 0.75); c.lineTo(face * k * 0.65 + e * k * 0.18, -k * 1.05); c.lineTo(face * k * 0.65 + e * k * 0.02, -k * 0.82); c.closePath(); });
+    g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, k * 0.07); for (const e of [-1, 1]) { g.beginPath(); g.arc(face * k * 0.65 + e * k * 0.16, -k * 0.58, k * 0.08, 0.2, Math.PI - 0.2); g.stroke(); }
+    const zt = (now / 1500 + id) % 1; g.font = `bold ${Math.round(k * 0.6)}px sans-serif`; g.fillStyle = `rgba(80,80,120,${1 - zt})`; g.textAlign = "center"; g.fillText("z", face * k * 0.9, -k * (1.3 + zt * 0.8));
+  } else {
+    const step = Math.sin(now / 120 + id), tail = Math.sin(now / 400 + id) * 0.4;
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.8; g.lineCap = "round"; g.beginPath(); g.moveTo(-face * k * 0.75, -k * 0.75); g.quadraticCurveTo(-face * k * (1.3 + tail * 0.3), -k * 1.2, -face * k * (1.0 + tail), -k * 1.9); g.stroke();
+    g.strokeStyle = fur; g.lineWidth = lw * 1.0; g.stroke();
+    for (const lx of [-0.45, 0.45]) { g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(lx * k, -k * 0.5); g.lineTo(lx * k + step * k * 0.1 * Math.sign(lx), -k * 0.05); g.stroke(); g.strokeStyle = fur; g.lineWidth = lw * 0.8; g.stroke(); }
+    blob(g, 0, -k * 0.7, k * 0.85, k * 0.42, fur, lw);
+    g.fillStyle = dark; for (const sx of [-0.3, 0, 0.3]) { g.beginPath(); g.ellipse(sx * k, -k * 0.95, k * 0.08, k * 0.16, 0.2, 0, TAU); g.fill(); }
+    const hx = face * k * 0.75, hy = -k * 1.15;
+    for (const e of [-1, 1]) inked(g, fur, lw * 0.7, (c) => { c.moveTo(hx + e * k * 0.32, hy - k * 0.2); c.lineTo(hx + e * k * 0.22, hy - k * 0.62); c.lineTo(hx + e * k * 0.02, hy - k * 0.33); c.closePath(); });
+    blob(g, hx, hy, k * 0.42, k * 0.36, fur, lw);
+    g.fillStyle = THEME.ink; for (const e of [-1, 1]) { g.beginPath(); g.ellipse(hx + e * k * 0.15 + face * k * 0.05, hy - k * 0.04, k * 0.05, k * 0.08, 0, 0, TAU); g.fill(); }
+    g.fillStyle = "#e88b8b"; g.beginPath(); g.arc(hx + face * k * 0.08, hy + k * 0.1, k * 0.05, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(60,40,20,0.6)"; g.lineWidth = 1; g.beginPath(); for (const e of [-1, 1]) { g.moveTo(hx + e * k * 0.2, hy + k * 0.12); g.lineTo(hx + e * k * 0.55, hy + k * 0.08); } g.stroke();
+    if (mine) { g.strokeStyle = "#c0392b"; g.lineWidth = Math.max(1.5, k * 0.1); g.beginPath(); g.arc(hx - face * k * 0.05, hy + k * 0.05, k * 0.3, 0.6, 2.5); g.stroke(); }
+  }
+  g.restore();
+  if (S.pos && dist(ct[1], ct[2], S.pos.x, S.pos.y) < 6) worldLabel(mine ? "우리 고양이" : ct[4] > 0 ? `들고양이 (${ct[4]}/${(S.balance || {})["cat.tame"] ?? 3})` : "들고양이", x, y - u * 1.3, u, "#ffe2b8");
+}
 function drawOnsen(os, x, y, u, now) {   // 온천: 둥근 바위가 둘러싼 옥빛 샘, 보글보글 거품, 하늘로 오르는 굵은 김 (멀리서도 보인다)
   const g = ctx, seed = Math.round(os[0] * 3 + os[1]);
   if (!onScreen(x, y - u * 4, 260)) return;

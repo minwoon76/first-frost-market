@@ -3167,6 +3167,35 @@ class FirstVillage(unittest.TestCase):
         w.compass_walked(p, 5.0)
         self.assertEqual(p.compass_walk, 5.0)
 
+    def test_cat_tames_and_guards_store(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        st = W.Struct(w.nid(), "창고", p.x + 2, p.y, p.id)
+        st.inv = {"조": 20}
+        w.structs[st.id] = st
+        self.assertEqual(w.cat_mice(st), 1.0)
+        cid = w.cat_spawn(st)
+        self.assertIsNone(w.cat_spawn(st))   # 곁에 이미 있다
+        c = w.cats[cid]
+        c["x"], c["y"] = p.x + 1, p.y
+        p.inv = {"물고기": 5}
+        for _ in range(int(W.B["cat.tame"])):
+            w.command(p, {"t": "cat_feed", "id": cid})
+            c["x"], c["y"] = p.x + 1, p.y
+        self.assertEqual(c["owner"], p.id)
+        self.assertEqual(p.cats_tamed, 1)
+        self.assertEqual(p.inv["물고기"], 5 - int(W.B["cat.tame"]))
+        self.assertEqual(w.cat_mice(st), W.B["cat.mice"])
+        run(w, 3)
+        self.assertLess(W.dist(c["x"], c["y"], st.x, st.y), W.B["cat.guard"] + 1)
+        import tempfile
+        path = os.path.join(tempfile.mkdtemp(), "w.json")
+        w.save(path)
+        w2 = fresh_world()
+        w2.load(path)
+        self.assertEqual(w2.cats[cid]["owner"], p.id)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

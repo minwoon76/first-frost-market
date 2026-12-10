@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "cat", "name": "고양이", "items": [
+      {"key": "cat.reach", "label": "먹이 건네는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "cat.tame", "label": "길들기까지 받아먹는 번", "unit": "번", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "cat.guard", "label": "창고를 지키는 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "cat.mice", "label": "고양이가 지키면 쥐 꾀는 배율", "unit": "배", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cat.speed", "label": "걸음", "unit": "m/초", "default": 1.5, "min": 0.2, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "cat.catch", "label": "낮에 초당 쥐 잡을 확률", "unit": "", "default": 0.004, "min": 0, "max": 0.1, "step": 0.001, "live": true, "desc": ""}
+    ]},
     {"id": "compass", "name": "지남철", "items": [
       {"key": "compass.find", "label": "돌 주울 때 자철석 나올 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "compass.lost", "label": "황사·눈보라에 지남철 없이 걸음 배율", "unit": "배", "default": 0.75, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": ""}

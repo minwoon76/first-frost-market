@@ -942,6 +942,15 @@ function contextActions() {
     }
     break;
   }
+  // 고양이: 물고기·고기 건네기
+  for (const ct of (S.ct || [])) {
+    if (dist(ct[1], ct[2], S.pos.x, S.pos.y) > ((S.balance || {})["cat.reach"] ?? 3)) continue;
+    if (ct[3] != null && ct[3] !== me.id) continue;
+    const food = ["물고기", "구운 물고기", "생고기"].find((f) => inv[f]), mine = ct[3] === me.id;
+    if (food) A(`${mine ? "우리 고양이" : "들고양이"}에게 ${food} 주기`, () => send({ t: "cat_feed", id: ct[0] }), mine ? null : "E", { x: ct[1], y: ct[2], kind: "spot" }, "join");
+    else if (!mine) A("들고양이 · 물고기나 고기를 주면 마음을 연다", null, null, { x: ct[1], y: ct[2], kind: "spot" }, "none");
+    break;
+  }
   // 온천: 샘 곁에서 몸 담그기
   for (const os of (S.os || [])) {
     if (dist(os[0], os[1], S.pos.x, S.pos.y) > ((S.balance || {})["onsen.reach"] ?? 4)) continue;

@@ -14,8 +14,8 @@ from ..entities import Grave
 from ..terrain import dist, river_x, river_w
 from .village import struct_role
 
-CROPS = ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀", "보리", "옥수수씨", "감자")          # 밭·논 짐에 적는 심은 것의 열쇠
-CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추", "목화씨": "목화", "참외씨": "참외", "호박씨": "호박", "메밀": "메밀", "보리": "보리", "옥수수씨": "옥수수", "감자": "감자"}
+CROPS = ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀", "보리", "옥수수씨", "감자", "들깨")          # 밭·논 짐에 적는 심은 것의 열쇠
+CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추", "목화씨": "목화", "참외씨": "참외", "호박씨": "호박", "메밀": "메밀", "보리": "보리", "옥수수씨": "옥수수", "감자": "감자", "들깨": "들깨"}
 FIELD_KINDS = ("밭", "논")      # 논: 강가에 둑을 쌓은 물 댄 밭. 볍씨만 자란다 (열일곱째 장 "물 대는 논")
 
 
@@ -120,6 +120,8 @@ class FarmingSystem:
             return p.say("옥수수는 봄·여름에 심어야 가을 전에 여문다.")
         elif crop == "감자" and self.season not in ("봄", "가을"):
             return p.say("감자는 봄이나 가을에 심는다. 한여름엔 썩고 겨울엔 언다.")
+        elif crop == "들깨" and self.season not in ("봄", "여름"):
+            return p.say("들깨는 봄·여름에 뿌려야 가을 전에 여문다.")
         if crop not in CROPS:   # 고르지 않았으면: 땅이 지쳤고 콩이 있으면 콩, 아니면 조
             crop = "콩" if p.inv.get("콩") and (soil(s) < B["farm.soil_tired"] or not p.inv.get("씨앗")) else "씨앗"
         n = min(p.inv.get(crop, 0), int(B["farm.max_seeds"]))
@@ -134,6 +136,7 @@ class FarmingSystem:
                          else "보리가 없다. 가을·봄 풀숲에서 들보리를 훑자." if crop == "보리"
                          else "옥수수씨가 없다. 봄·여름 풀숲에서 들옥수수를 찾자." if crop == "옥수수씨"
                          else "감자가 없다. 봄·가을 풀숲 땅을 헤집어 들감자를 캐자." if crop == "감자"
+                         else "들깨가 없다. 봄·여름 풀숲에서 들깨 송이를 털자." if crop == "들깨"
                          else "심을 콩이 없다. 여름 덤불 덩굴에서 콩 꼬투리를 찾자.")
         for _ in range(n):
             p.take(crop)
@@ -158,6 +161,8 @@ class FarmingSystem:
             p.say(f"밭에 보리 {n}줌을 뿌렸다. 눈 속에서도 파랗게 겨울을 난다. 언 땅이 들뜨면 꾹꾹 밟아 주자.{plow_note}", "good")
         elif crop == "옥수수씨":
             p.say(f"밭에 옥수수씨 {n}알을 심었다. 키 큰 대가 서고 수염 난 이삭이 여문다. 여물 무렵엔 밤에 멧돼지가 내려오니 불을 켜 두자.{plow_note}{tip}", "good")
+        elif crop == "들깨":
+            p.say(f"밭에 들깨 {n}줌을 흩뿌렸다. 깻잎이 무성해지고 송이가 여물면 털어서 기름을 짜자.{plow_note}{tip}", "good")
         elif crop == "감자":
             p.say(f"감자 {n}알을 눈이 붙게 잘라 재를 묻혀 밭에 묻었다. 땅속에서 알이 굵어진다. 장마 전에 캐자.{plow_note}{tip}", "good")
         elif crop == "메밀":
@@ -221,6 +226,11 @@ class FarmingSystem:
             seed_back = max(1, k // 2)
             note = f" 옥수수씨 {seed_back}알도 받아 두었다. 불에 구우면 구운 옥수수."
             p.oksusu_harvests = getattr(p, "oksusu_harvests", 0) + 1
+        elif crop == "들깨":   # 들깨 (deulkkae.py): 낟알이 그대로 씨
+            item, n = "들깨", max(k, round(k * B["deul.yield"] * (0.5 + 0.5 * sl / 100.0)))
+            s.inv["땅심"] = round(max(0.0, sl - B["deul.soil"]), 1)
+            note = " 들깨 송이를 털어 말렸다. 낟알이 그대로 씨가 된다. 기름틀에 짜면 들기름."
+            p.deul_harvests = getattr(p, "deul_harvests", 0) + 1
         elif crop == "감자":   # 감자 (gamja.py): 알이 그대로 씨
             item, n = "감자", max(k, round(k * B["gamja.yield"] * (0.5 + 0.5 * sl / 100.0)))
             s.inv["땅심"] = round(max(0.0, sl - B["gamja.soil"]), 1)
@@ -384,6 +394,8 @@ class FarmingSystem:
                 grow /= max(0.1, B["oksusu.time_mult"])   # 옥수수 (oksusu.py)
             elif crop == "감자":
                 grow /= max(0.1, B["gamja.time_mult"])   # 감자 (gamja.py)
+            elif crop == "들깨":
+                grow /= max(0.1, B["deul.time_mult"])   # 들깨 (deulkkae.py)
             elif crop == "볍씨":
                 grow /= max(0.1, B["farm.rice_time_mult"])
                 if w < B["farm.paddy_wet"]:   # 벼는 물에 잠겨야 자란다

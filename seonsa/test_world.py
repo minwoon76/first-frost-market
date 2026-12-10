@@ -5805,6 +5805,53 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("오리알"), 1)
         self.assertNotIn("알", f.inv)
 
+    def test_deulkkae_sow_harvest_press_oil_and_lamp(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 600.0   # 여름
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.deul_find(p, grass))
+        self.assertEqual(p.inv.get("들깨"), int(W.B["deul.n"]))
+        f = W.Struct(w.nid(), "밭", p.x + 60, p.y + 60, p.id)
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        p.inv = {"들깨": 4}
+        w.command(p, {"t": "sow", "id": f.id, "crop": "들깨"})
+        self.assertEqual(f.inv.get("들깨"), 4)
+        f.inv["자람"] = 100.0
+        f.inv["땅심"] = 100.0
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertGreaterEqual(p.inv.get("들깨", 0), int(4 * W.B["deul.yield"]) - 1)
+        self.assertEqual(p.deul_harvests, 1)
+        p.inv.update({"장작": 3, "돌": 2, "돌도끼": 1})
+        p.x, p.y = f.x + 12, f.y
+        w.command(p, {"t": "craft", "r": "기름틀"})
+        run(w, 7.0)
+        press = next((s for s in w.structs.values() if s.kind == "기름틀" and s.owner == p.id), None)
+        self.assertIsNotNone(press)
+        self.addCleanup(w.structs.pop, press.id, None)
+        p.x, p.y = press.x + 1, press.y
+        seeds = p.inv["들깨"]
+        with unittest.mock.patch.object(type(w), "fire_at", return_value=None):
+            w.command(p, {"t": "oil_press", "id": press.id})
+            run(w, W.B["deul.time"] + 0.5)
+        self.assertEqual(p.inv.get("들기름"), int(W.B["deul.oil"]))
+        self.assertEqual(p.inv["들깨"], seeds - int(W.B["deul.need"]))
+        p.inv["등잔"] = 1
+        p.torch = 0
+        self.assertTrue(w.deul_lamp(p))
+        self.assertEqual(p.inv.get("등잔"), 1)   # 등잔은 남는다
+        self.assertNotIn("들기름", p.inv)
+        self.assertAlmostEqual(p.torch, W.B["tools.lamp_time"] * W.B["deul.lamp"])
+        p.torch = 0
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

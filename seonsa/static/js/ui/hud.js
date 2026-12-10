@@ -597,7 +597,7 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
 const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11 };
 // 밭 짐 읽기: 심은 것 ["조"|"콩", 포기], 물기, 땅심
-function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : fd["참외씨"] ? ["참외", fd["참외씨"]] : fd["목화씨"] ? ["목화", fd["목화씨"]] : fd["호박씨"] ? ["호박", fd["호박씨"]] : fd["메밀"] ? ["메밀", fd["메밀"]] : fd["보리"] ? ["보리", fd["보리"]] : fd["옥수수씨"] ? ["옥수수", fd["옥수수씨"]] : fd["감자"] ? ["감자", fd["감자"]] : null; }
+function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : fd["참외씨"] ? ["참외", fd["참외씨"]] : fd["목화씨"] ? ["목화", fd["목화씨"]] : fd["호박씨"] ? ["호박", fd["호박씨"]] : fd["메밀"] ? ["메밀", fd["메밀"]] : fd["보리"] ? ["보리", fd["보리"]] : fd["옥수수씨"] ? ["옥수수", fd["옥수수씨"]] : fd["감자"] ? ["감자", fd["감자"]] : fd["들깨"] ? ["들깨", fd["들깨"]] : null; }
 function fieldWater(fd) { return fd["물"] ?? 70; }
 function fieldSoil(fd) { return fd["땅심"] ?? 100; }
 function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y) / 2 + pad; }
@@ -680,7 +680,7 @@ function contextActions() {
       else if (how) A(`${how} 불 붙이기${!(me.torch > 0 || me.lighter > 0 || sunny) && inv["솔방울"] ? " · 솔방울 불쏘시개" : ""}`, () => send({ t: "light", id: fid }), null, at, "light");
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
     }
-    if (lit && inv["등잔"] && !inv["횃불"]) A("등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
+    if (lit && inv["등잔"] && !inv["횃불"]) A(inv["들기름"] ? "등잔에 들기름 붓고 불 붙이기" : "등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["밀초"] && !inv["횃불"]) A("밀초에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["횃불"]) A("횃불에 불 옮기기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["쑥 다발"]) A((S.sm || []).includes(fid) ? "쑥 다발 더 얹기 (연기를 늘린다)" : "불에 쑥 다발 얹어 연기 피우기", () => send({ t: "smudge", id: fid }), null, at, "fuel");
@@ -751,7 +751,8 @@ function contextActions() {
       if (inv["보리"] && S.wx && ["가을", "겨울"].includes(S.wx.season)) A(`밭에 보리 뿌리기 (보리 ${Math.min(inv["보리"], 6)}) · 겨울을 난다`, () => send({ t: "sow", id: sid, crop: "보리" }), GUIDE.cur === "borisow" ? "E" : null, at, "gather");   // 보리 (197장)
       if (inv["옥수수씨"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 옥수수씨 심기 (옥수수씨 ${Math.min(inv["옥수수씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "옥수수씨" }), GUIDE.cur === "oksusow" ? "E" : null, at, "gather");   // 옥수수 (201장)
       if (inv["감자"] && S.wx && ["봄", "가을"].includes(S.wx.season)) A(`밭에 감자 묻기 (감자 ${Math.min(inv["감자"], 6)})`, () => send({ t: "sow", id: sid, crop: "감자" }), GUIDE.cur === "gamjasow" ? "E" : null, at, "gather");   // 감자 (210장)
-      if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"] && !inv["목화씨"] && !inv["참외씨"] && !inv["호박씨"] && !inv["메밀"] && !inv["보리"] && !inv["옥수수씨"] && !inv["감자"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
+      if (inv["들깨"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 들깨 뿌리기 (들깨 ${Math.min(inv["들깨"], 6)})`, () => send({ t: "sow", id: sid, crop: "들깨" }), GUIDE.cur === "deulsow" ? "E" : null, at, "gather");   // 들깨 (215장)
+      if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"] && !inv["목화씨"] && !inv["참외씨"] && !inv["호박씨"] && !inv["메밀"] && !inv["보리"] && !inv["옥수수씨"] && !inv["감자"] && !inv["들깨"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
     } else if (fd["자람"] >= 100) A(`${crop[0]} 거두기 (${crop[1]}포기)`, () => send({ t: "harvest", id: sid }), "E", at, "loot");
     else A(`${mine ? "내 " : ""}${crop[0]} 밭: ${S.wx && S.wx.season === "겨울" ? "언 땅, 봄을 기다린다" : `${Math.floor(fd["자람"] || 0)}% 자람`} · ${crop[1]}포기 · ${wet <= 0 ? "바싹 말랐다!" : wet < 25 ? "목마르다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
@@ -1587,6 +1588,14 @@ function contextActions() {
     if (me.torch > 0 || nearFire(((S.balance || {})["crab.fire"] ?? 6) - 0.5, true)) { if ((me.crabLeft ?? 1) > 0) A("불빛 비추며 참게 잡기", () => send({ t: "crab_catch" }), "E", null, "gather"); }
     else if (GUIDE.cur === "crabcatch") A("참게 잡기 · 횃불에 불을 붙이자", null, null, null, "none");
   }
+  // 기름틀: 들깨 짜기 (215장)
+  for (const st of S.structs) {
+    if (st[1] !== "기름틀" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["deul.reach"] ?? 3) - 0.3) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, need = (S.balance || {})["deul.need"] ?? 4;
+    if ((inv["들깨"] || 0) >= need) A(`들기름 짜기 (들깨 ${need}줌${nearFire(5, true) ? " · 곁불에 볶아 갑절" : ""})`, () => send({ t: "oil_press", id: st[0] }), "E", at, "craft");
+    else A(`기름틀 · 들깨 ${need}줌이면 기름을 짠다`, null, null, at, "none");
+    break;
+  }
   // 논오리: 새끼오리 풀기·오리알 줍기 (214장)
   for (const st of S.structs) {
     if (st[1] !== "논" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["duck.reach"] ?? 3.5) - 0.3) continue;
@@ -1645,7 +1654,7 @@ function contextActions() {
       else if (!fi["볍씨"] && inv["볍씨"] && season) A("모판에 볍씨 뿌리기", () => send({ t: "mo_seed", id: st[0] }), GUIDE.cur === "moseed" ? "E" : null, at, "farm");
       else continue;
     } else {
-      if (!inv["모"] || st[4] !== me.id || ["씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀", "보리", "옥수수씨", "감자"].some((c) => fi[c]) || !(fi["물꼬"] || (fi["물"] || 0) >= ((S.balance || {})["farm.paddy_wet"] ?? 40))) continue;
+      if (!inv["모"] || st[4] !== me.id || ["씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀", "보리", "옥수수씨", "감자", "들깨"].some((c) => fi[c]) || !(fi["물꼬"] || (fi["물"] || 0) >= ((S.balance || {})["farm.paddy_wet"] ?? 40))) continue;
       A(`논에 모내기 (모 ${Math.min(inv["모"], (S.balance || {})["mo.max"] ?? 6)}포기)`, () => send({ t: "mo_plant", id: st[0] }), GUIDE.cur === "moplant" ? "E" : null, at, "farm");
     }
     break;

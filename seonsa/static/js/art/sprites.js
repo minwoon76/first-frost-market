@@ -594,7 +594,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawField(st, x, y, u, lw, g, now) {
-  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, hob = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && fd["호박씨"] > 0, mem = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && fd["메밀"] > 0, bor = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && fd["보리"] > 0, okc = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && !fd["보리"] && fd["옥수수씨"] > 0, gam = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && !fd["보리"] && !fd["옥수수씨"] && fd["감자"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel || hob, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || fd["호박씨"] || fd["메밀"] || fd["보리"] || fd["옥수수씨"] || fd["감자"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
+  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, hob = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && fd["호박씨"] > 0, mem = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && fd["메밀"] > 0, bor = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && fd["보리"] > 0, okc = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && !fd["보리"] && fd["옥수수씨"] > 0, gam = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && !fd["보리"] && !fd["옥수수씨"] && fd["감자"] > 0, deul = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && !fd["보리"] && !fd["옥수수씨"] && !fd["감자"] && fd["들깨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel || hob, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || fd["호박씨"] || fd["메밀"] || fd["보리"] || fd["옥수수씨"] || fd["감자"] || fd["들깨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
   const wet = fd["물"] ?? 70, dryK = Math.max(0, Math.min(1, (40 - wet) / 40)), wilt = n && wet <= 0 ? 1 : n && wet < 25 ? 0.5 : 0;
   const mixC = (a, b, k) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
   const W2 = 1.9 * u, H2 = 1.2 * u, rows = 3, seed = st[0] * 7;
@@ -716,7 +716,17 @@ function drawField(st, x, y, u, lw, g, now) {
     if (ripe) for (const [dx, dy] of [[-0.32, 0.2], [0.3, 0.22], [0.0, 0.3]]) inked(g, "#d8b47a", lw * 0.5, (c) => c.ellipse(px + dx * u, py + dy * u, u * 0.15, u * 0.11, dx, 0, TAU));   // 흙 위로 빼꼼한 감자알
     if (gr >= 55 && !ripe) for (const [dx, dy] of [[-0.2, -0.9], [0.25, -0.8]]) { const fx = px + sway + dx * u, fy = py + dy * r * 1.5 - r * 0.6; g.fillStyle = i % 2 ? "#f4f0f8" : "#c8a8e0"; for (let k = 0; k < 5; k++) { const a = k * TAU / 5; g.beginPath(); g.arc(fx + Math.cos(a) * u * 0.04, fy + Math.sin(a) * u * 0.04, u * 0.035, 0, TAU); g.fill(); } g.fillStyle = "#f2c63a"; g.beginPath(); g.arc(fx, fy, u * 0.02, 0, TAU); g.fill(); }
   }
-  for (let i = 0; i < (bean || okc || gam ? 0 : n); i++) {   // 포기: 줄기 세 대가 부채처럼, 뒷줄부터
+  if (deul) for (let i = 0; i < n; i++) {   // 들깨 (215장): 곧은 네모 줄기에 넓은 톱니 깻잎이 마주 나고, 여물면 잎이 누렇고 끝에 갈색 씨송이
+    const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
+    const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.15 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.55 + row * H2 * 0.55;
+    const ripe = gr >= 100, h = u * (0.25 + gr / 100 * 0.75), sway = Math.sin(now / 1200 + i * 1.3) * u * 0.03, lc = ripe ? "#b8a24a" : wilt ? "#8fa04a" : "#3f8a3a";
+    g.strokeStyle = ripe ? "#7a6a3a" : "#4a7a34"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath(); g.moveTo(px, py); g.lineTo(px + sway, py - h); g.stroke();
+    const pairs = Math.max(1, Math.round(gr / 30));
+    for (let k = 0; k < pairs; k++) { const ly = py - h * (0.25 + k * 0.22), lr = u * (0.27 - k * 0.035) * (0.6 + gr / 250);
+      for (const sd of [-1, 1]) inked(g, lc, lw * 0.5, (c) => { const bx = px + sway * (0.3 + k * 0.2), tipx = bx + sd * lr * 1.6, tipy = ly - lr * 0.4; c.moveTo(bx, ly); c.quadraticCurveTo(bx + sd * lr * 0.8, ly - lr * 0.9, tipx, tipy); c.lineTo(tipx - sd * lr * 0.2, tipy + lr * 0.15); c.lineTo(tipx - sd * lr * 0.1, tipy + lr * 0.3); c.quadraticCurveTo(bx + sd * lr * 0.8, ly + lr * 0.5, bx, ly); }); }
+    if (gr >= 60) { const tx = px + sway, ty = py - h; inked(g, ripe ? "#8a6a3a" : "#d8e0c8", lw * 0.5, (c) => c.ellipse(tx, ty - u * 0.1, u * 0.06, u * 0.16, 0, 0, TAU)); if (!ripe) { g.fillStyle = "#f4f0ff"; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(tx + (k % 2 ? 1 : -1) * u * 0.05, ty - u * (0.04 + k * 0.06), u * 0.025, 0, TAU); g.fill(); } } }
+  }
+  for (let i = 0; i < (bean || okc || gam || deul ? 0 : n); i++) {   // 포기: 줄기 세 대가 부채처럼, 뒷줄부터
     const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
     const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.15 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.55 + row * H2 * 0.55;
     const h = u * (0.3 + gr / 100 * 1.3) * (1 - wilt * 0.3), ripe = gr >= 100;
@@ -2247,6 +2257,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "기름틀") {
+    drawOilPress(st, x, y, u, lw, g, now);
   } else if (kind === "연못") {
     drawPond(st, x, y, u, lw, g, now);
   } else if (kind === "표고목") {
@@ -3436,6 +3448,21 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   inked(g, "#a0703e", lw, (c) => rrect(c, -u * 0.36, -u * 0.2, u * 0.72, u * 0.4, u * 0.14));
   g.strokeStyle = "rgba(90,55,25,0.55)"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(-u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.ellipse(u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.stroke();
   g.restore();
+}
+
+function drawOilPress(st, x, y, u, lw, g, now) {   // 기름틀 (215장): 통나무 받침 위 두 짝 판 사이에 누름돌, 아래 토기로 기름이 똑똑
+  const drip = (now / 700 + st[0]) % 1;
+  groundShadow(g, x, y, u * 1.0, u * 0.25);
+  for (const sx of [-0.7, 0.7]) inked(g, "#7a5530", lw, (c) => rrect(c, x + sx * u - u * 0.12, y - u * 0.9, u * 0.24, u * 0.95, u * 0.05));   // 기둥
+  inked(g, "#9a6e3e", lw, (c) => rrect(c, x - u * 0.95, y - u * 0.55, u * 1.9, u * 0.22, u * 0.06));   // 아래 판
+  inked(g, "#a87a48", lw, (c) => rrect(c, x - u * 0.85, y - u * 0.85, u * 1.7, u * 0.2, u * 0.06));   // 위 판
+  g.strokeStyle = "rgba(60,40,20,0.45)"; g.lineWidth = Math.max(1, u * 0.02); g.beginPath(); for (const xx of [-0.5, 0, 0.5]) { g.moveTo(x + xx * u, y - u * 0.83); g.lineTo(x + xx * u + u * 0.1, y - u * 0.67); } g.stroke();
+  inked(g, "#8d877c", lw, (c) => c.ellipse(x, y - u * 1.08, u * 0.42, u * 0.26, 0, 0, TAU));   // 누름돌
+  g.fillStyle = "rgba(255,255,255,0.3)"; g.beginPath(); g.ellipse(x - u * 0.12, y - u * 1.16, u * 0.16, u * 0.07, -0.2, 0, TAU); g.fill();
+  inked(g, "#b0703a", lw * 0.8, (c) => { c.moveTo(x - u * 0.22, y - u * 0.2); c.quadraticCurveTo(x - u * 0.26, y + u * 0.05, x, y + u * 0.06); c.quadraticCurveTo(x + u * 0.26, y + u * 0.05, x + u * 0.22, y - u * 0.2); c.closePath(); });   // 받이 토기
+  g.fillStyle = "#c89a2a"; g.beginPath(); g.ellipse(x, y - u * 0.2, u * 0.2, u * 0.05, 0, 0, TAU); g.fill();   // 고인 기름
+  g.fillStyle = "#e0b040"; g.beginPath(); g.ellipse(x, y - u * 0.33 + drip * u * 0.12, u * 0.03, u * 0.045, 0, 0, TAU); g.fill();   // 똑똑
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel("기름틀", x, y - u * 1.55, u, "#f3ead8");
 }
 
 function drawPond(st, x, y, u, lw, g, now) {   // 연못 (212장): 돌 두른 둥근 물, 자라면 둥근 연잎이 뜨고 여름엔 분홍 연꽃, 가을엔 시든 잎과 연밥, 겨울엔 언 물

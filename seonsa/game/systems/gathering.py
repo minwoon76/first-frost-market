@@ -87,6 +87,7 @@ class GatheringSystem:
         self.gamja_find(p, r)
         self.yeon_find(p, r)
         self.duck_find(p, r)
+        self.deul_find(p, r)
         self.bongsua_find(p, r)
         self.changpo_find(p, r)
         self.maemi_find(p, r)

@@ -148,6 +148,8 @@ class FireSystem:
             p.torch = B["tools.candle_time"]
             p.candles_lit = getattr(p, "candles_lit", 0) + 1
             return p.say(f"밀초 심지에 불을 붙였다. 은은한 꿀 냄새. {round(p.torch / 60)}분은 탈 것 같다.", "good")
+        if self.deul_lamp(p):   # 들기름 등잔 (deulkkae.py): 등잔은 남고 기름만 닳는다
+            return
         if p.has("등잔") and not p.has("횃불"):
             p.take("등잔")
             p.torch = B["tools.lamp_time"]

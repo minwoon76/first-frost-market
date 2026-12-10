@@ -1089,6 +1089,12 @@ function contextActions() {
   } }
   // 멱감기 (160장): 강물 곁, 해 있을 때 (겨울 빼고)
   if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5)) { const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6; if (!dk || me.torch > 0) A(dk ? "횃불 비춰 밤 다슬기 줍기 (많다)" : "돌 밑 다슬기 줍기", () => send({ t: "daseul_pick" }), GUIDE.cur === "daseulpick" ? "E" : null, null, "gather"); }   // 166장
+  for (const st of S.structs) {   // 개구리 잡기 (169장)
+    if (st[1] !== "논" || !((st[5] || {})["개구리"] > 0) || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["frog.reach"] ?? 4) - 0.4) continue;
+    const n = st[5]["개구리"], many = (S.balance || {})["frog.many"] ?? 3;
+    A(`논의 개구리 잡기 (${n}마리${n <= many ? " · 더 잡으면 모기가 는다" : ""})`, () => send({ t: "frog_catch", id: st[0] }), GUIDE.cur === "frogcatch" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["다슬기국"] && (GUIDE.cur === "daseulsoup" || (me.stamina ?? 100) < 30)) A("다슬기국 먹기 (기운이 돈다)", () => send({ t: "use", item: "다슬기국" }), "E", null, "gather");
   if (me.mukWater && me.inv["돌"] && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`물수제비 뜨기${me.mulsuBest ? ` (내 기록 ${me.mulsuBest}번)` : ""}`, () => send({ t: "skip_stone" }), GUIDE.cur === "mulsu" ? "E" : null, null, "story");   // 164장

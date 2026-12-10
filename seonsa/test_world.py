@@ -4643,6 +4643,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bureom_wards, 1)
         self.assertFalse(getattr(p, "ill", ""))
 
+    def test_gaeguri_frogs_in_paddy_eat_mosquitoes(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 2   # 여름
+        s = W.Struct(w.nid(), "논", p.x + 2, p.y, p.id)
+        s.inv = {"물": 100.0}
+        w.structs[s.id] = s
+        W.B["frog.rate"], old = 1.0, W.B["frog.rate"]
+        try:
+            for _ in range(4):
+                w._frog_acc = 10.0
+                w._step_gaeguri(0.1)
+        finally:
+            W.B["frog.rate"] = old
+        self.assertEqual(s.inv.get("개구리"), 4)
+        self.assertLess(w.frog_mosq(p), 1.0)
+        W.B["frog.day"], old = 1.0, W.B["frog.day"]
+        try:
+            w.command(p, {"t": "frog_catch", "id": s.id})
+            self.assertEqual(p.action["kind"], "frog")
+            w._finish_frog(p, p.action)
+            w._finish_frog(p, p.action)
+        finally:
+            W.B["frog.day"] = old
+        self.assertEqual(p.inv.get("개구리"), 2)
+        self.assertEqual(s.inv.get("개구리"), 2)
+        self.assertEqual(w.frog_mosq(p), 1.0)   # 잡을수록 모기 막이가 준다
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        w.fires[f.id] = f
+        w._finish_craft(p, {"r": "구운 개구리"})
+        self.assertTrue(p.has("구운 개구리"))
+        w.t = W.CYCLE * 0.2 + W.CYCLE * (2 * int(W.B["time.season_days"]) + 1)   # 겨울
+        w._frog_acc = 10.0
+        w._step_gaeguri(0.1)
+        self.assertNotIn("개구리", s.inv)   # 겨울잠
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

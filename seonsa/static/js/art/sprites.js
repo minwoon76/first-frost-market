@@ -517,6 +517,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
     g.globalAlpha = 1;
   }
   g.restore();
+  if (fd["개구리"]) drawFrogs(st, fd["개구리"], x, y, u, lw, g, now, W2, H2);   // 개구리 (169장)
   if (open) {   // 트인 물꼬: 강 쪽 둑에 물길
     const side = st[2] > riverX(st[3]) ? -1 : 1, mx = x + side * W2;
     g.fillStyle = "#5c8aa0"; g.beginPath(); g.ellipse(mx, y, u * 0.28, u * 0.2, 0, 0, TAU); g.fill();
@@ -2855,4 +2856,22 @@ function drawChikVine(r, x, y, u, v) {
     for (const a of [-0.7, 0, 0.7]) { g.fillStyle = "#6f9a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(xx + side * s * 1.1 + Math.sin(a) * s, yy - Math.cos(a) * s * 0.6, s * 0.55, s * 0.35, a + side * 0.4, 0, TAU); g.fill(); g.stroke(); } }
   g.fillStyle = "#8a6238"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(x - u * 0.38, y + u * 0.08, u * 0.2, u * 0.1, -0.3, 0, TAU); g.fill(); g.stroke();   // 뿌리 혹
   g.restore();
+}
+
+// 개구리 (169장): 논두렁 가장자리에 앉은 초록 개구리들. 밤이면 볼주머니가 부풀며 "개굴" 소리가 번갈아 오른다
+function drawFrogs(st, n, x, y, u, lw, g, now, W2, H2) {
+  const dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.5, m = Math.min(n, 5);
+  for (let i = 0; i < m; i++) {
+    const a = hash(st[0], 70 + i) * TAU, fx = x + Math.cos(a) * W2 * 0.92, fy = y + Math.sin(a) * H2 * 0.88, s = u * 0.32, hop = (Math.floor(now / 2300 + i * 1.7) % 5 === 0) ? Math.abs(Math.sin(now / 160)) * u * 0.18 : 0;
+    g.save(); g.translate(fx, fy - hop);
+    g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(0, s * 0.55 + hop, s * 0.9, s * 0.3, 0, 0, TAU); g.fill();
+    g.fillStyle = "#5f9a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6;
+    g.beginPath(); g.ellipse(0, 0, s * 0.85, s * 0.6, 0, 0, TAU); g.fill(); g.stroke();   // 몸
+    for (const e of [-1, 1]) { g.beginPath(); g.ellipse(e * s * 0.75, s * 0.35, s * 0.35, s * 0.2, e * 0.4, 0, TAU); g.fill(); g.stroke(); }   // 뒷다리
+    for (const e of [-1, 1]) { g.fillStyle = "#7bb84e"; g.beginPath(); g.arc(e * s * 0.35, -s * 0.5, s * 0.22, 0, TAU); g.fill(); g.stroke(); g.fillStyle = THEME.ink; g.beginPath(); g.arc(e * s * 0.35, -s * 0.52, s * 0.09, 0, TAU); g.fill(); }   // 툭 튀어나온 눈
+    const croak = dark && (Math.floor(now / 600) + i) % m === 0;
+    if (croak) { g.fillStyle = "#e8e0a8"; g.beginPath(); g.arc(0, s * 0.15, s * (0.3 + 0.12 * Math.sin(now / 90)), 0, TAU); g.fill(); g.stroke(); }
+    g.restore();
+    if (croak && dist(st[2], st[3], S.pos.x, S.pos.y) < 14) { g.font = `bold ${Math.round(u * 0.32)}px sans-serif`; g.textAlign = "center"; g.fillStyle = "rgba(230,240,200,0.9)"; g.fillText("개굴", fx, fy - u * 0.5 - ((now % 600) / 600) * u * 0.3); }
+  }
 }

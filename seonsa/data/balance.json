@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "frog", "name": "개구리", "items": [
+      {"key": "frog.rate", "label": "물 찬 논에 개구리 늘 확률 (10초마다)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "봄·여름"},
+      {"key": "frog.max", "label": "논 하나에 개구리 많아야", "unit": "마리", "default": 6, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "frog.many", "label": "모기를 막는 개구리 수", "unit": "마리", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "frog.range", "label": "개구리 논이 모기를 막는 거리", "unit": "m", "default": 20, "min": 1, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "frog.mosq", "label": "그 안에서 모기 무는 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "frog.reach", "label": "논 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "frog.time", "label": "잡는 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "frog.day", "label": "낮에 잡을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "frog.night", "label": "밤에 잡을 확률", "unit": "", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "bureom", "name": "부럼", "items": [
       {"key": "bureom.need", "label": "깨물 밤·도토리 수", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "bureom.time", "label": "깨무는 시간", "unit": "초", "default": 2.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},

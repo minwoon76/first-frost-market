@@ -4701,6 +4701,51 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.heat, 0.0)   # 살얼음 식혜
         self.assertEqual(p.sikhye_drunk, 2)
 
+    def test_chamoe_melon_field_and_wondu_hut(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 2   # 여름 낮
+        grass = next(r for r in w.res.values() if r.kind == "grass")
+        W.B["chamoe.find"], old = 1.0, W.B["chamoe.find"]
+        try:
+            self.assertTrue(w.melon_find(p, grass))
+        finally:
+            W.B["chamoe.find"] = old
+        p.inv["참외씨"] = 4
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        s.inv = {"땅심": 100.0}
+        w.structs[s.id] = s
+        w.command(p, {"t": "sow", "id": s.id, "crop": "참외씨"})
+        self.assertEqual(s.inv.get("참외씨"), 4)
+        s.inv["자람"] = 100
+        # 밤, 아무도 없으면 너구리가 서리한다
+        w.t = W.CYCLE * 2 + W.CYCLE * 0.9
+        self.assertGreater(w.dark, 0.6)
+        p.x += 30
+        W.B["chamoe.raid"], old = 1000.0, W.B["chamoe.raid"]
+        try:
+            w._melon_acc = 3.0
+            w._step_chamoe(0.1)
+            self.assertEqual(s.inv.get("참외씨"), 3)
+            self.assertEqual(p.melon_lost, 1)
+            hut = W.Struct(w.nid(), "원두막", s.x + 3, s.y, p.id)
+            w.structs[hut.id] = hut
+            w._melon_acc = 3.0
+            w._step_chamoe(0.1)
+            self.assertEqual(s.inv.get("참외씨"), 3)   # 원두막이 지킨다
+            self.assertEqual(p.melon_saved, 1)
+        finally:
+            W.B["chamoe.raid"] = old
+        p.x, p.y = s.x + 1, s.y
+        w.command(p, {"t": "harvest", "id": s.id})
+        self.assertEqual(p.inv.get("참외"), 3 * W.B["chamoe.yield"])
+        self.assertEqual(p.melon_harvests, 1)
+        p.heat = 50.0
+        w.command(p, {"t": "use", "item": "참외"})
+        self.assertLess(p.heat, 50.0)
+        p.x, p.y = hut.x + 1, hut.y
+        self.assertLess(w.melon_shade(p), 1.0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

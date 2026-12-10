@@ -14,8 +14,8 @@ from ..entities import Grave
 from ..terrain import dist, river_x, river_w
 from .village import struct_role
 
-CROPS = ("씨앗", "콩", "볍씨", "배추씨", "목화씨")          # 밭·논 짐에 적는 심은 것의 열쇠
-CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추", "목화씨": "목화"}
+CROPS = ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨")          # 밭·논 짐에 적는 심은 것의 열쇠
+CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추", "목화씨": "목화", "참외씨": "참외"}
 FIELD_KINDS = ("밭", "논")      # 논: 강가에 둑을 쌓은 물 댄 밭. 볍씨만 자란다 (열일곱째 장 "물 대는 논")
 
 
@@ -122,6 +122,7 @@ class FarmingSystem:
                          else "심을 볍씨가 없다. 강 하류 습지의 들벼에서 이삭을 훑어 오자." if crop == "볍씨"
                          else "배추씨가 없다. 봄·가을 풀숲에서 들배추 씨를 털자." if crop == "배추씨"
                          else "목화씨가 없다. 여름·가을 열매 덤불에서 들목화를 찾자." if crop == "목화씨"
+                         else "참외씨가 없다. 여름 풀숲에서 개똥참외를 찾자." if crop == "참외씨"
                          else "심을 콩이 없다. 여름 덤불 덩굴에서 콩 꼬투리를 찾자.")
         for _ in range(n):
             p.take(crop)
@@ -138,6 +139,8 @@ class FarmingSystem:
             p.say(f"논에 볍씨 {n}줌을 뿌렸다. 물이 마르지 않게 물꼬를 지키자.{plow_note}", "good")
         elif crop == "배추씨":
             p.say(f"밭에 배추씨 {n}줌을 뿌렸다. 찬바람 불 때 김장할 배추가 된다.{plow_note}{tip}", "good")
+        elif crop == "참외씨":
+            p.say(f"밭에 참외씨 {n}알을 심었다. 넝쿨이 뻗고 노란 참외가 열린다. 익으면 밤에 너구리가 노린다.{plow_note}{tip}", "good")
         elif crop == "목화씨":
             p.say(f"밭에 목화씨 {n}알을 심었다. 다래가 터지면 하얀 솜이 나온다.{plow_note}{tip}", "good")
         elif crop == "콩":
@@ -176,6 +179,12 @@ class FarmingSystem:
             seed_back = max(1, k // 2)
             note = f" 목화씨 {seed_back}알도 받아 두었다. 씨아로 씨를 빼고 솜을 틀자."
             p.cotton_harvests = getattr(p, "cotton_harvests", 0) + 1
+        elif crop == "참외씨":   # 참외 (chamoe.py)
+            item, n = "참외", max(k, round(k * B["chamoe.yield"] * (0.5 + 0.5 * sl / 100.0)))
+            s.inv["땅심"] = round(max(0.0, sl - B["farm.soil_millet"] * 0.5), 1)
+            seed_back = max(1, k // 2)
+            note = f" 참외씨 {seed_back}알도 받아 두었다."
+            p.melon_harvests = getattr(p, "melon_harvests", 0) + 1
         elif crop == "콩":
             item, n = "콩", k * int(B["farm.bean_yield"])
             s.inv["땅심"] = round(min(100.0, sl + B["farm.soil_bean"]), 1)
@@ -196,7 +205,7 @@ class FarmingSystem:
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)
-        seed_item = crop if crop in ("배추씨", "목화씨") else "볍씨"
+        seed_item = crop if crop in ("배추씨", "목화씨", "참외씨") else "볍씨"
         sb = p.add(seed_item, seed_back) if seed_back else 0
         left = {item: n - got} if got < n else {}
         if sb < seed_back:

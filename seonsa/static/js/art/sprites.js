@@ -534,7 +534,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawField(st, x, y, u, lw, g, now) {
-  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
+  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
   const wet = fd["물"] ?? 70, dryK = Math.max(0, Math.min(1, (40 - wet) / 40)), wilt = n && wet <= 0 ? 1 : n && wet < 25 ? 0.5 : 0;
   const mixC = (a, b, k) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
   const W2 = 1.9 * u, H2 = 1.2 * u, rows = 3, seed = st[0] * 7;
@@ -583,7 +583,26 @@ function drawField(st, x, y, u, lw, g, now) {
       if (ripe) blob(g, px, py - r * 0.95, r * 0.35, r * 0.4, "#f2e7a8", lw * 0.4, 0);
     }
   }
-  if (bean && !cab) {   // 콩: 둥근 잎이 덤불처럼 퍼지고, 여물면 꼬투리가 달린다
+  if (mel) {   // 참외 (171장): 땅을 기는 넝쿨에 넓은 잎, 꽃 진 자리에 줄무늬 참외가 굵어지며 노랗게 익는다
+    for (let i = 0; i < n; i++) {
+      const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
+      const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.0 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.35 + row * H2 * 0.55;
+      const sp = u * (0.25 + gr / 100 * 0.85) * (1 - wilt * 0.2), lc = wilt ? "#9aa64a" : "#5f9f38", lr = u * (0.1 + gr / 100 * 0.11), sway = Math.sin(now / 900 + i) * u * 0.03;
+      const arms = [[-1, -0.35], [1, -0.2], [-0.45, 0.45], [0.6, 0.5]];
+      for (const [c2, w2] of [[THEME.ink, u * 0.05 + lw * 1.2], ["#6a9a3a", u * 0.05]]) { g.strokeStyle = c2; g.lineWidth = w2; g.lineCap = "round"; g.beginPath(); for (const [ax, ay] of arms) { g.moveTo(px, py); g.quadraticCurveTo(px + ax * sp * 0.5, py + ay * sp * 0.2 - u * 0.15, px + ax * sp + sway, py + ay * sp * 0.45); } g.stroke(); }
+      for (const [ax, ay] of arms) for (const f of [0.55, 1]) blob(g, px + ax * sp * f + sway, py + ay * sp * 0.45 * f - lr * 0.5, lr * 1.15, lr * 0.85, lc, lw * 0.55, ax * 0.5);
+      blob(g, px, py - lr * 0.6, lr * 1.1, lr * 0.9, lc, lw * 0.55, 0);
+      if (gr >= 30 && gr < 60) for (const [ax, ay] of [arms[0], arms[1]]) blob(g, px + ax * sp * 0.8, py + ay * sp * 0.36 - lr * 1.1, u * 0.07, u * 0.07, "#f6d84a", lw * 0.4, 0);
+      if (gr >= 45) for (const [ax, ay] of [arms[2], arms[3]]) {
+        const ms = u * (0.13 + (gr - 45) / 55 * 0.17), mx = px + ax * sp * 0.75, my = py + ay * sp * 0.34 + ms * 0.3, ripe = gr >= 100, mc = ripe ? "#f2c63a" : "#a8c85a";
+        blob(g, mx, my, ms * 1.3, ms, mc, lw * 0.7, ax * 0.3);
+        g.strokeStyle = ripe ? "rgba(255,250,225,0.9)" : "rgba(80,120,45,0.7)"; g.lineWidth = Math.max(1, ms * 0.17); g.beginPath();
+        for (const k of [-0.5, 0, 0.5]) { g.moveTo(mx + k * ms * 1.2, my - ms * 0.85); g.quadraticCurveTo(mx + k * ms * 1.5, my, mx + k * ms * 1.2, my + ms * 0.85); } g.stroke();
+        if (ripe) { g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.ellipse(mx - ms * 0.5, my - ms * 0.45, ms * 0.28, ms * 0.14, -0.4, 0, TAU); g.fill(); }
+      }
+    }
+  }
+  if (bean && !cab && !mel) {   // 콩: 둥근 잎이 덤불처럼 퍼지고, 여물면 꼬투리가 달린다
     for (let i = 0; i < n; i++) {
       const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
       const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.15 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.55 + row * H2 * 0.55;
@@ -2104,6 +2123,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawTorchpost(st, x, y, u, lw, g, now);
   } else if (kind === "허수아비") {
     drawScarecrow(st, x, y, u, lw, g, now);
+  } else if (kind === "원두막") {
+    drawWondu(st, x, y, u, lw, g, now);
   } else if (kind === "약초밭") {
     drawHerbbed(st, x, y, u, lw, g, now);
   } else if (kind === "닭장") {
@@ -2874,4 +2895,23 @@ function drawFrogs(st, n, x, y, u, lw, g, now, W2, H2) {
     g.restore();
     if (croak && dist(st[2], st[3], S.pos.x, S.pos.y) < 14) { g.font = `bold ${Math.round(u * 0.32)}px sans-serif`; g.textAlign = "center"; g.fillStyle = "rgba(230,240,200,0.9)"; g.fillText("개굴", fx, fy - u * 0.5 - ((now % 600) / 600) * u * 0.3); }
   }
+}
+
+// 원두막 (171장): 네 기둥 위 마루와 마른풀 지붕. 사다리가 걸쳐 있고, 마루엔 돗자리와 부채
+function drawWondu(st, x, y, u, lw, g, now) {
+  const W = u * 1.5, D = u * 0.75, H = u * 1.5, R = u * 1.3;
+  groundShadow(g, x + u * 0.2, y + u * 0.1, W * 1.25, D * 0.9);
+  g.save(); g.lineCap = "round";
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.strokeStyle = THEME.ink; g.lineWidth = u * 0.16; g.beginPath(); g.moveTo(x + sx * W, y + sy * D); g.lineTo(x + sx * W, y + sy * D - H - R * 0.3); g.stroke(); g.strokeStyle = "#8a5a2a"; g.lineWidth = u * 0.1; g.stroke(); }   // 기둥
+  g.fillStyle = "#b98a52"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(x - W, y - D - H); g.lineTo(x + W, y - D - H); g.lineTo(x + W, y + D - H); g.lineTo(x - W, y + D - H); g.closePath(); g.fill(); g.stroke();   // 마루
+  g.fillStyle = "#8a6a3a"; g.beginPath(); g.moveTo(x - W, y + D - H); g.lineTo(x + W, y + D - H); g.lineTo(x + W, y + D - H + u * 0.18); g.lineTo(x - W, y + D - H + u * 0.18); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(90,60,30,0.5)"; g.lineWidth = lw * 0.5; g.beginPath(); for (let k = -3; k <= 3; k++) { g.moveTo(x + k * W / 4, y - D - H); g.lineTo(x + k * W / 4, y + D - H); } g.stroke();
+  g.fillStyle = "#d9c58a"; g.beginPath(); g.ellipse(x - W * 0.2, y - H, W * 0.45, D * 0.55, 0, 0, TAU); g.fill();   // 돗자리
+  g.strokeStyle = "#7a5228"; g.lineWidth = u * 0.07; g.beginPath(); for (const s of [-1, 1]) { g.moveTo(x + W * 0.95 + s * u * 0.18, y + D); g.lineTo(x + W * 0.75 + s * u * 0.18, y + D - H); } for (let k = 1; k < 4; k++) { const t = k / 4; g.moveTo(x + W * 0.95 - u * 0.18 - W * 0.2 * t, y + D - H * t); g.lineTo(x + W * 0.95 + u * 0.18 - W * 0.2 * t, y + D - H * t); } g.stroke();   // 사다리
+  const top = y - H - R * 1.6, ey = y - H - R * 0.25;   // 마른풀 지붕
+  g.fillStyle = "#d6b468"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(x - W * 1.3, ey); g.quadraticCurveTo(x - W * 0.5, top + R * 0.2, x, top); g.quadraticCurveTo(x + W * 0.5, top + R * 0.2, x + W * 1.3, ey); g.quadraticCurveTo(x, ey + R * 0.25, x - W * 1.3, ey); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(140,104,48,0.6)"; g.lineWidth = lw * 0.6; g.beginPath(); for (let k = -4; k <= 4; k++) { g.moveTo(x + k * W * 0.08, top + R * 0.1); g.lineTo(x + k * W * 0.3, ey + R * 0.05); } g.stroke();
+  const sway = Math.sin(now / 700) * u * 0.05; g.strokeStyle = "rgba(255,240,190,0.6)"; g.lineWidth = lw * 0.6; g.beginPath(); for (let k = -3; k <= 3; k++) { g.moveTo(x + k * W * 0.4, ey + R * 0.1); g.lineTo(x + k * W * 0.4 + sway, ey + R * 0.3); } g.stroke();   // 처마 끝 풀이 바람에 살랑
+  g.restore();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("원두막", x, top - u * 0.4, u, "#f3ead8");
 }

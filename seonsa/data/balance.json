@@ -375,6 +375,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jeot", "name": "젓갈", "items": [
+      {"key": "jeot.reach", "label": "젓독 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jeot.fish", "label": "젓 한 독에 드는 물고기", "unit": "마리", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": "소금 1과 함께."},
+      {"key": "jeot.snail", "label": "물고기 대신 다슬기", "unit": "", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jeot.crab", "label": "물고기 대신 참게", "unit": "마리", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jeot.days", "label": "젓이 삭는 날", "unit": "일", "default": 2.0, "min": 0.05, "max": 20, "step": 0.05, "live": true, "desc": "봄·가을 기준."},
+      {"key": "jeot.summer", "label": "여름에 삭는 빠르기", "unit": "배", "default": 1.6, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jeot.winter", "label": "겨울에 삭는 빠르기", "unit": "배", "default": 0.5, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jeot.yield", "label": "한 독에서 뜨는 젓갈", "unit": "", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jeot.rice", "label": "밥에 곁들이면 더 부른 배", "unit": "", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": "쌀밥·보리밥·콩조밥·조 죽."},
+      {"key": "jeot.joy", "label": "밥도둑 기쁨", "unit": "", "default": 30, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "jeot.kimchi", "label": "젓갈 넣은 김장에 더 나오는 김치", "unit": "포기", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "darae", "name": "머루와 다래", "items": [
       {"key": "darae.find", "label": "가을 덩굴 나무에서 나무할 때 다래·머루를 딸 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "darae.n", "label": "한 번에 따는 풋다래", "unit": "알", "default": 4, "min": 0, "max": 12, "step": 1, "live": true, "desc": "하루 지나면 다래로 익는다."},

@@ -1590,6 +1590,17 @@ function contextActions() {
     else if (GUIDE.cur === "crabcatch") A("참게 잡기 · 횃불에 불을 붙이자", null, null, null, "none");
   }
   if (S.wx && S.wx.ilsik > 0 && (inv["북"] || inv["토기"])) A(`${inv["북"] ? "북" : "토기"} 두드려 불개 쫓기`, () => send({ t: "ilsik_bang" }), "E", null, "give");   // 불개와 일식 (216장)
+  // 젓갈 (219장): 젓 담그기·뜨기, 밥에 곁들이기
+  for (const st of S.structs) {
+    if (st[1] !== "젓독" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jeot.reach"] ?? 3) - 0.3) continue;
+    const ji = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if ((ji["젓"] || 0) > 0) A(`젓갈 뜨기 (${ji["젓"]})`, () => send({ t: "jeot_take", id: st[0] }), "E", at, "gather");
+    else if ((ji["삭힘"] || 0) > 0) A(`젓독 · 삭는 중`, null, null, at, "none");
+    else if (inv["소금"] && ((inv["물고기"] || 0) >= 2 || (inv["다슬기"] || 0) >= 6 || (inv["참게"] || 0) >= 3)) A("젓 담그기 (소금에 절여)", () => send({ t: "jeot_put", id: st[0] }), "E", at, "craft");
+    else A("젓독 · 소금 1과 물고기 2면 젓을 담근다", null, null, at, "none");
+    break;
+  }
+  if (inv["젓갈"]) { const r = ["쌀밥", "보리밥", "콩조밥", "조 죽"].find((k) => inv[k]); if (r && (GUIDE.cur === "jeotrice" || me.hunger < 40)) A(`젓갈 곁들여 ${r} 먹기`, () => send({ t: "use", item: r }), "E", null, "eat"); }
   // 머루와 다래 (218장)
   if (inv["다래"] && (GUIDE.cur === "daraeeat" || (me.stamina || 100) < 40)) A("다래 먹기 (말랑하게 익었다)", () => send({ t: "use", item: "다래" }), "E", null, "eat");
   if (inv["머루주"] && (GUIDE.cur === "meoruju" || (me.warmth || 100) < 35)) A("머루주 마시기 (속이 후끈)", () => send({ t: "use", item: "머루주" }), "E", null, "eat");

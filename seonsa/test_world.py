@@ -5980,6 +5980,44 @@ class FirstVillage(unittest.TestCase):
         w.t += W.B["meoru.warm"] + 1
         self.assertEqual(w.meoru_cold(p), 1.0)
 
+    def test_jeotgal_ferments_and_steals_rice(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 600.0
+        p.x, p.y = p.x + 70, p.y + 70
+        p.inv = {"토기": 2, "돌": 2, "소금": 1}
+        w.command(p, {"t": "craft", "r": "젓독"})
+        run(w, 7.0)
+        jar = next((s for s in w.structs.values() if s.kind == "젓독" and s.owner == p.id), None)
+        self.assertIsNotNone(jar)
+        self.addCleanup(w.structs.pop, jar.id, None)
+        self.assertEqual(p.jeot_built, 1)
+        p.x, p.y = jar.x + 1, jar.y
+        p.inv = {"물고기": 1, "소금": 1}
+        w.command(p, {"t": "jeot_put", "id": jar.id})
+        self.assertEqual(jar.inv.get("삭힘", 0), 0)   # 물고기가 모자라다
+        p.inv["물고기"] = 2
+        w.command(p, {"t": "jeot_put", "id": jar.id})
+        self.assertGreater(jar.inv["삭힘"], 0)
+        self.assertEqual(p.inv.get("소금", 0), 0)
+        w.command(p, {"t": "jeot_take", "id": jar.id})
+        self.assertEqual(p.inv.get("젓갈", 0), 0)   # 덜 삭았다
+        jar.inv["삭힘"] = 1.0
+        w._step_jeotgal(6.0)
+        self.assertEqual(jar.inv["젓"], int(W.B["jeot.yield"]))
+        w.command(p, {"t": "jeot_take", "id": jar.id})
+        self.assertEqual(p.inv["젓갈"], int(W.B["jeot.yield"]))
+        self.assertNotIn("젓", jar.inv)
+        p.hunger = 10.0
+        p.inv["쌀밥"] = 1
+        w.command(p, {"t": "use", "item": "쌀밥"})
+        self.assertEqual(p.jeot_rice, 1)
+        self.assertEqual(p.inv["젓갈"], int(W.B["jeot.yield"]) - 1)
+        self.assertEqual(w.jeot_kimchi(p), int(W.B["jeot.kimchi"]))
+        self.assertEqual(p.inv["젓갈"], int(W.B["jeot.yield"]) - 2)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

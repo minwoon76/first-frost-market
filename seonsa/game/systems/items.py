@@ -50,7 +50,7 @@ class ItemSystem:
 
     def _eat(self, p, item, food):
         p.take(item)
-        gain = food.get("hunger", 0) + p.perk_food(item)
+        gain = food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)   # 밥에 젓갈 한 숟갈 (jeotgal.py)
         p.hunger = min(100.0, p.hunger + gain)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])

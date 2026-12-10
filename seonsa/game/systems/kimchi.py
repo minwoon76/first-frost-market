@@ -49,7 +49,7 @@ class KimchiSystem:
                    and dist(o.x, o.y, p.x, p.y) <= B["kimchi.range"] and not (o.bot and o.bot.role == "thief")]
         p.take("배추", batch)
         p.take("소금", salt)
-        made = batch + int(B["kimchi.helper"]) * len(helpers)
+        made = batch + int(B["kimchi.helper"]) * len(helpers) + self.jeot_kimchi(p)   # 젓갈 넣은 김장 (jeotgal.py)
         given = 0
         for o in helpers:
             if o.add("김치", 1) > 0:

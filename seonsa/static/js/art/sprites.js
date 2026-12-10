@@ -2258,6 +2258,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "젓독") {
+    drawJeotdok(st, x, y, u, lw, g, now);
   } else if (kind === "연등") {
     drawLantern(st, x, y, u, lw, g, now);
   } else if (kind === "기름틀") {
@@ -3491,6 +3493,20 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   g.restore();
 }
 
+function drawJeotdok(st, x, y, u, lw, g, now) {   // 젓독 (219장): 땅에 반쯤 묻은 배부른 옹기, 넓적한 돌 뚜껑. 다 삭으면 짭조름한 김이 아른
+  const fi = st[5] || {}, ripe = (fi["젓"] || 0) > 0, busy = (fi["삭힘"] || 0) > 0;
+  const frame = cachedSprite("jeotdok", 1.8, 1.8, 0.9, 1.25, (c, uu) => {
+    const l = lineW(uu);
+    inked(c, "#6b4a2c", l * 0.6, (p) => p.ellipse(0, 0.05 * uu, 0.85 * uu, 0.32 * uu, 0, 0, TAU));   // 파낸 흙
+    inked(c, "#7a4a2a", l, (p) => { p.moveTo(-0.6 * uu, 0); p.bezierCurveTo(-0.78 * uu, -0.55 * uu, -0.5 * uu, -0.92 * uu, -0.32 * uu, -0.95 * uu); p.lineTo(0.32 * uu, -0.95 * uu); p.bezierCurveTo(0.5 * uu, -0.92 * uu, 0.78 * uu, -0.55 * uu, 0.6 * uu, 0); p.quadraticCurveTo(0, 0.12 * uu, -0.6 * uu, 0); });   // 옹기 몸
+    c.strokeStyle = "rgba(240,210,160,0.35)"; c.lineWidth = l * 0.8; c.beginPath(); c.moveTo(-0.45 * uu, -0.35 * uu); c.quadraticCurveTo(-0.5 * uu, -0.65 * uu, -0.3 * uu, -0.82 * uu); c.stroke();   // 윤
+    c.strokeStyle = "rgba(60,30,15,0.5)"; c.lineWidth = l * 0.5; c.beginPath(); c.moveTo(-0.62 * uu, -0.45 * uu); c.quadraticCurveTo(0, -0.38 * uu, 0.62 * uu, -0.45 * uu); c.stroke();   // 손 무늬
+    inked(c, THEME.stoneTop, l * 0.8, (p) => p.ellipse(0.02 * uu, -1.0 * uu, 0.46 * uu, 0.16 * uu, -0.05, 0, TAU));   // 돌 뚜껑
+  });
+  blit(frame, x, y);
+  if (ripe) for (let i = 0; i < 3; i++) { const t = (now / 1400 + i / 3) % 1, wx = x + Math.sin(t * 6 + i) * u * 0.12 + (i - 1) * u * 0.18, wy = y - u * (1.15 + t * 0.7); g.strokeStyle = `rgba(250,240,220,${0.55 * (1 - t)})`; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + u * 0.08, wy - u * 0.1, wx, wy - u * 0.2); g.stroke(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(ripe ? `젓독 · 젓갈 ${fi["젓"]}` : busy ? "젓독 · 삭는 중" : "젓독", x, y - u * 1.6, u, "#f3ead8");
+}
 function drawLantern(st, x, y, u, lw, g, now) {   // 연등 (217장): 대나무 장대 끝 가지에 매단 둥근 한지 등. 켜지면 속불이 은은히 비친다
   const fi = st[5] || {}, oil = (fi["기름"] || 0) > 0, lit = oil && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > ((S.balance || {})["deung.dark"] ?? 0.35);
   const frame = cachedSprite("lantern", 2.0, 3.6, 1.0, 3.3, (c, uu) => {

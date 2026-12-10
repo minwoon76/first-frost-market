@@ -169,6 +169,7 @@ class CraftingSystem:
             self.yeon_built(p, name)
             self.deul_built(p, name)
             self.deung_built(p, name)
+            self.jeot_built(p, name)
             if place == "road":
                 self.road_built(p)
             if place == "ditch" and built:

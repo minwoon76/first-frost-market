@@ -7162,6 +7162,49 @@ class FirstVillage(unittest.TestCase):
         w._step_bobusang(10.0)
         self.assertIsNone(w.bobu_here())                  # 떠났다
 
+    def test_sudal_otter_spot_fish_pick_and_trap(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        self.addCleanup(setattr, p, "connected", p.connected)
+        p.connected = True
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd + 2) * W.CYCLE + 600               # 봄
+        self.assertEqual(w.season, "봄")
+        w._otter = None
+        o = w.otter_spot()
+        self.assertIsNotNone(o)
+        self.assertEqual(w.cell(o["x"], o["y"]), W.WATER)
+        p.x, p.y = o["x"] - o["side"] * 0.5 + o["side"] * 2.0, o["y"]
+        w._otter_acc = 5.0
+        w._step_sudal(0.1)
+        self.assertEqual(p.otter_seen, 1)
+        self.assertAlmostEqual(w.otter_bite(p), W.B["otter.bite"])
+        p.x += o["side"] * 200
+        self.assertEqual(w.otter_bite(p), 1.0)
+        bx, by = w.otter_bank(o)
+        p.x, p.y = bx, by
+        p.inv = {}
+        w.command(p, {"t": "otter_pick"})
+        self.assertEqual(p.inv.get("물고기"), 1)
+        w.command(p, {"t": "otter_pick"})
+        self.assertEqual(p.inv.get("물고기"), 1)          # 하루 한 번
+        tb = W.Struct(w.nid(), "통발", bx, by, p.id)
+        tb.inv["물고기"] = 2
+        w.structs[tb.id] = tb
+        self.addCleanup(w.structs.pop, tb.id, None)
+        w._otter_night = None
+        w._otter_acc = 5.0
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._step_sudal(0.1)
+        self.assertEqual(tb.inv["물고기"], 1)
+        self.assertEqual(p.otter_lost, 1)
+        w.t = (12 * W.CYCLE) + 600                       # 겨울: 강이 얼면 수달이 없다
+        self.assertEqual(w.season, "겨울")
+        self.assertIsNone(w.otter_view())
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sudal", "name": "수달", "items": [
+      {"key": "otter.see", "label": "수달을 알아보는 거리", "unit": "m", "default": 20.0, "min": 2, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "otter.r", "label": "수달 노는 여울 너비 (입질이 좋은 거리)", "unit": "m", "default": 15.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": "밤에 통발을 터는 거리는 이것의 두 배."},
+      {"key": "otter.bite", "label": "수달 곁 낚시 입질 배율", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "otter.steal", "label": "밤에 곁 통발 물고기를 훔칠 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "otter.reach", "label": "봄 둑에 늘어놓은 물고기를 줍는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "bobusang", "name": "보부상", "items": [
       {"key": "bobu.hear", "label": "보부상이 왔다는 소식이 닿는 거리", "unit": "m", "default": 150.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""},
       {"key": "bobu.reach", "label": "보부상과 흥정하는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

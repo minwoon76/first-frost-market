@@ -105,6 +105,8 @@ class FishingSystem:
         worm = self.jiren_bite(p)   # 지렁이 미끼 (jireongi.py)
         bite *= worm
         bite *= self.yeoneo_bite()   # 연어 철 (yeoneo.py)
+        otter = self.otter_bite(p)   # 수달 노는 여울 (sudal.py)
+        bite *= otter
         if left <= 0 or self.rng.random() >= bite:
             if left <= 1:
                 return p.say("한참을 기다려도 입질이 없다. 이 언저리 물고기는 다 낚였나 보다. 다른 곳으로 옮기자.", "warn")
@@ -115,6 +117,7 @@ class FishingSystem:
         p.fish_caught = getattr(p, "fish_caught", 0) + 1
         self.jiren_bait_used(p, worm)
         self.maemi_bait_used(p)
+        self.otter_fish(p, otter)
         if self.yeoneo_fish(p):   # 연어 (yeoneo.py)
             return
         self.fog_fish_note(p)

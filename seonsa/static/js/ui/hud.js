@@ -177,6 +177,8 @@ function updateHud(m) {
   if (me.iceCrack) state.push("쩌억! 발밑 얼음이 갈라진다. 어서 뭍으로!"); else if (S.wx && S.wx.thinIce) state.push(me.inv["장대"] ? "강 얼음이 얇다 (장대를 지녔다)" : "강 얼음이 얇다: 살얼음 조심");   // 234장
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if ((me.goyak || 0) > 0) state.push(`고약을 붙였다: 상처가 빨리 아문다 (${Math.ceil(me.goyak / 60)}분)`);   // 254장
+  if (S.wx && S.wx.otter && S.pos) { const o = S.wx.otter, d = dist(o[0], o[1], S.pos.x, S.pos.y);   // 수달 (257장)
+    if (d <= ((S.balance || {})["otter.r"] ?? 15)) state.push("수달이 노는 여울: 물고기가 잘 문다"); else if (d < 120) { const dx = o[0] - S.pos.x, dy = o[1] - S.pos.y, dw = Math.abs(dx) > Math.abs(dy) * 2 ? (dx > 0 ? "동" : "서") : Math.abs(dy) > Math.abs(dx) * 2 ? (dy > 0 ? "남" : "북") : (dy > 0 ? "남" : "북") + (dx > 0 ? "동" : "서"); state.push(`${dw}쪽 ${Math.round(d)}m 여울에 수달이 논다 (물고기가 많은 곳)`); } }
   if ((me.otItch || 0) > 0) state.push(`옻이 올라 근질근질하다 (${Math.ceil(me.otItch / 60)}분)`);   // 225장
   if (S.wx && S.wx.crows && S.wx.crows.length && S.pos) {   // 까마귀 (221장): 멀리 맴도는 떼
     const c = S.wx.crows.slice().sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0], d = dist(c[1], c[2], S.pos.x, S.pos.y);
@@ -1474,6 +1476,7 @@ function contextActions() {
   if (inv["숫돌"] && ["쇠도끼", "구리 도끼", "돌도끼", "청동 낫", "돌날"].some((b) => inv[b]) && (me.sutLeft || 0) < ((S.balance || {})["sut.again"] ?? 120) && (nearRiver(S.pos.x, S.pos.y) || inv["물 토기"])) A(`숫돌에 날 갈기${nearRiver(S.pos.x, S.pos.y) ? "" : " (물 토기)"}`, () => send({ t: "sut_sharpen" }), GUIDE.cur === "sutsharpen" ? "E" : null, null, "craft");   // 245장
   if (me.hmOpen && !me.hmDone && inv["돌괭이"] && nearRiver(S.pos.x, S.pos.y)) A("호미 씻어 걸기 (호미씻이)", () => send({ t: "hm_wash" }), GUIDE.cur === "hmwash" ? "E" : null, { x: S.pos.x, y: S.pos.y, kind: "river" }, "gather");   // 242장
   if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A(inv["물지게"] && inv["토기"] >= 2 ? `물지게로 강물 긷기 (토기 ${Math.min(inv["토기"], (S.balance || {})["mulji.n"] ?? 2)}개)` : "토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
+  if (S.wx && S.wx.otter && me.otterPickOpen) { const o = S.wx.otter, bx = o[0] + o[2] * 3.0; if (dist(bx, o[1], S.pos.x, S.pos.y) <= ((S.balance || {})["otter.reach"] ?? 4) - 0.3) A("수달이 늘어놓은 물고기 하나 줍기 (달제어)", () => send({ t: "otter_pick" }), GUIDE.cur === "otterpick" ? "E" : null, { x: bx, y: o[1], kind: "river" }, "gather"); }   // 257장
   // 낚시: 여름·가을엔 강가에서, 겨울엔 언 강에 구멍을 뚫고
   if (nearRiver(S.pos.x, S.pos.y, 3)) {
     const at = { x: S.pos.x, y: S.pos.y, kind: "river" };

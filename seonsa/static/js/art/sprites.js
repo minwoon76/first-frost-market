@@ -3494,6 +3494,35 @@ function drawSnowman(st, x, y, u, lw, g, now) {
 }
 
 // 연어 (187장): 강물 위로 은빛 연어가 상류 쪽으로 펄떡 뛰어오르고, 떨어진 자리에 물보라 동그라미
+function drawOtters(ot, toX, toY, u, now) {   // 수달 (257장): 여울에서 둥글게 헤엄치는 한 쌍. 물 위로 동그란 머리와 수염, 뒤로 물살 V자. 봄엔 둑에 물고기를 죽 늘어놓는다 (달제어)
+  const g = ctx, t = now / 1000, [ox, oy, side] = ot, cx = toX(ox), cy = toY(oy);
+  if (!onScreen(cx, cy, u * 8)) return;
+  if (S.wx && S.wx.season === "봄" && S.me && S.me.otterPickOpen) {   // 둑 위에 가지런히 놓인 물고기
+    const bx = toX(ox + side * 3.0), by = toY(oy);
+    for (let i = 0; i < 5; i++) { const fx = bx + side * u * 0.15 * (i % 2), fy = by - u * 1.0 + i * u * 0.5, s = u * 0.42;
+      g.save(); g.translate(fx, fy); g.rotate(side > 0 ? 0.08 : Math.PI - 0.08);
+      inked(g, i % 2 ? "#9fb0b8" : "#b7c3c9", Math.max(1, u * 0.04), (c) => { c.moveTo(-s, 0); c.quadraticCurveTo(0, -s * 0.38, s * 0.8, 0); c.quadraticCurveTo(0, s * 0.38, -s, 0); });
+      inked(g, "#8a9aa4", Math.max(1, u * 0.035), (c) => { c.moveTo(-s * 0.95, 0); c.lineTo(-s * 1.3, -s * 0.25); c.lineTo(-s * 1.3, s * 0.25); c.closePath(); });
+      g.fillStyle = THEME.ink; g.beginPath(); g.arc(s * 0.5, -s * 0.05, s * 0.06, 0, TAU); g.fill(); g.restore(); }
+  }
+  for (let k = 0; k < 2; k++) {
+    const ph = t * 0.55 + k * 2.6, rx = u * (1.4 + k * 0.6), x = cx + Math.cos(ph) * rx, y = cy + Math.sin(ph) * rx * 0.55, dx = -Math.sin(ph), dy = Math.cos(ph) * 0.55, dl = Math.hypot(dx, dy) || 1;
+    const dive = (Math.sin(t * 0.9 + k * 1.7) + 1) / 2; if (dive < 0.06) {   // 잠깐 자맥질: 물방울만
+      g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath(); g.ellipse(x, y, u * 0.4, u * 0.15, 0, 0, TAU); g.stroke(); continue; }
+    const nx = dx / dl, ny = dy / dl, s = u * 0.55;
+    g.strokeStyle = "rgba(255,255,255,0.65)"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath();   // 물살 V
+    g.moveTo(x - nx * s * 3.2 - ny * s * 1.4, y - ny * s * 3.2 + nx * s * 1.4); g.lineTo(x - nx * s * 0.6, y - ny * s * 0.6); g.lineTo(x - nx * s * 3.2 + ny * s * 1.4, y - ny * s * 3.2 - nx * s * 1.4); g.stroke();
+    g.fillStyle = "rgba(60,40,25,0.55)"; g.beginPath(); g.ellipse(x - nx * s * 1.3, y - ny * s * 1.3, s * 1.2, s * 0.55, Math.atan2(ny, nx), 0, TAU); g.fill();   // 물에 잠긴 몸
+    inked(g, "#6b4a2e", Math.max(1, u * 0.05), (c) => { c.arc(x, y - s * 0.2, s, 0, TAU); });   // 머리
+    g.fillStyle = "#c9a57a"; g.beginPath(); g.ellipse(x + nx * s * 0.45, y - s * 0.05 + ny * s * 0.3, s * 0.5, s * 0.36, 0, 0, TAU); g.fill();   // 주둥이
+    g.fillStyle = THEME.ink; for (const e of [-1, 1]) { g.beginPath(); g.arc(x + nx * s * 0.25 - ny * e * s * 0.42, y - s * 0.4 + nx * e * s * 0.2, s * 0.12, 0, TAU); g.fill(); }
+    g.beginPath(); g.arc(x + nx * s * 0.8, y - s * 0.05 + ny * s * 0.5, s * 0.13, 0, TAU); g.fill();   // 코
+    g.strokeStyle = "rgba(255,255,255,0.8)"; g.lineWidth = Math.max(0.6, u * 0.02);
+    for (const e of [-1, 1]) { g.beginPath(); g.moveTo(x + nx * s * 0.7, y + ny * s * 0.4); g.lineTo(x + nx * s * 0.9 - ny * e * s * 0.9, y + ny * s * 0.5 + nx * e * s * 0.5 + s * 0.1); g.stroke(); }   // 수염
+    g.fillStyle = "#6b4a2e"; for (const e of [-1, 1]) { g.beginPath(); g.arc(x - ny * e * s * 0.8, y - s * 0.85, s * 0.2, 0, TAU); g.fill(); }   // 작은 귀
+  }
+}
+
 function drawSalmon(yo, toX, toY, u, now) {
   const g = ctx, t = now / 1000;
   for (const [fx, fy, ph] of yo) {

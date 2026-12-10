@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "goyak", "name": "고약", "items": [
+      {"key": "goyak.heal", "label": "고약을 붙이면 바로 오르는 체력", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "goyak.secs", "label": "고약 붙인 뒤 상처가 빨리 아무는 동안", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "goyak.regen", "label": "고약 붙인 동안 저절로 낫는 빠르기 배율", "unit": "배", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": "배와 체온이 넉넉할 때만 저절로 낫는다."}
+    ]},
     {"id": "mosi", "name": "모시옷과 죽부인", "items": [
       {"key": "mosi.find", "label": "여름 풀숲에서 모시풀을 벨 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "mosi.n", "label": "한 번에 베는 모시풀", "unit": "줄기", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

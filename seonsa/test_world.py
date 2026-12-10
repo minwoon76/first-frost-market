@@ -7085,6 +7085,25 @@ class FirstVillage(unittest.TestCase):
         from game.config import RECIPES
         self.assertEqual(RECIPES["모시옷"]["need"], {"모시": 3, "끈": 1})
 
+    def test_goyak_heals_and_speeds_regen(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"고약": 2}
+        p.hp = 100.0
+        w.command(p, {"t": "use", "item": "고약"})
+        self.assertEqual(p.inv["고약"], 2)               # 다친 데가 없다
+        self.assertEqual(w.goyak_regen(p), 1.0)
+        p.hp = 50.0
+        w.command(p, {"t": "use", "item": "고약"})
+        self.assertEqual(p.inv["고약"], 1)
+        self.assertAlmostEqual(p.hp, 50.0 + W.B["goyak.heal"])
+        self.assertAlmostEqual(w.goyak_regen(p), W.B["goyak.regen"])
+        p.goyak_until = w.t - 1
+        self.assertEqual(w.goyak_regen(p), 1.0)
+        from game.config import RECIPES
+        self.assertEqual(RECIPES["고약"]["need"], {"송진": 1, "들기름": 1})
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

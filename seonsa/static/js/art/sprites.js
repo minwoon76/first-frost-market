@@ -2972,3 +2972,22 @@ function drawGeese(gr, toX, toY, u, now) {
     g.restore();
   }
 }
+
+// 팽이 (175장): 얼음 위에서 윙윙 도는 나무 팽이. 빨강·파랑 띠가 돌며 번지고, 다 돌아 가면 비틀거린다. 발밑엔 얼음 긁힌 동그라미
+function drawTops(pg, toX, toY, u, now) {
+  const g = ctx, lw = Math.max(1.2, u * 0.06);
+  for (const [x0, y0, left] of pg) {
+    const x = toX(x0), y = toY(y0), s = u * 0.7, wob = left < 2 ? (2 - left) * 0.25 : 0.03, tilt = Math.sin(now / 90) * wob, spin = now / 35;
+    g.save();
+    g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = lw; g.beginPath(); g.ellipse(x, y + s * 0.05, s * 1.1, s * 0.4, 0, 0, TAU); g.stroke();
+    g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(x, y + s * 0.05, s * 0.55, s * 0.2, 0, 0, TAU); g.fill();
+    g.translate(x, y); g.rotate(tilt);
+    g.fillStyle = "#c9a06a"; g.strokeStyle = THEME.ink; g.lineWidth = lw;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(-s * 0.75, -s * 0.85); g.lineTo(s * 0.75, -s * 0.85); g.closePath(); g.fill(); g.stroke();   // 뾰족한 몸통
+    g.beginPath(); g.ellipse(0, -s * 0.85, s * 0.75, s * 0.28, 0, 0, TAU); g.fill(); g.stroke();   // 평평한 윗면
+    for (let k = 0; k < 4; k++) { const a = spin + k * Math.PI / 2; g.fillStyle = k % 2 ? "#c8453a" : "#3f6fb0"; g.beginPath(); g.moveTo(0, -s * 0.85); g.ellipse(0, -s * 0.85, s * 0.68, s * 0.24, 0, a, a + 0.9); g.closePath(); g.fill(); }
+    g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = lw * 0.8; g.beginPath(); g.ellipse(0, -s * 0.85, s * 0.35, s * 0.12, 0, spin, spin + 2); g.stroke();
+    if (left > 2) { g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = lw * 0.7; for (const e of [-1, 1]) { g.beginPath(); g.arc(e * s * 1.0, -s * 0.5, s * 0.35, e > 0 ? -0.8 : Math.PI - 0.8, e > 0 ? 0.8 : Math.PI + 0.8); g.stroke(); } }   // 윙윙 도는 결
+    g.restore();
+  }
+}

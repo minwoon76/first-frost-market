@@ -4700,6 +4700,44 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(p.inv.get("목기러기"))
         self.assertLess(w.wed_warm(p), W.B["wed.warm"])
 
+    def test_paengi_spin_on_winter_ice_and_fight(self):
+        from game.terrain import WATER, river_x
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + 1)   # 겨울 낮
+        w._spins = {}
+        y = p.y
+        x = river_x(y)
+        while w.cell(x - 1, y) == WATER:
+            x -= 1
+        p.x, p.y = x - 2.0, y
+        p.inv.update({"팽이": 1})
+        w.command(p, {"t": "paengi_spin"})
+        self.assertIsNone(p.action)   # 채가 없다
+        p.inv["팽이채"] = 1
+        p.stamina = 100.0
+        w.command(p, {"t": "paengi_spin"})
+        self.assertEqual(p.action["kind"], "paengi")
+        q = arrive(w)
+        q.x, q.y = p.x + 1, p.y
+        q.inv["팽이"] = 1
+        old = W.B["paengi.wear"]
+        self.addCleanup(W.B.__setitem__, "paengi.wear", old)
+        W.B["paengi.wear"] = 0.0
+        p.warmth = 50.0
+        w._finish_paengi(p, p.action)
+        self.assertEqual(p.paengi_spins, 1)
+        self.assertGreaterEqual(p.warmth, 50.0)
+        self.assertIn(p.id, w._spins)
+        self.assertTrue(w.paengi_view(None, None))
+        if p.paengi_best >= 3:
+            self.assertEqual(p.paengi_fights, 1)
+        w.t = W.CYCLE * 0.3 + W.CYCLE * 2   # 여름엔 안 된다
+        p.action = None
+        w.command(p, {"t": "paengi_spin"})
+        self.assertIsNone(p.action)
+
     def test_bureom_on_spring_full_moon_wards_illness(self):
         w = fresh_world()
         p = arrive(w)

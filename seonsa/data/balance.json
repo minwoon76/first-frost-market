@@ -375,6 +375,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "paengi", "name": "팽이치기", "items": [
+      {"key": "paengi.time", "label": "치는 시간", "unit": "초", "default": 5.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "paengi.stamina", "label": "치는 데 드는 기운", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "paengi.base", "label": "처음 도는 시간 평균", "unit": "초", "default": 5, "min": 0, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "paengi.per_skill", "label": "솜씨 1마다 더 도는 시간", "unit": "초", "default": 1.5, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "paengi.skill_cap", "label": "솜씨 최고", "unit": "", "default": 20, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "paengi.spread", "label": "도는 시간 흔들림", "unit": "초", "default": 3, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "paengi.warm", "label": "돈 1초마다 오르는 체온", "unit": "", "default": 0.6, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "paengi.warm_max", "label": "한 번에 오르는 체온 최고", "unit": "", "default": 12, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "paengi.joy", "label": "기쁨", "unit": "초", "default": 90, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "싸움에 이기면 두 배"},
+      {"key": "paengi.reach", "label": "팽이 싸움 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "paengi.wear", "label": "칠 때 팽이채 끈 끊어질 확률", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""}
+    ]},
     {"id": "gireogi", "name": "기러기", "items": [
       {"key": "gireogi.rate", "label": "가을 낮 기러기 떼가 나타날 확률 (초당)", "unit": "", "default": 0.012, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
       {"key": "gireogi.speed", "label": "떼가 나는 빠르기", "unit": "m/s", "default": 5, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},

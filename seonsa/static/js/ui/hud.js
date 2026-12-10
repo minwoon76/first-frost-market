@@ -1257,6 +1257,17 @@ function contextActions() {
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
   if (inv["산삼"] && (me.hp < 50 || GUIDE.wantGinseng)) A(`산삼 먹기 (몸이 다 낫는다${me.hp < 50 ? ` · 체력 ${Math.round(me.hp)}` : ""})`, () => send({ t: "use", item: "산삼" }), null, null, "eat");
+  // 돼지우리: 새끼 넣기·먹이 주기·잡기
+  for (const st of S.structs) {
+    if (st[1] !== "돼지우리" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.6) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, bl = S.balance || {}, young = fi["새끼"] || 0, grown = fi["돼지"] || 0, food = Math.floor(fi["먹이"] || 0);
+    const feed = ["비지", "도토리", "열매", "조", "콩", "버섯"].filter((k) => inv[k]);
+    if (inv["멧돼지 새끼"] && young + grown < (bl["pig.cap"] ?? 6)) A(`우리에 새끼 넣기 (${inv["멧돼지 새끼"]})`, () => send({ t: "pig_put", id: st[0] }), "E", at, "store");
+    if (feed.length && food < (bl["pig.feed_cap"] ?? 12) && young + grown) A(`구유에 ${feed.slice(0, 2).join("·")} 붓기 (먹이 ${food})`, () => send({ t: "pig_feed", id: st[0] }), inv["멧돼지 새끼"] ? null : "E", at, "store");
+    if (grown) A(`돼지 잡기 (${grown}마리${grown <= 2 ? " · 한 쌍은 남겨야 새끼를 친다" : ""})`, () => send({ t: "pig_take", id: st[0] }), null, at, "loot");
+    A(young + grown ? `돼지우리 · 돼지 ${grown} · 새끼 ${young}${young ? ` (${Math.floor(fi["자람"] || 0)}% 자람)` : ""} · 먹이 ${food}${food ? "" : " · 배고프다!"}` : "돼지우리 · 비었다 (봄·여름 멧돼지 곁 새끼)", null, null, at, "none");
+    break;
+  }
   // 표지 장대: 매듭 뜻 걸기 (내 것) · 읽기
   for (const st of S.structs) {
     if (st[1] !== "표지 장대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

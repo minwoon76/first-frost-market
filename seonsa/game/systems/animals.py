@@ -156,6 +156,7 @@ class AnimalSystem:
             loot["엄니"] = 1
             p.boar_kills = getattr(p, "boar_kills", 0) + 1
             p.boar_kill_t = self.t
+            self.pig_piglet(p, a, loot)   # 봄·여름엔 새끼 (pigpen.py)
         if arrow:
             loot[arrow if isinstance(arrow, str) else "화살"] = 1   # 잡은 짐승에서 화살도 빼 온다
             p.bow_kills = getattr(p, "bow_kills", 0) + 1

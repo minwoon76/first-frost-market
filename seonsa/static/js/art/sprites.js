@@ -951,6 +951,20 @@ function drawWolves(wl, u, now, toX, toY) {   // 늑대 떼 셋: 우리(wl[1],wl
     g.restore();
   }
 }
+function drawPigpen(st, x, y, u, lw, g, now) {   // 돼지우리: 말뚝 울 안에 진흙 바닥, 통통한 분홍빛 돼지와 줄무늬 새끼, 나무 구유
+  const fi = st[5] || {}, grown = Math.min(4, fi["돼지"] || 0), young = Math.min(4, fi["새끼"] || 0), t = now / 1000;
+  inked(g, "#8a6d48", lw * 0.4, (c) => c.ellipse(x, y, u * 1.7, u * 0.9, 0, 0, TAU));
+  inked(g, "#7a5228", lw * 0.5, (c) => rrect(c, x + u * 0.6, y + u * 0.2, u * 0.8, u * 0.22, u * 0.05));   // 구유
+  if (fi["먹이"] >= 1) { g.fillStyle = "#c9b27a"; g.beginPath(); g.ellipse(x + u * 1.0, y + u * 0.25, u * 0.32, u * 0.06, 0, 0, TAU); g.fill(); }
+  for (let i = 0; i < grown; i++) { const px = x - u * 0.8 + i * u * 0.5, py = y - u * 0.15 + (i % 2) * u * 0.3, bob = Math.sin(t * 2 + i) * u * 0.03;
+    inked(g, "#d9a28c", lw * 0.6, (c) => c.ellipse(px, py + bob, u * 0.38, u * 0.22, 0, 0, TAU)); inked(g, "#d9a28c", lw * 0.5, (c) => c.ellipse(px + u * 0.33, py - u * 0.04 + bob, u * 0.15, u * 0.13, 0, 0, TAU)); inked(g, "#c4806a", lw * 0.4, (c) => c.ellipse(px + u * 0.46, py - u * 0.02 + bob, u * 0.06, u * 0.05, 0, 0, TAU)); }
+  for (let i = 0; i < young; i++) { const px = x - u * 0.5 + i * u * 0.35, py = y + u * 0.35, run = Math.sin(t * 4 + i * 2) * u * 0.1;
+    inked(g, "#8a6a4a", lw * 0.4, (c) => c.ellipse(px + run, py, u * 0.18, u * 0.1, 0, 0, TAU)); g.strokeStyle = "#e8d8b8"; g.lineWidth = Math.max(1, u * 0.025); g.beginPath(); g.moveTo(px + run - u * 0.12, py - u * 0.02); g.lineTo(px + run + u * 0.1, py - u * 0.02); g.stroke(); }
+  const R = 1.7, n = 16;
+  for (let i = 0; i < n; i++) { if (i === 12) continue; const a = (i / n) * TAU, sx = x + Math.cos(a) * u * R, sy = y + Math.sin(a) * u * R * 0.55; inked(g, "#7a5228", lw * 0.4, (c) => rrect(c, sx - u * 0.05, sy - u * 0.5, u * 0.1, u * 0.5, u * 0.03)); }
+  g.strokeStyle = "#a07a46"; g.lineWidth = Math.max(1, lw * 0.5); g.beginPath(); g.ellipse(x, y - u * 0.3, u * R, u * R * 0.55, 0, 0, TAU); g.stroke();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("돼지우리", x, y - u * 1.5, u, "#f3ead8");
+}
 function drawSign(st, x, y, u, lw, g, now) {   // 표지 장대: 곧은 장대 끝에 매듭 지은 끈 몇 가닥이 바람에 흔들린다
   const k = ((st[5] || {})["뜻"] || 0) - 1, sw = Math.sin(now / 700 + st[0]) * 0.08;
   groundShadow(g, x, y, u * 0.35, u * 0.1);
@@ -1745,6 +1759,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {
     drawSilkTray(st, x, y, u, lw, g, now);
+  } else if (kind === "돼지우리") {
+    drawPigpen(st, x, y, u, lw, g, now);
   } else if (kind === "표지 장대") {
     drawSign(st, x, y, u, lw, g, now);
   } else if (kind === "도랑") {

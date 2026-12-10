@@ -2685,6 +2685,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.ginseng_eaten, 1)
         self.assertLess(w.ginseng_drain(p), 1.0)
 
+    def test_pigpen_raise_and_breed(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        pen = W.Struct(w.nid(), "돼지우리", p.x + 1, p.y, p.id)
+        w.structs[pen.id] = pen
+        p.inv = {"멧돼지 새끼": 2, "비지": 3, "도토리": 5}
+        w.command(p, {"t": "pig_put", "id": pen.id})
+        self.assertEqual(pen.inv["새끼"], 2)
+        w.command(p, {"t": "pig_feed", "id": pen.id})
+        self.assertEqual(pen.inv["먹이"], 8)
+        W.B["pig.grow"], W.B["pig.breed"] = 10.0, 10.0
+        try:
+            run(w, 12)
+            self.assertEqual(pen.inv.get("돼지"), 2)
+            self.assertEqual(p.pigs_raised, 2)
+            run(w, 12)
+            self.assertGreaterEqual(pen.inv.get("새끼", 0), 1)
+        finally:
+            W.B["pig.grow"], W.B["pig.breed"] = 2400.0, 3600.0
+        w.command(p, {"t": "pig_take", "id": pen.id})
+        self.assertEqual(p.pork, 1)
+        self.assertGreaterEqual(p.inv.get("생고기", 0), 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -6887,6 +6887,37 @@ class FirstVillage(unittest.TestCase):
         go("봄", d1 + 1)                                 # 이듬해 봄엔 새로 걸어야
         self.assertEqual(w.jori_yield(p, 10)[0], 10)
 
+    def test_sirutteok_gosa_keeps_mice_off_and_feeds_neighbors(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "창고", p.x + 1, p.y + 1, p.id)
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        p.inv = {}
+        w.command(p, {"t": "gosa", "id": s.id})
+        self.assertNotIn("고사", s.inv)                 # 시루떡이 없다
+        q = arrive(w)
+        q.x, q.y = s.x + 3, s.y
+        q.hunger = 40.0
+        far = arrive(w)
+        far.x, far.y = s.x + 200, s.y
+        far.hunger = 40.0
+        p.inv = {"시루떡": 2}
+        w.command(p, {"t": "gosa", "id": s.id})
+        self.assertEqual(p.gosa_count, 1)
+        self.assertEqual(p.inv["시루떡"], 1)
+        self.assertEqual(p.gosa_shared, 1)
+        self.assertAlmostEqual(q.hunger, 40.0 + W.B["gosa.feed"], places=1)
+        self.assertAlmostEqual(far.hunger, 40.0, places=1)
+        self.assertAlmostEqual(w.gosa_mice(s), W.B["gosa.mice"])
+        w.command(p, {"t": "gosa", "id": s.id})
+        self.assertEqual(p.gosa_count, 1)                # 한 번 지내면 그만
+        s.inv["고사"] = w.day_no - 1
+        self.assertEqual(w.gosa_mice(s), 1.0)
+        from game.config import RECIPES
+        self.assertEqual(RECIPES["시루떡"]["tools"], ["시루", "토기"])
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

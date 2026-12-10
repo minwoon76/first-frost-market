@@ -3607,6 +3607,16 @@ function drawGeumjulRope(st, x, y, u, now) {   // 금줄 (236장): 집 앞을 �
     if (i % 2) { g.fillStyle = "#26221e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(hx, py + u * 0.24, u * 0.08, u * 0.09, 0.3, 0, TAU); g.fill(); g.stroke(); }
     else { g.strokeStyle = "#3e7a3a"; g.lineWidth = lw * 0.6; for (const a of [-0.45, 0, 0.45]) { g.beginPath(); g.moveTo(hx, py + u * 0.14); g.lineTo(hx + Math.sin(a) * u * 0.14, py + u * 0.14 + Math.cos(a) * u * 0.2); g.stroke(); } } }
 }
+function drawGosaSiru(st, x, y, u, now) {   // 고사 (248장): 문 앞 짚 방석 위 시루째 놓인 붉은 팥시루떡, 김이 모락모락
+  const g = ctx, lw = lineW(u), cx = x - u * 0.95, cy = y + u * 0.35;
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(cx, cy + u * 0.05, u * 0.5, u * 0.16, 0, 0, TAU); g.fill();
+  g.fillStyle = "#d2b36e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(cx, cy, u * 0.46, u * 0.15, 0, 0, TAU); g.fill(); g.stroke();   // 짚 방석
+  g.fillStyle = "#a8643a"; g.beginPath(); g.moveTo(cx - u * 0.3, cy - u * 0.02); g.lineTo(cx - u * 0.36, cy - u * 0.42); g.lineTo(cx + u * 0.36, cy - u * 0.42); g.lineTo(cx + u * 0.3, cy - u * 0.02); g.closePath(); g.fill(); g.stroke();   // 시루
+  g.strokeStyle = "rgba(70,35,15,0.6)"; g.lineWidth = lw * 0.5; for (const sx of [-0.18, 0, 0.18]) { g.beginPath(); g.moveTo(cx + sx * u, cy - u * 0.3); g.lineTo(cx + sx * u * 0.9, cy - u * 0.08); g.stroke(); }
+  g.fillStyle = "#8c2f26"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(cx, cy - u * 0.44, u * 0.37, u * 0.1, 0, 0, TAU); g.fill(); g.stroke();   // 팥고물 떡
+  g.fillStyle = "rgba(240,225,200,0.6)"; for (const sx of [-0.2, -0.05, 0.12, 0.24]) { g.beginPath(); g.arc(cx + sx * u, cy - u * 0.45, u * 0.025, 0, TAU); g.fill(); }
+  for (let i = 0; i < 3; i++) { const ph = (now / 1600 + i / 3 + hash(st[0], 9)) % 1; g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - ph)})`; g.lineWidth = lw * 0.8; g.beginPath(); const bx = cx + (i - 1) * u * 0.15, by = cy - u * 0.55 - ph * u * 0.7; g.moveTo(bx, by); g.quadraticCurveTo(bx + u * 0.08, by - u * 0.1, bx, by - u * 0.2); g.stroke(); }
+}
 function drawBokjori(st, x, y, u0, now) {   // 복조리 (247장): 대문 기둥 위 붉은 실로 묶은 조리 한 쌍, 바람에 살랑
   const u = u0 * 1.4, g = ctx, lw = lineW(u0), hx = x + u0 * 1.1, hy = y - u0 * 1.85, sw = Math.sin(now / 1100 + st[0]) * 0.08;
   g.strokeStyle = "#b8322a"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(hx, hy - u * 0.12); g.lineTo(hx, hy + u * 0.12); g.stroke();

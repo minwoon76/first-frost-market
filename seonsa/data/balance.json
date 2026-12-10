@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sirutteok", "name": "시루떡과 고사", "items": [
+      {"key": "gosa.reach", "label": "고사 지낼 집·창고 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gosa.days", "label": "고사 덕이 가는 날", "unit": "일", "default": 12, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gosa.mice", "label": "고사 지낸 창고에 쥐 드는 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gosa.r", "label": "고사떡이 돌아가는 이웃 거리", "unit": "m", "default": 14.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gosa.feed", "label": "고사떡 한 쪽에 차는 배", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gosa.joy", "label": "고사떡 나눌 때 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "jori", "name": "복조리", "items": [
       {"key": "jori.extra", "label": "조리로 쌀 일어 밥 지을 때 한 그릇 더 나올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "jori.days", "label": "복조리 걸 수 있는 봄 날 수 (설날부터)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

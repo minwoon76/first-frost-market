@@ -1619,6 +1619,14 @@ function contextActions() {
     else A(`측우기 재기 (고인 물 ${fi["물"] || 0}mm)`, () => send({ t: "chuk_read", id: st[0] }), GUIDE.cur === "chukread" ? "E" : null, at, "gather");
     break;
   }
+  // 고사: 시루떡을 놓고 집·창고 앞에서 (248장)
+  if (inv["시루떡"]) for (const st of S.structs) {
+    const pl = recipes[st[1]] && recipes[st[1]].place;
+    if (st[4] !== me.id || !(pl === "shelter" || pl === "store") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gosa.reach"] ?? 4) - 0.3) continue;
+    if (((st[5] || {})["고사"] ?? -1) >= ((S.wx && S.wx.dayNo) || 0)) continue;
+    A(`고사 지내기 (시루떡 · ${st[1]})`, () => send({ t: "gosa", id: st[0] }), GUIDE.cur === "gosa" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
   // 복조리: 설날 무렵 내 집 대문에 건다 (247장)
   if (inv["조리"] && me.joriOpen) for (const st of S.structs) {
     if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jori.reach"] ?? 4) - 0.3) continue;

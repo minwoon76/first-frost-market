@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gamja", "name": "감자", "items": [
+      {"key": "gamja.find", "label": "봄·가을 풀을 벨 때 들감자를 캘 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gamja.n", "label": "한 번에 캐는 들감자", "unit": "알", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gamja.yield", "label": "묻은 알에 견준 캐는 감자", "unit": "배", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": "땅심이 낮으면 준다."},
+      {"key": "gamja.soil", "label": "감자를 캐면 깎이는 땅심", "unit": "", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gamja.time_mult", "label": "감자 자라는 시간 배율", "unit": "배", "default": 0.8, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": "작을수록 빨리 여문다."},
+      {"key": "gamja.raw_ill", "label": "날감자를 먹으면 배탈 날 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "toad", "name": "두꺼비", "items": [
       {"key": "toad.every", "label": "두꺼비가 찾아오는지 살피는 간격", "unit": "초", "default": 30, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "toad.chance", "label": "비 오는 저녁 집 문턱에 두꺼비가 올 확률 (간격마다)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "여름·가을."},

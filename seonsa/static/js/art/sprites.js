@@ -580,7 +580,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawField(st, x, y, u, lw, g, now) {
-  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, hob = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && fd["호박씨"] > 0, mem = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && fd["메밀"] > 0, bor = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && fd["보리"] > 0, okc = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && !fd["보리"] && fd["옥수수씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel || hob, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || fd["호박씨"] || fd["메밀"] || fd["보리"] || fd["옥수수씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
+  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, hob = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && fd["호박씨"] > 0, mem = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && fd["메밀"] > 0, bor = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && fd["보리"] > 0, okc = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && !fd["보리"] && fd["옥수수씨"] > 0, gam = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && !fd["호박씨"] && !fd["메밀"] && !fd["보리"] && !fd["옥수수씨"] && fd["감자"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel || hob, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || fd["호박씨"] || fd["메밀"] || fd["보리"] || fd["옥수수씨"] || fd["감자"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
   const wet = fd["물"] ?? 70, dryK = Math.max(0, Math.min(1, (40 - wet) / 40)), wilt = n && wet <= 0 ? 1 : n && wet < 25 ? 0.5 : 0;
   const mixC = (a, b, k) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
   const W2 = 1.9 * u, H2 = 1.2 * u, rows = 3, seed = st[0] * 7;
@@ -694,7 +694,15 @@ function drawField(st, x, y, u, lw, g, now) {
       g.strokeStyle = ripe ? "#7a4a26" : "#c0605a"; g.lineWidth = Math.max(1, u * 0.025); g.beginPath(); for (const a of [-0.3, 0, 0.3]) { g.moveTo(cx2 + u * 0.06, cy2 - u * 0.26); g.lineTo(cx2 + u * (0.12 + a * 0.3), cy2 - u * 0.42); } g.stroke(); }
     if (gr >= 45) { g.strokeStyle = ripe ? "#a88a3a" : "#c9b86a"; g.lineWidth = Math.max(1, u * 0.035); g.beginPath(); for (const a of [-0.6, -0.2, 0.2, 0.6]) { g.moveTo(tx, ty); g.quadraticCurveTo(tx + a * u * 0.2, ty - u * 0.25, tx + a * u * 0.35, ty - u * 0.1); } g.stroke(); }   // 개꼬리
   }
-  for (let i = 0; i < (bean || okc ? 0 : n); i++) {   // 포기: 줄기 세 대가 부채처럼, 뒷줄부터
+  if (gam) for (let i = 0; i < n; i++) {   // 감자 (210장): 낮게 퍼진 둥근 잎 포기, 자라면 흰·보랏빛 꽃, 여물면 잎이 누렇고 흙 위로 감자알이 빼꼼
+    const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
+    const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.15 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.55 + row * H2 * 0.55;
+    const ripe = gr >= 100, r = u * (0.1 + gr / 100 * 0.2), lc = ripe ? "#b8a850" : wilt ? "#9aa64a" : "#4f9a3a", sway = Math.sin(now / 1100 + i) * u * 0.02;
+    for (const [dx, dy] of [[-0.55, 0.1], [0.55, 0.1], [-0.3, -0.35], [0.3, -0.35], [0, -0.1]]) blob(g, px + sway + dx * r * 1.5, py - r * 0.6 + dy * r * 1.5, r * 0.7, r * 0.55, lc, lw * 0.55, dx);
+    if (ripe) for (const [dx, dy] of [[-0.32, 0.2], [0.3, 0.22], [0.0, 0.3]]) inked(g, "#d8b47a", lw * 0.5, (c) => c.ellipse(px + dx * u, py + dy * u, u * 0.15, u * 0.11, dx, 0, TAU));   // 흙 위로 빼꼼한 감자알
+    if (gr >= 55 && !ripe) for (const [dx, dy] of [[-0.2, -0.9], [0.25, -0.8]]) { const fx = px + sway + dx * u, fy = py + dy * r * 1.5 - r * 0.6; g.fillStyle = i % 2 ? "#f4f0f8" : "#c8a8e0"; for (let k = 0; k < 5; k++) { const a = k * TAU / 5; g.beginPath(); g.arc(fx + Math.cos(a) * u * 0.04, fy + Math.sin(a) * u * 0.04, u * 0.035, 0, TAU); g.fill(); } g.fillStyle = "#f2c63a"; g.beginPath(); g.arc(fx, fy, u * 0.02, 0, TAU); g.fill(); }
+  }
+  for (let i = 0; i < (bean || okc || gam ? 0 : n); i++) {   // 포기: 줄기 세 대가 부채처럼, 뒷줄부터
     const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
     const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.15 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.55 + row * H2 * 0.55;
     const h = u * (0.3 + gr / 100 * 1.3) * (1 - wilt * 0.3), ripe = gr >= 100;

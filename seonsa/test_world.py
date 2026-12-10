@@ -5620,6 +5620,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.toad_lucks, 1)
         self.assertEqual(p.inv.get("열매"), int(W.B["toad.gift"]))
 
+    def test_gamja_sow_spring_harvest_many(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = 600.0   # 여름: 못 심는다
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        f = W.Struct(w.nid(), "밭", p.x + 60, p.y + 60, p.id)
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        p.inv = {"감자": 4}
+        w.command(p, {"t": "sow", "id": f.id, "crop": "감자"})
+        self.assertNotIn("감자", f.inv)
+        w.t = (3 * sd) * W.CYCLE + 600   # 봄
+        self.assertEqual(w.season, "봄")
+        w.command(p, {"t": "sow", "id": f.id, "crop": "감자"})
+        self.assertEqual(f.inv.get("감자"), 4)
+        f.inv["자람"] = 100.0
+        f.inv["땅심"] = 100.0
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertGreaterEqual(p.inv.get("감자", 0), int(4 * W.B["gamja.yield"]) - 1)
+        self.assertEqual(p.gamja_harvests, 1)
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.gamja_find(p, grass))
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

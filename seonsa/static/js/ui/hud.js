@@ -41,6 +41,7 @@ function onEvent(e) {
     case "fx":
       if (e.fx === "spark") { Snd.play("spark"); sparks(e.x, e.y, 10); }
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
+      if (e.fx === "bolt") { S.flash = 0.85; S.fx.push({ kind: "bolt", x: e.x, y: e.y, t: performance.now() }); }
       if (e.fx === "hawk") { Snd.play("pick", 0.3); S.fx.push({ kind: "hawk", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       if (e.fx === "stone") { Snd.play("pick", 0.4); S.fx.push({ kind: "stone", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       break;
@@ -1271,6 +1272,8 @@ function contextActions() {
     for (const lc of (S.lc || [])) { const d = dist(lc[1], lc[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; tgt = "메뚜기 떼"; } }
     if (tgt) A(`돌팔매: ${tgt} ${Math.round(bd)}m (돌 ${inv["돌"]})`, () => send({ t: "sling" }), null, null, "shoot");
   }
+  // 벼락 맞은 나무: 부적 깎기
+  for (const bt of (S.bt || [])) { if (dist(bt[1], bt[2], S.pos.x, S.pos.y) > ((S.balance || {})["bolt.reach"] ?? 3)) continue; const rid = bt[0]; A(inv["돌날"] || inv["청동 검"] ? "벼락부적 깎기 (벼락 맞은 나무)" : "벼락부적 깎기: 돌날이 있어야 한다", inv["돌날"] || inv["청동 검"] ? () => send({ t: "bolt_carve", rid }) : null, null, null, inv["돌날"] || inv["청동 검"] ? "story" : "none"); break; }
   // 매사냥: 나무 곁에서 부르기 · 먹이기 · 날리기
   {
     const bl = S.balance || {}, hfood = ["생고기", "고기", "구운 고기", "육포", "물고기"].find((k) => inv[k]);

@@ -108,7 +108,7 @@ if os.environ.get("LOCUST"):   # LOCUST=1: 집 곁 밭으로 메뚜기 떼가 �
     if not fl.inv.get("씨앗") and not fl.inv.get("콩"):
         fl.inv.update({"씨앗": 6, "자람": 40})
     w._locust_spawn(force=fl)
-w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + 3000   # WEATHER=rain: 비 오는 날 시험
+w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + float(os.environ.get("WEATHER_SECS", 3000))   # WEATHER=rain: 비 오는 날 시험
 if os.environ.get("PLAGUE"):   # PLAGUE=1: 주민 하나가 돌림병 (집 곁으로 데려온다)
     from bots import spawn_bots
     if not any(o.bot for o in w.people.values()):

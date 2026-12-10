@@ -138,6 +138,7 @@ function draw(now, dt) {
   }
   for (const wl of (S.wl || [])) add(wl[2] + 0.5, () => drawWolves(wl, sc, now, toX, toY));   // 늑대 떼: 어둠 속에서 우리로 다가왔다가 물러간다
   for (const sp of (S.sp || [])) add(sp[2] + 0.2, () => drawSparrows(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 참새 떼
+  for (const bt of (S.bt || [])) add(bt[2] + 0.05, () => drawBoltScar(bt, toX(bt[1]), toY(bt[2]), sc, now));   // 벼락 맞은 나무: 그을린 땅·갈라진 줄기·연기
   for (const lc of (S.lc || [])) add(lc[2] + 0.4, () => drawLocusts(lc, toX(lc[1]), toY(lc[2]), sc, now));   // 메뚜기 떼
   for (const f of (S.wf || [])) add(f[2] + 0.3, () => drawWildfire(f, toX(f[1]), toY(f[2]), sc, now));   // 산불: 나무를 감싼 불길과 연기
   const meInWreck = inWreck(meX, meY);
@@ -185,6 +186,12 @@ function draw(now, dt) {
   drawParticles(toX, toY, sc, dt);
   for (const fx of S.fx) {
     const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "bolt") {   // 벼락: 하늘에서 나무로 내리꽂는 번개 줄기
+      if (age > 0.5) continue; const X = toX(fx.x), Y = toY(fx.y) - sc * 1.4; let px = X + sc * 1.5, py = -20;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for (const [lw, col] of [[10, "rgba(180,200,255,0.35)"], [4, "#fffbe6"]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px, py); let s = 1; for (let i = 1; i <= 7; i++) { const k = i / 7; ctx.lineTo(lerp(px, X, k) + (i < 7 ? Math.sin(fx.t + i * 2.3) * sc * 0.7 * s : 0), lerp(py, Y, k)); s = -s; } ctx.stroke(); }
+      continue;
+    }
     if (fx.kind === "hawk") {   // 매: 높이 솟았다가 먹이로 내리꽂고 돌아온다
       if (age > 1.6) continue; const k = age < 0.8 ? age / 0.8 : 1 - (age - 0.8) / 0.8;
       const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * (1.4 + Math.sin(k * Math.PI) * 3.2), flap = Math.sin(now / 60) * 0.5;

@@ -1964,3 +1964,15 @@ function worldLabel(text, x, y, sc, color = "#f3ead8", bold) {
   g.fillStyle = color; g.fillText(text, x, y + 1);
   g.textBaseline = "alphabetic";
 }
+
+function drawBoltScar(bt, x, y, u, now) {   // 벼락 맞은 나무: 밑동 둘레 그을음, 줄기를 타고 내린 검은 금, 피어오르는 연기 두어 줄
+  const g = ctx;
+  g.fillStyle = "rgba(30,24,18,0.35)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.1, u * 0.42, 0, 0, TAU); g.fill();
+  g.strokeStyle = "#1c1612"; g.lineWidth = Math.max(2, u * 0.09); g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(x + u * 0.05, y - u * 0.05); g.lineTo(x - u * 0.12, y - u * 0.5); g.lineTo(x + u * 0.1, y - u * 0.9); g.lineTo(x - u * 0.06, y - u * 1.3); g.stroke();
+  g.strokeStyle = "#e8a14a"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(x - u * 0.12, y - u * 0.5); g.lineTo(x + u * 0.1, y - u * 0.9); g.stroke();
+  for (let i = 0; i < 2; i++) {
+    const k = ((now / 2600 + i * 0.5 + bt[0] * 0.13) % 1), sx = x + Math.sin(k * 6 + i) * u * 0.25, sy = y - u * (1.3 + k * 1.6);
+    g.fillStyle = `rgba(120,115,110,${0.35 * (1 - k)})`; g.beginPath(); g.arc(sx, sy, u * (0.18 + k * 0.3), 0, TAU); g.fill();
+  }
+}

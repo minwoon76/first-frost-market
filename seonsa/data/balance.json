@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bolt", "name": "벼락", "items": [
+      {"key": "bolt.every", "label": "폭우 때 벼락이 치는 사이", "unit": "초", "default": 30.0, "min": 3, "max": 600, "step": 1, "live": true, "desc": ""},
+      {"key": "bolt.near", "label": "사람 곁 벼락 맞을 나무 거리", "unit": "m", "default": 25.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bolt.nearest", "label": "가장 가까운 나무에 떨어질 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "큰 나무 밑이 위험한 까닭."},
+      {"key": "bolt.splash", "label": "벼락 맞은 나무에서 다치는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bolt.dmg", "label": "벼락에 깎이는 체력", "unit": "", "default": 45, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bolt.watch", "label": "무사히 지켜본 것으로 치는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 150, "step": 1, "live": true, "desc": ""},
+      {"key": "bolt.reach", "label": "부적 깎는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bolt.wood", "label": "벼락 맞은 나무에서 얻는 장작", "unit": "개", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bolt.invent", "label": "벼락부적의 발명 도움", "unit": "", "default": 0.1, "min": 0, "max": 0.5, "step": 0.01, "live": true, "desc": ""}
+    ]},
     {"id": "yeot", "name": "엿치기", "items": [
       {"key": "yeot.reach", "label": "엿치기 할 이웃 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "yeot.rest", "label": "같은 이웃과 다시 하는 사이", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},

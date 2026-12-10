@@ -2837,6 +2837,47 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "yeotchigi", "id": q.id})
         self.assertEqual(p.yeot_plays, 2)
 
+    def test_bolt_strikes_tree_and_charm(self):
+        w = fresh_world()
+        p = arrive(w)
+        tr = next(r for r in w.res.values() if r.kind == "tree" and r.amt > 0 and not w.in_shelter(r.x, r.y))
+        p.x, p.y = tr.x + 1.0, tr.y
+        hp0 = p.hp
+        w.weather, w.weather_until = "storm", w.t + 3000
+        W.B["bolt.nearest"] = 5.0
+        try:
+            for _ in range(int((W.B["bolt.every"] + 1) / W.TICK)):
+                w._step_bolt(W.TICK)
+                if tr.id in w.bolt_trees or w.bolt_trees:
+                    break
+        finally:
+            W.B["bolt.nearest"] = 0.6
+        self.assertTrue(w.bolt_trees)
+        rid = next(iter(w.bolt_trees))
+        if rid == tr.id:
+            self.assertLess(p.hp, hp0)
+            self.assertEqual(p.bolt_hits, 1)
+        w.weather = "clear"
+        r = w.res[rid]
+        p.x, p.y = r.x + 1.0, r.y
+        p.hp = 100.0
+        w.command(p, {"t": "bolt_carve", "rid": rid})
+        self.assertEqual(p.inv.get("벼락부적", 0), 0)   # 돌날 없음
+        p.inv["돌날"] = 1
+        w.command(p, {"t": "bolt_carve", "rid": rid})
+        self.assertEqual(p.inv.get("벼락부적"), 1)
+        self.assertNotIn(rid, w.bolt_trees)
+        self.assertGreater(w.bolt_bonus(p), 0)
+        # 집 안에서는 벼락을 맞지 않고 무사히 지켜본다
+        q = arrive(w, "집안")
+        h = W.Struct(w.nid(), "흙집", tr.x + 2.0, tr.y, q.id)
+        w.structs[h.id] = h
+        q.x, q.y = h.x, h.y
+        if w.in_shelter(q.x, q.y):
+            w.bolt_strike(tr)
+            self.assertEqual(getattr(q, "bolt_hits", 0), 0)
+            self.assertEqual(q.bolt_safe, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

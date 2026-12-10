@@ -172,6 +172,7 @@ const Snd = {
         nz("lowpass", 200, 0.8, t, 0.8, 1.1, 0.15, 3000); o("sine", 110, 70, t, 0.5, 0.25, 0.05);
         for (let i = 0; i < 6; i++) nz("highpass", 3000, 1, t + 0.2 + R() * 0.7, 0.03, 0.25);
         break;
+      case "thunder": nz("highpass", 2200, 1, t, 0.18, 0.9); nz("lowpass", 900, 0.8, t + 0.02, 0.5, 1.0, 0.01, 200); nz("lowpass", 160, 0.7, t + 0.15, 2.8, 1.2, 0.25, 60); o("sine", 55, 35, t + 0.1, 2.0, 0.6, 0.2); break;
       case "hit": o("sine", 170, 55, t, 0.18, 0.9); nz("bandpass", 900, 1, t, 0.08, 0.6); break;
       case "scream": {
         const x = ac.createOscillator(); x.type = "sawtooth"; x.frequency.setValueAtTime(700, t); x.frequency.exponentialRampToValueAtTime(320, t + 0.6);

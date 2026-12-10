@@ -2958,7 +2958,7 @@ function guideUpdate(m) {
     else bagHow = "가방이 꽉 찼다. 가방에서 덜 쓰는 것을 골라 내려놓자";
   }
   // 만들 수 있으면 만들기 버튼을 반짝인다
-  const blockedHere = !sub && !fetchingFar && craftName && !(miss.length && recipes[craftName] && recipes[craftName].fire && !recipes[craftName].place) && !(miss.length && ["net", "paddy", "mill", "bridge", "beacon", "carving"].includes(recipes[craftName] && recipes[craftName].place)) && placeBlocked(craftName);   // 강가에 짓는 것은 재료를 다 모은 뒤에 강가로   // 불에서 만드는 것은 재료가 다 모인 뒤에 불가로
+  const blockedHere = !sub && !fetchingFar && craftName && !(miss.length && recipes[craftName] && recipes[craftName].fire && !recipes[craftName].place) && !(miss.length && ["net", "paddy", "mill", "bridge", "beacon", "carving"].includes(recipes[craftName] && recipes[craftName].place)) && !(miss.length && GUIDE.target && Object.values(ITEM_RES).includes(GUIDE.target.kind)) && placeBlocked(craftName);   // 재료 모으러 가는 길이면 빈 땅으로 끌고 가지 않는다 (run26: 나무↔빈 땅 오가기)   // 강가에 짓는 것은 재료를 다 모은 뒤에 강가로   // 불에서 만드는 것은 재료가 다 모인 뒤에 불가로
   let fireHow = null;
   if (blockedHere && recipes[craftName].fire && !recipes[craftName].place) {   // 불이 있어야 만드는 것 (토기 굽기 등)
     const lit = nearFire(400, true), u = nearFire(400, false), lm = lightMissing(me);

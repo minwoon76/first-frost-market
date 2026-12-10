@@ -3474,6 +3474,30 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(h1.inv.get("지붕", 100), h2.inv["지붕"] + 50)   # 동여맨 집은 지붕이 남았다 (이엉이 삭는 것만)
         self.assertEqual(p.taepung_saved, 1)
 
+    def test_cave_needs_torch_and_gives_guano(self):
+        w = fresh_world()
+        p = arrive(w)
+        cx, cy = w.caves[0]
+        p.x, p.y = cx, cy + 1
+        run(w, 3)
+        self.assertEqual(len(p.cave_found), 1)
+        w.command(p, {"t": "cave_explore"})
+        self.assertIsNone(p.action)   # 횃불이 없다
+        p.torch = 300
+        p.inv = {}
+        w.command(p, {"t": "cave_explore"})
+        run(w, W.B["cave.time"] + 1)
+        self.assertEqual(p.cave_trips, 1)
+        self.assertTrue(any(k in p.inv for k in ("박쥐똥", "석회석", "수정")))
+        w.command(p, {"t": "cave_explore"})
+        self.assertIsNone(p.action)   # 오늘은 이미 뒤졌다
+        fl = W.Struct(w.nid(), "밭", p.x + 2, p.y, p.id); fl.inv = {"땅심": 20}
+        w.structs[fl.id] = fl
+        p.inv["박쥐똥"] = 1
+        p.inv.pop("거름", None)
+        w.command(p, {"t": "manure", "id": fl.id})
+        self.assertEqual(fl.inv["땅심"], 20 + W.B["cave.guano_soil"])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

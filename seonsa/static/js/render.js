@@ -142,6 +142,7 @@ function draw(now, dt) {
   for (const ct of (S.ct || [])) add(ct[2], () => drawCat(ct, toX(ct[1]), toY(ct[2]), sc, now));   // 고양이
   for (const sp of ((S.dk || [])[1] || [])) add(sp[2] - 0.5, () => drawDkSpot(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 도깨비 자리: 푸른 빛이 스민 흙
   for (const wp of ((S.dk || [])[0] || [])) add(wp[2] + 3, () => drawWisp(wp, toX(wp[1]), toY(wp[2]), sc, now));   // 도깨비불
+  for (const cv of (S.cv || [])) add(cv[2] - 1.5, () => drawCave(cv, toX(cv[1]), toY(cv[2]), sc, now));   // 굴 어귀: 벼랑 밑 시커먼 구멍
   for (const os of (S.os || [])) add(os[1] - 2.5, () => drawOnsen(os, toX(os[0]), toY(os[1]), sc, now));   // 온천: 바위에 둘러싸인 김 나는 샘
   for (const bt of (S.bt || [])) add(bt[2] + 0.05, () => drawBoltScar(bt, toX(bt[1]), toY(bt[2]), sc, now));   // 벼락 맞은 나무: 그을린 땅·갈라진 줄기·연기
   for (const lc of (S.lc || [])) add(lc[2] + 0.4, () => drawLocusts(lc, toX(lc[1]), toY(lc[2]), sc, now));   // 메뚜기 떼

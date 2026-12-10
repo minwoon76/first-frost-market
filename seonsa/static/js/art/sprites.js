@@ -1695,6 +1695,27 @@ function drawOnsen(os, x, y, u, now) {   // 온천: 둥근 바위가 둘러싼 �
   g.restore();
   if (S.pos && dist(os[0], os[1], S.pos.x, S.pos.y) < 9) worldLabel("온천", x, y - u * 1.6, u, "#e8fff8");
 }
+function drawCave(cv, x, y, u, now) {   // 굴 어귀: 울퉁불퉁한 바위 무더기에 아치 모양 시커먼 입, 안쪽에서 찬 김, 가끔 박쥐가 들락인다
+  if (!onScreen(x, y - u * 3, 160)) return;
+  const g = ctx, seed = cv[0] * 13 + 3, lw = lineW(u);
+  g.save();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.2, u * 3.4, u * 1.0, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 7; i++) {   // 바위 무더기 (뒤에서 앞으로)
+    const a = Math.PI * (1.05 + i * 0.15), rx = x + Math.cos(a) * u * 2.4, ry = y - u * 1.4 + Math.sin(a) * u * 1.6, r = u * (0.9 + 0.35 * Math.abs(Math.sin(seed + i * 1.9)));
+    blob(g, rx, ry, r * 1.1, r * 0.85, i % 2 ? "#8f897f" : "#7d776e", lw, a);
+  }
+  blob(g, x, y - u * 2.4, u * 2.0, u * 1.2, "#958f84", lw, 0.1);
+  inked(g, "#1a1612", lw, (c) => { c.moveTo(x - u * 1.25, y + u * 0.05); c.quadraticCurveTo(x - u * 1.35, y - u * 2.2, x, y - u * 2.35); c.quadraticCurveTo(x + u * 1.35, y - u * 2.2, x + u * 1.25, y + u * 0.05); c.closePath(); });   // 굴 입
+  const gr = g.createRadialGradient(x, y - u * 0.6, u * 0.1, x, y - u * 0.9, u * 1.5); gr.addColorStop(0, "rgba(0,0,0,0.9)"); gr.addColorStop(1, "rgba(40,34,28,0.3)");
+  g.fillStyle = gr; g.beginPath(); g.ellipse(x, y - u * 0.9, u * 1.05, u * 1.2, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 3; i++) {   // 찬 김
+    const t = ((now / 2400) + i / 3) % 1; g.fillStyle = `rgba(220,225,235,${0.22 * Math.sin(t * Math.PI)})`; g.beginPath(); g.arc(x + Math.sin(i * 2 + seed) * u * 0.4, y - u * 0.8 - t * u * 1.6, u * (0.3 + t * 0.6), 0, TAU); g.fill();
+  }
+  const bt = (now / 1800 + seed) % 6;   // 박쥐
+  if (bt < 1) { const bx = x + (bt - 0.5) * u * 4, by = y - u * 2.6 - Math.sin(bt * Math.PI) * u * 1.4, f = Math.sin(now / 40) * u * 0.18; g.fillStyle = "#2a2420"; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx - u * 0.3, by - u * 0.2 - f, bx - u * 0.45, by + f * 0.5); g.quadraticCurveTo(bx - u * 0.2, by - u * 0.05, bx, by + u * 0.08); g.quadraticCurveTo(bx + u * 0.2, by - u * 0.05, bx + u * 0.45, by + f * 0.5); g.quadraticCurveTo(bx + u * 0.3, by - u * 0.2 - f, bx, by); g.fill(); }
+  g.restore();
+  if (S.pos && dist(cv[1], cv[2], S.pos.x, S.pos.y) < 10) worldLabel("굴", x, y - u * 4.0, u, "#e8e2d6");
+}
 function drawWisp(wp, x, y, u, now) {   // 도깨비불: 땅 위에 둥실 떠서 흔들리는 푸른 불꽃, 꼬리처럼 끌리는 작은 불티
   if (!onScreen(x, y, 120)) return;
   const g = ctx, seed = wp[0] * 1.7, fl = 0.75 + 0.25 * Math.sin(now / 90 + seed) * Math.sin(now / 230), bob = Math.sin(now / 420 + seed) * u * 0.35;

@@ -69,12 +69,13 @@ class CompostSystem:
             return p.say("밭 곁에서 거름을 뿌린다.")
         if not self.may_use(p, s):
             return p.say("남의 밭이다.")
-        if not p.has("거름"):
+        what = "거름" if p.has("거름") else "박쥐똥" if p.has("박쥐똥") else None   # 박쥐똥: 굴에서 (cave.py)
+        if not what:
             return p.say("거름이 없다. 두엄 더미에서 삭혀 오자.")
         if soil(s) >= 100:
             return p.say("땅심이 가득하다.")
-        p.take("거름")
-        s.inv["땅심"] = round(min(100.0, soil(s) + B["compost.soil"]), 1)
+        p.take(what)
+        s.inv["땅심"] = round(min(100.0, soil(s) + (B["cave.guano_soil"] if what == "박쥐똥" else B["compost.soil"])), 1)
         self.structs_changed = True
         p.manures = getattr(p, "manures", 0) + 1
         p.say(f"밭에 거름을 골고루 뿌렸다. 땅이 검고 기름지다. (땅심 {int(s.inv['땅심'])})", "good")

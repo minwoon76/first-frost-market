@@ -803,6 +803,15 @@ function contextActions() {
     else A("솟대 아래에서 빌기", () => send({ t: "sotdae_pray", id: st[0] }), "E", at, "village");
     break;
   }
+  // 동굴: 횃불을 들고 굴 속 살피기
+  for (const cv of (S.cv || [])) {
+    if (dist(cv[1], cv[2], S.pos.x, S.pos.y) > ((S.balance || {})["cave.reach"] ?? 3.5)) continue;
+    const at = { x: cv[1], y: cv[2], kind: "spot" }, done = (me.caveToday || []).includes(cv[0]);
+    if (done) A("굴 · 오늘은 이미 샅샅이 뒤졌다", null, null, at, "none");
+    else if (me.torch > 0) A("횃불 들고 굴 속 살피기 (박쥐똥·수정)" + (S.wx && S.wx.season === "겨울" ? " · 겨울잠 자는 곰 조심" : ""), () => send({ t: "cave_explore" }), "E", at, "gather");
+    else A("굴 · 칠흑이다. 횃불을 붙여 들고 오자", null, null, at, "none");
+    break;
+  }
   // 태풍: 집 지붕을 밧줄로 동여매기 (징조가 보이거나 안내 중일 때)
   if ((S.wx && S.wx.typhoon) || GUIDE.cur === "taepungtie") for (const st of S.structs) {
     const B_ = S.balance || {}, need = B_["taepung.rope"] ?? 2;

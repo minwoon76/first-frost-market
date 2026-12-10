@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "cave", "name": "동굴", "items": [
+      {"key": "cave.count", "label": "굴 어귀 수 (서버 다시 켤 때)", "unit": "개", "default": 3, "min": 0, "max": 10, "step": 1, "live": false, "desc": ""},
+      {"key": "cave.near", "label": "도착 지점에서 가장 가까운 굴", "unit": "m", "default": 120.0, "min": 20, "max": 600, "step": 10, "live": false, "desc": ""},
+      {"key": "cave.far", "label": "도착 지점에서 가장 먼 굴", "unit": "m", "default": 420.0, "min": 50, "max": 800, "step": 10, "live": false, "desc": ""},
+      {"key": "cave.find", "label": "굴을 알아보는 거리", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "cave.reach", "label": "굴에 드는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "cave.time", "label": "굴 속 살피는 시간", "unit": "초", "default": 8.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "cave.guano_soil", "label": "박쥐똥이 올리는 땅심", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "cave.bear", "label": "겨울에 곰이 깰 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cave.bear_dmg", "label": "깬 곰이 할퀴는 체력", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "taepung", "name": "태풍", "items": [
       {"key": "taepung.from_day", "label": "태풍이 오기 시작하는 날", "unit": "일", "default": 6, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "taepung.daily", "label": "여름·가을 하루에 태풍 올 꼴", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

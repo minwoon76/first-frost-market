@@ -902,7 +902,7 @@ function lightMissing(me) {
 // 발명 단계: 기억 조각 중 지금 가장 손쉬운 것을 고른다 (모자란 재료를 날것으로 따져 가장 적은 것)
 const RAW_COST = { "끈": 3, "돌날": 2, "장작": 2, "가죽": 5, "생고기": 4, "토기": 6 };
 function inventPick(me) {
-  const cands = (S.memories || []).filter((n) => recipes[n] && !(me.mastered || []).includes(n) && (!recipes[n].job || recipes[n].job === me.job));
+  const cands = (S.memories || []).filter((n) => recipes[n] && !(me.mastered || []).includes(n) && (!recipes[n].job || recipes[n].job === me.job) && knowsRecipe(n));   // 지난 삶에서 꾼 꿈 기억은 빼고 (run34 74일째: 만들기 창에 없는 활만 붙잡고 멈춤)
   let best = null, bc = 1e9;
   for (const n of cands) {
     let c = 0;

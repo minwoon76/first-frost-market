@@ -4351,6 +4351,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.dok_kills, 1)
         self.assertTrue(p.has("호랑이 가죽"))
 
+    def test_mukgam_river_bath(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        y = W.CAMP[1] + 30
+        p.x, p.y, p.waiting_train = W.river_x(y) + W.river_w(y) / 2 + 1.0, y, False
+        self.assertTrue(w.muk_water(p))
+        w.flood = 0.0
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            p.heat = 60.0
+            W.B["muk.leech"], old = 0.0, W.B["muk.leech"]
+            try:
+                w.command(p, {"t": "mukgam"})
+                self.assertIn(p.id, w.muk_view(None, None))
+                run(w, W.B["muk.time"] + 0.3)
+            finally:
+                W.B["muk.leech"] = old
+            self.assertEqual(p.muk_count, 1)
+            self.assertLess(p.heat, 10)
+            self.assertTrue(w.clean(p))
+            w.flood = 0.9
+            hp = p.hp
+            w.command(p, {"t": "mukgam"})
+            run(w, W.B["muk.time"] + 0.3)
+            self.assertEqual(p.muk_swept, 1)
+            self.assertLess(p.hp, hp)
+        w.flood = 0.0
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            w.command(p, {"t": "mukgam"})
+            self.assertIsNone(p.action)
+        p.x += 40
+        w.command(p, {"t": "mukgam"})
+        self.assertIsNone(p.action)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

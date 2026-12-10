@@ -2757,3 +2757,15 @@ function drawPoison(x, y, u, now, id) {   // 독 오른 짐승: 머리 위로 �
     g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill(); g.stroke();
   }
 }
+
+function drawMukgam(pp, toX, toY, u, now) {   // 멱감기: 허리까지 물에 잠긴 듯 물결 고리가 퍼지고 물보라가 튄다
+  const g = ctx, x = toX(pp[1]), y = toY(pp[2]), t = now / 1000 + pp[0] * 0.53;
+  if (!onScreen(x, y, u * 4)) return;
+  g.save();
+  g.fillStyle = "rgba(110,170,215,0.55)"; g.beginPath(); g.ellipse(x, y - u * 0.15, u * 0.75, u * 0.28, 0, 0, TAU); g.fill();   // 몸 둘레 물
+  g.strokeStyle = "rgba(240,250,255,0.9)"; g.lineWidth = Math.max(1, u * 0.05);
+  g.beginPath(); g.ellipse(x, y - u * 0.15, u * 0.75, u * 0.28, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+  for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i / 3) % 1; g.strokeStyle = `rgba(235,248,255,${0.8 * (1 - k)})`; g.beginPath(); g.ellipse(x, y - u * 0.1, u * (0.8 + k * 1.3), u * (0.3 + k * 0.45), 0, 0, TAU); g.stroke(); }   // 퍼지는 물결
+  for (let i = 0; i < 7; i++) { const k = (t * 1.3 + i / 7) % 1, a = -Math.PI / 2 + (i - 3) * 0.35, r = u * (0.4 + k * 0.9); g.fillStyle = `rgba(200,232,255,${0.95 * (1 - k)})`; g.beginPath(); g.arc(x + Math.cos(a) * r, y - u * 0.9 + Math.sin(a) * r * 0.9 + k * k * u * 1.2, u * 0.1 * (1.2 - k), 0, TAU); g.fill(); }   // 물보라
+  g.restore();
+}

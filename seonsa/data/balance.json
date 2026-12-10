@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "muk", "name": "멱감기", "items": [
+      {"key": "muk.reach", "label": "강물 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "muk.time", "label": "멱 감는 시간", "unit": "초", "default": 5.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "muk.clean", "label": "깨끗한 몸이 가는 시간", "unit": "초", "default": 600, "min": 0, "max": 5000, "step": 30, "live": true, "desc": "비누(soap)와 같은 clean_until"},
+      {"key": "muk.joy", "label": "기쁨(초)", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "muk.with", "label": "함께 멱 감는 이웃 거리", "unit": "m", "default": 8, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "muk.chill", "label": "봄·가을 찬물에 내려가는 체온", "unit": "", "default": 20, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "muk.flood", "label": "휩쓸리는 강물 높이 (flood)", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "muk.swept", "label": "휩쓸리면 잃는 체력", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "muk.leech", "label": "거머리 붙을 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "muk.leech_hp", "label": "거머리에 잃는 체력", "unit": "", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "dok", "name": "투구꽃 독화살", "items": [
       {"key": "dok.find", "label": "가을 약초 자리에서 투구꽃 나올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "dok.secs", "label": "독이 도는 시간", "unit": "초", "default": 30, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},

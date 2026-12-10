@@ -188,7 +188,8 @@ function draw(now, dt) {
     if ((S.kk || []).includes(p[0]) && darkness < 0.5) add(pp[2] + 0.4, () => drawKkachi(pp, toX, toY, sc, now, mv));   // 단골 까치: 곁을 깡충거리거나 머리 위를 난다
     add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => {
       drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv);
-      if ((S.jg || []).includes(pp[0])) drawJegi(pp, toX, toY, sc, now);   // 제기차기: 발 위로 오르내리는 제기 (사람 앞에)
+      if ((S.jg || []).includes(pp[0])) drawJegi(pp, toX, toY, sc, now);
+      if ((S.mk || []).includes(pp[0])) drawMukgam(pp, toX, toY, sc, now);   // 멱감기: 물보라와 물결 (160장)   // 제기차기: 발 위로 오르내리는 제기 (사람 앞에)
       if (pp[4] & 512) { const t = (now / 1400 + pp[0] * 0.37) % 1; if (t < 0.5) { const k = t / 0.5; ctx.fillStyle = `rgba(150,170,130,${0.55 * (1 - k)})`; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(toX(pp[1]) + sc * (0.35 + k * 0.6 + i * 0.12), toY(pp[2]) - sc * (1.55 + i * 0.1 - k * 0.1), sc * (0.08 + k * 0.12), 0, TAU); ctx.fill(); } } }   // 돌림병: 콜록 기침
       if (pp[4] & 4096) drawBoundRope(toX(pp[1]), toY(pp[2]), sc, now);   // 포승줄에 묶였다
       else if ((pp[4] & 2048) && !isMe) worldLabel("⚠ 도둑!", toX(pp[1]), toY(pp[2]) - sc * 3.0, sc, "#ff8f80");

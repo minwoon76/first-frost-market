@@ -41,6 +41,7 @@ function onEvent(e) {
     case "fx":
       if (e.fx === "spark") { Snd.play("spark"); sparks(e.x, e.y, 10); }
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
+      if (e.fx === "jumak") { S.particles.push({ x: e.x + 1, y: e.y - 1, vx: 0, vy: -0.8, life: 2.2, max: 2.2, text: "+조가비" }); }
       if (e.fx === "neol") { S.fx.push({ kind: "neol", x: e.x, y: e.y, h: e.h || 1, t: performance.now() }); }
       if (e.fx === "jul") { S.fx.push({ kind: "jul", x: e.x, y: e.y, n: e.n || 4, win: e.win, t: performance.now() }); }
       if (e.fx === "bolt") { S.flash = 0.85; S.fx.push({ kind: "bolt", x: e.x, y: e.y, t: performance.now() }); }
@@ -941,6 +942,16 @@ function contextActions() {
       if (inv["이엉"]) A(`지붕에 이엉 잇기 (지붕 ${Math.round(roof)}${roof < (B_["thatch.leak"] ?? 40) ? " · 샌다!" : ""})`, () => send({ t: "thatch", id: st[0] }), roof < (B_["thatch.leak"] ?? 40) ? "E" : null, at, "fuel");
       else if (roof < (B_["thatch.leak"] ?? 40)) A(`지붕이 샌다 (${Math.round(roof)}) · 이엉(마른풀 6, 끈 1)을 엮자`, null, null, at, "none");
     }
+    break;
+  }
+  // 주막: 차림 올리기·돈 걷기
+  for (const st of S.structs) {
+    if (st[1] !== "주막" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jumak.reach"] ?? 4)) continue;
+    const inv2 = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, MENU = ["막걸리", "고기 국", "구운 고기", "구운 물고기", "떡", "쌀밥", "된장국", "콩조밥", "조 죽", "도토리묵", "두부", "김치", "가재 구이"];
+    const have = MENU.filter((m) => inv[m]).reduce((a, m) => a + inv[m], 0), stock = MENU.reduce((a, m) => a + (inv2[m] || 0), 0);
+    if (inv2["조가비"]) A(`주막 돈궤에서 조가비 ${inv2["조가비"]}개 챙기기`, () => send({ t: "jumak_take", id: st[0] }), "E", at, "loot");
+    if (have) A(`주막 상에 차림 올리기 (${have}그릇)`, () => send({ t: "jumak_stock", id: st[0] }), inv2["조가비"] ? null : "E", at, "village");
+    else if (!inv2["조가비"]) A(`주막 · 차림 ${stock}그릇${stock ? " · 길손을 기다린다" : " · 익힌 음식이나 막걸리를 올리자"}`, null, null, at, "none");
     break;
   }
   // 고양이: 물고기·고기 건네기

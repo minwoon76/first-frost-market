@@ -3227,6 +3227,34 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.bound(t))
         self.assertFalse(w.wanted(t))
 
+    def test_jumak_guests_pay(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        p.inv = {"장작": 8, "마른풀": 6, "토기": 2, "돌도끼": 1}
+        self.assertTrue(w.can_craft(p, "주막"))
+        s = W.Struct(w.nid(), "주막", p.x + 1.5, p.y, p.id)
+        w.structs[s.id] = s
+        p.inv = {"구운 고기": 3, "막걸리": 1}
+        w.command(p, {"t": "jumak_stock", "id": s.id})
+        self.assertEqual(s.inv.get("구운 고기"), 3)
+        self.assertFalse(p.inv.get("구운 고기"))
+        base = w.jumak_traffic(s)
+        r = W.Struct(w.nid(), "돌길", s.x + 5, s.y, p.id)
+        w.structs[r.id] = r
+        self.assertGreater(w.jumak_traffic(s), base)
+        W.B["jumak.guest"] = 5.0
+        try:
+            w._jumak_acc = W.B["jumak.every"]
+            w._step_jumak(0.01)
+        finally:
+            W.B["jumak.guest"] = 0.25
+        self.assertEqual(p.jumak_guests, 1)
+        self.assertGreater(s.inv.get("조가비", 0), 0)
+        w.command(p, {"t": "jumak_take", "id": s.id})
+        self.assertEqual(p.jumak_taken, p.inv["조가비"])
+        self.assertNotIn("조가비", s.inv)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

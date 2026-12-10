@@ -1912,6 +1912,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawTongbal(st, x, y, u, lw, g, now);
   } else if (kind === "나루터") {
     drawNaru(st, x, y, u, lw, g, now);
+  } else if (kind === "주막") {
+    drawJumak(st, x, y, u, lw, g, now);
   } else if (kind === "널") {
     drawNeol(st, x, y, u, lw, g, now);
   } else if (kind === "돌길") {
@@ -2107,6 +2109,25 @@ function drawGangRing(gg, x, y, u, now) {   // 강강술래: 밟아 다진 둥�
   g.restore();
 }
 
+function drawJumak(st, x, y, u, lw, g, now) {   // 주막: 낮은 흙벽 초가, 앞에 평상과 차린 그릇, 장대에 매단 '酒' 깃발이 나부낀다
+  const inv = st[5] || {}, dishes = Object.keys(inv).filter((k) => k !== "조가비" && k !== "손님").reduce((a, k) => a + inv[k], 0);
+  groundShadow(g, x, y + u * 0.1, u * 2.6, u * 0.6);
+  inked(g, "#c49a64", lw, (c) => rrect(c, x - u * 1.9, y - u * 1.6, u * 3.4, u * 1.6, u * 0.12));   // 흙벽
+  g.fillStyle = "rgba(120,80,40,0.35)"; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(x - u * 1.5 + i * u * 0.6, y - u * 0.9 + (i % 2) * u * 0.35, u * 0.14, u * 0.08, 0, 0, TAU); g.fill(); }
+  inked(g, "#5a3a1a", lw * 0.8, (c) => rrect(c, x - u * 0.45, y - u * 1.25, u * 0.75, u * 1.25, u * 0.06));   // 문
+  inked(g, "#d9b66a", lw, (c) => { c.moveTo(x - u * 2.35, y - u * 1.45); c.quadraticCurveTo(x - u * 0.2, y - u * 3.2, x + u * 1.95, y - u * 1.45); c.quadraticCurveTo(x - u * 0.2, y - u * 1.75, x - u * 2.35, y - u * 1.45); });   // 초가지붕
+  g.strokeStyle = "rgba(140,100,40,0.6)"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); for (let i = 0; i < 9; i++) { const t = i / 8; g.moveTo(x - u * 2.2 + t * u * 4.0, y - u * 1.5); g.lineTo(x - u * 0.2 + (t - 0.5) * u * 1.2, y - u * 2.7); } g.stroke();
+  // 평상과 그릇
+  inked(g, "#a67c4a", lw * 0.8, (c) => rrect(c, x + u * 0.6, y - u * 0.35, u * 1.9, u * 0.45, u * 0.05));
+  for (const lx of [0.75, 2.3]) inked(g, "#6b4a2a", lw * 0.5, (c) => rrect(c, x + lx * u, y + u * 0.05, u * 0.12, u * 0.35, u * 0.03));
+  for (let i = 0; i < Math.min(5, dishes); i++) { blob(g, x + u * (0.9 + i * 0.33), y - u * 0.4, u * 0.14, u * 0.07, "#f2ead8", lw * 0.5); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(x + u * (0.9 + i * 0.33), y - u * (0.55 + 0.1 * Math.sin(now / 400 + i)), u * 0.05, 0, TAU); g.fill(); }
+  // 깃대와 깃발
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(2, u * 0.08); g.beginPath(); g.moveTo(x - u * 2.5, y + u * 0.1); g.lineTo(x - u * 2.5, y - u * 3.3); g.stroke();
+  const wv = Math.sin(now / 300 + st[0]) * u * 0.1;
+  inked(g, "#f7f0dc", lw * 0.7, (c) => { c.moveTo(x - u * 2.5, y - u * 3.25); c.quadraticCurveTo(x - u * 2.05, y - u * 3.2 + wv, x - u * 1.65, y - u * 3.25 + wv); c.lineTo(x - u * 1.65, y - u * 2.35 + wv); c.quadraticCurveTo(x - u * 2.05, y - u * 2.3, x - u * 2.5, y - u * 2.35); c.closePath(); });
+  g.fillStyle = "#b03a2e"; g.font = `bold ${Math.round(u * 0.55)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("酒", x - u * 2.07, y - u * 2.8 + wv * 0.6); g.textBaseline = "alphabetic";
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`주막${inv["조가비"] ? ` · 돈궤 ${inv["조가비"]}` : ""}`, x, y - u * 3.6, u, "#ffe9c0");
+}
 function drawNeol(st, x, y, u, lw, g, now) {   // 널: 짚단 받침 위 긴 널빤지. 누가 뛰면(fx) 시소처럼 끄덕인다
   const fx = (S.fx || []).find((f) => f.kind === "neol" && Math.abs(f.x - st[2]) < 0.5 && Math.abs(f.y - st[3]) < 0.5 && now - f.t < 3000);
   const tilt = fx ? Math.sin((now - fx.t) / 160) * 0.22 : 0.12;

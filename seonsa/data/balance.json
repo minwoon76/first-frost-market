@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jumak", "name": "주막", "items": [
+      {"key": "jumak.reach", "label": "주막 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jumak.every", "label": "길손이 들를지 보는 간격", "unit": "초", "default": 20.0, "min": 2, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "jumak.guest", "label": "한 번에 길손이 들 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jumak.markup", "label": "음식 값 배율", "unit": "배", "default": 1.5, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jumak.road", "label": "길·나루를 세는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "jumak.road_bonus", "label": "길·나루 하나마다 더 드는 몫", "unit": "배", "default": 0.5, "min": 0, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jumak.road_max", "label": "길손 배율 끝", "unit": "배", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "rope", "name": "포승줄", "items": [
       {"key": "rope.wanted", "label": "들킨 도둑 수배 시간", "unit": "초", "default": 900.0, "min": 30, "max": 6000, "step": 30, "live": true, "desc": ""},
       {"key": "rope.see", "label": "훔치는 걸 본 사람 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

@@ -139,6 +139,7 @@ class WeatherSystem:
         k *= self.wed_warm(p)   # 짝이 곁에 있으면 덜 춥다
         k *= self.dadum_cold(p)   # 두루마기
         k *= self.fox_scarf(p)   # 여우 목도리 (yeou.py)
+        k *= self.glove_cold(p)   # 털장갑 (janggap.py)
         if self.kiln_warm(p.x, p.y):
             k *= B["kiln.warm"]
         s = self.in_shelter(p.x, p.y)

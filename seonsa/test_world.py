@@ -3866,6 +3866,22 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.foggy())
         self.assertFalse(w.fog_guided(q))
 
+    def test_janggap_winter_work(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertEqual(w.glove_speed(p), 1.0)
+        p.inv["털장갑"] = 1
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            self.assertEqual(w.glove_speed(p), W.B["glove.speed"])
+            p.inv.update({"가죽": 1, "깃털": 2, "뼈바늘": 1})
+            p.knows.add("털장갑")
+            w.command(p, {"t": "craft", "r": "털장갑"})
+            self.assertAlmostEqual(p.action["dur"], W.B["glove.speed"] * 8.0 * p.perk("craft.time_mult"), places=3)
+            self.assertGreater(p.glove_secs, 0)
+        k1 = w.weather_cold(p)
+        del p.inv["털장갑"]
+        self.assertAlmostEqual(k1, w.weather_cold(p) * W.B["glove.cold"])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

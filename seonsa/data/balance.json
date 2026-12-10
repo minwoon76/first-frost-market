@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jindeugi", "name": "진드기", "items": [
+      {"key": "tick.chance", "label": "여름 풀을 뜯을 때 진드기가 붙을 확률", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "tick.cloth", "label": "긴 옷(삼베옷·모시옷)을 입으면 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tick.ssuk", "label": "가방에 쑥이 있으면 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tick.itch", "label": "붙은 뒤 근질거리기 시작하는 때", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "tick.time", "label": "떼지 않으면 진드기열이 나는 때", "unit": "초", "default": 600.0, "min": 10, "max": 6000, "step": 30, "live": true, "desc": ""},
+      {"key": "tick.ill", "label": "진드기열 앓는 시간", "unit": "초", "default": 300.0, "min": 10, "max": 6000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "buchae", "name": "부채", "items": [
       {"key": "buchae.joy", "label": "부채를 건네면 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
       {"key": "buchae.dano_joy", "label": "단오날 부채를 건네면 기쁨 (단오선)", "unit": "초", "default": 480.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}

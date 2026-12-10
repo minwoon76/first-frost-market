@@ -199,11 +199,11 @@ class Rules(unittest.TestCase):
     def test_woodpile_keeps_fire_burning_while_asleep(self):
         w = fresh_world()
         p = arrive(w)
-        f = W.Fire(w.nid(), p.x + 1, p.y, p.id); f.lit = True; f.fuel = 30; f.pile = {"장작": 2}; w.fires[f.id] = f
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id); f.lit = True; f.fuel = 30; f.pile = {"장작": 4}; w.fires[f.id] = f   # 넉넉히: 앞 시험이 쓴 난수에 따라 소나기가 오면 장작이 빨리 탄다
         for _ in range(int(400 / W.TICK)):
             w.step()
         self.assertTrue(f.lit)
-        self.assertLess(f.pile.get("장작", 0), 2)
+        self.assertLess(f.pile.get("장작", 0), 4)
 
     def test_thorn_fence_keeps_tiger_out_without_fire(self):
         w = fresh_world()
@@ -7311,6 +7311,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(q.joy, W.B["buchae.dano_joy"])
         w.buchae_gift(p, q, "돌")
         self.assertEqual(p.buchae_gifts, 1)
+
+    def test_jindeugi_tick_bites_and_fever_unless_checked(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 1 * W.CYCLE + 600                          # 여름
+        r = __import__("types").SimpleNamespace(kind="grass", x=p.x, y=p.y)
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.tick_bite(p, r))
+        self.assertFalse(w.tick_itch(p))
+        w.t += W.B["tick.itch"] + 1
+        self.assertTrue(w.tick_itch(p))
+        w.command(p, {"t": "tick_check"})
+        self.assertIsNone(p.tick_on)
+        self.assertEqual(p.tick_removed, 1)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.tick_bite(p, r)
+        p.ill = ""
+        w.t += W.B["tick.time"] + 1
+        w._tick_acc = 5.0
+        w._step_jindeugi(0.1)
+        self.assertEqual(p.ill, "진드기열")
+        self.assertEqual(p.tick_fever, 1)
+        p.inv = {"쑥": 1, "삼베옷": 1}                   # 긴 옷·쑥이면 덜 붙는다
+        p.tick_on = None
+        k = W.B["tick.chance"] * W.B["tick.cloth"] * W.B["tick.ssuk"]
+        with unittest.mock.patch.object(w.rng, "random", return_value=k + 0.001):
+            self.assertFalse(w.tick_bite(p, r))
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

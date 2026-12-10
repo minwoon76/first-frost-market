@@ -106,6 +106,7 @@ class GatheringSystem:
         self.sik_find(p, r)   # 한식 묘목 (sikmok.py)
         self.mosi_find(p, r)   # 모시풀 (mosi.py)
         self.nok_find(p, r)   # 떨어진 사슴뿔 (nokgak.py)
+        self.tick_bite(p, r)   # 여름 풀숲 진드기 (jindeugi.py)
         self.songjin_find(p, r)
         self.daechu_find(p, r)
         self.hobak_find(p, r)

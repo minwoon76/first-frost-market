@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sutdol", "name": "숫돌", "items": [
+      {"key": "sut.secs", "label": "간 날이 서 있는 동안", "unit": "초", "default": 900.0, "min": 0, "max": 6000, "step": 30, "live": true, "desc": ""},
+      {"key": "sut.k", "label": "간 날로 베는 시간 배율", "unit": "배", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "나무·돌·풀·삼"},
+      {"key": "sut.again", "label": "다시 갈 수 있는 남은 시간", "unit": "초", "default": 120.0, "min": 0, "max": 6000, "step": 10, "live": true, "desc": "이보다 적게 남아야 간다"},
+      {"key": "sut.reach", "label": "물 없이 갈 강가 거리", "unit": "m", "default": 3.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sut.wear", "label": "한 번 갈 때 숫돌이 닳는 몫", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "1이 되면 다 쓴다"}
+    ]},
     {"id": "mu", "name": "무와 동치미", "items": [
       {"key": "mu.find", "label": "여름·가을 풀숲에서 무씨 털 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "mu.n", "label": "한 번에 터는 무씨", "unit": "줌", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

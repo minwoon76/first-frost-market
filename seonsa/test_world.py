@@ -6784,6 +6784,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.dongchimi_cured, 1)
         self.assertEqual(getattr(p, "ill", ""), "")
 
+    def test_sutdol_sharpen_speeds_chopping(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.x, p.y = 300.0, 300.0
+        self.assertFalse(w.near_river(p.x, p.y, W.B["sut.reach"]))
+        p.inv = {"숫돌": 1, "돌도끼": 1}
+        w.command(p, {"t": "sut_sharpen"})
+        self.assertEqual(getattr(p, "sut_sharpens", 0), 0)   # 물이 없다
+        p.inv["물 토기"] = 1
+        self.assertEqual(w.sut_speed(p, "tree"), 1.0)
+        w.command(p, {"t": "sut_sharpen"})
+        self.assertEqual(p.sut_sharpens, 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        self.assertAlmostEqual(w.sut_speed(p, "tree"), W.B["sut.k"])
+        self.assertEqual(w.sut_speed(p, "bush"), 1.0)
+        p.inv["물 토기"] = 1
+        w.command(p, {"t": "sut_sharpen"})                     # 아직 날이 섰다
+        self.assertEqual(p.sut_sharpens, 1)
+        p.sut_until = w.t
+        p.sut_wear = 0.95
+        w.command(p, {"t": "sut_sharpen"})
+        self.assertEqual(p.sut_sharpens, 2)
+        self.assertNotIn("숫돌", p.inv)                        # 다 닳았다
+
+    def test_data_json_has_no_duplicate_keys(self):
+        import json, collections, os
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+        for f in sorted(os.listdir(base)):
+            if not f.endswith(".json"):
+                continue
+            dups = []
+            def hook(pairs):
+                c = collections.Counter(k for k, _ in pairs)
+                dups.extend(k for k, n in c.items() if n > 1)
+                return dict(pairs)
+            json.load(open(os.path.join(base, f), encoding="utf-8"), object_pairs_hook=hook)
+            self.assertEqual(dups, [], f)   # 같은 이름을 두 번 넣으면 앞 것이 조용히 덮인다 (245장 숫돌)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

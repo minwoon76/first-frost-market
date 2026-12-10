@@ -1458,6 +1458,7 @@ function contextActions() {
     }
   }
   // 강가: 빈 토기에 물 긷기
+  if (inv["숫돌"] && ["쇠도끼", "구리 도끼", "돌도끼", "청동 낫", "돌날"].some((b) => inv[b]) && (me.sutLeft || 0) < ((S.balance || {})["sut.again"] ?? 120) && (nearRiver(S.pos.x, S.pos.y) || inv["물 토기"])) A(`숫돌에 날 갈기${nearRiver(S.pos.x, S.pos.y) ? "" : " (물 토기)"}`, () => send({ t: "sut_sharpen" }), GUIDE.cur === "sutsharpen" ? "E" : null, null, "craft");   // 245장
   if (me.hmOpen && !me.hmDone && inv["돌괭이"] && nearRiver(S.pos.x, S.pos.y)) A("호미 씻어 걸기 (호미씻이)", () => send({ t: "hm_wash" }), GUIDE.cur === "hmwash" ? "E" : null, { x: S.pos.x, y: S.pos.y, kind: "river" }, "gather");   // 242장
   if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A(inv["물지게"] && inv["토기"] >= 2 ? `물지게로 강물 긷기 (토기 ${Math.min(inv["토기"], (S.balance || {})["mulji.n"] ?? 2)}개)` : "토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
   // 낚시: 여름·가을엔 강가에서, 겨울엔 언 강에 구멍을 뚫고

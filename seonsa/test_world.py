@@ -6855,6 +6855,38 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "mung_spread", "id": m.id})        # 하루 한 번
         self.assertEqual(p.mung_spreads, 1)
 
+    def test_jori_rinses_rice_and_bokjori_fills_harvest(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"조리": 1}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.jori_made(p, "쌀밥")
+        self.assertEqual(p.inv.get("쌀밥"), 1)          # 돌 골라 한 그릇 더
+        self.assertEqual(p.jori_extra, 1)
+        h = W.Struct(w.nid(), "움막", p.x + 1, p.y + 1, p.id)
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        sd = int(W.B["time.season_days"])
+        def go(season, start, day=1):
+            for d in range(start, start + 5 * sd):
+                w.t = (d - 1) * W.CYCLE + 600
+                if w.season == season and w.season_day()[0] == day:
+                    return d
+        d0 = go("여름", 1)
+        w.command(p, {"t": "jori_hang", "id": h.id})
+        self.assertNotIn("복조리", h.inv)               # 설날 무렵이 아니다
+        d1 = go("봄", d0)
+        w.command(p, {"t": "jori_hang", "id": h.id})
+        self.assertEqual(h.inv.get("복조리"), w.daechu_year())
+        self.assertNotIn("조리", p.inv)
+        self.assertEqual(w.jori_yield(p, 10)[0], round(10 * W.B["jori.yield"]))
+        go("가을", d1)                                   # 그해 가을걷이까지 간다
+        self.assertEqual(w.jori_yield(p, 2)[0], 3)
+        go("봄", d1 + 1)                                 # 이듬해 봄엔 새로 걸어야
+        self.assertEqual(w.jori_yield(p, 10)[0], 10)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

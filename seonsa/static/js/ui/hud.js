@@ -1619,6 +1619,13 @@ function contextActions() {
     else A(`측우기 재기 (고인 물 ${fi["물"] || 0}mm)`, () => send({ t: "chuk_read", id: st[0] }), GUIDE.cur === "chukread" ? "E" : null, at, "gather");
     break;
   }
+  // 복조리: 설날 무렵 내 집 대문에 건다 (247장)
+  if (inv["조리"] && me.joriOpen) for (const st of S.structs) {
+    if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jori.reach"] ?? 4) - 0.3) continue;
+    if ((st[5] || {})["복조리"] === me.joriYear) A("복조리가 걸린 집 · 올해 곡식이 소복하다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else A("복조리 걸기 (올해 거두는 곡식이 소복해진다)", () => send({ t: "jori_hang", id: st[0] }), GUIDE.cur === "jorihang" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft");
+    break;
+  }
   // 금줄: 내 집 대문에 건다 (236장)
   if (inv["금줄"]) for (const st of S.structs) {
     if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gj.reach"] ?? 4) - 0.3) continue;

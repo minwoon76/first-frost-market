@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jori", "name": "복조리", "items": [
+      {"key": "jori.extra", "label": "조리로 쌀 일어 밥 지을 때 한 그릇 더 나올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jori.days", "label": "복조리 걸 수 있는 봄 날 수 (설날부터)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "jori.reach", "label": "복조리 걸 집 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jori.yield", "label": "복조리 건 해 거두는 곡식 배율", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": "적어도 한 줌은 더."}
+    ]},
     {"id": "meongseok", "name": "멍석", "items": [
       {"key": "mung.r", "label": "멍석이 말려 주는 창고 거리", "unit": "m", "default": 16.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "mung.days", "label": "말린 곡식이 보송한 날", "unit": "일", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

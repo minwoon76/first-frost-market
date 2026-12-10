@@ -3607,6 +3607,18 @@ function drawGeumjulRope(st, x, y, u, now) {   // 금줄 (236장): 집 앞을 �
     if (i % 2) { g.fillStyle = "#26221e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(hx, py + u * 0.24, u * 0.08, u * 0.09, 0.3, 0, TAU); g.fill(); g.stroke(); }
     else { g.strokeStyle = "#3e7a3a"; g.lineWidth = lw * 0.6; for (const a of [-0.45, 0, 0.45]) { g.beginPath(); g.moveTo(hx, py + u * 0.14); g.lineTo(hx + Math.sin(a) * u * 0.14, py + u * 0.14 + Math.cos(a) * u * 0.2); g.stroke(); } } }
 }
+function drawBokjori(st, x, y, u0, now) {   // 복조리 (247장): 대문 기둥 위 붉은 실로 묶은 조리 한 쌍, 바람에 살랑
+  const u = u0 * 1.4, g = ctx, lw = lineW(u0), hx = x + u0 * 1.1, hy = y - u0 * 1.85, sw = Math.sin(now / 1100 + st[0]) * 0.08;
+  g.strokeStyle = "#b8322a"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(hx, hy - u * 0.12); g.lineTo(hx, hy + u * 0.12); g.stroke();
+  for (const s of [-1, 1]) { g.save(); g.translate(hx, hy + u * 0.1); g.rotate(s * 0.32 + sw);
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, u * 0.32); g.stroke();
+    g.strokeStyle = "#c9a664"; g.lineWidth = lw * 0.6; g.stroke();   // 손잡이
+    g.fillStyle = "#d8b878"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(0, u * 0.5, u * 0.15, u * 0.2, 0, 0, TAU); g.fill(); g.stroke();   // 바가지 몸
+    g.strokeStyle = "rgba(120,85,35,0.75)"; g.lineWidth = lw * 0.35; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * u * 0.05, u * 0.33); g.lineTo(i * u * 0.06, u * 0.68); g.stroke(); }
+    for (let k = 0; k < 3; k++) { const yy = u * (0.4 + k * 0.1), w = u * 0.14 * Math.sqrt(1 - ((yy - u * 0.5) / (u * 0.2)) ** 2); g.beginPath(); g.moveTo(-w, yy); g.lineTo(w, yy); g.stroke(); }
+    g.restore(); }
+  g.fillStyle = "#b8322a"; g.beginPath(); g.arc(hx, hy + u * 0.1, u * 0.05, 0, TAU); g.fill();   // 매듭
+}
 function drawRainGauge(st, x, y, u, lw, g, now) {   // 측우기 (239장): 넓적한 돌 받침 위 곧은 원통 토기, 안에 고인 빗물 높이가 눈금으로 보인다. 비 오면 물방울이 똑똑
   const fi = st[5] || {}, mm = fi["물"] || 0, lvl = Math.min(1, mm / 60);
   g.fillStyle = "rgba(40,30,20,0.18)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 0.7, u * 0.22, 0, 0, TAU); g.fill();

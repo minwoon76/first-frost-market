@@ -104,6 +104,7 @@ class GatheringSystem:
         self.songhwa_find(p, r)
         self.mu_find(p, r)
         self.sik_find(p, r)   # 한식 묘목 (sikmok.py)
+        self.mosi_find(p, r)   # 모시풀 (mosi.py)
         self.songjin_find(p, r)
         self.daechu_find(p, r)
         self.hobak_find(p, r)

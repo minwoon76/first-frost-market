@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mosi", "name": "모시옷과 죽부인", "items": [
+      {"key": "mosi.find", "label": "여름 풀숲에서 모시풀을 벨 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mosi.n", "label": "한 번에 베는 모시풀", "unit": "줄기", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mosi.heat", "label": "모시옷을 지녔을 때 땡볕 더위 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mosi.jukbuin", "label": "여름밤 죽부인 끼고 잘 때 기운 차는 배율", "unit": "배", "default": 1.2, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "ipchun", "name": "입춘첩", "items": [
       {"key": "ipchun.days", "label": "입춘첩 붙일 수 있는 봄 날 수 (겨울 끝날부터)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "ipchun.reach", "label": "입춘첩 붙일 집 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

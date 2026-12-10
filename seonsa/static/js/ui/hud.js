@@ -171,6 +171,7 @@ function updateHud(m) {
   if ((me.heat || 0) >= 70) state.push("땡볕에 머리가 지끈거린다");
   if (me.hp < 35) state.push("피를 많이 흘렸다");
   if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
+  if (me.inv["모시옷"] && S.wx && S.wx.season === "여름") state.push("모시옷을 입었다: 바람이 숭숭, 더위가 덜하다");   // 253장
   if (me.dwSold && S.wx && S.wx.season === "여름") state.push("대보름에 더위를 팔았다: 땡볕이 덜 괴롭다");   // 229장
   if ((me.dwBought || 0) > 0 && S.wx && (S.wx.season === "봄" || S.wx.season === "여름")) state.push(`대보름에 더위를 ${me.dwBought}번 샀다: 올여름 더위가 더하다`);
   if (me.iceCrack) state.push("쩌억! 발밑 얼음이 갈라진다. 어서 뭍으로!"); else if (S.wx && S.wx.thinIce) state.push(me.inv["장대"] ? "강 얼음이 얇다 (장대를 지녔다)" : "강 얼음이 얇다: 살얼음 조심");   // 234장

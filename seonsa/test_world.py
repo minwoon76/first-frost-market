@@ -7056,6 +7056,35 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "ipchun_post", "id": h.id})
         self.assertEqual(p.ipchun_posts, 1)
 
+    def test_mosi_clothes_cool_and_jukbuin_rest(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "여름":
+                break
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.mosi_find(p, grass))
+        self.assertEqual(p.inv["모시풀"], int(W.B["mosi.n"]))
+        self.assertEqual(w.mosi_heat(p), 1.0)
+        p.inv["모시옷"] = 1
+        self.assertAlmostEqual(w.mosi_heat(p), W.B["mosi.heat"])
+        self.assertEqual(w.mosi_rest(p), 1.0)
+        p.inv["죽부인"] = 1
+        self.assertAlmostEqual(w.mosi_rest(p), W.B["mosi.jukbuin"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "겨울":
+                break
+        self.assertEqual(w.mosi_rest(p), 1.0)             # 겨울엔 죽부인이 차갑기만 하다
+        from game.config import RECIPES
+        self.assertEqual(RECIPES["모시옷"]["need"], {"모시": 3, "끈": 1})
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

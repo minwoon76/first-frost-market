@@ -4109,6 +4109,32 @@ class FirstVillage(unittest.TestCase):
                 W.B["binpan.slip"] = old
         self.assertFalse(w.icy())   # 봄이면 녹는다
 
+    def test_mujigae_rainbow_treasure(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        W.B["rain.bow_chance"], old = 1.0, W.B["rain.bow_chance"]
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                w.weather = "rain"
+                w._step_mujigae(0.1)
+                w.weather = "clear"
+                w._step_mujigae(0.1)
+        finally:
+            W.B["rain.bow_chance"] = old
+        rb = w.rainbow
+        self.assertIsNotNone(rb)
+        self.assertGreaterEqual(math.hypot(rb[0] - p.x, rb[1] - p.y), W.B["rain.bow_near"] - 0.5)
+        w.command(p, {"t": "bow_dig"})
+        self.assertIsNotNone(w.rainbow)
+        p.x, p.y = rb[0], rb[1]
+        w.command(p, {"t": "bow_dig"})
+        self.assertIsNone(w.rainbow)
+        self.assertEqual(p.bow_found, 1)
+        self.assertTrue(p.inv.get("조가비") or p.inv.get("수정") or p.inv.get("산삼"))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

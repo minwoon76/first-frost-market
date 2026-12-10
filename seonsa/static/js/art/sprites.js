@@ -2652,3 +2652,21 @@ function drawIceSheen(left, top, vw, vh, toX, toY, u, now) {
   }
   g.restore();
 }
+
+// 153장 무지개: 비 갠 하늘에 일곱 빛깔 띠. 한쪽 끝이 땅에 닿은 자리엔 빛이 고이고 반짝인다
+function drawRainbow(rb, toX, toY, u, now) {
+  const g = ctx, fx = toX(rb[0]), fy = toY(rb[1]), R = u * 34, tilt = rb[3] || 0;
+  const cx = fx + R * Math.cos(tilt), cy = fy + R * Math.sin(tilt) * 0.3;
+  const cols = ["#e8473c", "#f08a2e", "#f4d03f", "#5dbb4a", "#3d8fd6", "#3b4fb0", "#8a4fb8"];
+  g.save(); g.globalAlpha = 0.42; g.lineCap = "butt";
+  for (let i = 0; i < cols.length; i++) {
+    g.strokeStyle = cols[i]; g.lineWidth = u * 0.75;
+    g.beginPath(); g.ellipse(cx, cy, R - i * u * 0.72, (R - i * u * 0.72) * 0.85, 0, Math.PI, TAU); g.stroke();
+  }
+  g.globalAlpha = 1;
+  const gl = g.createRadialGradient(fx, fy, 0, fx, fy, u * 2.4); gl.addColorStop(0, "rgba(255,250,210,0.85)"); gl.addColorStop(1, "rgba(255,250,210,0)");   // 땅에 닿은 끝
+  g.fillStyle = gl; g.beginPath(); g.ellipse(fx, fy, u * 2.4, u * 1.1, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 6; i++) { const a = now / 600 + i * 1.05, r = u * (0.6 + (i % 3) * 0.35), sx = fx + Math.cos(a) * r, sy = fy - u * 0.3 + Math.sin(a) * r * 0.4, s = u * 0.14 * (0.6 + 0.4 * Math.sin(now / 200 + i));
+    g.fillStyle = cols[i % 7]; g.beginPath(); g.moveTo(sx, sy - s); g.lineTo(sx + s * 0.35, sy); g.lineTo(sx, sy + s); g.lineTo(sx - s * 0.35, sy); g.closePath(); g.fill(); }
+  g.restore();
+}

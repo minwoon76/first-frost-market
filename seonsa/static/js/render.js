@@ -259,6 +259,7 @@ function draw(now, dt) {
   }
   S.fx = S.fx.filter((fx) => now - fx.t < 3000);
   // 4) 어둠과 불빛
+  if (S.rb) drawRainbow(S.rb, toX, toY, sc, now);   // 무지개 (153장): 하늘에 걸리고 한쪽 끝이 땅에 닿는다
   if (darkness > 0.01) drawDark(darkness, toX, toY, sc, now, ps);
   drawFireflies(S.ff, ps, toX, toY, sc, now, darkness);   // 반딧불이: 어둠 위에서 깜박인다
   // 5) 어둠 위에 보이는 것: 호랑이 눈, 이름, 말풍선

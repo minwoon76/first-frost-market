@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "rainbow", "name": "무지개", "items": [
+      {"key": "rain.bow_chance", "label": "낮에 비 그칠 때 무지개 뜰 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "rain.bow_secs", "label": "무지개가 떠 있는 시간", "unit": "초", "default": 240, "min": 30, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "rain.bow_near", "label": "무지개 끝 가까운 거리", "unit": "m", "default": 35, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "rain.bow_far", "label": "무지개 끝 먼 거리", "unit": "m", "default": 70, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "rain.bow_reach", "label": "무지개 끝 파는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "rain.bow_shells", "label": "무지개 끝 조가비", "unit": "개", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "rain.bow_rare", "label": "수정·산삼이 나올 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "binpan", "name": "빙판", "items": [
       {"key": "binpan.secs", "label": "눈 그친 뒤 빙판이 가는 시간", "unit": "초", "default": 900, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
       {"key": "binpan.day_melt", "label": "한낮에 녹는 빠르기", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

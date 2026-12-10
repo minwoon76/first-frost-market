@@ -805,6 +805,16 @@ function contextActions() {
     else A("솟대 아래에서 빌기", () => send({ t: "sotdae_pray", id: st[0] }), "E", at, "village");
     break;
   }
+  // 첨성대: 맑은 밤 별 보기
+  for (const st of S.structs) {
+    if (st[1] !== "첨성대" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["cheom.reach"] ?? 3.5)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+    if (me.starTonight) A("첨성대 · 오늘 밤 하늘은 다 읽었다", null, null, at, "none");
+    else if (dk < ((S.balance || {})["cheom.dark"] ?? 0.6)) A("첨성대 · 밤이 되면 별을 읽는다", null, null, at, "none");
+    else if (S.wx && ["rain", "storm", "snow", "cloudy"].includes(S.wx.w)) A("첨성대 · 구름이 껴 별이 안 보인다", null, null, at, "none");
+    else A("첨성대에 올라 별 보기 (내일 재앙을 미리 읽는다)", () => send({ t: "star_gaze", id: st[0] }), "E", at, "village");
+    break;
+  }
   // 불볕더위: 물 토기 마시기
   if ((me.heat || 0) >= 30 && inv["물 토기"]) A("물 토기 마시기 (더위 식히기)", () => send({ t: "use", item: "물 토기" }), "E", null, "gather");
   // 독사: 지팡이로 잡기 (없으면 물러서라는 표시)

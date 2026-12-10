@@ -37,7 +37,7 @@ class HwangsaSystem:
     def _step_hwangsa(self, dt):
         if self._hwangsa_day != self.day_no:
             self._hwangsa_day = self.day_no
-            if self.season == "봄" and not self.dusty() and self.rng.random() < B["hwangsa.chance"]:
+            if self.season == "봄" and not self.dusty() and self.omen_roll("hwangsa", B["hwangsa.chance"]):   # 첨성대에서 미리 읽을 수 있게 (cheomseong.py)
                 self.hwangsa_start()
         if self.dusty() and self.weather in ("rain", "storm"):
             self.hwangsa_until = self.t

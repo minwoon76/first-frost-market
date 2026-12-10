@@ -3603,6 +3603,34 @@ class FirstVillage(unittest.TestCase):
         w._step_heat(1.0)
         self.assertEqual(p.heat_safe, 1)
 
+    def test_cheomseong_reads_tomorrow(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        q.x, q.y = p.x + 5, p.y
+        c = W.Struct(w.nid(), "첨성대", p.x + 1.5, p.y, p.id)
+        w.structs[c.id] = c
+        w.weather = "clear"
+        w.command(p, {"t": "star_gaze", "id": c.id})
+        self.assertIsNone(p.action)   # 낮이다
+        w.taepung_warn(300)
+        with unittest.mock.patch.dict(W.B, {"heat.chance": 1.0}), \
+                unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+            w.command(p, {"t": "star_gaze", "id": c.id})
+            self.assertIsNotNone(p.action)
+            run(w, W.B["cheom.time"] + 0.5)
+        self.assertEqual(p.star_gazes, 1)
+        self.assertEqual(p.star_warns, 2)   # 태풍, 내일 불볕더위
+        self.assertEqual(q.star_heard, 1)
+        self.assertTrue(any("불볕더위" in m.get("m", "") for m in q.out))
+        self.assertTrue(w._omens[("heat", w.day_no + 1)])
+        with unittest.mock.patch.dict(W.B, {"heat.chance": 0.0}):
+            w.t = w.day_no * W.CYCLE + 5   # 이튿날 아침: 미리 읽은 대로 온다
+            w.weather = "clear"
+            w._step_heat(0.1)
+        self.assertTrue(w.heatwave())
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

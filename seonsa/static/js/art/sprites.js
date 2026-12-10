@@ -2034,6 +2034,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawNeol(st, x, y, u, lw, g, now);
   } else if (kind === "책꽂이") {
     drawBookshelf(st, x, y, u, lw, g, now);
+  } else if (kind === "첨성대") {
+    drawCheomseong(st, x, y, u, lw, g, now);
   } else if (kind === "지동의") {
     drawJidong(st, x, y, u, lw, g, now);
   } else if (kind === "돌길") {
@@ -2247,6 +2249,24 @@ function drawJumak(st, x, y, u, lw, g, now) {   // 주막: 낮은 흙벽 초가,
   inked(g, "#f7f0dc", lw * 0.7, (c) => { c.moveTo(x - u * 2.5, y - u * 3.25); c.quadraticCurveTo(x - u * 2.05, y - u * 3.2 + wv, x - u * 1.65, y - u * 3.25 + wv); c.lineTo(x - u * 1.65, y - u * 2.35 + wv); c.quadraticCurveTo(x - u * 2.05, y - u * 2.3, x - u * 2.5, y - u * 2.35); c.closePath(); });
   g.fillStyle = "#b03a2e"; g.font = `bold ${Math.round(u * 0.55)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("酒", x - u * 2.07, y - u * 2.8 + wv * 0.6); g.textBaseline = "alphabetic";
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`주막${inv["조가비"] ? ` · 돈궤 ${inv["조가비"]}` : ""}`, x, y - u * 3.6, u, "#ffe9c0");
+}
+function drawCheomseong(st, x, y, u, lw, g, now) {   // 첨성대: 호리병처럼 불룩한 돌탑, 돌 줄눈, 허리에 네모 창, 꼭대기 井 자 돌. 밤엔 꼭대기 위로 별이 반짝
+  const H = u * 4.2, rB = u * 1.15, rT = u * 0.5;
+  groundShadow(g, x, y + u * 0.1, u * 1.4, u * 0.35);
+  inked(g, "#cbbf9f", lw, (c) => rrect(c, x - u * 1.25, y - u * 0.35, u * 2.5, u * 0.45, u * 0.06));   // 기단
+  const prof = (t) => t > 0.82 ? rT : rT + (rB - rT) * Math.pow(1 - t / 0.82, 2.2) + Math.sin(Math.min(1, t / 0.82) * Math.PI) * u * 0.12;   // 아래는 불룩, 위는 곧은 목   // t=0 바닥 → 1 꼭대기
+  inked(g, "#d9ceb0", lw, (c) => { c.moveTo(x - prof(0), y - u * 0.3); for (let i = 1; i <= 12; i++) { const t = i / 12; c.lineTo(x - prof(t), y - u * 0.3 - t * H); } for (let i = 12; i >= 0; i--) { const t = i / 12; c.lineTo(x + prof(t), y - u * 0.3 - t * H); } c.closePath(); });
+  g.fillStyle = "rgba(120,100,70,0.16)"; g.beginPath(); g.moveTo(x + u * 0.15, y - u * 0.3); for (let i = 0; i <= 12; i++) { const t = i / 12; g.lineTo(x + prof(t), y - u * 0.3 - t * H); } g.lineTo(x + u * 0.1, y - u * 0.3 - H); g.closePath(); g.fill();   // 그늘진 오른쪽
+  g.strokeStyle = "rgba(110,90,60,0.55)"; g.lineWidth = Math.max(1, lw * 0.45); g.beginPath();
+  for (let i = 1; i < 12; i++) { const t = i / 12, yy = y - u * 0.3 - t * H, r = prof(t); g.moveTo(x - r, yy); g.quadraticCurveTo(x, yy + u * 0.08, x + r, yy); for (let k = -2; k <= 2; k++) { const xx = x + (k + (i % 2) * 0.5) * r * 0.38; if (Math.abs(xx - x) < r - u * 0.05) { g.moveTo(xx, yy); g.lineTo(xx, yy + H / 12); } } }
+  g.stroke();
+  inked(g, "#3a2d22", lw * 0.8, (c) => rrect(c, x - u * 0.22, y - u * 0.3 - H * 0.52, u * 0.44, u * 0.44, u * 0.04));   // 허리 창
+  const ty = y - u * 0.3 - H;
+  inked(g, "#c6b994", lw, (c) => rrect(c, x - u * 0.75, ty - u * 0.22, u * 1.5, u * 0.22, u * 0.03));   // 井 자 돌
+  inked(g, "#c6b994", lw, (c) => rrect(c, x - u * 0.62, ty - u * 0.42, u * 1.24, u * 0.2, u * 0.03));
+  if ((S.snaps[S.snaps.length - 1] || {}).dark > 0.5) {   // 밤: 별
+    for (let i = 0; i < 5; i++) { const a = now / 900 + i * 1.3, tw = 0.5 + 0.5 * Math.sin(now / 300 + i * 2); g.fillStyle = `rgba(255,244,190,${0.4 + 0.6 * tw})`; const sx = x + Math.cos(a) * u * (0.6 + i * 0.2), sy = ty - u * (0.9 + (i % 3) * 0.45); g.beginPath(); for (let k = 0; k < 8; k++) { const rr = k % 2 ? u * 0.05 : u * 0.14 * (0.7 + 0.3 * tw), aa = k * Math.PI / 4; k ? g.lineTo(sx + Math.cos(aa) * rr, sy + Math.sin(aa) * rr) : g.moveTo(sx + rr, sy); } g.closePath(); g.fill(); }
+  }
 }
 function drawBookshelf(st, x, y, u, lw, g, now) {   // 책꽂이: 장작으로 짠 세 칸 선반, 실로 엮은 한지 책이 꽂힌 만큼, 위엔 한지 덧문 처마
   const books = Object.keys(st[5] || {}), n = books.length, w = u * 1.5, h = u * 2.1;

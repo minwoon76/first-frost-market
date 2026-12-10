@@ -71,7 +71,7 @@ class HeatSystem:
     def _step_heat(self, dt):
         if self._heat_day != self.day_no:
             self._heat_day = self.day_no
-            if self.season == "여름" and not self.heatwave() and self.weather not in ("rain", "storm") and self.rng.random() < B["heat.chance"]:
+            if self.season == "여름" and not self.heatwave() and self.weather not in ("rain", "storm") and self.omen_roll("heat", B["heat.chance"]):   # 첨성대에서 미리 읽을 수 있게 (cheomseong.py)
                 self.heat_start()
         if self.heatwave() and self.weather in ("rain", "storm"):
             self.heat_until = self.t

@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chik", "name": "칡", "items": [
+      {"key": "chik.find", "label": "돌괭이로 칡뿌리 캘 확률 (칡 감긴 나무에서 가지 주울 때)", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "봄·가을·겨울"},
+      {"key": "chik.secs", "label": "칡뿌리 씹은 뒤 배고픔 더딘 시간", "unit": "초", "default": 600, "min": 0, "max": 5000, "step": 30, "live": true, "desc": ""},
+      {"key": "chik.slow", "label": "그동안 배고픔 줄어드는 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "daseul", "name": "다슬기", "items": [
       {"key": "daseul.time", "label": "줍는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "daseul.day", "label": "낮에 줍는 다슬기 평균", "unit": "개", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},

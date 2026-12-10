@@ -4594,6 +4594,29 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(p.stamina, 50)
         self.assertEqual(p.daseul_eaten, 1)
 
+    def test_chik_root_dig_and_slow_hunger(self):
+        from game.systems.chik import is_chik
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.2 + W.CYCLE * (sd + 2)   # 가을
+        tree = next(r for r in w.res.values() if is_chik(r))
+        W.B["chik.find"], old = 1.0, W.B["chik.find"]
+        try:
+            p.inv.pop("돌괭이", None)
+            self.assertFalse(w.chik_find(p, tree))   # 돌괭이 없이는 못 캔다
+            p.inv["돌괭이"] = 1
+            self.assertTrue(w.chik_find(p, tree))
+        finally:
+            W.B["chik.find"] = old
+        self.assertEqual(p.inv.get("칡뿌리"), 1)
+        self.assertEqual(w.chik_hunger(p), 1.0)
+        w.command(p, {"t": "use", "item": "칡뿌리"})
+        self.assertLess(w.chik_hunger(p), 1.0)
+        self.assertEqual(p.chik_eaten, 1)
+        w.t += W.B["chik.secs"] + 1
+        self.assertEqual(w.chik_hunger(p), 1.0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

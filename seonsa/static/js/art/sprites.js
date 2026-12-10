@@ -85,6 +85,7 @@ function drawTree(r, x, y, sc, behind) {
   blit(treeSprite(v), x, y, behind ? 0.42 : 1);
   if (v === 3 && !behind && S.wx && (S.wx.season === "가을" || S.wx.season === "겨울") && r.amt > 0) drawPineCones(r, x, y, sc);   // 솔방울 (156장)
   if (v === 1 && !behind && S.wx && S.wx.season === "가을" && r.amt > 0) drawChestnutBurrs(r, x, y, sc);   // 밤송이 (163장)
+  if (!behind && Math.floor(hash(r.id, 7) * 5) === 2) drawChikVine(r, x, y, sc, v);   // 칡넝쿨 (167장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -2840,4 +2841,18 @@ function drawSkips(ms, toX, toY, u, now) {
       if (a < 0.25) { g.fillStyle = "rgba(255,255,255,0.9)"; for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(x + (j - 1.5) * u * 0.08, y - u * (0.1 + 0.15 * Math.sin((a / 0.25) * Math.PI)) - (j % 2) * u * 0.05, u * 0.035, 0, TAU); g.fill(); } }
     }
   }
+}
+
+// 칡넝쿨 (167장): 나무 밑동을 감고 오르는 굵은 넝쿨. 여름엔 세 갈래 큰 잎이 무성하고, 잎 진 철엔 갈색 줄기만, 밑동엔 불룩한 뿌리 혹
+function drawChikVine(r, x, y, u, v) {
+  const g = ctx, lw = Math.max(1.5, u * 0.07), leafy = S.wx && (S.wx.season === "여름" || S.wx.season === "봄"), hgt = u * (v === 3 ? 1.5 : 2.1);
+  g.save(); g.lineCap = "round";
+  g.strokeStyle = leafy ? "#4f6b2a" : "#7a5a32"; g.lineWidth = lw * 1.6; g.beginPath();
+  for (let k = 0; k <= 24; k++) { const t = k / 24, yy = y - t * hgt, xx = x + Math.sin(t * Math.PI * 3.2 + r.id) * u * 0.34; k ? g.lineTo(xx, yy) : g.moveTo(xx - u * 0.35, y + u * 0.05); }
+  g.stroke();
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.globalAlpha = 0.5; g.stroke(); g.globalAlpha = 1;
+  if (leafy) for (let k = 1; k < 6; k++) { const t = k / 6, yy = y - t * hgt, xx = x + Math.sin(t * Math.PI * 3.2 + r.id) * u * 0.34, s = u * 0.24, side = k % 2 ? 1 : -1;
+    for (const a of [-0.7, 0, 0.7]) { g.fillStyle = "#6f9a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(xx + side * s * 1.1 + Math.sin(a) * s, yy - Math.cos(a) * s * 0.6, s * 0.55, s * 0.35, a + side * 0.4, 0, TAU); g.fill(); g.stroke(); } }
+  g.fillStyle = "#8a6238"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(x - u * 0.38, y + u * 0.08, u * 0.2, u * 0.1, -0.3, 0, TAU); g.fill(); g.stroke();   // 뿌리 혹
+  g.restore();
 }

@@ -944,6 +944,13 @@ function contextActions() {
     }
     break;
   }
+  // 한지: 내 집에 창호 바르기
+  for (const st of S.structs) {
+    if (st[4] !== me.id || (recipes[st[1]] || {}).place !== "shelter" || (st[5] || {})["창호"] || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["hanji.reach"] ?? 4)) continue;
+    const need = (S.balance || {})["hanji.need"] ?? 2;
+    if ((inv["한지"] || 0) >= need) A(`${st[1]}에 창호지 바르기 (한지 ${need}, 집이 따뜻해진다)`, () => send({ t: "changho", id: st[0] }), GUIDE.cur === "changho" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "build");
+    break;
+  }
   // 주막: 차림 올리기·돈 걷기
   for (const st of S.structs) {
     if (st[1] !== "주막" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jumak.reach"] ?? 4)) continue;

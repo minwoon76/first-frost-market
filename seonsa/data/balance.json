@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hanji", "name": "한지", "items": [
+      {"key": "hanji.bark", "label": "뽕나무에서 닥 껍질 나올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hanji.reach", "label": "창호 바르는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hanji.need", "label": "창호에 드는 한지", "unit": "장", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "hanji.cold", "label": "창호 바른 집 추위 배율", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "jumak", "name": "주막", "items": [
       {"key": "jumak.reach", "label": "주막 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "jumak.every", "label": "길손이 들를지 보는 간격", "unit": "초", "default": 20.0, "min": 2, "max": 300, "step": 1, "live": true, "desc": ""},

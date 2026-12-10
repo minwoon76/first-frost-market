@@ -3255,6 +3255,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.jumak_taken, p.inv["조가비"])
         self.assertNotIn("조가비", s.inv)
 
+    def test_hanji_bark_paper_changho_letter(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "벗", "요리사")
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        r = next(r for r in w.res.values() if r.kind == "mulberry")
+        W.B["hanji.bark"] = 2.0
+        try:
+            w.hanji_bark(p, r)
+        finally:
+            W.B["hanji.bark"] = 0.35
+        self.assertEqual(p.inv.get("닥 껍질"), 1)
+        p.inv = {"닥 껍질": 2, "물 토기": 1}
+        self.assertTrue(w.can_craft(p, "한지"))
+        h = W.Struct(w.nid(), "흙집", p.x + 1.5, p.y, p.id)
+        w.structs[h.id] = h
+        c0 = w.thatch_cold(h)
+        p.inv = {"한지": 3}
+        w.command(p, {"t": "changho", "id": h.id})
+        self.assertEqual(h.inv.get("창호"), 1)
+        self.assertLess(w.thatch_cold(h), c0)
+        w.command(p, {"t": "letter", "to": q.id, "m": "안녕"})
+        self.assertFalse(getattr(p, "letters_sent", 0))   # 모르는 사람
+        p.known.add(q.id)
+        w.command(p, {"t": "letter", "to": q.id, "m": "안녕"})
+        self.assertEqual(p.letters_sent, 1)
+        self.assertTrue(any("[편지]" in m.get("m", "") for m in q.out))
+        self.assertFalse(p.has("한지"))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

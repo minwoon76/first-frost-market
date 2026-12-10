@@ -5,7 +5,9 @@ function chatOpen() { return !$("chatForm").classList.contains("hidden"); }
 function openChat() { setPanel("chat"); }
 $("chatForm").onsubmit = (e) => {
   e.preventDefault(); const v = $("chatInput").value.trim();
-  if (v) send({ t: "chat", m: v });
+  const lt = v.match(/^편지\s+(\S+)\s+(.+)$/);   // "편지 이름 할 말": 한지 한 장에 써서 멀리 있는 아는 사람에게 (백스물넷째 장)
+  if (lt) send({ t: "letter", name: lt[1], m: lt[2] });
+  else if (v) send({ t: "chat", m: v });
   $("chatInput").value = ""; setPanel(null);
 };
 $("chatInput").addEventListener("keydown", (e) => { if (e.key === "Escape") setPanel(null); e.stopPropagation(); });

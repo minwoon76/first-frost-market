@@ -95,7 +95,7 @@ class FarmingSystem:
 
     def _clear_field(self, s):
         """거둔 뒤나 다 먹힌 뒤: 심은 것만 지우고 물기·땅심은 남긴다."""
-        keep = {k: s.inv[k] for k in ("물", "땅심", "물꼬", "덮개", "온실") if k in s.inv}
+        keep = {k: s.inv[k] for k in ("물", "땅심", "물꼬", "덮개", "온실", "바람개비") if k in s.inv}
         s.inv = keep
 
     # ── 씨 뿌리기 ──
@@ -314,6 +314,7 @@ class FarmingSystem:
                 if w < B["farm.paddy_wet"]:   # 벼는 물에 잠겨야 자란다
                     grow *= B["farm.thirsty_mult"]
             grow *= self.hail_cover_grow(s)
+            grow *= self.mole_grow(s)   # 두더지 (dudeoji.py)
             if winter_all and s.inv.get("온실"):
                 grow *= B["onsil.winter_grow"]
             if wet:
@@ -339,6 +340,8 @@ class FarmingSystem:
                         what = "콩 꼬투리가 통통하게 여물었다" if crop == "콩" else "논의 벼가 고개를 숙였다" if crop == "볍씨" else "조가 누렇게 여물었다"
                         o.out.append({"k": "good", "m": f"밭의 {what}! 밭 곁에서 거두자."})
             self._field_pests(s, step)
+            if planted(s)[0]:
+                self.mole_roll(s, step)
 
     def first_frost(self):
         """겨울이 오면 첫서리: 덜 여문 밭은 얼어 죽는다 (다 여문 것은 남는다). 가을걷이를 서두르게."""

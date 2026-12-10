@@ -626,6 +626,7 @@ function drawField(st, x, y, u, lw, g, now) {
     g.stroke(); g.restore();
     if (S.wx && S.wx.hail) { g.fillStyle = "rgba(245,250,255,0.95)"; for (let k = 0; k < 7; k++) { const a = seed + k * 2.3; g.beginPath(); g.arc(x + Math.sin(a) * cw * 0.8, y + Math.cos(a * 1.4) * ch * 0.7 - lift * 0.6, u * 0.06, 0, TAU); g.fill(); } }
   }
+  if (fd["두더지"] || fd["바람개비"]) drawMoleField(fd, x, y, u, lw, g, now, W2, H2, seed);   // 두더지 흙더미·바람개비 (162장)
   if (winter && n && !fd["온실"]) { g.fillStyle = "rgba(240,246,255,0.45)"; g.beginPath(); g.ellipse(x, y, W2, H2, 0, 0, TAU); g.fill(); }
   if (fd["온실"]) {   // 유리 온실: 나무틀 박공 지붕에 유리를 끼웠다. 볕이 번쩍이고, 겨울엔 지붕 끝에 눈, 안은 김이 서린다
     const cw = W2 * 1.02, ch = H2 * 0.9, hgt = u * 1.0, rid = u * 1.9;
@@ -2768,5 +2769,35 @@ function drawMukgam(pp, toX, toY, u, now) {   // 멱감기: 허리까지 물에 
   g.beginPath(); g.ellipse(x, y - u * 0.15, u * 0.75, u * 0.28, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
   for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i / 3) % 1; g.strokeStyle = `rgba(235,248,255,${0.8 * (1 - k)})`; g.beginPath(); g.ellipse(x, y - u * 0.1, u * (0.8 + k * 1.3), u * (0.3 + k * 0.45), 0, 0, TAU); g.stroke(); }   // 퍼지는 물결
   for (let i = 0; i < 7; i++) { const k = (t * 1.3 + i / 7) % 1, a = -Math.PI / 2 + (i - 3) * 0.35, r = u * (0.4 + k * 0.9); g.fillStyle = `rgba(200,232,255,${0.95 * (1 - k)})`; g.beginPath(); g.arc(x + Math.cos(a) * r, y - u * 0.9 + Math.sin(a) * r * 0.9 + k * k * u * 1.2, u * 0.1 * (1.2 - k), 0, TAU); g.fill(); }   // 물보라
+  g.restore();
+}
+
+// 두더지 (162장): 밭 두둑에 봉긋 솟은 흙더미 셋과 그 사이 들뜬 굴 자국, 가끔 흙이 들썩이며 코끝이 빼꼼. 바람개비는 막대 끝에서 팔랑팔랑 돈다
+function drawMoleField(fd, x, y, u, lw, g, now, W2, H2, seed) {
+  g.save();
+  if (fd["두더지"]) {
+    const hills = [[-0.55, 0.15], [0.1, -0.35], [0.6, 0.3]];
+    g.strokeStyle = "rgba(60,36,16,0.55)"; g.lineWidth = Math.max(1.5, u * 0.07); g.setLineDash([u * 0.12, u * 0.1]); g.beginPath();   // 땅속 굴: 흙이 들뜬 줄
+    hills.forEach(([hx, hy], i) => { const px = x + hx * W2, py = y + hy * H2; i ? g.quadraticCurveTo(px - u * 0.3, py + u * 0.25, px, py) : g.moveTo(px, py); });
+    g.stroke(); g.setLineDash([]);
+    hills.forEach(([hx, hy], i) => {
+      const px = x + hx * W2, py = y + hy * H2, r = u * (0.32 + 0.06 * ((seed + i) % 3)), bob = i === Math.floor(now / 1700) % 3 ? Math.max(0, Math.sin(now / 180)) * u * 0.08 : 0;
+      g.fillStyle = "#6a4223"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.8; g.beginPath();
+      g.moveTo(px - r, py); g.quadraticCurveTo(px - r * 0.6, py - r * 0.95 - bob, px, py - r * 0.9 - bob); g.quadraticCurveTo(px + r * 0.65, py - r * 0.9 - bob, px + r, py); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "rgba(160,110,64,0.7)"; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(px + (k - 1.5) * r * 0.35, py - r * (0.45 + 0.2 * (k % 2)) - bob, u * 0.04, 0, TAU); g.fill(); }   // 부슬부슬 흙알
+      if (bob > u * 0.05) { g.fillStyle = "#f2a0a0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(px, py - r * 0.95 - bob, u * 0.07, u * 0.05, 0, 0, TAU); g.fill(); g.stroke(); }   // 분홍 코끝
+    });
+  }
+  if (fd["바람개비"]) {
+    const px = x + W2 * 0.95, py = y - H2 * 0.55, top = py - u * 1.5, spin = now / 160;
+    g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(2, u * 0.08); g.beginPath(); g.moveTo(px, py); g.lineTo(px, top); g.stroke();
+    const cols = ["#d9534f", "#f2d16a", "#5b9bd5", "#7ac06a"];
+    for (let k = 0; k < 4; k++) {
+      const a = spin + k * Math.PI / 2, a2 = a + 0.9, L = u * 0.5;
+      g.fillStyle = cols[k]; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(px, top);
+      g.lineTo(px + Math.cos(a) * L, top + Math.sin(a) * L); g.lineTo(px + Math.cos(a2) * L * 0.55, top + Math.sin(a2) * L * 0.55); g.closePath(); g.fill(); g.stroke();
+    }
+    g.fillStyle = THEME.ink; g.beginPath(); g.arc(px, top, u * 0.05, 0, TAU); g.fill();
+  }
   g.restore();
 }

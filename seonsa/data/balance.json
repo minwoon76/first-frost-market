@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mole", "name": "두더지", "items": [
+      {"key": "mole.chance", "label": "싹 난 밭에 두더지 드는 확률 (분당)", "unit": "", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": "봄·여름·가을, 밭만"},
+      {"key": "mole.pinwheel", "label": "바람개비 꽂힌 밭에 두더지 드는 배율", "unit": "배", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mole.grow", "label": "두더지 든 밭이 자라는 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mole.bite", "label": "두더지 든 밭의 포기 쓰러질 확률 (분당)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mole.reach", "label": "밭 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mole.time", "label": "굴 파는 시간", "unit": "초", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mole.hoe", "label": "돌괭이로 잡을 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mole.hand", "label": "맨손·작대기로 잡을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mole.soil", "label": "잡은 뒤 오르는 땅심", "unit": "", "default": 5, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "cotton", "name": "목화", "items": [
       {"key": "cotton.find", "label": "여름·가을 열매 덤불에서 목화씨 나올 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "cotton.yield", "label": "목화 한 포기에 거두는 목화", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "땅심에 따라 절반~전부"},

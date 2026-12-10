@@ -649,6 +649,8 @@ class FirstVillage(unittest.TestCase):
         for a in list(w.animals.values()):   # 토끼 없이 자라는 것만 본다
             if a.kind == "rabbit":
                 del w.animals[a.id]
+        self.addCleanup(W.B.__setitem__, "mole.chance", W.B["mole.chance"])
+        W.B["mole.chance"] = 0.0   # 두더지 없이 (dudeoji 시험이 따로 본다)
         w.weather = "clear"
         fl.inv["물"] = 100   # 물기 걱정 없이 자라는 것만 본다 (마르기는 따로 시험)
         w._farm_acc = W.B["farm.grow_time"] / 2
@@ -4418,6 +4420,45 @@ class FirstVillage(unittest.TestCase):
         w._finish_craft(p, {"r": "솜옷"})
         self.assertTrue(p.has("솜옷"))
         self.assertLess(w.cotton_cold(p), 1.0)
+
+    def test_dudeoji_mole_in_field_and_pinwheel(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 4   # 여름
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        s.inv = {"씨앗": 4, "자람": 20.0, "땅심": 50.0, "물": 80.0}
+        w.structs[s.id] = s
+        self.assertEqual(w.mole_grow(s), 1.0)
+        W.B["mole.chance"], old = 1000.0, W.B["mole.chance"]
+        try:
+            w.mole_roll(s, 5.0)
+        finally:
+            W.B["mole.chance"] = old
+        self.assertEqual(s.inv.get("두더지"), 1)
+        self.assertLess(w.mole_grow(s), 1.0)
+        W.B["mole.bite"], old = 1000.0, W.B["mole.bite"]
+        try:
+            w.mole_roll(s, 5.0)
+        finally:
+            W.B["mole.bite"] = old
+        self.assertEqual(s.inv.get("씨앗"), 3)
+        self.assertEqual(p.mole_lost, 1)
+        p.inv["돌괭이"] = 1
+        W.B["mole.hoe"], old = 1.0, W.B["mole.hoe"]
+        try:
+            w.command(p, {"t": "mole_catch", "id": s.id})
+            w._finish_mole(p, {"sid": s.id})
+        finally:
+            W.B["mole.hoe"] = old
+        self.assertNotIn("두더지", s.inv)
+        self.assertEqual(p.mole_catches, 1)
+        self.assertGreater(s.inv["땅심"], 50.0)
+        p.inv.update({"한지": 1, "나뭇가지": 1})
+        w._finish_craft(p, {"r": "바람개비"})
+        w.command(p, {"t": "pinwheel_set", "id": s.id})
+        self.assertEqual(s.inv.get("바람개비"), 1)
+        w._clear_field(s)
+        self.assertEqual(s.inv.get("바람개비"), 1)   # 거둬도 남는다
 
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()

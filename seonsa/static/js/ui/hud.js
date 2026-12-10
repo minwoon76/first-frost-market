@@ -1497,6 +1497,16 @@ function contextActions() {
     else if (inv["거적"]) A(`밭에 거적 덮기${hail ? " · 우박이다! 서두르자" : " (우박을 막는다, 볕은 조금 덜)"}`, () => send({ t: "hail_cover", id: st[0] }), hail || GUIDE.cur === "hailcover" ? "E" : null, at, hail ? "revive" : "build");
     break;
   }
+  // 두더지: 밭 곁에서 굴 파 잡기 / 바람개비 꽂기 (162장)
+  for (const st of S.structs) {
+    const B_ = S.balance || {};
+    if (st[1] !== "밭" || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["mole.reach"] ?? 4) - 0.4) continue;
+    const fd = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, mine = st[4] === me.id;
+    if (fd["두더지"]) A(`두더지 굴 파서 잡기${inv["돌괭이"] ? " (돌괭이)" : " (맨손이라 잘 놓친다)"}${mine ? "" : " · 이웃 밭"}`, () => send({ t: "mole_catch", id: st[0] }), "E", at, "revive");
+    else if (inv["바람개비"] && !fd["바람개비"] && mine) A("밭에 바람개비 꽂기 (두더지가 덜 온다)", () => send({ t: "pinwheel_set", id: st[0] }), GUIDE.cur === "pinwheel" ? "E" : null, at, "build");
+    else continue;
+    break;
+  }
   // 널뛰기: 널 곁에서, 부르는 거리 안 사람과
   for (const st of S.structs) {
     const bl = S.balance || {};

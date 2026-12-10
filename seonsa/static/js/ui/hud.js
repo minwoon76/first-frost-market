@@ -942,6 +942,14 @@ function contextActions() {
     }
     break;
   }
+  // 폭설: 지붕 눈 쓸기 (남의 집도)
+  for (const st of S.structs) {
+    const sn = (st[5] || {})["눈"] || 0, B_ = S.balance || {};
+    if (sn < 1 || !((recipes[st[1]] || {}).place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["snow.reach"] ?? 4)) continue;
+    const heavy = sn >= (B_["snow.warn"] ?? 70), mine = st[4] === me.id;
+    A(`${mine ? "" : "이웃 "}지붕 눈 쓸기 (눈 ${Math.round(sn)}${heavy ? " · 서까래가 삐걱인다!" : ""})${inv["넉가래"] ? "" : " · 맨손"}`, () => send({ t: "snow_sweep", id: st[0] }), heavy || GUIDE.cur === "snowsweep" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, heavy ? "revive" : "gather");
+    break;
+  }
   // 구들: 아궁이에 불 때기
   for (const st of S.structs) {
     if (st[1] !== "구들" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

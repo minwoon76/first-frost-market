@@ -10,6 +10,7 @@
   STORE='{"열매":10}'   창고 짐
   ATTR='{"iron_made":1}'  시험하는 사람 기록 값
   ROOF=20      집 지붕 (이엉 잇기)
+  SNOW=80      집 지붕에 쌓인 눈 (폭설)
   BOTS=1       주민을 미리 집 곁에
   PLAGUE=1     주민 하나가 돌림병 (집 곁)
   NOSTRUCT=1   집·창고·밭·불 없이
@@ -59,6 +60,8 @@ if os.environ.get("NOSTRUCT") != "1":
         w.structs[s.id] = s
         return s
     home = put(os.environ.get("HOME_KIND", "흙집"), hx, hy)
+    if os.environ.get("SNOW"):   # SNOW=80: 지붕에 쌓인 눈
+        home.inv["눈"] = float(os.environ["SNOW"])
     if os.environ.get("ROOF"):   # ROOF=20: 삭은 지붕
         home.inv["지붕"] = float(os.environ["ROOF"])
     put("창고", hx - 5, hy + 1, json.loads(os.environ.get("STORE", "{}")))

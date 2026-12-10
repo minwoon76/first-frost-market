@@ -375,6 +375,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "snow", "name": "폭설", "items": [
+      {"key": "snow.rate", "label": "눈 올 때 지붕에 쌓이는 빠르기", "unit": "/초", "default": 0.12, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "snow.tiled", "label": "기와 지붕 쌓임 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "snow.melt", "label": "그친 뒤 녹는 빠르기(겨울)", "unit": "/초", "default": 0.02, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "snow.warn", "label": "집주인에게 알리는 눈 무게", "unit": "", "default": 70.0, "min": 10, "max": 99, "step": 5, "live": true, "desc": ""},
+      {"key": "snow.crush", "label": "내려앉을 때 지붕 깎임", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "snow.hurt", "label": "내려앉을 때 집 안 사람 체력", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "snow.after", "label": "내려앉은 뒤 남는 눈", "unit": "", "default": 30.0, "min": 0, "max": 99, "step": 5, "live": true, "desc": ""},
+      {"key": "snow.reach", "label": "눈 쓰는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snow.time", "label": "한 번 쓰는 시간", "unit": "초", "default": 4.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "snow.sweep", "label": "넉가래로 한 번에 쓰는 눈", "unit": "", "default": 35.0, "min": 1, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "snow.hand", "label": "맨손 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "hwangsa", "name": "황사", "items": [
       {"key": "hwangsa.chance", "label": "봄날 아침 황사가 올 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "hwangsa.secs", "label": "황사가 머무는 시간", "unit": "초", "default": 300.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},

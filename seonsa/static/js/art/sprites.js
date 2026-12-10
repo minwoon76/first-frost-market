@@ -1609,6 +1609,25 @@ function drawIceHole(st, x, y, u, lw, g, now) {
   const t = (now / 900) % 1; g.beginPath(); g.ellipse(0, u * 0.02, u * ir * (0.4 + t * 0.5), u * ir * 0.55 * (0.4 + t * 0.5), 0, 0, TAU); g.globalAlpha = 1 - t; g.stroke(); g.globalAlpha = 1;   // 물결
   g.restore();
 }
+function drawRoofSnow(st, x, y, u, now) {   // 지붕 눈: 꼭대기부터 덮은 흰 고깔. 많이 쌓일수록 처마 쪽으로 내려오고, 무거우면 고드름과 삐걱 표시
+  const sn = st[5]["눈"] || 0, k = Math.min(1, sn / 100), g = ctx, seed = st[0] * 7;
+  if (!onScreen(x, y, 140) || sn < 3) return;
+  const big = st[1] !== "움막" && st[1] !== "풀 천막", pk = big ? 5.05 : 4.55, wk = big ? 1.4 : 1.0;   // 둥근 초가는 꼭대기가 높고 품이 넓다
+  const peak = y - u * pk, yb = y - u * (pk - 0.85 - (big ? 1.5 : 1.25) * k), w = u * (0.45 + 1.05 * k) * wk, sag = u * (big ? 0.3 : 0.12);
+  g.save();
+  g.beginPath(); g.moveTo(x - u * 0.12, peak);
+  g.quadraticCurveTo(x - w * 0.45, peak + (yb - peak) * 0.35, x - w, yb);
+  for (let i = 0; i <= 10; i++) { const t = i / 10, bx = x - w + t * 2 * w, by = yb + Math.sin(t * Math.PI) * sag + Math.sin(seed + i * 2.3) * u * 0.07; g.quadraticCurveTo(bx - w / 10, by + u * 0.1, bx, by); }
+  g.quadraticCurveTo(x + w * 0.45, peak + (yb - peak) * 0.35, x + u * 0.12, peak);
+  g.closePath(); g.fillStyle = "#f6fbff"; g.fill(); g.strokeStyle = "rgba(120,150,180,0.85)"; g.lineWidth = Math.max(1.2, u * 0.05); g.stroke();
+  g.fillStyle = "rgba(170,200,230,0.45)"; g.beginPath(); g.moveTo(x + u * 0.1, peak + u * 0.1); g.quadraticCurveTo(x + w * 0.5, peak + (yb - peak) * 0.5, x + w * 0.8, yb); g.quadraticCurveTo(x + w * 0.4, yb + sag * 0.6, x + w * 0.1, yb + sag * 0.8); g.closePath(); g.fill();   // 그늘진 쪽
+  if (k > 0.55) {   // 고드름
+    g.fillStyle = "rgba(220,240,255,0.95)"; g.strokeStyle = "rgba(120,160,200,0.8)"; g.lineWidth = 1;
+    for (let i = 0; i < 6; i++) { const t = (i + 0.5) / 6, px = x - w * 0.9 + t * w * 1.8, py = yb + Math.sin(t * Math.PI) * sag, len = u * (0.2 + 0.35 * k) * (0.6 + 0.4 * Math.abs(Math.sin(seed + i))); g.beginPath(); g.moveTo(px - u * 0.06, py); g.lineTo(px, py + len); g.lineTo(px + u * 0.06, py); g.closePath(); g.fill(); g.stroke(); }
+  }
+  if (k >= 0.7) { const sh = Math.sin(now / 90) * u * 0.03; g.strokeStyle = "rgba(160,40,30,0.75)"; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = "round"; g.beginPath(); g.moveTo(x - w - u * 0.15 + sh, yb - u * 0.3); g.lineTo(x - w - u * 0.4 + sh, yb - u * 0.5); g.moveTo(x + w + u * 0.15 - sh, yb - u * 0.3); g.lineTo(x + w + u * 0.4 - sh, yb - u * 0.5); g.stroke(); }   // 삐걱 표시
+  g.restore();
+}
 function drawRoofWear(st, x, y, u, now) {   // 삭은 지붕: 거뭇한 얼룩과 뚫린 구멍, 비 오면 처마로 물이 뚝뚝
   const roof = st[5]["지붕"], k = Math.max(0, Math.min(1, (60 - roof) / 60)), g = ctx, seed = st[0] * 13;
   if (!onScreen(x, y, 140)) return;

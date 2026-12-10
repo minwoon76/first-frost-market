@@ -3095,6 +3095,34 @@ class FirstVillage(unittest.TestCase):
         w._step_hwangsa(W.TICK)
         self.assertFalse(w.dusty())   # 비가 씻어 낸다
 
+    def test_snow_piles_crushes_and_sweeps(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x + 1.5, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = (W.B["time.season_days"] * 2) * W.CYCLE + 10   # 겨울
+        self.assertEqual(w.season, "겨울")
+        w.weather, w.weather_until = "rain", w.t + 3000
+        for _ in range(30):
+            w._step_snowload(2.0)
+        self.assertAlmostEqual(h.inv.get("눈", 0), W.B["snow.rate"] * 60, places=0)
+        h.inv["눈"] = 99.9
+        hp0 = p.hp
+        w._step_snowload(2.0)
+        self.assertEqual(h.inv["눈"], W.B["snow.after"])
+        self.assertLess(h.inv["지붕"], 100)
+        self.assertLess(p.hp, hp0)
+        self.assertEqual(p.snow_crushes, 1)
+        p.inv = {"장작": 2, "돌도끼": 1}
+        self.assertTrue(w.can_craft(p, "넉가래"))
+        p.inv = {"넉가래": 1}
+        w.command(p, {"t": "snow_sweep", "id": h.id})
+        self.assertEqual(p.action["kind"], "snowsweep")
+        w._finish_snowsweep(p, p.action["data"] if "data" in p.action else {"sid": h.id})
+        self.assertEqual(h.inv.get("눈", 0), 0)
+        self.assertEqual(p.snow_sweeps, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

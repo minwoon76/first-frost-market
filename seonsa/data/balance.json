@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jokdae", "name": "천렵 (족대)", "items": [
+      {"key": "jok.time", "label": "족대 한 번 뜨는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jok.min", "label": "족대에 드는 물고기 적게는", "unit": "마리", "default": 1.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jok.max", "label": "족대에 드는 물고기 많게는", "unit": "마리", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jok.gajae", "label": "가재가 딸려 올 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jok.loach", "label": "미꾸라지가 딸려 올 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jok.pair", "label": "함께 천렵하는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jok.drive", "label": "곁 사람이 고기를 몰아 준 것으로 치는 동안", "unit": "초", "default": 20.0, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "jok.pair_bonus", "label": "함께 천렵할 때 더 드는 물고기", "unit": "마리", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jok.joy", "label": "천렵 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "jok.life", "label": "족대가 해지기까지 뜨는 번", "unit": "번", "default": 12.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "dalmuri", "name": "달무리", "items": [
       {"key": "halo.dark", "label": "달무리가 보이는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "halo.moon", "label": "달무리가 지는 달 (보름에서 떨어진 몫)", "unit": "", "default": 0.35, "min": 0, "max": 0.5, "step": 0.05, "live": true, "desc": "그믐 가까이엔 달이 없어 무리도 없다."},

@@ -7729,6 +7729,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.weather, "rain" if w.season == "겨울" else "storm")
         self.assertIsNone(w.halo_forced())
 
+    def test_jokdae_scoop_and_pair_drive(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        p.connected = q.connected = True
+        self.addCleanup(setattr, p, "connected", False)
+        self.addCleanup(setattr, q, "connected", False)
+        w.t = 2 * W.CYCLE + 60                          # 여름 낮
+        w.flood = 0.0
+        y = p.y
+        p.x, p.y = W.river_x(y) - W.river_w(y) / 2 - 0.5, y
+        self.assertTrue(w.muk_water(p))
+        w._cmd_jokdae(p, {})
+        self.assertIsNone(p.action)                      # 족대가 없다
+        p.inv["족대"] = 1
+        w._cmd_jokdae(p, {})
+        self.assertEqual(p.action["kind"], "jokdae")
+        fish0 = p.inv.get("물고기", 0)
+        w._finish_jokdae(p, p.action)
+        p.action = None
+        alone = p.inv.get("물고기", 0) - fish0
+        self.assertTrue(W.B["jok.min"] <= alone <= W.B["jok.max"])
+        self.assertEqual(p.jok_scoops, 1)
+        q.x, q.y = p.x, p.y + 3
+        q.jok_t = w.t                                     # 이웃이 물을 밟아 몬다
+        q.known.discard(p.id)
+        with unittest.mock.patch.object(w.rng, "randint", return_value=1):
+            fish0 = p.inv.get("물고기", 0)
+            w._finish_jokdae(p, {})
+        self.assertEqual(p.inv.get("물고기", 0) - fish0, 1 + int(W.B["jok.pair_bonus"]))
+        self.assertEqual(p.jok_pairs, 1)
+        self.assertIn(p.id, q.known)
+        p.jok_left = 1
+        w._finish_jokdae(p, {})
+        self.assertFalse(p.has("족대"))                   # 해졌다
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

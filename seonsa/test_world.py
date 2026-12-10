@@ -5267,6 +5267,41 @@ class FirstVillage(unittest.TestCase):
                 W.B["daljip.guard_rate"] = old
             flee.assert_called_once()
 
+    def test_monae_seedbed_to_paddy_rows(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        bed = W.Struct(w.nid(), "모판", p.x + 30, p.y, p.id)
+        bed.inv = {}
+        pad = W.Struct(w.nid(), "논", p.x + 34, p.y, p.id)
+        pad.inv = {"물": 90}
+        for s in (bed, pad):
+            w.structs[s.id] = s
+            self.addCleanup(w.structs.pop, s.id, None)
+        p.x, p.y = bed.x + 1, bed.y
+        p.add("볍씨", 3)
+        w.command(p, {"t": "mo_seed", "id": bed.id})
+        self.assertEqual(bed.inv.get("볍씨"), W.B["mo.seeds"])
+        w._mo_acc = W.B["mo.grow"] + 5
+        w._step_mo(0.0)
+        self.assertEqual(bed.inv.get("모"), W.B["mo.seeds"] * W.B["mo.per_seed"])
+        w.command(p, {"t": "mo_pull", "id": bed.id})
+        self.assertEqual(p.inv.get("모"), W.B["mo.seeds"] * W.B["mo.per_seed"])
+        p.x, p.y = pad.x + 1, pad.y
+        w.command(p, {"t": "mo_plant", "id": pad.id})
+        self.assertEqual(p.action.get("kind"), "mo")
+        w._finish_mo(p, p.action)
+        p.action = None
+        self.assertEqual(pad.inv.get("볍씨"), W.B["mo.max"])
+        self.assertEqual(pad.inv.get("자람"), W.B["mo.head"])
+        self.assertEqual(w.mo_kim(pad), W.B["mo.kim"])
+        pad.inv["자람"] = 100
+        w.command(p, {"t": "harvest", "id": pad.id})
+        base = W.B["mo.max"] * int(W.B["farm.rice_yield"])
+        self.assertGreater(p.inv.get("쌀", 0), base)   # 가방이 차면 나머지는 논 곁에
+        self.assertEqual(p.mo_harvests, 1)
+        self.assertNotIn("모내기", pad.inv)
+
     def test_ttok_pound_together_makes_injeolmi(self):
         w = fresh_world()
         p = arrive(w)
@@ -6574,6 +6609,8 @@ class FirstVillage(unittest.TestCase):
         p.inv["볍씨"] = 2
         w.command(p, {"t": "sow", "id": fl.id, "crop": "볍씨"})
         self.assertNotIn("볍씨", fl.inv)                    # 볍씨는 밭에 못 심는다
+        self.addCleanup(W.B.__setitem__, "kim.chance", W.B["kim.chance"])
+        W.B["kim.chance"] = 0.0   # 김 없이 (kimmae 시험이 따로 본다)
         w.t = 30   # 여름
         w.weather = "clear"
         for _ in range(400):

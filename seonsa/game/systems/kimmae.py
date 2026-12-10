@@ -50,6 +50,7 @@ class KimmaeSystem:
             if s.inv.get("온실"):
                 k *= B["kim.onsil"]
             k *= self.urung_kim(s)   # 우렁이 논 (urung.py)
+            k *= self.mo_kim(s)   # 줄 맞춰 모 낸 논 (monae.py)
             if self.rng.random() < B["kim.chance"] * mins * k:
                 s.inv[KIM] = lv + 1
                 self.structs_changed = True

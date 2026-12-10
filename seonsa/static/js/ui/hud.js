@@ -1544,6 +1544,20 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 모내기: 모판에 볍씨·모 찌기, 빈 논에 모내기 (195장)
+  for (const st of S.structs) {
+    if ((st[1] !== "모판" && st[1] !== "논") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["mo.reach"] ?? 3.5) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, season = S.wx && ["봄", "여름"].includes(S.wx.season);
+    if (st[1] === "모판") {
+      if (fi["모"]) A(`모 찌기 (${fi["모"]}포기)`, () => send({ t: "mo_pull", id: st[0] }), "E", at, "gather");
+      else if (!fi["볍씨"] && inv["볍씨"] && season) A("모판에 볍씨 뿌리기", () => send({ t: "mo_seed", id: st[0] }), GUIDE.cur === "moseed" ? "E" : null, at, "farm");
+      else continue;
+    } else {
+      if (!inv["모"] || st[4] !== me.id || ["씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀"].some((c) => fi[c]) || !(fi["물꼬"] || (fi["물"] || 0) >= ((S.balance || {})["farm.paddy_wet"] ?? 40))) continue;
+      A(`논에 모내기 (모 ${Math.min(inv["모"], (S.balance || {})["mo.max"] ?? 6)}포기)`, () => send({ t: "mo_plant", id: st[0] }), GUIDE.cur === "moplant" ? "E" : null, at, "farm");
+    }
+    break;
+  }
   // 떡메치기: 떡판에서 쌀밥을 쳐 인절미 (194장)
   for (const st of S.structs) {
     if (st[1] !== "떡판" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["ttok.reach"] ?? 3) - 0.3) continue;

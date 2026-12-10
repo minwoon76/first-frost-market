@@ -375,6 +375,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mo", "name": "모내기", "items": [
+      {"key": "mo.reach", "label": "모판·논 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mo.seeds", "label": "모판에 뿌리는 볍씨", "unit": "줌", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mo.per_seed", "label": "볍씨 한 줌이 되는 모", "unit": "포기", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mo.grow", "label": "모가 다 자라는 시간", "unit": "초", "default": 600, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},
+      {"key": "mo.rain", "label": "비 오면 모 자라는 빠르기", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mo.time", "label": "모 내는 시간", "unit": "초", "default": 6, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mo.max", "label": "논 하나에 꽂는 모", "unit": "포기", "default": 6, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "mo.head", "label": "모 낸 논의 처음 자람", "unit": "%", "default": 25, "min": 0, "max": 90, "step": 5, "live": true, "desc": "모판에서 자란 만큼 앞서 간다."},
+      {"key": "mo.kim", "label": "모 낸 논의 김 돋는 빠르기", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mo.yield", "label": "모 낸 논에서 거두는 쌀", "unit": "배", "default": 1.25, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mo.song_r", "label": "모내기 노래 들리는 거리", "unit": "m", "default": 12, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "mo.song_stamina", "label": "모내기 노래로 돌려받는 기운", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "mo.joy", "label": "모내기 노래 기분 좋은 시간", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "ttok", "name": "떡메치기", "items": [
       {"key": "ttok.reach", "label": "떡판 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "ttok.time", "label": "한 번 메질하는 시간", "unit": "초", "default": 5, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},

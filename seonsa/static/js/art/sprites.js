@@ -538,8 +538,8 @@ function drawPaddy(st, x, y, u, lw, g, now) {
     g.fillStyle = "#5c8aa0"; g.beginPath(); g.ellipse(mx, y, u * 0.28, u * 0.2, 0, 0, TAU); g.fill();
   }
   for (let i = 0; i < n; i++) {   // 벼 포기: 모 → 키 큰 줄기 → 누런 이삭이 고개를 숙인다
-    const row = i % 3, col = Math.floor(i / 3), cols = Math.max(1, Math.ceil(n / 3));
-    const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.2 : 0) + (row % 2 ? u * 0.25 : -u * 0.1), py = y - H2 * 0.5 + row * H2 * 0.5;
+    const rows = fd["모내기"] ? 2 : 3, row = i % rows, col = Math.floor(i / rows), cols = Math.max(1, Math.ceil(n / rows));   // 모 낸 논 (195장): 두 줄로 반듯하게
+    const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.2 : 0) + (fd["모내기"] ? 0 : row % 2 ? u * 0.25 : -u * 0.1), py = fd["모내기"] ? y - H2 * 0.3 + row * H2 * 0.6 : y - H2 * 0.5 + row * H2 * 0.5;
     const h = u * (0.25 + gr / 100 * 0.85), ripe = gr >= 100, sway = Math.sin(now / 900 + i) * u * 0.05;
     for (const dx of [-0.12, 0, 0.12]) for (const [c2, w2] of [[THEME.ink, u * 0.05 + lw * 1.1], [ripe ? "#c8b45a" : gr > 60 ? "#8fb848" : "#74b64a", u * 0.05]]) {
       g.strokeStyle = c2; g.lineWidth = w2; g.lineCap = "round"; g.beginPath(); g.moveTo(px + dx * u, py); g.quadraticCurveTo(px + dx * u * 2, py - h * 0.6, px + dx * u * 3 + sway, py - h); g.stroke();
@@ -2167,6 +2167,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawWondu(st, x, y, u, lw, g, now);
   } else if (kind === "눈사람") {
     drawSnowman(st, x, y, u, lw, g, now);
+  } else if (kind === "모판") {
+    drawMopan(st, x, y, u, lw, g, now);
   } else if (kind === "떡판") {
     drawTtokpan(st, x, y, u, lw, g, now);
   } else if (kind === "달집") {
@@ -3251,6 +3253,22 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   inked(g, "#a0703e", lw, (c) => rrect(c, -u * 0.36, -u * 0.2, u * 0.72, u * 0.4, u * 0.14));
   g.strokeStyle = "rgba(90,55,25,0.55)"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(-u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.ellipse(u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.stroke();
   g.restore();
+}
+
+function drawMopan(st, x, y, u, lw, g, now) {   // 모판 (195장): 진흙을 편 낮은 판, 촘촘한 어린 모
+  const fi = st[5] || {}, W2 = u * 1.1, H2 = u * 0.55, ready = (fi["모"] || 0) > 0, gr = ready ? 100 : fi["볍씨"] ? (fi["모자람"] || 0) : -1;
+  groundShadow(g, x, y + H2 * 0.3, W2 * 1.1, H2 * 0.7);
+  inked(g, "#9a7a4a", lw, (c) => { c.moveTo(x - W2, y - H2); c.lineTo(x + W2, y - H2); c.lineTo(x + W2 * 1.05, y + H2); c.lineTo(x - W2 * 1.05, y + H2); c.closePath(); });   // 흙테
+  g.fillStyle = "#5e4a30"; g.beginPath(); g.moveTo(x - W2 + u * 0.15, y - H2 + u * 0.12); g.lineTo(x + W2 - u * 0.15, y - H2 + u * 0.12); g.lineTo(x + W2 * 1.05 - u * 0.15, y + H2 - u * 0.12); g.lineTo(x - W2 * 1.05 + u * 0.15, y + H2 - u * 0.12); g.closePath(); g.fill();
+  if (gr < 0) { g.strokeStyle = "rgba(200,180,110,0.7)"; g.lineWidth = lw * 0.6; g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * 1.7 + st[0]; g.moveTo(x + Math.cos(a) * W2 * 0.6, y + Math.sin(a * 1.3) * H2 * 0.5); g.lineTo(x + Math.cos(a) * W2 * 0.6 + u * 0.25, y + Math.sin(a * 1.3) * H2 * 0.5 - u * 0.05); } g.stroke(); return; }   // 빈 판: 덮은 짚
+  const h = u * (0.08 + 0.42 * gr / 100), col = gr < 30 ? "#a8d468" : "#6fb444";
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+    const px = x - W2 * 0.8 + c * W2 * 0.27 + (r % 2) * W2 * 0.12, py = y - H2 * 0.6 + r * H2 * 0.4, sw = Math.sin(now / 800 + r + c) * u * 0.03;
+    g.strokeStyle = col; g.lineWidth = Math.max(1, u * 0.05); g.lineCap = "round"; g.beginPath();
+    for (const dx of [-0.05, 0, 0.05]) { g.moveTo(px + dx * u, py); g.lineTo(px + dx * u * 2.2 + sw, py - h); }
+    g.stroke();
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(ready ? `모판 · 모 ${fi["모"]}포기 다 자람` : `모판 · 모 ${Math.floor(gr)}%`, x, y - u * 1.4, u, "#f3ead8");
 }
 
 function drawTtokpan(st, x, y, u, lw, g, now) {   // 떡판 (194장): 돌에 괸 넓적한 통나무 판, 쌀밥 반죽, 떡메

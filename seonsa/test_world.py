@@ -5306,6 +5306,37 @@ class FirstVillage(unittest.TestCase):
         w.t = (W.CYCLE * 3)   # 여름엔 안 나온다
         self.assertFalse(w.sap_flowing())
 
+    def test_ddalgi_ripe_prick_rot_and_cheong(self):
+        from game.systems.ddalgi import is_ddalgi
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        bush = next(r for rs in w.buckets.values() for r in rs if is_ddalgi(r))
+        w.t = 600.0   # 여름 첫날
+        self.assertTrue(w.ddalgi_ripe())
+        p.hp, p.inv = 100.0, {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.ddalgi_find(p, bush))
+        self.assertEqual(p.inv.get("산딸기"), int(W.B["ddalgi.n"]))
+        self.assertEqual(p.hp, 100.0 - W.B["ddalgi.prick"])   # 가시
+        p.inv["털장갑"] = 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.ddalgi_find(p, bush)
+        self.assertEqual(p.hp, 100.0 - W.B["ddalgi.prick"])   # 장갑이면 안 긁힘
+        w._ddalgi_day = w.day_no
+        w.t += W.CYCLE
+        n0 = p.inv["산딸기"]
+        w._step_ddalgi(0.0)
+        self.assertLess(p.inv.get("산딸기", 0), n0)   # 하루 지나면 무른다
+        self.assertGreater(p.ddalgi_rotted, 0)
+        p.inv.update({"산딸기": 4, "꿀": 1, "토기": 1})
+        self.assertTrue(w.can_craft(p, "산딸기청"))
+        p.heat = 50.0
+        w.ddalgi_drink(p)
+        self.assertEqual(p.heat, 50.0 - W.B["ddalgi.cool"])
+        w.t = (int(W.B["time.season_days"]) - 1) * W.CYCLE + 600   # 여름 끝엔 안 익는다
+        self.assertFalse(w.ddalgi_ripe())
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

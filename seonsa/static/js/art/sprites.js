@@ -118,6 +118,14 @@ function drawRes(r, x, y, sc, now) {
       for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + i; g.beginPath(); g.ellipse(fx + Math.cos(a) * fs, fy + Math.sin(a) * fs * 0.8, fs * 0.75, fs * 0.55, a, 0, TAU); g.fill(); g.stroke(); }
       g.fillStyle = "#b8336f"; g.beginPath(); g.arc(fx, fy, fs * 0.35, 0, TAU); g.fill();
     }
+    if (S.wx && S.wx.ddalgi && Math.floor(hash(r.id, 31) * 4) === 3) {   // 산딸기 덤불 (199장): 여름 첫머리 가시 줄기에 빨간 알이 송이송이
+      g.strokeStyle = "#8a3a2a"; g.lineWidth = lw * 0.9; g.lineCap = "round";
+      for (let i = 0; i < 4; i++) { const a = -2.6 + i * 0.55, sx = x + (i - 1.5) * u * 0.35; g.beginPath(); g.moveTo(sx, y - u * 0.2); g.quadraticCurveTo(sx + Math.cos(a) * u * 0.5, y - u * 1.1, sx + Math.cos(a) * u * 0.85, y - u * 0.9); g.stroke();
+        g.lineWidth = lw * 0.5; for (let t = 0.3; t < 0.9; t += 0.2) { const tx = sx + Math.cos(a) * u * 0.85 * t, ty = y - u * (0.2 + 0.85 * Math.sin(t * Math.PI * 0.9)); g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + u * 0.06, ty - u * 0.07); g.stroke(); } g.lineWidth = lw * 0.9; }
+      for (let i = 0; i < 9; i++) { const fx = x + (hash(r.id, 70 + i) - 0.5) * u * 1.8, fy = y - u * (0.35 + hash(r.id, 90 + i) * 0.85), fs = u * 0.075;
+        for (const [dx, dy] of [[0, -1], [-0.9, -0.3], [0.9, -0.3], [-0.6, 0.7], [0.6, 0.7], [0, 0]]) { g.fillStyle = dy > 0 ? "#b81e34" : "#e0384e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.arc(fx + dx * fs, fy + dy * fs, fs, 0, TAU); g.fill(); g.stroke(); }
+        g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.arc(fx - fs * 0.6, fy - fs * 1.1, fs * 0.4, 0, TAU); g.fill(); }
+    }
     for (let i = 0; i < r.amt; i++) {
       const bx = x + Math.cos(i * 2.1 + h * 6) * u * 0.5, by = y - u * 0.65 + Math.sin(i * 2.1 + h * 6) * u * 0.3;
       blob(g, bx, by, u * 0.13, u * 0.13, THEME.berry, lw * 0.7);

@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ddalgi", "name": "산딸기", "items": [
+      {"key": "ddalgi.days", "label": "산딸기가 익는 여름 첫 날 수", "unit": "일", "default": 3, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "ddalgi.find", "label": "산딸기 덤불에서 산딸기 딸 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ddalgi.n", "label": "한 번에 따는 산딸기", "unit": "알", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ddalgi.prick", "label": "가시에 긁혀 잃는 체력", "unit": "", "default": 2, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": "털장갑이 있으면 없음."},
+      {"key": "ddalgi.stamina", "label": "산딸기 먹으면 오르는 기운", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ddalgi.joy", "label": "산딸기 먹으면 기쁨", "unit": "", "default": 30, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ddalgi.rot", "label": "하루 지나면 가방 속 산딸기가 무르는 몫", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ddalgi.cool", "label": "산딸기청 마시면 식는 더위", "unit": "", "default": 30, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ddalgi.cheong_stamina", "label": "산딸기청 마시면 오르는 기운", "unit": "", "default": 10, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sap", "name": "고로쇠", "items": [
       {"key": "sap.near", "label": "받이를 놓는 고로쇠나무 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 8, "step": 0.5, "live": true, "desc": ""},
       {"key": "sap.reach", "label": "받이 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

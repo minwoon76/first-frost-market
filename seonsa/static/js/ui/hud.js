@@ -1102,6 +1102,8 @@ function contextActions() {
   }
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
+  if (inv["산딸기"] && (GUIDE.cur === "ddalgieat" || (me.stamina || 100) < 40)) A("산딸기 먹기 (무르기 전에)", () => send({ t: "use", item: "산딸기" }), "E", null, "eat");   // 199장
+  if (inv["산딸기청"] && (me.heat || 0) >= 30) A("산딸기청 마시기 (더위가 가신다)", () => send({ t: "use", item: "산딸기청" }), "E", null, "gather");
   if (inv["식혜"] && (GUIDE.cur === "sikhye" || (me.heat || 0) >= 30 || me.tipsy > 0)) A("식혜 마시기 (더위·술기운이 가신다)", () => send({ t: "use", item: "식혜" }), "E", null, "gather");   // 170장
   if (S.wx && S.wx.yeoneo && inv["돌창"] && me.mukWater) A("돌창으로 연어 찌르기 (연어 철)", () => send({ t: "yeoneo_spear" }), GUIDE.cur === "salmon" ? "E" : null, null, "gather");   // 187장
   if (S.wx && S.wx.season === "겨울" && me.safe !== "shelter" && !bagFull(me)) A("눈 굴리기 (눈뭉치)", () => send({ t: "snow_roll" }), ["snowroll", "snowman"].includes(GUIDE.cur) || (GUIDE.cur === "snowfight" && !inv["눈뭉치"]) ? "E" : null, null, "gather");   // 186장

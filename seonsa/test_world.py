@@ -3631,6 +3631,36 @@ class FirstVillage(unittest.TestCase):
             w._step_heat(0.1)
         self.assertTrue(w.heatwave())
 
+    def test_soap_from_ash_keeps_belly_clean(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        f = W.Fire(w.nid(), p.x, p.y + 1, p.id)
+        f.lit, f.fuel = True, 5000
+        w.fires[f.id] = f
+        run(w, W.B["soap.ash_secs"] * 2 + 6)
+        self.assertGreaterEqual(getattr(f, "ash", 0), 2)
+        p.inv = {"물 토기": 1, "생고기": 1, "토기": 1}
+        w.command(p, {"t": "ash_take", "id": f.id})
+        self.assertGreaterEqual(p.inv.get("재", 0), 2)
+        w.command(p, {"t": "craft", "r": "잿물"})
+        run(w, 4.5)
+        w.command(p, {"t": "craft", "r": "기름"})
+        run(w, 6.5)
+        self.assertTrue(p.has("잿물") and p.has("기름"))
+        w.command(p, {"t": "craft", "r": "비누"})
+        run(w, 8.5)
+        self.assertEqual(p.inv.get("비누"), 2)
+        self.assertEqual(p.soap_made, 1)
+        w.command(p, {"t": "soap_wash"})
+        self.assertFalse(getattr(p, "soap_washes", 0))   # 물이 없다
+        p.inv["물 토기"] = 1
+        w.command(p, {"t": "soap_wash"})
+        self.assertEqual(p.soap_washes, 1)
+        self.assertTrue(w.clean(p))
+        self.assertEqual(w.soap_sick(p), W.B["soap.sick"])
+        self.assertEqual(w.soap_plague(p), W.B["soap.plague"])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

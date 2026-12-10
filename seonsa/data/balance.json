@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "soap", "name": "비누", "items": [
+      {"key": "soap.ash_secs", "label": "모닥불에 재 하나 쌓이는 시간", "unit": "초", "default": 120, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "soap.ash_cap", "label": "불 하나에 쌓이는 재", "unit": "개", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "soap.reach", "label": "재 긁는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.5, "live": true, "desc": ""},
+      {"key": "soap.water", "label": "씻을 물가 거리", "unit": "m", "default": 3.0, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "soap.secs", "label": "씻은 뒤 깨끗한 시간", "unit": "초", "default": 900, "min": 60, "max": 5000, "step": 60, "live": true, "desc": ""},
+      {"key": "soap.sick", "label": "깨끗할 때 배탈 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "soap.plague", "label": "깨끗할 때 돌림병 옮는 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "cheom", "name": "첨성대", "items": [
       {"key": "cheom.reach", "label": "별 보는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "cheom.dark", "label": "별 보는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

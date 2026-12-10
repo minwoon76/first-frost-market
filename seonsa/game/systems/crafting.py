@@ -172,7 +172,7 @@ class CraftingSystem:
             p.add(name, rec.get("yield", 1))
             self.giwa_built(p, name, rec)
             self.yeot_made_note(p, name, rec.get("yield", 1))
-            self.glass_made_note(p, name); self.hoe_made_note(p, name)
+            self.glass_made_note(p, name); self.hoe_made_note(p, name); self.soap_made_note(p, name)
             self.wheel_bonus(p, name)
             self.sot_bonus(p, name)
             p.out.append({"k": "got", "m": f"+{name}", "item": name})

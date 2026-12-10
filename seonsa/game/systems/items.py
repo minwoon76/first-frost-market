@@ -57,7 +57,10 @@ class ItemSystem:
         if food.get("joy"):
             p.joy = max(getattr(p, "joy", 0.0), food["joy"])
         if food.get("sick_chance"):
-            if self.rng.random() < food["sick_chance"]:
+            roll = self.rng.random()
+            if food["sick_chance"] * self.soap_sick(p) <= roll < food["sick_chance"]:
+                self.soap_saved(p)   # 비누로 씻은 손 (soap.py)
+            if roll < food["sick_chance"] * self.soap_sick(p):
                 p.hp -= food.get("sick_damage", 0)
                 p.cause = food.get("sick_cause", "배탈")
                 self.fall_ill(p, "배탈", B["ill.time"] * B["ill.food_time"])

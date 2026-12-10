@@ -1085,6 +1085,14 @@ function contextActions() {
     if (inv["박씨"] && !("박넝쿨" in fd) && S.wx && S.wx.season !== "겨울") A("처마 밑에 박씨 심기", () => send({ t: "bak_plant", id: h[0] }), GUIDE.cur === "bakplant" ? "E" : null, at, "gather");
     if (fd["박"]) A(`지붕에 열린 박 따기 (${fd["박"]}통)`, () => send({ t: "bak_take", id: h[0] }), GUIDE.cur === "baktake" ? "E" : null, at, "gather");
   } }
+  // 고드름 (155장): 처마 고드름 따기 (남의 집도)
+  for (const st of S.structs) {
+    const n = Math.floor((st[5] || {})["고드름"] || 0), B_ = S.balance || {}, rc = recipes[st[1]] || {};
+    if (n < 1 || rc.place !== "shelter" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((rc.home || {}).radius ?? 4) + (B_["godrum.reach"] ?? 2.5) - 0.3) continue;
+    const stick = inv["나뭇가지"] || inv["장작"] || inv["지팡이"];
+    A(`${st[4] === me.id ? "" : "이웃 "}처마 고드름 따기 (${n}개)${stick ? "" : " · 작대기가 없다"}`, () => send({ t: "godrum_knock", id: st[0] }), stick && (GUIDE.cur === "godrumknock" || n >= 4) ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
   // 폭설: 지붕 눈 쓸기 (남의 집도)
   for (const st of S.structs) {
     const sn = (st[5] || {})["눈"] || 0, B_ = S.balance || {};

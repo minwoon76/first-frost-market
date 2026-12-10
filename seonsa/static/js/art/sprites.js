@@ -2692,3 +2692,22 @@ function drawJegi(pp, toX, toY, u, now) {   // 제기차기: 발등 위로 오�
   inked(g, "#f4efe2", lw, (c) => c.ellipse(0, u * 0.03, u * 0.13, u * 0.07, 0, 0, TAU));   // 한지로 싼 조가비
   g.restore();
 }
+
+function drawIcicles(st, x, y, u, now) {   // 처마 고드름: 처마 끝을 따라 길고 짧은 얼음 송곳이 주렁주렁, 볕에 녹은 물방울이 똑똑
+  const n = Math.min(12, Math.floor(st[5]["고드름"] || 0)), g = ctx, seed = st[0] * 11;
+  if (n < 1 || !onScreen(x, y, 140)) return;
+  const big = st[1] !== "움막" && st[1] !== "풀 천막", ey = y - u * (big ? 2.55 : 2.2), w = u * (big ? 2.3 : 1.65), sag = u * (big ? 0.35 : 0.15);
+  const slots = 9, lw = Math.max(1, u * 0.04);
+  g.save();
+  for (let i = 0; i < slots; i++) {
+    if (((i * 5 + seed) % slots) >= n * slots / 8) continue;   // 고드름 수만큼 자리를 채운다
+    const t = (i + 0.5) / slots, px = x - w + t * 2 * w, py = ey + Math.sin(t * Math.PI) * sag, len = u * (0.35 + 0.55 * Math.abs(Math.sin(seed + i * 1.7))) * Math.min(1.3, 0.5 + n / 8), wd = u * (0.07 + 0.03 * Math.abs(Math.cos(seed + i)));
+    const gr = g.createLinearGradient(px, py, px, py + len); gr.addColorStop(0, "rgba(235,248,255,0.97)"); gr.addColorStop(1, "rgba(170,215,245,0.9)");
+    g.fillStyle = gr; g.strokeStyle = "rgba(90,135,175,0.9)"; g.lineWidth = lw;
+    g.beginPath(); g.moveTo(px - wd, py); g.quadraticCurveTo(px - wd * 0.4, py + len * 0.55, px, py + len); g.quadraticCurveTo(px + wd * 0.4, py + len * 0.55, px + wd, py); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.moveTo(px - wd * 0.35, py + len * 0.1); g.lineTo(px - wd * 0.12, py + len * 0.6); g.stroke();   // 반짝이는 결
+    const ph = ((now / 1000) * 0.6 + i * 0.37 + seed * 0.13) % 1;   // 물방울
+    if (ph > 0.75 && i % 3 === 0) { const k = (ph - 0.75) / 0.25; g.fillStyle = `rgba(160,205,240,${0.9 * (1 - k)})`; g.beginPath(); g.ellipse(px, py + len + k * u * 1.8, u * 0.035, u * 0.055, 0, 0, TAU); g.fill(); }
+  }
+  g.restore();
+}

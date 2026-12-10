@@ -4178,6 +4178,43 @@ class FirstVillage(unittest.TestCase):
             p.x, p.y = W.CAMP[0], W.CAMP[1]
         self.assertIn("제기", W.RECIPES if hasattr(W, "RECIPES") else w.recipes)
 
+    def test_godrum_icicles_grow_fall_and_knock(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "움막", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        h.inv["눈"] = 30.0
+        w.weather = "clear"
+        r = W.home_of("움막")["radius"] if hasattr(W, "home_of") else __import__("game.systems.village", fromlist=["home_of"]).home_of("움막")["radius"]
+        W.B["godrum.fall"], old = 0.0, W.B["godrum.fall"]
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                for _ in range(200):
+                    w._step_godrum(3.0)
+                self.assertEqual(h.inv["고드름"], W.B["godrum.max"])
+                W.B["godrum.fall"] = 1.0
+                p.x = h.x + r
+                hp = p.hp
+                w._step_godrum(3.0)
+                self.assertLess(p.hp, hp)
+                self.assertEqual(p.godrum_hits, 1)
+                W.B["godrum.fall"] = 0.0
+                w.command(p, {"t": "godrum_knock", "id": h.id})
+                self.assertIsNone(p.action)   # 작대기가 없다
+                p.inv["나뭇가지"] = 1
+                w.command(p, {"t": "godrum_knock", "id": h.id})
+                self.assertEqual(p.action["kind"], "godrum")
+                run(w, W.B["godrum.time"] + 0.5)
+                self.assertLess(h.inv.get("고드름", 0), 1)
+                self.assertGreaterEqual(p.inv.get("얼음덩이", 0), 1)
+                self.assertEqual(p.godrum_knocks, 1)
+            w._step_godrum(3.0)   # 겨울이 아니면 녹는다
+        finally:
+            W.B["godrum.fall"] = old
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

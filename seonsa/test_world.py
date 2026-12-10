@@ -4731,7 +4731,7 @@ class FirstVillage(unittest.TestCase):
         self.assertGreaterEqual(p.warmth, 50.0)
         self.assertIn(p.id, w._spins)
         self.assertTrue(w.paengi_view(None, None))
-        if p.paengi_best >= 3:
+        if getattr(p, "paengi_best", 0) >= 3:
             self.assertEqual(p.paengi_fights, 1)
         w.t = W.CYCLE * 0.3 + W.CYCLE * 2   # 여름엔 안 된다
         p.action = None
@@ -4813,6 +4813,35 @@ class FirstVillage(unittest.TestCase):
         self.assertLess(w.changpo_heat(p), h0)
         self.assertLess(w.changpo_mosq(p), m0)
         self.assertGreater(p.changpo_until - w.t, W.B["changpo.days"] * W.CYCLE * 1.5)
+
+    def test_maemi_shell_net_and_bait(self):
+        from game.systems.maemi import is_maemi
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.4   # 여름 낮
+        self.assertTrue(w.maemi_season())
+        tree = next(r for r in w.res.values() if is_maemi(r))
+        p.x, p.y = tree.x + 1.0, tree.y
+        for k, v in (("maemi.shell", 1.0), ("maemi.catch", 1.0), ("maemi.wear", 0.0)):
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = v
+        self.assertTrue(w.maemi_find(p, tree))
+        self.assertEqual(p.inv.get("매미 허물"), 1)
+        p.ill, p.ill_t = "고뿔", 100.0
+        w.command(p, {"t": "use", "item": "매미 허물"})
+        self.assertEqual(p.ill, "")
+        self.assertEqual(p.maemi_cured, 1)
+        w.command(p, {"t": "maemi_catch", "id": tree.id})
+        self.assertIsNone(p.action)   # 매미채가 없다
+        p.add("매미채")
+        w.command(p, {"t": "maemi_catch", "id": tree.id})
+        self.assertEqual(p.action["kind"], "maemi")
+        w._finish_maemi(p, p.action)
+        self.assertEqual(p.inv.get("매미"), 1)
+        self.assertGreater(w.maemi_bite(p), 1.0)
+        w.maemi_bait_used(p)
+        self.assertFalse(p.has("매미"))
+        self.assertEqual(p.maemi_baits, 1)
 
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()

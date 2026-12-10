@@ -87,6 +87,7 @@ function drawTree(r, x, y, sc, behind) {
   if (v === 1 && !behind && S.wx && S.wx.season === "가을" && r.amt > 0) drawChestnutBurrs(r, x, y, sc);   // 밤송이 (163장)
   if (!behind && Math.floor(hash(r.id, 7) * 5) === 2) drawChikVine(r, x, y, sc, v);   // 칡넝쿨 (167장)
   if (!behind && Math.floor(hash(r.id, 13) * 7) === 3 && Math.floor(hash(r.id, 7) * 5) !== 2) drawBamboo(r, x, y, sc);   // 대숲 (172장)
+  if (!behind && S.wx && S.wx.season === "여름" && isMaemiTree(r)) drawCicada(r, x, y, sc);   // 매미 (180장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -3018,5 +3019,30 @@ function drawSwarms(sw, toX, toY, u, now) {
       g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.ellipse(bx, by - u * 0.06, u * 0.06, u * 0.03, Math.sin(now / 40 + k), 0, TAU); g.fill();
     }
     g.restore();
+  }
+}
+
+function drawCicada(r, x, y, u) {   // 여름 나무줄기에 붙은 매미 + 맴맴 소리결, 밑동엔 허물
+  const g = ctx, lw = Math.max(1, u * 0.04), t = performance.now() / 1000, cx = x + u * 0.3, cy = y - u * (1.25 + hash(r.id, 23) * 0.4), s = u * 0.46;
+  g.save(); g.translate(cx, cy);
+  g.fillStyle = "rgba(205,225,232,0.8)"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.1;   // 투명한 날개 둘
+  for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * s * 0.32, s * 0.55, s * 0.28, s * 0.85, sd * 0.18, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(60,50,40,0.45)"; g.beginPath(); g.moveTo(sd * s * 0.25, s * 0.0); g.lineTo(sd * s * 0.42, s * 1.2); g.moveTo(sd * s * 0.3, s * 0.4); g.lineTo(sd * s * 0.55, s * 0.9); g.stroke(); g.strokeStyle = THEME.ink; }
+  g.lineWidth = lw * 1.3; g.fillStyle = "#3a2c18"; g.beginPath(); g.ellipse(0, s * 0.25, s * 0.3, s * 0.62, 0, 0, TAU); g.fill(); g.stroke();   // 몸통
+  g.fillStyle = "#5e4a2a"; g.beginPath(); g.ellipse(0, -s * 0.38, s * 0.36, s * 0.22, 0, 0, TAU); g.fill(); g.stroke();   // 머리
+  g.fillStyle = "#9fc070"; for (const sd of [-1, 1]) { g.beginPath(); g.arc(sd * s * 0.3, -s * 0.42, s * 0.09, 0, TAU); g.fill(); }   // 겹눈
+  g.strokeStyle = "#e8d8a0"; g.lineWidth = lw * 0.6; g.beginPath(); for (let k = 0; k < 3; k++) { g.moveTo(-s * 0.2, s * (0.15 + k * 0.2)); g.lineTo(s * 0.2, s * (0.15 + k * 0.2)); } g.stroke();   // 배 마디
+  g.restore();
+  const sn = S.snaps && S.snaps[S.snaps.length - 1];
+  if (!(sn && sn.night)) {   // 맴맴: 떨리는 소리결 (밤엔 조용)
+    const k = (t * 1.6 + r.id * 0.37) % 1;
+    g.save(); g.strokeStyle = THEME.ink; g.lineCap = "round";
+    for (let i = 0; i < 3; i++) { const q = (k + i / 3) % 1, rad = u * (0.6 + q * 1.1); g.globalAlpha = 0.7 * (1 - q); g.lineWidth = lw * 2.2; g.beginPath(); g.arc(cx + u * 0.2, cy - u * 0.05, rad, -0.8, 0.3); g.stroke(); }
+    g.restore();
+  }
+  if (hash(r.id, 29) < 0.6) {   // 밑동 허물: 등이 갈라진 호박색 빈 껍데기
+    const hx = x - u * 0.42, hy = y - u * 0.35, hs = u * 0.24;
+    g.save(); g.fillStyle = "rgba(196,140,60,0.85)"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(hx, hy, hs * 0.7, hs * 1.1, 0.2, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "#7a4e1e"; g.beginPath(); g.moveTo(hx, hy - hs); g.lineTo(hx + hs * 0.1, hy); g.stroke(); g.restore();
   }
 }

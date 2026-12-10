@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "maemi", "name": "매미", "items": [
+      {"key": "maemi.shell", "label": "여름 매미 나무에서 허물 주울 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "maemi.reach", "label": "매미 잡을 수 있는 나무 거리", "unit": "m", "default": 3.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "maemi.time", "label": "매미 잡는 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "maemi.catch", "label": "매미채로 잡을 확률", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "maemi.wear", "label": "한 번 휘두를 때 매미채 찢어질 확률", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "maemi.bite", "label": "매미 미끼 입질 배율", "unit": "배", "default": 1.8, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "얼지 않은 강에서만"}
+    ]},
     {"id": "bunbong", "name": "분봉", "items": [
       {"key": "bunbong.full", "label": "분봉하는 벌통의 꿀 (이만큼 넘게 고이면)", "unit": "덩이", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "bunbong.every", "label": "분봉 굴림 간격", "unit": "초", "default": 30, "min": 1, "max": 600, "step": 1, "live": true, "desc": ""},

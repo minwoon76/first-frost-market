@@ -90,6 +90,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && Math.floor(hash(r.id, 7) * 5) === 2) drawChikVine(r, x, y, sc, v);   // 칡넝쿨 (167장)
   if (!behind && Math.floor(hash(r.id, 13) * 7) === 3 && Math.floor(hash(r.id, 7) * 5) !== 2) drawBamboo(r, x, y, sc);   // 대숲 (172장)
   if (!behind && S.wx && S.wx.season === "여름" && isMaemiTree(r)) drawCicada(r, x, y, sc);   // 매미 (180장)
+  if (!behind && waspActive(r)) drawWaspNest(r, x, y, sc, performance.now());   // 말벌집 (204장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -3118,6 +3119,19 @@ function drawSwarms(sw, toX, toY, u, now) {
     }
     g.restore();
   }
+}
+
+function drawWaspNest(r, x, y, u, now) {   // 가지에 매달린 회색 종이 말벌집, 겹겹 무늬, 아래 구멍, 낮엔 말벌이 맴돈다
+  const g = ctx, lw = lineW(u), nx = x + u * 0.55, ny = y - u * 1.9; u *= 1.45;
+  g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(nx, ny - u * 0.55); g.lineTo(nx - u * 0.05, ny - u * 0.8); g.stroke();
+  inked(g, "#b9b2a2", lw, (c) => { c.moveTo(nx, ny - u * 0.55); c.bezierCurveTo(nx + u * 0.45, ny - u * 0.5, nx + u * 0.42, ny + u * 0.35, nx, ny + u * 0.42); c.bezierCurveTo(nx - u * 0.42, ny + u * 0.35, nx - u * 0.45, ny - u * 0.5, nx, ny - u * 0.55); });
+  g.strokeStyle = "rgba(110,100,85,0.75)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath();
+  for (const k of [-0.3, -0.1, 0.1, 0.27]) { const w = u * 0.38 * Math.sqrt(Math.max(0.1, 1 - (k / 0.5) ** 2)); g.moveTo(nx - w, ny + k * u); g.quadraticCurveTo(nx, ny + k * u + u * 0.08, nx + w, ny + k * u); }
+  g.stroke();
+  g.fillStyle = "#3a2e22"; g.beginPath(); g.ellipse(nx, ny + u * 0.36, u * 0.08, u * 0.04, 0, 0, TAU); g.fill();
+  if (((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.35) for (let i = 0; i < 4; i++) { const t = now / 380 + i * 1.6, bx = nx + Math.cos(t) * u * (0.55 + 0.1 * i), by = ny + Math.sin(t * 1.3) * u * 0.35;
+    g.fillStyle = "#e0a21a"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, u * 0.02); g.beginPath(); g.ellipse(bx, by, u * 0.07, u * 0.04, t, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.75)"; g.beginPath(); g.ellipse(bx, by - u * 0.05, u * 0.05, u * 0.025, 0, 0, TAU); g.fill(); }
 }
 
 function drawCicada(r, x, y, u) {   // 여름 나무줄기에 붙은 매미 + 맴맴 소리결, 밑동엔 허물

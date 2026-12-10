@@ -1095,6 +1095,12 @@ function contextActions() {
   } }
   // 멱감기 (160장): 강물 곁, 해 있을 때 (겨울 빼고)
   if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5)) { const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6; if (!dk || me.torch > 0) A(dk ? "횃불 비춰 밤 다슬기 줍기 (많다)" : "돌 밑 다슬기 줍기", () => send({ t: "daseul_pick" }), GUIDE.cur === "daseulpick" ? "E" : null, null, "gather"); }   // 166장
+  if (S.wx && S.wx.season === "가을") {   // 말벌집 (204장): 말벌집 나무 곁
+    let wr = null; for (const [, rs] of S.buckets) { for (const r of rs) if (waspActive(r) && dist(r.x, r.y, S.pos.x, S.pos.y) <= ((S.balance || {})["wasp.reach"] ?? 3) - 0.3) { wr = r; break; } if (wr) break; }
+    if (wr) { const dusk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= ((S.balance || {})["wasp.dusk"] ?? 0.35);
+      if (me.torch > 0) A(`횃불로 말벌집 그슬리기${dusk ? "" : " (낮엔 한 방 쏘인다)"}`, () => send({ t: "wasp_burn", id: wr.id }), "E", { x: wr.x, y: wr.y, kind: "tree" }, "fire");
+      else A("말벌집 · 불 붙인 횃불 연기로 쫓아야 한다", null, null, { x: wr.x, y: wr.y, kind: "tree" }, "none"); }
+  }
   for (const st of S.structs) {   // 미꾸라지 잡기 (203장): 가을, 거둔 빈 논 진흙
     const fi = st[5] || {};
     if (st[1] !== "논" || !fi["미꾸라지"] || fieldCrop(fi) || !(S.wx && S.wx.season === "가을") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["miku.reach"] ?? 3.5) - 0.3) continue;

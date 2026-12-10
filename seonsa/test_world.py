@@ -5438,6 +5438,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("미꾸라지"), int(W.B["miku.hoe"]))
         self.assertGreater(pd.inv.get("땅심", 100), 100)
 
+    def test_malbeol_sting_and_burn_at_dusk(self):
+        from game.systems.malbeol import is_wasp
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (sd + 1) * W.CYCLE + 600   # 가을 낮
+        tree = next(r for rs in w.buckets.values() for r in rs if is_wasp(r))
+        self.assertTrue(w.wasp_active(tree))
+        p.hp = 100.0
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.wasp_gather(p, tree))
+        self.assertEqual(p.hp, 100.0 - W.B["wasp.dmg"])
+        p.x, p.y = tree.x + 1, tree.y
+        p.hp, p.torch = 100.0, 0
+        w.command(p, {"t": "wasp_burn", "id": tree.id})   # 낮에 맨손: 벌 떼
+        self.assertEqual(p.hp, 100.0 - W.B["wasp.swarm"])
+        self.assertTrue(w.wasp_active(tree))
+        p.torch, p.hp = 60.0, 100.0
+        w.command(p, {"t": "wasp_burn", "id": tree.id})   # 낮에 횃불: 태우지만 한 방
+        self.assertEqual(p.hp, 100.0 - W.B["wasp.dmg"])
+        self.assertFalse(w.wasp_active(tree))
+        self.assertEqual(p.inv.get("말벌집"), 1)
+        self.assertIn(tree.id, w.wasp_gone_ids())
+        w._wasp_gone_map.pop(tree.id, None)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

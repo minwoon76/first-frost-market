@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "wasp", "name": "말벌집", "items": [
+      {"key": "wasp.gather", "label": "말벌집 나무에서 나무할 때 쏘일 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "가을 낮."},
+      {"key": "wasp.near", "label": "말벌이 덤비는 거리", "unit": "m", "default": 2.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "wasp.pass", "label": "곁을 서성일 때 3초마다 쏘일 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "wasp.cool", "label": "곁에서 한 번 쏘인 뒤 다시 쏘기까지", "unit": "초", "default": 20, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "wasp.dmg", "label": "한 번 쏘일 때 잃는 체력", "unit": "", "default": 7, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "wasp.swarm", "label": "낮이나 횃불 없이 건드리면 잃는 체력", "unit": "", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "wasp.dusk", "label": "벌이 굼뜬 어둠", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "이보다 어두우면 안 쏘고 태울 수 있다."},
+      {"key": "wasp.reach", "label": "말벌집 나무 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "wasp.larva", "label": "태우면 얻는 벌 애벌레", "unit": "", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "wasp.stamina", "label": "애벌레 먹으면 오르는 기운", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "miku", "name": "미꾸라지", "items": [
       {"key": "miku.rate", "label": "물 찬 논에 미꾸라지가 깃드는 확률 (10초마다)", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "여름·가을."},
       {"key": "miku.max", "label": "논 하나에 사는 미꾸라지 최대", "unit": "마리", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

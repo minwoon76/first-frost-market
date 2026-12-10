@@ -1609,6 +1609,17 @@ function drawIceHole(st, x, y, u, lw, g, now) {
   const t = (now / 900) % 1; g.beginPath(); g.ellipse(0, u * 0.02, u * ir * (0.4 + t * 0.5), u * ir * 0.55 * (0.4 + t * 0.5), 0, 0, TAU); g.globalAlpha = 1 - t; g.stroke(); g.globalAlpha = 1;   // 물결
   g.restore();
 }
+function drawBoundRope(x, y, u, now) {   // 포승줄: 몸통을 세 번 감은 굵은 새끼줄과 등 뒤 매듭, 늘어진 끝
+  const g = ctx; g.save(); g.lineCap = "round";
+  for (let i = 0; i < 3; i++) {
+    const yy = y - u * (0.55 + i * 0.28);
+    for (const [c, w] of [[THEME.ink, 0.16], ["#c9a66b", 0.09]]) { g.strokeStyle = c; g.lineWidth = u * w; g.beginPath(); g.ellipse(x, yy, u * 0.34, u * 0.09, 0, 0, Math.PI); g.stroke(); }
+  }
+  const sw = Math.sin(now / 500) * u * 0.08;
+  for (const [c, w] of [[THEME.ink, 0.14], ["#c9a66b", 0.07]]) { g.strokeStyle = c; g.lineWidth = u * w; g.beginPath(); g.moveTo(x + u * 0.3, y - u * 0.8); g.quadraticCurveTo(x + u * 0.7 + sw, y - u * 0.4, x + u * 0.55 + sw, y + u * 0.05); g.stroke(); }
+  g.fillStyle = "#c9a66b"; g.strokeStyle = THEME.ink; g.lineWidth = u * 0.05; g.beginPath(); g.arc(x + u * 0.3, y - u * 0.8, u * 0.11, 0, TAU); g.fill(); g.stroke();
+  g.restore();
+}
 function drawCat(ct, x, y, u, now) {   // 고양이: 얼룩 치즈 고양이. 걸을 땐 꼬리를 세우고, 밤엔 몸을 동그랗게 말고 잔다. 내 고양이는 빨간 목줄
   const g = ctx, lw = lineW(u) * 0.8, id = ct[0], mine = S.me && ct[3] === S.me.id, sleep = ct[5], k = u * 0.6;
   if (!onScreen(x, y, 60)) return;

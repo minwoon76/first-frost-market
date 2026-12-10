@@ -21,6 +21,7 @@
   LOCUST=1     집 곁 밭으로 메뚜기 떼
   HWANGSA=600  황사가 그 초만큼 머문다
   CAT=1        창고 곁에 들고양이
+  THIEF=1      수배된 떠돌이 도둑 하나를 집 곁에 (BOTS=1과 함께)
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
 import json
@@ -114,6 +115,14 @@ if os.environ.get("LOCUST"):   # LOCUST=1: 집 곁 밭으로 메뚜기 떼가 �
         fl.inv.update({"씨앗": 6, "자람": 40})
     w._locust_spawn(force=fl)
 w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + float(os.environ.get("WEATHER_SECS", 3000))   # WEATHER=rain: 비 오는 날 시험
+if os.environ.get("THIEF"):   # THIEF=1: 장작을 훔치다 들킨 떠돌이 도둑
+    th = next((q for q in w.people.values() if q.bot and q.bot.role == "thief"), None)
+    if th:
+        hm = next(s for s in w.structs.values() if s.kind in ("흙집", "움막", "풀 천막", "나무집"))
+        th.x, th.y, th.waiting_train = hm.x + 8, hm.y + 3, False
+        th.inv["장작"] = th.inv.get("장작", 0) + 2
+        w.rope_mark(th, "장작", True)
+        w.rope_mark(th, "장작", True)
 if os.environ.get("CAT"):   # CAT=1: 창고 곁에 들고양이
     st = next(s for s in w.structs.values() if s.kind == "창고")
     w.cat_spawn(st)

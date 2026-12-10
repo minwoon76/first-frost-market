@@ -41,7 +41,7 @@ class SurvivalSystem:
     # 행동 진행 (채집·제작·불 붙이기...): 시간이 다 되면 그 시스템의 _finish_<종류> 를 부른다
     FINISH = {"gather": "_finish_gather", "craft": "_finish_craft", "light": "_finish_light",
               "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach", "story": "_finish_story",
-              "fish": "_finish_fish", "ice": "_finish_ice", "haul": "_finish_haul", "swing": "_finish_swing", "locust": "_finish_locust", "chim": "_finish_chim", "hawk": "_finish_hawk", "naru": "_finish_naru", "neol": "_finish_neol", "snowsweep": "_finish_snowsweep", "onsen": "_finish_onsen"}
+              "fish": "_finish_fish", "ice": "_finish_ice", "haul": "_finish_haul", "swing": "_finish_swing", "locust": "_finish_locust", "chim": "_finish_chim", "hawk": "_finish_hawk", "naru": "_finish_naru", "neol": "_finish_neol", "snowsweep": "_finish_snowsweep", "onsen": "_finish_onsen", "ropebind": "_finish_ropebind"}
 
     def _busy(self, p):
         return p.action is not None
@@ -127,7 +127,8 @@ class SurvivalSystem:
         base *= self.armor_speed(p)   # 가죽 갑옷은 무겁다 (armor.py)
         if c != WATER:
             base *= self.road_speed(p)   # 돌길 위는 걸음이 가볍다 (road.py)
-        base *= self.compass_speed(p)   # 황사·눈보라엔 길을 잃는다 (compass.py)
+        base *= self.compass_speed(p)
+        base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)
         base *= self.horse_speed(p)   # 말을 타면 빠르다 (horse.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]

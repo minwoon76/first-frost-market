@@ -635,6 +635,7 @@ function contextActions() {
       if (inv["명주옷"] && GUIDE.cur === "silkgift") A(`${nm}에게 명주옷 지어 주기`, () => send({ t: "give", id: pp[0], item: "명주옷" }), null, at, "join");
       if (!(pp[4] & 2) && S.structs.some((st) => st[1] === "씨름판" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["ssireum.ring"] ?? 10))) { const rs = ((S.me.ssireumRest || {})[pp[0]] || 0); A(rs > 0 ? `${nm}와 씨름: 숨 돌리는 중 (${rs}초)` : `${nm}와 씨름 한 판 (샅바 잡기)`, rs > 0 ? null : () => send({ t: "ssireum", id: pp[0] }), null, at, rs > 0 ? "none" : "join"); }
       if ((inv["엿"] || 0) >= 2 && !(pp[4] & 2)) { const yr = ((S.me.yeotRest || {})[pp[0]] || 0); A(yr > 0 ? `${nm}와 엿치기: 엿 녹이는 중 (${yr}초)` : `${nm}와 엿치기 (엿 ${inv["엿"]}가락)`, yr > 0 ? null : () => send({ t: "yeotchigi", id: pp[0] }), null, at, yr > 0 ? "none" : "join"); }
+      if ((pp[4] & 2048) && !(pp[4] & 4096)) A(inv["포승줄"] ? `도둑 ${nm}을(를) 포승줄로 묶기` : `${nm}은(는) 수배된 도둑이다 · 포승줄(밧줄 2)이 있으면 묶는다`, inv["포승줄"] ? () => send({ t: "rope_bind", id: pp[0] }) : null, inv["포승줄"] ? "E" : null, at, inv["포승줄"] ? "revive" : "none");
       if (inv["윷"] && !(pp[4] & 2)) A(`${nm}와 윷놀이 한 판`, () => send({ t: "yut_play", id: pp[0] }), null, at, "join");
       if ((me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food) A(`${nm}에게 ${food} 건네 품 갚기`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join"); }
       if (inv["토기"] && GUIDE.cur === "potgift") A(`${nm}에게 토기 하나 건네기`, () => send({ t: "give", id: pp[0], item: "토기" }), null, at, "join");

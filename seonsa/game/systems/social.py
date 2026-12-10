@@ -152,6 +152,8 @@ class SocialSystem:
             o.bot.on_gift(p, item)
 
     def _start_steal(self, p, pid):
+        if self.bound(p):
+            return p.say("꽁꽁 묶여 손을 못 쓴다.")
         o = self._person_near(p, pid, 2.2)
         if not o or o.downed:
             return
@@ -174,6 +176,9 @@ class SocialSystem:
         p.say(f"몰래 {item}을(를) 챙겼다.", "warn")
         caught = self.rng.random() < B["combat.steal_caught"] or not o.bot and o.action is None and \
             math.hypot(o.mx, o.my) == 0 and self.rng.random() < B["combat.steal_caught_idle"]
+        seen = caught or any(q is not p and q is not o and q.present and q.alive and not q.downed and not (q.bot and q.bot.role == "thief")
+                             and dist(q.x, q.y, p.x, p.y) < B["rope.see"] for q in self.people.values())
+        self.rope_mark(p, item, seen)   # 들키면 수배 (rope.py)
         if caught:
             o.out.append({"k": "alarm", "m": f"{self.label_for(o, p)}이(가) 당신 주머니에서 {item}을(를) 빼 가는 걸 느꼈다!", "who": p.id})
             if o.bot:

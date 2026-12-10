@@ -3196,6 +3196,37 @@ class FirstVillage(unittest.TestCase):
         w2.load(path)
         self.assertEqual(w2.cats[cid]["owner"], p.id)
 
+    def test_rope_binds_wanted_thief(self):
+        w = fresh_world()
+        p = arrive(w)
+        t = arrive(w, "좀도둑", "회사원")
+        q = arrive(w, "구경꾼", "요리사")
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        t.x, t.y = p.x + 1.5, p.y
+        q.x, q.y = p.x + 4, p.y
+        p.inv = {"옥 귀걸이": 1}
+        w.command(t, {"t": "steal", "id": p.id})
+        run(w, W.B["combat.steal_time"] + 0.3)
+        self.assertEqual(t.inv.get("옥 귀걸이"), 1)
+        self.assertTrue(w.wanted(t))   # 구경꾼이 보았다
+        p.inv = {"밧줄": 2}
+        self.assertTrue(w.can_craft(p, "포승줄"))
+        p.inv = {"포승줄": 1}
+        w.command(p, {"t": "rope_bind", "id": q.id})
+        self.assertIsNone(p.action)   # 죄 없는 사람
+        w.command(p, {"t": "rope_bind", "id": t.id})
+        run(w, W.B["rope.time"] + 0.3)
+        self.assertTrue(w.bound(t))
+        self.assertEqual(p.inv.get("옥 귀걸이"), 1)
+        self.assertEqual(p.rope_binds, 1)
+        self.assertEqual(w.rope_speed(t), 0.0)
+        t.inv["돌"] = 1
+        w.command(t, {"t": "steal", "id": p.id})
+        self.assertIsNone(t.action)   # 묶여서 손을 못 쓴다
+        run(w, W.B["rope.bound"] + 1.5)
+        self.assertFalse(w.bound(t))
+        self.assertFalse(w.wanted(t))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

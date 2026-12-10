@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "rope", "name": "포승줄", "items": [
+      {"key": "rope.wanted", "label": "들킨 도둑 수배 시간", "unit": "초", "default": 900.0, "min": 30, "max": 6000, "step": 30, "live": true, "desc": ""},
+      {"key": "rope.see", "label": "훔치는 걸 본 사람 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "rope.reach", "label": "묶는 거리", "unit": "m", "default": 2.5, "min": 1, "max": 6, "step": 0.5, "live": true, "desc": ""},
+      {"key": "rope.time", "label": "묶는 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "rope.bound", "label": "묶여 있는 시간", "unit": "초", "default": 90.0, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "rope.fame", "label": "고마워하는 이웃 거리", "unit": "m", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "rope.exile", "label": "풀려난 떠돌이 도둑을 쫓아내는 거리", "unit": "m", "default": 250.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "cat", "name": "고양이", "items": [
       {"key": "cat.reach", "label": "먹이 건네는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "cat.tame", "label": "길들기까지 받아먹는 번", "unit": "번", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

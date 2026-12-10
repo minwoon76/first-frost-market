@@ -2622,6 +2622,30 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "daedong"})
         self.assertEqual(p.daedong_count, 1)   # 철마다 한 번
 
+    def test_mosquito_net_and_smudge(self):
+        w = fresh_world()
+        p = arrive(w)
+        y = W.CAMP[1] + 30
+        p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 20, y
+        w.t = 49 * W.CYCLE + W.DAY_LEN + 300   # 50일째 밤 (여름)
+        self.assertGreater(w.dark, 0.5)
+        self.assertTrue(w.mosq_zone(p))
+        W.B["mosq.ill"] = 50.0
+        try:
+            run(w, 4)
+            self.assertGreater(p.mosq_bites, 0)
+            self.assertEqual(p.ill, "학질")
+            p.ill, p.ill_t, p.mosq_bites = "", 0.0, 0.0
+            p.inv["모기장"] = 1
+            h = W.Struct(w.nid(), "움막", p.x, p.y, p.id)
+            w.structs[h.id] = h
+            run(w, 4)
+            self.assertEqual(p.mosq_bites, 0)
+            self.assertFalse(p.ill)
+            self.assertEqual(p.mosq_safe_nights, 1)
+        finally:
+            W.B["mosq.ill"] = 0.015
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

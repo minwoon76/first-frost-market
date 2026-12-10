@@ -7128,6 +7128,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.gonggi_plays, 2)
         self.assertEqual(p.gonggi_best, 5)
 
+    def test_bobusang_comes_on_market_day_and_trades(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        h = W.Struct(w.nid(), "움막", p.x + 1, p.y + 1, p.id)
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        every = max(1, int(W.B["jangnal.every"]))
+        d = every * 2
+        w.t = (d - 1) * W.CYCLE + 600
+        self.assertTrue(w.jangnal_day())
+        w._bobu_day = None
+        self.addCleanup(setattr, p, "connected", p.connected)
+        p.connected = True
+        w._step_bobusang(10.0)
+        s = w.bobu_here()
+        self.assertIsNotNone(s)
+        self.addCleanup(lambda: w.structs.pop(s.id, None))
+        p.x, p.y = s.x + 1, s.y
+        p.inv = {"조가비": 30, "곶감": 1}
+        w.command(p, {"t": "bobu_buy", "id": s.id, "item": "소금"})
+        self.assertEqual(p.inv.get("소금"), 1)
+        self.assertEqual(p.inv["조가비"], 30 - w.bobu_price("소금"))
+        w.command(p, {"t": "bobu_sell", "id": s.id, "item": "곶감"})
+        self.assertNotIn("곶감", p.inv)
+        self.assertEqual(p.bobu_earned, w.bobu_offer("곶감"))
+        p.inv["돌"] = 1
+        w.command(p, {"t": "bobu_sell", "id": s.id, "item": "돌"})
+        self.assertEqual(p.inv["돌"], 1)                  # 돌은 안 산다
+        w.t = d * W.CYCLE + 600                           # 이튿날
+        w._step_bobusang(10.0)
+        self.assertIsNone(w.bobu_here())                  # 떠났다
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

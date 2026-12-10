@@ -2281,6 +2281,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "보부상") {
+    drawPeddler(st, x, y, u, lw, g, now);
   } else if (kind === "투호 항아리") {
     drawTuhoPot(st, x, y, u, lw, g, now);
   } else if (kind === "어린 나무") {
@@ -3587,6 +3589,31 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   g.restore();
 }
 
+function drawPeddler(st, x, y, u, lw, g, now) {   // 보부상 (256장): 패랭이에 솜방울 단 장사꾼이 지게 등짐을 내려놓고, 앞 자리에 소금 자루·씨앗 주머니를 늘어놓았다
+  u *= 1.5;
+  const bob = Math.sin(now / 900 + st[0]) * u * 0.03;
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.5, u * 0.35, 0, 0, TAU); g.fill();
+  inked(g, "#c9a664", lw, (c) => c.rect(x - u * 1.3, y + u * 0.05, u * 1.2, u * 0.45));   // 펼친 자리
+  g.strokeStyle = "rgba(120,85,35,0.6)"; g.lineWidth = lw * 0.4; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(x - u * 1.3 + i * u * 0.2, y + u * 0.05); g.lineTo(x - u * 1.3 + i * u * 0.2, y + u * 0.5); g.stroke(); }
+  inked(g, "#f0ece4", lw, (c) => { c.moveTo(x - u * 1.15, y + u * 0.35); c.quadraticCurveTo(x - u * 1.2, y - u * 0.15, x - u * 0.95, y - u * 0.2); c.quadraticCurveTo(x - u * 0.7, y - u * 0.15, x - u * 0.75, y + u * 0.35); c.closePath(); });   // 소금 자루
+  for (const [dx, col] of [[-0.5, "#8a6a3a"], [-0.3, "#a8783e"]]) inked(g, col, lw * 0.8, (c) => c.ellipse(x + dx * u, y + u * 0.22, u * 0.1, u * 0.12, 0, 0, TAU));   // 씨앗 주머니
+  inked(g, "#7a7468", lw, (c) => c.rect(x - u * 0.2, y + u * 0.18, u * 0.16, u * 0.12));   // 쇳덩이
+  // 지게와 등짐
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.6; for (const sx of [0.55, 1.05]) { g.beginPath(); g.moveTo(x + sx * u, y + u * 0.1); g.lineTo(x + (sx + 0.1) * u, y - u * 1.7); g.stroke(); }
+  g.strokeStyle = "#a8783e"; g.lineWidth = lw * 0.8; for (const sx of [0.55, 1.05]) { g.beginPath(); g.moveTo(x + sx * u, y + u * 0.1); g.lineTo(x + (sx + 0.1) * u, y - u * 1.7); g.stroke(); }
+  inked(g, "#6a7a9a", lw, (c) => c.ellipse(x + u * 0.85, y - u * 1.1, u * 0.45, u * 0.55, 0.05, 0, TAU));   // 보따리
+  g.strokeStyle = "#3a4a6a"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(x + u * 0.45, y - u * 1.3); g.quadraticCurveTo(x + u * 0.85, y - u * 0.9, x + u * 1.25, y - u * 1.3); g.stroke();
+  // 사람
+  const px = x + u * 0.05, py = y + bob;
+  inked(g, "#e8e0cc", lw, (c) => { c.moveTo(px - u * 0.32, py); c.quadraticCurveTo(px - u * 0.38, py - u * 0.75, px, py - u * 0.85); c.quadraticCurveTo(px + u * 0.38, py - u * 0.75, px + u * 0.32, py); c.closePath(); });   // 두루마기
+  inked(g, "#e8c49a", lw, (c) => c.arc(px, py - u * 1.08, u * 0.24, 0, TAU));   // 얼굴
+  g.fillStyle = THEME.ink; for (const ex of [-0.08, 0.08]) { g.beginPath(); g.arc(px + ex * u, py - u * 1.1, u * 0.025, 0, TAU); g.fill(); }
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.arc(px, py - u * 1.02, u * 0.08, 0.2, Math.PI - 0.2); g.stroke();
+  inked(g, "#c9a664", lw, (c) => c.ellipse(px, py - u * 1.3, u * 0.42, u * 0.1, 0, 0, TAU));   // 패랭이 챙
+  inked(g, "#c9a664", lw, (c) => { c.moveTo(px - u * 0.2, py - u * 1.32); c.quadraticCurveTo(px, py - u * 1.62, px + u * 0.2, py - u * 1.32); c.closePath(); });
+  for (const sx of [-1, 1]) { g.fillStyle = "#fbfaf5"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(px + sx * u * 0.3, py - u * 1.33, u * 0.08, 0, TAU); g.fill(); g.stroke(); }   // 솜방울
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 12) worldLabel("보부상 · 장날에만 온다", x, y - u * 2.2, u, "#f3ead8");
+}
 function drawTuhoPot(st, x, y, u, lw, g, now) {   // 투호 (251장): 돌로 괸 목 긴 항아리, 오늘 들어간 살이 주둥이에 꽂혀 있다
   const fi = st[5] || {}, today = fi["오늘"] === ((S.wx && S.wx.dayNo) || 0), n = today ? Math.min(6, Math.max(0, fi["최고"] || 0)) : 0;
   const frame = cachedSprite("tuhopot", 1.6, 2.4, 0.8, 2.1, (c, uu) => {

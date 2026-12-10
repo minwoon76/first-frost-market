@@ -1089,6 +1089,12 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 보부상 (256장): 장날 마을 어귀에 짐을 푼 장사꾼과 흥정
+  if (me.bobu) { const st = S.structs.find((s) => s[0] === me.bobu.id);
+    if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["bobu.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };
+      for (const [it, off] of Object.entries(me.bobu.buy)) A(`보부상에게 ${it} 팔기 · 조가비 ${off}${me.bobu.purse < off ? " (전대가 비었다)" : ""}`, me.bobu.purse >= off ? () => send({ t: "bobu_sell", id: st[0], item: it }) : null, GUIDE.cur === "bobusell" ? "E" : null, at, "store");
+      for (const [it, [pr, n]] of Object.entries(me.bobu.sell)) if (n > 0) A(`보부상에게 ${it} 사기 · 조가비 ${pr} (${n}개 남음)`, (inv["조가비"] || 0) >= pr ? () => send({ t: "bobu_buy", id: st[0], item: it }) : null, null, at, "store");
+    } }
   // 공기놀이 (255장): 앉은자리에서, 비 오는 날에도
   if ((me.inv["공깃돌"] || 0) >= 5 && !me.act && (((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.75 || me.safe === "fire")) {
     const rain = S.wx && ["rain", "storm"].includes(S.wx.w);

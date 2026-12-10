@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "daenamu", "name": "대숲", "items": [
+      {"key": "daenamu.find", "label": "돌도끼로 대나무 벨 확률 (대숲 나무에서 가지 주울 때)", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "daenamu.shoot", "label": "봄에 돌괭이로 죽순 캘 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "daenamu.wet", "label": "젖은 땅으로 치는 비 쌓임 (slide_rain)", "unit": "", "default": 60, "min": 0, "max": 2000, "step": 10, "live": true, "desc": "비 1초=1"},
+      {"key": "daenamu.rain_k", "label": "비 온 뒤 죽순 확률 배율 (우후죽순)", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "daenamu.stamina", "label": "대통밥 먹으면 차는 기운", "unit": "", "default": 40, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "chamoe", "name": "참외와 원두막", "items": [
       {"key": "chamoe.find", "label": "여름 풀숲에서 참외씨 나올 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "chamoe.yield", "label": "참외 한 포기에 거두는 참외", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "땅심에 따라 절반~전부"},

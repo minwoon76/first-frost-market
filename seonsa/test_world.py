@@ -4617,6 +4617,35 @@ class FirstVillage(unittest.TestCase):
         w.t += W.B["chik.secs"] + 1
         self.assertEqual(w.chik_hunger(p), 1.0)
 
+    def test_daenamu_bamboo_shoots_and_daetong(self):
+        from game.systems.daenamu import is_daesup
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.2 + W.CYCLE * (sd + 2)   # 가을: 대나무만
+        tree = next(r for r in w.res.values() if is_daesup(r))
+        olds = {k: W.B[k] for k in ("daenamu.find", "daenamu.shoot")}
+        self.addCleanup(W.B.update, olds)
+        W.B["daenamu.find"], W.B["daenamu.shoot"] = 1.0, 1.0
+        p.inv.pop("돌도끼", None)
+        self.assertFalse(w.daenamu_find(p, tree))   # 돌도끼 없이는 못 벤다
+        p.inv["돌도끼"], p.inv["돌괭이"] = 1, 1
+        self.assertTrue(w.daenamu_find(p, tree))
+        self.assertEqual(p.inv.get("대나무"), 1)
+        self.assertFalse(p.inv.get("죽순"))   # 가을엔 죽순 없음
+        w.t = W.CYCLE * 0.2 + W.CYCLE * (3 * sd + 2)   # 봄
+        w.slide_rain = 500.0   # 비 온 뒤
+        self.assertTrue(w.daenamu_find(p, tree))
+        self.assertGreaterEqual(p.inv.get("죽순", 0), 1)
+        self.assertEqual(p.juksun_dug, p.inv["죽순"])
+        p.inv["쌀"] = 1
+        p.stamina = 30.0
+        p.inv.pop("대나무", None)
+        p.inv["대통밥"] = 1
+        w.command(p, {"t": "use", "item": "대통밥"})
+        self.assertEqual(p.daetong_eaten, 1)
+        self.assertGreater(p.stamina, 60)
+
     def test_bureom_on_spring_full_moon_wards_illness(self):
         w = fresh_world()
         p = arrive(w)

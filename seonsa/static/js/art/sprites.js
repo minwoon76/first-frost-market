@@ -86,6 +86,7 @@ function drawTree(r, x, y, sc, behind) {
   if (v === 3 && !behind && S.wx && (S.wx.season === "가을" || S.wx.season === "겨울") && r.amt > 0) drawPineCones(r, x, y, sc);   // 솔방울 (156장)
   if (v === 1 && !behind && S.wx && S.wx.season === "가을" && r.amt > 0) drawChestnutBurrs(r, x, y, sc);   // 밤송이 (163장)
   if (!behind && Math.floor(hash(r.id, 7) * 5) === 2) drawChikVine(r, x, y, sc, v);   // 칡넝쿨 (167장)
+  if (!behind && Math.floor(hash(r.id, 13) * 7) === 3 && Math.floor(hash(r.id, 7) * 5) !== 2) drawBamboo(r, x, y, sc);   // 대숲 (172장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -2914,4 +2915,36 @@ function drawWondu(st, x, y, u, lw, g, now) {
   const sway = Math.sin(now / 700) * u * 0.05; g.strokeStyle = "rgba(255,240,190,0.6)"; g.lineWidth = lw * 0.6; g.beginPath(); for (let k = -3; k <= 3; k++) { g.moveTo(x + k * W * 0.4, ey + R * 0.1); g.lineTo(x + k * W * 0.4 + sway, ey + R * 0.3); } g.stroke();   // 처마 끝 풀이 바람에 살랑
   g.restore();
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("원두막", x, top - u * 0.4, u, "#f3ead8");
+}
+
+// 대숲 (172장): 나무 곁에 마디진 대나무 다섯 대, 끝에 가는 잎이 바람에 흔들린다. 봄엔 발치에 뾰족한 죽순
+function drawBamboo(r, x, y, u) {
+  const g = ctx, lw = Math.max(1.5, u * 0.07), now = performance.now(), winter = S.wx && S.wx.season === "겨울";
+  g.save(); g.lineCap = "round";
+  const n = 6, bx = x + u * 1.7, by = y + u * 0.15;
+  g.fillStyle = "rgba(0,0,0,0.16)"; g.beginPath(); g.ellipse(bx + u * 0.1, by + u * 0.08, u * 1.3, u * 0.38, 0, 0, TAU); g.fill();
+  for (let i = 0; i < n; i++) {
+    const ox = (i - (n - 1) / 2) * u * 0.42 + (hash(r.id, 40 + i) - 0.5) * u * 0.12, oy = (i % 2) * u * 0.14, h = u * (3.2 + hash(r.id, 50 + i) * 1.4), sw = Math.sin(now / 1300 + i * 0.9 + r.id) * u * 0.09;
+    const x0 = bx + ox, y0 = by + oy, x1 = x0 + sw + (i - 2) * u * 0.08, y1 = y0 - h, w = u * 0.2;
+    const col = i % 2 ? "#6f9a3a" : "#7fae45";
+    g.strokeStyle = THEME.ink; g.lineWidth = w + lw * 1.2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.strokeStyle = "rgba(255,255,230,0.35)"; g.lineWidth = w * 0.3; g.beginPath(); g.moveTo(x0 - w * 0.2, y0); g.lineTo(x1 - w * 0.2, y1); g.stroke();
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7;   // 마디
+    for (let k = 1; k < 6; k++) { const t = k / 6, mx = x0 + (x1 - x0) * t, my = y0 + (y1 - y0) * t; g.beginPath(); g.moveTo(mx - w * 0.7, my); g.lineTo(mx + w * 0.7, my); g.stroke(); }
+    const lc = winter ? "#8a9a5a" : "#5e9438";
+    for (let k = 0; k < 5; k++) {   // 가는 잎 다발
+      const t = 0.5 + k * 0.11, mx = x0 + (x1 - x0) * t, my = y0 + (y1 - y0) * t, side = (k + i) % 2 ? 1 : -1;
+      for (const a of [0.35, 0.75]) { const ang = side > 0 ? -a : Math.PI + a, L = u * 0.62, ex = mx + Math.cos(ang + sw / u) * L, ey = my - Math.sin(a) * L * 0.35 + L * 0.25;
+        g.fillStyle = lc; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45; g.beginPath(); g.moveTo(mx, my); g.quadraticCurveTo((mx + ex) / 2, (my + ey) / 2 - u * 0.1, ex, ey); g.quadraticCurveTo((mx + ex) / 2, (my + ey) / 2 + u * 0.04, mx, my); g.fill(); g.stroke(); }
+    }
+  }
+  if (S.wx && S.wx.season === "봄") for (let i = 0; i < 3; i++) {   // 죽순
+    const sx = bx + (i - 1) * u * 0.75 + u * 0.15, sy = by + u * 0.42 + (i % 2) * u * 0.1, s = u * (0.32 + hash(r.id, 60 + i) * 0.16);
+    g.fillStyle = "#b08a4a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6;
+    g.beginPath(); g.moveTo(sx - s * 0.5, sy); g.quadraticCurveTo(sx - s * 0.35, sy - s * 1.2, sx, sy - s * 1.9); g.quadraticCurveTo(sx + s * 0.35, sy - s * 1.2, sx + s * 0.5, sy); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "#7a5a2e"; g.lineWidth = lw * 0.45; g.beginPath(); for (const t of [0.35, 0.75, 1.15]) { g.moveTo(sx - s * 0.42 * (1 - t / 2), sy - s * t); g.lineTo(sx + s * 0.1, sy - s * (t + 0.25)); } g.stroke();
+    g.fillStyle = "#9cc05a"; g.beginPath(); g.arc(sx, sy - s * 1.9, s * 0.12, 0, TAU); g.fill();
+  }
+  g.restore();
 }

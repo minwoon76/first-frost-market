@@ -141,6 +141,16 @@ class FireSystem:
 
     def _light_torch(self, p, fid):
         f = self._fire_near(p, fid)
+        if (not f or not f.lit) and p.has("횃불") and p.lighter > 0 and p.torch <= 0:   # 곁에 불이 없으면 라이터로 (가스 한 번)
+            p.lighter -= 1
+            p.take("횃불")
+            p.torch = B["tools.torch_time"]
+            note = self.songjin_torch(p)
+            p.say(f"라이터를 딸깍, 횃불 끝 마른풀에 불이 붙었다.{note} {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
+            if p.lighter == 0:
+                p.take("라이터")
+                p.say("라이터 가스가 다 됐다.")
+            return True
         if not f or not f.lit:
             return p.say("불이 붙어 있는 곳에서만 횃불을 붙일 수 있다.")
         if p.has("밀초") and not p.has("횃불"):   # 밀초: 밀랍으로 빚은 초, 오래 탄다

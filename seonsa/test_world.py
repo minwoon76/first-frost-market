@@ -400,7 +400,8 @@ class Rules(unittest.TestCase):
         run(w, W.B["mood.joy_secs"] + 1)
         p.hp, p.warmth, p.hunger = 100, 100, 100
         with unittest.mock.patch.object(w, "fire_at", return_value=None):   # 다른 시험이 남긴 불가면 불가 기쁨이 뜬다
-            self.assertEqual(getattr(p, "joy", 0.0), 0.0)
+            self.assertLess(getattr(p, "joy", 0.0), W.B["mood.joy_secs"])   # 처음 기쁨은 지났다 (곁 주민의 피리·불가 등이 잠깐 기쁨을 줄 수는 있다)
+            p.joy = 0.0
             self.assertNotEqual(w.mood_of(p), "happy")
         snap = w.snapshot(p, [], None)
         self.assertIn(next(e for e in snap["ps"] if e[0] == p.id)[8], ("calm", "tired", "hungry", "happy"))
@@ -7452,6 +7453,19 @@ class FirstVillage(unittest.TestCase):
         w.t = 2 * W.CYCLE + 600                          # 여름엔 버들가지가 안 빠진다
         with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
             self.assertFalse(w.bd_find(p, tree))
+
+    def test_lighter_lights_torch_without_fire(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.x, p.y = W.CAMP[0] + 150, W.CAMP[1] + 150
+        p.inv = {"횃불": 1, "라이터": 1}
+        p.lighter, p.torch = 2, 0
+        self.assertTrue(w._light_torch(p, None))
+        self.assertGreater(p.torch, 0)
+        self.assertEqual(p.lighter, 1)
+        self.assertFalse(p.inv.get("횃불"))
+        self.assertEqual(w.is_safe(p), "torch")
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

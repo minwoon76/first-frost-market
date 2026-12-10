@@ -1337,6 +1337,7 @@ function guideUpdate(m) {
       GUIDE.target = homeWarm && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
       if (floodedAt(GUIDE.target.x, GUIDE.target.y, 0.5)) { const dry = dryRefuge(200); if (dry) GUIDE.target = dry; }   // 물 찬 집·불로 끌려가지 않게
       if (S.wreck && !(S.wx && S.wx.season === "겨울") && !(cur && cur.id === "tale") && (!homeWarm || dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 60) && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: "눈 붙이기", strict: true };   // 열차 칸이 더 가까우면 그리로
+    if ((m.night || (m.dark || 0) > 0.6) && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 8) { const keep = GUIDE.target, nt = nightTorch(me); if (nt) return nt; GUIDE.target = keep; }   // 어둠을 건너기 전에 횃불 (run34 174·175일째)
     return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
   }
   const nearWreck = S.wreck && S.pos && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < 16;
@@ -1381,12 +1382,13 @@ function guideUpdate(m) {
     }
   }
   // 추위: 몸이 많이 식으면 불 곁에서 녹이기가 먼저 (겨울엔 낮에도 식는다)
-  if (me.warmth < 30 && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= 15))   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
+  if (me.warmth < 30 && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= (nightish ? 8 : 15)))   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
       && !(nightish && me.safe === "wreck" && !nearFire(20, true))) {   // 밤에 열차 칸에 있으면 먼 불가로 어둠을 건너지 않는다 (오가다 호랑이를 만난다)
     const wf = nearFire(400, true);
     const uf = !wf && nearFire(400, false);
     if (!wf && !uf && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="몸이 덜덜 떨린다. 여기에 모닥불 자리를 만들어 불을 피우자">${iconImg("__fire", "gic")}</div>`; }
     if (uf && !lightMissing(me).length) { setCraftHint(null); GUIDE.target = fireTarget(uf, me); return `<div class="gt" title="몸이 덜덜 떨린다. 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
+    if (wf && nightish && me.safe !== "fire") { const nt = nightTorch(me); if (nt) return nt; }   // run34 174일째: 체온 15에 풀 천막을 나서 37m 불가로 가다 호랑이
     if (wf) { setCraftHint(null); GUIDE.target = { x: wf[1], y: wf[2], kind: "fire" }; return `<div class="gt" title="몸이 덜덜 떨린다. 불 곁에서 녹이자${me.inv["가죽옷"] ? "" : " (가죽옷이 있으면 덜 춥다)"}">${iconImg("__fire", "gic")}</div>`; }
     const hm = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 타는 불이 없고 불도 못 붙이면: 따뜻한 집 안으로, 아니면 불붙일 것부터 챙긴다
     if (hm && ((recipes[hm[1]].home || {}).tier || 1) >= 2) { setCraftHint(null); GUIDE.target = { x: hm[2], y: hm[3], kind: "struct" }; return `<div class="gt" title="몸이 덜덜 떨린다. 집 안으로 들어가 녹이자">${iconImg(hm[1], "gic")}</div>`; }
@@ -4253,6 +4255,13 @@ function dryRefuge(r) {
   return best;
 }
 function floodedAt(x, y, margin = 0) { const f = (S.wx && S.wx.flood) || 0; return f > 0.3 && Math.abs(x - riverX(y)) < riverW(y) / 2 + f + margin; }
+// 밤에 불빛 밖으로 나서야 할 때: 라이터가 있으면 횃불부터 만들어 붙인다 (호랑이는 횃불 든 사람을 덮치지 않는다)
+function nightTorch(me) {
+  if ((me.torch || 0) > 0 || !me.inv["라이터"] || !S.pos) return null;
+  if (me.inv["횃불"]) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "라이터로 횃불 붙이기", strict: true }; return `<div class="gt" title="어둠 속으로 나서기 전에 라이터로 횃불을 붙이자 (호랑이가 불빛을 꺼린다)">${iconImg("횃불", "gic")}</div>`; }
+  if (canCraft("횃불")) { GUIDE.craft = "횃불"; setCraftHint("횃불"); return `<div class="gt" title="어둠 속으로 나서기 전에 횃불부터 만들자 (호랑이가 불빛을 꺼린다)">${iconImg("횃불", "gic")}</div>`; }
+  return null;
+}
 function nearestRes(kind, min = 1, range = 80) {
   if (!S.pos) return null; let best = null, bd = range;
   const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0, k = Math.ceil(range / 20);

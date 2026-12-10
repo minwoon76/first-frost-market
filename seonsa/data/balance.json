@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "owl", "name": "부엉이", "items": [
+      {"key": "owl.every", "label": "밤에 부엉이를 살피는 간격", "unit": "초", "default": 120, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "owl.move", "label": "빈 부엉이 집에 부엉이가 깃들 확률 (간격마다)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "밤에만."},
+      {"key": "owl.guard", "label": "부엉이가 쥐를 잡는 거리", "unit": "m", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "owl.mice", "label": "부엉이 곁 창고에 쥐가 꾈 확률 배율", "unit": "배", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "owl.mole", "label": "부엉이 곁 밭에 두더지가 들 확률 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "owl.pellet", "label": "간격마다 펠릿을 토해 낼 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "owl.cap", "label": "상자 밑에 쌓이는 펠릿 최대", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "owl.reach", "label": "부엉이 집 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "owl.hear", "label": "부엉이 소리가 들리는 거리", "unit": "m", "default": 30, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "owl.joy", "label": "부엉이 소리를 들으면 기쁨", "unit": "", "default": 25, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "bongsua", "name": "봉숭아 물들이기", "items": [
       {"key": "bongsua.find", "label": "여름·가을 풀을 벨 때 봉숭아꽃을 딸 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "bongsua.n", "label": "한 번에 따는 봉숭아꽃", "unit": "송이", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

@@ -40,7 +40,7 @@ class DudeojiSystem:
         mins = step / 60.0
         o = self.people.get(s.owner)
         if not s.inv.get(MOLE):
-            k = B["mole.pinwheel"] if s.inv.get(WHEEL) else 1.0
+            k = (B["mole.pinwheel"] if s.inv.get(WHEEL) else 1.0) * self.owl_mole(s)
             if self.rng.random() < B["mole.chance"] * mins * k:
                 s.inv[MOLE] = 1
                 self.structs_changed = True

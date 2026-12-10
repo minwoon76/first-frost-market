@@ -1565,6 +1565,14 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 부엉이 집: 밑에 쌓인 펠릿 줍기 (206장)
+  for (const st of S.structs) {
+    if (st[1] !== "부엉이 집" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["owl.reach"] ?? 3) - 0.3) continue;
+    const fi = st[5] || {}, n = fi["펠릿"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (n >= 1 && st[4] === me.id) A(`부엉이 집 밑 줍기 (덩이 ${n})`, () => send({ t: "owl_take", id: st[0] }), "E", at, "gather");
+    else A(`부엉이 집 · ${fi["부엉이"] ? "부엉이가 산다" : "밤에 부엉이를 기다린다"}`, null, null, at, "none");
+    break;
+  }
   // 표고 골목: 표고목에서 따기 (200장)
   for (const st of S.structs) {
     if (st[1] !== "표고목" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pyogo.reach"] ?? 3) - 0.3) continue;

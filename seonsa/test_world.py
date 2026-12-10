@@ -5500,6 +5500,36 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.bongsua_on(p))
         w.weather, w.weather_until = "clear", w.t
 
+    def test_owl_box_moves_in_guards_mice_and_pellets(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        st = W.Struct(w.nid(), "창고", p.x - 5, p.y, p.id)
+        w.structs[st.id] = st
+        self.addCleanup(w.structs.pop, st.id, None)
+        self.assertEqual(w.owl_mice(st), 1.0)
+        p.inv = {"장작": 2, "끈": 1, "돌도끼": 1}
+        w.command(p, {"t": "craft", "r": "부엉이 집"})
+        run(w, 6)
+        box = next(s for s in w.structs.values() if s.kind == "부엉이 집")
+        self.addCleanup(w.structs.pop, box.id, None)
+        self.assertEqual(p.owl_set, 1)
+        with unittest.mock.patch.object(type(w), "is_night", new_callable=unittest.mock.PropertyMock, return_value=True), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._owl_acc = W.B["owl.every"]
+            w._step_buheong(0.0)
+            self.assertEqual(box.inv.get("부엉이"), 1)
+            w._owl_acc = W.B["owl.every"]
+            w._step_buheong(0.0)
+            self.assertEqual(box.inv.get("펠릿"), 1)
+        self.assertEqual(w.owl_mice(st), W.B["owl.mice"])
+        p.x, p.y = box.x + 1, box.y
+        p.inv = {}
+        w.command(p, {"t": "owl_take", "id": box.id})
+        self.assertEqual(p.inv.get("뼈"), 1)
+        self.assertNotIn("펠릿", box.inv)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

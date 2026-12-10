@@ -2207,6 +2207,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawWondu(st, x, y, u, lw, g, now);
   } else if (kind === "눈사람") {
     drawSnowman(st, x, y, u, lw, g, now);
+  } else if (kind === "부엉이 집") {
+    drawOwlBox(st, x, y, u, lw, g, now);
   } else if (kind === "표고목") {
     drawPyogo(st, x, y, u, lw, g, now);
   } else if (kind === "수액 받이") {
@@ -2492,6 +2494,17 @@ function drawNaru(st, x, y, u, lw, g, now) {   // 나루터: 물 쪽으로 뻗�
   g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(2, u * 0.07); g.lineCap = "round"; g.beginPath(); g.moveTo(bx + d * u * 0.2, by - u * 0.15); g.lineTo(bx - d * u * 0.5, by - u * 0.9); g.stroke();   // 노
   g.strokeStyle = "#d8c49a"; g.lineWidth = Math.max(1, lw * 0.35); g.beginPath(); g.moveTo(x + d * u * 1.6, y - u * 0.55); g.quadraticCurveTo(x + d * u * 2.0, y - u * 0.2, bx - d * u * 0.8, by - u * 0.15); g.stroke();   // 배를 맨 밧줄
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 7) worldLabel("나루터", x, y - u * 1.2, u, "#f3ead8");
+}
+
+function drawOwlEyes(toX, toY, u, now, darkness) {   // 부엉이 집 (206장): 밤엔 횃대에 앉은 부엉이 두 눈이 어둠 위로 노랗게
+  const g = ctx; g.save(); g.globalCompositeOperation = "lighter";
+  for (const st of S.structs) {
+    if (st[1] !== "부엉이 집" || !(st[5] || {})["부엉이"]) continue;
+    const bob = Math.sin(now / 900 + st[0]) * u * 0.02, ox = toX(st[2]) + u * 0.05, oy = toY(st[3]) - u * 3.05 + bob;
+    if (!onScreen(ox, oy, u * 2) || (now / 1000 + st[0] * 0.37) % 5 < 0.15) continue;
+    for (const s of [-1, 1]) { const x = ox + s * u * 0.1, gr = g.createRadialGradient(x, oy, 0, x, oy, u * 0.16); gr.addColorStop(0, `rgba(255,220,90,${0.9 * darkness})`); gr.addColorStop(0.4, `rgba(255,190,60,${0.35 * darkness})`); gr.addColorStop(1, "rgba(255,170,40,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, oy, u * 0.16, 0, TAU); g.fill(); }
+  }
+  g.restore();
 }
 
 function drawFireflies(ff, ps, toX, toY, u, now, darkness) {   // 반딧불이: 풀숲 위를 맴도는 연둣빛 점, 주머니 든 사람 곁엔 한지 초롱
@@ -3325,6 +3338,30 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   inked(g, "#a0703e", lw, (c) => rrect(c, -u * 0.36, -u * 0.2, u * 0.72, u * 0.4, u * 0.14));
   g.strokeStyle = "rgba(90,55,25,0.55)"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(-u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.ellipse(u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.stroke();
   g.restore();
+}
+
+function drawOwlBox(st, x, y, u, lw, g, now) {   // 부엉이 집 (206장): 기둥 위 나무 상자, 둥근 구멍. 밤엔 부엉이가 구멍 밖에 앉아 눈이 빛나고, 밑엔 잿빛 덩이
+  const fi = st[5] || {}, owl = fi["부엉이"], n = fi["펠릿"] || 0, dark = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+  groundShadow(g, x, y, u * 0.5, u * 0.15);
+  inked(g, "#7a5530", lw, (c) => rrect(c, x - u * 0.1, y - u * 1.6, u * 0.2, u * 1.65, u * 0.04));   // 기둥
+  g.strokeStyle = "#c9a36a"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.moveTo(x - u * 0.12, y - u * 1.45); g.lineTo(x + u * 0.12, y - u * 1.4); g.moveTo(x - u * 0.12, y - u * 1.35); g.lineTo(x + u * 0.12, y - u * 1.3); g.stroke();   // 끈
+  inked(g, "#9a6e3e", lw, (c) => rrect(c, x - u * 0.38, y - u * 2.4, u * 0.76, u * 0.85, u * 0.05));   // 상자
+  inked(g, "#6e4a28", lw, (c) => { c.moveTo(x - u * 0.5, y - u * 2.35); c.lineTo(x, y - u * 2.7); c.lineTo(x + u * 0.5, y - u * 2.35); c.closePath(); });   // 지붕
+  g.strokeStyle = "rgba(60,40,20,0.5)"; g.lineWidth = Math.max(1, u * 0.02); g.beginPath(); for (const yy of [-2.15, -1.9]) { g.moveTo(x - u * 0.36, y + yy * u); g.lineTo(x + u * 0.36, y + yy * u); } g.stroke();
+  g.fillStyle = "#2a1c10"; g.beginPath(); g.arc(x, y - u * 2.05, u * 0.15, 0, TAU); g.fill();   // 구멍
+  if (owl && dark >= 0.3) {   // 밤: 부엉이가 상자 앞 횃대에
+    const bob = Math.sin(now / 900 + st[0]) * u * 0.02, ox = x + u * 0.05, oy = y - u * 2.95 + bob;
+    inked(g, "#8a6a48", lw, (c) => c.ellipse(ox, oy, u * 0.26, u * 0.32, 0, 0, TAU));
+    inked(g, "#c9a87c", lw * 0.6, (c) => c.ellipse(ox, oy + u * 0.08, u * 0.15, u * 0.2, 0, 0, TAU));
+    g.fillStyle = "#5a4430"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(ox + s * u * 0.12, oy - u * 0.24); g.lineTo(ox + s * u * 0.22, oy - u * 0.42); g.lineTo(ox + s * u * 0.04, oy - u * 0.28); g.fill(); }   // 귀깃
+    const blink = (now / 1000 + st[0] * 0.37) % 5 < 0.15;
+    for (const s of [-1, 1]) { g.fillStyle = "#ffcf3a"; g.beginPath(); g.arc(ox + s * u * 0.1, oy - u * 0.1, u * 0.075, 0, TAU); g.fill(); g.fillStyle = "#1a120a"; if (blink) g.fillRect(ox + s * u * 0.1 - u * 0.075, oy - u * 0.11, u * 0.15, u * 0.02); else { g.beginPath(); g.arc(ox + s * u * 0.1, oy - u * 0.1, u * 0.035, 0, TAU); g.fill(); } }
+    g.fillStyle = "#e0b040"; g.beginPath(); g.moveTo(ox - u * 0.03, oy - u * 0.02); g.lineTo(ox + u * 0.03, oy - u * 0.02); g.lineTo(ox, oy + u * 0.05); g.fill();
+  } else if (owl) {   // 낮: 구멍 속에 잠든 눈
+    g.strokeStyle = "#c9a87c"; g.lineWidth = Math.max(1, u * 0.025); g.beginPath(); for (const s of [-1, 1]) { g.moveTo(x + s * u * 0.09 - u * 0.04, y - u * 2.06); g.quadraticCurveTo(x + s * u * 0.09, y - u * 2.02, x + s * u * 0.09 + u * 0.04, y - u * 2.06); } g.stroke();
+  }
+  for (let i = 0; i < n; i++) inked(g, "#8d8678", lw * 0.5, (c) => c.ellipse(x + u * (0.25 + i * 0.16), y + u * 0.02 - (i % 2) * u * 0.05, u * 0.09, u * 0.05, 0.3, 0, TAU));   // 펠릿
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(owl ? `부엉이 집 · 부엉이${n ? ` · 덩이 ${n}` : ""}` : "부엉이 집 · 빈 상자", x, y - u * 3.4, u, "#f3ead8");
 }
 
 function drawPyogo(st, x, y, u, lw, g, now) {   // 표고목 (200장): 비스듬히 기대 세운 참나무 토막 둘, 균사는 흰 점, 돋은 표고는 갈색 갓

@@ -2416,6 +2416,28 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "rack_take", "id": rk.id})
         self.assertEqual(p.inv.get("곶감"), 1)
 
+    def test_compost_to_manure(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 49 * W.CYCLE + W.CYCLE * 0.2
+        w.weather = "clear"
+        hp = W.Struct(w.nid(), "두엄 더미", p.x + 1, p.y, p.id)
+        w.structs[hp.id] = hp
+        p.inv = {"마른풀": 2, "뼈": 1, "열매": 3}
+        w.command(p, {"t": "compost_put", "id": hp.id})
+        self.assertEqual(hp.inv["삭는"], 3)
+        self.assertEqual(p.inv.get("열매"), 3)   # 먹을 것은 쌓지 않는다
+        for _ in range(int(W.B["compost.time"] / 2) + 2):
+            w._step_compost(2.0)
+        self.assertEqual(hp.inv.get("거름"), 1)
+        w.command(p, {"t": "compost_take", "id": hp.id})
+        f = W.Struct(w.nid(), "밭", p.x - 1, p.y, p.id)
+        f.inv = {"땅심": 40.0}
+        w.structs[f.id] = f
+        w.command(p, {"t": "manure", "id": f.id})
+        self.assertEqual(f.inv["땅심"], 40.0 + W.B["compost.soil"])
+        self.assertEqual(p.manures, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

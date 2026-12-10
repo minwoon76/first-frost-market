@@ -700,6 +700,7 @@ function contextActions() {
     const crop = fieldCrop(fd), wet = fieldWater(fd), soil = fieldSoil(fd);
     const soilTxt = soil < 60 ? ` · 땅심 ${Math.round(soil)} (지친 땅)` : "";
     if (inv["물 토기"] && wet < 90) A(`${mine ? "" : "이웃 "}밭에 물 주기 (물기 ${Math.round(wet)})`, () => send({ t: "water", id: sid }), crop && wet < 25 ? "E" : null, at, "gather");
+    if (inv["거름"] && soil < 100 && mine) A(`밭에 거름 뿌리기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["compost.soil"] ?? 25)))})`, () => send({ t: "manure", id: sid }), soil < 60 ? "E" : null, at, "gather");
     if (!crop && inv["쟁기"] && inv["말"] && !fd["갈이"] && mine) A(`말 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");
     if (!crop) {
       const tired = soil < 60 && inv["콩"];
@@ -801,6 +802,15 @@ function contextActions() {
     if (fi["고치"]) A(`채반에서 고치 거두기 (${fi["고치"]})`, () => send({ t: "silk_take", id: st[0] }), "E", at, "loot");
     else if ((inv["누에"] && worms < cap) || (inv["뽕잎"] && (worms || inv["누에"]) && leaves < lcap)) A(`채반에 ${inv["누에"] && worms < cap ? "누에·" : ""}뽕잎 넣기 (잎 ${leaves}/${lcap})`, () => send({ t: "silk_put", id: st[0] }), "E", at, "store");
     A(worms ? `누에 채반 · ${worms}마리 ${Math.floor(fi["자람"] || 0)}% 자람 · 잎 ${leaves}${leaves ? "" : " · 배고프다!"}` : fi["고치"] ? "누에 채반 · 고치를 지었다!" : "누에 채반 · 비었다", null, null, at, "none");
+  }
+  // 두엄 더미: 쌓기·거름 푸기
+  for (const st of S.structs) {
+    if (st[1] !== "두엄 더미" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, cap = (S.balance || {})["compost.cap"] ?? 12, stuff = ["비지", "뼈", "독버섯", "짚", "마른풀"].filter((k) => inv[k]);
+    if (fi["거름"] > 0) A(`두엄 더미에서 거름 푸기 (${fi["거름"]})`, () => send({ t: "compost_take", id: st[0] }), "E", at, "loot");
+    if (stuff.length && (fi["삭는"] || 0) < cap) A(`두엄 더미에 ${stuff.slice(0, 2).join("·")} 쌓기 (${fi["삭는"] || 0}/${cap})`, () => send({ t: "compost_put", id: st[0] }), fi["거름"] ? null : "E", at, "store");
+    A(fi["삭는"] ? `두엄 · 삭는 중 (${fi["삭는"]}개, ${Math.ceil((fi["익음"] || 0) / 60)}분)` : "두엄 더미 · 비었다", null, null, at, "none");
+    break;
   }
   // 덕장: 물고기·생고기 걸기, 다 마르면 거두기
   for (const st of S.structs) {

@@ -1112,6 +1112,16 @@ function drawSilkTray(st, x, y, u, lw, g, now) {   // 누에 채반: 다리 넷 
   for (let i = 0; i < Math.min(6, coc); i++) { const cx = x + (-0.7 + 1.4 * (i + 0.5) / Math.min(6, coc)) * u, cy = y - u * (0.88 + (i % 2) * 0.1); inked(g, "#fbf7ea", lw * 0.6, (c) => c.ellipse(cx, cy, u * 0.16, u * 0.1, 0.3, 0, TAU)); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(coc ? "누에 채반 · 고치!" : worms ? `누에 ${worms} · ${Math.floor(fi["자람"] || 0)}%${leaves ? "" : " · 잎이 없다"}` : "누에 채반", x, y - u * 1.8, u, "#f3ead8");
 }
+function drawCompost(st, x, y, u, lw, g, now) {   // 두엄 더미: 나뭇가지 테 안에 쌓인 풀더미. 많이 쌓일수록 높고, 삭는 중엔 김이 오른다. 거름은 검은 흙무더기
+  const fi = st[5] || {}, n = Math.min(12, fi["삭는"] || 0), h = 0.3 + n * 0.06, ripe = fi["거름"] || 0;
+  g.fillStyle = "rgba(40,24,10,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.2, u * 0.45, 0, 0, TAU); g.fill();
+  if (n) inked(g, "#8f7a45", lw, (c) => { c.moveTo(x - u * 1.0, y); c.quadraticCurveTo(x - u * 0.8, y - u * h * 1.6, x, y - u * h * 1.9); c.quadraticCurveTo(x + u * 0.8, y - u * h * 1.6, x + u * 1.0, y); c.closePath(); });
+  if (n) { g.strokeStyle = "#c9a764"; g.lineWidth = Math.max(1, lw * 0.5); g.beginPath(); for (let i = 0; i < 7; i++) { const px = x + (i - 3) * u * 0.25; g.moveTo(px, y - u * h * (1.2 + (i % 2) * 0.3)); g.lineTo(px + u * 0.12, y - u * h * (1.4 + (i % 3) * 0.2)); } g.stroke(); }
+  for (let i = 0; i < Math.min(3, ripe); i++) inked(g, "#3d2a1a", lw * 0.7, (c) => c.ellipse(x + u * (0.9 + i * 0.3), y + u * 0.15, u * 0.28, u * 0.16, 0, 0, TAU));
+  g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(1, lw * 0.9); g.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI * (0.05 + i * 0.13); g.moveTo(x - Math.cos(a) * u * 1.15, y + Math.sin(a) * u * 0.1); g.lineTo(x - Math.cos(a) * u * 1.15, y - u * 0.35); } g.stroke();   // 앞쪽 나뭇가지 테
+  if (n >= 3) for (let i = 0; i < 3; i++) { const t = ((now / 2200) + i / 3) % 1; g.fillStyle = `rgba(235,235,225,${0.3 * (1 - t)})`; g.beginPath(); g.arc(x + (i - 1) * u * 0.35 + Math.sin(t * 6 + i) * u * 0.1, y - u * h * 1.9 - t * u * 1.4, u * (0.12 + t * 0.2), 0, TAU); g.fill(); }   // 김
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(ripe ? `두엄 · 거름 ${ripe}` : n ? `두엄 · 삭는 중 ${n}` : "두엄 더미", x, y - u * 1.6, u, "#f3ead8");
+}
 function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 가로대, 줄줄이 걸린 물고기·고기. 마를수록 색이 짙어지고 바람에 살랑
   const fi = st[5] || {}, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0);
   const frame = cachedSprite("rack", 3.6, 3.0, 1.8, 2.8, (c, uu) => {
@@ -1644,6 +1654,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {
     drawSilkTray(st, x, y, u, lw, g, now);
+  } else if (kind === "두엄 더미") {
+    drawCompost(st, x, y, u, lw, g, now);
   } else if (kind === "덕장") {
     drawRack(st, x, y, u, lw, g, now);
   } else if (kind === "구들") {

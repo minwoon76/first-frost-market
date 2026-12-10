@@ -1590,6 +1590,9 @@ function contextActions() {
     else if (GUIDE.cur === "crabcatch") A("참게 잡기 · 횃불에 불을 붙이자", null, null, null, "none");
   }
   if (S.wx && S.wx.ilsik > 0 && (inv["북"] || inv["토기"])) A(`${inv["북"] ? "북" : "토기"} 두드려 불개 쫓기`, () => send({ t: "ilsik_bang" }), "E", null, "give");   // 불개와 일식 (216장)
+  // 머루와 다래 (218장)
+  if (inv["다래"] && (GUIDE.cur === "daraeeat" || (me.stamina || 100) < 40)) A("다래 먹기 (말랑하게 익었다)", () => send({ t: "use", item: "다래" }), "E", null, "eat");
+  if (inv["머루주"] && (GUIDE.cur === "meoruju" || (me.warmth || 100) < 35)) A("머루주 마시기 (속이 후끈)", () => send({ t: "use", item: "머루주" }), "E", null, "eat");
   // 연등: 기름 넣기 (217장)
   for (const st of S.structs) {
     if (st[1] !== "연등" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["deung.reach"] ?? 3) - 0.3) continue;

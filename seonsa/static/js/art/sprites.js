@@ -101,6 +101,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && Math.floor(hash(r.id, 13) * 7) === 3 && Math.floor(hash(r.id, 7) * 5) !== 2) drawBamboo(r, x, y, sc);   // 대숲 (172장)
   if (!behind && S.wx && S.wx.season === "여름" && isMaemiTree(r)) drawCicada(r, x, y, sc);   // 매미 (180장)
   if (!behind && waspActive(r)) drawWaspNest(r, x, y, sc, performance.now());   // 말벌집 (204장)
+  if (!behind && isDarae(r)) drawDaraeVine(r, x, y, sc);   // 다래·머루 덩굴 (218장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -3230,6 +3231,22 @@ function drawSwarms(sw, toX, toY, u, now) {
   }
 }
 
+function drawDaraeVine(r, x, y, u) {   // 줄기를 휘감아 오르는 덩굴, 가지 끝에서 늘어진 줄기와 하트꼴 잎. 가을엔 검붉은 머루 송이와 연둣빛 다래가 매달린다
+  const g = ctx, lw = lineW(u), autumn = S.wx && S.wx.season === "가을", winter = S.wx && S.wx.season === "겨울", vine = winter ? "#7a6248" : "#4f6e26";
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 2.2; const coil = () => { g.beginPath(); g.moveTo(x - u * 0.22, y + u * 0.02); for (let i = 1; i <= 6; i++) { const k = i / 6, s = (i % 2 ? 1 : -1); g.quadraticCurveTo(x + s * u * 0.36, y - u * (k - 0.08) * 1.7, x - s * u * 0.2, y - u * k * 1.7); } g.stroke(); };
+  coil(); g.strokeStyle = vine; g.lineWidth = lw * 1.3; coil();
+  const strands = [[-0.85, -2.0, -0.95], [0.9, -2.05, -0.85], [0.35, -2.1, -1.0]];
+  for (const [dx, top, end] of strands) {   // 가지 끝에서 늘어진 덩굴
+    const sx = x + dx * u; g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(sx, y + top * u); g.quadraticCurveTo(sx + u * 0.12, y + (top + end) / 2 * u, sx - u * 0.04, y + end * u); g.stroke();
+    g.strokeStyle = vine; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(sx, y + top * u); g.quadraticCurveTo(sx + u * 0.12, y + (top + end) / 2 * u, sx - u * 0.04, y + end * u); g.stroke();
+    if (!winter) for (const f of [0.3, 0.7]) { const lx = sx + u * (f < 0.5 ? 0.13 : -0.1), ly = y + (top + (end - top) * f) * u; g.fillStyle = autumn ? "#c08a2a" : "#6f9a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(lx, ly, u * 0.14, u * 0.1, f < 0.5 ? 0.5 : -0.5, 0, TAU); g.fill(); g.stroke(); }
+  }
+  if (!winter) for (const [dx, dy, a] of [[0.3, -0.45, 0.4], [-0.32, -0.85, -0.5], [0.3, -1.2, 0.6]]) { const lx = x + dx * u, ly = y + dy * u; g.fillStyle = autumn ? "#c08a2a" : "#6f9a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(lx, ly, u * 0.15, u * 0.1, a, 0, TAU); g.fill(); g.stroke(); }
+  if (!autumn) return;
+  const grape = (cx, cy) => { for (const [ox, oy] of [[-0.08, 0.04], [0.08, 0.04], [0, 0.13], [-0.09, 0.2], [0.08, 0.2], [0, 0.29], [0, 0.38]]) { g.fillStyle = "#3e2347"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45; g.beginPath(); g.arc(cx + ox * u, cy + oy * u, u * 0.075, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.4)"; g.beginPath(); g.arc(cx + ox * u - u * 0.025, cy + oy * u - u * 0.025, u * 0.02, 0, TAU); g.fill(); } };
+  const kiwi = (cx, cy) => { for (const [ox, oy] of [[-0.07, 0], [0.08, 0.04]]) { g.fillStyle = "#a6c860"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(cx + ox * u, cy + oy * u, u * 0.08, u * 0.11, 0, 0, TAU); g.fill(); g.stroke(); } };
+  grape(x - 0.89 * u, y - 0.95 * u); grape(x + 0.31 * u, y - 1.0 * u); kiwi(x + 0.86 * u, y - 0.8 * u); kiwi(x - 0.75 * u, y - 1.55 * u); grape(x + 0.95 * u, y - 1.5 * u);
+}
 function drawWaspNest(r, x, y, u, now) {   // 가지에 매달린 회색 종이 말벌집, 겹겹 무늬, 아래 구멍, 낮엔 말벌이 맴돈다
   const g = ctx, lw = lineW(u), nx = x + u * 0.55, ny = y - u * 1.9; u *= 1.45;
   g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(nx, ny - u * 0.55); g.lineTo(nx - u * 0.05, ny - u * 0.8); g.stroke();

@@ -5939,6 +5939,47 @@ class FirstVillage(unittest.TestCase):
         p.x += 30
         self.assertIsNone(w.deung_at(p.x, p.y))
 
+    def test_darae_ripens_overnight_and_meoru_wine_warms(self):
+        from game.systems.darae import is_darae
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = None
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "가을":
+                break
+        self.assertEqual(w.season, "가을")
+        tree = next(r for rs in w.buckets.values() for r in rs if is_darae(r))
+        plain = next(r for rs in w.buckets.values() for r in rs if r.kind == "tree" and not is_darae(r))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertFalse(w.darae_find(p, plain))
+            self.assertTrue(w.darae_find(p, tree))
+        self.assertEqual(p.inv.get("풋다래"), int(W.B["darae.n"]))
+        self.assertEqual(p.inv.get("머루"), int(W.B["meoru.n"]))
+        w.command(p, {"t": "use", "item": "풋다래"})
+        self.assertEqual(p.darae_sour, 1)
+        w._darae_day = w.day_no
+        w.t += W.CYCLE
+        w._step_darae(0.1)
+        self.assertNotIn("풋다래", p.inv)
+        self.assertEqual(p.inv.get("다래"), int(W.B["darae.n"]) - 1)
+        w.command(p, {"t": "use", "item": "다래"})
+        self.assertEqual(p.darae_eaten, 1)
+        p.inv.update({"머루": 5, "토기": 1})
+        w.meoru_made(p, "머루주")
+        self.assertEqual(p.meoru_made, 1)
+        p.inv["머루주"] = 1
+        k0 = w.weather_cold(p)
+        w.command(p, {"t": "use", "item": "머루주"})
+        self.assertEqual(p.meoru_drunk, 1)
+        self.assertAlmostEqual(w.weather_cold(p), k0 * W.B["meoru.cold"], places=5)
+        w.t += W.B["meoru.warm"] + 1
+        self.assertEqual(w.meoru_cold(p), 1.0)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

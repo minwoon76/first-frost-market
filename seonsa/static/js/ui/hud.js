@@ -821,6 +821,8 @@ function contextActions() {
   if (inv["비누"] && me.washWater && !(me.clean > 60)) A("비누로 씻기 (배탈·돌림병이 덜 든다)", () => send({ t: "soap_wash" }), GUIDE.cur === "wash" ? "E" : null, null, "gather");
   // 불볕더위: 물 토기 마시기
   if ((me.heat || 0) >= 30 && inv["물 토기"]) A("물 토기 마시기 (더위 식히기)", () => send({ t: "use", item: "물 토기" }), "E", null, "gather");
+  // 까치밥: 나무 가지 끝에 감·열매를 남긴다
+  if ((inv["감"] || (inv["열매"] || 0) >= 2) && (me.kkachi || 0) < 1200 && nearestRes("tree", 0, (S.balance || {})["kkachi.reach"] ?? 3)) A(`나무에 까치밥 남기기 (${inv["감"] ? "감 1" : "열매 2"})`, () => send({ t: "kkachi_feed" }), GUIDE.cur === "kkachifeed" ? "E" : null, null, "gather");
   // 반딧불이: 주머니에 담기
   if (inv["반딧불 주머니"] && (me.flies || 0) < ((S.balance || {})["fly.cap"] ?? 12)) {
     const sw = ((S.ff || [])[0] || []).filter((q) => dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["fly.reach"] ?? 2.5)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];

@@ -2456,3 +2456,23 @@ function drawCoopSnare(st, x, y, u, now) {   // 닭장 개구멍 앞 올무(끈 
   if ((st[5] || {})["여우"]) { g.save(); g.translate(sx - u * 0.15, sy + u * 0.1); g.rotate(Math.sin(now / 150) * 0.06); g.scale(-0.85, 0.85); drawFoxBody(g, u, now, true, 0); g.restore(); }
   else { g.beginPath(); g.ellipse(sx, sy - u * 0.1, u * 0.2, u * 0.12, 0, 0, TAU); g.stroke(); }
 }
+
+function drawKkachi(pp, toX, toY, u, now, moving) {   // 까치: 검은 머리·등, 흰 배와 어깨, 푸른 윤기 긴 꽁지. 서 있으면 발치를 깡충, 걸으면 머리 위를 따라 난다
+  const g = ctx, t = now / 1000, id = pp[0];
+  let x, y, fly = moving;
+  if (fly) { x = toX(pp[1]) + Math.cos(t * 1.3 + id) * u * 1.1; y = toY(pp[2]) - u * 2.6 + Math.sin(t * 2.6 + id) * u * 0.25; }
+  else { const hop = Math.abs(Math.sin(t * 3 + id)) * u * 0.18, sx = Math.sin(t * 0.4 + id) * u * 0.6; x = toX(pp[1]) + u * 0.9 + sx; y = toY(pp[2]) + u * 0.35 - hop; }
+  if (!onScreen(x, y, u * 3)) return;
+  const face = fly ? (Math.sin(t * 1.3 + id) > 0 ? -1 : 1) : (Math.cos(t * 0.4 + id) > 0 ? 1 : -1), lw = Math.max(1, lineW(u) * 0.45);
+  if (!fly) { g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(toX(pp[1]) + u * 0.9 + Math.sin(t * 0.4 + id) * u * 0.6, toY(pp[2]) + u * 0.37, u * 0.22, u * 0.06, 0, 0, TAU); g.fill(); }
+  g.save(); g.translate(x, y); g.scale(face * u * 0.8, u * 0.8);
+  inked(g, "#2a3550", lw / (u * 0.8), (c) => { c.moveTo(-0.3, -0.35); c.lineTo(-1.15, -0.55); c.lineTo(-1.1, -0.38); c.lineTo(-0.3, -0.2); c.closePath(); });   // 꽁지
+  inked(g, "#1d1f24", lw / (u * 0.8), (c) => c.ellipse(0, -0.35, 0.42, 0.24, -0.15, 0, TAU));   // 몸
+  g.fillStyle = "#f4f2ea"; g.beginPath(); g.ellipse(0.05, -0.25, 0.26, 0.13, -0.15, 0, TAU); g.fill();   // 흰 배
+  inked(g, "#1d1f24", lw / (u * 0.8), (c) => c.arc(0.38, -0.6, 0.17, 0, TAU));   // 머리
+  g.fillStyle = "#3a3a3a"; g.beginPath(); g.moveTo(0.52, -0.62); g.lineTo(0.72, -0.57); g.lineTo(0.52, -0.54); g.fill();   // 부리
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(0.43, -0.64, 0.035, 0, TAU); g.fill();
+  if (fly) { const flap = Math.sin(t * 14 + id) * 0.5; inked(g, "#1d1f24", lw / (u * 0.8), (c) => { c.moveTo(-0.1, -0.45); c.quadraticCurveTo(0.1, -0.9 - flap, 0.3, -0.45); c.closePath(); }); g.fillStyle = "#f4f2ea"; g.beginPath(); g.ellipse(0.1, -0.55 - flap * 0.5, 0.1, 0.05, 0, 0, TAU); g.fill(); }
+  else { g.fillStyle = "#f4f2ea"; g.beginPath(); g.ellipse(-0.08, -0.42, 0.16, 0.07, -0.3, 0, TAU); g.fill(); g.strokeStyle = "#333"; g.lineWidth = 0.05; g.beginPath(); g.moveTo(0, -0.12); g.lineTo(-0.03, 0); g.moveTo(0.1, -0.12); g.lineTo(0.12, 0); g.stroke(); }   // 어깨 흰 깃, 다리
+  g.restore();
+}

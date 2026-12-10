@@ -39,6 +39,8 @@ class SnakeSystem:
             return
         if any(s[3] == p.id for s in self.snakes.values()):
             return
+        if self.kkachi_snake(p):   # 단골 까치가 먼저 쫓는다 (kkachi.py)
+            return
         a = self.rng.random() * math.tau
         x, y = r.x + math.cos(a) * 0.8, r.y + math.sin(a) * 0.8
         self.snakes[next(self._snake_ids)] = [x, y, self.t + B["snake.life"], p.id]

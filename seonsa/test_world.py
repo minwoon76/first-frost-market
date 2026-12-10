@@ -3882,6 +3882,31 @@ class FirstVillage(unittest.TestCase):
         del p.inv["털장갑"]
         self.assertAlmostEqual(k1, w.weather_cold(p) * W.B["glove.cold"])
 
+    def test_kkachi_repays(self):
+        w = fresh_world()
+        p = arrive(w)
+        tr = min((r for r in w.res.values() if r.kind == "tree"), key=lambda r: math.hypot(r.x - W.CAMP[0], r.y - W.CAMP[1]))
+        p.x, p.y = tr.x + 1, tr.y
+        w.command(p, {"t": "kkachi_feed"})
+        self.assertFalse(w.kkachi_friend(p))
+        p.inv["감"] = 1
+        w.command(p, {"t": "kkachi_feed"})
+        self.assertTrue(w.kkachi_friend(p))
+        self.assertEqual(p.kkachi_feeds, 1)
+        self.assertIn(p.id, w.kkachi_view(None, None))
+        W.B["kkachi.snake"], old = 1.0, W.B["kkachi.snake"]
+        try:
+            self.assertTrue(w.kkachi_snake(p))
+        finally:
+            W.B["kkachi.snake"] = old
+        self.assertEqual(p.kkachi_snakes, 1)
+        tg = next(iter(w.tigers.values()), None)
+        if tg is not None:
+            tg.state, tg.x, tg.y = "prowl", p.x + 20, p.y
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.1):
+                run(w, 4)
+            self.assertEqual(p.kkachi_warns, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

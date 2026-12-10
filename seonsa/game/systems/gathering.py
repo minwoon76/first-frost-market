@@ -82,6 +82,7 @@ class GatheringSystem:
         self.pat_find(p, r)
         self.jindal_find(p, r)
         self.ddalgi_find(p, r)
+        self.gh_find(p, r)
         self.oksusu_find(p, r)
         self.bongsua_find(p, r)
         self.changpo_find(p, r)

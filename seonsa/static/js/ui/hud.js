@@ -1115,6 +1115,8 @@ function contextActions() {
   }
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
+  if (inv["국화차"] && (GUIDE.cur === "ghtea" || GUIDE.cur === "ghjungyang" || me.tipsy > 0 || (me.stamina || 100) < 40)) A(`국화차 마시기${S.wx && S.wx.jungyang && !me.ghDone ? " (중양절!)" : ""}`, () => send({ t: "use", item: "국화차" }), "E", null, "gather");   // 208장
+  if (inv["국화전"] && (GUIDE.cur === "ghjungyang" || (me.stamina || 100) < 40)) A(`국화전 먹기${S.wx && S.wx.jungyang && !me.ghDone ? " (중양절!)" : ""}`, () => send({ t: "use", item: "국화전" }), "E", null, "eat");
   if (inv["은행 열매"] && me.mukWater && !(S.wx && S.wx.season === "겨울")) A("은행 씻기 (고린 겉껍질 벗기기)", () => send({ t: "eh_wash" }), "E", null, "gather");   // 207장
   if (inv["구운 은행"] && (GUIDE.cur === "ehroast" || (me.ehToday || 0) < ((S.balance || {})["eh.safe"] ?? 2))) A(`구운 은행 먹기${(me.ehToday || 0) >= ((S.balance || {})["eh.safe"] ?? 2) ? " (오늘은 그만! 은행 독)" : ""}`, () => send({ t: "use", item: "구운 은행" }), "E", null, "eat");
   if (inv["봉숭아물"] && inv["끈"] && (me.nailsLeft || 0) < 3) A("손톱에 봉숭아물 들이기", () => send({ t: "bongsua_dye" }), "E", null, "craft");   // 205장

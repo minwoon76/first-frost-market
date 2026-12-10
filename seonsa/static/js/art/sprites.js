@@ -129,6 +129,12 @@ function drawRes(r, x, y, sc, now) {
       for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + i; g.beginPath(); g.ellipse(fx + Math.cos(a) * fs, fy + Math.sin(a) * fs * 0.8, fs * 0.75, fs * 0.55, a, 0, TAU); g.fill(); g.stroke(); }
       g.fillStyle = "#b8336f"; g.beginPath(); g.arc(fx, fy, fs * 0.35, 0, TAU); g.fill();
     }
+    if (S.wx && S.wx.season === "가을" && isGukhwa(r)) for (let i = 0; i < 8; i++) {   // 들국화 덤불 (208장): 가을이면 노란 국화가 송이송이
+      const fx = x + (hash(r.id, 160 + i) - 0.5) * u * 1.8, fy = y - u * (0.25 + hash(r.id, 180 + i) * 0.95), fs = u * 0.17;
+      g.fillStyle = i % 3 ? "#f2c230" : "#f7d860"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4;
+      for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + i * 0.4; g.beginPath(); g.ellipse(fx + Math.cos(a) * fs * 0.62, fy + Math.sin(a) * fs * 0.5, fs * 0.48, fs * 0.26, a, 0, TAU); g.fill(); g.stroke(); }
+      g.fillStyle = "#c98a1c"; g.beginPath(); g.arc(fx, fy, fs * 0.32, 0, TAU); g.fill();
+    }
     if (S.wx && S.wx.ddalgi && Math.floor(hash(r.id, 31) * 4) === 3) {   // 산딸기 덤불 (199장): 여름 첫머리 가시 줄기에 빨간 알이 송이송이
       g.strokeStyle = "#8a3a2a"; g.lineWidth = lw * 0.9; g.lineCap = "round";
       for (let i = 0; i < 4; i++) { const a = -2.6 + i * 0.55, sx = x + (i - 1.5) * u * 0.35; g.beginPath(); g.moveTo(sx, y - u * 0.2); g.quadraticCurveTo(sx + Math.cos(a) * u * 0.5, y - u * 1.1, sx + Math.cos(a) * u * 0.85, y - u * 0.9); g.stroke();

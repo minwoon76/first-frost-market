@@ -71,6 +71,10 @@ class ItemSystem:
             self.melon_eat(p)
         if food.get("sikhye"):   # 식혜 (sikhye.py)
             self.sikhye_drink(p)
+        if food.get("gukhwa_tea"):   # 국화차 (gukhwa.py)
+            self.gh_tea(p)
+        if food.get("gukhwa"):   # 국화전
+            self.gh_jeon(p)
         if food.get("eunhaeng"):   # 구운 은행 (eunhaeng.py)
             self.eh_eat(p)
         if food.get("larva"):   # 벌 애벌레 (malbeol.py)

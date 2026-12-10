@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gh", "name": "국화와 중양절", "items": [
+      {"key": "gh.find", "label": "가을 들국화 덤불에서 국화를 딸 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gh.n", "label": "한 번에 따는 국화", "unit": "송이", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gh.day", "label": "중양절 (가을 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "gh.long", "label": "중양절 국화로 덜 지치는 몸", "unit": "%", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": "해마다 한 번, 인삼 상한까지."},
+      {"key": "gh.reach", "label": "함께 국화 놀이하는 거리", "unit": "m", "default": 8, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "gh.joy", "label": "중양절 국화 기쁨", "unit": "", "default": 80, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "gh.tea_stamina", "label": "국화차 기운", "unit": "", "default": 12, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gh.tea_joy", "label": "국화차 기쁨", "unit": "", "default": 35, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "gh.jeon_stamina", "label": "국화전 기운", "unit": "", "default": 10, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "eh", "name": "은행나무", "items": [
       {"key": "eh.find", "label": "가을 은행나무에서 나무할 때 열매를 주울 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "eh.n", "label": "한 번에 줍는 은행 열매", "unit": "알", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

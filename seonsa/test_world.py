@@ -5562,6 +5562,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.hp, 100.0 - W.B["eh.poison"])
         w.weather_until = w.t
 
+    def test_gukhwa_tea_on_jungyang_gives_long_life_once(self):
+        from game.systems.gukhwa import is_gukhwa
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (sd + int(W.B["gh.day"]) - 1) * W.CYCLE + 600   # 가을 중양절
+        self.assertTrue(w.is_jungyang())
+        bush = next(r for rs in w.buckets.values() for r in rs if is_gukhwa(r))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.gh_find(p, bush))
+        self.assertEqual(p.inv.get("국화"), int(W.B["gh.n"]))
+        p.stamina_bonus = 0.0
+        p.tipsy_until = w.t + 100
+        p.inv["국화차"] = 2
+        w.command(p, {"t": "use", "item": "국화차"})
+        self.assertEqual(p.gh_jungyang, 1)
+        self.assertEqual(p.stamina_bonus, W.B["gh.long"])
+        self.assertLessEqual(p.tipsy_until, w.t)
+        w.command(p, {"t": "use", "item": "국화차"})
+        self.assertEqual(p.gh_jungyang, 1)   # 한 해 한 번
+        w.t += W.CYCLE
+        self.assertFalse(w.is_jungyang())
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

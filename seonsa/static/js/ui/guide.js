@@ -1020,6 +1020,8 @@ function guideUpdate(m) {
   }
   if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) > 1) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게)
     setCraftHint(null);
+    const uc = me.warmth < 55 && (me.safe === "shelter" || me.safe === "wreck") && !lightMissing(me).length && nearFire(25, false), uct = uc && fireTarget(uc, me);   // 집 안도 불 없이는 밤새 식는다: 곁의 꺼진 불을 다시 붙인다
+    if (uct && uct.kind === "fire") { GUIDE.target = uct; return `<div class="gt" title="집 안도 식어 간다. 곁의 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (me.safe === "shelter" || me.safe === "wreck") return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
     const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home), u = nearFire(300, false);
     const ut = u && fireTarget(u, me);   // 밤엔 땔감 찾아 어둠 속 나무로 가지 않는다: 탈 것이 없으면 집으로

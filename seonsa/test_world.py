@@ -7614,6 +7614,49 @@ class FirstVillage(unittest.TestCase):
         self.addCleanup(setattr, p, "ill", "")
         self.assertAlmostEqual(w.snake_slow(p), 1 - (1 - W.B["snake.slow"]) * W.B["dap.snake"], places=5)
 
+    def test_gorani_night_field_raid_and_rattle(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        self.addCleanup(setattr, p, "connected", False)
+        sd = int(W.B["time.season_days"])
+        w.t = (0 * sd + 3) * W.CYCLE + W.DAY_LEN + (W.CYCLE - W.DAY_LEN) / 2   # 여름 한밤
+        self.assertGreaterEqual(w.dark, W.B["gor.dark"])
+        fx, fy = W.CAMP[0] + 120, W.CAMP[1] + 120
+        f = W.Struct(w.nid(), "밭", fx, fy, p.id)
+        f.inv.update({"콩": 4, "자람": 50.0})
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = fx + W.B["farm.guard_range"] + 20, fy     # 밭을 지키지 않지만 울음은 들린다
+        with unittest.mock.patch.object(w, "in_fence", return_value=False), unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._step_gorani(1.0)
+            self.assertEqual(f.inv["자람"], 50.0 - W.B["gor.bite"])
+            self.assertEqual(p.gor_lost, 1)
+            self.assertEqual(p.gor_heard, 1)
+            w._step_gorani(1.0)                                 # 하룻밤 한 번
+            self.assertEqual(p.gor_lost, 1)
+            r = W.Struct(w.nid(), "딸랑이 줄", fx + 4, fy, p.id)
+            w.structs[r.id] = r
+            self.addCleanup(w.structs.pop, r.id, None)
+            w.t += W.CYCLE                                      # 다음 밤
+            w._step_gorani(1.0)
+            self.assertEqual(f.inv["자람"], 50.0 - W.B["gor.bite"])   # 딸랑이가 지킨다
+            self.assertEqual(p.gor_saved, 1)
+            self.assertEqual(r.inv["울림"], 1)
+            w.t += W.CYCLE
+            p.x, p.y = fx + 1, fy                               # 곁에 사람이 있으면 오지 않는다
+            w._step_gorani(1.0)
+            self.assertEqual(p.gor_saved, 1)
+            w.t = (2 * sd + 1) * W.CYCLE + W.DAY_LEN + (W.CYCLE - W.DAY_LEN) / 2   # 겨울 밤
+            p.x, p.y = fx + 40, fy
+            w._step_gorani(1.0)
+            self.assertEqual(p.gor_saved, 1)
+        rec = W.RECIPES["딸랑이 줄"] if hasattr(W, "RECIPES") else None
+        if rec:
+            self.assertEqual(rec["place"], "rattle")
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

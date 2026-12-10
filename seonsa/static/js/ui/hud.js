@@ -178,6 +178,7 @@ function updateHud(m) {
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)) state.push(me.inv["설피"] ? `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 설피 덕에 빠지지 않는다` : `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 걸음마다 푹푹 빠진다 (설피를 엮자)`);   // 260장
   if (me.tickItch) state.push("어딘가 근질근질하다: 진드기가 붙었나? 몸을 살피자");   // 262장
+  if (me.gorSaved) state.push(`딸랑이 줄: 고라니를 ${me.gorSaved}번 쫓았다`);   // 270장
   if (me.dapDone) state.push("다리밟기: 올해 다리가 튼튼하다. 걸음이 가볍고 뱀독에 덜 붓는다");   // 269장
   else if (me.dapOpen && me.dapNow) state.push(`다리밟기: 오늘 밤 ${me.dapNow}번 건넜다`);
   if (me.gwiDone) state.push("귀밝이술: 올해 귀가 밝다. 불빛 밖에서 호랑이 기척을 멀리서 듣는다");   // 267장

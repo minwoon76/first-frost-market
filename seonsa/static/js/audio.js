@@ -123,6 +123,15 @@ const Snd = {
         nz("lowpass", 160, 0.7, t, 3.2, 0.5, 0.6);
         break;
       }
+      case "gorani": {   // 고라니 (270장): 끼에에엑- 찢어지는 비명
+        o("sawtooth", 1500, 700, t, 0.55, 0.22); o("square", 1180, 520, t + 0.02, 0.5, 0.08); nz("bandpass", 1800, 4, t, 0.45, 0.25);
+        o("sawtooth", 1350, 600, t + 0.75, 0.4, 0.16);
+        break;
+      }
+      case "rattle": {   // 조가비 딸랑이 줄 (270장)
+        for (let i = 0; i < 7; i++) { const tt = t + i * 0.07 + R() * 0.03; nz("bandpass", 3200 + R() * 900, 8, tt, 0.05, 0.5); o("triangle", 2100 + R() * 500, 1700, tt, 0.06, 0.05); }
+        break;
+      }
       case "whistle": {
         const x = ac.createOscillator(); x.frequency.value = 2900; const g = ac.createGain(); this.env(g, t, 0.02, 0.32, 0.7);
         const lfo = ac.createOscillator(); lfo.frequency.value = 30; const lg = ac.createGain(); lg.gain.value = 60; lfo.connect(lg).connect(x.frequency);

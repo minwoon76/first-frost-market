@@ -172,6 +172,7 @@ class CraftingSystem:
             self.jeot_built(p, name)
             self.gal_built(p, name)
             self.chuk_built(p, name)
+            self.gor_built(p, name)
             self.mung_built(p, name)
             self.sik_built(p, name, built)
             if place == "road":

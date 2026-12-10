@@ -2300,6 +2300,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMat(st, x, y, u, lw, g, now);
   } else if (kind === "측우기") {
     drawRainGauge(st, x, y, u, lw, g, now);
+  } else if (kind === "딸랑이 줄") {
+    drawRattle(st, x, y, u, lw, g, now);
   } else if (kind === "갈대발") {
     drawReedBlind(st, x, y, u, lw, g, now);
   } else if (kind === "젓독") {
@@ -3814,6 +3816,20 @@ function drawRainGauge(st, x, y, u, lw, g, now) {   // 측우기 (239장): 넓�
   if (lvl > 0) { g.fillStyle = "rgba(90,150,210,0.75)"; const top = y - u * 0.4 - lvl * u * 1.15; g.fillRect(x - u * 0.2, top, u * 0.24, y - u * 0.4 - top); }
   if (S.wx && (S.wx.w === "rain" || S.wx.w === "storm")) { const ph = (now / 500 + hash(st[0], 5)) % 1; g.fillStyle = "rgba(150,200,240,0.9)"; g.beginPath(); g.ellipse(x, y - u * (2.4 - ph * 0.8), u * 0.04, u * 0.07, 0, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(`측우기 · ${mm}mm`, x, y - u * 2.2, u, "#f3ead8");
+}
+function drawRattle(st, x, y, u, lw, g, now) {   // 조가비 딸랑이 줄 (270장): 나뭇가지 말뚝 둘 사이 무릎 높이 끈에 흰 조가비가 줄줄이. 바람에 달랑달랑
+  g.fillStyle = "rgba(40,30,20,0.16)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.5, u * 0.3, 0, 0, TAU); g.fill();
+  const frame = cachedSprite("rattle", 3.4, 1.8, 1.7, 1.6, (c, uu) => {
+    const l = lineW(uu);
+    for (const s of [-1, 1]) inked(c, "#6b4a2a", l, (p) => { p.moveTo(s * 1.35 * uu - 0.06 * uu, 0.05 * uu); p.lineTo(s * 1.35 * uu - 0.04 * uu, -1.2 * uu); p.lineTo(s * 1.35 * uu + 0.05 * uu, -1.2 * uu); p.lineTo(s * 1.35 * uu + 0.07 * uu, 0.05 * uu); p.closePath(); });   // 말뚝
+    c.strokeStyle = "#a8875a"; c.lineWidth = l * 0.7; c.beginPath(); c.moveTo(-1.35 * uu, -1.0 * uu); c.quadraticCurveTo(0, -0.62 * uu, 1.35 * uu, -1.0 * uu); c.stroke();   // 끈
+  });
+  blit(frame, x, y);
+  const sway = Math.sin(now / 420 + hash(st[0], 9) * 6) * 0.05 * u;
+  for (let i = -4; i <= 4; i++) { const t = (i + 4) / 8, sx = x + (t - 0.5) * 2.7 * u, sy = y - u * (1.0 - 4 * t * (1 - t) * 0.38) + 0.18 * u;
+    g.strokeStyle = "rgba(120,90,50,0.8)"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(sx, sy - 0.16 * u); g.lineTo(sx + sway, sy); g.stroke();
+    g.fillStyle = "#f2e6d2"; g.strokeStyle = "#5a4630"; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(sx + sway, sy + 0.08 * u, 0.09 * u, 0.12 * u, sway / u * 3, 0, TAU); g.fill(); g.stroke(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(`딸랑이 줄${(st[5] || {})["울림"] ? ` · 고라니 ${(st[5] || {})["울림"]}번 쫓음` : ""}`, x, y - u * 1.9, u, "#f3ead8");
 }
 function drawReedBlind(st, x, y, u, lw, g, now) {   // 갈대발 (228장): 기둥 둘 사이에 건 누런 갈대 발, 아래로 옅은 그늘. 바람에 살랑
   g.fillStyle = "rgba(40,30,20,0.18)"; g.beginPath(); g.ellipse(x, y + u * 0.5, u * 1.4, u * 0.6, 0, 0, TAU); g.fill();

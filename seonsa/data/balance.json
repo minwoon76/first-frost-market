@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gorani", "name": "고라니", "items": [
+      {"key": "gor.dark", "label": "고라니가 내려오는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "겨울이 아닌 밤, 이 어둠을 넘으면 하룻밤 한 번 밭을 돈다."},
+      {"key": "gor.min", "label": "고라니가 뜯는 싹 (자람 이상)", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gor.raid", "label": "밭마다 고라니가 오는 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gor.bite", "label": "고라니가 뜯어 줄이는 자람", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gor.hear", "label": "고라니 울음·딸랑이가 들리는 거리", "unit": "m", "default": 60.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "gor.range", "label": "딸랑이 줄이 지키는 거리", "unit": "m", "default": 11.0, "min": 1, "max": 40, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "dapgyo", "name": "다리밟기", "items": [
       {"key": "dap.dark", "label": "다리밟기를 하는 밤 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "대보름 밤 이 어둠을 넘으면 다리를 건널 때마다 센다."},
       {"key": "dap.need", "label": "한 해 다리가 튼튼해지는 건넌 번", "unit": "번", "default": 3.0, "min": 1, "max": 12, "step": 1, "live": true, "desc": "옛날엔 열두 다리. 강을 한 번 건널 때마다 하나."},

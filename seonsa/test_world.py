@@ -6108,6 +6108,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(f.inv["콩"], 3)
         self.assertEqual(p.crow_saved, 1)
 
+    def test_ssuk_find_tteok_and_moxa_cures(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "봄":
+                break
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.ssuk_find(p, grass))
+        self.assertEqual(p.inv.get("쑥"), int(W.B["ssuk.n"]))
+        p.inv["쑥떡"] = 1
+        p.stamina = 40.0
+        w.command(p, {"t": "use", "item": "쑥떡"})
+        self.assertEqual(p.ssuk_tteok, 1)
+        self.assertGreater(p.stamina, 40.0)
+        w.fall_ill(p, "배탈", 600)
+        self.addCleanup(w.cure, p)
+        p.inv["뜸쑥"] = 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.command(p, {"t": "use", "item": "뜸쑥"})
+        self.assertEqual(p.ssuk_tteum, 1)
+        self.assertEqual(p.ssuk_cured, 1)
+        self.assertFalse(getattr(p, "ill", None))
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

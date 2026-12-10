@@ -95,6 +95,7 @@ class GatheringSystem:
         self.eh_find(p, r)
         self.darae_find(p, r)
         self.gosari_find(p, r)
+        self.ssuk_find(p, r)
         self.hobak_find(p, r)
         self.memil_find(p, r)
         self.bori_find(p, r)

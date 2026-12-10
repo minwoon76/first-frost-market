@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ssuk", "name": "쑥", "items": [
+      {"key": "ssuk.find", "label": "봄 풀숲에서 쑥 뜯을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ssuk.n", "label": "한 번에 뜯는 쑥", "unit": "줌", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ssuk.stamina", "label": "쑥떡 기운", "unit": "", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ssuk.warm", "label": "뜸 뜨면 오르는 체온", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ssuk.cure", "label": "뜸으로 배탈·고뿔이 나을 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ssuk.heal", "label": "앓지 않을 때 뜸으로 도는 체력", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "crow", "name": "까마귀", "items": [
       {"key": "crow.fresh", "label": "까마귀가 맴도는 갓 생긴 무덤", "unit": "초", "default": 3600.0, "min": 0, "max": 36000, "step": 60, "live": true, "desc": "하루는 3600초. 생고기 든 짐은 늘 맴돈다."},
       {"key": "crow.near", "label": "가면 떼가 날아오르는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},

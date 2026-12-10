@@ -6694,6 +6694,38 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "dm_give", "id": p.id})   # 혼자선 못 한다
         self.assertEqual(p.dm_given, 1)
 
+    def test_homissi_wash_feast_and_less_weeds(self):
+        from game.terrain import river_x, river_w
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "여름" and w.season_day()[0] == sd:
+                break
+        self.assertTrue(w.hm_open())
+        p.y = 0.0
+        p.x = river_x(p.y) + river_w(p.y) / 2 + 1.0
+        p.inv = {"돌괭이": 1}
+        others = []
+        for i in range(2):
+            q = arrive(w)
+            q.waiting_train = False
+            q.x, q.y = p.x + 2 + i, p.y
+            others.append(q)
+        self.assertEqual(w.hm_kim(p), 1.0)
+        w.command(p, {"t": "hm_wash"})
+        self.assertEqual(p.hm_washes, 1)
+        self.assertEqual(p.hm_feasts, 1)
+        self.assertGreater(others[0].joy, 0)
+        self.assertAlmostEqual(w.hm_kim(p), W.B["hm.kim"])
+        w.command(p, {"t": "hm_wash"})               # 해마다 한 번
+        self.assertEqual(p.hm_washes, 1)
+        for q in others:
+            q.x += 500
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

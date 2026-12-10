@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "homissi", "name": "호미씻이", "items": [
+      {"key": "hm.from", "label": "호미씻이가 열리는 여름 날짜부터", "unit": "째 날", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": "여름 끝날까지"},
+      {"key": "hm.reach", "label": "호미 씻을 강가 거리", "unit": "m", "default": 3.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hm.r", "label": "잔치에 함께하는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "hm.crowd", "label": "잔치가 되는 곁 사람 수", "unit": "명", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "hm.joy", "label": "호미씻이 잔치 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "hm.kim", "label": "씻어 건 해 내 밭 김 돋는 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "deungmok", "name": "등목", "items": [
       {"key": "dm.reach", "label": "등목해 줄 이웃 곁 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "dm.cool", "label": "등목으로 식는 더위", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},

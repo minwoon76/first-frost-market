@@ -52,6 +52,7 @@ class KimmaeSystem:
             k *= self.urung_kim(s)   # 우렁이 논 (urung.py)
             k *= self.duck_kim(s)   # 오리 논 (ori.py)
             k *= self.mo_kim(s)   # 줄 맞춰 모 낸 논 (monae.py)
+            k *= self.hm_kim(o)   # 호미씻이 (homissi.py)
             if self.rng.random() < B["kim.chance"] * mins * k:
                 s.inv[KIM] = lv + 1
                 self.structs_changed = True

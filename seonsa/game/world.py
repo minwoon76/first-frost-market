@@ -28,13 +28,148 @@ from .systems.fishing import FishingSystem
 from .systems.dogs import DogSystem
 from .systems.feast import FeastSystem
 from .systems.traps import TrapSystem
+from .systems.kiln import KilnSystem
+from .systems.weaving import WeavingSystem
+from .systems.loom import LoomSystem
+from .systems.sickness import SicknessSystem
+from .systems.mill import MillSystem
+from .systems.bridge import BridgeSystem
+from .systems.bronze import BronzeSystem
+from .systems.ferment import FermentSystem
+from .systems.beacon import BeaconSystem
+from .systems.carving import CarvingSystem
+from .systems.well import WellSystem
+from .systems.ondol import OndolSystem
+from .systems.honey import HoneySystem
+from .systems.mushroom import MushroomSystem
+from .systems.rack import RackSystem
+from .systems.cairn import CairnSystem
+from .systems.dye import DyeSystem
+from .systems.jade import JadeSystem
+from .systems.silk import SilkSystem
+from .systems.charcoal import CharcoalSystem
+from .systems.icehouse import IcehouseSystem
+from .systems.tower import TowerSystem
+from .systems.sotdae import SotdaeSystem
+from .systems.yut import YutSystem
+from .systems.drum import DrumSystem
+from .systems.brew import BrewSystem
+from .systems.bear import BearSystem
+from .systems.wheel import WheelSystem
+from .systems.horse import HorseSystem
+from .systems.pumasi import PumasiSystem
+from .systems.plow import PlowSystem
+from .systems.ssireum import SsireumSystem
+from .systems.talchum import TalchumSystem
+from .systems.jangseung import JangseungSystem
+from .systems.sickle import SickleSystem
+from .systems.sot import SotSystem
+from .systems.armor import ArmorSystem
+from .systems.beebox import BeeboxSystem
+from .systems.swing import SwingSystem
+from .systems.coop import CoopSystem
+from .systems.herbbed import HerbbedSystem
+from .systems.torchpost import TorchpostSystem
+from .systems.peddler import PeddlerSystem
+from .systems.straw import StrawSystem
+from .systems.jangnal import JangnalSystem
+from .systems.giuje import GiujeSystem
+from .systems.wildfire import WildfireSystem
+from .systems.wedding import WeddingSystem
+from .systems.plague import PlagueSystem
+from .systems.jwibul import JwibulSystem
+from .systems.thatch import ThatchSystem
+from .systems.scarecrow import ScarecrowSystem
+from .systems.wolf import WolfSystem
+from .systems.iron import IronSystem
+from .systems.smith import SmithSystem
+from .systems.dadum import DadumSystem
+from .systems.gotgam import GotgamSystem
+from .systems.compost import CompostSystem
+from .systems.sundial import SundialSystem
+from .systems.road import RoadSystem
+from .systems.tongbal import TongbalSystem
+from .systems.ditch import DitchSystem
+from .systems.seongmyo import SeongmyoSystem
+from .systems.locust import LocustSystem
+from .systems.daedong import DaedongSystem
+from .systems.mosquito import MosquitoSystem
+from .systems.signpost import SignpostSystem
+from .systems.ginseng import GinsengSystem
+from .systems.pigpen import PigpenSystem
+from .systems.sling import SlingSystem
+from .systems.chim import ChimSystem
+from .systems.giwa import GiwaSystem
+from .systems.hawk import HawkSystem
+from .systems.yeot import YeotSystem
+from .systems.bolt import BoltSystem
+from .systems.juldarigi import JuldarigiSystem
+from .systems.kimchi import KimchiSystem
+from .systems.ganggang import GanggangSystem
+from .systems.naru import NaruSystem
+from .systems.hail import HailSystem
+from .systems.neol import NeolSystem
+from .systems.hwangsa import HwangsaSystem
+from .systems.snowload import SnowloadSystem
+from .systems.onsen import OnsenSystem
+from .systems.compass import CompassSystem
+from .systems.cat import CatSystem
+from .systems.rope import RopeSystem
+from .systems.jumak import JumakSystem
+from .systems.hanji import HanjiSystem
+from .systems.hoebyeok import HoebyeokSystem
+from .systems.snake import SnakeSystem
+from .systems.heat import HeatSystem
+from .systems.cheomseong import CheomseongSystem
+from .systems.soap import SoapSystem
+from .systems.ibul import IbulSystem
+from .systems.sansatae import SansataeSystem
+from .systems.banddi import BanddiSystem
+from .systems.gamani import GamaniSystem
+from .systems.yeou import YeouSystem
+from .systems.angae import AngaeSystem
+from .systems.janggap import JanggapSystem
+from .systems.kkachi import KkachiSystem
+from .systems.jinggeom import JinggeomSystem
+from .systems.namul import NamulSystem
+from .systems.jebi import JebiSystem
+from .systems.jangma import JangmaSystem
+from .systems.daram import DaramSystem
+from .systems.dal import DalSystem
+from .systems.binpan import BinpanSystem
+from .systems.mujigae import MujigaeSystem
+from .systems.jegi import JegiSystem
+from .systems.godrum import GodrumSystem
+from .systems.solbang import SolbangSystem
+from .systems.balja import BaljaSystem
+from .systems.seol import SeolSystem
+from .systems.dokhwasal import DokhwasalSystem
+from .systems.mukgam import MukgamSystem
+from .systems.mokhwa import MokhwaSystem
+from .systems.dokkaebi import DokkaebiSystem
+from .systems.glass import GlassSystem
+from .systems.jijin import JijinSystem
+from .systems.onsil import OnsilSystem
+from .systems.scope import ScopeSystem
+from .systems.book import BookSystem
+from .systems.taepung import TaepungSystem
+from .systems.cave import CaveSystem
+from .systems.archery import ArcherySystem
+from .systems.kite import KiteSystem
+from .systems.grainjar import GrainJarSystem
+from .systems.sled import SledSystem
+from .systems.levee import LeveeSystem
+from .systems.music import MusicSystem
+from .systems.rabbitry import RabbitrySystem
+from .systems.boar import BoarSystem
+from .systems.dolmen import DolmenSystem
 
 
 class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingSystem, ItemSystem, FireSystem, SocialSystem, CombatSystem,
-            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
+            TigerSystem, AnimalSystem, FarmingSystem, FishingSystem, DogSystem, FeastSystem, TrapSystem, KilnSystem, WeavingSystem, LoomSystem, SicknessSystem, MillSystem, BridgeSystem, BronzeSystem, FermentSystem, BeaconSystem, CarvingSystem, WellSystem, OndolSystem, HoneySystem, MushroomSystem, RackSystem, CairnSystem, DyeSystem, JadeSystem, SilkSystem, CharcoalSystem, IcehouseSystem, TowerSystem, SotdaeSystem, YutSystem, DrumSystem, BrewSystem, BearSystem, WheelSystem, HorseSystem, PumasiSystem, PlowSystem, SsireumSystem, TalchumSystem, JangseungSystem, SickleSystem, SotSystem, ArmorSystem, BeeboxSystem, SwingSystem, CoopSystem, HerbbedSystem, TorchpostSystem, PeddlerSystem, StrawSystem, JangnalSystem, GiujeSystem, WildfireSystem, WeddingSystem, PlagueSystem, JwibulSystem, ThatchSystem, ScarecrowSystem, WolfSystem, IronSystem, SmithSystem, DadumSystem, GotgamSystem, CompostSystem, SundialSystem, RoadSystem, TongbalSystem, DitchSystem, SeongmyoSystem, LocustSystem, DaedongSystem, MosquitoSystem, SignpostSystem, GinsengSystem, PigpenSystem, SlingSystem, ChimSystem, GiwaSystem, HawkSystem, YeotSystem, BoltSystem, JuldarigiSystem, KimchiSystem, GanggangSystem, NaruSystem, HailSystem, NeolSystem, HwangsaSystem, SnowloadSystem, OnsenSystem, CompassSystem, CatSystem, RopeSystem, JumakSystem, HanjiSystem, DokkaebiSystem, GlassSystem, JijinSystem, OnsilSystem, ScopeSystem, BookSystem, TaepungSystem, CaveSystem, HoebyeokSystem, SnakeSystem, HeatSystem, CheomseongSystem, SoapSystem, IbulSystem, SansataeSystem, BanddiSystem, GamaniSystem, YeouSystem, AngaeSystem, JanggapSystem, KkachiSystem, JinggeomSystem, NamulSystem, JebiSystem, JangmaSystem, DaramSystem, DalSystem, BinpanSystem, MujigaeSystem, JegiSystem, GodrumSystem, SolbangSystem, BaljaSystem, SeolSystem, DokhwasalSystem, MukgamSystem, MokhwaSystem, ArcherySystem, KiteSystem, GrainJarSystem, SledSystem, LeveeSystem, MusicSystem, RabbitrySystem, BoarSystem, DolmenSystem, VillageSystem, SiteSystem, MarketSystem, MoodSystem, WeatherSystem, RecordSystem, PersistenceSystem, ViewSystem,
             WorldCore):
     # 세계를 만들 때 부르는 순서 (자원 배치 다음)
-    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast")
+    SYSTEM_INIT = ("init_village", "init_records", "init_weather", "init_persistence", "init_animals", "init_farming", "init_fishing", "init_dogs", "init_feast", "init_kiln", "init_weaving", "init_loom", "init_sickness", "init_mill", "init_bridge", "init_ferment", "init_beacon", "init_ondol", "init_music", "init_mushroom", "init_rack", "init_cairn", "init_kite", "init_grainjar", "init_sled", "init_jade", "init_silk", "init_charcoal", "init_icehouse", "init_tower", "init_sotdae", "init_brew", "init_rabbitry", "init_dolmen", "init_talchum", "init_beebox", "init_coop", "init_herbbed", "init_torchpost", "init_straw", "init_wildfire", "init_plague", "init_thatch", "init_scarecrow", "init_wolf", "init_iron", "init_smith", "init_compost", "init_tongbal", "init_seongmyo", "init_locust", "init_mosquito", "init_signpost", "init_pigpen", "init_bolt", "init_ganggang", "init_hail", "init_hwangsa", "init_snowload", "init_onsen", "init_cat", "init_dokkaebi", "init_jijin", "init_taepung", "init_cave", "init_snake", "init_heat", "init_soap", "init_sansatae", "init_banddi", "init_yeou", "init_angae", "init_kkachi", "init_jebi", "init_jangma", "init_binpan", "init_mujigae", "init_godrum", "init_balja", "init_seol", "init_dokhwasal")
     # 매 틱 순서
     SYSTEM_STEPS = (
         "_step_clock",          # 해 지고 뜨는 순간 (호랑이 깨우기 / 돌려보내기)
@@ -49,6 +184,54 @@ class World(SurvivalSystem, SleepSystem, StorySystem, GatheringSystem, CraftingS
         "_step_farming",        # 밭: 자라기, 토끼
         "_step_fishing",        # 물고기 다시 늘기, 얼음 구멍 다시 얼기
         "_step_feast",          # 잔치: 남은 시간, 끝나면 손님 셈
+        "_step_kiln",           # 가마: 구리 굽기
+        "_step_weaving",        # 물레·그물
+        "_step_loom",           # 베틀
+        "_step_sickness",       # 배탈·고뿔
+        "_step_mill",           # 물레방아
+        "_step_bridge",         # 다리 건너기
+        "_step_ferment",        # 장독의 된장 익기
+        "_step_beacon",         # 봉화
+        "_step_ondol",          # 구들 식기, 구들방 잠
+        "_step_sled",           # 개가 끄는 썰매
+        "_step_jade",           # 옥 귀걸이 벗이 달려온다
+        "_step_silk",           # 채반 누에가 자라 고치를 짓는다
+        "_step_charcoal",       # 숯가마 뜸 들이기
+        "_step_icehouse",       # 얼음 굴 얼음이 녹고, 가방 얼음도 녹는다
+        "_step_brew",           # 술독: 막걸리가 괸다
+        "_step_sotdae",         # 솟대: 밤 호랑이를 물리고 떠돌이를 마을로
+        "_step_tower",          # 망루: 다가오는 호랑이를 알린다
+        "_step_grainjar",       # 창고 쥐
+        "_step_kite",           # 연 높이, 올려다보는 이웃
+        "_step_cairn",          # 높은 돌탑 곁은 기분이 좋다
+        "_step_rack",           # 덕장 말리기
+        "_step_mushroom",       # 주민이 따 온 독버섯 먹기
+        "_step_music",          # 흙피리 듣는 사람 세기
+        "_step_talchum",        # 탈춤 구경꾼 세기·구경값
+        "_step_beebox",         # 벌통: 벌 깃들기, 꿀 고이기
+        "_step_coop",           # 닭장: 알 품기, 알 낳기
+        "_step_herbbed",        # 약초밭: 약초 자라기
+        "_step_torchpost",      # 횃대: 불 닳기, 폭우에 꺼짐
+        "_step_straw",          # 도롱이: 비 속에서 보낸 시간
+        "_step_giuje",          # 기우제: 다 빌고 나면 비가 올지
+        "_step_wildfire",       # 산불: 불똥, 번짐, 그을림
+        "_step_plague",         # 돌림병: 들어오고 옮고, 쑥 연기
+        "_step_thatch",         # 이엉: 사람 집 지붕이 삭는다
+        "_step_scarecrow",      # 참새 떼와 허수아비
+        "_step_wolf",           # 겨울밤 늑대 떼와 가축
+        "_step_iron",           # 쇠부리 가마
+        "_step_smith",          # 이웃의 쇠 연장 부탁
+        "_step_compost",        # 두엄 삭히기
+        "_step_tongbal",        # 통발
+        "_step_locust",         # 메뚜기 떼
+        "_step_mosquito",       # 모기
+        "_step_signpost",       # 표지 장대
+        "_step_pigpen",         # 돼지우리
+        "_step_hawk",           # 매 배고픔
+        "_step_bolt",           # 폭우 속 벼락
+        "_step_ganggang", "_step_hail", "_step_hwangsa", "_step_snowload", "_step_onsen", "_step_cat", "_step_rope", "_step_jumak", "_step_dokkaebi", "_step_jijin", "_step_taepung", "_step_cave", "_step_snake", "_step_heat", "_step_soap", "_step_sansatae", "_step_banddi", "_step_yeou", "_step_angae", "_step_kkachi", "_step_jebi", "_step_jangma", "_step_binpan", "_step_mujigae", "_step_godrum", "_step_balja", "_step_seol", "_step_dokhwasal",       # 강강술래 원 돌리기
+        "_step_rabbitry",       # 올가미·토끼 우리
+        "_step_dolmen",         # 큰 돌·고인돌
         "_step_weather",        # 계절·날씨·홍수 피해
         "_step_flood_current",  # 물살
         "_step_autosave",       # 자동 저장

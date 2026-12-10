@@ -46,17 +46,24 @@ class SleepSystem:
                 p.action = None
                 p.say("으슬으슬 추워서 눈을 떴다. 불이 꺼졌다!", "warn")
                 continue
+            if p.warmth < B["sleep.wake_cold"]:
+                p.action = None
+                p.say("몸이 꽁꽁 얼어 잠이 깼다. 이대로 자면 얼어 죽는다. 불을 피우자!", "warn")
+                continue
             if p.hunger < B["sleep.wake_hunger"]:
                 p.action = None
                 p.say("배가 너무 고파 잠이 깼다. 뭘 좀 먹자.", "warn")
                 continue
             sh = self.in_shelter(p.x, p.y)
             rest = home_of(sh.kind)["sleep"] if sh else 1.0   # 좋은 집일수록 푹 잔다
+            if sh and self.ondol_warm(p.x, p.y):
+                rest *= B["ondol.sleep"]   # 뜨끈한 구들방
+            rest *= self.ibul_rest(p, sh)   # 깃털 이불 (ibul.py)
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])
             if p.hunger > 30 and p.warmth > 30:
                 p.hp = min(100.0, p.hp + B["sleep.heal"] * rest * dt)
-            p.dream = getattr(p, "dream", 0.0) + dt
+            p.dream = getattr(p, "dream", 0.0) + dt * self.ibul_slept(p, sh, dt)
             if p.dream >= B["sleep.dream_secs"]:
                 p.dream = 0.0
                 self._dream(p)

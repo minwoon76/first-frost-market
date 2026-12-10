@@ -6,7 +6,7 @@
 from ..config import B
 from ..terrain import dist
 
-MOODS = ("calm", "happy", "tired", "hungry", "cold", "scared", "hurt", "down", "sleep")
+MOODS = ("calm", "happy", "tired", "hungry", "cold", "scared", "hurt", "down", "sleep", "sick")
 
 
 class MoodSystem:
@@ -32,6 +32,8 @@ class MoodSystem:
             return "sleep"
         if p.hp < B["mood.hurt_below"]:
             return "hurt"
+        if getattr(p, "ill", ""):
+            return "sick"
         if self._scared(p):
             return "scared"
         if p.warmth < B["mood.cold_below"]:

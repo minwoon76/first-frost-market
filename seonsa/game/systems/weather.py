@@ -22,7 +22,7 @@ class WeatherSystem:
 
     def flooded(self, x, y):
         """홍수 때 물에 잠기는가"""
-        return self.flood > 0 and abs(x - river_x(y)) < river_w(y) / 2 + self.flood
+        return self.flood > 0 and abs(x - river_x(y)) < river_w(y) / 2 + self.flood and not self.levee_shields(x, y)
 
     def _step_weather(self, dt):
         s = self.season
@@ -56,6 +56,8 @@ class WeatherSystem:
                     self._storm_breaks()
                 else:
                     self.broadcast("비가 내리기 시작했다. 지붕 없는 불은 빨리 꺼진다.", "weather")
+            elif (jw := self.jangma_weather()):   # 장마: 갤 차례에도 비가 이어진다 (jangma.py)
+                self.weather, self.weather_until = jw[0], self.t + jw[1]
             else:
                 self.weather, self.weather_until = "clear", self.t + self.rng.uniform(900, 2400)
                 self.broadcast("비가 그쳤다.", "weather")
@@ -78,12 +80,21 @@ class WeatherSystem:
         return True
 
     def _flood_damage(self):
+        self.levee_flood()
         for f in list(self.fires.values()):
             if self.flooded(f.x, f.y):
                 del self.fires[f.id]
                 self.broadcast("불어난 강물이 모닥불을 쓸어 갔다!", "danger", f.x, f.y, 120)
         for s in list(self.structs.values()):
-            if self.flooded(s.x, s.y):
+            if self.flooded(s.x, s.y) and s.kind == "논":   # 논둑은 남는다 (물꼬가 트였으면 벼가 쓸려 간다)
+                self.paddy_flood(s)
+            elif s.kind == "물레방아":   # 튼튼한 굴대: 큰물에도 남는다 (그동안은 멈춘다)
+                continue
+            elif s.kind == "다리":
+                self.bridge_flood(s)
+            elif s.kind == "징검다리":   # 돌은 잠겼다가 남거나 굴러간다 (jinggeom.py)
+                self.jing_flood(s)
+            elif self.flooded(s.x, s.y):
                 self._remove_struct(s)
                 self.broadcast(f"강물이 {s.kind}을(를) 쓸어 갔다!", "danger", s.x, s.y, 150)
         for g in list(self.graves.values()):
@@ -95,7 +106,7 @@ class WeatherSystem:
         """홍수 물살에 사람이 떠내려간다"""
         if self.flood > 0.5:
             for p in self.people.values():
-                if p.active and self.flooded(p.x, p.y) and not p.has("떼배"):
+                if p.active and self.flooded(p.x, p.y) and not p.has("떼배") and not p.has("통나무배"):
                     p.y = clamp(p.y + B["weather.flood_push"] * dt, 40, H - 40)
                     p.hp -= B["weather.flood_damage"] * dt
                     p.cause = "홍수"
@@ -118,14 +129,26 @@ class WeatherSystem:
             k *= B["cold.winter"]
         elif s == "여름":
             k *= B["cold.summer"]
-        wet = self.weather in ("rain", "storm") and not self.in_shelter(p.x, p.y) and not in_wreck(p.x, p.y)
+        wet = self.weather in ("rain", "storm") and not self.thatch_dry(self.in_shelter(p.x, p.y)) and not in_wreck(p.x, p.y)   # 지붕이 많이 새면 집 안도 젖는다
         if wet:
-            k *= B["cold.wet"]
+            k *= 1 + (B["cold.wet"] - 1) * (B["cloth.wet"] if p.has("삼베옷") else 1.0) * self.straw_wet(p)
         if p.has("가죽옷"):
             k *= B["cold.leather"]
         if p.has("털신"):
             k *= B["cold.boots"]
+        if p.has("명주옷"):
+            k *= B["silk.cold"]
+        if p.has("곰가죽 옷"):
+            k *= B["bear.cold"]
+        k *= self.wed_warm(p)   # 짝이 곁에 있으면 덜 춥다
+        k *= self.dadum_cold(p)   # 두루마기
+        k *= self.fox_scarf(p)   # 여우 목도리 (yeou.py)
+        k *= self.glove_cold(p)   # 털장갑 (janggap.py)
+        k *= self.seol_cold(p)   # 설날 떡국 (seol.py)
+        k *= self.cotton_cold(p)   # 솜옷 (mokhwa.py)
+        if self.kiln_warm(p.x, p.y):
+            k *= B["kiln.warm"]
         s = self.in_shelter(p.x, p.y)
         if s:
-            k *= home_of(s.kind)["cold"]
+            k *= self.thatch_cold(s)   # 지붕이 새면 집이 추위를 덜 막는다
         return k

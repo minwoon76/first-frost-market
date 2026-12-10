@@ -24,7 +24,7 @@ function frame(now) {
     Snd.scene({ title: !$("intro").classList.contains("show") && !$("title").classList.contains("show"), dead: $("intro").classList.contains("show") || $("title").classList.contains("show") });
     if ($("intro").classList.contains("show")) drawIntroScene(now, dt); else drawTitleScene(now, dt); return;
   }
-  if (S.playing) { sendInput(now); predict(dt); renderContext(); }
+  if (S.playing) { sendInput(now); predict(dt); renderContext(); if (typeof mapTick === "function") mapTick(now); }
   draw(now, dt);
   // 바탕 소리
   ambT -= dt;
@@ -69,7 +69,7 @@ function gameSounds(dt, snap) {
       let k = "knock", gap = 0.42;
       if (act === "gather") {
         const r = nearbyRes(2.8)[0], kind = r ? r.kind : "grass";
-        k = { tree: "chop", stone: "clack", flint: "clack", grass: "rustle", bush: "rustle", clay: "dig", shell: "clack" }[kind] || "rustle";
+        k = { tree: "chop", stone: "clack", flint: "clack", grass: "rustle", bush: "rustle", clay: "dig", shell: "clack", copper: "clack", hemp: "rustle", wildrice: "rustle", herb: "rustle", tin: "clack", salt: "dig" }[kind] || "rustle";
         gap = k === "chop" ? 0.55 : k === "rustle" ? 0.32 : 0.45;
       } else if (act === "light") { k = Math.random() < 0.5 ? "rub" : "spark"; gap = 0.3; }
       else if (act === "revive" || act === "teach" || act === "steal") { k = "rustle"; gap = 0.6; }
@@ -113,6 +113,9 @@ function draw(now, dt) {
   if (S.wx.season !== "겨울") drawRiverRipples(top, vh, toX, toY, sc, now);
   if (S.wx.season === "겨울") { ctx.fillStyle = "rgba(248,251,255,0.58)"; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); drawRiverIce(top, vh, toX, toY, sc); }   // 겨울: 땅에 눈이 덮이고 강이 언다 (물건·사람은 그 위에 그린다)
   if (S.wx.flood > 0.2) drawFlood(top, vh, toX, toY, sc, now);
+  if (S.fp && S.fp.length) drawFootprints(S.fp, toX, toY, sc);   // 눈 위 발자국 (157장)
+  if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
+  if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)
   // 마을 경계 (땅에 그린 점선)
   for (const v of S.villages) {
     ctx.strokeStyle = "rgba(255,214,140,0.45)"; ctx.setLineDash([sc * 0.6, sc * 0.5]); ctx.lineWidth = Math.max(2, sc * 0.1);
@@ -136,6 +139,23 @@ function draw(now, dt) {
       add(r.y, () => drawTree(r, toX(r.x), toY(r.y), sc, behind));
     } else add(r.y, () => drawRes(r, toX(r.x), toY(r.y), sc, now));
   }
+  for (const fo of (S.fo || [])) add(fo[2] + 0.6, () => drawFoxRaid(fo, sc, now, toX, toY));   // 여우: 닭장으로 살금살금
+  for (const wl of (S.wl || [])) add(wl[2] + 0.5, () => drawWolves(wl, sc, now, toX, toY));   // 늑대 떼: 어둠 속에서 우리로 다가왔다가 물러간다
+  for (const sp of (S.sp || [])) add(sp[2] + 0.2, () => drawSparrows(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 참새 떼
+  for (const gg of (S.gg || [])) add(gg[1] - gg[4] - 0.5, () => drawGangRing(gg, toX(gg[0]), toY(gg[1]), sc, now));   // 강강술래: 발자국 둥근 길과 노래
+  for (const ct of (S.ct || [])) add(ct[2], () => drawCat(ct, toX(ct[1]), toY(ct[2]), sc, now));   // 고양이
+  for (const sp of ((S.dk || [])[1] || [])) add(sp[2] - 0.5, () => drawDkSpot(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 도깨비 자리: 푸른 빛이 스민 흙
+  for (const wp of ((S.dk || [])[0] || [])) add(wp[2] + 3, () => drawWisp(wp, toX(wp[1]), toY(wp[2]), sc, now));   // 도깨비불
+  for (const ls of (S.ls || [])) add(ls[1] - (ls[3] ? 0 : 50), () => drawSlide(ls, toX, toY, sc, now));   // 산사태: 경고 땐 위에, 무너진 뒤엔 흙더미
+  for (const sn of (S.sn || [])) add(sn[2], () => drawSnake(sn, toX(sn[1]), toY(sn[2]), sc, now));
+  for (const c of (S.jb || [])) add(c[2], () => drawJebiChick(c, toX, toY, sc, now));
+  for (const d of (S.dr || [])) add(d[2] + 0.3, () => drawSquirrel(d, toX, toY, sc, now));   // 가을 다람쥐 (150장)
+  if (S.me && (S.me.daramCaches || []).length) for (const c of S.me.daramCaches) add(c[1] - 0.2, () => drawDaramCache(c, toX(c[0]), toY(c[1]), sc, now));   // 떨어진 제비 새끼 (148장)   // 독사: 풀숲에서 고개를 쳐든 똬리
+  for (const cv of (S.cv || [])) add(cv[2] - 1.5, () => drawCave(cv, toX(cv[1]), toY(cv[2]), sc, now));   // 굴 어귀: 벼랑 밑 시커먼 구멍
+  for (const os of (S.os || [])) add(os[1] - 2.5, () => drawOnsen(os, toX(os[0]), toY(os[1]), sc, now));   // 온천: 바위에 둘러싸인 김 나는 샘
+  for (const bt of (S.bt || [])) add(bt[2] + 0.05, () => drawBoltScar(bt, toX(bt[1]), toY(bt[2]), sc, now));   // 벼락 맞은 나무: 그을린 땅·갈라진 줄기·연기
+  for (const lc of (S.lc || [])) add(lc[2] + 0.4, () => drawLocusts(lc, toX(lc[1]), toY(lc[2]), sc, now));   // 메뚜기 떼
+  for (const f of (S.wf || [])) add(f[2] + 0.3, () => drawWildfire(f, toX(f[1]), toY(f[2]), sc, now));   // 산불: 나무를 감싼 불길과 연기
   const meInWreck = inWreck(meX, meY);
   XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
@@ -149,12 +169,15 @@ function draw(now, dt) {
       }
       continue;
     }
-    if (st[1] === "밭" || st[1] === "얼음 구멍" || st[1] === "함정") { add(st[3] - 1.4, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 밭은 땅에 붙어 있다: 위에 선 사람이 앞에 보이게
+    if (st[1] === "도랑" && st[5] && st[5]["밭"]) { const f = S.structs.find((x) => x[0] === st[5]["밭"]); if (f) add(Math.min(st[3], f[3]) - 3, () => drawDitchLine(st, f, toX, toY, sc, now)); }   // 물길: 강에서 밭까지 땅에 붙어 흐른다
+    if (st[1] === "징검다리") { add(st[3] - 3, () => drawJinggeom(st, toX, toY, sc, now, (S.wx && S.wx.flood) || 0)); continue; }   // 징검다리: 물 높이에 깔린 디딤돌
+    if (st[1] === "다리") { add(st[3] - 3, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 다리는 땅(물) 높이: 건너는 사람이 위에 보이게
+    if (st[1] === "밭" || st[1] === "논" || st[1] === "씨름판" || st[1] === "약초밭" || st[1] === "얼음 구멍" || st[1] === "함정" || st[1] === "돌길" || st[1] === "도랑") { add(st[3] - 1.4, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 밭은 땅에 붙어 있다: 위에 선 사람이 앞에 보이게
     const behind = recipes[st[1]] && recipes[st[1]].home && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
-    add(wreckSortKey(st[2], st[3]), () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind));
+    add(wreckSortKey(st[2], st[3]), () => { drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind); if (st[5] && st[5]["지붕"] < 60) drawRoofWear(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["눈"] >= 3) drawRoofSnow(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["고드름"] >= 1) drawIcicles(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["이불"]) drawQuiltLine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["회벽"]) drawLimeWall(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "창고" && st[5] && st[5]["가마니"]) drawGamaniStack(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "닭장" && st[5] && (st[5]["올무"] || st[5]["여우"])) drawCoopSnare(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["동여맴"]) drawRoofRope(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["박넝쿨"] || st[5]["박"])) drawGourdVine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["제비집"]) drawJebiNest(st, toX(st[2]), toY(st[3]), sc, now); });
   }
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
-  for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv)); }
+  for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   for (const f of S.fires) add(wreckSortKey(f[1], f[2]), () => drawFire(f, toX(f[1]), toY(f[2]), sc, now));
   for (const p of ps) {
@@ -162,9 +185,18 @@ function draw(now, dt) {
     const pp = isMe ? [...p] : p;
     if (isMe) { pp[1] = meX; pp[2] = meY; if (S.input.x || S.input.y) pp[3] = S.myFacing; }
     const mv = isMe ? !!(S.input.x || S.input.y) : isMoving("p" + p[0], p[1], p[2], now);
-    add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv));
+    if ((S.kk || []).includes(p[0]) && darkness < 0.5) add(pp[2] + 0.4, () => drawKkachi(pp, toX, toY, sc, now, mv));   // 단골 까치: 곁을 깡충거리거나 머리 위를 난다
+    add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => {
+      drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv);
+      if ((S.jg || []).includes(pp[0])) drawJegi(pp, toX, toY, sc, now);
+      if ((S.mk || []).includes(pp[0])) drawMukgam(pp, toX, toY, sc, now);   // 멱감기: 물보라와 물결 (160장)   // 제기차기: 발 위로 오르내리는 제기 (사람 앞에)
+      if (pp[4] & 512) { const t = (now / 1400 + pp[0] * 0.37) % 1; if (t < 0.5) { const k = t / 0.5; ctx.fillStyle = `rgba(150,170,130,${0.55 * (1 - k)})`; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(toX(pp[1]) + sc * (0.35 + k * 0.6 + i * 0.12), toY(pp[2]) - sc * (1.55 + i * 0.1 - k * 0.1), sc * (0.08 + k * 0.12), 0, TAU); ctx.fill(); } } }   // 돌림병: 콜록 기침
+      if (pp[4] & 4096) drawBoundRope(toX(pp[1]), toY(pp[2]), sc, now);   // 포승줄에 묶였다
+      else if ((pp[4] & 2048) && !isMe) worldLabel("⚠ 도둑!", toX(pp[1]), toY(pp[2]) - sc * 3.0, sc, "#ff8f80");
+    });
   }
   for (const t of ti) { const mv = isMoving("t" + t[0], t[1], t[2], now); add(wreckSortKey(t[1], t[2]), () => {
+    if ((S.dp || []).includes(t[0])) drawPoison(toX(t[1]), toY(t[2]), sc, now, t[0]);   // 독화살 맞은 호랑이 (159장)
     if (t[4] !== "trapped") return drawTiger(t, toX(t[1]), toY(t[2]), sc, now, mv);
     const x = toX(t[1]) + Math.sin(now / 70) * sc * 0.08, y = toY(t[2]);   // 구덩이에 빠졌다: 허리 아래는 구멍 속, 몸부림친다
     ctx.save(); ctx.beginPath(); ctx.rect(x - sc * 3, y - sc * 4, sc * 6, sc * 4 - sc * 0.05); ctx.clip();
@@ -176,6 +208,56 @@ function draw(now, dt) {
   drawParticles(toX, toY, sc, dt);
   for (const fx of S.fx) {
     const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "neol") {   // 널뛰기: 널 양 끝에서 두 사람이 번갈아 솟고 "쿵!" "덕!"
+      if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y) - sc * 0.5, ph = age / 0.32;
+      for (const e of [-1, 1]) {
+        const up = Math.max(0, Math.sin(ph * Math.PI / 2 + (e > 0 ? Math.PI / 2 : 0))) * sc * (0.8 + fx.h * 0.6), px = X + e * sc * 1.55, py = Y - sc * 0.9 - up;
+        ctx.fillStyle = "rgba(40,30,20,0.18)"; ctx.beginPath(); ctx.ellipse(px, Y + sc * 0.1, sc * 0.3, sc * 0.08, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = e < 0 ? "#c0392b" : "#2e6fb0"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(px - sc * 0.32, py + sc * 0.75); ctx.quadraticCurveTo(px, py - sc * 0.1, px + sc * 0.32, py + sc * 0.75); ctx.closePath(); ctx.fill(); ctx.stroke();   // 치마저고리
+        ctx.fillStyle = "#f2d3b0"; ctx.beginPath(); ctx.arc(px, py - sc * 0.15, sc * 0.2, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = THEME.ink; ctx.beginPath(); ctx.arc(px, py - sc * 0.24, sc * 0.17, Math.PI, 0); ctx.fill();
+      }
+      ctx.font = `bold ${Math.round(sc * 0.55)}px sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = `rgba(60,40,20,${1 - age / 2.8})`;
+      ctx.fillText(Math.floor(ph) % 2 ? "덕!" : "쿵!", X, Y - sc * (2.2 + fx.h * 0.4));
+      continue;
+    }
+    if (fx.kind === "sebae") {   // 설날 세배: 절하는 쪽에서 "새해 복 많이 받으세요!" 글씨가 오르고 색동 꽃잎이 흩날린다
+      if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y), k = age / 2.8, cols = ["#d8463a", "#f2c84b", "#3f7fc9", "#4ea25a", "#c560a8"];
+      for (let i = 0; i < 12; i++) { const a = i * 0.52 + fx.t % 7, r = sc * (0.6 + k * 2.2), px = X + Math.cos(a) * r, py = Y - sc * 1.6 - Math.sin(a) * r * 0.6 + k * sc * 1.2; ctx.fillStyle = cols[i % 5]; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.ellipse(px, py, sc * 0.09, sc * 0.05, a + age * 4, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1; ctx.font = `bold ${Math.round(sc * 0.5)}px sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,250,235,${1 - k})`; ctx.fillStyle = `rgba(150,30,30,${1 - k})`;
+      ctx.strokeText("새해 복 많이 받으세요!", X, Y - sc * (2.8 + k * 0.8)); ctx.fillText("새해 복 많이 받으세요!", X, Y - sc * (2.8 + k * 0.8));
+      continue;
+    }
+    if (fx.kind === "jul") {   // 줄다리기: 깃발 앞 굵은 줄이 이쪽저쪽 출렁이고 "영차!" 글씨가 솟는다
+      if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y) + sc * 2.2, len = sc * (2 + fx.n * 0.7), sway = Math.sin(age * 9) * sc * 0.35 * (1 - age / 2.8) + (fx.win ? -1 : 1) * sc * 0.6 * Math.min(1, age / 2.2);
+      ctx.lineCap = "round"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = sc * 0.24; ctx.beginPath(); ctx.moveTo(X - len + sway, Y); ctx.quadraticCurveTo(X + sway, Y + sc * 0.25, X + len + sway, Y); ctx.stroke();
+      ctx.strokeStyle = "#c9a66b"; ctx.lineWidth = sc * 0.15; ctx.stroke();
+      ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.arc(X + sway, Y + sc * 0.12, sc * 0.16, 0, TAU); ctx.fill();
+      ctx.font = `bold ${Math.round(sc * 0.55)}px sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = `rgba(60,40,20,${1 - age / 2.8})`;
+      ctx.fillText("영차!", X - len * 0.6, Y - sc * (0.8 + (age % 0.7) * 1.2)); ctx.fillText("영차!", X + len * 0.6, Y - sc * (0.8 + ((age + 0.35) % 0.7) * 1.2));
+      continue;
+    }
+    if (fx.kind === "bolt") {   // 벼락: 하늘에서 나무로 내리꽂는 번개 줄기
+      if (age > 0.5) continue; const X = toX(fx.x), Y = toY(fx.y) - sc * 1.4; let px = X + sc * 1.5, py = -20;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for (const [lw, col] of [[10, "rgba(180,200,255,0.35)"], [4, "#fffbe6"]]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(px, py); let s = 1; for (let i = 1; i <= 7; i++) { const k = i / 7; ctx.lineTo(lerp(px, X, k) + (i < 7 ? Math.sin(fx.t + i * 2.3) * sc * 0.7 * s : 0), lerp(py, Y, k)); s = -s; } ctx.stroke(); }
+      continue;
+    }
+    if (fx.kind === "hawk") {   // 매: 높이 솟았다가 먹이로 내리꽂고 돌아온다
+      if (age > 1.6) continue; const k = age < 0.8 ? age / 0.8 : 1 - (age - 0.8) / 0.8;
+      const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * (1.4 + Math.sin(k * Math.PI) * 3.2), flap = Math.sin(now / 60) * 0.5;
+      const X = toX(ax), Y = toY(ay) - lift, w = sc * 0.55;
+      ctx.fillStyle = "#7a5a3a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(X - w, Y - w * flap * 0.6); ctx.quadraticCurveTo(X - w * 0.4, Y - w * 0.3, X, Y); ctx.quadraticCurveTo(X + w * 0.4, Y - w * 0.3, X + w, Y - w * flap * 0.6); ctx.quadraticCurveTo(X + w * 0.3, Y + w * 0.1, X, Y + w * 0.25); ctx.quadraticCurveTo(X - w * 0.3, Y + w * 0.1, X - w, Y - w * flap * 0.6); ctx.fill(); ctx.stroke();
+      continue;
+    }
+    if (fx.kind === "stone") {   // 돌팔매: 포물선으로 날아가는 작은 돌
+      if (age > 0.45) continue; const k = age / 0.45;
+      const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * (1.0 + Math.sin(k * Math.PI) * 1.4);
+      ctx.fillStyle = "#8a8478"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(toX(ax), toY(ay) - lift, sc * 0.12, sc * 0.09, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      continue;
+    }
     if (fx.kind === "arrow") {
       if (age > 0.35) continue; const k = age / 0.35;
       const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * 1.1;
@@ -188,7 +270,9 @@ function draw(now, dt) {
   }
   S.fx = S.fx.filter((fx) => now - fx.t < 3000);
   // 4) 어둠과 불빛
+  if (S.rb) drawRainbow(S.rb, toX, toY, sc, now);   // 무지개 (153장): 하늘에 걸리고 한쪽 끝이 땅에 닿는다
   if (darkness > 0.01) drawDark(darkness, toX, toY, sc, now, ps);
+  drawFireflies(S.ff, ps, toX, toY, sc, now, darkness);   // 반딧불이: 어둠 위에서 깜박인다
   // 5) 어둠 위에 보이는 것: 호랑이 눈, 이름, 말풍선
   for (const t of ti) {
     const d = dist(t[1], t[2], meX, meY);
@@ -237,9 +321,12 @@ function draw(now, dt) {
   drawVignette();
   drawDread(ti, meX, meY, darkness, now, dt);
   const ga = drawGuideArrow(toX, toY, sc, now);
-  // 화면 밖 모닥불 방향
+  if (S.me && S.me.scoping) drawScopeView(meX, meY, toX, toY, ti);   // 망원경: 둥근 렌즈 테와 화면 밖 짐승
+  // 화면 밖 모닥불 방향 (황사·눈보라엔 지남철이 있어야 보인다)
+  const hasCompass = S.me && S.me.inv && S.me.inv["지남철"], lost = S.wx && S.wx.white && !hasCompass;
+  if (hasCompass) drawCompass(meX, meY, now);
   for (const f of S.fires) {
-    if (!f[4]) continue;
+    if (!f[4] || lost) continue;
     const sx = toX(f[1]), sy = toY(f[2]);
     if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
     const a = Math.atan2(sy - H / 2, sx - W / 2);
@@ -252,6 +339,50 @@ function draw(now, dt) {
     ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-7, -10); ctx.lineTo(-3, 0); ctx.lineTo(-7, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     worldLabel(`불 ${Math.round(dist(f[1], f[2], meX, meY))}m`, ax - Math.cos(a) * 30, ay - Math.sin(a) * 30, 22, "#ffd9a8");
   }
+}
+
+// 망원경: 화면 가장자리를 둥근 렌즈 테처럼 어둡게, 화면 밖 짐승은 테 안쪽에 쪽과 거리를 단다 (호랑이는 붉게)
+function drawScopeView(mx, my, toX, toY, ti) {
+  const R = Math.min(W, H) * 0.47;
+  ctx.save();
+  const vg = ctx.createRadialGradient(W / 2, H / 2, R * 0.82, W / 2, H / 2, R * 1.05);
+  vg.addColorStop(0, "rgba(20,14,8,0)"); vg.addColorStop(1, "rgba(20,14,8,0.78)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, R * 1.05, 0, TAU, true); ctx.fillStyle = "rgba(20,14,8,0.85)"; ctx.fill();
+  ctx.strokeStyle = "#6b4a2c"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * 1.05, 0, TAU); ctx.stroke();
+  ctx.restore();
+  const NM = { deer: "사슴", rabbit: "토끼", boar: "멧돼지", bear: "곰" };
+  const marks = (S.animals || []).filter((a) => NM[a[1]]).map((a) => [a[2], a[3], NM[a[1]], a[1] === "bear" || a[1] === "boar" ? "#ffc8a0" : "#e8f4d8"]);
+  for (const t of (ti || [])) marks.push([t[1], t[2], "호랑이", "#ff8a7a"]);
+  for (const [x, y, nm, col] of marks) {
+    const sx = toX(x), sy = toY(y);
+    if (Math.hypot(sx - W / 2, sy - H / 2) < R * 0.9) continue;
+    const a = Math.atan2(sy - H / 2, sx - W / 2), r = R * 0.9, ax = W / 2 + Math.cos(a) * r, ay = H / 2 + Math.sin(a) * r;
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); ctx.fillStyle = col; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-5, -7); ctx.lineTo(-5, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    worldLabel(`${nm} ${Math.round(dist(x, y, mx, my))}m`, ax - Math.cos(a) * 34, ay - Math.sin(a) * 22, 22, col);
+  }
+}
+// 지남철: 화면 왼쪽 위(상태판 아래) 둥근 나무 판, 물에 뜬 바늘이 북을 가리키고 작은 집 표시가 집 쪽을 가리킨다
+function drawCompass(mx, my, now) {
+  const cx = 74, cy = 158, R = 34, g = ctx, h = homeStruct();
+  g.save();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(cx + 3, cy + 5, R, R * 0.92, 0, 0, TAU); g.fill();
+  g.fillStyle = "#b07a40"; g.strokeStyle = THEME.ink; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#7fb3c8"; g.beginPath(); g.arc(cx, cy, R * 0.78, 0, TAU); g.fill(); g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(cx - R * 0.25, cy - R * 0.3, R * 0.3, R * 0.12, -0.5, 0, TAU); g.fill();
+  g.font = "bold 12px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#5a3a1a"; g.beginPath(); g.arc(cx, cy - R, 10, 0, TAU); g.fill(); g.lineWidth = 2; g.stroke(); g.fillStyle = "#fff4dc"; g.fillText("북", cx, cy - R + 1);
+  const wob = Math.sin(now / 600) * 0.06;   // 물 위라 바늘이 살짝 흔들린다
+  g.save(); g.translate(cx, cy); g.rotate(wob);
+  g.fillStyle = "#c0392b"; g.beginPath(); g.moveTo(0, -R * 0.62); g.lineTo(4, 0); g.lineTo(-4, 0); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#efe4cc"; g.beginPath(); g.moveTo(0, R * 0.62); g.lineTo(4, 0); g.lineTo(-4, 0); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+  if (h) {
+    const a = Math.atan2(h[3] - my, h[2] - mx), hx = cx + Math.cos(a) * (R + 12), hy = cy + Math.sin(a) * (R + 12);
+    g.fillStyle = "#d9b66a"; g.beginPath(); g.moveTo(hx, hy - 9); g.lineTo(hx + 8, hy - 1); g.lineTo(hx + 6, hy + 7); g.lineTo(hx - 6, hy + 7); g.lineTo(hx - 8, hy - 1); g.closePath(); g.fill(); g.stroke();
+    g.font = `11px ${THEME.font}`; g.fillStyle = "#fff4dc"; g.fillText(`${Math.round(dist(h[2], h[3], mx, my))}m`, cx, cy + R + 14);
+  }
+  g.textBaseline = "alphabetic"; g.restore();
 }
 
 // 호랑이가 노릴 때: 화면 가장자리가 붉게 뛰고 심장 소리가 빨라진다
@@ -306,7 +437,11 @@ function drawVignette() {
 
 function lightAt(x, y, ps) {
   for (const f of S.fires) if (f[4] && dist(x, y, f[1], f[2]) < f[6] + 1) return true;
+  for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0 && dist(x, y, st[2], st[3]) < 8) return true;
+  for (const f of (S.wf || [])) if (dist(x, y, f[1], f[2]) < 7) return true;
+  for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0 && dist(x, y, st[2], st[3]) < ((S.balance || {})["torchpost.radius"] ?? 5) + 1) return true;
   for (const p of ps) if ((p[4] & 4 || p[4] & 8) && dist(x, y, p[1], p[2]) < 7) return true;
+  for (const p of ps) if (((S.ff || [])[1] || []).includes(p[0]) && dist(x, y, p[1], p[2]) < ((S.balance || {})["fly.light"] ?? 4)) return true;   // 반딧불 주머니
   return false;
 }
 
@@ -314,7 +449,8 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   const dw = dark.width, dh = dark.height, k = dw / W;
   dctx.globalCompositeOperation = "source-over";
   dctx.clearRect(0, 0, dw, dh);
-  const N = THEME.night; dctx.fillStyle = `rgba(${N[0]},${N[1]},${N[2]},${THEME.nightMax * darkness})`;
+  const N = THEME.night, moonLit = S.wx && S.wx.full && !["rain", "storm", "cloudy"].includes(S.wx.w) ? 0.72 : 1;   // 보름달 밤은 훤하다 (151장)
+  dctx.fillStyle = `rgba(${N[0]},${N[1]},${N[2]},${THEME.nightMax * darkness * moonLit})`;
   dctx.fillRect(0, 0, dw, dh);
   dctx.globalCompositeOperation = "destination-out";
   const hole = (x, y, r, a = 1) => {
@@ -325,6 +461,13 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   // 내 눈은 아주 조금 보인다
   hole(toX(S.pos.x), toY(S.pos.y), sc * 3.2, 0.55);
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
+  for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
+  for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const wp of ((S.dk || [])[0] || [])) hole(toX(wp[1]), toY(wp[2]) - sc * 2.2, sc * (3 + Math.sin(now / 90 + wp[0]) * 0.3), 0.55);   // 도깨비불: 어둠 속 푸른 불
+  for (const sp of ((S.dk || [])[1] || [])) hole(toX(sp[1]), toY(sp[2]), sc * 2.2, 0.7);   // 도깨비 자리
+  for (const sw of ((S.ff || [])[0] || [])) hole(toX(sw[1]), toY(sw[2]) - sc * 0.8, sc * 1.6, 0.3);   // 반딧불이 떼: 풀숲이 희미하게
+  for (const p of ps) if (((S.ff || [])[1] || []).includes(p[0])) { const isMe = S.me && p[0] === S.me.id; hole(toX(isMe ? S.pos.x : p[1]), toY(isMe ? S.pos.y : p[2]) - sc * 0.7, sc * (4.2 + Math.sin(now / 300 + p[0]) * 0.3), 0.75); }   // 반딧불 주머니: 초롱처럼
+  for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 3, sc * (10 + Math.random() * 0.4), 1);   // 봉화: 높이 솟은 불이라 멀리까지 밝다
   for (const p of ps) {
     const isMe = S.me && p[0] === S.me.id; const x = isMe ? S.pos.x : p[1], y = isMe ? S.pos.y : p[2];
     if (p[4] & 4) hole(toX(x), toY(y), sc * (7 + Math.random() * 0.3), 0.95);
@@ -339,6 +482,31 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
     const x = toX(f[1]), y = toY(f[2]) - sc * 0.6, r = sc * (f[6] + 1.5);
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     const L = THEME.fireLight; g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${0.34 * darkness})`); g.addColorStop(0.6, `rgba(${L[0]},${L[1] - 40},${L[2] - 30},${0.12 * darkness})`); g.addColorStop(1, "rgba(255,100,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  for (const f of (S.wf || [])) {
+    const x = toX(f[1]), y = toY(f[2]) - sc * 2.5, r = sc * 8, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255,120,40,${0.4 * darkness})`); g.addColorStop(1, "rgba(255,80,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0) {
+    const x = toX(st[2]), y = toY(st[3]) - sc * 1.8, r = sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1), L = THEME.fireLight, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${0.3 * darkness})`); g.addColorStop(1, "rgba(255,100,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0) {
+    const x = toX(st[2]), y = toY(st[3]) - sc * 3, r = sc * 11, L = THEME.fireLight, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${0.4 * darkness})`); g.addColorStop(1, "rgba(255,100,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  for (const sp of ((S.dk || [])[1] || [])) {   // 도깨비 자리: 흙 틈에서 새는 푸른 빛
+    const x = toX(sp[1]), y = toY(sp[2]), r = sc * 1.8, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(70,140,255,${(0.35 + 0.15 * Math.sin(now / 500 + sp[0])) * darkness})`); g.addColorStop(1, "rgba(40,80,255,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, TAU); ctx.fill();
+  }
+  for (const wp of ((S.dk || [])[0] || [])) {   // 도깨비불: 푸른 빛 번짐
+    const x = toX(wp[1]), y = toY(wp[2]) - sc * 2.2, r = sc * 5, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(60,120,255,${0.3 * darkness})`); g.addColorStop(1, "rgba(40,80,255,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }
   ctx.globalCompositeOperation = "source-over";

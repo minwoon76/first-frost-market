@@ -203,7 +203,7 @@ class Config:
                 v = r.get("home", {}).get(f)
                 if v is not None and (not _is_num(v) or v < lo or v > hi):
                     errs.append(f"제작 {name}: 집 {f}는 {lo}~{hi}")
-            if r.get("after") and r["after"] not in tables["recipes"]:
+            if r.get("after") and r["after"] not in tables["recipes"] and r["after"] not in items:
                 errs.append(f"제작 {name}: 먼저 알아야 하는 '{r['after']}'가 없다")
         for name, j in tables["jobs"].items():
             for item, n in j.get("pocket", {}).items():

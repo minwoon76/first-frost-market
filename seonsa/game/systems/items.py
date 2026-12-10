@@ -21,6 +21,8 @@ class ItemSystem:
         food = spec.get("food")
         if food:
             return self._eat(p, item, food)
+        if spec.get("dye"):
+            return self.dye_with(p, item)
         if spec.get("heal"):
             p.take(item)
             p.hp = min(100.0, p.hp + spec["heal"])
@@ -39,6 +41,8 @@ class ItemSystem:
                     self._tiger_flee(tg, p, B["tools.whistle_flee"])
             if p.whistle == 0:
                 p.take("호루라기")
+        elif item == "물 토기":
+            self.heat_drink(p)   # 불볕더위 (heat.py)
         elif item == "횃불" and p.torch > 0:
             p.say("이미 횃불을 들고 있다.")
         else:
@@ -50,9 +54,31 @@ class ItemSystem:
         p.hunger = min(100.0, p.hunger + gain)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
+        if food.get("joy"):
+            p.joy = max(getattr(p, "joy", 0.0), food["joy"])
         if food.get("sick_chance"):
-            if self.rng.random() < food["sick_chance"]:
+            roll = self.rng.random()
+            if food["sick_chance"] * self.soap_sick(p) <= roll < food["sick_chance"]:
+                self.soap_saved(p)   # 비누로 씻은 손 (soap.py)
+            if roll < food["sick_chance"] * self.soap_sick(p):
                 p.hp -= food.get("sick_damage", 0)
                 p.cause = food.get("sick_cause", "배탈")
+                self.fall_ill(p, "배탈", B["ill.time"] * B["ill.food_time"])
                 return p.say(food.get("sick_msg", "배탈이 났다."), "warn")
+        if food.get("tipsy"):
+            self.sul_drink(p)
+        if food.get("seol"):   # 설날 떡국 (seol.py)
+            self.seol_eat(p)
+        if food.get("namul"):   # 봄나물 (namul.py)
+            self.namul_eat(p, B["namul.dish_days"] if food["namul"] == 2 else B["namul.days"])
+        if food.get("kimchi"):   # 김치 (kimchi.py)
+            self.kimchi_eat(p)
+        if food.get("ginseng"):   # 산삼 (ginseng.py)
+            return self.ginseng_eat(p)
+        if food.get("cure"):
+            if food.get("heal"):
+                p.hp = min(100.0, p.hp + food["heal"])
+            if not self.cure(p):
+                p.say("쌉싸름한 약탕을 마셨다. 몸이 훈훈해진다.", "good")
+            return
         p.out.append({"k": "eat", "m": food.get("msg", "{item}을(를) 먹었다.").format(item=item)})

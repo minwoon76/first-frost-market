@@ -25,6 +25,11 @@ class SurvivalSystem:
             mx, my = mx / l, my / l
         p.mx, p.my = mx, my
         p.run = bool(msg.get("run"))
+        st = msg.get("stop")   # 그 점에 닿으면 서버가 바로 멈춘다 (느린 화면·빠른 배속에서 지나치지 않게: 구덩이 호랑이 창 끝 거리)
+        try:
+            p.stop_at = (float(st[0]), float(st[1])) if st and (mx or my) else None
+        except (TypeError, ValueError, IndexError):
+            p.stop_at = None
 
     def _cmd_respawn(self, p, msg):
         if not p.alive:
@@ -36,7 +41,7 @@ class SurvivalSystem:
     # 행동 진행 (채집·제작·불 붙이기...): 시간이 다 되면 그 시스템의 _finish_<종류> 를 부른다
     FINISH = {"gather": "_finish_gather", "craft": "_finish_craft", "light": "_finish_light",
               "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach", "story": "_finish_story",
-              "fish": "_finish_fish", "ice": "_finish_ice"}
+              "fish": "_finish_fish", "ice": "_finish_ice", "haul": "_finish_haul", "swing": "_finish_swing", "locust": "_finish_locust", "chim": "_finish_chim", "hawk": "_finish_hawk", "naru": "_finish_naru", "neol": "_finish_neol", "snowsweep": "_finish_snowsweep", "onsen": "_finish_onsen", "ropebind": "_finish_ropebind", "bookwrite": "_finish_bookwrite", "bookread": "_finish_bookread", "cave": "_finish_cave", "stargaze": "_finish_stargaze", "flycatch": "_finish_flycatch", "jegi": "_finish_jegi", "godrum": "_finish_godrum", "sebae": "_finish_sebae", "mukgam": "_finish_mukgam"}
 
     def _busy(self, p):
         return p.action is not None
@@ -106,12 +111,27 @@ class SurvivalSystem:
         if p.run and p.stamina > 1:
             base = p.perk("person.run_speed")
         c = self.cell(p.x, p.y)
+        if c == WATER and self.on_bridge(p.x, p.y):   # 다리 위는 뭍처럼 (징검돌은 깡충깡충)
+            base *= self.jing_speed(self.on_bridge(p.x, p.y))
+            c = None
         if c == WATER and self.season == "겨울":   # 겨울엔 강이 얼어 걸어서 건넌다
             base *= B["fish.ice_walk"]
         elif c == WATER:
-            base *= B["move.raft_mult"] if p.has("떼배") else B["move.water_mult"]
+            base *= B["canoe.mult"] if p.has("통나무배") else B["move.raft_mult"] if p.has("떼배") else B["move.water_mult"]
         elif c == FOREST:
             base *= B["move.forest_mult"]
+        if getattr(p, "sled_on", False) and self.season == "겨울":   # 개썰매: 눈밭·언 강을 미끄러진다
+            base *= B["sled.speed"]
+        if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
+            base *= B["shoe.speed"]
+        base *= self.sul_speed(p)
+        base *= self.armor_speed(p)   # 가죽 갑옷은 무겁다 (armor.py)
+        if c != WATER:
+            base *= self.road_speed(p)   # 돌길 위는 걸음이 가볍다 (road.py)
+        base *= self.compass_speed(p)
+        base *= self.snake_slow(p)   # 뱀독에 다리가 부었다 (snake.py)
+        base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)
+        base *= self.horse_speed(p)   # 말을 타면 빠르다 (horse.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]
         if p.warmth < B["move.cold_below"]:
@@ -119,6 +139,21 @@ class SurvivalSystem:
         if p.hp < B["move.hurt_below"]:
             base *= B["move.hurt_mult"]
         return base
+
+    def _wear_shoes(self, p, d):
+        """짚신은 걸은 만큼 닳는다 (B["shoe.life"] m). 다 닳으면 하나가 해져 없어진다."""
+        left = getattr(p, "shoe_left", 0.0)
+        if left <= 0:
+            left = B["shoe.life"]
+        left -= d
+        p.shoe_walk = getattr(p, "shoe_walk", 0.0) + d
+        if left <= 0:
+            p.take("짚신")
+            p.shoes_worn = getattr(p, "shoes_worn", 0) + 1
+            left = 0.0
+            if not p.bot:
+                p.say("짚신 바닥이 다 해져 너덜너덜하다. 벗어 버렸다. 마른풀과 끈으로 새로 삼자.", "warn")
+        p.shoe_left = left
 
     def _step_people(self, dt):
         for p in list(self.people.values()):
@@ -138,6 +173,22 @@ class SurvivalSystem:
                 p.action = None
             sp = self._speed(p)
             nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
+            stop = getattr(p, "stop_at", None)
+            if stop and math.hypot(stop[0] - p.x, stop[1] - p.y) <= math.hypot(p.mx, p.my) * sp * dt + 0.05:
+                nx, ny = stop
+                p.mx = p.my = 0.0
+                p.stop_at = None
+            if p.inv.get("통나무배") and self.cell(p.x, p.y) == WATER and not self.river_frozen:   # 노 저어 간 물길
+                p.canoe_walk = getattr(p, "canoe_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
+            if self.riding(p):
+                p.horse_walk = getattr(p, "horse_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
+            self.road_walked(p, math.hypot(p.mx, p.my) * sp * dt)
+            self.binpan_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 빙판 (binpan.py)
+            if getattr(p, "sled_on", False):
+                p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
+            if p.inv.get("짚신") and self.cell(p.x, p.y) != WATER:
+                self._wear_shoes(p, math.hypot(p.mx, p.my) * sp * dt)
+                self.compass_walked(p, math.hypot(p.mx, p.my) * sp * dt)
             if self.cell(nx, p.y) != CLIFF:
                 p.x = nx
             if self.cell(p.x, ny) != CLIFF:
@@ -153,7 +204,7 @@ class SurvivalSystem:
             p.facing = math.atan2(p.my, p.mx)
             p.last_move = self.t
             if p.run:
-                drain = p.perk("person.stamina_drain")
+                drain = p.perk("person.stamina_drain") * self.straw_sun(p) * self.ginseng_drain(p)
                 p.stamina = max(0.0, p.stamina - drain * dt)
                 if p.stamina <= 0:
                     p.run = False
@@ -173,6 +224,8 @@ class SurvivalSystem:
         c = self.cell(p.x, p.y)
         if fire:
             p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * dt)
+        elif self.ondol_warm(p.x, p.y):   # 데운 구들방: 불 곁처럼 데워진다
+            p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["ondol.warm"] * dt)
         elif self.dark > 0.5:
             loss = B["person.night_cold"]
             if in_wreck(p.x, p.y):
@@ -187,7 +240,9 @@ class SurvivalSystem:
                 p.warmth = max(0.0, p.warmth - B["person.day_cold"] * cold * dt)
             elif p.warmth < B["person.day_warm_cap"]:
                 p.warmth = min(B["person.day_warm_cap"], p.warmth + B["person.day_warm"] * dt)
-        if c == WATER and not p.has("떼배") and self.season != "겨울":
+        if c == WATER and self.on_bridge(p.x, p.y):
+            c = None
+        if c == WATER and not p.has("떼배") and not p.has("통나무배") and self.season != "겨울":
             p.warmth = max(0.0, p.warmth - B["person.water_cold"] * dt)
         if p.torch > 0:
             p.torch -= dt

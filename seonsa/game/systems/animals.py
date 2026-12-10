@@ -7,7 +7,7 @@ import random
 
 from ..config import B, ANIMALS
 from ..entities import Animal, Grave
-from ..terrain import W, H, WATER, CLIFF, MEADOW, FOREST, GRAVEL, river_x, river_w, in_wreck, dist, clamp
+from ..terrain import W, H, WATER, CLIFF, MEADOW, FOREST, GRAVEL, DEN, WRECK, river_x, river_w, in_wreck, dist, clamp
 
 
 class AnimalSystem:
@@ -38,9 +38,13 @@ class AnimalSystem:
         for _ in range(60):
             x, y = rng.uniform(60, W - 60), rng.uniform(60, H - 60)
             c = self.cell(x, y)
-            if kind == "rabbit" and c != MEADOW:
+            if kind in ("rabbit", "pheasant", "horse") and c != MEADOW:
                 continue
             if kind == "deer" and c not in (MEADOW, FOREST):
+                continue
+            if kind == "boar" and (c != FOREST or dist(x, y, *DEN) < 120):
+                continue
+            if kind == "bear" and (c != FOREST or dist(x, y, *DEN) < 150 or dist(x, y, *WRECK) < B["bear.far"]):   # 반달곰: 깊은 숲
                 continue
             if far_from_people and any(dist(x, y, p.x, p.y) < 80 for p in self.people.values() if p.present):
                 continue
@@ -55,6 +59,10 @@ class AnimalSystem:
             spec = ANIMALS.get(a.kind)
             if spec is None:
                 continue
+            if a.kind == "boar" and self._boar_step(a, spec, dt):   # 멧돼지: 건드리면 들이받는다 (boar.py)
+                continue
+            if a.kind == "bear" and self._bear_step(a, spec, dt):   # 반달곰: 겨울잠, 꿀 냄새, 덮치기 (bear.py)
+                continue
             threat = None
             for p in self.people.values():
                 if not p.active:
@@ -65,7 +73,9 @@ class AnimalSystem:
                 if self.season == "겨울":
                     r *= B["season.winter_animal_notice"]   # 겨울 짐승은 겁이 많다: 창보다 활이 낫다
                 if not running and math.hypot(p.mx, p.my) <= B["hunt.sneak_input"]:
-                    r *= B["hunt.sneak_mul"]   # 살금살금(조이스틱 살짝·C 키)이나 가만히 있으면 잘 못 알아챈다
+                    r *= B["hunt.sneak_mul"]
+                if spec.get("calm") and p.has(spec["calm"]):
+                    r *= B["horse.calm"]   # 들말은 콩을 쥔 사람을 덜 무서워한다 (horse.py)   # 살금살금(조이스틱 살짝·C 키)이나 가만히 있으면 잘 못 알아챈다
                 if d < r:
                     threat = p
                     break
@@ -104,14 +114,14 @@ class AnimalSystem:
                 if n < spec["pop"]:
                     self._spawn_animal(kind, far_from_people=True)
 
-    def _drop_arrow(self, x, y):
+    def _drop_arrow(self, x, y, item="화살"):
         """쏜 화살은 땅에 꽂힌다: 주워서 다시 쓴다 (곁에 떨어진 화살이 있으면 거기에 모은다)"""
         for g in self.graves.values():
-            if g.name is None and g.inv.get("화살") and dist(g.x, g.y, x, y) < 2.5:
-                g.inv["화살"] += 1
+            if g.name is None and g.inv.get(item) and dist(g.x, g.y, x, y) < 2.5:
+                g.inv[item] += 1
                 self.graves_changed = True
                 return
-        g = Grave.bundle(self.nid(), x, y, {"화살": 1})
+        g = Grave.bundle(self.nid(), x, y, {item: 1})
         self.graves[g.id] = g
         self.graves_changed = True
 
@@ -120,31 +130,64 @@ class AnimalSystem:
         a.hp -= dmg
         a.flee_until = self.t + 4
         a.flee_dir = math.atan2(a.y - p.y, a.x - p.x)
+        if a.kind == "bear" and a.hp > 0:   # 반달곰도 성나서 덮친다
+            return self.bear_hurt(p, a)
+        if a.kind == "boar" and a.hp > 0:   # 멧돼지는 달아나지 않고 성나서 들이받는다
+            a.flee_until = 0.0
+            a.angry_at, a.angry_until = p.id, self.t + B["boar.angry_time"]
+            if a.hp <= B["boar.flee_hp"]:
+                a.flee_until = self.t + 6
+            return p.say("멧돼지가 꽥 소리를 지르며 성이 났다! " + ("피를 흘리며 달아난다!" if a.hp <= B["boar.flee_hp"] else "들이받으러 온다!"), "danger")
         if a.hp > 0:
             p.say(f"{spec['name']}이(가) 다쳐서 달아난다!", "warn")
             return
         del self.animals[a.id]
-        loot = {"생고기": spec["meat"], "가죽": spec["hide"]}
+        loot = {k: v for k, v in (("생고기", spec["meat"]), ("가죽", spec["hide"])) if v}
         if spec.get("bone"):
             loot["뼈"] = spec["bone"]
+        if spec.get("feather"):   # 꿩: 깃털 (깃 화살 재료)
+            loot["깃털"] = spec["feather"]
+            p.pheasants = getattr(p, "pheasants", 0) + 1
+        if a.kind == "bear":
+            loot["곰가죽"] = 1
+            p.bear_kills = getattr(p, "bear_kills", 0) + 1
+            self.broadcast(f"{p.name}이(가) 반달곰을 잡았다! 온 마을이 술렁인다.", "legend")
+        if a.kind == "boar":
+            loot["엄니"] = 1
+            p.boar_kills = getattr(p, "boar_kills", 0) + 1
+            p.boar_kill_t = self.t
+            self.pig_piglet(p, a, loot)   # 봄·여름엔 새끼 (pigpen.py)
         if arrow:
-            loot["화살"] = 1   # 잡은 짐승에서 화살도 빼 온다
+            loot[arrow if isinstance(arrow, str) else "화살"] = 1   # 잡은 짐승에서 화살도 빼 온다
             p.bow_kills = getattr(p, "bow_kills", 0) + 1
+            if p.has("각궁"):
+                p.gak_kills = getattr(p, "gak_kills", 0) + 1
         g = Grave.bundle(self.nid(), a.x, a.y, loot)
         self.graves[g.id] = g
         self.graves_changed = True
-        p.say(f"{spec['name']}을(를) 잡았다! 고기와 가죽" + ("과 뼈" if spec.get("bone") else "") + "를 챙기자.", "good")
+        p.say(f"{spec['name']}을(를) 잡았다! " + ("고기와 고운 깃털을 챙기자." if spec.get("feather") else "고기와 가죽" + ("과 뼈" if spec.get("bone") else "") + "를 챙기자."), "good")
         p.hunts = getattr(p, "hunts", 0) + 1
+        if arrow and self.riding(p):   # 말 위에서 쏘아 잡았다
+            p.mounted_kills = getattr(p, "mounted_kills", 0) + 1
+            if p.mounted_kills == 1 and not p.bot:
+                p.say("말을 달리며 시위를 당겨 짐승을 잡았다! 무덤 벽화 속 사냥꾼 같다.", "good")
+        if getattr(p, "tower_looks", 0) > 0:   # 망루에서 살핀 뒤 잡은 짐승 (망루 장)
+            p.tower_hunt = getattr(p, "tower_hunt", 0) + 1
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {spec['name']}을(를) 잡았다.", p.x, p.y)
 
     def _shoot(self, p, aid=None):
         if not p.has("활"):
             return p.say("활이 없다.")
-        if not p.has("화살"):
+        shaft = "깃 화살" if p.has("깃 화살") else "화살"   # 깃을 단 화살이 있으면 그것부터 (곧게 날아 잘 맞는다)
+        if not p.has(shaft) and p.has("독화살"):   # 독화살뿐이면 그것으로 (dokhwasal.py)
+            shaft = "독화살"
+        if not p.has(shaft):
             return p.say("화살이 없다.")
         if p.action:
             return
-        best, bd = None, B["hunt.bow_range"]
+        gak = p.has("각궁")   # 쉰한째 장 각궁: 멀리, 세게, 잘 맞는다
+        mounted = self.riding(p)   # 말 위에서 쏘면 멀리 본다 (예순둘째 장 "말 위의 활", horse.py)
+        best, bd = None, B["hunt.bow_range"] * (B["gak.range"] if gak else 1.0) * (B["horse.bow_range"] if mounted else 1.0)
         aimed = self.animals.get(aid) if aid is not None else None
         if aimed is not None and dist(aimed.x, aimed.y, p.x, p.y) < bd:   # 누른 짐승을 노린다
             best, bd = aimed, dist(aimed.x, aimed.y, p.x, p.y)
@@ -156,13 +199,14 @@ class AnimalSystem:
             d = dist(tg.x, tg.y, p.x, p.y)
             if d < bd:
                 best, bd = tg, d
-        p.take("화살")
+        shaft = self.dok_shaft(p, best, shaft)   # 호랑이·곰·멧돼지엔 독화살부터 (dokhwasal.py)
+        p.take(shaft)
         p.action = {"kind": "swing", "end": self.t + 0.8, "dur": 0.8, "x": p.x, "y": p.y}
         if best is None:
             return p.say("쏠 만한 게 보이지 않는다. 화살 하나를 잃었다.")
         p.facing = math.atan2(best.y - p.y, best.x - p.x)
         self.broadcast("", "fx", p.x, p.y, 60, fx="arrow", x=p.x, y=p.y, x3=best.x, y3=best.y)
-        chance = B["hunt.bow_accuracy"] - bd / B["hunt.bow_falloff"]
+        chance = B["hunt.bow_accuracy"] + self.archery_bonus(p) + (B["gak.acc"] if gak else 0.0) + (B["feather.acc"] if shaft == "깃 화살" else 0.0) - bd / B["hunt.bow_falloff"]   # 과녁에서 익힌 활 솜씨만큼 더 맞는다
         if self.rng.random() > chance:
             ang = math.atan2(best.y - p.y, best.x - p.x)
             if isinstance(best, Animal):
@@ -170,15 +214,24 @@ class AnimalSystem:
                 best.flee_dir = ang
             if self.rng.random() < B["hunt.arrow_recover"]:
                 over = self.rng.uniform(1.5, 4)
-                self._drop_arrow(best.x + math.cos(ang) * over, best.y + math.sin(ang) * over)
+                self._drop_arrow(best.x + math.cos(ang) * over, best.y + math.sin(ang) * over, shaft)
                 return p.say("빗나갔다! 화살이 저 너머 땅에 꽂혔다. 주워 오자.", "warn")
             return p.say("빗나갔다! 화살이 덤불 속으로 사라졌다.", "warn")
         if isinstance(best, Animal):
-            self._hit_animal(p, best, B["hunt.arrow_animal"], arrow=True)
+            if gak:
+                p.gak_hits = getattr(p, "gak_hits", 0) + 1
+            if shaft == "깃 화살":
+                p.feather_hits = getattr(p, "feather_hits", 0) + 1
+            if mounted:
+                p.mounted_hits = getattr(p, "mounted_hits", 0) + 1
+            self._hit_animal(p, best, B["hunt.arrow_animal"] * (B["gak.dmg"] if gak else 1.0), arrow="화살" if shaft == "독화살" else shaft)
+            if best.id in self.animals:
+                self.dok_hit(p, best, shaft)
         else:
-            best.hp -= B["hunt.arrow_tiger"]
+            best.hp -= B["hunt.arrow_tiger"] * (B["gak.dmg"] if gak else 1.0)
             if best.hp <= 0:
                 self._kill_tiger(p, best)
             else:
                 self._tiger_flee(best, p, B["hunt.arrow_tiger_flee"])
                 p.say("화살이 호랑이에게 꽂혔다!", "good")
+                self.dok_hit(p, best, shaft)

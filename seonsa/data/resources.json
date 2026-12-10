@@ -43,12 +43,68 @@
       "regrow": 200.0,
       "label": "진흙"
     },
+    "copper": {
+      "item": "구리돌",
+      "time": 2.5,
+      "max": 2,
+      "regrow": 900.0,
+      "label": "구리돌"
+    },
+    "wildrice": {
+      "item": "볍씨",
+      "time": 1.4,
+      "max": 2,
+      "regrow": 900.0,
+      "label": "들벼"
+    },
+    "hemp": {
+      "item": "삼 줄기",
+      "time": 1.6,
+      "max": 3,
+      "regrow": 600.0,
+      "label": "삼"
+    },
+    "ginseng": {
+      "item": "산삼",
+      "time": 5.0,
+      "max": 1,
+      "regrow": 14400.0,
+      "label": "산삼"
+    },
+    "herb": {
+      "item": "약초",
+      "time": 1.4,
+      "max": 2,
+      "regrow": 900.0,
+      "label": "약초"
+    },
+    "tin": {
+      "item": "주석돌",
+      "time": 2.5,
+      "max": 2,
+      "regrow": 900.0,
+      "label": "주석돌"
+    },
+    "salt": {
+      "item": "소금 흙",
+      "time": 1.6,
+      "max": 3,
+      "regrow": 1200.0,
+      "label": "소금밭"
+    },
     "shell": {
       "item": "조가비",
       "time": 0.8,
       "max": 2,
       "regrow": 300.0,
       "label": "조개껍데기"
-    }
+    },
+    "hive": {"item": "꿀", "time": 2.5, "max": 2, "regrow": 1800.0, "label": "벌집"},
+    "acorn": {"item": "도토리", "time": 1.2, "max": 4, "regrow": 600.0, "label": "도토리"},
+    "mushroom": {"item": "버섯", "time": 1.0, "max": 3, "regrow": 900.0, "label": "버섯"},
+    "toadstool": {"item": "독버섯", "time": 1.0, "max": 2, "regrow": 900.0, "label": "독버섯"},
+    "indigo": {"item": "쪽 잎", "time": 1.0, "max": 4, "regrow": 700.0, "label": "쪽"},
+    "jade": {"item": "옥돌", "time": 2.0, "max": 1, "regrow": 2400.0, "label": "옥돌"},
+    "mulberry": {"item": "뽕잎", "time": 1.0, "max": 5, "regrow": 500.0, "label": "뽕나무"}
   }
 }

@@ -9,7 +9,7 @@
 """
 from ..config import B
 from ..entities import Struct
-from ..terrain import dist, river_x, river_w
+from ..terrain import dist, river_x, river_w, WATER
 
 HOLE = "얼음 구멍"
 SEG = 25.0
@@ -52,11 +52,11 @@ class FishingSystem:
             return p.say("강이 얼지 않았다. 그냥 강가에서 낚으면 된다.")
         if not self.near_river(p.x, p.y, B["fish.reach"]):
             return p.say("언 강 곁이나 얼음 위에서 구멍을 뚫을 수 있다.")
-        if not (p.has("돌도끼") or p.has("돌창") or p.has("돌")):
+        if not (p.has("돌도끼") or p.has("구리 도끼") or p.has("쇠도끼") or p.has("돌창") or p.has("돌")):
             return p.say("얼음을 깰 것이 없다. 돌도끼나 돌창, 하다못해 돌이라도.")
         if self._near_hole(p, None, 2.0):
             return p.say("곁에 이미 구멍이 있다.")
-        tool = "돌도끼" if p.has("돌도끼") else "돌창" if p.has("돌창") else "돌"
+        tool = "돌도끼" if (p.has("돌도끼") or p.has("구리 도끼") or p.has("쇠도끼")) else "돌창" if p.has("돌창") else "돌"
         dur = B["fish.ice_time"] * (1.0 if tool == "돌도끼" else 1.6 if tool == "돌창" else 2.5)
         self._set_action(p, "ice", dur, {"tool": tool})
         return True
@@ -72,6 +72,7 @@ class FishingSystem:
         self.structs[s.id] = s
         self.structs_changed = True
         p.ice_holes = getattr(p, "ice_holes", 0) + 1
+        self.ice_blocks_from_hole(p)   # 도끼로 떠낸 얼음덩이 (icehouse.py)
         p.say("쩡! 얼음에 구멍이 뚫렸다. 검은 물이 출렁인다. 낚싯줄을 드리우자.", "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 언 강에 구멍을 뚫었다.", p.x, p.y)
 
@@ -96,6 +97,10 @@ class FishingSystem:
         bite = B["fish.bite"] * (B["fish.winter_bite"] if self.river_frozen else 1.0) * (0.25 + 0.75 * k)
         if self.weather in ("rain", "storm") and not self.river_frozen:
             bite *= B["fish.rain_bite"]
+        boat = not self.river_frozen and p.has("통나무배") and self.cell(p.x, p.y) == WATER   # 배를 띄워 강 한가운데 깊은 물에서
+        if boat:
+            bite *= B["canoe.bite"]
+        bite *= self.fog_bite(p)   # 안개 낀 물가 (angae.py)
         if left <= 0 or self.rng.random() >= bite:
             if left <= 1:
                 return p.say("한참을 기다려도 입질이 없다. 이 언저리 물고기는 다 낚였나 보다. 다른 곳으로 옮기자.", "warn")
@@ -104,6 +109,9 @@ class FishingSystem:
             return p.say("물고기를 낚았지만 가방이 꽉 찼다. 놓아주었다.", "warn")
         self.fish_stock[self._fish_seg(y)] = left - 1
         p.fish_caught = getattr(p, "fish_caught", 0) + 1
+        self.fog_fish_note(p)
+        if boat:
+            p.canoe_fish = getattr(p, "canoe_fish", 0) + 1
         if self.river_frozen:
             p.ice_fish = getattr(p, "ice_fish", 0) + 1
         p.out.append({"k": "got", "m": "+물고기", "item": "물고기"})

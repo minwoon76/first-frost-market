@@ -40,6 +40,8 @@ class CraftingSystem:
         if rec.get("invent"):
             return name in p.knows
         if rec.get("after"):
+            if rec.get("upgrade_from") and any(s.owner == p.id and s.kind == rec["upgrade_from"] for s in self.structs.values()):
+                return True   # 고쳐 지을 집이 있으면 그 집까지 온 길은 안다
             return rec["after"] in p.knows or p.has(rec["after"])
         return True
 
@@ -112,7 +114,10 @@ class CraftingSystem:
             why = self.check_place(p, name)
             if why:
                 return p.say(why)
-        dur = rec["time"] * p.perk("craft.time_mult")
+        why = self.glass_check(p, name) or self.hoe_check(p, name)   # 유리·석회는 가마 곁에서 (glass.py, hoebyeok.py)
+        if why:
+            return p.say(why)
+        dur = rec["time"] * p.perk("craft.time_mult") * self.wheel_speed(p, name) * self.sot_speed(p, name) * self.glove_speed(p, rec["time"]) * self.namul_speed(p, rec["time"]) * self.moon_speed(p)   # 돌림판 곁 토기, 가마솥 곁 먹을 것은 빠르다
         self._set_action(p, "craft", dur, {"r": name, "name": str(getattr(p, "_pending_name", "") or "")})
 
     def _finish_craft(self, p, a):
@@ -120,6 +125,7 @@ class CraftingSystem:
         rec = RECIPES.get(name)
         if not rec or not self.can_craft(p, name):
             return
+        self.straw_work(p)
         need = dict(self.recipe_need(p, name))
         sup = self.build_supplies(p, name)
         upgrading = bool(rec.get("upgrade_need") and self.upgrade_target(p, name))
@@ -150,15 +156,30 @@ class CraftingSystem:
                 for item, n in need.items():
                     p.add(item, n)
                 return p.say(self.check_place(p, name))
-            self._place_struct(p, name, a.get("name"))
+            built = self._place_struct(p, name, a.get("name"))
             verb = "고쳐 지었다" if upgrading else "지었다"
             p.say(f"{name}을(를) {verb}.", "good")
+            self.giwa_built(p, name, rec)
+            self.naru_built(p, name)
+            if place == "road":
+                self.road_built(p)
+            if place == "ditch" and built:
+                self.ditch_built(p, built)
+            if place == "bridge" and built:
+                self.jing_built_note(p, built)
             if name == "물독" and not any(dist(f.x, f.y, p.x, p.y) <= B["farm.jar_range"] + 1.6 for f in self.fields()):
                 p.say(f"곁에 밭이 없다. 물독은 밭에서 {int(B['farm.jar_range'])}m 안에 있어야 물을 댄다. 물을 길어 가는 데는 쓸 수 있다.", "warn")
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {name}을(를) {verb}.", p.x, p.y)
         else:
             p.add(name, rec.get("yield", 1))
+            self.giwa_built(p, name, rec)
+            self.yeot_made_note(p, name, rec.get("yield", 1))
+            self.glass_made_note(p, name); self.hoe_made_note(p, name); self.soap_made_note(p, name); self.gamani_made_note(p, name)
+            self.wheel_bonus(p, name)
+            self.sot_bonus(p, name)
             p.out.append({"k": "got", "m": f"+{name}", "item": name})
+            for item, n in (rec.get("returns") or {}).items():   # 그릇은 돌려받는다 (물 토기 → 빈 토기)
+                p.add(item, n)
 
     # ── 발명 ──
     def invent_roll(self, p, name):
@@ -167,6 +188,8 @@ class CraftingSystem:
             return True
         fails = p.fails.get(name, 0)
         bonus = B["invent.memory_bonus"] if name in self.memories_for(p) else 0
+        bonus += self.ancestor_bonus(p)   # 성묘한 뒤 며칠 (seongmyo.py)
+        bonus += self.bolt_bonus(p)   # 벼락부적 (bolt.py)
         chance = min(1.0, B["invent.base_chance"] + B["invent.per_fail"] * fails + bonus)
         if self.rng.random() < chance:
             p.mastered.add(name)

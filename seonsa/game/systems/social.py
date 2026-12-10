@@ -112,10 +112,48 @@ class SocialSystem:
         p.out.append({"k": "info", "m": f"{item}을(를) 건넸다."})
         self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {self.label_for(w, o)}에게 {item}을(를) 나눠 줬다.",
                      p.x, p.y, exclude=(o.id,))
+        self.cloth_gift(p, o, item)
+        self.jang_gift(p, o, item)
+        self.honey_gift(p, o, item)
+        self.dried_gift(p, o, item)
+        self.dye_gift(p, o, item)
+        self.jade_gift(p, o, item)
+        self.silk_gift(p, o, item)
+        self.ice_gift(p, o, item)
+        self.sul_gift(p, o, item)
+        self.pot_gift(p, o, item)
+        self.pumasi_repay(p, o, item)
+        self.sot_share(p, o, item)
+        self.smith_deliver(p, o, item)
+        self.gotgam_gift(p, o, item)
+        self.ginseng_gift(p, o, item)
+        if item == "짚신":
+            p.shoe_gifts = getattr(p, "shoe_gifts", 0) + 1
+            if o.bot:
+                o.bot.helped[p.id] = o.bot.helped.get(p.id, 0) + 2
+        if item == "도토리묵":
+            p.muk_gifts = getattr(p, "muk_gifts", 0) + 1
+        if item == "두부":   # 여든일곱째 장 "맷돌과 두부"
+            p.dubu_gifts = getattr(p, "dubu_gifts", 0) + 1
+            if o.bot:
+                o.bot.helped[p.id] = o.bot.helped.get(p.id, 0) + 2
+        if item in ("생고기", "구운 고기") and getattr(p, "boar_kills", 0) > 0 and self.t - getattr(p, "boar_kill_t", -1e9) < B["boar.share_window"]:   # 잡은 멧돼지 고기를 나눈다
+            p.boar_shares = getattr(p, "boar_shares", 0) + 1
+        if item == "떡":
+            p.tteok_gifts = getattr(p, "tteok_gifts", 0) + 1
+        if item == "소금":   # 귀한 소금: 받은 이웃이 무척 고마워한다
+            p.salt_gifts = getattr(p, "salt_gifts", 0) + 1
+            if o.bot:
+                o.bot.helped[p.id] = o.bot.helped.get(p.id, 0) + 3
+        if (ITEMS.get(item) or {}).get("food", {}).get("cure") and getattr(o, "ill", "") and o.bot:   # 아픈 이웃은 받은 약탕을 바로 마신다
+            o.take(item)
+            self.cure(o, by=p)
         if o.bot:
             o.bot.on_gift(p, item)
 
     def _start_steal(self, p, pid):
+        if self.bound(p):
+            return p.say("꽁꽁 묶여 손을 못 쓴다.")
         o = self._person_near(p, pid, 2.2)
         if not o or o.downed:
             return
@@ -138,6 +176,9 @@ class SocialSystem:
         p.say(f"몰래 {item}을(를) 챙겼다.", "warn")
         caught = self.rng.random() < B["combat.steal_caught"] or not o.bot and o.action is None and \
             math.hypot(o.mx, o.my) == 0 and self.rng.random() < B["combat.steal_caught_idle"]
+        seen = caught or any(q is not p and q is not o and q.present and q.alive and not q.downed and not (q.bot and q.bot.role == "thief")
+                             and dist(q.x, q.y, p.x, p.y) < B["rope.see"] for q in self.people.values())
+        self.rope_mark(p, item, seen)   # 들키면 수배 (rope.py)
         if caught:
             o.out.append({"k": "alarm", "m": f"{self.label_for(o, p)}이(가) 당신 주머니에서 {item}을(를) 빼 가는 걸 느꼈다!", "who": p.id})
             if o.bot:
@@ -153,7 +194,7 @@ class SocialSystem:
         o = self.people.get(pid)
         if not o or not o.downed or dist(p.x, p.y, o.x, o.y) > 2.8:
             return
-        self._set_action(p, "revive", p.perk("person.revive_time"), {"id": pid})
+        self._set_action(p, "revive", p.perk("person.revive_time") * self.wed_revive(p, o), {"id": pid})
 
     def _finish_revive(self, p, a):
         o = self.people.get(a["id"])

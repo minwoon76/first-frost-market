@@ -31,6 +31,7 @@ LINES = {
         "revived": ["살았다... 고마워요, {who}."],
         "share": ["배고프죠? 이거 먹어요.", "열매 남는 거 있어요. 받아요."],
         "tiger": ["불 안으로 들어와요! 빨리!", "호랑이다! 불빛 밖으로 나가지 마요!"],
+        "wildfire": ["산불이야! 물 토기 가진 사람 없어요?", "불이 번져요! 강에서 물을 길어 와요!"],
         "dawn": ["해 뜬다... 우리 해냈어요.", "첫날 밤을 버텼네요. 다들 수고했어요."],
         "dead": ["불... 꺼지면 안 되는데..."],
         "village": ["여기를 우리 마을로 해요. 이름은 '{v}'. 같이 살아요.", "깃발 꽂았어요! 이제 여긴 '{v}'예요."],
@@ -103,6 +104,48 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("harvest", ["거뒀어요! 씨앗 한 줌이 이만큼이나!", "올해는 굶지 않겠어요. 죽 쒀 먹어요!"])
     _r.setdefault("trap", ["구덩이에 빠졌다! 창 들고 와요!", "앞발 조심해요, 창 끝으로만!", "오늘 밤 이야기는 이걸로 끝이네요!"])
     _r.setdefault("feast", ["잔치라니, 출근하던 시절 회식보다 낫네요!", "와, 이게 다 차린 거예요? 잘 먹을게요!", "이런 날엔 다들 웃는 얼굴이네요.", "다음엔 제가 한 상 차릴게요."])
+    _r.setdefault("haul", ["영차! 영차! 다 같이 당겨요!", "어이쿠, 돌 한번 무겁네요. 이사할 때 냉장고 옮기던 생각나요.", "하나, 둘, 셋에 당겨요!", "이 돌로 뭘 하려고요? 고인돌? 멋지네요!"])
+    _r.setdefault("beacon", ["연기 보고 왔어요! 무슨 일 있어요?", "봉화가 오르길래 뛰어왔죠. 화재경보인 줄 알았어요.", "멀리서도 잘 보이네요. 무슨 일이에요?", "불 올렸길래 왔어요. 다들 모이는 거죠?"])
+    _r.setdefault("music", ["가락이 참 곱네요. 어릴 적 리코더 생각이 나요.", "한 곡 더 불어 주세요!", "이런 데서 음악을 듣다니... 눈물이 나네요.", "흥이 나네요. 어깨가 절로 들썩여요."])
+    _r.setdefault("well", ["아, 시원하다! 강까지 안 가도 되네요.", "우물물 맛이 정수기보다 낫네요.", "물 길으러 멀리 안 가도 되니 살 것 같아요.", "두레박 소리가 듣기 좋네요."])
+    _r.setdefault("carve", ["바위에 그림이 있네요. 이게... 토기 굽는 법인가?", "누가 새겨 놨을까요? 덕분에 하나 배웠어요.", "옛날 사람들도 이렇게 남겼겠죠. 사내 위키처럼요.", "그림이 꽤 잘 그려졌네요. 따라 해 봐야지."])
+    _r.setdefault("kite", ["와, 연이다! 어릴 때 한강에서 날리던 거 생각나요.", "높이도 난다! 저 위에선 우리 마을이 다 보이겠어요.", "저도 하나 만들어 볼래요!"])
+    _r.setdefault("archery_win", ["하하, 제가 맞혔죠? 예전에 활쏘기 체험 좀 했거든요.", "한 판 더 해요!"])
+    _r.setdefault("archery_lose", ["와, 한가운데라니! 솜씨 좋네요.", "다음엔 제가 이길 거예요.", "손이 떨렸어요... 한 판 더!"])
+    _r.setdefault("jade", ["옥 귀걸이라니... 반지 주고받던 생각이 나네요. 평생 벗이에요!", "어려울 땐 꼭 불러요. 바로 달려갈게요.", "귀에 거니 예쁘네요. 고마워요, 벗님."])
+    _r.setdefault("jade_come", ["괜찮아요? 제가 왔어요!", "배고프죠? 이거 먹어요.", "벗이 부르면 와야죠!"])
+    _r.setdefault("ice", ["얼음이라니! 이 더위에 살 것 같아요.", "아이스 아메리카노 생각나네요. 고마워요!", "시원하다~ 여름에 얼음이 어디서 났어요?"])
+    _r.setdefault("silk", ["명주옷이라니! 이렇게 보드라운 건 처음이에요.", "실크 블라우스보다 낫네요. 고마워요!", "가볍고 따뜻해요. 아껴 입을게요."])
+    _r.setdefault("dye", ["와, 제 옷이 이렇게 고와졌어요! 고마워요.", "쪽빛이라니... 청바지 생각나네요.", "물든 옷 입으니 사람 사는 것 같아요!"])
+    _r.setdefault("pumasi", ["품앗이요? 당연히 가야죠!", "일손 필요하면 언제든 불러요.", "같이 하면 금방 끝나요. 가요!"])
+    _r.setdefault("pumasi_thanks", ["품 갚아 줘서 고마워요. 다음에도 불러요!", "잘 먹을게요. 이웃 좋다는 게 이런 거죠.", "주고받는 게 정이죠!"])
+    _r.setdefault("pot", ["토기 고마워요! 마침 물 길을 그릇이 없었어요.", "반듯하네요. 돌림판으로 빚었어요?", "이 그릇에 국 끓여 먹을게요."])
+    _r.setdefault("sul", ["막걸리라니! 크으, 이 맛이에요!", "파전만 있으면 완벽한데... 고마워요!", "한 사발 하니 세상 시름이 다 녹네요.", "회식 때보다 백배 맛있어요, 하하."])
+    _r.setdefault("drum", ["얼쑤! 북소리 들으니 힘이 나네요!", "둥둥둥~ 일할 맛 난다!", "어깨가 절로 들썩여요. 좋다!", "운동회 생각나네요. 청군 이겨라!"])
+    _r.setdefault("swing_watch", ["높다! 더 높이!", "와, 하늘에 닿겠네!", "단오 같네요. 창포물에 머리 감던 생각나요.", "저도 한번 타 봐도 돼요?"])
+    _r.setdefault("chuseok", ["추석이네요. 고향 산소엔 누가 가 있을까요.", "송편 생각이 나네요.", "먼저 간 분들도 보고 계시겠죠.", "벌초하느라 수고했어요."])
+    _r.setdefault("daedong", ["얼씨구! 대동제다!", "이렇게 다 같이 먹으니 사람 사는 것 같네요.", "내년에도 또 해요!", "이 마을 들어오길 잘했어요."])
+    _r.setdefault("chim", ["아이고, 따끔하더니 시원하네요.", "손끝이 야무지시네요.", "이제 좀 살 것 같아요. 고마워요."])
+    _r.setdefault("jangseung", ["으, 저 눈 좀 봐... 오늘은 그냥 가자.", "장승이 노려보네. 괜히 찜찜하다.", "천하대장군이라... 여긴 건드리지 말자."])
+    _r.setdefault("talchum_watch", ["얼쑤!", "좋다! 잘한다!", "하하, 탈 표정 좀 봐요!", "어깨춤이 절로 나네요.", "양반 흉내가 딱이네!"])
+    _r.setdefault("ssireum_win", ["으라차! 제가 이겼네요. 힘 좀 더 기르고 와요!", "안다리 한 방이면 끝이죠, 하하.", "명절 씨름판 생각나네요. 한 판 더?"])
+    _r.setdefault("ssireum_lose", ["아이고, 허리가... 장사시네요!", "들배지기에 하늘이 빙 돌았어요.", "다음엔 제가 이길 거예요!"])
+    _r.setdefault("ssireum_watch", ["으라차!", "샅바 꽉 잡아요!", "넘겨라! 넘겨!", "모래판에 눕혀라!"])
+    _r.setdefault("ganggang", ["강강~ 술래~", "달 떠온다 달 떠온다~", "손 놓지 마요! 돌아요 돌아!", "어지러워도 신난다, 하하!", "뛰어라 뛰어라~ 강강술래~"])
+    _r.setdefault("gimjang", ["배추 속 넣는 건 제가 할게요!", "어휴, 손이 맵네요. 그래도 김장은 같이 해야 맛이죠.", "올겨울은 든든하겠어요!", "한 포기 얻어 가도 돼요? 고마워요!"])
+    _r.setdefault("rope", ["아이고, 풀어 줘요! 다시는 안 그럴게요!", "쳇... 운이 나빴군.", "알았어요, 내놓을게요. 줄 좀 느슨하게!"])
+    _r.setdefault("neol", ["쿵! 덕! 하하, 하늘이 가까워요!", "더 세게 굴러요! 담 너머가 보여요!", "어이쿠, 몸이 후끈하네요!"])
+    _r.setdefault("jul", ["영차! 영차!", "허리 낮추고! 당겨!", "이기면 풍년이래요! 힘내요!", "손바닥이 다 까졌어요, 하하.", "암줄이 이겨야 풍년이라던데!"])
+    _r.setdefault("yeot_win", ["와, 구멍 봐요! 제가 이겼네요. 엿 잘 먹을게요!", "뚝! 하하, 이 엿 구멍 좀 봐요. 제 차지!", "엿장수 가위 소리 들리는 것 같네요. 이겼다!"])
+    _r.setdefault("yeot_lose", ["에이, 구멍이 하나도 없네... 졌어요.", "다음엔 더 굵은 놈으로 고를래요!", "아쉽다. 그래도 단내는 맡았네요."])
+    _r.setdefault("yut_win", ["모야! 제가 이겼네요. 한 판 더?", "윷! 한 번 더! ...와, 이겼다!", "명절 생각나네요. 이겨서 더 좋아요, 하하."])
+    _r.setdefault("yut_lose", ["아이고, 졌네요. 다음엔 안 봐줘요!", "도, 도, 도... 오늘은 운이 없네요.", "재밌었어요! 이렇게 웃은 게 얼마 만인지."])
+    _r.setdefault("yut_watch", ["윷이야!", "모! 모! 모 나와라!", "걸만 나와도 잡는데!", "구경하는 재미가 쏠쏠하네요."])
+    _r.setdefault("sotdae", ["저 나무새 보니 여기 살고 싶어졌어요.", "솟대가 선 마을이면 믿을 만하죠. 저도 끼워 주세요!", "떠돌기 지쳤어요. 여기 짐 풀게요."])
+    _r.setdefault("cairn", ["돌 하나 얹고 갈게요. 다들 무사하길.", "어릴 때 산에 가면 꼭 돌 하나씩 얹었죠.", "집에 돌아가게 해 주세요... 아니, 여기서도 잘 살게 해 주세요.", "제 돌은 맨 위에 얹었어요!"])
+    _r.setdefault("mush", ["버섯 땄어요! 마트 표고보다 실하네요.", "비 온 뒤라 버섯이 쑥쑥 올라왔어요.", "이 빨간 건 예쁘기도 하네요. 이따 구워 먹어야지."])
+    _r.setdefault("mush_thanks", ["헉, 이게 독버섯이에요? 하마터면 큰일 날 뻔했네요. 고마워요!", "예쁘다고 다 먹는 게 아니군요... 버릴게요.", "알려 줘서 정말 고마워요. 생명의 은인이에요!"])
+    _r.setdefault("mush_sick", ["으윽... 배가... 아까 그 버섯이...", "속이 뒤집혀요... 버섯 잘못 먹었나 봐요.", "어지러워요... 빨간 버섯은 먹는 게 아니었어..."])
     _r.setdefault("water", ["땡볕에 밭이 쩍쩍 갈라져요. 물 한 동이 부어 줘야지.", "옛날 베란다 화분에 물 주던 생각나네요."])
 
 class Bot:
@@ -120,6 +163,7 @@ class Bot:
         self.next_chat = 0.0
         self.memory_bad = {}     # 나쁜 짓을 본 사람 id -> 횟수
         self.helped = {}         # 도와준 사람 id -> 횟수
+        self.jade_help = None    # (벗 id, "guard"|"feed"): 옥 귀걸이 벗을 도우러 간다 (jade.py)
         self.arrived_said = False
         self.night_plan = None
         self.flee_until = 0.0
@@ -269,7 +313,7 @@ class Bot:
         hu = self.p.hunger
         # 일하는 중이어도 많이 배고프면 손을 멈추고 먹는다
         if hu < 45 and (not self.busy() or hu < 25):
-            foods = ["고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "열매", "초코바"]
+            foods = ["쌀밥", "된장국", "떡", "고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "열매", "초코바"]
             if hu < 15:
                 foods.append("생고기")
             for item in foods:
@@ -519,6 +563,16 @@ class Bot:
                 self.cmd(t="use", item="호루라기")
             self.run_to_safety()
             return
+        hot = w.wildfire_near(p.x, p.y, B["wildfire.heat"] + 2.5)   # 산불: 불길에서 물러선다 (물 토기가 있으면 끈다)
+        if hot:
+            f = min(hot, key=lambda h: dist(h["x"], h["y"], p.x, p.y))
+            if p.has("물 토기") and self.role != "thief":
+                self.cmd(t="douse", id=f["id"])
+            else:
+                d = max(dist(f["x"], f["y"], p.x, p.y), 0.01)
+                self.cmd(t="input", x=(p.x - f["x"]) / d, y=(p.y - f["y"]) / d)
+                self.chat_maybe("wildfire", 20)
+            return
         # 함정에 빠진 호랑이: 창이 있는 이웃은 함께 잡으러 간다 (앞발이 안 닿는 창 거리에서 찌른다)
         if p.has("돌창") and not self.busy():
             for tg in w.tigers.values():
@@ -541,6 +595,10 @@ class Bot:
                         self.cmd(t="attack")
                     self.chat_maybe("tiger", 8)
                     return
+        if self.jade_maybe():
+            return
+        if self.pumasi_maybe():
+            return
         if self.eat_if_hungry():
             return
         if self.warm_up_maybe():
@@ -551,7 +609,29 @@ class Bot:
             return
         if self.site_help_maybe():
             return
+        if self.haul_maybe():
+            return
+        if self.mill_maybe():
+            return
         if self.feast_maybe():
+            return
+        if self.beacon_maybe():
+            return
+        if self.listen_maybe():
+            return
+        if self.archery_watch_maybe():
+            return
+        if self.kite_watch_maybe():
+            return
+        if self.carve_maybe():
+            return
+        if self.well_maybe():
+            return
+        if self.mush_maybe():
+            return
+        if self.cairn_maybe():
+            return
+        if self.sotdae_maybe():
             return
         if self.home_site_maybe():
             return
@@ -667,6 +747,11 @@ class Bot:
         rx = river_x(p.y)
         side = 1 if p.x > rx else -1
         bx = rx + side * (river_w(p.y) / 2 + 1.0)
+        well = min((s for s in w.structs.values() if s.kind == "우물"), key=lambda s: dist(s.x, s.y, p.x, p.y), default=None)
+        if well and dist(well.x, well.y, p.x, p.y) < abs(p.x - bx):   # 강보다 가까운 우물이 있으면 우물에서 긷는다 (남의 우물이어도)
+            if self.go(well.x, well.y, near=2.5):
+                self.cmd(t="draw", id=well.id)
+            return True
         if self.go(bx, p.y, near=1.2):
             self.cmd(t="draw")
         return True
@@ -686,6 +771,290 @@ class Bot:
             return True
         self.feast_at = None
         self.cmd(t="feast_eat", id=s.id)
+        return True
+
+    def beacon_maybe(self):
+        """봉화를 보면 봉화대로 모인다 (beacon.py 가 beacon_at 을 정한다). 꺼지거나 밤이 되면 그만둔다."""
+        w = self.w
+        sid = getattr(self, "beacon_at", None)
+        if sid is None:
+            return False
+        s = w.structs.get(sid)
+        if not s or not w.beacon_lit(s) or w.dark > 0.5:
+            self.beacon_at = None
+            return False
+        if not self.go(s.x, s.y, near=B["beacon.gather"] - 2):
+            return True
+        self.beacon_at = None
+        self.chat_maybe("beacon", 60)
+        return True
+
+    def listen_maybe(self):
+        """흙피리 소리가 들리면 다가가 곁에서 듣는다 (music.py 가 listen_to 를 정한다). 곡이 끝나면 그만둔다."""
+        w = self.w
+        pid = getattr(self, "listen_to", None)
+        if pid is None:
+            return False
+        o = w.people.get(pid)
+        tal = w.t < max(getattr(o, "talchum_until", 0), getattr(o, "giuje_until", 0)) if o else False   # 탈춤 구경·기우제도 같이 모인다
+        if not o or not o.active or (w.t >= getattr(o, "flute_until", 0) and not tal):
+            self.listen_to = None
+            return False
+        if self.go(o.x, o.y, near=(B["talchum.watch"] if tal else B["flute.listen"]) - 1.5):
+            self.chat_maybe("talchum_watch" if tal else "music", 60)
+        return True
+
+    def pumasi_maybe(self):
+        """품앗이로 불려 오면 청한 사람 곁을 따라다니며 일손을 보탠다 (pumasi.py)."""
+        w, p = self.w, self.p
+        pid = getattr(p, "pumasi_for", None)
+        if pid is None:
+            return False
+        o = w.people.get(pid)
+        if not o or not o.alive or not o.present or w.t >= getattr(p, "pumasi_until", 0) or p.hunger < 25:
+            p.pumasi_for = None
+            return False
+        if self.go(o.x + 2.0, o.y + 1.5, near=3.0):
+            self.chat_maybe("pumasi", 60)
+        return True
+
+    def jade_maybe(self):
+        """옥 귀걸이 벗이 위험하거나 몹시 배고프면 달려간다 (jade.py 가 jade_help 를 정한다)."""
+        w = self.w
+        h = self.jade_help
+        if not h:
+            return False
+        o = w.people.get(h[0])
+        if not o or not o.alive or not o.present:
+            self.jade_help = None
+            return False
+        if h[1] == "guard":
+            if not w.jade_danger(o):
+                self.jade_help = None
+                return False
+            self.go(o.x + 1.5, o.y + 1.0, run=True, near=2.0)
+            self.chat_maybe("jade_come", 15)
+            return True
+        if o.hunger >= B["jade.hungry"] + 20:
+            self.jade_help = None
+            return False
+        if self.go(o.x + 1.5, o.y, run=True, near=2.5):
+            w.jade_feed(self.p, o)
+            self.line("jade_come")
+            self.jade_help = None
+        return True
+
+    def kite_watch_maybe(self):
+        """누가 연을 띄우면 곁에 와서 올려다본다 (kite.py 가 watch_kite 를 정한다)."""
+        w = self.w
+        pid = getattr(self, "watch_kite", None)
+        if pid is None:
+            return False
+        o = w.people.get(pid)
+        if not o or not o.active or not w.kite_flying(o):
+            self.watch_kite = None
+            return False
+        self.go(o.x - 3, o.y + 2, near=2.0)
+        return True
+
+    def archery_watch_maybe(self):
+        """누가 과녁을 쏘면 곁에 와서 구경하고 한 발씩 겨룬다 (archery.py 가 watch_archery 를 정한다)."""
+        w = self.w
+        pid = getattr(self, "watch_archery", None)
+        if pid is None:
+            return False
+        o = w.people.get(pid)
+        if not o or not o.active or w.dark > 0.5 or w.t - getattr(o, "archery_t", -1e9) > 40:
+            self.watch_archery = None
+            return False
+        self.go(o.x + 3, o.y + 2, near=2.0)
+        return True
+
+    def sotdae_maybe(self):
+        """마을 없는 떠돌이가 낮에 가끔 가까운 솟대를 보러 간다 (가면 SotdaeSystem 이 마을에 들지 정한다)."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief" or getattr(p, "village", None):
+            self.sotdaeing = None
+            return False
+        sid = getattr(self, "sotdaeing", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "솟대":
+            self.sotdaeing = None
+            if w.t < getattr(self, "sotdae_next", 0) or B["sotdae.bot_chance"] <= 0:
+                return False
+            self.sotdae_next = w.t + self.rng.expovariate(B["sotdae.bot_chance"]) * 60.0
+            near = [st for st in w.structs.values() if st.kind == "솟대" and 8 < dist(st.x, st.y, p.x, p.y) < 200]
+            if near and getattr(p, "sotdae_seen_day", -1) != w.day_no:
+                self.sotdaeing = min(near, key=lambda st: dist(st.x, st.y, p.x, p.y)).id
+                return True
+            return False
+        if not self.go(s.x, s.y, near=6):
+            return True
+        self.sotdaeing = None
+        return False
+
+    def cairn_maybe(self):
+        """낮에 가끔 가까운 돌탑에 돌을 하나 주워 얹고 소원을 빈다."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.cairning = None
+            return False
+        sid = getattr(self, "cairning", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "돌탑":
+            self.cairning = None
+            if w.t < getattr(self, "cairn_next", 0) or B["cairn.bot_chance"] <= 0:
+                return False
+            self.cairn_next = w.t + self.rng.expovariate(B["cairn.bot_chance"]) * 60.0
+            near = [st for st in w.structs.values() if st.kind == "돌탑" and dist(st.x, st.y, p.x, p.y) < 150 and st.inv.get("돌", 0) < B["cairn.cap"]]
+            if near:
+                self.cairning = min(near, key=lambda st: dist(st.x, st.y, p.x, p.y)).id
+                return True
+            return False
+        if not self.go(s.x, s.y, near=2.5):
+            return True
+        self.cairning = None
+        if not p.has("돌"):
+            p.add("돌")   # 길에서 주운 돌 하나
+        self.cmd(t="cairn_add", id=s.id)
+        self.chat_maybe("cairn", 30)
+        return True
+
+    def mush_maybe(self):
+        """낮에 가끔 숲 그늘의 버섯을 따러 간다. 버섯과 독버섯을 가리지 못한다 (mushroom.py)."""
+        w, p = self.w, self.p
+        if w.dark > 0.4 or self.role == "thief" or w.season == "겨울":
+            self.mushing = None
+            return False
+        rid = getattr(self, "mushing", None)
+        r = w.res.get(rid) if rid is not None else None
+        if r is None or r.amt < 1:
+            self.mushing = None
+            if w.t < getattr(self, "mush_next", 0) or B["mush.bot_chance"] <= 0:
+                return False
+            self.mush_next = w.t + self.rng.expovariate(B["mush.bot_chance"]) * 60.0
+            near = w.mush_near(p.x, p.y, 90)
+            if near and not p.inv.get("독버섯"):
+                self.mushing = self.rng.choice(near).id
+                return True
+            return False
+        if not self.go(r.x, r.y, near=1.5):
+            return True
+        self.mushing = None
+        if w.mush_bot_pick(p, r):
+            self.chat_maybe("mush", 30)
+        return True
+
+    def well_maybe(self):
+        """낮에 가끔 가까운 우물(누구 것이든)에 와서 물을 떠 마신다."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.drinking = None
+            return False
+        sid = getattr(self, "drinking", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "우물":
+            self.drinking = None
+            if w.t < getattr(self, "well_next", 0) or B["well.bot_chance"] <= 0:
+                return False
+            self.well_next = w.t + self.rng.expovariate(B["well.bot_chance"]) * 60.0
+            near = [st for st in w.structs.values() if st.kind == "우물" and dist(st.x, st.y, p.x, p.y) < 80]
+            if near:
+                self.drinking = min(near, key=lambda st: dist(st.x, st.y, p.x, p.y)).id
+                return True
+            return False
+        if not self.go(s.x, s.y, near=2.5):
+            return True
+        self.drinking = None
+        self.cmd(t="well_drink", id=s.id)
+        self.chat_maybe("well", 30)
+        return True
+
+    def carve_maybe(self):
+        """낮에 가끔 가까운 새김 바위를 찾아가 그림을 읽고 모르는 발명을 배운다 (배운 것은 나중에 사람에게 가르칠 수 있다)."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.reading = None
+            return False
+        sid = getattr(self, "reading", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "새김 바위":
+            self.reading = None
+            if w.t < getattr(self, "carve_next", 0) or B["carve.bot_chance"] <= 0:
+                return False
+            self.carve_next = w.t + self.rng.expovariate(B["carve.bot_chance"]) * 60.0
+            for st in w.structs.values():
+                if st.kind == "새김 바위" and dist(st.x, st.y, p.x, p.y) < 120 and any(n not in p.knows for n in w.carved(st)):
+                    self.reading = st.id
+                    return True
+            return False
+        if not self.go(s.x, s.y, near=2.5):
+            return True
+        self.reading = None
+        self.cmd(t="carve_read", id=s.id)
+        self.chat_maybe("carve", 30)
+        return True
+
+    # ── 큰 돌 끌기: "영차!" 소리가 들리면 거들러 간다 (같은 마을이면 늘, 아니면 가끔) ──
+    def mill_maybe(self):
+        """곡식이 있으면 가끔 가까운 물레방아에 찧으러 간다 (삯은 주인에게). 찧은 가루는 다 되면 퍼 간다."""
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.milling = None
+            return False
+        sid = getattr(self, "milling", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "물레방아":
+            self.milling = None
+            if w.t < getattr(self, "mill_next", 0) or B["mill.bot_chance"] <= 0:
+                return False
+            self.mill_next = w.t + self.rng.expovariate(B["mill.bot_chance"]) * 60.0
+            grain = next((g for g in ("조", "쌀") if p.inv.get(g, 0) >= 2), None)
+            if not grain:
+                return False
+            near = [st for st in w.structs.values() if st.kind == "물레방아" and st.owner != p.id and dist(st.x, st.y, p.x, p.y) < 200
+                    and st.inv.get("곡식", 0) < B["mill.cap"]]
+            if not near:
+                return False
+            s = min(near, key=lambda st: dist(st.x, st.y, p.x, p.y))
+            self.milling, self.mill_grain = s.id, grain
+        if not self.go(s.x, s.y, near=2.5):
+            return True
+        if not self.busy():
+            g = getattr(self, "mill_grain", "조")
+            if p.inv.get(g, 0) >= 1:
+                self.cmd(t="mill_put", id=s.id, item=g, n=min(3, p.inv[g]))
+            self.milling = None
+        return True
+
+    def haul_maybe(self):
+        w, p = self.w, self.p
+        if w.dark > 0.5 or self.role == "thief":
+            self.hauling = None
+            return False
+        sid = getattr(self, "hauling", None)
+        s = w.structs.get(sid) if sid is not None else None
+        if s is None or s.kind != "큰 돌" or not w._leader(s):
+            self.hauling = None
+            if self.rng.random() > 0.3:
+                return False
+            for st in w.structs.values():
+                if st.kind != "큰 돌" or "앞잡이" not in st.inv or dist(st.x, st.y, p.x, p.y) > B["dolmen.call_range"]:
+                    continue
+                lead = w._leader(st)
+                if not lead or lead is p:
+                    continue
+                kin = getattr(p, "village", None) and getattr(p, "village", None) == getattr(lead, "village", None)
+                if kin or self.helped.get(lead.id) or self.rng.random() < B["dolmen.bot_help"]:
+                    self.hauling = st.id
+                    self.later(0.5, lambda: self.chat_maybe("haul", 25))
+                    return True
+            return False
+        if not self.go(s.x, s.y, near=B["dolmen.reach"] - 0.8):
+            return True
+        if not self.busy():
+            self.cmd(t="haul", id=s.id)
+            self.chat_maybe("haul", 40)
         return True
 
     def site_help_maybe(self):
@@ -725,8 +1094,14 @@ class Bot:
     def shop_maybe(self):
         w, p = self.w, self.p
         if getattr(self, "shop_pid", None) != p.id:
-            self.shop_pid, self.shopping = p.id, None
+            if getattr(self, "shop_pid", None) is not None:   # 다시 태어난 몸: 전 몸의 장보기는 잊는다 (장날 부름은 남긴다)
+                self.shopping = None
+            self.shop_pid = p.id
             p.add("조가비", int(B["market.bot_shells"]))
+        jang = w.jangnal_day()
+        if jang and getattr(self, "jang_day", -1) != w.day_no:   # 장날: 조가비를 더 챙겨 나온다
+            self.jang_day = w.day_no
+            p.add("조가비", int(B["jangnal.shells"]))
         sid = getattr(self, "shopping", None)
         if sid is not None:
             s = w.structs.get(sid)
@@ -743,11 +1118,13 @@ class Bot:
                 item = self.rng.choice(food if food and p.hunger < 70 else wares)
                 self.cmd(t="stall_buy", id=s.id, item=item)
             return True
-        if w.dark > 0.4 or self.rng.random() > B["market.bot_buy_rate"] * 0.25 or p.inv.get("조가비", 0) <= 0:
+        rate = B["market.bot_buy_rate"] * 0.25 * (B["jangnal.rate"] if jang else 1.0)
+        if w.dark > 0.4 or self.rng.random() > rate or p.inv.get("조가비", 0) <= 0:
             return False
+        rng = w.jangnal_shop_range()
         for s in w.structs.values():
             if (s.owner != p.id and s.kind == "가판" and any(i != "조가비" for i in s.inv)
-                    and dist(s.x, s.y, p.x, p.y) < 20):
+                    and dist(s.x, s.y, p.x, p.y) < rng):
                 self.shopping = s.id
                 return False
         return False
@@ -933,8 +1310,11 @@ class Bot:
                 return
         if f and (w.is_night or self.dusk_soon(100)):
             keeper = next((b.p for b in getattr(w, "bots", []) if b.role == "keeper" and b.p.active), None)
+            guard = w.jangseung_near(f.x, f.y)   # 장승이 지키는 불가엔 손대지 못한다 (예순여덟째 장)
+            if guard:
+                w.jangseung_deter(p, guard)
             # 장작더미 슬쩍
-            if f.pile and w.t - self.last_steal > 75:
+            if not guard and f.pile and w.t - self.last_steal > 75:
                 watchers = [o for o in w.people.values() if o.active and o is not p and dist(o.x, o.y, f.x, f.y) < 6]
                 if not watchers or self.rng.random() < 0.15:
                     if self.go(f.x, f.y, near=2.0):
@@ -943,7 +1323,7 @@ class Bot:
                         self.last_steal = w.t
                     return
             # 가만히 있는 사람 주머니
-            if w.t - self.last_steal > 110:
+            if not guard and w.t - self.last_steal > 110:
                 for o in self.humans_near(14):
                     if o.bot and o.bot.role == "keeper":
                         continue
@@ -953,6 +1333,8 @@ class Bot:
                     sh = w.in_shelter(o.x, o.y)
                     if sh and sh.owner == o.id:
                         continue   # 제 집 안에 든 사람은 건드리지 못한다
+                    if w.jangseung_near(o.x, o.y):
+                        continue   # 장승 곁 사람도
                     still = w.t - o.last_move > 5 and o.inv
                     if still and self.rng.random() < 0.3:
                         self.stealing_from = o.id

@@ -6,7 +6,7 @@ import math
 
 from ..config import B, RECIPES, JOBS
 from ..entities import Struct
-from ..terrain import WATER, CLIFF, in_wreck, dist
+from ..terrain import WATER, CLIFF, in_wreck, dist, river_x
 
 
 def struct_role(kind):
@@ -74,10 +74,17 @@ class VillageSystem:
             return old
         ang = p.facing
         x, y = p.x + math.cos(ang) * 2.0, p.y + math.sin(ang) * 2.0
-        if struct_role(kind) == "fence":   # 울타리는 내가 선 자리를 가운데로 친다
+        if struct_role(kind) in ("fence", "road"):   # 울타리는 내가 선 자리를 가운데로 친다. 돌길은 발밑에 깐다
             x, y = p.x, p.y
+        if struct_role(kind) == "bridge":   # 다리는 선 자리의 강 한가운데에 놓인다
+            x, y = river_x(p.y), p.y
         s = Struct(self.nid(), kind, x, y, p.id)
         s.village = self.village_at(x, y)
+        if struct_role(kind) == "levee":
+            s.inv["튼튼"] = 100
+            p.levees = getattr(p, "levees", 0) + 1
+        if struct_role(kind) == "cairn":   # 밑단에 놓은 돌도 센다
+            s.inv["돌"] = int(RECIPES[kind]["need"].get("돌", 0))
         if struct_role(kind) == "stall":
             st = (JOBS.get(p.job) or {}).get("stall", {})
             s.name = f"{p.name}네 {st.get('name', '가판')}"
@@ -112,11 +119,47 @@ class VillageSystem:
             if self.in_fence(p.x, p.y, B["village.fence_radius"]):
                 return "가까이에 이미 울타리가 있다."
             return None
+        if struct_role(name) == "road":   # 돌길은 4m 규칙 없이 이어 깐다 (road.py)
+            return self.road_check_place(p)
+        if struct_role(name) == "ondol":   # 구들은 집에 붙여 놓는다 (집과 4m 규칙 없이)
+            return self.ondol_check_place(p)
         for s in self.structs.values():
-            if dist(s.x, s.y, p.x, p.y) < 4:
+            if dist(s.x, s.y, p.x, p.y) < 4 and struct_role(s.kind) != "road":
                 return "가까이에 이미 지은 것이 있다."
         if struct_role(name) == "trap":
             return self.trap_check_place(p)
+        if struct_role(name) == "sot":
+            return self.sot_check_place(p)
+        if struct_role(name) == "swing":
+            return self.swing_check_place(p)
+        if struct_role(name) == "torchpost":
+            return self.torchpost_check_place(p)
+        if struct_role(name) == "herbbed" and self.cell(p.x, p.y) == WATER:
+            return "물속엔 심을 수 없다."
+        if struct_role(name) == "net":
+            return self.net_check_place(p)
+        if struct_role(name) == "tongbal":
+            return self.tongbal_check_place(p)
+        if struct_role(name) == "naru":
+            return self.naru_check_place(p)
+        if struct_role(name) == "ditch":
+            return self.ditch_check_place(p)
+        if struct_role(name) == "paddy":
+            return self.paddy_check_place(p)
+        if struct_role(name) == "mill":
+            return self.mill_check_place(p)
+        if struct_role(name) == "bridge":
+            return self.bridge_check_place(p, name)
+        if struct_role(name) == "beacon":
+            return self.beacon_check_place(p)
+        if struct_role(name) == "carving":
+            return self.carving_check_place(p)
+        if struct_role(name) == "well":
+            return self.well_check_place(p)
+        if struct_role(name) == "levee":
+            return self.levee_check_place(p)
+        if struct_role(name) == "snare":
+            return self.snare_check_place(p)
         if struct_role(name) == "flag":
             for v in self.villages.values():
                 if dist(v["x"], v["y"], p.x, p.y) < B["village.min_gap"]:
@@ -163,6 +206,8 @@ class VillageSystem:
     def may_use(self, p, s):
         if s.owner == p.id:
             return True
+        if s.owner is not None and getattr(p, "spouse", None) == s.owner and self.spouse_of(p):   # 짝의 집·창고는 내 것처럼
+            return True
         v = self.villages.get(s.village) if s.village else None
         if v:
             if p.id in v["banned"]:
@@ -178,22 +223,26 @@ class VillageSystem:
 
     def _store_put(self, p, sid, item, n):
         s = self._struct_near(p, sid)
-        if not s or struct_role(s.kind) != "store" or not p.has(item):
+        if not s or struct_role(s.kind) != "store" or not p.has(item) or item in ("말", "매"):
             return
         if not self.may_use(p, s):
             return p.say("잠겨 있다. 이 마을 사람만 열 수 있다.", "warn")
-        n = min(max(1, n), p.inv.get(item, 0), B["village.store_capacity"] - sum(s.inv.values()))
+        n = min(max(1, n), p.inv.get(item, 0), self.store_free(s))
         if n <= 0:
             return p.say("창고가 가득 찼다.")
+        self.cart_note(p)
         p.take(item, n)
         s.inv[item] = s.inv.get(item, 0) + n
         self.structs_changed = True
+        self.cart_note(p, n)
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 창고에 {item} {n}개를 넣었다.", s.x, s.y)
 
     def _store_take(self, p, sid, item, n):
         s = self._struct_near(p, sid)
         if not s or struct_role(s.kind) != "store" or s.inv.get(item, 0) <= 0:
             return
+        if item == "가마니" and s.kind == "창고":
+            return p.say("가마니는 창고 바닥에 깔아 두었다. 꺼내지 않는다.")
         if not self.may_use(p, s):
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 잠긴 창고를 열려고 했다.", s.x, s.y)
             if p.bot:

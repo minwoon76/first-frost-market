@@ -105,7 +105,7 @@ class TrapSystem:
             tg.facing = math.atan2(near.y - tg.y, near.x - tg.x)
             if self.t >= tg.cool:
                 tg.cool = self.t + B["tiger.bite_cooldown"]
-                near.hp -= B["trap.swipe_damage"]
+                self.beast_hit(near, B["trap.swipe_damage"])
                 near.action = None
                 near.out.append({"k": "hurt", "m": "구덩이 속 호랑이의 앞발에 맞았다! 한 걸음 물러서서 찌르자.", "snd": "hit"})
                 if near.hp <= 0:

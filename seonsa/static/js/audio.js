@@ -86,7 +86,7 @@ const Snd = {
   play(kind, vol = 1) {
     if (!this.ac || this.muted) return;
     const ac = this.ac, t = ac.currentTime + 0.005, R = Math.random;
-    const out = this._bus(vol, /dawn|dusk|craft|invent|death|roar|growl|whistle|train|coin/.test(kind) ? 1 : 0.3);
+    const out = this._bus(vol, /dawn|dusk|craft|invent|death|roar|growl|whistle|train|coin|bell/.test(kind) ? 1 : 0.3);
     const o = (...a) => this._osc(...a.slice(0, 6), out, a[6]), nz = (...a) => this._nz(...a.slice(0, 6), out, a[6], a[7]);
     switch (kind) {
       case "growl": case "growl_far": case "roar": {
@@ -102,6 +102,12 @@ const Snd = {
         nz("lowpass", far ? 300 : 520, 1, t, 1.3, far ? 0.08 : 0.35, 0.2);
         break;
       }
+      case "bell": // 댕- 댕-: 배음이 겹친 긴 쇠 울림 세 번
+        for (const dt of [0, 0.9, 1.8]) for (const [f, v] of [[392, 0.5], [784 * 1.01, 0.22], [1176 * 0.99, 0.12], [196, 0.18]]) o("sine", f, f * 0.995, t + dt, 1.6, v, 0.003);
+        break;
+      case "haul": // 영차: 낮은 돌 긁히는 소리와 굴림목 덜컹
+        nz("lowpass", 260, 1.2, t, 0.7, 0.6, 0.08, 120); for (const dt of [0.1, 0.45]) o("sine", 120, 80, t + dt, 0.1, 0.35);
+        break;
       case "bark": // 멍멍: 짧게 꺾이는 두 소리
         for (const [dt, f] of [[0, 520], [0.22, 470]]) { o("sawtooth", f, f * 0.55, t + dt, 0.12, 0.35, 0.004); nz("bandpass", 900, 2, t + dt, 0.1, 0.25, 0.003); }
         break;
@@ -131,6 +137,22 @@ const Snd = {
       case "pick_berry": o("sine", 620, 1240, t, 0.07, 0.35); o("sine", 900, 1500, t + 0.07, 0.07, 0.2); break;
       case "pick_shell": for (let i = 0; i < 3; i++) o("sine", 2400 + i * 520 + R() * 200, null, t + i * 0.05, 0.18, 0.12); break;
       case "pick_clay": nz("lowpass", 520, 2, t, 0.14, 0.6, 0.01, 260); o("sine", 120, 70, t, 0.1, 0.3); break;
+      case "dadum": {   // 다듬이: 똑딱똑딱 나무 방망이 두 짝이 엇갈려 두드린다
+        for (let i = 0; i < 8; i++) { const tt = t + i * 0.16 + (i % 2 ? 0.02 : 0); nz("bandpass", i % 2 ? 1500 : 1250, 7, tt, 0.04, 0.35); o("sine", i % 2 ? 420 : 380, 300, tt, 0.05, 0.15); }
+        break;
+      }
+      case "flute": {   // 흙피리: 오음계 가락 열두 음, 숨결 섞인 부드러운 소리
+        const PENTA = [523, 587, 659, 784, 880, 1046, 1175], seq = []; let k = 2 + (R() * 3 | 0);
+        for (let i = 0; i < 12; i++) { k = Math.max(0, Math.min(PENTA.length - 1, k + [-2, -1, -1, 0, 1, 1, 2][R() * 7 | 0])); seq.push(PENTA[k]); }
+        let tt = t; seq.forEach((f, i) => { const d = i % 4 === 3 ? 0.7 : 0.36; o("sine", f, f * 0.998, tt, d + 0.08, 0.22, 0.05); o("triangle", f * 2, null, tt, d, 0.03, 0.05); nz("bandpass", f * 2, 4, tt, 0.06, 0.05, 0.02); tt += d; });
+        break;
+      }
+      case "drum": {   // 가죽 북: 둥 둥 둥 따닥, 낮게 울리는 가죽 소리와 테 두드리는 소리
+        const pat = [[0, 1], [0.42, 1], [0.84, 1], [1.12, 0], [1.26, 0], [1.68, 1], [2.1, 1], [2.38, 0], [2.52, 1]];
+        for (const [d, big] of pat) { if (big) { o("sine", 95 + R() * 6, 52, t + d, 0.45, 0.7, 0.005); nz("lowpass", 380, 1, t + d, 0.12, 0.35, 0.003); } else { nz("bandpass", 2100 + R() * 400, 5, t + d, 0.035, 0.7); o("sine", 700, 500, t + d, 0.03, 0.12); } }
+        break;
+      }
+      case "chime": for (let i = 0; i < 4; i++) o("sine", 1320 + i * 330, null, t + i * 0.06, 0.5, 0.12); break;   // 거울 번쩍: 맑게 흩어지는 쇳소리
       case "coin": o("sine", 1760, null, t, 0.25, 0.2); o("sine", 2349, null, t + 0.08, 0.35, 0.22); break;
       // 손으로 하는 일의 소리
       case "chop": o("sine", 140 + R() * 30, 70, t, 0.12, 0.6); nz("bandpass", 700 + R() * 200, 1.6, t, 0.09, 0.7); nz("highpass", 4000, 1, t, 0.02, 0.2); break;
@@ -150,6 +172,7 @@ const Snd = {
         nz("lowpass", 200, 0.8, t, 0.8, 1.1, 0.15, 3000); o("sine", 110, 70, t, 0.5, 0.25, 0.05);
         for (let i = 0; i < 6; i++) nz("highpass", 3000, 1, t + 0.2 + R() * 0.7, 0.03, 0.25);
         break;
+      case "thunder": nz("highpass", 2200, 1, t, 0.18, 0.9); nz("lowpass", 900, 0.8, t + 0.02, 0.5, 1.0, 0.01, 200); nz("lowpass", 160, 0.7, t + 0.15, 2.8, 1.2, 0.25, 60); o("sine", 55, 35, t + 0.1, 2.0, 0.6, 0.2); break;
       case "hit": o("sine", 170, 55, t, 0.18, 0.9); nz("bandpass", 900, 1, t, 0.08, 0.6); break;
       case "scream": {
         const x = ac.createOscillator(); x.type = "sawtooth"; x.frequency.setValueAtTime(700, t); x.frequency.exponentialRampToValueAtTime(320, t + 0.6);

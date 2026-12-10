@@ -68,9 +68,32 @@ function onSnap(m) {
   if (m.g) S.graves = m.g;
   if (m.st) S.structs = m.st;
   if (m.vl) S.villages = m.vl;
-  if (m.wx) S.wx = m.wx;
+  if (m.wx) { S.wx = m.wx; if (m.wx.quake) S.shake = Math.max(S.shake || 0, m.wx.quake === 2 ? 1.4 : 0.25); if (m.wx.typhoon === 2) S.shake = Math.max(S.shake || 0, 0.12); }   // 지진: 땅울림·흔들림
+  if (m.wf) S.wf = m.wf;
+  if (m.sm) S.sm = m.sm;
+  if (m.sp) S.sp = m.sp;
+  if (m.lc) S.lc = m.lc;
+  if (m.bt) S.bt = m.bt;
+  if (m.os) S.os = m.os;
+  if (m.ct) S.ct = m.ct;
+  if (m.dk) S.dk = m.dk;
+  if (m.cv) S.cv = m.cv;
+  if (m.sn) S.sn = m.sn;
+  if (m.ls) S.ls = m.ls;
+  if (m.ff) S.ff = m.ff;
+  if (m.fo) S.fo = m.fo;
+  if (m.kk) S.kk = m.kk;
+  if (m.jb) S.jb = m.jb;
+  if (m.jg) S.jg = m.jg;
+  if (m.fp) S.fp = m.fp;
+  if (m.dp) S.dp = m.dp;
+  if (m.mk) S.mk = m.mk;
+  if (m.dr) S.dr = m.dr;
+  if ("rb" in m) S.rb = m.rb;
+  if (m.gg) S.gg = m.gg;
+  if (m.wl) S.wl = m.wl;
   if (m.an) S.animals = m.an;
-  if (m.an) S.trail = m.tr || null;
+  if (m.an) { S.trail = m.tr || null; S.trailP = m.tp || null; S.trailB = m.tb || null; S.trailH = m.th || null; }
   if (m.dg) { S.dogs = m.dg; S.dogTrail = m.dt || null; }
   S.fires = m.fi; S.tigers = m.ti;
   const me = m.me;

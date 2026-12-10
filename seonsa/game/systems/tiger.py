@@ -34,11 +34,18 @@ class TigerSystem:
         tg.flee_from = (from_p.x, from_p.y)
 
     def _kill_tiger(self, p, tg):
+        hide_to = p
         if tg.state == "trapped":
+            s = self.structs.get(getattr(tg, "trap", None))
+            owner = self.people.get(s.owner) if s else None
             self.tiger_killed_in_trap(p, tg)
+            if owner and owner is not p and p.bot:   # 이웃이 내 덫의 호랑이를 잡아 주면 가죽은 덫 주인에게 가져다준다
+                hide_to = owner
+                owner.out.append({"k": "good", "m": f"{self.label_for(owner, p)}이(가) 내 함정에 빠진 호랑이를 함께 잡고 가죽을 건네주었다!"})
         self.tigers.pop(tg.id, None)
         p.kills += 1
-        p.add("호랑이 가죽")
+        if not hide_to.add("호랑이 가죽"):
+            p.add("호랑이 가죽")
         self.broadcast(f"{p.name}이(가) 호랑이를 쓰러뜨렸다!", "legend")
         for o in self.people.values():
             o.known.add(p.id)
@@ -48,7 +55,7 @@ class TigerSystem:
         d = math.hypot(dx, dy)
         if d < 0.01:
             return d
-        step = min(d, speed * dt * (0.55 if self.cell(tg.x, tg.y) == WATER else 1.0))
+        step = min(d, speed * dt * (0.55 if self.cell(tg.x, tg.y) == WATER else 1.0) * self.dok_slow(tg))   # 독화살 (dokhwasal.py)
         nx, ny = tg.x + dx / d * step, tg.y + dy / d * step
         # 불빛 안으로는 들어가지 않는다
         for f in self.light_fires():
@@ -57,6 +64,7 @@ class TigerSystem:
             if fd < r:
                 nx = f.x + (nx - f.x) / max(fd, 0.01) * r
                 ny = f.y + (ny - f.y) / max(fd, 0.01) * r
+        nx, ny = self.torchpost_push(tg, nx, ny)   # 타는 횃대 불빛도
         fr = B["village.fence_radius"] + 0.6
         for s in self.structs.values():
             if struct_role(s.kind) == "fence":
@@ -179,6 +187,8 @@ class TigerSystem:
                         o.bot.on_tiger(tg)
         elif tg.state in ("stalk", "charge") and self.dog_scares_tiger(tg, target, dt):
             return
+        elif tg.state in ("stalk", "charge") and self.jade_scares_tiger(tg, target, dt):
+            return
         elif tg.state == "stalk":
             ang = math.atan2(tg.y - target.y, tg.x - target.x) + tg.circle_dir * 0.6
             want = B["tiger.circle_dist"]
@@ -192,7 +202,7 @@ class TigerSystem:
             self._tiger_move(tg, target.x, target.y, B["tiger.charge_speed"], dt)
             if d < 1.5 and t >= tg.cool:
                 tg.cool = t + B["tiger.bite_cooldown"]
-                target.hp -= B["tiger.bite_damage"]
+                self.beast_hit(target, B["tiger.bite_damage"])
                 target.action = None
                 self.broadcast("호랑이가 누군가를 덮쳤다!", "attack", target.x, target.y, 40, snd="roar")
                 target.out.append({"k": "hurt", "m": "호랑이에게 물렸다!", "snd": "hit"})

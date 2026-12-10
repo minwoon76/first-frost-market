@@ -32,11 +32,18 @@ class GatheringSystem:
         spec = RESOURCES[r.kind]
         item, dur = spec["item"], spec["time"]
         if mode == "log":
-            if r.kind != "tree" or not p.has("돌도끼"):
+            if r.kind != "tree" or not (p.has("돌도끼") or p.has("구리 도끼") or p.has("쇠도끼")):
                 return
             if r.amt < 2:
                 return p.say("이 나무는 더 팰 게 없다.")
             item, dur = "장작", 3.0
+        dur *= self.axe_speed(p, r.kind)   # 구리·쇠 날은 빠르다 (iron.py)
+        dur *= self.drum_speed(p)   # 북소리에 흥이 나면 빠르다 (drum.py)
+        dur *= self.daedong_speed(p)   # 대동제 뒤 며칠 (daedong.py)
+        dur *= self.glove_speed(p, dur)   # 겨울 털장갑 (janggap.py)
+        dur *= self.namul_speed(p, dur)   # 봄 춘곤·나물 기운 (namul.py)
+        dur *= self.moon_speed(p)   # 보름달 소원 (dal.py)
+        dur *= self.sickle_speed(p, r.kind)   # 청동 낫이면 풀·삼·벼를 빨리 벤다 (sickle.py)
         if p.count() >= p.inv_cap():
             return p.say("더 들 수 없다.")
         self._set_action(p, "gather", dur, {"id": rid, "item": item})
@@ -45,9 +52,12 @@ class GatheringSystem:
         r = self.res.get(a["id"])
         if not r or r.amt <= 0:
             return
+        self.straw_work(p)
         cost = 2 if a["item"] == "장작" else 1
         if r.amt < cost:
             return
+        if r.kind == "hive":   # 벌집: 연기가 없으면 쏘인다 (honey.py)
+            return self.hive_gather(p, r)
         if p.add(a["item"]) == 0:
             return p.say("더 들 수 없다.")
         r.amt -= cost
@@ -55,13 +65,34 @@ class GatheringSystem:
             r.regrow_at = self.t + self.regrow_secs(r.kind)
         self.res_changed.add(r.id)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
+        self.silk_gather(p, r)
+        self.drum_gathered(p)
+        self.pumasi_extra(p, a["item"])
+        self.sickle_reaped(p, r, a["item"])
+        self.coop_nest(p, r)
+        self.gam_pick(p, r)
+        self.baechu_seed(p, r)
+        self.namul_find(p, r)
+        self.pine_find(p, r)
+        self.dok_find(p, r)
+        self.cotton_find(p, r)
+        self.jachul_find(p, r)
+        self.hanji_bark(p, r)
+        self.glass_sand(p, r)
+        self.snake_rustle(p, r)
+        self.ginseng_found(p, r)
+        self.cart_note(p)
+        if p.inv.get("지게") and p.inv.get("장작", 0) >= B["jige.load"] and not getattr(p, "jige_loads", 0):   # 지게로 장작 한 짐
+            p.jige_loads = 1
+            if not p.bot:
+                p.say(f"지게에 장작 {p.inv['장작']}개를 차곡차곡 얹었다. 한 짐이다! 허리가 펴진다.", "good")
         if r.kind == "bush" and self.season != "겨울":   # 여름 덤불 덩굴엔 콩 꼬투리가 섞여 달린다
             ch = B["farm.bean_chance"] * (1.0 if self.season == "여름" else 0.5)
             if self.rng.random() < ch and p.add("콩"):
                 p.out.append({"k": "got", "m": "+콩", "item": "콩"})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
         if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
-            dur = 3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]
+            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * self.axe_speed(p, r.kind) * self.drum_speed(p) * self.daedong_speed(p) * self.sickle_speed(p, r.kind) * self.glove_speed(p) * self.namul_speed(p) * self.moon_speed(p)
             self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
 
     def regrow_secs(self, kind):
@@ -71,6 +102,12 @@ class GatheringSystem:
             return base * B["season.winter_bush_regrow"]
         if kind == "bush" and self.season == "가을":
             return base * B["season.autumn_bush_regrow"]
+        if kind == "mulberry" and self.season == "겨울":   # 겨울 뽕나무는 잎이 없다
+            return base * B["acorn.offseason"]
+        if kind == "acorn" and self.season != "가을":   # 도토리는 가을에만 떨어진다
+            return base * B["acorn.offseason"]
+        if kind in ("mushroom", "toadstool"):
+            return base * self.mush_regrow_mult(kind)
         return base
 
     def _step_regrow(self, dt):
@@ -84,6 +121,10 @@ class GatheringSystem:
                     r.regrow_at = self.t + self.regrow_secs(r.kind) if r.amt < r.max else None
 
     def _drop(self, p, item, n=None):
+        if item == "말":
+            return p.say("말을 버릴 수는 없다. 끝까지 함께 간다.")
+        if item == "매":
+            return p.say("매는 내려놓을 수 없다. 굶기면 제 발로 떠난다.")
         if not p.has(item):
             return
         # 땅에 내려놓은 물건은 작은 '짐'으로 남는다 (무덤과 같은 구조). n 을 주면 그만큼만

@@ -58,6 +58,7 @@ class FireSystem:
         if not f or not burn or not p.take(item):
             return
         f.fuel = min(B["fire.max_fuel"], f.fuel + burn)
+        self.coal_burned(p, item)
         p.out.append({"k": "fuel", "m": f"불에 {item}을(를) 넣었다."})
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 불에 {item}을(를) 넣었다.", f.x, f.y)
         if f.lit:
@@ -98,14 +99,16 @@ class FireSystem:
             return p.say("탈 것이 없다. 가지를 먼저 넣자.")
         if p.torch > 0:
             return self._ignite(p, f, "횃불")
+        if self.glass_light(p, f.id):   # 돋보기로 볕을 모은다: 라이터 가스를 아낀다 (glass.py)
+            return
         if p.lighter > 0:
             p.lighter -= 1
             if p.lighter == 0:
                 p.take("라이터")
                 p.say("라이터 가스가 다 됐다.")
             return self._ignite(p, f, "라이터")
-        if not p.has("마른풀"):
-            return p.say("불쏘시개(마른풀)가 있어야 불씨가 옮겨 붙는다.")
+        if not self.pine_tinder(p):
+            return p.say("불쏘시개(마른풀이나 솔방울)가 있어야 불씨가 옮겨 붙는다.")
         if p.has("활비비"):
             return self._set_action(p, "light", B["fire.bowdrill_time"],
                                     {"id": fid, "tool": "활비비", "chance": B["fire.bowdrill_chance"]})
@@ -116,11 +119,12 @@ class FireSystem:
 
     def _finish_light(self, p, a):
         f = self.fires.get(a["id"])
-        if not f or f.lit or not p.has("마른풀"):
+        if not f or f.lit or not self.pine_tinder(p):
             return
-        if self.rng.random() < a["chance"]:
-            p.take("마른풀")
+        if self.rng.random() < self.pine_chance(p, a["chance"]):
+            self.pine_use(p)   # 솔방울이 있으면 솔방울, 없으면 마른풀 (solbang.py)
             self._ignite(p, f, a["tool"])
+            self.glass_lit(p, a["tool"])
         else:
             p.say("불똥이 튀었지만 붙지 않았다. 다시 해보자.", "warn")
             p.out.append({"k": "fx", "fx": "spark", "x": f.x, "y": f.y})
@@ -136,6 +140,11 @@ class FireSystem:
         f = self._fire_near(p, fid)
         if not f or not f.lit:
             return p.say("불이 붙어 있는 곳에서만 횃불을 붙일 수 있다.")
+        if p.has("밀초") and not p.has("횃불"):   # 밀초: 밀랍으로 빚은 초, 오래 탄다
+            p.take("밀초")
+            p.torch = B["tools.candle_time"]
+            p.candles_lit = getattr(p, "candles_lit", 0) + 1
+            return p.say(f"밀초 심지에 불을 붙였다. 은은한 꿀 냄새. {round(p.torch / 60)}분은 탈 것 같다.", "good")
         if p.has("등잔") and not p.has("횃불"):
             p.take("등잔")
             p.torch = B["tools.lamp_time"]

@@ -1186,7 +1186,7 @@ function guideUpdate(m) {
     if (me.warmth < 15 && me.safe !== "fire" && performance.now() - (GUIDE.wokeAt || 0) > 20000) { GUIDE.wokeAt = performance.now(); send({ t: "sleep" }); }   // 자다가 얼어 죽지 않게 깨운다 (불을 찾아 녹이자)
     setCraftHint(null); return null;
   }
-  const inRiver = S.pos && !(S.wx && S.wx.season === "겨울") && Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2 && me.warmth < 50;   // 겨울엔 언 강 위라 젖지 않는다   // 물에 젖어 몸이 식는다
+  const inRiver = S.pos && !(S.wx && S.wx.season === "겨울") && (me.inRiver || Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2) && me.warmth < 50;   // 서버가 물속이라 하면 물속 (run34 116일째: 눈짐작 강폭이 좁아 물가와 부싯돌 사이를 오가다 얼어 죽음)   // 겨울엔 언 강 위라 젖지 않는다   // 물에 젖어 몸이 식는다
   if (S.pos && (floodedAt(S.pos.x, S.pos.y, ["shelter", "fire", "wreck"].includes(me.safe) ? 0.3 : 2) || inRiver)) {   // 지붕·불 밑이면 물이 정말 닿을 때만 (run34 81일째: 물이 안 닿는 흙집에서 뛰쳐나가 호랑이)   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
     const g = GUIDE.lastGoal, f = (S.wx && S.wx.flood) || 0;
     let side = S.pos.x < riverX(S.pos.y) ? -1 : 1;
@@ -1229,7 +1229,8 @@ function guideUpdate(m) {
     setCraftHint(null); GUIDE.target = !S.pos ? null : me.safe === "shelter" || me.safe === "wreck" ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true } : { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true };
     return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
-  if (nightish && !litFire && (!cur || !cur.night) && S.pos && me.safe === "group" && me.warmth > 30 && !(me.hunger < 1 && me.hp < 60)) {   // 불이 꺼진 밤: 이웃 곁에 붙어 있으면 어둠 속으로 나서지 않는다 (run34 83일째 새벽, 꺼진 불가에서 무덤 줍기로 나섰다가 호랑이)
+  if (nightish && !litFire && (!cur || !cur.night) && S.pos && me.safe === "group" && me.warmth > 15 && !(me.hunger < 1 && me.hp < 60)) {   // 체온 30이면 아직 버틴다 (run34 116일째: 30에 어둠 속 무덤으로 나섰다가 호랑이)
+   // 불이 꺼진 밤: 이웃 곁에 붙어 있으면 어둠 속으로 나서지 않는다 (run34 83일째 새벽, 꺼진 불가에서 무덤 줍기로 나섰다가 호랑이)
     setCraftHint(null);
     const u0 = nearFire(30, false), ut0 = u0 && !lightMissing(me).length && fireTarget(u0, me);   // 곁의 꺼진 불은 바로 다시 붙인다 (run34 89일째 겨울밤: 기다리다 얼고 호랑이)
     if (ut0 && ut0.kind === "fire") { GUIDE.target = ut0; return `<div class="gt" title="불이 꺼졌다! 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }

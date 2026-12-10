@@ -131,6 +131,7 @@ class SurvivalSystem:
             base *= self.road_speed(p)   # 돌길 위는 걸음이 가볍다 (road.py)
             base *= self.jin_speed(p)   # 비 온 뒤 진창 (jinchang.py)
             base *= self.seolpi_speed(p)   # 깊은 눈 (seolpi.py)
+            base *= self.dap_speed(p)   # 대보름 다리밟기 한 해 (dapgyo.py)
         base *= self.compass_speed(p)
         base *= self.snake_slow(p)   # 뱀독에 다리가 부었다 (snake.py)
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)

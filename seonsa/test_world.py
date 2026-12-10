@@ -7561,6 +7561,59 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.warmth, 40.0 + W.B["bing.warm"])
         self.assertIn("빙어구이", __import__("game.config", fromlist=["RECIPES"]).RECIPES)
 
+    def test_dapgyo_daeboreum_night_bridge_crossings(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        p.connected = q.connected = True
+        self.addCleanup(setattr, p, "connected", False)
+        self.addCleanup(setattr, q, "connected", False)
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd + 1) * W.CYCLE + W.DAY_LEN + 30      # 봄 밤
+        y = p.y
+        rx, rw = W.river_x(y), W.river_w(y)
+        b = W.Struct(w.nid(), "다리", rx, y, q.id)
+        w.structs[b.id] = b
+        self.addCleanup(w.structs.pop, b.id, None)
+        w.flood = 0.0
+        q.x, q.y = rx + rw / 2 + 60, y
+
+        def cross(xs):
+            for x in xs:
+                p.x, p.y = x, y
+                w._step_bridge(0.1)
+        east, west = (rx + rw / 2 + 4, rx + 2, rx - 2, rx - rw / 2 - 4), (rx - rw / 2 - 4, rx - 2, rx + 2, rx + rw / 2 + 4)
+        with unittest.mock.patch.object(type(w), "bureom_day", return_value=False):
+            cross(east)
+        self.assertEqual(w.dap_tonight(p), 0)               # 대보름이 아니면 세지 않는다
+        need = int(W.B["dap.need"])
+        land = W.B["person.walk_speed"]
+        p.x, p.y = rx + rw / 2 + 10, y
+        before = w._speed(p)
+        with unittest.mock.patch.object(type(w), "bureom_day", return_value=True):
+            self.assertGreaterEqual(w.dark, W.B["dap.dark"])
+            q.x, q.y = rx - rw / 2 - 6, y                   # 이웃이 건너편 둑에서 함께
+            q.known.discard(p.id)
+            cross(west)                                     # 지난 건넘은 서쪽에서 끝났다 → 동쪽으로 한 번
+            self.assertEqual(w.dap_tonight(p), 1)
+            self.assertFalse(w.dap_done_now(p))
+            for i in range(need - 1):
+                cross(east if i % 2 == 0 else west)
+            self.assertTrue(w.dap_done_now(p))
+            self.assertEqual(p.dap_done, 1)
+            n = p.dap_steps
+            cross(east if (need - 1) % 2 == 0 else west)
+            self.assertEqual(p.dap_steps, n)                # 마친 해엔 더 세지 않는다
+        self.assertIn(p.id, q.known)
+        p.x, p.y = rx + rw / 2 + 10, y
+        self.assertAlmostEqual(w._speed(p), before * W.B["dap.speed"], places=5)
+        self.assertGreater(land, 0)
+        p.ill = "뱀독"
+        self.addCleanup(setattr, p, "ill", "")
+        self.assertAlmostEqual(w.snake_slow(p), 1 - (1 - W.B["snake.slow"]) * W.B["dap.snake"], places=5)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

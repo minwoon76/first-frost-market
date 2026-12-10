@@ -62,6 +62,7 @@ class BridgeSystem:
             if st and st[1] is not None and st[0] != side:
                 b = self.structs.get(st[1])
                 p.bridge_crossings = getattr(p, "bridge_crossings", 0) + 1
+                self.dap_cross(p, b)   # 대보름 밤 다리밟기 (dapgyo.py)
                 if b and b.owner != p.id:
                     o = self.people.get(b.owner)
                     if o and o.active and self.rng.random() < 0.3:

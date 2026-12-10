@@ -2167,6 +2167,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawWondu(st, x, y, u, lw, g, now);
   } else if (kind === "눈사람") {
     drawSnowman(st, x, y, u, lw, g, now);
+  } else if (kind === "떡판") {
+    drawTtokpan(st, x, y, u, lw, g, now);
   } else if (kind === "달집") {
     drawDaljip(st, x, y, u, lw, g, now);
   } else if (kind === "약초밭") {
@@ -3241,6 +3243,46 @@ function drawUrungSnail(g, x, y, r, lw, now, dir) {
 }
 
 // 달집 (192장): 생솔가지·짚을 원뿔로 쌓아 새끼로 동이고 꼭대기에 달 모양 한지. 대보름 밤 불이 붙으면 불길이 치솟고 불티가 별처럼 오른다
+function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 끝, ang 만큼 기울인 자루와 둥근 메 머리
+  const L = u * 1.25, hx = cx + Math.sin(ang) * L, hy = cy - Math.cos(ang) * L;
+  g.strokeStyle = THEME.ink; g.lineWidth = u * 0.11 + lw * 2; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(hx, hy); g.stroke();
+  g.strokeStyle = "#b08850"; g.lineWidth = u * 0.11; g.stroke();
+  g.save(); g.translate(hx, hy); g.rotate(ang);   // 메 머리는 자루와 직각
+  inked(g, "#a0703e", lw, (c) => rrect(c, -u * 0.36, -u * 0.2, u * 0.72, u * 0.4, u * 0.14));
+  g.strokeStyle = "rgba(90,55,25,0.55)"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(-u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.ellipse(u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.stroke();
+  g.restore();
+}
+
+function drawTtokpan(st, x, y, u, lw, g, now) {   // 떡판 (194장): 돌에 괸 넓적한 통나무 판, 쌀밥 반죽, 떡메
+  const inv = st[5] || {}, id = st[0], w = u * 1.5, h = u * 0.5, top = y - u * 0.45;
+  groundShadow(g, x, y, w * 1.1, u * 0.35);
+  for (const dx of [-0.95, 0.95]) inked(g, "#9a958a", lw * 0.8, (c) => c.ellipse(x + dx * w, y - u * 0.08, u * 0.3, u * 0.18, 0, 0, TAU));   // 괸 돌
+  inked(g, "#8a5a30", lw, (c) => { c.moveTo(x - w, top); c.lineTo(x - w, top + u * 0.28); c.quadraticCurveTo(x, top + h + u * 0.28, x + w, top + u * 0.28); c.lineTo(x + w, top); c.closePath(); });   // 판 두께
+  inked(g, "#c8935a", lw, (c) => c.ellipse(x, top, w, h, 0, 0, TAU));   // 판 윗면
+  g.strokeStyle = "rgba(120,75,35,0.45)"; g.lineWidth = lw * 0.6; g.beginPath();
+  for (const k of [0.35, 0.6, 0.82]) g.ellipse(x, top, w * k, h * k, 0, 0, TAU);   // 나이테
+  g.stroke();
+  const pounders = inv["치는중"] || 0, rice = inv["밥"] || 0;
+  let squash = 0;
+  if (pounders) {   // 떡메가 번갈아 오르내린다
+    const sp = 620;
+    for (let k = 0; k < Math.min(2, pounders); k++) {
+      const t = ((now / sp + k * 0.5 + id * 0.13) % 1), up = Math.sin(t * Math.PI);   // 0→1→0
+      const side = k ? 1 : -1, ang = -side * (1.25 - 1.15 * up);   // 쉬면 메 머리가 반죽 위, 들면 곧추선다
+      drawMallet(g, x + side * u * 1.35, top - u * 0.1, u, lw, ang);
+      if (up < 0.12) squash = Math.max(squash, 1 - up / 0.12);
+    }
+  }
+  if (rice) {   // 쌀밥 반죽: 칠수록 매끈하게 늘어난다
+    const hits = inv["메"] || 0, smooth = Math.min(1, hits / 6), rw = u * (0.55 + 0.25 * smooth) * (1 + squash * 0.15), rh = u * (0.32 - 0.08 * smooth) * (1 - squash * 0.3);
+    inked(g, "#fbf8ee", lw, (c) => c.ellipse(x, top - rh * 0.4, rw, rh, 0, 0, TAU));
+    if (smooth < 1) { g.fillStyle = "rgba(200,195,180,0.8)"; for (let k = 0; k < 9 * (1 - smooth); k++) { const a = k * 2.4 + id, rr = 0.6 * (k % 3) / 3; g.beginPath(); g.ellipse(x + Math.cos(a) * rw * rr, top - rh * 0.5 + Math.sin(a) * rh * rr, u * 0.05, u * 0.03, a, 0, TAU); g.fill(); } }
+    g.strokeStyle = "rgba(235,235,235,0.5)"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); const t = now / 900 + id; g.moveTo(x, top - rh); g.bezierCurveTo(x + Math.sin(t) * u * 0.2, top - u * 0.8, x - Math.sin(t * 1.2) * u * 0.2, top - u * 1.1, x, top - u * 1.4); g.stroke();   // 김
+    if (squash > 0.3) { g.fillStyle = `rgba(60,40,20,${0.8 * squash})`; g.font = `bold ${Math.round(u * 0.5)}px sans-serif`; g.textAlign = "center"; g.fillText("쿵!", x, top - u * 1.6); }
+  }
+  if (!pounders) drawMallet(g, x + w * 0.95, y - u * 0.05, u, lw, -0.45);   // 기대 놓은 떡메
+}
+
 function drawDaljip(st, x, y, u, lw, g, now) {
   const snap = S.snaps[S.snaps.length - 1] || {}, end = (st[5] || {})["탐"] || 0, burning = end > (snap.time || 0);
   const left = burning ? Math.max(0, Math.min(1, (end - (snap.time || 0)) / ((S.balance || {})["daljip.burn"] ?? 240))) : 1;

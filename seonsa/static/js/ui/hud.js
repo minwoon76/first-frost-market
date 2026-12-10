@@ -1544,6 +1544,14 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 떡메치기: 떡판에서 쌀밥을 쳐 인절미 (194장)
+  for (const st of S.structs) {
+    if (st[1] !== "떡판" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["ttok.reach"] ?? 3) - 0.3) continue;
+    const fi = st[5] || {}, need = (S.balance || {})["ttok.rice"] ?? 2, hits = (S.balance || {})["ttok.hits"] ?? 6;
+    if (!inv["떡메"] || (!fi["밥"] && (inv["쌀밥"] || 0) < need)) continue;
+    A(fi["밥"] ? `떡메 치기 (메질 ${fi["메"] || 0}/${hits})${fi["치는중"] ? " · 함께 쿵덕쿵" : ""}` : `떡판에 쌀밥 ${need}그릇 올려 떡메 치기`, () => send({ t: "ttok_pound", id: st[0] }), GUIDE.cur === "ttokpound" || fi["치는중"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft");
+    break;
+  }
   // 화로: 내 집에 들이기·숯 묻기 (193장)
   for (const st of S.structs) {
     if (!(recipes[st[1]] && recipes[st[1]].home) || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["hwaro.reach"] ?? 4) - 0.4) continue;

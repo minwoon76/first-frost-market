@@ -375,6 +375,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ttok", "name": "떡메치기", "items": [
+      {"key": "ttok.reach", "label": "떡판 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ttok.time", "label": "한 번 메질하는 시간", "unit": "초", "default": 5, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ttok.stamina", "label": "메질 한 번 기운", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ttok.rice", "label": "떡판에 올리는 쌀밥", "unit": "그릇", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ttok.hits", "label": "찰떡이 되는 메질 수", "unit": "번", "default": 6, "min": 1, "max": 40, "step": 1, "live": true, "desc": "함께 치면 한 번에 2씩 센다."},
+      {"key": "ttok.yield", "label": "나오는 인절미", "unit": "개", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ttok.bean", "label": "콩고물 묻히면 더 나오는 인절미", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ttok.share", "label": "함께 친 사람 몫", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ttok.joy", "label": "함께 치면 기분 좋은 시간", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "ttok.hear_r", "label": "떡메 소리 들리는 거리", "unit": "m", "default": 30, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ttok.eat_stamina", "label": "인절미 먹으면 오르는 기운", "unit": "", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "hwaro", "name": "화로", "items": [
       {"key": "hwaro.reach", "label": "화로 다루는 집 거리", "unit": "m", "default": 4, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "hwaro.char", "label": "숯 한 덩이 타는 시간", "unit": "초", "default": 900, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},

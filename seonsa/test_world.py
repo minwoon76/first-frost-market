@@ -5267,6 +5267,48 @@ class FirstVillage(unittest.TestCase):
                 W.B["daljip.guard_rate"] = old
             flee.assert_called_once()
 
+    def test_ttok_pound_together_makes_injeolmi(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w)
+        for x in (p, q):
+            x.waiting_train = False
+            x.stamina = 100.0
+        b = W.Struct(w.nid(), "떡판", p.x + 30, p.y, p.id)
+        b.inv = {}
+        w.structs[b.id] = b
+        self.addCleanup(w.structs.pop, b.id, None)
+        p.x, p.y = b.x + 1, b.y
+        q.x, q.y = b.x - 1, b.y
+        w.command(p, {"t": "ttok_pound", "id": b.id})
+        self.assertIsNone(p.action)   # 떡메가 없다
+        p.add("떡메")
+        q.add("떡메")
+        w.command(p, {"t": "ttok_pound", "id": b.id})
+        self.assertIsNone(p.action)   # 쌀밥이 없다
+        p.add("쌀밥", 2)
+        p.add("콩")
+        w.command(p, {"t": "ttok_pound", "id": b.id})
+        self.assertEqual(b.inv.get("밥"), W.B["ttok.rice"])
+        self.assertFalse(p.has("쌀밥"))
+        rounds = 0
+        while b.inv.get("밥") and rounds < 20:
+            rounds += 1
+            w.command(q, {"t": "ttok_pound", "id": b.id})
+            if not p.action:
+                w.command(p, {"t": "ttok_pound", "id": b.id})
+            w._finish_ttok(p, p.action)
+            p.action = None
+        self.assertEqual(rounds, int(W.B["ttok.hits"] // 2))   # 함께 치면 곱절 빠르다
+        self.assertEqual(p.inv.get("인절미", 0) + q.inv.get("인절미", 0), W.B["ttok.yield"] + W.B["ttok.bean"])
+        self.assertEqual(q.inv.get("인절미", 0), W.B["ttok.share"])
+        self.assertFalse(p.has("콩"))
+        self.assertGreaterEqual(p.ttok_duets, 1)
+        st = p.stamina
+        p.stamina = 10.0
+        w.ttok_eat(p)
+        self.assertEqual(p.stamina, 10.0 + W.B["ttok.eat_stamina"])
+
     def test_hwaro_brazier_warms_home_and_gives_ember(self):
         w = fresh_world()
         p = arrive(w)

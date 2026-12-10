@@ -1070,6 +1070,7 @@ function contextActions() {
   // 무지개 (153장): 무지개 끝 파기
   if (S.rb && dist(S.rb[0], S.rb[1], S.pos.x, S.pos.y) < ((S.balance || {})["rain.bow_reach"] ?? 3)) A("무지개 끝 땅 파기 (보물이 묻혀 있다던데)", () => send({ t: "bow_dig" }), "E", null, "story");
   // 보름달 (151장): 밖에서 달맞이 소원
+  if (S.wx && S.wx.chilseok && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.6 && !["rain", "storm", "cloudy"].includes(S.wx.w) && me.safe !== "shelter" && inv["뼈바늘"] && !me.geolgyoDone) A("칠석 걸교 빌기 (직녀성에 솜씨를)", () => send({ t: "geolgyo" }), "E", null, "gather");   // 183장
   if (S.wx && S.wx.full && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.6 && !["rain", "storm", "cloudy"].includes(S.wx.w) && me.safe !== "shelter" && !me.dalTonight) A("보름달에 소원 빌기 (달맞이)", () => send({ t: "dal_wish" }), GUIDE.cur === "dalwish" ? "E" : null, null, "story");
   // 다람쥐 (150장): 가을 도토리 곁 지켜보기, 봐 둔 굴 파기
   if (S.wx && S.wx.season === "가을" && !(me.daramRest > 0) && (me.daramCaches || []).length < ((S.balance || {})["daram.max"] ?? 4) && nearestRes("acorn", 0, (S.balance || {})["daram.reach"] ?? 5)) A("다람쥐가 도토리 묻는 자리 지켜보기", () => send({ t: "daram_watch" }), GUIDE.cur === "daramwatch" ? "E" : null, null, "gather");

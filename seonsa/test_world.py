@@ -4894,6 +4894,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.hobakjuk_winter, 1)
         self.assertGreater(p.warmth, 40.0 + W.B["hobak.warm"])
 
+    def test_chilseok_geolgyo_and_couple(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.9 + W.CYCLE * (sd + int(W.B["chilseok.day"]) - 1)   # 가을 칠석 밤
+        self.assertTrue(w.is_chilseok())
+        self.assertGreaterEqual(w.dark, 0.6)
+        w.weather, w.weather_until = "clear", w.t + 3000
+        self.assertTrue(w.ojak_on())
+        p.x, p.y = p.x + 40, p.y + 40   # 지붕 밖
+        w.command(p, {"t": "geolgyo"})
+        self.assertFalse(getattr(p, "geolgyo_count", 0))   # 바늘이 없다
+        p.add("뼈바늘")
+        w.command(p, {"t": "geolgyo"})
+        self.assertEqual(p.geolgyo_count, 1)
+        self.assertLess(w.geolgyo_speed(p), 1.0)
+        w.command(p, {"t": "geolgyo"})
+        self.assertEqual(p.geolgyo_count, 1)   # 한 해에 한 번
+        q = arrive(w)
+        q.x, q.y = p.x + 1, p.y
+        p.spouse, q.spouse = q.id, p.id
+        w._chil_day = w.day_no
+        w._chil_acc = 5.0
+        w._step_chilseok(0.1)
+        self.assertEqual(p.chilseok_couple, 1)
+        self.assertEqual(q.chilseok_couple, 1)
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

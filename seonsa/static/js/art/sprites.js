@@ -3065,3 +3065,26 @@ function drawCicada(r, x, y, u) {   // 여름 나무줄기에 붙은 매미 + �
     g.strokeStyle = "#7a4e1e"; g.beginPath(); g.moveTo(hx, hy - hs); g.lineTo(hx + hs * 0.1, hy); g.stroke(); g.restore();
   }
 }
+
+// 칠석 (183장): 밤하늘 위쪽을 가로지르는 은하수, 그 위에 까막까치가 날개를 맞대어 놓은 무지개 모양 다리, 양 끝에 견우성·직녀성
+function drawOjakgyo(now, darkness) {
+  const g = ctx, a = Math.min(1, (darkness - 0.3) / 0.4), w = W, top = H * 0.16, band = H * 0.09;
+  g.save(); g.globalAlpha = a;
+  const yAt = (x) => top + band * 1.2 + (x / w - 0.5) * band * 0.6;
+  g.globalCompositeOperation = "lighter";
+  for (let k = 0; k < 3; k++) { g.fillStyle = `rgba(160,180,240,${0.13 - k * 0.035})`; g.beginPath(); g.moveTo(0, yAt(0) - band * (1 + k * 0.5)); g.lineTo(w, yAt(w) - band * (1 + k * 0.5)); g.lineTo(w, yAt(w) + band * (1 + k * 0.5)); g.lineTo(0, yAt(0) + band * (1 + k * 0.5)); g.closePath(); g.fill(); }
+  for (let i = 0; i < 160; i++) { const x = hash(i, 71) * w, y = yAt(x) + (hash(i, 72) - 0.5) * band * 2.4, tw = 0.55 + 0.45 * Math.sin(now / (400 + hash(i, 73) * 900) + i); g.fillStyle = `rgba(235,240,255,${0.65 * tw})`; g.fillRect(x, y, 1 + hash(i, 74) * 1.6, 1 + hash(i, 74) * 1.6); }
+  const x0 = w * 0.3, x1 = w * 0.7, star = (x, y, c) => { const r = 9; const gr = g.createRadialGradient(x, y, 0, x, y, r * 2.4); gr.addColorStop(0, c); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.4, 0, TAU); g.fill(); g.fillStyle = "#fffef0"; g.beginPath(); for (let q = 0; q < 8; q++) { const ang = q / 8 * TAU, rr = q % 2 ? r * 0.35 : r; g.lineTo(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr); } g.closePath(); g.fill(); };
+  star(x0, yAt(x0) + band * 0.55, "rgba(255,230,160,0.8)");   // 견우성
+  star(x1, yAt(x1) - band * 0.55, "rgba(190,220,255,0.8)");   // 직녀성
+  g.globalCompositeOperation = "source-over";
+  const n = 17, ax = x0 + 14, bx = x1 - 14, ay = yAt(x0) + band * 0.55, by = yAt(x1) - band * 0.55, arc = band * 0.9;
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t - Math.sin(t * Math.PI) * arc, s = 7 + Math.sin(t * Math.PI) * 2, fl = Math.sin(now / 220 + i * 0.9) * s * 0.35, magpie = i % 3 !== 1;
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (const [c, lw] of [["#1a1712", s * 0.5], [magpie ? "#2c3440" : "#24211d", s * 0.28]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(x - s * 1.25, y - fl); g.quadraticCurveTo(x - s * 0.5, y - s * 0.45, x, y); g.quadraticCurveTo(x + s * 0.5, y - s * 0.45, x + s * 1.25, y - fl); g.stroke(); }
+    g.fillStyle = "#1e1b18"; g.beginPath(); g.ellipse(x, y + s * 0.1, s * 0.28, s * 0.45, 0, 0, TAU); g.fill();
+    if (magpie) { g.fillStyle = "#f4f4f0"; g.beginPath(); g.ellipse(x, y + s * 0.2, s * 0.16, s * 0.24, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(240,240,236,0.9)"; g.lineWidth = s * 0.14; g.beginPath(); g.moveTo(x - s * 0.95, y - fl * 0.8 - s * 0.05); g.lineTo(x - s * 0.55, y - s * 0.3); g.moveTo(x + s * 0.95, y - fl * 0.8 - s * 0.05); g.lineTo(x + s * 0.55, y - s * 0.3); g.stroke(); }
+  }
+  g.restore();
+}

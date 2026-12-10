@@ -283,7 +283,8 @@ function draw(now, dt) {
   if (S.sw && S.sw.length) drawSwarms(S.sw, toX, toY, sc, now);   // 분봉 벌 떼 (179장): 나뭇가지에 주렁주렁
   if (S.gr && S.gr.length) drawGeese(S.gr, toX, toY, sc, now);   // 기러기 떼 (174장): 땅에 ㅅ자 그림자, 하늘 높이 남쪽으로   // 무지개 (153장): 하늘에 걸리고 한쪽 끝이 땅에 닿는다
   if (darkness > 0.01) drawDark(darkness, toX, toY, sc, now, ps);
-  drawFireflies(S.ff, ps, toX, toY, sc, now, darkness);   // 반딧불이: 어둠 위에서 깜박인다
+  drawFireflies(S.ff, ps, toX, toY, sc, now, darkness);
+  if (S.wx && S.wx.ojak && darkness > 0.3) drawOjakgyo(now, darkness);   // 칠석 밤 은하수와 오작교 (183장)   // 반딧불이: 어둠 위에서 깜박인다
   // 5) 어둠 위에 보이는 것: 호랑이 눈, 이름, 말풍선
   for (const t of ti) {
     const d = dist(t[1], t[2], meX, meY);

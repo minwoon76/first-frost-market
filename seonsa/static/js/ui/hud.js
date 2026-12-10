@@ -1570,7 +1570,7 @@ function contextActions() {
     A(inv["호랑이 가죽"] ? "불가에서 호랑이 잡은 이야기하기" : "불가에서 예전 세상 이야기하기", () => send({ t: "story" }), null, null, "story");
   }
   if (me.act && me.act[0] === "sleep") A("잠에서 깨기", () => send({ t: "sleep" }), null, null, "revive");
-  else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck", "fence"].includes(me.safe)) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
+  else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck", "fence"].includes(me.safe) && me.warmth >= ((S.balance || {})["sleep.wake_cold"] ?? 35) + 5) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
   // 가방이 꽉 차서 안내가 바라는 재료를 못 들 때: 남는 것을 내려놓기
   if ((GUIDE.craftName || (GUIDE.target && GUIDE.target.want === "내려놓기")) && bagFull(me)) {   // 창고가 꽉 차 배고픈데 짐 둘 곳이 없을 때도
     const sp = bagSurplus(me);

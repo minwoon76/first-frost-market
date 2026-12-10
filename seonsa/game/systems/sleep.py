@@ -46,6 +46,10 @@ class SleepSystem:
                 p.action = None
                 p.say("으슬으슬 추워서 눈을 떴다. 불이 꺼졌다!", "warn")
                 continue
+            if p.warmth < B["sleep.wake_cold"]:
+                p.action = None
+                p.say("몸이 꽁꽁 얼어 잠이 깼다. 이대로 자면 얼어 죽는다. 불을 피우자!", "warn")
+                continue
             if p.hunger < B["sleep.wake_hunger"]:
                 p.action = None
                 p.say("배가 너무 고파 잠이 깼다. 뭘 좀 먹자.", "warn")

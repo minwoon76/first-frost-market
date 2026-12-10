@@ -131,6 +131,11 @@ function drawRes(r, x, y, sc, now) {
       for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + i; g.beginPath(); g.ellipse(fx + Math.cos(a) * fs, fy + Math.sin(a) * fs * 0.8, fs * 0.75, fs * 0.55, a, 0, TAU); g.fill(); g.stroke(); }
       g.fillStyle = "#b8336f"; g.beginPath(); g.arc(fx, fy, fs * 0.35, 0, TAU); g.fill();
     }
+    if (S.wx && S.wx.season === "가을" && isGaeam(r) && !empty) for (let i = 0; i < 7; i++) {   // 개암나무 (231장): 가을이면 잎자루에 싸인 동그란 갈색 개암
+      const fx = x + (hash(r.id, 210 + i) - 0.5) * u * 1.7, fy = y - u * (0.35 + hash(r.id, 230 + i) * 0.9), fs = u * 0.1;
+      g.fillStyle = "#8fa04a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(fx - fs * 1.2, fy - fs * 0.3); g.quadraticCurveTo(fx, fy - fs * 2.2, fx + fs * 1.2, fy - fs * 0.3); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "#9a6a34"; g.beginPath(); g.arc(fx, fy, fs, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,230,190,0.5)"; g.beginPath(); g.arc(fx - fs * 0.35, fy - fs * 0.35, fs * 0.3, 0, TAU); g.fill();
+    }
     if (S.wx && S.wx.season === "가을" && isGukhwa(r)) for (let i = 0; i < 8; i++) {   // 들국화 덤불 (208장): 가을이면 노란 국화가 송이송이
       const fx = x + (hash(r.id, 160 + i) - 0.5) * u * 1.8, fy = y - u * (0.25 + hash(r.id, 180 + i) * 0.95), fs = u * 0.17;
       g.fillStyle = i % 3 ? "#f2c230" : "#f7d860"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4;

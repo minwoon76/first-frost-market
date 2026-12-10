@@ -1131,7 +1131,7 @@ function contextActions() {
     A(`논의 개구리 잡기 (${n}마리${n <= many ? " · 더 잡으면 모기가 는다" : ""})`, () => send({ t: "frog_catch", id: st[0] }), GUIDE.cur === "frogcatch" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
-  if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
+  if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0) + (inv["개암"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
   if (inv["국화차"] && (GUIDE.cur === "ghtea" || GUIDE.cur === "ghjungyang" || me.tipsy > 0 || (me.stamina || 100) < 40)) A(`국화차 마시기${S.wx && S.wx.jungyang && !me.ghDone ? " (중양절!)" : ""}`, () => send({ t: "use", item: "국화차" }), "E", null, "gather");   // 208장
   if (inv["국화전"] && (GUIDE.cur === "ghjungyang" || (me.stamina || 100) < 40)) A(`국화전 먹기${S.wx && S.wx.jungyang && !me.ghDone ? " (중양절!)" : ""}`, () => send({ t: "use", item: "국화전" }), "E", null, "eat");

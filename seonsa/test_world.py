@@ -6385,6 +6385,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.dori_threshes, 3)
         self.assertGreater(p.inv.get("콩", 0), 0)
 
+    def test_gaeam_find_and_ward_off_dokkaebi(self):
+        from game.systems.gaeam import is_gaeam
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "가을":
+                break
+        bush = next(r for rs in w.buckets.values() for r in rs if is_gaeam(r))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.gaeam_find(p, bush))
+        n = int(W.B["gaeam.n"])
+        self.assertEqual(p.inv.get("개암"), n)
+        self.assertTrue(w.gaeam_ward(p))
+        self.assertEqual(p.inv.get("개암"), n - 1)
+        self.assertEqual(p.gaeam_wards, 1)
+        p.inv = {}
+        self.assertFalse(w.gaeam_ward(p))
+        p.inv["개암"] = 2
+        self.assertEqual(w._bureom_nuts(p), 2)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

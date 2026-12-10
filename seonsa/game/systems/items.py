@@ -93,6 +93,8 @@ class ItemSystem:
             self.pyogo_eat(p)
         if food.get("ddalgi"):   # 산딸기 (ddalgi.py)
             self.ddalgi_eat(p)
+        if food.get("gaeam"):   # 개암 (gaeam.py)
+            self.gaeam_eat(p)
         if food.get("yakgwa"):   # 약과 (yakgwa.py)
             self.yg_eat(p)
         if food.get("otdak"):   # 옻닭 (otchil.py)

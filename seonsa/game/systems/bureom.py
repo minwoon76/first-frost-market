@@ -9,7 +9,7 @@
 from ..config import B
 from ..terrain import CYCLE, dist
 
-NUTS = ("밤", "도토리")
+NUTS = ("밤", "도토리", "개암")
 
 
 class BureomSystem:

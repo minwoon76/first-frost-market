@@ -6498,6 +6498,41 @@ class FirstVillage(unittest.TestCase):
             self.assertEqual(p.ice_saves, 1)
             self.assertEqual(p.ice_falls, 1)
 
+    def test_songjin_resin_torch_lasts_longer(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "여름":
+                break
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        pine = next(r for rs in w.buckets.values() for r in rs if is_pine(r))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.songjin_find(p, pine))
+        self.assertEqual(p.inv.get("송진"), int(W.B["songjin.n"]))
+        p.torch = W.B["tools.torch_time"]
+        w.songjin_torch(p)
+        self.assertAlmostEqual(p.torch, W.B["tools.torch_time"] * W.B["songjin.torch"])
+        self.assertEqual(p.songjin_torches, 1)
+        p.torch = 10.0
+        self.assertEqual(w.songjin_torch(p), "")   # 송진이 떨어졌다
+        self.assertEqual(p.torch, 10.0)
+
+    def test_balance_group_ids_and_keys_unique(self):
+        import json, collections, os
+        b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))
+        groups = b if isinstance(b, list) else b.get("groups")
+        ids = collections.Counter(g["id"] for g in groups)
+        keys = collections.Counter(it["key"] for g in groups for it in g["items"])
+        self.assertEqual([k for k, v in ids.items() if v > 1], [])
+        self.assertEqual([k for k, v in keys.items() if v > 1], [])
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

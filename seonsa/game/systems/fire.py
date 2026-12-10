@@ -158,7 +158,8 @@ class FireSystem:
             return p.say("횃불이 없다. 나뭇가지와 마른풀로 만들 수 있다.")
         p.take("횃불")
         p.torch = B["tools.torch_time"]
-        p.say(f"횃불에 불을 옮겼다. {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
+        note = self.songjin_torch(p)   # 송진 관솔불 (songjin.py)
+        p.say(f"횃불에 불을 옮겼다.{note} {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
 
     # ── 매 틱 ──
     def _step_fires(self, dt):

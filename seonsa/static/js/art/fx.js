@@ -27,6 +27,16 @@ function drawWeather(dt) {
     if (d.y > H) { d.y = -10; d.x = Math.random() * (W + 100); }
   }
   snow ? ctx.fill() : ctx.stroke();
+  if (S.wx.hail) {   // 우박: 하얀 얼음 알갱이가 비보다 굵게 떨어지고, 땅에 닿으면 튀어 오른다
+    if (!S.hail) S.hail = [];
+    while (S.hail.length < 140) S.hail.push({ x: Math.random() * W, y: Math.random() * H, v: 0.8 + Math.random() * 0.5, b: 0, r: 1.8 + Math.random() * 1.6 });
+    ctx.fillStyle = "rgba(250,252,255,0.95)"; ctx.strokeStyle = "rgba(120,140,170,0.7)"; ctx.lineWidth = 1;
+    for (const d of S.hail) {
+      if (d.b > 0) { d.b -= dt; d.y -= 60 * dt; d.x += 30 * dt; if (d.b <= 0) { d.y = -10; d.x = Math.random() * (W + 100); } }
+      else { d.y += 700 * d.v * dt; d.x -= 90 * dt; if (d.y > H * (0.35 + 0.65 * ((d.x * 7) % 1 + 1) % 1)) d.b = 0.12; }
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+  } else if (S.hail) S.hail = null;
 }
 function drawBubble(text, x, y, sc) {
   const g = ctx;

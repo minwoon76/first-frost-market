@@ -3007,6 +3007,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(q.naru_fares, W.B["naru.fee"])
         self.assertEqual(p.naru_crossings, 1)
 
+    def test_hail_hurts_fields_and_cover_saves(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        bare = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        bare.inv = {"씨앗": 4, "자람": 50, "물": 50}
+        mat = W.Struct(w.nid(), "밭", p.x - 1, p.y, p.id)
+        mat.inv = {"씨앗": 4, "자람": 50, "물": 50}
+        w.structs[bare.id] = bare
+        w.structs[mat.id] = mat
+        p.inv = {"마른풀": 4, "밧줄": 1}
+        self.assertTrue(w.can_craft(p, "거적"))
+        p.inv = {"거적": 1}
+        w.command(p, {"t": "hail_cover", "id": mat.id})
+        self.assertEqual(mat.inv.get("덮개"), 1)
+        self.assertEqual(p.hail_covers, 1)
+        self.assertFalse(p.has("거적"))
+        hp0 = p.hp
+        w.weather, w.weather_until = "storm", w.t + 3000
+        W.B["hail.chance"] = 2.0
+        try:
+            for _ in range(int((W.B["hail.every"] + 0.5) / W.TICK)):
+                w._step_hail(W.TICK)
+        finally:
+            W.B["hail.chance"] = 0.35
+        self.assertTrue(w.hailing())
+        self.assertLess(p.hp, hp0)
+        self.assertLess(bare.inv["자람"], 50)
+        self.assertEqual(mat.inv["자람"], 50)
+        self.assertGreaterEqual(p.hail_saved, 1)
+        w._clear_field(mat)
+        self.assertEqual(mat.inv.get("덮개"), 1)   # 거둔 뒤에도 거적은 남는다
+        w.command(p, {"t": "hail_uncover", "id": mat.id})
+        self.assertTrue(p.has("거적"))
+        self.assertNotIn("덮개", mat.inv)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

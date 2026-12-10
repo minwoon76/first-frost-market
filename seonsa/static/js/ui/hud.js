@@ -1311,6 +1311,14 @@ function contextActions() {
     else A(cur >= 0 ? `표지 · '${SG[cur]}'` : "표지 · 아직 매듭이 없다", null, null, at, "none");
     break;
   }
+  // 우박: 내 밭에 거적 덮기/걷기
+  for (const st of S.structs) {
+    if ((st[1] !== "밭" && st[1] !== "논") || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fd = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, hail = S.wx && S.wx.hail;
+    if (fd["덮개"]) { if (!hail) A("밭의 거적 걷기 (볕이 고스란히 든다)", () => send({ t: "hail_uncover", id: st[0] }), null, at, "none"); }
+    else if (inv["거적"]) A(`밭에 거적 덮기${hail ? " · 우박이다! 서두르자" : " (우박을 막는다, 볕은 조금 덜)"}`, () => send({ t: "hail_cover", id: st[0] }), hail || GUIDE.cur === "hailcover" ? "E" : null, at, hail ? "revive" : "build");
+    break;
+  }
   // 나루터: 맞은편 짝이 있으면 배로 건넌다
   for (const st of S.structs) {
     if (st[1] !== "나루터" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["naru.reach"] ?? 3.5)) continue;

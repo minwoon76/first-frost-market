@@ -95,7 +95,7 @@ class FarmingSystem:
 
     def _clear_field(self, s):
         """거둔 뒤나 다 먹힌 뒤: 심은 것만 지우고 물기·땅심은 남긴다."""
-        keep = {k: s.inv[k] for k in ("물", "땅심", "물꼬") if k in s.inv}
+        keep = {k: s.inv[k] for k in ("물", "땅심", "물꼬", "덮개") if k in s.inv}
         s.inv = keep
 
     # ── 씨 뿌리기 ──
@@ -302,6 +302,7 @@ class FarmingSystem:
                 grow /= max(0.1, B["farm.rice_time_mult"])
                 if w < B["farm.paddy_wet"]:   # 벼는 물에 잠겨야 자란다
                     grow *= B["farm.thirsty_mult"]
+            grow *= self.hail_cover_grow(s)
             if wet:
                 grow *= B["farm.rain_mult"]
             if w <= 0:

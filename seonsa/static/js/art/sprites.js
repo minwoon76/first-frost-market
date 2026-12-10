@@ -604,6 +604,25 @@ function drawField(st, x, y, u, lw, g, now) {
       }
     }
   }
+  if (fd["덮개"]) {   // 거적: 네 귀퉁이 말뚝에 걸친 누런 풀 깔개, 엮은 줄이 비스듬히 지나고 가운데가 살짝 처진다
+    const cw = W2 * 0.92, ch = H2 * 0.78, lift = u * 0.42;
+    g.save();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(x + sx * cw, y + sy * ch); g.lineTo(x + sx * cw, y + sy * ch - lift); g.stroke(); }
+    g.beginPath();
+    g.moveTo(x - cw, y - ch - lift); g.quadraticCurveTo(x, y - ch - lift * 0.55, x + cw, y - ch - lift);
+    g.quadraticCurveTo(x + cw * 1.03, y, x + cw, y + ch - lift);
+    g.quadraticCurveTo(x, y + ch - lift * 0.5, x - cw, y + ch - lift);
+    g.quadraticCurveTo(x - cw * 1.03, y, x - cw, y - ch - lift); g.closePath();
+    g.fillStyle = "rgba(214,180,104,0.88)"; g.fill(); g.strokeStyle = THEME.ink; g.lineWidth = lw; g.stroke();
+    g.clip();
+    g.strokeStyle = "rgba(140,104,48,0.6)"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath();
+    for (let k = -6; k <= 6; k++) { const ox = x + k * cw / 4; g.moveTo(ox - ch, y - ch - lift); g.lineTo(ox + ch, y + ch); }
+    g.stroke();
+    g.strokeStyle = "rgba(255,240,190,0.45)"; g.beginPath();
+    for (let k = -2; k <= 2; k++) { g.moveTo(x - cw, y + k * ch / 2.6 - lift * 0.7); g.quadraticCurveTo(x, y + k * ch / 2.6 - lift * 0.4, x + cw, y + k * ch / 2.6 - lift * 0.7); }
+    g.stroke(); g.restore();
+    if (S.wx && S.wx.hail) { g.fillStyle = "rgba(245,250,255,0.95)"; for (let k = 0; k < 7; k++) { const a = seed + k * 2.3; g.beginPath(); g.arc(x + Math.sin(a) * cw * 0.8, y + Math.cos(a * 1.4) * ch * 0.7 - lift * 0.6, u * 0.06, 0, TAU); g.fill(); } }
+  }
   if (winter && n) { g.fillStyle = "rgba(240,246,255,0.45)"; g.beginPath(); g.ellipse(x, y, W2, H2, 0, 0, TAU); g.fill(); }
   if (n && gr < 100 && S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) {   // 가까이 오면 자란 만큼 고리
     const cx = x + W2 + u * 0.2, cy = y - H2 - u * 0.2, r = u * 0.32;

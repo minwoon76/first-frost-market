@@ -970,6 +970,12 @@ function contextActions() {
     else if (!mine) A("들고양이 · 물고기나 고기를 주면 마음을 연다", null, null, { x: ct[1], y: ct[2], kind: "spot" }, "none");
     break;
   }
+  // 도깨비 자리: 돌괭이로 파기
+  for (const sp of ((S.dk || [])[1] || [])) {
+    if (dist(sp[1], sp[2], S.pos.x, S.pos.y) > ((S.balance || {})["dk.reach"] ?? 3)) continue;
+    A(inv["돌괭이"] ? "도깨비 자리 파기" : "도깨비 자리 · 돌괭이가 있어야 판다", inv["돌괭이"] ? () => send({ t: "dk_dig", i: sp[0] }) : null, inv["돌괭이"] ? "E" : null, { x: sp[1], y: sp[2], kind: "spot" }, inv["돌괭이"] ? "story" : "none");
+    break;
+  }
   // 온천: 샘 곁에서 몸 담그기
   for (const os of (S.os || [])) {
     if (dist(os[0], os[1], S.pos.x, S.pos.y) > ((S.balance || {})["onsen.reach"] ?? 4)) continue;

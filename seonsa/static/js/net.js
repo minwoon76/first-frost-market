@@ -76,6 +76,7 @@ function onSnap(m) {
   if (m.bt) S.bt = m.bt;
   if (m.os) S.os = m.os;
   if (m.ct) S.ct = m.ct;
+  if (m.dk) S.dk = m.dk;
   if (m.gg) S.gg = m.gg;
   if (m.wl) S.wl = m.wl;
   if (m.an) S.animals = m.an;

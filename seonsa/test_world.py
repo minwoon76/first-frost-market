@@ -3284,6 +3284,34 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(any("[편지]" in m.get("m", "") for m in q.out))
         self.assertFalse(p.has("한지"))
 
+    def test_dokkaebi_leads_to_treasure(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 60, W.CAMP[1] + 60
+        w.fires.clear()
+        w.dk_spawn(p)
+        wsp = w.wisps[p.id]
+        wsp["trick"] = False
+        wsp["x"], wsp["y"] = p.x + 3, p.y
+        wsp["ex"], wsp["ey"] = p.x + 6, p.y
+        w.t = W.DAY_LEN + 200   # 깊은 밤
+        self.assertGreater(w.dark, W.B["dk.dark"])
+        for _ in range(40):
+            w._step_dokkaebi(0.5)
+            p.x, p.y = wsp["x"] - 1, wsp["y"]
+            if p.id not in w.wisps:
+                break
+        self.assertNotIn(p.id, w.wisps)
+        self.assertEqual(len(w.dk_spots), 1)
+        p.x, p.y = w.dk_spots[0]
+        p.inv = {}
+        w.command(p, {"t": "dk_dig", "i": 0})
+        self.assertEqual(len(w.dk_spots), 1)   # 돌괭이가 없다
+        p.inv = {"돌괭이": 1}
+        w.command(p, {"t": "dk_dig", "i": 0})
+        self.assertEqual(p.dk_treasures, 1)
+        self.assertEqual(w.dk_spots, [])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -21,6 +21,7 @@
   LOCUST=1     집 곁 밭으로 메뚜기 떼
   HWANGSA=600  황사가 그 초만큼 머문다
   CAT=1        창고 곁에 들고양이
+  DOKKAEBI=1   (밤에) 도깨비불이 곁에 (홀리지 않는 것)
   THIEF=1      수배된 떠돌이 도둑 하나를 집 곁에 (BOTS=1과 함께)
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
@@ -123,6 +124,9 @@ if os.environ.get("THIEF"):   # THIEF=1: 장작을 훔치다 들킨 떠돌이 �
         th.inv["장작"] = th.inv.get("장작", 0) + 2
         w.rope_mark(th, "장작", True)
         w.rope_mark(th, "장작", True)
+if os.environ.get("DOKKAEBI"):   # DOKKAEBI=1: 도깨비불 (TOD=0.7 과 함께)
+    w.dk_spawn(p)
+    w.wisps[p.id]["trick"] = False
 if os.environ.get("CAT"):   # CAT=1: 창고 곁에 들고양이
     st = next(s for s in w.structs.values() if s.kind == "창고")
     w.cat_spawn(st)

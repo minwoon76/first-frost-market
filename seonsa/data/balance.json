@@ -375,6 +375,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dk", "name": "도깨비불", "items": [
+      {"key": "dk.dark", "label": "도깨비불이 나오는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dk.far", "label": "불가에서 떨어져야 하는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "dk.every", "label": "나올지 보는 간격", "unit": "초", "default": 30.0, "min": 1, "max": 600, "step": 1, "live": true, "desc": ""},
+      {"key": "dk.chance", "label": "한 번에 나올 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dk.spawn", "label": "처음 보이는 거리", "unit": "m", "default": 18.0, "min": 3, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "dk.lead", "label": "이끄는 거리", "unit": "m", "default": 70.0, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "dk.follow", "label": "따라와야 앞서 가는 거리", "unit": "m", "default": 22.0, "min": 5, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "dk.speed", "label": "도깨비불 빠르기", "unit": "m/초", "default": 2.6, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "dk.trick", "label": "홀리고 사라질 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dk.chill", "label": "홀리면 식는 체온", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "dk.reach", "label": "파는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "hanji", "name": "한지", "items": [
       {"key": "hanji.bark", "label": "뽕나무에서 닥 껍질 나올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "hanji.reach", "label": "창호 바르는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

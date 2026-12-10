@@ -1061,6 +1061,8 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 제기차기 (154장): 해 있을 때 집 밖에서
+  if (me.inv["제기"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && !(S.wx && ["rain", "storm"].includes(S.wx.w)) && me.safe !== "shelter" && (me.stamina ?? 100) >= ((S.balance || {})["jegi.stamina"] ?? 8)) A(`제기차기${me.jegiBest ? ` (내 기록 ${me.jegiBest}번)` : ""}`, () => send({ t: "jegi_kick" }), GUIDE.cur === "jegikick" ? "E" : null, null, "story");
   // 무지개 (153장): 무지개 끝 파기
   if (S.rb && dist(S.rb[0], S.rb[1], S.pos.x, S.pos.y) < ((S.balance || {})["rain.bow_reach"] ?? 3)) A("무지개 끝 땅 파기 (보물이 묻혀 있다던데)", () => send({ t: "bow_dig" }), "E", null, "story");
   // 보름달 (151장): 밖에서 달맞이 소원

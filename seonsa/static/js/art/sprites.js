@@ -2670,3 +2670,25 @@ function drawRainbow(rb, toX, toY, u, now) {
     g.fillStyle = cols[i % 7]; g.beginPath(); g.moveTo(sx, sy - s); g.lineTo(sx + s * 0.35, sy); g.lineTo(sx, sy + s); g.lineTo(sx - s * 0.35, sy); g.closePath(); g.fill(); }
   g.restore();
 }
+
+function drawJegi(pp, toX, toY, u, now) {   // 제기차기: 발등 위로 오르내리는 한지 제기 (술이 팔랑), 차는 발이 살짝 들린다
+  const g = ctx, t = now / 1000 + pp[0] * 0.7, x0 = toX(pp[1]) + u * 0.4, y0 = toY(pp[2]);
+  if (!onScreen(x0, y0, u * 4)) return;
+  const ph = (t * 1.6) % 1, h = Math.sin(ph * Math.PI);   // 한 번 차 올렸다 떨어지는 동안
+  const side = Math.floor(t * 1.6) % 2 ? 1 : -1, x = x0 + side * u * 0.18 + Math.sin(t * 2.3) * u * 0.06, y = y0 - u * 0.25 - h * u * 2.6;
+  const lw = Math.max(1, lineW(u) * 0.45);
+  if (ph < 0.18) {   // 발끝이 제기를 툭 친다
+    g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = lw; g.beginPath(); g.arc(x0 + side * u * 0.18, y0 - u * 0.2, u * (0.2 + ph * 1.5), Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+  }
+  g.fillStyle = `rgba(0,0,0,${0.16 * (1 - h * 0.6)})`; g.beginPath(); g.ellipse(x0 + side * u * 0.18, y0 + u * 0.32, u * 0.16 * (1 - h * 0.4), u * 0.05, 0, 0, TAU); g.fill();
+  g.save(); g.translate(x, y); g.rotate(Math.sin(t * 5) * 0.25);
+  const cols = ["#d8463a", "#f2c84b", "#3f7fc9", "#f4efe2", "#4ea25a"], flut = (ph < 0.5 ? 1 : -0.6);
+  g.lineCap = "round";
+  for (let i = 0; i < 7; i++) {   // 술: 오를 땐 아래로 늘어지고 떨어질 땐 위로 퍼진다
+    const a = (i - 3) * 0.22, len = u * 0.42;
+    g.strokeStyle = cols[i % cols.length]; g.lineWidth = Math.max(1, u * 0.06);
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(Math.sin(a) * len * 0.6 + Math.sin(t * 9 + i) * u * 0.03, -flut * len * 0.5, Math.sin(a) * len, -flut * len * Math.cos(a)); g.stroke();
+  }
+  inked(g, "#f4efe2", lw, (c) => c.ellipse(0, u * 0.03, u * 0.13, u * 0.07, 0, 0, TAU));   // 한지로 싼 조가비
+  g.restore();
+}

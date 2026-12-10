@@ -375,6 +375,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jegi", "name": "제기차기", "items": [
+      {"key": "jegi.time", "label": "한 판 차는 시간", "unit": "초", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jegi.stamina", "label": "한 판에 드는 기운", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "jegi.base", "label": "솜씨 없을 때 평균 횟수", "unit": "번", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jegi.per_skill", "label": "솜씨 한 단계당 늘어나는 횟수", "unit": "번", "default": 0.6, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jegi.spread", "label": "횟수 흔들림", "unit": "번", "default": 1.5, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jegi.skill_cap", "label": "솜씨 끝", "unit": "", "default": 20, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jegi.warm", "label": "한 번 찰 때 오르는 체온", "unit": "", "default": 1.5, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jegi.warm_max", "label": "한 판 체온 많아야", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "jegi.winter", "label": "겨울 체온 배율", "unit": "배", "default": 1.4, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jegi.joy", "label": "기쁨(초)", "unit": "초", "default": 90.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "jegi.cheer", "label": "이웃이 손뼉 치는 횟수", "unit": "번", "default": 10, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jegi.reach", "label": "손뼉 치는 이웃 거리", "unit": "m", "default": 8.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "jegi.wear", "label": "한 판에 제기가 망가질 확률", "unit": "", "default": 0.03, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""}
+    ]},
     {"id": "rainbow", "name": "무지개", "items": [
       {"key": "rain.bow_chance", "label": "낮에 비 그칠 때 무지개 뜰 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "rain.bow_secs", "label": "무지개가 떠 있는 시간", "unit": "초", "default": 240, "min": 30, "max": 1200, "step": 10, "live": true, "desc": ""},

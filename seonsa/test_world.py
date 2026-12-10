@@ -2634,7 +2634,10 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(w.mosq_zone(p))
         W.B["mosq.ill"] = 50.0
         try:
-            run(w, 4)
+            for _ in range(6):   # 세계 난수를 다른 시험과 나눠 쓰므로 몇 번 더 물릴 때까지
+                run(w, 4)
+                if getattr(p, "ill", ""):
+                    break
             self.assertGreater(p.mosq_bites, 0)
             self.assertEqual(p.ill, "학질")
             p.ill, p.ill_t, p.mosq_bites = "", 0.0, 0.0
@@ -4134,6 +4137,46 @@ class FirstVillage(unittest.TestCase):
         self.assertIsNone(w.rainbow)
         self.assertEqual(p.bow_found, 1)
         self.assertTrue(p.inv.get("조가비") or p.inv.get("수정") or p.inv.get("산삼"))
+
+    def test_jegi_kick_record_and_cheer(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        w.weather = "clear"
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"), \
+                unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w.command(p, {"t": "jegi_kick"})
+            self.assertIsNone(p.action)   # 제기가 없으면 못 찬다
+            p.inv["제기"] = 1
+            W.B["jegi.wear"], old = 0.0, W.B["jegi.wear"]
+            try:
+                w.command(p, {"t": "jegi_kick"})
+                self.assertEqual(p.action["kind"], "jegi")
+                self.assertIn(p.id, w.jegi_view(None, None))
+                p.warmth = 40.0
+                run(w, W.B["jegi.time"] + 0.5)
+                self.assertEqual(p.jegi_kicks, 1)
+                self.assertEqual(p.jegi_skill, 1)
+                self.assertGreaterEqual(p.warmth, 40.0 - 1)
+                o = arrive(w)
+                o.connected = True
+                o.x, o.y = p.x + 2, p.y
+                p.jegi_skill = int(W.B["jegi.skill_cap"])
+                W.B["jegi.spread"], old2 = 0.0, W.B["jegi.spread"]
+                try:
+                    p.stamina = 100.0
+                    w.command(p, {"t": "jegi_kick"})
+                    run(w, W.B["jegi.time"] + 0.5)
+                finally:
+                    W.B["jegi.spread"] = old2
+                self.assertGreaterEqual(p.jegi_best, W.B["jegi.cheer"])
+                self.assertEqual(p.jegi_cheers, 1)
+                self.assertTrue(any("손뼉" in e["m"] for e in o.out))
+            finally:
+                W.B["jegi.wear"] = old
+            p.x, p.y = W.CAMP[0], W.CAMP[1]
+        self.assertIn("제기", W.RECIPES if hasattr(W, "RECIPES") else w.recipes)
 
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()

@@ -2878,6 +2878,37 @@ class FirstVillage(unittest.TestCase):
             self.assertEqual(getattr(q, "bolt_hits", 0), 0)
             self.assertEqual(q.bolt_safe, 1)
 
+    def test_juldarigi_bumper_harvest(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        p.inv = {"동아줄": 1}
+        w.command(p, {"t": "juldarigi"})
+        self.assertFalse(getattr(p, "jul_plays", 0))   # 마을이 없다
+        vid = w.nid()
+        w.villages[vid] = {"id": vid, "name": "시험마을", "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set(), "x": p.x, "y": p.y, "day": w.day_no}
+        p.village = vid
+        w.command(p, {"t": "juldarigi"})
+        self.assertFalse(getattr(p, "jul_plays", 0))   # 사람이 모자란다
+        bots = [b for b in spawn_bots(w) if b.role != "thief"]
+        for i, b in enumerate(bots[:3]):
+            b.p.x, b.p.y, b.p.waiting_train = p.x + 3 + i, p.y, False
+        W.B["jul.luck"], W.B["jul.break"] = 0.0, 0.0
+        p.stamina = 100.0
+        for b in bots[:3]:
+            b.p.stamina = 10.0
+        try:
+            w.command(p, {"t": "juldarigi"})
+        finally:
+            W.B["jul.luck"], W.B["jul.break"] = 0.35, 0.15
+        self.assertEqual(p.jul_plays, 1)
+        self.assertGreaterEqual(p.jul_best, 3)
+        self.assertTrue(w.jul_bumper(p))   # 기운 센 내 편이 이긴다
+        n, note = w.jul_yield(p, None, 8)
+        self.assertEqual(n, 10)
+        w.command(p, {"t": "juldarigi"})
+        self.assertEqual(p.jul_plays, 1)   # 철마다 한 번
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

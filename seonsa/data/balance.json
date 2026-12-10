@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jul", "name": "줄다리기", "items": [
+      {"key": "jul.reach", "label": "줄을 펼칠 깃발 곁 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jul.range", "label": "깃발에서 모이는 사람 거리", "unit": "m", "default": 30.0, "min": 5, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jul.min", "label": "모여야 하는 사람 수", "unit": "명", "default": 3, "min": 2, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jul.luck", "label": "한 판마다 힘의 흔들림", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jul.tired", "label": "다 같이 쓰는 기력", "unit": "", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jul.harvest", "label": "이긴 해 거두는 양 배율", "unit": "배", "default": 1.25, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jul.break", "label": "동아줄이 끊어질 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "bolt", "name": "벼락", "items": [
       {"key": "bolt.every", "label": "폭우 때 벼락이 치는 사이", "unit": "초", "default": 30.0, "min": 3, "max": 600, "step": 1, "live": true, "desc": ""},
       {"key": "bolt.near", "label": "사람 곁 벼락 맞을 나무 거리", "unit": "m", "default": 25.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},

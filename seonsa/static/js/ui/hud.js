@@ -41,6 +41,7 @@ function onEvent(e) {
     case "fx":
       if (e.fx === "spark") { Snd.play("spark"); sparks(e.x, e.y, 10); }
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
+      if (e.fx === "jul") { S.fx.push({ kind: "jul", x: e.x, y: e.y, n: e.n || 4, win: e.win, t: performance.now() }); }
       if (e.fx === "bolt") { S.flash = 0.85; S.fx.push({ kind: "bolt", x: e.x, y: e.y, t: performance.now() }); }
       if (e.fx === "hawk") { Snd.play("pick", 0.3); S.fx.push({ kind: "hawk", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       if (e.fx === "stone") { Snd.play("pick", 0.4); S.fx.push({ kind: "stone", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
@@ -1303,6 +1304,13 @@ function contextActions() {
     if (st[4] === S.me.id) { const nx = (cur + 1) % SG.length; A(`매듭 걸기: '${SG[nx]}'${cur >= 0 ? ` (지금 '${SG[cur]}')` : ""}`, () => send({ t: "sign_set", id: st[0], k: nx }), cur < 0 ? "E" : null, at, "build"); }
     else A(cur >= 0 ? `표지 · '${SG[cur]}'` : "표지 · 아직 매듭이 없다", null, null, at, "none");
     break;
+  }
+  // 줄다리기: 마을 깃발 앞에서 동아줄을 펼친다 (철마다 한 번)
+  { const v = (S.villages || []).find((v) => v[0] === me.village), bl = S.balance || {};
+    if (v && inv["동아줄"] && !me.julDone && dist(v[2], v[3], S.pos.x, S.pos.y) <= (bl["jul.reach"] ?? 8)) {
+      const n = curPeople().filter((q) => !(q[4] & 2) && dist(q[1], q[2], v[2], v[3]) < (bl["jul.range"] ?? 30)).length + (curPeople().some((q) => q[0] === me.id) ? 0 : 1), need = bl["jul.min"] ?? 3;
+      A(n >= need ? `줄다리기 (${n}명이 모였다)` : `줄다리기 · 사람이 모자란다 (${n}/${need})`, n >= need ? () => send({ t: "juldarigi" }) : null, null, null, n >= need ? "story" : "none");
+    }
   }
   // 대동제: 마을 한가운데에서 (철마다 한 번)
   { const v = (S.villages || []).find((v) => v[0] === me.village), FD = ["쌀밥", "된장국", "떡", "고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "말린 생선", "도토리묵", "꿀떡", "열매"];

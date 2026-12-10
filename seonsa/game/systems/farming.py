@@ -173,7 +173,8 @@ class FarmingSystem:
         n, pn = self.plow_yield(p, s, n)
         n, sn = self.sickle_harvest(p, n)
         n, tn = self.sundial_yield(p, s, n)
-        note = pn + sn + tn + note
+        n, jn = self.jul_yield(p, s, n)
+        note = pn + sn + tn + jn + note
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)

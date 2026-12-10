@@ -186,6 +186,15 @@ function draw(now, dt) {
   drawParticles(toX, toY, sc, dt);
   for (const fx of S.fx) {
     const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "jul") {   // 줄다리기: 깃발 앞 굵은 줄이 이쪽저쪽 출렁이고 "영차!" 글씨가 솟는다
+      if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y) + sc * 2.2, len = sc * (2 + fx.n * 0.7), sway = Math.sin(age * 9) * sc * 0.35 * (1 - age / 2.8) + (fx.win ? -1 : 1) * sc * 0.6 * Math.min(1, age / 2.2);
+      ctx.lineCap = "round"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = sc * 0.24; ctx.beginPath(); ctx.moveTo(X - len + sway, Y); ctx.quadraticCurveTo(X + sway, Y + sc * 0.25, X + len + sway, Y); ctx.stroke();
+      ctx.strokeStyle = "#c9a66b"; ctx.lineWidth = sc * 0.15; ctx.stroke();
+      ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.arc(X + sway, Y + sc * 0.12, sc * 0.16, 0, TAU); ctx.fill();
+      ctx.font = `bold ${Math.round(sc * 0.55)}px sans-serif`; ctx.textAlign = "center"; ctx.fillStyle = `rgba(60,40,20,${1 - age / 2.8})`;
+      ctx.fillText("영차!", X - len * 0.6, Y - sc * (0.8 + (age % 0.7) * 1.2)); ctx.fillText("영차!", X + len * 0.6, Y - sc * (0.8 + ((age + 0.35) % 0.7) * 1.2));
+      continue;
+    }
     if (fx.kind === "bolt") {   // 벼락: 하늘에서 나무로 내리꽂는 번개 줄기
       if (age > 0.5) continue; const X = toX(fx.x), Y = toY(fx.y) - sc * 1.4; let px = X + sc * 1.5, py = -20;
       ctx.lineCap = "round"; ctx.lineJoin = "round";

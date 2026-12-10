@@ -1073,7 +1073,7 @@ function guideUpdate(m) {
   const nearPantry = S.pos && me.hunger < 30 && !foods.some((k) => k !== "생고기" && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], S.pos.x, S.pos.y) < 15 && foods.some((k) => k !== "생고기" && (st[5] || {})[k]));   // 밤이라도 코앞 창고의 먹을 것은 꺼내 온다 (run31: 집에서 9m 창고를 두고 굶어 죽음)
   if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) > 1 && !nearPantry && !(me.hunger < 1 && me.hp < 60)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게)
     setCraftHint(null);
-    const uc = me.warmth < 55 && (me.safe === "shelter" || me.safe === "wreck") && !lightMissing(me).length && nearFire(25, false), uct = uc && fireTarget(uc, me);   // 집 안도 불 없이는 밤새 식는다: 곁의 꺼진 불을 다시 붙인다
+    const uc = me.warmth < 55 && (me.safe === "shelter" || me.safe === "wreck") && !lightMissing(me).length && nearFire(40, false), uct = uc && fireTarget(uc, me);   // 집 안도 불 없이는 밤새 식는다: 곁의 꺼진 불을 다시 붙인다
     if (uct && uct.kind === "fire") { GUIDE.target = uct; return `<div class="gt" title="집 안도 식어 간다. 곁의 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (me.warmth < 55 && me.safe === "shelter" && !uc && !lightMissing(me).length && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="집 안도 식어 간다. 곁에 모닥불 자리를 만들어 불을 피우자 (run31: 불 없는 집에서 밤새 얼었다)">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (me.safe === "shelter" || me.safe === "wreck") return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
@@ -3192,6 +3192,11 @@ function guideUpdate(m) {
     if (h && S.pos && !m.night && !nightWait && (cur.ch || 1) !== 85 && roof < ((S.balance || {})["thatch.leak"] ?? 40) && !duskHold) {
       if (me.inv["이엉"]) { GUIDE.target = { x: h[2], y: h[3], kind: "struct", want: "이엉" }; farmHow = `지붕이 샌다 (${Math.round(roof)}). 이엉을 잇자`; craftName = null; sub = null; }
       else if (canCraft("이엉")) { sub = "이엉"; farmHow = `지붕이 샌다 (${Math.round(roof)}). 이엉을 엮자`; }
+      else if (roof < 20 && !bagFull(me)) {   // 지붕이 다 삭았는데 재료가 없다: 마른풀·끈부터 (run33: 지붕 0인 나무집에서 겨울밤 얼어 죽을 뻔)
+        const gr = (me.inv["마른풀"] || 0) < 6 && nearestRes("grass", 1, 150);
+        if (gr) { GUIDE.target = gr; craftName = null; sub = null; farmHow = `지붕이 다 삭았다 (${Math.round(roof)}). 이엉 엮을 마른풀을 뜯자 (${me.inv["마른풀"] || 0}/6)`; }
+        else if (!me.inv["끈"] && canCraft("끈")) { sub = "끈"; farmHow = "이엉을 묶을 끈부터 꼬자"; }
+      }
     }
   }
   const wfHeat = (S.balance || {})["wildfire.heat"] ?? 2.5, wfs = S.wf || [];   // 산불: 어느 장에서든 불길 속엔 서 있지 않는다 (물이 있으면 끼얹는다)

@@ -155,7 +155,7 @@ function updateHud(m) {
   const k = m.night ? clamp((m.tod - 2400) / 1200, 0, 1) : clamp(m.tod / 2400, 0, 1);
   const ang = Math.PI * (1 - k), sx = 30 + Math.cos(ang) * 22, sy = 30 - Math.sin(ang) * 22;
   const orb = m.night
-    ? `<circle cx="${sx}" cy="${sy}" r="7" fill="#f3ecd2" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx + 3}" cy="${sy - 2}" r="5.5" fill="#33405e"/>`
+    ? (S.wx.full ? `<circle cx="${sx}" cy="${sy}" r="8.5" fill="#fff3c0" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx - 2.5}" cy="${sy - 1.5}" r="1.6" fill="#e8d9a0"/><circle cx="${sx + 2}" cy="${sy + 2}" r="1.2" fill="#e8d9a0"/>` : `<circle cx="${sx}" cy="${sy}" r="7" fill="#f3ecd2" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx + 3}" cy="${sy - 2}" r="5.5" fill="#33405e"/>`)
     : `<circle cx="${sx}" cy="${sy}" r="7.5" fill="${cls === "dusk" ? "#ff8a3a" : "#ffd25a"}" stroke="#2b1d14" stroke-width="2"/>`;
   const dial = `<svg class="dial ${cls}" viewBox="0 0 60 36" aria-hidden="true"><path d="M6 30 A24 24 0 0 1 54 30" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/><line x1="2" y1="31" x2="58" y2="31" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/>${orb}</svg>`;
   const lived = me.lived, lh = Math.floor(lived / 3600), lm = Math.floor((lived % 3600) / 60);
@@ -1061,6 +1061,8 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 보름달 (151장): 밖에서 달맞이 소원
+  if (S.wx && S.wx.full && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.6 && !["rain", "storm", "cloudy"].includes(S.wx.w) && me.safe !== "shelter" && !me.dalTonight) A("보름달에 소원 빌기 (달맞이)", () => send({ t: "dal_wish" }), GUIDE.cur === "dalwish" ? "E" : null, null, "story");
   // 다람쥐 (150장): 가을 도토리 곁 지켜보기, 봐 둔 굴 파기
   if (S.wx && S.wx.season === "가을" && !(me.daramRest > 0) && (me.daramCaches || []).length < ((S.balance || {})["daram.max"] ?? 4) && nearestRes("acorn", 0, (S.balance || {})["daram.reach"] ?? 5)) A("다람쥐가 도토리 묻는 자리 지켜보기", () => send({ t: "daram_watch" }), GUIDE.cur === "daramwatch" ? "E" : null, null, "gather");
   { const cs = me.daramCaches || [], R = (S.balance || {})["daram.dig"] ?? 2.5; for (let i = 0; i < cs.length; i++) if (dist(cs[i][0], cs[i][1], S.pos.x, S.pos.y) < R) { A(`다람쥐 굴에서 도토리 파기${S.wx && S.wx.season === "겨울" ? "" : " · 아직 덜 모았다"}`, () => send({ t: "daram_dig", i }), GUIDE.cur === "daramdig" || (S.wx && S.wx.season === "겨울") ? "E" : null, null, "gather"); break; } }

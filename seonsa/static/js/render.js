@@ -436,7 +436,8 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   const dw = dark.width, dh = dark.height, k = dw / W;
   dctx.globalCompositeOperation = "source-over";
   dctx.clearRect(0, 0, dw, dh);
-  const N = THEME.night; dctx.fillStyle = `rgba(${N[0]},${N[1]},${N[2]},${THEME.nightMax * darkness})`;
+  const N = THEME.night, moonLit = S.wx && S.wx.full && !["rain", "storm", "cloudy"].includes(S.wx.w) ? 0.72 : 1;   // 보름달 밤은 훤하다 (151장)
+  dctx.fillStyle = `rgba(${N[0]},${N[1]},${N[2]},${THEME.nightMax * darkness * moonLit})`;
   dctx.fillRect(0, 0, dw, dh);
   dctx.globalCompositeOperation = "destination-out";
   const hole = (x, y, r, a = 1) => {

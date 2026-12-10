@@ -4062,6 +4062,28 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.daram_caches, [])
         self.assertEqual(p.daram_dug, 1)
 
+    def test_dal_full_moon_wish(self):
+        w = fresh_world()
+        p = arrive(w)
+        n = int(W.B["moon.cycle"])
+        full = next(d for d in range(1, 40) if w.full_moon(d))
+        self.assertEqual(full % n, n // 2)
+        w.weather = "clear"
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+            w.t = (full - 1) * W.CYCLE + 10
+            self.assertTrue(w.full_moon())
+            w.command(p, {"t": "dal_wish"})
+            self.assertEqual(p.dal_wishes, 1)
+            self.assertEqual(w.moon_speed(p), W.B["moon.speed"])
+            w.command(p, {"t": "dal_wish"})   # 보름마다 한 번
+            self.assertEqual(p.dal_wishes, 1)
+            w.t += W.CYCLE
+            w.command(p, {"t": "dal_wish"})
+            self.assertEqual(p.dal_wishes, 1)
+        w.t += 2 * W.CYCLE
+        self.assertEqual(w.moon_speed(p), 1.0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -198,7 +198,7 @@ class SurvivalSystem:
             p.facing = math.atan2(p.my, p.mx)
             p.last_move = self.t
             if p.run:
-                drain = p.perk("person.stamina_drain") * self.straw_sun(p)
+                drain = p.perk("person.stamina_drain") * self.straw_sun(p) * self.ginseng_drain(p)
                 p.stamina = max(0.0, p.stamina - drain * dt)
                 if p.stamina <= 0:
                     p.run = False

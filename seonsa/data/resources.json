@@ -64,6 +64,13 @@
       "regrow": 600.0,
       "label": "삼"
     },
+    "ginseng": {
+      "item": "산삼",
+      "time": 5.0,
+      "max": 1,
+      "regrow": 14400.0,
+      "label": "산삼"
+    },
     "herb": {
       "item": "약초",
       "time": 1.4,

@@ -259,6 +259,7 @@ function renderItemMenu() {
   el.classList.remove("hidden");
   const btns = [];
   if (foods.includes(item)) btns.push(["먹기", () => send({ t: "use", item })]);
+  if (item === "산삼") btns.push(["먹기", () => send({ t: "use", item })]);
   if (item === "반창고") btns.push(["붙이기", () => send({ t: "use", item })]);
   if (item === "휴대폰") btns.push([me.phoneOn ? "손전등 끄기" : `손전등 켜기 (${me.phone}초)`, () => send({ t: "use", item })]);
   if (item === "호루라기") btns.push([`불기 (${me.whistle}번)`, () => send({ t: "use", item })]);
@@ -574,7 +575,7 @@ function nearbyRes(r) {
   }
   return out.sort((a, b) => a[0] - b[0]).map((e) => e[1]);
 }
-const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], salt: ["소금밭", "소금 흙 긁기"], hive: ["벌집", "벌집에서 꿀 따기"], acorn: ["도토리", "도토리 줍기"], mushroom: ["버섯", "버섯 따기"], toadstool: ["독버섯", "빨간 버섯 따기"], indigo: ["쪽", "쪽 잎 뜯기"], jade: ["옥돌", "옥돌 줍기"], mulberry: ["뽕나무", "뽕잎 따기"], shell: ["조개껍데기", "조가비 줍기"] };
+const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "열매 따기"], grass: ["풀", "마른풀 뜯기"], stone: ["돌", "돌 줍기"], flint: ["부싯돌", "부싯돌 줍기"], clay: ["진흙", "진흙 파기"], copper: ["구리돌", "구리돌 캐기"], hemp: ["삼", "삼 베기"], wildrice: ["들벼", "들벼 이삭 훑기"], herb: ["약초", "약초 캐기"], tin: ["주석돌", "주석돌 캐기"], salt: ["소금밭", "소금 흙 긁기"], hive: ["벌집", "벌집에서 꿀 따기"], acorn: ["도토리", "도토리 줍기"], mushroom: ["버섯", "버섯 따기"], toadstool: ["독버섯", "빨간 버섯 따기"], indigo: ["쪽", "쪽 잎 뜯기"], jade: ["옥돌", "옥돌 줍기"], mulberry: ["뽕나무", "뽕잎 따기"], ginseng: ["산삼", "산삼 캐기"], shell: ["조개껍데기", "조가비 줍기"] };
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
@@ -1255,6 +1256,7 @@ function contextActions() {
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
+  if (inv["산삼"] && (me.hp < 50 || GUIDE.wantGinseng)) A(`산삼 먹기 (몸이 다 낫는다${me.hp < 50 ? ` · 체력 ${Math.round(me.hp)}` : ""})`, () => send({ t: "use", item: "산삼" }), null, null, "eat");
   // 표지 장대: 매듭 뜻 걸기 (내 것) · 읽기
   for (const st of S.structs) {
     if (st[1] !== "표지 장대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

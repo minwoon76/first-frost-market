@@ -49,6 +49,7 @@ def fresh_world():
     w._gen_indigo()
     w._gen_jade()
     w._gen_mulberry()
+    w._gen_ginseng()
     w._init_systems()
     return w
 
@@ -2665,6 +2666,24 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(w.sign_warn(o), 0)
         run(w, 2)
         self.assertEqual(o.sign_reads, 1)   # 한 번만
+
+    def test_ginseng_dig_and_eat(self):
+        w = fresh_world()
+        p = arrive(w)
+        gs = [r for r in w.res.values() if r.kind == "ginseng"]
+        self.assertGreaterEqual(len(gs), 2)
+        r = min(gs, key=lambda r: W.dist(r.x, r.y, *W.CAMP))
+        self.assertGreater(W.dist(r.x, r.y, *W.CAMP), 140)
+        p.x, p.y = r.x + 1, r.y
+        w.command(p, {"t": "gather", "id": r.id})
+        run(w, 6)
+        self.assertEqual(p.inv.get("산삼"), 1)
+        self.assertEqual(p.ginseng_found, 1)
+        p.hp, p.stamina = 40.0, 10.0
+        w.command(p, {"t": "use", "item": "산삼"})
+        self.assertEqual(p.hp, 100.0)
+        self.assertEqual(p.ginseng_eaten, 1)
+        self.assertLess(w.ginseng_drain(p), 1.0)
 
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()

@@ -22,6 +22,7 @@ MUSH_ID0 = 8_800_000     # 숲 버섯·독버섯 번호
 INDIGO_ID0 = 8_900_000   # 들판 쪽 번호
 JADE_ID0 = 9_000_000     # 강가 옥돌 번호
 MULB_ID0 = 9_100_000     # 숲 가장자리 뽕나무 번호
+GINSENG_ID0 = 9_200_000  # 깊은 숲 산삼 번호 (백셋째 장 "심마니")
 from .terrain import (W, H, CELL, GN, DAY_LEN, CYCLE, FADE, TICK, WATER, GRAVEL, FOREST, ROCK, MEADOW, CLIFF,
                       CAMP, DEN, river_x, river_w, in_wreck, gen_terrain, rle, dist, clamp)
 
@@ -68,6 +69,7 @@ class WorldCore:
         self._gen_indigo()
         self._gen_jade()
         self._gen_mulberry()
+        self._gen_ginseng()
         self._init_systems()
         cfg.listen(self._on_config_changed)
 
@@ -314,6 +316,31 @@ class WorldCore:
                 if self.cell(x, y) == MEADOW and not in_wreck(x, y):
                     n += 1
                     self._add_res("mulberry", x, y, rid=MULB_ID0 + n)
+
+    def _gen_ginseng(self):
+        """산삼: 사방이 숲인 깊은 숲에만 아주 드물게. 도착 지점 150~320m 깊은 숲에 둘은 꼭."""
+        rng = random.Random(self.seed + 9393)
+        n = 0
+        def deep(x, y):
+            return self.cell(x, y) == FOREST and not in_wreck(x, y) and all(self.cell(x + dx, y + dy) == FOREST for dx, dy in ((8, 0), (-8, 0), (0, 8), (0, -8)))
+        got = 0
+        for _try in range(6000):
+            if got >= 2:
+                break
+            a, r = rng.random() * math.tau, 150 + rng.random() * 170
+            x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
+            if 10 < x < W - 10 and 10 < y < H - 10 and deep(x, y):
+                n += 1
+                got += 1
+                self._add_res("ginseng", x, y, rid=GINSENG_ID0 + n)
+        for gy in range(0, GN, 5):
+            for gx in range(0, GN, 5):
+                if self.terrain[gy][gx] != FOREST or rng.random() >= 0.0015:
+                    continue
+                x, y = (gx + rng.random() * 5) * CELL, (gy + rng.random() * 5) * CELL
+                if 10 < x < W - 10 and 10 < y < H - 10 and deep(x, y) and dist(x, y, *CAMP) > 150:
+                    n += 1
+                    self._add_res("ginseng", x, y, rid=GINSENG_ID0 + n)
 
     def _gen_jade(self):
         """옥돌: 강가 자갈밭에 아주 드물게. 도착 지점 50~160m 자갈밭·바위에 셋은 꼭."""

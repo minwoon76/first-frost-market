@@ -207,6 +207,17 @@ function drawRes(r, x, y, sc, now) {
       c.fillStyle = "#4a2240"; for (const [bx, by] of [[-0.5, -2.0], [0.4, -2.1], [0.1, -2.5], [-0.15, -2.35]]) { c.beginPath(); c.arc(bx * uu, by * uu, uu * 0.07, 0, TAU); c.fill(); }
     });
     blit(s, x, y);
+  } else if (r.kind === "ginseng") {   // 산삼: 다섯 갈래 손바닥 잎 서너 줄기, 여름엔 가운데 빨간 열매 송이. 캐면 흙만
+    const summer = S.wx && S.wx.season === "여름";
+    const s = cachedSprite("ginseng" + (empty ? "e" : "") + (summer ? "s" : ""), 1.6, 1.6, 0.8, 1.3, (c, uu) => {
+      const l = lineW(uu);
+      inked(c, "#6e5434", l * 0.4, (p) => p.ellipse(0, 0, uu * 0.35, uu * 0.12, 0, 0, TAU));
+      if (empty) return;
+      c.strokeStyle = "#5a7a3a"; c.lineWidth = uu * 0.04; c.beginPath(); for (const a of [-0.9, -0.3, 0.3, 0.9]) { c.moveTo(0, 0); c.lineTo(Math.sin(a) * uu * 0.45, -uu * 0.7); } c.stroke();
+      for (const a of [-0.9, -0.3, 0.3, 0.9]) { const lx = Math.sin(a) * uu * 0.45, ly = -uu * 0.7; for (let k = 0; k < 5; k++) { const b = -Math.PI / 2 + (k - 2) * 0.5; inked(c, k % 2 ? "#5f9a52" : "#4f8a44", l * 0.35, (p) => p.ellipse(lx + Math.cos(b) * uu * 0.17, ly + Math.sin(b) * uu * 0.17, uu * 0.16, uu * 0.06, b, 0, TAU)); } }
+      if (summer) { c.fillStyle = "#d02a20"; for (const [bx, by] of [[0, -1.0], [0.06, -1.06], [-0.06, -1.05], [0, -1.12], [0.05, -0.98]]) { c.beginPath(); c.arc(bx * uu, by * uu, uu * 0.05, 0, TAU); c.fill(); } }
+    });
+    blit(s, x, y);
   } else if (r.kind === "jade") {   // 옥돌: 자갈 사이 푸르스름하게 빛나는 매끈한 돌
     const s = cachedSprite("jade" + (empty ? "e" : ""), 1.4, 1.0, 0.7, 0.8, (c, uu) => {
       const l = lineW(uu);

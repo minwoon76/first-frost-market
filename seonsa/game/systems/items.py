@@ -62,6 +62,8 @@ class ItemSystem:
                 return p.say(food.get("sick_msg", "배탈이 났다."), "warn")
         if food.get("tipsy"):
             self.sul_drink(p)
+        if food.get("ginseng"):   # 산삼 (ginseng.py)
+            return self.ginseng_eat(p)
         if food.get("cure"):
             if food.get("heal"):
                 p.hp = min(100.0, p.hp + food["heal"])

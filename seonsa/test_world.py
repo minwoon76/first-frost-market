@@ -2541,6 +2541,28 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "ditch_clear", "id": d.id})
         self.assertFalse(d.inv.get("메움"))
 
+    def test_seongmyo_tends_grave(self):
+        w = fresh_world()
+        p = arrive(w)
+        o = w.create_person("먼저", "농부")
+        o.x, o.y, o.born = p.x + 1, p.y, 0.0
+        g = W.Grave(w.nid(), o, "추위", w.t)
+        w.graves[g.id] = g
+        self.assertFalse(w.grave_weedy(g))
+        w.t += 4 * W.CYCLE
+        self.assertTrue(w.grave_weedy(g))
+        w.command(p, {"t": "grave_tend", "id": g.id})
+        self.assertFalse(getattr(p, "seongmyo", 0))   # 낫이 없으면 못 한다
+        p.inv.update({"돌날": 1, "떡": 1})
+        w.command(p, {"t": "grave_tend", "id": g.id})
+        self.assertEqual(p.seongmyo, 1)
+        self.assertFalse(w.grave_weedy(g))
+        self.assertFalse(p.inv.get("떡"))
+        self.assertGreater(p.ancestor_until - w.t, 1.5 * W.CYCLE)
+        self.assertEqual(w.ancestor_bonus(p), W.B["seongmyo.invent"])
+        w.command(p, {"t": "grave_tend", "id": g.id})
+        self.assertEqual(p.seongmyo, 1)   # 하루 한 번
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

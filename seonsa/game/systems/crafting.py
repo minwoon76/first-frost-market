@@ -176,6 +176,7 @@ class CraftingSystem:
             return True
         fails = p.fails.get(name, 0)
         bonus = B["invent.memory_bonus"] if name in self.memories_for(p) else 0
+        bonus += self.ancestor_bonus(p)   # 성묘한 뒤 며칠 (seongmyo.py)
         chance = min(1.0, B["invent.base_chance"] + B["invent.per_fail"] * fails + bonus)
         if self.rng.random() < chance:
             p.mastered.add(name)

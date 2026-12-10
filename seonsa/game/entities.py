@@ -39,6 +39,7 @@ class Grave:
         self.name, self.job = p.name, p.job
         self.lived = t - p.born
         self.cause = cause
+        self.tended = t   # 마지막 벌초 때 (아흔여덟째 장 "성묘")
         self.inv = dict(p.inv)
         # 무덤 곁 나무에 새겨 둔 그림: 죽은 사람이 알던 발명. 찾아온 사람이 배울 수 있다.
         self.notes = sorted(r for r in getattr(p, "knows", ()) if RECIPES.get(r, {}).get("invent"))

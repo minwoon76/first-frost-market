@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seongmyo", "name": "성묘", "items": [
+      {"key": "seongmyo.days", "label": "벌초한 뒤 발명이 잘 되는 날 수", "unit": "일", "default": 1.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "먹을거리를 올리면 두 배, 추석이면 또 두 배"},
+      {"key": "seongmyo.invent", "label": "그동안 시제품이 더 잘 되는 몫", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "seongmyo.weed_days", "label": "돌보지 않은 무덤에 풀이 덮이는 날 수", "unit": "일", "default": 3, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "seongmyo.chuseok", "label": "추석: 가을 첫 며칠", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "ditch", "name": "도랑", "items": [
       {"key": "ditch.level", "label": "도랑이 닿은 밭의 물기가 이 밑으로 안 떨어진다", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "겨울·언 강은 빼고"},
       {"key": "ditch.reach", "label": "도랑에서 밭까지 물길을 낼 수 있는 거리", "unit": "m", "default": 90.0, "min": 5, "max": 400, "step": 5, "live": true, "desc": "밭마다 도랑 하나"},

@@ -407,6 +407,11 @@ function drawGrave(gr, x, y, sc) {
   if (dist(gr[1], gr[2], S.pos.x, S.pos.y) < 6) {
     worldLabel(`${gr[3]} (${gr[4]}) · ${Math.floor(gr[5] / 60)}분 생존 · ${gr[6]}`, x, y - u * 1.6, sc, "#efe6d2");
   }
+  if (gr[9]) {   // 돌보지 않아 풀이 덮였다 (성묘)
+    g.strokeStyle = "#6f8a3a"; g.lineWidth = Math.max(1, lw * 0.8); g.beginPath();
+    for (let k = 0; k < 14; k++) { const t = k / 13, bx = x - u * 1.0 + t * u * 2.0, h = u * (0.35 + ((k * 37) % 5) * 0.08); g.moveTo(bx, y + u * 0.05); g.quadraticCurveTo(bx + u * 0.08, y - h * 0.6, bx + u * ((k % 2) ? 0.15 : -0.1), y - h); }
+    g.stroke();
+  }
 }
 
 function rockAt(c, x, y, rx, ry, l) { inked(c, "#9c968c", l, (p) => p.ellipse(x, y, rx, ry, 0, 0, TAU)); c.fillStyle = "rgba(255,255,255,0.25)"; c.beginPath(); c.ellipse(x - rx * 0.25, y - ry * 0.35, rx * 0.5, ry * 0.3, 0, 0, TAU); c.fill(); }

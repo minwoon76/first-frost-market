@@ -14,6 +14,7 @@
   PLAGUE=1     주민 하나가 돌림병 (집 곁)
   NOSTRUCT=1   집·창고·밭·불 없이
   DOG=1        길든 개 한 마리를 곁에
+  GRAVE=1      집 곁에 먼저 간 사람의 무덤
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
 import json
@@ -83,6 +84,15 @@ if os.environ.get("DOG"):   # DOG=1: 길든 개 한 마리를 곁에
     d = Dog(w.nid(), p.x + 2, p.y)
     d.owner, d.trust, d.fed_at, d.name = p.id, 100.0, w.t, "누렁이"
     w.dogs[d.id] = d
+if os.environ.get("GRAVE"):   # GRAVE=1: 집 곁에 먼저 간 사람의 무덤 (풀이 덮였다)
+    from game.entities import Grave
+    o = w.create_person("먼저 간 이", "농부")
+    o.x, o.y, o.born = hx - 8, hy + 10, 0.0
+    o.knows = set()
+    gr = Grave(w.nid(), o, "추위", 0.0)
+    gr.inv = {}
+    w.graves[gr.id] = gr
+    del w.people[o.id]
 w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + 3000   # WEATHER=rain: 비 오는 날 시험
 if os.environ.get("PLAGUE"):   # PLAGUE=1: 주민 하나가 돌림병 (집 곁으로 데려온다)
     from bots import spawn_bots

@@ -1254,6 +1254,15 @@ function contextActions() {
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
+  // 성묘: 먼저 간 사람의 무덤 벌초 (하루 한 번)
+  for (const g of S.graves) {
+    if (!g[3] || g[6] === "drop" || dist(g[1], g[2], S.pos.x, S.pos.y) > 2.9) continue;
+    const at = { x: g[1], y: g[2], kind: "grave" }, cut = ["청동 낫", "돌날", "쇠도끼"].find((k) => inv[k]), offer = ["떡", "꿀떡", "곶감", "구운 고기", "구운 물고기", "삶은 알", "두부", "콩조밥", "쌀밥", "도토리묵", "열매"].find((k) => inv[k]);
+    if ((me.tendedToday || []).includes(g[0])) A(`${g[3]}의 무덤 · 오늘 벌초했다`, null, null, at, "none");
+    else if (cut) A(`${g[3]}의 무덤 벌초하기${offer ? ` · ${offer} 올리기` : ""}${me.chuseok ? " (추석 성묘)" : ""}${g[9] ? " · 풀이 무성하다" : ""}`, () => send({ t: "grave_tend", id: g[0] }), g[9] ? "E" : null, at, "story");
+    else A(`${g[3]}의 무덤${g[9] ? " · 풀이 무성하다" : ""} · 돌날이나 낫이 있어야 벌초한다`, null, null, at, "none");
+    break;
+  }
   // 무덤·짐
   for (const g of S.graves) {
     if (dist(g[1], g[2], S.pos.x, S.pos.y) > 2.8) continue;

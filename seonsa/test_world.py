@@ -2812,6 +2812,31 @@ class FirstVillage(unittest.TestCase):
         w._step_hawk(0.1)
         self.assertIsNone(p.inv.get("매"))
 
+    def test_yeot_made_and_yeotchigi(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "이웃", "요리사")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        q.x, q.y = p.x + 1.5, p.y
+        p.inv = {"쌀": 2, "엿기름": 1, "토기": 1}
+        w._finish_craft(p, {"r": "조청"})
+        self.assertEqual(p.inv.get("조청"), 2)
+        w._finish_craft(p, {"r": "엿"})
+        self.assertEqual(p.inv.get("엿"), 3)
+        self.assertEqual(p.yeot_made, 5)
+        self.assertNotIn("엿", w.welcome(p)["foods"])
+        w.command(p, {"t": "yeotchigi", "id": q.id})
+        self.assertEqual(p.yeot_plays, 1)
+        self.assertEqual(p.inv.get("엿", 0), 1)
+        w.command(p, {"t": "yeotchigi", "id": q.id})
+        self.assertEqual(p.yeot_plays, 1)   # 엿 한 가락뿐이라 못 한다
+        p.inv["엿"] = 4
+        w.command(p, {"t": "yeotchigi", "id": q.id})
+        self.assertEqual(p.yeot_plays, 1)   # 같은 이웃과 바로는 못 한다
+        p.yeot_rest = {}
+        w.command(p, {"t": "yeotchigi", "id": q.id})
+        self.assertEqual(p.yeot_plays, 2)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

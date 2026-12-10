@@ -304,8 +304,9 @@ class FarmingSystem:
             return p.say("강가에서 물을 길을 수 있다.")
         p.take("토기")
         p.add("물 토기")
-        p.out.append({"k": "got", "m": "+물 토기", "item": "물 토기"})
-        p.say("토기에 물을 가득 길었다. 마른 밭에 부어 주자.", "good")
+        more = self.mulji_draw(p, jar)   # 물지게 (mulji.py)
+        p.out.append({"k": "got", "m": f"+물 토기 {1 + more}" if more else "+물 토기", "item": "물 토기"})
+        p.say(f"물지게에 토기 {1 + more}개를 걸어 물을 가득 길었다. 마른 밭에 부어 주자." if more else "토기에 물을 가득 길었다. 마른 밭에 부어 주자.", "good")
         return True
 
     def _cmd_water(self, p, msg):

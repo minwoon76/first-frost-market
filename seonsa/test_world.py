@@ -6449,6 +6449,22 @@ class FirstVillage(unittest.TestCase):
             w._step_kkamagwi(0.1)
         self.assertEqual(f.inv["콩"], 3)   # 이틀 지나면 다시 쫀다
 
+    def test_mulji_draws_two_pots_at_river(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.x, p.y = W.river_x(p.y) + W.river_w(p.y) / 2 + 1, p.y
+        p.inv = {"토기": 3}
+        w.command(p, {"t": "draw"})
+        self.assertEqual(p.inv.get("물 토기"), 1)
+        p.inv = {"토기": 3, "물지게": 1}
+        w.command(p, {"t": "draw"})
+        self.assertEqual(p.inv.get("물 토기"), int(W.B["mulji.n"]))
+        self.assertEqual(p.inv.get("토기"), 3 - int(W.B["mulji.n"]))
+        self.assertEqual(p.mulji_draws, 1)
+        w.mulji_made(p, "물지게")
+        self.assertEqual(p.mulji_made, 1)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

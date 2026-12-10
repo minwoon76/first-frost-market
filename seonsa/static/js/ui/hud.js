@@ -1449,7 +1449,7 @@ function contextActions() {
     }
   }
   // 강가: 빈 토기에 물 긷기
-  if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A("토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
+  if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A(inv["물지게"] && inv["토기"] >= 2 ? `물지게로 강물 긷기 (토기 ${Math.min(inv["토기"], (S.balance || {})["mulji.n"] ?? 2)}개)` : "토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
   // 낚시: 여름·가을엔 강가에서, 겨울엔 언 강에 구멍을 뚫고
   if (nearRiver(S.pos.x, S.pos.y, 3)) {
     const at = { x: S.pos.x, y: S.pos.y, kind: "river" };

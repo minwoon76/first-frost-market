@@ -107,8 +107,8 @@ class FireSystem:
                 p.take("라이터")
                 p.say("라이터 가스가 다 됐다.")
             return self._ignite(p, f, "라이터")
-        if not p.has("마른풀"):
-            return p.say("불쏘시개(마른풀)가 있어야 불씨가 옮겨 붙는다.")
+        if not self.pine_tinder(p):
+            return p.say("불쏘시개(마른풀이나 솔방울)가 있어야 불씨가 옮겨 붙는다.")
         if p.has("활비비"):
             return self._set_action(p, "light", B["fire.bowdrill_time"],
                                     {"id": fid, "tool": "활비비", "chance": B["fire.bowdrill_chance"]})
@@ -119,10 +119,10 @@ class FireSystem:
 
     def _finish_light(self, p, a):
         f = self.fires.get(a["id"])
-        if not f or f.lit or not p.has("마른풀"):
+        if not f or f.lit or not self.pine_tinder(p):
             return
-        if self.rng.random() < a["chance"]:
-            p.take("마른풀")
+        if self.rng.random() < self.pine_chance(p, a["chance"]):
+            self.pine_use(p)   # 솔방울이 있으면 솔방울, 없으면 마른풀 (solbang.py)
             self._ignite(p, f, a["tool"])
             self.glass_lit(p, a["tool"])
         else:

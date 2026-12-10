@@ -274,7 +274,7 @@ function renderItemMenu() {
   const near = nearestPerson(3.5);
   if (near) btns.push([`${near[5]}에게 건네기`, () => send({ t: "give", id: near[0], item })]);
   const f = myFire(3.5);
-  if (f && ["나뭇가지", "장작", "마른풀", "숯"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
+  if (f && ["나뭇가지", "장작", "마른풀", "숯", "솔방울"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
   btns.push(["내려놓기", () => { send({ t: "drop", item }); S.selItem = null; }]);
   el.innerHTML = `<p title="${esc(itemInfo[item] || "")}">${iconImg(item, "ric")}${me.inv[item] > 1 ? `<b>×${me.inv[item]}</b>` : ""}</p><div class="row"></div>`;
   const row = el.querySelector(".row");
@@ -674,9 +674,9 @@ function contextActions() {
       const dk_ = (S.snaps[S.snaps.length - 1] || {}).dark || 0, wx_ = S.wx || {};
       const sunny = inv["돋보기"] && inv["마른풀"] && dk_ < ((S.balance || {})["glass.sun_dark"] ?? 0.2) && !["rain", "storm", "snow"].includes(wx_.w) && !wx_.dust && !wx_.white;
       const how = me.torch > 0 ? "횃불로" : sunny ? "돋보기로 볕을 모아" : me.lighter > 0 ? "라이터로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"]) ? "부싯돌로" : null;
-      const tinder = me.torch > 0 || me.lighter > 0 || inv["마른풀"];
+      const tinder = me.torch > 0 || me.lighter > 0 || inv["마른풀"] || inv["솔방울"];
       if (how && !tinder) A("불 붙이기 (불쏘시개 마른풀이 없다)", null, null, at, "none");
-      else if (how) A(`${how} 불 붙이기`, () => send({ t: "light", id: fid }), null, at, "light");
+      else if (how) A(`${how} 불 붙이기${!(me.torch > 0 || me.lighter > 0 || sunny) && inv["솔방울"] ? " · 솔방울 불쏘시개" : ""}`, () => send({ t: "light", id: fid }), null, at, "light");
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
     }
     if (lit && inv["등잔"] && !inv["횃불"]) A("등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
@@ -685,7 +685,7 @@ function contextActions() {
     if (lit && inv["쑥 다발"]) A((S.sm || []).includes(fid) ? "쑥 다발 더 얹기 (연기를 늘린다)" : "불에 쑥 다발 얹어 연기 피우기", () => send({ t: "smudge", id: fid }), null, at, "fuel");
     // 불이 약하면 넣기가 먼저, 넉넉하면 장작더미에 쌓기가 먼저
     const weak = lit && fuel < 150;
-    for (const it of ["장작", "나뭇가지", "숯"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it }), null, at, weak ? "light" : "fuel");
+    for (const it of ["장작", "나뭇가지", "숯", "솔방울"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it }), null, at, weak ? "light" : "fuel");
     for (const it of ["장작", "나뭇가지"]) if (inv[it] > 0) A(`장작더미에 ${it} 모두 두기`, () => send({ t: "pile_put", id: fid, item: it, n: inv[it] }), null, at, "fuel");
     for (const it of Object.keys(pile)) A(`장작더미에서 ${it} 가져오기 (${pile[it]})`, () => send({ t: "pile_take", id: fid, item: it, n: 1 }), null, at, "store");
     if (lit && inv["생고기"]) A("고기 굽기", () => send({ t: "craft", r: "구운 고기" }), null, at, "cook");

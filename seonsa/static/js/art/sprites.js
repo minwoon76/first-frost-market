@@ -83,6 +83,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!onScreen(x, y, 120)) return;
   const v = Math.floor(hash(r.id, 3) * 4);
   blit(treeSprite(v), x, y, behind ? 0.42 : 1);
+  if (v === 3 && !behind && S.wx && (S.wx.season === "가을" || S.wx.season === "겨울") && r.amt > 0) drawPineCones(r, x, y, sc);   // 솔방울 (156장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -2710,4 +2711,18 @@ function drawIcicles(st, x, y, u, now) {   // 처마 고드름: 처마 끝을 �
     if (ph > 0.75 && i % 3 === 0) { const k = (ph - 0.75) / 0.25; g.fillStyle = `rgba(160,205,240,${0.9 * (1 - k)})`; g.beginPath(); g.ellipse(px, py + len + k * u * 1.8, u * 0.035, u * 0.055, 0, 0, TAU); g.fill(); }
   }
   g.restore();
+}
+
+function drawPineCones(r, x, y, u) {   // 소나무 밑 솔방울: 비늘이 층층인 갈색 방울 두세 개
+  const g = ctx, lw = Math.max(1, u * 0.035), n = 2 + Math.floor(hash(r.id, 9) * 2);
+  for (let i = 0; i < n; i++) {
+    const a = hash(r.id, 11 + i) * TAU, d = u * (0.7 + hash(r.id, 21 + i) * 0.6), cx = x + Math.cos(a) * d, cy = y + u * 0.3 + Math.sin(a) * d * 0.35, s = u * 0.24, rot = (hash(r.id, 31 + i) - 0.5) * 1.6;
+    g.save(); g.translate(cx, cy); g.rotate(rot);
+    g.fillStyle = "rgba(0,0,0,0.16)"; g.beginPath(); g.ellipse(0, s * 0.7, s * 1.1, s * 0.35, 0, 0, TAU); g.fill();
+    g.fillStyle = "#8a5a2b"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.ellipse(0, 0, s * 0.75, s * 1.15, 0, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "#5e3a18"; g.lineWidth = lw * 0.8;
+    for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(-s * 0.6, k * s * 0.4); g.quadraticCurveTo(0, k * s * 0.4 + s * 0.28, s * 0.6, k * s * 0.4); g.stroke(); }
+    g.fillStyle = "#c08a50"; for (let k = -1; k <= 1; k++) { g.beginPath(); g.arc(k * s * 0.3, -s * 0.2 + Math.abs(k) * s * 0.3, s * 0.12, 0, TAU); g.fill(); }
+    g.restore();
+  }
 }

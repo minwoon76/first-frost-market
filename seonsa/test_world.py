@@ -4215,6 +4215,37 @@ class FirstVillage(unittest.TestCase):
         finally:
             W.B["godrum.fall"] = old
 
+    def test_solbang_pine_cones_and_tinder(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w)
+        r = next(r for _, r in w.res_near(p.x, p.y, 600, "tree") if is_pine(r) and r.amt >= 2)
+        oak = next(r for _, r in w.res_near(p.x, p.y, 600, "tree") if not is_pine(r))
+        W.B["pine.find"], old = 1.0, W.B["pine.find"]
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="가을"):
+                self.assertFalse(w.pine_find(p, oak))
+                p.x, p.y = r.x, r.y
+                w.command(p, {"t": "gather", "id": r.id})
+                run(w, W.RESOURCES["tree"]["time"] + 0.3)
+            self.assertGreaterEqual(p.inv.get("솔방울", 0), 1)
+            self.assertEqual(p.pine_found, p.inv["솔방울"])
+        finally:
+            W.B["pine.find"] = old
+        p.inv = {"솔방울": 1, "부싯돌": 1, "돌날": 1}
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.fuel = 100
+        w.fires[f.id] = f
+        self.assertGreater(w.pine_chance(p, 0.5), 0.5)
+        for _ in range(30):
+            if f.lit:
+                break
+            w.command(p, {"t": "light", "id": f.id})
+            run(w, W.B["fire.flint_time"] + 0.2)
+        self.assertTrue(f.lit)   # 마른풀 없이 솔방울로 붙였다
+        self.assertFalse(p.inv.get("솔방울"))
+        self.assertEqual(p.pine_lit, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

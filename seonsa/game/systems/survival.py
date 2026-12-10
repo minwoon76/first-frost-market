@@ -82,6 +82,7 @@ class SurvivalSystem:
                 p.x, p.y = WRECK[0] + math.cos(WRECK_ANGLE) * k, WRECK[1] + math.sin(WRECK_ANGLE) * k
             p.waiting_train = False
             p.born = self.t
+            self.majung_arrive(p)   # 갓 온 사람 (majung.py)
             p.facing = 0.3
             p.out.append({"k": "arrive", "m": "...눈을 떴다.", "train": self.train_count})
         self.broadcast(f"멀리서 쇳소리가 울린다. 강가에 열차 칸이 하나 더 처박혔다. ({len(riders)}명)",
@@ -225,7 +226,7 @@ class SurvivalSystem:
                 getattr(self, fin)(p, a)
 
         # 몸 상태
-        p.hunger = max(0.0, p.hunger - dt * 100.0 / B["person.hunger_drain_secs"] * self.chik_hunger(p))   # 칡뿌리 (chik.py)
+        p.hunger = max(0.0, p.hunger - dt * 100.0 / B["person.hunger_drain_secs"] * self.chik_hunger(p) * self.majung_hunger(p))   # 칡뿌리 (chik.py), 마중 (majung.py)
         fire = self.fire_at(p.x, p.y, 1.0)
         c = self.cell(p.x, p.y)
         if fire:

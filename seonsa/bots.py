@@ -9,7 +9,7 @@ import math
 import random
 
 from game.terrain import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist, in_wreck, clamp, river_x, river_w)
-from game.config import B
+from game.config import B, ITEMS
 from game.systems.village import struct_role
 
 LINES = {
@@ -397,6 +397,11 @@ class Bot:
             return
         self.greeted.add(who.id)   # 대답을 기다리는 사이 또 인사해도 한 번만 소개한다
         self.later(1.0, lambda: self._greet_back(who))
+        if self.role != "thief" and self.w.majung_new(who) and not self.w.majung_new(self.p):   # 마중 (majung.py): 갓 온 사람에게 먹을 것 하나
+            food = next((k for k in self.p.inv if self.p.inv[k] > 0 and (ITEMS.get(k) or {}).get("food") and k not in ("생고기", "독버섯")), None)
+            if food:
+                self.later(2.0, lambda: self.cmd(t="give", id=who.id, item=food))
+                return
         if self.role == "timid" and who.id not in self.thanked:
             self.thanked.add(who.id)
             self.later(3.0, lambda: self._give_gift(who))

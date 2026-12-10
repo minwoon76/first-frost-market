@@ -121,6 +121,7 @@ class SocialSystem:
         self.yg_gift(p, o, item)   # 약과 (yakgwa.py)
         self.buchae_gift(p, o, item)   # 단오 부채 (buchae.py)
         self.ogok_gift(p, o, item)   # 대보름 오곡밥 (ogok.py)
+        self.majung_gift(p, o, item)   # 갓 온 사람 마중 (majung.py)
         self.sc_gift(p, o, item)   # 새참 (saecham.py)
         self.silk_gift(p, o, item)
         self.ice_gift(p, o, item)

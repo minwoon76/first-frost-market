@@ -23,6 +23,7 @@
   FOG=600  안개가 그 초만큼 머문다
   CAT=1        창고 곁에 들고양이
   DOKKAEBI=1   (밤에) 도깨비불이 곁에 (홀리지 않는 것)
+  NEWBOT=1     첫 주민을 갓 온 사람으로 (BOTS=1과 함께, 271장 마중)
   THIEF=1      수배된 떠돌이 도둑 하나를 집 곁에 (BOTS=1과 함께)
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
@@ -89,6 +90,8 @@ if os.environ.get("BOTS"):   # BOTS=1: 주민을 미리 만들어 집 곁에 둔
     spawn_bots(w)
     for i, o in enumerate(o for o in w.people.values() if o.bot and o.bot.role != "thief"):
         o.x, o.y, o.waiting_train = hx - 6 + i * 3, hy + 9, False
+        if os.environ.get("NEWBOT") and i == 0:   # NEWBOT=1: 첫 주민을 갓 온 사람으로 (271장 마중)
+            o.newcomer_until = w.t + 900.0
 if os.environ.get("VILLAGE"):   # VILLAGE=1: 집에 마을을 세우고 지금 있는 주민을 모두 마을 사람으로
     vid = w.nid()
     w.villages[vid] = {"id": vid, "name": "시험마을", "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set(), "x": hx, "y": hy, "day": w.day_no}
@@ -170,5 +173,9 @@ if os.environ.get("WILDFIRE"):   # WILDFIRE=1: 집 곁 숲에 산불 (가문 날
     tr = sorted((r for r in w.res.values() if r.kind == "tree" and r.amt > 0 and 10 < W.dist(r.x, r.y, hx, hy) < 40), key=lambda r: W.dist(r.x, r.y, hx, hy))
     for r in tr[:int(os.environ.get("WILDFIRE"))]:
         w.wildfire_ignite(r)
+newbot_t = {o.id: o.newcomer_until for o in w.people.values() if os.environ.get("NEWBOT") and o.bot and getattr(o, "newcomer_until", 0) > w.t}
+for o in w.people.values():   # 시험 세상 사람은 먼저 와 살던 사람 (271장 마중). NEWBOT 하나만 갓 온 사람
+    o.newcomer_until = newbot_t.get(o.id, 0.0)
+    o.majung_seen = True
 w.save(out)
 print("saved", out, "day", w.day_no, "season", w.season, "person", p.id)

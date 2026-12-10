@@ -7657,6 +7657,45 @@ class FirstVillage(unittest.TestCase):
         if rec:
             self.assertEqual(rec["place"], "rattle")
 
+    def test_majung_welcome_newcomer_slows_hunger(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "새사람")
+        p.waiting_train = q.waiting_train = False
+        p.connected = q.connected = True
+        self.addCleanup(setattr, p, "connected", False)
+        self.addCleanup(setattr, q, "connected", False)
+        p.newcomer_until = 0.0                          # 먼저 와 살던 사람
+        self.assertFalse(w.majung_new(p))
+        w.majung_arrive(q)
+        self.assertTrue(w.majung_new(q))
+        q.x, q.y = p.x + 1.5, p.y
+        q.known.discard(p.id)
+        p.inv["열매"] = 3
+        p.inv["생고기"] = 1
+        w._give(p, q.id, "생고기")                       # 날고기는 마중이 아니다
+        self.assertEqual(getattr(p, "majung_given", 0), 0)
+        self.assertEqual(w.majung_hunger(q), 1.0)
+        w._give(p, q.id, "열매")
+        self.assertEqual(p.majung_given, 1)
+        self.assertEqual(q.majung_got, 1)
+        self.assertIn(p.id, q.known)
+        self.assertEqual(w.majung_hunger(q), W.B["majung.slow"])
+        w._give(p, q.id, "열매")                         # 같은 사람은 한 번
+        self.assertEqual(p.majung_given, 1)
+        snap = w.snapshot(p, [], [])
+        row = next(r for r in snap["ps"] if r[0] == q.id) if "ps" in snap else None
+        if row:
+            self.assertTrue(row[4] & 8192)
+        q.hunger = p.hunger = 80.0
+        w._step_person(q, 10.0)
+        w._step_person(p, 10.0)
+        self.assertGreater(q.hunger, p.hunger)
+        w.t = q.newcomer_until + 1
+        self.assertFalse(w.majung_new(q))
+        w.majung_arrive(q)                               # 다시 열차 칸에서 눈떠도 갓 온 사람이 아니다
+        self.assertFalse(w.majung_new(q))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -171,6 +171,7 @@ function updateHud(m) {
   if ((me.heat || 0) >= 70) state.push("땡볕에 머리가 지끈거린다");
   if (me.hp < 35) state.push("피를 많이 흘렸다");
   if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
+  if (me.ilsikSoon === 0) state.push("별자리로 보니 오늘 한낮에 불개가 해를 문다 (일식)"); else if (me.ilsikSoon === 1) state.push("별자리로 보니 내일 한낮에 일식이 든다");
   if (me.safe === "shelter") state.push("지붕 아래: 바람이 막힌다");
   if (me.safe === "fire") state.push("불 곁은 따뜻하다");
   else if (me.safe === "wreck") state.push("열차 칸 안: 맹수는 못 들어온다");
@@ -1588,6 +1589,7 @@ function contextActions() {
     if (me.torch > 0 || nearFire(((S.balance || {})["crab.fire"] ?? 6) - 0.5, true)) { if ((me.crabLeft ?? 1) > 0) A("불빛 비추며 참게 잡기", () => send({ t: "crab_catch" }), "E", null, "gather"); }
     else if (GUIDE.cur === "crabcatch") A("참게 잡기 · 횃불에 불을 붙이자", null, null, null, "none");
   }
+  if (S.wx && S.wx.ilsik > 0 && (inv["북"] || inv["토기"])) A(`${inv["북"] ? "북" : "토기"} 두드려 불개 쫓기`, () => send({ t: "ilsik_bang" }), "E", null, "give");   // 불개와 일식 (216장)
   // 기름틀: 들깨 짜기 (215장)
   for (const st of S.structs) {
     if (st[1] !== "기름틀" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["deul.reach"] ?? 3) - 0.3) continue;

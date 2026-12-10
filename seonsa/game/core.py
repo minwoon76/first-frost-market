@@ -455,8 +455,8 @@ class WorldCore:
                 return (CYCLE - tod) / FADE
             return 1.0
         if tod > DAY_LEN - FADE:
-            return (tod - (DAY_LEN - FADE)) / FADE
-        return 0.0
+            return max((tod - (DAY_LEN - FADE)) / FADE, self.ilsik_dark())
+        return self.ilsik_dark()   # 한낮 일식 (ilsik.py)
 
     def until_dusk(self):
         tod = self.tod

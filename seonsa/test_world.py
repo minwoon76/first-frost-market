@@ -5852,6 +5852,45 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(p.torch, W.B["tools.lamp_time"] * W.B["deul.lamp"])
         p.torch = 0
 
+    def test_ilsik_darkens_noon_wakes_tiger_and_banging_scares(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "둘째")
+        p.waiting_train = q.waiting_train = False
+        first = int(W.B["ilsik.first"])
+        start = (first - 1) * W.CYCLE + W.B["time.day_len"] * W.B["ilsik.at"]
+        w.t = start - 10
+        self.assertEqual(w.dark, 0.0)
+        self.assertEqual(w.ilsik_depth(), 0.0)
+        p.star_gazes = 1
+        self.assertEqual(w.ilsik_soon(p), 0)   # 별을 본 사람은 미리 안다
+        self.assertIsNone(w.ilsik_soon(q))
+        w.command(p, {"t": "ilsik_bang"})
+        self.assertEqual(getattr(p, "ilsik_bangs", 0), 0)   # 해가 멀쩡하다
+        w.t = start + W.B["ilsik.len"] / 2
+        self.assertGreater(w.dark, 0.8)
+        n0 = len(w.tigers)
+        w._step_ilsik(0.1)
+        self.assertEqual(len(w.tigers), n0 + int(W.B["ilsik.tigers"]))
+        self.assertEqual(p.ilsik_seen, 1)
+        tg = w.tigers[w._ilsik_tg[0]]
+        tg.state, tg.x, tg.y = "prowl", p.x + 5, p.y
+        p.inv["토기"] = 1
+        q.inv["북"] = 1
+        w.command(p, {"t": "ilsik_bang"})
+        w.command(q, {"t": "ilsik_bang"})
+        self.assertEqual(p.ilsik_bangs, 1)
+        self.assertEqual(tg.state, "flee")
+        w.t = start + W.B["ilsik.len"] + 5
+        self.assertEqual(w.ilsik_depth(), 0.0)
+        b0 = getattr(p, "stamina_bonus", 0.0)
+        w._step_ilsik(0.1)
+        self.assertEqual(p.ilsik_saved, 1)
+        self.assertGreater(p.stamina_bonus, b0)
+        self.assertEqual(tg.state, "home")
+        w.tigers.pop(tg.id, None)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

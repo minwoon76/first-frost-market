@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ilsik", "name": "불개와 일식", "items": [
+      {"key": "ilsik.first", "label": "첫 일식 날", "unit": "일째", "default": 11, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "ilsik.every", "label": "일식이 드는 날 사이", "unit": "일", "default": 17, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "ilsik.at", "label": "일식이 드는 때 (낮의 몇째)", "unit": "", "default": 0.45, "min": 0, "max": 0.9, "step": 0.05, "live": true, "desc": "0이면 해 뜰 때, 0.5면 한낮."},
+      {"key": "ilsik.len", "label": "일식 길이", "unit": "초", "default": 240, "min": 30, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "ilsik.dark", "label": "가장 깊을 때 어둠", "unit": "", "default": 0.85, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ilsik.tigers", "label": "밤인 줄 알고 깨는 호랑이", "unit": "마리", "default": 1, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "ilsik.scare", "label": "두드리는 소리에 호랑이가 달아나는 거리", "unit": "m", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ilsik.joy", "label": "불개를 쫓을 때 기쁨", "unit": "", "default": 40, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ilsik.stamina", "label": "함께 쫓으면 덜 지치는 몸", "unit": "%", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": "두 사람 넘게 두드렸을 때."}
+    ]},
     {"id": "deul", "name": "들기름", "items": [
       {"key": "deul.find", "label": "봄·여름 풀을 벨 때 들깨를 털 확률", "unit": "", "default": 0.07, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "deul.n", "label": "한 번에 터는 들깨", "unit": "줌", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

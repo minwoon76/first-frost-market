@@ -3267,6 +3267,28 @@ function drawCicada(r, x, y, u) {   // 여름 나무줄기에 붙은 매미 + �
 }
 
 // 칠석 (183장): 밤하늘 위쪽을 가로지르는 은하수, 그 위에 까막까치가 날개를 맞대어 놓은 무지개 모양 다리, 양 끝에 견우성·직녀성
+function drawEclipse(depth, now) {   // 일식 (216장): 화면 위 하늘에 해, 검은 불개 그림자가 해를 덮어 가고, 가장 깊으면 해무리가 번진다
+  const g = ctx, cx = W * 0.5, cy = H * 0.13, r = Math.min(W, H) * 0.06;
+  g.save();
+  const glow = g.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * (2.2 + depth * 1.4));
+  glow.addColorStop(0, `rgba(255,240,200,${0.55 + depth * 0.3})`); glow.addColorStop(1, "rgba(255,240,200,0)");
+  g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, r * (2.2 + depth * 1.4), 0, TAU); g.fill();
+  g.fillStyle = "#ffd25a"; g.strokeStyle = "#7a4a10"; g.lineWidth = Math.max(2, r * 0.06);
+  g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill(); g.stroke();
+  const off = (1 - depth) * r * 1.9;
+  g.fillStyle = "#1c1410"; g.beginPath(); g.arc(cx + off, cy - off * 0.25, r * 0.98, 0, TAU); g.fill();   // 불개가 문 자리
+  if (depth > 0.75) { g.strokeStyle = `rgba(255,250,230,${(depth - 0.75) * 3})`; g.lineWidth = Math.max(1, r * 0.05); for (let k = 0; k < 16; k++) { const a = k * TAU / 16 + now / 4000; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * 1.08, cy + Math.sin(a) * r * 1.08); g.lineTo(cx + Math.cos(a) * r * (1.4 + 0.25 * Math.sin(now / 300 + k)), cy + Math.sin(a) * r * (1.4 + 0.25 * Math.sin(now / 300 + k))); g.stroke(); } }
+  // 불개: 그림자 위에 작은 개 얼굴 실루엣 (두 귀와 빛나는 눈)
+  const dx = cx + off, dy = cy - off * 0.25;
+  g.fillStyle = "#1c1410"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(dx + s * r * 0.45, dy - r * 0.75); g.lineTo(dx + s * r * 0.75, dy - r * 1.25); g.lineTo(dx + s * r * 0.85, dy - r * 0.6); g.fill(); }
+  g.beginPath(); g.ellipse(dx - r * 0.78, dy + r * 0.12, r * 0.42, r * 0.26, -0.15, 0, TAU); g.fill();   // 주둥이: 해를 무는 쪽
+  g.fillStyle = "#fff6e0"; for (const k of [0, 1, 2]) { const tx = dx - r * (1.0 - k * 0.16); g.beginPath(); g.moveTo(tx, dy + r * 0.2); g.lineTo(tx + r * 0.06, dy + r * 0.34); g.lineTo(tx + r * 0.12, dy + r * 0.2); g.fill(); }   // 이빨
+  g.fillStyle = `rgba(255,90,40,${0.5 + 0.4 * Math.sin(now / 200)})`; for (const s of [-1, 1]) { g.beginPath(); g.arc(dx + s * r * 0.3 - r * 0.15, dy - r * 0.2, r * 0.08, 0, TAU); g.fill(); }
+  g.font = `bold ${Math.round(r * 0.42)}px sans-serif`; g.textAlign = "center"; g.fillStyle = "#fff3d8"; g.strokeStyle = "rgba(40,20,10,0.8)"; g.lineWidth = 4;
+  g.strokeText("불개가 해를 물었다!", cx, cy + r * 2.0); g.fillText("불개가 해를 물었다!", cx, cy + r * 2.0);
+  g.restore();
+}
+
 function drawOjakgyo(now, darkness) {
   const g = ctx, a = Math.min(1, (darkness - 0.3) / 0.4), w = W, top = H * 0.16, band = H * 0.09;
   g.save(); g.globalAlpha = a;

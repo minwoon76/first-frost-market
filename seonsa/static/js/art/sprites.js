@@ -3668,6 +3668,15 @@ function drawGosaSiru(st, x, y, u, now) {   // 고사 (248장): 문 앞 짚 방�
   g.fillStyle = "rgba(240,225,200,0.6)"; for (const sx of [-0.2, -0.05, 0.12, 0.24]) { g.beginPath(); g.arc(cx + sx * u, cy - u * 0.45, u * 0.025, 0, TAU); g.fill(); }
   for (let i = 0; i < 3; i++) { const ph = (now / 1600 + i / 3 + hash(st[0], 9)) % 1; g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - ph)})`; g.lineWidth = lw * 0.8; g.beginPath(); const bx = cx + (i - 1) * u * 0.15, by = cy - u * 0.55 - ph * u * 0.7; g.moveTo(bx, by); g.quadraticCurveTo(bx + u * 0.08, by - u * 0.1, bx, by - u * 0.2); g.stroke(); }
 }
+function drawIpchun(st, x, y, u0, now) {   // 입춘첩 (252장): 대문 양쪽 기둥에 붙인 흰 한지 두 장, 먹 글씨 넉 자씩
+  const g = ctx, u = u0 * 1.35, lw = lineW(u0);
+  for (const s of [-1, 1]) { const px = x + s * u0 * 0.66, py = y - u0 * 1.45, w = u * 0.2, h = u * 0.72;
+    g.save(); g.translate(px, py); g.rotate(s * 0.06);
+    g.fillStyle = "#f6f0e0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.rect(-w / 2, 0, w, h); g.fill(); g.stroke();
+    g.strokeStyle = "#b8322a"; g.lineWidth = lw * 0.35; g.strokeRect(-w / 2 + u * 0.025, u * 0.025, w - u * 0.05, h - u * 0.05);
+    g.fillStyle = "#1e1a16"; for (let k = 0; k < 4; k++) { const cy = u * (0.1 + k * 0.155); g.fillRect(-w * 0.28, cy, w * 0.56, u * 0.022); g.fillRect(-u * 0.012, cy - u * 0.035, u * 0.024, u * 0.1); g.fillRect(-w * 0.22, cy + u * 0.06, w * 0.44, u * 0.018); }
+    g.restore(); }
+}
 function drawBokjori(st, x, y, u0, now) {   // 복조리 (247장): 대문 기둥 위 붉은 실로 묶은 조리 한 쌍, 바람에 살랑
   const u = u0 * 1.4, g = ctx, lw = lineW(u0), hx = x + u0 * 1.1, hy = y - u0 * 1.85, sw = Math.sin(now / 1100 + st[0]) * 0.08;
   g.strokeStyle = "#b8322a"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(hx, hy - u * 0.12); g.lineTo(hx, hy + u * 0.12); g.stroke();

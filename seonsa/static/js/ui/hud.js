@@ -1619,6 +1619,13 @@ function contextActions() {
     else A(`측우기 재기 (고인 물 ${fi["물"] || 0}mm)`, () => send({ t: "chuk_read", id: st[0] }), GUIDE.cur === "chukread" ? "E" : null, at, "gather");
     break;
   }
+  // 입춘첩: 입춘 무렵 내 집 대문에 (252장)
+  if (me.ipchunOpen && inv["한지"] && inv["먹"] && (inv["붓"] || inv["황모붓"])) for (const st of S.structs) {
+    if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["ipchun.reach"] ?? 4) - 0.3) continue;
+    if ((st[5] || {})["입춘"] === me.ipchunYear) A("입춘첩이 붙은 집 · 입춘대길", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else A("입춘첩 붙이기 (그해 이 집에서 자면 기운이 더 찬다)", () => send({ t: "ipchun_post", id: st[0] }), GUIDE.cur === "ipchun" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft");
+    break;
+  }
   // 투호: 항아리에서 물러나 살 던지기 (251장)
   for (const st of S.structs) {
     if (st[1] !== "투호 항아리") continue;

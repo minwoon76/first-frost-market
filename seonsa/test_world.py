@@ -7026,6 +7026,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.tuho_in, 4)
         self.assertEqual(s.inv["최고"], 8)
 
+    def test_ipchun_post_makes_sleep_restful_that_year(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        h = W.Struct(w.nid(), "움막", p.x + 1, p.y + 1, p.id)
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        sd = int(W.B["time.season_days"])
+        def go(season, start, day=1):
+            for d in range(start, start + 5 * sd):
+                w.t = (d - 1) * W.CYCLE + 600
+                if w.season == season and w.season_day()[0] == day:
+                    return d
+        d0 = go("가을", 1)
+        p.inv = {"한지": 2, "먹": 1, "황모붓": 1}
+        w.command(p, {"t": "ipchun_post", "id": h.id})
+        self.assertNotIn("입춘", h.inv)                  # 입춘 무렵이 아니다
+        d1 = go("겨울", d0, sd)                           # 겨울 끝날 = 입춘
+        w.command(p, {"t": "ipchun_post", "id": h.id})
+        self.assertEqual(h.inv["입춘"], w.daechu_year() + 1)
+        self.assertEqual(p.inv["한지"], 1)
+        self.assertEqual(w.ipchun_rest(p, h), 1.0)       # 아직 지난해
+        go("봄", d1)
+        self.assertAlmostEqual(w.ipchun_rest(p, h), W.B["ipchun.sleep"])
+        go("가을", d1 + 1)
+        self.assertAlmostEqual(w.ipchun_rest(p, h), W.B["ipchun.sleep"])
+        w.command(p, {"t": "ipchun_post", "id": h.id})
+        self.assertEqual(p.ipchun_posts, 1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

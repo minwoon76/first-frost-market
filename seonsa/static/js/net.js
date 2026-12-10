@@ -91,6 +91,7 @@ function onSnap(m) {
   if (m.ms) S.ms = m.ms;
   if (m.dr) S.dr = m.dr;
   if ("rb" in m) S.rb = m.rb;
+  if ("gr" in m) S.gr = m.gr;   // 기러기 떼 (174장)
   if (m.gg) S.gg = m.gg;
   if (m.wl) S.wl = m.wl;
   if (m.an) S.animals = m.an;

@@ -4671,6 +4671,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.song_chuseok, 1)
         self.assertGreater(p.stamina, 40)
 
+    def test_gireogi_flock_watch_and_wooden_goose(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (sd + 1)   # 가을 낮
+        w._geese = []
+        old = W.B["gireogi.rate"]
+        self.addCleanup(W.B.__setitem__, "gireogi.rate", old)
+        W.B["gireogi.rate"] = 1.0
+        w._step_gireogi(1.0)
+        self.assertEqual(len(w._geese), 1)
+        w._geese[0][1], w._geese[0][2] = p.x, p.y - 10
+        tree = next(r for r in w.res.values() if r.kind == "tree")
+        self.assertEqual(w.gireogi_hurry(p, "tree"), 1.0)
+        w.command(p, {"t": "gireogi_watch"})
+        self.assertEqual(p.gireogi_seen, 1)
+        self.assertLess(w.gireogi_hurry(p, "tree"), 1.0)
+        self.assertEqual(w.gireogi_hurry(p, "grass"), 1.0)
+        w.command(p, {"t": "gireogi_watch"})   # 같은 떼는 한 번
+        self.assertEqual(p.gireogi_seen, 1)
+        q = arrive(w)
+        q.x, q.y = p.x + 1, p.y
+        p.inv["목기러기"] = 1
+        p.inv["청실홍실"] = 1
+        w._wed(p, q)
+        self.assertTrue(p.gireogi_wed and q.gireogi_wed)
+        self.assertFalse(p.inv.get("목기러기"))
+        self.assertLess(w.wed_warm(p), W.B["wed.warm"])
+
     def test_bureom_on_spring_full_moon_wards_illness(self):
         w = fresh_world()
         p = arrive(w)

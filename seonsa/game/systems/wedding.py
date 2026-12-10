@@ -31,7 +31,7 @@ class WeddingSystem:
         return bool(o and o.active and dist(o.x, o.y, p.x, p.y) < (rng or B["wed.near"]))
 
     def wed_warm(self, p):
-        return B["wed.warm"] if self.spouse_near(p) else 1.0
+        return B["wed.warm"] * self.gireogi_warm(p) if self.spouse_near(p) else 1.0
 
     def wed_revive(self, p, target):
         return B["wed.revive"] if getattr(p, "spouse", None) == target.id else 1.0
@@ -82,6 +82,7 @@ class WeddingSystem:
         p.spouse_name, o.spouse_name = o.name, p.name
         p.wed_day = o.wed_day = self.day_no
         p.wed_offer = o.wed_offer = None
+        self.gireogi_wedding(p, o)   # 목기러기 (gireogi.py)
         guests = [g for g in self.people.values() if g.active and g is not p and g is not o and dist(g.x, g.y, p.x, p.y) < B["wed.guest_range"]]
         p.wed_guests = o.wed_guests = len(guests)
         for g in guests:

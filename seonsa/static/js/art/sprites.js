@@ -2948,3 +2948,27 @@ function drawBamboo(r, x, y, u) {
   }
   g.restore();
 }
+
+// 기러기 (174장): 가을 하늘을 ㅅ자로 남쪽(화면 아래)으로 가는 떼. 땅엔 옅은 그림자, 날개를 천천히 친다
+function drawGeese(gr, toX, toY, u, now) {
+  const g = ctx;
+  for (const [id, fx, fy, n] of gr) {
+    const bx = toX(fx), by = toY(fy), lift = u * 5.5;
+    const pos = []; for (let i = 0; i < n; i++) { const rank = Math.ceil(i / 2), side = i % 2 ? 1 : -1; pos.push([side * rank * u * 1.1, -rank * u * 0.85]); }
+    g.save(); g.fillStyle = "rgba(20,30,20,0.13)";
+    for (const [ox, oy] of pos) { g.beginPath(); g.ellipse(bx + ox, by + oy, u * 0.45, u * 0.16, 0, 0, TAU); g.fill(); }
+    g.lineCap = "round"; g.lineJoin = "round";
+    pos.forEach(([ox, oy], i) => {
+      const x = bx + ox, y = by + oy - lift, s = u * 0.55, fl = Math.sin(now / 260 + i * 0.7 + id), wy = fl * s * 0.55;
+      for (const [c, w] of [[THEME.ink, s * 0.32], ["#6d6358", s * 0.18]]) {
+        g.strokeStyle = c; g.lineWidth = w; g.beginPath();
+        g.moveTo(x - s * 1.3, y - wy - s * 0.15); g.quadraticCurveTo(x - s * 0.55, y - s * 0.35 - wy * 0.4, x, y); g.quadraticCurveTo(x + s * 0.55, y - s * 0.35 - wy * 0.4, x + s * 1.3, y - wy - s * 0.15); g.stroke();
+      }
+      g.fillStyle = "#5a5148"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, s * 0.12);
+      g.beginPath(); g.ellipse(x, y + s * 0.05, s * 0.2, s * 0.42, 0, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#2e2a26"; g.beginPath(); g.ellipse(x, y + s * 0.55, s * 0.11, s * 0.17, 0, 0, TAU); g.fill();   // 목과 머리 (남쪽을 향함)
+      g.fillStyle = "#e8e2d2"; g.beginPath(); g.arc(x, y + s * 0.5, s * 0.05, 0, TAU); g.fill();
+    });
+    g.restore();
+  }
+}

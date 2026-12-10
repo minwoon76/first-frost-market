@@ -1099,6 +1099,8 @@ function contextActions() {
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
   if (inv["식혜"] && (GUIDE.cur === "sikhye" || (me.heat || 0) >= 30 || me.tipsy > 0)) A("식혜 마시기 (더위·술기운이 가신다)", () => send({ t: "use", item: "식혜" }), "E", null, "gather");   // 170장
+  if (me.gireogiNear) A("하늘의 기러기 떼 올려다보기 (겨울이 며칠 남았나)", () => send({ t: "gireogi_watch" }), "E", null, "gather");   // 174장
+  if (inv["목기러기"] && me.spouse && me.spouse[2] && !me.gireogiWed) A("짝에게 목기러기 건네기", () => send({ t: "gireogi_give" }), "E", null, "gather");
   if (inv["대통밥"] && (GUIDE.cur === "daetong" || (me.stamina ?? 100) < 30)) A("대통밥 먹기 (든든하고 기운이 솟는다)", () => send({ t: "use", item: "대통밥" }), "E", null, "gather");   // 172장
   if (inv["다슬기국"] && (GUIDE.cur === "daseulsoup" || (me.stamina ?? 100) < 30)) A("다슬기국 먹기 (기운이 돈다)", () => send({ t: "use", item: "다슬기국" }), "E", null, "gather");
   if (me.mukWater && me.inv["돌"] && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`물수제비 뜨기${me.mulsuBest ? ` (내 기록 ${me.mulsuBest}번)` : ""}`, () => send({ t: "skip_stone" }), GUIDE.cur === "mulsu" ? "E" : null, null, "story");   // 164장

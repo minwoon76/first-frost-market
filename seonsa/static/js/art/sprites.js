@@ -1778,6 +1778,22 @@ function drawRoofRope(st, x, y, u, now) {   // 태풍 대비: 지붕 위로 엇�
   for (const s of [-1, 1]) inked(g, "#7a5228", Math.max(1.5, u * 0.05), (c) => rrect(c, x + s * w - u * 0.08, eave + u * 0.2, u * 0.16, u * 0.55, u * 0.04));   // 말뚝
   g.restore();
 }
+function drawQuiltLine(st, x, y, u, now) {   // 이불: 낮엔 집 곁 빨랫줄에 널어 둔 조각보 깃털 이불 (바람에 살랑), 밤엔 걷는다
+  if (!onScreen(x, y, 160) || ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.5) return;
+  const big = st[1] !== "움막" && st[1] !== "풀 천막", ox = x - u * (big ? 4.6 : 3.2);
+  u *= 1.5;   // 집 그림이 크다: 빨랫줄도 넉넉히
+  const g = ctx, x0 = ox, x1 = x0 - u * 2.2, top = y - u * 1.9, sway = Math.sin(now / 700 + st[0]) * u * 0.08;
+  for (const px of [x0, x1]) inked(g, "#7a5228", Math.max(1.4, u * 0.05), (c) => rrect(c, px - u * 0.07, top, u * 0.14, u * 1.95, u * 0.04));   // 장대
+  g.strokeStyle = "#c9a45e"; g.lineWidth = Math.max(1.2, u * 0.05); g.beginPath(); g.moveTo(x0, top + u * 0.1); g.quadraticCurveTo((x0 + x1) / 2, top + u * 0.3, x1, top + u * 0.1); g.stroke();   // 줄
+  const qx = x1 + u * 0.25, qw = (x0 - x1) - u * 0.5, qy = top + u * 0.2, qh = u * 1.15;
+  inked(g, "#8c5a3a", lineW(u), (c) => { c.moveTo(qx, qy); c.lineTo(qx + qw, qy); c.lineTo(qx + qw + sway, qy + qh); c.quadraticCurveTo(qx + qw / 2 + sway, qy + qh + u * 0.12, qx + sway, qy + qh); c.closePath(); });
+  const cols = ["#c7493a", "#e2b04a", "#4f86b8", "#6aa15a"];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {   // 조각보
+    const cx = qx + u * 0.12 + i * (qw - u * 0.24) / 3 + sway * (j + 0.5) / 2, cy = qy + u * 0.12 + j * (qh - u * 0.24) / 2;
+    g.fillStyle = cols[(i + j * 2 + st[0]) % 4]; g.fillRect(cx, cy, (qw - u * 0.24) / 3 - u * 0.05, (qh - u * 0.24) / 2 - u * 0.05);
+  }
+  g.fillStyle = "#f4ead2"; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(qx + qw * (0.2 + i * 0.2) + sway, qy + qh + u * 0.15, u * 0.06, u * 0.12, 0.5, 0, TAU); g.fill(); }   // 삐져나온 깃털
+}
 function drawLimeWall(st, x, y, u) {   // 회벽: 집 모퉁이에 회반죽 통과 흙손, 바닥에 튄 흰 자국 (회칠한 집 표시)
   if (!onScreen(x, y, 140)) return;
   const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", bx = x + u * (big ? 2.55 : 1.45), by = y + u * 0.35;

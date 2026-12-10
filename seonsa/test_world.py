@@ -3661,6 +3661,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.soap_sick(p), W.B["soap.sick"])
         self.assertEqual(w.soap_plague(p), W.B["soap.plague"])
 
+    def test_ibul_warms_house_and_sleep(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        p.inv = {"가죽": 2, "깃털": 6, "돌날": 1}
+        w.command(p, {"t": "craft", "r": "깃털 이불"})
+        run(w, 10.5)
+        self.assertTrue(p.has("깃털 이불"))
+        h = W.Struct(w.nid(), "흙집", p.x + 1.5, p.y, p.id)
+        w.structs[h.id] = h
+        c0 = w.thatch_cold(h)
+        w.command(p, {"t": "ibul_lay", "id": h.id})
+        self.assertEqual(h.inv.get("이불"), 1)
+        self.assertEqual(p.ibul_laid, 1)
+        self.assertAlmostEqual(w.thatch_cold(h), c0 * W.B["ibul.cold"])
+        self.assertEqual(w.ibul_rest(p, h), W.B["ibul.sleep"])
+        p.x, p.y = h.x, h.y
+        w.t = (w.day_no - 1) * W.CYCLE + W.CYCLE * 0.85   # 밤
+        p.stamina = 10
+        w.command(p, {"t": "sleep"})
+        run(w, 5)
+        self.assertGreater(getattr(p, "ibul_sleep", 0), 3)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

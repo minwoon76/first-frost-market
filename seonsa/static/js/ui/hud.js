@@ -1001,6 +1001,12 @@ function contextActions() {
     }
     break;
   }
+  // 이불: 집에 깃털 이불 펴기 (남의 집도)
+  for (const st of S.structs) {
+    if ((recipes[st[1]] || {}).place !== "shelter" || (st[5] || {})["이불"] || !inv["깃털 이불"] || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["ibul.reach"] ?? 4)) continue;
+    A(`${st[1]}에 깃털 이불 펴기 (밤이 덜 춥고 푹 잔다)`, () => send({ t: "ibul_lay", id: st[0] }), GUIDE.cur === "ibullay" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "build");
+    break;
+  }
   // 회벽: 집 벽에 회칠 (남의 집도 발라 줄 수 있다)
   for (const st of S.structs) {
     if ((recipes[st[1]] || {}).place !== "shelter" || (st[5] || {})["회벽"] || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["hoe.reach"] ?? 4)) continue;

@@ -2635,3 +2635,20 @@ function drawDaramCache(c, x, y, u, now) {
   g.fillStyle = "#8a5a2e"; g.beginPath(); g.ellipse(x, y - u * 0.53 - b, u * 0.1, u * 0.045, 0, 0, TAU); g.fill();
   g.restore();
 }
+
+// 152장 빙판: 눈 덮인 땅 위로 푸르스름한 얼음막, 반들거리는 빛 줄기와 반짝임
+function drawIceSheen(left, top, vw, vh, toX, toY, u, now) {
+  const g = ctx, cell = 5, x0 = Math.floor(left / cell) - 1, y0 = Math.floor(top / cell) - 1, x1 = Math.floor((left + vw) / cell) + 1, y1 = Math.floor((top + vh) / cell) + 1;
+  g.save();
+  g.fillStyle = "rgba(170,210,235,0.18)"; g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    const h = hash(i * 7 + 3, j * 11 + 5); if (h < 0.5) continue;
+    const x = toX((i + hash(i, j + 2)) * cell), y = toY((j + hash(i + 4, j)) * cell), rx = u * (0.9 + h * 1.6), ry = rx * 0.32;
+    g.fillStyle = "rgba(205,232,250,0.5)"; g.strokeStyle = "rgba(120,170,205,0.55)"; g.lineWidth = Math.max(1, u * 0.025);
+    g.beginPath(); g.ellipse(x, y, rx, ry, -0.12, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = Math.max(1, u * 0.04); g.lineCap = "round";   // 반들한 빛 줄기
+    g.beginPath(); g.moveTo(x - rx * 0.55, y - ry * 0.1); g.lineTo(x - rx * 0.1, y - ry * 0.45); g.moveTo(x - rx * 0.05, y - ry * 0.05); g.lineTo(x + rx * 0.2, y - ry * 0.3); g.stroke();
+    const tw = Math.sin(now / 300 + i * 1.3 + j * 2.1); if (tw > 0.7) { const s = u * 0.12 * (tw - 0.7) / 0.3; g.fillStyle = "#fff"; g.beginPath(); g.moveTo(x + rx * 0.4, y - ry - s); g.lineTo(x + rx * 0.4 + s * 0.3, y - ry); g.lineTo(x + rx * 0.4, y - ry + s); g.lineTo(x + rx * 0.4 - s * 0.3, y - ry); g.closePath(); g.fill(); }   // 반짝
+  }
+  g.restore();
+}

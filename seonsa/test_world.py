@@ -4084,6 +4084,31 @@ class FirstVillage(unittest.TestCase):
         w.t += 2 * W.CYCLE
         self.assertEqual(w.moon_speed(p), 1.0)
 
+    def test_binpan_ice_and_straw_shoes(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            w.weather = "rain"
+            w._step_binpan(0.1)
+            self.assertFalse(w.icy())
+            w.weather = "clear"
+            w._step_binpan(0.1)
+            self.assertTrue(w.icy())
+            W.B["binpan.slip"], old = 1.0, W.B["binpan.slip"]
+            try:
+                hp = p.hp
+                w.binpan_walked(p, 1.5)
+                self.assertEqual(p.binpan_slips, 1)
+                self.assertLess(p.hp, hp)
+                p.inv["새끼 신"] = 1
+                w.binpan_walked(p, 3.0)
+                self.assertEqual(p.binpan_slips, 1)
+                self.assertGreater(p.binpan_safe, 0)
+            finally:
+                W.B["binpan.slip"] = old
+        self.assertFalse(w.icy())   # 봄이면 녹는다
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

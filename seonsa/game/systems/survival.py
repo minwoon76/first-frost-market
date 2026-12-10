@@ -183,6 +183,7 @@ class SurvivalSystem:
             if self.riding(p):
                 p.horse_walk = getattr(p, "horse_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             self.road_walked(p, math.hypot(p.mx, p.my) * sp * dt)
+            self.binpan_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 빙판 (binpan.py)
             if getattr(p, "sled_on", False):
                 p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if p.inv.get("짚신") and self.cell(p.x, p.y) != WATER:

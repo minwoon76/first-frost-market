@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "binpan", "name": "빙판", "items": [
+      {"key": "binpan.secs", "label": "눈 그친 뒤 빙판이 가는 시간", "unit": "초", "default": 900, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "binpan.day_melt", "label": "한낮에 녹는 빠르기", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "binpan.slip", "label": "1m마다 미끄러질 확률", "unit": "", "default": 0.012, "min": 0, "max": 0.2, "step": 0.002, "live": true, "desc": "새끼 신이 있으면 0."},
+      {"key": "binpan.dmg", "label": "넘어질 때 깎이는 체력", "unit": "", "default": 7, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "moon", "name": "보름달", "items": [
       {"key": "moon.cycle", "label": "달이 차고 이우는 날", "unit": "일", "default": 8, "min": 2, "max": 30, "step": 1, "live": true, "desc": "가운데 날이 보름."},
       {"key": "moon.joy", "label": "달맞이 기쁨", "unit": "", "default": 60, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},

@@ -151,7 +151,7 @@ function updateHud(m) {
   if (m.night) { phase = "밤"; cls = "night"; left = `동트기까지 ${fmtMin(3600 - m.tod)}`; }
   else if (m.dusk < 300) { phase = "해질녘"; cls = "dusk"; left = `해 지기까지 ${fmtMin(m.dusk)}`; }
   else { phase = "낮"; cls = "day"; left = `해 지기까지 ${fmtMin(m.dusk)}`; }
-  const WXN = { clear: "맑음", cloudy: "흐림", rain: S.wx.season === "겨울" ? "눈" : S.wx.jangma ? "장마" : "비", storm: S.wx.jangma ? "장마 폭우" : "폭우" };
+  const WXN = { rain: S.wx.season === "겨울" ? "눈" : S.wx.jangma ? "장마" : "비", clear: S.wx.ice ? "빙판" : "맑음", cloudy: S.wx.ice ? "흐림 · 빙판" : "흐림", storm: S.wx.jangma ? "장마 폭우" : "폭우" };
   const k = m.night ? clamp((m.tod - 2400) / 1200, 0, 1) : clamp(m.tod / 2400, 0, 1);
   const ang = Math.PI * (1 - k), sx = 30 + Math.cos(ang) * 22, sy = 30 - Math.sin(ang) * 22;
   const orb = m.night

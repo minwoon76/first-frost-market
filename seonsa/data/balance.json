@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "daseul", "name": "다슬기", "items": [
+      {"key": "daseul.time", "label": "줍는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daseul.day", "label": "낮에 줍는 다슬기 평균", "unit": "개", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daseul.night", "label": "밤(횃불)에 줍는 다슬기 평균", "unit": "개", "default": 5.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daseul.leech", "label": "거머리 붙을 확률", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "체력은 muk.leech_hp"},
+      {"key": "daseul.stamina", "label": "다슬기국 먹으면 차는 기운", "unit": "", "default": 60, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "daseul.heal", "label": "다슬기국 먹으면 도는 체력", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "ggot", "name": "꽃샘추위", "items": [
       {"key": "ggot.chance", "label": "봄 첫 며칠 아침마다 꽃샘추위 올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "ggot.days", "label": "꽃샘추위가 올 수 있는 봄 날수", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": "봄 첫날부터"},

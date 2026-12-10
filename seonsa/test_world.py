@@ -4560,6 +4560,40 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.ggot())
         self.assertEqual(p.ggot_saved, 1)
 
+    def test_daseulgi_pick_by_river_and_soup(self):
+        from game.terrain import WATER, river_x
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 2   # 여름 낮
+        w.flood, w.weather = 0.0, "clear"
+        y = p.y
+        x = river_x(y)
+        while w.cell(x - 1, y) == WATER:
+            x -= 1
+        p.x, p.y = x - 2.0, y
+        w.command(p, {"t": "daseul_pick"})
+        self.assertEqual(p.action["kind"], "daseul")
+        w._finish_daseul(p, p.action)
+        day = p.inv.get("다슬기", 0)
+        self.assertGreaterEqual(day, 1)
+        W.B["daseul.night"], old = 12.0, W.B["daseul.night"]
+        try:
+            w._finish_daseul(p, {"night": True})
+        finally:
+            W.B["daseul.night"] = old
+        self.assertGreater(p.inv["다슬기"] - day, day)
+        self.assertEqual(p.daseul_night, 1)
+        p.inv.update({"다슬기": 4, "토기": 1})
+        p.knows.add("토기")
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        w.fires[f.id] = f
+        w._finish_craft(p, {"r": "다슬기국"})
+        self.assertEqual(p.inv.get("다슬기국"), 2)
+        p.stamina, hp = 10.0, p.hp
+        w.command(p, {"t": "use", "item": "다슬기국"})
+        self.assertGreater(p.stamina, 50)
+        self.assertEqual(p.daseul_eaten, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

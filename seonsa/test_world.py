@@ -2646,6 +2646,26 @@ class FirstVillage(unittest.TestCase):
         finally:
             W.B["mosq.ill"] = 0.015
 
+    def test_signpost_knot_message(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        sg = W.Struct(w.nid(), "표지 장대", p.x + 1, p.y, p.id)
+        w.structs[sg.id] = sg
+        w.command(p, {"t": "sign_set", "id": sg.id, "k": 0})
+        self.assertEqual(sg.inv["뜻"], 1)
+        o = w.create_person("나그네", "농부")
+        o.connected = True
+        w.next_train = w.t
+        run(w, 0.5)
+        o.x, o.y = sg.x + 3, sg.y
+        run(w, 2)
+        self.assertEqual(o.sign_reads, 1)
+        self.assertEqual(p.sign_readers, 1)
+        self.assertGreater(w.sign_warn(o), 0)
+        run(w, 2)
+        self.assertEqual(o.sign_reads, 1)   # 한 번만
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

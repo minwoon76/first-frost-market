@@ -940,6 +940,19 @@ function drawWolves(wl, u, now, toX, toY) {   // 늑대 떼 셋: 우리(wl[1],wl
     g.restore();
   }
 }
+function drawSign(st, x, y, u, lw, g, now) {   // 표지 장대: 곧은 장대 끝에 매듭 지은 끈 몇 가닥이 바람에 흔들린다
+  const k = ((st[5] || {})["뜻"] || 0) - 1, sw = Math.sin(now / 700 + st[0]) * 0.08;
+  groundShadow(g, x, y, u * 0.35, u * 0.1);
+  inked(g, "#8a6236", lw * 0.6, (c) => rrect(c, x - u * 0.06, y - u * 2.0, u * 0.12, u * 2.0, u * 0.04));
+  inked(g, "#6a4a24", lw * 0.5, (c) => rrect(c, x - u * 0.45, y - u * 1.9, u * 0.9, u * 0.09, u * 0.03));
+  const cols = ["#c0533a", "#3a7fb0", "#d8a43a", "#e0e0d0", "#5a9a4a", "#9a6a3a"];
+  if (k >= 0) for (let i = 0; i < 4; i++) {
+    const sx = x + (-0.35 + i * 0.23) * u, len = u * (0.6 + (i % 2) * 0.25);
+    g.strokeStyle = cols[k] || "#d8c49a"; g.lineWidth = Math.max(1, u * 0.06); g.beginPath(); g.moveTo(sx, y - u * 1.85); g.quadraticCurveTo(sx + sw * u * 3, y - u * 1.85 + len * 0.5, sx + sw * u * 4, y - u * 1.85 + len); g.stroke();
+    for (let j = 1; j <= 1 + ((k + i) % 3); j++) { const ty = y - u * 1.85 + len * j / 4; inked(g, cols[k] || "#d8c49a", lw * 0.3, (c) => c.arc(sx + sw * u * 4 * j / 4, ty, u * 0.07, 0, TAU)); }
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 10) worldLabel(k >= 0 ? `'${SIGN_WORDS[k]}'` : "표지 장대", x, y - u * 2.3, u, k === 0 ? "#f2b8a0" : "#f3ead8");
+}
 function drawLocusts(lc, x, y, u, now) {   // 메뚜기 떼: 누런 점들이 소용돌이친다. 내려앉으면(lc[4]) 땅 가까이 낮게 들썩인다
   const g = ctx, n = Math.max(6, Math.round(lc[3] / 3)), land = lc[4], t = now / 1000;
   if (!land) { g.fillStyle = "rgba(160,140,60,0.10)"; g.beginPath(); g.ellipse(x, y - u * 1.6, u * 2.4, u * 1.2, 0, 0, TAU); g.fill(); }
@@ -1721,6 +1734,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {
     drawSilkTray(st, x, y, u, lw, g, now);
+  } else if (kind === "표지 장대") {
+    drawSign(st, x, y, u, lw, g, now);
   } else if (kind === "도랑") {
     drawDitch(st, x, y, u, lw, g, now);
   } else if (kind === "통발") {

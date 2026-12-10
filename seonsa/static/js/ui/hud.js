@@ -1,4 +1,5 @@
 "use strict";
+const SIGN_WORDS = ["호랑이 조심", "물 있음", "먹을 것 나눠요", "도와주세요", "이쪽에 마을", "여기 내 밭"];   // signpost.py SIGNS 와 같은 차례
 const JOSA = { "이(가)": ["이", "가"], "을(를)": ["을", "를"], "은(는)": ["은", "는"], "과(와)": ["과", "와"], "와(과)": ["과", "와"], "으로(로)": ["으로", "로"] };
 function josa(text) {
   return String(text).replace(/(이\(가\)|을\(를\)|은\(는\)|과\(와\)|와\(과\)|으로\(로\))/g, (m, _g, off, all) => {
@@ -1253,6 +1254,14 @@ function contextActions() {
     let near = null, bd = ((S.balance || {})["hunt.bow_range"] ?? 20) * (inv["각궁"] ? ((S.balance || {})["gak.range"] ?? 1.5) : 1);
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
+  }
+  // 표지 장대: 매듭 뜻 걸기 (내 것) · 읽기
+  for (const st of S.structs) {
+    if (st[1] !== "표지 장대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const SG = SIGN_WORDS, cur = ((st[5] || {})["뜻"] || 0) - 1, at = { x: st[2], y: st[3], kind: "struct" };
+    if (st[4] === S.me.id) { const nx = (cur + 1) % SG.length; A(`매듭 걸기: '${SG[nx]}'${cur >= 0 ? ` (지금 '${SG[cur]}')` : ""}`, () => send({ t: "sign_set", id: st[0], k: nx }), cur < 0 ? "E" : null, at, "build"); }
+    else A(cur >= 0 ? `표지 · '${SG[cur]}'` : "표지 · 아직 매듭이 없다", null, null, at, "none");
+    break;
   }
   // 대동제: 마을 한가운데에서 (철마다 한 번)
   { const v = (S.villages || []).find((v) => v[0] === me.village), FD = ["쌀밥", "된장국", "떡", "고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "말린 생선", "도토리묵", "꿀떡", "열매"];

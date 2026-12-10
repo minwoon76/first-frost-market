@@ -239,7 +239,7 @@ class FarmingSystem:
             s.inv["물"] = round(min(B["farm.jar_cap"], s.inv.get("물", 0) + B["farm.pot_water"]), 1)
             p.say(f"물독에 물을 부었다 ({int(s.inv['물'])}/{int(B['farm.jar_cap'])}).", "good")
         else:
-            s.inv["물"] = round(min(100.0, water(s) + B["farm.pot_water"] * 1.5), 1)
+            s.inv["물"] = round(min(100.0, water(s) + B["farm.pot_water"] * 1.5 * self.bagaji_k(p)), 1)   # 바가지로 고루 퍼 주면 더 (jebi.py)
             s.inv["마름"] = 0
             p.waterings = getattr(p, "waterings", 0) + 1
             p.say(f"밭에 물을 듬뿍 주었다. 흙이 촉촉해졌다 (물기 {int(s.inv['물'])}).", "good")

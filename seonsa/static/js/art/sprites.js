@@ -2512,3 +2512,70 @@ function drawNamulSprouts(g, x, y, u, lw, id) {
   for (let i = 0; i < 4; i++) { const sx = x + u * (0.16 + i * 0.045); g.moveTo(sx, y + u * 0.08); g.quadraticCurveTo(sx + u * 0.03, y - u * 0.12, sx + u * (0.05 + i * 0.025), y - u * (0.24 + (i % 2) * 0.06)); }
   g.stroke();
 }
+
+// 148장 제비와 박씨: 처마 밑 진흙 둥지와 드나드는 제비, 지붕을 타는 박 넝쿨과 하얀 박, 땅에 떨어진 새끼
+function drawSwallow(g, x, y, u, flap, dir) {   // 제비 한 마리: 검푸른 등, 흰 배, 제비 꼬리
+  g.save(); g.translate(x, y); g.scale(dir, 1);
+  const L = Math.max(1, u * 0.035);
+  g.fillStyle = "#1f2a44"; g.strokeStyle = "#101626"; g.lineWidth = L;
+  g.beginPath(); g.moveTo(-u * 0.22, 0); g.lineTo(-u * 0.42, -u * 0.08); g.lineTo(-u * 0.3, u * 0.01); g.lineTo(-u * 0.44, u * 0.1); g.closePath(); g.fill(); g.stroke();   // 갈래 꼬리
+  g.beginPath(); g.ellipse(0, 0, u * 0.24, u * 0.1, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#f4efe2"; g.beginPath(); g.ellipse(u * 0.03, u * 0.04, u * 0.15, u * 0.05, 0, 0, TAU); g.fill();
+  g.fillStyle = "#b8452f"; g.beginPath(); g.arc(u * 0.2, u * 0.01, u * 0.04, 0, TAU); g.fill();   // 붉은 턱
+  g.fillStyle = "#1f2a44"; g.beginPath(); g.moveTo(-u * 0.05, -u * 0.02); g.quadraticCurveTo(-u * 0.02, -u * (0.18 + 0.2 * flap), u * 0.12, -u * (0.3 * flap + 0.05)); g.lineTo(u * 0.08, -u * 0.02); g.closePath(); g.fill(); g.stroke();   // 날개
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(u * 0.16, -u * 0.03, u * 0.02, 0, TAU); g.fill();
+  g.restore();
+}
+function drawJebiNest(st, x, y, u, now) {
+  if (!onScreen(x, y, 160)) return;
+  const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", nx = x + u * (big ? 1.55 : 1.05), ny = y - u * (big ? 2.55 : 2.2);
+  g.save();
+  g.beginPath(); g.moveTo(nx - u * 0.32, ny - u * 0.05); g.quadraticCurveTo(nx - u * 0.3, ny + u * 0.3, nx, ny + u * 0.32); g.quadraticCurveTo(nx + u * 0.3, ny + u * 0.3, nx + u * 0.32, ny - u * 0.05); g.closePath();
+  g.fillStyle = "#9a7650"; g.fill(); g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, u * 0.04); g.stroke();
+  g.fillStyle = "#7a5a3a"; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(nx + Math.sin(i * 2.1) * u * 0.2, ny + u * (0.05 + (i % 3) * 0.08), u * 0.035, 0, TAU); g.fill(); }
+  const day = (S.snaps[S.snaps.length - 1] || {}).dark < 0.5;
+  for (let i = 0; i < 2; i++) { g.fillStyle = "#f2d24a"; g.beginPath(); g.moveTo(nx - u * 0.1 + i * u * 0.18, ny - u * 0.06); g.lineTo(nx - u * 0.04 + i * u * 0.18, ny - u * 0.18 - Math.abs(Math.sin(now / 200 + i)) * u * 0.06); g.lineTo(nx + i * u * 0.18, ny - u * 0.06); g.closePath(); g.fill(); }   // 입 벌린 새끼들
+  if (day) {   // 어미 제비: 처마 곁을 크게 돌며 드나든다
+    const t = now / 1400 + st[0], fx = nx + Math.cos(t) * u * 2.2, fy = ny - u * 0.8 + Math.sin(t * 2) * u * 0.5;
+    drawSwallow(g, fx, fy, u * 1.35, Math.abs(Math.sin(now / 90)), -Math.sin(t) >= 0 ? 1 : -1);
+  }
+  g.restore();
+}
+function drawGourdVine(st, x, y, u, now) {
+  if (!onScreen(x, y, 160)) return;
+  const g = ctx, fd = st[5] || {}, big = st[1] !== "움막" && st[1] !== "풀 천막", grow = Math.min(1, (fd["박넝쿨"] || 0) / ((S.balance || {})["jebi.grow"] ?? 3) + 0.25), ripe = fd["박"] || 0;
+  const bx = x - u * (big ? 1.7 : 1.2), by = y + u * 0.1, px = x - u * 0.25, py = y - u * (big ? 4.6 : 4.1);
+  const tx = bx + (px - bx) * (ripe ? 1 : grow), ty = by + (py - by) * (ripe ? 1 : grow);
+  g.save(); g.lineCap = "round";
+  g.strokeStyle = "#3f6e2c"; g.lineWidth = Math.max(1.5, u * 0.07); g.beginPath(); g.moveTo(bx, by);
+  const cx = bx - u * 0.3, cy = (by + ty) / 2; g.quadraticCurveTo(cx, cy, tx, ty); g.stroke();
+  for (let i = 1; i <= 6; i++) {   // 넓은 박잎
+    const k = i / 6.5; if (k > (ripe ? 1 : grow)) break;
+    const lx = (1 - k) * (1 - k) * bx + 2 * (1 - k) * k * cx + k * k * tx, ly = (1 - k) * (1 - k) * by + 2 * (1 - k) * k * cy + k * k * ty;
+    blob(g, lx + (i % 2 ? u * 0.18 : -u * 0.18), ly, u * 0.2, u * 0.16, i % 2 ? "#6fae46" : "#5f9a3e", Math.max(1, u * 0.03));
+  }
+  if (!ripe && grow > 0.7) { g.fillStyle = "#fffdf2"; g.beginPath(); g.arc(tx + u * 0.1, ty + u * 0.15, u * 0.09, 0, TAU); g.fill(); }   // 박꽃
+  for (let i = 0; i < Math.min(3, ripe); i++) {   // 지붕 위 하얀 박
+    const gx = px + (i - (ripe - 1) / 2) * u * 1.15 + u * 0.3, gy = py + u * (0.55 + (i % 2) * 0.25);
+    groundShadow(g, gx, gy + u * 0.42, u * 0.52, u * 0.13);
+    blob(g, gx, gy, u * 0.54, u * 0.45, "#f6f1dc", Math.max(1.2, u * 0.05));
+    g.fillStyle = "rgba(190,180,140,0.3)"; g.beginPath(); g.ellipse(gx + u * 0.15, gy + u * 0.15, u * 0.3, u * 0.24, 0, 0, TAU); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath(); g.ellipse(gx - u * 0.18, gy - u * 0.18, u * 0.15, u * 0.08, -0.5, 0, TAU); g.fill();
+    g.strokeStyle = "#3f6e2c"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath(); g.moveTo(gx, gy - u * 0.42); g.lineTo(gx + u * 0.07, gy - u * 0.58); g.stroke();
+  }
+  g.restore();
+}
+function drawJebiChick(c, toX, toY, uu, now) {
+  const x = toX(c[1]), y = toY(c[2]), g = ctx, u = uu * 1.6;
+  if (!onScreen(x, y, 60)) return;
+  const sh = Math.sin(now / 120) * u * 0.02;
+  g.save();
+  groundShadow(g, x, y + u * 0.05, u * 0.22, u * 0.06);
+  blob(g, x + sh, y - u * 0.14, u * 0.2, u * 0.16, "#7d8596", Math.max(1, u * 0.035));
+  g.fillStyle = "#e9e4d6"; g.beginPath(); g.ellipse(x + sh + u * 0.04, y - u * 0.1, u * 0.11, u * 0.07, 0, 0, TAU); g.fill();
+  g.fillStyle = "#f2c94c"; g.beginPath(); g.moveTo(x + sh + u * 0.16, y - u * 0.2); g.lineTo(x + sh + u * 0.3, y - u * 0.16); g.lineTo(x + sh + u * 0.16, y - u * 0.12); g.closePath(); g.fill();
+  g.fillStyle = "#111"; g.beginPath(); g.arc(x + sh + u * 0.1, y - u * 0.2, u * 0.025, 0, TAU); g.fill();
+  g.strokeStyle = "#c0392b"; g.lineWidth = Math.max(1, u * 0.035); g.beginPath(); g.moveTo(x - u * 0.06, y - u * 0.02); g.lineTo(x - u * 0.12, y + u * 0.04); g.stroke();   // 다친 다리
+  g.fillStyle = "rgba(255,255,255,0.9)"; g.font = `bold ${Math.round(u * 0.28)}px sans-serif`; g.fillText("짹", x + u * 0.25, y - u * 0.45 - Math.abs(Math.sin(now / 300)) * u * 0.1);
+  g.restore();
+}

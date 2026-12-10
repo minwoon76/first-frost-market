@@ -1061,6 +1061,13 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 제비와 박씨 (148장): 떨어진 새끼 다리 묶기, 박씨 심기, 지붕 박 따기
+  for (const c of (S.jb || [])) if (dist(c[1], c[2], S.pos.x, S.pos.y) < 3) { A(`떨어진 제비 새끼 다리 묶어 주기${inv["끈"] ? " (끈 1)" : " · 끈이 없다"}`, () => send({ t: "jebi_mend", id: c[0] }), inv["끈"] ? "E" : null, null, "story"); break; }
+  { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) < 3.5) {
+    const fd = h[5] || {}, at = { x: h[2], y: h[3], kind: "struct" };
+    if (inv["박씨"] && !("박넝쿨" in fd) && S.wx && S.wx.season !== "겨울") A("처마 밑에 박씨 심기", () => send({ t: "bak_plant", id: h[0] }), GUIDE.cur === "bakplant" ? "E" : null, at, "gather");
+    if (fd["박"]) A(`지붕에 열린 박 따기 (${fd["박"]}통)`, () => send({ t: "bak_take", id: h[0] }), GUIDE.cur === "baktake" ? "E" : null, at, "gather");
+  } }
   // 폭설: 지붕 눈 쓸기 (남의 집도)
   for (const st of S.structs) {
     const sn = (st[5] || {})["눈"] || 0, B_ = S.balance || {};

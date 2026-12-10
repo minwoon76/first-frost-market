@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jebi", "name": "제비와 박씨", "items": [
+      {"key": "jebi.nest", "label": "봄날 처마에 제비가 둥지 틀 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "날이 바뀔 때 집마다."},
+      {"key": "jebi.fall", "label": "제비 새끼가 떨어질 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "봄·여름 날이 바뀔 때."},
+      {"key": "jebi.wait", "label": "떨어진 새끼가 버티는 날", "unit": "일", "default": 1, "min": 0.2, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jebi.repay", "label": "박씨를 물어 오기까지 날", "unit": "일", "default": 1, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jebi.grow", "label": "박이 열리기까지 날", "unit": "일", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jebi.yield", "label": "한 번에 열리는 박", "unit": "통", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "jebi.scoop", "label": "바가지로 물 줄 때 물기 배율", "unit": "배", "default": 1.4, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "namul", "name": "봄나물", "items": [
       {"key": "namul.chance", "label": "봄 풀숲에서 나물 캘 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "풀 한 번 뜯을 때."},
       {"key": "namul.hoe", "label": "돌괭이로 캘 때 배율", "unit": "배", "default": 1.6, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""},

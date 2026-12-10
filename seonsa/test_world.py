@@ -3965,6 +3965,47 @@ class FirstVillage(unittest.TestCase):
             self.assertAlmostEqual(p.action["dur"], W.B["namul.fresh"] * 4.0 * p.perk("craft.time_mult"), places=3)
         self.assertEqual(w.namul_speed(p), 1.0)
 
+    def test_jebi_swallow_gourd(self):
+        w = fresh_world()
+        p = arrive(w)
+        s = W.Struct(w.nid(), "움막", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        old = {k: W.B[k] for k in ("jebi.nest", "jebi.fall")}
+        W.B["jebi.nest"], W.B["jebi.fall"] = 1.0, 1.0
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="봄"):
+                w._jebi_day = -1
+                w._step_jebi(3.0)
+                self.assertEqual(s.inv.get("제비집"), 1)
+                self.assertIn(s.id, w.jebi_chicks)
+                c = w.jebi_chicks[s.id]
+                p.x, p.y = c[0], c[1]
+                w.command(p, {"t": "jebi_mend", "id": s.id})
+                self.assertIn(s.id, w.jebi_chicks)
+                p.inv["끈"] = 1
+                w.command(p, {"t": "jebi_mend", "id": s.id})
+                self.assertNotIn(s.id, w.jebi_chicks)
+                self.assertEqual(p.jebi_mended, 1)
+                w._jebi_day = -1
+                s.inv["제비 은혜"] = w.day_no - 5
+                p.connected = True
+                w._step_jebi(3.0)
+                self.assertEqual(p.inv.get("박씨"), 1)
+                w.command(p, {"t": "bak_plant", "id": s.id})
+                self.assertIn("박넝쿨", s.inv)
+                for _ in range(int(W.B["jebi.grow"])):
+                    w._jebi_day = -1
+                    w._step_jebi(3.0)
+                self.assertEqual(s.inv.get("박"), int(W.B["jebi.yield"]))
+                w.command(p, {"t": "bak_take", "id": s.id})
+                self.assertEqual(p.inv.get("박"), int(W.B["jebi.yield"]))
+                self.assertTrue(w.jebi_view(None, None) is not None)
+        finally:
+            W.B.update(old)
+        self.assertEqual(w.bagaji_k(p), 1.0)
+        p.inv["바가지"] = 1
+        self.assertEqual(w.bagaji_k(p), W.B["jebi.scoop"])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

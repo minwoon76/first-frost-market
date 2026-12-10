@@ -1390,6 +1390,11 @@ function guideUpdate(m) {
       return `<div class="gt" title="밤새 땔 것이 모자라다. 어두워지기 전에 땔감을 챙기자 (불이 꺼지면 호랑이가 온다)">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`;
     }
   }
+  // 겨울 불가: 덜 녹은 채 나서면 오가다 다시 얼어 되돌아온다. 넉넉히 녹이고 간다 (run34 183일째: 체온 20 언저리로 불가와 먼 덤불을 오가다 굶어 죽음)
+  if (S.wx && S.wx.season === "겨울" && me.safe === "fire" && me.warmth < 55 && me.hunger >= 1 && !(cur && cur.night) && S.pos) {
+    setCraftHint(null); GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true };
+    return `<div class="gt" title="겨울엔 나서기 전에 불 곁에서 몸을 넉넉히 녹이자 (체온 ${Math.round(me.warmth)}/55)">${iconImg("__fire", "gic")}</div>`;
+  }
   // 추위: 몸이 많이 식으면 불 곁에서 녹이기가 먼저 (겨울엔 낮에도 식는다)
   if (me.warmth < 30 && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= (nightish ? 8 : 15)))   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
       && !(nightish && me.safe === "wreck" && !nearFire(20, true))) {   // 밤에 열차 칸에 있으면 먼 불가로 어둠을 건너지 않는다 (오가다 호랑이를 만난다)

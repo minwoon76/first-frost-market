@@ -1541,6 +1541,19 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 우렁이: 물 찬 논·강가에서 줍기, 내 논에 풀기, 내 물독에 넣기 (189장)
+  {
+    const B_ = S.balance || {}, rr = (B_["urung.reach"] ?? 3.5) - 0.4, winter = S.wx && S.wx.season === "겨울";
+    const pd = S.structs.find((st) => st[1] === "논" && ((st[5] || {})["물"] || 0) >= (B_["urung.wet"] ?? 50) && dist(st[2], st[3], S.pos.x, S.pos.y) <= rr);
+    const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6;
+    if (!winter && (pd || me.mukWater) && (!dk || me.torch > 0)) A("진흙 더듬어 우렁이 줍기", () => send({ t: "urung_pick" }), GUIDE.cur === "urungpick" ? "E" : null, pd ? { x: pd[2], y: pd[3], kind: "struct" } : null, "gather");
+    if (inv["우렁이"]) for (const st of S.structs) {
+      if (st[4] !== me.id || (st[1] !== "논" && st[1] !== "물독") || (st[5] || {})["우렁이"] || dist(st[2], st[3], S.pos.x, S.pos.y) > rr) continue;
+      const pad = st[1] === "논";
+      A(pad ? "논에 우렁이 풀기 (김을 갉아 먹는다)" : "물독에 우렁이 넣기 (옛이야기처럼...)", () => send({ t: pad ? "urung_set" : "urung_jar", id: st[0] }), GUIDE.cur === (pad ? "urungset" : "urungjar") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "build");
+      break;
+    }
+  }
   // 두더지: 밭 곁에서 굴 파 잡기 / 바람개비 꽂기 (162장)
   for (const st of S.structs) {
     const B_ = S.balance || {};

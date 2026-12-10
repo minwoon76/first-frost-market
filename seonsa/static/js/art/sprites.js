@@ -529,6 +529,10 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   g.restore();
   if (fd["개구리"]) drawFrogs(st, fd["개구리"], x, y, u, lw, g, now, W2, H2);   // 개구리 (169장)
   if (fd["김"]) drawKimWeeds(fd["김"], x, y, u, lw, g, now, W2, H2, st[0] * 7);   // 논 피 (188장)
+  if (fd["우렁이"] && !winter) for (let i = 0; i < 3; i++) {   // 우렁이 (189장): 논바닥을 느릿느릿 기어 다닌다
+    const t = now / 9000 + i * 2.1 + st[0], dir = Math.cos(t * 1.3) > 0 ? 1 : -1;
+    drawUrungSnail(g, x + Math.sin(t) * W2 * 0.6, y + Math.cos(t * 1.3 + i) * H2 * 0.5, u * 0.32, lw, now + i * 400, dir);
+  }
   if (open) {   // 트인 물꼬: 강 쪽 둑에 물길
     const side = st[2] > riverX(st[3]) ? -1 : 1, mx = x + side * W2;
     g.fillStyle = "#5c8aa0"; g.beginPath(); g.ellipse(mx, y, u * 0.28, u * 0.2, 0, 0, TAU); g.fill();
@@ -719,6 +723,7 @@ function drawJar(st, x, y, u, lw, g, now) {
   blob(g, 0, -u * 1.55, u * 0.55, u * 0.17, "#8a4a26", lw);
   blob(g, 0, -u * 1.53, u * 0.42, u * 0.11, k > 0.02 ? (k > 0.5 ? "#5aa6d6" : "#7cb6d2") : "#4a2a14", 0);
   if (k > 0.02) { g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.ellipse(-u * 0.12, -u * 1.56, u * 0.12, u * 0.03, 0, 0, TAU); g.fill(); }
+  if ((st[5] || {})["우렁이"]) { const a = Math.sin(now / 5000 + st[0]) * 0.5; drawUrungSnail(g, Math.cos(a) * u * 0.42, -u * 1.62 + Math.sin(a) * u * 0.06, u * 0.32, lw, now, Math.cos(a) > 0 ? 1 : -1); }   // 우렁각시 (189장)
   g.restore();
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`물독 ${Math.round(wv)}`, x, y - u * 2.2, u, "#cfe8ff");
 }
@@ -3209,5 +3214,22 @@ function drawKimWeeds(lv, x, y, u, lw, g, now, W2, H2, seed) {
       for (const d of [-0.5, 0, 0.5]) { g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx + d * u * 0.12, fy - u * 0.15, fx + d * u * 0.22, fy - u * 0.08); g.stroke(); }
     }
   }
+  g.restore();
+}
+
+// 우렁이 (189장): 소용돌이 무늬 둥근 껍데기에 말랑한 몸, 더듬이 둘이 까딱까딱. dir 1이면 오른쪽을 본다
+function drawUrungSnail(g, x, y, r, lw, now, dir) {
+  g.save(); g.translate(x, y); g.scale(dir || 1, 1);
+  const wig = Math.sin(now / 260) * r * 0.08;
+  g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(0, r * 0.55, r * 1.25, r * 0.28, 0, 0, TAU); g.fill();
+  g.fillStyle = "#c9b48a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath();   // 몸
+  g.moveTo(-r * 0.9, r * 0.45); g.quadraticCurveTo(r * 0.2, r * 0.62, r * 1.05, r * 0.38); g.quadraticCurveTo(r * 1.2, r * 0.05, r * 0.75, r * 0.05); g.lineTo(-r * 0.6, r * 0.2); g.closePath(); g.fill(); g.stroke();
+  g.lineCap = "round";
+  for (const [dx, dy] of [[0.95, -0.45], [1.2, -0.25]]) { g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, r * 0.09); g.beginPath(); g.moveTo(r * 0.85, r * 0.12); g.quadraticCurveTo(r * (dx - 0.05), r * (dy + 0.2), r * dx + wig, r * dy); g.stroke(); }
+  g.fillStyle = "#5b4a2a"; g.beginPath(); g.ellipse(-r * 0.1, -r * 0.1, r * 0.78, r * 0.68, -0.25, 0, TAU); g.fill(); g.stroke();   // 껍데기
+  g.strokeStyle = "#a88f5a"; g.lineWidth = Math.max(1, r * 0.11); g.beginPath();   // 소용돌이
+  for (let k = 0; k <= 26; k++) { const a = k / 26 * TAU * 1.7, rr = r * (0.58 - k / 26 * 0.5); const px = -r * 0.1 + Math.cos(a) * rr, py = -r * 0.1 + Math.sin(a) * rr * 0.88; k ? g.lineTo(px, py) : g.moveTo(px, py); }
+  g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(-r * 0.4, -r * 0.42, r * 0.18, r * 0.09, -0.6, 0, TAU); g.fill();
   g.restore();
 }

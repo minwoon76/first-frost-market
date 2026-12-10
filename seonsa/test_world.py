@@ -689,6 +689,8 @@ class FirstVillage(unittest.TestCase):
         w.weather = "clear"
         self.addCleanup(W.B.__setitem__, "kim.chance", W.B["kim.chance"])
         W.B["kim.chance"] = 0.0   # 김 없이 마르기만 본다 (kimmae 시험이 따로 본다)
+        self.addCleanup(W.B.__setitem__, "mole.chance", W.B["mole.chance"])
+        W.B["mole.chance"] = 0.0   # 두더지 없이
         w._farm_acc = 60 * 9.9   # 한여름 10분: 바싹 마른다
         w._step_farming(0)
         self.assertLess(fl.inv["물"], 1)
@@ -5089,6 +5091,48 @@ class FirstVillage(unittest.TestCase):
         w.t += W.CYCLE * 12   # 겨울
         w.kim_roll(s, 5.0)
         self.assertNotIn("김", s.inv)
+
+    def test_urung_snail_paddy_and_gaksi_jar(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.3 + W.CYCLE * 2   # 여름
+        pd = W.Struct(w.nid(), "논", p.x + 1, p.y, p.id)
+        pd.inv = {"볍씨": 4, "자람": 20.0, "물": 90.0, "김": 2}
+        jar = W.Struct(w.nid(), "물독", p.x - 1, p.y, p.id)
+        jar.inv = {"물": 50}
+        for s in (pd, jar):
+            w.structs[s.id] = s
+            self.addCleanup(w.structs.pop, s.id, None)
+        for k, v in (("urung.chance", 1.0), ("urung.gaksi", 1.0)):
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = v
+        w.command(p, {"t": "urung_pick"})
+        self.assertEqual(p.action["kind"], "urung")
+        w._finish_urung(p, p.action)
+        p.action = None
+        self.assertGreaterEqual(p.inv.get("우렁이", 0), 1)
+        p.inv["우렁이"] = 2
+        self.assertEqual(w.urung_kim(pd), 1.0)
+        w.command(p, {"t": "urung_set", "id": pd.id})
+        self.assertEqual(pd.inv.get("우렁이"), 1)
+        self.assertNotIn("김", pd.inv)
+        self.assertLess(w.urung_kim(pd), 1.0)
+        w._clear_field(pd)
+        self.assertEqual(pd.inv.get("우렁이"), 1)   # 거둬도 남는다
+        w.command(p, {"t": "urung_jar", "id": jar.id})
+        self.assertEqual(jar.inv.get("우렁이"), 1)
+        self.assertEqual(p.urung_jars, 1)
+        w.t = W.CYCLE * 3 + 10   # 이튿날 아침
+        w._step_urung(1.0)
+        self.assertEqual(p.inv.get("우렁각시 밥상"), 1)
+        w._step_urung(1.0)
+        self.assertEqual(p.inv.get("우렁각시 밥상"), 1)   # 하루 한 번
+        w.t = W.CYCLE * 4.5
+        w._step_urung(1.0)
+        self.assertEqual(p.inv.get("우렁각시 밥상"), 1)   # 아침이 아니다
+        w.t += W.CYCLE * 12   # 겨울
+        p.inv["우렁이"] = 0
+        w.command(p, {"t": "urung_pick"})
 
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()

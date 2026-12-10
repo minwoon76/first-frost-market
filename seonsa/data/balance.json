@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "urung", "name": "우렁이", "items": [
+      {"key": "urung.reach", "label": "우렁이 줍는 논 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "urung.wet", "label": "우렁이 사는 논 물기", "unit": "", "default": 50, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "urung.time", "label": "우렁이 줍는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "urung.chance", "label": "우렁이 찾을 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "urung.kim", "label": "우렁이 논 김 돋는 배율", "unit": "배", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "urung.morning", "label": "우렁각시 밥상 아침 (하루 몫)", "unit": "", "default": 0.12, "min": 0.01, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "urung.home_r", "label": "물독 곁 거리", "unit": "m", "default": 15, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "urung.gaksi", "label": "우렁각시 밥상 확률 (아침마다)", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "kim", "name": "김매기", "items": [
       {"key": "kim.chance", "label": "김이 한 단계 돋을 확률 (분마다)", "unit": "", "default": 0.012, "min": 0, "max": 1, "step": 0.002, "live": true, "desc": ""},
       {"key": "kim.max", "label": "김 최고 단계", "unit": "단계", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

@@ -100,6 +100,7 @@ class FishingSystem:
         boat = not self.river_frozen and p.has("통나무배") and self.cell(p.x, p.y) == WATER   # 배를 띄워 강 한가운데 깊은 물에서
         if boat:
             bite *= B["canoe.bite"]
+        bite *= self.fog_bite(p)   # 안개 낀 물가 (angae.py)
         if left <= 0 or self.rng.random() >= bite:
             if left <= 1:
                 return p.say("한참을 기다려도 입질이 없다. 이 언저리 물고기는 다 낚였나 보다. 다른 곳으로 옮기자.", "warn")
@@ -108,6 +109,7 @@ class FishingSystem:
             return p.say("물고기를 낚았지만 가방이 꽉 찼다. 놓아주었다.", "warn")
         self.fish_stock[self._fish_seg(y)] = left - 1
         p.fish_caught = getattr(p, "fish_caught", 0) + 1
+        self.fog_fish_note(p)
         if boat:
             p.canoe_fish = getattr(p, "canoe_fish", 0) + 1
         if self.river_frozen:

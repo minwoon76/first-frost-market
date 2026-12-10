@@ -20,6 +20,7 @@
   HOME_KIND=나무집  집 종류 (기본 흙집)
   LOCUST=1     집 곁 밭으로 메뚜기 떼
   HWANGSA=600  황사가 그 초만큼 머문다
+  FOG=600  안개가 그 초만큼 머문다
   CAT=1        창고 곁에 들고양이
   DOKKAEBI=1   (밤에) 도깨비불이 곁에 (홀리지 않는 것)
   THIEF=1      수배된 떠돌이 도둑 하나를 집 곁에 (BOTS=1과 함께)
@@ -143,6 +144,9 @@ if os.environ.get("CAT"):   # CAT=1: 창고 곁에 들고양이
     w.cat_spawn(st)
 if os.environ.get("HEAT"):   # HEAT=초: 불볕더위가 와 있다 (날씨는 맑게)
     w.heat_until = w.t + float(os.environ["HEAT"])
+    w.weather = "clear"
+if os.environ.get("FOG"):   # FOG=초: 안개가 끼어 있다 (날씨는 맑게)
+    w.fog_until = w.t + float(os.environ["FOG"])
     w.weather = "clear"
 if os.environ.get("HWANGSA"):   # HWANGSA=초: 황사가 와 있다
     w.hwangsa_until = w.t + float(os.environ["HWANGSA"])

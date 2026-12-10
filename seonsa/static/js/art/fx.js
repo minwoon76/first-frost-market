@@ -52,6 +52,16 @@ function drawWeather(dt) {
     }
   }
   if (S.wx.typhoon === 1) { ctx.fillStyle = "rgba(190,70,40,0.08)"; ctx.fillRect(0, 0, W, H); }   // 징조: 하늘이 붉다
+  if (S.wx.fog) {   // 안개: 뽀얀 젖빛이 화면을 덮고, 내 곁 몇 걸음만 트인다. 안개 덩이가 천천히 흘러간다
+    const gr = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.12, W / 2, H / 2, Math.min(W, H) * 0.48);
+    gr.addColorStop(0, "rgba(232,236,236,0.12)"); gr.addColorStop(1, "rgba(226,231,232,0.86)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    if (!S.fogPuffs) S.fogPuffs = Array.from({ length: 18 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 90 + Math.random() * 160, v: 6 + Math.random() * 14, a: 0.12 + Math.random() * 0.14 }));
+    for (const f of S.fogPuffs) {
+      f.x += f.v * dt; if (f.x - f.r > W) { f.x = -f.r; f.y = Math.random() * H; }
+      const g2 = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); g2.addColorStop(0, `rgba(245,247,247,${f.a})`); g2.addColorStop(1, "rgba(245,247,247,0)");
+      ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+    }
+  } else if (S.fogPuffs) S.fogPuffs = null;
   if (S.wx.dust) {   // 황사: 화면 전체에 누런 흙안개, 가장자리는 더 짙고, 먼지 알갱이가 옆으로 흐른다
     ctx.fillStyle = "rgba(205,160,80,0.42)"; ctx.fillRect(0, 0, W, H);
     const gr = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7);

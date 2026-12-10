@@ -57,6 +57,8 @@ class CheomseongSystem:
             out.append("새벽 별이 유난히 붉고 흐리다. 내일은 불볕더위다. 물을 챙기자")
         if ts == "봄" and self.omen_roll("hwangsa", B["hwangsa.chance"], tomorrow):
             out.append("서쪽 하늘이 뿌옇다. 내일은 황사다. 수건을 챙기자")
+        if ts in ("봄", "가을") and self.omen_roll("fog", B["fog.chance"], tomorrow):
+            out.append("별 둘레에 젖은 무리가 졌다. 내일 새벽엔 안개가 낀다. 집·불 곁을 멀리 떠나지 말자")
         return out
 
     def _finish_stargaze(self, p, a):

@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "fog", "name": "안개", "items": [
+      {"key": "fog.chance", "label": "봄·가을 새벽 안개 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "fog.secs", "label": "안개가 머무는 시간", "unit": "초", "default": 600, "min": 60, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "fog.lost", "label": "집·불·종에서 이만큼 멀면 길을 잃음", "unit": "m", "default": 25.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "fog.fish", "label": "안개 낀 물가 입질", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "fox", "name": "여우", "items": [
       {"key": "fox.chance", "label": "밤마다 닭장을 노릴 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "fox.delay_min", "label": "깊은 밤 뒤 오기까지 최소", "unit": "초", "default": 20, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},

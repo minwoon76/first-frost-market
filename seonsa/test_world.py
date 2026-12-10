@@ -3839,6 +3839,33 @@ class FirstVillage(unittest.TestCase):
         p.inv["여우 목도리"] = 1
         self.assertAlmostEqual(w.weather_cold(p), k0 * W.B["fox.scarf"])
 
+    def test_angae_fog_bell_and_fish(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "둘째")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        bell = W.Struct(w.nid(), "마을 종", p.x + 1, p.y, p.id)
+        w.structs[bell.id] = bell
+        q.x, q.y = p.x + 60, p.y
+        w.weather = "clear"
+        w.fog_start(300)
+        self.assertTrue(w.foggy())
+        self.assertTrue(w.whiteout())
+        self.assertEqual(p.fog_seen, 1)
+        self.assertFalse(w.fog_lost(p))   # 종 곁
+        self.assertTrue(w.fog_lost(q))
+        self.assertLess(w.compass_speed(q), 1.0)
+        w.command(p, {"t": "bell_ring", "id": bell.id})
+        self.assertEqual(p.fog_bells, 1)
+        self.assertEqual(p.fog_led, 1)
+        self.assertTrue(w.fog_guided(q))
+        self.assertEqual(w.compass_speed(q), 1.0)
+        self.assertGreater(w.fog_bite(p), 1.0)
+        w.weather = "storm"
+        run(w, 1)
+        self.assertFalse(w.foggy())
+        self.assertFalse(w.fog_guided(q))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

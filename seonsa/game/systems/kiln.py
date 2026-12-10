@@ -105,6 +105,7 @@ class KilnSystem:
         if self.t < getattr(s, "ring_at", -1e9):
             return p.say("종이 아직 웅웅 울리고 있다.")
         s.ring_at = self.t + B["bell.cooldown"]
+        self.fog_bell(p, s)   # 안개 속 종소리는 길잡이 (angae.py)
         if self.dark > 0.45:   # 밤에 친 종만 "마을을 지킨" 것으로 센다
             p.bell_rings = getattr(p, "bell_rings", 0) + 1
         scared = 0

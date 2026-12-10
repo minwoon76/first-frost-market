@@ -2954,7 +2954,9 @@ function guideUpdate(m) {
     const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 3.5) GUIDE.target = { x: h[2], y: h[3], kind: "struct" };
   }
   if (craftName === "창고" && !miss.length && !sub) {   // 창고는 집 곁에 (집 지을 때 꺼내 쓰고, 멀리 두면 재료가 셈에 안 든다)
-    const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 9) GUIDE.target = { x: h[2] + 5, y: h[3] + 3, kind: "spot", strict: true };
+    const h = homeStruct(), near = h && { x: h[2] + 5, y: h[3] + 3, kind: "spot", strict: true };
+    const sp = near && (S.structs.some((st) => dist(st[2], st[3], near.x, near.y) < 6) ? openSpot(h[2], h[3]) : near);   // 집 곁이 꽉 찼으면 가까운 빈 마당 (run27: 막힌 자리와 빈 땅을 오감)
+    if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 2.5 && (placeBlocked("창고") || dist(h[2], h[3], S.pos.x, S.pos.y) > 25)) GUIDE.target = sp;
   }
   let bagHow = null;   // 짓는 데 재료가 많이 들어 가방이 넘친다: 집 곁 장작더미·창고에 쌓아 두게
   if (craftName && miss.length && bagFull(me) && recipes[craftName] && recipes[craftName].place && recipes[craftName].place !== "fire") {

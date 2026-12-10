@@ -6465,6 +6465,39 @@ class FirstVillage(unittest.TestCase):
         w.mulji_made(p, "물지게")
         self.assertEqual(p.mulji_made, 1)
 
+    def test_thin_ice_cracks_and_pole_saves(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 6 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "겨울":
+                break
+        self.assertTrue(w.thin_ice())
+        w.t += W.CYCLE
+        self.assertFalse(w.thin_ice() and sd > 2)
+        w.t -= W.CYCLE
+        y = p.y
+        p.x, p.y = W.river_x(y), y
+        self.assertEqual(w.cell(p.x, p.y), W.WATER)
+        p.inv = {}
+        warm = p.warmth = 90.0
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0), unittest.mock.patch.object(w, "on_bridge", return_value=None):
+            w._step_sareoreum(2.0)
+            self.assertEqual(p.ice_cracks, 1)
+            w.t += W.B["ice.warn"] + 0.1
+            w._step_sareoreum(2.0)
+            self.assertEqual(p.ice_falls, 1)
+            self.assertLess(p.warmth, warm)
+            p.inv["장대"] = 1
+            w._step_sareoreum(2.0)
+            w.t += W.B["ice.warn"] + 0.1
+            w._step_sareoreum(2.0)
+            self.assertEqual(p.ice_saves, 1)
+            self.assertEqual(p.ice_falls, 1)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

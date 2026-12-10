@@ -29,6 +29,7 @@ def fresh_world():
     w = W.World.__new__(W.World)
     w.__dict__.update({k: v for k, v in _WORLD.__dict__.items()})
     w.res, w.buckets = {}, {}
+    w.prints, w._bj_last = [], {}   # 발자국 (balja.py): 시험마다 새로
     w.fires, w.graves, w.people, w.tigers = {}, {}, {}, {}
     w.events, w.res_changed = [], set()
     w.used_names = set()
@@ -4245,6 +4246,38 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(f.lit)   # 마른풀 없이 솔방울로 붙였다
         self.assertFalse(p.inv.get("솔방울"))
         self.assertEqual(p.pine_lit, 1)
+
+    def test_balja_snow_footprints(self):
+        w = fresh_world()
+        w.init_balja()
+        p = arrive(w)
+        p.connected = True
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "움막", p.x - 30, p.y, p.id)
+        w.structs[h.id] = h
+        tg = W.Tiger(w.nid(), p.x - 20, p.y)
+        w.tigers[tg.id] = tg
+        w.weather = "clear"
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            w._step_balja(1.0)
+            for i in range(10):
+                tg.x += 1.0
+                w._step_balja(1.0)
+            tp = [q for q in w.prints if q[2] == "tiger"]
+            self.assertGreaterEqual(len(tp), 4)
+            self.assertTrue(any("발자국" in e["m"] for e in p.out))   # 집 곁 호랑이 발자국 알림 (하루 한 번)
+            self.assertEqual(p.balja_warned, 1)
+            self.assertTrue(w.balja_view(p.x, p.y))
+            p.x, p.y = tp[-1][0] + 0.5, tp[-1][1]
+            p.out.clear()
+            w.command(p, {"t": "balja_read"})
+            self.assertEqual(p.balja_tiger, 1)
+            self.assertTrue(any("호랑이" in e["m"] for e in p.out))
+            w.t += W.B["balja.life"] + 5
+            w._step_balja(1.0)
+            self.assertFalse([q for q in w.prints if q[2] == "tiger" and w.t - q[4] > W.B["balja.life"]])
+        w._step_balja(1.0)   # 겨울이 지나면 녹는다
+        self.assertEqual(w.prints, [])
 
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()

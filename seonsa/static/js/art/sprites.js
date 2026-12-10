@@ -2726,3 +2726,24 @@ function drawPineCones(r, x, y, u) {   // 소나무 밑 솔방울: 비늘이 층
     g.restore();
   }
 }
+
+function drawFootprints(fp, toX, toY, u) {   // 눈 위 발자국: 짐승마다 생김새가 다른 오목한 자국 (오래될수록 옅어진다)
+  const g = ctx;
+  for (const q of fp) {
+    const x = toX(q[0]), y = toY(q[1]);
+    if (!onScreen(x, y, u * 2)) continue;
+    const kind = q[2], a = q[3], fade = 1 - q[4] * 0.85;
+    const k_ = kind === "tiger" || kind === "bear" ? 2.2 : 1.7; g.save(); g.translate(x, y); g.scale(k_, k_ * 0.55); g.rotate(a + Math.PI / 2);   // 위가 가는 쪽 (눕혀 땅에 붙인다)
+    g.globalAlpha = fade;
+    const dent = (px, py, rx, ry, rot = 0) => { g.fillStyle = "rgba(85,100,125,0.62)"; g.beginPath(); g.ellipse(px * u, py * u, rx * u, ry * u, rot, 0, TAU); g.fill(); g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(px * u + rx * u * 0.25, py * u + ry * u * 0.3, rx * u * 0.6, ry * u * 0.5, rot, 0, TAU); g.fill(); };
+    if (kind === "tiger" || kind === "bear") {   // 큰 발바닥 + 발가락 (곰은 다섯, 호랑이는 넷)
+      const big = kind === "tiger" ? 1.0 : 1.1, toes = kind === "tiger" ? 4 : 5;
+      for (const s of [-1, 1]) { const ox = s * 0.32, oy = s * 0.25; dent(ox, oy + 0.08, 0.17 * big, 0.14 * big); for (let i = 0; i < toes; i++) { const t = (i - (toes - 1) / 2) * 0.55; dent(ox + Math.sin(t) * 0.22 * big, oy - 0.12 * big - Math.cos(t) * 0.08, 0.055 * big, 0.065 * big); } }
+    } else if (kind === "rabbit") { dent(-0.1, -0.25, 0.07, 0.16); dent(0.1, -0.25, 0.07, 0.16); dent(0, 0.12, 0.05, 0.06); dent(0.03, 0.3, 0.05, 0.06); }
+    else if (kind === "deer" || kind === "boar") { for (const s of [-1, 1]) { const ox = s * 0.18, oy = s * 0.22; dent(ox - 0.045, oy, 0.04, 0.1, 0.15); dent(ox + 0.045, oy, 0.04, 0.1, -0.15); if (kind === "boar") { dent(ox - 0.08, oy + 0.15, 0.025, 0.03); dent(ox + 0.08, oy + 0.15, 0.025, 0.03); } } }
+    else if (kind === "horse") { for (const s of [-1, 1]) { const ox = s * 0.22, oy = s * 0.25; g.strokeStyle = "rgba(120,140,165,0.6)"; g.lineWidth = u * 0.05; g.beginPath(); g.arc(ox * u, oy * u, 0.12 * u, Math.PI * 0.15, Math.PI * 2.85 - Math.PI); g.stroke(); } }
+    else if (kind === "pheasant") { g.strokeStyle = "rgba(120,140,165,0.6)"; g.lineWidth = u * 0.03; g.lineCap = "round"; for (const s of [-1, 1]) { const ox = s * 0.1, oy = s * 0.18; g.beginPath(); g.moveTo(ox * u, oy * u + 0.08 * u); g.lineTo(ox * u, oy * u - 0.1 * u); g.moveTo(ox * u, oy * u); g.lineTo(ox * u - 0.07 * u, oy * u - 0.09 * u); g.moveTo(ox * u, oy * u); g.lineTo(ox * u + 0.07 * u, oy * u - 0.09 * u); g.stroke(); } }
+    else { for (const s of [-1, 1]) { const ox = s * 0.14, oy = s * 0.28; dent(ox, oy - 0.06, 0.07, 0.13); dent(ox, oy + 0.12, 0.055, 0.06); } }   // 사람: 짚신 자국
+    g.restore();
+  }
+}

@@ -1085,6 +1085,8 @@ function contextActions() {
     if (inv["박씨"] && !("박넝쿨" in fd) && S.wx && S.wx.season !== "겨울") A("처마 밑에 박씨 심기", () => send({ t: "bak_plant", id: h[0] }), GUIDE.cur === "bakplant" ? "E" : null, at, "gather");
     if (fd["박"]) A(`지붕에 열린 박 따기 (${fd["박"]}통)`, () => send({ t: "bak_take", id: h[0] }), GUIDE.cur === "baktake" ? "E" : null, at, "gather");
   } }
+  // 발자국 (157장): 곁 눈밭 발자국 살피기 (호랑이 발자국이면 먼저)
+  if (S.fp && S.fp.length) { const R = (S.balance || {})["balja.reach"] ?? 3; let tiger = false, any = false; for (const q of S.fp) { if (dist(q[0], q[1], S.pos.x, S.pos.y) > R - 0.2 || (q[2] === "person" && q[4] < 0.05)) continue; any = true; if (q[2] === "tiger") tiger = true; } if (any) A(tiger ? "커다란 발자국 살피기 (호랑이?!)" : "눈 위 발자국 살피기", () => send({ t: "balja_read" }), tiger || GUIDE.cur === "baljaread" ? "E" : null, null, tiger ? "revive" : "story"); }
   // 고드름 (155장): 처마 고드름 따기 (남의 집도)
   for (const st of S.structs) {
     const n = Math.floor((st[5] || {})["고드름"] || 0), B_ = S.balance || {}, rc = recipes[st[1]] || {};

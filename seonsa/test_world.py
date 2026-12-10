@@ -4814,6 +4814,36 @@ class FirstVillage(unittest.TestCase):
         self.assertLess(w.changpo_mosq(p), m0)
         self.assertGreater(p.changpo_until - w.t, W.B["changpo.days"] * W.CYCLE * 1.5)
 
+    def test_bunbong_swarm_catch_into_empty_box(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (3 * sd + 1)   # 봄
+        w._swarms = []
+        full = W.Struct(w.nid(), "벌통", p.x + 3, p.y, p.id); full.inv = {"벌": 1, "꿀": 4}
+        empty = W.Struct(w.nid(), "벌통", p.x - 3, p.y, p.id); empty.inv = {}
+        w.structs[full.id] = full
+        w.structs[empty.id] = empty
+        self.addCleanup(w.structs.pop, full.id, None)
+        self.addCleanup(w.structs.pop, empty.id, None)
+        old = W.B["bunbong.chance"]
+        self.addCleanup(W.B.__setitem__, "bunbong.chance", old)
+        W.B["bunbong.chance"] = 1.0
+        w._bb_acc = W.B["bunbong.every"]
+        w._step_bunbong(0.1)
+        self.assertEqual(len(w._swarms), 1)
+        self.assertEqual(full.inv["꿀"], 2)
+        self.assertEqual(p.swarm_seen, 1)
+        w._bb_acc = W.B["bunbong.every"]
+        w._step_bunbong(0.1)
+        self.assertEqual(len(w._swarms), 1)   # 한 해 한 번
+        sw = w._swarms[0]
+        p.x, p.y = sw["x"] + 1, sw["y"]
+        w.command(p, {"t": "swarm_catch", "i": sw["id"]})
+        self.assertEqual(p.swarm_caught, 1)
+        self.assertEqual(empty.inv.get("벌"), 1)
+        self.assertEqual(w._swarms, [])
+
     def test_bureom_on_spring_full_moon_wards_illness(self):
         w = fresh_world()
         p = arrive(w)

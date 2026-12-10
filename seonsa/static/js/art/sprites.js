@@ -2997,3 +2997,26 @@ function drawTops(pg, toX, toY, u, now) {
     g.restore();
   }
 }
+
+// 분봉 (179장): 나뭇가지에 주렁주렁 매달린 벌 떼 덩어리. 겉은 꿈틀거리고 주위로 벌이 윙윙 맴돈다
+function drawSwarms(sw, toX, toY, u, now) {
+  const g = ctx, lw = Math.max(1.2, u * 0.05);
+  for (const [id, sx, sy] of sw) {
+    const x = toX(sx), y = toY(sy) - u * 2.2, s = u * 0.55;
+    g.save();
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.6; g.lineCap = "round"; g.beginPath(); g.moveTo(x - s * 1.6, y - s * 1.1); g.quadraticCurveTo(x, y - s * 1.35, x + s * 1.4, y - s * 0.9); g.stroke();
+    g.strokeStyle = "#7a5230"; g.lineWidth = lw * 0.9; g.stroke();
+    g.fillStyle = "#6b4a1e"; g.strokeStyle = THEME.ink; g.lineWidth = lw;
+    g.beginPath(); g.moveTo(x - s * 0.6, y - s * 1.15); g.bezierCurveTo(x - s * 1.0, y - s * 0.2, x - s * 0.5, y + s * 1.1, x, y + s * 1.2); g.bezierCurveTo(x + s * 0.5, y + s * 1.1, x + s * 1.0, y - s * 0.2, x + s * 0.6, y - s * 1.15); g.closePath(); g.fill(); g.stroke();
+    for (let k = 0; k < 26; k++) {   // 겉에 붙은 벌: 노랑·검정 점이 꿈틀
+      const a = hash(id, k) * TAU, rr = hash(id, 40 + k), bx = x + Math.cos(a) * s * 0.6 * rr + Math.sin(now / 300 + k) * u * 0.03, by = y + (hash(id, 80 + k) - 0.35) * s * 1.9;
+      g.fillStyle = k % 3 ? "#e8b830" : "#2e2418"; g.beginPath(); g.ellipse(bx, by, u * 0.07, u * 0.045, a, 0, TAU); g.fill();
+    }
+    for (let k = 0; k < 9; k++) {   // 맴도는 벌
+      const t = now / 500 + k * 0.7, bx = x + Math.cos(t * (1 + k * 0.13)) * s * (1.4 + 0.3 * Math.sin(t * 2)), by = y + Math.sin(t * 1.3 + k) * s * 1.1;
+      g.fillStyle = "#e8b830"; g.beginPath(); g.ellipse(bx, by, u * 0.08, u * 0.055, 0, 0, TAU); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.ellipse(bx, by - u * 0.06, u * 0.06, u * 0.03, Math.sin(now / 40 + k), 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+}

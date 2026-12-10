@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bunbong", "name": "분봉", "items": [
+      {"key": "bunbong.full", "label": "분봉하는 벌통의 꿀 (이만큼 넘게 고이면)", "unit": "덩이", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bunbong.every", "label": "분봉 굴림 간격", "unit": "초", "default": 30, "min": 1, "max": 600, "step": 1, "live": true, "desc": ""},
+      {"key": "bunbong.chance", "label": "굴릴 때마다 분봉할 확률 (봄)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bunbong.secs", "label": "벌 떼가 나무에 매달려 있는 시간", "unit": "초", "default": 300, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "bunbong.reach", "label": "벌 떼 받는 거리", "unit": "m", "default": 3, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "changpo", "name": "단오 창포물", "items": [
       {"key": "changpo.find", "label": "여름 강가 풀숲에서 창포 벨 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "changpo.near", "label": "창포가 나는 물가 거리", "unit": "m", "default": 8, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},

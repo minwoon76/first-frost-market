@@ -280,6 +280,7 @@ function draw(now, dt) {
   S.fx = S.fx.filter((fx) => now - fx.t < 3000);
   // 4) 어둠과 불빛
   if (S.rb) drawRainbow(S.rb, toX, toY, sc, now);
+  if (S.sw && S.sw.length) drawSwarms(S.sw, toX, toY, sc, now);   // 분봉 벌 떼 (179장): 나뭇가지에 주렁주렁
   if (S.gr && S.gr.length) drawGeese(S.gr, toX, toY, sc, now);   // 기러기 떼 (174장): 땅에 ㅅ자 그림자, 하늘 높이 남쪽으로   // 무지개 (153장): 하늘에 걸리고 한쪽 끝이 땅에 닿는다
   if (darkness > 0.01) drawDark(darkness, toX, toY, sc, now, ps);
   drawFireflies(S.ff, ps, toX, toY, sc, now, darkness);   // 반딧불이: 어둠 위에서 깜박인다

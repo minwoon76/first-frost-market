@@ -92,7 +92,8 @@ function onSnap(m) {
   if (m.dr) S.dr = m.dr;
   if ("rb" in m) S.rb = m.rb;
   if ("gr" in m) S.gr = m.gr;
-  if ("pg" in m) S.pg = m.pg;   // 팽이 (175장)   // 기러기 떼 (174장)
+  if ("pg" in m) S.pg = m.pg;
+  if ("sw" in m) S.sw = m.sw;   // 분봉 벌 떼 (179장)   // 팽이 (175장)   // 기러기 떼 (174장)
   if (m.gg) S.gg = m.gg;
   if (m.wl) S.wl = m.wl;
   if (m.an) S.animals = m.an;

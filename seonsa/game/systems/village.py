@@ -140,6 +140,8 @@ class VillageSystem:
             return self.net_check_place(p)
         if struct_role(name) == "tongbal":
             return self.tongbal_check_place(p)
+        if struct_role(name) == "naru":
+            return self.naru_check_place(p)
         if struct_role(name) == "ditch":
             return self.ditch_check_place(p)
         if struct_role(name) == "paddy":

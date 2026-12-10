@@ -157,6 +157,7 @@ class CraftingSystem:
             verb = "고쳐 지었다" if upgrading else "지었다"
             p.say(f"{name}을(를) {verb}.", "good")
             self.giwa_built(p, name, rec)
+            self.naru_built(p, name)
             if place == "road":
                 self.road_built(p)
             if place == "ditch" and built:

@@ -2982,6 +2982,31 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "ganggang"})
         self.assertEqual(p.gang_count, 1)   # 하룻밤 한 번
 
+    def test_naru_ferry_pairs_and_fare(self):
+        from game.terrain import river_x, river_w
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "뱃사공", "요리사")
+        y = W.CAMP[1] + 30
+        xl, xr = river_x(y) - river_w(y) / 2 - 3.0, river_x(y) + river_w(y) / 2 + 3.0
+        p.x, p.y = xl, y
+        self.assertIsNone(w.naru_check_place(p))
+        a = W.Struct(w.nid(), "나루터", xl - 1, y, q.id)
+        w.structs[a.id] = a
+        self.assertIsNotNone(w.naru_check_place(p))   # 같은 강가에 곁
+        w.command(p, {"t": "naru_cross", "id": a.id})
+        self.assertIsNone(p.action)   # 맞은편 짝이 없다
+        b = W.Struct(w.nid(), "나루터", xr + 1, y + 5, q.id)
+        w.structs[b.id] = b
+        self.assertIs(w.naru_partner(a), b)
+        p.inv["조가비"] = 3
+        w.command(p, {"t": "naru_cross", "id": a.id})
+        run(w, W.B["naru.time"] + 0.5)
+        self.assertGreater(p.x, river_x(p.y))
+        self.assertEqual(p.inv.get("조가비"), 3 - W.B["naru.fee"])
+        self.assertEqual(q.naru_fares, W.B["naru.fee"])
+        self.assertEqual(p.naru_crossings, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

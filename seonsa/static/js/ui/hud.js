@@ -413,6 +413,11 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     const fed = new Set(S.structs.filter((st) => st[1] === "도랑").map((st) => (st[5] || {})["밭"]));
     if (!S.structs.some((st) => st[1] === "밭" && st[4] === S.me.id && !fed.has(st[0]) && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["ditch.reach"] ?? 90))) return "가까이에 물길을 댈 내 밭이 없다 (밭마다 도랑 하나)";
   }
+  if (r.place === "naru") {   // 나루터: 강가, 같은 강가엔 떨어져서
+    const bl = S.balance || {}, side = S.pos.x > riverX(S.pos.y) ? 1 : -1;
+    if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > (bl["naru.bank"] ?? 5)) return "나루터는 강가에 짓는다. 물가로 가자";
+    if (S.structs.some((st) => st[1] === "나루터" && (st[2] > riverX(st[3]) ? 1 : -1) === side && dist(st[2], st[3], S.pos.x, S.pos.y) < (bl["naru.gap"] ?? 40))) return "이쪽 강가엔 곁에 이미 나루터가 있다";
+  }
   if (r.place === "tongbal") {
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["tongbal.bank"] ?? 5)) return "통발은 강가에 담근다. 물가로 가자";
     if (S.structs.some((st) => st[1] === "통발" && Math.abs(st[3] - S.pos.y) < ((S.balance || {})["tongbal.gap"] ?? 12))) return "곁에 이미 통발이 있다. 강을 따라 더 가서 담그자";
@@ -1304,6 +1309,16 @@ function contextActions() {
     const SG = SIGN_WORDS, cur = ((st[5] || {})["뜻"] || 0) - 1, at = { x: st[2], y: st[3], kind: "struct" };
     if (st[4] === S.me.id) { const nx = (cur + 1) % SG.length; A(`매듭 걸기: '${SG[nx]}'${cur >= 0 ? ` (지금 '${SG[cur]}')` : ""}`, () => send({ t: "sign_set", id: st[0], k: nx }), cur < 0 ? "E" : null, at, "build"); }
     else A(cur >= 0 ? `표지 · '${SG[cur]}'` : "표지 · 아직 매듭이 없다", null, null, at, "none");
+    break;
+  }
+  // 나루터: 맞은편 짝이 있으면 배로 건넌다
+  for (const st of S.structs) {
+    if (st[1] !== "나루터" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["naru.reach"] ?? 3.5)) continue;
+    const bl = S.balance || {}, side = st[2] > riverX(st[3]) ? 1 : -1, pair = S.structs.find((o) => o[1] === "나루터" && o[0] !== st[0] && (o[2] > riverX(o[3]) ? 1 : -1) !== side && Math.abs(o[3] - st[3]) <= (bl["naru.pair"] ?? 30));
+    const v = (S.villages || []).find((v) => v[0] === me.village), free = st[4] === me.id || (v && (v[5] || []).includes(st[4])), fee = bl["naru.fee"] ?? 1, frozen = S.wx && S.wx.season === "겨울";
+    if (!pair) A("나루터 · 맞은편에도 나루터가 있어야 배가 오간다", null, null, null, "none");
+    else if (frozen) A("나루터 · 강이 얼면 배를 못 띄운다", null, null, null, "none");
+    else A(`나룻배로 강 건너기${free ? "" : ` (뱃삯 조가비 ${fee})`}`, free || (inv["조가비"] || 0) >= fee ? () => send({ t: "naru_cross", id: st[0] }) : null, "E", { x: st[2], y: st[3], kind: "struct" }, free || (inv["조가비"] || 0) >= fee ? "story" : "none");
     break;
   }
   // 강강술래: 밤, 곁에 넷 넘게 모이면

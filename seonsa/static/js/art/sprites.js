@@ -1806,6 +1806,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawDitch(st, x, y, u, lw, g, now);
   } else if (kind === "통발") {
     drawTongbal(st, x, y, u, lw, g, now);
+  } else if (kind === "나루터") {
+    drawNaru(st, x, y, u, lw, g, now);
   } else if (kind === "돌길") {
     drawRoad(st, x, y, u, lw, g, now);
   } else if (kind === "해시계") {
@@ -1997,4 +1999,18 @@ function drawGangRing(gg, x, y, u, now) {   // 강강술래: 밟아 다진 둥�
   const words = ["강강~", "술래~"];
   for (let i = 0; i < 2; i++) { const k = ((now / 1800 + i * 0.5) % 1); g.font = `bold ${Math.round(u * 0.45)}px sans-serif`; g.textAlign = "center"; g.fillStyle = `rgba(255,236,180,${0.85 * (1 - k)})`; g.fillText(words[i], x + (i ? R * 0.5 : -R * 0.5), y - u * (2.4 + k * 1.4)); }
   g.restore();
+}
+
+function drawNaru(st, x, y, u, lw, g, now) {   // 나루터: 물 쪽으로 뻗은 널다리, 말뚝 넷, 밧줄에 매인 작은 나룻배가 출렁인다
+  const d = st[2] > riverX(st[3]) ? -1 : 1, bob = Math.sin(now / 700 + st[0]) * u * 0.06;
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x + d * u * 0.9, y + u * 0.25, u * 1.9, u * 0.5, 0, 0, TAU); g.fill();
+  for (const [px, py] of [[-0.2, -0.35], [-0.2, 0.35], [1.6, -0.35], [1.6, 0.35]]) inked(g, "#6b4a2a", lw * 0.6, (c) => rrect(c, x + d * px * u - u * 0.08, y + py * u - u * 0.5, u * 0.16, u * 0.75, u * 0.04));
+  for (let i = 0; i < 6; i++) { const px = x + d * (i * 0.32 - 0.1) * u; inked(g, i % 2 ? "#b88a52" : "#c99a5e", lw * 0.5, (c) => rrect(c, Math.min(px, px + d * u * 0.3), y - u * 0.42, u * 0.3, u * 0.84, u * 0.05)); }
+  const bx = x + d * u * 2.5, by = y + u * 0.15 + bob;   // 나룻배
+  g.fillStyle = "rgba(220,235,245,0.35)"; g.beginPath(); g.ellipse(bx, by + u * 0.28, u * 1.0, u * 0.18, 0, 0, TAU); g.fill();
+  inked(g, "#8a5a2e", lw * 0.8, (c) => { c.moveTo(bx - u * 0.95, by - u * 0.12); c.quadraticCurveTo(bx, by + u * 0.55, bx + u * 0.95, by - u * 0.12); c.lineTo(bx + u * 0.75, by - u * 0.2); c.lineTo(bx - u * 0.75, by - u * 0.2); c.closePath(); });
+  g.strokeStyle = "#5a3a1a"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); g.moveTo(bx - u * 0.6, by - u * 0.05); g.lineTo(bx + u * 0.6, by - u * 0.05); g.stroke();
+  g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(2, u * 0.07); g.lineCap = "round"; g.beginPath(); g.moveTo(bx + d * u * 0.2, by - u * 0.15); g.lineTo(bx - d * u * 0.5, by - u * 0.9); g.stroke();   // 노
+  g.strokeStyle = "#d8c49a"; g.lineWidth = Math.max(1, lw * 0.35); g.beginPath(); g.moveTo(x + d * u * 1.6, y - u * 0.55); g.quadraticCurveTo(x + d * u * 2.0, y - u * 0.2, bx - d * u * 0.8, by - u * 0.15); g.stroke();   // 배를 맨 밧줄
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 7) worldLabel("나루터", x, y - u * 1.2, u, "#f3ead8");
 }

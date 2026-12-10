@@ -6605,6 +6605,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.sc_field, 1)
         self.assertEqual(q.inv.get("새참"), 1)
 
+    def test_chukugi_collects_rain_and_helps_fields(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "weather_until", w.weather_until)
+        self.addCleanup(setattr, w, "weather", w.weather)
+        p = arrive(w)
+        p.waiting_train = False
+        g = W.Struct(w.nid(), "측우기", p.x + 1, p.y, p.id)
+        w.structs[g.id] = g
+        self.addCleanup(w.structs.pop, g.id, None)
+        f = W.Struct(w.nid(), "밭", p.x + 5, p.y, p.id)
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        w.weather = "rain"
+        w._chuk_acc = 0.0
+        w._step_chukugi(10.0)
+        self.assertAlmostEqual(g.inv["물"], round(W.B["chuk.rate"] * 10.0, 1))
+        self.assertEqual(w.chuk_grow(f), 1.0)          # 아직 안 쟀다
+        w.command(p, {"t": "chuk_read", "id": g.id})
+        self.assertEqual(p.chuk_reads, 1)
+        self.assertEqual(g.inv["물"], 0)
+        self.assertEqual(g.inv["읽은 날"], w.day_no)
+        self.assertAlmostEqual(w.chuk_grow(f), W.B["chuk.grow"])
+        w.command(p, {"t": "chuk_read", "id": g.id})   # 하루 한 번
+        self.assertEqual(p.chuk_reads, 1)
+        far = W.Struct(w.nid(), "밭", p.x + W.B["chuk.r"] + 20, p.y, p.id)
+        self.assertEqual(w.chuk_grow(far), 1.0)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

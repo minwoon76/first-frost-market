@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chukugi", "name": "측우기", "items": [
+      {"key": "chuk.rate", "label": "비 올 때 고이는 빗물", "unit": "mm/초", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "chuk.storm", "label": "폭우 때 더 고이는 배율", "unit": "배", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chuk.reach", "label": "측우기 잴 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chuk.r", "label": "잰 측우기가 돕는 밭 거리", "unit": "m", "default": 30.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "chuk.grow", "label": "잰 날 둘레 밭 자람 배율", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "chuk.much", "label": "흠뻑 왔다고 보는 빗물", "unit": "mm", "default": 30.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "chuk.dry_days", "label": "가뭄 기미를 알릴 비 없는 날", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "saecham", "name": "새참", "items": [
       {"key": "sc.field", "label": "새참 받는 이가 있어야 할 밭·논 곁 거리", "unit": "m", "default": 10.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "sc.hunger", "label": "밭에서 받아 먹은 새참 배부름", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

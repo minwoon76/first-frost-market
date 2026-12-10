@@ -2272,6 +2272,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "측우기") {
+    drawRainGauge(st, x, y, u, lw, g, now);
   } else if (kind === "갈대발") {
     drawReedBlind(st, x, y, u, lw, g, now);
   } else if (kind === "젓독") {
@@ -3570,6 +3572,33 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   g.restore();
 }
 
+function drawGeumjulRope(st, x, y, u, now) {   // 금줄 (236장): 집 앞을 가로지른 왼새끼, 사이사이 검은 숯과 푸른 솔가지가 대롱대롱
+  const g = ctx, lw = lineW(u), x0 = x - u * 1.25, x1 = x + u * 1.25, y0 = y - u * 1.55, sag = u * 0.3, sw = Math.sin(now / 900 + st[0]) * u * 0.03;
+  const at = (t) => [x0 + (x1 - x0) * t, y0 + sag * 4 * t * (1 - t)];
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 2.2; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x, y0 + sag * 2, x1, y0); g.stroke();
+  g.strokeStyle = "#d8bf7a"; g.lineWidth = lw * 1.2; g.stroke();
+  g.strokeStyle = "rgba(120,90,40,0.7)"; g.lineWidth = lw * 0.45; for (let i = 1; i < 14; i++) { const [px, py] = at(i / 14); g.beginPath(); g.moveTo(px - u * 0.04, py - u * 0.04); g.lineTo(px + u * 0.04, py + u * 0.04); g.stroke(); }
+  for (let i = 1; i <= 5; i++) { const [px, py] = at(i / 6), hx = px + sw;
+    g.strokeStyle = "#6a5a3a"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(px, py); g.lineTo(hx, py + u * 0.16); g.stroke();
+    if (i % 2) { g.fillStyle = "#26221e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(hx, py + u * 0.24, u * 0.08, u * 0.09, 0.3, 0, TAU); g.fill(); g.stroke(); }
+    else { g.strokeStyle = "#3e7a3a"; g.lineWidth = lw * 0.6; for (const a of [-0.45, 0, 0.45]) { g.beginPath(); g.moveTo(hx, py + u * 0.14); g.lineTo(hx + Math.sin(a) * u * 0.14, py + u * 0.14 + Math.cos(a) * u * 0.2); g.stroke(); } } }
+}
+function drawRainGauge(st, x, y, u, lw, g, now) {   // 측우기 (239장): 넓적한 돌 받침 위 곧은 원통 토기, 안에 고인 빗물 높이가 눈금으로 보인다. 비 오면 물방울이 똑똑
+  const fi = st[5] || {}, mm = fi["물"] || 0, lvl = Math.min(1, mm / 60);
+  g.fillStyle = "rgba(40,30,20,0.18)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 0.7, u * 0.22, 0, 0, TAU); g.fill();
+  const frame = cachedSprite("raingauge", 1.6, 2.2, 0.8, 1.9, (c, uu) => {
+    const l = lineW(uu);
+    inked(c, "#9a948a", l, (p) => { p.moveTo(-0.62 * uu, 0); p.lineTo(-0.5 * uu, -0.38 * uu); p.lineTo(0.5 * uu, -0.38 * uu); p.lineTo(0.62 * uu, 0); p.closePath(); });   // 돌 받침
+    inked(c, "#b3aca0", l, (p) => p.ellipse(0, -0.38 * uu, 0.5 * uu, 0.13 * uu, 0, 0, TAU));
+    inked(c, "#b8774a", l, (p) => p.rect(-0.26 * uu, -1.6 * uu, 0.52 * uu, 1.22 * uu));   // 원통
+    c.strokeStyle = "rgba(80,40,20,0.6)"; c.lineWidth = l * 0.5; for (let i = 1; i < 6; i++) { const yy = -0.38 * uu - i * 0.2 * uu; c.beginPath(); c.moveTo(0.14 * uu, yy); c.lineTo(0.26 * uu, yy); c.stroke(); }   // 눈금
+    inked(c, "#8a4f2e", l, (p) => p.ellipse(0, -1.6 * uu, 0.26 * uu, 0.08 * uu, 0, 0, TAU));
+  });
+  blit(frame, x, y);
+  if (lvl > 0) { g.fillStyle = "rgba(90,150,210,0.75)"; const top = y - u * 0.4 - lvl * u * 1.15; g.fillRect(x - u * 0.2, top, u * 0.24, y - u * 0.4 - top); }
+  if (S.wx && (S.wx.w === "rain" || S.wx.w === "storm")) { const ph = (now / 500 + hash(st[0], 5)) % 1; g.fillStyle = "rgba(150,200,240,0.9)"; g.beginPath(); g.ellipse(x, y - u * (2.4 - ph * 0.8), u * 0.04, u * 0.07, 0, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(`측우기 · ${mm}mm`, x, y - u * 2.2, u, "#f3ead8");
+}
 function drawReedBlind(st, x, y, u, lw, g, now) {   // 갈대발 (228장): 기둥 둘 사이에 건 누런 갈대 발, 아래로 옅은 그늘. 바람에 살랑
   g.fillStyle = "rgba(40,30,20,0.18)"; g.beginPath(); g.ellipse(x, y + u * 0.5, u * 1.4, u * 0.6, 0, 0, TAU); g.fill();
   const frame = cachedSprite("reedblind", 3.0, 2.8, 1.5, 2.5, (c, uu) => {

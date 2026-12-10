@@ -1596,6 +1596,14 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 측우기: 고인 빗물 재기 (239장)
+  for (const st of S.structs) {
+    if (st[1] !== "측우기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["chuk.reach"] ?? 3) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (fi["읽은 날"] === ((S.wx && S.wx.dayNo) || 0)) A(`측우기 · 오늘 쟀다 (${fi["지난"] || 0}mm)`, null, null, at, "none");
+    else A(`측우기 재기 (고인 물 ${fi["물"] || 0}mm)`, () => send({ t: "chuk_read", id: st[0] }), GUIDE.cur === "chukread" ? "E" : null, at, "gather");
+    break;
+  }
   // 금줄: 내 집 대문에 건다 (236장)
   if (inv["금줄"]) for (const st of S.structs) {
     if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gj.reach"] ?? 4) - 0.3) continue;

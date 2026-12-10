@@ -406,6 +406,7 @@ class FarmingSystem:
             grow *= self.hail_cover_grow(s)
             grow *= self.mole_grow(s)   # 두더지 (dudeoji.py)
             grow *= self.kim_grow(s)   # 김 (kimmae.py)
+            grow *= self.chuk_grow(s)   # 측우기 (chukugi.py)
             if winter_all and s.inv.get("온실"):
                 grow *= B["onsil.winter_grow"]
             if wet:

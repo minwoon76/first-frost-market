@@ -151,7 +151,7 @@ class Person:
     def say(self, text, kind="info"):
         self.out.append({"k": kind, "m": text})
         if kind == "good":
-            self.joy = B["mood.joy_secs"]   # 좋은 일이 생기면 잠시 웃는다
+            self.joy = max(getattr(self, "joy", 0.0), B["mood.joy_secs"])   # 좋은 일이 생기면 잠시 웃는다 (앞서 받은 긴 기쁨은 줄이지 않는다)
 
 
 class Animal:

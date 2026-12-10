@@ -7236,6 +7236,7 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.uchi_cleans, 1)
         self.assertEqual(p.uchi_helpers, 1)
         self.assertGreater(q.joy, 0)
+        self.assertGreaterEqual(p.joy, W.B["uchi.joy"])
         with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
             w.uchi_sick(s, p)
         self.assertEqual(p.ill, "")                       # 맑은 우물
@@ -7293,6 +7294,23 @@ class FirstVillage(unittest.TestCase):
                 break
         self.assertEqual(w.snow_depth(), 0.0)
         self.assertEqual(w.seolpi_speed(p), 1.0)
+
+    def test_buchae_cools_in_summer_and_dano_gift(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w)
+        p.waiting_train = q.waiting_train = False
+        w.t = (int(W.B["changpo.day"]) - 1) * W.CYCLE + 600   # 여름 단오
+        self.assertTrue(w.is_dano())
+        q.x, q.y = p.x + 1, p.y
+        q.joy = 0.0
+        w.buchae_gift(p, q, "부채")
+        self.assertEqual(p.buchae_dano, 1)
+        self.assertEqual(q.buchae_got, 1)
+        self.assertEqual(q.joy, W.B["buchae.dano_joy"])
+        w.buchae_gift(p, q, "돌")
+        self.assertEqual(p.buchae_gifts, 1)
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

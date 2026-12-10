@@ -62,11 +62,6 @@ class UchigiSystem:
         gosa = self.is_chilseok()
         k = 2.0 if gosa else 1.0
         friends = [o for o in self.people.values() if o is not p and o.alive and not o.downed and dist(o.x, o.y, s.x, s.y) <= B["uchi.r"]]
-        p.joy = max(getattr(p, "joy", 0.0), B["uchi.joy"] * k * (1.5 if friends else 1.0))
-        for o in friends:
-            o.joy = max(getattr(o, "joy", 0.0), B["uchi.joy"] * k)
-        if friends:
-            p.uchi_helpers = getattr(p, "uchi_helpers", 0) + len(friends)
         if gosa:
             p.uchi_gosa = getattr(p, "uchi_gosa", 0) + 1
         msg = "고인 물을 두레박으로 퍼내고 바닥 흙과 낙엽을 걷어 냈다. " + ("맑은 물이 새로 솟는다!" if was >= int(B["uchi.dirty"]) else "물이 한결 맑아졌다.")
@@ -76,3 +71,8 @@ class UchigiSystem:
             msg += " 이웃과 함께 치니 금방이다."
         p.say(msg, "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 우물을 쳤다.", p.x, p.y)
+        p.joy = max(getattr(p, "joy", 0.0), B["uchi.joy"] * k * (1.5 if friends else 1.0))
+        for o in friends:
+            o.joy = max(getattr(o, "joy", 0.0), B["uchi.joy"] * k)
+        if friends:
+            p.uchi_helpers = getattr(p, "uchi_helpers", 0) + len(friends)

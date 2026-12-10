@@ -133,6 +133,11 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const hx = d === "side" ? u * 0.08 : u * 0.42, hy = bodyTop + u * 0.6 + (d === "side" ? armSwing : -armSwing) + workBob;
   if (has("털장갑") && S.wx && S.wx.season === "겨울") { blob(g, hx, hy, u * 0.11, u * 0.12, "#9a6a3c", lw * 0.7); g.fillStyle = "#f1e6cf"; g.fillRect(hx - u * 0.1, hy - u * 0.12, u * 0.2, u * 0.05); }   // 털장갑: 겨울엔 벙어리장갑 낀 손
   else blob(g, hx, hy, u * 0.09, u * 0.09, skin, lw * 0.7);
+  if (has("nails") && d !== "back" && !(has("털장갑") && S.wx && S.wx.season === "겨울")) {   // 봉숭아물(205장): 손끝 손톱이 붉다
+    g.fillStyle = "#d8432f";
+    for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(hx + k * u * 0.045, hy + u * 0.065 - Math.abs(k) * u * 0.012, u * 0.028, u * 0.024, 0, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = "rgba(255,210,190,0.7)"; g.beginPath(); g.arc(hx - u * 0.05, hy + u * 0.055, u * 0.007, 0, Math.PI * 2); g.fill();
+  }
   if (d !== "back" && flags & 4) drawTorch(g, hx, hy, u, now, lw);
   if (flags & 8) { inked(g, "#20262c", lw * 0.6, (c) => rrect(c, hx - u * 0.07, hy - u * 0.2, u * 0.14, u * 0.22, u * 0.03)); g.fillStyle = "#dff2ff"; g.fillRect(hx - u * 0.04, hy - u * 0.17, u * 0.08, u * 0.12); }
 

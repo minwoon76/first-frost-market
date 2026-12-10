@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bongsua", "name": "봉숭아 물들이기", "items": [
+      {"key": "bongsua.find", "label": "여름·가을 풀을 벨 때 봉숭아꽃을 딸 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bongsua.n", "label": "한 번에 따는 봉숭아꽃", "unit": "송이", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bongsua.time", "label": "손톱에 물들이는 데 걸리는 시간", "unit": "초", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "bongsua.days", "label": "봉숭아물이 남아 있는 날", "unit": "일", "default": 10, "min": 1, "max": 40, "step": 1, "live": true, "desc": "여름 첫날 들이면 첫눈 전에 빠진다."},
+      {"key": "bongsua.pair", "label": "서로 들여 주는 거리", "unit": "m", "default": 4, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bongsua.joy", "label": "물들이면 기쁨", "unit": "", "default": 50, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "bongsua.wish_joy", "label": "첫눈까지 남았을 때 기쁨", "unit": "", "default": 90, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "bongsua.wish_stamina", "label": "첫눈까지 남았을 때 기운", "unit": "", "default": 30, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bongsua.wish_hp", "label": "첫눈까지 남았을 때 체력", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "wasp", "name": "말벌집", "items": [
       {"key": "wasp.gather", "label": "말벌집 나무에서 나무할 때 쏘일 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "가을 낮."},
       {"key": "wasp.near", "label": "말벌이 덤비는 거리", "unit": "m", "default": 2.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},

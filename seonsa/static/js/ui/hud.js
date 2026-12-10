@@ -1115,6 +1115,7 @@ function contextActions() {
   }
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
+  if (inv["봉숭아물"] && inv["끈"] && (me.nailsLeft || 0) < 3) A("손톱에 봉숭아물 들이기", () => send({ t: "bongsua_dye" }), "E", null, "craft");   // 205장
   if (inv["추어탕"] && (GUIDE.cur === "chueotang" || (me.stamina || 100) < 40)) A("추어탕 먹기 (기운이 펄펄)", () => send({ t: "use", item: "추어탕" }), "E", null, "eat");   // 203장
   if (inv["숭늉"] && (GUIDE.cur === "sungnyung" || me.ill === "배탈" || me.warmth < 40)) A(me.ill === "배탈" ? "숭늉 마시기 (배탈이 가라앉는다)" : "숭늉 마시기 (속이 따뜻하다)", () => send({ t: "use", item: "숭늉" }), "E", null, "eat");   // 202장
   if (inv["구운 옥수수"] && (GUIDE.cur === "oksueat" || me.hunger < 50)) A("구운 옥수수 먹기", () => send({ t: "use", item: "구운 옥수수" }), "E", null, "eat");   // 201장

@@ -5464,6 +5464,42 @@ class FirstVillage(unittest.TestCase):
         self.assertIn(tree.id, w.wasp_gone_ids())
         w._wasp_gone_map.pop(tree.id, None)
 
+    def test_bongsua_dye_lasts_to_first_snow(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (sd + 1 - 1) * W.CYCLE + 600   # 가을 첫날
+        self.assertEqual(w.season, "가을")
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.bongsua_find(p, grass))
+        self.assertEqual(p.inv.get("봉숭아꽃"), int(W.B["bongsua.n"]))
+        p.inv = {"봉숭아물": 1}
+        w.command(p, {"t": "bongsua_dye"})
+        self.assertFalse(getattr(p, "action", None))   # 끈이 없다
+        p.inv["끈"] = 1
+        w.command(p, {"t": "bongsua_dye"})
+        self.assertEqual(p.action.get("kind"), "bongsua")
+        w._finish_bongsua(p, p.action)
+        p.action = None
+        self.assertTrue(w.bongsua_on(p))
+        self.assertIn("nails", w.gear_of(p))
+        self.assertNotIn("봉숭아물", p.inv)
+        self.assertTrue(w.bongsua_ward(p))
+        w.t = (2 * sd + 2 - 1) * W.CYCLE + 600   # 겨울 둘째 날 첫눈
+        w.weather, w.weather_until = "rain", w.t + 1e7
+        p.hp = 50.0
+        w._bongsua_snow = None
+        w._step_bongsua(0.0)
+        self.assertEqual(p.bongsua_wishes, 1)
+        self.assertGreater(p.hp, 50.0)
+        w._step_bongsua(0.0)
+        self.assertEqual(p.bongsua_wishes, 1)   # 해마다 한 번
+        w.t = (3 * sd + 1) * W.CYCLE   # 봄: 빠졌다
+        self.assertFalse(w.bongsua_on(p))
+        w.weather, w.weather_until = "clear", w.t
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

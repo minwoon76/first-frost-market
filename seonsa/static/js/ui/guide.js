@@ -1140,7 +1140,7 @@ function guideUpdate(m) {
     }
   }
   // 추위: 몸이 많이 식으면 불 곁에서 녹이기가 먼저 (겨울엔 낮에도 식는다)
-  if (me.warmth < 30 && (!cur || (cur.ch || 1) > 1) && !["fire", "shelter"].includes(me.safe)
+  if (me.warmth < 30 && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= 15))   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
       && !(nightish && me.safe === "wreck" && !nearFire(20, true))) {   // 밤에 열차 칸에 있으면 먼 불가로 어둠을 건너지 않는다 (오가다 호랑이를 만난다)
     const wf = nearFire(400, true);
     const uf = !wf && nearFire(400, false);

@@ -1362,7 +1362,7 @@ function guideUpdate(m) {
     return `<div class="gt" title="불이 꺼졌다. 이웃 곁에 붙어 날이 밝기를 기다리자">${iconImg("__moon", "gic")}</div>`;
   }
   const nearPantry = S.pos && me.hunger < 30 && !foods.some((k) => k !== "생고기" && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], S.pos.x, S.pos.y) < 15 && foods.some((k) => k !== "생고기" && (st[5] || {})[k]));   // 밤이라도 코앞 창고의 먹을 것은 꺼내 온다 (run31: 집에서 9m 창고를 두고 굶어 죽음)
-  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) > 1 && !nearPantry && !(me.hunger < 1 && me.hp < 40)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게)
+  if (nightish && !litFire && (!cur || !cur.night) && cur && ((cur.ch || 1) > 1 || !(me.safe === "shelter" || me.safe === "wreck" || nearWreck)) && !nearPantry && !(me.hunger < 1 && me.hp < 40)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게). 첫째 장도 칸 밖이면 (run34 180일째: 새로 온 사람이 한밤 땔감 줍기로 20m 어둠 속 나무에 갔다 호랑이)
     setCraftHint(null);
     const uc = me.warmth < 55 && (me.safe === "shelter" || me.safe === "wreck") && !lightMissing(me).length && nearFire(40, false), uct = uc && fireTarget(uc, me);   // 집 안도 불 없이는 밤새 식는다: 곁의 꺼진 불을 다시 붙인다
     if (uct && uct.kind === "fire") { GUIDE.target = uct; return `<div class="gt" title="집 안도 식어 간다. 곁의 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }

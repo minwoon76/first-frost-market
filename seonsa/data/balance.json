@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dok", "name": "투구꽃 독화살", "items": [
+      {"key": "dok.find", "label": "가을 약초 자리에서 투구꽃 나올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dok.secs", "label": "독이 도는 시간", "unit": "초", "default": 30, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "dok.dps", "label": "독이 깎는 체력 (초당)", "unit": "", "default": 0.08, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": "호랑이 체력은 tiger.hp"},
+      {"key": "dok.slow", "label": "독 오른 호랑이 빠르기 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "seol", "name": "설날", "items": [
       {"key": "seol.reach", "label": "세배하는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "seol.time", "label": "큰절 시간", "unit": "초", "default": 2.5, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},

@@ -177,7 +177,7 @@ function draw(now, dt) {
     add(wreckSortKey(st[2], st[3]), () => { drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind); if (st[5] && st[5]["지붕"] < 60) drawRoofWear(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["눈"] >= 3) drawRoofSnow(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["고드름"] >= 1) drawIcicles(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["이불"]) drawQuiltLine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["회벽"]) drawLimeWall(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "창고" && st[5] && st[5]["가마니"]) drawGamaniStack(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "닭장" && st[5] && (st[5]["올무"] || st[5]["여우"])) drawCoopSnare(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["동여맴"]) drawRoofRope(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["박넝쿨"] || st[5]["박"])) drawGourdVine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["제비집"]) drawJebiNest(st, toX(st[2]), toY(st[3]), sc, now); });
   }
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
-  for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv)); }
+  for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   for (const f of S.fires) add(wreckSortKey(f[1], f[2]), () => drawFire(f, toX(f[1]), toY(f[2]), sc, now));
   for (const p of ps) {
@@ -195,6 +195,7 @@ function draw(now, dt) {
     });
   }
   for (const t of ti) { const mv = isMoving("t" + t[0], t[1], t[2], now); add(wreckSortKey(t[1], t[2]), () => {
+    if ((S.dp || []).includes(t[0])) drawPoison(toX(t[1]), toY(t[2]), sc, now, t[0]);   // 독화살 맞은 호랑이 (159장)
     if (t[4] !== "trapped") return drawTiger(t, toX(t[1]), toY(t[2]), sc, now, mv);
     const x = toX(t[1]) + Math.sin(now / 70) * sc * 0.08, y = toY(t[2]);   // 구덩이에 빠졌다: 허리 아래는 구멍 속, 몸부림친다
     ctx.save(); ctx.beginPath(); ctx.rect(x - sc * 3, y - sc * 4, sc * 6, sc * 4 - sc * 0.05); ctx.clip();

@@ -2747,3 +2747,13 @@ function drawFootprints(fp, toX, toY, u) {   // 눈 위 발자국: 짐승마다 
     g.restore();
   }
 }
+
+function drawPoison(x, y, u, now, id) {   // 독 오른 짐승: 머리 위로 보랏빛·초록 독 거품이 보글보글 오르고, 비틀거린다는 표시
+  if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, t = now / 1000 + id * 0.37;
+  for (let i = 0; i < 5; i++) {
+    const k = (t * 0.7 + i / 5) % 1, bx = x + Math.sin(t * 2 + i * 1.7) * u * 0.5, by = y - u * (1.4 + k * 1.4), r = u * (0.1 + 0.1 * (1 - k));
+    g.fillStyle = i % 2 ? `rgba(140,80,200,${0.95 - 0.6 * k})` : `rgba(100,175,60,${0.95 - 0.6 * k})`; g.strokeStyle = `rgba(40,30,50,${0.6 * (1 - k)})`; g.lineWidth = Math.max(1, u * 0.025);
+    g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill(); g.stroke();
+  }
+}

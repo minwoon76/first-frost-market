@@ -55,7 +55,7 @@ class TigerSystem:
         d = math.hypot(dx, dy)
         if d < 0.01:
             return d
-        step = min(d, speed * dt * (0.55 if self.cell(tg.x, tg.y) == WATER else 1.0))
+        step = min(d, speed * dt * (0.55 if self.cell(tg.x, tg.y) == WATER else 1.0) * self.dok_slow(tg))   # 독화살 (dokhwasal.py)
         nx, ny = tg.x + dx / d * step, tg.y + dy / d * step
         # 불빛 안으로는 들어가지 않는다
         for f in self.light_fires():

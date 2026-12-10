@@ -179,6 +179,8 @@ class AnimalSystem:
         if not p.has("활"):
             return p.say("활이 없다.")
         shaft = "깃 화살" if p.has("깃 화살") else "화살"   # 깃을 단 화살이 있으면 그것부터 (곧게 날아 잘 맞는다)
+        if not p.has(shaft) and p.has("독화살"):   # 독화살뿐이면 그것으로 (dokhwasal.py)
+            shaft = "독화살"
         if not p.has(shaft):
             return p.say("화살이 없다.")
         if p.action:
@@ -197,6 +199,7 @@ class AnimalSystem:
             d = dist(tg.x, tg.y, p.x, p.y)
             if d < bd:
                 best, bd = tg, d
+        shaft = self.dok_shaft(p, best, shaft)   # 호랑이·곰·멧돼지엔 독화살부터 (dokhwasal.py)
         p.take(shaft)
         p.action = {"kind": "swing", "end": self.t + 0.8, "dur": 0.8, "x": p.x, "y": p.y}
         if best is None:
@@ -221,7 +224,9 @@ class AnimalSystem:
                 p.feather_hits = getattr(p, "feather_hits", 0) + 1
             if mounted:
                 p.mounted_hits = getattr(p, "mounted_hits", 0) + 1
-            self._hit_animal(p, best, B["hunt.arrow_animal"] * (B["gak.dmg"] if gak else 1.0), arrow=shaft)
+            self._hit_animal(p, best, B["hunt.arrow_animal"] * (B["gak.dmg"] if gak else 1.0), arrow="화살" if shaft == "독화살" else shaft)
+            if best.id in self.animals:
+                self.dok_hit(p, best, shaft)
         else:
             best.hp -= B["hunt.arrow_tiger"] * (B["gak.dmg"] if gak else 1.0)
             if best.hp <= 0:
@@ -229,3 +234,4 @@ class AnimalSystem:
             else:
                 self._tiger_flee(best, p, B["hunt.arrow_tiger_flee"])
                 p.say("화살이 호랑이에게 꽂혔다!", "good")
+                self.dok_hit(p, best, shaft)

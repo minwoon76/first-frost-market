@@ -74,6 +74,7 @@ class GatheringSystem:
         self.baechu_seed(p, r)
         self.namul_find(p, r)
         self.pine_find(p, r)
+        self.dok_find(p, r)
         self.jachul_find(p, r)
         self.hanji_bark(p, r)
         self.glass_sand(p, r)

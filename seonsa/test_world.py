@@ -4314,6 +4314,43 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "sebae", "id": q.id})
         self.assertIsNone(p.action)
 
+    def test_dokhwasal_poison_arrow(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.x, p.y, p.waiting_train = W.CAMP[0] + 30, W.CAMP[1] + 30, False
+        r = next(r for _, r in w.res_near(p.x, p.y, 2000, "herb"))
+        W.B["dok.find"], old = 1.0, W.B["dok.find"]
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="가을"):
+                self.assertTrue(w.dok_find(p, r))
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"):
+                self.assertFalse(w.dok_find(p, r))
+        finally:
+            W.B["dok.find"] = old
+        p.inv.update({"투구꽃": 2, "토기": 1, "화살": 3, "활": 1})
+        p.knows.add("활")
+        w._finish_craft(p, {"r": "바꽃 독"})
+        self.assertEqual(p.inv.get("바꽃 독"), 1)
+        w._finish_craft(p, {"r": "독화살"})
+        self.assertEqual(p.inv.get("독화살"), 3)
+        self.assertFalse(p.inv.get("화살"))
+        p.inv.update({"활": 1, "화살": 2})
+        tg = W.Tiger(w.nid(), p.x + 6, p.y)
+        w.tigers[tg.id] = tg
+        self.assertEqual(w.dok_shaft(p, tg, "화살"), "독화살")
+        self.assertEqual(w.dok_shaft(p, None, "화살"), "화살")
+        w.dok_hit(p, tg, "독화살")
+        self.assertLess(w.dok_slow(tg), 1.0)
+        hp = tg.hp
+        w._step_dokhwasal(1.0)
+        self.assertLess(tg.hp, hp)
+        tg.hp = 0.05
+        w._step_dokhwasal(1.0)
+        self.assertNotIn(tg.id, w.tigers)
+        self.assertEqual(p.dok_kills, 1)
+        self.assertTrue(p.has("호랑이 가죽"))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

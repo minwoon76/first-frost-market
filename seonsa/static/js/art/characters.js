@@ -165,15 +165,18 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       else { g.arc(-u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(u * 0.23, eyeY); g.arc(u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(-u * 0.03, eyeY); g.lineTo(u * 0.03, eyeY); }
       g.stroke();
     }
-    if (has("hawk") && !downed) {   // 매: 왼 어깨 장갑 위에 앉은 갈색 매 (흰 가슴 줄무늬, 노란 부리)
-      const s = d === "side" ? -1 : 1, hx = -s * headR * 1.35, hy = headY + headR * 1.15, bob = Math.sin(now / 700 + id) * headR * 0.04;
-      inked(g, "#7a5a3a", lw * 0.8, (c) => c.ellipse(hx, hy + bob, headR * 0.42, headR * 0.6, s * 0.15, 0, TAU));
-      g.fillStyle = "#efe4cc"; g.beginPath(); g.ellipse(hx + s * headR * 0.08, hy + bob + headR * 0.12, headR * 0.2, headR * 0.36, 0, 0, TAU); g.fill();
-      g.strokeStyle = "#7a5a3a"; g.lineWidth = lw * 0.4; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(hx - headR * 0.08 + s * headR * 0.08, hy + bob + headR * (i * 0.15 - 0.05)); g.lineTo(hx + headR * 0.12 + s * headR * 0.08, hy + bob + headR * (i * 0.15 - 0.05)); g.stroke(); }
-      inked(g, "#5e432a", lw * 0.8, (c) => c.arc(hx + s * headR * 0.05, hy + bob - headR * 0.6, headR * 0.27, 0, TAU));
-      inked(g, "#e2b23a", lw * 0.5, (c) => { c.moveTo(hx + s * headR * 0.28, hy + bob - headR * 0.66); c.lineTo(hx + s * headR * 0.48, hy + bob - headR * 0.56); c.lineTo(hx + s * headR * 0.26, hy + bob - headR * 0.5); c.closePath(); });
-      g.fillStyle = THEME.ink; g.beginPath(); g.arc(hx + s * headR * 0.14, hy + bob - headR * 0.66, headR * 0.06, 0, TAU); g.fill();
-      inked(g, "#4a3420", lw * 0.6, (c) => { c.moveTo(hx - s * headR * 0.15, hy + bob + headR * 0.5); c.lineTo(hx - s * headR * 0.3, hy + bob + headR * 0.95); c.lineTo(hx + s * headR * 0.05, hy + bob + headR * 0.55); c.closePath(); });
+    if (has("hawk") && !downed) {   // 매: 어깨 위 장갑에 앉은 갈색 매 (흰 가슴 줄무늬, 노란 부리, 꼬리깃)
+      const s = d === "side" ? -1 : 1, k = headR * 1.55, hx = -s * headR * 1.5, hy = headY + headR * 0.55, bob = Math.sin(now / 700 + id) * k * 0.04;
+      inked(g, "#4a3420", lw * 0.7, (c) => { c.moveTo(hx - s * k * 0.1, hy + bob + k * 0.45); c.lineTo(hx - s * k * 0.28, hy + bob + k * 0.95); c.lineTo(hx + s * k * 0.12, hy + bob + k * 0.55); c.closePath(); });
+      inked(g, "#7a5a3a", lw * 0.8, (c) => c.ellipse(hx, hy + bob, k * 0.36, k * 0.52, s * 0.15, 0, TAU));
+      g.fillStyle = "#efe4cc"; g.beginPath(); g.ellipse(hx + s * k * 0.08, hy + bob + k * 0.1, k * 0.18, k * 0.32, 0, 0, TAU); g.fill();
+      g.strokeStyle = "#7a5a3a"; g.lineWidth = lw * 0.45; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(hx + s * k * (0.0), hy + bob + k * (i * 0.13 - 0.02)); g.lineTo(hx + s * k * 0.16, hy + bob + k * (i * 0.13 + 0.01)); g.stroke(); }
+      inked(g, "#5e432a", lw * 0.6, (c) => { c.moveTo(hx - s * k * 0.05, hy + bob - k * 0.3); c.quadraticCurveTo(hx - s * k * 0.45, hy + bob, hx - s * k * 0.2, hy + bob + k * 0.4); c.quadraticCurveTo(hx - s * k * 0.1, hy + bob, hx - s * k * 0.05, hy + bob - k * 0.3); });   // 접은 날개
+      inked(g, "#5e432a", lw * 0.8, (c) => c.arc(hx + s * k * 0.05, hy + bob - k * 0.55, k * 0.24, 0, TAU));
+      inked(g, "#e2b23a", lw * 0.5, (c) => { c.moveTo(hx + s * k * 0.25, hy + bob - k * 0.62); c.quadraticCurveTo(hx + s * k * 0.46, hy + bob - k * 0.6, hx + s * k * 0.4, hy + bob - k * 0.44); c.lineTo(hx + s * k * 0.24, hy + bob - k * 0.47); c.closePath(); });
+      g.fillStyle = "#f5d76e"; g.beginPath(); g.arc(hx + s * k * 0.13, hy + bob - k * 0.6, k * 0.075, 0, TAU); g.fill();
+      g.fillStyle = THEME.ink; g.beginPath(); g.arc(hx + s * k * 0.14, hy + bob - k * 0.6, k * 0.04, 0, TAU); g.fill();
+      g.strokeStyle = "#e2b23a"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(hx - k * 0.08, hy + bob + k * 0.5); g.lineTo(hx - k * 0.1, hy + bob + k * 0.6); g.moveTo(hx + k * 0.08, hy + bob + k * 0.5); g.lineTo(hx + k * 0.1, hy + bob + k * 0.6); g.stroke();
     }
     if (has("청동 투구") && !has("tal")) {   // 청동 투구: 머리를 덮는 둥근 청동 모자, 가운데 솟은 꼭지, 가장자리 띠
       inked(g, "#b0813c", lw, (c) => { c.moveTo(-headR * 1.08, headY - headR * 0.15); c.quadraticCurveTo(-headR * 1.1, headY - headR * 1.25, 0, headY - headR * 1.28); c.quadraticCurveTo(headR * 1.1, headY - headR * 1.25, headR * 1.08, headY - headR * 0.15); c.closePath(); });

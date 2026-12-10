@@ -5337,6 +5337,34 @@ class FirstVillage(unittest.TestCase):
         w.t = (int(W.B["time.season_days"]) - 1) * W.CYCLE + 600   # 여름 끝엔 안 익는다
         self.assertFalse(w.ddalgi_ripe())
 
+    def test_pyogo_log_spawns_after_rain(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        p.inv.update({"장작": 3, "버섯": 1, "돌도끼": 1})
+        w.command(p, {"t": "craft", "r": "표고목"})
+        run(w, 7.0)
+        log = next((s for s in w.structs.values() if s.kind == "표고목" and s.owner == p.id), None)
+        self.assertIsNotNone(log)
+        self.addCleanup(w.structs.pop, log.id, None)
+        self.assertEqual(p.pyogo_set, 1)
+        w.t = 600.0   # 여름
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        w._pyogo_rain_t = -1e9
+        log.inv["자람"] = 100.0
+        for _ in range(int(W.B["pyogo.every"] / 5) + 2):
+            w._step_pyogo(5.0)
+        self.assertEqual(log.inv.get("표고", 0), 0)   # 마른 날엔 안 돋는다
+        w.weather = "rain"
+        for _ in range(int(W.B["pyogo.every"] / 5) + 2):
+            w._step_pyogo(5.0)
+        self.assertGreaterEqual(log.inv.get("표고", 0), 1)
+        p.x, p.y = log.x + 1, log.y
+        w.command(p, {"t": "pyogo_take", "id": log.id})
+        self.assertGreaterEqual(p.inv.get("표고", 0), 1)
+        w.weather = "clear"
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

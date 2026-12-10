@@ -164,6 +164,7 @@ class CraftingSystem:
             self.snowman_built(p, name)
             self.daljip_built(p, name)
             self.gorosoe_built(p, name)
+            self.pyogo_built(p, name)
             if place == "road":
                 self.road_built(p)
             if place == "ditch" and built:
@@ -177,7 +178,7 @@ class CraftingSystem:
             p.add(name, rec.get("yield", 1))
             self.giwa_built(p, name, rec)
             self.yeot_made_note(p, name, rec.get("yield", 1))
-            self.glass_made_note(p, name); self.hoe_made_note(p, name); self.soap_made_note(p, name); self.gamani_made_note(p, name); self.bam_roasted(p, name); self.song_made(p, name); self.hwajeon_made(p, name); self.ddalgi_made(p, name)
+            self.glass_made_note(p, name); self.hoe_made_note(p, name); self.soap_made_note(p, name); self.gamani_made_note(p, name); self.bam_roasted(p, name); self.song_made(p, name); self.hwajeon_made(p, name); self.ddalgi_made(p, name); self.pyogo_made(p, name)
             self.wheel_bonus(p, name)
             self.sot_bonus(p, name)
             p.out.append({"k": "got", "m": f"+{name}", "item": name})

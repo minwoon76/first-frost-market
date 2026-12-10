@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "pyogo", "name": "표고 골목", "items": [
+      {"key": "pyogo.grow", "label": "균사가 퍼지는 빠르기", "unit": "/초", "default": 0.025, "min": 0, "max": 5, "step": 0.005, "live": true, "desc": "100이면 다 퍼짐. 겨울엔 멈춤."},
+      {"key": "pyogo.shade", "label": "그늘을 주는 나무 거리", "unit": "m", "default": 6, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pyogo.shade_k", "label": "나무 그늘이면 균사 빠르기 배수", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "pyogo.after", "label": "비 그친 뒤 표고가 돋는 시간", "unit": "초", "default": 1200, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "pyogo.every", "label": "표고 한 송이 돋는 데 드는 시간", "unit": "초", "default": 120, "min": 5, "max": 3600, "step": 5, "live": true, "desc": ""},
+      {"key": "pyogo.cap", "label": "표고목 하나에 돋는 최대", "unit": "송이", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "pyogo.need_rain", "label": "비가 와야 돋음 (0이면 늘)", "unit": "", "default": 1, "min": 0, "max": 1, "step": 1, "live": true, "desc": ""},
+      {"key": "pyogo.reach", "label": "표고목 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pyogo.stamina", "label": "표고 먹으면 오르는 기운", "unit": "", "default": 5, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "ddalgi", "name": "산딸기", "items": [
       {"key": "ddalgi.days", "label": "산딸기가 익는 여름 첫 날 수", "unit": "일", "default": 3, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "ddalgi.find", "label": "산딸기 덤불에서 산딸기 딸 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

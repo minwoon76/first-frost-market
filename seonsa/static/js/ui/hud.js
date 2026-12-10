@@ -1102,6 +1102,7 @@ function contextActions() {
   }
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
+  if (inv["표고국"] && (GUIDE.cur === "pyogoguk" || me.warmth < 40)) A("표고국 먹기 (속이 뜨끈하다)", () => send({ t: "use", item: "표고국" }), "E", null, "eat");   // 200장
   if (inv["산딸기"] && (GUIDE.cur === "ddalgieat" || (me.stamina || 100) < 40)) A("산딸기 먹기 (무르기 전에)", () => send({ t: "use", item: "산딸기" }), "E", null, "eat");   // 199장
   if (inv["산딸기청"] && (me.heat || 0) >= 30) A("산딸기청 마시기 (더위가 가신다)", () => send({ t: "use", item: "산딸기청" }), "E", null, "gather");
   if (inv["식혜"] && (GUIDE.cur === "sikhye" || (me.heat || 0) >= 30 || me.tipsy > 0)) A("식혜 마시기 (더위·술기운이 가신다)", () => send({ t: "use", item: "식혜" }), "E", null, "gather");   // 170장
@@ -1545,6 +1546,14 @@ function contextActions() {
     if (!lv) continue;
     const mine = st[4] === me.id;
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
+  // 표고 골목: 표고목에서 따기 (200장)
+  for (const st of S.structs) {
+    if (st[1] !== "표고목" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pyogo.reach"] ?? 3) - 0.3) continue;
+    const fi = st[5] || {}, n = fi["표고"] || 0, gr = fi["자람"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (n >= 1 && st[4] === me.id) A(`표고 따기 (${n}송이)`, () => send({ t: "pyogo_take", id: st[0] }), "E", at, "gather");
+    else A(`표고목 · ${gr < 100 ? `균사 퍼지는 중 ${Math.floor(gr)}%` : (S.wx && S.wx.pyogoWet ? "표고가 돋는 중" : "비 온 뒤에 돋는다")}`, null, null, at, "none");
     break;
   }
   // 고로쇠: 수액 받이에서 따르기 (198장)

@@ -2185,6 +2185,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawWondu(st, x, y, u, lw, g, now);
   } else if (kind === "눈사람") {
     drawSnowman(st, x, y, u, lw, g, now);
+  } else if (kind === "표고목") {
+    drawPyogo(st, x, y, u, lw, g, now);
   } else if (kind === "수액 받이") {
     drawSapTap(st, x, y, u, lw, g, now);
   } else if (kind === "모판") {
@@ -3288,6 +3290,26 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   inked(g, "#a0703e", lw, (c) => rrect(c, -u * 0.36, -u * 0.2, u * 0.72, u * 0.4, u * 0.14));
   g.strokeStyle = "rgba(90,55,25,0.55)"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(-u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.ellipse(u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.stroke();
   g.restore();
+}
+
+function drawPyogo(st, x, y, u, lw, g, now) {   // 표고목 (200장): 비스듬히 기대 세운 참나무 토막 둘, 균사는 흰 점, 돋은 표고는 갈색 갓
+  const fi = st[5] || {}, gr = fi["자람"] || 0, n = fi["표고"] || 0;
+  groundShadow(g, x, y, u * 0.9, u * 0.22);
+  inked(g, "#7a5530", lw, (c) => { c.moveTo(x - u * 0.15, y - u * 1.35); c.lineTo(x + u * 0.05, y - u * 1.4); c.lineTo(x + u * 0.05, y + u * 0.05); c.lineTo(x - u * 0.15, y + u * 0.08); c.closePath(); });   // 받침 말뚝
+  const logs = [[-0.55, 0.0, -0.32], [0.5, 0.05, 0.3]];
+  for (let k = 0; k < 2; k++) { const [ox, oy, a] = logs[k];
+    g.save(); g.translate(x + ox * u, y + oy * u); g.rotate(a);
+    inked(g, "#8a6238", lw, (c) => rrect(c, -u * 0.2, -u * 1.25, u * 0.4, u * 1.3, u * 0.08));   // 껍질
+    g.strokeStyle = "rgba(60,40,20,0.6)"; g.lineWidth = Math.max(1, u * 0.025); g.beginPath(); for (const yy of [-1.05, -0.75, -0.45, -0.15]) { g.moveTo(-u * 0.17, yy * u); g.quadraticCurveTo(0, (yy + 0.06) * u, u * 0.17, yy * u); } g.stroke();
+    inked(g, "#d8b27a", lw * 0.7, (c) => c.ellipse(0, -u * 1.25, u * 0.2, u * 0.08, 0, 0, TAU));   // 나이테 단면
+    g.fillStyle = "rgba(255,255,250,0.9)"; const dots = Math.floor(gr / 12); for (let i = 0; i < dots; i++) { g.beginPath(); g.arc((hash(st[0] + k, i) - 0.5) * u * 0.3, -u * (0.1 + hash(st[0] + k, 20 + i) * 1.0), u * 0.035, 0, TAU); g.fill(); }   // 균사
+    const caps = Math.ceil(n / 2) - (k === 1 && n % 2 ? 1 : 0);
+    for (let i = 0; i < caps; i++) { const cy = -u * (0.35 + i * 0.35), side = i % 2 ? 1 : -1;
+      inked(g, "#e9d8b8", lw * 0.5, (c) => c.rect(side > 0 ? u * 0.17 : -u * 0.27, cy - u * 0.02, u * 0.1, u * 0.08));
+      inked(g, "#7a4a26", lw * 0.8, (c) => { c.ellipse(side * u * 0.36, cy, u * 0.27, u * 0.17, 0, Math.PI, 0); c.quadraticCurveTo(side * u * 0.36, cy + u * 0.05, side * u * 0.36 - u * 0.27, cy); });
+      g.strokeStyle = "rgba(240,225,200,0.9)"; g.lineWidth = Math.max(1, u * 0.025); g.beginPath(); g.moveTo(side * u * 0.24, cy - u * 0.07); g.lineTo(side * u * 0.32, cy - u * 0.12); g.moveTo(side * u * 0.4, cy - u * 0.13); g.lineTo(side * u * 0.48, cy - u * 0.07); g.stroke(); }
+    g.restore(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(gr < 100 ? `표고목 · 균사 ${Math.floor(gr)}%` : `표고목 · 표고 ${n}`, x, y - u * 1.8, u, "#f3ead8");
 }
 
 function drawSapTap(st, x, y, u, lw, g, now) {   // 수액 받이 (198장): 나무 쪽으로 비스듬히 꽂힌 대나무 대롱, 밑에 받친 토기, 고이면 물방울이 똑똑

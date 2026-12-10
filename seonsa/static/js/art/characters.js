@@ -196,6 +196,13 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       inked(g, "#cfae6a", lw, (c) => { c.moveTo(-headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(-headR * 0.6, headY - headR * 1.05, 0, headY - headR * 1.75); c.quadraticCurveTo(headR * 0.6, headY - headR * 1.05, headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(0, headY - headR * 0.12, -headR * 1.85, headY - headR * 0.35); c.closePath(); });
       g.strokeStyle = "rgba(120,85,40,0.55)"; g.lineWidth = lw * 0.45; g.beginPath(); for (let i = -3; i <= 3; i++) { g.moveTo(0, headY - headR * 1.7); g.lineTo(i * headR * 0.52, headY - headR * (0.3 + Math.abs(i) * 0.02)); } g.stroke();
     }
+    if (has("토란잎") && S.wx && (S.wx.w === "rain" || S.wx.w === "storm")) {   // 토란잎 (191장): 비 올 때 줄기를 쥐고 머리 위에 우산처럼, 빗방울이 또르르
+      const lx = headR * 0.35, ly = headY - headR * 1.9, sway = Math.sin(now / 500 + id) * headR * 0.06;
+      g.strokeStyle = "#6a9a3a"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(headR * 1.1, headY + headR * 1.6); g.quadraticCurveTo(headR * 1.0, headY - headR * 0.6, lx + sway, ly + headR * 0.2); g.stroke();
+      inked(g, "#5fa64a", lw, (c) => { c.moveTo(lx + sway - headR * 2.0, ly + headR * 0.45); c.quadraticCurveTo(lx + sway - headR * 1.6, ly - headR * 0.75, lx + sway, ly - headR * 0.6); c.quadraticCurveTo(lx + sway + headR * 1.6, ly - headR * 0.75, lx + sway + headR * 2.0, ly + headR * 0.45); c.quadraticCurveTo(lx + sway + headR * 0.5, ly + headR * 0.15, lx + sway, ly + headR * 0.35); c.quadraticCurveTo(lx + sway - headR * 0.5, ly + headR * 0.15, lx + sway - headR * 2.0, ly + headR * 0.45); c.closePath(); });
+      g.strokeStyle = "rgba(220,245,200,0.7)"; g.lineWidth = lw * 0.45; g.beginPath(); for (const k of [-1.4, -0.7, 0, 0.7, 1.4]) { g.moveTo(lx + sway, ly - headR * 0.1); g.lineTo(lx + sway + k * headR, ly - headR * (0.45 - Math.abs(k) * 0.12)); } g.stroke();
+      g.fillStyle = "rgba(220,240,255,0.95)"; for (let k = 0; k < 3; k++) { const t = ((now / 700 + k / 3 + id * 0.1) % 1), side = k % 2 ? 1 : -1; g.beginPath(); g.arc(lx + sway + side * headR * (1.9 + t * 0.1), ly + headR * (0.45 + t * 1.6), headR * 0.12, 0, TAU); g.fill(); }
+    }
     if (has("jade")) {   // 옥 귀걸이: 귓불 아래 한쪽이 트인 푸른 옥 고리
       const ears = d === "side" ? [-headR * 0.15] : [-headR * 0.98, headR * 0.98];
       for (const ex of ears) {

@@ -375,6 +375,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sonagi", "name": "소나기와 토란잎", "items": [
+      {"key": "sonagi.chance", "label": "여름 오후 소나기 확률 (하루 한 번)", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sonagi.from", "label": "소나기 오는 때 시작 (하루 비율)", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sonagi.to", "label": "소나기 오는 때 끝 (하루 비율)", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sonagi.min", "label": "소나기 짧게", "unit": "초", "default": 150, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "sonagi.max", "label": "소나기 길게", "unit": "초", "default": 300, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "sonagi.bow", "label": "소나기 뒤 무지개 배율", "unit": "배", "default": 2.5, "min": 1, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "sonagi.tree_r", "label": "비 긋는 나무 거리", "unit": "m", "default": 2.2, "min": 0.5, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "sonagi.tree", "label": "나무 밑 젖는 몫", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sonagi.leaf", "label": "토란잎 젖는 몫", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sonagi.tear", "label": "토란잎 찢어질 확률 (비 맞는 분마다)", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sonagi.bank", "label": "토란 나는 강둑 거리", "unit": "m", "default": 10, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "sonagi.leaf_find", "label": "여름 물가 풀숲 토란잎 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sonagi.root_find", "label": "가을 물가 풀숲 토란 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""}
+    ]},
     {"id": "memil", "name": "메밀꽃", "items": [
       {"key": "memil.find", "label": "풀숲에서 들메밀 찾을 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "memil.time_mult", "label": "메밀 자람 시간 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": ""},

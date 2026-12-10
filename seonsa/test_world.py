@@ -5173,6 +5173,51 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.memil_harvests, 1)
         self.assertEqual(fl.inv["땅심"], 50 - W.B["memil.soil"])
 
+    def test_sonagi_afternoon_shower_tree_and_leaf(self):
+        from game.terrain import CYCLE
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = CYCLE * 2 + CYCLE * 0.4   # 여름 오후
+        w.weather, w.weather_until = "clear", w.t + 9999
+        w.jangma_on = lambda: False
+        self.addCleanup(W.B.__setitem__, "sonagi.chance", W.B["sonagi.chance"])
+        W.B["sonagi.chance"] = 1.0
+        w._sonagi_acc = 5.0
+        w._step_sonagi(0.0)
+        self.assertEqual(w.weather, "rain")
+        self.assertTrue(w.sonagi_on())
+        w._sonagi_day = -1
+        base = w.sonagi_wet(p) if not w.sonagi_under_tree(p) else None
+        p.add("토란잎")
+        if base is not None:
+            self.assertAlmostEqual(w.sonagi_wet(p), base * W.B["sonagi.leaf"])
+        p.sonagi_dry = 0
+        w.in_shelter = lambda x, y: None
+        w._sonagi_acc = 30.0
+        w._step_sonagi(0.0)
+        self.assertGreater(p.sonagi_dry, 0)
+        w.t = w.sonagi_until + 10
+        self.assertFalse(w.sonagi_on())
+        self.assertGreater(w.sonagi_bow(), 1.0)
+        # 토란: 여름 물가 풀숲은 잎, 가을은 알토란
+        from game.terrain import WATER, river_x
+        y = p.y
+        x = river_x(y)
+        while w.cell(x - 1, y) == WATER:
+            x -= 1
+        p.x, p.y = x - 1.0, y
+        self.addCleanup(W.B.__setitem__, "sonagi.leaf_find", W.B["sonagi.leaf_find"])
+        self.addCleanup(W.B.__setitem__, "sonagi.root_find", W.B["sonagi.root_find"])
+        W.B["sonagi.leaf_find"] = W.B["sonagi.root_find"] = 1.0
+        grass = W.Res(w.nid(), "grass", p.x, p.y)
+        n0 = p.inv.get("토란잎", 0)
+        self.assertTrue(w.toran_find(p, grass))
+        self.assertEqual(p.inv.get("토란잎", 0), n0 + 1)
+        w.t += CYCLE * 6   # 가을
+        self.assertTrue(w.toran_find(p, grass))
+        self.assertEqual(p.inv.get("토란"), 2)
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)
@@ -5430,6 +5475,7 @@ class FirstVillage(unittest.TestCase):
         bots = [b for b in spawn_bots(w) if b.role != "thief"]
         for b in bots:
             b.p.x, b.p.y, b.p.waiting_train = p.x + 3, p.y + 2, False
+        w.weather, w.weather_until = "clear", w.t + 99999   # 비가 오는 중이면 기우제가 비를 부를 일이 없다
         with unittest.mock.patch.dict(W.B, {"giuje.base": 2.0}):
             w.command(p, {"t": "giuje"})
             self.assertEqual(p.giuje_count, 1)
@@ -5440,7 +5486,8 @@ class FirstVillage(unittest.TestCase):
             w.command(p, {"t": "giuje"})
             self.assertEqual(p.giuje_count, 1)
             w.t += W.B["giuje.time"] + 1
-            w._step_giuje(1)
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):   # 확률은 0.95가 끝이라 rng에 따라 빗나갈 수 있다
+                w._step_giuje(1)
         self.assertEqual(p.giuje_rain, 1)
         self.assertEqual(p.giuje_best, len(bots))
         self.assertEqual(w.weather, "cloudy")

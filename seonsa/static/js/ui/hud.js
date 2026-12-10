@@ -1583,6 +1583,10 @@ function contextActions() {
     A(`두꺼비 들이기${inv["열매"] ? " (열매 1)" : " · 열매가 없다"}`, inv["열매"] ? () => send({ t: "toad_keep", id: st[0] }) : null, inv["열매"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "give");
     break;
   }
+  if (me.mukWater && !me.inRiver && S.wx && S.wx.season === "가을" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= ((S.balance || {})["crab.dark"] ?? 0.4)) {   // 참게잡이 (213장): 가을밤 강가에서 불빛 비추기
+    if (me.torch > 0 || nearFire(((S.balance || {})["crab.fire"] ?? 6) - 0.5, true)) { if ((me.crabLeft ?? 1) > 0) A("불빛 비추며 참게 잡기", () => send({ t: "crab_catch" }), "E", null, "gather"); }
+    else if (GUIDE.cur === "crabcatch") A("참게 잡기 · 횃불에 불을 붙이자", null, null, null, "none");
+  }
   // 연못: 연근 묻기·연잎·연근 거두기 (212장)
   for (const st of S.structs) {
     if (st[1] !== "연못" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["yeon.reach"] ?? 2.5) - 0.3) continue;

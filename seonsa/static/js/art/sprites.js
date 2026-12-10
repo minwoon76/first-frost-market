@@ -2531,6 +2531,31 @@ function drawNaru(st, x, y, u, lw, g, now) {   // 나루터: 물 쪽으로 뻗�
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 7) worldLabel("나루터", x, y - u * 1.2, u, "#f3ead8");
 }
 
+function drawCrabs(toX, toY, sc, now) {   // 참게 (213장): 횃불 둘레 강가 쪽으로 옆걸음 치는 털 집게 참게
+  const px = S.pos.x, py = S.pos.y, side = px > riverX(py) ? -1 : 1, catching = S.me.act && S.me.act[0] === "crab";
+  const n = catching ? 4 : 2;
+  for (let i = 0; i < n; i++) {
+    const ph = (now / 1000 * (0.35 + i * 0.07) + i * 0.37) % 2, sway = ph < 1 ? ph : 2 - ph;
+    const wx = px + side * (1.2 + i * 0.6) + (sway - 0.5) * 1.6 * (i % 2 ? 1 : -1), wy = py + (i - n / 2) * 0.9 + 0.6;
+    const x = toX(wx), y = toY(wy), u = sc * 0.5, step = Math.sin(now / 90 + i * 2);
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0, u * 0.35, u * 0.6, u * 0.18, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#5a2e1c"; ctx.lineWidth = Math.max(1, u * 0.08); ctx.beginPath();
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const lx = s * u * 0.35, ly = u * (-0.05 + k * 0.12); ctx.moveTo(lx, ly); ctx.lineTo(s * u * (0.65 + 0.05 * k), ly + u * 0.12 + step * u * 0.05 * (k % 2 ? 1 : -1)); ctx.lineTo(s * u * (0.75 + 0.05 * k), ly + u * 0.3); }
+    ctx.stroke();
+    ctx.fillStyle = "#8a4a2a"; ctx.strokeStyle = "#3a1c10"; ctx.lineWidth = Math.max(1, u * 0.07);
+    ctx.beginPath(); ctx.ellipse(0, 0, u * 0.45, u * 0.32, 0, 0, TAU); ctx.fill(); ctx.stroke();   // 등딱지
+    ctx.fillStyle = "rgba(255,200,150,0.35)"; ctx.beginPath(); ctx.ellipse(-u * 0.1, -u * 0.1, u * 0.2, u * 0.09, -0.2, 0, TAU); ctx.fill();   // 불빛 반사
+    for (const s of [-1, 1]) {   // 집게 + 털
+      const cx = s * u * 0.5, cy = -u * 0.32 - (catching ? Math.abs(step) * u * 0.08 : 0);
+      ctx.fillStyle = "#9a5030"; ctx.beginPath(); ctx.ellipse(cx, cy, u * 0.17, u * 0.13, s * 0.5, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#4a3a2a"; ctx.beginPath(); ctx.ellipse(cx - s * u * 0.04, cy + u * 0.08, u * 0.12, u * 0.07, 0, 0, TAU); ctx.fill();   // 털 뭉치
+    }
+    ctx.fillStyle = "#1a0e08"; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * u * 0.12, -u * 0.3, u * 0.05, 0, TAU); ctx.fill(); }   // 눈자루
+    ctx.restore();
+  }
+}
+
 function drawOwlEyes(toX, toY, u, now, darkness) {   // 부엉이 집 (206장): 밤엔 횃대에 앉은 부엉이 두 눈이 어둠 위로 노랗게
   const g = ctx; g.save(); g.globalCompositeOperation = "lighter";
   for (const st of S.structs) {

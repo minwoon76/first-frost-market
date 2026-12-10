@@ -5720,6 +5720,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("연근"), int(W.B["yeon.roots"]))   # 해마다 한 번
         w.t = 600.0
 
+    def test_crab_catch_autumn_night_with_torch(self):
+        from game.terrain import WATER, river_x
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        y = p.y
+        x = river_x(y)
+        while w.cell(x - 1, y) == WATER:
+            x -= 1
+        p.x, p.y = x - 1.5, y
+        self.assertTrue(w.muk_water(p))
+        w.t = 600.0   # 여름 낮
+        w.command(p, {"t": "crab_catch"})
+        self.assertIsNone(p.action)
+        w.t = 6 * W.CYCLE + W.CYCLE * 0.9   # 가을 밤
+        self.assertEqual(w.season, "가을")
+        p.torch = 0
+        w.command(p, {"t": "crab_catch"})
+        self.assertIsNone(p.action)   # 불빛이 없다
+        p.torch = 500.0
+        p.hp = 100.0
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            for _ in range(3):
+                w.command(p, {"t": "crab_catch"})
+                run(w, W.B["crab.time"] + 0.5)
+        self.assertEqual(p.inv.get("참게"), int(W.B["crab.night_max"]))   # 하룻밤 한도
+        self.assertEqual(p.crab_pinched, 2)   # 셋째엔 한도라 못 비춘다
+        self.assertEqual(p.crab_nights, 1)
+        p.inv.update({"소금": 1, "토기": 1})
+        w.command(p, {"t": "craft", "r": "게장"})
+        run(w, 6.0)
+        self.assertEqual(p.inv.get("게장"), 2)
+        self.assertEqual(p.crab_gejang, 1)
+        w.t = 600.0
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

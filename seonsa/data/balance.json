@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "crab", "name": "참게잡이", "items": [
+      {"key": "crab.dark", "label": "참게가 나오는 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "crab.fire", "label": "모닥불 불빛이 닿는 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "횃불이 없을 때."},
+      {"key": "crab.time", "label": "한 번 비추고 줍는 시간", "unit": "초", "default": 8, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "crab.tries", "label": "한 번에 기어 나오는 참게 수(최대)", "unit": "마리", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "crab.chance", "label": "한 마리를 잡을 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "crab.pinch", "label": "집게에 물릴 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "crab.hurt", "label": "집게에 물려 잃는 체력", "unit": "", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "crab.night_max", "label": "하룻밤 잡을 수 있는 참게", "unit": "마리", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "yeon", "name": "연꽃", "items": [
       {"key": "yeon.find", "label": "여름·가을 물가 풀을 벨 때 연근을 캘 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "yeon.near", "label": "연근이 나는 물가 거리", "unit": "m", "default": 12, "min": 2, "max": 40, "step": 1, "live": true, "desc": "강물에서 이만큼 안의 풀숲."},

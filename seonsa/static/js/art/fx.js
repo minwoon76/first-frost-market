@@ -18,7 +18,7 @@ function drawWeather(dt) {
   const want = w === "storm" ? 420 : w === "rain" ? 220 : snow ? 70 : 0;   // 겨울엔 맑은 날에도 눈발이 조금 날린다
   while (S.rain.length < want) S.rain.push({ x: Math.random() * W, y: Math.random() * H, v: 0.7 + Math.random() * 0.6 });
   if (S.rain.length > want) S.rain.length = want;
-  if (!want) return;
+  if (want) {
   ctx.strokeStyle = snow ? "rgba(255,255,255,0.8)" : "rgba(180,200,230,0.45)"; ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1;
   ctx.beginPath();
   for (const d of S.rain) {
@@ -27,6 +27,15 @@ function drawWeather(dt) {
     if (d.y > H) { d.y = -10; d.x = Math.random() * (W + 100); }
   }
   snow ? ctx.fill() : ctx.stroke();
+  }
+  if (S.wx.dust) {   // 황사: 화면 전체에 누런 흙안개, 가장자리는 더 짙고, 먼지 알갱이가 옆으로 흐른다
+    ctx.fillStyle = "rgba(205,160,80,0.42)"; ctx.fillRect(0, 0, W, H);
+    const gr = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7);
+    gr.addColorStop(0, "rgba(190,150,80,0)"); gr.addColorStop(1, "rgba(165,115,50,0.7)"); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    if (!S.dust) S.dust = Array.from({ length: 160 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.5 + Math.random(), r: 0.8 + Math.random() * 1.6 }));
+    ctx.fillStyle = "rgba(120,90,45,0.45)";
+    for (const d of S.dust) { d.x += 160 * d.v * dt; d.y += Math.sin((d.x + d.y) / 60) * 12 * dt; if (d.x > W + 5) { d.x = -5; d.y = Math.random() * H; } ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, TAU); ctx.fill(); }
+  } else if (S.dust) S.dust = null;
   if (S.wx.hail) {   // 우박: 하얀 얼음 알갱이가 비보다 굵게 떨어지고, 땅에 닿으면 튀어 오른다
     if (!S.hail) S.hail = [];
     while (S.hail.length < 140) S.hail.push({ x: Math.random() * W, y: Math.random() * H, v: 0.8 + Math.random() * 0.5, b: 0, r: 1.8 + Math.random() * 1.6 });

@@ -18,6 +18,7 @@
   HURT=1       다친 주민 하나를 집 곁에
   HOME_KIND=나무집  집 종류 (기본 흙집)
   LOCUST=1     집 곁 밭으로 메뚜기 떼
+  HWANGSA=600  황사가 그 초만큼 머문다
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
 import json
@@ -109,6 +110,8 @@ if os.environ.get("LOCUST"):   # LOCUST=1: 집 곁 밭으로 메뚜기 떼가 �
         fl.inv.update({"씨앗": 6, "자람": 40})
     w._locust_spawn(force=fl)
 w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + float(os.environ.get("WEATHER_SECS", 3000))   # WEATHER=rain: 비 오는 날 시험
+if os.environ.get("HWANGSA"):   # HWANGSA=초: 황사가 와 있다
+    w.hwangsa_until = w.t + float(os.environ["HWANGSA"])
 if os.environ.get("PLAGUE"):   # PLAGUE=1: 주민 하나가 돌림병 (집 곁으로 데려온다)
     from bots import spawn_bots
     if not any(o.bot for o in w.people.values()):

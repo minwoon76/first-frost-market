@@ -3068,6 +3068,33 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "neol_jump", "id": q.id})
         self.assertIsNone(p.action)   # 맞은편이 없다
 
+    def test_hwangsa_dust_and_mask(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "맨얼굴", "요리사")
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        q.x, q.y = p.x + 2, p.y
+        self.assertFalse(w.in_shelter(p.x, p.y))
+        p.inv = {"삼베": 1}
+        self.assertTrue(w.can_craft(p, "수건"))
+        p.inv = {"수건": 1}
+        f = W.Struct(w.nid(), "밭", p.x + 5, p.y, p.id)
+        w.structs[f.id] = f
+        w.weather, w.weather_until = "clear", w.t + 3000
+        w.hwangsa_start(W.B["hwangsa.every"] * 2 + 1)
+        self.assertTrue(w.dusty())
+        hp_p, hp_q = p.hp, q.hp
+        run(w, W.B["hwangsa.every"] * 2 + 2)
+        self.assertFalse(w.dusty())
+        self.assertLess(q.hp, hp_q)
+        self.assertGreater(hp_q - q.hp, hp_p - p.hp)   # 수건 쓴 쪽이 덜 상한다
+        self.assertGreater(p.hwangsa_masked, 10)
+        self.assertGreater(f.inv.get("땅심", 100), 100)   # 걷힌 뒤 거름기
+        w.hwangsa_start()
+        w.weather = "rain"
+        w._step_hwangsa(W.TICK)
+        self.assertFalse(w.dusty())   # 비가 씻어 낸다
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

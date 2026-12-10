@@ -178,6 +178,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = THEME.ink; g.beginPath(); g.arc(hx + s * k * 0.14, hy + bob - k * 0.6, k * 0.04, 0, TAU); g.fill();
       g.strokeStyle = "#e2b23a"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(hx - k * 0.08, hy + bob + k * 0.5); g.lineTo(hx - k * 0.1, hy + bob + k * 0.6); g.moveTo(hx + k * 0.08, hy + bob + k * 0.5); g.lineTo(hx + k * 0.1, hy + bob + k * 0.6); g.stroke();
     }
+    if (has("수건") && !has("tal") && d !== "back") {   // 수건: 코와 입을 가린 누런 삼베, 뒤로 묶은 매듭 끝이 바람에 날린다
+      const mx = d === "side" ? headR * 0.35 : 0, mw = d === "side" ? headR * 0.7 : headR * 0.98, my = headY + headR * 0.42;
+      inked(g, "#e8dcc0", lw * 0.8, (c) => { c.moveTo(mx - mw, my - headR * 0.3); c.quadraticCurveTo(mx, my - headR * 0.42, mx + mw, my - headR * 0.3); c.lineTo(mx + mw * 0.85, my + headR * 0.3); c.quadraticCurveTo(mx, my + headR * 0.62, mx - mw * 0.85, my + headR * 0.3); c.closePath(); });
+      g.strokeStyle = "rgba(150,120,80,0.6)"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(mx - mw * 0.8, my - headR * 0.05); g.quadraticCurveTo(mx, my + headR * 0.05, mx + mw * 0.8, my - headR * 0.05); g.stroke();
+      if (S.wx && S.wx.dust) { const fl = Math.sin(now / 150 + id) * headR * 0.15, sx = d === "side" ? -1 : 1; inked(g, "#e8dcc0", lw * 0.6, (c) => { c.moveTo(-sx * mw, my - headR * 0.2); c.quadraticCurveTo(-sx * (mw + headR * 0.5), my - headR * 0.1 + fl, -sx * (mw + headR * 0.75), my + headR * 0.15 + fl); c.lineTo(-sx * (mw + headR * 0.45), my + headR * 0.2); c.closePath(); }); }
+    }
     if (has("청동 투구") && !has("tal")) {   // 청동 투구: 머리를 덮는 둥근 청동 모자, 가운데 솟은 꼭지, 가장자리 띠
       inked(g, "#b0813c", lw, (c) => { c.moveTo(-headR * 1.08, headY - headR * 0.15); c.quadraticCurveTo(-headR * 1.1, headY - headR * 1.25, 0, headY - headR * 1.28); c.quadraticCurveTo(headR * 1.1, headY - headR * 1.25, headR * 1.08, headY - headR * 0.15); c.closePath(); });
       inked(g, "#8e6428", lw * 0.7, (c) => rrect(c, -headR * 1.12, headY - headR * 0.28, headR * 2.24, headR * 0.22, headR * 0.08));

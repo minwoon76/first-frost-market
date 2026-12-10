@@ -2709,6 +2709,28 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.pork, 1)
         self.assertGreaterEqual(p.inv.get("생고기", 0), 1)
 
+    def test_sling_hits_small_game_and_scares_pests(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        w.animals.clear()
+        rb = W.Animal(w.nid(), "rabbit", p.x + 4, p.y)
+        w.animals[rb.id] = rb
+        p.inv = {"돌팔매": 1, "돌": 3}
+        W.B["sling.acc"] = 5.0
+        try:
+            w.command(p, {"t": "sling"})
+        finally:
+            W.B["sling.acc"] = 0.7
+        self.assertEqual(p.sling_kills, 1)
+        self.assertNotIn(rb.id, w.animals)
+        p.action = None
+        w.sparrows[999] = [p.x + 3, p.y, 0, w.t]
+        w.command(p, {"t": "sling"})
+        self.assertEqual(w.sparrows[999][2], 1)
+        self.assertEqual(p.sling_scares, 1)
+        self.assertEqual(p.inv.get("돌", 0), 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -41,6 +41,7 @@ function onEvent(e) {
     case "fx":
       if (e.fx === "spark") { Snd.play("spark"); sparks(e.x, e.y, 10); }
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
+      if (e.fx === "stone") { Snd.play("pick", 0.4); S.fx.push({ kind: "stone", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       break;
     case "records": S.records = e.data; renderRecords(); break;
     case "dream":
@@ -1257,6 +1258,15 @@ function contextActions() {
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
   if (inv["산삼"] && (me.hp < 50 || GUIDE.wantGinseng)) A(`산삼 먹기 (몸이 다 낫는다${me.hp < 50 ? ` · 체력 ${Math.round(me.hp)}` : ""})`, () => send({ t: "use", item: "산삼" }), null, null, "eat");
+  // 돌팔매: 가까운 작은 짐승·참새 떼·메뚜기 떼
+  if (inv["돌팔매"] && inv["돌"]) {
+    const R = (S.balance || {})["sling.range"] ?? 12;
+    let tgt = null, bd = R;
+    for (const an of (S.animals || [])) { if (an[1] === "bear") continue; const d = dist(an[2], an[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; tgt = ANIMAL_NM[an[1]] || "짐승"; } }
+    for (const sp of (S.sp || [])) { const d = dist(sp[1], sp[2], S.pos.x, S.pos.y); if (!sp[3] && d < bd) { bd = d; tgt = "참새 떼"; } }
+    for (const lc of (S.lc || [])) { const d = dist(lc[1], lc[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; tgt = "메뚜기 떼"; } }
+    if (tgt) A(`돌팔매: ${tgt} ${Math.round(bd)}m (돌 ${inv["돌"]})`, () => send({ t: "sling" }), null, null, "shoot");
+  }
   // 돼지우리: 새끼 넣기·먹이 주기·잡기
   for (const st of S.structs) {
     if (st[1] !== "돼지우리" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.6) continue;

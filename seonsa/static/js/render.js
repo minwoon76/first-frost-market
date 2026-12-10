@@ -185,6 +185,12 @@ function draw(now, dt) {
   drawParticles(toX, toY, sc, dt);
   for (const fx of S.fx) {
     const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "stone") {   // 돌팔매: 포물선으로 날아가는 작은 돌
+      if (age > 0.45) continue; const k = age / 0.45;
+      const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * (1.0 + Math.sin(k * Math.PI) * 1.4);
+      ctx.fillStyle = "#8a8478"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(toX(ax), toY(ay) - lift, sc * 0.12, sc * 0.09, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      continue;
+    }
     if (fx.kind === "arrow") {
       if (age > 0.35) continue; const k = age / 0.35;
       const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * 1.1;

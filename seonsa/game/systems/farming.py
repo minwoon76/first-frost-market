@@ -263,7 +263,8 @@ class FarmingSystem:
         n, tn = self.sundial_yield(p, s, n)
         n, jn = self.jul_yield(p, s, n)
         n, mn = self.mo_yield(p, s, n)   # 모내기 (monae.py)
-        note = pn + sn + tn + jn + mn + note + self.onsil_harvest(p, s)
+        n, sjn = self.sj_yield(p, s, n)   # 소쩍새 (sojjeok.py)
+        note = pn + sn + tn + jn + mn + sjn + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)

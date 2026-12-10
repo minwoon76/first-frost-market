@@ -2611,6 +2611,16 @@ function drawOwlEyes(toX, toY, u, now, darkness) {   // 부엉이 집 (206장): 
   g.restore();
 }
 
+function drawSojjeok(t, toX, toY, u, now, darkness) {   // 소쩍새 (224장): 봄밤 나무 위 작은 두 눈, 울음소리가 글씨로 떠오른다
+  const g = ctx, ox = toX(t[0]) + u * 0.3, oy = toY(t[1]) - u * 3.4; if (!onScreen(ox, oy, u * 4)) return;
+  g.save(); g.globalCompositeOperation = "lighter";
+  if ((now / 1000 + t[0] * 0.13) % 6 > 0.2) for (const s of [-1, 1]) { const x = ox + s * u * 0.07, gr = g.createRadialGradient(x, oy, 0, x, oy, u * 0.11); gr.addColorStop(0, `rgba(255,200,80,${0.85 * darkness})`); gr.addColorStop(1, "rgba(255,170,40,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, oy, u * 0.11, 0, TAU); g.fill(); }
+  g.restore();
+  const ph = (now / 1000) % 4.2; if (ph > 2.4) return;
+  const a = Math.min(1, ph * 3) * Math.min(1, (2.4 - ph) * 1.5), word = t[2] ? "솥적다 솥적다" : "소쩍… 소탱…";
+  g.save(); g.globalAlpha = 0.85 * a; g.font = `${Math.max(11, u * 0.42)}px serif`; g.textAlign = "center"; g.fillStyle = "#f3e6c0"; g.fillText(word, ox, oy - u * 0.5 - ph * u * 0.35); g.restore();
+}
+
 function drawFireflies(ff, ps, toX, toY, u, now, darkness) {   // 반딧불이: 풀숲 위를 맴도는 연둣빛 점, 주머니 든 사람 곁엔 한지 초롱
   if (!ff) return;
   const g = ctx, glow = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(230,255,140,${a})`); gr.addColorStop(0.35, `rgba(190,240,90,${a * 0.45})`); gr.addColorStop(1, "rgba(160,220,60,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };

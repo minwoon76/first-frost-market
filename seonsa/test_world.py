@@ -6164,6 +6164,39 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(p.hunger, h + 30)
         self.assertEqual(q.cg_smelled, 2)
 
+    def test_sojjeok_listen_in_spring_night_forecasts_harvest(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "봄":
+                break
+        tree = next(r for rs in w.buckets.values() for r in rs if r.kind == "tree" and r.amt > 0)
+        p.x, p.y = tree.x + 3, tree.y
+        w.command(p, {"t": "sj_listen"})   # 낮엔 안 운다
+        self.assertFalse(getattr(p, "sj_heard", 0))
+        w.t += W.DAY_LEN + 60
+        self.assertTrue(w.sj_active())
+        self.assertIsNotNone(w.sj_view(p))
+        w.command(p, {"t": "sj_listen"})
+        self.assertEqual(p.sj_heard, 1)
+        w.command(p, {"t": "sj_listen"})
+        self.assertEqual(p.sj_heard, 1)   # 해마다 한 번
+        good = w.sj_good_year()
+        self.assertEqual(p.sj_omen, 1 if good else 0)
+        f = W.Struct(w.nid(), "밭", p.x, p.y, p.id)
+        n, note = w.sj_yield(p, f, 10)
+        self.assertEqual(n, round(10 * W.B["sj.good_mult"]) if good else 10)
+        q = arrive(w)
+        q.waiting_train = False
+        n2, _ = w.sj_yield(q, f, 10)
+        self.assertEqual(n2, 10 if good else round(10 * W.B["sj.bad_mult"]))
+        years = [w.sj_good_year(y) for y in range(40)]
+        self.assertTrue(any(years) and not all(years))
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

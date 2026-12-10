@@ -290,6 +290,7 @@ function draw(now, dt) {
   if (darkness > 0.01) drawDark(darkness, toX, toY, sc, now, ps);
   drawFireflies(S.ff, ps, toX, toY, sc, now, darkness);
   if (darkness > 0.3) drawOwlEyes(toX, toY, sc, now, darkness);   // 부엉이 눈이 어둠 속에 빛난다 (206장)
+  if (darkness > 0.3 && S.me && S.me.sjTree) drawSojjeok(S.me.sjTree, toX, toY, sc, now, darkness);   // 소쩍새 (224장)
   if (S.wx && S.wx.ilsik > 0) drawEclipse(S.wx.ilsik, now);   // 불개와 일식 (216장): 하늘의 해가 검게 이지러진다
   if (S.wx && S.wx.ojak && darkness > 0.3) drawOjakgyo(now, darkness);   // 칠석 밤 은하수와 오작교 (183장)   // 반딧불이: 어둠 위에서 깜박인다
   // 5) 어둠 위에 보이는 것: 호랑이 눈, 이름, 말풍선

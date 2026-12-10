@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "danpung", "name": "단풍", "items": [
+      {"key": "danpung.leaf", "label": "가을 활엽수에서 낙엽 긁을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "danpung.r", "label": "단풍 구경 둘레", "unit": "m", "default": 12, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "danpung.trees", "label": "단풍 구경에 필요한 물든 나무", "unit": "그루", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jamjari", "name": "고추잠자리", "items": [
       {"key": "jamjari.per", "label": "사람 곁 30m 잠자리 떼 수", "unit": "떼", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "jamjari.max", "label": "온 세상 잠자리 떼 최대", "unit": "떼", "default": 30, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},

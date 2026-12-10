@@ -4951,6 +4951,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.jj_swarms[1][2], 3)
         self.assertGreater(w.maemi_bite(p), 1.0)
 
+    def test_danpung_leaves_and_view(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (sd + 2)   # 가을 낮
+        tree = next(r for r in w.res.values() if r.kind == "tree" and not is_pine(r) and w.danpung_trees(r.x, r.y) >= W.B["danpung.trees"])
+        self.addCleanup(W.B.__setitem__, "danpung.leaf", W.B["danpung.leaf"])
+        W.B["danpung.leaf"] = 1.0
+        self.assertTrue(w.danpung_find(p, tree))
+        self.assertEqual(p.inv.get("낙엽"), 2)
+        p.inv.pop("마른풀", None)
+        self.assertTrue(w.pine_tinder(p))   # 낙엽도 불쏘시개
+        p.x, p.y = tree.x + 1, tree.y
+        if w.in_shelter(p.x, p.y):
+            return
+        q = arrive(w)
+        q.x, q.y = p.x + 1, p.y
+        w.command(p, {"t": "danpung_view"})
+        self.assertEqual(p.danpung_views, 1)
+        self.assertEqual(p.danpung_with, 1)
+        w.command(p, {"t": "danpung_view"})
+        self.assertEqual(p.danpung_views, 1)   # 하루 한 번
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

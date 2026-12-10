@@ -3,9 +3,9 @@
 
 // 나무: 미리 그려 둔 4가지 모양을 크기만 바꿔 쓴다 (0~2 활엽수, 3 소나무)
 // 손그림 느낌: 뿌리가 퍼진 줄기와 나무껍질 결, 잎 덩어리마다 비늘 같은 잎 붓질, 아래쪽 그늘 빗금
-function treeSprite(v) {
+function treeSprite(v, fall) {   // fall: 가을 단풍 (185장)
   const R = 1.55 + v * 0.22;
-  return cachedSprite("tree" + v, R * 2 + 1.4, R * 2 + 4.6, R + 0.7, R * 2 + 3.9, (g, u) => {
+  return cachedSprite("tree" + v + (fall ? "f" : ""), R * 2 + 1.4, R * 2 + 4.6, R + 0.7, R * 2 + 3.9, (g, u) => {
     const lw = lineW(u), rnd = (i, k) => hash(i * 31 + v * 7, k);
     groundShadow(g, u * 0.2, 0, u * R * 0.9, u * R * 0.36);
     // 줄기와 뿌리
@@ -27,7 +27,7 @@ function treeSprite(v) {
     const lobes = [[0, 0, 1]];
     const n = 6 + v;
     for (let i = 0; i < n; i++) { const a = -Math.PI * 0.05 + (i / n) * TAU, d = 0.5 + rnd(i, 3) * 0.12; lobes.push([Math.cos(a) * d, Math.sin(a) * d * 0.72, 0.5 + rnd(i, 4) * 0.22]); }
-    const L = THEME.leaf[v % 3], LD = shade(L, -0.28);
+    const L = fall ? ["#c8452e", "#dca23a", "#d6702a"][v % 3] : THEME.leaf[v % 3], LD = shade(L, -0.28);
     const crown = (c, k = 0.72, dy = 0) => { for (const [lx, ly, r] of lobes) { c.moveTo(lx * u * R + r * u * R * k, cy + ly * u * R + dy); c.arc(lx * u * R, cy + ly * u * R + dy, r * u * R * k, 0, TAU); } };
     // 안쪽 가지 (잎 사이로 보이는)
     g.beginPath(); crown(g); g.strokeStyle = THEME.ink; g.lineWidth = lw * 2; g.stroke();
@@ -82,7 +82,9 @@ function pineCrown(g, u, lw, R, trunkTop) {
 function drawTree(r, x, y, sc, behind) {
   if (!onScreen(x, y, 120)) return;
   const v = Math.floor(hash(r.id, 3) * 4);
-  blit(treeSprite(v), x, y, behind ? 0.42 : 1);
+  const fall = v !== 3 && S.wx && S.wx.season === "가을";
+  blit(treeSprite(v, fall), x, y, behind ? 0.42 : 1);
+  if (fall && !behind) drawFallingLeaves(r, x, y, sc, v);   // 단풍잎이 팔랑팔랑 (185장)
   if (v === 3 && !behind && S.wx && (S.wx.season === "가을" || S.wx.season === "겨울") && r.amt > 0) drawPineCones(r, x, y, sc);   // 솔방울 (156장)
   if (v === 1 && !behind && S.wx && S.wx.season === "가을" && r.amt > 0) drawChestnutBurrs(r, x, y, sc);   // 밤송이 (163장)
   if (!behind && Math.floor(hash(r.id, 7) * 5) === 2) drawChikVine(r, x, y, sc, v);   // 칡넝쿨 (167장)
@@ -3109,5 +3111,23 @@ function drawDragonflies(jj, toX, toY, u, now) {
       g.fillStyle = "#8a1e18"; g.beginPath(); g.arc(0, -s * 0.3, s * 0.14, 0, TAU); g.fill(); g.stroke();
       g.restore();
     }
+  }
+}
+
+// 단풍 (185장): 물든 나무에서 잎 몇 장이 팔랑이며 떨어지고, 발치에 낙엽이 깔린다
+function drawFallingLeaves(r, x, y, u, v) {
+  const g = ctx, t = performance.now() / 1000, cols = ["#c8452e", "#e0a83a", "#d6702a", "#b83a28"], R = 1.55 + v * 0.22;
+  for (let i = 0; i < 7; i++) {   // 발치 낙엽
+    const a = hash(r.id, 40 + i) * TAU, d = u * (0.5 + hash(r.id, 50 + i) * R * 0.9);
+    g.fillStyle = cols[i % 4]; g.globalAlpha = 0.85; g.beginPath(); g.ellipse(x + Math.cos(a) * d, y + u * 0.15 + Math.sin(a) * d * 0.35, u * 0.13, u * 0.07, a, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 3; i++) {   // 떨어지는 잎
+    const per = 4 + hash(r.id, 60 + i) * 3, k = ((t + hash(r.id, 70 + i) * per) % per) / per, sx = x + (hash(r.id, 80 + i) - 0.5) * u * R * 1.6;
+    const lx = sx + Math.sin(k * 9 + i) * u * 0.5, ly = y - u * (2.4 + R * 0.6) * (1 - k) + u * 0.1, s = u * 0.16, rot = Math.sin(k * 12 + i) * 1.2;
+    g.save(); g.translate(lx, ly); g.rotate(rot); g.globalAlpha = k > 0.9 ? (1 - k) * 10 : 1;
+    g.fillStyle = cols[(i + r.id) % 4]; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025);
+    g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * 0.9, -s * 0.2, 0, s); g.quadraticCurveTo(-s * 0.9, -s * 0.2, 0, -s); g.fill(); g.stroke();
+    g.restore();
   }
 }

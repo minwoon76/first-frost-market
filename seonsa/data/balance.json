@@ -197,7 +197,7 @@
     {"id": "farm", "name": "농사", "items": [
       {"key": "farm.grow_time", "label": "조가 여무는 시간", "unit": "초", "default": 2700.0, "min": 30, "max": 36000, "step": 30, "live": true, "desc": "씨를 뿌리고 거둘 때까지 (맑은 날 기준). 겨울엔 자라지 않는다. 하루는 3600초."},
       {"key": "farm.rain_mult", "label": "비 올 때 자라는 빠르기", "unit": "배", "default": 2.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
-      {"key": "farm.yield", "label": "씨앗 하나에 거두는 조", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "farm.yield", "label": "씨앗 하나에 거두는 조", "unit": "개", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "farm.max_seeds", "label": "밭 하나에 뿌리는 씨앗", "unit": "개", "default": 6, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
       {"key": "farm.pest_range", "label": "토끼가 밭 냄새를 맡는 거리", "unit": "m", "default": 30.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": "울타리 밖 밭에만"},
       {"key": "farm.pest_chance", "label": "밭 곁 토끼가 1분에 싹 하나를 갉아먹을 확률", "unit": "", "default": 0.5, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": ""},
@@ -286,7 +286,7 @@
       {"key": "bell.hear_range", "label": "종소리가 들리는 거리", "unit": "m", "default": 220.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""}
     ]},
     {"id": "weave", "name": "삼실과 그물", "items": [
-      {"key": "spin.stalks", "label": "물레에 한 번 거는 삼 줄기", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "spin.stalks", "label": "물레에 한 번 거는 삼 줄기", "unit": "개", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "spin.time", "label": "실이 다 감기는 시간", "unit": "초", "default": 90.0, "min": 5, "max": 3600, "step": 5, "live": true, "desc": ""},
       {"key": "spin.yield", "label": "한 번에 나오는 실", "unit": "타래", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "net.bank", "label": "그물을 칠 수 있는 강가 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": "강물 가장자리에서 이만큼 안."},
@@ -348,7 +348,7 @@
       {"key": "jang.time", "label": "된장이 다 익는 시간 (한낮 기준)", "unit": "초", "default": 900.0, "min": 10, "max": 20000, "step": 30, "live": true, "desc": "하루는 약 20분."},
       {"key": "jang.night", "label": "밤에 익는 빠르기", "unit": "배", "default": 0.5, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
       {"key": "jang.winter", "label": "겨울에 익는 빠르기", "unit": "배", "default": 0.4, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
-      {"key": "jang.cap", "label": "장독 하나에 담는 메주", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jang.cap", "label": "장독 하나에 담는 메주", "unit": "개", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "jang.yield", "label": "메주 하나가 된장 몇 덩이", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""}
     ]},
     {"id": "beacon", "name": "봉화", "items": [
@@ -374,6 +374,11 @@
     ]},
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
+    ]},
+    {"id": "ogok", "name": "오곡밥", "items": [
+      {"key": "ogok.houses", "label": "한 해 복이 드는 오곡밥 나눈 집 수", "unit": "집", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ogok.yield", "label": "오곡밥 나눈 해 곡식 배율", "unit": "배", "default": 1.2, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ogok.joy", "label": "대보름 오곡밥 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
     ]},
     {"id": "beodeul", "name": "버들피리", "items": [
       {"key": "bd.river", "label": "버드나무로 치는 강가 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
@@ -592,7 +597,7 @@
     ]},
     {"id": "daechu", "name": "대추", "items": [
       {"key": "daechu.find", "label": "가을 대추나무에서 대추 털 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
-      {"key": "daechu.n", "label": "한 번에 터는 대추", "unit": "알", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "daechu.n", "label": "한 번에 터는 대추", "unit": "알", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "daechu.wed_mult", "label": "시집보낸 나무 대추 배율", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "봄에 가지 틈에 돌을 끼운 나무"},
       {"key": "daechu.reach", "label": "시집보낼 나무 곁 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "daechu.warm", "label": "겨울 대추차 체온", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
@@ -860,7 +865,7 @@
       {"key": "owl.mice", "label": "부엉이 곁 창고에 쥐가 꾈 확률 배율", "unit": "배", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "owl.mole", "label": "부엉이 곁 밭에 두더지가 들 확률 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "owl.pellet", "label": "간격마다 펠릿을 토해 낼 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
-      {"key": "owl.cap", "label": "상자 밑에 쌓이는 펠릿 최대", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "owl.cap", "label": "상자 밑에 쌓이는 펠릿 최대", "unit": "개", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "owl.reach", "label": "부엉이 집 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "owl.hear", "label": "부엉이 소리가 들리는 거리", "unit": "m", "default": 30, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "owl.joy", "label": "부엉이 소리를 들으면 기쁨", "unit": "", "default": 25, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
@@ -1402,7 +1407,7 @@
       {"key": "jebi.fall", "label": "제비 새끼가 떨어질 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "봄·여름 날이 바뀔 때."},
       {"key": "jebi.wait", "label": "떨어진 새끼가 버티는 날", "unit": "일", "default": 1, "min": 0.2, "max": 5, "step": 0.1, "live": true, "desc": ""},
       {"key": "jebi.repay", "label": "박씨를 물어 오기까지 날", "unit": "일", "default": 1, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
-      {"key": "jebi.grow", "label": "박이 열리기까지 날", "unit": "일", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jebi.grow", "label": "박이 열리기까지 날", "unit": "일", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "jebi.yield", "label": "한 번에 열리는 박", "unit": "통", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "jebi.scoop", "label": "바가지로 물 줄 때 물기 배율", "unit": "배", "default": 1.4, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""}
     ]},
@@ -1574,7 +1579,7 @@
     ]},
     {"id": "onsil", "name": "온실", "items": [
       {"key": "onsil.reach", "label": "온실 씌우는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
-      {"key": "onsil.glass", "label": "온실에 드는 유리", "unit": "장", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "onsil.glass", "label": "온실에 드는 유리", "unit": "장", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "onsil.wood", "label": "온실에 드는 장작", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "onsil.winter_grow", "label": "겨울 온실에서 자라는 빠르기", "unit": "배", "default": 0.7, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
       {"key": "onsil.crack", "label": "우박 한 매에 유리가 깨질 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
@@ -1636,7 +1641,7 @@
     ]},
     {"id": "cat", "name": "고양이", "items": [
       {"key": "cat.reach", "label": "먹이 건네는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
-      {"key": "cat.tame", "label": "길들기까지 받아먹는 번", "unit": "번", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "cat.tame", "label": "길들기까지 받아먹는 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "cat.guard", "label": "창고를 지키는 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "cat.mice", "label": "고양이가 지키면 쥐 꾀는 배율", "unit": "배", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "cat.speed", "label": "걸음", "unit": "m/초", "default": 1.5, "min": 0.2, "max": 6, "step": 0.1, "live": true, "desc": ""},
@@ -1834,7 +1839,7 @@
       {"key": "locust.smoke_cut", "label": "연기에 막힌 떼가 줄어드는 빠르기", "unit": "/분", "default": 25.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": "떼 크기 100"},
       {"key": "locust.hen_range", "label": "닭이 메뚜기를 쪼아 먹는 거리", "unit": "m", "default": 20.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
       {"key": "locust.hen", "label": "닭 한 마리가 줄이는 떼", "unit": "/분", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
-      {"key": "locust.catch", "label": "한 번에 잡는 메뚜기", "unit": "마리", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "locust.catch", "label": "한 번에 잡는 메뚜기", "unit": "마리", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "locust.catch_cut", "label": "한 번 잡을 때 줄어드는 떼", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
       {"key": "locust.catch_time", "label": "잡는 데 걸리는 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""}
     ]},
@@ -1855,7 +1860,7 @@
       {"key": "tongbal.night", "label": "밤에 더 잘 드는 배수", "unit": "배", "default": 1.6, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
       {"key": "tongbal.crayfish", "label": "가재가 들 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "나머지는 물고기"},
       {"key": "tongbal.eat", "label": "한 마리 들 때 미끼가 먹힐 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
-      {"key": "tongbal.cap", "label": "통발 하나에 드는 최대", "unit": "마리", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "tongbal.cap", "label": "통발 하나에 드는 최대", "unit": "마리", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "tongbal.bank", "label": "통발을 담글 수 있는 강가 거리", "unit": "m", "default": 5.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "tongbal.gap", "label": "통발끼리 떨어질 거리 (강을 따라)", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
     ]},
@@ -2285,7 +2290,7 @@
     ]},
     {"id": "ondol", "name": "구들", "items": [
       {"key": "ondol.near", "label": "구들을 놓을 수 있는 집 지붕 밖 거리", "unit": "m", "default": 3.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": "집 지붕 반지름 + 이 거리 안."},
-      {"key": "ondol.wood", "label": "아궁이에 한 번 넣는 장작", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ondol.wood", "label": "아궁이에 한 번 넣는 장작", "unit": "개", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "ondol.time", "label": "장작 한 번에 구들이 따뜻한 시간", "unit": "초", "default": 900.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": "밤 길이가 1200초."},
       {"key": "ondol.cap", "label": "구들에 쌓이는 온기 최대", "unit": "초", "default": 1800.0, "min": 30, "max": 14400, "step": 30, "live": true, "desc": ""},
       {"key": "ondol.warm", "label": "구들방 몸 데움 (모닥불 곁 대비)", "unit": "배", "default": 0.8, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": ""},

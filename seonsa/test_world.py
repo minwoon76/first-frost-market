@@ -7467,6 +7467,34 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(p.inv.get("횃불"))
         self.assertEqual(w.is_safe(p), "torch")
 
+    def test_ogok_share_three_houses_on_daeboreum(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        others = [arrive(w, f"이웃{i}") for i in range(3)]
+        p.waiting_train = False
+        with unittest.mock.patch.object(type(w), "bureom_day", return_value=True):
+            for i, o in enumerate(others):
+                o.waiting_train = False
+                o.x, o.y = p.x + 1, p.y
+                w.ogok_gift(p, o, "오곡밥")
+                w.ogok_gift(p, o, "오곡밥")               # 같은 집은 한 번만 센다
+                self.assertEqual(len(w.ogok_to_now(p)), i + 1)
+                self.assertEqual(w.ogok_lucky(p), i == 2)
+            self.assertIn(p.id, others[0].known)
+            p.inv["오곡밥"] = 1
+            w._use(p, "오곡밥")
+            self.assertEqual(p.ogok_eaten, 1)
+        n, note = w.ogok_yield(p, 5)
+        self.assertEqual(n, max(6, round(5 * W.B["ogok.yield"])))
+        self.assertTrue(note)
+        q = arrive(w, "딴사람")
+        with unittest.mock.patch.object(type(w), "bureom_day", return_value=False):   # 대보름이 아니면 세지 않는다
+            w.ogok_gift(q, p, "오곡밥")
+        self.assertEqual(w.ogok_to_now(q), [])
+        self.assertEqual(w.ogok_yield(q, 5), (5, ""))
+        self.assertIn("오곡밥", __import__("game.config", fromlist=["RECIPES"]).RECIPES)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

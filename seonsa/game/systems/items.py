@@ -119,6 +119,8 @@ class ItemSystem:
             self.cg_jjigae(p)
         if food.get("ssuk"):   # 쑥떡 (ssuk.py)
             self.ssuk_tteok_eat(p)
+        if food.get("ogok"):   # 오곡밥 (ogok.py)
+            self.ogok_eat(p)
         if food.get("odi"):   # 오디 (odi.py)
             self.odi_eat(p)
         if food.get("odi_cheong"):   # 오디청

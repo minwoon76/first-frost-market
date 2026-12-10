@@ -178,6 +178,7 @@ function updateHud(m) {
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)) state.push(me.inv["설피"] ? `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 설피 덕에 빠지지 않는다` : `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 걸음마다 푹푹 빠진다 (설피를 엮자)`);   // 260장
   if (me.tickItch) state.push("어딘가 근질근질하다: 진드기가 붙었나? 몸을 살피자");   // 262장
+  if (me.ogokLuck) state.push("대보름 오곡밥을 세 집과 나눴다: 올해 곡식이 넉넉하다");   // 266장
   if ((me.odiLips || 0) > 0) state.push("오디 물로 입가가 보랏빛이다. 이웃이 보면 웃음이 터진다");   // 264장
   if ((me.odiCool || 0) > 0) state.push(`오디청 기운: 더위를 덜 탄다 (${Math.ceil(me.odiCool / 60)}분)`);
   if ((me.nok || 0) > 0) state.push(`녹각탕 기운: 추위를 덜 탄다 (${Math.ceil(me.nok / 60)}분)`);   // 259장
@@ -667,6 +668,7 @@ function contextActions() {
       if (me.dwOpen && !me.dwSold) A(`${nm}에게 더위 팔기 ("내 더위 사 가라!")`, () => send({ t: "dw_sell", id: pp[0] }), null, at, "join");   // 229장
       if (inv["물 토기"] && S.wx && S.wx.season === "여름") A(`${nm}에게 등목해 주기 (찬물 쫙!)`, () => send({ t: "dm_give", id: pp[0] }), GUIDE.cur === "dmgive" ? "E" : null, at, "join");   // 241장
       if (inv["새참"]) { const fr = (S.balance || {})["sc.field"] ?? 10, atF = S.structs.some((st) => (st[1] === "밭" || st[1] === "논") && dist(st[2], st[3], pp[1], pp[2]) <= fr); A(`${nm}에게 새참 건네기${atF ? " · 밭둑에서 먹고 힘낸다" : ""}`, () => send({ t: "give", id: pp[0], item: "새참" }), GUIDE.cur === "scgive" ? "E" : null, at, "join"); }   // 238장
+      if (inv["오곡밥"] && ((S.wx && S.wx.daebo) || GUIDE.cur === "ogokshare")) A(`${nm}에게 오곡밥 나누기${(me.ogokTo || []).includes(pp[0]) ? " (벌써 나눔)" : ` (${(me.ogokTo || []).length}/3집)`}`, () => send({ t: "give", id: pp[0], item: "오곡밥" }), null, at, "join");   // 266장
       if ((me.odiLips || 0) > 0) A(`${nm}에게 보랏빛 입가 보여 주기`, () => send({ t: "odi_show", id: pp[0] }), GUIDE.cur === "odilaugh" ? "E" : null, at, "join");   // 264장 오디
       if (inv["부채"] && (me.dano || GUIDE.cur === "buchaegift")) A(`${nm}에게 부채 건네기${me.dano ? " (단오선)" : ""}`, () => send({ t: "give", id: pp[0], item: "부채" }), null, at, "join");   // 261장
       if (inv["약과"]) A(`${nm}에게 약과 건네기`, () => send({ t: "give", id: pp[0], item: "약과" }), null, at, "join");   // 227장

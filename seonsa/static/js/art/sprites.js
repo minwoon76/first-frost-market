@@ -2154,6 +2154,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawScarecrow(st, x, y, u, lw, g, now);
   } else if (kind === "원두막") {
     drawWondu(st, x, y, u, lw, g, now);
+  } else if (kind === "눈사람") {
+    drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "약초밭") {
     drawHerbbed(st, x, y, u, lw, g, now);
   } else if (kind === "닭장") {
@@ -3130,4 +3132,28 @@ function drawFallingLeaves(r, x, y, u, v) {
     g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * 0.9, -s * 0.2, 0, s); g.quadraticCurveTo(-s * 0.9, -s * 0.2, 0, -s); g.fill(); g.stroke();
     g.restore();
   }
+}
+
+// 눈사람 (186장): 큰 몸통 위에 작은 머리, 돌 눈·숯 같은 입, 나뭇가지 팔, 짚 목도리. 삐뚤빼뚤 웃는다
+function drawSnowman(st, x, y, u, lw, g, now) {
+  groundShadow(g, x + u * 0.15, y + u * 0.05, u * 0.9, u * 0.35);
+  const tilt = (hash(st[0], 3) - 0.5) * 0.15, wave = Math.sin(now / 900 + st[0]) * 0.06;
+  g.save(); g.translate(x, y); g.rotate(tilt);
+  g.lineCap = "round";
+  for (const sd of [-1, 1]) {   // 나뭇가지 팔
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 2.6; g.beginPath(); g.moveTo(sd * u * 0.45, -u * 1.15); g.lineTo(sd * u * 1.15, -u * (1.6 + (sd > 0 ? wave : 0) * 3)); g.stroke();
+    g.strokeStyle = "#7a5228"; g.lineWidth = lw * 1.3; g.stroke();
+    g.beginPath(); g.moveTo(sd * u * 0.95, -u * 1.5); g.lineTo(sd * u * 1.1, -u * 1.85); g.stroke();
+  }
+  blob(g, 0, -u * 0.55, u * 0.72, u * 0.6, "#f6f8fc", lw, 0);   // 몸통
+  g.fillStyle = "rgba(160,180,210,0.35)"; g.beginPath(); g.ellipse(u * 0.2, -u * 0.35, u * 0.45, u * 0.35, 0, 0, TAU); g.fill();
+  blob(g, 0, -u * 1.45, u * 0.48, u * 0.44, "#fbfcff", lw, 0);   // 머리
+  g.fillStyle = "rgba(160,180,210,0.3)"; g.beginPath(); g.ellipse(u * 0.15, -u * 1.33, u * 0.28, u * 0.22, 0, 0, TAU); g.fill();
+  inked(g, "#c49a52", lw * 0.8, (c) => { c.moveTo(-u * 0.42, -u * 1.08); c.quadraticCurveTo(0, -u * 0.92, u * 0.42, -u * 1.08); c.lineTo(u * 0.4, -u * 0.98); c.quadraticCurveTo(0, -u * 0.82, -u * 0.4, -u * 0.98); c.closePath(); });   // 짚 목도리
+  inked(g, "#c49a52", lw * 0.8, (c) => { c.moveTo(u * 0.25, -u * 1.0); c.lineTo(u * 0.38, -u * 0.62); c.lineTo(u * 0.22, -u * 0.64); c.closePath(); });
+  g.fillStyle = "#3a3a3a"; for (const sd of [-1, 1]) { g.beginPath(); g.arc(sd * u * 0.16, -u * 1.55, u * 0.06, 0, TAU); g.fill(); }   // 돌 눈
+  g.strokeStyle = "#3a3a3a"; g.lineWidth = lw * 1.1; g.beginPath(); g.arc(0, -u * 1.47, u * 0.18, 0.3, Math.PI - 0.3); g.stroke();   // 웃는 입
+  g.fillStyle = "#3a3a3a"; for (const yy of [-0.75, -0.5]) { g.beginPath(); g.arc(0, u * yy, u * 0.05, 0, TAU); g.fill(); }   // 단추
+  g.restore();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel("눈사람", x, y - u * 2.2, u, "#f3ead8");
 }

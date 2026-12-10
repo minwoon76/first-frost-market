@@ -3578,7 +3578,8 @@ class FirstVillage(unittest.TestCase):
         w = fresh_world()
         p = arrive(w)
         p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
-        while w.res_near(p.x, p.y, W.B["heat.shade"] + 0.5, "tree") or w.in_shelter(p.x, p.y) or w.cell(p.x, p.y) == W.WATER:
+        while w.res_near(p.x, p.y, W.B["heat.shade"] + 0.5, "tree") or w.in_shelter(p.x, p.y) or w.cell(p.x, p.y) == __import__("game.terrain", fromlist=["WATER"]).WATER:
+            self.fail("마당이 아니다")
             p.x += 3
         w.weather = "clear"
         w.heat_start(10000)
@@ -4974,6 +4975,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.danpung_with, 1)
         w.command(p, {"t": "danpung_view"})
         self.assertEqual(p.danpung_views, 1)   # 하루 한 번
+
+    def test_nunsaram_snowman_wolf_and_snowball(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + 2)   # 겨울 낮
+        p.x, p.y = p.x + 40, p.y + 40
+        if w.in_shelter(p.x, p.y) or w.cell(p.x, p.y) == __import__("game.terrain", fromlist=["WATER"]).WATER:
+            self.fail("마당이 아니다")
+            return
+        w.command(p, {"t": "snow_roll"})
+        self.assertEqual(p.action["kind"], "snowroll")
+        w._finish_snowroll(p, p.action)
+        self.assertEqual(p.inv.get("눈뭉치"), 1)
+        q = arrive(w)
+        q.x, q.y = p.x + 3, p.y
+        self.addCleanup(W.B.__setitem__, "nunsaram.hit", W.B["nunsaram.hit"])
+        W.B["nunsaram.hit"] = 1.0
+        w0 = q.warmth
+        w.command(p, {"t": "snow_throw", "pid": q.id})
+        self.assertEqual(p.snow_hits, 1)
+        self.assertLess(q.warmth, w0)
+        self.assertFalse(p.has("눈뭉치"))
+        pen = W.Struct(w.nid(), "닭장", p.x + 10, p.y, p.id)
+        w.structs[pen.id] = pen
+        man = W.Struct(w.nid(), "눈사람", p.x + 12, p.y, p.id)
+        w.structs[man.id] = man
+        self.addCleanup(W.B.__setitem__, "nunsaram.wolf", W.B["nunsaram.wolf"])
+        W.B["nunsaram.wolf"] = 1.0
+        self.assertEqual(w.wolf_guarded(pen), "눈사람")
+        self.assertEqual(p.snowman_wolf, 1)
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (3 * sd + 1)   # 봄: 녹는다
+        p.add("눈뭉치")
+        w._nun_acc = 3.0
+        w._step_nunsaram(0.1)
+        self.assertNotIn(man.id, w.structs)
+        self.assertFalse(p.has("눈뭉치"))
 
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()

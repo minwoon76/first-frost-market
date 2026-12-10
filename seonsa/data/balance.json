@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "nunsaram", "name": "눈사람과 눈싸움", "items": [
+      {"key": "nunsaram.roll_time", "label": "눈 굴리는 시간", "unit": "초", "default": 2.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nunsaram.wolf_r", "label": "늑대를 속이는 눈사람 거리 (우리에서)", "unit": "m", "default": 8, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "nunsaram.wolf", "label": "늑대가 눈사람에 속을 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nunsaram.joy_r", "label": "눈사람 보고 웃는 거리", "unit": "m", "default": 6, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "nunsaram.throw_r", "label": "눈뭉치 던지는 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "nunsaram.hit", "label": "눈뭉치 맞힐 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nunsaram.chill", "label": "눈뭉치 맞으면 식는 체온", "unit": "", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "danpung", "name": "단풍", "items": [
       {"key": "danpung.leaf", "label": "가을 활엽수에서 낙엽 긁을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "danpung.r", "label": "단풍 구경 둘레", "unit": "m", "default": 12, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

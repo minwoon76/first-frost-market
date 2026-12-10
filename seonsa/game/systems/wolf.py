@@ -30,6 +30,8 @@ class WolfSystem:
             return "횃대 불빛"
         if any(f.lit and f.fuel > 0 and dist(f.x, f.y, s.x, s.y) < f.radius + 2 for f in self.fires.values()):
             return "모닥불 빛"
+        if self.snowman_guard(s):   # 눈사람을 사람으로 본다 (nunsaram.py)
+            return "눈사람"
         for d in self.dogs.values():
             if d.owner is not None and dist(d.x, d.y, s.x, s.y) < B["wolf.dog"]:
                 return "개"

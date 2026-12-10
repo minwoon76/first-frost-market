@@ -831,7 +831,7 @@ function bagSurplus(me) {
   const used = new Set(Object.values(recipes).flatMap((r) => Object.keys(r.need || {})));   // 아무 데도 안 쓰는 것(교통카드 같은)부터 내려놓는다
   let best = null;
   for (const [it, n] of Object.entries(me.inv)) {
-    if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "라이터", "가죽옷", "등잔", "수레"].includes(it)) continue;
+    if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "라이터", "가죽옷", "등잔", "수레", "호랑이 가죽", "곰가죽", "벼락부적", "매 장갑", "동아줄", "옥 귀걸이", "산삼"].includes(it)) continue;   // 이야깃거리·귀한 것은 버리지 않는다 (run22: 호랑이 가죽을 내려놓아 13장 이야기에서 막힘)
     const extra = n - (need[it] || 0), score = extra + (used.has(it) || foods.includes(it) ? 0 : 100);
     if (extra > 0 && (!best || score > best[2])) best = [it, extra, score];
   }
@@ -2547,7 +2547,11 @@ function guideUpdate(m) {
   if (S.pos && (cur.ch || 1) === 13) {   // 호랑이 덫
     const tr = myTrap(), tg = trappedTiger(), armed = me.inv["돌창"] || (me.inv["활"] && me.inv["화살"]);
     if (cur.id === "tale") {
-      if (!me.inv["호랑이 가죽"]) farmHow = "호랑이 가죽을 잃었다. 이야기할 거리가 없다... 다음 덫을 놓자";
+      const hideSt = !me.inv["호랑이 가죽"] && myStructs().find((st) => st[1] === "창고" && (st[5] || {})["호랑이 가죽"]);
+      const hideG = !me.inv["호랑이 가죽"] && !hideSt && groundItem("호랑이 가죽", 300);
+      if (hideSt) { GUIDE.fetch = ["호랑이 가죽", 1]; GUIDE.target = { x: hideSt[2], y: hideSt[3], kind: "struct", want: "만들 재료" }; farmHow = "창고에 둔 호랑이 가죽을 챙기자"; }
+      else if (hideG) { GUIDE.target = hideG; farmHow = "내려놓은 호랑이 가죽을 다시 줍자"; }
+      else if (!me.inv["호랑이 가죽"]) farmHow = "호랑이 가죽을 잃었다. 이야기할 거리가 없다... 다음 덫을 놓자";
       else if ((m.dark || 0) <= 0.45) {   // 해 질 녘엔 미리 사람들이 모이는 불가로 (밤에 불빛 밖을 걷지 않게)
         const f = (m.dark || 0) > 0.15 && nearFire(150, true); if (f && dist(f[1], f[2], S.pos.x, S.pos.y) > 5) GUIDE.target = { x: f[1], y: f[2], kind: "fire", strict: true };
         farmHow = "밤이 되면 사람들이 모인 불가에서 호랑이 이야기를 하자" + (f ? ". 해가 지기 전에 불가로" : "");

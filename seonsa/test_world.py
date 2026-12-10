@@ -6548,6 +6548,36 @@ class FirstVillage(unittest.TestCase):
         q.x, q.y = h.x + 2, h.y
         self.assertEqual(w.geumjul_guard(q), 1.0)
 
+    def test_daechu_wed_tree_bears_double(self):
+        from game.systems.daechu import is_daechu
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        tree = next(r for rs in w.buckets.values() for r in rs if is_daechu(r))
+        sd = int(W.B["time.season_days"])
+        def go(season, start):
+            for d in range(start, start + 5 * sd):
+                w.t = (d - 1) * W.CYCLE + 600
+                if w.season == season:
+                    return d
+        d0 = go("봄", 1)
+        p.x, p.y = tree.x + 1, tree.y
+        p.inv = {"돌": 1}
+        w.command(p, {"t": "daechu_wed", "id": tree.id})
+        self.assertEqual(p.daechu_weds, 1)
+        self.assertNotIn("돌", p.inv)
+        self.assertIn(tree.id, w.daechu_wed_trees(p))
+        go("가을", d0)
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.daechu_find(p, tree))
+        self.assertEqual(p.inv.get("대추"), int(round(W.B["daechu.n"] * W.B["daechu.wed_mult"])))
+        self.assertEqual(p.daechu_bonus, 1)
+        p.warmth = 10.0
+        w.daechu_cha(p)
+        self.assertEqual(p.daechu_cha, 1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

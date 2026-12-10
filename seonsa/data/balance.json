@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "daechu", "name": "대추", "items": [
+      {"key": "daechu.find", "label": "가을 대추나무에서 대추 털 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "daechu.n", "label": "한 번에 터는 대추", "unit": "알", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "daechu.wed_mult", "label": "시집보낸 나무 대추 배율", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "봄에 가지 틈에 돌을 끼운 나무"},
+      {"key": "daechu.reach", "label": "시집보낼 나무 곁 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daechu.warm", "label": "겨울 대추차 체온", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "daechu.stamina", "label": "대추차 기운", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "geumjul", "name": "금줄", "items": [
       {"key": "gj.reach", "label": "금줄 걸 집 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "gj.days", "label": "금줄이 걸려 있는 날", "unit": "일", "default": 7, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

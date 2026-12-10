@@ -103,6 +103,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && waspActive(r)) drawWaspNest(r, x, y, sc, performance.now());   // 말벌집 (204장)
   if (!behind && isDarae(r)) drawDaraeVine(r, x, y, sc);   // 다래·머루 덩굴 (218장)
   if (!behind && isOt(r)) drawOtScore(r, x, y, sc);   // 옻나무 칼금 (225장)
+  if (!behind && isDaechu(r)) drawDaechu(r, x, y, sc);   // 대추나무 (237장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -3287,6 +3288,18 @@ function drawSwarms(sw, toX, toY, u, now) {
     }
     g.restore();
   }
+}
+
+function drawDaechu(r, x, y, u) {   // 대추나무: 가을엔 잎 사이 반들반들 붉은 대추, 시집보낸 나무는 가지 틈에 돌이 끼어 있다
+  const g = ctx, lw = lineW(u), season = S.wx && S.wx.season;
+  if ((S.me && (S.me.daechuWed || []).includes(r.id))) { const fx = x + u * 0.02, fy = y - u * 1.05;
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(fx, fy + u * 0.25); g.lineTo(fx - u * 0.2, fy - u * 0.12); g.moveTo(fx, fy + u * 0.25); g.lineTo(fx + u * 0.22, fy - u * 0.1); g.stroke();
+    g.fillStyle = "#9a948a"; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(fx, fy + u * 0.08, u * 0.12, u * 0.09, 0.2, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.45)"; g.beginPath(); g.ellipse(fx - u * 0.04, fy + u * 0.05, u * 0.04, u * 0.025, 0.2, 0, TAU); g.fill(); }
+  if (season !== "가을" || r.amt < 1) return;
+  for (let i = 0; i < 9; i++) { const a = hash(r.id, 100 + i) * TAU, rr = (0.25 + hash(r.id, 120 + i) * 0.45) * u, cx = x + Math.cos(a) * rr, cy = y - u * 1.45 + Math.sin(a) * rr * 0.6;
+    g.fillStyle = i % 3 ? "#b0281e" : "#c8742a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(cx, cy, u * 0.055, u * 0.075, 0.3, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,230,210,0.6)"; g.beginPath(); g.arc(cx - u * 0.018, cy - u * 0.025, u * 0.017, 0, TAU); g.fill(); }
 }
 
 function drawOtScore(r, x, y, u) {   // 옻나무: 줄기에 비스듬한 칼금 여럿, 금마다 우윳빛·검은 옻진이 맺혀 흘러내린다

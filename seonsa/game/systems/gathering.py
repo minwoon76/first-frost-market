@@ -100,6 +100,7 @@ class GatheringSystem:
         self.gal_find(p, r)
         self.gaeam_find(p, r)
         self.songjin_find(p, r)
+        self.daechu_find(p, r)
         self.hobak_find(p, r)
         self.memil_find(p, r)
         self.bori_find(p, r)

@@ -2488,7 +2488,8 @@ class FirstVillage(unittest.TestCase):
         r1 = next(s for s in w.structs.values() if s.kind == "돌길")
         self.assertEqual(p.roads, 1)
         self.assertIsNotNone(w.check_place(p, "돌길"))   # 바로 곁엔 또 못 깐다
-        self.assertAlmostEqual(w._speed(p), base * W.B["road.speed"], places=3)
+        w.weather, w.weather_until = "clear", w.t + 1e6   # 비 오면 돌길 걸음이 달라진다
+        self.assertAlmostEqual(w.road_speed(p), W.B["road.speed"], places=3)
         p.x += 3.0
         self.assertIsNone(w.check_place(p, "돌길"))
         p.x += 1.0
@@ -5266,6 +5267,41 @@ class FirstVillage(unittest.TestCase):
             finally:
                 W.B["daljip.guard_rate"] = old
             flee.assert_called_once()
+
+    def test_seori_first_frost_hits_unripe_and_sweetens_baechu(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        day = int(W.B["time.season_days"]) + int(W.B["seori.from"])   # 가을 넷째 날
+        w.t = (day - 1) * W.CYCLE + W.DAY_LEN - 100
+        self.assertEqual(w.season, "가을")
+        w.weather = "clear"
+        mk = []
+        for inv in ({"씨앗": 4, "자람": 50, "물": 80}, {"씨앗": 4, "자람": 50, "물": 80, "덮개": 1}, {"배추씨": 3, "자람": 50, "물": 80}):
+            f = W.Struct(w.nid(), "밭", p.x + 30 + 8 * len(mk), p.y, p.id)
+            f.inv = dict(inv)
+            w.structs[f.id] = f
+            self.addCleanup(w.structs.pop, f.id, None)
+            mk.append(f)
+        w.rng.random = lambda: 0.0
+        self.addCleanup(lambda: w.rng.__dict__.pop("random", None))
+        w._sr_acc = 5
+        w._step_seori(0.0)
+        self.assertEqual(w.seori_state(), 1)
+        w.t = day * W.CYCLE + 30   # 이튿날 새벽
+        w._sr_acc = 5
+        w._step_seori(0.0)
+        self.assertEqual(w.seori_state(), 2)
+        self.assertEqual(mk[0].inv.get("씨앗"), 2)        # 덜 여문 포기의 반이 얼었다
+        self.assertEqual(mk[1].inv.get("씨앗"), 4)        # 거적 덮은 밭은 멀쩡
+        self.assertEqual(mk[2].inv.get("서리"), 1)        # 배추는 단맛이 든다
+        self.assertEqual(p.seori_first, 1)
+        self.assertEqual(p.seori_lost, 2)
+        self.assertGreater(w.seori_cold(p), 1.0)
+        mk[2].inv["자람"] = 100
+        p.x, p.y = mk[2].x + 1, mk[2].y
+        w.command(p, {"t": "harvest", "id": mk[2].id})
+        self.assertEqual(p.seori_sweet, 1)
 
     def test_monae_seedbed_to_paddy_rows(self):
         w = fresh_world()

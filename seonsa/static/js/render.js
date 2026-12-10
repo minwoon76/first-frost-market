@@ -117,6 +117,7 @@ function draw(now, dt) {
   if (S.yo && S.yo.length) drawSalmon(S.yo, toX, toY, sc, now);   // 강을 거슬러 뛰어오르는 연어 (187장)
   if (S.pg && S.pg.length) drawTops(S.pg, toX, toY, sc, now);   // 얼음 위에서 도는 팽이 (175장)   // 물수제비 물결 (164장)
   if (S.fp && S.fp.length) drawFootprints(S.fp, toX, toY, sc);   // 눈 위 발자국 (157장)
+  if (S.wx.seori === 2) drawFrost(left, top, vw, vh, toX, toY, sc, now);   // 서리 내린 아침: 하얀 서리꽃 (196장)
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)
   // 마을 경계 (땅에 그린 점선)

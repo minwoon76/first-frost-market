@@ -175,6 +175,9 @@ class FarmingSystem:
             p.rice_harvests = getattr(p, "rice_harvests", 0) + 1
         elif crop == "배추씨":   # 배추: 땅심 따라 포기가 크고, 꽃대 씨를 반쯤 받아 둔다
             item, n = "배추", max(k, round(k * B["kimchi.yield"] * (0.5 + 0.5 * sl / 100.0)))
+            if self.seori_baechu(s):   # 서리 맞은 배추 (seori.py)
+                n += self.seori_baechu(s)
+                p.seori_sweet = getattr(p, "seori_sweet", 0) + 1
             s.inv["땅심"] = round(max(0.0, sl - B["farm.soil_millet"] * 0.5), 1)
             seed_back = max(1, k // 2)
             note = f" 배추씨 {seed_back}줌도 받아 두었다."

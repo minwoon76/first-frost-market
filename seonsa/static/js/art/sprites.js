@@ -2712,6 +2712,21 @@ function drawDaramCache(c, x, y, u, now) {
 }
 
 // 152장 빙판: 눈 덮인 땅 위로 푸르스름한 얼음막, 반들거리는 빛 줄기와 반짝임
+function drawFrost(left, top, vw, vh, toX, toY, u, now) {   // 서리 (196장): 땅이 희끗희끗, 풀잎 끝에 서리꽃이 반짝
+  const g = ctx, cell = 2.2, x0 = Math.floor(left / cell) - 1, y0 = Math.floor(top / cell) - 1, x1 = Math.floor((left + vw) / cell) + 1, y1 = Math.floor((top + vh) / cell) + 1;
+  g.save();
+  g.fillStyle = "rgba(226,236,248,0.42)"; g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    const h = hash(i * 13 + 1, j * 5 + 9); if (h < 0.3) continue;
+    const x = toX((i + hash(i, j + 7)) * cell), y = toY((j + hash(i + 3, j)) * cell), r = u * (0.08 + h * 0.12);
+    g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = Math.max(1, u * 0.03); g.lineCap = "round"; g.beginPath();
+    for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + h; g.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r * 0.5); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.5); }   // 작은 서리꽃 (눈송이 모양)
+    g.stroke();
+    const tw = Math.sin(now / 350 + i * 1.7 + j * 2.3); if (tw > 0.85) { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, u * 0.05, 0, TAU); g.fill(); }
+  }
+  g.restore();
+}
+
 function drawIceSheen(left, top, vw, vh, toX, toY, u, now) {
   const g = ctx, cell = 5, x0 = Math.floor(left / cell) - 1, y0 = Math.floor(top / cell) - 1, x1 = Math.floor((left + vw) / cell) + 1, y1 = Math.floor((top + vh) / cell) + 1;
   g.save();

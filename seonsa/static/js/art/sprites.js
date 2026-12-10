@@ -2242,6 +2242,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "연못") {
+    drawPond(st, x, y, u, lw, g, now);
   } else if (kind === "표고목") {
     drawPyogo(st, x, y, u, lw, g, now);
   } else if (kind === "수액 받이") {
@@ -3388,6 +3390,46 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   inked(g, "#a0703e", lw, (c) => rrect(c, -u * 0.36, -u * 0.2, u * 0.72, u * 0.4, u * 0.14));
   g.strokeStyle = "rgba(90,55,25,0.55)"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(-u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.ellipse(u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.stroke();
   g.restore();
+}
+
+function drawPond(st, x, y, u, lw, g, now) {   // 연못 (212장): 돌 두른 둥근 물, 자라면 둥근 연잎이 뜨고 여름엔 분홍 연꽃, 가을엔 시든 잎과 연밥, 겨울엔 언 물
+  const fi = st[5] || {}, has = fi["연"], gr = has ? (fi["자람"] || 0) : 0, sea = S.wx && S.wx.season, rx = u * 1.35, ry = u * 0.62;
+  const frozen = sea === "겨울";
+  inked(g, "#6e5a44", lw, (c) => c.ellipse(x, y, rx + u * 0.12, ry + u * 0.1, 0, 0, TAU));   // 진흙 둑
+  const wg = g.createLinearGradient(x, y - ry, x, y + ry);
+  wg.addColorStop(0, frozen ? "#cfe2ea" : "#4f8fa0"); wg.addColorStop(1, frozen ? "#a9c6d2" : "#2f6274");
+  g.fillStyle = wg; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill();
+  g.save(); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.clip();
+  if (frozen) { g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = Math.max(1, u * 0.025); g.beginPath(); g.moveTo(x - rx * 0.5, y - ry * 0.2); g.lineTo(x - rx * 0.1, y + ry * 0.1); g.lineTo(x + rx * 0.3, y - ry * 0.05); g.moveTo(x - rx * 0.1, y + ry * 0.1); g.lineTo(x, y + ry * 0.5); g.stroke(); }
+  else { g.strokeStyle = "rgba(220,240,245,0.45)"; g.lineWidth = Math.max(1, u * 0.02); for (let i = 0; i < 3; i++) { const ph = ((now / 2600 + i / 3 + st[0] * 0.13) % 1), cx = x + (hash(st[0], 70 + i) - 0.5) * rx, cy = y + (hash(st[0], 80 + i) - 0.5) * ry * 0.8; g.globalAlpha = 1 - ph; g.beginPath(); g.ellipse(cx, cy, u * (0.08 + ph * 0.3), u * (0.03 + ph * 0.12), 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;
+    g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x - rx * 0.35, y - ry * 0.45, rx * 0.35, ry * 0.12, -0.1, 0, TAU); g.fill(); }
+  g.restore();
+  if (has && !frozen) {
+    const pads = Math.max(1, Math.round(gr / 100 * 7)), wither = sea === "가을";
+    const spots = [];
+    for (let i = 0; i < pads; i++) { const a = hash(st[0], 10 + i) * TAU, r = 0.2 + hash(st[0], 20 + i) * 0.62, px = x + Math.cos(a) * rx * r, py = y + Math.sin(a) * ry * r, s = u * (0.2 + hash(st[0], 30 + i) * 0.13) * (0.5 + gr / 200); spots.push([px, py, s]);
+      const nick = hash(st[0], 40 + i) * TAU;
+      inked(g, wither ? "#9a8a4a" : "#5f9a3e", lw * 0.6, (c) => { c.moveTo(px, py); c.ellipse(px, py, s, s * 0.5, 0, nick + 0.35, nick + TAU - 0.05); c.closePath(); });   // 둥근 연잎 (한쪽 홈)
+      g.strokeStyle = wither ? "rgba(90,70,30,0.6)" : "rgba(200,235,160,0.6)"; g.lineWidth = Math.max(1, u * 0.015); g.beginPath(); for (let k = 0; k < 5; k++) { const aa = nick + 0.6 + k * 1.15; g.moveTo(px, py); g.lineTo(px + Math.cos(aa) * s * 0.8, py + Math.sin(aa) * s * 0.4); } g.stroke(); }
+    if (gr >= 100 && sea === "여름") {   // 연꽃: 꽃대 위로 분홍 꽃잎
+      for (let i = 0; i < Math.min(3, spots.length); i++) { const [px, py] = spots[i], fx = px + u * 0.1, fy = py - u * (0.45 + 0.1 * i), sw = Math.sin(now / 1400 + i * 2 + st[0]) * u * 0.02;
+        g.strokeStyle = "#4e7a34"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(px + u * 0.05, py); g.quadraticCurveTo(fx - u * 0.05, (py + fy) / 2, fx + sw, fy); g.stroke();
+        if (i === 2) { inked(g, "#e58aa8", lw * 0.6, (c) => { c.moveTo(fx + sw, fy - u * 0.32); c.quadraticCurveTo(fx + sw + u * 0.16, fy - u * 0.08, fx + sw, fy); c.quadraticCurveTo(fx + sw - u * 0.16, fy - u * 0.08, fx + sw, fy - u * 0.32); }); continue; }   // 봉오리
+        for (const [a, col] of [[-1.0, "#f2a9c0"], [1.0, "#f2a9c0"], [-0.5, "#f7c4d4"], [0.5, "#f7c4d4"], [0, "#fbe0e8"]]) {
+          inked(g, col, lw * 0.5, (c) => { const tx = fx + sw + Math.sin(a) * u * 0.3, ty = fy - Math.cos(a) * u * 0.34; c.moveTo(fx + sw, fy); c.quadraticCurveTo(fx + sw + Math.sin(a - 0.5) * u * 0.27, fy - Math.cos(a - 0.5) * u * 0.18, tx, ty); c.quadraticCurveTo(fx + sw + Math.sin(a + 0.5) * u * 0.27, fy - Math.cos(a + 0.5) * u * 0.18, fx + sw, fy); });
+          g.strokeStyle = "rgba(200,60,110,0.5)"; g.lineWidth = Math.max(1, u * 0.012); g.beginPath(); g.moveTo(fx + sw, fy); g.lineTo(fx + sw + Math.sin(a) * u * 0.2, fy - Math.cos(a) * u * 0.24); g.stroke(); }
+        g.fillStyle = "#f0d050"; g.beginPath(); g.ellipse(fx + sw, fy - u * 0.06, u * 0.07, u * 0.04, 0, 0, TAU); g.fill(); }
+    } else if (wither && gr >= 100) {   // 가을: 고개 숙인 연밥
+      for (let i = 0; i < Math.min(2, spots.length); i++) { const [px, py] = spots[i], fx = px + u * 0.15, fy = py - u * 0.4;
+        g.strokeStyle = "#7a6a3a"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px, fy, fx, fy + u * 0.05); g.stroke();
+        inked(g, "#8a7040", lw * 0.6, (c) => c.ellipse(fx + u * 0.05, fy + u * 0.08, u * 0.11, u * 0.08, 0.5, 0, TAU));
+        g.fillStyle = "#4a3820"; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(fx + u * (0.01 + (k % 2) * 0.07), fy + u * (0.05 + (k >> 1) * 0.05), u * 0.018, 0, TAU); g.fill(); } }
+    }
+  }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + hash(st[0], i) * 0.2, sx = x + Math.cos(a) * (rx + u * 0.1), sy = y + Math.sin(a) * (ry + u * 0.08), sr = u * (0.13 + hash(st[0], 50 + i) * 0.07);   // 둘레 돌
+    inked(g, i % 3 ? "#9a948a" : "#857f74", lw * 0.6, (c) => c.ellipse(sx, sy, sr, sr * 0.65, a, 0, TAU));
+    g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(sx - sr * 0.25, sy - sr * 0.25, sr * 0.35, sr * 0.18, 0, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(!has ? "연못 · 연근을 묻자" : gr < 100 ? `연못 · 연잎 ${Math.floor(gr)}%` : sea === "여름" ? "연못 · 연꽃" : "연못", x, y - u * 1.6, u, "#f3ead8");
 }
 
 function drawOwlBox(st, x, y, u, lw, g, now) {   // 부엉이 집 (206장): 기둥 위 나무 상자, 둥근 구멍. 밤엔 부엉이가 구멍 밖에 앉아 눈이 빛나고, 밑엔 잿빛 덩이

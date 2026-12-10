@@ -1583,6 +1583,16 @@ function contextActions() {
     A(`두꺼비 들이기${inv["열매"] ? " (열매 1)" : " · 열매가 없다"}`, inv["열매"] ? () => send({ t: "toad_keep", id: st[0] }) : null, inv["열매"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "give");
     break;
   }
+  // 연못: 연근 묻기·연잎·연근 거두기 (212장)
+  for (const st of S.structs) {
+    if (st[1] !== "연못" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["yeon.reach"] ?? 2.5) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, mine = st[4] === me.id, g = fi["자람"] || 0, sea = S.wx && S.wx.season;
+    if (mine && !fi["연"] && inv["연근"] && sea !== "겨울") A("연못에 연근 묻기", () => send({ t: "yeon_plant", id: st[0] }), "E", at, "gather");
+    else if (mine && fi["연"] && g >= 100 && sea === "여름") A("연잎 따기", () => send({ t: "yeon_take", id: st[0] }), "E", at, "gather");
+    else if (mine && fi["연"] && g >= 100 && sea === "가을") A("연근 캐기", () => send({ t: "yeon_take", id: st[0] }), "E", at, "gather");
+    else A(`연못 · ${!fi["연"] ? "연근을 묻으면 연이 자란다" : g < 100 ? `연잎이 떠오르는 중 ${Math.floor(g)}%` : sea === "여름" ? "연꽃이 피었다" : "연이 쉰다"}`, null, null, at, "none");
+    break;
+  }
   // 부엉이 집: 밑에 쌓인 펠릿 줍기 (206장)
   for (const st of S.structs) {
     if (st[1] !== "부엉이 집" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["owl.reach"] ?? 3) - 0.3) continue;

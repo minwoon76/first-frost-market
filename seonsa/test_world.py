@@ -5676,6 +5676,50 @@ class FirstVillage(unittest.TestCase):
             self.assertFalse(w.fall_ill(p, "고뿔"))   # 목이 든든하다
         self.assertEqual(p.doraji_wards, 1)
 
+    def test_yeon_pond_grows_leaf_root_and_bloom_view(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.x, p.y = W.CAMP[0] + 44, W.CAMP[1] - 40
+        w.t = 600.0
+        self.assertEqual(w.season, "여름")
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        from types import SimpleNamespace
+        from game.terrain import river_x
+        ry = p.y
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.yeon_find(p, SimpleNamespace(kind="grass", x=river_x(ry) + 10, y=ry, id=1)))   # 물가 풀숲
+            self.assertFalse(w.yeon_find(p, SimpleNamespace(kind="grass", x=river_x(ry) + 60, y=ry, id=2)))   # 물에서 먼 풀
+        self.assertEqual(p.inv.get("연근"), 1)
+        p.inv.update({"돌": 4, "돌괭이": 1})
+        w.command(p, {"t": "craft", "r": "연못"})
+        run(w, 9.0)
+        pond = next((s for s in w.structs.values() if s.kind == "연못" and s.owner == p.id), None)
+        self.assertIsNotNone(pond)
+        self.addCleanup(w.structs.pop, pond.id, None)
+        p.x, p.y = pond.x + 1, pond.y
+        w.command(p, {"t": "yeon_take", "id": pond.id})
+        self.assertEqual(p.inv.get("연잎", 0), 0)   # 아직 연이 없다
+        w.command(p, {"t": "yeon_plant", "id": pond.id})
+        self.assertEqual(pond.inv.get("연"), 1)
+        self.assertEqual(p.inv.get("연근", 0), 0)
+        need = int(100 / W.B["yeon.grow"] / 5) + 2
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            for _ in range(need):
+                w._step_yeonmot(5.0)
+        self.assertGreaterEqual(pond.inv["자람"], 100)
+        self.assertEqual(p.yeon_views, 1)   # 꽃 핀 연못 곁 구경
+        w.command(p, {"t": "yeon_take", "id": pond.id})
+        w.command(p, {"t": "yeon_take", "id": pond.id})
+        self.assertEqual(p.inv.get("연잎"), 1)   # 하루 한 번
+        w.t = 600.0 + 6 * W.CYCLE
+        self.assertEqual(w.season, "가을")
+        w.command(p, {"t": "yeon_take", "id": pond.id})
+        w.command(p, {"t": "yeon_take", "id": pond.id})
+        self.assertEqual(p.inv.get("연근"), int(W.B["yeon.roots"]))   # 해마다 한 번
+        w.t = 600.0
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

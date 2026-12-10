@@ -166,6 +166,7 @@ class CraftingSystem:
             self.gorosoe_built(p, name)
             self.pyogo_built(p, name)
             self.owl_built(p, name)
+            self.yeon_built(p, name)
             if place == "road":
                 self.road_built(p)
             if place == "ditch" and built:

@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yeon", "name": "연꽃", "items": [
+      {"key": "yeon.find", "label": "여름·가을 물가 풀을 벨 때 연근을 캘 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "yeon.near", "label": "연근이 나는 물가 거리", "unit": "m", "default": 12, "min": 2, "max": 40, "step": 1, "live": true, "desc": "강물에서 이만큼 안의 풀숲."},
+      {"key": "yeon.reach", "label": "연못 곁 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yeon.grow", "label": "연이 자라는 빠르기", "unit": "/초", "default": 0.025, "min": 0, "max": 10, "step": 0.01, "live": true, "desc": "100이면 다 자람. 겨울엔 멈춤."},
+      {"key": "yeon.roots", "label": "가을에 캐는 연근", "unit": "마디", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "yeon.view", "label": "연꽃 구경 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yeon.joy", "label": "연꽃 구경 기쁨", "unit": "", "default": 40, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "doraji", "name": "도라지", "items": [
       {"key": "doraji.reach", "label": "도라지 꽃 곁 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "doraji.time", "label": "도라지 캐는 시간", "unit": "초", "default": 5, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

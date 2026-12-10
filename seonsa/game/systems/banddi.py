@@ -2,7 +2,7 @@
 
 - 맑은 여름밤(어둠 B["fly.dark"] 넘게, 비·폭우 아님) 강에서 B["fly.river"]m 안에 있는 사람 곁에
   반딧불이 떼가 난다 (사람과 강 사이 풀숲, 사람마다 곁 30m 안 B["fly.per"]떼까지, 모두 B["fly.max"]떼). 저장 안 함.
-- **반딧불 주머니**(한지 1, 실 대신 밧줄 1)가 있으면 곁 B["fly.reach"]m 떼를 잡아 담는다 (fly_catch{i}, B["fly.time"]초).
+- **반딧불 주머니**(한지 1, 끈 1)가 있으면 곁 B["fly.reach"]m 떼를 잡아 담는다 (fly_catch{i}, B["fly.time"]초).
   주머니엔 B["fly.cap"]마리까지. B["fly.glow"]마리 넘으면 주머니가 등불처럼 빛난다:
   어둠 속 B["fly.light"]m가 보이고(lit_by), 책꽂이 책을 밤에 읽으면 B["fly.read_k"]배로 빨리 읽는다 (형설지공, fly_reads).
   불이 아니라서 호랑이는 쫓지 못한다.

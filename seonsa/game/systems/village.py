@@ -227,7 +227,7 @@ class VillageSystem:
             return
         if not self.may_use(p, s):
             return p.say("잠겨 있다. 이 마을 사람만 열 수 있다.", "warn")
-        n = min(max(1, n), p.inv.get(item, 0), B["village.store_capacity"] - sum(s.inv.values()))
+        n = min(max(1, n), p.inv.get(item, 0), self.store_free(s))
         if n <= 0:
             return p.say("창고가 가득 찼다.")
         self.cart_note(p)
@@ -241,6 +241,8 @@ class VillageSystem:
         s = self._struct_near(p, sid)
         if not s or struct_role(s.kind) != "store" or s.inv.get(item, 0) <= 0:
             return
+        if item == "가마니" and s.kind == "창고":
+            return p.say("가마니는 창고 바닥에 깔아 두었다. 꺼내지 않는다.")
         if not self.may_use(p, s):
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 잠긴 창고를 열려고 했다.", s.x, s.y)
             if p.bot:

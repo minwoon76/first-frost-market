@@ -3773,6 +3773,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.flies, 0)
         self.assertFalse(w.fly_swarms)
 
+    def test_gamani_widens_store(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "둘째")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        st = W.Struct(w.nid(), "창고", p.x + 1, p.y, p.id)
+        w.structs[st.id] = st
+        cap = W.B["village.store_capacity"]
+        st.inv["돌"] = cap
+        p.inv["열매"] = 5
+        w.command(p, {"t": "store_put", "id": st.id, "item": "열매", "n": 5})
+        self.assertNotIn("열매", st.inv)
+        p.inv.update({"마른풀": 6, "끈": 2})
+        p.knows.add("가마니")
+        w.command(p, {"t": "craft", "r": "가마니"})
+        run(w, 9)
+        self.assertEqual(p.inv.get("가마니"), 1)
+        self.assertEqual(p.gamani_made, 1)
+        w.command(p, {"t": "gamani_lay", "id": st.id})
+        self.assertEqual(st.inv.get("가마니"), 1)
+        self.assertEqual(w.store_free(st), W.B["gamani.room"])
+        w.command(p, {"t": "store_put", "id": st.id, "item": "열매", "n": 5})
+        self.assertEqual(st.inv.get("열매"), 5)
+        w.command(p, {"t": "store_take", "id": st.id, "item": "가마니", "n": 1})
+        self.assertEqual(st.inv.get("가마니"), 1)
+        self.assertLess(w.gamani_mice(st), 1.0)
+        q.inv["가마니"] = 1
+        q.x, q.y = st.x - 1, st.y
+        w.command(q, {"t": "gamani_lay", "id": st.id})
+        self.assertEqual(q.gamani_gifts, 1)
+        self.assertEqual(st.inv["가마니"], 2)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

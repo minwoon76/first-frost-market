@@ -2407,3 +2407,18 @@ function drawFireflies(ff, ps, toX, toY, u, now, darkness) {   // 반딧불이: 
     g.restore();
   }
 }
+
+function drawGamaniStack(st, x, y, u) {   // 가마니: 창고 옆벽에 기대 쌓은 짚 자루 (깐 장수만큼)
+  const n = Math.min(3, (st[5] || {})["가마니"] || 0); if (!n || !onScreen(x, y, u * 4)) return;
+  const g = ctx, pos = [[1.5, 0.45], [2.15, 0.55], [1.82, -0.25]];
+  for (let i = 0; i < n; i++) {
+    const [dx, dy] = pos[i], cx = x + dx * u, cy = y + dy * u - u * 0.3, w = u * 0.36, h = u * 0.78;
+    if (i < 2) groundShadow(g, cx, cy + h * 0.55, w * 1.1, u * 0.12, 0.6);
+    inked(g, i === 2 ? "#cfae66" : "#d8b870", Math.max(1, u * 0.05), (c) => { c.moveTo(cx - w, cy - h * 0.4); c.quadraticCurveTo(cx, cy - h * 0.62, cx + w, cy - h * 0.4); c.quadraticCurveTo(cx + w * 1.12, cy + h * 0.1, cx + w * 0.9, cy + h * 0.55); c.quadraticCurveTo(cx, cy + h * 0.68, cx - w * 0.9, cy + h * 0.55); c.quadraticCurveTo(cx - w * 1.12, cy + h * 0.1, cx - w, cy - h * 0.4); c.closePath(); });
+    g.strokeStyle = "rgba(140,105,50,0.55)"; g.lineWidth = Math.max(0.8, u * 0.025);
+    for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(cx + k * w * 0.45, cy - h * 0.45); g.lineTo(cx + k * w * 0.48, cy + h * 0.58); g.stroke(); }
+    for (let k = 0; k < 3; k++) { const yy = cy - h * 0.15 + k * h * 0.25; g.beginPath(); g.moveTo(cx - w * 0.9, yy); g.lineTo(cx + w * 0.9, yy); g.stroke(); }
+    g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.moveTo(cx - w * 0.85, cy - h * 0.33); g.quadraticCurveTo(cx, cy - h * 0.22, cx + w * 0.85, cy - h * 0.33); g.stroke();
+    g.strokeStyle = "#b8944e"; g.lineWidth = Math.max(1, u * 0.035); for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx + k * w * 0.18, cy - h * 0.48); g.lineTo(cx + k * w * 0.3, cy - h * 0.66); g.stroke(); }   // 묶은 아가리에 삐져나온 짚
+  }
+}

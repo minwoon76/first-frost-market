@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gamani", "name": "가마니", "items": [
+      {"key": "gamani.room", "label": "가마니 한 장에 늘어나는 창고 칸", "unit": "개", "default": 25, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "gamani.max", "label": "창고 하나에 까는 가마니", "unit": "장", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gamani.reach", "label": "까는 거리", "unit": "m", "default": 3.2, "min": 1, "max": 8, "step": 0.2, "live": true, "desc": ""},
+      {"key": "gamani.mice", "label": "가마니 깐 창고 쥐 확률", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gamani.trust", "label": "이웃 창고에 깔아 준 고마움", "unit": "", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "fly", "name": "반딧불이", "items": [
       {"key": "fly.dark", "label": "반딧불이 나는 어둠", "unit": "", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "fly.river", "label": "강에서 이만큼 안", "unit": "m", "default": 60.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},

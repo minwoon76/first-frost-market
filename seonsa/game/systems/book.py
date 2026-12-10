@@ -32,7 +32,7 @@ class BookSystem:
         if r in s.inv:
             return p.say(f"'{r}' 책은 이미 꽂혀 있다.")
         need = int(B["book.paper"])
-        if p.inv.get("한지", 0) < need or not p.has("먹") or not p.has("붓"):
+        if p.inv.get("한지", 0) < need or not p.has("먹") or (not p.has("붓") and not p.has("황모붓")):
             return p.say(f"한지 {need}장, 먹, 붓이 있어야 쓴다.")
         self._set_action(p, "bookwrite", B["book.write_time"], {"sid": s.id, "r": r})
 

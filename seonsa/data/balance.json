@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jokjebi", "name": "족제비", "items": [
+      {"key": "jjok.from_day", "label": "족제비가 닭장에 들기 시작하는 날", "unit": "일째", "default": 5, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jjok.chance", "label": "밤마다 닭장에 족제비가 들 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "닭이나 알이 든 닭장마다."},
+      {"key": "jjok.dog_r", "label": "족제비를 쫓는 개 거리", "unit": "m", "default": 12.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "jjok.reach", "label": "덫 놓을 닭장 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "sirutteok", "name": "시루떡과 고사", "items": [
       {"key": "gosa.reach", "label": "고사 지낼 집·창고 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "gosa.days", "label": "고사 덕이 가는 날", "unit": "일", "default": 12, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

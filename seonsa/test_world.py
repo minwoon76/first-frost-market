@@ -6918,6 +6918,37 @@ class FirstVillage(unittest.TestCase):
         from game.config import RECIPES
         self.assertEqual(RECIPES["시루떡"]["tools"], ["시루", "토기"])
 
+    def test_jokjebi_raids_coop_unless_trap_or_dog(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "닭장", p.x + 2, p.y, p.id)
+        s.inv.update({"닭": 2, "알": 1})
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        for g in w.dogs.values():
+            self.assertTrue(g.owner is None or W.dist(g.x, g.y, s.x, s.y) > 100)
+        self.assertEqual(w.jjok_raid(s), "egg")          # 알부터 물어 간다
+        self.assertEqual(w.jjok_raid(s), "hen")
+        self.assertEqual(s.inv["닭"], 1)
+        self.assertEqual(p.jjok_lost, 2)
+        p.inv = {"족제비 덫": 1}
+        w.command(p, {"t": "jjok_set", "id": s.id})
+        self.assertEqual(s.inv.get("덫"), 1)
+        self.assertEqual(w.jjok_raid(s), "trap")
+        self.assertEqual(p.inv.get("족제비 털"), 1)
+        self.assertEqual(s.inv["닭"], 1)
+        self.assertNotIn("덫", s.inv)                    # 덫은 다시 놓아야
+        g = next(iter(w.dogs.values()))
+        self.addCleanup(setattr, g, "owner", g.owner)
+        self.addCleanup(setattr, g, "x", g.x)
+        self.addCleanup(setattr, g, "y", g.y)
+        g.owner, g.x, g.y, g.fed_at = p.id, s.x + 1, s.y, w.t
+        self.assertEqual(w.jjok_raid(s), "dog")
+        self.assertEqual(p.jjok_dog, 1)
+        from game.config import RECIPES
+        self.assertIn("족제비 털", RECIPES["황모붓"]["need"])
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -3607,6 +3607,20 @@ function drawGeumjulRope(st, x, y, u, now) {   // 금줄 (236장): 집 앞을 �
     if (i % 2) { g.fillStyle = "#26221e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(hx, py + u * 0.24, u * 0.08, u * 0.09, 0.3, 0, TAU); g.fill(); g.stroke(); }
     else { g.strokeStyle = "#3e7a3a"; g.lineWidth = lw * 0.6; for (const a of [-0.45, 0, 0.45]) { g.beginPath(); g.moveTo(hx, py + u * 0.14); g.lineTo(hx + Math.sin(a) * u * 0.14, py + u * 0.14 + Math.cos(a) * u * 0.2); g.stroke(); } } }
 }
+function drawWeaselSigns(st, x, y, u, now) {   // 족제비 (249장): 닭장 곁 가지 통덫, 털린 날 아침엔 흙에 찍힌 작은 발자국과 흩어진 깃털
+  const g = ctx, lw = lineW(u), fi = st[5] || {};
+  if (fi["덫"]) { const tx = x + u * 0.95, ty = y + u * 0.3;
+    g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(tx, ty + u * 0.05, u * 0.32, u * 0.1, 0, 0, TAU); g.fill();
+    g.fillStyle = "#9a7448"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath(); g.rect(tx - u * 0.28, ty - u * 0.22, u * 0.56, u * 0.24); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(70,45,20,0.7)"; g.lineWidth = lw * 0.4; for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(tx - u * 0.28 + i * u * 0.112, ty - u * 0.22); g.lineTo(tx - u * 0.28 + i * u * 0.112, ty + u * 0.02); g.stroke(); }
+    g.fillStyle = "#8d877c"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(tx - u * 0.18, ty - u * 0.3, u * 0.12, u * 0.08, -0.4, 0, TAU); g.fill(); g.stroke();   // 누름돌
+    g.strokeStyle = "#6a4a28"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(tx - u * 0.28, ty - u * 0.22); g.lineTo(tx - u * 0.36, ty - u * 0.44); g.stroke(); }
+  if (fi["족제비"] === ((S.wx && S.wx.dayNo) || 0)) {
+    g.fillStyle = "rgba(70,50,30,0.55)"; for (let i = 0; i < 6; i++) { const px = x - u * (0.4 + i * 0.32), py = y + u * (0.45 + (i % 2) * 0.12 + i * 0.05);
+      g.beginPath(); g.ellipse(px, py, u * 0.08, u * 0.055, 0, 0, TAU); g.fill(); for (const d of [-1, 0, 1]) { g.beginPath(); g.arc(px - u * 0.09, py + d * u * 0.05, u * 0.022, 0, TAU); g.fill(); } }
+    for (const [fx, fy, a] of [[-0.3, 0.2, 0.6], [0.25, 0.4, -0.9], [-0.7, 0.55, 1.8]]) { g.save(); g.translate(x + fx * u, y + fy * u); g.rotate(a + Math.sin(now / 700 + fx) * 0.08); g.fillStyle = "#e8dcc4"; g.strokeStyle = "rgba(60,45,30,0.7)"; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(0, 0, u * 0.16, u * 0.05, 0, 0, TAU); g.fill(); g.stroke(); g.restore(); }
+  }
+}
 function drawGosaSiru(st, x, y, u, now) {   // 고사 (248장): 문 앞 짚 방석 위 시루째 놓인 붉은 팥시루떡, 김이 모락모락
   const g = ctx, lw = lineW(u), cx = x - u * 0.95, cy = y + u * 0.35;
   g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(cx, cy + u * 0.05, u * 0.5, u * 0.16, 0, 0, TAU); g.fill();

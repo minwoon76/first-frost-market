@@ -5013,6 +5013,37 @@ class FirstVillage(unittest.TestCase):
         self.assertNotIn(man.id, w.structs)
         self.assertFalse(p.has("눈뭉치"))
 
+    def test_yeoneo_salmon_run_fish_and_spear(self):
+        from game.terrain import WATER, river_x
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (sd + int(W.B["yeoneo.start"]) - 1)   # 가을 연어 철
+        self.assertTrue(w.yeoneo_run())
+        self.assertGreater(w.yeoneo_bite(), 1.0)
+        y = p.y
+        x = river_x(y)
+        while w.cell(x - 1, y) == WATER:
+            x -= 1
+        p.x, p.y = x - 1.0, y
+        self.assertTrue(w.yeoneo_view(p.x, p.y))
+        for k, v in (("yeoneo.share", 1.0), ("yeoneo.chance", 1.0), ("yeoneo.bear", 0.0)):
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = v
+        p.add("물고기")
+        self.assertTrue(w.yeoneo_fish(p))
+        self.assertEqual(p.inv.get("연어"), 1)
+        w.command(p, {"t": "yeoneo_spear"})
+        self.assertIsNone(p.action)   # 돌창이 없다
+        p.add("돌창")
+        w.command(p, {"t": "yeoneo_spear"})
+        self.assertEqual(p.action["kind"], "yeoneo")
+        w._finish_yeoneo(p, p.action)
+        self.assertEqual(p.inv.get("연어"), 2)
+        self.assertEqual(p.salmon_speared, 1)
+        w.t += W.CYCLE * 3
+        self.assertFalse(w.yeoneo_run())
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

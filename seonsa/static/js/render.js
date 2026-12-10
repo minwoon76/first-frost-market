@@ -114,6 +114,7 @@ function draw(now, dt) {
   if (S.wx.season === "겨울") { ctx.fillStyle = "rgba(248,251,255,0.58)"; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); drawRiverIce(top, vh, toX, toY, sc); }   // 겨울: 땅에 눈이 덮이고 강이 언다 (물건·사람은 그 위에 그린다)
   if (S.wx.flood > 0.2) drawFlood(top, vh, toX, toY, sc, now);
   if (S.ms && S.ms.length) drawSkips(S.ms, toX, toY, sc, now);
+  if (S.yo && S.yo.length) drawSalmon(S.yo, toX, toY, sc, now);   // 강을 거슬러 뛰어오르는 연어 (187장)
   if (S.pg && S.pg.length) drawTops(S.pg, toX, toY, sc, now);   // 얼음 위에서 도는 팽이 (175장)   // 물수제비 물결 (164장)
   if (S.fp && S.fp.length) drawFootprints(S.fp, toX, toY, sc);   // 눈 위 발자국 (157장)
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)

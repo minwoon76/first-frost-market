@@ -3157,3 +3157,27 @@ function drawSnowman(st, x, y, u, lw, g, now) {
   g.restore();
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel("눈사람", x, y - u * 2.2, u, "#f3ead8");
 }
+
+// 연어 (187장): 강물 위로 은빛 연어가 상류 쪽으로 펄떡 뛰어오르고, 떨어진 자리에 물보라 동그라미
+function drawSalmon(yo, toX, toY, u, now) {
+  const g = ctx, t = now / 1000;
+  for (const [fx, fy, ph] of yo) {
+    const bx = toX(fx), by = toY(fy); if (!onScreen(bx, by, u * 3)) continue;
+    const per = 2.2 + (ph % 7) * 0.25, k = ((t + ph * 0.37) % per) / per;
+    if (k < 0.42) {   // 뛰어오름
+      const q = k / 0.42, x = bx - u * 0.9 + q * u * 1.8, y = by - Math.sin(q * Math.PI) * u * 1.3, ang = Math.atan2(-Math.cos(q * Math.PI) * 1.3 * Math.PI, 1.8) * 0.9, s = u * 0.8;
+      g.save(); g.translate(x, y); g.rotate(ang);
+      g.fillStyle = "rgba(255,255,255,0.0)";
+      inked(g, "#c9d2d8", Math.max(1, u * 0.05), (c) => { c.moveTo(-s, 0); c.quadraticCurveTo(-s * 0.2, -s * 0.42, s * 0.7, -s * 0.05); c.quadraticCurveTo(s * 0.95, 0, s * 0.7, s * 0.08); c.quadraticCurveTo(-s * 0.2, s * 0.38, -s, 0); });
+      g.fillStyle = "#d86a4a"; g.beginPath(); g.ellipse(-s * 0.05, s * 0.08, s * 0.5, s * 0.1, 0, 0, TAU); g.fill();   // 붉은 혼인색
+      inked(g, "#8a9aa4", Math.max(1, u * 0.04), (c) => { c.moveTo(-s * 0.95, 0); c.lineTo(-s * 1.35, -s * 0.3); c.lineTo(-s * 1.25, 0); c.lineTo(-s * 1.35, s * 0.3); c.closePath(); });   // 꼬리
+      g.fillStyle = THEME.ink; g.beginPath(); g.arc(s * 0.5, -s * 0.06, s * 0.05, 0, TAU); g.fill();
+      g.restore();
+      g.fillStyle = "rgba(255,255,255,0.7)"; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - u * 0.3 - i * u * 0.15, y + u * 0.2 + i * u * 0.1, u * 0.05, 0, TAU); g.fill(); }
+    } else {   // 물보라 동그라미
+      const q = (k - 0.42) / 0.58, x = bx + u * 0.9;
+      g.strokeStyle = `rgba(255,255,255,${0.75 * (1 - q)})`; g.lineWidth = Math.max(1, u * 0.06);
+      for (const m of [1, 0.6]) { g.beginPath(); g.ellipse(x, by, u * (0.2 + q * 0.9) * m, u * (0.08 + q * 0.35) * m, 0, 0, TAU); g.stroke(); }
+    }
+  }
+}

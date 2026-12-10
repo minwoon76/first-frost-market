@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yeoneo", "name": "연어", "items": [
+      {"key": "yeoneo.start", "label": "연어 떼 오르는 가을 날", "unit": "째 날", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "yeoneo.days", "label": "연어 철 날 수", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "yeoneo.bite", "label": "연어 철 낚시 입질 배율", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "yeoneo.share", "label": "낚은 고기가 연어일 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yeoneo.reach", "label": "연어 찌르는 강가 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yeoneo.time", "label": "연어 찌르는 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yeoneo.chance", "label": "돌창으로 연어 찌를 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yeoneo.chill", "label": "찌를 때마다 젖어 식는 체온", "unit": "", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "yeoneo.bear", "label": "찌를 때 곰이 나타날 확률", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "yeoneo.bear_dmg", "label": "곰 앞발 피해", "unit": "", "default": 25, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "nunsaram", "name": "눈사람과 눈싸움", "items": [
       {"key": "nunsaram.roll_time", "label": "눈 굴리는 시간", "unit": "초", "default": 2.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "nunsaram.wolf_r", "label": "늑대를 속이는 눈사람 거리 (우리에서)", "unit": "m", "default": 8, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},

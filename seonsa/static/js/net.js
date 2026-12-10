@@ -93,6 +93,7 @@ function onSnap(m) {
   if ("rb" in m) S.rb = m.rb;
   if ("gr" in m) S.gr = m.gr;
   if ("pg" in m) S.pg = m.pg;
+  if ("yo" in m) S.yo = m.yo;   // 연어 (187장)
   if ("jj" in m) S.jj = m.jj;   // 고추잠자리 (184장)
   if ("sw" in m) S.sw = m.sw;   // 분봉 벌 떼 (179장)   // 팽이 (175장)   // 기러기 떼 (174장)
   if (m.gg) S.gg = m.gg;

@@ -1544,6 +1544,15 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 달집: 대보름 밤에 불 놓기 (192장)
+  for (const st of S.structs) {
+    if (st[1] !== "달집" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["daljip.reach"] ?? 3.5) - 0.4) continue;
+    const snap = S.snaps[S.snaps.length - 1] || {}, burning = ((st[5] || {})["탐"] || 0) > (snap.time || 0);
+    if (burning) A("달집이 활활 탄다 · 소원 빌기", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else if (S.wx && S.wx.daebo && (snap.dark || 0) >= ((S.balance || {})["daljip.dark"] ?? 0.4)) A(`달집에 불 놓기${me.torch > 0 || me.lighter > 0 ? "" : " (불씨가 있어야 한다)"}`, () => send({ t: "daljip_light", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    else A(S.wx && S.wx.daebo ? "달집: 달이 뜨면 태운다" : "달집: 정월 대보름 밤에 태운다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    break;
+  }
   // 메밀꽃: 꽃 핀 메밀밭 곁에서 바라보기 (190장)
   for (const st of S.structs) {
     const fd = st[5] || {}, gr = fd["자람"] || 0, B_ = S.balance || {};

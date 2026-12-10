@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "daljip", "name": "달집태우기", "items": [
+      {"key": "daljip.reach", "label": "달집 불 놓는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "daljip.dark", "label": "불 놓을 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "daljip.burn", "label": "달집 타는 시간", "unit": "초", "default": 240, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "daljip.r", "label": "달집 곁 거리", "unit": "m", "default": 12, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "daljip.warm", "label": "달집 곁 데워짐 (분마다)", "unit": "", "default": 40, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "daljip.days", "label": "액막이 날 수", "unit": "일", "default": 24, "min": 0, "max": 96, "step": 1, "live": true, "desc": ""},
+      {"key": "daljip.guard_rate", "label": "액막이 호랑이 물리는 확률 (초마다)", "unit": "", "default": 0.02, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "daljip.ash", "label": "타고 남은 재", "unit": "", "default": 6, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "daljip.call", "label": "달집 부르는 거리", "unit": "m", "default": 80, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "sonagi", "name": "소나기와 토란잎", "items": [
       {"key": "sonagi.chance", "label": "여름 오후 소나기 확률 (하루 한 번)", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "sonagi.from", "label": "소나기 오는 때 시작 (하루 비율)", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

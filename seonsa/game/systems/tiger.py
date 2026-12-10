@@ -189,6 +189,8 @@ class TigerSystem:
             return
         elif tg.state in ("stalk", "charge") and self.jade_scares_tiger(tg, target, dt):
             return
+        elif tg.state in ("stalk", "charge") and self.daljip_scares_tiger(tg, target, dt):   # 달집 액막이 (daljip.py)
+            return
         elif tg.state == "stalk":
             ang = math.atan2(tg.y - target.y, tg.x - target.x) + tg.circle_dir * 0.6
             want = B["tiger.circle_dist"]

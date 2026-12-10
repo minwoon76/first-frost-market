@@ -5218,6 +5218,55 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(w.toran_find(p, grass))
         self.assertEqual(p.inv.get("토란"), 2)
 
+    def test_daljip_build_burn_on_daeboreum_and_ward(self):
+        from game.terrain import CYCLE
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w)
+        p.waiting_train = q.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = CYCLE * (3 * sd) + CYCLE * 0.2   # 봄 첫날 낮
+        self.assertEqual(w.season, "봄")
+        for k, v in (("장작", 4), ("나뭇가지", 6), ("마른풀", 4)):
+            p.inv[k] = v
+        self.assertIsNone(w.daljip_check(p, "달집"))
+        w.t -= CYCLE * 6   # 겨울이면 못 세운다
+        self.assertIsNotNone(w.daljip_check(p, "달집"))
+        w.t += CYCLE * 6
+        s = W.Struct(w.nid(), "달집", p.x + 1, p.y, p.id)
+        s.inv = {}
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        w.bureom_day = lambda: True
+        w.weather = "clear"
+        w.command(p, {"t": "daljip_light", "id": s.id})
+        self.assertFalse(s.inv.get("탐"))   # 아직 낮
+        w.t += W.B["time.day_len"] + 60   # 밤
+        p.torch = 0
+        p.lighter = 1
+        w.command(p, {"t": "daljip_light", "id": s.id})
+        self.assertTrue(w.daljip_burning(s))
+        self.assertEqual(w.is_safe(p), "fire")   # 타는 달집 곁은 불빛 안
+        q.x, q.y = s.x + 3, s.y
+        q.warmth = 50
+        w._dj_acc = 2.0
+        w._step_daljip(0.0)
+        self.assertGreater(q.warmth, 50)
+        w.t = s.inv["탐"] + 1
+        w._dj_acc = 2.0
+        w._step_daljip(0.0)
+        self.assertNotIn(s.id, w.structs)
+        self.assertGreater(q.daljip_until, w.t)
+        self.assertEqual(p.daljip_count, 1)
+        self.assertTrue(any((g.inv or {}).get("재") for g in w.graves.values()))
+        with unittest.mock.patch.object(w, "_tiger_flee") as flee:
+            W.B["daljip.guard_rate"], old = 1000.0, W.B["daljip.guard_rate"]
+            try:
+                self.assertTrue(w.daljip_scares_tiger(None, q, 1.0))
+            finally:
+                W.B["daljip.guard_rate"] = old
+            flee.assert_called_once()
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

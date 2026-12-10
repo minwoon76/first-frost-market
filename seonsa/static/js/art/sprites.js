@@ -2166,6 +2166,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawWondu(st, x, y, u, lw, g, now);
   } else if (kind === "눈사람") {
     drawSnowman(st, x, y, u, lw, g, now);
+  } else if (kind === "달집") {
+    drawDaljip(st, x, y, u, lw, g, now);
   } else if (kind === "약초밭") {
     drawHerbbed(st, x, y, u, lw, g, now);
   } else if (kind === "닭장") {
@@ -3235,4 +3237,39 @@ function drawUrungSnail(g, x, y, r, lw, now, dir) {
   g.stroke();
   g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(-r * 0.4, -r * 0.42, r * 0.18, r * 0.09, -0.6, 0, TAU); g.fill();
   g.restore();
+}
+
+// 달집 (192장): 생솔가지·짚을 원뿔로 쌓아 새끼로 동이고 꼭대기에 달 모양 한지. 대보름 밤 불이 붙으면 불길이 치솟고 불티가 별처럼 오른다
+function drawDaljip(st, x, y, u, lw, g, now) {
+  const snap = S.snaps[S.snaps.length - 1] || {}, end = (st[5] || {})["탐"] || 0, burning = end > (snap.time || 0);
+  const left = burning ? Math.max(0, Math.min(1, (end - (snap.time || 0)) / ((S.balance || {})["daljip.burn"] ?? 240))) : 1;
+  const H = u * (3.6 * (burning ? 0.45 + 0.55 * left : 1)), W = u * 1.5;
+  groundShadow(g, x + u * 0.2, y, W * 1.25, u * 0.45);
+  g.save();
+  inked(g, "#8a6a3e", lw, (c) => { c.moveTo(x - W, y); c.quadraticCurveTo(x - W * 0.5, y - H * 0.55, x, y - H); c.quadraticCurveTo(x + W * 0.5, y - H * 0.55, x + W, y); c.quadraticCurveTo(x, y + u * 0.3, x - W, y); c.closePath(); });
+  for (let i = 0; i < 9; i++) {   // 생솔가지 결
+    const t = i / 8, bx = x - W * 0.9 + t * W * 1.8;
+    g.strokeStyle = i % 2 ? "#4f7a3a" : "#c9a45a"; g.lineWidth = Math.max(1.5, u * 0.09); g.beginPath(); g.moveTo(bx, y - u * 0.05); g.quadraticCurveTo((bx + x) / 2, y - H * 0.5, x + (t - 0.5) * u * 0.2, y - H * 0.95); g.stroke();
+  }
+  for (const [px, py] of [[-0.75, -0.2], [0.7, -0.3], [-0.4, -0.55], [0.35, -0.6], [0, -0.35]]) blob(g, x + px * W, y + py * H, u * 0.32, u * 0.18, "#5e8c42", lw * 0.6, px);   // 솔가지 뭉치
+  g.strokeStyle = "#b8935a"; g.lineWidth = Math.max(1.5, u * 0.07); g.beginPath();   // 새끼줄
+  for (const k of [0.25, 0.5]) { const yy = y - H * k, ww = W * (1 - k) * 0.95; g.moveTo(x - ww, yy + u * 0.1); g.quadraticCurveTo(x, yy + u * 0.35, x + ww, yy + u * 0.1); }
+  g.stroke();
+  if (!burning) {   // 달 모양 한지
+    inked(g, "#f6efd8", lw * 0.7, (c) => c.arc(x, y - H - u * 0.35, u * 0.32, 0, TAU));
+    g.fillStyle = "rgba(240,200,90,0.6)"; g.beginPath(); g.arc(x, y - H - u * 0.35, u * 0.22, 0, TAU); g.fill();
+    for (const [dx, c] of [[-0.5, "#d9534f"], [0.45, "#5b9bd5"], [-0.2, "#f2d16a"]]) { g.fillStyle = c; g.fillRect(x + dx * W * 0.6, y - H * 0.42, u * 0.1, u * 0.45); }   // 소원 쪽지
+  } else {   // 불길
+    const F = u * (2.2 + 1.6 * left), t = now / 120;
+    for (let k = 0; k < 7; k++) {
+      const fx = x + (k - 3) * W * 0.22, h = F * (0.55 + 0.45 * Math.abs(Math.sin(t * 0.7 + k * 1.9))), w2 = u * (0.45 + 0.1 * (k % 3));
+      for (const [c, s2] of [["rgba(230,80,30,0.85)", 1], ["rgba(250,170,40,0.9)", 0.7], ["rgba(255,240,150,0.95)", 0.4]]) {
+        g.fillStyle = c; g.beginPath(); g.moveTo(fx - w2 * s2, y - H * 0.35); g.quadraticCurveTo(fx - w2 * s2 * 0.6, y - H * 0.35 - h * s2 * 0.6, fx + Math.sin(t + k) * u * 0.2, y - H * 0.35 - h * s2 * 1.4); g.quadraticCurveTo(fx + w2 * s2 * 0.6, y - H * 0.35 - h * s2 * 0.6, fx + w2 * s2, y - H * 0.35); g.closePath(); g.fill();
+      }
+    }
+    g.globalCompositeOperation = "lighter"; const gr = g.createRadialGradient(x, y - H * 0.6, u, x, y - H * 0.6, u * 9); gr.addColorStop(0, "rgba(255,150,60,0.35)"); gr.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y - H * 0.6, u * 9, 0, TAU); g.fill(); g.globalCompositeOperation = "source-over";
+    for (let k = 0; k < 14; k++) { const p = (now / 1800 + k / 14) % 1, sx = x + Math.sin(k * 7.3 + p * 6) * u * (0.6 + p * 2.2), sy = y - H * 0.5 - p * u * 9; g.fillStyle = `rgba(255,${200 - p * 120 | 0},80,${1 - p})`; g.beginPath(); g.arc(sx, sy, u * 0.07 * (1 - p * 0.5), 0, TAU); g.fill(); }   // 불티
+  }
+  g.restore();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(burning ? "달집 · 활활" : "달집", x, y - H - u * 1.0, u, "#f3ead8");
 }

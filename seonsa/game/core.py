@@ -510,7 +510,7 @@ class WorldCore:
             return "fence"
         if p.torch > 0:
             return "torch"
-        if self.beacon_safe(p.x, p.y) or self.torchpost_at(p.x, p.y):
+        if self.beacon_safe(p.x, p.y) or self.torchpost_at(p.x, p.y) or self.daljip_at(p.x, p.y):   # 타는 달집 (daljip.py)
             return "fire"
         group = sum(1 for o in self.people.values() if o is not p and o.active and dist(o.x, o.y, p.x, p.y) < 6)
         if group >= B["tiger.group_size"]:

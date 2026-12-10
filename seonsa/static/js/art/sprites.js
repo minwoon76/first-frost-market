@@ -2266,6 +2266,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "갈대발") {
+    drawReedBlind(st, x, y, u, lw, g, now);
   } else if (kind === "젓독") {
     drawJeotdok(st, x, y, u, lw, g, now);
   } else if (kind === "연등") {
@@ -3550,6 +3552,19 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   g.restore();
 }
 
+function drawReedBlind(st, x, y, u, lw, g, now) {   // 갈대발 (228장): 기둥 둘 사이에 건 누런 갈대 발, 아래로 옅은 그늘. 바람에 살랑
+  g.fillStyle = "rgba(40,30,20,0.18)"; g.beginPath(); g.ellipse(x, y + u * 0.5, u * 1.4, u * 0.6, 0, 0, TAU); g.fill();
+  const frame = cachedSprite("reedblind", 3.0, 2.8, 1.5, 2.5, (c, uu) => {
+    const l = lineW(uu);
+    for (const s of [-1, 1]) inked(c, "#7a5230", l, (p) => p.rect(s * 1.15 * uu - 0.07 * uu, -2.2 * uu, 0.14 * uu, 2.2 * uu));   // 기둥
+    inked(c, "#cfb47a", l, (p) => p.rect(-1.05 * uu, -2.05 * uu, 2.1 * uu, 1.5 * uu));   // 발
+    c.strokeStyle = "rgba(120,90,40,0.55)"; c.lineWidth = l * 0.5; for (let i = 1; i < 18; i++) { const xx = -1.05 * uu + i * 2.1 * uu / 18; c.beginPath(); c.moveTo(xx, -2.05 * uu); c.lineTo(xx, -0.55 * uu); c.stroke(); }
+    c.strokeStyle = "#6a4a28"; c.lineWidth = l * 0.8; for (const yy of [-1.75, -1.3, -0.85]) { c.beginPath(); c.moveTo(-1.05 * uu, yy * uu); c.lineTo(1.05 * uu, yy * uu); c.stroke(); }   // 엮은 끈
+    inked(c, "#bfa064", l, (p) => p.ellipse(0, -2.12 * uu, 1.12 * uu, 0.12 * uu, 0, 0, TAU));   // 말아 올린 윗단
+  });
+  blit(frame, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel("갈대발 · 그늘", x, y - u * 2.7, u, "#f3ead8");
+}
 function drawJeotdok(st, x, y, u, lw, g, now) {   // 젓독 (219장): 땅에 반쯤 묻은 배부른 옹기, 넓적한 돌 뚜껑. 다 삭으면 짭조름한 김이 아른
   const fi = st[5] || {}, ripe = (fi["젓"] || 0) > 0, busy = (fi["삭힘"] || 0) > 0;
   const frame = cachedSprite("jeotdok", 1.8, 1.8, 0.9, 1.25, (c, uu) => {

@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gal", "name": "갈대", "items": [
+      {"key": "gal.find", "label": "가을 강가 풀숲에서 갈대 벨 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gal.n", "label": "한 번에 베는 갈대", "unit": "대", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gal.r", "label": "갈대발 그늘 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gal.shade_k", "label": "갈대발 그늘에서 더위 쌓이는 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gal.sweep_r", "label": "마당 쓸기: 집·창고 곁 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": "곁 사람은 두 배 거리까지 함께 기쁘다"},
+      {"key": "gal.sweep_joy", "label": "마당 쓴 기쁨", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "yg", "name": "약과", "items": [
       {"key": "yg.joy", "label": "약과 기쁨", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "건넨 사람은 절반"},
       {"key": "yg.bot", "label": "약과 받은 AI 주민이 기억하는 도움", "unit": "", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}

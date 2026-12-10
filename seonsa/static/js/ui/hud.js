@@ -1601,6 +1601,7 @@ function contextActions() {
   if (inv["뜸쑥"] && (GUIDE.cur === "ssuktteum" || me.ill === "배탈" || me.ill === "고뿔" || me.warmth < 30)) A(`뜸 뜨기 (뜸쑥${me.ill ? ` · ${me.ill}` : ""})`, () => send({ t: "use", item: "뜸쑥" }), "E", null, "revive");   // 222장
   if (inv["청국장찌개"] && (GUIDE.cur === "cgstew" || me.hunger < 60 || me.warmth < 40)) A(`청국장찌개 먹기${inv["김치"] ? " (김치 넣어)" : inv["두부"] ? " (두부 넣어)" : ""}`, () => send({ t: "use", item: "청국장찌개" }), "E", null, "eat");   // 223장
   if (inv["옻닭"] && (GUIDE.cur === "otdak" || me.hp < 50 || me.ill === "고뿔" || me.ill === "배탈")) A(`옻닭 먹기${me.otItch > 0 ? " (옻 오름!)" : ""}`, () => send({ t: "use", item: "옻닭" }), "E", null, "eat");   // 225장
+  if (inv["갈대 빗자루"] && !me.galSwept && S.pos && myStructs().some((st) => ["풀 천막", "움막", "흙집", "나무집", "기와집", "창고"].includes(st[1]) && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["gal.sweep_r"] ?? 8))) A("마당 쓸기 (갈대 빗자루)", () => send({ t: "gal_sweep" }), "E", null, "gather");   // 228장
   if (me.sjTree && !me.sjDone) A("소쩍새 울음 듣기", () => send({ t: "sj_listen" }), "E", null, "story");   // 224장
   // 젓갈 (219장): 젓 담그기·뜨기, 밥에 곁들이기
   for (const st of S.structs) {

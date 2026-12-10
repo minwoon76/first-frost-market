@@ -6296,6 +6296,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(q.yg_eaten, 1)
         self.assertGreater(q.joy, 0)
 
+    def test_galdae_reeds_blind_shade_and_sweep(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "가을":
+                break
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass" and w.yeon_bank(r.x, r.y))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.gal_find(p, grass))
+        self.assertEqual(p.inv.get("갈대"), int(W.B["gal.n"]))
+        self.assertEqual(w.gal_shade(p), 1.0)
+        s = W.Struct(w.nid(), "갈대발", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        self.assertEqual(w.gal_shade(p), W.B["gal.shade_k"])
+        p.inv["갈대 빗자루"] = 1
+        w.command(p, {"t": "gal_sweep"})
+        self.assertFalse(getattr(p, "gal_sweeps", 0))   # 집이 없다
+        h = W.Struct(w.nid(), "움막", p.x + 2, p.y + 2, p.id)
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        w.command(p, {"t": "gal_sweep"})
+        self.assertEqual(p.gal_sweeps, 1)
+        w.command(p, {"t": "gal_sweep"})
+        self.assertEqual(p.gal_sweeps, 1)   # 하루 한 번
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

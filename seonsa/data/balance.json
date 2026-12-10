@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "patjuk", "name": "동지 팥죽", "items": [
+      {"key": "patjuk.find", "label": "가을·겨울 덤불에서 팥 딸 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "patjuk.day", "label": "동지 (겨울 며칠째)", "unit": "일", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "patjuk.warm", "label": "팥죽 먹으면 오르는 체온", "unit": "", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "patjuk.days", "label": "동지 팥죽 기운 날 수", "unit": "일", "default": 6, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "patjuk.ward", "label": "그동안 병을 털어 낼 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "patjuk.reach", "label": "대문에 뿌리는 거리 (집 곁)", "unit": "m", "default": 8, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "paengi", "name": "팽이치기", "items": [
       {"key": "paengi.time", "label": "치는 시간", "unit": "초", "default": 5.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "paengi.stamina", "label": "치는 데 드는 기운", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},

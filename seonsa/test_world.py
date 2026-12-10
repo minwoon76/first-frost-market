@@ -4738,6 +4738,29 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "paengi_spin"})
         self.assertIsNone(p.action)
 
+    def test_patjuk_dongji_wards_illness_and_dokkaebi(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        bush = next(r for r in w.res.values() if r.kind == "bush")
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (sd + 1)   # 가을
+        olds = {k: W.B[k] for k in ("patjuk.find", "patjuk.ward")}
+        self.addCleanup(W.B.update, olds)
+        W.B["patjuk.find"], W.B["patjuk.ward"] = 1.0, 1.0
+        self.assertTrue(w.pat_find(p, bush))
+        self.assertEqual(p.inv.get("팥"), 2)
+        self.assertFalse(w.is_dongji())
+        p.inv["팥죽"] = 2
+        w.command(p, {"t": "use", "item": "팥죽"})   # 동지가 아니면 몸만 데운다
+        self.assertFalse(w.patjuk_on(p))
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + int(W.B["patjuk.day"]) - 1)   # 동지
+        self.assertTrue(w.is_dongji())
+        w.command(p, {"t": "use", "item": "팥죽"})
+        self.assertTrue(w.patjuk_on(p))
+        self.assertEqual(p.patjuk_dongji, 1)
+        self.assertFalse(w.fall_ill(p, "배탈"))
+        self.assertEqual(p.patjuk_wards, 1)
+
     def test_bureom_on_spring_full_moon_wards_illness(self):
         w = fresh_world()
         p = arrive(w)

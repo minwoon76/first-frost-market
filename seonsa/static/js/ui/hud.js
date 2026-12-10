@@ -1099,6 +1099,7 @@ function contextActions() {
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
   if (inv["식혜"] && (GUIDE.cur === "sikhye" || (me.heat || 0) >= 30 || me.tipsy > 0)) A("식혜 마시기 (더위·술기운이 가신다)", () => send({ t: "use", item: "식혜" }), "E", null, "gather");   // 170장
+  if (inv["팥죽"] && ((S.wx && S.wx.dongji && !me.patjuk) || me.warmth < 40)) A(S.wx && S.wx.dongji ? "동지 팥죽 먹기 (잡귀를 쫓는다)" : "팥죽 먹기 (속이 뜨끈하다)", () => send({ t: "use", item: "팥죽" }), "E", null, "gather");   // 176장
   if (me.paengiIce && inv["팽이"] && inv["팽이채"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`얼음 위에서 팽이 치기${me.paengiBest ? ` (기록 ${me.paengiBest}초)` : ""}`, () => send({ t: "paengi_spin" }), "E", null, "gather");   // 175장
   if (me.gireogiNear) A("하늘의 기러기 떼 올려다보기 (겨울이 며칠 남았나)", () => send({ t: "gireogi_watch" }), "E", null, "gather");   // 174장
   if (inv["목기러기"] && me.spouse && me.spouse[2] && !me.gireogiWed) A("짝에게 목기러기 건네기", () => send({ t: "gireogi_give" }), "E", null, "gather");

@@ -7205,6 +7205,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.season, "겨울")
         self.assertIsNone(w.otter_view())
 
+    def test_uchigi_well_gets_murky_and_cleaning_clears_it(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "우물", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        w._uchi_acc = 5.0
+        w._step_uchigi(0.1)
+        self.assertEqual(s.inv["친날"], w.day_no)
+        self.assertFalse(w.uchi_dirty(s))
+        w.t += int(W.B["uchi.dirty"]) * W.CYCLE
+        self.assertTrue(w.uchi_dirty(s))
+        p.ill = ""
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.uchi_sick(s, p)
+        self.assertEqual(p.ill, "배탈")
+        self.assertEqual(p.uchi_sick, 1)
+        p.ill = ""
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = s.x - 1, s.y
+        w.command(p, {"t": "uchi_clean", "id": s.id})
+        self.assertEqual(p.action["kind"], "uchi")
+        w._finish_uchi(p, {"id": s.id})
+        self.assertFalse(w.uchi_dirty(s))
+        self.assertEqual(w.uchi_days(s), 0)
+        self.assertEqual(p.uchi_cleans, 1)
+        self.assertEqual(p.uchi_helpers, 1)
+        self.assertGreater(q.joy, 0)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.uchi_sick(s, p)
+        self.assertEqual(p.ill, "")                       # 맑은 우물
+        w.command(p, {"t": "uchi_clean", "id": s.id})     # 오늘 이미 쳤다
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

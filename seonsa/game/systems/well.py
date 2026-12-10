@@ -27,6 +27,7 @@ class WellSystem:
 
     def well_used(self, s, p):
         """남이 내 우물을 썼다: 주인에게 알린다."""
+        self.uchi_sick(s, p)   # 흐린 우물 (uchigi.py)
         o = self.people.get(s.owner) if s.owner != p.id else None
         if not o:
             return

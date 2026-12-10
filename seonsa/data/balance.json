@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "uchigi", "name": "우물 치기", "items": [
+      {"key": "uchi.dirty", "label": "우물이 흐려지는 날수 (친 뒤로)", "unit": "일", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "uchi.sick", "label": "흐린 우물물을 쓸 때 배탈 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "uchi.time", "label": "우물 치는 데 걸리는 시간", "unit": "초", "default": 20.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "uchi.r", "label": "같이 치는 이웃 거리", "unit": "m", "default": 6.0, "min": 1, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "uchi.joy", "label": "우물 친 뒤 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": "칠석 우물고사면 두 배."}
+    ]},
     {"id": "sudal", "name": "수달", "items": [
       {"key": "otter.see", "label": "수달을 알아보는 거리", "unit": "m", "default": 20.0, "min": 2, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "otter.r", "label": "수달 노는 여울 너비 (입질이 좋은 거리)", "unit": "m", "default": 15.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": "밤에 통발을 터는 거리는 이것의 두 배."},

@@ -1225,6 +1225,8 @@ function contextActions() {
     if (inv["토기"]) A(`우물물 긷기${st[4] !== me.id ? " · 이웃의 우물" : ""}`, () => send({ t: "draw", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "store");
     else A("우물 · 빈 토기가 있으면 물을 길을 수 있다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
     A("우물물 마시기", () => send({ t: "well_drink", id: st[0] }), inv["토기"] ? null : "E", { x: st[2], y: st[3], kind: "struct" }, "eat");
+    { const ud = st[5] && st[5]["친날"] != null ? (S.clockDay || 0) - st[5]["친날"] : 0, dirty = (S.balance || {})["uchi.dirty"] ?? 6;   // 우물 치기 (258장)
+      if (ud >= 1) A(`우물 치기 · ${ud >= dirty ? "물이 흐려졌다! 배탈 조심" : `친 지 ${ud}일`}`, () => send({ t: "uchi_clean", id: st[0] }), GUIDE.cur === "uchiclean" || ud >= dirty ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft"); }
     break;
   }
   // 물독: 물 붓기, 물 긷기
@@ -1622,7 +1624,7 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "멍석" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, wxw = S.wx && S.wx.w, dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.5;
-    if ((st[5] || {})["널은 날"] === ((S.wx && S.wx.dayNo) || 0)) A("멍석 · 오늘 널어 말렸다", null, null, at, "none");
+    if ((st[5] || {})["널은 날"] === (S.clockDay || 0)) A("멍석 · 오늘 널어 말렸다", null, null, at, "none");
     else if (wxw === "rain" || wxw === "storm" || dark) A("멍석 · 볕이 나면 곡식을 넌다", null, null, at, "none");
     else if (!myStructs().some((s) => s[1] === "창고" && dist(s[2], s[3], st[2], st[3]) <= ((S.balance || {})["mung.r"] ?? 16))) A("멍석 · 곁에 내 창고가 없다", null, null, at, "none");
     else A("멍석에 곡식 널어 말리기", () => send({ t: "mung_spread", id: st[0] }), GUIDE.cur === "mungspread" ? "E" : null, at, "gather");
@@ -1632,7 +1634,7 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "측우기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["chuk.reach"] ?? 3) - 0.3) continue;
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
-    if (fi["읽은 날"] === ((S.wx && S.wx.dayNo) || 0)) A(`측우기 · 오늘 쟀다 (${fi["지난"] || 0}mm)`, null, null, at, "none");
+    if (fi["읽은 날"] === (S.clockDay || 0)) A(`측우기 · 오늘 쟀다 (${fi["지난"] || 0}mm)`, null, null, at, "none");
     else A(`측우기 재기 (고인 물 ${fi["물"] || 0}mm)`, () => send({ t: "chuk_read", id: st[0] }), GUIDE.cur === "chukread" ? "E" : null, at, "gather");
     break;
   }
@@ -1658,7 +1660,7 @@ function contextActions() {
     if (st[1] !== "어린 나무" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
     if (!fi["다 큼"]) A(`어린 나무 · ${fi["자람"] || 0}/${(S.balance || {})["sik.days"] ?? 6}일 자람`, null, null, at, "none");
-    else if (fi["친 날"] === ((S.wx && S.wx.dayNo) || 0)) A("심은 나무 · 오늘 가지를 쳤다", null, null, at, "none");
+    else if (fi["친 날"] === (S.clockDay || 0)) A("심은 나무 · 오늘 가지를 쳤다", null, null, at, "none");
     else A("가지치기 (나뭇가지·장작)", () => send({ t: "sik_prune", id: st[0] }), null, at, "gather");
     break;
   }
@@ -1666,7 +1668,7 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "닭장" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jjok.reach"] ?? 3.5) - 0.3) continue;
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
-    if (fi["족제비"] === ((S.wx && S.wx.dayNo) || 0) && !inv["족제비 덫"]) { A("닭장 · 밤새 족제비가 들었다 (덫을 놓자)", null, null, at, "none"); break; }
+    if (fi["족제비"] === (S.clockDay || 0) && !inv["족제비 덫"]) { A("닭장 · 밤새 족제비가 들었다 (덫을 놓자)", null, null, at, "none"); break; }
     if (!inv["족제비 덫"]) break;
     if (fi["덫"]) A("닭장 · 족제비 덫이 놓여 있다", null, null, at, "none");
     else A("족제비 덫 놓기 (밤에 든 족제비가 걸린다)", () => send({ t: "jjok_set", id: st[0] }), GUIDE.cur === "jjokset" ? "E" : null, at, "craft");
@@ -1676,7 +1678,7 @@ function contextActions() {
   if (inv["시루떡"]) for (const st of S.structs) {
     const pl = recipes[st[1]] && recipes[st[1]].place;
     if (st[4] !== me.id || !(pl === "shelter" || pl === "store") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gosa.reach"] ?? 4) - 0.3) continue;
-    if (((st[5] || {})["고사"] ?? -1) >= ((S.wx && S.wx.dayNo) || 0)) continue;
+    if (((st[5] || {})["고사"] ?? -1) >= (S.clockDay || 0)) continue;
     A(`고사 지내기 (시루떡 · ${st[1]})`, () => send({ t: "gosa", id: st[0] }), GUIDE.cur === "gosa" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "give");
     break;
   }
@@ -1690,7 +1692,7 @@ function contextActions() {
   // 금줄: 내 집 대문에 건다 (236장)
   if (inv["금줄"]) for (const st of S.structs) {
     if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gj.reach"] ?? 4) - 0.3) continue;
-    if (((st[5] || {})["금줄"] ?? -1) >= ((S.wx && S.wx.dayNo) || 0)) A("금줄이 걸린 집", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    if (((st[5] || {})["금줄"] ?? -1) >= (S.clockDay || 0)) A("금줄이 걸린 집", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
     else A("금줄 걸기 (이레 동안 돌림병을 막는다)", () => send({ t: "gj_hang", id: st[0] }), GUIDE.cur === "gjhang" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft");
     break;
   }

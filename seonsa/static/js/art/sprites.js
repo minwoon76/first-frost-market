@@ -3644,7 +3644,7 @@ function drawPeddler(st, x, y, u, lw, g, now) {   // 보부상 (256장): 패랭�
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 12) worldLabel("보부상 · 장날에만 온다", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawTuhoPot(st, x, y, u, lw, g, now) {   // 투호 (251장): 돌로 괸 목 긴 항아리, 오늘 들어간 살이 주둥이에 꽂혀 있다
-  const fi = st[5] || {}, today = fi["오늘"] === ((S.wx && S.wx.dayNo) || 0), n = today ? Math.min(6, Math.max(0, fi["최고"] || 0)) : 0;
+  const fi = st[5] || {}, today = fi["오늘"] === (S.clockDay || 0), n = today ? Math.min(6, Math.max(0, fi["최고"] || 0)) : 0;
   const frame = cachedSprite("tuhopot", 1.6, 2.4, 0.8, 2.1, (c, uu) => {
     const l = lineW(uu);
     groundShadow(c, 0, 0, uu * 0.6, uu * 0.18);
@@ -3663,7 +3663,7 @@ function drawTuhoPot(st, x, y, u, lw, g, now) {   // 투호 (251장): 돌로 괸
 function drawSapling(st, x, y, u, lw, g, now) {   // 한식 나무 심기 (250장): 버팀목에 묶인 어린 나무가 날마다 자라 다 크면 제 나무가 된다
   const fi = st[5] || {}, need = (S.balance || {})["sik.days"] ?? 6, k = Math.min(1, (fi["자람"] || 0) / need);
   if (fi["다 큼"]) { const v = Math.floor(hash(st[0], 3) * 3), fall = S.wx && S.wx.season === "가을"; blit(treeSprite(v, fall), x, y, 1);
-    if (fi["친 날"] === ((S.wx && S.wx.dayNo) || 0)) { g.strokeStyle = THEME.ink; g.lineCap = "round"; for (let i = 0; i < 3; i++) { const bx = x + (i - 1) * u * 0.5, by = y + u * 0.35 + (i % 2) * u * 0.1; g.lineWidth = lw * 1.6; g.strokeStyle = THEME.ink; g.beginPath(); g.moveTo(bx - u * 0.25, by); g.lineTo(bx + u * 0.25, by - u * 0.06); g.stroke(); g.lineWidth = lw * 0.9; g.strokeStyle = "#a57a4a"; g.stroke(); } }
+    if (fi["친 날"] === (S.clockDay || 0)) { g.strokeStyle = THEME.ink; g.lineCap = "round"; for (let i = 0; i < 3; i++) { const bx = x + (i - 1) * u * 0.5, by = y + u * 0.35 + (i % 2) * u * 0.1; g.lineWidth = lw * 1.6; g.strokeStyle = THEME.ink; g.beginPath(); g.moveTo(bx - u * 0.25, by); g.lineTo(bx + u * 0.25, by - u * 0.06); g.stroke(); g.lineWidth = lw * 0.9; g.strokeStyle = "#a57a4a"; g.stroke(); } }
     return; }
   const h = u * (0.7 + 1.5 * k), sway = Math.sin(now / 1300 + st[0]) * u * 0.04 * (1 + k);
   g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * (0.4 + 0.3 * k), u * 0.14, 0, 0, TAU); g.fill();
@@ -3677,7 +3677,7 @@ function drawSapling(st, x, y, u, lw, g, now) {   // 한식 나무 심기 (250�
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 5) worldLabel(`어린 나무 · ${fi["자람"] || 0}/${need}일`, x, y - h - u * 0.4, u, "#f3ead8");
 }
 function drawMat(st, x, y, u, lw, g, now) {   // 멍석 (246장): 마당에 편 누런 짚 자리, 날줄 무늬. 오늘 널었으면 노란 낟알이 고루 깔려 있다
-  const fi = st[5] || {}, spread = fi["널은 날"] === ((S.wx && S.wx.dayNo) || 0);
+  const fi = st[5] || {}, spread = fi["널은 날"] === (S.clockDay || 0);
   const frame = cachedSprite("mat", 3.2, 2.0, 1.6, 1.0, (c, uu) => {
     const l = lineW(uu);
     inked(c, "#d2b36e", l, (p) => { p.moveTo(-1.45 * uu, -0.55 * uu); p.lineTo(1.4 * uu, -0.62 * uu); p.lineTo(1.5 * uu, 0.6 * uu); p.lineTo(-1.4 * uu, 0.65 * uu); p.closePath(); });
@@ -3700,6 +3700,18 @@ function drawGeumjulRope(st, x, y, u, now) {   // 금줄 (236장): 집 앞을 �
     if (i % 2) { g.fillStyle = "#26221e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(hx, py + u * 0.24, u * 0.08, u * 0.09, 0.3, 0, TAU); g.fill(); g.stroke(); }
     else { g.strokeStyle = "#3e7a3a"; g.lineWidth = lw * 0.6; for (const a of [-0.45, 0, 0.45]) { g.beginPath(); g.moveTo(hx, py + u * 0.14); g.lineTo(hx + Math.sin(a) * u * 0.14, py + u * 0.14 + Math.cos(a) * u * 0.2); g.stroke(); } } }
 }
+function drawWellMurk(st, x, y, u, now, days) {   // 우물 치기 (258장): 흐려지는 우물물. 날이 갈수록 물빛이 탁해지고 낙엽·이끼가 뜬다. 친 날엔 맑은 물에 반짝임
+  const g = ctx, dirty = ((S.balance || {})["uchi.dirty"] ?? 6), k = Math.min(1, days / dirty), cy = y - u * 0.9;
+  if (days <= 0) { const t = now / 600; g.fillStyle = "rgba(255,255,255,0.8)"; for (let i = 0; i < 3; i++) { const a = t + i * 2.1, s = (Math.sin(a * 1.7) + 1) * u * 0.05; g.beginPath(); g.arc(x + Math.cos(a) * u * 0.5, cy + Math.sin(a) * u * 0.12, s, 0, TAU); g.fill(); } return; }
+  g.fillStyle = `rgba(92,104,48,${0.25 + 0.55 * k})`; g.beginPath(); g.ellipse(x, cy, u * 0.92, u * 0.26, 0, 0, TAU); g.fill();   // 탁한 물빛
+  const n = Math.min(7, Math.floor(days * 7 / dirty)), lw = Math.max(1, u * 0.03);
+  for (let i = 0; i < n; i++) { const a = i * 2.39 + (st[0] % 7), r = 0.25 + (i % 3) * 0.22, lx = x + Math.cos(a) * u * 0.75 * r, ly = cy + Math.sin(a) * u * 0.2 * r, rot = a * 1.3;   // 뜬 낙엽
+    g.save(); g.translate(lx, ly); g.rotate(rot); g.fillStyle = ["#b0702a", "#c99a3a", "#7d5a2a"][i % 3]; g.strokeStyle = THEME.ink; g.lineWidth = lw;
+    g.beginPath(); g.ellipse(0, 0, u * 0.13, u * 0.06, 0, 0, TAU); g.fill(); g.stroke(); g.restore(); }
+  if (k >= 1) { g.fillStyle = "#5f7a34"; for (const [dx, dy] of [[-1.05, -0.75], [-0.6, -0.62], [0.85, -0.78], [1.1, -0.45]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, u * 0.1, 0, TAU); g.arc(x + (dx + 0.1) * u, y + (dy + 0.04) * u, u * 0.08, 0, TAU); g.fill(); }   // 테에 낀 이끼
+    const t = now / 400; g.fillStyle = THEME.ink; for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(x + Math.cos(t + i * 3) * u * 0.6, cy - u * 0.5 + Math.sin(t * 1.7 + i) * u * 0.15, u * 0.04, 0, TAU); g.fill(); } }   // 날파리
+}
+
 function drawWeaselSigns(st, x, y, u, now) {   // 족제비 (249장): 닭장 곁 가지 통덫, 털린 날 아침엔 흙에 찍힌 작은 발자국과 흩어진 깃털
   const g = ctx, lw = lineW(u), fi = st[5] || {};
   if (fi["덫"]) { const tx = x + u * 0.95, ty = y + u * 0.3;
@@ -3708,7 +3720,7 @@ function drawWeaselSigns(st, x, y, u, now) {   // 족제비 (249장): 닭장 곁
     g.strokeStyle = "rgba(70,45,20,0.7)"; g.lineWidth = lw * 0.4; for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(tx - u * 0.28 + i * u * 0.112, ty - u * 0.22); g.lineTo(tx - u * 0.28 + i * u * 0.112, ty + u * 0.02); g.stroke(); }
     g.fillStyle = "#8d877c"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(tx - u * 0.18, ty - u * 0.3, u * 0.12, u * 0.08, -0.4, 0, TAU); g.fill(); g.stroke();   // 누름돌
     g.strokeStyle = "#6a4a28"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(tx - u * 0.28, ty - u * 0.22); g.lineTo(tx - u * 0.36, ty - u * 0.44); g.stroke(); }
-  if (fi["족제비"] === ((S.wx && S.wx.dayNo) || 0)) {
+  if (fi["족제비"] === (S.clockDay || 0)) {
     g.fillStyle = "rgba(70,50,30,0.55)"; for (let i = 0; i < 6; i++) { const px = x - u * (0.4 + i * 0.32), py = y + u * (0.45 + (i % 2) * 0.12 + i * 0.05);
       g.beginPath(); g.ellipse(px, py, u * 0.08, u * 0.055, 0, 0, TAU); g.fill(); for (const d of [-1, 0, 1]) { g.beginPath(); g.arc(px - u * 0.09, py + d * u * 0.05, u * 0.022, 0, TAU); g.fill(); } }
     for (const [fx, fy, a] of [[-0.3, 0.2, 0.6], [0.25, 0.4, -0.9], [-0.7, 0.55, 1.8]]) { g.save(); g.translate(x + fx * u, y + fy * u); g.rotate(a + Math.sin(now / 700 + fx) * 0.08); g.fillStyle = "#e8dcc4"; g.strokeStyle = "rgba(60,45,30,0.7)"; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(0, 0, u * 0.16, u * 0.05, 0, 0, TAU); g.fill(); g.stroke(); g.restore(); }

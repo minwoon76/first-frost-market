@@ -3424,6 +3424,31 @@ class FirstVillage(unittest.TestCase):
         p.x += 3   # 걸으면 눈을 뗀다
         self.assertFalse(w.scoping(p))
 
+    def test_book_spreads_recipe_without_teacher(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "둘째")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        sh = W.Struct(w.nid(), "책꽂이", p.x + 2, p.y, p.id)
+        w.structs[sh.id] = sh
+        p.mastered.add("토기")
+        p.inv.update({"한지": 2, "먹": 1, "붓": 1})
+        w.command(p, {"t": "book_write", "id": sh.id, "r": "모닥불 자리"})
+        run(w, 11)
+        self.assertNotIn("모닥불 자리", sh.inv)   # 손에 익힌 것만
+        w.command(p, {"t": "book_write", "id": sh.id, "r": "토기"})
+        run(w, 11)
+        self.assertEqual(sh.inv.get("토기"), p.id)
+        self.assertEqual(p.books_written, 1)
+        self.assertFalse(p.has("먹"))
+        p.x += 30   # 쓴 사람은 멀리 간다
+        q.knows.discard("토기")
+        q.x, q.y = sh.x - 1, sh.y
+        w.command(q, {"t": "book_read", "id": sh.id, "r": "토기"})
+        run(w, 7)
+        self.assertIn("토기", q.knows)
+        self.assertEqual(p.book_readers, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

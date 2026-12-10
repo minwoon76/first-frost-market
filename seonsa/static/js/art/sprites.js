@@ -1969,6 +1969,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawJumak(st, x, y, u, lw, g, now);
   } else if (kind === "널") {
     drawNeol(st, x, y, u, lw, g, now);
+  } else if (kind === "책꽂이") {
+    drawBookshelf(st, x, y, u, lw, g, now);
   } else if (kind === "지동의") {
     drawJidong(st, x, y, u, lw, g, now);
   } else if (kind === "돌길") {
@@ -2182,6 +2184,23 @@ function drawJumak(st, x, y, u, lw, g, now) {   // 주막: 낮은 흙벽 초가,
   inked(g, "#f7f0dc", lw * 0.7, (c) => { c.moveTo(x - u * 2.5, y - u * 3.25); c.quadraticCurveTo(x - u * 2.05, y - u * 3.2 + wv, x - u * 1.65, y - u * 3.25 + wv); c.lineTo(x - u * 1.65, y - u * 2.35 + wv); c.quadraticCurveTo(x - u * 2.05, y - u * 2.3, x - u * 2.5, y - u * 2.35); c.closePath(); });
   g.fillStyle = "#b03a2e"; g.font = `bold ${Math.round(u * 0.55)}px serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("酒", x - u * 2.07, y - u * 2.8 + wv * 0.6); g.textBaseline = "alphabetic";
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`주막${inv["조가비"] ? ` · 돈궤 ${inv["조가비"]}` : ""}`, x, y - u * 3.6, u, "#ffe9c0");
+}
+function drawBookshelf(st, x, y, u, lw, g, now) {   // 책꽂이: 장작으로 짠 세 칸 선반, 실로 엮은 한지 책이 꽂힌 만큼, 위엔 한지 덧문 처마
+  const books = Object.keys(st[5] || {}), n = books.length, w = u * 1.5, h = u * 2.1;
+  groundShadow(g, x, y + u * 0.1, u * 1.3, u * 0.3);
+  inked(g, "#9a6b3c", lw, (c) => rrect(c, x - w / 2, y - h, w, h, u * 0.08));
+  g.fillStyle = "#5e3f22"; g.fillRect(x - w / 2 + u * 0.12, y - h + u * 0.15, w - u * 0.24, h - u * 0.3);
+  g.strokeStyle = "#9a6b3c"; g.lineWidth = Math.max(2, u * 0.1);
+  for (let k = 1; k < 3; k++) { const sy = y - h + h * k / 3; g.beginPath(); g.moveTo(x - w / 2 + u * 0.1, sy); g.lineTo(x + w / 2 - u * 0.1, sy); g.stroke(); }
+  const per = 5;
+  for (let i = 0; i < Math.min(n, 15); i++) {   // 책: 누르스름한 한지 등, 실 매듭
+    const row = Math.floor(i / per), col = i % per, bx = x - w / 2 + u * 0.18 + col * u * 0.23, by = y - u * 0.18 - row * h / 3, bh = u * (0.42 + ((i * 7) % 3) * 0.05);
+    g.fillStyle = i % 3 === 0 ? "#efe2c4" : i % 3 === 1 ? "#e6d3aa" : "#f4ead2"; g.fillRect(bx, by - bh, u * 0.19, bh);
+    g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, lw * 0.5); g.strokeRect(bx, by - bh, u * 0.19, bh);
+    g.strokeStyle = "#b0503a"; g.beginPath(); g.moveTo(bx, by - bh * 0.7); g.lineTo(bx + u * 0.19, by - bh * 0.7); g.stroke();
+  }
+  inked(g, "#7a5228", lw, (c) => { c.moveTo(x - w / 2 - u * 0.2, y - h + u * 0.05); c.lineTo(x, y - h - u * 0.35); c.lineTo(x + w / 2 + u * 0.2, y - h + u * 0.05); c.closePath(); });   // 처마
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? `책꽂이 · 책 ${n}권` : "책꽂이 · 빈 칸", x, y - h - u * 0.7, u, "#f3ead8");
 }
 function drawJidong(st, x, y, u, lw, g, now) {   // 지동의: 돌 받침 위 볼록한 청동 항아리, 둘레의 용 머리가 구슬을 물고, 아래엔 입 벌린 두꺼비
   const q = S.wx && S.wx.quake, jig = q ? Math.sin(now / 40) * u * (q === 2 ? 0.08 : 0.03) : 0;

@@ -803,6 +803,16 @@ function contextActions() {
     else A("솟대 아래에서 빌기", () => send({ t: "sotdae_pray", id: st[0] }), "E", at, "village");
     break;
   }
+  // 책꽂이: 손에 익힌 것을 책으로 쓰고, 모르는 것을 읽는다
+  for (const st of S.structs) {
+    const B_ = S.balance || {};
+    if (st[1] !== "책꽂이" || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["book.reach"] ?? 3.5)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, shelf = st[5] || {}, known = new Set(me.knows || []);
+    for (const r of Object.keys(shelf).filter((r) => !known.has(r)).slice(0, 3)) A(`'${r}' 책 읽기 (만드는 법을 배운다)`, () => send({ t: "book_read", id: st[0], r }), GUIDE.cur === "bookread" ? "E" : null, at, "teach");
+    const can = (inv["한지"] || 0) >= (B_["book.paper"] ?? 2) && inv["먹"] && inv["붓"];
+    for (const r of (me.mastered || []).filter((r) => !(r in shelf)).slice(0, can ? 2 : 1)) A(can ? `'${r}' 만드는 법을 책으로 쓰기` : `'${r}' 책 쓰기 · 한지 ${B_["book.paper"] ?? 2}, 먹, 붓이 있어야`, can ? () => send({ t: "book_write", id: st[0], r }) : null, can && GUIDE.cur === "bookwrite" ? "E" : null, at, can ? "teach" : "none");
+    break;
+  }
   // 망원경: 선 자리에서 멀리 보기
   if (inv["망원경"]) A(me.scoping ? "망원경에서 눈 떼기" : `망원경으로 멀리 보기${me.onTower ? " (망루 위라 더 멀리)" : ""}`, () => send({ t: "scope_look" }), GUIDE.cur === "scopelook" && !me.scoping ? "E" : null, { x: S.pos.x, y: S.pos.y, kind: "spot" }, me.scoping ? "none" : "village");
   // 망루: 올라가 멀리 살피기

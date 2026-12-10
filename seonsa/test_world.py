@@ -5891,6 +5891,54 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(tg.state, "home")
         w.tigers.pop(tg.id, None)
 
+    def test_yeondeung_lantern_fill_safe_and_festival(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        w.t = 600.0
+        p.x, p.y = p.x + 70, p.y - 70
+        p.inv = {"한지": 1, "대나무": 2, "끈": 1}
+        w.command(p, {"t": "craft", "r": "연등"})
+        run(w, 8.0)
+        lamp = next((s for s in w.structs.values() if s.kind == "연등" and s.owner == p.id), None)
+        self.assertIsNotNone(lamp)
+        self.addCleanup(w.structs.pop, lamp.id, None)
+        self.assertEqual(p.deung_built, 1)
+        p.x, p.y = lamp.x + 1, lamp.y
+        w.command(p, {"t": "deung_fill", "id": lamp.id})
+        self.assertEqual(lamp.inv.get("기름", 0), 0)   # 넣을 것이 없다
+        p.inv["들기름"] = 1
+        w.command(p, {"t": "deung_fill", "id": lamp.id})
+        self.assertEqual(lamp.inv["기름"], W.B["deung.oil"])
+        self.assertEqual(p.deung_fills, 1)
+        self.assertIsNone(w.deung_at(p.x, p.y))   # 낮엔 꺼져 있다
+        # 봄 연등회 날 밤
+        sd = int(W.B["time.season_days"])
+        day = None
+        for d in range(1, 8 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "봄" and w.season_day()[0] == int(W.B["deung.day"]):
+                day = d
+                break
+        self.assertIsNotNone(day)
+        w.t = (day - 1) * W.CYCLE + W.B["time.day_len"] + 300
+        self.assertGreater(w.dark, W.B["deung.dark"])
+        self.assertTrue(w.is_deung_day())
+        p.torch = 0
+        self.assertIsNotNone(w.deung_at(p.x, p.y))
+        self.assertTrue(w.is_safe(p))
+        oil0 = lamp.inv["기름"]
+        w._step_yeondeung(2.5)
+        self.assertLess(lamp.inv["기름"], oil0)
+        self.assertEqual(p.deung_wishes, 1)
+        w._step_yeondeung(2.5)
+        self.assertEqual(p.deung_wishes, 1)   # 해마다 한 번
+        p.x += 30
+        self.assertIsNone(w.deung_at(p.x, p.y))
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

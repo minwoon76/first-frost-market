@@ -1590,6 +1590,14 @@ function contextActions() {
     else if (GUIDE.cur === "crabcatch") A("참게 잡기 · 횃불에 불을 붙이자", null, null, null, "none");
   }
   if (S.wx && S.wx.ilsik > 0 && (inv["북"] || inv["토기"])) A(`${inv["북"] ? "북" : "토기"} 두드려 불개 쫓기`, () => send({ t: "ilsik_bang" }), "E", null, "give");   // 불개와 일식 (216장)
+  // 연등: 기름 넣기 (217장)
+  for (const st of S.structs) {
+    if (st[1] !== "연등" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["deung.reach"] ?? 3) - 0.3) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, left = Math.round(((st[5] || {})["기름"] || 0) / 60);
+    if (inv["들기름"] || inv["밀초"]) A(`연등에 기름 넣기 (${inv["들기름"] ? "들기름" : "밀초"}${left ? ` · ${left}분 남음` : ""})`, () => send({ t: "deung_fill", id: st[0] }), "E", at, "fuel");
+    else A(left ? `연등 · 기름 ${left}분어치` : "연등 · 들기름이나 밀초를 넣으면 밤에 밝힌다", null, null, at, "none");
+    break;
+  }
   // 기름틀: 들깨 짜기 (215장)
   for (const st of S.structs) {
     if (st[1] !== "기름틀" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["deul.reach"] ?? 3) - 0.3) continue;

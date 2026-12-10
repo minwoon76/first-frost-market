@@ -2257,6 +2257,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "연등") {
+    drawLantern(st, x, y, u, lw, g, now);
   } else if (kind === "기름틀") {
     drawOilPress(st, x, y, u, lw, g, now);
   } else if (kind === "연못") {
@@ -3472,6 +3474,33 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   g.restore();
 }
 
+function drawLantern(st, x, y, u, lw, g, now) {   // 연등 (217장): 대나무 장대 끝 가지에 매단 둥근 한지 등. 켜지면 속불이 은은히 비친다
+  const fi = st[5] || {}, oil = (fi["기름"] || 0) > 0, lit = oil && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > ((S.balance || {})["deung.dark"] ?? 0.35);
+  const frame = cachedSprite("lantern", 2.0, 3.6, 1.0, 3.3, (c, uu) => {
+    const l = lineW(uu);
+    for (const [dx, dy, r] of [[-0.28, 0, 0.22], [0.26, 0.03, 0.2], [0, 0.1, 0.24]]) inked(c, r > 0.21 ? THEME.stone : THEME.stoneTop, l * 0.6, (p) => p.ellipse(dx * uu, dy * uu, r * uu, r * 0.7 * uu, 0, 0, TAU));
+    inked(c, "#8fae5a", l * 0.7, (p) => rrect(p, -0.06 * uu, -2.75 * uu, 0.12 * uu, 2.75 * uu, 0.04 * uu));   // 대나무 장대
+    c.strokeStyle = "#5f7d36"; c.lineWidth = l * 0.6; for (const yy of [-0.7, -1.45, -2.2]) { c.beginPath(); c.moveTo(-0.07 * uu, yy * uu); c.lineTo(0.07 * uu, yy * uu); c.stroke(); }   // 마디
+    c.strokeStyle = "#7a9a4a"; c.lineWidth = l * 0.8; c.beginPath(); c.moveTo(0, -2.7 * uu); c.quadraticCurveTo(0.35 * uu, -2.95 * uu, 0.62 * uu, -2.78 * uu); c.stroke();   // 가지
+    c.strokeStyle = "#c9a86a"; c.lineWidth = l * 0.5; c.beginPath(); c.moveTo(0.6 * uu, -2.78 * uu); c.lineTo(0.6 * uu, -2.55 * uu); c.stroke();   // 끈
+  });
+  blit(frame, x, y);
+  const sw = Math.sin(now / 900 + st[0]) * 0.06, lx = x + u * (0.6 + sw * 0.4), ly = y - u * 2.15;
+  g.save(); g.translate(lx, ly - u * 0.4); g.rotate(sw); g.translate(-lx, -(ly - u * 0.4));
+  if (lit) {   // 속불이 비치는 등
+    const fl = 1 + Math.sin(now / 140 + st[0]) * 0.05;
+    const gr = g.createRadialGradient(lx, ly, 0, lx, ly, u * 1.1 * fl); gr.addColorStop(0, "rgba(255,214,140,0.55)"); gr.addColorStop(1, "rgba(255,170,80,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(lx, ly, u * 1.1 * fl, 0, TAU); g.fill();
+  }
+  blob(g, lx, ly, u * 0.36, u * 0.42, lit ? "#ffcf86" : "#e9dcc0", lw * 0.6, 0);   // 한지 등
+  g.strokeStyle = lit ? "rgba(214,120,50,0.6)" : "rgba(150,120,80,0.55)"; g.lineWidth = lw * 0.4;
+  for (const k of [-0.2, 0, 0.2]) { g.beginPath(); g.ellipse(lx, ly, Math.abs(u * 0.36 * Math.cos(k * 4)), u * 0.41, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); }   // 살
+  g.fillStyle = "#b8452f"; g.fillRect(lx - u * 0.22, ly - u * 0.48, u * 0.44, u * 0.09); g.fillRect(lx - u * 0.22, ly + u * 0.39, u * 0.44, u * 0.09);   // 붉은 테
+  g.strokeStyle = "#b8452f"; g.lineWidth = lw * 0.5; for (const k of [-0.1, 0.1]) { g.beginPath(); g.moveTo(lx + k * u, ly + u * 0.48); g.lineTo(lx + k * u * 1.4, ly + u * 0.78); g.stroke(); }   // 술
+  if (lit) blob(g, lx, ly + u * 0.05, u * 0.09, u * 0.14, "#fff2c0", 0, 0);
+  g.restore();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(oil ? `연등 · ${Math.round((fi["기름"] || 0) / 60)}분` : "연등", x, y - u * 3.5, u, "#f3ead8");
+}
 function drawOilPress(st, x, y, u, lw, g, now) {   // 기름틀 (215장): 통나무 받침 위 두 짝 판 사이에 누름돌, 아래 토기로 기름이 똑똑
   const drip = (now / 700 + st[0]) % 1;
   groundShadow(g, x, y, u * 1.0, u * 0.25);

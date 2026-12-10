@@ -6137,6 +6137,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.ssuk_cured, 1)
         self.assertFalse(getattr(p, "ill", None))
 
+    def test_cheongguk_ferments_when_warm_and_stew_smells(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 3, p.y
+        p.inv = {"띄울 콩": 1, "김치": 1}
+        with unittest.mock.patch.object(w, "in_shelter", return_value=False), \
+                unittest.mock.patch.object(w, "fire_at", return_value=False):
+            w._step_cheongguk(W.B["cg.time"] + 5)
+        self.assertEqual(p.inv.get("띄울 콩"), 1)   # 추운 데선 안 뜬다
+        with unittest.mock.patch.object(w, "in_shelter", return_value=True):
+            for _ in range(3):
+                w._step_cheongguk(W.B["cg.time"] / 2 + 1)
+        self.assertNotIn("띄울 콩", p.inv)
+        self.assertEqual(p.inv.get("청국장"), int(W.B["cg.yield"]))
+        self.assertEqual(p.cg_done, 1)
+        self.assertEqual(q.cg_smelled, 1)
+        p.inv["청국장찌개"] = 1
+        h = p.hunger = 20.0
+        w.command(p, {"t": "use", "item": "청국장찌개"})
+        self.assertEqual(p.cg_eaten, 1)
+        self.assertNotIn("김치", p.inv)
+        self.assertGreater(p.hunger, h + 30)
+        self.assertEqual(q.cg_smelled, 2)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

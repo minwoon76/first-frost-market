@@ -171,6 +171,8 @@ function updateHud(m) {
   if ((me.heat || 0) >= 70) state.push("땡볕에 머리가 지끈거린다");
   if (me.hp < 35) state.push("피를 많이 흘렸다");
   if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
+  if (me.dwSold && S.wx && S.wx.season === "여름") state.push("대보름에 더위를 팔았다: 땡볕이 덜 괴롭다");   // 229장
+  if ((me.dwBought || 0) > 0 && S.wx && (S.wx.season === "봄" || S.wx.season === "여름")) state.push(`대보름에 더위를 ${me.dwBought}번 샀다: 올여름 더위가 더하다`);
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if ((me.otItch || 0) > 0) state.push(`옻이 올라 근질근질하다 (${Math.ceil(me.otItch / 60)}분)`);   // 225장
   if (S.wx && S.wx.crows && S.wx.crows.length && S.pos) {   // 까마귀 (221장): 멀리 맴도는 떼
@@ -652,6 +654,7 @@ function contextActions() {
       if (inv["윷"] && !(pp[4] & 2)) A(`${nm}와 윷놀이 한 판`, () => send({ t: "yut_play", id: pp[0] }), null, at, "join");
       if ((me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food) A(`${nm}에게 ${food} 건네 품 갚기`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join"); }
       if (inv["토기"] && GUIDE.cur === "potgift") A(`${nm}에게 토기 하나 건네기`, () => send({ t: "give", id: pp[0], item: "토기" }), null, at, "join");
+      if (me.dwOpen && !me.dwSold) A(`${nm}에게 더위 팔기 ("내 더위 사 가라!")`, () => send({ t: "dw_sell", id: pp[0] }), null, at, "join");   // 229장
       if (inv["약과"]) A(`${nm}에게 약과 건네기`, () => send({ t: "give", id: pp[0], item: "약과" }), null, at, "join");   // 227장
       if (inv["막걸리"]) A(`${nm}에게 막걸리 한 사발 건네기`, () => send({ t: "give", id: pp[0], item: "막걸리" }), null, at, "join");
       if (inv["옥 귀걸이"] >= 2 && GUIDE.cur === "jadepledge") A(`${nm}에게 옥 귀걸이 한 짝 건네기 · 벗을 맺는다`, () => send({ t: "give", id: pp[0], item: "옥 귀걸이" }), null, at, "join");

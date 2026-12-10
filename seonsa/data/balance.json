@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dw", "name": "더위팔기", "items": [
+      {"key": "dw.morning", "label": "대보름 더위팔기 마감 (낮의 몇 째)", "unit": "", "default": 0.5, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dw.reach", "label": "이름 불러 더위 팔 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dw.sold_k", "label": "더위 판 해 땡볕 더위 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dw.bought_k", "label": "더위 하나 살 때마다 더해지는 배율", "unit": "", "default": 0.2, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dw.bought_max", "label": "산 더위가 쌓이는 최대 수", "unit": "", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "dw.joy", "label": "더위 판 기쁨", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "gal", "name": "갈대", "items": [
       {"key": "gal.find", "label": "가을 강가 풀숲에서 갈대 벨 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "gal.n", "label": "한 번에 베는 갈대", "unit": "대", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

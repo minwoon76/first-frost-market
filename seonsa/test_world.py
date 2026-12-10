@@ -6327,6 +6327,36 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "gal_sweep"})
         self.assertEqual(p.gal_sweeps, 1)   # 하루 한 번
 
+    def test_deowi_sell_on_boreum_morning_and_bounce(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        r = arrive(w)
+        r.waiting_train = False
+        q.x, q.y = p.x + 1, p.y
+        r.x, r.y = p.x, p.y + 1
+        for d in range(1, 400):
+            w.t = (d - 1) * W.CYCLE + 30
+            if w.bureom_day():
+                break
+        self.assertTrue(w.dw_open())
+        w.command(p, {"t": "dw_sell", "id": q.id})
+        self.assertTrue(w.dw_sold(p))
+        self.assertEqual(q.dw_bought, 1)
+        self.assertLess(w.dw_heat(p), 1.0)
+        self.assertGreater(w.dw_heat(q), 1.0)
+        w.command(r, {"t": "dw_sell", "id": p.id})   # 이미 판 사람에게 팔면 되받아친다
+        self.assertFalse(w.dw_sold(r))
+        self.assertEqual(r.dw_bounced, 1)
+        self.assertEqual(r.dw_bought, 1)
+        w.command(p, {"t": "dw_sell", "id": r.id})
+        self.assertEqual(getattr(p, "dw_sold", 0), 1)   # 해마다 한 번
+        w.t += W.DAY_LEN * 0.9
+        self.assertFalse(w.dw_open())
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

@@ -3590,8 +3590,9 @@ class FirstVillage(unittest.TestCase):
             self.fail("마당이 아니다")
             p.x += 3
         w.weather = "clear"
+        seen0 = getattr(p, "heat_seen", 0)   # 도착하며 지나간 한낮에 불볕더위가 이미 왔을 수 있다 (공유 rng)
         w.heat_start(10000)
-        self.assertEqual(p.heat_seen, 1)
+        self.assertEqual(p.heat_seen, seen0 + 1)
         with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
             self.assertTrue(w.hot())
             w._step_heat(50.0)
@@ -5529,6 +5530,37 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "owl_take", "id": box.id})
         self.assertEqual(p.inv.get("뼈"), 1)
         self.assertNotIn("펠릿", box.inv)
+
+    def test_eunhaeng_pick_wash_roast_and_poison(self):
+        from game.systems.eunhaeng import is_eunhaeng
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (sd + 1) * W.CYCLE + 600   # 가을 낮
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        tree = next(r for rs in w.buckets.values() for r in rs if is_eunhaeng(r))
+        p.hp, p.inv = 100.0, {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.eh_find(p, tree))
+        self.assertEqual(p.inv.get("은행 열매"), int(W.B["eh.n"]))
+        self.assertEqual(p.hp, 100.0 - W.B["eh.rash"])   # 맨손: 짓무름
+        self.assertTrue(w.eh_stinky(p))
+        p.inv["은행 열매"] = 5
+        with unittest.mock.patch.object(w, "muk_water", return_value=True):
+            w.command(p, {"t": "eh_wash"})
+        self.assertEqual(p.action.get("kind"), "eunhaeng")
+        w._finish_eunhaeng(p, p.action)
+        p.action = None
+        self.assertEqual(p.inv.get("은행"), 5)
+        self.assertNotIn("은행 열매", p.inv)
+        p.hp = 100.0
+        for _ in range(int(W.B["eh.safe"])):
+            w.eh_eat(p)
+        self.assertEqual(p.hp, 100.0)
+        w.eh_eat(p)   # 하루에 너무 많이
+        self.assertEqual(p.hp, 100.0 - W.B["eh.poison"])
+        w.weather_until = w.t
 
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()

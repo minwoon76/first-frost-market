@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "eh", "name": "은행나무", "items": [
+      {"key": "eh.find", "label": "가을 은행나무에서 나무할 때 열매를 주울 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "eh.n", "label": "한 번에 줍는 은행 열매", "unit": "알", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "eh.rash", "label": "맨손으로 주우면 잃는 체력", "unit": "", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": "털장갑이면 없다."},
+      {"key": "eh.stink", "label": "맨손으로 주운 뒤 고린내가 나는 시간", "unit": "초", "default": 300, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "eh.nose_joy", "label": "곁 사람 고린내를 맡으면 기쁨 상한", "unit": "", "default": 0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "eh.time", "label": "물가에서 겉껍질 씻는 시간", "unit": "초", "default": 5, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "eh.stamina", "label": "구운 은행 먹으면 기운", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "eh.cure", "label": "구운 은행이 고뿔 기침을 멎게 할 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "eh.safe", "label": "하루에 탈 없이 먹는 구운 은행", "unit": "번", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": "넘기면 은행 독."},
+      {"key": "eh.poison", "label": "은행 독으로 잃는 체력", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "owl", "name": "부엉이", "items": [
       {"key": "owl.every", "label": "밤에 부엉이를 살피는 간격", "unit": "초", "default": 120, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},
       {"key": "owl.move", "label": "빈 부엉이 집에 부엉이가 깃들 확률 (간격마다)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "밤에만."},

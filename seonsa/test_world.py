@@ -6034,6 +6034,45 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(p.waiting_train)
         self.assertTrue(in_wreck(p.x, p.y))
 
+    def test_gosari_boil_dry_on_rack_and_namul(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "봄":
+                break
+        self.assertEqual(w.season, "봄")
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.gosari_find(p, grass))
+        self.assertEqual(p.inv.get("고사리"), int(W.B["gosari.n"]))
+        w.gosari_made(p, "삶은 고사리")
+        self.assertEqual(p.gosari_boiled, 1)
+        rack = W.Struct(w.nid(), "덕장", p.x + 40, p.y + 40, p.id)
+        w.structs[rack.id] = rack
+        self.addCleanup(w.structs.pop, rack.id, None)
+        p.x, p.y = rack.x + 1, rack.y
+        p.inv = {"삶은 고사리": 2}
+        w.command(p, {"t": "rack_put", "id": rack.id})
+        self.assertEqual(rack.inv.get("삶은 고사리"), 2)
+        rack.inv["말림"] = 0.5
+        run(w, 3.0)
+        w.command(p, {"t": "rack_take", "id": rack.id})
+        self.assertEqual(p.inv.get("말린 고사리"), 2)
+        self.assertEqual(p.gosari_dried, 2)
+        p.inv.update({"고사리나물": 1, "들기름": 1})
+        p.stamina = 50.0
+        w.command(p, {"t": "use", "item": "고사리나물"})
+        self.assertEqual(p.gosari_eaten, 1)
+        self.assertGreater(p.stamina, 50.0)
+        self.assertNotIn("들기름", p.inv)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

@@ -93,6 +93,8 @@ class ItemSystem:
             self.pyogo_eat(p)
         if food.get("ddalgi"):   # 산딸기 (ddalgi.py)
             self.ddalgi_eat(p)
+        if food.get("gosari"):   # 고사리나물 (gosari.py)
+            self.gosari_eat(p)
         if food.get("darae_raw"):   # 풋다래 (darae.py)
             self.darae_raw_eat(p)
         if food.get("darae"):

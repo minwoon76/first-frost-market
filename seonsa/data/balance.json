@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gosari", "name": "고사리", "items": [
+      {"key": "gosari.find", "label": "봄 풀숲에서 고사리 꺾을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gosari.forest", "label": "숲 그늘이면 잘 보이는 배율", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gosari.n", "label": "한 번에 꺾는 고사리", "unit": "줄기", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gosari.stamina", "label": "겨울·봄 고사리나물 기운", "unit": "", "default": 15.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "gosari.joy", "label": "들기름 두른 고사리나물 기쁨", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "jeot", "name": "젓갈", "items": [
       {"key": "jeot.reach", "label": "젓독 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "jeot.fish", "label": "젓 한 독에 드는 물고기", "unit": "마리", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": "소금 1과 함께."},

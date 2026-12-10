@@ -947,9 +947,9 @@ function contextActions() {
   // 덕장: 물고기·생고기 걸기, 다 마르면 거두기
   for (const st of S.structs) {
     if (st[1] !== "덕장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
-    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0) + (fi["삶은 고사리"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0) + (fi["말린 고사리"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
     if (dry) A(`덕장에서 마른 것 거두기 (${dry})`, () => send({ t: "rack_take", id: st[0] }), "E", at, "loot");
-    else if ((inv["물고기"] || inv["생고기"] || inv["감"]) && raw < cap) A(`덕장에 ${inv["감"] && !inv["물고기"] && !inv["생고기"] ? "감" : "물고기·고기"} 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
+    else if ((inv["물고기"] || inv["생고기"] || inv["감"] || inv["삶은 고사리"]) && raw < cap) A(`덕장에 ${inv["물고기"] || inv["생고기"] ? "물고기·고기" : inv["감"] ? "감" : "고사리"} 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
     A(dry ? "덕장 · 다 말랐다" : raw ? `덕장 · 마르는 중 (${Math.ceil((fi["말림"] || 0) / 60)}분)` : "덕장 · 비었다", null, null, at, "none");
     break;
   }
@@ -1590,6 +1590,7 @@ function contextActions() {
     else if (GUIDE.cur === "crabcatch") A("참게 잡기 · 횃불에 불을 붙이자", null, null, null, "none");
   }
   if (S.wx && S.wx.ilsik > 0 && (inv["북"] || inv["토기"])) A(`${inv["북"] ? "북" : "토기"} 두드려 불개 쫓기`, () => send({ t: "ilsik_bang" }), "E", null, "give");   // 불개와 일식 (216장)
+  if (inv["고사리나물"] && (GUIDE.cur === "gosarinamul" || (me.stamina || 100) < 40)) A("고사리나물 먹기", () => send({ t: "use", item: "고사리나물" }), "E", null, "eat");   // 220장
   // 젓갈 (219장): 젓 담그기·뜨기, 밥에 곁들이기
   for (const st of S.structs) {
     if (st[1] !== "젓독" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jeot.reach"] ?? 3) - 0.3) continue;

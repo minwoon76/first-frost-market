@@ -171,6 +171,8 @@ function updateHud(m) {
   if ((me.heat || 0) >= 70) state.push("땡볕에 머리가 지끈거린다");
   if (me.hp < 35) state.push("피를 많이 흘렸다");
   if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
+  if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
+  if ((me.otItch || 0) > 0) state.push(`옻이 올라 근질근질하다 (${Math.ceil(me.otItch / 60)}분)`);   // 225장
   if (S.wx && S.wx.crows && S.wx.crows.length && S.pos) {   // 까마귀 (221장): 멀리 맴도는 떼
     const c = S.wx.crows.slice().sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0], d = dist(c[1], c[2], S.pos.x, S.pos.y);
     if (d > 12 && d < 250) { const dx = c[1] - S.pos.x, dy = c[2] - S.pos.y, dw = Math.abs(dx) > Math.abs(dy) * 2 ? (dx > 0 ? "동" : "서") : Math.abs(dy) > Math.abs(dx) * 2 ? (dy > 0 ? "남" : "북") : (dy > 0 ? "남" : "북") + (dx > 0 ? "동" : "서"); state.push(`${dw}쪽 ${Math.round(d)}m 하늘에 까마귀 떼가 맴돈다${c[3] ? " (유난히 시끄럽다. 호랑이가 곁에 있다!)" : ""}`); }
@@ -1486,7 +1488,7 @@ function contextActions() {
     if (["stock", "prep", "spring", "prep9", "icefish", "thaw"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
-      const KEEP = ["조가비", "말", "달구지", "지게", "곰가죽 옷", "북", "윷", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "쇠도끼", "쇠", "사철", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울", "메주", "된장", "소금", "소금 흙", "절인 고기", "자반", "짚신", "지도", "낚싯대", "흙피리"];
+      const KEEP = ["조가비", "말", "달구지", "지게", "곰가죽 옷", "북", "윷", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "쇠도끼", "쇠", "사철", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "나막신", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울", "메주", "된장", "소금", "소금 흙", "절인 고기", "자반", "짚신", "지도", "낚싯대", "흙피리"];
       const rc = GUIDE.craftName && recipes[GUIDE.craftName], need = (rc && (!rc.place || GUIDE.craftName === "물독" || ["beacon", "carving", "net", "paddy", "mill", "bridge"].includes(rc.place)) && rc.need) || (["beaconfuel", "beaconlight", "beaconcall"].includes(GUIDE.cur) ? { "장작": (S.balance || {})["beacon.wood"] ?? 4, "마른풀": 1 } : {});   // 집에서 먼 곳에 짓는 것(봉화대·물레방아 등)의 재료, 봉화 땔감도 들고 간다   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
       const kc = GUIDE.keepCraft && GUIDE.keepCraft[0] === GUIDE.cur && recipes[GUIDE.keepCraft[1]];   // 지금 단계에서 만들려던 것의 재료도 남긴다
       const needK = Object.assign({}, need); if (kc && kc.need) for (const [it, n] of Object.entries(kc.need)) needK[it] = Math.max(needK[it] || 0, n);

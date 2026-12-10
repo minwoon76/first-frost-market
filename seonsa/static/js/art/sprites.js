@@ -2866,6 +2866,22 @@ function drawPuddles(left, top, vw, vh, toX, toY, u, now) {
   g.restore();
 }
 
+// 226장 진창: 비 온 뒤 땅 곳곳이 질척한 흙탕, 발자국이 패어 있다
+function drawMud(left, top, vw, vh, toX, toY, u) {
+  const g = ctx, cell = 7, x0 = Math.floor(left / cell) - 1, y0 = Math.floor(top / cell) - 1, x1 = Math.floor((left + vw) / cell) + 1, y1 = Math.floor((top + vh) / cell) + 1;
+  g.save();
+  for (let i = x0; i <= x1; i++) for (let j = y0; j <= y1; j++) {
+    if (hash(i * 5 + 3, j * 7 + 1) < 0.55) continue;
+    const wx = (i + hash(i, j * 3 + 2)) * cell, wy = (j + hash(i * 3 + 1, j)) * cell;
+    if (Math.abs(wx - riverX(wy)) < riverW(wy) / 2 + 2) continue;
+    const x = toX(wx), y = toY(wy), rx = u * (0.7 + hash(i + 2, j + 4) * 1.1), ry = rx * 0.4;
+    g.fillStyle = "rgba(88,62,38,0.55)"; g.beginPath(); g.ellipse(x, y, rx, ry, hash(i, j) - 0.5, 0, TAU); g.fill();
+    g.fillStyle = "rgba(70,50,30,0.35)"; for (let k = 0; k < 3; k++) { const fx = x + (hash(i + k, j * 2) - 0.5) * rx * 1.2, fy = y + (hash(i * 2, j + k) - 0.5) * ry; g.beginPath(); g.ellipse(fx, fy, u * 0.07, u * 0.11, 0.3, 0, TAU); g.fill(); }
+    g.fillStyle = "rgba(200,190,170,0.25)"; g.beginPath(); g.ellipse(x - rx * 0.3, y - ry * 0.25, rx * 0.3, ry * 0.15, 0, 0, TAU); g.fill();
+  }
+  g.restore();
+}
+
 // 150장 다람쥐: 도토리 자리 곁을 쪼르르 오가는 다람쥐 (볼이 불룩), 봐 둔 굴은 낙엽 둔덕과 발자국
 function drawSquirrel(d, toX, toY, u, now) {
   const t = now / 1000 + d[0] * 1.7, cyc = t % 6, g = ctx; u *= 1.7;

@@ -6238,6 +6238,38 @@ class FirstVillage(unittest.TestCase):
             w.ot_find(q, tree)
         self.assertEqual(w.ot_itch(q), 0)
 
+    def test_mud_after_rain_slows_and_clogs_help(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "여름":
+                break
+        w._jin_rain_t = -1e9
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        p.inv = {}
+        self.assertFalse(w.jin_mud())
+        dry = w._speed(p)
+        w.weather = "rain"
+        w._step_jinchang(1.0)
+        w.weather = "clear"
+        w.t += 10
+        self.assertTrue(w.jin_mud())
+        with unittest.mock.patch.object(w, "road_at", return_value=None):
+            self.assertAlmostEqual(w._speed(p), dry * W.B["jin.slow"], places=5)
+            p.inv["짚신"] = 1
+            self.assertAlmostEqual(w.jin_shoe_wear(p, 2.0), 2.0 * W.B["jin.shoe"])
+            p.inv["나막신"] = 1
+            self.assertEqual(w.jin_speed(p), 1.0)
+            self.assertEqual(w.jin_shoe_wear(p, 2.0), 0.0)
+            self.assertEqual(p.jin_clog, 2.0)
+        w.t += W.B["jin.after"] + 5
+        self.assertFalse(w.jin_mud())
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

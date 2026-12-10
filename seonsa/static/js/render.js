@@ -120,6 +120,7 @@ function draw(now, dt) {
   if (S.wx.seori === 2) drawFrost(left, top, vw, vh, toX, toY, sc, now);   // 서리 내린 아침: 하얀 서리꽃 (196장)
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)
+  else if (S.wx.mud) drawMud(left, top, vw, vh, toX, toY, sc);   // 비 온 뒤 진창 (226장)
   // 마을 경계 (땅에 그린 점선)
   for (const v of S.villages) {
     ctx.strokeStyle = "rgba(255,214,140,0.45)"; ctx.setLineDash([sc * 0.6, sc * 0.5]); ctx.lineWidth = Math.max(2, sc * 0.1);

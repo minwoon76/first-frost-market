@@ -491,7 +491,7 @@ class WorldCore:
         """사람 눈에 보일 만큼 밝은가"""
         if self.dark < 0.6:
             return True
-        if self.fire_at(x, y, 2) or self.torchpost_at(x, y, 1):
+        if self.fire_at(x, y, 2) or self.torchpost_at(x, y, 1) or self.fly_lit(x, y):
             return True
         for p in self.people.values():
             if p.active and (p.torch > 0 or p.phone_on) and dist(x, y, p.x, p.y) < 8:

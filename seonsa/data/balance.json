@@ -375,6 +375,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "fly", "name": "반딧불이", "items": [
+      {"key": "fly.dark", "label": "반딧불이 나는 어둠", "unit": "", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "fly.river", "label": "강에서 이만큼 안", "unit": "m", "default": 60.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "fly.per", "label": "사람 곁 떼 수", "unit": "떼", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "fly.max", "label": "모두 떼 수", "unit": "떼", "default": 12, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "fly.min_n", "label": "한 떼 최소", "unit": "마리", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "fly.max_n", "label": "한 떼 최대", "unit": "마리", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "fly.reach", "label": "잡는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fly.time", "label": "잡는 데 드는 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fly.cap", "label": "주머니에 담는 수", "unit": "마리", "default": 12, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "fly.glow", "label": "환해지는 수", "unit": "마리", "default": 6, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "fly.light", "label": "주머니 빛 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fly.read_k", "label": "반딧불 빛 책 읽기 시간", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "형설지공"}
+    ]},
     {"id": "slide", "name": "산사태", "items": [
       {"key": "slide.rain", "label": "땅이 물을 머금는 비 시간", "unit": "초", "default": 600, "min": 30, "max": 5000, "step": 30, "live": true, "desc": "폭우는 두 배로 센다"},
       {"key": "slide.dry", "label": "맑을 때 마르는 빠르기", "unit": "배", "default": 0.3, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},

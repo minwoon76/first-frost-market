@@ -2373,3 +2373,37 @@ function drawNaru(st, x, y, u, lw, g, now) {   // 나루터: 물 쪽으로 뻗�
   g.strokeStyle = "#d8c49a"; g.lineWidth = Math.max(1, lw * 0.35); g.beginPath(); g.moveTo(x + d * u * 1.6, y - u * 0.55); g.quadraticCurveTo(x + d * u * 2.0, y - u * 0.2, bx - d * u * 0.8, by - u * 0.15); g.stroke();   // 배를 맨 밧줄
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 7) worldLabel("나루터", x, y - u * 1.2, u, "#f3ead8");
 }
+
+function drawFireflies(ff, ps, toX, toY, u, now, darkness) {   // 반딧불이: 풀숲 위를 맴도는 연둣빛 점, 주머니 든 사람 곁엔 한지 초롱
+  if (!ff) return;
+  const g = ctx, glow = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(230,255,140,${a})`); gr.addColorStop(0.35, `rgba(190,240,90,${a * 0.45})`); gr.addColorStop(1, "rgba(160,220,60,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+  const vis = Math.max(0.35, darkness || 0);
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (const sw of (ff[0] || [])) {
+    const cx = toX(sw[1]), cy = toY(sw[2]) - u * 0.9; if (!onScreen(cx, cy, u * 4)) continue;
+    const n = sw[3] * 3;
+    for (let i = 0; i < n; i++) {
+      const ph = sw[0] * 7.3 + i * 2.39, t = now / 1000;
+      const x = cx + Math.sin(t * (0.5 + (i % 3) * 0.17) + ph) * u * 1.6 + Math.cos(t * 0.31 + ph * 1.7) * u * 0.5;
+      const y = cy + Math.cos(t * (0.4 + (i % 4) * 0.13) + ph * 0.7) * u * 0.8 - Math.abs(Math.sin(t * 0.7 + ph)) * u * 0.6;
+      const blink = Math.max(0, Math.sin(t * (1.6 + (i % 5) * 0.35) + ph * 3));
+      if (blink < 0.05) continue;
+      glow(x, y, u * 0.45, 0.55 * blink * vis);
+      g.fillStyle = `rgba(250,255,200,${0.9 * blink})`; g.beginPath(); g.arc(x, y, Math.max(1, u * 0.06), 0, TAU); g.fill();
+    }
+  }
+  g.restore();
+  for (const p of (ps || [])) {
+    if (!(ff[1] || []).includes(p[0])) continue;
+    const isMe = S.me && p[0] === S.me.id, x = toX(isMe ? S.pos.x : p[1]) + u * 0.45, y = toY(isMe ? S.pos.y : p[2]) - u * 0.75;
+    if (!onScreen(x, y, u * 3)) continue;
+    const fl = 0.85 + Math.sin(now / 260 + p[0]) * 0.1;
+    g.save(); g.globalCompositeOperation = "lighter"; glow(x, y, u * 1.4, 0.5 * fl * vis); g.restore();
+    g.save(); g.translate(x, y);   // 한지 주머니: 끈에 매단 둥근 초롱
+    g.strokeStyle = "#5b4630"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.moveTo(0, -u * 0.32); g.lineTo(-u * 0.05, -u * 0.55); g.stroke();
+    g.fillStyle = `rgba(236,248,190,${0.75 + 0.2 * fl})`; g.strokeStyle = "#6d5a3c"; g.beginPath(); g.ellipse(0, 0, u * 0.2, u * 0.27, 0, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(120,100,60,0.5)"; g.beginPath(); g.moveTo(-u * 0.2, 0); g.quadraticCurveTo(0, u * 0.06, u * 0.2, 0); g.stroke();
+    for (let i = 0; i < 3; i++) { const a = now / 400 + i * 2.1 + p[0]; g.fillStyle = "rgba(200,255,90,0.95)"; g.beginPath(); g.arc(Math.cos(a) * u * 0.08, Math.sin(a * 1.3) * u * 0.12, Math.max(1, u * 0.035), 0, TAU); g.fill(); }
+    g.restore();
+  }
+}

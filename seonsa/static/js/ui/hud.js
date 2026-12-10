@@ -821,6 +821,11 @@ function contextActions() {
   if (inv["비누"] && me.washWater && !(me.clean > 60)) A("비누로 씻기 (배탈·돌림병이 덜 든다)", () => send({ t: "soap_wash" }), GUIDE.cur === "wash" ? "E" : null, null, "gather");
   // 불볕더위: 물 토기 마시기
   if ((me.heat || 0) >= 30 && inv["물 토기"]) A("물 토기 마시기 (더위 식히기)", () => send({ t: "use", item: "물 토기" }), "E", null, "gather");
+  // 반딧불이: 주머니에 담기
+  if (inv["반딧불 주머니"] && (me.flies || 0) < ((S.balance || {})["fly.cap"] ?? 12)) {
+    const sw = ((S.ff || [])[0] || []).filter((q) => dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["fly.reach"] ?? 2.5)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
+    if (sw) A(`반딧불이 담기 (주머니 ${me.flies || 0}마리)`, () => send({ t: "fly_catch", i: sw[0] }), "E", null, "gather");
+  }
   // 독사: 지팡이로 잡기 (없으면 물러서라는 표시)
   for (const sn of (S.sn || [])) {
     if (dist(sn[1], sn[2], S.pos.x, S.pos.y) > ((S.balance || {})["snake.catch"] ?? 3)) continue;

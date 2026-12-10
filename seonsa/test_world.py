@@ -3731,6 +3731,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.slide_hits, 1)
         self.assertLess(p.hp, hp - 20)
 
+    def test_banddi_fireflies_light_and_reading(self):
+        from game.terrain import river_x, river_w
+        w = fresh_world()
+        p = arrive(w)
+        y = W.CAMP[1] + 30
+        p.x, p.y = river_x(y) + river_w(y) / 2 + 12, y
+        w.weather = "clear"
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9), \
+                unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"):
+            run(w, 3)
+            self.assertTrue(w.fly_swarms)
+            self.assertLessEqual(len(w.fly_swarms), W.B["fly.per"])
+            sid, s = next(iter(w.fly_swarms.items()))
+            w.command(p, {"t": "fly_catch", "i": sid})
+            self.assertIsNone(p.action)   # 주머니 없으면 못 잡는다
+            p.inv["반딧불 주머니"] = 1
+            p.x, p.y = s[0] + 1, s[1]
+            for _ in range(8):
+                near = [(k, v) for k, v in w.fly_swarms.items() if math.hypot(v[0] - p.x, v[1] - p.y) < 40]
+                if getattr(p, "flies", 0) >= W.B["fly.glow"] or not near:
+                    break
+                k, v = near[0]
+                p.x, p.y = v[0] + 1, v[1]
+                w.command(p, {"t": "fly_catch", "i": k})
+                run(w, W.B["fly.time"] + 0.5)
+            self.assertGreaterEqual(p.flies, W.B["fly.glow"])
+            self.assertGreaterEqual(p.fly_caught, p.flies)
+            self.assertTrue(w.fly_lit(p.x + 2, p.y))
+            self.assertFalse(w.fly_lit(p.x + 20, p.y))
+            sh = W.Struct(w.nid(), "책꽂이", p.x + 1, p.y, p.id)
+            sh.inv["토기"] = 0
+            w.structs[sh.id] = sh
+            p.knows.discard("토기")
+            w.command(p, {"t": "book_read", "id": sh.id, "r": "토기"})
+            self.assertLess(p.action["dur"], W.B["book.read_time"])
+            run(w, W.B["book.read_time"] * W.B["fly.read_k"] + 0.5)
+            self.assertIn("토기", p.knows)
+            self.assertEqual(p.fly_reads, 1)
+        run(w, 3)   # 날이 밝으면 풀어 준다
+        self.assertEqual(p.flies, 0)
+        self.assertFalse(w.fly_swarms)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -57,7 +57,8 @@ class BookSystem:
             return p.say("그런 책은 없다.")
         if r in p.knows:
             return p.say("이미 아는 것이다.")
-        self._set_action(p, "bookread", B["book.read_time"], {"sid": s.id, "r": r})
+        k = self.fly_read_k(p)
+        self._set_action(p, "bookread", B["book.read_time"] * k, {"sid": s.id, "r": r, "fly": k < 1.0})
 
     def _finish_bookread(self, p, a):
         s, r = self.structs.get(a["sid"]), a["r"]
@@ -66,6 +67,7 @@ class BookSystem:
         p.knows.add(r)
         p.books_read = getattr(p, "books_read", 0) + 1
         p.say(f"'{r}' 책을 한 장 한 장 넘겼다. 그림이 또렷해 어떻게 만드는지 알겠다!", "good")
+        self.fly_read_note(p, a)
         w = self.people.get(s.inv[r])
         if w is not None and w is not p:
             w.book_readers = getattr(w, "book_readers", 0) + 1

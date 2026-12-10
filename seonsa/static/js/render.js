@@ -252,6 +252,7 @@ function draw(now, dt) {
   S.fx = S.fx.filter((fx) => now - fx.t < 3000);
   // 4) 어둠과 불빛
   if (darkness > 0.01) drawDark(darkness, toX, toY, sc, now, ps);
+  drawFireflies(S.ff, ps, toX, toY, sc, now, darkness);   // 반딧불이: 어둠 위에서 깜박인다
   // 5) 어둠 위에 보이는 것: 호랑이 눈, 이름, 말풍선
   for (const t of ti) {
     const d = dist(t[1], t[2], meX, meY);
@@ -420,6 +421,7 @@ function lightAt(x, y, ps) {
   for (const f of (S.wf || [])) if (dist(x, y, f[1], f[2]) < 7) return true;
   for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0 && dist(x, y, st[2], st[3]) < ((S.balance || {})["torchpost.radius"] ?? 5) + 1) return true;
   for (const p of ps) if ((p[4] & 4 || p[4] & 8) && dist(x, y, p[1], p[2]) < 7) return true;
+  for (const p of ps) if (((S.ff || [])[1] || []).includes(p[0]) && dist(x, y, p[1], p[2]) < ((S.balance || {})["fly.light"] ?? 4)) return true;   // 반딧불 주머니
   return false;
 }
 
@@ -442,6 +444,8 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
   for (const wp of ((S.dk || [])[0] || [])) hole(toX(wp[1]), toY(wp[2]) - sc * 2.2, sc * (3 + Math.sin(now / 90 + wp[0]) * 0.3), 0.55);   // 도깨비불: 어둠 속 푸른 불
   for (const sp of ((S.dk || [])[1] || [])) hole(toX(sp[1]), toY(sp[2]), sc * 2.2, 0.7);   // 도깨비 자리
+  for (const sw of ((S.ff || [])[0] || [])) hole(toX(sw[1]), toY(sw[2]) - sc * 0.8, sc * 1.6, 0.3);   // 반딧불이 떼: 풀숲이 희미하게
+  for (const p of ps) if (((S.ff || [])[1] || []).includes(p[0])) { const isMe = S.me && p[0] === S.me.id; hole(toX(isMe ? S.pos.x : p[1]), toY(isMe ? S.pos.y : p[2]) - sc * 0.7, sc * (4.2 + Math.sin(now / 300 + p[0]) * 0.3), 0.75); }   // 반딧불 주머니: 초롱처럼
   for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 3, sc * (10 + Math.random() * 0.4), 1);   // 봉화: 높이 솟은 불이라 멀리까지 밝다
   for (const p of ps) {
     const isMe = S.me && p[0] === S.me.id; const x = isMe ? S.pos.x : p[1], y = isMe ? S.pos.y : p[2];

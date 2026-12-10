@@ -7495,6 +7495,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.ogok_yield(q, 5), (5, ""))
         self.assertIn("오곡밥", __import__("game.config", fromlist=["RECIPES"]).RECIPES)
 
+    def test_gwibalgi_daeboreum_morning_sharp_ears(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        self.addCleanup(w.tigers.clear)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd + 1) * W.CYCLE + 60                # 봄 아침
+        p.inv["막걸리"] = 2
+        with unittest.mock.patch.object(type(w), "bureom_day", return_value=False):
+            w._cmd_gwi_drink(p, {})
+        self.assertFalse(w.gwi_done(p))                  # 대보름이 아니면 안 된다
+        q.x, q.y = p.x + 2, p.y
+        q.known.discard(p.id)
+        with unittest.mock.patch.object(type(w), "bureom_day", return_value=True):
+            self.assertTrue(w._cmd_gwi_drink(p, {}))
+            self.assertFalse(w._cmd_gwi_drink(p, {}))    # 해마다 한 번
+        self.assertTrue(w.gwi_done(p))
+        self.assertEqual(p.inv.get("막걸리"), 1)
+        self.assertIn(p.id, q.known)
+        self.assertEqual(p.gwi_with, 1)
+        p.x, p.y = W.CAMP[0] + 160, W.CAMP[1] + 160         # 불빛 밖
+        q.x, q.y = p.x + 200, p.y
+        tg = W.Tiger(w.nid(), p.x + (W.B["tiger.stalk_range"] + W.B["gwi.hear"]) / 2, p.y)
+        tg.state = "prowl"
+        w.tigers[tg.id] = tg
+        with unittest.mock.patch.object(w, "is_safe", return_value=None):
+            p.out.clear()
+            w._step_gwibalgi(1.5)
+            self.assertEqual(p.gwi_warns, 1)
+            self.assertTrue(any(e.get("k") == "danger" and "귀밝이술" in e.get("m", "") for e in p.out))
+            w._step_gwibalgi(1.5)
+            self.assertEqual(p.gwi_warns, 1)              # 같은 호랑이는 잠시 뒤에
+            w.t += W.B["gwi.every"] + 1
+            w._step_gwibalgi(1.5)
+            self.assertEqual(p.gwi_warns, 2)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

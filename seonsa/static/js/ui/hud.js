@@ -178,6 +178,7 @@ function updateHud(m) {
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)) state.push(me.inv["설피"] ? `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 설피 덕에 빠지지 않는다` : `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 걸음마다 푹푹 빠진다 (설피를 엮자)`);   // 260장
   if (me.tickItch) state.push("어딘가 근질근질하다: 진드기가 붙었나? 몸을 살피자");   // 262장
+  if (me.gwiDone) state.push("귀밝이술: 올해 귀가 밝다. 불빛 밖에서 호랑이 기척을 멀리서 듣는다");   // 267장
   if (me.ogokLuck) state.push("대보름 오곡밥을 세 집과 나눴다: 올해 곡식이 넉넉하다");   // 266장
   if ((me.odiLips || 0) > 0) state.push("오디 물로 입가가 보랏빛이다. 이웃이 보면 웃음이 터진다");   // 264장
   if ((me.odiCool || 0) > 0) state.push(`오디청 기운: 더위를 덜 탄다 (${Math.ceil(me.odiCool / 60)}분)`);
@@ -1721,6 +1722,7 @@ function contextActions() {
     if (ys[1] <= ((S.balance || {})["yaksu.reach"] ?? 3) - 0.3) A("약수 마시기", () => send({ t: "yaksu_drink" }), "E", { x: ys[0][0], y: ys[0][1], kind: "struct" }, "eat"); }
   if (me.tickItch || (GUIDE.cur === "tickcheck" && S.wx && S.wx.season === "여름")) A("몸 살피기 (진드기 떼기)", () => send({ t: "tick_check" }), me.tickItch ? "E" : null, null, "revive");   // 262장
   if (inv["횃불"] && inv["라이터"] && !(me.torch > 0) && !nearFireAt(S.pos.x, S.pos.y, 4)) A("라이터로 횃불 붙이기", () => send({ t: "torch" }), null, null, "light");   // 곁에 불이 없을 때 (밤길)
+  if (me.gwiOpen && inv["막걸리"] && !me.gwiDone) A("귀밝이술 마시기 (대보름 아침, 막걸리 한 모금)", () => send({ t: "gwi_drink" }), GUIDE.cur === "gwidrink" ? "E" : null, null, "eat");   // 267장
   if (inv["버들피리"]) A(`버들피리 불기${(me.bdRest || 0) > 0 ? " (숨 고르는 중)" : ""}`, (me.bdRest || 0) > 0 ? null : () => send({ t: "bd_play" }), GUIDE.cur === "bdplay" ? "E" : null, null, "story");   // 265장
   if (inv["오디"] && (GUIDE.cur === "odieat" || (GUIDE.cur === "odilaugh" && !(me.odiLips > 0)) || me.hunger < 50)) A("오디 먹기 (입가가 보랏빛으로)", () => send({ t: "use", item: "오디" }), "E", null, "eat");   // 264장
   if (inv["오디청"] && (GUIDE.cur === "odicheong" || (S.wx && S.wx.heat > 0) || (me.stamina ?? 100) < 30)) A("오디청 마시기 (더위가 가신다)", () => send({ t: "use", item: "오디청" }), "E", null, "eat");

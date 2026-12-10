@@ -5393,6 +5393,25 @@ class FirstVillage(unittest.TestCase):
         self.assertGreaterEqual(p.inv.get("옥수수", 0), 2)
         self.assertGreaterEqual(p.inv.get("옥수수씨", 0), 1)
 
+    def test_nurungji_from_rice_and_sungnyung_cures(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.nurung_made(p, "쌀밥")
+        self.assertEqual(p.inv.get("누룽지"), 1)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+            w.nurung_made(p, "쌀밥")   # 가마솥이 없으면 늘 눋지는 않는다
+        self.assertEqual(p.inv.get("누룽지"), 1)
+        w.nurung_made(p, "구운 고기")
+        self.assertEqual(p.inv.get("누룽지"), 1)
+        p.ill, p.ill_t = "배탈", w.t
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.sungnyung_drink(p)
+        self.assertEqual(p.ill, "")
+        self.assertEqual(p.sungnyung_cured, 1)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

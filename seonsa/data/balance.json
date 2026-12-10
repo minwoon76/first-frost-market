@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "nurung", "name": "누룽지와 숭늉", "items": [
+      {"key": "nurung.chance", "label": "밥 지을 때 누룽지가 생길 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "가마솥 곁이면 늘."},
+      {"key": "nurung.cure", "label": "숭늉이 배탈을 낫게 할 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nurung.stamina", "label": "숭늉 마시면 오르는 기운", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "oksusu", "name": "옥수수", "items": [
       {"key": "oksusu.find", "label": "봄·여름 풀숲에서 옥수수씨 찾을 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "oksusu.time_mult", "label": "옥수수 자람 시간 배율", "unit": "배", "default": 1.2, "min": 0.1, "max": 5, "step": 0.05, "live": true, "desc": ""},

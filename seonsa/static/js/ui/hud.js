@@ -1096,6 +1096,7 @@ function contextActions() {
     break;
   }
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
+  if (inv["식혜"] && (GUIDE.cur === "sikhye" || (me.heat || 0) >= 30 || me.tipsy > 0)) A("식혜 마시기 (더위·술기운이 가신다)", () => send({ t: "use", item: "식혜" }), "E", null, "gather");   // 170장
   if (inv["다슬기국"] && (GUIDE.cur === "daseulsoup" || (me.stamina ?? 100) < 30)) A("다슬기국 먹기 (기운이 돈다)", () => send({ t: "use", item: "다슬기국" }), "E", null, "gather");
   if (me.mukWater && me.inv["돌"] && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`물수제비 뜨기${me.mulsuBest ? ` (내 기록 ${me.mulsuBest}번)` : ""}`, () => send({ t: "skip_stone" }), GUIDE.cur === "mulsu" ? "E" : null, null, "story");   // 164장
   if (me.mukWater && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) { const fl = (S.wx.flood || 0) >= ((S.balance || {})["muk.flood"] ?? 0.5), hot = S.wx.season === "여름" && (me.heat || 0) >= 50; A(fl ? "멱 감기 · 물이 불었다! 휩쓸린다" : `멱 감기${S.wx.season === "여름" ? " (더위가 싹 가신다)" : " · 물이 차다"}`, () => send({ t: "mukgam" }), !fl && (GUIDE.cur === "mukgam" || hot) ? "E" : null, null, fl ? "none" : "story"); }

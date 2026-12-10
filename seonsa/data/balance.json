@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sikhye", "name": "식혜", "items": [
+      {"key": "sikhye.cool", "label": "식혜 마시면 식는 더위", "unit": "", "default": 50, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "sikhye.ice_reach", "label": "얼음 굴 곁 거리 (살얼음 식혜)", "unit": "m", "default": 6, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sikhye.ice_k", "label": "살얼음 식혜 시원함 배율", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "sikhye.joy", "label": "기쁨(초)", "unit": "초", "default": 90, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "frog", "name": "개구리", "items": [
       {"key": "frog.rate", "label": "물 찬 논에 개구리 늘 확률 (10초마다)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "봄·여름"},
       {"key": "frog.max", "label": "논 하나에 개구리 많아야", "unit": "마리", "default": 6, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},

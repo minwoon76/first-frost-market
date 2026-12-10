@@ -4679,6 +4679,28 @@ class FirstVillage(unittest.TestCase):
         w._step_gaeguri(0.1)
         self.assertNotIn("개구리", s.inv)   # 겨울잠
 
+    def test_sikhye_cools_heat_and_sobers(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.update({"쌀밥": 1, "엿기름": 1, "토기": 1})
+        p.knows.add("토기")
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        w.fires[f.id] = f
+        w._finish_craft(p, {"r": "식혜"})
+        self.assertEqual(p.inv.get("식혜"), 3)
+        p.heat = 80.0
+        p.tipsy_until = w.t + 100
+        w.command(p, {"t": "use", "item": "식혜"})
+        self.assertLessEqual(p.heat, 30.0)
+        self.assertLessEqual(p.tipsy_until, w.t)
+        self.assertEqual(p.sikhye_sober, 1)
+        ice = W.Struct(w.nid(), "얼음 굴", p.x + 2, p.y, p.id)
+        w.structs[ice.id] = ice
+        p.heat = 100.0
+        w.command(p, {"t": "use", "item": "식혜"})
+        self.assertEqual(p.heat, 0.0)   # 살얼음 식혜
+        self.assertEqual(p.sikhye_drunk, 2)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

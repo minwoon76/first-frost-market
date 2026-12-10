@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "glass", "name": "유리", "items": [
+      {"key": "glass.sand", "label": "진흙·조개 자리에서 모래 나올 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "glass.kiln", "label": "유리 녹이는 가마 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "glass.sun_dark", "label": "돋보기가 듣는 밝기 (어둠 밑)", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "glass.sun_time", "label": "돋보기로 불 붙이는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "glass.sun_chance", "label": "돋보기로 불 붙을 확률", "unit": "", "default": 0.85, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "dk", "name": "도깨비불", "items": [
       {"key": "dk.dark", "label": "도깨비불이 나오는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "dk.far", "label": "불가에서 떨어져야 하는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},

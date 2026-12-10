@@ -114,6 +114,9 @@ class CraftingSystem:
             why = self.check_place(p, name)
             if why:
                 return p.say(why)
+        why = self.glass_check(p, name)   # 유리는 가마 곁에서 (glass.py)
+        if why:
+            return p.say(why)
         dur = rec["time"] * p.perk("craft.time_mult") * self.wheel_speed(p, name) * self.sot_speed(p, name)   # 돌림판 곁 토기, 가마솥 곁 먹을 것은 빠르다
         self._set_action(p, "craft", dur, {"r": name, "name": str(getattr(p, "_pending_name", "") or "")})
 
@@ -169,6 +172,7 @@ class CraftingSystem:
             p.add(name, rec.get("yield", 1))
             self.giwa_built(p, name, rec)
             self.yeot_made_note(p, name, rec.get("yield", 1))
+            self.glass_made_note(p, name)
             self.wheel_bonus(p, name)
             self.sot_bonus(p, name)
             p.out.append({"k": "got", "m": f"+{name}", "item": name})

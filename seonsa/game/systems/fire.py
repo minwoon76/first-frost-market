@@ -99,6 +99,8 @@ class FireSystem:
             return p.say("탈 것이 없다. 가지를 먼저 넣자.")
         if p.torch > 0:
             return self._ignite(p, f, "횃불")
+        if self.glass_light(p, f.id):   # 돋보기로 볕을 모은다: 라이터 가스를 아낀다 (glass.py)
+            return
         if p.lighter > 0:
             p.lighter -= 1
             if p.lighter == 0:
@@ -122,6 +124,7 @@ class FireSystem:
         if self.rng.random() < a["chance"]:
             p.take("마른풀")
             self._ignite(p, f, a["tool"])
+            self.glass_lit(p, a["tool"])
         else:
             p.say("불똥이 튀었지만 붙지 않았다. 다시 해보자.", "warn")
             p.out.append({"k": "fx", "fx": "spark", "x": f.x, "y": f.y})

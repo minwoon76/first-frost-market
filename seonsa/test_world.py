@@ -3312,6 +3312,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.dk_treasures, 1)
         self.assertEqual(w.dk_spots, [])
 
+    def test_glass_lens_lights_fire_in_sun(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        p.knows.add("토기")
+        p.inv = {"모래": 3, "숯": 1}
+        w.command(p, {"t": "craft", "r": "유리"})
+        run(w, 11)
+        self.assertFalse(p.has("유리"))   # 가마가 없다
+        k = W.Struct(w.nid(), "가마", p.x + 2, p.y, p.id)
+        w.structs[k.id] = k
+        w.command(p, {"t": "craft", "r": "유리"})
+        run(w, 11)
+        self.assertTrue(p.has("유리"))
+        self.assertEqual(p.glass_made, 1)
+        p.inv.update({"나뭇가지": 1, "끈": 1})
+        w.command(p, {"t": "craft", "r": "돋보기"})
+        run(w, 7)
+        self.assertTrue(p.has("돋보기"))
+        f = W.Fire(w.nid(), p.x, p.y + 2, p.id)
+        f.fuel = 100
+        w.fires[f.id] = f
+        p.lighter = 3
+        p.inv.update({"라이터": 1, "마른풀": 5})
+        w.weather = "clear"
+        w.rng.seed(3)
+        for _ in range(10):
+            if f.lit:
+                break
+            w.command(p, {"t": "light", "id": f.id})
+            run(w, 4.5)
+        self.assertTrue(f.lit)
+        self.assertEqual(p.lighter, 3)   # 라이터 가스를 아꼈다
+        self.assertGreaterEqual(p.sun_fires, 1)
+        f.lit = False
+        w.t = W.DAY_LEN + 200   # 밤엔 돋보기가 안 듣는다
+        w.command(p, {"t": "light", "id": f.id})
+        self.assertEqual(p.lighter, 2)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

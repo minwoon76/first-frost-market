@@ -53,6 +53,7 @@ class HeatSystem:
         k *= self.sik_shade(p)   # 심은 나무 그늘 (sikmok.py)
         k *= self.mosi_heat(p)   # 모시옷 (mosi.py)
         k *= self.dw_heat(p)   # 더위팔기 (deowi.py)
+        k *= self.odi_cool(p)   # 오디청 (odi.py)
         k *= self.dm_heat(p)   # 등목 (deungmok.py)
         k *= self.changpo_heat(p)   # 창포물 (changpo.py)
         k *= self.boknal_heat(p)   # 삼계탕 (boknal.py)

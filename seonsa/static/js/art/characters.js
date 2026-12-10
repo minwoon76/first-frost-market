@@ -157,6 +157,11 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = shade(skin, -0.05); g.beginPath(); g.ellipse(bx + (d === "side" ? headR * 0.15 : 0), headY + headR * 0.6, headR * 0.22, headR * 0.12, 0, 0, TAU); g.fill();
     }
     drawFace(g, downed ? (sleeping ? "sleep" : "down") : mood, d, fx, eyeY, headR, u, lw, now, id);
+    if (has("odi") && d !== "back") {   // 오디 물든 입가 (264장): 입 둘레 보랏빛 얼룩과 턱에 몇 방울
+      const mx = d === "side" ? fx + u * 0.02 : 0, my = eyeY + u * 0.2;
+      g.fillStyle = "rgba(112,28,104,0.68)"; g.beginPath(); g.ellipse(mx, my + u * 0.01, u * (d === "side" ? 0.09 : 0.14), u * 0.075, 0, 0, TAU); g.fill();
+      g.fillStyle = "rgba(70,20,66,0.6)"; for (const [ox, oy, rr] of [[-0.06, 0.09, 0.022], [0.04, 0.11, 0.018], [0.09, 0.05, 0.014]]) { g.beginPath(); g.arc(mx + ox * u * (d === "side" ? 0.5 : 1), my + oy * u, rr * u, 0, TAU); g.fill(); }
+    }
     if (has("tal") && d !== "back") {   // 탈: 얼굴을 덮는 붉은 웃는 나무 탈 (초승달 눈, 함지박 입, 볼연지)
       const mx = d === "side" ? headR * 0.3 : 0, mw = d === "side" ? headR * 0.72 : headR * 0.95;
       inked(g, "#e9d2b0", lw * 0.9, (c) => c.ellipse(mx, headY + headR * 0.12, mw, headR * 1.02, 0, 0, TAU));

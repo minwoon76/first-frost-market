@@ -7369,6 +7369,47 @@ class FirstVillage(unittest.TestCase):
         p.x += 50
         self.assertEqual(w.yaksu_spots(p.x, p.y, W.B["yaksu.reach"]), [])
 
+    def test_odi_summer_mulberry_purple_lips_and_laugh(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        r = __import__("types").SimpleNamespace(kind="mulberry", x=p.x, y=p.y)
+        w.t = 2 * W.CYCLE + 600                          # 여름
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.odi_find(p, r))
+        self.assertGreaterEqual(p.inv.get("오디", 0), 1)
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd + 2) * W.CYCLE + 600               # 겨울엔 없다
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertFalse(w.odi_find(p, r))
+        w.t = 2 * W.CYCLE + 600
+        q.x, q.y = p.x + 30, p.y
+        w._use(p, "오디")
+        self.assertEqual(p.odi_eaten, 1)
+        self.assertTrue(w.odi_purple(p))
+        self.assertIn("odi", w.gear_of(p))
+        w._step_odi(1.5)
+        self.assertEqual(getattr(p, "odi_laughs", 0), 0)  # 멀면 못 본다
+        q.x, q.y = p.x + 2, p.y
+        w._step_odi(1.5)
+        self.assertEqual(p.odi_laughs, 1)
+        self.assertIn(q.id, p.known)
+        self.assertIn(p.id, q.known)
+        self.assertGreaterEqual(q.joy, W.B["odi.joy"] - 1)
+        w._step_odi(1.5)
+        self.assertEqual(p.odi_laughs, 1)                # 하루 한 번
+        w.t += W.B["odi.lips"] + 1
+        self.assertFalse(w.odi_purple(p))
+        p.inv["오디청"] = 1
+        p.stamina = 10.0
+        w._use(p, "오디청")
+        self.assertEqual(p.stamina, 100.0)
+        self.assertEqual(w.odi_cool(p), W.B["odi.cool"])
+        self.assertIn("오디청", __import__("game.config", fromlist=["RECIPES"]).RECIPES)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

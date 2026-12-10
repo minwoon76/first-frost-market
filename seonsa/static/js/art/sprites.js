@@ -253,7 +253,8 @@ function drawRes(r, x, y, sc, now) {
     });
     blit(s, x, y);
   } else if (r.kind === "mulberry") {   // 뽕나무: 둥근 잎이 우거진 키 작은 나무, 잎을 다 따면 가지만
-    const s = cachedSprite("mulberry" + (empty ? "e" : ""), 3.0, 3.6, 1.5, 3.4, (c, uu) => {
+    const ripe = S.wx && S.wx.season === "여름";   // 264장: 여름엔 까맣게 익은 오디가 조롱조롱, 밑에 떨어진 오디
+    const s = cachedSprite("mulberry" + (empty ? "e" : "") + (ripe ? "r" : ""), 3.0, 3.6, 1.5, 3.4, (c, uu) => {
       const l = lineW(uu);
       groundShadow(c, 0, 0, uu * 1.0, uu * 0.25);
       inked(c, "#6e4a2a", l * 0.7, (p) => { p.moveTo(-uu * 0.12, 0); p.lineTo(-uu * 0.08, -uu * 1.5); p.lineTo(uu * 0.08, -uu * 1.5); p.lineTo(uu * 0.12, 0); p.closePath(); });
@@ -261,6 +262,13 @@ function drawRes(r, x, y, sc, now) {
       if (empty) return;
       for (const [lx, ly, rr, col] of [[-0.6, -2.2, 0.62, "#5f9a52"], [0.6, -2.3, 0.62, "#4f8a4a"], [0, -2.7, 0.7, "#6aa85a"], [-0.2, -2.05, 0.5, "#57914c"]]) inked(c, col, l * 0.7, (p) => p.arc(lx * uu, ly * uu, rr * uu, 0, TAU));
       c.fillStyle = "#4a2240"; for (const [bx, by] of [[-0.5, -2.0], [0.4, -2.1], [0.1, -2.5], [-0.15, -2.35]]) { c.beginPath(); c.arc(bx * uu, by * uu, uu * 0.07, 0, TAU); c.fill(); }
+      if (ripe) {
+        for (const [bx, by] of [[-0.85, -2.25], [-0.3, -1.85], [0.75, -2.05], [0.35, -2.6], [-0.4, -2.75], [0.6, -2.45], [-0.7, -1.9], [0.15, -2.0], [0.9, -2.35]]) {
+          inked(c, "#3a1636", uu * 0.02, (p) => p.ellipse(bx * uu, by * uu, uu * 0.07, uu * 0.1, 0, 0, TAU));
+          c.fillStyle = "rgba(255,255,255,0.4)"; c.beginPath(); c.arc((bx - 0.025) * uu, (by - 0.04) * uu, uu * 0.022, 0, TAU); c.fill();
+        }
+        c.fillStyle = "#6a2a5e"; for (const [bx, by] of [[-0.55, 0.08], [0.4, 0.12], [0.75, -0.02], [-0.2, 0.16]]) { c.beginPath(); c.ellipse(bx * uu, by * uu, uu * 0.08, uu * 0.04, 0, 0, TAU); c.fill(); }   // 떨어져 땅을 물들인 오디
+      }
     });
     blit(s, x, y);
   } else if (r.kind === "ginseng") {   // 산삼: 다섯 갈래 손바닥 잎 서너 줄기, 여름엔 가운데 빨간 열매 송이. 캐면 흙만

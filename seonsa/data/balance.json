@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bam", "name": "군밤", "items": [
+      {"key": "bam.find", "label": "가을 밤나무 가지 주울 때 밤송이 나올 확률", "unit": "", "default": 0.18, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "나무 넷 중 하나가 밤나무"},
+      {"key": "bam.prick", "label": "털장갑 없이 밤송이 주우면 잃는 체력", "unit": "", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "bam.pop", "label": "칼집 없이 구우면 밤 터질 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "돌날이 있으면 안 터진다"},
+      {"key": "bam.pop_hurt", "label": "터진 밤에 잃는 체력", "unit": "", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "mole", "name": "두더지", "items": [
       {"key": "mole.chance", "label": "싹 난 밭에 두더지 드는 확률 (분당)", "unit": "", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": "봄·여름·가을, 밭만"},
       {"key": "mole.pinwheel", "label": "바람개비 꽂힌 밭에 두더지 드는 배율", "unit": "배", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

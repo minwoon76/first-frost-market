@@ -84,6 +84,7 @@ function drawTree(r, x, y, sc, behind) {
   const v = Math.floor(hash(r.id, 3) * 4);
   blit(treeSprite(v), x, y, behind ? 0.42 : 1);
   if (v === 3 && !behind && S.wx && (S.wx.season === "가을" || S.wx.season === "겨울") && r.amt > 0) drawPineCones(r, x, y, sc);   // 솔방울 (156장)
+  if (v === 1 && !behind && S.wx && S.wx.season === "가을" && r.amt > 0) drawChestnutBurrs(r, x, y, sc);   // 밤송이 (163장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -2800,4 +2801,24 @@ function drawMoleField(fd, x, y, u, lw, g, now, W2, H2, seed) {
     g.fillStyle = THEME.ink; g.beginPath(); g.arc(px, top, u * 0.05, 0, TAU); g.fill();
   }
   g.restore();
+}
+
+// 밤송이 (163장): 밤나무 밑에 떨어진 가시 송이. 벌어진 틈으로 반들반들한 알밤이 보인다
+function drawChestnutBurrs(r, x, y, u) {
+  const g = ctx, lw = Math.max(1, u * 0.035), n = 2 + Math.floor(hash(r.id, 19) * 2);
+  for (let i = 0; i < n; i++) {
+    const a = hash(r.id, 41 + i) * TAU, d = u * (0.95 + hash(r.id, 51 + i) * 0.6), cx = x + Math.cos(a) * d, cy = y + u * 0.35 + Math.sin(a) * d * 0.35, s = u * 0.42, open = hash(r.id, 61 + i) > 0.2;
+    g.save(); g.translate(cx, cy);
+    g.fillStyle = "rgba(0,0,0,0.16)"; g.beginPath(); g.ellipse(0, s * 0.75, s * 1.2, s * 0.35, 0, 0, TAU); g.fill();
+    g.strokeStyle = "#7a6a2a"; g.lineWidth = lw * 0.8; g.beginPath();   // 가시
+    for (let k = 0; k < 22; k++) { const t = (k / 22) * TAU, rr = s * (0.95 + 0.1 * (k % 2)); g.moveTo(Math.cos(t) * s * 0.75, Math.sin(t) * s * 0.7); g.lineTo(Math.cos(t) * (rr + s * 0.35), Math.sin(t) * (rr + s * 0.3)); }
+    g.stroke();
+    g.fillStyle = open ? "#9a8a3a" : "#a7b04a"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.ellipse(0, 0, s * 0.85, s * 0.78, 0, 0, TAU); g.fill(); g.stroke();
+    if (open) {   // 벌어진 틈의 알밤 둘
+      g.fillStyle = "#e8d6a8"; g.beginPath(); g.ellipse(0, -s * 0.05, s * 0.55, s * 0.42, 0, 0, TAU); g.fill();
+      for (const ox of [-0.24, 0.24]) { g.fillStyle = "#7a3e1c"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.8; g.beginPath(); g.moveTo(ox * s - s * 0.22, s * 0.15); g.quadraticCurveTo(ox * s - s * 0.2, -s * 0.38, ox * s, -s * 0.42); g.quadraticCurveTo(ox * s + s * 0.2, -s * 0.38, ox * s + s * 0.22, s * 0.15); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = "rgba(255,230,190,0.6)"; g.beginPath(); g.ellipse(ox * s - s * 0.07, -s * 0.15, s * 0.05, s * 0.12, -0.3, 0, TAU); g.fill(); }
+    }
+    g.restore();
+  }
 }

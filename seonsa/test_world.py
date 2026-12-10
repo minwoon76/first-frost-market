@@ -4460,6 +4460,39 @@ class FirstVillage(unittest.TestCase):
         w._clear_field(s)
         self.assertEqual(s.inv.get("바람개비"), 1)   # 거둬도 남는다
 
+    def test_bam_chestnut_burr_and_roast(self):
+        from game.systems.bam import is_bam
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * (int(W.B["time.season_days"]) + 4)   # 가을
+        self.assertEqual(w.season, "가을")
+        tree = next(r for r in w.res.values() if is_bam(r))
+        other = next(r for r in w.res.values() if r.kind == "tree" and not is_bam(r))
+        W.B["bam.find"], old = 1.0, W.B["bam.find"]
+        try:
+            self.assertFalse(w.bam_find(p, other))
+            hp = p.hp
+            self.assertTrue(w.bam_find(p, tree))
+        finally:
+            W.B["bam.find"] = old
+        self.assertEqual(p.inv.get("밤송이"), 1)
+        self.assertLess(p.hp, hp)   # 맨손은 가시에 찔린다
+        w._finish_craft(p, {"r": "밤"})
+        self.assertEqual(p.inv.get("밤"), 3)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        w.fires[f.id] = f
+        W.B["bam.pop"], old = 1.0, W.B["bam.pop"]
+        try:
+            w._finish_craft(p, {"r": "군밤"})
+            self.assertEqual(p.inv.get("군밤"), 2)   # 하나가 펑
+            self.assertEqual(p.bam_pops, 1)
+            p.inv.update({"밤": 3, "돌날": 1})
+            w._finish_craft(p, {"r": "군밤"})
+            self.assertEqual(p.inv.get("군밤"), 5)   # 칼집 내면 안 터진다
+        finally:
+            W.B["bam.pop"] = old
+        self.assertEqual(p.bam_roasts, 2)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -942,6 +942,13 @@ function contextActions() {
     }
     break;
   }
+  // 온천: 샘 곁에서 몸 담그기
+  for (const os of (S.os || [])) {
+    if (dist(os[0], os[1], S.pos.x, S.pos.y) > ((S.balance || {})["onsen.reach"] ?? 4)) continue;
+    const sick = me.ill, cold = (me.warmth ?? 100) < 50;
+    A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
+    break;
+  }
   // 폭설: 지붕 눈 쓸기 (남의 집도)
   for (const st of S.structs) {
     const sn = (st[5] || {})["눈"] || 0, B_ = S.balance || {};

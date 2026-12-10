@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "onsen", "name": "온천", "items": [
+      {"key": "onsen.near", "label": "도착 지점에서 가장 가까운 온천 거리", "unit": "m", "default": 220.0, "min": 50, "max": 600, "step": 10, "live": false, "desc": "새 세계부터"},
+      {"key": "onsen.far", "label": "가장 먼 거리", "unit": "m", "default": 380.0, "min": 60, "max": 600, "step": 10, "live": false, "desc": "새 세계부터"},
+      {"key": "onsen.sight", "label": "김이 보이는 거리", "unit": "m", "default": 150.0, "min": 20, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "onsen.find", "label": "찾았다고 적는 거리", "unit": "m", "default": 12.0, "min": 2, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "onsen.reach", "label": "몸 담그는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "onsen.time", "label": "몸 담그는 시간", "unit": "초", "default": 10.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "onsen.heal", "label": "체력 회복", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "onsen.winter", "label": "겨울 회복 배율", "unit": "배", "default": 1.5, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "onsen.joy", "label": "기쁨(초)", "unit": "초", "default": 180.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "snow", "name": "폭설", "items": [
       {"key": "snow.rate", "label": "눈 올 때 지붕에 쌓이는 빠르기", "unit": "/초", "default": 0.12, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""},
       {"key": "snow.tiled", "label": "기와 지붕 쌓임 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

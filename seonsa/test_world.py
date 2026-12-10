@@ -3123,6 +3123,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(h.inv.get("눈", 0), 0)
         self.assertEqual(p.snow_sweeps, 1)
 
+    def test_onsen_found_and_bath_cures(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertEqual(len(w.onsen), 2)
+        sx, sy = w.onsen[0]
+        self.assertGreater(W.dist(sx, sy, *W.CAMP), W.B["onsen.near"] - 1)
+        p.x, p.y = sx + 2, sy
+        run(w, 1.5)
+        self.assertEqual(p.onsen_found, [0])
+        p.warmth, p.hp = 30.0, 50.0
+        w.fall_ill(p, "고뿔")
+        w.command(p, {"t": "onsen_bath"})
+        self.assertEqual(p.action["kind"], "onsen")
+        run(w, W.B["onsen.time"] + 0.5)
+        self.assertEqual(p.onsen_baths, 1)
+        self.assertGreater(p.warmth, 90)
+        self.assertGreater(p.hp, 60)
+        self.assertEqual(p.ill, "")
+        self.assertEqual(p.onsen_cures, 1)
+        p.x += 30
+        w.command(p, {"t": "onsen_bath"})
+        self.assertIsNone(p.action)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

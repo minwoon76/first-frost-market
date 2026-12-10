@@ -1609,6 +1609,28 @@ function drawIceHole(st, x, y, u, lw, g, now) {
   const t = (now / 900) % 1; g.beginPath(); g.ellipse(0, u * 0.02, u * ir * (0.4 + t * 0.5), u * ir * 0.55 * (0.4 + t * 0.5), 0, 0, TAU); g.globalAlpha = 1 - t; g.stroke(); g.globalAlpha = 1;   // 물결
   g.restore();
 }
+function drawOnsen(os, x, y, u, now) {   // 온천: 둥근 바위가 둘러싼 옥빛 샘, 보글보글 거품, 하늘로 오르는 굵은 김 (멀리서도 보인다)
+  const g = ctx, seed = Math.round(os[0] * 3 + os[1]);
+  if (!onScreen(x, y - u * 4, 260)) return;
+  const winter = S.wx && S.wx.season === "겨울";
+  g.save();
+  g.fillStyle = "rgba(60,50,40,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.2, u * 2.6, u * 1.1, 0, 0, TAU); g.fill();
+  inked(g, "#7fa9a0", lineW(u), (c) => c.ellipse(x, y, u * 2.1, u * 0.9, 0, 0, TAU));
+  const gr = g.createRadialGradient(x - u * 0.3, y - u * 0.15, u * 0.1, x, y, u * 2.0); gr.addColorStop(0, "#c9f0e6"); gr.addColorStop(1, "#4f9c96");
+  g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, u * 1.85, u * 0.72, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 5; i++) { const t = ((now / 900) + i * 0.21 + seed * 0.07) % 1, bx = x + Math.sin(seed + i * 1.7) * u * 1.1, by = y + Math.cos(seed * 0.5 + i) * u * 0.35; g.strokeStyle = `rgba(255,255,255,${0.7 * (1 - t)})`; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.ellipse(bx, by, u * (0.08 + t * 0.25), u * (0.04 + t * 0.1), 0, 0, TAU); g.stroke(); }
+  for (let i = 0; i < 9; i++) {   // 둘레 바위
+    const a = i / 9 * TAU + seed * 0.3, rx = x + Math.cos(a) * u * 2.15, ry = y + Math.sin(a) * u * 0.95, r = u * (0.32 + 0.14 * Math.abs(Math.sin(seed + i * 2.1)));
+    blob(g, rx, ry, r * 1.15, r * 0.8, i % 3 ? "#9a948a" : "#857f76", lineW(u) * 0.8, a);
+    if (winter) { g.fillStyle = "#f6fbff"; g.beginPath(); g.ellipse(rx, ry - r * 0.45, r * 0.8, r * 0.3, 0, 0, TAU); g.fill(); }
+  }
+  for (let i = 0; i < 7; i++) {   // 김: 뭉게뭉게 솟아 흩어진다
+    const t = ((now / 2600) + i / 7) % 1, sx = x + Math.sin(i * 2.3 + seed) * u * 0.8 + Math.sin(now / 1300 + i) * u * 0.4 * t, sy = y - u * 0.3 - t * u * 6.5, r = u * (0.5 + t * 1.4);
+    g.fillStyle = `rgba(255,255,255,${(winter ? 0.55 : 0.4) * Math.sin(t * Math.PI)})`; g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.fill();
+  }
+  g.restore();
+  if (S.pos && dist(os[0], os[1], S.pos.x, S.pos.y) < 9) worldLabel("온천", x, y - u * 1.6, u, "#e8fff8");
+}
 function drawRoofSnow(st, x, y, u, now) {   // 지붕 눈: 꼭대기부터 덮은 흰 고깔. 많이 쌓일수록 처마 쪽으로 내려오고, 무거우면 고드름과 삐걱 표시
   const sn = st[5]["눈"] || 0, k = Math.min(1, sn / 100), g = ctx, seed = st[0] * 7;
   if (!onScreen(x, y, 140) || sn < 3) return;

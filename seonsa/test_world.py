@@ -2777,6 +2777,40 @@ class FirstVillage(unittest.TestCase):
         self.assertNotIn("지붕", h.inv)
         self.assertEqual(p.giwa_house, w.day_no)
 
+    def test_hawk_call_hunt_and_leave(self):
+        w = fresh_world()
+        p = arrive(w)
+        tr = next(r for r in w.res.values() if r.kind == "tree" and r.amt > 0)
+        p.x, p.y = tr.x + 2, tr.y
+        w.animals.clear()
+        p.inv = {"매 장갑": 1, "생고기": 3}
+        W.B["hawk.come"] = 5.0
+        try:
+            w.command(p, {"t": "hawk_call"})
+            run(w, W.B["hawk.call_time"] + 0.5)
+        finally:
+            W.B["hawk.come"] = 0.45
+        self.assertEqual(p.inv.get("매"), 1)
+        self.assertEqual(p.inv.get("생고기"), 2)
+        self.assertEqual(p.hawk_tamed, 1)
+        rb = W.Animal(w.nid(), "rabbit", p.x + 20, p.y)
+        w.animals[rb.id] = rb
+        W.B["hawk.acc"] = 5.0
+        try:
+            w.command(p, {"t": "hawk_fly"})
+        finally:
+            W.B["hawk.acc"] = 0.75
+        self.assertEqual(p.hawk_kills, 1)
+        self.assertNotIn(rb.id, w.animals)
+        self.assertTrue(any(g.x is not None and abs(g.x - p.x) < 1.5 and abs(g.y - p.y) < 1.5 for g in w.graves.values()))
+        p.hawk_fed = w.t - W.B["hawk.hungry"] - 1
+        self.assertTrue(w.hawk_hungry(p))
+        w.command(p, {"t": "hawk_feed"})
+        self.assertFalse(w.hawk_hungry(p))
+        p.hawk_fed = w.t - W.B["hawk.leave"] - 1
+        w._step_hawk(0.1)
+        self.assertIsNone(p.inv.get("매"))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

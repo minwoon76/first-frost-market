@@ -41,6 +41,7 @@ function onEvent(e) {
     case "fx":
       if (e.fx === "spark") { Snd.play("spark"); sparks(e.x, e.y, 10); }
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
+      if (e.fx === "hawk") { Snd.play("pick", 0.3); S.fx.push({ kind: "hawk", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       if (e.fx === "stone") { Snd.play("pick", 0.4); S.fx.push({ kind: "stone", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       break;
     case "records": S.records = e.data; renderRecords(); break;
@@ -1268,6 +1269,17 @@ function contextActions() {
     for (const sp of (S.sp || [])) { const d = dist(sp[1], sp[2], S.pos.x, S.pos.y); if (!sp[3] && d < bd) { bd = d; tgt = "참새 떼"; } }
     for (const lc of (S.lc || [])) { const d = dist(lc[1], lc[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; tgt = "메뚜기 떼"; } }
     if (tgt) A(`돌팔매: ${tgt} ${Math.round(bd)}m (돌 ${inv["돌"]})`, () => send({ t: "sling" }), null, null, "shoot");
+  }
+  // 매사냥: 나무 곁에서 부르기 · 먹이기 · 날리기
+  {
+    const bl = S.balance || {}, hfood = ["생고기", "고기", "구운 고기", "육포", "물고기"].find((k) => inv[k]);
+    if (!inv["매"] && inv["매 장갑"] && hfood && typeof nearestRes === "function" && nearestRes("tree", 1, bl["hawk.tree"] ?? 5)) A(`매 부르기 (${hfood}을 흔든다)`, () => send({ t: "hawk_call" }), null, null, "story");
+    if (inv["매"] && hfood && me.hawkHungry) A(`매 먹이기 (${hfood})`, () => send({ t: "hawk_feed" }), null, null, "eat");
+    if (inv["매"] && !me.hawkHungry && !me.hawkRest) {
+      let an = null, bd = bl["hawk.range"] ?? 45;
+      for (const a of (S.animals || [])) { if (a[1] !== "rabbit" && a[1] !== "pheasant") continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; an = a; } }
+      if (an) { const aid = an[0]; A(`매 날리기: ${ANIMAL_NM[an[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "hawk_fly", id: aid }), null, null, "shoot"); }
+    }
   }
   // 돼지우리: 새끼 넣기·먹이 주기·잡기
   for (const st of S.structs) {

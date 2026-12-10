@@ -185,6 +185,14 @@ function draw(now, dt) {
   drawParticles(toX, toY, sc, dt);
   for (const fx of S.fx) {
     const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "hawk") {   // 매: 높이 솟았다가 먹이로 내리꽂고 돌아온다
+      if (age > 1.6) continue; const k = age < 0.8 ? age / 0.8 : 1 - (age - 0.8) / 0.8;
+      const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * (1.4 + Math.sin(k * Math.PI) * 3.2), flap = Math.sin(now / 60) * 0.5;
+      const X = toX(ax), Y = toY(ay) - lift, w = sc * 0.55;
+      ctx.fillStyle = "#7a5a3a"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(X - w, Y - w * flap * 0.6); ctx.quadraticCurveTo(X - w * 0.4, Y - w * 0.3, X, Y); ctx.quadraticCurveTo(X + w * 0.4, Y - w * 0.3, X + w, Y - w * flap * 0.6); ctx.quadraticCurveTo(X + w * 0.3, Y + w * 0.1, X, Y + w * 0.25); ctx.quadraticCurveTo(X - w * 0.3, Y + w * 0.1, X - w, Y - w * flap * 0.6); ctx.fill(); ctx.stroke();
+      continue;
+    }
     if (fx.kind === "stone") {   // 돌팔매: 포물선으로 날아가는 작은 돌
       if (age > 0.45) continue; const k = age / 0.45;
       const ax = lerp(fx.x, fx.x3, k), ay = lerp(fx.y, fx.y3, k), lift = sc * (1.0 + Math.sin(k * Math.PI) * 1.4);

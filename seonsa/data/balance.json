@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hawk", "name": "매사냥", "items": [
+      {"key": "hawk.tree", "label": "매를 부를 나무 곁 거리", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hawk.call_time", "label": "매를 부르는 시간", "unit": "초", "default": 6.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "hawk.come", "label": "한 번 불러 매가 올 확률", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hawk.sure", "label": "이만큼 부르면 반드시 온다", "unit": "번", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": "운이 나빠도 막히지 않게."},
+      {"key": "hawk.range", "label": "매가 노리는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 150, "step": 1, "live": true, "desc": ""},
+      {"key": "hawk.acc", "label": "매가 잡아 올 확률", "unit": "", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hawk.rest", "label": "한 번 날고 쉬는 시간", "unit": "초", "default": 15.0, "min": 0, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "hawk.hungry", "label": "먹이 없이 날아 주는 시간", "unit": "초", "default": 1800.0, "min": 60, "max": 20000, "step": 60, "live": true, "desc": "지나면 배고파 날지 않는다."},
+      {"key": "hawk.leave", "label": "굶으면 떠나는 시간", "unit": "초", "default": 5400.0, "min": 120, "max": 50000, "step": 60, "live": true, "desc": ""}
+    ]},
     {"id": "chim", "name": "침술", "items": [
       {"key": "chim.reach", "label": "침을 놓는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "chim.time", "label": "침 놓는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},

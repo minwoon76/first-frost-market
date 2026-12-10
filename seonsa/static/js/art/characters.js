@@ -165,6 +165,16 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       else { g.arc(-u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(u * 0.23, eyeY); g.arc(u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(-u * 0.03, eyeY); g.lineTo(u * 0.03, eyeY); }
       g.stroke();
     }
+    if (has("hawk") && !downed) {   // 매: 왼 어깨 장갑 위에 앉은 갈색 매 (흰 가슴 줄무늬, 노란 부리)
+      const s = d === "side" ? -1 : 1, hx = -s * headR * 1.35, hy = headY + headR * 1.15, bob = Math.sin(now / 700 + id) * headR * 0.04;
+      inked(g, "#7a5a3a", lw * 0.8, (c) => c.ellipse(hx, hy + bob, headR * 0.42, headR * 0.6, s * 0.15, 0, TAU));
+      g.fillStyle = "#efe4cc"; g.beginPath(); g.ellipse(hx + s * headR * 0.08, hy + bob + headR * 0.12, headR * 0.2, headR * 0.36, 0, 0, TAU); g.fill();
+      g.strokeStyle = "#7a5a3a"; g.lineWidth = lw * 0.4; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(hx - headR * 0.08 + s * headR * 0.08, hy + bob + headR * (i * 0.15 - 0.05)); g.lineTo(hx + headR * 0.12 + s * headR * 0.08, hy + bob + headR * (i * 0.15 - 0.05)); g.stroke(); }
+      inked(g, "#5e432a", lw * 0.8, (c) => c.arc(hx + s * headR * 0.05, hy + bob - headR * 0.6, headR * 0.27, 0, TAU));
+      inked(g, "#e2b23a", lw * 0.5, (c) => { c.moveTo(hx + s * headR * 0.28, hy + bob - headR * 0.66); c.lineTo(hx + s * headR * 0.48, hy + bob - headR * 0.56); c.lineTo(hx + s * headR * 0.26, hy + bob - headR * 0.5); c.closePath(); });
+      g.fillStyle = THEME.ink; g.beginPath(); g.arc(hx + s * headR * 0.14, hy + bob - headR * 0.66, headR * 0.06, 0, TAU); g.fill();
+      inked(g, "#4a3420", lw * 0.6, (c) => { c.moveTo(hx - s * headR * 0.15, hy + bob + headR * 0.5); c.lineTo(hx - s * headR * 0.3, hy + bob + headR * 0.95); c.lineTo(hx + s * headR * 0.05, hy + bob + headR * 0.55); c.closePath(); });
+    }
     if (has("청동 투구") && !has("tal")) {   // 청동 투구: 머리를 덮는 둥근 청동 모자, 가운데 솟은 꼭지, 가장자리 띠
       inked(g, "#b0813c", lw, (c) => { c.moveTo(-headR * 1.08, headY - headR * 0.15); c.quadraticCurveTo(-headR * 1.1, headY - headR * 1.25, 0, headY - headR * 1.28); c.quadraticCurveTo(headR * 1.1, headY - headR * 1.25, headR * 1.08, headY - headR * 0.15); c.closePath(); });
       inked(g, "#8e6428", lw * 0.7, (c) => rrect(c, -headR * 1.12, headY - headR * 0.28, headR * 2.24, headR * 0.22, headR * 0.08));

@@ -2906,7 +2906,7 @@ function guideUpdate(m) {
       const bLit = b && S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], b[2], b[3]) < (f[6] || 8) - 2.5);   // 종이 불빛 안인가 (밤엔 불빛 밖으로 못 나간다)
       const bFire = b && S.fires.find((f) => dist(f[1], f[2], b[2], b[3]) < 7);
       if (!b) { GUIDE.done.delete("bell"); guideSave(); }
-      else if (!bLit && (m.dark || 0) <= 0.45 && ((m.dark || 0) > 0.1 || (m.dusk != null && m.dusk < 400))) {   // 해 지기 전에 종 곁 불부터 (꺼졌으면 지피고, 없으면 새로 피운다)
+      else if (!bLit && (m.dark || 0) <= 0.45) {   // 낮이면 언제든 종 곁 불부터 (run34: 해 질 녘에야 나서면 땔감 구하다 밤이 왔다)
         if (bFire) { GUIDE.target = fireTarget(bFire, me); farmHow = "종 곁 불이 꺼져 있다. 밤에 불빛 안에서 종을 치게 불을 지피자"; }
         else { craftName = "모닥불 자리"; const sp = bellFireSpot(b); if (canCraft("모닥불 자리") && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5) GUIDE.target = sp; farmHow = "종이 불빛 밖이다. 종 곁에 모닥불을 피우자 (밤에 불빛 안에서 칠 수 있게)"; }
       }

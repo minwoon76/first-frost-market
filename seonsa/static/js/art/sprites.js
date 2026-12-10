@@ -542,7 +542,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawField(st, x, y, u, lw, g, now) {
-  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
+  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, cot = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && fd["목화씨"] > 0, mel = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && fd["참외씨"] > 0, hob = !fd["씨앗"] && !fd["콩"] && !fd["배추씨"] && !fd["목화씨"] && !fd["참외씨"] && fd["호박씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab || cot || mel || hob, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || fd["목화씨"] || fd["참외씨"] || fd["호박씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
   const wet = fd["물"] ?? 70, dryK = Math.max(0, Math.min(1, (40 - wet) / 40)), wilt = n && wet <= 0 ? 1 : n && wet < 25 ? 0.5 : 0;
   const mixC = (a, b, k) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
   const W2 = 1.9 * u, H2 = 1.2 * u, rows = 3, seed = st[0] * 7;
@@ -610,7 +610,26 @@ function drawField(st, x, y, u, lw, g, now) {
       }
     }
   }
-  if (bean && !cab && !mel) {   // 콩: 둥근 잎이 덤불처럼 퍼지고, 여물면 꼬투리가 달린다
+  if (hob) {   // 호박 (182장): 굵은 넝쿨이 밭을 덮고 손바닥 같은 큰 잎, 노란 나팔꽃, 골이 진 둥근 호박이 푸르다 누렇게 익는다
+    const k = Math.max(1, Math.ceil(n / 2));
+    for (let i = 0; i < k; i++) {
+      const px = x + (k > 1 ? (i / (k - 1) - 0.5) * W2 * 1.1 : 0), py = y - H2 * 0.1 + (i % 2 ? H2 * 0.3 : -H2 * 0.25);
+      const sp = u * (0.3 + gr / 100 * 1.0) * (1 - wilt * 0.2), lc = wilt ? "#9aa64a" : "#4f8f34", lr = u * (0.12 + gr / 100 * 0.14), sway = Math.sin(now / 1000 + i) * u * 0.03;
+      const arms = [[-1, -0.3], [1, -0.15], [-0.5, 0.5], [0.7, 0.45], [0.1, -0.6]];
+      for (const [c2, w2] of [[THEME.ink, u * 0.07 + lw * 1.2], ["#5f8f30", u * 0.07]]) { g.strokeStyle = c2; g.lineWidth = w2; g.lineCap = "round"; g.beginPath(); for (const [ax, ay] of arms) { g.moveTo(px, py); g.quadraticCurveTo(px + ax * sp * 0.4, py + ay * sp * 0.25 + u * 0.12, px + ax * sp + sway, py + ay * sp * 0.45); } g.stroke(); }
+      for (const [ax, ay] of arms) for (const f of [0.5, 1]) { const lx = px + ax * sp * f + sway, ly = py + ay * sp * 0.45 * f - lr * 0.5;
+        blob(g, lx, ly, lr * 1.3, lr * 1.0, lc, lw * 0.55, ax * 0.4); g.strokeStyle = "rgba(220,240,200,0.6)"; g.lineWidth = Math.max(1, lr * 0.08); g.beginPath(); for (const a of [-0.9, 0, 0.9]) { g.moveTo(lx, ly + lr * 0.3); g.lineTo(lx + Math.sin(a) * lr * 0.9, ly - Math.cos(a) * lr * 0.6); } g.stroke(); }
+      if (gr >= 25 && gr < 70) for (const [ax, ay] of [arms[0], arms[3]]) { const fx = px + ax * sp * 0.75, fy = py + ay * sp * 0.34 - lr * 1.2, fs = u * 0.1; g.fillStyle = "#f6c632"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); for (let q = 0; q < 5; q++) { const a = q / 5 * TAU - Math.PI / 2; g.lineTo(fx + Math.cos(a) * fs * 1.2, fy + Math.sin(a) * fs * 1.2); g.lineTo(fx + Math.cos(a + 0.63) * fs * 0.6, fy + Math.sin(a + 0.63) * fs * 0.6); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#e08a1a"; g.beginPath(); g.arc(fx, fy, fs * 0.3, 0, TAU); g.fill(); }
+      if (gr >= 40) for (const [ax, ay] of [arms[2], arms[1]]) {
+        const ps = u * (0.14 + (gr - 40) / 60 * 0.26), mx = px + ax * sp * 0.7, my = py + ay * sp * 0.32 + ps * 0.35, ripe = gr >= 100, t = Math.min(1, (gr - 40) / 60), pc = ripe ? "#e8962a" : mixC("#7fa64a", "#d9a03a", t);
+        for (const dx of [-0.55, 0.55, 0]) blob(g, mx + dx * ps, my, ps * (dx ? 0.62 : 0.7), ps * 0.78, pc, lw * 0.7, 0);
+        g.strokeStyle = ripe ? "rgba(150,70,10,0.6)" : "rgba(70,100,40,0.5)"; g.lineWidth = Math.max(1, ps * 0.09); g.beginPath(); for (const dx of [-0.3, 0.3]) { g.moveTo(mx + dx * ps, my - ps * 0.7); g.quadraticCurveTo(mx + dx * ps * 1.4, my, mx + dx * ps, my + ps * 0.72); } g.stroke();
+        g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(mx, my - ps * 0.7); g.lineTo(mx + ps * 0.12, my - ps * 1.0); g.stroke(); g.strokeStyle = "#6a7a2a"; g.lineWidth = lw * 0.9; g.stroke();
+        if (ripe) { g.fillStyle = "rgba(255,240,200,0.55)"; g.beginPath(); g.ellipse(mx - ps * 0.35, my - ps * 0.35, ps * 0.2, ps * 0.1, -0.4, 0, TAU); g.fill(); }
+      }
+    }
+  }
+  if (bean && !cab && !mel && !hob) {   // 콩: 둥근 잎이 덤불처럼 퍼지고, 여물면 꼬투리가 달린다
     for (let i = 0; i < n; i++) {
       const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
       const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.15 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.55 + row * H2 * 0.55;

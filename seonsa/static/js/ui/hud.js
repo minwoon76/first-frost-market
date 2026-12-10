@@ -597,7 +597,7 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
 const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11 };
 // 밭 짐 읽기: 심은 것 ["조"|"콩", 포기], 물기, 땅심
-function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : fd["참외씨"] ? ["참외", fd["참외씨"]] : fd["목화씨"] ? ["목화", fd["목화씨"]] : null; }
+function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : fd["참외씨"] ? ["참외", fd["참외씨"]] : fd["목화씨"] ? ["목화", fd["목화씨"]] : fd["호박씨"] ? ["호박", fd["호박씨"]] : null; }
 function fieldWater(fd) { return fd["물"] ?? 70; }
 function fieldSoil(fd) { return fd["땅심"] ?? 100; }
 function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y) / 2 + pad; }
@@ -746,7 +746,8 @@ function contextActions() {
       if (inv["배추씨"]) A(`밭에 배추씨 뿌리기 (배추씨 ${Math.min(inv["배추씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "배추씨" }), GUIDE.cur === "baechusow" ? "E" : null, at, "gather");
       if (inv["목화씨"]) A(`밭에 목화씨 심기 (목화씨 ${Math.min(inv["목화씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "목화씨" }), GUIDE.cur === "cottonsow" ? "E" : null, at, "gather");   // 목화 (161장)
       if (inv["참외씨"]) A(`밭에 참외씨 심기 (참외씨 ${Math.min(inv["참외씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "참외씨" }), GUIDE.cur === "melonsow" ? "E" : null, at, "gather");   // 참외 (171장)
-      if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"] && !inv["목화씨"] && !inv["참외씨"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
+      if (inv["호박씨"]) A(`밭에 호박씨 심기 (호박씨 ${Math.min(inv["호박씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "호박씨" }), GUIDE.cur === "hobaksow" ? "E" : null, at, "gather");   // 호박 (182장)
+      if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"] && !inv["목화씨"] && !inv["참외씨"] && !inv["호박씨"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
     } else if (fd["자람"] >= 100) A(`${crop[0]} 거두기 (${crop[1]}포기)`, () => send({ t: "harvest", id: sid }), "E", at, "loot");
     else A(`${mine ? "내 " : ""}${crop[0]} 밭: ${S.wx && S.wx.season === "겨울" ? "언 땅, 봄을 기다린다" : `${Math.floor(fd["자람"] || 0)}% 자람`} · ${crop[1]}포기 · ${wet <= 0 ? "바싹 말랐다!" : wet < 25 ? "목마르다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
@@ -1103,6 +1104,7 @@ function contextActions() {
   if (inv["매미 허물"] && ["고뿔", "더위먹음", "학질"].includes(me.ill)) A("매미 허물 달여 먹기 (열을 내린다)", () => send({ t: "use", item: "매미 허물" }), "E", null, "gather");   // 180장
   for (const w of (S.sw || [])) if (dist(w[1], w[2], S.pos.x, S.pos.y) < ((S.balance || {})["bunbong.reach"] ?? 3)) { A("나무에 매달린 벌 떼 받기 (빈 벌통으로)", () => send({ t: "swarm_catch", i: w[0] }), "E", null, "gather"); break; }   // 179장
   if (inv["창포"] && me.mukWater && !(S.wx && S.wx.season === "겨울") && !(me.changpo > 0 && !(S.wx && S.wx.dano))) A(S.wx && S.wx.dano ? "단옷날 창포물에 머리 감기" : "창포물에 머리 감기 (더위·모기를 덜 탄다)", () => send({ t: "changpo_wash" }), "E", null, "gather");   // 178장
+  if (inv["호박죽"] && (GUIDE.cur === "hobakjuk" || (S.wx && S.wx.season === "겨울" && me.warmth < 60))) A("호박죽 먹기 (겨울엔 몸이 더 데워진다)", () => send({ t: "use", item: "호박죽" }), "E", null, "gather");   // 182장
   if (inv["삼계탕"] && ((S.wx && S.wx.bok && !me.boknal) || (me.heat || 0) > 50)) A(S.wx && S.wx.bok ? `${S.wx.bok}날 삼계탕 먹기 (이열치열)` : "삼계탕 먹기 (더위를 이긴다)", () => send({ t: "use", item: "삼계탕" }), "E", null, "gather");   // 181장
   if (inv["팥죽"] && ((S.wx && S.wx.dongji && !me.patjuk) || me.warmth < 40)) A(S.wx && S.wx.dongji ? "동지 팥죽 먹기 (잡귀를 쫓는다)" : "팥죽 먹기 (속이 뜨끈하다)", () => send({ t: "use", item: "팥죽" }), "E", null, "gather");   // 176장
   if (me.paengiIce && inv["팽이"] && inv["팽이채"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`얼음 위에서 팽이 치기${me.paengiBest ? ` (기록 ${me.paengiBest}초)` : ""}`, () => send({ t: "paengi_spin" }), "E", null, "gather");   // 175장

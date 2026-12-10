@@ -83,6 +83,7 @@ class GatheringSystem:
         self.jindal_find(p, r)
         self.changpo_find(p, r)
         self.maemi_find(p, r)
+        self.hobak_find(p, r)
         self.dok_find(p, r)
         self.cotton_find(p, r)
         self.melon_find(p, r)

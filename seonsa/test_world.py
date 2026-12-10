@@ -4867,6 +4867,33 @@ class FirstVillage(unittest.TestCase):
         if h0 > 0:
             self.assertLess(w.heat_k(p), h0)
 
+    def test_hobak_field_harvest_and_winter_juk(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.3 + W.CYCLE * 7   # 가을 낮
+        bush = next(r for r in w.res.values() if r.kind == "bush")
+        self.addCleanup(W.B.__setitem__, "hobak.find", W.B["hobak.find"])
+        W.B["hobak.find"] = 1.0
+        self.assertTrue(w.hobak_find(p, bush))
+        self.assertEqual(p.inv.get("호박씨"), 2)
+        p.inv["호박씨"] = 4
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        s.inv = {"땅심": 100.0}
+        w.structs[s.id] = s
+        w.command(p, {"t": "sow", "id": s.id, "crop": "호박씨"})
+        self.assertEqual(s.inv.get("호박씨"), 4)
+        s.inv["자람"] = 100
+        w.command(p, {"t": "harvest", "id": s.id})
+        self.assertGreaterEqual(p.inv.get("호박", 0), 4)
+        self.assertEqual(p.hobak_harvests, 1)
+        self.assertGreaterEqual(p.inv.get("호박씨", 0), 2)
+        w.t = W.CYCLE * 0.3 + W.CYCLE * 13   # 겨울
+        p.add("호박죽")
+        p.warmth = 40.0
+        w.command(p, {"t": "use", "item": "호박죽"})
+        self.assertEqual(p.hobakjuk_winter, 1)
+        self.assertGreater(p.warmth, 40.0 + W.B["hobak.warm"])
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

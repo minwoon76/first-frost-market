@@ -135,6 +135,9 @@ if os.environ.get("JIJIN"):   # JIJIN=초: 그 초 뒤 지진 (사람은 집 안
     w.init_jijin()
     w.quake_start(float(os.environ["JIJIN"]))
     p.x, p.y = hx, hy + 1
+if os.environ.get("TAEPUNG"):   # TAEPUNG=초: 그 초 뒤 태풍 (징조부터)
+    w.init_taepung()
+    w.taepung_at = w.t + float(os.environ["TAEPUNG"])
 if os.environ.get("CAT"):   # CAT=1: 창고 곁에 들고양이
     st = next(s for s in w.structs.values() if s.kind == "창고")
     w.cat_spawn(st)

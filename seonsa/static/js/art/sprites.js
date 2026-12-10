@@ -1728,6 +1728,20 @@ function drawDkSpot(sp, x, y, u, now) {   // 도깨비 자리: 흙이 볼록하�
   g.restore();
   if (S.pos && dist(sp[1], sp[2], S.pos.x, S.pos.y) < 9) worldLabel("도깨비 자리", x, y - u * 1.0, u, "#cfe8ff");
 }
+function drawRoofRope(st, x, y, u, now) {   // 태풍 대비: 지붕 위로 엇갈려 던진 새끼 밧줄 셋, 처마 밑 말뚝에 묶였다. 바람이 불면 팽팽히 떨린다
+  if (!onScreen(x, y, 140)) return;
+  const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", pk = big ? 5.05 : 4.55, w = u * (big ? 2.1 : 1.5), eave = y - u * (big ? 2.35 : 2.0), peak = y - u * pk;
+  const blow = S.wx && S.wx.typhoon === 2 ? Math.sin(now / 60) * u * 0.06 : 0;
+  g.save(); g.lineCap = "round";
+  for (const [a, b] of [[-1, 0.75], [1, -0.75], [-0.35, 0.4]]) {
+    const x0 = x + a * w, x1 = x + b * w, mx = (x0 + x1) / 2 + blow, my = 2 * (peak + u * 0.35) - eave;
+    for (const [c, lw] of [[THEME.ink, Math.max(2.5, u * 0.13)], ["#c9a45e", Math.max(1.5, u * 0.08)]]) {
+      g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(x0, eave + u * 0.35); g.quadraticCurveTo(mx, my, x1, eave + u * 0.35); g.stroke();
+    }
+  }
+  for (const s of [-1, 1]) inked(g, "#7a5228", Math.max(1.5, u * 0.05), (c) => rrect(c, x + s * w - u * 0.08, eave + u * 0.2, u * 0.16, u * 0.55, u * 0.04));   // 말뚝
+  g.restore();
+}
 function drawRoofSnow(st, x, y, u, now) {   // 지붕 눈: 꼭대기부터 덮은 흰 고깔. 많이 쌓일수록 처마 쪽으로 내려오고, 무거우면 고드름과 삐걱 표시
   const sn = st[5]["눈"] || 0, k = Math.min(1, sn / 100), g = ctx, seed = st[0] * 7;
   if (!onScreen(x, y, 140) || sn < 3) return;

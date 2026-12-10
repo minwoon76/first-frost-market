@@ -28,6 +28,17 @@ function drawWeather(dt) {
   }
   snow ? ctx.fill() : ctx.stroke();
   }
+  if (S.wx.typhoon === 2) {   // 태풍: 비가 거의 옆으로 날리고, 찢긴 잎사귀가 소용돌이치며 지나간다
+    ctx.strokeStyle = "rgba(190,210,235,0.35)"; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (const d of S.rain) { d.x -= 700 * dt; if (d.x < -20) d.x = W + 20; ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + 26, d.y + 6); }
+    ctx.stroke();
+    if (!S.leaves) S.leaves = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random(), a: Math.random() * TAU }));
+    for (const d of S.leaves) {
+      d.x -= 520 * d.v * dt; d.y += Math.sin(d.a + d.x / 80) * 90 * dt; d.a += 6 * dt; if (d.x < -10) { d.x = W + 10; d.y = Math.random() * H; }
+      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a); ctx.fillStyle = d.v > 1.2 ? "#7c9a3c" : "#a8913a"; ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.6, 0, 0, TAU); ctx.fill(); ctx.restore();
+    }
+  } else if (S.leaves) S.leaves = null;
+  if (S.wx.typhoon === 1) { ctx.fillStyle = "rgba(190,70,40,0.08)"; ctx.fillRect(0, 0, W, H); }   // 징조: 하늘이 붉다
   if (S.wx.dust) {   // 황사: 화면 전체에 누런 흙안개, 가장자리는 더 짙고, 먼지 알갱이가 옆으로 흐른다
     ctx.fillStyle = "rgba(205,160,80,0.42)"; ctx.fillRect(0, 0, W, H);
     const gr = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.max(W, H) * 0.7);

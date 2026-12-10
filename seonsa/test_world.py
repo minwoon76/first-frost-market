@@ -3449,6 +3449,31 @@ class FirstVillage(unittest.TestCase):
         self.assertIn("토기", q.knows)
         self.assertEqual(p.book_readers, 1)
 
+    def test_taepung_tied_roof_survives(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        h1 = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        h2 = W.Struct(w.nid(), "흙집", p.x + 20, p.y, p.id)
+        w.structs[h1.id] = h1
+        w.structs[h2.id] = h2
+        p.inv["밧줄"] = 2
+        w.command(p, {"t": "taepung_tie", "id": h1.id})
+        self.assertTrue(h1.inv.get("동여맴"))
+        W.B["taepung.snap"], old = 0.0, W.B["taepung.snap"]
+        try:
+            w.taepung_warn(5)
+            self.assertEqual(w.typhoon_state(), 1)
+            run(w, 10)
+            self.assertEqual(w.typhoon_state(), 2)
+            self.assertEqual(w.weather, "storm")
+            run(w, W.B["taepung.secs"] + 5)
+        finally:
+            W.B["taepung.snap"] = old
+        self.assertEqual(w.typhoon_state(), 0)
+        self.assertGreater(h1.inv.get("지붕", 100), h2.inv["지붕"] + 50)   # 동여맨 집은 지붕이 남았다 (이엉이 삭는 것만)
+        self.assertEqual(p.taepung_saved, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

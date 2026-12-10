@@ -68,7 +68,7 @@ function onSnap(m) {
   if (m.g) S.graves = m.g;
   if (m.st) S.structs = m.st;
   if (m.vl) S.villages = m.vl;
-  if (m.wx) { S.wx = m.wx; if (m.wx.quake) S.shake = Math.max(S.shake || 0, m.wx.quake === 2 ? 1.4 : 0.25); }   // 지진: 땅울림·흔들림
+  if (m.wx) { S.wx = m.wx; if (m.wx.quake) S.shake = Math.max(S.shake || 0, m.wx.quake === 2 ? 1.4 : 0.25); if (m.wx.typhoon === 2) S.shake = Math.max(S.shake || 0, 0.12); }   // 지진: 땅울림·흔들림
   if (m.wf) S.wf = m.wf;
   if (m.sm) S.sm = m.sm;
   if (m.sp) S.sp = m.sp;

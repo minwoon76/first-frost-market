@@ -803,6 +803,14 @@ function contextActions() {
     else A("솟대 아래에서 빌기", () => send({ t: "sotdae_pray", id: st[0] }), "E", at, "village");
     break;
   }
+  // 태풍: 집 지붕을 밧줄로 동여매기 (징조가 보이거나 안내 중일 때)
+  if ((S.wx && S.wx.typhoon) || GUIDE.cur === "taepungtie") for (const st of S.structs) {
+    const B_ = S.balance || {}, need = B_["taepung.rope"] ?? 2;
+    if (!(recipes[st[1]] || {}).home || (st[5] || {})["동여맴"] || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["taepung.reach"] ?? 4)) continue;
+    const mine = st[4] === me.id, ok = (inv["밧줄"] || 0) >= need;
+    A(ok ? `${mine ? "" : "이웃 "}지붕 밧줄로 동여매기 (밧줄 ${need})${S.wx && S.wx.typhoon ? " · 태풍이 온다!" : ""}` : `지붕 동여매기 · 밧줄 ${need}개가 있어야`, ok ? () => send({ t: "taepung_tie", id: st[0] }) : null, ok ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, ok ? (S.wx && S.wx.typhoon ? "revive" : "build") : "none");
+    break;
+  }
   // 책꽂이: 손에 익힌 것을 책으로 쓰고, 모르는 것을 읽는다
   for (const st of S.structs) {
     const B_ = S.balance || {};

@@ -398,7 +398,10 @@ class Rules(unittest.TestCase):
         p.say("좋다", "good")
         self.assertEqual(w.mood_of(p), "happy")
         run(w, W.B["mood.joy_secs"] + 1)
-        self.assertNotEqual(w.mood_of(p), "happy")
+        p.hp, p.warmth, p.hunger = 100, 100, 100
+        with unittest.mock.patch.object(w, "fire_at", return_value=None):   # 다른 시험이 남긴 불가면 불가 기쁨이 뜬다
+            self.assertEqual(getattr(p, "joy", 0.0), 0.0)
+            self.assertNotEqual(w.mood_of(p), "happy")
         snap = w.snapshot(p, [], None)
         self.assertIn(next(e for e in snap["ps"] if e[0] == p.id)[8], ("calm", "tired", "hungry", "happy"))
 
@@ -6409,6 +6412,42 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.gaeam_ward(p))
         p.inv["개암"] = 2
         self.assertEqual(w._bureom_nuts(p), 2)
+
+    def test_gosure_feeds_crows_off_the_field(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "여름":
+                break
+        f = W.Struct(w.nid(), "밭", p.x + 70, p.y + 70, p.id)
+        f.inv = {"콩": 4, "자람": 1.0}
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        p.inv = {}
+        w.command(p, {"t": "gosure", "id": f.id})
+        self.assertFalse(getattr(p, "gosure_count", 0))   # 먹을 것이 없다
+        p.inv["열매"] = 2
+        w.command(p, {"t": "gosure", "id": f.id})
+        self.assertEqual(p.gosure_count, 1)
+        self.assertEqual(p.inv.get("열매"), 1)
+        w.command(p, {"t": "gosure", "id": f.id})
+        self.assertEqual(p.gosure_count, 1)   # 하루 한 번
+        w.t += W.CYCLE
+        w._crow_day = w.day_no - 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._step_kkamagwi(0.1)
+        self.assertEqual(f.inv["콩"], 4)
+        self.assertEqual(p.gosure_saved, 1)
+        w.t += W.CYCLE
+        w._crow_day = w.day_no - 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._step_kkamagwi(0.1)
+        self.assertEqual(f.inv["콩"], 3)   # 이틀 지나면 다시 쫀다
 
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()

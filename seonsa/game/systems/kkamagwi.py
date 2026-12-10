@@ -70,6 +70,9 @@ class KkamagwiSystem:
                 if o:
                     o.crow_saved = getattr(o, "crow_saved", 0) + 1
                 continue
+            if self.gosure_fed(s):   # 고수레 (gosure.py)
+                self.gosure_saved(s, o)
+                continue
             if self.rng.random() >= B["crow.peck"]:
                 continue
             s.inv[crop] = n - 1

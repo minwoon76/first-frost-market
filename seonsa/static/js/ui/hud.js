@@ -747,6 +747,7 @@ function contextActions() {
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" }, fd = st[5] || {}, mine = st[4] === S.me.id;
     const crop = fieldCrop(fd), wet = fieldWater(fd), soil = fieldSoil(fd);
     const soilTxt = soil < 60 ? ` · 땅심 ${Math.round(soil)} (지친 땅)` : "";
+    if (mine && crop && !me.gosureDone) { const gf = ["떡", "쌀밥", "보리밥", "콩조밥", "조 죽", "열매", "도토리묵", "쑥떡", "약과", "개암"].find((k) => inv[k]); if (gf) A(`고수레 (${gf} 한 술 던지기) · 까마귀가 씨를 안 쫀다`, () => send({ t: "gosure", id: sid }), GUIDE.cur === "gosure" ? "E" : null, at, "give"); }   // 232장
     if (inv["물 토기"] && wet < 90) A(`${mine ? "" : "이웃 "}밭에 물 주기 (물기 ${Math.round(wet)})`, () => send({ t: "water", id: sid }), crop && wet < 25 ? "E" : null, at, "gather");
     if (inv["거름"] && soil < 100 && mine) A(`밭에 거름 뿌리기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["compost.soil"] ?? 25)))})`, () => send({ t: "manure", id: sid }), soil < 60 ? "E" : null, at, "gather");
     if (!crop && inv["쟁기"] && inv["말"] && !fd["갈이"] && mine) A(`말 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");

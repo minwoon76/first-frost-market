@@ -1101,6 +1101,9 @@ function contextActions() {
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
   if (inv["식혜"] && (GUIDE.cur === "sikhye" || (me.heat || 0) >= 30 || me.tipsy > 0)) A("식혜 마시기 (더위·술기운이 가신다)", () => send({ t: "use", item: "식혜" }), "E", null, "gather");   // 170장
+  { let jw = null, bd = 1e9; for (const q of (S.jj || [])) { const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; jw = q; } }   // 184장 고추잠자리
+    if (jw && bd < ((S.balance || {})["jamjari.watch_r"] ?? 10)) A(jw[4] ? "잠자리가 낮게 난다 · 날씨 읽기" : "잠자리 나는 높이로 날씨 읽기", () => send({ t: "jamjari_watch" }), GUIDE.cur === "jjwatch" ? "E" : null, null, "gather");
+    if (jw && inv["매미채"] && bd < ((S.balance || {})["jamjari.reach"] ?? 3)) A("매미채로 잠자리 잡기", () => send({ t: "jamjari_catch", i: jw[0] }), "E", null, "gather"); }
   if (inv["매미채"] && S.wx && S.wx.season === "여름") { let mt = null; for (const [, rs] of S.buckets) { for (const r of rs) if (isMaemiTree(r) && dist(r.x, r.y, S.pos.x, S.pos.y) < ((S.balance || {})["maemi.reach"] ?? 3)) { mt = r; break; } if (mt) break; } if (mt) A("매미채로 매미 잡기 (물고기 미끼)", () => send({ t: "maemi_catch", id: mt.id }), "E", null, "gather"); }   // 180장
   if (inv["매미 허물"] && ["고뿔", "더위먹음", "학질"].includes(me.ill)) A("매미 허물 달여 먹기 (열을 내린다)", () => send({ t: "use", item: "매미 허물" }), "E", null, "gather");   // 180장
   for (const w of (S.sw || [])) if (dist(w[1], w[2], S.pos.x, S.pos.y) < ((S.balance || {})["bunbong.reach"] ?? 3)) { A("나무에 매달린 벌 떼 받기 (빈 벌통으로)", () => send({ t: "swarm_catch", i: w[0] }), "E", null, "gather"); break; }   // 179장

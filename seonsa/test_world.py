@@ -4921,6 +4921,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.chilseok_couple, 1)
         self.assertEqual(q.chilseok_couple, 1)
 
+    def test_jamjari_swarm_watch_catch_bait(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (sd + 2)   # 가을 낮
+        w.weather, w.weather_until = "clear", w.t + 3000
+        p.x, p.y = p.x + 40, p.y + 40
+        w.init_jamjari()
+        w.jj_swarms[1] = [p.x + 1, p.y, 4]
+        self.assertTrue(w.jj_day())
+        w.command(p, {"t": "jamjari_watch"})
+        self.assertEqual(p.jj_reads, 1)
+        self.assertFalse(getattr(p, "jj_rain", 0))
+        w.weather = "cloudy"
+        w.command(p, {"t": "jamjari_watch"})
+        self.assertEqual(p.jj_reads, 1)   # 방금 살폈다
+        p.jj_watch_at = -1e9
+        w.command(p, {"t": "jamjari_watch"})
+        self.assertEqual(p.jj_rain, 1)
+        self.assertTrue(w.jj_view(None, None)[0][4])   # 낮게 난다
+        self.addCleanup(W.B.__setitem__, "jamjari.catch", W.B["jamjari.catch"])
+        W.B["jamjari.catch"] = 1.0
+        w.command(p, {"t": "jamjari_catch", "i": 1})
+        self.assertFalse(p.has("잠자리"))   # 채가 없다
+        p.add("매미채")
+        w.command(p, {"t": "jamjari_catch", "i": 1})
+        self.assertTrue(p.has("잠자리"))
+        self.assertEqual(w.jj_swarms[1][2], 3)
+        self.assertGreater(w.maemi_bite(p), 1.0)
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

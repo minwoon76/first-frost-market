@@ -89,10 +89,10 @@ class MaemiSystem:
 
     def maemi_bite(self, p):
         """얼지 않은 강에서 매미 미끼가 있으면 입질 배율."""
-        return B["maemi.bite"] if not self.river_frozen and p.has(BUG) else 1.0
+        return B["maemi.bite"] if not self.river_frozen and (p.has(BUG) or p.has("잠자리")) else 1.0   # 잠자리도 미끼 (jamjari.py)
 
     def maemi_bait_used(self, p):
-        if not self.river_frozen and p.take(BUG, 1):
+        if not self.river_frozen and (p.take(BUG, 1) or p.take("잠자리", 1)):
             p.maemi_baits = getattr(p, "maemi_baits", 0) + 1
             if p.maemi_baits <= 2:
                 p.say("매미 미끼를 덥석 물었다! 매미 하나를 썼다.", "good")

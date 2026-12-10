@@ -3088,3 +3088,26 @@ function drawOjakgyo(now, darkness) {
   }
   g.restore();
 }
+
+// 고추잠자리 (184장): 빨간 가는 몸통에 투명한 날개 넷, 멈칫멈칫 맴돈다. 비가 오려면 풀끝에 닿을 듯 낮게
+function drawDragonflies(jj, toX, toY, u, now) {
+  const g = ctx;
+  for (const [id, fx, fy, n, low] of jj) {
+    const bx = toX(fx), by = toY(fy); if (!onScreen(bx, by, u * 6)) continue;
+    for (let i = 0; i < n; i++) {
+      const t = now / 1000, ph = id * 1.7 + i * 2.3, hop = Math.floor(t * 0.8 + hash(id, i)), jx = (hash(hop, i * 7 + id) - 0.5), jy = (hash(hop, i * 7 + id + 3) - 0.5);
+      const ox = Math.cos(ph + t * 0.25) * u * 2.2 + jx * u * 1.4, oy = Math.sin(ph * 1.3 + t * 0.2) * u * 1.0 + jy * u * 0.7, lift = u * (low ? 0.6 : 3.2) + Math.sin(t * 2 + ph) * u * 0.12;
+      const x = bx + ox, y = by + oy - lift, s = u * 0.42, ang = Math.atan2(Math.sin(ph + t * 0.25 + 1.57), Math.cos(ph + t * 0.25 + 1.57)) * 0.3 + (jx - 0.0) * 0.8;
+      g.save(); g.fillStyle = "rgba(20,30,20,0.12)"; g.beginPath(); g.ellipse(bx + ox, by + oy, s * 0.7, s * 0.22, 0, 0, TAU); g.fill(); g.restore();
+      g.save(); g.translate(x, y); g.rotate(ang);
+      const fl = Math.sin(now / 35 + i) * 0.25;
+      g.fillStyle = "rgba(230,240,245,0.6)"; g.strokeStyle = "rgba(40,40,40,0.55)"; g.lineWidth = Math.max(0.6, s * 0.05);
+      for (const [wx, wy, rot] of [[-0.55, -0.18, -0.25 + fl], [-0.5, 0.2, 0.25 - fl], [0.55, -0.18, 0.25 - fl], [0.5, 0.2, -0.25 + fl]]) { g.beginPath(); g.ellipse(wx * s, wy * s, s * 0.55, s * 0.13, rot, 0, TAU); g.fill(); g.stroke(); }
+      g.strokeStyle = THEME.ink; g.lineWidth = s * 0.2; g.lineCap = "round"; g.beginPath(); g.moveTo(0, -s * 0.2); g.lineTo(0, s * 1.1); g.stroke();
+      g.strokeStyle = "#d8342a"; g.lineWidth = s * 0.12; g.stroke();
+      g.fillStyle = "#c22a22"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, s * 0.06); g.beginPath(); g.ellipse(0, -s * 0.05, s * 0.13, s * 0.22, 0, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#8a1e18"; g.beginPath(); g.arc(0, -s * 0.3, s * 0.14, 0, TAU); g.fill(); g.stroke();
+      g.restore();
+    }
+  }
+}

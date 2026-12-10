@@ -70,6 +70,8 @@ class HailSystem:
             if not crop or s.inv.get("자람", 0) < B["hail.min_grow"] or s.inv.get("자람", 0) >= 100:
                 continue
             o = self.people.get(s.owner)
+            if self.onsil_hail(s):   # 유리 온실이 막는다 (가끔 깨진다)
+                continue
             if s.inv.get("덮개"):
                 if o:
                     o.hail_saved = getattr(o, "hail_saved", 0) + 1

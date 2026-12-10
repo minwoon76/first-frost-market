@@ -95,7 +95,7 @@ class FarmingSystem:
 
     def _clear_field(self, s):
         """거둔 뒤나 다 먹힌 뒤: 심은 것만 지우고 물기·땅심은 남긴다."""
-        keep = {k: s.inv[k] for k in ("물", "땅심", "물꼬", "덮개") if k in s.inv}
+        keep = {k: s.inv[k] for k in ("물", "땅심", "물꼬", "덮개", "온실") if k in s.inv}
         s.inv = keep
 
     # ── 씨 뿌리기 ──
@@ -183,7 +183,7 @@ class FarmingSystem:
         n, sn = self.sickle_harvest(p, n)
         n, tn = self.sundial_yield(p, s, n)
         n, jn = self.jul_yield(p, s, n)
-        note = pn + sn + tn + jn + note
+        note = pn + sn + tn + jn + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)
@@ -274,8 +274,10 @@ class FarmingSystem:
         if self.flood > 0.5:
             self.ditch_flood()
         self.ditch_relink()
+        winter_all = winter
         for s in self.fields():
             crop, n = planted(s)
+            winter = winter_all and not s.inv.get("온실")   # 유리 온실 밭은 겨울에도 자란다 (onsil.py)
             w0 = water(s)
             w = min(100.0, w0 + B["farm.rain_water"] * mins) if wet else max(0.0, w0 - dry)
             if s.kind == "논" and s.inv.get("물꼬") and not winter:   # 트인 물꼬로 강물이 늘 들어온다
@@ -303,6 +305,8 @@ class FarmingSystem:
                 if w < B["farm.paddy_wet"]:   # 벼는 물에 잠겨야 자란다
                     grow *= B["farm.thirsty_mult"]
             grow *= self.hail_cover_grow(s)
+            if winter_all and s.inv.get("온실"):
+                grow *= B["onsil.winter_grow"]
             if wet:
                 grow *= B["farm.rain_mult"]
             if w <= 0:
@@ -332,7 +336,7 @@ class FarmingSystem:
         lost = {}
         for s in self.fields():
             crop, n = planted(s)
-            if crop and s.inv.get("자람", 0) < 100:
+            if crop and s.inv.get("자람", 0) < 100 and not s.inv.get("온실"):
                 self._clear_field(s)
                 self.structs_changed = True
                 lost[s.owner] = lost.get(s.owner, 0) + n

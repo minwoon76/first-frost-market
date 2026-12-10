@@ -3379,6 +3379,34 @@ class FirstVillage(unittest.TestCase):
         self.assertLess(h.inv["지붕"], 100)
         self.assertEqual(st.inv["토기"], 2)
 
+    def test_onsil_grows_field_in_winter(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        f1 = W.Struct(w.nid(), "밭", p.x + 2, p.y, p.id); f1.inv = {"씨앗": 4, "자람": 10, "물": 80}
+        f2 = W.Struct(w.nid(), "밭", p.x - 2, p.y, p.id); f2.inv = {"씨앗": 4, "자람": 10, "물": 80}
+        w.structs[f1.id] = f1
+        w.structs[f2.id] = f2
+        p.inv.update({"유리": 3, "장작": 4})
+        w.command(p, {"t": "onsil", "id": f1.id})
+        self.assertTrue(f1.inv.get("온실"))
+        self.assertFalse(p.has("유리"))
+        w.first_frost()
+        self.assertEqual(f1.inv.get("씨앗"), 4)   # 온실 밭은 서리에 안 죽는다
+        self.assertNotIn("씨앗", f2.inv)
+        f2.inv.update({"씨앗": 4, "자람": 10})
+        w.t = (W.B["time.season_days"] * 2) * W.CYCLE + 10   # 겨울
+        self.assertEqual(w.season, "겨울")
+        w.weather = "clear"
+        run(w, 300)
+        self.assertGreater(f1.inv["자람"], 12)
+        self.assertLessEqual(f2.inv.get("자람", 0), 10)   # 맨 밭은 얼었다
+        f1.inv["자람"] = 100
+        p.x, p.y = f1.x - 1, f1.y
+        w.command(p, {"t": "harvest", "id": f1.id})
+        self.assertEqual(p.onsil_winter, 1)
+        self.assertTrue(f1.inv.get("온실"))   # 거둬도 유리 지붕은 남는다
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

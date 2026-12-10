@@ -623,7 +623,27 @@ function drawField(st, x, y, u, lw, g, now) {
     g.stroke(); g.restore();
     if (S.wx && S.wx.hail) { g.fillStyle = "rgba(245,250,255,0.95)"; for (let k = 0; k < 7; k++) { const a = seed + k * 2.3; g.beginPath(); g.arc(x + Math.sin(a) * cw * 0.8, y + Math.cos(a * 1.4) * ch * 0.7 - lift * 0.6, u * 0.06, 0, TAU); g.fill(); } }
   }
-  if (winter && n) { g.fillStyle = "rgba(240,246,255,0.45)"; g.beginPath(); g.ellipse(x, y, W2, H2, 0, 0, TAU); g.fill(); }
+  if (winter && n && !fd["온실"]) { g.fillStyle = "rgba(240,246,255,0.45)"; g.beginPath(); g.ellipse(x, y, W2, H2, 0, 0, TAU); g.fill(); }
+  if (fd["온실"]) {   // 유리 온실: 나무틀 박공 지붕에 유리를 끼웠다. 볕이 번쩍이고, 겨울엔 지붕 끝에 눈, 안은 김이 서린다
+    const cw = W2 * 1.02, ch = H2 * 0.9, hgt = u * 1.0, rid = u * 1.9;
+    const P = (px, py, up) => [x + px * cw, y + py * ch - up];
+    const fl = P(-1, 1, 0), fr = P(1, 1, 0), bl = P(-1, -1, 0), br = P(1, -1, 0);
+    const ftl = P(-1, 1, hgt), ftr = P(1, 1, hgt), btl = P(-1, -1, hgt), btr = P(1, -1, hgt), rl = P(-1, 0, hgt + rid), rr = P(1, 0, hgt + rid);
+    g.save();
+    const pane = (pts, a) => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); g.closePath(); g.fillStyle = `rgba(200,235,245,${a})`; g.fill(); g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(1.5, lw * 0.9); g.stroke(); };
+    pane([bl, br, btr, btl], 0.16); pane([btl, btr, rr, rl], 0.22);   // 뒷벽·뒷지붕
+    pane([fl, fr, ftr, ftl], 0.2); pane([ftl, ftr, rr, rl], 0.42);   // 앞벽·앞지붕
+    pane([fl, bl, btl, rl, ftl], 0.14); pane([fr, br, btr, rr, ftr], 0.18);   // 옆벽
+    g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath();   // 유리 칸 나무살
+    for (let k = 1; k < 4; k++) { const t = k / 4, ax = fl[0] + (fr[0] - fl[0]) * t; g.moveTo(ax, fl[1]); g.lineTo(ax, ftl[1]); g.lineTo(rl[0] + (rr[0] - rl[0]) * t, rl[1]); }
+    g.stroke();
+    const sh = (now / 3000) % 1;   // 지나가는 볕
+    g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = Math.max(2, u * 0.08); g.beginPath();
+    const sx = ftl[0] + (ftr[0] - ftl[0]) * sh; g.moveTo(sx, ftl[1] - u * 0.05); g.lineTo(sx + u * 0.4, rl[1] + u * 0.1); g.stroke();
+    if (winter) { g.fillStyle = "rgba(250,253,255,0.95)"; g.beginPath(); g.moveTo(rl[0], rl[1]); g.lineTo(rr[0], rr[1]); g.lineTo(rr[0] - u * 0.1, rr[1] + u * 0.22); g.lineTo(rl[0] + u * 0.1, rl[1] + u * 0.22); g.closePath(); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.ellipse(x, y - hgt * 0.6, cw * 0.8, ch * 0.9, 0, 0, TAU); g.fill(); }
+    g.restore();
+  }
   if (n && gr < 100 && S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) {   // 가까이 오면 자란 만큼 고리
     const cx = x + W2 + u * 0.2, cy = y - H2 - u * 0.2, r = u * 0.32;
     g.lineWidth = Math.max(2, u * 0.09); g.strokeStyle = "rgba(0,0,0,0.35)"; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();

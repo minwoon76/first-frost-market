@@ -1363,6 +1363,14 @@ function contextActions() {
     else A(cur >= 0 ? `표지 · '${SG[cur]}'` : "표지 · 아직 매듭이 없다", null, null, at, "none");
     break;
   }
+  // 유리 온실: 내 밭에 유리 지붕 씌우기
+  for (const st of S.structs) {
+    const B_ = S.balance || {};
+    if ((st[1] !== "밭" && st[1] !== "논") || st[4] !== me.id || (st[5] || {})["온실"] || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["onsil.reach"] ?? 4)) continue;
+    const g_ = B_["onsil.glass"] ?? 3, w_ = B_["onsil.wood"] ?? 4;
+    if ((inv["유리"] || 0) >= g_ && (inv["장작"] || 0) >= w_) A(`밭에 유리 온실 씌우기 (유리 ${g_}, 장작 ${w_} · 겨울에도 자란다)`, () => send({ t: "onsil", id: st[0] }), GUIDE.cur === "onsil" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "build");
+    break;
+  }
   // 우박: 내 밭에 거적 덮기/걷기
   for (const st of S.structs) {
     if ((st[1] !== "밭" && st[1] !== "논") || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

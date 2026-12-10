@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dasik", "name": "송화 다식", "items": [
+      {"key": "dasik.from", "label": "송홧가루 날리는 봄 날짜부터", "unit": "째 날", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "dasik.find", "label": "소나무에서 송화가루 털 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dasik.n", "label": "한 번에 터는 송화가루", "unit": "줌", "default": 1, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "dasik.stamina", "label": "다식 기운", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dasik.offer", "label": "성묘에 다식을 올리면 날 수 배율", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "다른 먹을거리 두 배에 곱한다"}
+    ]},
     {"id": "homissi", "name": "호미씻이", "items": [
       {"key": "hm.from", "label": "호미씻이가 열리는 여름 날짜부터", "unit": "째 날", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": "여름 끝날까지"},
       {"key": "hm.reach", "label": "호미 씻을 강가 거리", "unit": "m", "default": 3.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},

@@ -6726,6 +6726,31 @@ class FirstVillage(unittest.TestCase):
         for q in others:
             q.x += 500
 
+    def test_songhwa_dasik_find_and_offer(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "봄" and w.season_day()[0] == int(W.B["dasik.from"]):
+                break
+        pine = next(r for rs in w.buckets.values() for r in rs if is_pine(r))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.songhwa_find(p, pine))
+        self.assertEqual(p.inv.get("송화가루"), int(W.B["dasik.n"]))
+        self.assertEqual(w.dasik_offer(p, "떡"), 1.0)
+        self.assertAlmostEqual(w.dasik_offer(p, "다식"), W.B["dasik.offer"])
+        self.assertEqual(p.dasik_offered, 1)
+        p.stamina = 50.0
+        p.inv["다식"] = 1
+        w.command(p, {"t": "use", "item": "다식"})
+        self.assertEqual(p.dasik_eaten, 1)
+        self.assertAlmostEqual(p.stamina, 50.0 + W.B["dasik.stamina"], delta=1.0)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

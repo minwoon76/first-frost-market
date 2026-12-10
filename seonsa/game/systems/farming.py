@@ -333,6 +333,7 @@ class FarmingSystem:
                     grow *= B["farm.thirsty_mult"]
             grow *= self.hail_cover_grow(s)
             grow *= self.mole_grow(s)   # 두더지 (dudeoji.py)
+            grow *= self.kim_grow(s)   # 김 (kimmae.py)
             if winter_all and s.inv.get("온실"):
                 grow *= B["onsil.winter_grow"]
             if wet:
@@ -360,6 +361,8 @@ class FarmingSystem:
             self._field_pests(s, step)
             if planted(s)[0]:
                 self.mole_roll(s, step)
+            if planted(s)[0]:
+                self.kim_roll(s, step)
 
     def first_frost(self):
         """겨울이 오면 첫서리: 덜 여문 밭은 얼어 죽는다 (다 여문 것은 남는다). 가을걷이를 서두르게."""

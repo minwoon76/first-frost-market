@@ -528,6 +528,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   }
   g.restore();
   if (fd["개구리"]) drawFrogs(st, fd["개구리"], x, y, u, lw, g, now, W2, H2);   // 개구리 (169장)
+  if (fd["김"]) drawKimWeeds(fd["김"], x, y, u, lw, g, now, W2, H2, st[0] * 7);   // 논 피 (188장)
   if (open) {   // 트인 물꼬: 강 쪽 둑에 물길
     const side = st[2] > riverX(st[3]) ? -1 : 1, mx = x + side * W2;
     g.fillStyle = "#5c8aa0"; g.beginPath(); g.ellipse(mx, y, u * 0.28, u * 0.2, 0, 0, TAU); g.fill();
@@ -677,6 +678,7 @@ function drawField(st, x, y, u, lw, g, now) {
     g.stroke(); g.restore();
     if (S.wx && S.wx.hail) { g.fillStyle = "rgba(245,250,255,0.95)"; for (let k = 0; k < 7; k++) { const a = seed + k * 2.3; g.beginPath(); g.arc(x + Math.sin(a) * cw * 0.8, y + Math.cos(a * 1.4) * ch * 0.7 - lift * 0.6, u * 0.06, 0, TAU); g.fill(); } }
   }
+  if (fd["김"]) drawKimWeeds(fd["김"], x, y, u, lw, g, now, W2, H2, seed);   // 김 (188장)
   if (fd["두더지"] || fd["바람개비"]) drawMoleField(fd, x, y, u, lw, g, now, W2, H2, seed);   // 두더지 흙더미·바람개비 (162장)
   if (winter && n && !fd["온실"]) { g.fillStyle = "rgba(240,246,255,0.45)"; g.beginPath(); g.ellipse(x, y, W2, H2, 0, 0, TAU); g.fill(); }
   if (fd["온실"]) {   // 유리 온실: 나무틀 박공 지붕에 유리를 끼웠다. 볕이 번쩍이고, 겨울엔 지붕 끝에 눈, 안은 김이 서린다
@@ -3180,4 +3182,32 @@ function drawSalmon(yo, toX, toY, u, now) {
       for (const m of [1, 0.6]) { g.beginPath(); g.ellipse(x, by, u * (0.2 + q * 0.9) * m, u * (0.08 + q * 0.35) * m, 0, 0, TAU); g.stroke(); }
     }
   }
+}
+
+// 김 (188장): 밭고랑 사이사이 제멋대로 돋은 잡초 덤불. 단계마다 늘고, 바랭이 이삭이 삐죽, 개망초 꽃이 하얗게 핀다
+function drawKimWeeds(lv, x, y, u, lw, g, now, W2, H2, seed) {
+  const n = Math.min(18, lv * 5), R = (i, k) => { const v = Math.sin((seed + i * 12.9898 + k * 78.233)) * 43758.5453; return v - Math.floor(v); };
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const a = R(i, 1) * TAU, rr = Math.sqrt(R(i, 2)) * 0.88, px = x + Math.cos(a) * W2 * rr, py = y + Math.sin(a) * H2 * rr;
+    const h = u * (0.22 + 0.15 * R(i, 3) + 0.06 * lv), blades = 5 + Math.floor(R(i, 4) * 3), sway = Math.sin(now / 800 + i * 1.3) * u * 0.05;
+    const col = R(i, 5) > 0.5 ? "#3d6b2c" : "#9aa83a";
+    g.fillStyle = "rgba(30,40,10,0.18)"; g.beginPath(); g.ellipse(px, py + u * 0.04, u * 0.28, u * 0.08, 0, 0, TAU); g.fill();
+    for (let b = 0; b < blades; b++) {
+      const t = (b / (blades - 1) - 0.5) * 1.6, tx = px + t * u * 0.5 + sway * (1 + Math.abs(t)), ty = py - h * (1 - Math.abs(t) * 0.55);
+      for (const [c2, w2] of [[THEME.ink, u * 0.07 + lw * 0.9], [col, u * 0.07]]) { g.strokeStyle = c2; g.lineWidth = w2; g.beginPath(); g.moveTo(px + t * u * 0.05, py); g.quadraticCurveTo(px + t * u * 0.12, py - h * 0.55, tx, ty); g.stroke(); }
+    }
+    const kind = R(i, 6);
+    if (kind > 0.55 && lv >= 2) {   // 개망초: 흰 꽃잎에 노란 가운데
+      const fx = px + sway * 1.5, fy = py - h * 1.12;
+      g.fillStyle = "#fbfaf2"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4;
+      for (let k = 0; k < 6; k++) { const aa = k / 6 * TAU; g.beginPath(); g.ellipse(fx + Math.cos(aa) * u * 0.07, fy + Math.sin(aa) * u * 0.07, u * 0.05, u * 0.03, aa, 0, TAU); g.fill(); g.stroke(); }
+      g.fillStyle = "#f2c94c"; g.beginPath(); g.arc(fx, fy, u * 0.04, 0, TAU); g.fill();
+    } else if (kind > 0.25) {   // 바랭이: 가는 이삭 셋이 손가락처럼 벌어진다
+      const fx = px + sway * 1.5, fy = py - h * 1.05;
+      g.strokeStyle = "#7a5a2a"; g.lineWidth = Math.max(1.5, u * 0.05);
+      for (const d of [-0.5, 0, 0.5]) { g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx + d * u * 0.12, fy - u * 0.15, fx + d * u * 0.22, fy - u * 0.08); g.stroke(); }
+    }
+  }
+  g.restore();
 }

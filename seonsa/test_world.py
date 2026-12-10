@@ -652,6 +652,8 @@ class FirstVillage(unittest.TestCase):
                 del w.animals[a.id]
         self.addCleanup(W.B.__setitem__, "mole.chance", W.B["mole.chance"])
         W.B["mole.chance"] = 0.0   # 두더지 없이 (dudeoji 시험이 따로 본다)
+        self.addCleanup(W.B.__setitem__, "kim.chance", W.B["kim.chance"])
+        W.B["kim.chance"] = 0.0   # 김 없이 (kimmae 시험이 따로 본다)
         w.weather = "clear"
         fl.inv["물"] = 100   # 물기 걱정 없이 자라는 것만 본다 (마르기는 따로 시험)
         w._farm_acc = W.B["farm.grow_time"] / 2
@@ -685,6 +687,8 @@ class FirstVillage(unittest.TestCase):
         fl.inv = {"씨앗": 3, "자람": 10, "물": 30}
         w.structs[fl.id] = fl
         w.weather = "clear"
+        self.addCleanup(W.B.__setitem__, "kim.chance", W.B["kim.chance"])
+        W.B["kim.chance"] = 0.0   # 김 없이 마르기만 본다 (kimmae 시험이 따로 본다)
         w._farm_acc = 60 * 9.9   # 한여름 10분: 바싹 마른다
         w._step_farming(0)
         self.assertLess(fl.inv["물"], 1)
@@ -5043,6 +5047,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.salmon_speared, 1)
         w.t += W.CYCLE * 3
         self.assertFalse(w.yeoneo_run())
+
+    def test_kimmae_weeds_slow_field_and_weeding_song(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w)
+        w.t = W.CYCLE * 0.3 + W.CYCLE * 2   # 여름
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, q.id)
+        s.inv = {"씨앗": 4, "자람": 20.0, "땅심": 50.0, "물": 80.0}
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        self.assertEqual(w.kim_grow(s), 1.0)
+        for k, v in (("kim.chance", 1000.0), ("kim.choke", 0.0)):
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = v
+        for _ in range(5):
+            w.kim_roll(s, 5.0)
+        self.assertEqual(s.inv.get("김"), int(W.B["kim.max"]))
+        self.assertLess(w.kim_grow(s), 0.7)
+        W.B["kim.choke"] = 1000.0
+        w.kim_roll(s, 5.0)
+        self.assertEqual(s.inv.get("씨앗"), 3)
+        self.assertEqual(q.kim_lost, 1)
+        # 맨손: 한 단계, 곁에서 q도 김을 매면 노래
+        q.x, q.y = p.x + 2, p.y
+        q.action = {"kind": "kim", "end": w.t + 10, "dur": 10, "sid": s.id}
+        p.stamina = 50
+        w.command(p, {"t": "kim_weed", "id": s.id})
+        self.assertEqual(p.action["kind"], "kim")
+        w._finish_kim(p, p.action)
+        self.assertEqual(s.inv.get("김"), int(W.B["kim.max"]) - 1)
+        self.assertEqual(p.kim_pulled, 1)
+        self.assertEqual(p.kim_songs, 1)
+        self.assertGreater(getattr(q, "joy", 0), 0)
+        self.assertEqual(p.inv.get("마른풀"), 1)
+        p.add("돌괭이")
+        w._finish_kim(p, {"sid": s.id})
+        self.assertNotIn("김", s.inv)
+        w.command(p, {"t": "kim_weed", "id": s.id})
+        self.assertEqual(p.action.get("kind") if p.action else None, "kim")   # 앞선 action 그대로 (새로 안 걸림)
+        w.t += W.CYCLE * 12   # 겨울
+        w.kim_roll(s, 5.0)
+        self.assertNotIn("김", s.inv)
 
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()

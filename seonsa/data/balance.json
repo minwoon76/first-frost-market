@@ -375,6 +375,23 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kim", "name": "김매기", "items": [
+      {"key": "kim.chance", "label": "김이 한 단계 돋을 확률 (분마다)", "unit": "", "default": 0.012, "min": 0, "max": 1, "step": 0.002, "live": true, "desc": ""},
+      {"key": "kim.max", "label": "김 최고 단계", "unit": "단계", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "kim.summer", "label": "여름에 김 돋는 배율", "unit": "배", "default": 2.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "kim.rain", "label": "비 올 때 김 돋는 배율", "unit": "배", "default": 1.5, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "kim.onsil", "label": "온실 밭 김 돋는 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kim.grow_cut", "label": "김 단계마다 줄어드는 자람", "unit": "", "default": 0.15, "min": 0, "max": 0.33, "step": 0.01, "live": true, "desc": ""},
+      {"key": "kim.choke", "label": "김이 꽉 찬 밭 포기가 시들 확률 (분마다)", "unit": "", "default": 0.01, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "kim.reach", "label": "김매는 밭 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kim.time", "label": "김매는 시간", "unit": "초", "default": 6.0, "min": 0.5, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kim.stamina", "label": "김매기 기운", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "kim.hoe", "label": "돌괭이로 한 번에 뽑는 단계", "unit": "단계", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "kim.hand", "label": "맨손으로 한 번에 뽑는 단계", "unit": "단계", "default": 1, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "kim.song_r", "label": "김매기 노래 함께 부르는 거리", "unit": "m", "default": 15, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "kim.song_stamina", "label": "노래로 돌려받는 기운", "unit": "", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "kim.joy", "label": "노래 뒤 기쁨 시간", "unit": "초", "default": 240, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "yeoneo", "name": "연어", "items": [
       {"key": "yeoneo.start", "label": "연어 떼 오르는 가을 날", "unit": "째 날", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "yeoneo.days", "label": "연어 철 날 수", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},

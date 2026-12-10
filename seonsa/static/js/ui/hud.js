@@ -1531,6 +1531,16 @@ function contextActions() {
     else if (inv["거적"]) A(`밭에 거적 덮기${hail ? " · 우박이다! 서두르자" : " (우박을 막는다, 볕은 조금 덜)"}`, () => send({ t: "hail_cover", id: st[0] }), hail || GUIDE.cur === "hailcover" || GUIDE.cur === "ggotcover" ? "E" : null, at, hail ? "revive" : "build");
     break;
   }
+  // 김매기: 김 돋은 밭·논 곁에서 (188장)
+  for (const st of S.structs) {
+    const B_ = S.balance || {};
+    if ((st[1] !== "밭" && st[1] !== "논") || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["kim.reach"] ?? 3.5) - 0.4) continue;
+    const fd = st[5] || {}, lv = fd["김"] || 0;
+    if (!lv) continue;
+    const mine = st[4] === me.id;
+    A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
   // 두더지: 밭 곁에서 굴 파 잡기 / 바람개비 꽂기 (162장)
   for (const st of S.structs) {
     const B_ = S.balance || {};

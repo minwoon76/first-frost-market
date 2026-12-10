@@ -7265,6 +7265,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.nok_cold(p), W.B["nok.cold"])
         self.assertIn("녹각", w.bobu_buy_list() if hasattr(w, "bobu_buy_list") else __import__("game.systems.bobusang", fromlist=["BUY"]).BUY)
 
+    def test_seolpi_snow_piles_up_and_snowshoes_help(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        self.addCleanup(setattr, w, "weather", w.weather)
+        self.addCleanup(setattr, w, "snow_ground", getattr(w, "snow_ground", 0.0))
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd + 2) * W.CYCLE + 600               # 겨울
+        w.weather = "rain"
+        w.snow_ground = 0.0
+        for _ in range(int(100 / W.B["seolpi.rate"] / 2) + 2):
+            w._step_seolpi(2.0)
+        self.assertEqual(w.snow_depth(), 100.0)
+        p.inv = {}
+        bare = w.seolpi_speed(p)
+        self.assertAlmostEqual(bare, W.B["seolpi.deep"])
+        p.inv["설피"] = 1
+        self.assertGreater(w.seolpi_speed(p), bare)
+        self.assertAlmostEqual(w.seolpi_speed(p), 1 - (1 - W.B["seolpi.deep"]) * W.B["seolpi.shoe"])
+        w.weather = "clear"
+        w.t = (3 * sd + 2) * W.CYCLE + 600               # 봄엔 빨리 녹는다
+        for _ in range(2000):
+            w._step_seolpi(2.0)
+            if w.snow_depth() == 0:
+                break
+        self.assertEqual(w.snow_depth(), 0.0)
+        self.assertEqual(w.seolpi_speed(p), 1.0)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seolpi", "name": "설피", "items": [
+      {"key": "seolpi.rate", "label": "겨울 눈 올 때 땅에 쌓이는 빠르기", "unit": "/초", "default": 0.08, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "100이 가장 깊다."},
+      {"key": "seolpi.melt", "label": "겨울 땅 눈 녹는 빠르기 (다른 철은 10배)", "unit": "/초", "default": 0.004, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
+      {"key": "seolpi.deep_from", "label": "걸음이 무거워지기 시작하는 눈 깊이", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "seolpi.deep", "label": "가장 깊은 눈에서 걸음 배율", "unit": "배", "default": 0.55, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "seolpi.shoe", "label": "설피를 신으면 남는 느려짐 비율", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0이면 눈에서도 맨땅처럼 걷는다."}
+    ]},
     {"id": "nokgak", "name": "녹각", "items": [
       {"key": "nok.find", "label": "봄 풀을 뜯다 녹각을 주울 확률", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "nok.deer_r", "label": "사슴이 곁에 있다고 치는 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},

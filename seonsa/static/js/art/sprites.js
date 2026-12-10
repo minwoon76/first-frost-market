@@ -2560,6 +2560,21 @@ function drawNaru(st, x, y, u, lw, g, now) {   // 나루터: 물 쪽으로 뻗�
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 7) worldLabel("나루터", x, y - u * 1.2, u, "#f3ead8");
 }
 
+function drawCrowFlocks(toX, toY, u, now) {   // 까마귀 떼 (221장): 무덤·고기 위 하늘을 빙빙 도는 검은 새들. 호랑이가 곁에 있으면 더 빠르고 어지럽게
+  const g = ctx, lw = lineW(u);
+  for (const c of S.wx.crows) {
+    const cx = toX(c[1]), cy = toY(c[2]) - u * 5.5, loud = c[3], n = loud ? 7 : 5, sp = loud ? 520 : 900;
+    if (cx < -u * 8 || cy < -u * 8 || cx > W + u * 8 || cy > H + u * 12) continue;
+    for (let i = 0; i < n; i++) {
+      const a = now / sp + i * TAU / n + (c[0] % 7), r = u * (1.4 + (i % 3) * 0.45), bx = cx + Math.cos(a) * r, by = cy + Math.sin(a) * r * 0.45 + Math.sin(now / 300 + i) * u * 0.15;
+      const flap = Math.sin(now / (loud ? 70 : 110) + i * 1.7), wy = u * 0.22 * flap, s = u * 0.32, dir = Math.sin(a) > 0 ? -1 : 1;
+      g.fillStyle = "#1d1a22"; g.strokeStyle = "rgba(20,18,24,0.9)"; g.lineWidth = lw * 0.9;
+      g.beginPath(); g.moveTo(bx - s, by - wy); g.quadraticCurveTo(bx - s * 0.4, by - s * 0.3 - wy * 0.3, bx, by); g.quadraticCurveTo(bx + s * 0.4, by - s * 0.3 - wy * 0.3, bx + s, by - wy); g.stroke();
+      g.beginPath(); g.ellipse(bx, by + u * 0.02, u * 0.1, u * 0.06, 0, 0, TAU); g.fill();
+      g.beginPath(); g.arc(bx + dir * u * 0.1, by - u * 0.02, u * 0.045, 0, TAU); g.fill();
+    }
+  }
+}
 function drawCrabs(toX, toY, sc, now) {   // 참게 (213장): 횃불 둘레 강가 쪽으로 옆걸음 치는 털 집게 참게
   const px = S.pos.x, py = S.pos.y, side = px > riverX(py) ? -1 : 1, catching = S.me.act && S.me.act[0] === "crab";
   const n = catching ? 4 : 2;

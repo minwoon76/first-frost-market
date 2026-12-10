@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "crow", "name": "까마귀", "items": [
+      {"key": "crow.fresh", "label": "까마귀가 맴도는 갓 생긴 무덤", "unit": "초", "default": 3600.0, "min": 0, "max": 36000, "step": 60, "live": true, "desc": "하루는 3600초. 생고기 든 짐은 늘 맴돈다."},
+      {"key": "crow.near", "label": "가면 떼가 날아오르는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "crow.tiger", "label": "까마귀가 호랑이를 알리는 거리", "unit": "m", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "crow.young", "label": "까마귀가 쪼는 갓 뿌린 밭 (자람 밑)", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "crow.peck", "label": "날마다 갓 뿌린 밭에서 씨 하나를 쪼일 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "허수아비가 있으면 없음. 겨울엔 없음."}
+    ]},
     {"id": "gosari", "name": "고사리", "items": [
       {"key": "gosari.find", "label": "봄 풀숲에서 고사리 꺾을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "gosari.forest", "label": "숲 그늘이면 잘 보이는 배율", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},

@@ -6073,6 +6073,41 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(p.stamina, 50.0)
         self.assertNotIn("들기름", p.inv)
 
+    def test_kkamagwi_circle_graves_and_peck_seeds(self):
+        from game.entities import Grave
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 600.0
+        g = Grave.bundle(w.nid(), p.x + 30, p.y, {"생고기": 2})
+        w.graves[g.id] = g
+        self.addCleanup(w.graves.pop, g.id, None)
+        self.assertIn(g.id, [c[0] for c in w.crow_view()])
+        p.x, p.y = g.x + 2, g.y
+        w._crow_acc = 5.0
+        w._step_kkamagwi(0.1)
+        self.assertEqual(p.crow_found, 1)
+        w._step_kkamagwi(3.5)
+        self.assertEqual(p.crow_found, 1)   # 같은 곳은 한 번
+        f = W.Struct(w.nid(), "밭", p.x + 60, p.y + 60, p.id)
+        f.inv = {"콩": 4, "자람": 1.0}
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        w._crow_day = w.day_no - 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._step_kkamagwi(0.1)
+        self.assertEqual(f.inv["콩"], 3)
+        self.assertEqual(p.crow_lost, 1)
+        sc = W.Struct(w.nid(), "허수아비", f.x + 1, f.y, p.id)
+        w.structs[sc.id] = sc
+        self.addCleanup(w.structs.pop, sc.id, None)
+        w._crow_day = w.day_no - 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._step_kkamagwi(0.1)
+        self.assertEqual(f.inv["콩"], 3)
+        self.assertEqual(p.crow_saved, 1)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

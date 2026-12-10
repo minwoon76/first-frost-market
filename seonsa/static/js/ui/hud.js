@@ -171,6 +171,10 @@ function updateHud(m) {
   if ((me.heat || 0) >= 70) state.push("땡볕에 머리가 지끈거린다");
   if (me.hp < 35) state.push("피를 많이 흘렸다");
   if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
+  if (S.wx && S.wx.crows && S.wx.crows.length && S.pos) {   // 까마귀 (221장): 멀리 맴도는 떼
+    const c = S.wx.crows.slice().sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0], d = dist(c[1], c[2], S.pos.x, S.pos.y);
+    if (d > 12 && d < 250) { const dx = c[1] - S.pos.x, dy = c[2] - S.pos.y, dw = Math.abs(dx) > Math.abs(dy) * 2 ? (dx > 0 ? "동" : "서") : Math.abs(dy) > Math.abs(dx) * 2 ? (dy > 0 ? "남" : "북") : (dy > 0 ? "남" : "북") + (dx > 0 ? "동" : "서"); state.push(`${dw}쪽 ${Math.round(d)}m 하늘에 까마귀 떼가 맴돈다${c[3] ? " (유난히 시끄럽다. 호랑이가 곁에 있다!)" : ""}`); }
+  }
   if (me.ilsikSoon === 0) state.push("별자리로 보니 오늘 한낮에 불개가 해를 문다 (일식)"); else if (me.ilsikSoon === 1) state.push("별자리로 보니 내일 한낮에 일식이 든다");
   if (me.safe === "shelter") state.push("지붕 아래: 바람이 막힌다");
   if (me.safe === "fire") state.push("불 곁은 따뜻하다");

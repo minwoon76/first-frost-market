@@ -285,6 +285,7 @@ function draw(now, dt) {
   if (S.sw && S.sw.length) drawSwarms(S.sw, toX, toY, sc, now);   // 분봉 벌 떼 (179장): 나뭇가지에 주렁주렁
   if (S.jj && S.jj.length) drawDragonflies(S.jj, toX, toY, sc, now);   // 고추잠자리 떼 (184장): 맑으면 높이, 비 오려면 낮게
   if (S.gr && S.gr.length) drawGeese(S.gr, toX, toY, sc, now);   // 기러기 떼 (174장): 땅에 ㅅ자 그림자, 하늘 높이 남쪽으로   // 무지개 (153장): 하늘에 걸리고 한쪽 끝이 땅에 닿는다
+  if (S.wx && S.wx.crows && S.wx.crows.length && darkness < 0.6) drawCrowFlocks(toX, toY, sc, now);   // 까마귀 (221장): 무덤·고기 위를 맴돈다
   if (darkness > 0.3 && S.me && S.pos && S.wx && S.wx.season === "가을" && S.me.mukWater && (S.me.torch > 0 || (S.me.act && S.me.act[0] === "crab"))) drawCrabs(toX, toY, sc, now);   // 참게 (213장): 가을밤 불빛에 기어 나온다
   if (darkness > 0.01) drawDark(darkness, toX, toY, sc, now, ps);
   drawFireflies(S.ff, ps, toX, toY, sc, now, darkness);

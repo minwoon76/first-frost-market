@@ -6751,6 +6751,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.dasik_eaten, 1)
         self.assertAlmostEqual(p.stamina, 50.0 + W.B["dasik.stamina"], delta=1.0)
 
+    def test_mu_sow_harvest_and_dongchimi(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 600.0   # 여름
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.mu_find(p, grass))
+        self.assertEqual(p.inv.get("무씨"), int(W.B["mu.n"]))
+        f = W.Struct(w.nid(), "밭", p.x + 60, p.y + 60, p.id)
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        p.inv = {"무씨": 4}
+        w.command(p, {"t": "sow", "id": f.id, "crop": "무씨"})
+        self.assertEqual(f.inv.get("무씨"), 4)
+        f.inv["자람"] = 100.0
+        f.inv["땅심"] = 100.0
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertGreaterEqual(p.inv.get("무", 0), int(4 * W.B["mu.yield"]) - 1)
+        self.assertEqual(p.inv.get("무씨"), 2)
+        self.assertEqual(p.mu_harvests, 1)
+        p.inv["동치미"] = 1
+        w.fall_ill(p, "배탈")
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.command(p, {"t": "use", "item": "동치미"})
+        self.assertEqual(p.dongchimi_cured, 1)
+        self.assertEqual(getattr(p, "ill", ""), "")
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

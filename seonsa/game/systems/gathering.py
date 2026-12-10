@@ -101,6 +101,7 @@ class GatheringSystem:
         self.gaeam_find(p, r)
         self.jiren_find(p, r)
         self.songhwa_find(p, r)
+        self.mu_find(p, r)
         self.songjin_find(p, r)
         self.daechu_find(p, r)
         self.hobak_find(p, r)

@@ -93,6 +93,10 @@ class ItemSystem:
             self.pyogo_eat(p)
         if food.get("ddalgi"):   # 산딸기 (ddalgi.py)
             self.ddalgi_eat(p)
+        if food.get("mu"):   # 무 (mu.py)
+            self.mu_eat(p)
+        if food.get("dongchimi"):
+            self.dongchimi_drink(p)
         if food.get("dasik"):   # 다식 (songhwa.py)
             self.dasik_eat(p)
         if food.get("saecham"):   # 새참 (saecham.py)

@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mu", "name": "무와 동치미", "items": [
+      {"key": "mu.find", "label": "여름·가을 풀숲에서 무씨 털 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mu.n", "label": "한 번에 터는 무씨", "unit": "줌", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mu.yield", "label": "무 거두는 배율", "unit": "배", "default": 2.0, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": "뿌린 줌 × 배율 (땅심에 따라)"},
+      {"key": "mu.time_mult", "label": "무 자라는 시간 배율", "unit": "배", "default": 1.1, "min": 0.2, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mu.soil", "label": "무가 쓰는 땅심", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "mu.cure", "label": "동치미가 배탈을 가라앉힐 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mu.joy", "label": "겨울 동치미 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 2000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "dasik", "name": "송화 다식", "items": [
       {"key": "dasik.from", "label": "송홧가루 날리는 봄 날짜부터", "unit": "째 날", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "dasik.find", "label": "소나무에서 송화가루 털 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

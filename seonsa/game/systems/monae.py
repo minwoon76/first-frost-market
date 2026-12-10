@@ -87,7 +87,7 @@ class MonaeSystem:
             return p.say("논 곁에 서야 한다.")
         if not self.may_use(p, s):
             return p.say("남의 논이다. 품앗이로 부르면 함께 내자.")
-        crop = next((c for c in ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀", "보리", "옥수수씨", "감자", "들깨") if s.inv.get(c)), None)
+        crop = next((c for c in ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀", "보리", "옥수수씨", "감자", "들깨", "무씨") if s.inv.get(c)), None)
         if crop:
             return p.say("이미 무언가 자라는 논이다.")
         if not s.inv.get("물꼬") and s.inv.get("물", 0) < B["farm.paddy_wet"]:

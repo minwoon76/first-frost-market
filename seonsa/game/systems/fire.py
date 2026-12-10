@@ -112,7 +112,7 @@ class FireSystem:
         if p.has("활비비"):
             return self._set_action(p, "light", B["fire.bowdrill_time"],
                                     {"id": fid, "tool": "활비비", "chance": B["fire.bowdrill_chance"]})
-        if p.has("부싯돌") and (p.has("돌날") or p.has("돌")):
+        if p.has("부싯돌") and (p.has("돌날") or p.has("돌") or p.has("돌도끼")):   # 돌도끼 날도 부싯돌을 친다 (run34 68일째: 돌이 없어 꺼진 불을 못 붙이고 밤길에 호랑이)
             return self._set_action(p, "light", B["fire.flint_time"],
                                     {"id": fid, "tool": "부싯돌", "chance": B["fire.flint_chance"]})
         p.say("불을 붙일 도구가 없다. 부싯돌과 돌날, 또는 활비비가 필요하다.")

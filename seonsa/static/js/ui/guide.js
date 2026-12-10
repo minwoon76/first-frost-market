@@ -883,7 +883,7 @@ function lightMissing(me) {
     if (missingFor("활비비").length === 0) return out.concat([["활비비", 1, 0]]);
   }
   if (!inv["부싯돌"]) out.push(["부싯돌", 1, 0]);
-  if (!inv["돌"] && !inv["돌날"]) out.push(["돌", 1, 0]);
+  if (!inv["돌"] && !inv["돌날"] && !inv["돌도끼"]) out.push(["돌", 1, 0]);
   return out;
 }
 // 발명 단계: 기억 조각 중 지금 가장 손쉬운 것을 고른다 (모자란 재료를 날것으로 따져 가장 적은 것)
@@ -1031,7 +1031,7 @@ function nearFire(r, lit) {
   return best;
 }
 // 꺼진 불을 다시 붙이러 갈 곳: 불 자리에 탈 것이 없고 가방에도 땔감이 없으면 장작더미·창고·나무에서 땔감부터
-function canLight(me) { return me.torch > 0 || me.lighter > 0 || ((!!me.inv["마른풀"] || !!me.inv["솔방울"]) && (!!me.inv["활비비"] || (!!me.inv["부싯돌"] && !!(me.inv["돌날"] || me.inv["돌"])))); }
+function canLight(me) { return me.torch > 0 || me.lighter > 0 || ((!!me.inv["마른풀"] || !!me.inv["솔방울"]) && (!!me.inv["활비비"] || (!!me.inv["부싯돌"] && !!(me.inv["돌날"] || me.inv["돌"] || me.inv["돌도끼"])))); }
 function fireTarget(u, me) {
   const at = { x: u[1], y: u[2], kind: "fire" };
   if (!u[4] && (u[3] || 0) > 0 && !canLight(me)) {   // 땔감은 있는데 불붙일 것이 없다: 창고에서 부싯돌·마른풀·돌을 챙긴다

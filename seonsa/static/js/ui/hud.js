@@ -334,6 +334,7 @@ function canCraft(name) {
 function knowsRecipe(name) {
   const me = S.me, r = recipes[name];
   if (r.invent) return (me.knows || []).includes(name);
+  if (r.after && r.upgrade_from && S.structs.some((st) => st[4] === me.id && st[1] === r.upgrade_from)) return true;   // 고쳐 지을 집이 있으면 안다
   if (r.after) return (me.knows || []).includes(r.after) || !!me.inv[r.after];
   return true;
 }

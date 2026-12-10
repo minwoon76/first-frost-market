@@ -40,6 +40,8 @@ class CraftingSystem:
         if rec.get("invent"):
             return name in p.knows
         if rec.get("after"):
+            if rec.get("upgrade_from") and any(s.owner == p.id and s.kind == rec["upgrade_from"] for s in self.structs.values()):
+                return True   # 고쳐 지을 집이 있으면 그 집까지 온 길은 안다
             return rec["after"] in p.knows or p.has(rec["after"])
         return True
 
@@ -154,6 +156,7 @@ class CraftingSystem:
             built = self._place_struct(p, name, a.get("name"))
             verb = "고쳐 지었다" if upgrading else "지었다"
             p.say(f"{name}을(를) {verb}.", "good")
+            self.giwa_built(p, name, rec)
             if place == "road":
                 self.road_built(p)
             if place == "ditch" and built:
@@ -163,6 +166,7 @@ class CraftingSystem:
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {name}을(를) {verb}.", p.x, p.y)
         else:
             p.add(name, rec.get("yield", 1))
+            self.giwa_built(p, name, rec)
             self.wheel_bonus(p, name)
             self.sot_bonus(p, name)
             p.out.append({"k": "got", "m": f"+{name}", "item": name})

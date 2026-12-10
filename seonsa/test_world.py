@@ -234,7 +234,6 @@ class Rules(unittest.TestCase):
         self.assertEqual(w.in_shelter(p.x, p.y), tent)
         cold_tent = w.weather_cold(p)
         # 움막은 발명: 알고 있으면 고쳐 짓기 재료만 든다
-        p.knows.add("움막"); p.mastered.add("움막")
         p.inv = {"나뭇가지": 3, "가죽": 1, "끈": 1}
         self.assertTrue(w.can_craft(p, "움막"))
         w._finish_craft(p, {"r": "움막"})
@@ -2752,6 +2751,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.chim_cured, 1)
         w.command(p, {"t": "chim", "id": o.id})
         self.assertIsNone(p.action)   # 한동안은 다시 못 놓는다
+
+    def test_giwa_house_roof_never_rots(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        h = W.Struct(w.nid(), "나무집", p.x + 1, p.y, p.id)
+        w.structs[h.id] = h
+        fi = W.Fire(w.nid(), p.x - 2, p.y, p.id)
+        fi.lit, fi.fuel = True, 900
+        w.fires[fi.id] = fi
+        p.inv = {"진흙": 7, "숯": 1, "돌": 6}
+        p.mastered.update({"기와", "기와집"})
+        w.command(p, {"t": "craft", "r": "기와"})
+        run(w, 6.5)
+        self.assertEqual(p.inv.get("기와"), 4)
+        self.assertEqual(p.giwa_made, 4)
+        p.inv["기와"] = 12
+        p.inv["돌도끼"] = 1
+        w.command(p, {"t": "craft", "r": "기와집"})
+        run(w, 37)
+        self.assertEqual(h.kind, "기와집")
+        h.inv["지붕"] = 50.0
+        run(w, 6)
+        self.assertNotIn("지붕", h.inv)
+        self.assertEqual(p.giwa_house, w.day_no)
 
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()

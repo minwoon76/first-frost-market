@@ -1694,6 +1694,35 @@ function drawStruct(st, x, y, sc, now, behind) {
     blit(s, x, y, behind ? 0.4 : 1);
     const t = now / 1000;
     for (let i = 0; i < 3; i++) { const k = (t * 0.35 + i / 3) % 1; g.fillStyle = `rgba(230,225,215,${0.45 * (1 - k)})`; g.beginPath(); g.arc(x + u * (1.93 + Math.sin(t + i) * 0.3 * k), y - u * (4.5 + k * 2.2), u * (0.2 + k * 0.35), 0, TAU); g.fill(); }
+  } else if (kind === "기와집") {   // 기와집: 주춧돌 위 흰 회벽과 나무 기둥, 처마 끝이 버선코처럼 들린 검은 기와 지붕, 앞엔 낮은 돌담
+    const s = cachedSprite("giwahouse", 9.2, 7.0, 4.6, 6.0, (c, uu) => {
+      const l = lineW(uu);
+      groundShadow(c, uu * 0.5, 0, uu * 4.2, uu * 0.95);
+      for (const bx of [-3.0, -1.0, 1.0, 3.0]) rockAt(c, bx * uu, uu * 0.05, uu * 0.45, uu * 0.24, l);
+      inked(c, "#f2ede0", l, (p) => rrect(p, -uu * 3.2, -uu * 2.6, uu * 6.4, uu * 2.55, uu * 0.08));   // 회벽
+      for (const px of [-3.2, -1.1, 1.1, 3.2]) inked(c, "#8a5a32", l * 0.8, (p) => rrect(p, (px - 0.14) * uu, -uu * 2.7, uu * 0.28, uu * 2.7, uu * 0.04));   // 기둥
+      inked(c, "#8a5a32", l * 0.8, (p) => rrect(p, -uu * 3.3, -uu * 2.8, uu * 6.6, uu * 0.25, uu * 0.04));   // 도리
+      // 기와 지붕: 양 끝이 들린 곡선, 골마다 기와줄
+      inked(c, "#3e4548", l, (p) => { p.moveTo(-uu * 4.4, -uu * 2.9); p.quadraticCurveTo(-uu * 3.9, -uu * 3.0, -uu * 3.3, -uu * 3.15); p.lineTo(-uu * 1.6, -uu * 5.1); p.lineTo(uu * 1.6, -uu * 5.1); p.lineTo(uu * 3.3, -uu * 3.15); p.quadraticCurveTo(uu * 3.9, -uu * 3.0, uu * 4.4, -uu * 2.9); p.quadraticCurveTo(0, -uu * 3.5, -uu * 4.4, -uu * 2.9); });
+      c.strokeStyle = "rgba(200,205,210,0.35)"; c.lineWidth = l * 0.6; c.beginPath();
+      for (let i = -8; i <= 8; i++) { c.moveTo(i * 0.42 * uu, -uu * 3.25); c.lineTo(i * 0.19 * uu, -uu * 5.0); }
+      c.stroke();
+      c.strokeStyle = "rgba(15,15,20,0.6)"; c.lineWidth = l * 0.6; c.beginPath();
+      for (let i = 0; i < 4; i++) { const yy = -uu * (3.4 + i * 0.42), w = 3.2 - i * 0.42; c.moveTo(-w * uu, yy); c.quadraticCurveTo(0, yy - uu * 0.12, w * uu, yy); }
+      c.stroke();
+      inked(c, "#2e3436", l, (p) => { p.moveTo(-uu * 1.9, -uu * 5.0); p.quadraticCurveTo(0, -uu * 5.3, uu * 1.9, -uu * 5.0); p.lineTo(uu * 2.05, -uu * 5.35); p.quadraticCurveTo(0, -uu * 5.55, -uu * 2.05, -uu * 5.35); p.closePath(); });   // 용마루
+      // 창호와 문: 문살
+      for (const [wx, wy, ww, wh] of [[-2.6, -2.2, 1.1, 1.1], [-0.6, -2.35, 1.2, 2.3], [1.5, -2.2, 1.1, 1.1]]) {
+        inked(c, "#f7ead0", l * 0.7, (p) => rrect(p, wx * uu, wy * uu, ww * uu, wh * uu, uu * 0.03));
+        c.strokeStyle = "rgba(110,70,35,0.85)"; c.lineWidth = l * 0.45; c.beginPath();
+        for (let k = 1; k < 4; k++) { c.moveTo((wx + ww * k / 4) * uu, wy * uu); c.lineTo((wx + ww * k / 4) * uu, (wy + wh) * uu); }
+        for (let k = 1; k < (wh > 1.5 ? 6 : 4); k++) { const yy = wy + wh * k / (wh > 1.5 ? 6 : 4); c.moveTo(wx * uu, yy * uu); c.lineTo((wx + ww) * uu, yy * uu); }
+        c.stroke();
+      }
+      // 앞 돌담 (가운데는 트였다)
+      for (const [a, b] of [[-4.4, -1.3], [1.3, 4.4]]) for (let x0 = a; x0 < b; x0 += 0.55) rockAt(c, (x0 + 0.27) * uu, uu * 0.85, uu * 0.3, uu * 0.2, l * 0.7);
+    });
+    blit(s, x, y, behind ? 0.4 : 1);
   } else if (kind === "가판") {
     const s = cachedSprite("stall", 4.2, 3.6, 2.1, 3.1, (c, uu) => {
       const l = lineW(uu);

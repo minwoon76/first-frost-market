@@ -16,6 +16,7 @@
   DOG=1        길든 개 한 마리를 곁에
   GRAVE=1      집 곁에 먼저 간 사람의 무덤
   HURT=1       다친 주민 하나를 집 곁에
+  HOME_KIND=나무집  집 종류 (기본 흙집)
   LOCUST=1     집 곁 밭으로 메뚜기 떼
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
@@ -56,7 +57,7 @@ if os.environ.get("NOSTRUCT") != "1":
         s.inv = dict(inv or {})
         w.structs[s.id] = s
         return s
-    home = put("흙집", hx, hy)
+    home = put(os.environ.get("HOME_KIND", "흙집"), hx, hy)
     if os.environ.get("ROOF"):   # ROOF=20: 삭은 지붕
         home.inv["지붕"] = float(os.environ["ROOF"])
     put("창고", hx - 5, hy + 1, json.loads(os.environ.get("STORE", "{}")))

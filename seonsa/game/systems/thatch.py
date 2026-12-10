@@ -5,6 +5,7 @@
 - 지붕이 B["thatch.leak"] 아래면 샌다: 집 안의 추위 덜기가 줄고, 절반 아래면 비가 오면 집 안에서도 젖는다.
 - **이엉**(마른풀 6, 끈 1)을 엮어 지붕에 얹으면(thatch{id}) 지붕이 B["thatch.add"] 오른다.
   품앗이 일손이나 곁(B["thatch.near"]m)의 이웃이 거들면 한 사람에 B["thatch.help"] 더 (B["thatch.max_help"]명까지).
+- 기와집(백일곱째 장)은 기와 지붕이라 삭지 않는다 (TILED).
 - 기록: thatches, thatch_helpers, thatch_best.
 """
 from ..config import B
@@ -13,6 +14,7 @@ from .village import struct_role, home_of
 
 ROOF = "지붕"
 IEONG = "이엉"
+TILED = ("기와집",)
 
 
 class ThatchSystem:
@@ -53,6 +55,9 @@ class ThatchSystem:
         loss = B["thatch.decay"] * k * step / CYCLE
         for s in self.structs.values():
             if struct_role(s.kind) != "shelter" or s.owner is None:
+                continue
+            if s.kind in TILED:   # 기와 지붕은 삭지 않는다 (백일곱째 장 "기와집")
+                s.inv.pop(ROOF, None)
                 continue
             o = self.people.get(s.owner)
             if not o or o.bot:

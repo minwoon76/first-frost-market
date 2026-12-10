@@ -30,6 +30,7 @@ def fresh_world():
     w.__dict__.update({k: v for k, v in _WORLD.__dict__.items()})
     w.res, w.buckets = {}, {}
     w.prints, w._bj_last = [], {}   # 발자국 (balja.py): 시험마다 새로
+    w._skips = []   # 물수제비 (mulsu.py)
     w.fires, w.graves, w.people, w.tigers = {}, {}, {}, {}
     w.events, w.res_changed = [], set()
     w.used_names = set()
@@ -4492,6 +4493,36 @@ class FirstVillage(unittest.TestCase):
         finally:
             W.B["bam.pop"] = old
         self.assertEqual(p.bam_roasts, 2)
+
+    def test_mulsu_skip_stone_on_river(self):
+        from game.terrain import WATER
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 2   # 여름 낮
+        w.flood = 0.0
+        w.weather = "clear"
+        from game.terrain import river_x
+        y = p.y
+        x = river_x(y)
+        while w.cell(x - 1, y) == WATER:   # 강 한가운데서 서쪽 둑 끝까지
+            x -= 1
+        p.x, p.y = x - 2.0, y
+        self.assertTrue(w.muk_water(p))
+        p.inv["돌"] = 3
+        w.command(p, {"t": "skip_stone"})
+        self.assertEqual(p.action["kind"], "mulsu")
+        p.mulsu_skill = 15
+        w._finish_mulsu(p, {})
+        self.assertEqual(p.inv["돌"], 2)
+        self.assertEqual(p.mulsu_throws, 1)
+        self.assertEqual(len(w.mulsu_view(None, None)), 1)
+        self.assertGreater(w.mulsu_view(None, None)[0][2], 0.5)   # 물 쪽(동쪽)으로
+        w.flood = 1.0
+        w._finish_mulsu(p, {})
+        self.assertEqual(w._skips[-1][4], 0)   # 불어난 물엔 튀지 않는다
+        w.t += 10
+        w._step_mulsu(0.1)
+        self.assertEqual(w.mulsu_view(None, None), [])
 
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()

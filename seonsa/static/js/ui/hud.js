@@ -1088,6 +1088,7 @@ function contextActions() {
     if (fd["박"]) A(`지붕에 열린 박 따기 (${fd["박"]}통)`, () => send({ t: "bak_take", id: h[0] }), GUIDE.cur === "baktake" ? "E" : null, at, "gather");
   } }
   // 멱감기 (160장): 강물 곁, 해 있을 때 (겨울 빼고)
+  if (me.mukWater && me.inv["돌"] && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`물수제비 뜨기${me.mulsuBest ? ` (내 기록 ${me.mulsuBest}번)` : ""}`, () => send({ t: "skip_stone" }), GUIDE.cur === "mulsu" ? "E" : null, null, "story");   // 164장
   if (me.mukWater && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) { const fl = (S.wx.flood || 0) >= ((S.balance || {})["muk.flood"] ?? 0.5), hot = S.wx.season === "여름" && (me.heat || 0) >= 50; A(fl ? "멱 감기 · 물이 불었다! 휩쓸린다" : `멱 감기${S.wx.season === "여름" ? " (더위가 싹 가신다)" : " · 물이 차다"}`, () => send({ t: "mukgam" }), !fl && (GUIDE.cur === "mukgam" || hot) ? "E" : null, null, fl ? "none" : "story"); }
   // 발자국 (157장): 곁 눈밭 발자국 살피기 (호랑이 발자국이면 먼저)
   if (S.fp && S.fp.length) { const R = (S.balance || {})["balja.reach"] ?? 3; let tiger = false, any = false; for (const q of S.fp) { if (dist(q[0], q[1], S.pos.x, S.pos.y) > R - 0.2 || (q[2] === "person" && q[4] < 0.05)) continue; any = true; if (q[2] === "tiger") tiger = true; } if (any) A(tiger ? "커다란 발자국 살피기 (호랑이?!)" : "눈 위 발자국 살피기", () => send({ t: "balja_read" }), tiger || GUIDE.cur === "baljaread" ? "E" : null, null, tiger ? "revive" : "story"); }

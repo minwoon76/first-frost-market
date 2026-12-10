@@ -2822,3 +2822,22 @@ function drawChestnutBurrs(r, x, y, u) {
     g.restore();
   }
 }
+
+// 물수제비 (164장): 던진 쪽 물낯에 튄 자리마다 동그란 물결이 차례로 번지고, 돌이 통통 뛰어 나간다
+function drawSkips(ms, toX, toY, u, now) {
+  const g = ctx;
+  for (const [sx, sy, dx, dy, n, age0] of ms) {
+    const age = age0, step = 2.0, hop = 0.22;   // 튈수록 간격이 좁아진다
+    let d = 0;
+    for (let k = 0; k < Math.max(1, n); k++) {
+      const gap = step * Math.pow(0.88, k), t0 = k * hop, x = toX(sx + dx * (d + gap)), y = toY(sy + dy * (d + gap));
+      d += gap;
+      if (n === 0) { const a = age; if (a < 2.5) { g.strokeStyle = `rgba(235,248,255,${0.8 * (1 - a / 2.5)})`; g.lineWidth = Math.max(1.5, u * 0.06); g.beginPath(); g.ellipse(toX(sx + dx), toY(sy + dy), u * (0.2 + a * 0.5), u * (0.1 + a * 0.25), 0, 0, TAU); g.stroke(); } break; }
+      const a = age - t0;
+      if (a < 0) { if (k > 0 && a > -hop) { const k2 = 1 + a / hop, px = lerp(toX(sx + dx * (d - gap)), x, k2), py = lerp(toY(sy + dy * (d - gap)), y, k2) - Math.sin(k2 * Math.PI) * u * 0.5 * Math.pow(0.85, k); g.fillStyle = "#8a8578"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.ellipse(px, py, u * 0.16, u * 0.1, 0, 0, TAU); g.fill(); g.stroke(); } break; }
+      if (a > 3) continue;
+      for (const ring of [0, 0.35]) { const ra = a - ring; if (ra < 0) continue; g.strokeStyle = `rgba(235,248,255,${0.85 * (1 - ra / 3)})`; g.lineWidth = Math.max(1.5, u * 0.06 * (1 - ra / 3.5)); g.beginPath(); g.ellipse(x, y, u * (0.18 + ra * 0.6), u * (0.09 + ra * 0.3), 0, 0, TAU); g.stroke(); }
+      if (a < 0.25) { g.fillStyle = "rgba(255,255,255,0.9)"; for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(x + (j - 1.5) * u * 0.08, y - u * (0.1 + 0.15 * Math.sin((a / 0.25) * Math.PI)) - (j % 2) * u * 0.05, u * 0.035, 0, TAU); g.fill(); } }
+    }
+  }
+}

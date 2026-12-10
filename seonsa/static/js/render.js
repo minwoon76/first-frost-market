@@ -113,6 +113,7 @@ function draw(now, dt) {
   if (S.wx.season !== "겨울") drawRiverRipples(top, vh, toX, toY, sc, now);
   if (S.wx.season === "겨울") { ctx.fillStyle = "rgba(248,251,255,0.58)"; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); drawRiverIce(top, vh, toX, toY, sc); }   // 겨울: 땅에 눈이 덮이고 강이 언다 (물건·사람은 그 위에 그린다)
   if (S.wx.flood > 0.2) drawFlood(top, vh, toX, toY, sc, now);
+  if (S.ms && S.ms.length) drawSkips(S.ms, toX, toY, sc, now);   // 물수제비 물결 (164장)
   if (S.fp && S.fp.length) drawFootprints(S.fp, toX, toY, sc);   // 눈 위 발자국 (157장)
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)

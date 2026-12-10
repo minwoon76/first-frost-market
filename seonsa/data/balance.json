@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mulsu", "name": "물수제비", "items": [
+      {"key": "mulsu.time", "label": "던지는 시간", "unit": "초", "default": 2.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mulsu.base", "label": "처음 튀는 횟수 평균", "unit": "번", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mulsu.per_skill", "label": "솜씨 하나에 느는 평균", "unit": "번", "default": 0.4, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mulsu.skill_cap", "label": "솜씨 한계", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mulsu.spread", "label": "흔들림", "unit": "번", "default": 1.6, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mulsu.rain", "label": "비 올 때 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mulsu.joy", "label": "기쁨(초)", "unit": "초", "default": 90, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "mulsu.cheer", "label": "이웃이 감탄하는 횟수", "unit": "번", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mulsu.reach", "label": "감탄하는 이웃 거리", "unit": "m", "default": 10, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "mulsu.far", "label": "건너편 둑까지 가는 횟수", "unit": "번", "default": 9, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bam", "name": "군밤", "items": [
       {"key": "bam.find", "label": "가을 밤나무 가지 주울 때 밤송이 나올 확률", "unit": "", "default": 0.18, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "나무 넷 중 하나가 밤나무"},
       {"key": "bam.prick", "label": "털장갑 없이 밤송이 주우면 잃는 체력", "unit": "", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},

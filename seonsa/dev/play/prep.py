@@ -15,6 +15,7 @@
   NOSTRUCT=1   집·창고·밭·불 없이
   DOG=1        길든 개 한 마리를 곁에
   GRAVE=1      집 곁에 먼저 간 사람의 무덤
+  HURT=1       다친 주민 하나를 집 곁에
   LOCUST=1     집 곁 밭으로 메뚜기 떼
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
@@ -85,6 +86,12 @@ if os.environ.get("DOG"):   # DOG=1: 길든 개 한 마리를 곁에
     d = Dog(w.nid(), p.x + 2, p.y)
     d.owner, d.trust, d.fed_at, d.name = p.id, 100.0, w.t, "누렁이"
     w.dogs[d.id] = d
+if os.environ.get("HURT"):   # HURT=1: 주민 하나가 다쳐 집 곁에 (침술)
+    from bots import spawn_bots
+    if not any(o.bot for o in w.people.values()):
+        spawn_bots(w)
+    o = next(o for o in w.people.values() if o.bot and o.bot.role != "thief")
+    o.hp, o.x, o.y, o.waiting_train = 45.0, hx + 4, hy + 5, False
 if os.environ.get("GRAVE"):   # GRAVE=1: 집 곁에 먼저 간 사람의 무덤 (풀이 덮였다)
     from game.entities import Grave
     o = w.create_person("먼저 간 이", "농부")

@@ -608,6 +608,7 @@ function contextActions() {
       const stranger = /^낯선 /.test(nm);
       if (me.wedOffer === pp[0]) A(`${nm}의 청혼 받아들이기`, () => send({ t: "wed_accept", id: pp[0] }), null, at, "join");
       else if (inv["청실홍실"] && !(me.spouse && me.spouse[2])) A(`${nm}에게 청실홍실 내밀며 청혼하기`, () => send({ t: "wed_propose", id: pp[0] }), null, at, "join");
+      if (inv["침"] && (pp[4] & (128 | 1024)) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["chim.reach"] ?? 2.5)) A(`${nm}에게 침 놓기 (${pp[4] & 128 ? "앓는다" : "다쳤다"})`, () => send({ t: "chim", id: pp[0] }), "E", at, "revive");
       A(stranger ? `${nm}에게 인사하기` : `${nm}에게 인사`, () => send({ t: "greet", id: pp[0] }), "G", at, stranger ? "greet" : "greetKnown");
       if (dist(pp[1], pp[2], S.pos.x, S.pos.y) < 2.2) A(`${nm}의 주머니 슬쩍하기`, () => send({ t: "steal", id: pp[0] }), null, at, "steal");
       const v = S.villages.find((v) => v[0] === me.village);

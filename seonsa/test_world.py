@@ -2731,6 +2731,28 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.sling_scares, 1)
         self.assertEqual(p.inv.get("돌", 0), 1)
 
+    def test_chim_heals_neighbour(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        b = next(b for b in spawn_bots(w) if b.role != "thief")
+        o = b.p
+        o.x, o.y, o.waiting_train = p.x + 1, p.y, False
+        o.hp = 40.0
+        w.fall_ill(o, "고뿔", 200)
+        p.inv = {"침": 1}
+        w.command(p, {"t": "chim", "id": o.id})
+        p.mx = p.my = 0.0
+        o.mx = o.my = 0.0
+        b.think = lambda *a, **k: None
+        run(w, 4.5)
+        self.assertEqual(p.chim_count, 1)
+        self.assertGreater(o.hp, 50)
+        self.assertFalse(o.ill)   # 80초 남짓 남아 바로 나았다
+        self.assertEqual(p.chim_cured, 1)
+        w.command(p, {"t": "chim", "id": o.id})
+        self.assertIsNone(p.action)   # 한동안은 다시 못 놓는다
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

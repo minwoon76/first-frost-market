@@ -375,6 +375,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chim", "name": "침술", "items": [
+      {"key": "chim.reach", "label": "침을 놓는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chim.time", "label": "침 놓는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chim.hurt_below", "label": "다쳤다고 치는 체력", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "이 밑이거나 앓으면 놓는다"},
+      {"key": "chim.heal", "label": "돌아오는 체력", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "chim.skill", "label": "손이 익을수록 더 돌아오는 체력 (한 단계마다)", "unit": "", "default": 1.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "최대 10단계"},
+      {"key": "chim.stamina", "label": "돌아오는 기력", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "chim.ill", "label": "앓는 시간이 줄어드는 배수", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "chim.cure_below", "label": "남은 앓는 시간이 이 밑이면 바로 낫는다", "unit": "초", "default": 120.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "chim.gap", "label": "한 사람에게 다시 놓을 때까지", "unit": "초", "default": 600.0, "min": 0, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "chim.trust", "label": "침 맞은 주민의 고마움", "unit": "", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sling", "name": "돌팔매", "items": [
       {"key": "sling.range", "label": "돌팔매가 닿는 거리", "unit": "m", "default": 12.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "sling.acc", "label": "가까이서 맞힐 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

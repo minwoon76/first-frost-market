@@ -4646,6 +4646,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.daetong_eaten, 1)
         self.assertGreater(p.stamina, 60)
 
+    def test_songpyeon_leaves_and_chuseok_share(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * sd   # 가을 첫날 = 추석
+        self.assertTrue(w.chuseok())
+        tree = next(r for r in w.res.values() if is_pine(r))
+        old = W.B["song.leaf"]
+        self.addCleanup(W.B.__setitem__, "song.leaf", old)
+        W.B["song.leaf"] = 1.0
+        self.assertTrue(w.song_leaf_find(p, tree))
+        self.assertEqual(p.inv.get("솔잎"), 1)
+        q = arrive(w)
+        q.x, q.y = p.x + 2, p.y
+        p.inv["송편"] = 4
+        w.song_made(p, "송편")
+        self.assertEqual(q.inv.get("송편"), 1)
+        self.assertEqual(p.inv.get("송편"), 3)
+        self.assertEqual(p.song_shared, 1)
+        p.stamina = 20.0
+        w.command(p, {"t": "use", "item": "송편"})
+        self.assertEqual(p.song_chuseok, 1)
+        self.assertGreater(p.stamina, 40)
+
     def test_bureom_on_spring_full_moon_wards_illness(self):
         w = fresh_world()
         p = arrive(w)

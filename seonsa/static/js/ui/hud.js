@@ -401,7 +401,11 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     if (S.structs.some((st) => st[1] === "물레방아" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["mill.gap"] ?? 40))) return "가까이에 이미 물레방아가 있다";
   }
   if (r.place === "trap" && S.fires.some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12))) return "함정은 불에서 멀리, 호랑이가 다니는 길목에 파야 한다";
-  return S.structs.some((st) => dist(st[2], st[3], S.pos.x, S.pos.y) < 4) ? `가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? `. ${r.upgrade_from} 곁에서 고쳐 짓자` : ""}` : "";
+  if (r.place === "road") {   // 돌길: 4m 규칙 없이 발밑에 이어 깐다
+    if (S.structs.some((st) => st[1] === "돌길" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["road.gap"] ?? 1.8))) return "바로 곁에 돌길이 있다. 한 걸음 더 가서 잇자";
+    return S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], S.pos.x, S.pos.y) < 1.2) ? "지은 것 바로 위에는 길을 깔 수 없다" : "";
+  }
+  return S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], S.pos.x, S.pos.y) < 4) ? `가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? `. ${r.upgrade_from} 곁에서 고쳐 짓자` : ""}` : "";
 }
 // 막혔으면 가까운 빈 땅 (4m 안에 아무것도 없는 곳)
 function freeSpotNear(fire) {

@@ -2462,6 +2462,31 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "harvest", "id": f.id})
         self.assertEqual(p.timely_harvests, 1)
 
+    def test_road_speeds_walking(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        base = w._speed(p)
+        h = W.Struct(w.nid(), "움막", p.x - 3, p.y, p.id)
+        w.structs[h.id] = h
+        self.assertIsNone(w.check_place(p, "돌길"))   # 4m 규칙 없이 집 곁에도 깐다
+        p.inv.update({"돌": 4, "진흙": 2, "돌괭이": 1})
+        p.mastered.add("돌길")
+        w.command(p, {"t": "craft", "r": "돌길"})
+        run(w, 4.5)
+        r1 = next(s for s in w.structs.values() if s.kind == "돌길")
+        self.assertEqual(p.roads, 1)
+        self.assertIsNotNone(w.check_place(p, "돌길"))   # 바로 곁엔 또 못 깐다
+        self.assertAlmostEqual(w._speed(p), base * W.B["road.speed"], places=3)
+        p.x += 3.0
+        self.assertIsNone(w.check_place(p, "돌길"))
+        p.x += 1.0
+        self.assertIsNone(w.check_place(p, "모닥불 자리"))   # 다른 건물도 돌길 곁에 짓는다
+        p.x -= 4.0
+        p.mx, p.my = 1.0, 0.0
+        run(w, 0.5)
+        self.assertGreater(p.road_walk, 0.5)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

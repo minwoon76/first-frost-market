@@ -125,6 +125,8 @@ class SurvivalSystem:
             base *= B["shoe.speed"]
         base *= self.sul_speed(p)
         base *= self.armor_speed(p)   # 가죽 갑옷은 무겁다 (armor.py)
+        if c != WATER:
+            base *= self.road_speed(p)   # 돌길 위는 걸음이 가볍다 (road.py)
         base *= self.horse_speed(p)   # 말을 타면 빠르다 (horse.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]
@@ -176,6 +178,7 @@ class SurvivalSystem:
                 p.canoe_walk = getattr(p, "canoe_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if self.riding(p):
                 p.horse_walk = getattr(p, "horse_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
+            self.road_walked(p, math.hypot(p.mx, p.my) * sp * dt)
             if getattr(p, "sled_on", False):
                 p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if p.inv.get("짚신") and self.cell(p.x, p.y) != WATER:

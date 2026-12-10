@@ -74,7 +74,7 @@ class VillageSystem:
             return old
         ang = p.facing
         x, y = p.x + math.cos(ang) * 2.0, p.y + math.sin(ang) * 2.0
-        if struct_role(kind) == "fence":   # 울타리는 내가 선 자리를 가운데로 친다
+        if struct_role(kind) in ("fence", "road"):   # 울타리는 내가 선 자리를 가운데로 친다. 돌길은 발밑에 깐다
             x, y = p.x, p.y
         if struct_role(kind) == "bridge":   # 다리는 선 자리의 강 한가운데에 놓인다
             x, y = river_x(p.y), p.y
@@ -119,10 +119,12 @@ class VillageSystem:
             if self.in_fence(p.x, p.y, B["village.fence_radius"]):
                 return "가까이에 이미 울타리가 있다."
             return None
+        if struct_role(name) == "road":   # 돌길은 4m 규칙 없이 이어 깐다 (road.py)
+            return self.road_check_place(p)
         if struct_role(name) == "ondol":   # 구들은 집에 붙여 놓는다 (집과 4m 규칙 없이)
             return self.ondol_check_place(p)
         for s in self.structs.values():
-            if dist(s.x, s.y, p.x, p.y) < 4:
+            if dist(s.x, s.y, p.x, p.y) < 4 and struct_role(s.kind) != "road":
                 return "가까이에 이미 지은 것이 있다."
         if struct_role(name) == "trap":
             return self.trap_check_place(p)

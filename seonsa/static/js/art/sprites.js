@@ -1112,6 +1112,15 @@ function drawSilkTray(st, x, y, u, lw, g, now) {   // 누에 채반: 다리 넷 
   for (let i = 0; i < Math.min(6, coc); i++) { const cx = x + (-0.7 + 1.4 * (i + 0.5) / Math.min(6, coc)) * u, cy = y - u * (0.88 + (i % 2) * 0.1); inked(g, "#fbf7ea", lw * 0.6, (c) => c.ellipse(cx, cy, u * 0.16, u * 0.1, 0.3, 0, TAU)); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(coc ? "누에 채반 · 고치!" : worms ? `누에 ${worms} · ${Math.floor(fi["자람"] || 0)}%${leaves ? "" : " · 잎이 없다"}` : "누에 채반", x, y - u * 1.8, u, "#f3ead8");
 }
+function drawRoad(st, x, y, u, lw, g, now) {   // 돌길: 진흙 바탕에 손으로 고른 납작한 돌 다섯 장. 돌마다 크기·기울기가 조금씩 다르다
+  const sd = (st[0] * 9301 + 49297) % 233280;
+  inked(g, "#9c8058", lw * 0.4, (c) => c.ellipse(x, y, u * 1.25, u * 0.62, 0, 0, TAU));
+  const P = [[-0.55, -0.12, 0.42], [0.1, -0.22, 0.38], [0.6, 0.02, 0.36], [-0.2, 0.22, 0.4], [0.38, 0.3, 0.3]];
+  for (let i = 0; i < P.length; i++) {
+    const [dx, dy, r] = P[i], j = ((sd >> i) & 7) / 7 - 0.5;
+    inked(g, i % 2 ? THEME.stone : THEME.stoneTop, lw * 0.5, (c) => c.ellipse(x + (dx + j * 0.08) * u, y + dy * u, r * u, r * 0.55 * u, j * 0.6, 0, TAU));
+  }
+}
 function drawSundial(st, x, y, u, lw, g, now) {   // 해시계: 판판한 둥근 돌에 금, 곧은 막대. 낮엔 해 따라 그림자가 돈다
   const snap = S.snaps[S.snaps.length - 1] || {}, dk = snap.dark || 0, tod = S.wx && S.wx.tod != null ? S.wx.tod : ((now / 60000) % 1);
   inked(g, THEME.stone, lw, (c) => c.ellipse(x, y, u * 1.0, u * 0.55, 0, 0, TAU));
@@ -1665,6 +1674,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {
     drawSilkTray(st, x, y, u, lw, g, now);
+  } else if (kind === "돌길") {
+    drawRoad(st, x, y, u, lw, g, now);
   } else if (kind === "해시계") {
     drawSundial(st, x, y, u, lw, g, now);
   } else if (kind === "두엄 더미") {

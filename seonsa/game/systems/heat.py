@@ -49,6 +49,7 @@ class HeatSystem:
         if self.res_near(p.x, p.y, B["heat.shade"], "tree"):
             k *= B["heat.shade_k"]
         k *= self.melon_shade(p)   # 원두막 그늘 (chamoe.py)
+        k *= self.changpo_heat(p)   # 창포물 (changpo.py)
         if p.has("삿갓"):
             k *= B["heat.hat"]
         if p.has("부채"):

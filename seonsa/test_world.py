@@ -4786,6 +4786,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.hwajeon_parties, 1)
         self.assertGreater(getattr(q, "namul_until", 0), w.t)
 
+    def test_changpo_dano_hair_wash(self):
+        from game.terrain import WATER, river_x
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (int(W.B["changpo.day"]) - 1)   # 여름 단오
+        w.flood = 0.0
+        self.assertTrue(w.is_dano())
+        y = p.y
+        x = river_x(y)
+        while w.cell(x - 1, y) == WATER:
+            x -= 1
+        p.x, p.y = x - 2.0, y
+        from types import SimpleNamespace
+        grass = SimpleNamespace(kind="grass", x=p.x - 3, y=p.y, id=1)   # 물가 풀숲
+        old = W.B["changpo.find"]
+        self.addCleanup(W.B.__setitem__, "changpo.find", old)
+        W.B["changpo.find"] = 1.0
+        self.assertTrue(w.changpo_find(p, grass))
+        self.assertEqual(p.inv.get("창포"), 2)
+        h0, m0 = w.changpo_heat(p), w.changpo_mosq(p)
+        w.command(p, {"t": "changpo_wash"})
+        self.assertEqual(p.action["kind"], "changpo")
+        w._finish_changpo(p, p.action)
+        self.assertEqual(p.changpo_dano, 1)
+        self.assertLess(w.changpo_heat(p), h0)
+        self.assertLess(w.changpo_mosq(p), m0)
+        self.assertGreater(p.changpo_until - w.t, W.B["changpo.days"] * W.CYCLE * 1.5)
+
     def test_bureom_on_spring_full_moon_wards_illness(self):
         w = fresh_world()
         p = arrive(w)

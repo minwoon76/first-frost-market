@@ -81,6 +81,7 @@ class GatheringSystem:
         self.song_leaf_find(p, r)
         self.pat_find(p, r)
         self.jindal_find(p, r)
+        self.changpo_find(p, r)
         self.dok_find(p, r)
         self.cotton_find(p, r)
         self.melon_find(p, r)

@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "changpo", "name": "단오 창포물", "items": [
+      {"key": "changpo.find", "label": "여름 강가 풀숲에서 창포 벨 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "changpo.near", "label": "창포가 나는 물가 거리", "unit": "m", "default": 8, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "changpo.time", "label": "머리 감는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "changpo.days", "label": "창포 향 가는 날 수", "unit": "일", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": "단오엔 두 배"},
+      {"key": "changpo.heat", "label": "그동안 더위 쌓이는 배율", "unit": "배", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "changpo.mosq", "label": "그동안 모기 무는 배율", "unit": "배", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "changpo.day", "label": "단오 (여름 며칠째)", "unit": "일", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "hwajeon", "name": "진달래 화전", "items": [
       {"key": "hwajeon.find", "label": "봄 진달래 덤불에서 꽃 딸 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "hwajeon.cheol", "label": "그 가운데 철쭉이 섞일 확률 (가려 딸 줄 모를 때)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

@@ -226,7 +226,7 @@ class SurvivalSystem:
                 getattr(self, fin)(p, a)
 
         # 몸 상태
-        p.hunger = max(0.0, p.hunger - dt * 100.0 / B["person.hunger_drain_secs"] * self.chik_hunger(p) * self.majung_hunger(p))   # 칡뿌리 (chik.py), 마중 (majung.py)
+        p.hunger = max(0.0, p.hunger - dt * 100.0 / B["person.hunger_drain_secs"] * self.chik_hunger(p) * self.majung_hunger(p) * self.sir_hunger(p))   # 칡뿌리 (chik.py), 마중 (majung.py)
         fire = self.fire_at(p.x, p.y, 1.0)
         c = self.cell(p.x, p.y)
         if fire:

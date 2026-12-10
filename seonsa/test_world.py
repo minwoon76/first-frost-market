@@ -6778,6 +6778,8 @@ class FirstVillage(unittest.TestCase):
         self.assertGreaterEqual(p.inv.get("무", 0), int(4 * W.B["mu.yield"]) - 1)
         self.assertEqual(p.inv.get("무씨"), 2)
         self.assertEqual(p.mu_harvests, 1)
+        self.assertEqual(p.inv.get("무청"), p.inv.get("무"))   # 시래기 (274장): 무청도 딴다
+        self.assertEqual(p.sir_tops, p.inv.get("무청"))
         p.inv["동치미"] = 1
         w.fall_ill(p, "배탈")
         with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
@@ -7775,6 +7777,37 @@ class FirstVillage(unittest.TestCase):
         p.jok_left = 1
         w._finish_jokdae(p, {})
         self.assertFalse(p.has("족대"))                   # 해졌다
+
+    def test_siraegi_dry_tops_and_winter_soup(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 600.0
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        rack = W.Struct(w.nid(), "덕장", p.x + 40, p.y + 40, p.id)
+        w.structs[rack.id] = rack
+        self.addCleanup(w.structs.pop, rack.id, None)
+        p.x, p.y = rack.x + 1, rack.y
+        p.inv = {"무청": 3}
+        w.command(p, {"t": "rack_put", "id": rack.id})
+        self.assertEqual(rack.inv.get("무청"), 3)
+        rack.inv["말림"] = 0.5
+        run(w, 3.0)
+        w.command(p, {"t": "rack_take", "id": rack.id})
+        self.assertEqual(p.inv.get("시래기"), 3)
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd + 1) * W.CYCLE + 60                # 겨울
+        p.inv["시래깃국"] = 1
+        p.warmth, p.hunger = 30.0, 40.0
+        w.command(p, {"t": "use", "item": "시래깃국"})
+        self.assertEqual(p.sir_eaten, 1)
+        self.assertEqual(p.sir_winter, 1)
+        self.assertGreaterEqual(p.warmth, 30.0 + W.B["sir.warm"] - 0.01)
+        self.assertEqual(w.sir_hunger(p), W.B["sir.slow"])
+        w.t = p.sir_until + 1
+        self.assertEqual(w.sir_hunger(p), 1.0)
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

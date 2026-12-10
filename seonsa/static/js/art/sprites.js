@@ -1456,7 +1456,7 @@ function drawCompost(st, x, y, u, lw, g, now) {   // 두엄 더미: 나뭇가지
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(ripe ? `두엄 · 거름 ${ripe}` : n ? `두엄 · 삭는 중 ${n}` : "두엄 더미", x, y - u * 1.6, u, "#f3ead8");
 }
 function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 가로대, 줄줄이 걸린 물고기·고기. 마를수록 색이 짙어지고 바람에 살랑
-  const fi = st[5] || {}, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["삶은 고사리"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["말린 고사리"] || 0);
+  const fi = st[5] || {}, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["삶은 고사리"] || 0) + (fi["무청"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["말린 고사리"] || 0) + (fi["시래기"] || 0);
   const frame = cachedSprite("rack", 3.6, 3.0, 1.8, 2.8, (c, uu) => {
     const l = lineW(uu);
     groundShadow(c, 0, 0, uu * 1.5, uu * 0.35);
@@ -1468,11 +1468,17 @@ function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 �
   });
   blit(frame, x, y);
   const items = [];
-  for (const [k, n] of Object.entries(fi)) if (["물고기", "생고기", "말린 생선", "육포", "삶은 고사리", "말린 고사리"].includes(k)) for (let i = 0; i < n; i++) items.push(k);
+  for (const [k, n] of Object.entries(fi)) if (["물고기", "생고기", "말린 생선", "육포", "삶은 고사리", "말린 고사리", "무청", "시래기"].includes(k)) for (let i = 0; i < n; i++) items.push(k);
   const N = Math.min(8, items.length);
   for (let i = 0; i < N; i++) {
     const k = items[i], fx = x + (-1.1 + 2.2 * (i + 0.5) / N) * u, sway = Math.sin(now / 700 + i * 1.3) * u * 0.05, top = y - u * 2.1;
     g.strokeStyle = "#c9b48a"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(fx, top); g.lineTo(fx + sway, top + u * 0.2); g.stroke();
+    if (k === "무청" || k === "시래기") {   // 무청·시래기 엮음 (274장): 잎이 넓게 늘어진 다발. 마르면 누렇게
+      const cx = fx + sway, col = k === "시래기" ? "#8a7a3a" : "#4f8a3a"; g.lineWidth = lw * 0.8;
+      for (const dx of [-0.16, -0.05, 0.06, 0.16]) { g.fillStyle = col; g.strokeStyle = THEME.ink; g.beginPath(); g.moveTo(cx, top + u * 0.2); g.quadraticCurveTo(cx + dx * u * 2.4, top + u * 0.5, cx + dx * u * 1.2, top + u * 1.0); g.quadraticCurveTo(cx + dx * u * 0.6, top + u * 0.55, cx, top + u * 0.2); g.fill(); g.stroke(); }
+      g.fillStyle = "#c9b48a"; g.fillRect(cx - u * 0.07, top + u * 0.18, u * 0.14, u * 0.06);
+      continue;
+    }
     if (k === "삶은 고사리" || k === "말린 고사리") {   // 고사리 다발 (220장): 줄기 여럿이 늘어진 묶음
       const cx = fx + sway, col = k === "말린 고사리" ? "#6a4a2a" : "#6f8a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.1;
       for (const dx of [-0.08, 0, 0.08]) { g.beginPath(); g.moveTo(cx, top + u * 0.2); g.quadraticCurveTo(cx + dx * u * 2, top + u * 0.5, cx + dx * u * 1.4, top + u * 0.85); g.stroke(); }

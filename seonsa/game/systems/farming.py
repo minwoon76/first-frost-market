@@ -235,7 +235,7 @@ class FarmingSystem:
             item, n = "무", max(k, round(k * B["mu.yield"] * (0.5 + 0.5 * sl / 100.0)))
             s.inv["땅심"] = round(max(0.0, sl - B["mu.soil"]), 1)
             seed_back = max(1, k // 2)
-            note = f" 무청을 잡아당기니 하얗고 굵은 무가 쑥 뽑힌다! 무씨 {seed_back}줌도 받아 두었다. 소금물에 담그면 동치미."
+            note = f" 무청을 잡아당기니 하얗고 굵은 무가 쑥 뽑힌다! 무씨 {seed_back}줌도 받아 두었다. 소금물에 담그면 동치미." + self.siraegi_tops(p, n)   # 시래기 (siraegi.py)
             p.mu_harvests = getattr(p, "mu_harvests", 0) + 1
         elif crop == "들깨":   # 들깨 (deulkkae.py): 낟알이 그대로 씨
             item, n = "들깨", max(k, round(k * B["deul.yield"] * (0.5 + 0.5 * sl / 100.0)))

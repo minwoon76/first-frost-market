@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "siraegi", "name": "시래기", "items": [
+      {"key": "sir.warm", "label": "시래깃국 체온", "unit": "", "default": 18.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sir.full", "label": "겨울 시래깃국이 든든한 동안", "unit": "초", "default": 600.0, "min": 0, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "sir.slow", "label": "든든한 동안 허기 배율", "unit": "배", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "jokdae", "name": "천렵 (족대)", "items": [
       {"key": "jok.time", "label": "족대 한 번 뜨는 시간", "unit": "초", "default": 4.0, "min": 0.5, "max": 60, "step": 0.5, "live": true, "desc": ""},
       {"key": "jok.min", "label": "족대에 드는 물고기 적게는", "unit": "마리", "default": 1.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},

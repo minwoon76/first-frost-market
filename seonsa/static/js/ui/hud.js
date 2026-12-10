@@ -178,6 +178,7 @@ function updateHud(m) {
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)) state.push(me.inv["설피"] ? `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 설피 덕에 빠지지 않는다` : `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 걸음마다 푹푹 빠진다 (설피를 엮자)`);   // 260장
   if (me.tickItch) state.push("어딘가 근질근질하다: 진드기가 붙었나? 몸을 살피자");   // 262장
+  if ((me.sirFull || 0) > 0) state.push(`시래깃국: 든든하다 (${Math.ceil(me.sirFull / 60)}분)`);   // 274장
   if (S.wx && S.wx.halo) state.push(me.haloDone ? "달무리: 내일 비가 온다. 비 채비를 하자" : "달 둘레에 무리가 졌다. 밖에서 올려다보자");   // 272장
   if (me.newcomer && !(me.majungGot > 0)) state.push("갓 왔다: 먼저 온 사람에게 인사하면 먹을 것을 나눠 받기도 한다");   // 271장
   if ((me.majungBuff || 0) > 0) state.push(`마중 받았다: 한동안 허기가 덜하다 (${Math.ceil(me.majungBuff / 60)}분)`);
@@ -984,9 +985,9 @@ function contextActions() {
   // 덕장: 물고기·생고기 걸기, 다 마르면 거두기
   for (const st of S.structs) {
     if (st[1] !== "덕장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
-    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0) + (fi["삶은 고사리"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0) + (fi["말린 고사리"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0) + (fi["삶은 고사리"] || 0) + (fi["무청"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0) + (fi["말린 고사리"] || 0) + (fi["시래기"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
     if (dry) A(`덕장에서 마른 것 거두기 (${dry})`, () => send({ t: "rack_take", id: st[0] }), "E", at, "loot");
-    else if ((inv["물고기"] || inv["생고기"] || inv["감"] || inv["삶은 고사리"]) && raw < cap) A(`덕장에 ${inv["물고기"] || inv["생고기"] ? "물고기·고기" : inv["감"] ? "감" : "고사리"} 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
+    else if ((inv["물고기"] || inv["생고기"] || inv["감"] || inv["삶은 고사리"] || inv["무청"]) && raw < cap) A(`덕장에 ${inv["물고기"] || inv["생고기"] ? "물고기·고기" : inv["감"] ? "감" : inv["무청"] ? "무청" : "고사리"} 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
     A(dry ? "덕장 · 다 말랐다" : raw ? `덕장 · 마르는 중 (${Math.ceil((fi["말림"] || 0) / 60)}분)` : "덕장 · 비었다", null, null, at, "none");
     break;
   }
@@ -1729,6 +1730,7 @@ function contextActions() {
     if (ys[1] <= ((S.balance || {})["yaksu.reach"] ?? 3) - 0.3) A("약수 마시기", () => send({ t: "yaksu_drink" }), "E", { x: ys[0][0], y: ys[0][1], kind: "struct" }, "eat"); }
   if (me.tickItch || (GUIDE.cur === "tickcheck" && S.wx && S.wx.season === "여름")) A("몸 살피기 (진드기 떼기)", () => send({ t: "tick_check" }), me.tickItch ? "E" : null, null, "revive");   // 262장
   if (inv["횃불"] && inv["라이터"] && !(me.torch > 0) && (!nearFireAt(S.pos.x, S.pos.y, 4) || GUIDE.cur === "dapgyo")) A("라이터로 횃불 붙이기", () => send({ t: "torch" }), null, null, "light");   // 곁에 불이 없을 때 (밤길)
+  if (inv["시래깃국"] && (GUIDE.cur === "sirsoup" || me.warmth < 50 || me.hunger < 50)) A("시래깃국 먹기 (속이 데워지고 든든하다)", () => send({ t: "use", item: "시래깃국" }), "E", null, "eat");   // 274장
   if (inv["빙어구이"] && (GUIDE.cur === "binggui" || me.warmth < 50 || me.hunger < 50)) A("빙어구이 먹기 (언 몸이 녹는다)", () => send({ t: "use", item: "빙어구이" }), "E", null, "eat");   // 268장
   if (inv["족대"] && me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) A("족대로 물고기 뜨기 (곁에서 함께 뜨면 더 든다)", () => send({ t: "jokdae" }), GUIDE.cur === "jokscoop" ? "E" : null, null, "gather");   // 273장
   if (S.wx && S.wx.halo && !me.haloDone && me.safe !== "shelter") A(`달무리 보기${S.wx.halo > 1 ? " (두 겹)" : ""}`, () => send({ t: "halo_look" }), GUIDE.cur === "halolook" ? "E" : null, null, "join");   // 272장

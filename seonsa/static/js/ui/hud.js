@@ -1192,6 +1192,8 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "닭장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, feed = ["조", "씨앗", "볍씨", "콩"].find((k) => inv[k]);
+    if (fi["여우"]) A("올무에 걸린 여우 거두기", () => send({ t: "fox_take", id: st[0] }), "E", at, "loot");
+    if (!fi["올무"] && !fi["여우"] && (inv["끈"] || 0) >= (B_["fox.cord"] ?? 2)) A(`닭장 앞에 올무 놓기 (끈 ${B_["fox.cord"] ?? 2} · 여우를 잡는다)`, () => send({ t: "fox_snare", id: st[0] }), ["foxsnare", "foxcatch"].includes(GUIDE.cur) || (me.foxWarn || []).length ? "E" : null, at, "build");
     if (fi["알"] > 0) A(`닭장에서 알 거두기 (${fi["알"]}개)`, () => send({ t: "coop_take", id: st[0] }), "E", at, "loot");
     if (inv["꿩 알"] && (fi["품는 알"] || 0) < (B_["coop.max_eggs"] ?? 3)) A(`닭장에 꿩 알 품히기 (${inv["꿩 알"]}개)`, () => send({ t: "coop_put", id: st[0] }), "E", at, "cook");
     if (fi["닭"] > 0 && feed && (fi["모이"] || 0) < 4) A(`닭장에 모이 주기 (${feed} · 남은 모이 ${fi["모이"] || 0})`, () => send({ t: "coop_feed", id: st[0], item: feed }), fi["모이"] ? null : "E", at, "cook");

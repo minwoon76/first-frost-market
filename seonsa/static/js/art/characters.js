@@ -395,6 +395,10 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
     g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(-u * (w - 0.1), bodyTop + u * 0.2); g.lineTo(-u * (w - 0.05), bodyBot + u * 0.2); g.stroke();   // 반들한 윤기
     if (d === "front") { g.strokeStyle = "#8a7a5a"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(-u * 0.1, bodyTop + u * 0.05); g.lineTo(u * 0.06, bodyBot + u * 0.28); g.stroke(); g.strokeStyle = "#a33b32"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(u * 0.02, bodyTop + u * 0.35); g.quadraticCurveTo(u * 0.16, bodyTop + u * 0.45, u * 0.1, bodyTop + u * 0.62); g.stroke(); }
   }
+  if (has("여우 목도리")) {   // 여우 목도리: 목에 두른 붉은 털과 앞으로 늘어진 꼬리 (끝이 희다)
+    inked(g, "#d9682a", lw * 0.7, (c) => c.ellipse(0, bodyTop + u * 0.04, u * (w - 0.02), u * 0.13, 0, 0, TAU));
+    if (d !== "back") { inked(g, "#d9682a", lw * 0.6, (c) => { c.moveTo(u * 0.06, bodyTop + u * 0.08); c.quadraticCurveTo(u * 0.2, bodyTop + u * 0.3, u * 0.12, bodyTop + u * 0.5); c.quadraticCurveTo(u * 0.0, bodyTop + u * 0.3, -u * 0.02, bodyTop + u * 0.1); c.closePath(); }); g.fillStyle = "#f6efe2"; g.beginPath(); g.ellipse(u * 0.12, bodyTop + u * 0.47, u * 0.045, u * 0.05, 0, 0, TAU); g.fill(); }
+  }
   if (has("넥타이") && look.acc !== "tie" && d === "front") inked(g, "#c8443a", lw * 0.6, (c) => { c.moveTo(0, bodyTop + u * 0.1); c.lineTo(u * 0.06, bodyTop + u * 0.4); c.lineTo(0, bodyTop + u * 0.5); c.lineTo(-u * 0.06, bodyTop + u * 0.4); c.closePath(); });
   // 허리띠에 찬 것
   const beltX = d === "side" ? u * 0.05 : -u * 0.26, beltY = bodyBot - u * 0.12;

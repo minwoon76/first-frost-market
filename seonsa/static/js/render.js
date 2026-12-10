@@ -136,6 +136,7 @@ function draw(now, dt) {
       add(r.y, () => drawTree(r, toX(r.x), toY(r.y), sc, behind));
     } else add(r.y, () => drawRes(r, toX(r.x), toY(r.y), sc, now));
   }
+  for (const fo of (S.fo || [])) add(fo[2] + 0.6, () => drawFoxRaid(fo, sc, now, toX, toY));   // 여우: 닭장으로 살금살금
   for (const wl of (S.wl || [])) add(wl[2] + 0.5, () => drawWolves(wl, sc, now, toX, toY));   // 늑대 떼: 어둠 속에서 우리로 다가왔다가 물러간다
   for (const sp of (S.sp || [])) add(sp[2] + 0.2, () => drawSparrows(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 참새 떼
   for (const gg of (S.gg || [])) add(gg[1] - gg[4] - 0.5, () => drawGangRing(gg, toX(gg[0]), toY(gg[1]), sc, now));   // 강강술래: 발자국 둥근 길과 노래
@@ -166,7 +167,7 @@ function draw(now, dt) {
     if (st[1] === "다리") { add(st[3] - 3, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 다리는 땅(물) 높이: 건너는 사람이 위에 보이게
     if (st[1] === "밭" || st[1] === "논" || st[1] === "씨름판" || st[1] === "약초밭" || st[1] === "얼음 구멍" || st[1] === "함정" || st[1] === "돌길" || st[1] === "도랑") { add(st[3] - 1.4, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 밭은 땅에 붙어 있다: 위에 선 사람이 앞에 보이게
     const behind = recipes[st[1]] && recipes[st[1]].home && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
-    add(wreckSortKey(st[2], st[3]), () => { drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind); if (st[5] && st[5]["지붕"] < 60) drawRoofWear(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["눈"] >= 3) drawRoofSnow(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["이불"]) drawQuiltLine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["회벽"]) drawLimeWall(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "창고" && st[5] && st[5]["가마니"]) drawGamaniStack(st, toX(st[2]), toY(st[3]), sc); if (st[5] && st[5]["동여맴"]) drawRoofRope(st, toX(st[2]), toY(st[3]), sc, now); });
+    add(wreckSortKey(st[2], st[3]), () => { drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind); if (st[5] && st[5]["지붕"] < 60) drawRoofWear(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["눈"] >= 3) drawRoofSnow(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["이불"]) drawQuiltLine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["회벽"]) drawLimeWall(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "창고" && st[5] && st[5]["가마니"]) drawGamaniStack(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "닭장" && st[5] && (st[5]["올무"] || st[5]["여우"])) drawCoopSnare(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["동여맴"]) drawRoofRope(st, toX(st[2]), toY(st[3]), sc, now); });
   }
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv)); }

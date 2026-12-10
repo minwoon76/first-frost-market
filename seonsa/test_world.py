@@ -3805,6 +3805,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(q.gamani_gifts, 1)
         self.assertEqual(st.inv["가마니"], 2)
 
+    def test_yeou_snare_dog_and_loss(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        c1 = W.Struct(w.nid(), "닭장", p.x + 1, p.y, p.id)
+        c2 = W.Struct(w.nid(), "닭장", p.x + 40, p.y, p.id)
+        for c in (c1, c2):
+            c.inv.update({"닭": 2, "알": 1})
+            w.structs[c.id] = c
+        p.inv["끈"] = 2
+        w.command(p, {"t": "fox_snare", "id": c1.id})
+        self.assertEqual(c1.inv.get("올무"), 1)
+        W.B["fox.chance"], old = 1.0, W.B["fox.chance"]
+        try:
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                run(w, 2)
+                self.assertEqual(set(w.fox_raids), {c1.id, c2.id})
+                self.assertTrue(p.fox_seen >= 1)
+                run(w, W.B["fox.delay_max"] + 3)
+        finally:
+            W.B["fox.chance"] = old
+        self.assertEqual(c1.inv.get("여우"), 1)
+        self.assertNotIn("올무", c1.inv)
+        self.assertEqual(c1.inv.get("알"), 1)
+        self.assertNotIn("알", c2.inv)   # 올무 없는 닭장은 알을 잃는다
+        self.assertEqual(p.fox_caught, 1)
+        self.assertEqual(p.fox_losses, 1)
+        p.x, p.y = c1.x - 1, c1.y
+        w.command(p, {"t": "fox_take", "id": c1.id})
+        self.assertEqual(p.inv.get("여우 가죽"), 1)
+        k0 = w.weather_cold(p)
+        p.inv["여우 목도리"] = 1
+        self.assertAlmostEqual(w.weather_cold(p), k0 * W.B["fox.scarf"])
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -2422,3 +2422,37 @@ function drawGamaniStack(st, x, y, u) {   // 가마니: 창고 옆벽에 기대 
     g.strokeStyle = "#b8944e"; g.lineWidth = Math.max(1, u * 0.035); for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(cx + k * w * 0.18, cy - h * 0.48); g.lineTo(cx + k * w * 0.3, cy - h * 0.66); g.stroke(); }   // 묶은 아가리에 삐져나온 짚
   }
 }
+
+function drawFoxBody(g, u, now, sitting, step) {   // 여우 한 마리 (오른쪽을 본다): 붉은 몸, 흰 턱·꼬리 끝, 검은 발
+  const lw = lineW(u) * 0.55;
+  g.fillStyle = "rgba(0,0,0,0.22)"; g.beginPath(); g.ellipse(0, u * 0.04, u * 0.7, u * 0.15, 0, 0, TAU); g.fill();
+  const sw = Math.sin(now / 260) * 0.15;
+  inked(g, "#d9682a", lw, (c) => { c.moveTo(-0.5 * u, -0.42 * u); c.quadraticCurveTo(-1.05 * u, -0.6 * u + sw * u, -1.15 * u, -0.2 * u); c.quadraticCurveTo(-0.95 * u, -0.05 * u, -0.5 * u, -0.28 * u); c.closePath(); });   // 꼬리
+  g.fillStyle = "#f6efe2"; g.beginPath(); g.ellipse(-1.08 * u, -0.22 * u, u * 0.1, u * 0.09, 0, 0, TAU); g.fill();
+  if (sitting) inked(g, "#d9682a", lw, (c) => c.ellipse(-0.1 * u, -0.45 * u, u * 0.42, u * 0.38, -0.3, 0, TAU));
+  else inked(g, "#d9682a", lw, (c) => c.ellipse(-0.05 * u, -0.45 * u, u * 0.55, u * 0.24, 0, 0, TAU));
+  g.strokeStyle = "#3b2a22"; g.lineWidth = Math.max(1, u * 0.08); g.lineCap = "round"; g.beginPath();
+  for (const lx of sitting ? [0.12, 0.25] : [-0.4, -0.25, 0.25, 0.4]) { g.moveTo(lx * u, -0.3 * u); g.lineTo(lx * u + (lx > 0 ? step : -step), 0); } g.stroke();
+  inked(g, "#d9682a", lw, (c) => { c.moveTo(0.35 * u, -0.55 * u); c.quadraticCurveTo(0.5 * u, -0.85 * u, 0.7 * u, -0.78 * u); c.lineTo(0.98 * u, -0.6 * u); c.quadraticCurveTo(0.75 * u, -0.45 * u, 0.45 * u, -0.42 * u); c.closePath(); });   // 머리·주둥이
+  g.fillStyle = "#f6efe2"; g.beginPath(); g.moveTo(0.55 * u, -0.5 * u); g.lineTo(0.95 * u, -0.6 * u); g.quadraticCurveTo(0.7 * u, -0.42 * u, 0.5 * u, -0.43 * u); g.fill();   // 흰 턱
+  g.fillStyle = "#2c1d16"; g.beginPath(); g.arc(0.98 * u, -0.6 * u, u * 0.035, 0, TAU); g.fill();
+  inked(g, "#c75a20", lw * 0.8, (c) => { c.moveTo(0.5 * u, -0.75 * u); c.lineTo(0.52 * u, -1.0 * u); c.lineTo(0.64 * u, -0.8 * u); c.closePath(); });   // 귀
+  g.fillStyle = `rgba(255,214,90,${0.75 + 0.25 * Math.sin(now / 170)})`; g.beginPath(); g.arc(0.74 * u, -0.7 * u, u * 0.04, 0, TAU); g.fill();   // 번뜩이는 눈
+}
+function drawFoxRaid(fo, u, now, toX, toY) {   // 여우: 닭장(fo[1],fo[2])으로 풀숲에서 살금살금, 개가 짖으면 달아나고, 물면 알·닭을 물고 뛴다
+  const left = fo[3], res = fo[4]; if (res === 3) return;   // 올무에 걸린 건 닭장 그림이 그린다
+  const a = (fo[0] * 2.1) % TAU, back = res ? Math.max(0, -left) * (res === 2 ? 2.6 : 2.2) : 0;
+  const d = Math.max(res ? 0.9 : 1.2, Math.min(18, left * 0.6 + 1.2)) + back;
+  const x = toX(fo[1] + Math.cos(a) * d), y = toY(fo[2] + Math.sin(a) * d * 0.8); if (!onScreen(x, y, u * 3)) return;
+  const face = (Math.cos(a) > 0) !== (back > 0) ? -1 : 1, step = Math.sin(now / (back ? 60 : 140)) * u * 0.06;
+  const g = ctx; g.save(); g.translate(x, y); g.scale(face * 0.95, 0.95); drawFoxBody(g, u, now, false, step);
+  if (res === 2 && back > 0) { inked(g, "#f3ecd8", lineW(u) * 0.4, (c) => c.ellipse(1.02 * u, -0.48 * u, u * 0.13, u * 0.1, 0.3, 0, TAU)); }   // 물고 가는 알
+  g.restore();
+}
+function drawCoopSnare(st, x, y, u, now) {   // 닭장 개구멍 앞 올무(끈 고리와 말뚝), 걸린 여우는 앉아서 버둥
+  const g = ctx, sx = x + u * 1.25, sy = y + u * 0.55; if (!onScreen(sx, sy, u * 3)) return;
+  g.strokeStyle = "#5b4630"; g.lineWidth = Math.max(1.5, u * 0.07); g.lineCap = "round"; g.beginPath(); g.moveTo(sx + u * 0.45, sy + u * 0.05); g.lineTo(sx + u * 0.45, sy - u * 0.45); g.stroke();   // 말뚝
+  g.strokeStyle = "#b08a4a"; g.lineWidth = Math.max(1, u * 0.045); g.beginPath(); g.moveTo(sx + u * 0.45, sy - u * 0.35); g.quadraticCurveTo(sx + u * 0.2, sy - u * 0.2, sx, sy - u * 0.12); g.stroke();
+  if ((st[5] || {})["여우"]) { g.save(); g.translate(sx - u * 0.15, sy + u * 0.1); g.rotate(Math.sin(now / 150) * 0.06); g.scale(-0.85, 0.85); drawFoxBody(g, u, now, true, 0); g.restore(); }
+  else { g.beginPath(); g.ellipse(sx, sy - u * 0.1, u * 0.2, u * 0.12, 0, 0, TAU); g.stroke(); }
+}

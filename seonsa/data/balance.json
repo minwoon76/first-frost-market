@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "fox", "name": "여우", "items": [
+      {"key": "fox.chance", "label": "밤마다 닭장을 노릴 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "fox.delay_min", "label": "깊은 밤 뒤 오기까지 최소", "unit": "초", "default": 20, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "fox.delay_max", "label": "깊은 밤 뒤 오기까지 최대", "unit": "초", "default": 160, "min": 0, "max": 900, "step": 5, "live": true, "desc": ""},
+      {"key": "fox.dog", "label": "개가 지키는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fox.reach", "label": "올무 놓고 거두는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fox.cord", "label": "올무에 드는 끈", "unit": "가닥", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "fox.scarf", "label": "여우 목도리 추위", "unit": "배", "default": 0.85, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "gamani", "name": "가마니", "items": [
       {"key": "gamani.room", "label": "가마니 한 장에 늘어나는 창고 칸", "unit": "개", "default": 25, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "gamani.max", "label": "창고 하나에 까는 가마니", "unit": "장", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

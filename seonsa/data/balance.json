@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sap", "name": "고로쇠", "items": [
+      {"key": "sap.near", "label": "받이를 놓는 고로쇠나무 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sap.reach", "label": "받이 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sap.winter_days", "label": "수액이 나는 늦겨울 날 수", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "sap.spring_days", "label": "수액이 나는 이른 봄 날 수", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "sap.rate", "label": "수액 고이는 빠르기", "unit": "/초", "default": 0.006, "min": 0, "max": 0.2, "step": 0.001, "live": true, "desc": "낮에만."},
+      {"key": "sap.cap", "label": "받이에 고이는 최대", "unit": "사발", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sap.hp", "label": "고로쇠물 마시면 오르는 체력", "unit": "", "default": 12, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sap.stamina", "label": "고로쇠물 마시면 오르는 기운", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bori", "name": "보리밟기", "items": [
       {"key": "bori.find", "label": "풀숲에서 들보리 찾는 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "가을·봄."},
       {"key": "bori.time_mult", "label": "보리 여무는 시간 (조의 몇 배)", "unit": "배", "default": 4.0, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": "가을 끝에 뿌리면 겨울에 여문다."},

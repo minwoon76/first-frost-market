@@ -1545,6 +1545,14 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 고로쇠: 수액 받이에서 따르기 (198장)
+  for (const st of S.structs) {
+    if (st[1] !== "수액 받이" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["sap.reach"] ?? 3) - 0.3) continue;
+    const v = (st[5] || {})["수액"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (v >= 1 && st[4] === me.id) A(`고로쇠물 따르기 (${Math.floor(v)}사발)`, () => send({ t: "sap_take", id: st[0] }), "E", at, "gather");
+    else A(`수액 받이 · ${S.wx && S.wx.sap ? `똑똑 고이는 중 ${v.toFixed(1)}사발` : "늦겨울·이른 봄 낮에 고인다"}`, null, null, at, "none");
+    break;
+  }
   // 보리밟기: 들뜬 보리밭 밟기 (197장)
   for (const st of S.structs) {
     const fi = st[5] || {};

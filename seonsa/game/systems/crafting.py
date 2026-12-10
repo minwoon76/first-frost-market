@@ -114,7 +114,7 @@ class CraftingSystem:
             why = self.check_place(p, name)
             if why:
                 return p.say(why)
-        why = self.glass_check(p, name) or self.hoe_check(p, name) or self.snowman_check(p, name) or self.daljip_check(p, name)   # 유리·석회는 가마 곁에서 (glass.py, hoebyeok.py)
+        why = self.glass_check(p, name) or self.hoe_check(p, name) or self.snowman_check(p, name) or self.daljip_check(p, name) or self.gorosoe_check(p, name)   # 유리·석회는 가마 곁에서 (glass.py, hoebyeok.py)
         if why:
             return p.say(why)
         dur = rec["time"] * p.perk("craft.time_mult") * self.wheel_speed(p, name) * self.sot_speed(p, name) * self.glove_speed(p, rec["time"]) * self.namul_speed(p, rec["time"]) * self.moon_speed(p) * self.geolgyo_speed(p)   # 칠석 걸교 (chilseok.py). 돌림판 곁 토기, 가마솥 곁 먹을 것은 빠르다
@@ -163,6 +163,7 @@ class CraftingSystem:
             self.naru_built(p, name)
             self.snowman_built(p, name)
             self.daljip_built(p, name)
+            self.gorosoe_built(p, name)
             if place == "road":
                 self.road_built(p)
             if place == "ditch" and built:

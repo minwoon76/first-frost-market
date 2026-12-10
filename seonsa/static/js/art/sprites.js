@@ -2177,6 +2177,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawWondu(st, x, y, u, lw, g, now);
   } else if (kind === "눈사람") {
     drawSnowman(st, x, y, u, lw, g, now);
+  } else if (kind === "수액 받이") {
+    drawSapTap(st, x, y, u, lw, g, now);
   } else if (kind === "모판") {
     drawMopan(st, x, y, u, lw, g, now);
   } else if (kind === "떡판") {
@@ -3278,6 +3280,20 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   inked(g, "#a0703e", lw, (c) => rrect(c, -u * 0.36, -u * 0.2, u * 0.72, u * 0.4, u * 0.14));
   g.strokeStyle = "rgba(90,55,25,0.55)"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(-u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.ellipse(u * 0.36, 0, u * 0.06, u * 0.18, 0, 0, TAU); g.stroke();
   g.restore();
+}
+
+function drawSapTap(st, x, y, u, lw, g, now) {   // 수액 받이 (198장): 나무 쪽으로 비스듬히 꽂힌 대나무 대롱, 밑에 받친 토기, 고이면 물방울이 똑똑
+  const fi = st[5] || {}, v = fi["수액"] || 0, cap = (S.balance || {})["sap.cap"] ?? 6, flowing = S.wx && S.wx.sap;
+  const px = x - u * 0.2, py = y;
+  groundShadow(g, px, py, u * 0.5, u * 0.16);
+  g.lineCap = "round";
+  for (const [c2, w2] of [[THEME.ink, u * 0.14 + lw * 2], ["#9cbc5a", u * 0.14]]) { g.strokeStyle = c2; g.lineWidth = w2; g.beginPath(); g.moveTo(x - u * 0.9, y - u * 1.05); g.lineTo(px + u * 0.05, py - u * 0.75); g.stroke(); }   // 대롱
+  g.strokeStyle = "rgba(60,90,30,0.7)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(x - u * 0.5, y - u * 0.93); g.lineTo(x - u * 0.45, y - u * 0.83); g.stroke();   // 마디
+  inked(g, "#b9784a", lw, (c) => { c.moveTo(px - u * 0.38, py - u * 0.42); c.quadraticCurveTo(px - u * 0.42, py + u * 0.05, px, py + u * 0.08); c.quadraticCurveTo(px + u * 0.42, py + u * 0.05, px + u * 0.38, py - u * 0.42); c.closePath(); });   // 토기
+  inked(g, v > 0.2 ? "#cfe4ee" : "#6a4428", lw * 0.7, (c) => c.ellipse(px, py - u * 0.42, u * 0.36, u * 0.11, 0, 0, TAU));   // 고인 수액
+  if (v >= cap - 0.01) { g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.ellipse(px - u * 0.1, py - u * 0.45, u * 0.12, u * 0.03, 0, 0, TAU); g.fill(); }
+  if (flowing) { const t = (now / 700 + st[0] * 0.37) % 1, dy = t * u * 0.33; g.fillStyle = "rgba(200,230,245,0.95)"; g.strokeStyle = "rgba(80,120,150,0.8)"; g.lineWidth = Math.max(1, u * 0.02); g.beginPath(); g.ellipse(px + u * 0.05, py - u * 0.75 + dy, u * 0.045, u * 0.065, 0, 0, TAU); g.fill(); g.stroke(); }   // 똑똑
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(`수액 받이 · ${Math.floor(v)}/${cap}`, x, y - u * 1.6, u, "#f3ead8");
 }
 
 function drawMopan(st, x, y, u, lw, g, now) {   // 모판 (195장): 진흙을 편 낮은 판, 촘촘한 어린 모

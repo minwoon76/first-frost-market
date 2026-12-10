@@ -3095,7 +3095,8 @@ class FirstVillage(unittest.TestCase):
         p.inv = {"수건": 1}
         f = W.Struct(w.nid(), "밭", p.x + 5, p.y, p.id)
         w.structs[f.id] = f
-        w.weather, w.weather_until = "clear", w.t + 3000
+        w.weather, w.weather_until = "clear", w.t + 1e7   # 날씨는 시험끼리 공유된다: 비가 황사를 씻지 않게
+        w._sonagi_day = w.day_no   # 소나기(191장)가 황사를 씻지 않게
         w.hwangsa_start(W.B["hwangsa.every"] * 2 + 1)
         self.assertTrue(w.dusty())
         hp_p, hp_q = p.hp, q.hp
@@ -5267,6 +5268,43 @@ class FirstVillage(unittest.TestCase):
             finally:
                 W.B["daljip.guard_rate"] = old
             flee.assert_called_once()
+
+    def test_gorosoe_sap_tap_in_late_winter(self):
+        from game.systems.gorosoe import is_gorosoe
+        from game.terrain import dist
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        tree = next(r for rs in w.buckets.values() for r in rs if is_gorosoe(r) and not any(dist(st.x, st.y, r.x, r.y) < 8 for st in w.structs.values()))
+        p.x, p.y = tree.x + 1.0, tree.y
+        p.inv.update({"대나무": 1, "토기": 1, "돌도끼": 1})
+        far = (tree.x + 30, tree.y)
+        self.assertIsNone(w.gorosoe_check(p, "수액 받이"))
+        px, py = p.x, p.y
+        p.x, p.y = far
+        self.assertIsNotNone(w.gorosoe_check(p, "수액 받이"))
+        p.x, p.y = px, py
+        w.command(p, {"t": "craft", "r": "수액 받이"})
+        run(w, 5.0)
+        tap = next((s for s in w.structs.values() if s.kind == "수액 받이" and s.owner == p.id), None)
+        self.assertIsNotNone(tap)
+        self.addCleanup(w.structs.pop, tap.id, None)
+        self.assertEqual(p.sap_set, 1)
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd - 1) * W.CYCLE + 600   # 겨울 마지막 날 낮
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.assertTrue(w.sap_flowing())
+        w._sap_acc = 2.0 / W.B["sap.rate"]
+        w._step_gorosoe(0.0)
+        self.assertGreaterEqual(tap.inv.get("수액", 0), 1)
+        p.x, p.y = tap.x + 1, tap.y
+        w.command(p, {"t": "sap_take", "id": tap.id})
+        self.assertGreaterEqual(p.inv.get("고로쇠물", 0), 1)
+        p.hp = 50.0
+        w.gorosoe_drink(p)
+        self.assertEqual(p.hp, 50.0 + W.B["sap.hp"])
+        w.t = (W.CYCLE * 3)   # 여름엔 안 나온다
+        self.assertFalse(w.sap_flowing())
 
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()

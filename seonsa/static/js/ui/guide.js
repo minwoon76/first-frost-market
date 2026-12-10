@@ -1282,6 +1282,8 @@ function guideUpdate(m) {
       return `<div class="gt" title="불이 꺼졌다! 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`;
     }
     if (home) { GUIDE.target = { x: home[2], y: home[3], kind: "struct" }; return `<div class="gt" title="밤인데 불이 없다. 집 안으로 들어가자">${iconImg("__moon", "gic")}${iconImg(home[1], "gic")}</div>`; }
+    if (S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < 80) { GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: "눈 붙이기", strict: true }; return `<div class="gt" title="밤인데 불도 집도 없다. 열차 칸 안으로 숨자">${iconImg("__moon", "gic")}</div>`; }   // run34 130일째 새벽: 이웃이 떠난 꺼진 불가에 홀로 서 있다 호랑이
+    if (ut && !lightMissing(me).length && dist(ut.x, ut.y, S.pos.x, S.pos.y) < 25) { GUIDE.target = ut; return `<div class="gt" title="불이 꺼졌다. 코앞에서 땔감을 챙겨 얼른 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
   }
   const nightSafe = !!(litFire && (!cur || !cur.night));
   const eveFire = !m.night && (m.dark || 0) > 0.2 && (m.dark || 0) < 0.6 && (!cur || !cur.night) && nearFire(30, true), evePl = (eveFire && eveFire[5]) || {};

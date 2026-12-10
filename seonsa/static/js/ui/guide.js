@@ -252,6 +252,8 @@ const GUIDE_STEPS = [
   { ch: 133, id: "lime", icon: "석회석", text: "가마에서 석회석 굽기", craft: "석회", how: "석회석 2, 장작 1. 모닥불로는 안 되고 가마 곁에서", done: (me) => (me.hoeDone || 0) > 0 || (me.inv["석회"] || 0) >= hoeCrafts(me) },
   { ch: 133, id: "plaster", icon: "회반죽", text: "회반죽 개기", craft: "회반죽", how: "석회 1, 모래 1, 물 토기. 한 번에 두 덩이", done: (me) => (me.hoeDone || 0) > 0 || (me.inv["회반죽"] || 0) >= ((S.balance || {})["hoe.need"] ?? 3) },
   { ch: 133, id: "hoebyeok", icon: "회반죽", text: "집 벽에 하얗게 회칠하기", how: "내 집 곁에서 회반죽 3. 틈이 메워져 겨울밤이 덜 춥고, 돌림병도 집 안엔 덜 든다", done: (me) => (me.hoeDone || 0) > 0 },
+  { ch: 134, id: "jipangi", icon: "지팡이", text: "끝이 갈라진 지팡이 깎기", craft: "지팡이", how: "나뭇가지 2, 돌날. 풀을 두드리며 다니면 독사가 덜 나온다", done: (me) => !!me.inv["지팡이"] || (me.snakesCaught || 0) > 0 },
+  { ch: 134, id: "snakecatch", late: true, icon: "지팡이", text: "지팡이로 독사 잡기", how: "봄·여름 풀숲에서 독사가 나오면 갈래로 머리를 눌러 잡는다. 물리면 약탕이나 침으로 독을 푼다. 뱀은 구워 먹는다", done: (me) => (me.snakesCaught || 0) > 0 },
   { ch: 115, id: "hailcover", icon: "거적", text: "내 밭에 거적 덮기", how: "밭 곁에서 거적을 씌운다. 우박이 와도 싹이 산다. 우박 땐 지붕 밑이나 삿갓을", done: (me) => (me.hailCovers || 0) > 0 },
   { ch: 106, id: "chimmake", icon: "침", text: "뼈를 갈아 침 만들기", item: "침", n: 1, craft: "침", how: "뼈 2, 돌날로 간다. 앓거나 다친 이웃을 놓아 준다", done: (me) => !!me.inv["침"] || (me.chimCount || 0) > 0 },
   { ch: 106, id: "chimgive", icon: "침", text: "앓거나 다친 이웃에게 침 놓기", how: "곁에서 혈자리에 놓으면 앓는 시간이 확 줄고 체력이 돌아온다. 놓을수록 손이 익는다", done: (me) => (me.chimCount || 0) > 0 },
@@ -709,7 +711,7 @@ function farmNext(me) {
   return farmCare(g, me);
 }
 function hoeCrafts(me) { const need = (S.balance || {})["hoe.need"] ?? 3, h = me.inv["회반죽"] || 0; return h >= need ? 0 : Math.ceil((need - h) / 2); }   // 회벽까지 남은 회반죽 개기 횟수
-const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기", 66: "씨름", 67: "탈춤", 68: "장승", 69: "청동 낫", 70: "가마솥", 71: "갑옷과 투구", 72: "벌통 치기", 73: "단오 그네", 74: "닭 치기", 75: "약초밭", 76: "횃대", 77: "보부상", 78: "도롱이와 삿갓", 79: "장날", 80: "기우제", 81: "산불", 82: "혼례", 83: "돌림병", 84: "쥐불놀이", 85: "이엉 잇기", 86: "허수아비", 87: "맷돌과 두부", 88: "늑대 울음", 89: "쇠부리", 90: "대장간", 91: "다듬이", 92: "곶감", 93: "두엄", 94: "해시계", 95: "길을 닦다", 96: "통발", 97: "도랑을 내다", 98: "성묘", 99: "메뚜기 떼", 100: "대동제", 101: "모기와 모깃불", 102: "매듭 표지", 103: "심마니", 104: "돼지 치기", 105: "돌팔매", 106: "침술", 107: "기와집", 108: "매사냥", 109: "엿과 엿치기", 110: "벼락", 111: "줄다리기", 112: "배추와 김장", 113: "강강술래", 114: "나루터", 115: "우박", 116: "널뛰기", 117: "황사", 118: "폭설", 119: "온천", 120: "지남철", 121: "고양이", 122: "포승줄", 123: "주막", 124: "한지", 125: "도깨비불", 126: "유리", 127: "지진", 128: "온실", 129: "망원경", 130: "책", 131: "태풍", 132: "동굴", 133: "회벽" };
+const GUIDE_TITLES = { 1: "첫날 할 일", 2: "둘째 날 할 일", 3: "셋째 날부터", 4: "겨울 채비", 5: "봄을 기다리며", 6: "겨울을 넘어", 7: "첫 농사", 8: "한여름 밭", 9: "가을걷이", 10: "얼어붙은 강", 11: "곁을 지키는 개", 12: "여름 잔치", 13: "호랑이 덫", 14: "구리를 녹이다", 15: "삼실과 그물", 16: "고인돌", 17: "물 대는 논", 18: "베틀과 삼베", 19: "약초와 아픔", 20: "물레방아", 21: "강을 건너는 다리", 22: "청동을 부어", 23: "장 담그는 날", 24: "봉화를 올리다", 25: "바위에 새긴 그림", 26: "소금을 찾아서", 27: "우물을 파다", 28: "구들을 놓다", 29: "벌꿀 따기", 30: "흙피리 소리", 31: "토끼를 기르다", 32: "지도를 그리다", 33: "멧돼지 사냥", 34: "도토리묵", 35: "버섯 따기", 36: "덕장에 말리다", 37: "돌탑에 비는 마음", 38: "짚신 삼기", 39: "쪽빛 물들이기", 40: "과녁을 쏘다", 41: "연을 날리다", 42: "빗살무늬 독", 43: "개썰매", 44: "둑을 쌓다", 45: "통나무배", 46: "옥 귀걸이", 47: "누에치기", 48: "숯 굽기", 49: "얼음 굴", 50: "망루", 51: "각궁", 52: "지게", 53: "꿩과 깃 화살", 54: "솟대", 55: "윷놀이", 56: "가죽 북", 57: "막걸리 빚기", 58: "반달곰", 59: "돌림판", 60: "들말 길들이기", 61: "달구지", 62: "말 위의 활", 63: "연자방아", 64: "품앗이", 65: "말 쟁기", 66: "씨름", 67: "탈춤", 68: "장승", 69: "청동 낫", 70: "가마솥", 71: "갑옷과 투구", 72: "벌통 치기", 73: "단오 그네", 74: "닭 치기", 75: "약초밭", 76: "횃대", 77: "보부상", 78: "도롱이와 삿갓", 79: "장날", 80: "기우제", 81: "산불", 82: "혼례", 83: "돌림병", 84: "쥐불놀이", 85: "이엉 잇기", 86: "허수아비", 87: "맷돌과 두부", 88: "늑대 울음", 89: "쇠부리", 90: "대장간", 91: "다듬이", 92: "곶감", 93: "두엄", 94: "해시계", 95: "길을 닦다", 96: "통발", 97: "도랑을 내다", 98: "성묘", 99: "메뚜기 떼", 100: "대동제", 101: "모기와 모깃불", 102: "매듭 표지", 103: "심마니", 104: "돼지 치기", 105: "돌팔매", 106: "침술", 107: "기와집", 108: "매사냥", 109: "엿과 엿치기", 110: "벼락", 111: "줄다리기", 112: "배추와 김장", 113: "강강술래", 114: "나루터", 115: "우박", 116: "널뛰기", 117: "황사", 118: "폭설", 119: "온천", 120: "지남철", 121: "고양이", 122: "포승줄", 123: "주막", 124: "한지", 125: "도깨비불", 126: "유리", 127: "지진", 128: "온실", 129: "망원경", 130: "책", 131: "태풍", 132: "동굴", 133: "회벽", 134: "독사" };
 // 밭 돌보기: 자라는 동안 마르면 물을 대고, 토끼가 오면 쫓고, 아니면 곁에서 기다린다 ({target, how})
 function riverSpot(y) { const rx = riverX(y), side = S.pos.x > rx ? 1 : -1; return { x: rx + side * (riverW(y) / 2 + 1.0), y, kind: "river", want: "강물 긷" }; }
 function waterSource(me) {   // 물 토기를 채울 곳: 물이 든 내 물독, 아니면 강가
@@ -762,7 +764,7 @@ function jarSpot(fl) {
 }
 function stockCount() { const st = myStructs().find((x) => x[1] === "창고"); return st ? Object.entries(st[5] || {}).reduce((a, [k, n]) => a + (foods.includes(k) ? n : 0), 0) : 0; }
 // 창고의 먹을거리로 며칠을 버티나 (배부름 합 ÷ 하루에 꺼지는 배부름)
-function stockDays() { const st = myStructs().find((x) => x[1] === "창고"); if (!st) return 0; let h = 0; for (const [k, n] of Object.entries(st[5] || {})) if (foods.includes(k) || k === "생고기") h += (foodVal[k] || 10) * n; return Math.floor(h / Math.max(1, dayHunger)); }
+function stockDays() { let h = 0; for (const st of myStructs()) if (st[1] === "창고") for (const [k, n] of Object.entries(st[5] || {})) if (foods.includes(k) || k === "생고기") h += (foodVal[k] || 10) * n; return Math.floor(h / Math.max(1, dayHunger)); }   // 내 창고 모두
 function silkTray() { return myStructs().find((st) => st[1] === "누에 채반"); }
 function myStructs() { return S.me ? S.structs.filter((st) => st[4] === S.me.id) : []; }
 // 재료 → 그 재료가 나는 자원
@@ -1103,9 +1105,9 @@ function guideUpdate(m) {
     const st = myStructs().find((x) => x[1] === "창고"), has = [...foods, "생고기"].some((it) => me.inv[it]);
     GUIDE.target = has && st ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || animalTarget(["deer", "rabbit"]);
   }
-  let springHow = null, springProg = "";
+  let springHow = null, springProg = "", springCraft = null;
   if ((cur.id === "spring" || cur.id === "prep" || cur.id === "prep9" || cur.id === "thaw" || (cur.id === "icefish" && !(S.wx && S.wx.season === "겨울"))) && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
-    const sp = springPrep(me); GUIDE.target = sp.target || null; springHow = sp.how; springProg = sp.prog || "";
+    const sp = springPrep(me); GUIDE.target = sp.target || null; springHow = sp.how; springProg = sp.prog || ""; springCraft = sp.craft || null;
     if (cur.id === "spring" && sp.ready && me.inv["활"] && (m.dark || 0) < 0.45) {   // 채비가 끝나도 겨울은 길다: 낮엔 활 사냥 (화살 줍기 먼저)
       const lying = groundItem("화살", 60) || groundItem("생고기", 40) || groundItem("가죽", 40);
       if (lying) { GUIDE.target = lying; springHow = "잡은 짐승과 화살을 챙기자"; }
@@ -1117,7 +1119,7 @@ function guideUpdate(m) {
   if (cur.id === "teach" && S.pos) { // 가장 가까운 사람에게 (손에 익힌 것을 가르친다)
     let bd = 300; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "가르치기" }; } }
   }
-  let craftName = cur.id === "invent" ? inventPick(me) : cur.craft;
+  let craftName = cur.id === "invent" ? inventPick(me) : (springCraft || cur.craft);
   if (cur.id === "flag" && GUIDE.flagDay == null) GUIDE.flagDay = m.dayNo;
   const gapV = (S.balance || {})["village.min_gap"] ?? 120, closeV = cur.id === "flag" && S.pos && (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gapV);
   const flagOwn = cur.id === "flag" && m.dayNo > GUIDE.flagDay + (closeV ? 1 : 0) && !nearVillage();   // 받아 주는 마을이 없으면 내 마을을 세운다 (가까운 마을이 있으면 사흘 더 들어가 보기)
@@ -1283,6 +1285,7 @@ function guideUpdate(m) {
     } else if (cv) { GUIDE.target = cur.id !== "cavefind" && d < 5 ? { x: cv[1], y: cv[2], kind: "spot", want: "굴 속 살피기" } : { x: cv[1], y: cv[2] + 2, kind: "spot", strict: true }; farmHow = d > 30 ? `벼랑 밑 굴까지 ${Math.round(d)}m` : "굴 어귀다"; }
     else farmHow = "오늘은 굴을 다 뒤졌다. 내일 다시";
   }
+  if (S.pos && cur.id === "snakecatch" && !(S.sn || []).length) { craftName = null; const day = (m.dark || 0) < 0.45 && S.wx && ["봄", "여름"].includes(S.wx.season); if (day && !bagFull(me)) { GUIDE.target = nearestRes("grass", 1, 200) || nearestRes("herb", 1, 200); farmHow = "봄·여름 풀숲에서 풀을 뜯다 보면 독사가 나온다"; } else farmHow = "독사는 봄·여름 낮 풀숲에 나온다"; }
   if (S.pos && cur.id === "hoebyeok") { const h = homeStruct(); if (h) { craftName = null; GUIDE.target = { x: h[2], y: h[3], kind: "struct", want: "회칠" }; farmHow = "집으로 가서 벽에 회칠하자"; } }
   if (S.pos && cur.id === "changho") { const h = homeStruct(); if (h) { craftName = null; GUIDE.target = { x: h[2], y: h[3], kind: "struct", want: "창호지" }; farmHow = "집으로 가서 창호지를 바르자"; } }
   if (S.pos && cur.id === "jumakmake" && canCraft("주막")) {   // 주막 자리: 집 곁 빈 마당
@@ -3003,6 +3006,12 @@ function guideUpdate(m) {
     const h = S.structs.find((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) < (recipes[st[1]].home.radius || 3) + 1), sp = h ? openSpot(h[2], h[3]) : null;
     if (sp) { GUIDE.target = Object.assign({}, sp, { strict: true }); nightWait = false; }
   }
+  if (S.pos && (S.sn || []).length) {   // 독사: 지팡이가 있으면 잡고, 없으면 뱀 곁(가던 곳 포함)에서 물러선다
+    const sn = S.sn.map((q) => [q, dist(q[1], q[2], S.pos.x, S.pos.y)]).sort((a, b) => a[1] - b[1])[0];
+    const tq = GUIDE.target && S.sn.find((q) => dist(q[1], q[2], GUIDE.target.x, GUIDE.target.y) < 3);
+    if (me.inv["지팡이"] && sn[1] < 12) GUIDE.target = { x: sn[0][1], y: sn[0][2], kind: "spot", want: "독사 잡기" };
+    else if (sn[1] < 4 || tq) { const q = sn[1] < 4 ? sn[0] : tq, d = Math.max(dist(q[1], q[2], S.pos.x, S.pos.y), 0.01); GUIDE.target = { x: S.pos.x + (S.pos.x - q[1]) / d * 4, y: S.pos.y + (S.pos.y - q[2]) / d * 4, kind: "spot", strict: true }; }
+  }
   let duskHold = false;   // 해 지기 전에 다녀올 수 없는 먼 곳이면 내일로 (멀리 사냥 갔다 길에서 밤을 맞지 않게)
   if (!nightWait && !m.night && m.dusk != null && GUIDE.target && S.pos && (backTo || backF)) {
     const bx = backTo ? backTo[2] : backF[1], by = backTo ? backTo[3] : backF[2], far = dist(GUIDE.target.x, GUIDE.target.y, bx, by);
@@ -3060,11 +3069,14 @@ function springPrep(me) {
   const B_ = S.balance || {}, woodGoal = B_["guide.winter_wood"] ?? 24;
   let foodGoal = B_["guide.winter_food_days"] ?? 4;
   if (S.wx && S.wx.season === "겨울" && S.clockDay) { const sd = B_["time.season_days"] || 6, dy = (S.clockDay - 1) % (sd * 4) + 1; foodGoal = Math.max(1, sd * 3 + 1 - dy); }   // 겨울엔 봄까지 남은 날수만큼
-  const st = myStructs().find((x) => x[1] === "창고"), h = homeStruct();
+  const h = homeStruct(), cap = B_["village.store_capacity"] || 100, mine = myStructs().filter((x) => x[1] === "창고");
+  const st = mine.find((x) => Object.values(x[5] || {}).reduce((a, b) => a + b, 0) < cap) || null;   // 꽉 찬 창고엔 더 못 넣는다 (run25: 뼈·씨앗으로 찬 창고 앞에서 열매만 따다 먹기를 되풀이)
   const at = h ? { x: h[2], y: h[3] } : S.pos;
   let f = null, bd = 60; for (const q of S.fires) { const d = dist(q[1], q[2], at.x, at.y); if (d < bd) { bd = d; f = q; } }
+  if (mine.length && !st && stockDays() < foodGoal && !GUIDE.craftName) GUIDE.craftName = "창고";   // 새 창고 지을 가지는 장작더미에 넣지 않게 (unloadTarget·bagSurplus가 본다)
   if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자" }; }
   const food = stockDays(), wood = f ? (f[5]["장작"] || 0) + (f[5]["나뭇가지"] || 0) : 0;
+  if (mine.length && !st && food < foodGoal) return { craft: "창고", how: `창고가 꽉 찼다. 먹을거리 둘 창고를 하나 더 짓자 (${food}일치 / ${foodGoal}일치)`, prog: `${food}/${foodGoal}일` };
   if (st && food < foodGoal) {
     const has = [...foods, "생고기"].find((it) => me.inv[it]);
     const t = has && (me.inv[has] >= 3 || !nearestRes("bush", 1, 120)) ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || (has ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : animalTarget(["deer", "rabbit"]));

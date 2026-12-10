@@ -1695,6 +1695,21 @@ function drawOnsen(os, x, y, u, now) {   // 온천: 둥근 바위가 둘러싼 �
   g.restore();
   if (S.pos && dist(os[0], os[1], S.pos.x, S.pos.y) < 9) worldLabel("온천", x, y - u * 1.6, u, "#e8fff8");
 }
+function drawSnake(sn, x, y, u, now) {   // 독사: 똬리 튼 몸에 S자로 쳐든 고개, 날름거리는 붉은 혀, 등의 마름모 무늬
+  if (!onScreen(x, y, 60)) return;
+  u *= 1.6;   // 풀숲에서도 눈에 띄게
+  const g = ctx, sway = Math.sin(now / 260 + sn[0]) * u * 0.08, flick = (now / 120 + sn[0]) % 6 < 1;
+  groundShadow(g, x, y + u * 0.05, u * 0.55, u * 0.16);
+  for (const [rx, ry, col] of [[0.5, 0.2, "#5b6b2e"], [0.36, 0.14, "#6f7f36"]]) inked(g, col, lineW(u), (c) => c.ellipse(x, y - u * 0.05, rx * u, ry * u, 0, 0, TAU));   // 똬리
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(4, u * 0.2); g.lineCap = "round"; g.lineJoin = "round";
+  const neck = (c) => { c.beginPath(); c.moveTo(x - u * 0.1, y - u * 0.12); c.bezierCurveTo(x - u * 0.45 + sway, y - u * 0.45, x + u * 0.35 + sway, y - u * 0.6, x + u * 0.05 + sway, y - u * 0.95); };
+  neck(g); g.stroke(); g.strokeStyle = "#6f7f36"; g.lineWidth = Math.max(2.5, u * 0.13); neck(g); g.stroke();
+  g.fillStyle = "#3e4a1e"; for (let i = 0; i < 4; i++) { const a = i * 1.5 + 0.4; g.beginPath(); g.moveTo(x + Math.cos(a) * u * 0.42, y - u * 0.05 + Math.sin(a) * u * 0.16 - u * 0.05); g.lineTo(x + Math.cos(a) * u * 0.42 + u * 0.06, y - u * 0.05 + Math.sin(a) * u * 0.16); g.lineTo(x + Math.cos(a) * u * 0.42, y - u * 0.05 + Math.sin(a) * u * 0.16 + u * 0.05); g.lineTo(x + Math.cos(a) * u * 0.42 - u * 0.06, y - u * 0.05 + Math.sin(a) * u * 0.16); g.closePath(); g.fill(); }   // 마름모 무늬
+  const hx = x + u * 0.05 + sway, hy = y - u * 0.98;
+  inked(g, "#5b6b2e", lineW(u), (c) => { c.moveTo(hx - u * 0.17, hy + u * 0.02); c.quadraticCurveTo(hx - u * 0.12, hy - u * 0.16, hx + u * 0.05, hy - u * 0.14); c.quadraticCurveTo(hx + u * 0.26, hy - u * 0.08, hx + u * 0.22, hy + u * 0.04); c.quadraticCurveTo(hx, hy + u * 0.12, hx - u * 0.17, hy + u * 0.02); });   // 세모 머리
+  g.fillStyle = "#f2d14a"; g.beginPath(); g.arc(hx + u * 0.05, hy - u * 0.06, u * 0.045, 0, TAU); g.fill(); g.fillStyle = THEME.ink; g.fillRect(hx + u * 0.04, hy - u * 0.1, u * 0.02, u * 0.08);   // 노란 눈
+  if (flick) { g.strokeStyle = "#d0302a"; g.lineWidth = Math.max(1.2, u * 0.035); g.beginPath(); g.moveTo(hx + u * 0.22, hy); g.lineTo(hx + u * 0.38, hy + u * 0.02); g.lineTo(hx + u * 0.44, hy - u * 0.04); g.moveTo(hx + u * 0.38, hy + u * 0.02); g.lineTo(hx + u * 0.44, hy + u * 0.07); g.stroke(); }   // 날름
+}
 function drawCave(cv, x, y, u, now) {   // 굴 어귀: 울퉁불퉁한 바위 무더기에 아치 모양 시커먼 입, 안쪽에서 찬 김, 가끔 박쥐가 들락인다
   if (!onScreen(x, y - u * 3, 160)) return;
   const g = ctx, seed = cv[0] * 13 + 3, lw = lineW(u);

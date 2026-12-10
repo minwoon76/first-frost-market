@@ -3530,6 +3530,42 @@ class FirstVillage(unittest.TestCase):
         p.x, p.y = h.x, h.y
         self.assertEqual(w.hoe_guard(p), W.B["hoe.plague"])
 
+    def test_snake_bites_and_stick_catches(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertIn(w.season, ("봄", "여름"))
+        r = w.res_near(p.x, p.y, 300, "grass")[0][1]
+        p.x, p.y = r.x, r.y
+        with unittest.mock.patch.dict(W.B, {"snake.chance": 1.0, "snake.strike": 100.0}):
+            w.command(p, {"t": "gather", "id": r.id})
+            run(w, 1.5)
+            self.assertEqual(p.snake_seen, 1)
+            run(w, 1.0)
+        self.assertEqual(p.snake_bites, 1)
+        self.assertEqual(p.ill, "뱀독")
+        self.assertFalse(w.snakes)
+        hp = p.hp
+        run(w, 10)
+        self.assertLess(p.hp, hp)
+        self.assertLess(w.snake_slow(p), 1.0)
+        p.inv["약탕"] = 1
+        w.command(p, {"t": "use", "item": "약탕"})
+        self.assertEqual(p.ill, "")
+        # 지팡이: 잡는다
+        p.inv.update({"나뭇가지": 2, "돌날": 1})
+        w.command(p, {"t": "craft", "r": "지팡이"})
+        run(w, 3.5)
+        self.assertTrue(p.has("지팡이"))
+        w.snakes[99] = [p.x + 2.5, p.y, w.t + 30, p.id]
+        w.command(p, {"t": "snake_catch", "i": 99})
+        self.assertEqual(p.snakes_caught, 1)
+        self.assertTrue(p.has("뱀"))
+        # 물러서면 안 문다
+        w.snakes[100] = [p.x + 5, p.y, w.t + 2, p.id]
+        run(w, 3)
+        self.assertEqual(p.snake_bites, 1)
+        self.assertEqual(p.snake_dodged, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

@@ -128,6 +128,7 @@ class SurvivalSystem:
         if c != WATER:
             base *= self.road_speed(p)   # 돌길 위는 걸음이 가볍다 (road.py)
         base *= self.compass_speed(p)
+        base *= self.snake_slow(p)   # 뱀독에 다리가 부었다 (snake.py)
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)
         base *= self.horse_speed(p)   # 말을 타면 빠르다 (horse.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:

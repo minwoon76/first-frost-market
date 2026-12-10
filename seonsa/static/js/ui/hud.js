@@ -803,6 +803,14 @@ function contextActions() {
     else A("솟대 아래에서 빌기", () => send({ t: "sotdae_pray", id: st[0] }), "E", at, "village");
     break;
   }
+  // 독사: 지팡이로 잡기 (없으면 물러서라는 표시)
+  for (const sn of (S.sn || [])) {
+    if (dist(sn[1], sn[2], S.pos.x, S.pos.y) > ((S.balance || {})["snake.catch"] ?? 3)) continue;
+    const at = { x: sn[1], y: sn[2], kind: "spot" };
+    if (inv["지팡이"]) A("지팡이로 독사 잡기", () => send({ t: "snake_catch", i: sn[0] }), "E", at, "gather");
+    else A("독사다! 뒤로 물러서자 (지팡이가 있으면 잡는다)", null, null, at, "none");
+    break;
+  }
   // 동굴: 횃불을 들고 굴 속 살피기
   for (const cv of (S.cv || [])) {
     if (dist(cv[1], cv[2], S.pos.x, S.pos.y) > ((S.balance || {})["cave.reach"] ?? 3.5)) continue;

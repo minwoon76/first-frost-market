@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dori", "name": "도리깨", "items": [
+      {"key": "dori.yield", "label": "도리깨로 털면 거두기 배율", "unit": "배", "default": 1.25, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": "콩·보리·들깨·메밀"},
+      {"key": "dori.reach", "label": "마주 칠 이웃 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "dori.pair", "label": "마주 치면 더 거두는 배율", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dori.joy", "label": "마주 친 기쁨", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "dw", "name": "더위팔기", "items": [
       {"key": "dw.morning", "label": "대보름 더위팔기 마감 (낮의 몇 째)", "unit": "", "default": 0.5, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "dw.reach", "label": "이름 불러 더위 팔 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},

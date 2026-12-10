@@ -6357,6 +6357,34 @@ class FirstVillage(unittest.TestCase):
         w.t += W.DAY_LEN * 0.9
         self.assertFalse(w.dw_open())
 
+    def test_dorikkae_threshes_more_and_pairs(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 60, p.y
+        p.inv = {}
+        self.assertEqual(w.dori_yield(p, "콩", 10), (10, ""))
+        p.inv["도리깨"] = 1
+        self.assertEqual(w.dori_yield(p, "조", 10)[0], 10)   # 이삭 훑는 조는 그대로
+        n, _ = w.dori_yield(p, "콩", 10)
+        self.assertEqual(n, round(10 * W.B["dori.yield"]))
+        q.inv["도리깨"] = 1
+        q.x, q.y = p.x + 2, p.y
+        n2, note = w.dori_yield(p, "보리", 10)
+        self.assertEqual(n2, round(10 * W.B["dori.yield"] * W.B["dori.pair"]))
+        self.assertEqual(q.dori_pairs, 1)
+        f = W.Struct(w.nid(), "밭", p.x + 30, p.y, p.id)
+        f.inv = {"콩": 4, "자람": 100, "땅심": 80}
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        q.x, q.y = p.x + 60, p.y
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertEqual(p.dori_threshes, 3)
+        self.assertGreater(p.inv.get("콩", 0), 0)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

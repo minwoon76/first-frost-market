@@ -69,6 +69,7 @@ class GatheringSystem:
         self.coop_nest(p, r)
         self.gam_pick(p, r)
         self.baechu_seed(p, r)
+        self.jachul_find(p, r)
         self.ginseng_found(p, r)
         self.cart_note(p)
         if p.inv.get("지게") and p.inv.get("장작", 0) >= B["jige.load"] and not getattr(p, "jige_loads", 0):   # 지게로 장작 한 짐

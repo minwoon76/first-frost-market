@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "compass", "name": "지남철", "items": [
+      {"key": "compass.find", "label": "돌 주울 때 자철석 나올 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "compass.lost", "label": "황사·눈보라에 지남철 없이 걸음 배율", "unit": "배", "default": 0.75, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "onsen", "name": "온천", "items": [
       {"key": "onsen.near", "label": "도착 지점에서 가장 가까운 온천 거리", "unit": "m", "default": 220.0, "min": 50, "max": 600, "step": 10, "live": false, "desc": "새 세계부터"},
       {"key": "onsen.far", "label": "가장 먼 거리", "unit": "m", "default": 380.0, "min": 60, "max": 600, "step": 10, "live": false, "desc": "새 세계부터"},

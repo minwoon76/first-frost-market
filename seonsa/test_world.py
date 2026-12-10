@@ -3146,6 +3146,27 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "onsen_bath"})
         self.assertIsNone(p.action)
 
+    def test_compass_jachul_and_whiteout(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        r = next(r for r in w.res.values() if r.kind == "stone")
+        W.B["compass.find"] = 2.0
+        try:
+            w.jachul_find(p, r)
+        finally:
+            W.B["compass.find"] = 0.08
+        self.assertEqual(p.inv.get("자철석"), 1)
+        p.inv.update({"나뭇가지": 1, "토기": 1})
+        self.assertTrue(w.can_craft(p, "지남철"))
+        self.assertEqual(w.compass_speed(p), 1.0)   # 맑은 날
+        w.hwangsa_start()
+        self.assertEqual(w.compass_speed(p), W.B["compass.lost"])
+        p.inv = {"지남철": 1}
+        self.assertEqual(w.compass_speed(p), 1.0)
+        w.compass_walked(p, 5.0)
+        self.assertEqual(p.compass_walk, 5.0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

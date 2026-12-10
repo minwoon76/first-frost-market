@@ -292,9 +292,11 @@ function draw(now, dt) {
   drawVignette();
   drawDread(ti, meX, meY, darkness, now, dt);
   const ga = drawGuideArrow(toX, toY, sc, now);
-  // 화면 밖 모닥불 방향
+  // 화면 밖 모닥불 방향 (황사·눈보라엔 지남철이 있어야 보인다)
+  const hasCompass = S.me && S.me.inv && S.me.inv["지남철"], lost = S.wx && S.wx.white && !hasCompass;
+  if (hasCompass) drawCompass(meX, meY, now);
   for (const f of S.fires) {
-    if (!f[4]) continue;
+    if (!f[4] || lost) continue;
     const sx = toX(f[1]), sy = toY(f[2]);
     if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
     const a = Math.atan2(sy - H / 2, sx - W / 2);
@@ -307,6 +309,28 @@ function draw(now, dt) {
     ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-7, -10); ctx.lineTo(-3, 0); ctx.lineTo(-7, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     worldLabel(`불 ${Math.round(dist(f[1], f[2], meX, meY))}m`, ax - Math.cos(a) * 30, ay - Math.sin(a) * 30, 22, "#ffd9a8");
   }
+}
+
+// 지남철: 화면 왼쪽 위(상태판 아래) 둥근 나무 판, 물에 뜬 바늘이 북을 가리키고 작은 집 표시가 집 쪽을 가리킨다
+function drawCompass(mx, my, now) {
+  const cx = 74, cy = 158, R = 34, g = ctx, h = homeStruct();
+  g.save();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(cx + 3, cy + 5, R, R * 0.92, 0, 0, TAU); g.fill();
+  g.fillStyle = "#b07a40"; g.strokeStyle = THEME.ink; g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#7fb3c8"; g.beginPath(); g.arc(cx, cy, R * 0.78, 0, TAU); g.fill(); g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(cx - R * 0.25, cy - R * 0.3, R * 0.3, R * 0.12, -0.5, 0, TAU); g.fill();
+  g.font = "bold 12px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#5a3a1a"; g.beginPath(); g.arc(cx, cy - R, 10, 0, TAU); g.fill(); g.lineWidth = 2; g.stroke(); g.fillStyle = "#fff4dc"; g.fillText("북", cx, cy - R + 1);
+  const wob = Math.sin(now / 600) * 0.06;   // 물 위라 바늘이 살짝 흔들린다
+  g.save(); g.translate(cx, cy); g.rotate(wob);
+  g.fillStyle = "#c0392b"; g.beginPath(); g.moveTo(0, -R * 0.62); g.lineTo(4, 0); g.lineTo(-4, 0); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#efe4cc"; g.beginPath(); g.moveTo(0, R * 0.62); g.lineTo(4, 0); g.lineTo(-4, 0); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+  if (h) {
+    const a = Math.atan2(h[3] - my, h[2] - mx), hx = cx + Math.cos(a) * (R + 12), hy = cy + Math.sin(a) * (R + 12);
+    g.fillStyle = "#d9b66a"; g.beginPath(); g.moveTo(hx, hy - 9); g.lineTo(hx + 8, hy - 1); g.lineTo(hx + 6, hy + 7); g.lineTo(hx - 6, hy + 7); g.lineTo(hx - 8, hy - 1); g.closePath(); g.fill(); g.stroke();
+    g.font = `11px ${THEME.font}`; g.fillStyle = "#fff4dc"; g.fillText(`${Math.round(dist(h[2], h[3], mx, my))}m`, cx, cy + R + 14);
+  }
+  g.textBaseline = "alphabetic"; g.restore();
 }
 
 // 호랑이가 노릴 때: 화면 가장자리가 붉게 뛰고 심장 소리가 빨라진다

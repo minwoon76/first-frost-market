@@ -39,14 +39,15 @@ class WeatherSystem:
         if self.t >= self.weather_until:
             w = self.weather
             if w == "clear":
-                if self.rng.random() < B["weather.cloudy_chance"] * (B["weather.summer_rain_mult"] if s == "여름" else 1.0):
+                if self.halo_forced() or self.rng.random() < B["weather.cloudy_chance"] * (B["weather.summer_rain_mult"] if s == "여름" else 1.0):   # 달무리가 지면 꼭 (dalmuri.py)
                     self.weather, self.weather_until = "cloudy", self.t + self.rng.uniform(300, 600)
                     self.broadcast("하늘이 낮게 깔리고 바람 냄새가 바뀌었다. 곧 " + ("눈이" if s == "겨울" else "비가") + " 올 것 같다.",
                                    "weather")
                 else:
                     self.weather_until = self.t + self.rng.uniform(600, 1500)
             elif w == "cloudy":
-                storm = s != "겨울" and self.rng.random() < B["weather.storm_chance"]
+                storm = s != "겨울" and (self.halo_forced() == "storm" or self.rng.random() < B["weather.storm_chance"])
+                self.halo_used()
                 self.weather = "storm" if storm else "rain"
                 self.weather_until = self.t + self.rng.uniform(360, 720)
                 if s == "겨울":

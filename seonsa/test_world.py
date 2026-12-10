@@ -7696,6 +7696,39 @@ class FirstVillage(unittest.TestCase):
         w.majung_arrive(q)                               # 다시 열차 칸에서 눈떠도 갓 온 사람이 아니다
         self.assertFalse(w.majung_new(q))
 
+    def test_dalmuri_moon_halo_brings_rain(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        self.addCleanup(setattr, p, "connected", False)
+        n = max(2, int(W.B["moon.cycle"]))
+        day = next(d for d in range(1 + int(W.B["time.season_days"]), 200) if d % n == n // 2)   # 보름, 여름 아닌 날
+        w.t = (day - 1) * W.CYCLE + W.DAY_LEN + (W.CYCLE - W.DAY_LEN) / 2
+        w.weather, w.weather_until = "clear", w.t + 5000
+        self.assertGreaterEqual(w.dark, W.B["halo.dark"])
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        self.assertFalse(w._cmd_halo_look(p, {}))
+        rolls = iter([0.0, 0.0])                         # 무리가 진다, 두 겹
+        with unittest.mock.patch.object(w.rng, "random", side_effect=lambda: next(rolls, 0.99)):
+            w._step_dalmuri(1.0)
+        self.assertEqual(w.halo_view(), 2)
+        self.assertLessEqual(w.weather_until, w.t + W.B["halo.lead_max"])
+        with unittest.mock.patch.object(w, "in_shelter", return_value=None):
+            self.assertTrue(w._cmd_halo_look(p, {}))
+            self.assertFalse(w._cmd_halo_look(p, {}))    # 밤마다 한 번
+        self.assertEqual(p.halo_reads, 1)
+        self.assertEqual(p.halo_doubles, 1)
+        w.t = w.weather_until + 0.1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.99):   # 운이 나빠도 꼭 흐려진다
+            w._step_weather(0.1)
+            self.assertEqual(w.weather, "cloudy")
+            w.t = w.weather_until + 0.1
+            w._step_weather(0.1)
+        self.assertEqual(w.weather, "rain" if w.season == "겨울" else "storm")
+        self.assertIsNone(w.halo_forced())
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

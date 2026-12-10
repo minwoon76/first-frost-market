@@ -155,7 +155,7 @@ function updateHud(m) {
   const k = m.night ? clamp((m.tod - 2400) / 1200, 0, 1) : clamp(m.tod / 2400, 0, 1);
   const ang = Math.PI * (1 - k), sx = 30 + Math.cos(ang) * 22, sy = 30 - Math.sin(ang) * 22;
   const orb = m.night
-    ? (S.wx.full ? `<circle cx="${sx}" cy="${sy}" r="8.5" fill="#fff3c0" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx - 2.5}" cy="${sy - 1.5}" r="1.6" fill="#e8d9a0"/><circle cx="${sx + 2}" cy="${sy + 2}" r="1.2" fill="#e8d9a0"/>` : `<circle cx="${sx}" cy="${sy}" r="7" fill="#f3ecd2" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx + 3}" cy="${sy - 2}" r="5.5" fill="#33405e"/>`)
+    ? (S.wx.halo ? `<circle cx="${sx}" cy="${sy}" r="12" fill="none" stroke="rgba(235,230,210,0.55)" stroke-width="2.4"/>${S.wx.halo > 1 ? `<circle cx="${sx}" cy="${sy}" r="15.5" fill="none" stroke="rgba(235,230,210,0.35)" stroke-width="1.8"/>` : ""}` : "") + (S.wx.full ? `<circle cx="${sx}" cy="${sy}" r="8.5" fill="#fff3c0" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx - 2.5}" cy="${sy - 1.5}" r="1.6" fill="#e8d9a0"/><circle cx="${sx + 2}" cy="${sy + 2}" r="1.2" fill="#e8d9a0"/>` : `<circle cx="${sx}" cy="${sy}" r="7" fill="#f3ecd2" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx + 3}" cy="${sy - 2}" r="5.5" fill="#33405e"/>`)
     : `<circle cx="${sx}" cy="${sy}" r="7.5" fill="${cls === "dusk" ? "#ff8a3a" : "#ffd25a"}" stroke="#2b1d14" stroke-width="2"/>`;
   const dial = `<svg class="dial ${cls}" viewBox="0 0 60 36" aria-hidden="true"><path d="M6 30 A24 24 0 0 1 54 30" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/><line x1="2" y1="31" x2="58" y2="31" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/>${orb}</svg>`;
   const lived = me.lived, lh = Math.floor(lived / 3600), lm = Math.floor((lived % 3600) / 60);
@@ -178,6 +178,7 @@ function updateHud(m) {
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)) state.push(me.inv["설피"] ? `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 설피 덕에 빠지지 않는다` : `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 걸음마다 푹푹 빠진다 (설피를 엮자)`);   // 260장
   if (me.tickItch) state.push("어딘가 근질근질하다: 진드기가 붙었나? 몸을 살피자");   // 262장
+  if (S.wx && S.wx.halo) state.push(me.haloDone ? "달무리: 내일 비가 온다. 비 채비를 하자" : "달 둘레에 무리가 졌다. 밖에서 올려다보자");   // 272장
   if (me.newcomer && !(me.majungGot > 0)) state.push("갓 왔다: 먼저 온 사람에게 인사하면 먹을 것을 나눠 받기도 한다");   // 271장
   if ((me.majungBuff || 0) > 0) state.push(`마중 받았다: 한동안 허기가 덜하다 (${Math.ceil(me.majungBuff / 60)}분)`);
   if (me.gorSaved) state.push(`딸랑이 줄: 고라니를 ${me.gorSaved}번 쫓았다`);   // 270장
@@ -1729,6 +1730,7 @@ function contextActions() {
   if (me.tickItch || (GUIDE.cur === "tickcheck" && S.wx && S.wx.season === "여름")) A("몸 살피기 (진드기 떼기)", () => send({ t: "tick_check" }), me.tickItch ? "E" : null, null, "revive");   // 262장
   if (inv["횃불"] && inv["라이터"] && !(me.torch > 0) && (!nearFireAt(S.pos.x, S.pos.y, 4) || GUIDE.cur === "dapgyo")) A("라이터로 횃불 붙이기", () => send({ t: "torch" }), null, null, "light");   // 곁에 불이 없을 때 (밤길)
   if (inv["빙어구이"] && (GUIDE.cur === "binggui" || me.warmth < 50 || me.hunger < 50)) A("빙어구이 먹기 (언 몸이 녹는다)", () => send({ t: "use", item: "빙어구이" }), "E", null, "eat");   // 268장
+  if (S.wx && S.wx.halo && !me.haloDone && me.safe !== "shelter") A(`달무리 보기${S.wx.halo > 1 ? " (두 겹)" : ""}`, () => send({ t: "halo_look" }), GUIDE.cur === "halolook" ? "E" : null, null, "join");   // 272장
   if (me.gwiOpen && inv["막걸리"] && !me.gwiDone) A("귀밝이술 마시기 (대보름 아침, 막걸리 한 모금)", () => send({ t: "gwi_drink" }), GUIDE.cur === "gwidrink" ? "E" : null, null, "eat");   // 267장
   if (inv["버들피리"]) A(`버들피리 불기${(me.bdRest || 0) > 0 ? " (숨 고르는 중)" : ""}`, (me.bdRest || 0) > 0 ? null : () => send({ t: "bd_play" }), GUIDE.cur === "bdplay" ? "E" : null, null, "story");   // 265장
   if (inv["오디"] && (GUIDE.cur === "odieat" || (GUIDE.cur === "odilaugh" && !(me.odiLips > 0)) || me.hunger < 50)) A("오디 먹기 (입가가 보랏빛으로)", () => send({ t: "use", item: "오디" }), "E", null, "eat");   // 264장

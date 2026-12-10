@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dalmuri", "name": "달무리", "items": [
+      {"key": "halo.dark", "label": "달무리가 보이는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "halo.moon", "label": "달무리가 지는 달 (보름에서 떨어진 몫)", "unit": "", "default": 0.35, "min": 0, "max": 0.5, "step": 0.05, "live": true, "desc": "그믐 가까이엔 달이 없어 무리도 없다."},
+      {"key": "halo.chance", "label": "맑은 밤 달무리가 질 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "halo.double", "label": "두 겹 무리(큰비) 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "halo.lead_min", "label": "달무리 뒤 흐려지기까지 적게는", "unit": "초", "default": 600.0, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "halo.lead_max", "label": "달무리 뒤 흐려지기까지 많게는", "unit": "초", "default": 1800.0, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""}
+    ]},
     {"id": "majung", "name": "마중", "items": [
       {"key": "majung.window", "label": "갓 온 사람으로 치는 동안", "unit": "초", "default": 900.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": "열차 칸에서 눈뜬 뒤 이 동안 마중을 받을 수 있다."},
       {"key": "majung.buff", "label": "마중 받은 뒤 허기가 덜한 동안", "unit": "초", "default": 600.0, "min": 0, "max": 7200, "step": 30, "live": true, "desc": "여럿에게 받으면 늘어난다."},

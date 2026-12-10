@@ -1601,6 +1601,16 @@ function contextActions() {
     A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
     break;
   }
+  // 멍석: 볕 좋은 날 곡식 널기 (246장)
+  for (const st of S.structs) {
+    if (st[1] !== "멍석" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, wxw = S.wx && S.wx.w, dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.5;
+    if ((st[5] || {})["널은 날"] === ((S.wx && S.wx.dayNo) || 0)) A("멍석 · 오늘 널어 말렸다", null, null, at, "none");
+    else if (wxw === "rain" || wxw === "storm" || dark) A("멍석 · 볕이 나면 곡식을 넌다", null, null, at, "none");
+    else if (!myStructs().some((s) => s[1] === "창고" && dist(s[2], s[3], st[2], st[3]) <= ((S.balance || {})["mung.r"] ?? 16))) A("멍석 · 곁에 내 창고가 없다", null, null, at, "none");
+    else A("멍석에 곡식 널어 말리기", () => send({ t: "mung_spread", id: st[0] }), GUIDE.cur === "mungspread" ? "E" : null, at, "gather");
+    break;
+  }
   // 측우기: 고인 빗물 재기 (239장)
   for (const st of S.structs) {
     if (st[1] !== "측우기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["chuk.reach"] ?? 3) - 0.3) continue;

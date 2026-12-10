@@ -58,6 +58,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     if (st.how !== lastHow) { log.push(`[${T()}]   ${st.how}` + (process.env.INVLOG ? ` · ${st.safe || '-'} 체온${st.warm} 체력${st.hp} ${st.pos} → ${st.target ? st.target.kind + '@' + Math.round(st.target.x) + ',' + Math.round(st.target.y) + (st.target.want ? '/' + st.target.want : '') : '-'} [${st.mine}] ` + JSON.stringify(st.inv) : '')); lastHow = st.how; if (process.env.ACTLOG) log.push(`[${T()}]     E목록: ${await p.evaluate(() => ctxActs.slice(0, 8).map((a) => a[0]).join(' | ') + ' · safe=' + S.me.safe + ' 사람6m=' + curPeople().filter((q) => q[0] !== S.me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 6).length)}`); }
     if ((!st.step && st.allDone) || (STOP && st.step === STOP)) break;
     if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n') + `\n(지금 ${st.clock} 단계 ${st.step || '-'} ${st.pos})`);
+    if (process.env.ACTLOG) { const acts = await p.evaluate(() => JSON.stringify([(typeof ctxActs !== 'undefined' ? ctxActs : []).map((a) => a[0]).slice(0, 6), S.auto && [S.auto.kind, Math.round(S.auto.x * 10) / 10, Math.round(S.auto.y * 10) / 10, S.auto.want], [Math.round(S.pos.x * 10) / 10, Math.round(S.pos.y * 10) / 10]])); if (acts !== globalThis.__lastActs) { globalThis.__lastActs = acts; log.push(`[${T()}]   ACT ${acts}`); } }   // ACTLOG=1: 눌 수 있는 일·자동 걸음 (막힐 때 찾기)
     if (!st.step) { await p.waitForTimeout(500); continue; }
     if (st.act) { await p.waitForTimeout(500); continue; }
     if (st.mapPick && !st.auto) {   // 지도를 펼쳐 그곳을 누른다 (사람처럼)

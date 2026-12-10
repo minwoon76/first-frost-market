@@ -6822,6 +6822,38 @@ class FirstVillage(unittest.TestCase):
                 return dict(pairs)
             json.load(open(os.path.join(base, f), encoding="utf-8"), object_pairs_hook=hook)
             self.assertEqual(dups, [], f)   # 같은 이름을 두 번 넣으면 앞 것이 조용히 덮인다 (245장 숫돌)
+        import re
+        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "js", "art", "icons.js"), encoding="utf-8").read()
+        c = collections.Counter(re.findall(r'^  "([^"]+)": \(g, u, L\)', src, re.M))
+        self.assertEqual([k for k, n in c.items() if n > 1], [])   # 아이콘도 같은 이름이면 뒤 것이 덮는다
+        gsrc = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "js", "ui", "guide.js"), encoding="utf-8").read()
+        c = collections.Counter(re.findall(r'^  \{ ch: \d+, id: "([^"]+)"', gsrc, re.M))
+        self.assertEqual([k for k, n in c.items() if n > 1], [])   # 안내 단계 id
+
+    def test_meongseok_dries_store_against_mold(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "weather_until", w.weather_until)
+        self.addCleanup(setattr, w, "weather", w.weather)
+        p = arrive(w)
+        p.waiting_train = False
+        m = W.Struct(w.nid(), "멍석", p.x + 1, p.y, p.id)
+        st = W.Struct(w.nid(), "창고", p.x + 4, p.y, p.id)
+        for s in (m, st):
+            w.structs[s.id] = s
+            self.addCleanup(w.structs.pop, s.id, None)
+        w.weather = "rain"
+        w.command(p, {"t": "mung_spread", "id": m.id})
+        self.assertEqual(getattr(p, "mung_spreads", 0), 0)    # 비 오면 못 넌다
+        w.weather = "clear"
+        if w.dark >= 0.5:
+            self.skipTest("밤")
+        self.assertEqual(w.mung_mold(st), 1.0)
+        w.command(p, {"t": "mung_spread", "id": m.id})
+        self.assertEqual(p.mung_spreads, 1)
+        self.assertEqual(st.inv["말림"], w.day_no + int(W.B["mung.days"]))
+        self.assertAlmostEqual(w.mung_mold(st), W.B["mung.k"])
+        w.command(p, {"t": "mung_spread", "id": m.id})        # 하루 한 번
+        self.assertEqual(p.mung_spreads, 1)
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

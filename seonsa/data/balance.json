@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "meongseok", "name": "멍석", "items": [
+      {"key": "mung.r", "label": "멍석이 말려 주는 창고 거리", "unit": "m", "default": 16.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "mung.days", "label": "말린 곡식이 보송한 날", "unit": "일", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mung.k", "label": "말린 창고 장마 곰팡이 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "sutdol", "name": "숫돌", "items": [
       {"key": "sut.secs", "label": "간 날이 서 있는 동안", "unit": "초", "default": 900.0, "min": 0, "max": 6000, "step": 30, "live": true, "desc": ""},
       {"key": "sut.k", "label": "간 날로 베는 시간 배율", "unit": "배", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "나무·돌·풀·삼"},

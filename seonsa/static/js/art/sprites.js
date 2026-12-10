@@ -2281,6 +2281,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "멍석") {
+    drawMat(st, x, y, u, lw, g, now);
   } else if (kind === "측우기") {
     drawRainGauge(st, x, y, u, lw, g, now);
   } else if (kind === "갈대발") {
@@ -3581,6 +3583,19 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   g.restore();
 }
 
+function drawMat(st, x, y, u, lw, g, now) {   // 멍석 (246장): 마당에 편 누런 짚 자리, 날줄 무늬. 오늘 널었으면 노란 낟알이 고루 깔려 있다
+  const fi = st[5] || {}, spread = fi["널은 날"] === ((S.wx && S.wx.dayNo) || 0);
+  const frame = cachedSprite("mat", 3.2, 2.0, 1.6, 1.0, (c, uu) => {
+    const l = lineW(uu);
+    inked(c, "#d2b36e", l, (p) => { p.moveTo(-1.45 * uu, -0.55 * uu); p.lineTo(1.4 * uu, -0.62 * uu); p.lineTo(1.5 * uu, 0.6 * uu); p.lineTo(-1.4 * uu, 0.65 * uu); p.closePath(); });
+    c.strokeStyle = "rgba(130,95,40,0.55)"; c.lineWidth = l * 0.5; for (let i = 1; i < 12; i++) { const xx = -1.42 * uu + i * 2.9 * uu / 12; c.beginPath(); c.moveTo(xx, -0.58 * uu); c.lineTo(xx + 0.05 * uu, 0.62 * uu); c.stroke(); }
+    c.strokeStyle = "rgba(160,120,60,0.35)"; for (let j = 1; j < 5; j++) { const yy = -0.58 * uu + j * 1.2 * uu / 5; c.beginPath(); c.moveTo(-1.42 * uu, yy); c.lineTo(1.46 * uu, yy); c.stroke(); }
+    inked(c, "#b8954e", l * 0.8, (p) => p.ellipse(1.45 * uu, 0, 0.12 * uu, 0.62 * uu, 0, 0, TAU));   // 말아 둔 끝
+  });
+  blit(frame, x, y);
+  if (spread) { g.fillStyle = "#e8c84a"; for (let i = 0; i < 40; i++) { const px = x + (hash(st[0], 200 + i) - 0.5) * u * 2.4, py = y + (hash(st[0], 300 + i) - 0.5) * u * 0.95; g.beginPath(); g.arc(px, py, u * 0.035, 0, TAU); g.fill(); } }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(spread ? "멍석 · 곡식 말리는 중" : "멍석", x, y - u * 0.9, u, "#f3ead8");
+}
 function drawGeumjulRope(st, x, y, u, now) {   // 금줄 (236장): 집 앞을 가로지른 왼새끼, 사이사이 검은 숯과 푸른 솔가지가 대롱대롱
   const g = ctx, lw = lineW(u), x0 = x - u * 1.25, x1 = x + u * 1.25, y0 = y - u * 1.55, sag = u * 0.3, sw = Math.sin(now / 900 + st[0]) * u * 0.03;
   const at = (t) => [x0 + (x1 - x0) * t, y0 + sag * 4 * t * (1 - t)];

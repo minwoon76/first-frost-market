@@ -375,6 +375,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bori", "name": "보리밟기", "items": [
+      {"key": "bori.find", "label": "풀숲에서 들보리 찾는 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "가을·봄."},
+      {"key": "bori.time_mult", "label": "보리 여무는 시간 (조의 몇 배)", "unit": "배", "default": 4.0, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": "가을 끝에 뿌리면 겨울에 여문다."},
+      {"key": "bori.winter_k", "label": "겨울 보리 자라는 빠르기", "unit": "배", "default": 0.6, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bori.yield", "label": "보리 한 포기에서 거두는 보리", "unit": "줌", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bori.soil", "label": "보리가 쓰는 땅심", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "bori.morning", "label": "들뜸 굴리는 아침 (하루 중)", "unit": "", "default": 0.1, "min": 0.01, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bori.heave", "label": "겨울 아침 보리 뿌리가 들뜨는 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bori.heave_cut", "label": "들뜸 한 단계마다 더딘 몫", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bori.reach", "label": "보리밭 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bori.time", "label": "보리밟기 시간", "unit": "초", "default": 4, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bori.with_r", "label": "함께 밟는 이웃 거리", "unit": "m", "default": 12, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "bori.joy", "label": "함께 밟으면 기분 좋은 시간", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "seori", "name": "첫서리", "items": [
       {"key": "seori.from", "label": "서리가 내리기 시작하는 가을 날째", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "seori.chance", "label": "맑은 저녁 서리 점 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "가을 마지막 날까지 안 내렸으면 반드시."},

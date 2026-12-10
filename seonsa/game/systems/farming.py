@@ -14,8 +14,8 @@ from ..entities import Grave
 from ..terrain import dist, river_x, river_w
 from .village import struct_role
 
-CROPS = ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀")          # 밭·논 짐에 적는 심은 것의 열쇠
-CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추", "목화씨": "목화", "참외씨": "참외", "호박씨": "호박", "메밀": "메밀"}
+CROPS = ("씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀", "보리")          # 밭·논 짐에 적는 심은 것의 열쇠
+CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추", "목화씨": "목화", "참외씨": "참외", "호박씨": "호박", "메밀": "메밀", "보리": "보리"}
 FIELD_KINDS = ("밭", "논")      # 논: 강가에 둑을 쌓은 물 댄 밭. 볍씨만 자란다 (열일곱째 장 "물 대는 논")
 
 
@@ -114,6 +114,8 @@ class FarmingSystem:
                 return p.say("마른 논에는 모가 서지 않는다. 물꼬를 터서 물부터 대자.")
         elif crop == "볍씨":
             return p.say("볍씨는 물이 찰랑이는 논에 심어야 한다. 강가에 논을 일구자.")
+        elif crop == "보리" and self.season not in ("가을", "겨울"):
+            return p.say("보리는 가을에 뿌려 겨울을 나는 곡식이다. 가을이 오면 뿌리자.")
         if crop not in CROPS:   # 고르지 않았으면: 땅이 지쳤고 콩이 있으면 콩, 아니면 조
             crop = "콩" if p.inv.get("콩") and (soil(s) < B["farm.soil_tired"] or not p.inv.get("씨앗")) else "씨앗"
         n = min(p.inv.get(crop, 0), int(B["farm.max_seeds"]))
@@ -125,6 +127,7 @@ class FarmingSystem:
                          else "참외씨가 없다. 여름 풀숲에서 개똥참외를 찾자." if crop == "참외씨"
                          else "호박씨가 없다. 여름·가을 열매 덤불을 타고 오른 호박 넝쿨을 찾자." if crop == "호박씨"
                          else "메밀이 없다. 여름·가을 풀숲에서 들메밀을 훑자." if crop == "메밀"
+                         else "보리가 없다. 가을·봄 풀숲에서 들보리를 훑자." if crop == "보리"
                          else "심을 콩이 없다. 여름 덤불 덩굴에서 콩 꼬투리를 찾자.")
         for _ in range(n):
             p.take(crop)
@@ -145,6 +148,8 @@ class FarmingSystem:
             p.say(f"밭에 참외씨 {n}알을 심었다. 넝쿨이 뻗고 노란 참외가 열린다. 익으면 밤에 너구리가 노린다.{plow_note}{tip}", "good")
         elif crop == "호박씨":
             p.say(f"밭에 호박씨 {n}알을 심었다. 넝쿨이 밭을 덮고 노란 꽃 진 자리에 호박이 열린다. 겨우내 썩지 않는다.{plow_note}{tip}", "good")
+        elif crop == "보리":
+            p.say(f"밭에 보리 {n}줌을 뿌렸다. 눈 속에서도 파랗게 겨울을 난다. 언 땅이 들뜨면 꾹꾹 밟아 주자.{plow_note}", "good")
         elif crop == "메밀":
             p.say(f"밭에 메밀 {n}줌을 흩뿌렸다. 빨리 자라 하얀 꽃이 피고, 척박한 땅에서도 잘 여문다.{plow_note}{tip}", "good")
         elif crop == "목화씨":
@@ -200,6 +205,11 @@ class FarmingSystem:
             seed_back = max(1, k // 2)
             note = f" 호박씨 {seed_back}알도 받아 두었다. 호박은 겨우내 썩지 않는다."
             p.hobak_harvests = getattr(p, "hobak_harvests", 0) + 1
+        elif crop == "보리":   # 보리 (bori.py): 낟알이 그대로 씨
+            item, n = "보리", max(k, round(k * B["bori.yield"] * (0.6 + 0.4 * sl / 100.0)))
+            s.inv["땅심"] = round(max(0.0, sl - B["bori.soil"]), 1)
+            note = " 까끄라기 긴 보리 이삭. 낟알이 그대로 씨가 된다. 보리밥을 짓자."
+            p.bori_harvests = getattr(p, "bori_harvests", 0) + 1
         elif crop == "메밀":   # 메밀 (memil.py): 낟알이 그대로 씨
             item, n = "메밀", max(k, round(k * B["memil.yield"] * (0.7 + 0.3 * sl / 100.0)))
             s.inv["땅심"] = round(max(0.0, sl - B["memil.soil"]), 1)
@@ -334,9 +344,17 @@ class FarmingSystem:
             s.inv["물"] = round(w, 1)
             if int(w) // 10 != int(w0) // 10:
                 self.structs_changed = True
-            if not crop or winter or s.inv.get("자람", 0) >= 100:
+            if not crop or s.inv.get("자람", 0) >= 100:
+                continue
+            wk = self.bori_winter_grow(s) if winter else None   # 보리는 겨울에도 자란다 (bori.py)
+            if winter and wk is None:
                 continue
             grow = 100.0 * step / max(1.0, B["farm.grow_time"])
+            if crop == "보리":
+                grow /= max(0.1, B["bori.time_mult"])
+                grow *= self.bori_grow(s)   # 들뜬 보리는 더디다
+                if wk:
+                    grow *= wk
             if crop == "콩":
                 grow /= max(0.1, B["farm.bean_time_mult"])
             elif crop == "메밀":
@@ -352,7 +370,7 @@ class FarmingSystem:
                 grow *= B["onsil.winter_grow"]
             if wet:
                 grow *= B["farm.rain_mult"]
-            if w <= 0:
+            if w <= 0 and not (wk and crop == "보리"):   # 겨울 보리는 눈 녹은 물로 버틴다
                 grow = 0.0
                 self._field_wilt(s, step)
                 if not planted(s)[0]:
@@ -370,7 +388,7 @@ class FarmingSystem:
                 if s.inv["자람"] >= 100:
                     o = self.people.get(s.owner)
                     if o and o.active:
-                        what = "콩 꼬투리가 통통하게 여물었다" if crop == "콩" else "논의 벼가 고개를 숙였다" if crop == "볍씨" else "조가 누렇게 여물었다"
+                        what = "콩 꼬투리가 통통하게 여물었다" if crop == "콩" else "보리 이삭이 누렇게 고개를 숙였다" if crop == "보리" else "논의 벼가 고개를 숙였다" if crop == "볍씨" else "조가 누렇게 여물었다"
                         o.out.append({"k": "good", "m": f"밭의 {what}! 밭 곁에서 거두자."})
             self._field_pests(s, step)
             if planted(s)[0]:
@@ -383,14 +401,14 @@ class FarmingSystem:
         lost = {}
         for s in self.fields():
             crop, n = planted(s)
-            if crop and s.inv.get("자람", 0) < 100 and not s.inv.get("온실"):
+            if crop and crop != "보리" and s.inv.get("자람", 0) < 100 and not s.inv.get("온실"):   # 보리는 겨울을 난다 (bori.py)
                 self._clear_field(s)
                 self.structs_changed = True
                 lost[s.owner] = lost.get(s.owner, 0) + n
         for pid, n in lost.items():
             o = self.people.get(pid)
             if o and o.active:
-                o.out.append({"k": "warn", "m": f"첫서리가 내렸다. 덜 여문 밭의 포기 {n}개가 얼어 죽었다... 다음 가을엔 서리 전에 거두자."})
+                o.out.append({"k": "warn", "m": f"된서리가 내렸다. 덜 여문 밭의 포기 {n}개가 얼어 죽었다... 다음 가을엔 서리 전에 거두자."})
 
     def _step_spoil(self, mins):
         """생고기는 상한다: 가방 속(몸이 따뜻하다)은 빨리, 창고는 덜. 여름에 가장 빠르고 겨울엔 얼어서 멀쩡하다.

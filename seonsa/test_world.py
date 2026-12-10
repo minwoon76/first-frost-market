@@ -5268,6 +5268,46 @@ class FirstVillage(unittest.TestCase):
                 W.B["daljip.guard_rate"] = old
             flee.assert_called_once()
 
+    def test_bori_grows_in_winter_and_tread_clears_heave(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (sd + 2 - 1) * W.CYCLE + 600   # 가을 둘째 날
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.assertEqual(w.season, "가을")
+        f = W.Struct(w.nid(), "밭", p.x + 30, p.y, p.id)
+        f.inv = {"물": 80}
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        p.add("보리", 4)
+        w.command(p, {"t": "sow", "id": f.id, "crop": "보리"})
+        self.assertEqual(f.inv.get("보리"), 4)
+        w.first_frost()
+        self.assertEqual(f.inv.get("보리"), 4)   # 된서리에도 안 언다
+        w.t = (2 * sd + 2 - 1) * W.CYCLE + 30   # 겨울 아침
+        self.assertEqual(w.season, "겨울")
+        g0 = f.inv.get("자람", 0)
+        w._farm_acc = 60
+        w._step_farming(0)
+        self.assertGreater(f.inv.get("자람", 0), g0)   # 겨울에도 자란다
+        w.rng.random = lambda: 0.0
+        self.addCleanup(lambda: w.rng.__dict__.pop("random", None))
+        w._step_bori(0.0)
+        self.assertEqual(f.inv.get("들뜸"), 1)
+        self.assertLess(w.bori_grow(f), 1.0)
+        w.command(p, {"t": "bori_tread", "id": f.id})
+        self.assertEqual(p.action.get("kind"), "bori")
+        w._finish_bori(p, p.action)
+        p.action = None
+        self.assertNotIn("들뜸", f.inv)
+        self.assertEqual(p.bori_treads, 1)
+        f.inv["자람"] = 100
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertGreaterEqual(p.inv.get("보리", 0), 4)
+        self.assertEqual(p.bori_harvests, 1)
+
     def test_seori_first_frost_hits_unripe_and_sweetens_baechu(self):
         w = fresh_world()
         p = arrive(w)

@@ -13,7 +13,7 @@
 from ..config import B
 from ..core import DAY_LEN, CYCLE
 
-COVER_SKIP = ("배추씨",)
+COVER_SKIP = ("배추씨", "보리")   # 배추는 서리 맞으면 달고, 보리는 서리에 끄떡없다
 
 
 class SeoriSystem:
@@ -70,8 +70,9 @@ class SeoriSystem:
             if not crop or n <= 0:
                 continue
             if crop in COVER_SKIP:
-                s.inv["서리"] = 1
-                self.structs_changed = True
+                if crop == "배추씨":
+                    s.inv["서리"] = 1
+                    self.structs_changed = True
                 continue
             if s.inv.get("자람", 0) >= 100:
                 continue

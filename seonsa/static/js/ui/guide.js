@@ -1316,7 +1316,7 @@ function guideUpdate(m) {
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
   const trapHunt = cur && (cur.ch || 1) === 13 && cur.id !== "pit" && cur.id !== "tale" && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"]));   // 구덩이에 빠진 호랑이는 밤이라도 잡으러 간다
   const duskPantry = S.pos && !m.night && (m.dark || 0) < 0.8 && me.hunger < 60 && backTo && !foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], backTo[2], backTo[3]) < 15 && dist(st[2], st[3], S.pos.x, S.pos.y) < 20 && foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && (st[5] || {})[k]));   // 해 질 녘 집 곁 창고에서 밤 먹을 것 챙기기는 불가로 돌아가기보다 먼저 (run34: 둘 사이를 오가다 해가 졌다)
-  if (litFire && !trapHunt && !duskPantry && (!cur || !cur.night) && !(me.hunger < 1 && me.hp < 60)) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
+  if (litFire && !trapHunt && !duskPantry && (!cur || !cur.night) && !(me.hunger < 1 && me.hp < 40)) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
     setCraftHint(null);
     const fw = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null, pl = litFire[5] || {};
     const nightFuel = litFire[3] + (pl["장작"] || 0) * 240 + (pl["나뭇가지"] || 0) * 60;
@@ -1338,7 +1338,7 @@ function guideUpdate(m) {
     setCraftHint(null); GUIDE.target = !S.pos ? null : me.safe === "shelter" || me.safe === "wreck" ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true } : { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true };
     return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
-  if (nightish && !litFire && (!cur || !cur.night) && S.pos && me.safe === "group" && me.warmth > 15 && !(me.hunger < 1 && me.hp < 60)) {   // 체온 30이면 아직 버틴다 (run34 116일째: 30에 어둠 속 무덤으로 나섰다가 호랑이)
+  if (nightish && !litFire && (!cur || !cur.night) && S.pos && me.safe === "group" && me.warmth > 15 && !(me.hunger < 1 && me.hp < 40)) {   // 체온 30이면 아직 버틴다 (run34 116일째: 30에 어둠 속 무덤으로 나섰다가 호랑이)
    // 불이 꺼진 밤: 이웃 곁에 붙어 있으면 어둠 속으로 나서지 않는다 (run34 83일째 새벽, 꺼진 불가에서 무덤 줍기로 나섰다가 호랑이)
     setCraftHint(null);
     const u0 = nearFire(30, false), ut0 = u0 && !lightMissing(me).length && fireTarget(u0, me);   // 곁의 꺼진 불은 바로 다시 붙인다 (run34 89일째 겨울밤: 기다리다 얼고 호랑이)
@@ -1348,12 +1348,12 @@ function guideUpdate(m) {
     return `<div class="gt" title="불이 꺼졌다. 이웃 곁에 붙어 날이 밝기를 기다리자">${iconImg("__moon", "gic")}</div>`;
   }
   const nearPantry = S.pos && me.hunger < 30 && !foods.some((k) => k !== "생고기" && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], S.pos.x, S.pos.y) < 15 && foods.some((k) => k !== "생고기" && (st[5] || {})[k]));   // 밤이라도 코앞 창고의 먹을 것은 꺼내 온다 (run31: 집에서 9m 창고를 두고 굶어 죽음)
-  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) > 1 && !nearPantry && !(me.hunger < 1 && me.hp < 60)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게)
+  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) > 1 && !nearPantry && !(me.hunger < 1 && me.hp < 40)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게)
     setCraftHint(null);
     const uc = me.warmth < 55 && (me.safe === "shelter" || me.safe === "wreck") && !lightMissing(me).length && nearFire(40, false), uct = uc && fireTarget(uc, me);   // 집 안도 불 없이는 밤새 식는다: 곁의 꺼진 불을 다시 붙인다
     if (uct && uct.kind === "fire") { GUIDE.target = uct; return `<div class="gt" title="집 안도 식어 간다. 곁의 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (me.warmth < 55 && me.safe === "shelter" && !uc && !lightMissing(me).length && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="집 안도 식어 간다. 곁에 모닥불 자리를 만들어 불을 피우자 (run31: 불 없는 집에서 밤새 얼었다)">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
-    if (me.safe === "shelter" || me.safe === "wreck") return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
+    if (me.safe === "shelter" || me.safe === "wreck") { GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true } : null; return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`; }   // 가리킬 곳이 없으면 곁의 다른 일(강강술래 열기)로 칸 밖에 나섰다가 흩어진 뒤 호랑이 (run34 172일째)
     const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home), u = nearFire(300, false);
     const ut = u && fireTarget(u, me);   // 밤엔 땔감 찾아 어둠 속 나무로 가지 않는다: 탈 것이 없으면 집으로
     if (u && !lightMissing(me).length && ut.kind === "fire" && (!home || dist(u[1], u[2], S.pos.x, S.pos.y) < dist(home[2], home[3], S.pos.x, S.pos.y))) {
@@ -1392,8 +1392,8 @@ function guideUpdate(m) {
     if (wr) { const d = Math.max(0.3, dist(wr.x, wr.y, S.pos.x, S.pos.y)); setCraftHint(null); GUIDE.target = { x: wr.x + (S.pos.x - wr.x) / d * (nr + 3), y: wr.y + (S.pos.y - wr.y) / d * (nr + 3), kind: "spot", strict: true }; return `<div class="gt" title="윙윙- 말벌집 곁이다. 물러서자">${iconImg("말벌집", "gic")}</div>`; }
   }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
-  const food = me.hunger < (nightish ? 50 : 30) && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])));   // 씨로 쓸 콩·조는 정말 배고플 때만
-  const starving = me.hunger < 1 && me.hp < 60;   // 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다
+  const food = me.hunger < (nightish ? 50 : 30) && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])) || (me.hunger < 1 && me.hp < 70 && me.inv["생고기"] && !nearFire(6, true) && "생고기"));   // 굶어 죽게 됐는데 구울 불이 없으면 날고기라도 (run34 171일째 밤)   // 씨로 쓸 콩·조는 정말 배고플 때만
+  const starving = me.hunger < 1 && me.hp < 40;   // 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다 (60이면 아침까지 버틸 수 있는데 어둠 속 덤불로 나섰다 호랑이, run34 171일째)
   const outOfLight = (t) => nightish && !starving && t && !(nearPantry && t.kind === "struct" && dist(t.x, t.y, S.pos.x, S.pos.y) < 15) && !(litFire && me.safe === "fire" && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5 - (t.kind === "struct" ? INTERACT.reach : 0));   // 창고는 손 닿는 거리에 서니 그만큼 더 안쪽이어야   // 밤엔 불빛 안에 있을 때 불빛 안의 것만 (열차 칸·집에서 나서지 않는다)   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
   const full = me.hunger < 30 && !food && bagFull(me);
   let unload = full && unloadTarget(me);

@@ -59,6 +59,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     if ((!st.step && st.allDone) || (STOP && st.step === STOP)) break;
     if (process.env.LIVE) require('fs').writeFileSync(process.env.LIVE, log.join('\n') + `\n(지금 ${st.clock} 단계 ${st.step || '-'} ${st.pos})`);
     if (process.env.ACTLOG) { const acts = await p.evaluate(() => JSON.stringify([(typeof ctxActs !== 'undefined' ? ctxActs : []).map((a) => a[0]).slice(0, 6), S.auto && [S.auto.kind, Math.round(S.auto.x * 10) / 10, Math.round(S.auto.y * 10) / 10, S.auto.want], [Math.round(S.pos.x * 10) / 10, Math.round(S.pos.y * 10) / 10]])); if (acts !== globalThis.__lastActs) { globalThis.__lastActs = acts; log.push(`[${T()}]   ACT ${acts}`); } }   // ACTLOG=1: 눌 수 있는 일·자동 걸음 (막힐 때 찾기)
+    if (st.safe !== globalThis.__lastSafe) { if (globalThis.__lastSafe !== undefined) log.push(`[${T()}]   안전 ${globalThis.__lastSafe || '-'}→${st.safe || '-'} ${st.pos} 걸음 ${st.autoT ? st.autoT.kind + '@' + Math.round(st.autoT.x) + ',' + Math.round(st.autoT.y) : '-'} 행동 ${st.act || '-'}`); globalThis.__lastSafe = st.safe; }   // 열차 칸·불빛 밖으로 나선 때를 남긴다 (run34: 막 깨어나 1분 만에 호랑이)
     if (!st.step) { await p.waitForTimeout(500); continue; }
     if (st.act) { await p.waitForTimeout(500); continue; }
     if (st.mapPick && !st.auto) {   // 지도를 펼쳐 그곳을 누른다 (사람처럼)

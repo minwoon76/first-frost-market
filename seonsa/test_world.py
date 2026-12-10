@@ -7104,6 +7104,30 @@ class FirstVillage(unittest.TestCase):
         from game.config import RECIPES
         self.assertEqual(RECIPES["고약"]["need"], {"송진": 1, "들기름": 1})
 
+    def test_gonggi_stages_and_kkeokgi(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"공깃돌": 4}
+        p.action = None
+        w.command(p, {"t": "gonggi_play"})
+        self.assertIsNone(p.action)                       # 다섯 알이 모자란다
+        p.inv = {"공깃돌": 5}
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w.command(p, {"t": "gonggi_play"})
+        self.assertEqual(p.action["kind"], "gonggi")
+        self.assertIn("gonggi", W.World.FINISH)
+        c0 = w.gonggi_chance(p)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._finish_gonggi(p, {})
+        self.assertEqual(p.gonggi_best, 5)
+        self.assertEqual(p.gonggi_years, 5)               # 꺾기로 다섯 년
+        self.assertGreater(w.gonggi_chance(p), c0)        # 솜씨가 올랐다
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+            w._finish_gonggi(p, {})
+        self.assertEqual(p.gonggi_plays, 2)
+        self.assertEqual(p.gonggi_best, 5)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

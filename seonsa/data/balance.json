@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gonggi", "name": "공기놀이", "items": [
+      {"key": "gonggi.time", "label": "공기 한 판 걸리는 시간", "unit": "초", "default": 6.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gonggi.base", "label": "한 단 넘길 기본 확률", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gonggi.per_skill", "label": "솜씨 하나마다 오르는 확률", "unit": "", "default": 0.025, "min": 0, "max": 0.2, "step": 0.005, "live": true, "desc": ""},
+      {"key": "gonggi.skill_cap", "label": "공기 솜씨 끝", "unit": "", "default": 16, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gonggi.joy", "label": "다섯 단을 다 넘겼을 때 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "gonggi.rain", "label": "비 오는 날 공기놀이 기쁨 배율", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gonggi.reach", "label": "같이 노는 이웃 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "goyak", "name": "고약", "items": [
       {"key": "goyak.heal", "label": "고약을 붙이면 바로 오르는 체력", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "goyak.secs", "label": "고약 붙인 뒤 상처가 빨리 아무는 동안", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},

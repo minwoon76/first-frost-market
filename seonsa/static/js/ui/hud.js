@@ -1089,6 +1089,11 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 공기놀이 (255장): 앉은자리에서, 비 오는 날에도
+  if ((me.inv["공깃돌"] || 0) >= 5 && !me.act && (((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.75 || me.safe === "fire")) {
+    const rain = S.wx && ["rain", "storm"].includes(S.wx.w);
+    A(`공기놀이${rain ? " (비 오는 날 놀거리)" : ""}${me.gonggiBest ? ` · 최고 ${me.gonggiBest}단` : ""}`, () => send({ t: "gonggi_play" }), GUIDE.cur === "gonggiplay" ? "E" : null, null, "story");
+  }
   // 제기차기 (154장): 해 있을 때 집 밖에서
   if (me.inv["제기"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && !(S.wx && ["rain", "storm"].includes(S.wx.w)) && me.safe !== "shelter" && (me.stamina ?? 100) >= ((S.balance || {})["jegi.stamina"] ?? 8)) A(`제기차기${me.jegiBest ? ` (내 기록 ${me.jegiBest}번)` : ""}`, () => send({ t: "jegi_kick" }), GUIDE.cur === "jegikick" ? "E" : null, null, "story");
   // 무지개 (153장): 무지개 끝 파기

@@ -5412,6 +5412,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.ill, "")
         self.assertEqual(p.sungnyung_cured, 1)
 
+    def test_mikkuraji_dig_in_autumn_paddy(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (sd + 1) * W.CYCLE + 600   # 가을
+        self.assertEqual(w.season, "가을")
+        pd = W.Struct(w.nid(), "논", p.x + 70, p.y + 70, p.id)
+        pd.inv = {"물": 80, "볍씨": 3}
+        w.structs[pd.id] = pd
+        self.addCleanup(w.structs.pop, pd.id, None)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._miku_acc = 10.0
+            w._step_miku(0.0)
+        self.assertEqual(pd.inv.get("미꾸라지"), 1)
+        pd.inv["미꾸라지"] = 5
+        p.x, p.y = pd.x + 1, pd.y
+        p.inv = {"돌괭이": 1}
+        w.command(p, {"t": "miku_dig", "id": pd.id})
+        self.assertFalse(getattr(p, "action", None))   # 벼가 서 있으면 못 뒤진다
+        pd.inv.pop("볍씨")
+        w.command(p, {"t": "miku_dig", "id": pd.id})
+        run(w, W.B["miku.time"] + 1)
+        self.assertEqual(p.inv.get("미꾸라지"), int(W.B["miku.hoe"]))
+        self.assertGreater(pd.inv.get("땅심", 100), 100)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

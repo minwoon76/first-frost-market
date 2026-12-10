@@ -1095,6 +1095,12 @@ function contextActions() {
   } }
   // 멱감기 (160장): 강물 곁, 해 있을 때 (겨울 빼고)
   if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5)) { const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6; if (!dk || me.torch > 0) A(dk ? "횃불 비춰 밤 다슬기 줍기 (많다)" : "돌 밑 다슬기 줍기", () => send({ t: "daseul_pick" }), GUIDE.cur === "daseulpick" ? "E" : null, null, "gather"); }   // 166장
+  for (const st of S.structs) {   // 미꾸라지 잡기 (203장): 가을, 거둔 빈 논 진흙
+    const fi = st[5] || {};
+    if (st[1] !== "논" || !fi["미꾸라지"] || fieldCrop(fi) || !(S.wx && S.wx.season === "가을") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["miku.reach"] ?? 3.5) - 0.3) continue;
+    A(`진흙 뒤져 미꾸라지 잡기 (${fi["미꾸라지"]}마리)${inv["돌괭이"] ? "" : " · 돌괭이면 더"}`, () => send({ t: "miku_dig", id: st[0] }), GUIDE.cur === "mikudig" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
   for (const st of S.structs) {   // 개구리 잡기 (169장)
     if (st[1] !== "논" || !((st[5] || {})["개구리"] > 0) || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["frog.reach"] ?? 4) - 0.4) continue;
     const n = st[5]["개구리"], many = (S.balance || {})["frog.many"] ?? 3;
@@ -1103,6 +1109,7 @@ function contextActions() {
   }
   if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
+  if (inv["추어탕"] && (GUIDE.cur === "chueotang" || (me.stamina || 100) < 40)) A("추어탕 먹기 (기운이 펄펄)", () => send({ t: "use", item: "추어탕" }), "E", null, "eat");   // 203장
   if (inv["숭늉"] && (GUIDE.cur === "sungnyung" || me.ill === "배탈" || me.warmth < 40)) A(me.ill === "배탈" ? "숭늉 마시기 (배탈이 가라앉는다)" : "숭늉 마시기 (속이 따뜻하다)", () => send({ t: "use", item: "숭늉" }), "E", null, "eat");   // 202장
   if (inv["구운 옥수수"] && (GUIDE.cur === "oksueat" || me.hunger < 50)) A("구운 옥수수 먹기", () => send({ t: "use", item: "구운 옥수수" }), "E", null, "eat");   // 201장
   if (inv["표고국"] && (GUIDE.cur === "pyogoguk" || me.warmth < 40)) A("표고국 먹기 (속이 뜨끈하다)", () => send({ t: "use", item: "표고국" }), "E", null, "eat");   // 200장

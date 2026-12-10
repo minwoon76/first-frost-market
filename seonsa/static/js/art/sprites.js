@@ -536,6 +536,12 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   }
   g.restore();
   if (fd["개구리"]) drawFrogs(st, fd["개구리"], x, y, u, lw, g, now, W2, H2);   // 개구리 (169장)
+  if (fd["미꾸라지"] && S.wx && S.wx.season === "가을" && !fieldCrop(fd)) for (let i = 0; i < Math.min(5, fd["미꾸라지"]); i++) {   // 미꾸라지 (203장): 빈 논 진흙에 꿈틀대는 몸
+    const a = st[0] * 3.1 + i * 2.3, mx = x + Math.sin(a) * W2 * 0.65, my = y + Math.cos(a * 1.3) * H2 * 0.55, ph = now / 260 + i * 1.7, L2 = u * 0.42;
+    g.lineCap = "round";
+    for (const [c2, w2] of [[THEME.ink, u * 0.09 + lw * 1.2], ["#7a6a3a", u * 0.09]]) { g.strokeStyle = c2; g.lineWidth = w2; g.beginPath(); for (let k = 0; k <= 8; k++) { const t = k / 8, px = mx - L2 / 2 + t * L2, py = my + Math.sin(ph + t * 6) * u * 0.06; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }
+    g.fillStyle = "#1a140c"; g.beginPath(); g.arc(mx + L2 / 2 - u * 0.04, my + Math.sin(ph + 6) * u * 0.06 - u * 0.015, u * 0.018, 0, TAU); g.fill();
+  }
   if (fd["김"]) drawKimWeeds(fd["김"], x, y, u, lw, g, now, W2, H2, st[0] * 7);   // 논 피 (188장)
   if (fd["우렁이"] && !winter) for (let i = 0; i < 3; i++) {   // 우렁이 (189장): 논바닥을 느릿느릿 기어 다닌다
     const t = now / 9000 + i * 2.1 + st[0], dir = Math.cos(t * 1.3) > 0 ? 1 : -1;

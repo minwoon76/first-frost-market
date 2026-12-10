@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "miku", "name": "미꾸라지", "items": [
+      {"key": "miku.rate", "label": "물 찬 논에 미꾸라지가 깃드는 확률 (10초마다)", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "여름·가을."},
+      {"key": "miku.max", "label": "논 하나에 사는 미꾸라지 최대", "unit": "마리", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "miku.time", "label": "진흙 뒤지는 시간", "unit": "초", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "miku.hoe", "label": "돌괭이로 한 번에 잡는 미꾸라지", "unit": "마리", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "miku.reach", "label": "논 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "miku.soil", "label": "진흙을 뒤지면 오르는 땅심", "unit": "", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "miku.stamina", "label": "추어탕 먹으면 오르는 기운", "unit": "", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "nurung", "name": "누룽지와 숭늉", "items": [
       {"key": "nurung.chance", "label": "밥 지을 때 누룽지가 생길 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "가마솥 곁이면 늘."},
       {"key": "nurung.cure", "label": "숭늉이 배탈을 낫게 할 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

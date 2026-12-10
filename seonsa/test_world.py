@@ -6018,6 +6018,22 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.jeot_kimchi(p), int(W.B["jeot.kimchi"]))
         self.assertEqual(p.inv["젓갈"], int(W.B["jeot.yield"]) - 2)
 
+    def test_newcomer_wakes_inside_car_when_tiger_prowls(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        w.t = 600.0
+        self.assertLess(w.dark, 0.2)
+        from types import SimpleNamespace
+        from game.terrain import WRECK, in_wreck
+        w.tigers["fake-prowl"] = SimpleNamespace(id="fake-prowl", x=WRECK[0] + 20, y=WRECK[1])
+        self.addCleanup(w.tigers.pop, "fake-prowl", None)
+        p = w.create_person("새벽손님", "요리사", "tok-dawn")
+        p.connected, p.waiting_train = True, True
+        self.addCleanup(w.people.pop, p.id, None)
+        w._train()
+        self.assertFalse(p.waiting_train)
+        self.assertTrue(in_wreck(p.x, p.y))
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

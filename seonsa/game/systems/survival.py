@@ -3,7 +3,7 @@ import math
 
 from ..config import B
 from ..entities import Grave
-from ..terrain import WATER, FOREST, CLIFF, WRECK, WRECK_ANGLE, in_wreck
+from ..terrain import WATER, FOREST, CLIFF, WRECK, WRECK_ANGLE, in_wreck, dist
 
 
 class SurvivalSystem:
@@ -76,7 +76,8 @@ class SurvivalSystem:
             a = -0.6 + i * 0.55
             p.x = WRECK[0] + math.cos(WRECK_ANGLE) * (i * 3 - 4) + 4 * math.cos(a + 1.2)
             p.y = WRECK[1] + math.sin(WRECK_ANGLE) * (i * 3 - 4) + 5 + i * 0.8
-            if self.dark > 0.45:   # 밤에 온 사람은 열차 칸 안에서 눈을 뜬다 (눈 뜨자마자 호랑이에게 죽지 않게)
+            prowl = any(dist(tg.x, tg.y, WRECK[0], WRECK[1]) < 45 for tg in self.tigers.values())   # 호랑이가 곁을 어슬렁거리면 낮이라도 (run34 125일째 새벽: 내리자마자 1분 만에 호랑이)
+            if self.dark > 0.2 or prowl:   # 밤·새벽에 온 사람은 열차 칸 안에서 눈을 뜬다 (눈 뜨자마자 호랑이에게 죽지 않게)
                 k = ((i % 6) - 2.5) * 3.0
                 p.x, p.y = WRECK[0] + math.cos(WRECK_ANGLE) * k, WRECK[1] + math.sin(WRECK_ANGLE) * k
             p.waiting_train = False

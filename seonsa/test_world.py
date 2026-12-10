@@ -2513,6 +2513,34 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(p.tongbal_fish + p.tongbal_crayfish, 0)
         self.assertGreater(p.tongbal_winter, 0)
 
+    def test_ditch_keeps_field_wet(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 49 * W.CYCLE + W.CYCLE * 0.2   # 50일째 여름
+        y = W.CAMP[1] + 30
+        p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 2.5, y
+        self.assertIsNotNone(w.check_place(p, "도랑"))   # 물 댈 밭이 없다
+        f = W.Struct(w.nid(), "밭", p.x + 40, p.y, p.id)
+        f.inv["물"] = 20.0
+        w.structs[f.id] = f
+        self.assertIsNone(w.check_place(p, "도랑"))
+        p.inv.update({"돌": 4, "나뭇가지": 2, "돌괭이": 1})
+        p.mastered.add("도랑")
+        p.facing = 0.0
+        w.command(p, {"t": "craft", "r": "도랑"})
+        run(w, 11)
+        d = next(s for s in w.structs.values() if s.kind == "도랑")
+        self.assertEqual(d.inv.get("밭"), f.id)
+        run(w, 6)
+        self.assertGreaterEqual(f.inv["물"], W.B["ditch.level"] - 1)
+        self.assertGreater(p.ditch_water, 0)
+        d.inv["메움"] = 1
+        f.inv["물"] = 20.0
+        run(w, 6)
+        self.assertLess(f.inv["물"], W.B["ditch.level"])
+        w.command(p, {"t": "ditch_clear", "id": d.id})
+        self.assertFalse(d.inv.get("메움"))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

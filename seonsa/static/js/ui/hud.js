@@ -401,6 +401,11 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     if (S.structs.some((st) => st[1] === "물레방아" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["mill.gap"] ?? 40))) return "가까이에 이미 물레방아가 있다";
   }
   if (r.place === "trap" && S.fires.some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12))) return "함정은 불에서 멀리, 호랑이가 다니는 길목에 파야 한다";
+  if (r.place === "ditch") {
+    if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["ditch.bank"] ?? 5)) return "도랑은 강가에서 판다. 물가로 가자";
+    const fed = new Set(S.structs.filter((st) => st[1] === "도랑").map((st) => (st[5] || {})["밭"]));
+    if (!S.structs.some((st) => st[1] === "밭" && st[4] === S.me.id && !fed.has(st[0]) && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["ditch.reach"] ?? 90))) return "가까이에 물길을 댈 내 밭이 없다 (밭마다 도랑 하나)";
+  }
   if (r.place === "tongbal") {
     if (Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["tongbal.bank"] ?? 5)) return "통발은 강가에 담근다. 물가로 가자";
     if (S.structs.some((st) => st[1] === "통발" && Math.abs(st[3] - S.pos.y) < ((S.balance || {})["tongbal.gap"] ?? 12))) return "곁에 이미 통발이 있다. 강을 따라 더 가서 담그자";
@@ -817,6 +822,14 @@ function contextActions() {
     const at = { x: st[2], y: st[3], kind: "struct" }, dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
     if (dk <= 0.3) A(me.seasonDay ? `해시계 그림자 읽기 · ${S.wx ? S.wx.season : ""} ${me.seasonDay[0]}일째, 다음 철까지 ${me.seasonDay[1]}일` : "해시계 그림자 읽기 (날을 셀 줄 알게 된다)", () => send({ t: "sundial_read", id: st[0] }), me.calendar ? null : "E", at, "story");
     else A("해시계 · 밤엔 그림자가 없다", null, null, at, "none");
+    break;
+  }
+  // 도랑: 메워지면 쳐내기
+  for (const st of S.structs) {
+    if (st[1] !== "도랑" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, f = S.structs.find((x) => x[0] === fi["밭"]);
+    if (fi["메움"]) A(inv["돌괭이"] ? "도랑 쳐내기 (메워진 흙)" : "도랑이 메워졌다 · 돌괭이가 있어야 쳐낸다", inv["돌괭이"] ? () => send({ t: "ditch_clear", id: st[0] }) : null, inv["돌괭이"] ? "E" : null, at, inv["돌괭이"] ? "build" : "none");
+    else A(f ? `도랑 · ${Math.round(dist(st[2], st[3], f[2], f[3]))}m 밖 밭에 물이 흐른다 (물기 ${Math.round((f[5] || {})["물"] ?? 0)})` : "도랑 · 물 댈 밭이 없다", null, null, at, "none");
     break;
   }
   // 통발: 미끼 넣기·건지기

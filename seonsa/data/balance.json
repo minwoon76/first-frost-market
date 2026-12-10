@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ditch", "name": "도랑", "items": [
+      {"key": "ditch.level", "label": "도랑이 닿은 밭의 물기가 이 밑으로 안 떨어진다", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "겨울·언 강은 빼고"},
+      {"key": "ditch.reach", "label": "도랑에서 밭까지 물길을 낼 수 있는 거리", "unit": "m", "default": 90.0, "min": 5, "max": 400, "step": 5, "live": true, "desc": "밭마다 도랑 하나"},
+      {"key": "ditch.bank", "label": "도랑을 팔 수 있는 강가 거리", "unit": "m", "default": 5.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "tongbal", "name": "통발", "items": [
       {"key": "tongbal.rate", "label": "미끼 든 통발에 드는 빠르기", "unit": "마리/분", "default": 0.5, "min": 0, "max": 10, "step": 0.05, "live": true, "desc": ""},
       {"key": "tongbal.winter", "label": "얼음 밑에서 드는 배수", "unit": "배", "default": 0.6, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": "그물과 달리 겨울에도 걸린다"},

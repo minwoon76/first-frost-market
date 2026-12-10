@@ -260,12 +260,17 @@ class FarmingSystem:
                 j.inv["물"] = round(min(B["farm.jar_cap"], j.inv.get("물", 0) + B["farm.jar_rain"] * mins), 1)
                 if int(j.inv["물"]) // 10 != before:
                     self.structs_changed = True
+        if self.flood > 0.5:
+            self.ditch_flood()
+        self.ditch_relink()
         for s in self.fields():
             crop, n = planted(s)
             w0 = water(s)
             w = min(100.0, w0 + B["farm.rain_water"] * mins) if wet else max(0.0, w0 - dry)
             if s.kind == "논" and s.inv.get("물꼬") and not winter:   # 트인 물꼬로 강물이 늘 들어온다
                 w = 100.0
+            if s.kind == "밭":
+                w = self.ditch_topup(s, w, winter)   # 도랑 물길이 닿은 밭 (ditch.py)
             if w < B["farm.jar_give_below"] and not winter:   # 곁의 물독이 마른 밭에 물을 댄다
                 for j in self.jars():
                     if j.inv.get("물", 0) >= 1 and dist(j.x, j.y, s.x, s.y) <= B["farm.jar_range"]:

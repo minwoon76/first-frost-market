@@ -1112,6 +1112,24 @@ function drawSilkTray(st, x, y, u, lw, g, now) {   // 누에 채반: 다리 넷 
   for (let i = 0; i < Math.min(6, coc); i++) { const cx = x + (-0.7 + 1.4 * (i + 0.5) / Math.min(6, coc)) * u, cy = y - u * (0.88 + (i % 2) * 0.1); inked(g, "#fbf7ea", lw * 0.6, (c) => c.ellipse(cx, cy, u * 0.16, u * 0.1, 0.3, 0, TAU)); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(coc ? "누에 채반 · 고치!" : worms ? `누에 ${worms} · ${Math.floor(fi["자람"] || 0)}%${leaves ? "" : " · 잎이 없다"}` : "누에 채반", x, y - u * 1.8, u, "#f3ead8");
 }
+function drawDitchLine(st, f, toX, toY, u, now) {   // 강에서 밭까지 구불구불 판 고랑. 물이 흐르면 반짝이가 흘러간다
+  const g = ctx, x0 = toX(st[2]), y0 = toY(st[3]), x1 = toX(f[2]), y1 = toY(f[3]), clog = (st[5] || {})["메움"], frozen = S.wx && S.wx.season === "겨울";
+  const n = Math.max(6, Math.round(Math.hypot(x1 - x0, y1 - y0) / (u * 1.5))), pts = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, w = Math.sin(t * Math.PI) * Math.sin(t * 9 + st[0]) * u * 0.6; const nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny) || 1; pts.push([x0 + (x1 - x0) * t + nx / L * w, y0 + (y1 - y0) * t + ny / L * w]); }
+  const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1)) g.lineTo(q[0], q[1]); };
+  g.lineCap = "round"; g.lineJoin = "round";
+  path(); g.strokeStyle = "#6e5434"; g.lineWidth = u * 0.55; g.stroke();
+  path(); g.strokeStyle = clog ? "#8a6d48" : frozen ? "#cfe3ee" : "#5b8fb0"; g.lineWidth = u * 0.32; g.stroke();
+  if (!clog && !frozen) { g.setLineDash([u * 0.15, u * 0.9]); g.lineDashOffset = -(now / 60) % (u * 1.05); path(); g.strokeStyle = "rgba(235,245,255,0.75)"; g.lineWidth = u * 0.1; g.stroke(); g.setLineDash([]); }
+}
+function drawDitch(st, x, y, u, lw, g, now) {   // 도랑 어귀: 돌로 괸 물 드는 입. 메워지면 흙무더기
+  const clog = (st[5] || {})["메움"];
+  inked(g, "#6e5434", lw * 0.5, (c) => c.ellipse(x, y, u * 0.9, u * 0.45, 0, 0, TAU));
+  inked(g, clog ? "#8a6d48" : "#5b8fb0", lw * 0.4, (c) => c.ellipse(x, y, u * 0.6, u * 0.28, 0, 0, TAU));
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; inked(g, THEME.stone, lw * 0.4, (c) => c.ellipse(x + Math.cos(a) * u * 0.85, y + Math.sin(a) * u * 0.42, u * 0.17, u * 0.11, a, 0, TAU)); }
+  if (clog) inked(g, "#8a6d48", lw * 0.5, (c) => c.ellipse(x, y - u * 0.12, u * 0.45, u * 0.25, 0, 0, TAU));
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 7) worldLabel(clog ? "도랑 · 메워졌다" : "도랑", x, y - u * 0.9, u, "#f3ead8");
+}
 function drawTongbal(st, x, y, u, lw, g, now) {   // 통발: 가지로 엮은 길쭉한 통이 물에 반쯤 잠겼다. 위로 끈 한 가닥이 말뚝에 매여 있다. 들면 물이 일렁인다
   const fi = st[5] || {}, n = (fi["물고기"] || 0) + (fi["가재"] || 0);
   g.fillStyle = "rgba(90,140,170,0.35)"; g.beginPath(); g.ellipse(x, y + u * 0.15, u * 1.0, u * 0.35, 0, 0, TAU); g.fill();
@@ -1688,6 +1706,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCharKiln(st, x, y, u, lw, g, now);
   } else if (kind === "누에 채반") {
     drawSilkTray(st, x, y, u, lw, g, now);
+  } else if (kind === "도랑") {
+    drawDitch(st, x, y, u, lw, g, now);
   } else if (kind === "통발") {
     drawTongbal(st, x, y, u, lw, g, now);
   } else if (kind === "돌길") {

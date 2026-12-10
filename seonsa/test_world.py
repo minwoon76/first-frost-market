@@ -5365,6 +5365,34 @@ class FirstVillage(unittest.TestCase):
         self.assertGreaterEqual(p.inv.get("표고", 0), 1)
         w.weather = "clear"
 
+    def test_oksusu_grows_and_boar_raids_unguarded(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 600.0   # 여름
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        f = W.Struct(w.nid(), "밭", p.x + 60, p.y + 60, p.id)
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        p.inv = {"옥수수씨": 4}
+        w.command(p, {"t": "sow", "id": f.id, "crop": "옥수수씨"})
+        self.assertEqual(f.inv.get("옥수수씨"), 4)
+        f.inv["자람"] = 100.0
+        p.x, p.y = f.x + 50, f.y   # 밭을 비웠다
+        self.assertFalse(w.oksusu_guarded(f))
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=1.0), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._oksusu_acc = 3.0
+            w._step_oksusu(0.0)
+        self.assertEqual(f.inv.get("옥수수씨"), 2)   # 멧돼지가 반을 쓰러뜨렸다
+        self.assertEqual(p.oksusu_lost, 2)
+        p.x, p.y = f.x + 1, f.y
+        self.assertTrue(w.oksusu_guarded(f))
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertGreaterEqual(p.inv.get("옥수수", 0), 2)
+        self.assertGreaterEqual(p.inv.get("옥수수씨", 0), 1)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "oksusu", "name": "옥수수", "items": [
+      {"key": "oksusu.find", "label": "봄·여름 풀숲에서 옥수수씨 찾을 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "oksusu.time_mult", "label": "옥수수 자람 시간 배율", "unit": "배", "default": 1.2, "min": 0.1, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "oksusu.yield", "label": "옥수수씨 한 알에 거두는 옥수수 (땅심 100)", "unit": "개", "default": 2, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "oksusu.soil", "label": "거둘 때 줄어드는 땅심", "unit": "", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "oksusu.ripe", "label": "멧돼지가 노리는 자람", "unit": "", "default": 70, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "oksusu.raid", "label": "지키지 않은 밭에 멧돼지가 오는 밤 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "oksusu.guard", "label": "멧돼지를 막는 불·횃대·원두막 거리", "unit": "m", "default": 12, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "oksusu.watch", "label": "멧돼지를 막는 사람 거리", "unit": "m", "default": 8, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "pyogo", "name": "표고 골목", "items": [
       {"key": "pyogo.grow", "label": "균사가 퍼지는 빠르기", "unit": "/초", "default": 0.025, "min": 0, "max": 5, "step": 0.005, "live": true, "desc": "100이면 다 퍼짐. 겨울엔 멈춤."},
       {"key": "pyogo.shade", "label": "그늘을 주는 나무 거리", "unit": "m", "default": 6, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},

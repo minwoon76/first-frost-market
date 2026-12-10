@@ -176,6 +176,7 @@ function updateHud(m) {
   if ((me.dwBought || 0) > 0 && S.wx && (S.wx.season === "봄" || S.wx.season === "여름")) state.push(`대보름에 더위를 ${me.dwBought}번 샀다: 올여름 더위가 더하다`);
   if (me.iceCrack) state.push("쩌억! 발밑 얼음이 갈라진다. 어서 뭍으로!"); else if (S.wx && S.wx.thinIce) state.push(me.inv["장대"] ? "강 얼음이 얇다 (장대를 지녔다)" : "강 얼음이 얇다: 살얼음 조심");   // 234장
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
+  if ((me.nok || 0) > 0) state.push(`녹각탕 기운: 추위를 덜 탄다 (${Math.ceil(me.nok / 60)}분)`);   // 259장
   if ((me.goyak || 0) > 0) state.push(`고약을 붙였다: 상처가 빨리 아문다 (${Math.ceil(me.goyak / 60)}분)`);   // 254장
   if (S.wx && S.wx.otter && S.pos) { const o = S.wx.otter, d = dist(o[0], o[1], S.pos.x, S.pos.y);   // 수달 (257장)
     if (d <= ((S.balance || {})["otter.r"] ?? 15)) state.push("수달이 노는 여울: 물고기가 잘 문다"); else if (d < 120) { const dx = o[0] - S.pos.x, dy = o[1] - S.pos.y, dw = Math.abs(dx) > Math.abs(dy) * 2 ? (dx > 0 ? "동" : "서") : Math.abs(dy) > Math.abs(dx) * 2 ? (dy > 0 ? "남" : "북") : (dy > 0 ? "남" : "북") + (dx > 0 ? "동" : "서"); state.push(`${dw}쪽 ${Math.round(d)}m 여울에 수달이 논다 (물고기가 많은 곳)`); } }
@@ -1708,6 +1709,7 @@ function contextActions() {
   }
   if (S.wx && S.wx.ilsik > 0 && (inv["북"] || inv["토기"])) A(`${inv["북"] ? "북" : "토기"} 두드려 불개 쫓기`, () => send({ t: "ilsik_bang" }), "E", null, "give");   // 불개와 일식 (216장)
   if (inv["고사리나물"] && (GUIDE.cur === "gosarinamul" || (me.stamina || 100) < 40)) A("고사리나물 먹기", () => send({ t: "use", item: "고사리나물" }), "E", null, "eat");   // 220장
+  if (inv["녹각탕"] && (GUIDE.cur === "noktang" || me.warmth < 40 || (me.stamina ?? 100) < 30)) A("녹각탕 마시기 (추위를 덜 탄다)", () => send({ t: "use", item: "녹각탕" }), "E", null, "eat");   // 259장
   if (inv["뜸쑥"] && (GUIDE.cur === "ssuktteum" || me.ill === "배탈" || me.ill === "고뿔" || me.warmth < 30)) A(`뜸 뜨기 (뜸쑥${me.ill ? ` · ${me.ill}` : ""})`, () => send({ t: "use", item: "뜸쑥" }), "E", null, "revive");   // 222장
   if (inv["청국장찌개"] && (GUIDE.cur === "cgstew" || me.hunger < 60 || me.warmth < 40)) A(`청국장찌개 먹기${inv["김치"] ? " (김치 넣어)" : inv["두부"] ? " (두부 넣어)" : ""}`, () => send({ t: "use", item: "청국장찌개" }), "E", null, "eat");   // 223장
   if (inv["옻닭"] && (GUIDE.cur === "otdak" || me.hp < 50 || me.ill === "고뿔" || me.ill === "배탈")) A(`옻닭 먹기${me.otItch > 0 ? " (옻 오름!)" : ""}`, () => send({ t: "use", item: "옻닭" }), "E", null, "eat");   // 225장

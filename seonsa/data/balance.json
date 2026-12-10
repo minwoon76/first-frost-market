@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "nokgak", "name": "녹각", "items": [
+      {"key": "nok.find", "label": "봄 풀을 뜯다 녹각을 주울 확률", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "nok.deer_r", "label": "사슴이 곁에 있다고 치는 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "nok.deer_k", "label": "사슴 곁이면 녹각 찾는 확률 배율", "unit": "배", "default": 3.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nok.heal", "label": "녹각탕 체력", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "nok.time", "label": "녹각탕이 추위를 막는 시간", "unit": "초", "default": 600.0, "min": 0, "max": 6000, "step": 30, "live": true, "desc": ""},
+      {"key": "nok.cold", "label": "녹각탕 마신 동안 추위 배율", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "uchigi", "name": "우물 치기", "items": [
       {"key": "uchi.dirty", "label": "우물이 흐려지는 날수 (친 뒤로)", "unit": "일", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "uchi.sick", "label": "흐린 우물물을 쓸 때 배탈 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

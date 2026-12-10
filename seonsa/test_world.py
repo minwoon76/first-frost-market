@@ -7241,6 +7241,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.ill, "")                       # 맑은 우물
         w.command(p, {"t": "uchi_clean", "id": s.id})     # 오늘 이미 쳤다
 
+    def test_nokgak_shed_antler_and_tea_warms(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd + 2) * W.CYCLE + 600               # 봄
+        r = __import__("types").SimpleNamespace(kind="grass", x=p.x, y=p.y)
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.nok_find(p, r))
+        self.assertEqual(p.inv.get("녹각"), 1)
+        w.t = (1 * sd + 2) * W.CYCLE + 600               # 가을엔 없다
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertFalse(w.nok_find(p, r))
+        self.assertEqual(w.nok_cold(p), 1.0)
+        p.inv["녹각탕"] = 1
+        p.stamina = 10.0
+        w._use(p, "녹각탕")
+        self.assertEqual(p.nok_eaten, 1)
+        self.assertEqual(p.stamina, 100.0)
+        self.assertEqual(w.nok_cold(p), W.B["nok.cold"])
+        self.assertIn("녹각", w.bobu_buy_list() if hasattr(w, "bobu_buy_list") else __import__("game.systems.bobusang", fromlist=["BUY"]).BUY)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

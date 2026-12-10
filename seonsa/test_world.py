@@ -5649,6 +5649,33 @@ class FirstVillage(unittest.TestCase):
         with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
             self.assertTrue(w.gamja_find(p, grass))
 
+    def test_doraji_dig_syrup_cures_and_wards(self):
+        from game.systems.doraji import is_doraji
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 600.0   # 여름
+        g = next(r for rs in w.buckets.values() for r in rs if is_doraji(r))
+        w.res[g.id] = g
+        p.x, p.y = g.x + 1, g.y
+        p.inv = {"돌괭이": 1}
+        w.command(p, {"t": "doraji_dig", "id": g.id})
+        self.assertEqual(p.action.get("kind"), "doraji")
+        w._finish_doraji(p, p.action)
+        p.action = None
+        self.assertEqual(p.inv.get("도라지"), int(W.B["doraji.hoe"]))
+        self.assertIn(g.id, w.doraji_gone_ids())
+        w.command(p, {"t": "doraji_dig", "id": g.id})
+        self.assertFalse(getattr(p, "action", None))   # 올해는 다 캤다
+        w._doraji_dug_map.pop(g.id, None)
+        p.ill, p.ill_t = "고뿔", 300.0
+        p.inv["도라지청"] = 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.command(p, {"t": "use", "item": "도라지청"})
+            self.assertFalse(getattr(p, "ill", ""))
+            self.assertFalse(w.fall_ill(p, "고뿔"))   # 목이 든든하다
+        self.assertEqual(p.doraji_wards, 1)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

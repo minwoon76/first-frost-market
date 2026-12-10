@@ -1096,6 +1096,11 @@ function contextActions() {
   } }
   // 멱감기 (160장): 강물 곁, 해 있을 때 (겨울 빼고)
   if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5)) { const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6; if (!dk || me.torch > 0) A(dk ? "횃불 비춰 밤 다슬기 줍기 (많다)" : "돌 밑 다슬기 줍기", () => send({ t: "daseul_pick" }), GUIDE.cur === "daseulpick" ? "E" : null, null, "gather"); }   // 166장
+  if (S.wx && (S.wx.season === "여름" || S.wx.season === "가을")) {   // 도라지 (211장): 꽃 핀 도라지 풀숲 곁
+    let dr = null; for (const [, rs] of S.buckets) { for (const r of rs) if (dorajiOk(r) && dist(r.x, r.y, S.pos.x, S.pos.y) <= ((S.balance || {})["doraji.reach"] ?? 2.5) - 0.3) { dr = r; break; } if (dr) break; }
+    if (dr) A(`도라지 캐기${inv["돌괭이"] ? " (돌괭이)" : ""}`, () => send({ t: "doraji_dig", id: dr.id }), "E", { x: dr.x, y: dr.y, kind: "grass" }, "gather");
+  }
+  if (inv["도라지청"] && (me.ill === "고뿔" || GUIDE.cur === "dorajicheong")) A("도라지청 마시기 (고뿔에 좋다)", () => send({ t: "use", item: "도라지청" }), "E", null, "gather");
   if (S.wx && S.wx.season === "가을") {   // 말벌집 (204장): 말벌집 나무 곁
     let wr = null; for (const [, rs] of S.buckets) { for (const r of rs) if (waspActive(r) && dist(r.x, r.y, S.pos.x, S.pos.y) <= ((S.balance || {})["wasp.reach"] ?? 3) - 0.3) { wr = r; break; } if (wr) break; }
     if (wr) { const dusk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= ((S.balance || {})["wasp.dusk"] ?? 0.35);

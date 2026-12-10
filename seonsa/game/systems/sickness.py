@@ -28,6 +28,8 @@ class SicknessSystem:
             return False
         if self.patjuk_ward(p, kind):   # 동지 팥죽 (patjuk.py)
             return False
+        if self.doraji_ward(p, kind):   # 도라지청 (doraji.py)
+            return False
         p.ill, p.ill_t = kind, secs or B["ill.time"]
         p.ills = getattr(p, "ills", 0) + 1
         if not p.bot:

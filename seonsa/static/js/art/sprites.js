@@ -168,6 +168,15 @@ function drawRes(r, x, y, sc, now) {
     if (!empty) for (const [, tx, ty, a] of pts) { g.fillStyle = "#f4dc8e"; g.beginPath(); g.ellipse(tx, ty, u * 0.045, u * 0.11, a, 0, TAU); g.fill(); }
     if (!empty) inked(g, "#a57a4a", lw * 0.6, (c) => rrect(c, x - u * 0.16, y - u * 0.32, u * 0.32, u * 0.1, u * 0.04));
     if (S.wx && S.wx.season === "봄") drawNamulSprouts(g, x, y, u, lw, r.id);   // 봄: 풀 밑에 냉이·달래 (147장)
+    if (dorajiOk(r)) for (let i = 0; i < 4; i++) {   // 도라지 (211장): 가는 꽃대 끝에 보랏빛·흰 별꽃, 하나는 풍선 봉오리
+      const a = (i - 1.5) * 0.35, fx = x + Math.sin(a) * u * 0.55 + (hash(r.id, 240 + i) - 0.5) * u * 0.2, fy = y - u * (1.15 + hash(r.id, 250 + i) * 0.35), white = Math.floor(hash(r.id, 260) * 3) === 0 ? i % 2 === 0 : i === 3;
+      g.strokeStyle = "#5f8f3a"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(x + a * u * 0.2, y - u * 0.2); g.quadraticCurveTo(fx, y - u * 0.7, fx, fy); g.stroke();
+      const col = white ? "#f4f2fa" : "#8a64c8", dk = white ? "#c8c0dc" : "#5e3e98";
+      if (i === 1) { inked(g, col, lw * 0.5, (c) => c.ellipse(fx, fy, u * 0.13, u * 0.16, 0, 0, TAU)); g.strokeStyle = dk; g.lineWidth = Math.max(1, u * 0.015); g.beginPath(); for (const k of [-1, 0, 1]) { g.moveTo(fx + k * u * 0.04, fy - u * 0.1); g.lineTo(fx + k * u * 0.05, fy + u * 0.1); } g.stroke(); continue; }   // 풍선 봉오리
+      g.fillStyle = col; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); for (let k = 0; k < 5; k++) { const t1 = k * TAU / 5 - Math.PI / 2, t2 = t1 + TAU / 10; g.lineTo(fx + Math.cos(t1) * u * 0.24, fy + Math.sin(t1) * u * 0.2); g.lineTo(fx + Math.cos(t2) * u * 0.11, fy + Math.sin(t2) * u * 0.09); } g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = dk; g.lineWidth = Math.max(1, u * 0.012); g.beginPath(); for (let k = 0; k < 5; k++) { const t1 = k * TAU / 5 - Math.PI / 2; g.moveTo(fx, fy); g.lineTo(fx + Math.cos(t1) * u * 0.18, fy + Math.sin(t1) * u * 0.15); } g.stroke();
+      g.fillStyle = "#f2e6a0"; g.beginPath(); g.arc(fx, fy, u * 0.035, 0, TAU); g.fill();
+    }
   } else if (r.kind === "stone") {
     const s = cachedSprite("stone" + (h * 3 | 0), 1.6, 1.2, 0.8, 0.9, (c, uu) => {
       const l = lineW(uu);

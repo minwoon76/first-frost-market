@@ -220,6 +220,13 @@ function draw(now, dt) {
       ctx.fillText(Math.floor(ph) % 2 ? "덕!" : "쿵!", X, Y - sc * (2.2 + fx.h * 0.4));
       continue;
     }
+    if (fx.kind === "sebae") {   // 설날 세배: 절하는 쪽에서 "새해 복 많이 받으세요!" 글씨가 오르고 색동 꽃잎이 흩날린다
+      if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y), k = age / 2.8, cols = ["#d8463a", "#f2c84b", "#3f7fc9", "#4ea25a", "#c560a8"];
+      for (let i = 0; i < 12; i++) { const a = i * 0.52 + fx.t % 7, r = sc * (0.6 + k * 2.2), px = X + Math.cos(a) * r, py = Y - sc * 1.6 - Math.sin(a) * r * 0.6 + k * sc * 1.2; ctx.fillStyle = cols[i % 5]; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.ellipse(px, py, sc * 0.09, sc * 0.05, a + age * 4, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1; ctx.font = `bold ${Math.round(sc * 0.5)}px sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,250,235,${1 - k})`; ctx.fillStyle = `rgba(150,30,30,${1 - k})`;
+      ctx.strokeText("새해 복 많이 받으세요!", X, Y - sc * (2.8 + k * 0.8)); ctx.fillText("새해 복 많이 받으세요!", X, Y - sc * (2.8 + k * 0.8));
+      continue;
+    }
     if (fx.kind === "jul") {   // 줄다리기: 깃발 앞 굵은 줄이 이쪽저쪽 출렁이고 "영차!" 글씨가 솟는다
       if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y) + sc * 2.2, len = sc * (2 + fx.n * 0.7), sway = Math.sin(age * 9) * sc * 0.35 * (1 - age / 2.8) + (fx.win ? -1 : 1) * sc * 0.6 * Math.min(1, age / 2.2);
       ctx.lineCap = "round"; ctx.strokeStyle = THEME.ink; ctx.lineWidth = sc * 0.24; ctx.beginPath(); ctx.moveTo(X - len + sway, Y); ctx.quadraticCurveTo(X + sway, Y + sc * 0.25, X + len + sway, Y); ctx.stroke();

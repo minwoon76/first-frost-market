@@ -161,7 +161,7 @@ function updateHud(m) {
   const lived = me.lived, lh = Math.floor(lived / 3600), lm = Math.floor((lived % 3600) / 60);
   $("clock").className = "panel clock " + cls;
   const ck = dial + `<i class="daydots">${"<b></b>".repeat(Math.min(7, m.dayNo))}</i>`;
-  if ($("clock").dataset.h !== ck) { $("clock").dataset.h = ck; $("clock").innerHTML = ck; $("clock").title = `${phase} · ${left} · ${m.dayNo}일째`; }
+  if ($("clock").dataset.h !== ck) { $("clock").dataset.h = ck; $("clock").innerHTML = ck; $("clock").title = `${phase} · ${left} · ${m.dayNo}일째${S.wx && S.wx.seol ? " · 설날" : ""}`; }
   // 몸
   const GI = { "더위": "부채", "체력": "__hp", "배": "__food", "체온": "__warm", "기력": "__stam", "횃불": "횃불", "폰": "휴대폰" };
   const bar = (label, v, col, warn) => `<div class="bar gauge${warn ? " warn" : ""}" title="${label}">${iconImg(GI[label] || label, "gic")}<i><b style="width:${clamp(v, 0, 100)}%;background:${col}"></b></i></div>`;
@@ -624,6 +624,7 @@ function contextActions() {
       if (me.wedOffer === pp[0]) A(`${nm}의 청혼 받아들이기`, () => send({ t: "wed_accept", id: pp[0] }), null, at, "join");
       else if (inv["청실홍실"] && !(me.spouse && me.spouse[2])) A(`${nm}에게 청실홍실 내밀며 청혼하기`, () => send({ t: "wed_propose", id: pp[0] }), null, at, "join");
       if (inv["침"] && (pp[4] & (128 | 1024)) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["chim.reach"] ?? 2.5)) A(`${nm}에게 침 놓기 (${pp[4] & 128 ? "앓는다" : "다쳤다"})`, () => send({ t: "chim", id: pp[0] }), "E", at, "revive");
+      if (S.wx && S.wx.seol && !(me.seolBowed || []).includes(pp[0]) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["seol.reach"] ?? 3) - 0.2) A(`${nm}에게 세배하기 (새해 복 많이 받으세요)`, () => send({ t: "sebae", id: pp[0] }), GUIDE.cur === "sebae" ? "E" : null, at, "join");   // 설날 (158장)
       A(stranger ? `${nm}에게 인사하기` : `${nm}에게 인사`, () => send({ t: "greet", id: pp[0] }), "G", at, stranger ? "greet" : "greetKnown");
       if (dist(pp[1], pp[2], S.pos.x, S.pos.y) < 2.2) A(`${nm}의 주머니 슬쩍하기`, () => send({ t: "steal", id: pp[0] }), null, at, "steal");
       const v = S.villages.find((v) => v[0] === me.village);

@@ -4279,6 +4279,41 @@ class FirstVillage(unittest.TestCase):
         w._step_balja(1.0)   # 겨울이 지나면 녹는다
         self.assertEqual(w.prints, [])
 
+    def test_seol_sebae_and_tteokguk(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.x, p.y, p.waiting_train = W.CAMP[0] + 30, W.CAMP[1] + 30, False
+        b = spawn_bots(w)[0].p
+        b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+        q = arrive(w, "이웃")
+        q.connected = True
+        q.x, q.y, q.waiting_train = p.x - 1, p.y, False
+        n = int(W.B["time.season_days"])
+        w.t = (3 * n) * W.CYCLE + 300   # 봄 첫날
+        self.assertEqual(w.season, "봄")
+        self.assertTrue(w.is_seol())
+        w.command(p, {"t": "sebae", "id": b.id})
+        run(w, W.B["seol.time"] + 0.3)
+        self.assertEqual(p.seol_bows, 1)
+        self.assertEqual(p.inv.get("조가비", 0), W.B["seol.money"])
+        w.command(p, {"t": "sebae", "id": b.id})   # 한 해 한 사람에게 한 번
+        self.assertIsNone(p.action)
+        w.command(p, {"t": "sebae", "id": q.id})
+        run(w, W.B["seol.time"] + 0.3)
+        self.assertEqual(q.seol_got, 1)
+        self.assertTrue(any("큰절" in e["m"] for e in q.out))
+        p.inv["떡국"] = 2
+        w.command(p, {"t": "use", "item": "떡국"})
+        self.assertEqual(p.seol_age, 1)
+        self.assertLess(w.seol_cold(p), 1.0)
+        w.command(p, {"t": "use", "item": "떡국"})
+        self.assertEqual(p.seol_age, 1)   # 한 해 한 살
+        w.t += W.CYCLE
+        self.assertFalse(w.is_seol())
+        w.command(p, {"t": "sebae", "id": q.id})
+        self.assertIsNone(p.action)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

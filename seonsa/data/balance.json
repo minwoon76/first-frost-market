@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "daedong", "name": "대동제", "items": [
+      {"key": "daedong.food", "label": "대동제에 내놓는 먹을거리", "unit": "개", "default": 6, "min": 1, "max": 50, "step": 1, "live": true, "desc": "가방 먼저, 모자라면 곁의 내 창고"},
+      {"key": "daedong.reach", "label": "마을 깃발에서 열 수 있는 거리", "unit": "m", "default": 15.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "daedong.range", "label": "함께 즐기는 마을 사람 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "daedong.days", "label": "일손이 가벼운 날 수", "unit": "일", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": "막걸리를 내놓으면 1.5배"},
+      {"key": "daedong.speed", "label": "그동안 채집 시간", "unit": "배", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "작을수록 빠르다"},
+      {"key": "daedong.fame", "label": "소문이 닿는 거리", "unit": "m", "default": 80.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": "마을 없는 주민"},
+      {"key": "daedong.join", "label": "소문 듣고 마을에 들어올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "locust", "name": "메뚜기 떼", "items": [
       {"key": "locust.from_day", "label": "메뚜기 떼가 오기 시작하는 날", "unit": "일", "default": 30, "min": 1, "max": 400, "step": 1, "live": true, "desc": "여름·가을 아침"},
       {"key": "locust.chance", "label": "아침마다 메뚜기 떼가 일 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

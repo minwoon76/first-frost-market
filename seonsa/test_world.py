@@ -2590,6 +2590,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(f.inv.get("씨앗", 0), before)
         self.assertEqual(p.locust_saves, 1)
 
+    def test_daedong_village_festival(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 49 * W.CYCLE + W.CYCLE * 0.2
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        w.command(p, {"t": "daedong"})
+        self.assertFalse(getattr(p, "daedong_count", 0))   # 마을이 없다
+        vid = w.nid()
+        w.villages[vid] = {"id": vid, "name": "시험마을", "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set(), "x": p.x, "y": p.y, "day": w.day_no}
+        p.village = vid
+        bots = [b for b in spawn_bots(w) if b.role != "thief"]
+        a, b = bots[0].p, bots[1].p
+        a.x, a.y, a.waiting_train, a.village = p.x + 3, p.y, False, vid
+        w.villages[vid]["members"].add(a.id)
+        b.x, b.y, b.waiting_train, b.village = p.x + 20, p.y, False, None
+        p.inv = {"열매": 4}
+        st = W.Struct(w.nid(), "창고", p.x - 3, p.y, p.id)
+        st.inv = {"구운 고기": 3}
+        w.structs[st.id] = st
+        W.B["daedong.join"] = 2.0
+        try:
+            w.command(p, {"t": "daedong"})
+        finally:
+            W.B["daedong.join"] = 0.5
+        self.assertEqual(p.daedong_count, 1)
+        self.assertFalse(p.inv.get("열매"))
+        self.assertEqual(st.inv.get("구운 고기"), 1)
+        self.assertLess(w.daedong_speed(a), 1.0)
+        self.assertEqual(b.village, vid)
+        w.command(p, {"t": "daedong"})
+        self.assertEqual(p.daedong_count, 1)   # 철마다 한 번
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

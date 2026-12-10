@@ -1254,6 +1254,14 @@ function contextActions() {
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
+  // 대동제: 마을 한가운데에서 (철마다 한 번)
+  { const v = (S.villages || []).find((v) => v[0] === me.village), FD = ["쌀밥", "된장국", "떡", "고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "말린 생선", "도토리묵", "꿀떡", "열매"];
+    if (v && dist(v[2], v[3], S.pos.x, S.pos.y) <= ((S.balance || {})["daedong.reach"] ?? 15) && !me.daedongDone) {
+      const need = (S.balance || {})["daedong.food"] ?? 6, st = S.structs.find((x) => x[1] === "창고" && x[4] === me.id && dist(x[2], x[3], S.pos.x, S.pos.y) < 15);
+      const have = FD.reduce((a, f) => a + (inv[f] || 0) + (st ? ((st[5] || {})[f] || 0) : 0), 0);
+      A(have >= need ? `'${v[1]}' 대동제 열기 (먹을거리 ${need}${inv["막걸리"] ? " · 막걸리" : ""})` : `대동제 · 먹을거리가 ${need}개 있어야 한다 (${have})`, have >= need ? () => send({ t: "daedong" }) : null, null, null, have >= need ? "story" : "none");
+    }
+  }
   // 메뚜기 떼: 곁에서 잡기
   { const lc = (S.lc || []).find((l) => dist(l[1], l[2], S.pos.x, S.pos.y) < 4); if (lc) A(`메뚜기 잡기 (떼 ${lc[3]})`, () => send({ t: "locust_catch" }), "E", null, "gather"); }
   // 성묘: 먼저 간 사람의 무덤 벌초 (하루 한 번)

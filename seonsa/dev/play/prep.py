@@ -15,6 +15,7 @@
   NOSTRUCT=1   집·창고·밭·불 없이
   DOG=1        길든 개 한 마리를 곁에
   GRAVE=1      집 곁에 먼저 간 사람의 무덤
+  LOCUST=1     집 곁 밭으로 메뚜기 떼
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
 """
 import json
@@ -93,6 +94,12 @@ if os.environ.get("GRAVE"):   # GRAVE=1: 집 곁에 먼저 간 사람의 무덤 
     gr.inv = {}
     w.graves[gr.id] = gr
     del w.people[o.id]
+if os.environ.get("LOCUST"):   # LOCUST=1: 집 곁 밭으로 메뚜기 떼가 온다
+    w._locust_day = w.day_no
+    fl = next(s for s in w.structs.values() if s.kind == "밭")
+    if not fl.inv.get("씨앗") and not fl.inv.get("콩"):
+        fl.inv.update({"씨앗": 6, "자람": 40})
+    w._locust_spawn(force=fl)
 w.weather, w.weather_until = os.environ.get("WEATHER", "clear"), w.t + 3000   # WEATHER=rain: 비 오는 날 시험
 if os.environ.get("PLAGUE"):   # PLAGUE=1: 주민 하나가 돌림병 (집 곁으로 데려온다)
     from bots import spawn_bots

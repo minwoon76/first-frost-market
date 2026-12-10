@@ -2563,6 +2563,33 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "grave_tend", "id": g.id})
         self.assertEqual(p.seongmyo, 1)   # 하루 한 번
 
+    def test_locust_swarm_smoke_and_catch(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 49 * W.CYCLE + W.CYCLE * 0.2
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        f = W.Struct(w.nid(), "밭", p.x + 30, p.y, p.id)
+        f.inv.update({"씨앗": 6, "자람": 50})
+        w.structs[f.id] = f
+        w._locust_day = w.day_no
+        lid = w._locust_spawn(force=f)
+        l = w.locusts[lid]
+        run(w, 100)
+        self.assertTrue(l["land"])
+        self.assertLess(f.inv.get("씨앗", 0), 6)   # 갉아먹었다
+        p.x, p.y = l["x"] + 1, l["y"]
+        w.command(p, {"t": "locust_catch"})
+        run(w, 3.5)
+        self.assertGreater(p.inv.get("메뚜기", 0), 0)
+        fi = W.Fire(w.nid(), f.x + 3, f.y, p.id)
+        fi.lit, fi.fuel = True, 900
+        w.fires[fi.id] = fi
+        before = f.inv.get("씨앗", 0)
+        run(w, 20)
+        self.assertFalse(l["land"])
+        self.assertEqual(f.inv.get("씨앗", 0), before)
+        self.assertEqual(p.locust_saves, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

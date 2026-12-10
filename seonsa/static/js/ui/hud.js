@@ -1254,6 +1254,8 @@ function contextActions() {
     for (const a of S.animals) { const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; near = a; } }
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
+  // 메뚜기 떼: 곁에서 잡기
+  { const lc = (S.lc || []).find((l) => dist(l[1], l[2], S.pos.x, S.pos.y) < 4); if (lc) A(`메뚜기 잡기 (떼 ${lc[3]})`, () => send({ t: "locust_catch" }), "E", null, "gather"); }
   // 성묘: 먼저 간 사람의 무덤 벌초 (하루 한 번)
   for (const g of S.graves) {
     if (!g[3] || g[6] === "drop" || dist(g[1], g[2], S.pos.x, S.pos.y) > 2.9) continue;

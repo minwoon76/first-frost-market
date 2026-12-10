@@ -940,6 +940,16 @@ function drawWolves(wl, u, now, toX, toY) {   // 늑대 떼 셋: 우리(wl[1],wl
     g.restore();
   }
 }
+function drawLocusts(lc, x, y, u, now) {   // 메뚜기 떼: 누런 점들이 소용돌이친다. 내려앉으면(lc[4]) 땅 가까이 낮게 들썩인다
+  const g = ctx, n = Math.max(6, Math.round(lc[3] / 3)), land = lc[4], t = now / 1000;
+  if (!land) { g.fillStyle = "rgba(160,140,60,0.10)"; g.beginPath(); g.ellipse(x, y - u * 1.6, u * 2.4, u * 1.2, 0, 0, TAU); g.fill(); }
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.39996 + lc[0] + t * (0.8 + (i % 5) * 0.15) * (i % 2 ? 1 : -1), r = u * (0.4 + ((i * 53) % 17) / 17 * (land ? 1.6 : 2.2));
+    const px = x + Math.cos(a) * r, py = y - (land ? u * (0.1 + Math.abs(Math.sin(t * 6 + i)) * 0.25) : u * (1.6 + Math.sin(t * 2 + i) * 0.6)) + Math.sin(a) * r * 0.45;
+    g.fillStyle = i % 3 ? "#8a7a2a" : "#b8a046"; g.beginPath(); g.ellipse(px, py, u * 0.09, u * 0.04, a, 0, TAU); g.fill();
+    if (!land && i % 2) { g.strokeStyle = "rgba(240,230,190,0.55)"; g.lineWidth = Math.max(1, u * 0.02); g.beginPath(); g.moveTo(px - u * 0.06, py); g.lineTo(px - u * 0.02, py - u * 0.07 * Math.abs(Math.sin(t * 30 + i))); g.stroke(); }
+  }
+}
 function drawSparrows(sp, x, y, u, now) {   // 참새 떼: 밭에 내려앉아 쪼거나(0), 놀라 흩어져 날아간다(1)
   const g = ctx, n = 7;
   for (let i = 0; i < n; i++) {

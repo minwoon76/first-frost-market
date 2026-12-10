@@ -2909,6 +2909,48 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "juldarigi"})
         self.assertEqual(p.jul_plays, 1)   # 철마다 한 번
 
+    def test_baechu_and_gimjang(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd) * W.CYCLE + W.CYCLE * 0.2   # 봄
+        self.assertEqual(w.season, "봄")
+        gr = next(r for r in w.res.values() if r.kind == "grass" and r.amt > 0)
+        W.B["kimchi.seed_chance"] = 5.0
+        try:
+            w.baechu_seed(p, gr)
+        finally:
+            W.B["kimchi.seed_chance"] = 0.12
+        self.assertEqual(p.inv.get("배추씨"), 2)
+        p.inv["배추씨"] = 6
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        s.inv = {"땅심": 100.0}
+        w.structs[s.id] = s
+        w.command(p, {"t": "sow", "id": s.id, "crop": "배추씨"})
+        self.assertEqual(s.inv.get("배추씨"), 6)
+        s.inv["자람"] = 100
+        w.command(p, {"t": "harvest", "id": s.id})
+        self.assertEqual(p.inv.get("배추"), 12)
+        self.assertEqual(p.inv.get("배추씨"), 3)
+        self.assertEqual(p.baechu_harvests, 1)
+        # 김장: 가을, 집 곁, 이웃이 거든다
+        w.t = (1 * sd) * W.CYCLE + W.CYCLE * 0.2
+        self.assertEqual(w.season, "가을")
+        h = W.Struct(w.nid(), "흙집", p.x + 2, p.y, p.id)
+        w.structs[h.id] = h
+        p.inv.update({"소금": 2, "토기": 1})
+        q = arrive(w, "이웃", "요리사")
+        q.x, q.y = p.x + 3, p.y
+        w.command(p, {"t": "gimjang"})
+        self.assertEqual(p.gimjang_count, 1)
+        self.assertEqual(p.inv.get("배추"), 6)
+        self.assertEqual(q.inv.get("김치"), 1)
+        self.assertEqual(p.inv.get("김치"), W.B["kimchi.batch"])
+        w.command(p, {"t": "gimjang"})
+        self.assertEqual(p.gimjang_count, 1)   # 철마다 한 번
+        w.command(p, {"t": "use", "item": "김치"})
+        self.assertLess(w.kimchi_guard(p), 1.0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

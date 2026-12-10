@@ -529,7 +529,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawField(st, x, y, u, lw, g, now) {
-  const fd = st[5] || {}, bean = !fd["씨앗"] && fd["콩"] > 0, n = fd["씨앗"] || fd["콩"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
+  const fd = st[5] || {}, cab = !fd["씨앗"] && !fd["콩"] && fd["배추씨"] > 0, bean = (!fd["씨앗"] && fd["콩"] > 0) || cab, n = fd["씨앗"] || fd["콩"] || fd["배추씨"] || 0, gr = Math.min(100, fd["자람"] || 0), winter = S.wx && S.wx.season === "겨울";
   const wet = fd["물"] ?? 70, dryK = Math.max(0, Math.min(1, (40 - wet) / 40)), wilt = n && wet <= 0 ? 1 : n && wet < 25 ? 0.5 : 0;
   const mixC = (a, b, k) => { const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16); const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k); return `rgb(${ch(16)},${ch(8)},${ch(0)})`; };
   const W2 = 1.9 * u, H2 = 1.2 * u, rows = 3, seed = st[0] * 7;
@@ -568,7 +568,17 @@ function drawField(st, x, y, u, lw, g, now) {
     for (let k = 0; k < 5; k++) { const cx = x + Math.sin(seed + k * 2.1) * W2 * 0.6, cy = y + Math.cos(seed * 1.3 + k) * H2 * 0.5; g.moveTo(cx - u * 0.2, cy); g.lineTo(cx, cy + u * 0.08); g.lineTo(cx + u * 0.18, cy - u * 0.05); }
     g.stroke();
   }
-  if (bean) {   // 콩: 둥근 잎이 덤불처럼 퍼지고, 여물면 꼬투리가 달린다
+  if (cab) {   // 배추: 땅에 붙은 둥근 포기, 자랄수록 겉잎이 벌어지고 속이 노랗게 찬다
+    for (let i = 0; i < n; i++) {
+      const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
+      const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.15 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.55 + row * H2 * 0.55;
+      const r = u * (0.12 + gr / 100 * 0.3) * (1 - wilt * 0.25), ripe = gr >= 100, lc = wilt ? "#9aa64a" : "#5f9f38";
+      for (const [dx, rot] of [[-0.75, -0.7], [0.75, 0.7], [-0.35, -0.3], [0.35, 0.3]]) blob(g, px + dx * r, py - r * 0.55 + wilt * r * 0.3, r * 0.7, r * 0.95, lc, lw * 0.6, rot);
+      blob(g, px, py - r * 0.75, r * 0.62, r * 0.85, gr >= 60 ? "#d9e7a0" : "#8cc85a", lw * 0.6, 0);
+      if (ripe) blob(g, px, py - r * 0.95, r * 0.35, r * 0.4, "#f2e7a8", lw * 0.4, 0);
+    }
+  }
+  if (bean && !cab) {   // 콩: 둥근 잎이 덤불처럼 퍼지고, 여물면 꼬투리가 달린다
     for (let i = 0; i < n; i++) {
       const row = i % rows, col = Math.floor(i / rows), cols = Math.ceil(n / rows);
       const px = x + (cols > 1 ? (col / (cols - 1) - 0.5) * W2 * 1.15 : 0) + (row % 2 ? u * 0.3 : -u * 0.1), py = y - H2 * 0.55 + row * H2 * 0.55;

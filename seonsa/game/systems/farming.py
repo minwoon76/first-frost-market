@@ -14,8 +14,8 @@ from ..entities import Grave
 from ..terrain import dist, river_x, river_w
 from .village import struct_role
 
-CROPS = ("씨앗", "콩", "볍씨")          # 밭·논 짐에 적는 심은 것의 열쇠
-CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼"}
+CROPS = ("씨앗", "콩", "볍씨", "배추씨")          # 밭·논 짐에 적는 심은 것의 열쇠
+CROP_NAME = {"씨앗": "조", "콩": "콩", "볍씨": "벼", "배추씨": "배추"}
 FIELD_KINDS = ("밭", "논")      # 논: 강가에 둑을 쌓은 물 댄 밭. 볍씨만 자란다 (열일곱째 장 "물 대는 논")
 
 
@@ -120,6 +120,7 @@ class FarmingSystem:
         if n <= 0:
             return p.say("뿌릴 씨앗이 없다. 마른풀을 털어 강아지풀 씨앗을 모으자." if crop == "씨앗"
                          else "심을 볍씨가 없다. 강 하류 습지의 들벼에서 이삭을 훑어 오자." if crop == "볍씨"
+                         else "배추씨가 없다. 봄·가을 풀숲에서 들배추 씨를 털자." if crop == "배추씨"
                          else "심을 콩이 없다. 여름 덤불 덩굴에서 콩 꼬투리를 찾자.")
         for _ in range(n):
             p.take(crop)
@@ -134,6 +135,8 @@ class FarmingSystem:
             " 땅이 마르면 물을 대자." if water(s) < 40 else " 싹이 날 때까지 토끼를 쫓자."
         if crop == "볍씨":
             p.say(f"논에 볍씨 {n}줌을 뿌렸다. 물이 마르지 않게 물꼬를 지키자.{plow_note}", "good")
+        elif crop == "배추씨":
+            p.say(f"밭에 배추씨 {n}줌을 뿌렸다. 찬바람 불 때 김장할 배추가 된다.{plow_note}{tip}", "good")
         elif crop == "콩":
             p.say(f"밭에 콩 {n}알을 심었다. 콩은 지친 땅을 살린다.{plow_note}{tip}", "good")
         else:
@@ -158,6 +161,12 @@ class FarmingSystem:
             seed_back = k
             note = f" 볍씨 {k}줌은 내년에 뿌리자."
             p.rice_harvests = getattr(p, "rice_harvests", 0) + 1
+        elif crop == "배추씨":   # 배추: 땅심 따라 포기가 크고, 꽃대 씨를 반쯤 받아 둔다
+            item, n = "배추", max(k, round(k * B["kimchi.yield"] * (0.5 + 0.5 * sl / 100.0)))
+            s.inv["땅심"] = round(max(0.0, sl - B["farm.soil_millet"] * 0.5), 1)
+            seed_back = max(1, k // 2)
+            note = f" 배추씨 {seed_back}줌도 받아 두었다."
+            p.baechu_harvests = getattr(p, "baechu_harvests", 0) + 1
         elif crop == "콩":
             item, n = "콩", k * int(B["farm.bean_yield"])
             s.inv["땅심"] = round(min(100.0, sl + B["farm.soil_bean"]), 1)
@@ -178,10 +187,11 @@ class FarmingSystem:
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)
-        sb = p.add("볍씨", seed_back) if seed_back else 0
+        seed_item = "배추씨" if crop == "배추씨" else "볍씨"
+        sb = p.add(seed_item, seed_back) if seed_back else 0
         left = {item: n - got} if got < n else {}
         if sb < seed_back:
-            left["볍씨"] = seed_back - sb
+            left[seed_item] = seed_back - sb
         if left:   # 가방이 차면 나머지는 밭 곁에 둔다
             g = Grave.bundle(self.nid(), s.x, s.y + 1.5, left)
             self.graves[g.id] = g

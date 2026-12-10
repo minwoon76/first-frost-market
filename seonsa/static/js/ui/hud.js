@@ -586,7 +586,7 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
 const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11 };
 // 밭 짐 읽기: 심은 것 ["조"|"콩", 포기], 물기, 땅심
-function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : null; }
+function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : null; }
 function fieldWater(fd) { return fd["물"] ?? 70; }
 function fieldSoil(fd) { return fd["땅심"] ?? 100; }
 function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y) / 2 + pad; }
@@ -728,7 +728,8 @@ function contextActions() {
       const tired = soil < 60 && inv["콩"];
       if (inv["콩"]) A(`밭에 콩 심기 (콩 ${Math.min(inv["콩"], 6)})${tired ? " · 땅을 살린다" : ""}`, () => send({ t: "sow", id: sid, crop: "콩" }), tired || !inv["씨앗"] ? "E" : null, at, "gather");
       if (inv["씨앗"]) A(`밭에 조 씨 뿌리기 (씨앗 ${Math.min(inv["씨앗"], 6)})${soilTxt}`, () => send({ t: "sow", id: sid, crop: "씨앗" }), tired ? null : "E", at, "gather");
-      if (!inv["콩"] && !inv["씨앗"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
+      if (inv["배추씨"]) A(`밭에 배추씨 뿌리기 (배추씨 ${Math.min(inv["배추씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "배추씨" }), GUIDE.cur === "baechusow" ? "E" : null, at, "gather");
+      if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
     } else if (fd["자람"] >= 100) A(`${crop[0]} 거두기 (${crop[1]}포기)`, () => send({ t: "harvest", id: sid }), "E", at, "loot");
     else A(`${mine ? "내 " : ""}${crop[0]} 밭: ${S.wx && S.wx.season === "겨울" ? "언 땅, 봄을 기다린다" : `${Math.floor(fd["자람"] || 0)}% 자람`} · ${crop[1]}포기 · ${wet <= 0 ? "바싹 말랐다!" : wet < 25 ? "목마르다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
@@ -1304,6 +1305,14 @@ function contextActions() {
     if (st[4] === S.me.id) { const nx = (cur + 1) % SG.length; A(`매듭 걸기: '${SG[nx]}'${cur >= 0 ? ` (지금 '${SG[cur]}')` : ""}`, () => send({ t: "sign_set", id: st[0], k: nx }), cur < 0 ? "E" : null, at, "build"); }
     else A(cur >= 0 ? `표지 · '${SG[cur]}'` : "표지 · 아직 매듭이 없다", null, null, at, "none");
     break;
+  }
+  // 김장: 가을·겨울, 내 집 곁에서 (철마다 한 번)
+  { const h = homeStruct(), bl = S.balance || {}, ssn = S.wx && S.wx.season;
+    if (h && (ssn === "가을" || ssn === "겨울") && !me.gimjangDone && (inv["배추"] || 0) > 0 && dist(h[2], h[3], S.pos.x, S.pos.y) <= (bl["kimchi.home"] ?? 6)) {
+      const nb = bl["kimchi.batch"] ?? 6, ns = bl["kimchi.salt"] ?? 2, ok = (inv["배추"] || 0) >= nb && (inv["소금"] || 0) >= ns && inv["토기"];
+      const help = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["kimchi.range"] ?? 10)).length;
+      A(ok ? `김장하기 (배추 ${nb} · 소금 ${ns}${help ? ` · 이웃 ${help}명이 거든다` : ""})` : `김장 · 배추 ${nb}, 소금 ${ns}, 토기가 있어야 한다`, ok ? () => send({ t: "gimjang" }) : null, null, null, ok ? "story" : "none");
+    }
   }
   // 줄다리기: 마을 깃발 앞에서 동아줄을 펼친다 (철마다 한 번)
   { const v = (S.villages || []).find((v) => v[0] === me.village), bl = S.balance || {};

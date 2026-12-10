@@ -6632,6 +6632,40 @@ class FirstVillage(unittest.TestCase):
         far = W.Struct(w.nid(), "밭", p.x + W.B["chuk.r"] + 20, p.y, p.id)
         self.assertEqual(w.chuk_grow(far), 1.0)
 
+    def test_jireongi_after_rain_bait_and_soil(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "weather_until", w.weather_until)
+        self.addCleanup(setattr, w, "weather", w.weather)
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "여름":
+                break
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        p.inv = {}
+        w.weather = "clear"
+        w._jin_rain_t = -1e9
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertFalse(w.jiren_find(p, grass))       # 마른 날엔 없다
+            w.weather = "rain"
+            self.assertTrue(w.jiren_find(p, grass))
+        self.assertEqual(p.inv.get("지렁이"), int(W.B["jiren.n"]))
+        self.assertAlmostEqual(w.jiren_bite(p), W.B["jiren.bite"])
+        w.jiren_bait_used(p, W.B["jiren.bite"])
+        self.assertEqual(p.jiren_fish, 1)
+        f = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        f.inv["땅심"] = 50.0
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.inv["지렁이"] = 2
+        w.command(p, {"t": "jiren_put", "id": f.id})
+        self.assertEqual(p.jiren_put, 1)
+        self.assertAlmostEqual(f.inv["땅심"], 50.0 + W.B["jiren.soil"])
+        self.assertNotIn("지렁이", p.inv)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

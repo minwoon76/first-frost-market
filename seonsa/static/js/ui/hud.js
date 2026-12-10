@@ -751,6 +751,7 @@ function contextActions() {
     const soilTxt = soil < 60 ? ` · 땅심 ${Math.round(soil)} (지친 땅)` : "";
     if (mine && crop && !me.gosureDone) { const gf = ["떡", "쌀밥", "보리밥", "콩조밥", "조 죽", "열매", "도토리묵", "쑥떡", "약과", "개암"].find((k) => inv[k]); if (gf) A(`고수레 (${gf} 한 술 던지기) · 까마귀가 씨를 안 쫀다`, () => send({ t: "gosure", id: sid }), GUIDE.cur === "gosure" ? "E" : null, at, "give"); }   // 232장
     if (inv["물 토기"] && wet < 90) A(`${mine ? "" : "이웃 "}밭에 물 주기 (물기 ${Math.round(wet)})`, () => send({ t: "water", id: sid }), crop && wet < 25 ? "E" : null, at, "gather");
+    if ((inv["지렁이"] || 0) >= ((S.balance || {})["jiren.put"] ?? 2) && soil < 100 && mine) A(`밭에 지렁이 놓아주기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["jiren.soil"] ?? 10)))})`, () => send({ t: "jiren_put", id: sid }), GUIDE.cur === "jirenput" ? "E" : null, at, "gather");   // 240장
     if (inv["거름"] && soil < 100 && mine) A(`밭에 거름 뿌리기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["compost.soil"] ?? 25)))})`, () => send({ t: "manure", id: sid }), soil < 60 ? "E" : null, at, "gather");
     if (!crop && inv["쟁기"] && inv["말"] && !fd["갈이"] && mine) A(`말 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");
     if (!crop) {

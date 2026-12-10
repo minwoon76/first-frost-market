@@ -102,6 +102,8 @@ class FishingSystem:
             bite *= B["canoe.bite"]
         bite *= self.fog_bite(p)   # 안개 낀 물가 (angae.py)
         bite *= self.maemi_bite(p)   # 매미 미끼 (maemi.py)
+        worm = self.jiren_bite(p)   # 지렁이 미끼 (jireongi.py)
+        bite *= worm
         bite *= self.yeoneo_bite()   # 연어 철 (yeoneo.py)
         if left <= 0 or self.rng.random() >= bite:
             if left <= 1:
@@ -111,6 +113,7 @@ class FishingSystem:
             return p.say("물고기를 낚았지만 가방이 꽉 찼다. 놓아주었다.", "warn")
         self.fish_stock[self._fish_seg(y)] = left - 1
         p.fish_caught = getattr(p, "fish_caught", 0) + 1
+        self.jiren_bait_used(p, worm)
         self.maemi_bait_used(p)
         if self.yeoneo_fish(p):   # 연어 (yeoneo.py)
             return

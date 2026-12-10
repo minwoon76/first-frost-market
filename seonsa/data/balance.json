@@ -375,6 +375,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "toad", "name": "두꺼비", "items": [
+      {"key": "toad.every", "label": "두꺼비가 찾아오는지 살피는 간격", "unit": "초", "default": 30, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "toad.chance", "label": "비 오는 저녁 집 문턱에 두꺼비가 올 확률 (간격마다)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "여름·가을."},
+      {"key": "toad.after", "label": "비 그친 뒤에도 두꺼비가 다니는 시간", "unit": "초", "default": 900, "min": 0, "max": 3600, "step": 60, "live": true, "desc": ""},
+      {"key": "toad.morning", "label": "두꺼비가 떠나는 아침 (해 뜬 뒤)", "unit": "초", "default": 360, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "toad.reach", "label": "집 문턱 곁 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "toad.range", "label": "업두꺼비가 미치는 거리", "unit": "m", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "toad.mosq", "label": "업두꺼비 곁 모기 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "toad.luck", "label": "아침마다 복이 들 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "toad.gift", "label": "복이 들 때 문턱의 열매", "unit": "개", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "toad.joy", "label": "업두꺼비 기쁨", "unit": "", "default": 60, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "toad.sand_time", "label": "모래집 짓는 시간", "unit": "초", "default": 4, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "toad.sand_joy", "label": "두껍아 두껍아 기쁨", "unit": "", "default": 45, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "toad.pair", "label": "함께 부르는 거리", "unit": "m", "default": 5, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "gh", "name": "국화와 중양절", "items": [
       {"key": "gh.find", "label": "가을 들국화 덤불에서 국화를 딸 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "gh.n", "label": "한 번에 따는 국화", "unit": "송이", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

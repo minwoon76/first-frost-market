@@ -2674,6 +2674,23 @@ function drawSwallow(g, x, y, u, flap, dir) {   // 제비 한 마리: 검푸른 
   g.fillStyle = "#fff"; g.beginPath(); g.arc(u * 0.16, -u * 0.03, u * 0.02, 0, TAU); g.fill();
   g.restore();
 }
+function drawToad(st, x, y, u, now) {   // 두꺼비 (209장): 문턱에 웅크린 우둘투둘한 두꺼비. 업두꺼비는 해 질 녘·밤에만 마루 밑에서 고개를 내민다
+  if (!onScreen(x, y, 160)) return;
+  const fi = st[5] || {}, visit = fi["두꺼비"], dark = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+  if (!visit && dark < 0.25) return;
+  const g = ctx, lw = lineW(u), big = st[1] !== "움막" && st[1] !== "풀 천막", k = visit ? 1.45 : 1;
+  const tx = x - u * (big ? 0.35 : 0.2), ty = y + u * (visit ? 0.75 : 0.25), breathe = 1 + Math.sin(now / 700 + st[0]) * 0.04, blink = (now / 1000 + st[0] * 0.3) % 4 < 0.12;
+  if (visit) groundShadow(g, tx, ty + u * 0.05, u * 0.42 * k, u * 0.12);
+  inked(g, "#8a7a4a", lw * 0.8, (c) => { c.ellipse(tx, ty - u * 0.2 * k, u * 0.42 * k, u * 0.28 * k * breathe, 0, Math.PI, 0); c.quadraticCurveTo(tx + u * 0.4 * k, ty, tx, ty + u * 0.02); c.quadraticCurveTo(tx - u * 0.4 * k, ty, tx - u * 0.42 * k, ty - u * 0.2 * k); });
+  g.fillStyle = "#6e6236"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(tx + (hash(st[0], 200 + i) - 0.5) * u * 0.6 * k, ty - u * (0.1 + hash(st[0], 220 + i) * 0.3) * k, u * 0.035 * k, 0, TAU); g.fill(); }   // 우둘투둘
+  g.fillStyle = "#d8c88a"; g.beginPath(); g.ellipse(tx, ty - u * 0.06 * k, u * 0.22 * k, u * 0.07 * k, 0, 0, TAU); g.fill();   // 턱 밑
+  for (const s of [-1, 1]) { inked(g, "#a8964e", lw * 0.6, (c) => c.arc(tx + s * u * 0.2 * k, ty - u * 0.42 * k, u * 0.09 * k, 0, TAU));
+    g.fillStyle = "#e8b830"; g.beginPath(); g.arc(tx + s * u * 0.2 * k, ty - u * 0.43 * k, u * 0.055 * k, 0, TAU); g.fill();
+    g.fillStyle = "#1a120a"; if (blink) g.fillRect(tx + s * u * 0.2 * k - u * 0.06 * k, ty - u * 0.44 * k, u * 0.12 * k, u * 0.02); else g.fillRect(tx + s * u * 0.2 * k - u * 0.04 * k, ty - u * 0.445 * k, u * 0.08 * k, u * 0.025 * k); }
+  if (visit) { g.strokeStyle = "#6e6236"; g.lineWidth = lw * 0.9; g.lineCap = "round"; g.beginPath(); for (const s of [-1, 1]) { g.moveTo(tx + s * u * 0.3, ty - u * 0.08); g.lineTo(tx + s * u * 0.42, ty + u * 0.04); } g.stroke(); }
+  if (S.pos && visit && dist(st[2], st[3], S.pos.x, S.pos.y) < 7) worldLabel("두꺼비", tx, ty - u * 1.0, u, "#f3ead8");
+}
+
 function drawJebiNest(st, x, y, u, now) {
   if (!onScreen(x, y, 160)) return;
   const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", nx = x + u * (big ? 1.55 : 1.05), ny = y - u * (big ? 2.55 : 2.2);

@@ -5587,6 +5587,39 @@ class FirstVillage(unittest.TestCase):
         w.t += W.CYCLE
         self.assertFalse(w.is_jungyang())
 
+    def test_toad_visits_rainy_evening_and_becomes_up(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 40
+        h = W.Struct(w.nid(), "흙집", p.x + 2, p.y, p.id)
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        w.t = 0.8 * W.CYCLE   # 여름 밤
+        w.weather, w.weather_until = "rain", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        self.addCleanup(setattr, w, "weather", "clear")
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.8), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._toad_acc = W.B["toad.every"]
+            w._step_dukkeobi(0.0)
+        self.assertEqual(h.inv.get("두꺼비"), 1)
+        self.assertEqual(p.toad_seen, 1)
+        p.inv = {}
+        w.command(p, {"t": "toad_keep", "id": h.id})
+        self.assertNotIn("업", h.inv)   # 열매가 없다
+        p.inv["열매"] = 1
+        w.command(p, {"t": "toad_keep", "id": h.id})
+        self.assertEqual(h.inv.get("업"), 1)
+        self.assertNotIn("두꺼비", h.inv)
+        self.assertEqual(w.toad_mosq(p), W.B["toad.mosq"])
+        w.t = W.CYCLE * 2 + 30   # 아침: 복
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._toad_acc = W.B["toad.every"]
+            w._step_dukkeobi(0.0)
+        self.assertEqual(p.toad_lucks, 1)
+        self.assertEqual(p.inv.get("열매"), int(W.B["toad.gift"]))
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

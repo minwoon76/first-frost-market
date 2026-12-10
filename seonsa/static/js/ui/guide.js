@@ -1235,6 +1235,7 @@ function guideUpdate(m) {
     else if (!me.inv["활"]) { craftName = "활"; GUIDE.target = null; }
     else if (!me.inv["화살"]) { craftName = "화살"; GUIDE.target = null; }
   }
+  if (GUIDE.target && GUIDE.target.kind === "grave" && !GUIDE.target.want && bagFull(me)) { const u = unloadTarget(me); if (u) GUIDE.target = u; }   // 가방이 꽉 차면 떨어진 것을 못 줍는다: 짐부터 창고에 (run34 60일째 화살 곁에서 이틀 멈춤)
   let farmHow = null;
   if (S.pos && (cur.ch || 1) === 12 && cur.id !== "table") {   // 여름 잔치
     const t = myTable(), d = tableDishes(t), on = t && ((t[5] || {})["잔치"] || 0) > 0, total = d.reduce((a, [, n]) => a + n, 0), need = (S.balance || {})["feast.min_dishes"] || 4;

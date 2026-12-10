@@ -50,6 +50,7 @@ class HeatSystem:
             k *= B["heat.shade_k"]
         k *= self.melon_shade(p)   # 원두막 그늘 (chamoe.py)
         k *= self.gal_shade(p)   # 갈대발 그늘 (galdae.py)
+        k *= self.sik_shade(p)   # 심은 나무 그늘 (sikmok.py)
         k *= self.dw_heat(p)   # 더위팔기 (deowi.py)
         k *= self.dm_heat(p)   # 등목 (deungmok.py)
         k *= self.changpo_heat(p)   # 창포물 (changpo.py)

@@ -6949,6 +6949,50 @@ class FirstVillage(unittest.TestCase):
         from game.config import RECIPES
         self.assertIn("족제비 털", RECIPES["황모붓"]["need"])
 
+    def test_sikmok_sapling_grows_shades_and_holds_soil(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        def go(season, start, day=1):
+            for d in range(start, start + 5 * sd):
+                w.t = (d - 1) * W.CYCLE + 600
+                if w.season == season and w.season_day()[0] == day:
+                    return d
+        d0 = go("봄", 1, int(W.B["sik.hansik"]))
+        self.assertTrue(w.is_hansik())
+        s = W.Struct(w.nid(), "어린 나무", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        w.sik_built(p, "어린 나무", s)
+        self.assertEqual(s.inv["자람"], int(W.B["sik.hansik_bonus"]))
+        self.assertEqual(p.sik_hansik, 1)
+        w.command(p, {"t": "sik_prune", "id": s.id})
+        self.assertNotIn("친 날", s.inv)                 # 아직 어리다
+        self.assertEqual(w.sik_shade(p), 1.0)
+        w._sik_day = w.day_no
+        self.addCleanup(setattr, w, "weather", w.weather)
+        w.weather = "clear"
+        d = d0
+        while not s.inv.get("다 큼"):
+            d += 1
+            w.t = (d - 1) * W.CYCLE + 600
+            w._step_sikmok(1.0)
+            self.assertLess(d, d0 + 20)
+        self.assertEqual(p.sik_grown, 1)
+        self.assertAlmostEqual(w.sik_shade(p), W.B["sik.shade_k"])
+        h = W.Struct(w.nid(), "움막", s.x + 4, s.y, p.id)
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        self.assertTrue(w._slide_walled(h))              # 뿌리가 흙을 붙잡는다
+        p.inv = {}
+        w.command(p, {"t": "sik_prune", "id": s.id})
+        self.assertEqual(p.inv.get("나뭇가지"), int(W.B["sik.twigs"]))
+        self.assertEqual(p.inv.get("장작"), 1)
+        w.command(p, {"t": "sik_prune", "id": s.id})
+        self.assertEqual(p.sik_prunes, 1)                # 하루 한 번
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

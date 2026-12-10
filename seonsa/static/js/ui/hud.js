@@ -1619,6 +1619,15 @@ function contextActions() {
     else A(`측우기 재기 (고인 물 ${fi["물"] || 0}mm)`, () => send({ t: "chuk_read", id: st[0] }), GUIDE.cur === "chukread" ? "E" : null, at, "gather");
     break;
   }
+  // 심은 나무: 자람 보기·가지치기 (250장)
+  for (const st of S.structs) {
+    if (st[1] !== "어린 나무" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (!fi["다 큼"]) A(`어린 나무 · ${fi["자람"] || 0}/${(S.balance || {})["sik.days"] ?? 6}일 자람`, null, null, at, "none");
+    else if (fi["친 날"] === ((S.wx && S.wx.dayNo) || 0)) A("심은 나무 · 오늘 가지를 쳤다", null, null, at, "none");
+    else A("가지치기 (나뭇가지·장작)", () => send({ t: "sik_prune", id: st[0] }), null, at, "gather");
+    break;
+  }
   // 족제비 덫: 닭장 앞에 놓는다 (249장)
   for (const st of S.structs) {
     if (st[1] !== "닭장" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jjok.reach"] ?? 3.5) - 0.3) continue;

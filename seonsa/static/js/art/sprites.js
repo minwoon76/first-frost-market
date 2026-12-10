@@ -2281,6 +2281,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "어린 나무") {
+    drawSapling(st, x, y, u, lw, g, now);
   } else if (kind === "멍석") {
     drawMat(st, x, y, u, lw, g, now);
   } else if (kind === "측우기") {
@@ -3583,6 +3585,22 @@ function drawMallet(g, cx, cy, u, lw, ang) {   // 떡메: (cx,cy)가 손잡이 �
   g.restore();
 }
 
+function drawSapling(st, x, y, u, lw, g, now) {   // 한식 나무 심기 (250장): 버팀목에 묶인 어린 나무가 날마다 자라 다 크면 제 나무가 된다
+  const fi = st[5] || {}, need = (S.balance || {})["sik.days"] ?? 6, k = Math.min(1, (fi["자람"] || 0) / need);
+  if (fi["다 큼"]) { const v = Math.floor(hash(st[0], 3) * 3), fall = S.wx && S.wx.season === "가을"; blit(treeSprite(v, fall), x, y, 1);
+    if (fi["친 날"] === ((S.wx && S.wx.dayNo) || 0)) { g.strokeStyle = THEME.ink; g.lineCap = "round"; for (let i = 0; i < 3; i++) { const bx = x + (i - 1) * u * 0.5, by = y + u * 0.35 + (i % 2) * u * 0.1; g.lineWidth = lw * 1.6; g.strokeStyle = THEME.ink; g.beginPath(); g.moveTo(bx - u * 0.25, by); g.lineTo(bx + u * 0.25, by - u * 0.06); g.stroke(); g.lineWidth = lw * 0.9; g.strokeStyle = "#a57a4a"; g.stroke(); } }
+    return; }
+  const h = u * (0.7 + 1.5 * k), sway = Math.sin(now / 1300 + st[0]) * u * 0.04 * (1 + k);
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * (0.4 + 0.3 * k), u * 0.14, 0, 0, TAU); g.fill();
+  g.fillStyle = "#6e5233"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(x, y, u * 0.38, u * 0.12, 0, 0, TAU); g.fill(); g.stroke();   // 북돋운 흙
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.4; g.beginPath(); g.moveTo(x + u * 0.22, y); g.lineTo(x + u * 0.22, y - u * 1.05); g.stroke(); g.strokeStyle = "#c9a664"; g.lineWidth = lw * 0.7; g.stroke();   // 버팀목
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * (1.2 + k); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - u * 0.05, y - h * 0.5, x + sway, y - h); g.stroke(); g.strokeStyle = "#8a6238"; g.lineWidth = lw * (0.6 + k * 0.6); g.stroke();   // 줄기
+  g.strokeStyle = "#d8bf7a"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(x - u * 0.02, y - u * 0.62); g.lineTo(x + u * 0.24, y - u * 0.66); g.stroke();   // 묶은 끈
+  const n = 3 + Math.round(k * 5);
+  for (let i = 0; i < n; i++) { const t = 0.45 + 0.55 * (i / Math.max(1, n - 1)), side = i % 2 ? 1 : -1, lx = x + sway * t + side * u * (0.12 + 0.25 * k) * (1.1 - t), ly = y - h * t;
+    g.fillStyle = i % 3 ? THEME.leaf[1] : THEME.leafLight; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(lx, ly, u * (0.14 + 0.1 * k), u * (0.08 + 0.05 * k), side * 0.6, 0, TAU); g.fill(); g.stroke(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 5) worldLabel(`어린 나무 · ${fi["자람"] || 0}/${need}일`, x, y - h - u * 0.4, u, "#f3ead8");
+}
 function drawMat(st, x, y, u, lw, g, now) {   // 멍석 (246장): 마당에 편 누런 짚 자리, 날줄 무늬. 오늘 널었으면 노란 낟알이 고루 깔려 있다
   const fi = st[5] || {}, spread = fi["널은 날"] === ((S.wx && S.wx.dayNo) || 0);
   const frame = cachedSprite("mat", 3.2, 2.0, 1.6, 1.0, (c, uu) => {

@@ -62,7 +62,7 @@ class SansataeSystem:
                 for s in self.slides if vx is None or (abs(s["x"] - vx) < 90 and abs(s["y"] - vy) < 90)]
 
     def _slide_walled(self, s):
-        return any(o.kind == "축대" and dist(o.x, o.y, s.x, s.y) <= B["slide.wall"] for o in self.structs.values())
+        return any(o.kind == "축대" and dist(o.x, o.y, s.x, s.y) <= B["slide.wall"] for o in self.structs.values()) or self.sik_roots(s)
 
     def _slide_fall(self, sl):
         sl["done"] = self.t

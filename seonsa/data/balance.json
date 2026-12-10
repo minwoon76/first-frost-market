@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sikmok", "name": "한식 나무 심기", "items": [
+      {"key": "sik.find", "label": "봄에 나무할 때 묘목을 캘 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sik.days", "label": "어린 나무가 다 자라는 날", "unit": "일", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": "겨울엔 안 자라고 비 오는 날엔 이틀치."},
+      {"key": "sik.hansik", "label": "한식 (봄 며칠째)", "unit": "일째", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "sik.hansik_bonus", "label": "한식날 심은 나무가 처음부터 자란 날", "unit": "일", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sik.shade_r", "label": "다 큰 나무 그늘 거리", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sik.shade_k", "label": "나무 그늘 더위 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sik.slide_r", "label": "나무뿌리가 산사태를 막는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sik.twigs", "label": "가지치기로 얻는 나뭇가지", "unit": "개", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": "장작 1도 함께."}
+    ]},
     {"id": "jokjebi", "name": "족제비", "items": [
       {"key": "jjok.from_day", "label": "족제비가 닭장에 들기 시작하는 날", "unit": "일째", "default": 5, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "jjok.chance", "label": "밤마다 닭장에 족제비가 들 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "닭이나 알이 든 닭장마다."},

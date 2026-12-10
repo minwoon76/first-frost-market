@@ -173,6 +173,7 @@ class CraftingSystem:
             self.gal_built(p, name)
             self.chuk_built(p, name)
             self.mung_built(p, name)
+            self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)
             if place == "ditch" and built:

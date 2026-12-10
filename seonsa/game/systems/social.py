@@ -119,6 +119,7 @@ class SocialSystem:
         self.dye_gift(p, o, item)
         self.jade_gift(p, o, item)
         self.yg_gift(p, o, item)   # 약과 (yakgwa.py)
+        self.sc_gift(p, o, item)   # 새참 (saecham.py)
         self.silk_gift(p, o, item)
         self.ice_gift(p, o, item)
         self.sul_gift(p, o, item)

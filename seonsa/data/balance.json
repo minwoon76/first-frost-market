@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "saecham", "name": "새참", "items": [
+      {"key": "sc.field", "label": "새참 받는 이가 있어야 할 밭·논 곁 거리", "unit": "m", "default": 10.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "sc.hunger", "label": "밭에서 받아 먹은 새참 배부름", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sc.stamina", "label": "밭에서 받아 먹은 새참 기운", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sc.joy", "label": "새참 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "sc.bot", "label": "AI 주민이 기억하는 도움", "unit": "", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "daechu", "name": "대추", "items": [
       {"key": "daechu.find", "label": "가을 대추나무에서 대추 털 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "daechu.n", "label": "한 번에 터는 대추", "unit": "알", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

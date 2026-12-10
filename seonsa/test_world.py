@@ -6578,6 +6578,33 @@ class FirstVillage(unittest.TestCase):
         w.daechu_cha(p)
         self.assertEqual(p.daechu_cha, 1)
 
+    def test_saecham_at_field_feeds_worker(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 1, p.y
+        f = W.Struct(w.nid(), "밭", q.x + 2, q.y, q.id)
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        q.hunger, q.stamina, q.joy = 20.0, 30.0, 0.0
+        p.inv = {"새참": 1, "막걸리": 1}
+        q.inv = {}
+        w.command(p, {"t": "give", "id": q.id, "item": "새참"})
+        self.assertEqual(p.sc_given, 1)
+        self.assertEqual(p.sc_field, 1)
+        self.assertEqual(p.sc_sul, 1)
+        self.assertNotIn("새참", q.inv)          # 그 자리에서 먹었다
+        self.assertAlmostEqual(q.hunger, 20.0 + W.B["sc.hunger"])
+        self.assertAlmostEqual(q.stamina, 30.0 + W.B["sc.stamina"])
+        self.assertGreater(q.joy, 0)
+        w.structs.pop(f.id)                      # 밭이 없으면 그냥 건넨다
+        p.inv = {"새참": 1}
+        w.command(p, {"t": "give", "id": q.id, "item": "새참"})
+        self.assertEqual(p.sc_field, 1)
+        self.assertEqual(q.inv.get("새참"), 1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

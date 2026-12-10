@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "scope", "name": "망원경", "items": [
+      {"key": "scope.sight", "label": "망원경으로 보이는 거리", "unit": "m", "default": 220.0, "min": 50, "max": 800, "step": 10, "live": true, "desc": ""},
+      {"key": "scope.tower", "label": "망루 위에서 더 보이는 배수", "unit": "배", "default": 1.5, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "scope.secs", "label": "한 번 들여다보는 시간", "unit": "초", "default": 30.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "onsil", "name": "온실", "items": [
       {"key": "onsil.reach", "label": "온실 씌우는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "onsil.glass", "label": "온실에 드는 유리", "unit": "장", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

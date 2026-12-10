@@ -803,6 +803,8 @@ function contextActions() {
     else A("솟대 아래에서 빌기", () => send({ t: "sotdae_pray", id: st[0] }), "E", at, "village");
     break;
   }
+  // 망원경: 선 자리에서 멀리 보기
+  if (inv["망원경"]) A(me.scoping ? "망원경에서 눈 떼기" : `망원경으로 멀리 보기${me.onTower ? " (망루 위라 더 멀리)" : ""}`, () => send({ t: "scope_look" }), GUIDE.cur === "scopelook" && !me.scoping ? "E" : null, { x: S.pos.x, y: S.pos.y, kind: "spot" }, me.scoping ? "none" : "village");
   // 망루: 올라가 멀리 살피기
   for (const st of S.structs) {
     if (st[1] !== "망루" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["tower.reach"] ?? 2.5)) continue;

@@ -297,6 +297,7 @@ function draw(now, dt) {
   drawVignette();
   drawDread(ti, meX, meY, darkness, now, dt);
   const ga = drawGuideArrow(toX, toY, sc, now);
+  if (S.me && S.me.scoping) drawScopeView(meX, meY, toX, toY, ti);   // 망원경: 둥근 렌즈 테와 화면 밖 짐승
   // 화면 밖 모닥불 방향 (황사·눈보라엔 지남철이 있어야 보인다)
   const hasCompass = S.me && S.me.inv && S.me.inv["지남철"], lost = S.wx && S.wx.white && !hasCompass;
   if (hasCompass) drawCompass(meX, meY, now);
@@ -316,6 +317,28 @@ function draw(now, dt) {
   }
 }
 
+// 망원경: 화면 가장자리를 둥근 렌즈 테처럼 어둡게, 화면 밖 짐승은 테 안쪽에 쪽과 거리를 단다 (호랑이는 붉게)
+function drawScopeView(mx, my, toX, toY, ti) {
+  const R = Math.min(W, H) * 0.47;
+  ctx.save();
+  const vg = ctx.createRadialGradient(W / 2, H / 2, R * 0.82, W / 2, H / 2, R * 1.05);
+  vg.addColorStop(0, "rgba(20,14,8,0)"); vg.addColorStop(1, "rgba(20,14,8,0.78)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(W / 2, H / 2, R * 1.05, 0, TAU, true); ctx.fillStyle = "rgba(20,14,8,0.85)"; ctx.fill();
+  ctx.strokeStyle = "#6b4a2c"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * 1.05, 0, TAU); ctx.stroke();
+  ctx.restore();
+  const NM = { deer: "사슴", rabbit: "토끼", boar: "멧돼지", bear: "곰" };
+  const marks = (S.animals || []).filter((a) => NM[a[1]]).map((a) => [a[2], a[3], NM[a[1]], a[1] === "bear" || a[1] === "boar" ? "#ffc8a0" : "#e8f4d8"]);
+  for (const t of (ti || [])) marks.push([t[1], t[2], "호랑이", "#ff8a7a"]);
+  for (const [x, y, nm, col] of marks) {
+    const sx = toX(x), sy = toY(y);
+    if (Math.hypot(sx - W / 2, sy - H / 2) < R * 0.9) continue;
+    const a = Math.atan2(sy - H / 2, sx - W / 2), r = R * 0.9, ax = W / 2 + Math.cos(a) * r, ay = H / 2 + Math.sin(a) * r;
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); ctx.fillStyle = col; ctx.strokeStyle = THEME.ink; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-5, -7); ctx.lineTo(-5, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    worldLabel(`${nm} ${Math.round(dist(x, y, mx, my))}m`, ax - Math.cos(a) * 34, ay - Math.sin(a) * 22, 22, col);
+  }
+}
 // 지남철: 화면 왼쪽 위(상태판 아래) 둥근 나무 판, 물에 뜬 바늘이 북을 가리키고 작은 집 표시가 집 쪽을 가리킨다
 function drawCompass(mx, my, now) {
   const cx = 74, cy = 158, R = 34, g = ctx, h = homeStruct();

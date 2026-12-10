@@ -3407,6 +3407,23 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.onsil_winter, 1)
         self.assertTrue(f1.inv.get("온실"))   # 거둬도 유리 지붕은 남는다
 
+    def test_scope_sees_far_tiger(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        p.inv.update({"유리": 2, "한지": 1, "끈": 1})
+        w.command(p, {"t": "craft", "r": "망원경"})
+        run(w, 9)
+        self.assertTrue(p.has("망원경"))
+        tg = W.Tiger(w.nid(), p.x + 150, p.y)
+        tg.state = "prowl"
+        w.tigers[tg.id] = tg
+        w.command(p, {"t": "scope_look"})
+        self.assertTrue(w.scoping(p))
+        self.assertEqual(p.scope_tigers, 1)
+        p.x += 3   # 걸으면 눈을 뗀다
+        self.assertFalse(w.scoping(p))
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

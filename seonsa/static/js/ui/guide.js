@@ -1119,7 +1119,7 @@ function guideUpdate(m) {
     setCraftHint(null); return null;
   }
   const inRiver = S.pos && !(S.wx && S.wx.season === "겨울") && Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2 && me.warmth < 50;   // 겨울엔 언 강 위라 젖지 않는다   // 물에 젖어 몸이 식는다
-  if (S.pos && (floodedAt(S.pos.x, S.pos.y, 2) || inRiver)) {   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
+  if (S.pos && (floodedAt(S.pos.x, S.pos.y, ["shelter", "fire", "wreck"].includes(me.safe) ? 0.3 : 2) || inRiver)) {   // 지붕·불 밑이면 물이 정말 닿을 때만 (run34 81일째: 물이 안 닿는 흙집에서 뛰쳐나가 호랑이)   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
     const g = GUIDE.lastGoal, f = (S.wx && S.wx.flood) || 0;
     let side = S.pos.x < riverX(S.pos.y) ? -1 : 1;
     if (!f && g && Math.abs(g.x - riverX(g.y)) > riverW(g.y) / 2) side = g.x < riverX(g.y) ? -1 : 1;   // 건너던 길이면 가던 쪽 물가로 (되돌아 나오면 다시 건너다 얼어 죽는다)
@@ -1152,7 +1152,7 @@ function guideUpdate(m) {
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       const homeWarm = home && (S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], home[2], home[3]) < 12) || (recipes[home[1]].home || {}).tier >= 2);   // 불 없는 풀 천막은 밤새 얼어붙는다: 불가가 낫다
       GUIDE.target = homeWarm && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
-      if (floodedAt(GUIDE.target.x, GUIDE.target.y, 1)) { const dry = dryRefuge(200); if (dry) GUIDE.target = dry; }   // 물 찬 집·불로 끌려가지 않게
+      if (floodedAt(GUIDE.target.x, GUIDE.target.y, 0.5)) { const dry = dryRefuge(200); if (dry) GUIDE.target = dry; }   // 물 찬 집·불로 끌려가지 않게
       if (S.wreck && !(S.wx && S.wx.season === "겨울") && !(cur && cur.id === "tale") && (!homeWarm || dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 60) && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: "눈 붙이기", strict: true };   // 열차 칸이 더 가까우면 그리로
     return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
   }
@@ -3630,7 +3630,7 @@ function springPrep(me) {
 // 큰물 때 몸을 둘 곳: 물이 안 든 타는 불·내 집·열차 칸 가운데 가까운 곳
 function dryRefuge(r) {
   if (!S.pos) return null; let best = null, bd = r;
-  const take = (x, y, t) => { if (floodedAt(x, y, 1.5)) return; const d = dist(x, y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = Object.assign({ x, y }, t); } };
+  const take = (x, y, t) => { if (floodedAt(x, y, 0.5)) return; const d = dist(x, y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = Object.assign({ x, y }, t); } };
   for (const f of S.fires) if (f[4]) take(f[1], f[2], { kind: "fire" });
   for (const st of myStructs()) if (recipes[st[1]] && recipes[st[1]].home) take(st[2], st[3], { kind: "struct" });
   if (S.wreck) take(S.wreck[0], S.wreck[1], { kind: "spot", want: "눈 붙이기", strict: true });

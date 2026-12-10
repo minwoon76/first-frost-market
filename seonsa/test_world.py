@@ -6197,6 +6197,47 @@ class FirstVillage(unittest.TestCase):
         years = [w.sj_good_year(y) for y in range(40)]
         self.assertTrue(any(years) and not all(years))
 
+    def test_ot_tap_rash_itches_and_otdak(self):
+        from game.systems.otchil import is_ot
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "여름":
+                break
+        tree = next(r for rs in w.buckets.values() for r in rs if is_ot(r))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.ot_find(p, tree))
+        self.assertEqual(p.inv.get("옻"), int(W.B["ot.n"]))
+        self.assertEqual(p.ot_rash, 1)
+        self.assertGreater(w.ot_itch(p), 0)
+        p.stamina = 80.0
+        w._step_otchil(10.0)
+        self.assertLess(p.stamina, 80.0)
+        p.inv["옻닭"] = 1
+        left = w.ot_itch(p)
+        w.command(p, {"t": "use", "item": "옻닭"})
+        self.assertEqual(p.ot_worse, 1)
+        self.assertGreater(w.ot_itch(p), left)
+        p.ot_rash_until = 0.0
+        w.fall_ill(p, "고뿔", 600)
+        self.addCleanup(w.cure, p)
+        p.inv["옻닭"] = 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.command(p, {"t": "use", "item": "옻닭"})
+        self.assertEqual(p.ot_dak, 2)
+        self.assertFalse(getattr(p, "ill", None))
+        q = arrive(w)
+        q.waiting_train = False
+        q.inv = {"털장갑": 1}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.ot_find(q, tree)
+        self.assertEqual(w.ot_itch(q), 0)
+
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()
         p = arrive(w)

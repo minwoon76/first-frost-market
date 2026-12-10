@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ot", "name": "옻", "items": [
+      {"key": "ot.find", "label": "여름 옻나무에서 옻 받을 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ot.n", "label": "한 번에 받는 옻", "unit": "방울", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ot.rash", "label": "맨손이면 옻 오르는 시간", "unit": "초", "default": 600.0, "min": 0, "max": 6000, "step": 30, "live": true, "desc": ""},
+      {"key": "ot.itch", "label": "옻 오른 동안 초마다 빠지는 기운", "unit": "", "default": 0.05, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ot.floor", "label": "옻 가려움이 기운을 깎는 바닥", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ot.heal", "label": "옻닭으로 도는 체력", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ot.cure", "label": "옻닭으로 고뿔·배탈이 나을 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ot.worse", "label": "옻 오른 몸으로 옻닭 먹으면 더 가려운 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "sj", "name": "소쩍새", "items": [
       {"key": "sj.dark", "label": "소쩍새가 우는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "봄밤"},
       {"key": "sj.near", "label": "소쩍새 소리가 들리는 나무 거리", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},

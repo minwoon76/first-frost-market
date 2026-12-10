@@ -102,6 +102,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && S.wx && S.wx.season === "여름" && isMaemiTree(r)) drawCicada(r, x, y, sc);   // 매미 (180장)
   if (!behind && waspActive(r)) drawWaspNest(r, x, y, sc, performance.now());   // 말벌집 (204장)
   if (!behind && isDarae(r)) drawDaraeVine(r, x, y, sc);   // 다래·머루 덩굴 (218장)
+  if (!behind && isOt(r)) drawOtScore(r, x, y, sc);   // 옻나무 칼금 (225장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -3263,6 +3264,14 @@ function drawSwarms(sw, toX, toY, u, now) {
     }
     g.restore();
   }
+}
+
+function drawOtScore(r, x, y, u) {   // 옻나무: 줄기에 비스듬한 칼금 여럿, 금마다 우윳빛·검은 옻진이 맺혀 흘러내린다
+  const g = ctx, lw = lineW(u), summer = S.wx && S.wx.season === "여름";
+  for (let i = 0; i < 4; i++) { const cy = y - u * (0.35 + i * 0.3), cx = x + (i % 2 ? 0.04 : -0.04) * u;
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(cx - u * 0.14, cy - u * 0.05); g.lineTo(cx + u * 0.14, cy + u * 0.05); g.stroke();
+    g.strokeStyle = "#e9dcc0"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(cx - u * 0.12, cy - u * 0.03); g.lineTo(cx + u * 0.12, cy + u * 0.05); g.stroke();
+    if (summer) { g.fillStyle = i % 2 ? "#2a1a14" : "#efe6cf"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(cx + u * 0.1, cy + u * 0.12, u * 0.035, u * 0.07, 0, 0, TAU); g.fill(); g.stroke(); } }
 }
 
 function drawDaraeVine(r, x, y, u) {   // 줄기를 휘감아 오르는 덩굴, 가지 끝에서 늘어진 줄기와 하트꼴 잎. 가을엔 검붉은 머루 송이와 연둣빛 다래가 매달린다

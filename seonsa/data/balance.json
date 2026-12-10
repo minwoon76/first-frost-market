@@ -375,6 +375,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "duck", "name": "논오리", "items": [
+      {"key": "duck.find", "label": "봄·여름 물가 풀을 벨 때 오리알을 주울 확률", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "duck.warm_r", "label": "알을 품는 불 곁 거리(불 둘레 넘어)", "unit": "m", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "지붕 밑이어도 품는다."},
+      {"key": "duck.hatch", "label": "알이 깨는 따뜻한 시간", "unit": "초", "default": 600, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},
+      {"key": "duck.reach", "label": "논 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "duck.wet", "label": "오리를 풀 논물", "unit": "", "default": 30, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "duck.max", "label": "한 논 오리 수", "unit": "마리", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "duck.kim", "label": "오리 한 마리마다 김이 돋는 배수", "unit": "배", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "duck.lay", "label": "오리 한 마리가 아침에 알을 낳을 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "겨울엔 안 낳는다."},
+      {"key": "duck.eggs", "label": "논에 쌓이는 오리알", "unit": "개", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "crab", "name": "참게잡이", "items": [
       {"key": "crab.dark", "label": "참게가 나오는 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "crab.fire", "label": "모닥불 불빛이 닿는 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "횃불이 없을 때."},

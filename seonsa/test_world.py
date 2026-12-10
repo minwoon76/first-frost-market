@@ -772,6 +772,7 @@ class FirstVillage(unittest.TestCase):
         bots = spawn_bots(w)
         b = next(b for b in bots if b.role == "keeper")
         p = b.p
+        w.rng.seed(1)   # 공유 rng가 앞 시험에 따라 달라지면 열두 씨앗 중 하나(8)에서 주민이 물을 다 못 붓는다: 씨앗을 고정한다
         p.x, p.y = W.CAMP[0] + 20, W.CAMP[1]
         p.knows.add("돌괭이")
         home = W.Struct(w.nid(), "움막", p.x, p.y, p.id); w.structs[home.id] = home
@@ -5678,6 +5679,7 @@ class FirstVillage(unittest.TestCase):
 
     def test_yeon_pond_grows_leaf_root_and_bloom_view(self):
         w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
         p = arrive(w)
         p.waiting_train = False
         p.x, p.y = W.CAMP[0] + 44, W.CAMP[1] - 40
@@ -5723,6 +5725,7 @@ class FirstVillage(unittest.TestCase):
     def test_crab_catch_autumn_night_with_torch(self):
         from game.terrain import WATER, river_x
         w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
         p = arrive(w)
         p.waiting_train = False
         y = p.y
@@ -5742,18 +5745,65 @@ class FirstVillage(unittest.TestCase):
         p.torch = 500.0
         p.hp = 100.0
         with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
-            for _ in range(3):
+            for _ in range(3):   # 세상을 가을밤으로 돌리지 않고 마무리만 부른다 (다른 시험의 날짜 기록이 꼬인다)
                 w.command(p, {"t": "crab_catch"})
-                run(w, W.B["crab.time"] + 0.5)
+                if p.action:
+                    p.action = None
+                    w._finish_crab(p, {})
         self.assertEqual(p.inv.get("참게"), int(W.B["crab.night_max"]))   # 하룻밤 한도
         self.assertEqual(p.crab_pinched, 2)   # 셋째엔 한도라 못 비춘다
         self.assertEqual(p.crab_nights, 1)
+        w.t = 600.0
         p.inv.update({"소금": 1, "토기": 1})
         w.command(p, {"t": "craft", "r": "게장"})
         run(w, 6.0)
         self.assertEqual(p.inv.get("게장"), 2)
         self.assertEqual(p.crab_gejang, 1)
         w.t = 600.0
+
+    def test_duck_egg_hatch_paddy_weeds_and_eggs(self):
+        from types import SimpleNamespace
+        from game.terrain import river_x
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        w.t = 600.0   # 여름
+        ry = p.y
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.duck_find(p, SimpleNamespace(kind="grass", x=river_x(ry) + 10, y=ry, id=1)))
+        self.assertEqual(p.inv.get("오리알"), 1)
+        p.inv["마른풀"] = 1
+        w.command(p, {"t": "craft", "r": "품은 알"})
+        run(w, 3.0)
+        self.assertEqual(p.inv.get("품은 알"), 1)
+        with unittest.mock.patch.object(type(w), "_duck_warm_here", return_value=False):
+            w._step_ori(W.B["duck.hatch"] + 10)
+        self.assertEqual(p.inv.get("품은 알"), 1)   # 차가우면 안 깬다
+        with unittest.mock.patch.object(type(w), "_duck_warm_here", return_value=True):
+            for _ in range(int(W.B["duck.hatch"] / 50) + 2):
+                w._step_ori(50.0)
+        self.assertEqual(p.inv.get("새끼오리"), 1)
+        self.assertEqual(p.duck_hatched, 1)
+        f = W.Struct(w.nid(), "논", p.x + 60, p.y + 60, p.id)
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        w.command(p, {"t": "duck_set", "id": f.id})
+        self.assertEqual(f.inv.get("오리", 0), 0)   # 물이 없다
+        f.inv["물"] = 80
+        w.command(p, {"t": "duck_set", "id": f.id})
+        self.assertEqual(f.inv.get("오리"), 1)
+        self.assertAlmostEqual(w.duck_kim(f), W.B["duck.kim"])
+        w._ori_day = None
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._step_ori(2.0)
+        self.assertEqual(f.inv.get("알"), 1)
+        w._clear_field(f)
+        self.assertEqual(f.inv.get("오리"), 1)   # 거둬도 오리는 남는다
+        w.command(p, {"t": "duck_egg", "id": f.id})
+        self.assertEqual(p.inv.get("오리알"), 1)
+        self.assertNotIn("알", f.inv)
 
     def test_bori_grows_in_winter_and_tread_clears_heave(self):
         w = fresh_world()

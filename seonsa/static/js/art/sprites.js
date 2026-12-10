@@ -569,6 +569,11 @@ function drawPaddy(st, x, y, u, lw, g, now) {
     g.fillStyle = "#1a140c"; g.beginPath(); g.arc(mx + L2 / 2 - u * 0.04, my + Math.sin(ph + 6) * u * 0.06 - u * 0.015, u * 0.018, 0, TAU); g.fill();
   }
   if (fd["김"]) drawKimWeeds(fd["김"], x, y, u, lw, g, now, W2, H2, st[0] * 7);   // 논 피 (188장)
+  if (fd["오리"] && !winter) for (let i = 0; i < Math.min(3, fd["오리"]); i++) {   // 논오리 (214장): 벼 포기 사이를 헤엄치며 고개를 박고 쫀다
+    const t = now / 7000 + i * 2.4 + st[0] * 0.7, dx = Math.cos(t * 1.1), ox = x + Math.sin(t) * W2 * 0.6, oy = y + Math.cos(t * 0.8 + i) * H2 * 0.45;
+    drawPaddyDuck(g, ox, oy, u * 0.55, lw, now + i * 900, dx > 0 ? 1 : -1, i);
+  }
+  if ((fd["알"] || 0) > 0) for (let i = 0; i < Math.min(4, fd["알"]); i++) inked(g, "#d8e4da", lw * 0.5, (c) => c.ellipse(x + W2 * 0.82 + (i % 2) * u * 0.16, y - H2 * 0.6 + i * u * 0.1, u * 0.09, u * 0.065, 0.3, 0, TAU));   // 논둑 오리알
   if (fd["우렁이"] && !winter) for (let i = 0; i < 3; i++) {   // 우렁이 (189장): 논바닥을 느릿느릿 기어 다닌다
     const t = now / 9000 + i * 2.1 + st[0], dir = Math.cos(t * 1.3) > 0 ? 1 : -1;
     drawUrungSnail(g, x + Math.sin(t) * W2 * 0.6, y + Math.cos(t * 1.3 + i) * H2 * 0.5, u * 0.32, lw, now + i * 400, dir);
@@ -3390,6 +3395,22 @@ function drawKimWeeds(lv, x, y, u, lw, g, now, W2, H2, seed) {
 }
 
 // 우렁이 (189장): 소용돌이 무늬 둥근 껍데기에 말랑한 몸, 더듬이 둘이 까딱까딱. dir 1이면 오른쪽을 본다
+function drawPaddyDuck(g, x, y, r, lw, now, dir, i) {   // 논오리 (214장): 물 위 갈색 몸, 초록 머리(수컷)·갈색 머리, 주황 부리, 가끔 고개 박기
+  const dip = (now / 1000 + i * 1.7) % 6 < 0.8, bob = Math.sin(now / 500 + i) * r * 0.04;
+  g.save(); g.translate(x, y + bob); g.scale(dir, 1);
+  g.strokeStyle = "rgba(220,240,245,0.5)"; g.lineWidth = Math.max(1, r * 0.06); g.beginPath(); g.ellipse(-r * 0.1, r * 0.18, r * 0.95, r * 0.22, 0, 0, TAU); g.stroke();   // 물결
+  inked(g, i % 2 ? "#9a7a52" : "#8a6a48", lw * 0.6, (c) => { c.moveTo(-r * 0.85, -r * 0.05); c.quadraticCurveTo(-r * 0.7, -r * 0.55, r * 0.2, -r * 0.45); c.quadraticCurveTo(r * 0.7, -r * 0.35, r * 0.6, r * 0.1); c.quadraticCurveTo(0, r * 0.25, -r * 0.85, -r * 0.05); });   // 몸
+  g.fillStyle = "rgba(60,40,20,0.35)"; g.beginPath(); g.ellipse(-r * 0.15, -r * 0.2, r * 0.4, r * 0.13, -0.15, 0, TAU); g.fill();   // 날개
+  if (dip) { g.fillStyle = "#e8a040"; g.beginPath(); g.moveTo(-r * 0.85, -r * 0.1); g.lineTo(-r * 1.05, -r * 0.35); g.lineTo(-r * 0.75, -r * 0.2); g.fill(); }   // 고개 박으면 꼬리만
+  else {
+    inked(g, i % 2 ? "#8a6a48" : "#2f6a3a", lw * 0.6, (c) => c.ellipse(r * 0.5, -r * 0.62, r * 0.24, r * 0.22, 0, 0, TAU));   // 머리
+    if (!(i % 2)) { g.fillStyle = "#f4f0e0"; g.fillRect(r * 0.32, -r * 0.44, r * 0.3, r * 0.05); }   // 흰 목테
+    g.fillStyle = "#e8a040"; g.beginPath(); g.moveTo(r * 0.7, -r * 0.62); g.quadraticCurveTo(r * 1.0, -r * 0.6, r * 0.98, -r * 0.5); g.lineTo(r * 0.7, -r * 0.52); g.fill();   // 부리
+    g.fillStyle = "#1a120a"; g.beginPath(); g.arc(r * 0.56, -r * 0.68, r * 0.04, 0, TAU); g.fill();
+  }
+  g.restore();
+}
+
 function drawUrungSnail(g, x, y, r, lw, now, dir) {
   g.save(); g.translate(x, y); g.scale(dir || 1, 1);
   const wig = Math.sin(now / 260) * r * 0.08;

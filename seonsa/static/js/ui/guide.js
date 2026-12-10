@@ -1242,6 +1242,7 @@ function guideUpdate(m) {
     else {   // 마을 사람이 안 보이면 가까운 마을 한가운데로 가 본다 (거기 모여 산다)
       const v = [...S.villages].sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0];
       if (v && dist(v[2], v[3], S.pos.x, S.pos.y) > 10) { craftName = null; GUIDE.target = { x: v[2], y: v[3], kind: "spot", strict: true }; }
+      else if (v) GUIDE.flagDay = Math.min(GUIDE.flagDay, m.dayNo - 2);   // 마을 한가운데 와도 아무도 없다: 빈 마을이니 내 마을을 세운다 (run34 71일째: 마을 한가운데와 나무 사이를 오갔다)
     }
   }
   let flagAway = null;

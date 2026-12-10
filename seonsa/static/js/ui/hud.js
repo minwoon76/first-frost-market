@@ -656,6 +656,7 @@ function contextActions() {
       if ((me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food) A(`${nm}에게 ${food} 건네 품 갚기`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join"); }
       if (inv["토기"] && GUIDE.cur === "potgift") A(`${nm}에게 토기 하나 건네기`, () => send({ t: "give", id: pp[0], item: "토기" }), null, at, "join");
       if (me.dwOpen && !me.dwSold) A(`${nm}에게 더위 팔기 ("내 더위 사 가라!")`, () => send({ t: "dw_sell", id: pp[0] }), null, at, "join");   // 229장
+      if (inv["물 토기"] && S.wx && S.wx.season === "여름") A(`${nm}에게 등목해 주기 (찬물 쫙!)`, () => send({ t: "dm_give", id: pp[0] }), GUIDE.cur === "dmgive" ? "E" : null, at, "join");   // 241장
       if (inv["새참"]) { const fr = (S.balance || {})["sc.field"] ?? 10, atF = S.structs.some((st) => (st[1] === "밭" || st[1] === "논") && dist(st[2], st[3], pp[1], pp[2]) <= fr); A(`${nm}에게 새참 건네기${atF ? " · 밭둑에서 먹고 힘낸다" : ""}`, () => send({ t: "give", id: pp[0], item: "새참" }), GUIDE.cur === "scgive" ? "E" : null, at, "join"); }   // 238장
       if (inv["약과"]) A(`${nm}에게 약과 건네기`, () => send({ t: "give", id: pp[0], item: "약과" }), null, at, "join");   // 227장
       if (inv["막걸리"]) A(`${nm}에게 막걸리 한 사발 건네기`, () => send({ t: "give", id: pp[0], item: "막걸리" }), null, at, "join");

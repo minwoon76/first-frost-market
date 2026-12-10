@@ -6666,6 +6666,34 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(f.inv["땅심"], 50.0 + W.B["jiren.soil"])
         self.assertNotIn("지렁이", p.inv)
 
+    def test_deungmok_cools_neighbor(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 1, p.y
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "여름":
+                break
+        p.inv = {"물 토기": 2}
+        q.heat = 80.0
+        w.command(p, {"t": "dm_give", "id": q.id})
+        self.assertEqual(p.dm_given, 1)
+        self.assertEqual(q.dm_got, 1)
+        self.assertAlmostEqual(q.heat, 80.0 - W.B["dm.cool"])
+        self.assertEqual(p.inv.get("물 토기"), 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        self.assertAlmostEqual(w.dm_heat(q), W.B["dm.k"])
+        self.assertEqual(w.dm_heat(p), 1.0)
+        w.command(p, {"t": "dm_give", "id": q.id})   # 하루 한 번
+        self.assertEqual(p.dm_given, 1)
+        w.command(p, {"t": "dm_give", "id": p.id})   # 혼자선 못 한다
+        self.assertEqual(p.dm_given, 1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

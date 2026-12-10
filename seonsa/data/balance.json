@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "deungmok", "name": "등목", "items": [
+      {"key": "dm.reach", "label": "등목해 줄 이웃 곁 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dm.cool", "label": "등목으로 식는 더위", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "dm.secs", "label": "등목 뒤 시원한 동안", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "dm.k", "label": "시원한 동안 더위 쌓이는 배율", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dm.joy", "label": "등목 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "dm.bot", "label": "AI 주민이 기억하는 도움", "unit": "", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jireongi", "name": "지렁이", "items": [
       {"key": "jiren.find", "label": "비 온 뒤 풀 뜯다 지렁이 주울 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "jiren.n", "label": "한 번에 줍는 지렁이", "unit": "마리", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

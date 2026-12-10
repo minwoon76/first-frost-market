@@ -4843,6 +4843,30 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(p.has("매미"))
         self.assertEqual(p.maemi_baits, 1)
 
+    def test_boknal_samgyetang_from_coop(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.4 + W.CYCLE * (int(W.B["boknal.jung"]) - 1)   # 여름 중복 낮
+        self.assertEqual(w.bok_name(), "중복")
+        co = W.Struct(w.nid(), "닭장", p.x + 1, p.y, p.id)
+        co.inv = {"닭": 1}
+        w.structs[co.id] = co
+        w.command(p, {"t": "dak_take", "id": co.id})
+        self.assertFalse(p.has("닭"))   # 한 마리는 남긴다
+        co.inv["닭"] = 3
+        w.command(p, {"t": "dak_take", "id": co.id})
+        self.assertTrue(p.has("닭"))
+        self.assertEqual(co.inv["닭"], 2)
+        h0 = w.heat_k(p)
+        p.add("삼계탕")
+        p.stamina = 40.0
+        w.command(p, {"t": "use", "item": "삼계탕"})
+        self.assertEqual(p.boknal_bok, 1)
+        self.assertGreater(p.stamina, 40.0)
+        self.assertGreater(p.boknal_until - w.t, W.B["boknal.days"] * W.CYCLE * 1.5)
+        if h0 > 0:
+            self.assertLess(w.heat_k(p), h0)
+
     def test_bunbong_swarm_catch_into_empty_box(self):
         w = fresh_world()
         p = arrive(w)

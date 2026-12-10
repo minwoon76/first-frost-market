@@ -1103,6 +1103,7 @@ function contextActions() {
   if (inv["매미 허물"] && ["고뿔", "더위먹음", "학질"].includes(me.ill)) A("매미 허물 달여 먹기 (열을 내린다)", () => send({ t: "use", item: "매미 허물" }), "E", null, "gather");   // 180장
   for (const w of (S.sw || [])) if (dist(w[1], w[2], S.pos.x, S.pos.y) < ((S.balance || {})["bunbong.reach"] ?? 3)) { A("나무에 매달린 벌 떼 받기 (빈 벌통으로)", () => send({ t: "swarm_catch", i: w[0] }), "E", null, "gather"); break; }   // 179장
   if (inv["창포"] && me.mukWater && !(S.wx && S.wx.season === "겨울") && !(me.changpo > 0 && !(S.wx && S.wx.dano))) A(S.wx && S.wx.dano ? "단옷날 창포물에 머리 감기" : "창포물에 머리 감기 (더위·모기를 덜 탄다)", () => send({ t: "changpo_wash" }), "E", null, "gather");   // 178장
+  if (inv["삼계탕"] && ((S.wx && S.wx.bok && !me.boknal) || (me.heat || 0) > 50)) A(S.wx && S.wx.bok ? `${S.wx.bok}날 삼계탕 먹기 (이열치열)` : "삼계탕 먹기 (더위를 이긴다)", () => send({ t: "use", item: "삼계탕" }), "E", null, "gather");   // 181장
   if (inv["팥죽"] && ((S.wx && S.wx.dongji && !me.patjuk) || me.warmth < 40)) A(S.wx && S.wx.dongji ? "동지 팥죽 먹기 (잡귀를 쫓는다)" : "팥죽 먹기 (속이 뜨끈하다)", () => send({ t: "use", item: "팥죽" }), "E", null, "gather");   // 176장
   if (me.paengiIce && inv["팽이"] && inv["팽이채"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`얼음 위에서 팽이 치기${me.paengiBest ? ` (기록 ${me.paengiBest}초)` : ""}`, () => send({ t: "paengi_spin" }), "E", null, "gather");   // 175장
   if (me.gireogiNear) A("하늘의 기러기 떼 올려다보기 (겨울이 며칠 남았나)", () => send({ t: "gireogi_watch" }), "E", null, "gather");   // 174장
@@ -1257,6 +1258,7 @@ function contextActions() {
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, feed = ["조", "씨앗", "볍씨", "콩"].find((k) => inv[k]);
     if (fi["여우"]) A("올무에 걸린 여우 거두기", () => send({ t: "fox_take", id: st[0] }), "E", at, "loot");
     if (!fi["올무"] && !fi["여우"] && (inv["끈"] || 0) >= (B_["fox.cord"] ?? 2)) A(`닭장 앞에 올무 놓기 (끈 ${B_["fox.cord"] ?? 2} · 여우를 잡는다)`, () => send({ t: "fox_snare", id: st[0] }), ["foxsnare", "foxcatch"].includes(GUIDE.cur) || (me.foxWarn || []).length ? "E" : null, at, "build");
+    if ((fi["닭"] || 0) >= 2 && st[4] === me.id && (S.wx && S.wx.season === "여름" || ["dak", "samgye"].includes(GUIDE.cur))) A("닭 한 마리 잡기 (삼계탕)", () => send({ t: "dak_take", id: st[0] }), ["dak", "samgye", "boknal"].includes(GUIDE.cur) ? "E" : null, at, "loot");   // 181장
     if (fi["알"] > 0) A(`닭장에서 알 거두기 (${fi["알"]}개)`, () => send({ t: "coop_take", id: st[0] }), "E", at, "loot");
     if (inv["꿩 알"] && (fi["품는 알"] || 0) < (B_["coop.max_eggs"] ?? 3)) A(`닭장에 꿩 알 품히기 (${inv["꿩 알"]}개)`, () => send({ t: "coop_put", id: st[0] }), "E", at, "cook");
     if (fi["닭"] > 0 && feed && (fi["모이"] || 0) < 4) A(`닭장에 모이 주기 (${feed} · 남은 모이 ${fi["모이"] || 0})`, () => send({ t: "coop_feed", id: st[0], item: feed }), fi["모이"] ? null : "E", at, "cook");

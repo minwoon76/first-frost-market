@@ -77,7 +77,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     const moved = st.target && st.autoT && (st.autoT.kind !== st.target.kind || Math.hypot(st.autoT.x - st.target.x, st.autoT.y - st.target.y) > 15);   // 안내가 바뀌면 사람처럼 새 목표로
     if (st.target && (!st.auto || moved)) await p.evaluate((t) => startAuto(t), st.target);
     else if (!st.target && !st.auto) {
-      const did = await p.evaluate(() => { const a = ctxActs.find((a) => a[1] && !/잠에서|내리기|내려놓기|거두기 \(모은/.test(a[0])); if (a) { a[1](); return a[0]; } return null; });
+      const did = await p.evaluate(() => { const a = ctxActs.find((a) => a[1] && !/잠에서|내리기|내려놓기|거두기 \(모은|눈 굴리기|눈뭉치 던지기|슬쩍/.test(a[0])); if (a) { a[1](); return a[0]; } return null; });
       if (did) log.push(`[${T()}]   행동: ${did}`);
       await p.waitForTimeout(1500);
     }

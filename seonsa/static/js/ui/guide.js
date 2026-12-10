@@ -1090,6 +1090,7 @@ function guideUpdate(m) {
   }
   // 해 지기 전에 돌아갈 길: 멀리 사냥·채집 나갔으면 걸어서 돌아갈 시간을 남기고 불가로 (해 진 뒤 길에서 호랑이를 만나지 않게)
   const backTo = S.pos && (myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home) || null), backF = S.pos && nearFire(3000, true);
+  const coldTent = backTo && backF && S.wx && S.wx.season === "겨울" && ((recipes[backTo[1]].home || {}).tier || 1) < 2 && dist(backF[1], backF[2], backTo[2], backTo[3]) >= 12 && dist(backF[1], backF[2], backTo[2], backTo[3]) < 90;   // 겨울 불 없는 풀 천막은 밤새 얼어붙는다: 해 지기 전에 불가로 (run34 65일째: 천막서 얼어 깨 밤길에 호랑이)
   const backD = S.pos ? Math.min(backTo ? dist(backTo[2], backTo[3], S.pos.x, S.pos.y) : 1e9, backF ? dist(backF[1], backF[2], S.pos.x, S.pos.y) : 1e9) : 0;
   let duskSoon = !m.night && m.dusk != null && backD < 1e8 && backD > 12 && backD / 2.5 + 150 > m.dusk;
   if (duskSoon) GUIDE.duskDay = m.dayNo; else if (!m.night && GUIDE.duskDay === m.dayNo && backD > 4) duskSoon = true;   // 한 번 돌아가기 시작하면 해 질 때까지 (가까워졌다고 다시 사냥하러 나가지 않게)
@@ -1106,6 +1107,7 @@ function guideUpdate(m) {
       GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire", want: "장작더미에 " + fw };
       return `<div class="gt" title="밤새 불이 꺼지지 않게 장작더미에 땔감을 쌓아 두자">${iconImg("__fire", "gic")}${iconImg(fw, "gic")}</div>`;
     }
+    if (coldTent && me.safe === "shelter" && !m.night && dist(backTo[2], backTo[3], S.pos.x, S.pos.y) < 6) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="겨울밤 풀 천막은 얼어붙는다. 어두워지기 전에 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) { if (!cur) return null; }   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       const homeWarm = home && (S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], home[2], home[3]) < 12) || (recipes[home[1]].home || {}).tier >= 2);   // 불 없는 풀 천막은 밤새 얼어붙는다: 불가가 낫다
@@ -3390,7 +3392,7 @@ function guideUpdate(m) {
   }
   let duskHold = false;   // 해 지기 전에 다녀올 수 없는 먼 곳이면 내일로 (멀리 사냥 갔다 길에서 밤을 맞지 않게)
   if (!nightWait && !m.night && m.dusk != null && GUIDE.target && S.pos && (backTo || backF)) {
-    const bx = backTo ? backTo[2] : backF[1], by = backTo ? backTo[3] : backF[2], far = dist(GUIDE.target.x, GUIDE.target.y, bx, by);
+    const bt = backTo && !coldTent, bx = bt ? backTo[2] : backF[1], by = bt ? backTo[3] : backF[2], far = dist(GUIDE.target.x, GUIDE.target.y, bx, by);
     if (far > 20 && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) { GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
   }
   { const h = homeStruct(), roof = h ? ((h[5] || {})["지붕"] ?? 100) : 100;   // 이엉: 어느 장에서든 지붕이 새면 낮에 손본다 (재료가 있을 때만)

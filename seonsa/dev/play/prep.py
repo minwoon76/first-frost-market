@@ -81,6 +81,9 @@ if os.environ.get("NOSTRUCT") != "1":
     for e in json.loads(os.environ.get("EXTRA", "[]")):
         ey = hy + e.get("dy", 0)
         put(e["kind"], W.river_x(ey) if e.get("river") else hx + e.get("dx", 0), ey, e.get("inv"))
+if os.environ.get("POS"):   # POS='10,-8': 집에서 그만큼 떨어진 곳에서 시작
+    dx, dy = map(float, os.environ["POS"].split(","))
+    p.x, p.y, p.waiting_train = hx + dx, hy + dy, False
 if os.environ.get("BOTS"):   # BOTS=1: 주민을 미리 만들어 집 곁에 둔다 (VILLAGE 와 함께면 마을 사람)
     from bots import spawn_bots
     spawn_bots(w)

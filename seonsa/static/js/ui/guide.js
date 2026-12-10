@@ -3264,6 +3264,14 @@ function guideUpdate(m) {
       && !S.fires.some((fi) => fi[4] && fi[3] > 0 && dist(fi[1], fi[2], GUIDE.target.x, GUIDE.target.y) < (fi[6] || 4) - 2 && dist(fi[1], fi[2], S.pos.x, S.pos.y) < (fi[6] || 4) + 6)) {   // 밤에 집·열차 칸 안이면 어둠을 가로질러 나서지 않는다
     GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기" } : null; nightWait = true;
   }
+  if (nightish && me.safe === "shelter" && S.pos && !(cur && cur.id === "ring")) {   // 밤에 남의 지붕 없는 천막에서 자면 얼어 간다: 가까운 내 집이 더 나으면 들어가 잔다 (run34 52일째)
+    const homeOf = (st) => recipes[st[1]] && recipes[st[1]].home, roof = (st) => ((st[5] || {})["지붕"] ?? 100);
+    const here = S.structs.filter((st) => homeOf(st) && dist(st[2], st[3], S.pos.x, S.pos.y) < homeOf(st).radius).sort((a, b) => homeOf(b).tier - homeOf(a).tier)[0];
+    const mine = myStructs().filter((st) => homeOf(st) && roof(st) >= 15).sort((a, b) => homeOf(b).tier - homeOf(a).tier)[0];
+    if (here && mine && here !== mine && (here[4] !== me.id || roof(here) < 15) && (homeOf(mine).tier > homeOf(here).tier || roof(here) < 15) && dist(mine[2], mine[3], S.pos.x, S.pos.y) < 25) {
+      GUIDE.target = { x: mine[2], y: mine[3] + homeOf(mine).radius * 0.4, kind: "spot", want: "눈 붙이기", strict: true }; nightWait = true; farmHow = "지붕 없는 남의 천막이다. 곁의 내 집으로 들어가 자자";
+    }
+  }
 
   if (S.pos && ((S.wx && S.wx.quake) || me.quakeWarn)) {   // 지진: 땅이 울면(지동의 구슬이 떨어지면) 무엇보다 먼저 집 밖 너른 데로
     const h = S.structs.find((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) < (recipes[st[1]].home.radius || 3) + 1), sp = h ? openSpot(h[2], h[3]) : null;

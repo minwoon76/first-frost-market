@@ -414,6 +414,8 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const wp of ((S.dk || [])[0] || [])) hole(toX(wp[1]), toY(wp[2]) - sc * 2.2, sc * (3 + Math.sin(now / 90 + wp[0]) * 0.3), 0.55);   // 도깨비불: 어둠 속 푸른 불
+  for (const sp of ((S.dk || [])[1] || [])) hole(toX(sp[1]), toY(sp[2]), sc * 2.2, 0.7);   // 도깨비 자리
   for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 3, sc * (10 + Math.random() * 0.4), 1);   // 봉화: 높이 솟은 불이라 멀리까지 밝다
   for (const p of ps) {
     const isMe = S.me && p[0] === S.me.id; const x = isMe ? S.pos.x : p[1], y = isMe ? S.pos.y : p[2];
@@ -444,6 +446,16 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0) {
     const x = toX(st[2]), y = toY(st[3]) - sc * 3, r = sc * 11, L = THEME.fireLight, g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${0.4 * darkness})`); g.addColorStop(1, "rgba(255,100,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  for (const sp of ((S.dk || [])[1] || [])) {   // 도깨비 자리: 흙 틈에서 새는 푸른 빛
+    const x = toX(sp[1]), y = toY(sp[2]), r = sc * 1.8, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(70,140,255,${(0.35 + 0.15 * Math.sin(now / 500 + sp[0])) * darkness})`); g.addColorStop(1, "rgba(40,80,255,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, TAU); ctx.fill();
+  }
+  for (const wp of ((S.dk || [])[0] || [])) {   // 도깨비불: 푸른 빛 번짐
+    const x = toX(wp[1]), y = toY(wp[2]) - sc * 2.2, r = sc * 5, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(60,120,255,${0.3 * darkness})`); g.addColorStop(1, "rgba(40,80,255,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }
   ctx.globalCompositeOperation = "source-over";

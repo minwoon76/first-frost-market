@@ -1675,6 +1675,39 @@ function drawOnsen(os, x, y, u, now) {   // 온천: 둥근 바위가 둘러싼 �
   g.restore();
   if (S.pos && dist(os[0], os[1], S.pos.x, S.pos.y) < 9) worldLabel("온천", x, y - u * 1.6, u, "#e8fff8");
 }
+function drawWisp(wp, x, y, u, now) {   // 도깨비불: 땅 위에 둥실 떠서 흔들리는 푸른 불꽃, 꼬리처럼 끌리는 작은 불티
+  if (!onScreen(x, y, 120)) return;
+  const g = ctx, seed = wp[0] * 1.7, fl = 0.75 + 0.25 * Math.sin(now / 90 + seed) * Math.sin(now / 230), bob = Math.sin(now / 420 + seed) * u * 0.35;
+  const cx = x + Math.sin(now / 700 + seed) * u * 0.4, cy = y - u * 2.2 + bob;
+  g.save();
+  g.fillStyle = "rgba(40,60,120,0.18)"; g.beginPath(); g.ellipse(x, y, u * 0.7, u * 0.25, 0, 0, TAU); g.fill();
+  g.globalCompositeOperation = "lighter";
+  const halo = g.createRadialGradient(cx, cy, 0, cx, cy, u * 3.2); halo.addColorStop(0, `rgba(80,150,255,${0.22 * fl})`); halo.addColorStop(1, "rgba(40,80,255,0)");
+  g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, u * 3.2, 0, TAU); g.fill();
+  for (let i = 0; i < 5; i++) {   // 꼬리 불티
+    const t = ((now / 600) + i / 5) % 1, tx = cx - Math.sin(now / 700 + seed - t * 2) * u * 0.6 * t, ty = cy + u * (0.2 + t * 1.2);
+    g.fillStyle = `rgba(140,220,255,${0.6 * (1 - t)})`; g.beginPath(); g.arc(tx, ty, u * 0.16 * (1 - t) + 1, 0, TAU); g.fill();
+  }
+  g.globalCompositeOperation = "source-over";
+  g.fillStyle = `rgba(60,130,240,${0.9 * fl})`; g.beginPath();   // 불꽃 몸: 위로 갈라진 혀
+  g.moveTo(cx, cy - u * 1.1 * fl); g.quadraticCurveTo(cx + u * 0.65, cy - u * 0.1, cx, cy + u * 0.45); g.quadraticCurveTo(cx - u * 0.65, cy - u * 0.1, cx, cy - u * 1.1 * fl); g.fill();
+  g.fillStyle = `rgba(150,215,255,${0.85 * fl})`; g.beginPath(); g.moveTo(cx, cy - u * 0.6 * fl); g.quadraticCurveTo(cx + u * 0.35, cy + u * 0.05, cx, cy + u * 0.3); g.quadraticCurveTo(cx - u * 0.35, cy + u * 0.05, cx, cy - u * 0.6 * fl); g.fill();
+  g.fillStyle = `rgba(235,250,255,${0.9 * fl})`; g.beginPath(); g.ellipse(cx, cy + u * 0.05, u * 0.12, u * 0.18, 0, 0, TAU); g.fill();
+  g.restore();
+}
+function drawDkSpot(sp, x, y, u, now) {   // 도깨비 자리: 흙이 볼록하고 틈으로 푸른 빛이 새어 나온다
+  if (!onScreen(x, y, 80)) return;
+  const g = ctx, p = 0.6 + 0.4 * Math.sin(now / 500 + sp[0]);
+  g.save();
+  blob(g, x, y, u * 0.9, u * 0.45, "#6e5a44", lineW(u) * 0.8, 0.3);
+  g.globalCompositeOperation = "lighter";
+  const gl = g.createRadialGradient(x, y - u * 0.1, 0, x, y, u * 1.6); gl.addColorStop(0, `rgba(110,190,255,${0.55 * p})`); gl.addColorStop(1, "rgba(40,90,255,0)");
+  g.fillStyle = gl; g.beginPath(); g.ellipse(x, y, u * 1.6, u * 0.8, 0, 0, TAU); g.fill();
+  g.strokeStyle = `rgba(170,230,255,${0.8 * p})`; g.lineWidth = Math.max(1, u * 0.06); g.beginPath();
+  g.moveTo(x - u * 0.45, y - u * 0.05); g.lineTo(x - u * 0.1, y + u * 0.08); g.lineTo(x + u * 0.15, y - u * 0.1); g.lineTo(x + u * 0.45, y + u * 0.05); g.stroke();
+  g.restore();
+  if (S.pos && dist(sp[1], sp[2], S.pos.x, S.pos.y) < 9) worldLabel("도깨비 자리", x, y - u * 1.0, u, "#cfe8ff");
+}
 function drawRoofSnow(st, x, y, u, now) {   // 지붕 눈: 꼭대기부터 덮은 흰 고깔. 많이 쌓일수록 처마 쪽으로 내려오고, 무거우면 고드름과 삐걱 표시
   const sn = st[5]["눈"] || 0, k = Math.min(1, sn / 100), g = ctx, seed = st[0] * 7;
   if (!onScreen(x, y, 140) || sn < 3) return;

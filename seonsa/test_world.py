@@ -4524,6 +4524,42 @@ class FirstVillage(unittest.TestCase):
         w._step_mulsu(0.1)
         self.assertEqual(w.mulsu_view(None, None), [])
 
+    def test_ggotsaem_spring_cold_snap_kills_uncovered_sprouts(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.2 + W.CYCLE * (3 * sd)   # 봄 첫날
+        self.assertEqual(w.season, "봄")
+        w.ggot_until, w._ggot_on = 0.0, False
+        cold0 = w.weather_cold(p)
+        w.ggot_start()
+        self.assertTrue(w.ggot())
+        self.assertGreater(w.weather_cold(p), cold0)
+        bare = W.Struct(w.nid(), "밭", p.x + 3, p.y, p.id)
+        bare.inv = {"씨앗": 3, "자람": 10.0, "물": 80.0}
+        cov = W.Struct(w.nid(), "밭", p.x - 3, p.y, p.id)
+        cov.inv = {"씨앗": 3, "자람": 10.0, "물": 80.0}
+        w.structs[bare.id] = bare
+        w.structs[cov.id] = cov
+        p.inv["거적"] = 1
+        p.x, p.y = cov.x + 1, cov.y
+        w.command(p, {"t": "hail_cover", "id": cov.id})
+        self.assertEqual(cov.inv.get("덮개"), 1)
+        self.assertEqual(p.ggot_covers, 1)
+        W.B["ggot.frost"], old = 1000.0, W.B["ggot.frost"]
+        try:
+            w._ggot_acc = 5.0
+            w._step_ggotsaem(0.1)
+        finally:
+            W.B["ggot.frost"] = old
+        self.assertEqual(bare.inv.get("씨앗"), 2)
+        self.assertEqual(cov.inv.get("씨앗"), 3)
+        self.assertEqual(p.ggot_lost, 1)
+        w.t = w.ggot_until + 1
+        w._step_ggotsaem(0.1)
+        self.assertFalse(w.ggot())
+        self.assertEqual(p.ggot_saved, 1)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

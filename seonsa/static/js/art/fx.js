@@ -51,6 +51,23 @@ function drawWeather(dt) {
       }
     }
   }
+  if (S.wx.ggot) {   // 꽃샘추위 (165장): 시린 푸른 기운, 찬바람에 분홍 꽃잎이 비스듬히 휘날리고, 가장자리에 서리가 낀다
+    ctx.fillStyle = "rgba(170,200,240,0.13)"; ctx.fillRect(0, 0, W, H);
+    const fr = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    fr.addColorStop(0, "rgba(235,245,255,0)"); fr.addColorStop(1, "rgba(235,245,255,0.42)"); ctx.fillStyle = fr; ctx.fillRect(0, 0, W, H);
+    if (!S.petals) S.petals = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random() * 0.9, a: Math.random() * TAU, s: 6 + Math.random() * 5 }));
+    for (const d of S.petals) {
+      d.x -= 260 * d.v * dt; d.y += (40 + Math.sin(d.a * 1.3) * 60) * dt; d.a += 5 * d.v * dt;
+      if (d.x < -10 || d.y > H + 10) { d.x = W + 10 + Math.random() * 80; d.y = Math.random() * H * 0.9 - 20; }
+      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.a); ctx.scale(1, 0.4 + 0.6 * Math.abs(Math.sin(d.a)));
+      ctx.fillStyle = d.v > 1.1 ? "#f7c6d6" : "#f2a9c2"; ctx.beginPath(); ctx.moveTo(0, -d.s); ctx.quadraticCurveTo(d.s, 0, 0, d.s); ctx.quadraticCurveTo(-d.s * 0.6, 0, 0, -d.s); ctx.fill();
+      ctx.restore();
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1.4; ctx.lineCap = "round"; ctx.beginPath();   // 찬바람 줄기
+    const tt = performance.now() / 1000;
+    for (let i = 0; i < 9; i++) { const y = ((i * 131 + tt * 30) % H), x = W - ((tt * 420 + i * 377) % (W + 300)); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 60, y - 8, x + 140, y + 2); }
+    ctx.stroke();
+  } else if (S.petals) S.petals = null;
   if (S.wx.typhoon === 1) { ctx.fillStyle = "rgba(190,70,40,0.08)"; ctx.fillRect(0, 0, W, H); }   // 징조: 하늘이 붉다
   if (S.wx.fog) {   // 안개: 뽀얀 젖빛이 화면을 덮고, 내 곁 몇 걸음만 트인다. 안개 덩이가 천천히 흘러간다
     const gr = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.12, W / 2, H / 2, Math.min(W, H) * 0.48);

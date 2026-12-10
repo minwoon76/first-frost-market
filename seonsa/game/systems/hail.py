@@ -113,6 +113,7 @@ class HailSystem:
         s.inv["덮개"] = 1
         self.structs_changed = True
         p.hail_covers = getattr(p, "hail_covers", 0) + 1
+        self.ggot_covered(p, s)   # 꽃샘추위 (ggotsaem.py)
         p.say("말뚝을 박고 거적을 팽팽히 씌웠다. 우박이 와도 싹이 꺾이지 않는다. 볕은 조금 덜 든다.", "good")
 
     def _cmd_hail_uncover(self, p, msg):

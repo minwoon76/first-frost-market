@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ggot", "name": "꽃샘추위", "items": [
+      {"key": "ggot.chance", "label": "봄 첫 며칠 아침마다 꽃샘추위 올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ggot.days", "label": "꽃샘추위가 올 수 있는 봄 날수", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": "봄 첫날부터"},
+      {"key": "ggot.secs", "label": "꽃샘추위 길이", "unit": "초", "default": 420, "min": 30, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "ggot.cold", "label": "바깥 추위 배율", "unit": "배", "default": 1.8, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ggot.young", "label": "얼어 죽는 여린 싹 (자람 미만)", "unit": "", "default": 40, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ggot.frost", "label": "덮지 않은 여린 싹 포기 죽을 확률 (분당)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "mulsu", "name": "물수제비", "items": [
       {"key": "mulsu.time", "label": "던지는 시간", "unit": "초", "default": 2.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "mulsu.base", "label": "처음 튀는 횟수 평균", "unit": "번", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},

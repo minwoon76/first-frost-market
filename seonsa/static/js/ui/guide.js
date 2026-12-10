@@ -1173,7 +1173,10 @@ function guideUpdate(m) {
     return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
   if (nightish && !litFire && (!cur || !cur.night) && S.pos && me.safe === "group" && me.warmth > 30 && !(me.hunger < 1 && me.hp < 60)) {   // 불이 꺼진 밤: 이웃 곁에 붙어 있으면 어둠 속으로 나서지 않는다 (run34 83일째 새벽, 꺼진 불가에서 무덤 줍기로 나섰다가 호랑이)
-    setCraftHint(null); GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true };
+    setCraftHint(null);
+    const u0 = nearFire(30, false), ut0 = u0 && !lightMissing(me).length && fireTarget(u0, me);   // 곁의 꺼진 불은 바로 다시 붙인다 (run34 89일째 겨울밤: 기다리다 얼고 호랑이)
+    if (ut0 && ut0.kind === "fire") { GUIDE.target = ut0; return `<div class="gt" title="불이 꺼졌다! 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+    GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true };
     return `<div class="gt" title="불이 꺼졌다. 이웃 곁에 붙어 날이 밝기를 기다리자">${iconImg("__moon", "gic")}</div>`;
   }
   const nearPantry = S.pos && me.hunger < 30 && !foods.some((k) => k !== "생고기" && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], S.pos.x, S.pos.y) < 15 && foods.some((k) => k !== "생고기" && (st[5] || {})[k]));   // 밤이라도 코앞 창고의 먹을 것은 꺼내 온다 (run31: 집에서 9m 창고를 두고 굶어 죽음)

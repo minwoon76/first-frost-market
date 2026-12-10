@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "beodeul", "name": "버들피리", "items": [
+      {"key": "bd.river", "label": "버드나무로 치는 강가 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "bd.find", "label": "봄 물가 나무에서 버들가지를 얻을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bd.range", "label": "버들피리 소리가 들리는 거리", "unit": "m", "default": 20.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "bd.near", "label": "곁에서 듣고 이름을 아는 거리", "unit": "m", "default": 6.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bd.joy", "label": "버들피리 소리를 들은 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "bd.cuckoo", "label": "봄 낮에 뻐꾸기가 화답할 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bd.rest", "label": "한 번 분 뒤 쉬는 시간", "unit": "초", "default": 8.0, "min": 0, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "bd.crack", "label": "불 때마다 갈라질 확률 (봄 밖엔 두 배)", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "odi", "name": "오디", "items": [
       {"key": "odi.find", "label": "여름 뽕잎을 따다 오디를 딸 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "odi.lips", "label": "오디 먹은 입가가 보랏빛인 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},

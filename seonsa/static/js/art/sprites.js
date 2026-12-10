@@ -103,6 +103,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && waspActive(r)) drawWaspNest(r, x, y, sc, performance.now());   // 말벌집 (204장)
   if (!behind && isDarae(r)) drawDaraeVine(r, x, y, sc);   // 다래·머루 덩굴 (218장)
   if (!behind && isOt(r)) drawOtScore(r, x, y, sc);   // 옻나무 칼금 (225장)
+  if (!behind && isWillow(r)) drawWillow(r, x, y, sc);   // 물가 버드나무 (265장)
   if (!behind && isDaechu(r)) drawDaechu(r, x, y, sc);   // 대추나무 (237장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
@@ -3329,6 +3330,20 @@ function drawDaechu(r, x, y, u) {   // 대추나무: 가을엔 잎 사이 반들
     g.fillStyle = "rgba(255,230,210,0.6)"; g.beginPath(); g.arc(cx - u * 0.018, cy - u * 0.025, u * 0.017, 0, TAU); g.fill(); }
 }
 
+function isWillow(r) { return r.kind === "tree" && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.abs(r.x - riverX(r.y)) - riverW(r.y) / 2 <= ((S.balance || {})["bd.river"] ?? 25); }
+function drawWillow(r, x, y, u) {   // 물가 버드나무 (265장): 가지 끝에서 낭창낭창 늘어진 실가지. 봄엔 연둣빛 새순, 여름 초록, 가을 노랑, 겨울엔 잎 없는 갈색 실
+  const g = ctx, lw = lineW(u), se = S.wx && S.wx.season, now = performance.now();
+  const col = se === "봄" ? "#b8d860" : se === "여름" ? "#6f9a3a" : se === "가을" ? "#d8b84a" : "#8a6e4e";
+  const n = 12;
+  for (let i = 0; i < n; i++) {
+    const k = i / (n - 1), sx = x + (k - 0.5) * u * 3.4, top = y - u * (2.3 + 0.9 * Math.sin(k * Math.PI)), len = u * (1.5 + 0.8 * hash(r.id, 30 + i)) * (0.75 + 0.25 * Math.sin(k * Math.PI));
+    const sway = Math.sin(now / 900 + i * 0.7 + r.id) * u * 0.08;
+    g.strokeStyle = "rgba(40,30,20,0.55)"; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(sx, top); g.quadraticCurveTo(sx + sway * 0.5, top + len * 0.5, sx + sway, top + len); g.stroke();
+    g.strokeStyle = col; g.lineWidth = lw * 0.8; g.beginPath(); g.moveTo(sx, top); g.quadraticCurveTo(sx + sway * 0.5, top + len * 0.5, sx + sway, top + len); g.stroke();
+    if (se !== "겨울") { g.fillStyle = col; for (let j = 1; j <= 3; j++) { const f = j / 4, lx = sx + sway * f * f, ly = top + len * f; g.beginPath(); g.ellipse(lx + (j % 2 ? u * 0.04 : -u * 0.04), ly, u * 0.035, u * 0.09, j % 2 ? 0.5 : -0.5, 0, TAU); g.fill(); } }
+    if (se === "봄" && i % 3 === 1) { g.fillStyle = "#f4f0d8"; g.beginPath(); g.arc(sx + sway, top + len + u * 0.04, u * 0.05, 0, TAU); g.fill(); }   // 버들강아지
+  }
+}
 function drawOtScore(r, x, y, u) {   // 옻나무: 줄기에 비스듬한 칼금 여럿, 금마다 우윳빛·검은 옻진이 맺혀 흘러내린다
   const g = ctx, lw = lineW(u), summer = S.wx && S.wx.season === "여름";
   for (let i = 0; i < 4; i++) { const cy = y - u * (0.35 + i * 0.3), cx = x + (i % 2 ? 0.04 : -0.04) * u;

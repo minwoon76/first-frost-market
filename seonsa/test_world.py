@@ -7410,6 +7410,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.odi_cool(p), W.B["odi.cool"])
         self.assertIn("오디청", __import__("game.config", fromlist=["RECIPES"]).RECIPES)
 
+    def test_beodeul_willow_whistle_spring(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd + 2) * W.CYCLE + 600               # 봄 낮
+        rx = W.river_x(p.y) + W.river_w(p.y) / 2 + 5
+        from game.systems.solbang import is_pine
+        tid = next(i for i in range(1, 50) if not is_pine(__import__("types").SimpleNamespace(kind="tree", id=i)))
+        tree = __import__("types").SimpleNamespace(kind="tree", x=rx, y=p.y, id=tid)
+        far = __import__("types").SimpleNamespace(kind="tree", x=rx + 200, y=p.y, id=tid)
+        self.assertTrue(w.bd_willow(tree))
+        self.assertFalse(w.bd_willow(far))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.bd_find(p, tree))
+            self.assertFalse(w.bd_find(p, far))
+        self.assertEqual(p.inv.get("버들가지"), 1)
+        w.bd_made(p, "버들피리")
+        self.assertEqual(p.bd_made, 1)
+        p.inv["버들피리"] = 1
+        q.x, q.y = p.x + 3, p.y
+        q.known.discard(p.id)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.99):   # 뻐꾸기 없음, 안 갈라짐
+            self.assertTrue(w._cmd_bd_play(p, {}))
+        self.assertEqual(p.bd_plays, 1)
+        self.assertEqual(p.bd_heard, 1)
+        self.assertIn(p.id, q.known)
+        self.assertGreaterEqual(q.joy, W.B["bd.joy"] - 1)
+        self.assertEqual(p.inv.get("버들피리"), 1)
+        self.assertFalse(w._cmd_bd_play(p, {}))          # 숨 고르기
+        w.t += W.B["bd.rest"] + 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):    # 뻐꾸기 화답, 갈라짐
+            w._cmd_bd_play(p, {})
+        self.assertEqual(p.bd_cuckoo, 1)
+        self.assertEqual(p.bd_cracked, 1)
+        self.assertFalse(p.inv.get("버들피리"))
+        w.t = 2 * W.CYCLE + 600                          # 여름엔 버들가지가 안 빠진다
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertFalse(w.bd_find(p, tree))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

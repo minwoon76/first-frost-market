@@ -108,6 +108,7 @@ class GatheringSystem:
         self.nok_find(p, r)   # 떨어진 사슴뿔 (nokgak.py)
         self.tick_bite(p, r)   # 여름 풀숲 진드기 (jindeugi.py)
         self.odi_find(p, r)   # 여름 뽕나무 오디 (odi.py)
+        self.bd_find(p, r)   # 봄 물가 버들가지 (beodeul.py)
         self.songjin_find(p, r)
         self.daechu_find(p, r)
         self.hobak_find(p, r)

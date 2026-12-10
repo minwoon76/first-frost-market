@@ -1718,6 +1718,7 @@ function contextActions() {
   if (me.yaksu && me.yaksu.length && S.pos && !me.yaksuDone) { const ys = me.yaksu.map((s) => [s, dist(s[0], s[1], S.pos.x, S.pos.y)]).sort((a, b) => a[1] - b[1])[0];   // 263장
     if (ys[1] <= ((S.balance || {})["yaksu.reach"] ?? 3) - 0.3) A("약수 마시기", () => send({ t: "yaksu_drink" }), "E", { x: ys[0][0], y: ys[0][1], kind: "struct" }, "eat"); }
   if (me.tickItch || (GUIDE.cur === "tickcheck" && S.wx && S.wx.season === "여름")) A("몸 살피기 (진드기 떼기)", () => send({ t: "tick_check" }), me.tickItch ? "E" : null, null, "revive");   // 262장
+  if (inv["버들피리"]) A(`버들피리 불기${(me.bdRest || 0) > 0 ? " (숨 고르는 중)" : ""}`, (me.bdRest || 0) > 0 ? null : () => send({ t: "bd_play" }), GUIDE.cur === "bdplay" ? "E" : null, null, "story");   // 265장
   if (inv["오디"] && (GUIDE.cur === "odieat" || (GUIDE.cur === "odilaugh" && !(me.odiLips > 0)) || me.hunger < 50)) A("오디 먹기 (입가가 보랏빛으로)", () => send({ t: "use", item: "오디" }), "E", null, "eat");   // 264장
   if (inv["오디청"] && (GUIDE.cur === "odicheong" || (S.wx && S.wx.heat > 0) || (me.stamina ?? 100) < 30)) A("오디청 마시기 (더위가 가신다)", () => send({ t: "use", item: "오디청" }), "E", null, "eat");
   if (inv["녹각탕"] && (GUIDE.cur === "noktang" || me.warmth < 40 || (me.stamina ?? 100) < 30)) A("녹각탕 마시기 (추위를 덜 탄다)", () => send({ t: "use", item: "녹각탕" }), "E", null, "eat");   // 259장

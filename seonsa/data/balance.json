@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "namul", "name": "봄나물", "items": [
+      {"key": "namul.chance", "label": "봄 풀숲에서 나물 캘 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "풀 한 번 뜯을 때."},
+      {"key": "namul.hoe", "label": "돌괭이로 캘 때 배율", "unit": "배", "default": 1.6, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "namul.dull", "label": "춘곤에 늦어지는 일 시간", "unit": "배", "default": 1.12, "min": 1, "max": 2, "step": 0.02, "live": true, "desc": "봄에 나물 기운이 없을 때 채집·만들기."},
+      {"key": "namul.fresh", "label": "나물 기운이 돌 때 일 시간", "unit": "배", "default": 0.9, "min": 0.5, "max": 1, "step": 0.02, "live": true, "desc": ""},
+      {"key": "namul.days", "label": "나물 기운이 가는 날", "unit": "일", "default": 2, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "namul.dish_days", "label": "나물무침 기운이 가는 날", "unit": "일", "default": 4, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "jing", "name": "징검다리", "items": [
       {"key": "jing.max_w", "label": "징검다리 놓는 강폭", "unit": "m", "default": 16.0, "min": 2, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "jing.speed", "label": "징검돌 건너는 걸음", "unit": "배", "default": 0.75, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": ""},

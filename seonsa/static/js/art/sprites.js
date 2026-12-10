@@ -129,6 +129,7 @@ function drawRes(r, x, y, sc, now) {
     }
     if (!empty) for (const [, tx, ty, a] of pts) { g.fillStyle = "#f4dc8e"; g.beginPath(); g.ellipse(tx, ty, u * 0.045, u * 0.11, a, 0, TAU); g.fill(); }
     if (!empty) inked(g, "#a57a4a", lw * 0.6, (c) => rrect(c, x - u * 0.16, y - u * 0.32, u * 0.32, u * 0.1, u * 0.04));
+    if (S.wx && S.wx.season === "봄") drawNamulSprouts(g, x, y, u, lw, r.id);   // 봄: 풀 밑에 냉이·달래 (147장)
   } else if (r.kind === "stone") {
     const s = cachedSprite("stone" + (h * 3 | 0), 1.6, 1.2, 0.8, 0.9, (c, uu) => {
       const l = lineW(uu);
@@ -2489,4 +2490,25 @@ function drawJinggeom(st, toX, toY, u, now, flood) {   // 징검다리: 강을 �
     inked(g, i % 2 ? "#9c968a" : "#a8a294", lineW(u) * 0.55, (c) => c.ellipse(x, y, w, h, 0.1 * Math.sin(i), 0, TAU));
     g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x - w * 0.3, y - h * 0.3, w * 0.35, h * 0.25, -0.3, 0, TAU); g.fill();   // 젖은 윗면 빛
   }
+}
+
+// 147장 봄나물: 마른풀 밑동에 돋은 냉이 로제트(흰 꽃대)와 달래 줄기
+function drawNamulSprouts(g, x, y, u, lw, id) {
+  for (let k = 0; k < 2; k++) {
+    const side = k ? 1 : -1, bx = x + side * u * (0.5 + hash(id, 40 + k) * 0.15), by = y + u * (0.04 + hash(id, 50 + k) * 0.06);
+    groundShadow(g, bx, by + u * 0.02, u * 0.26, u * 0.07);
+    for (let i = 0; i < 7; i++) {   // 냉이: 땅에 납작 붙은 톱니 잎
+      const a = i / 7 * TAU + hash(id, 60 + i) * 0.4;
+      g.save(); g.translate(bx, by); g.scale(1, 0.55); g.rotate(a);
+      g.beginPath(); g.moveTo(0, 0);
+      g.quadraticCurveTo(u * 0.1, -u * 0.09, u * 0.27, -u * 0.02); g.lineTo(u * 0.21, u * 0.01); g.lineTo(u * 0.25, u * 0.045); g.lineTo(u * 0.15, u * 0.04); g.quadraticCurveTo(u * 0.07, u * 0.06, 0, 0);
+      g.fillStyle = i % 2 ? "#7dbb4f" : "#94cf63"; g.fill(); g.strokeStyle = "#3f6e2c"; g.lineWidth = lw * 0.35; g.stroke();
+      g.restore();
+    }
+    g.strokeStyle = "#5f9a3e"; g.lineWidth = u * 0.03; g.lineCap = "round"; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + side * u * 0.03, by - u * 0.28); g.stroke();   // 꽃대
+    for (let f = 0; f < 3; f++) { g.fillStyle = "#ffffff"; g.strokeStyle = "#8a9a7a"; g.lineWidth = lw * 0.25; g.beginPath(); g.arc(bx + side * u * 0.03 + (f - 1) * u * 0.045, by - u * (0.3 + (f % 2) * 0.04), u * 0.032, 0, TAU); g.fill(); g.stroke(); }
+  }
+  g.strokeStyle = "#4f8a36"; g.lineWidth = u * 0.03; g.lineCap = "round"; g.beginPath();   // 달래: 가는 줄기 몇 가닥
+  for (let i = 0; i < 4; i++) { const sx = x + u * (0.16 + i * 0.045); g.moveTo(sx, y + u * 0.08); g.quadraticCurveTo(sx + u * 0.03, y - u * 0.12, sx + u * (0.05 + i * 0.025), y - u * (0.24 + (i % 2) * 0.06)); }
+  g.stroke();
 }

@@ -41,6 +41,7 @@ class GatheringSystem:
         dur *= self.drum_speed(p)   # 북소리에 흥이 나면 빠르다 (drum.py)
         dur *= self.daedong_speed(p)   # 대동제 뒤 며칠 (daedong.py)
         dur *= self.glove_speed(p, dur)   # 겨울 털장갑 (janggap.py)
+        dur *= self.namul_speed(p, dur)   # 봄 춘곤·나물 기운 (namul.py)
         dur *= self.sickle_speed(p, r.kind)   # 청동 낫이면 풀·삼·벼를 빨리 벤다 (sickle.py)
         if p.count() >= p.inv_cap():
             return p.say("더 들 수 없다.")
@@ -70,6 +71,7 @@ class GatheringSystem:
         self.coop_nest(p, r)
         self.gam_pick(p, r)
         self.baechu_seed(p, r)
+        self.namul_find(p, r)
         self.jachul_find(p, r)
         self.hanji_bark(p, r)
         self.glass_sand(p, r)
@@ -86,7 +88,7 @@ class GatheringSystem:
                 p.out.append({"k": "got", "m": "+콩", "item": "콩"})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
         if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
-            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * self.axe_speed(p, r.kind) * self.drum_speed(p) * self.daedong_speed(p) * self.sickle_speed(p, r.kind) * self.glove_speed(p)
+            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * self.axe_speed(p, r.kind) * self.drum_speed(p) * self.daedong_speed(p) * self.sickle_speed(p, r.kind) * self.glove_speed(p) * self.namul_speed(p)
             self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
 
     def regrow_secs(self, kind):

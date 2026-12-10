@@ -3940,6 +3940,31 @@ class FirstVillage(unittest.TestCase):
             W.B["jing.flood_break"] = fb
         self.assertNotIn(s.id, w.structs)
 
+    def test_namul_spring_greens(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertEqual(w.namul_speed(p), 1.0)
+        gr = min((r for r in w.res.values() if r.kind == "grass"), key=lambda r: math.hypot(r.x - p.x, r.y - p.y))
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="봄"):
+            self.assertEqual(w.namul_speed(p, 4.0), W.B["namul.dull"])
+            self.assertGreater(p.namul_dull, 0)
+            W.B["namul.chance"], old = 1.0, W.B["namul.chance"]
+            try:
+                w.namul_find(p, gr)
+            finally:
+                W.B["namul.chance"] = old
+            self.assertEqual(p.inv.get("나물"), 1)
+            self.assertEqual(p.namul_found, 1)
+            w.command(p, {"t": "use", "item": "나물"})
+            self.assertEqual(p.namul_eaten, 1)
+            self.assertTrue(w.namul_fresh(p))
+            self.assertEqual(w.namul_speed(p), W.B["namul.fresh"])
+            p.inv.update({"나물": 2, "소금": 1})
+            p.knows.add("나물무침")
+            w.command(p, {"t": "craft", "r": "나물무침"})
+            self.assertAlmostEqual(p.action["dur"], W.B["namul.fresh"] * 4.0 * p.perk("craft.time_mult"), places=3)
+        self.assertEqual(w.namul_speed(p), 1.0)
+
     def test_wedding_with_neighbour_and_person(self):
         w = fresh_world()
         p = arrive(w)

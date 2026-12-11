@@ -45,6 +45,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.restore();
     g.translate(0, -u * 2.6);   // 가지 위
   }
+  if (has("stilts") && !downed) {   // 427장 죽마: 긴 대나무 두 대 위에 올라섰다. 걸을 때 번갈아 들린다
+    const st = moving ? Math.sin(now / 160 + id) : 0;
+    g.strokeStyle = "#7f9a48"; g.lineWidth = lw * 1.2; g.lineCap = "round"; g.beginPath();
+    g.moveTo(-u * 0.2, -st * u * 0.12); g.lineTo(-u * 0.24, -u * 2.1); g.moveTo(u * 0.2, st * u * 0.12); g.lineTo(u * 0.24, -u * 2.1); g.stroke();
+    g.strokeStyle = "#5c7434"; g.lineWidth = lw * 0.6; g.beginPath(); for (const y of [-0.5, -1.0, -1.5]) { g.moveTo(-u * 0.28, y * u); g.lineTo(-u * 0.12, y * u); g.moveTo(u * 0.12, y * u); g.lineTo(u * 0.28, y * u); } g.stroke();   // 마디
+    g.fillStyle = "#a8743e"; g.fillRect(-u * 0.36, -u * 1.0 - st * u * 0.12, u * 0.18, u * 0.06); g.fillRect(u * 0.18, -u * 1.0 + st * u * 0.12, u * 0.18, u * 0.06);   // 발 디딤
+    g.translate(0, -u * 1.0);   // 디딤 위로
+  }
   if (act === "dive" && !downed) {   // 410장 잠수: 물속에 잠겨 물결과 공기 방울만 보인다
     const t = now / 700 + id;
     g.fillStyle = "rgba(70,140,185,0.55)"; g.beginPath(); g.ellipse(0, -u * 0.1, u * 0.85, u * 0.32, 0, 0, TAU); g.fill();   // 잠긴 자리 물빛

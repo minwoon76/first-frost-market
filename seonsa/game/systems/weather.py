@@ -117,6 +117,7 @@ class WeatherSystem:
             for p in self.people.values():
                 if p.active and self.flooded(p.x, p.y) and not p.has("떼배") and not p.has("통나무배"):
                     push, hurt = self.gmj_float(p, dt)   # 박 구명조끼 (gumyeong.py)
+                    push, hurt = self.stilt_flood(p, push, hurt)   # 죽마 (jukma.py)
                     p.y = clamp(p.y + B["weather.flood_push"] * push * dt, 40, H - 40)
                     p.hp -= B["weather.flood_damage"] * hurt * dt
                     p.cause = "홍수"

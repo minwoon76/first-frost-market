@@ -10621,6 +10621,42 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_jukma_stilts_mud_flood_and_fall(self):
+        w = fresh_world()
+        p = arrive(w, "죽마 타는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        p.inv = {"죽마": 1}
+        with unittest.mock.patch.object(type(w), "jin_mud", return_value=True):
+            mud = w.jin_speed(p)
+            self.assertLess(mud, 1.0)
+            w._use(p, "죽마")
+            self.assertTrue(w.stilt_on(p))
+            self.assertEqual(w.jin_speed(p), 1.0)
+        self.assertEqual(w.stilt_speed(p), W.B["stilt.speed"])
+        w.flood = 1.0
+        self.assertEqual(w.stilt_flood(p, 1.0, 1.0), (W.B["stilt.push"], 0.0))
+        w.flood = 0.0
+        hp = p.hp
+        w.rng.random = lambda: 0.0
+        try:
+            w.stilt_walked(p, 1.5)
+        finally:
+            w.rng.__dict__.pop("random", None)
+        self.assertFalse(w.stilt_on(p))   # 떨어졌다
+        self.assertEqual(p.stilt_falls, 1)
+        self.assertLess(p.hp, hp)
+        w._use(p, "죽마")
+        w.rng.random = lambda: 0.99
+        try:
+            w.stilt_walked(p, 50.0)
+        finally:
+            w.rng.__dict__.pop("random", None)
+        self.assertTrue(w.stilt_on(p))
+        self.assertGreater(p.stilt_m, 50.0)
+        w.bone_until = 0
+        p.inv = {}; p.bone_until = 0.0
+
     def test_bumok_break_and_splint(self):
         w = fresh_world()
         p = arrive(w, "넘어진 이")

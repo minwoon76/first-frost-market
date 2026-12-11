@@ -178,6 +178,7 @@ function updateHud(m) {
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)) state.push(me.inv["설피"] ? `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 설피 덕에 빠지지 않는다` : `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 걸음마다 푹푹 빠진다 (설피를 엮자)`);   // 260장
   if (me.tickItch) state.push("어딘가 근질근질하다: 진드기가 붙었나? 몸을 살피자");   // 262장
+  if ((me.fresh || 0) > 0) state.push(`빨래한 옷: 뽀송하다 (${Math.ceil(me.fresh / 60)}분)`);   // 284장
   if ((me.sirFull || 0) > 0) state.push(`시래깃국: 든든하다 (${Math.ceil(me.sirFull / 60)}분)`);   // 274장
   if (S.wx && S.wx.halo) state.push(me.haloDone ? "달무리: 내일 비가 온다. 비 채비를 하자" : "달 둘레에 무리가 졌다. 밖에서 올려다보자");   // 272장
   if (me.newcomer && !(me.majungGot > 0)) state.push("갓 왔다: 먼저 온 사람에게 인사하면 먹을 것을 나눠 받기도 한다");   // 271장
@@ -1752,6 +1753,7 @@ function contextActions() {
   if (inv["구운 콩"] && (GUIDE.cur === "kongroast" || me.hunger < 40)) A("구운 콩 까먹기" + (curPeople().some((q) => q[0] !== me.id && (q[4] & 32768) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["ks.share_r"] ?? 4)) ? " (시커먼 입끼리 깔깔)" : " (입가가 숯검정이 된다)"), () => send({ t: "use", item: "구운 콩" }), "E", null, "eat");   // 282장
   if (inv["시래깃국"] && (GUIDE.cur === "sirsoup" || me.warmth < 50 || me.hunger < 50)) A("시래깃국 먹기 (속이 데워지고 든든하다)", () => send({ t: "use", item: "시래깃국" }), "E", null, "eat");   // 274장
   if (inv["빙어구이"] && (GUIDE.cur === "binggui" || me.warmth < 50 || me.hunger < 50)) A("빙어구이 먹기 (언 몸이 녹는다)", () => send({ t: "use", item: "빙어구이" }), "E", null, "eat");   // 268장
+  if (me.prWater && !me.act && S.wx && S.wx.season !== "겨울" && !["rain", "storm"].includes(S.wx.w) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) { const pm = curPeople().some((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["pr.r"] ?? 6)); A(`빨래하기${inv["빨래방망이"] ? " (방망이로 탕탕)" : ""}${inv["잿물"] ? " · 잿물 1" : ""}${pm ? " · 이웃과 수다" : ""}`, () => send({ t: "ppallae" }), GUIDE.cur === "prwash" ? "E" : null, null, "gather"); }   // 284장
   if (inv["족대"] && me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) A("족대로 물고기 뜨기 (곁에서 함께 뜨면 더 든다)", () => send({ t: "jokdae" }), GUIDE.cur === "jokscoop" ? "E" : null, null, "gather");   // 273장
   if (S.wx && S.wx.halo && !me.haloDone && me.safe !== "shelter") A(`달무리 보기${S.wx.halo > 1 ? " (두 겹)" : ""}`, () => send({ t: "halo_look" }), GUIDE.cur === "halolook" ? "E" : null, null, "join");   // 272장
   if (me.gwiOpen && inv["막걸리"] && !me.gwiDone) A("귀밝이술 마시기 (대보름 아침, 막걸리 한 모금)", () => send({ t: "gwi_drink" }), GUIDE.cur === "gwidrink" ? "E" : null, null, "eat");   // 267장

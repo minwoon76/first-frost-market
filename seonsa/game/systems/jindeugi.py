@@ -24,6 +24,7 @@ class JindeugiSystem:
             k *= B["tick.cloth"]
         if p.has("쑥"):
             k *= B["tick.ssuk"]
+        k *= self.pr_tick(p)   # 빨래한 뽀송한 옷 (ppallae.py)
         if self.rng.random() >= k:
             return False
         p.tick_on = self.t

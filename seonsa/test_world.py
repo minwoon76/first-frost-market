@@ -8160,6 +8160,48 @@ class FirstVillage(unittest.TestCase):
             self.assertIn(o.id, p.known)
             self.assertTrue(any("자치기" in e["m"] for e in o.out))
 
+    def test_ppallae_wash_fresh_lye_and_gossip(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        p.connected = q.connected = True
+        w.t = 600.0                                       # 여름 낮
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        y = W.CAMP[1] + 40
+        p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 1.0, y
+        far = (p.x + 80, p.y)
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            q.x, q.y = far
+            p.x, p.y = far[0] + 20, far[1]
+            w.command(p, {"t": "ppallae"})                # 물가가 아니다
+            self.assertIsNone(p.action)
+            p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 1.0, y
+            self.assertTrue(w.pr_at_water(p.x, p.y))
+            p.inv = {"잿물": 1}
+            w.command(p, {"t": "ppallae"})
+            self.assertEqual(p.action["kind"], "ppallae")
+            run(w, W.B["pr.time"] + 0.5)
+            self.assertEqual(p.pr_washes, 1)
+            self.assertNotIn("잿물", p.inv)
+            self.assertGreater(p.fresh_until - w.t, W.B["pr.fresh"] * 1.5)
+            self.assertEqual(w.pr_tick(p), W.B["pr.tick"])
+            q.x, q.y = p.x + 2, p.y
+            q.knows.add("빨래방망이")
+            p.knows.discard("빨래방망이")
+            p.knows.add("자치기 채")
+            q.knows.discard("자치기 채")
+            p.inv = {"빨래방망이": 1}
+            w.command(p, {"t": "ppallae"})
+            self.assertLess(p.action["dur"], W.B["pr.time"])   # 방망이로 빨리
+            run(w, W.B["pr.time"] + 0.5)
+            self.assertEqual(p.pr_gossip, 1)
+            self.assertGreaterEqual(p.pr_learned, 1)
+            self.assertGreaterEqual(q.pr_learned, 1)
+            self.assertIn(q.id, p.known)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

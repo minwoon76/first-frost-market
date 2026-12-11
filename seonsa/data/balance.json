@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ppallae", "name": "빨래터", "items": [
+      {"key": "pr.water", "label": "빨래할 수 있는 물가 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pr.time", "label": "빨래하는 데 걸리는 때", "unit": "초", "default": 10.0, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "pr.bat", "label": "빨래방망이 있으면 걸리는 때", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pr.fresh", "label": "옷이 뽀송한 동안", "unit": "초", "default": 1800.0, "min": 0, "max": 20000, "step": 60, "live": true, "desc": ""},
+      {"key": "pr.lye", "label": "잿물에 빨면 뽀송한 동안", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pr.tick", "label": "뽀송한 옷에 진드기 붙는 확률", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pr.r", "label": "빨래터 수다 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "곁 이웃에게서 만드는 법 하나를 귀동냥한다."},
+      {"key": "pr.joy", "label": "빨래 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "jachigi", "name": "자치기", "items": [
       {"key": "jc.time", "label": "자치기 한 판", "unit": "초", "default": 6.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "jc.stamina", "label": "한 판에 드는 기운", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},

@@ -1873,6 +1873,25 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
 }
+function drawJaebong(st, x, y, u, lw, g, now) {   // 361장 재봉틀: 나무 상판 위 검은 쇠 몸통(굽은 팔), 오른쪽 구리 바퀴, 왼쪽 끝 뼈 바늘. 전기가 들면 바늘이 오르내리고 바퀴가 돈다
+  const fi = st[5] || {}, live = ((fi["전기"] || 0) >= ((S.balance || {})["sew.cost"] ?? 300)) || gridNearC(st[2], st[3]);
+  const base = cachedSprite("jaebong", 2.0, 2.4, 1.0, 2.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.8, uu * 0.2);
+    c.strokeStyle = "#5a3a1c"; c.lineWidth = uu * 0.08; c.beginPath(); c.moveTo(-uu * 0.6, -uu * 0.05); c.lineTo(-uu * 0.55, -uu * 0.85); c.moveTo(uu * 0.6, -uu * 0.05); c.lineTo(uu * 0.55, -uu * 0.85); c.stroke();   // 다리
+    inked(c, "#a87c44", l, (p) => p.rect(-uu * 0.8, -uu * 1.0, uu * 1.6, uu * 0.18));   // 상판
+    inked(c, "#2e2a28", l, (p) => { p.moveTo(-uu * 0.55, -uu * 1.0); p.lineTo(-uu * 0.55, -uu * 1.45); p.quadraticCurveTo(-uu * 0.5, -uu * 1.75, -uu * 0.1, -uu * 1.75); p.lineTo(uu * 0.45, -uu * 1.75); p.lineTo(uu * 0.45, -uu * 1.0); p.lineTo(uu * 0.2, -uu * 1.0); p.lineTo(uu * 0.2, -uu * 1.5); p.lineTo(-uu * 0.3, -uu * 1.5); p.lineTo(-uu * 0.3, -uu * 1.0); p.closePath(); });   // 굽은 쇠 팔
+    c.strokeStyle = "#d8b35a"; c.lineWidth = uu * 0.03; c.beginPath(); c.moveTo(-uu * 0.05, -uu * 1.68); c.lineTo(uu * 0.35, -uu * 1.68); c.stroke();   // 금빛 줄무늬
+  });
+  blit(base, x, y);
+  const t = live ? now / 70 : 0, ny = y - u * 1.42 + (live ? Math.abs(Math.sin(t)) * u * 0.14 : 0);
+  g.strokeStyle = "#f0e8d8"; g.lineWidth = Math.max(1, u * 0.035); g.beginPath(); g.moveTo(x - u * 0.45, ny); g.lineTo(x - u * 0.45, ny + u * 0.3); g.stroke();   // 뼈 바늘
+  const wx = x + u * 0.62, wy = y - u * 1.35, wa = live ? now / 120 : 0.3;
+  inked(g, "#c87a3e", lw * 0.8, (c) => c.arc(wx, wy, u * 0.22, 0, TAU));
+  g.strokeStyle = "#8a4a1e"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + Math.cos(wa) * u * 0.2, wy + Math.sin(wa) * u * 0.2); g.stroke();
+  inked(g, "#c9b48a", lw * 0.6, (c) => c.rect(x - u * 0.75, y - u * 1.06, u * 0.5, u * 0.06));   // 천 조각
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(live ? `재봉틀 · 드르륵${(fi["전기"] || 0) > 0 && !gridNearC(st[2], st[3]) ? ` (옷 ${Math.floor(fi["전기"] / ((S.balance || {})["sew.cost"] ?? 300))}벌)` : ""}` : "재봉틀 · 전지를 잇자", x, y - u * 2.3, u, "#f3ead8");
+}
 function drawBaram(st, x, y, u, lw, g, now) {   // 358장 바람 발전기: 돌무더기 받침에 키 큰 장대, 꼭대기 구리 감은 굴대 통과 대나무 날개 셋. 돌면 날개가 빙빙, 멈추면 비스듬히 선다
   const fi = st[5] || {}, spin = !!fi["돈다"];
   const base = cachedSprite("baram", 2.4, 7.2, 1.2, 6.9, (c, uu) => {
@@ -2712,6 +2731,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "재봉틀") {
+    drawJaebong(st, x, y, u, lw, g, now);
   } else if (kind === "바람 발전기") {
     drawBaram(st, x, y, u, lw, g, now);
   } else if (kind === "물레 발전기") {

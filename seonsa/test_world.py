@@ -10519,6 +10519,31 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jaebong_sewing_machine_speeds_clothes(self):
+        w = fresh_world()
+        p = arrive(w, "재봉")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "재봉틀", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            self.assertEqual(w.sew_speed(p, "짚신"), 1.0)   # 전기가 없다
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "sew_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["sew.charge"])
+            self.assertEqual(w.sew_speed(p, "돌도끼"), 1.0)   # 옷이 아니다
+            self.assertEqual(w.sew_speed(p, "짚신"), W.B["sew.speed"])
+            p.inv = {}
+            w.sew_used(p, "짚신")
+            self.assertEqual(p.sew_made, 1)
+            self.assertEqual(p.inv.get("끈"), int(W.B["sew.scrap"]))
+            self.assertEqual(s.inv.get("전기"), W.B["sew.charge"] - W.B["sew.cost"])
+            p.x += 20
+            self.assertEqual(w.sew_speed(p, "짚신"), 1.0)   # 멀다
+            p.x -= 20
+        finally:
+            w.structs.pop(s.id, None)
+            p.inv = {}
+
     def test_bulmaeul_lit_village_scares_tigers(self):
         w = fresh_world()
         p = arrive(w, "불마을")

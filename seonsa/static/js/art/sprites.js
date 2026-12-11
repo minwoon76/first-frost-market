@@ -1664,6 +1664,22 @@ function drawPungcha(st, x, y, u, lw, g, now) {   // 315장 풍차: 돌 받침 �
   if (fi["가루"]) { g.fillStyle = "#f3ecd8"; g.beginPath(); g.ellipse(x + u * 0.6, y - u * 0.2, u * 0.3, u * 0.09, 0, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `풍차 · 가루 ${fi["가루"]}되!` : busy ? (windy ? `풍차 · 찧는 중 ${fi["곡식"]}되` : "풍차 · 바람을 기다린다") : "풍차", x, y - u * 6.4, u, "#f3ead8");
 }
+function drawDuiju(st, x, y, u, lw, g, now) {   // 323장 나눔 뒤주: 네 발 달린 나무 뒤주, 가운데 둥근 마개. 먹을 것이 들면 뚜껑 틈으로 쌀알
+  const fi = st[5] || {}, n = Object.entries(fi).reduce((a, [k, v]) => a + (foods.includes(k) ? v : 0), 0);
+  const base = cachedSprite("duiju", 1.6, 2.2, 0.6, 1.9, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.95, uu * 0.28);
+    for (const x0 of [-0.62, 0.62]) inked(c, "#6e4a26", l, (p) => p.rect((x0 - 0.08) * uu, -uu * 0.35, uu * 0.16, uu * 0.37));   // 다리
+    inked(c, "#a5733f", l, (p) => p.rect(-uu * 0.8, -uu * 1.25, uu * 1.6, uu * 0.92));   // 몸통
+    c.strokeStyle = "rgba(70,40,15,0.35)"; c.lineWidth = uu * 0.03; for (const yy of [-1.0, -0.75, -0.55]) { c.beginPath(); c.moveTo(-uu * 0.78, yy * uu); c.lineTo(uu * 0.78, yy * uu); c.stroke(); }
+    inked(c, "#8a5a2e", l, (p) => { p.moveTo(-uu * 0.9, -uu * 1.25); p.lineTo(-uu * 0.78, -uu * 1.48); p.lineTo(uu * 0.78, -uu * 1.48); p.lineTo(uu * 0.9, -uu * 1.25); p.closePath(); });   // 뚜껑
+    inked(c, "#c99a5e", l * 0.8, (p) => p.rect(-uu * 0.24, -uu * 1.1, uu * 0.48, uu * 0.42));   // 마개 널
+    c.fillStyle = "#3a2410"; c.beginPath(); c.arc(0, -uu * 0.89, uu * 0.06, 0, TAU); c.fill();
+  });
+  blit(base, x, y);
+  if (n > 0) { g.fillStyle = "#fbf8ef"; for (let i = 0; i < Math.min(5, n); i++) { g.beginPath(); g.ellipse(x + u * (-0.5 + i * 0.25), y - u * 1.5, u * 0.05, u * 0.03, i, 0, TAU); g.fill(); } }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(n > 0 ? `나눔 뒤주 · 누구든 열 수 있다 (${n})` : "나눔 뒤주 · 텅 비었다", x, y - u * 2.2, u, "#f3ead8");
+}
 function drawYeonja(st, x, y, u, lw, g, now) {   // 연자방아: 넓은 둥근 돌판 위에 세운 맷돌 바퀴, 가운데 굴대와 말에 멜 채. 돌 땐 바퀴가 돌판을 따라 빙글
   const fi = st[5] || {}, busy = (fi["곡식"] || 0) > 0, horse = busy && curPeople().some((q) => (q[9] || []).includes("horse") && dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["yeonja.horse"] ?? 8));
   const base = cachedSprite("yeonja", 4.2, 2.2, 2.1, 1.7, (c, uu) => {
@@ -2363,6 +2379,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "나눔 뒤주") {
+    drawDuiju(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
   } else if (kind === "횃대") {

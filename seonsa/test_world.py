@@ -9560,6 +9560,46 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.jm_night(p))
         p.hunger = 90.0
 
+    def test_duiju_anyone_eats_one_meal(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"장작": 4, "끈": 1, "돌도끼": 1}
+        w._finish_craft(p, {"r": "나눔 뒤주"})
+        s = next(s for s in w.structs.values() if s.kind == "나눔 뒤주" and s.owner == p.id)
+        self.assertEqual(p.dj_built, 1)
+        p.inv = {"쌀밥": 2, "돌": 1}
+        w.command(p, {"t": "dj_put", "id": s.id, "item": "돌"})
+        self.assertNotIn("돌", s.inv)   # 먹을 것만
+        w.command(p, {"t": "dj_put", "id": s.id, "item": "쌀밥", "n": 2})
+        self.assertEqual(s.inv.get("쌀밥"), 2)
+        self.assertEqual(p.dj_put, 2)
+        q = arrive(w, "길손")
+        q.x, q.y = s.x + 1, s.y
+        try:
+            q.inv = {k: 1 for k in ("돌", "모래", "진흙")}
+            q.hunger = 80.0
+            w.command(q, {"t": "dj_take", "id": s.id})
+            self.assertEqual(s.inv.get("쌀밥"), 2)   # 배부르면 못 꺼낸다
+            q.hunger = 10.0
+            w.command(q, {"t": "dj_take", "id": s.id})
+            self.assertEqual(s.inv.get("쌀밥"), 1)
+            self.assertGreater(q.hunger, 10.0)   # 그 자리에서 먹었다
+            self.assertNotIn("쌀밥", q.inv)
+            self.assertEqual(q.dj_got, 1)
+            self.assertEqual(p.dj_given, 1)
+            W.B["dj.per_day"], old = 1, W.B["dj.per_day"]
+            try:
+                q.hunger = 10.0
+                w.command(q, {"t": "dj_take", "id": s.id})
+                self.assertEqual(s.inv.get("쌀밥"), 1)   # 하루 한도
+            finally:
+                W.B["dj.per_day"] = old
+        finally:
+            del w.people[q.id]
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

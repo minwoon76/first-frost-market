@@ -1850,6 +1850,15 @@ function contextActions() {
     if (inv["새끼오리"] && (fi["물"] || 0) >= ((S.balance || {})["duck.wet"] ?? 30) && (fi["오리"] || 0) < ((S.balance || {})["duck.max"] ?? 3)) A("새끼오리 풀기", () => send({ t: "duck_set", id: st[0] }), "E", at, "give");
     break;
   }
+  // 나눔 뒤주 (323장): 누구나 넣고, 배고프면 누구나 한 끼 꺼내 먹는다
+  for (const st of S.structs) {
+    if (st[1] !== "나눔 뒤주" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["dj.reach"] ?? 2.5) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, n = Object.entries(fi).reduce((a, [k, v]) => a + (foods.includes(k) ? v : 0), 0);
+    if (n > 0 && (me.hunger ?? 100) < ((S.balance || {})["dj.hungry"] ?? 50)) A(`뒤주에서 한 끼 꺼내 먹기 (${n})`, () => send({ t: "dj_take", id: st[0] }), "E", at, "eat");
+    const give = foods.filter((k) => inv[k] && k !== "초코바").sort((a, b) => (foodVal[b] || 0) - (foodVal[a] || 0))[0];
+    if (give && n < ((S.balance || {})["dj.cap"] ?? 20)) A(`뒤주에 ${give} 넣기 (${n})`, () => send({ t: "dj_put", id: st[0], item: give }), GUIDE.cur === "djput" ? "E" : null, at, "give");
+    break;
+  }
   // 연못: 연근 묻기·연잎·연근 거두기 (212장)
   for (const st of S.structs) {
     if (st[1] !== "연못" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["yeon.reach"] ?? 2.5) - 0.3) continue;

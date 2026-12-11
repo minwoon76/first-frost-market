@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "duiju", "name": "나눔 뒤주", "items": [
+      {"key": "dj.cap", "label": "뒤주에 드는 먹을 것", "unit": "개", "default": 20, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "dj.hungry", "label": "꺼내 먹을 수 있는 배", "unit": "", "default": 50, "min": 0, "max": 100, "step": 1, "live": true, "desc": "이보다 배고파야"},
+      {"key": "dj.per_day", "label": "남의 뒤주에서 하루에 먹는 번", "unit": "번", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dj.reach", "label": "뒤주 곁", "unit": "m", "default": 2.5, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dj.joy", "label": "나눌 때 기쁨", "unit": "", "default": 300, "min": 0, "max": 2000, "step": 50, "live": true, "desc": ""}
+    ]},
     {"id": "jumeok", "name": "주먹밥", "items": [
       {"key": "jm.hungry", "label": "자다가 머리맡 주먹밥을 먹는 배", "unit": "", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": "잠 깨는 배(sleep.wake_hunger)보다 높아야 깨기 전에 먹는다"}
     ]},

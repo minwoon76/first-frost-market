@@ -10704,6 +10704,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dotjari_spread_rest_picnic_food_fold(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        w.t = W.CYCLE * 0.3   # 여름 낮
+        w.weather = "clear"
+        p.inv["돗자리"] = 1
+        w.command(p, {"t": "use", "item": "돗자리"})
+        self.assertFalse(p.inv.get("돗자리"))
+        self.assertIn(str(p.id), w.mats)
+        q.x, q.y = p.x + 1, p.y
+        p.stamina, q.stamina = 50.0, 50.0
+        p.action = q.action = None
+        w._step_dotjari(2.0)
+        self.assertGreater(p.stamina, 50.0)
+        self.assertEqual(p.mat_picnics, 1)
+        self.assertIn(q.id, p.known)
+        w._step_dotjari(2.0)
+        self.assertEqual(p.mat_picnics, 1)   # 돗자리마다 한 번
+        self.assertAlmostEqual(w.mat_food_mult(p), W.B["mat.food"])
+        h0 = p.hunger = 20.0
+        p.inv["열매"] = 1
+        w._use(p, "열매")
+        self.assertGreater(p.hunger - h0, 0)
+        w.weather = "rain"
+        w._step_dotjari(1.0)
+        self.assertFalse(w.mats)
+        self.assertEqual(p.inv.get("돗자리"), 1)   # 비 오면 개어 챙긴다
+        self.assertEqual(w.mat_food_mult(p), 1.0)
+
     def test_garakji_share_warn_tiger_morn_broken(self):
         w = fresh_world()
         p = arrive(w, "가")

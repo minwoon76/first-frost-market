@@ -172,6 +172,7 @@ function draw(now, dt) {
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
+  for (const mt of (S.me && S.me.mats) || []) add(-1e9, () => drawDotjari(mt, toX, toY, sc, now));   // 453장 돗자리 (땅에 깔린다)
   for (const rc of (S.me && S.me.races) || []) add(rc[2], () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
   if (S.me && S.me.bdtWarn) add(S.me.bdtWarn[1], () => drawBandit(S.me.bdtWarn, toX, toY, sc, now));   // 439장 산적
   if (S.me && S.me.lynxWarn) add(1e9, () => drawLynxEyes(S.me.lynxWarn, toX, toY, sc, now));   // 432장 스라소니: 나뭇가지 위 노란 눈
@@ -528,6 +529,19 @@ function drawHwmParty(st, hw, toX, toY, sc, now, top) {   // 437장 집들이: �
   ctx.fillRect(x - sc * 0.5, y - sc * 0.25, sc * 0.08, sc * 0.35); ctx.fillRect(x + sc * 0.42, y - sc * 0.25, sc * 0.08, sc * 0.35);
   for (const [dx, col] of [[-0.35, "#f3ead2"], [0, "#e05a3a"], [0.35, "#9bbf5a"]]) { ctx.fillStyle = "#e9e1cf"; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.32, sc * 0.17, sc * 0.08, 0, 0, TAU); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.36, sc * 0.12, sc * 0.06, 0, Math.PI, 0); ctx.fill(); }   // 그릇
   ctx.restore();
+}
+function drawDotjari(mt, toX, toY, sc, now) {   // 453장 돗자리: 땅에 비스듬히 깔린 짚 돗자리, 빨간 테두리, 위엔 작은 소반 (둘 이상이면 찻잔이 하나 더)
+  const x = toX(mt[1]), y = toY(mt[2]), w = sc * 2.0, h = sc * 1.1, g = ctx, lw = Math.max(1, sc * 0.04);
+  g.save(); g.translate(x, y + sc * 0.2);
+  g.fillStyle = "rgba(40,30,20,0.15)"; g.beginPath(); g.ellipse(sc * 0.1, sc * 0.1, w * 1.05, h * 0.75, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(-w, -h * 0.15); g.lineTo(w * 0.35, -h * 0.75); g.lineTo(w, h * 0.15); g.lineTo(-w * 0.35, h * 0.75); g.closePath();
+  g.fillStyle = "#dcc779"; g.fill(); g.strokeStyle = "#c0392b"; g.lineWidth = lw * 3; g.stroke(); g.strokeStyle = THEME.ink; g.lineWidth = lw; g.stroke();
+  g.strokeStyle = "rgba(150,120,50,0.6)"; g.lineWidth = lw * 0.8; g.beginPath();
+  for (let k = 1; k < 9; k++) { const t = k / 9; g.moveTo(-w + w * 0.65 * t, -h * 0.15 + h * 0.9 * t); g.lineTo(w * 0.35 + w * 0.65 * t, -h * 0.75 + h * 0.9 * t); }
+  g.stroke();
+  g.fillStyle = "#8a5a2b"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.ellipse(0, -sc * 0.05, sc * 0.45, sc * 0.2, 0, 0, TAU); g.fill(); g.stroke();
+  for (let i = 0; i < Math.min(3, 1 + (mt[3] || 1)); i++) { const cx = (i - 1) * sc * 0.25, cy = -sc * 0.12; g.fillStyle = "#f4ecd8"; g.beginPath(); g.ellipse(cx, cy, sc * 0.09, sc * 0.05, 0, 0, TAU); g.fill(); g.stroke(); }
+  g.restore();
 }
 function drawRaceGoal(rc, toX, toY, sc, now) {
   const x = toX(rc[1]), y = toY(rc[2]), h = sc * ((S.balance || {})["race.finish"] ?? 3);

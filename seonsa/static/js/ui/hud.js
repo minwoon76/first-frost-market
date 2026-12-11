@@ -190,6 +190,7 @@ function updateHud(m) {
   if ((me.odiLips || 0) > 0) state.push("오디 물로 입가가 보랏빛이다. 이웃이 보면 웃음이 터진다");   // 264장
   if ((me.odiCool || 0) > 0) state.push(`오디청 기운: 더위를 덜 탄다 (${Math.ceil(me.odiCool / 60)}분)`);
   if ((me.nok || 0) > 0) state.push(`녹각탕 기운: 추위를 덜 탄다 (${Math.ceil(me.nok / 60)}분)`);   // 259장
+  if (me.dong) state.push(`동상: 손발이 얼어 걸음도 손도 굼뜨다 · 따뜻하게 지내면 풀린다 (${Math.round(100 * (me.dongHeal || 0) / ((S.balance || {})["dong.heal"] ?? 600))}%)`);   // 277장
   if ((me.goyak || 0) > 0) state.push(`고약을 붙였다: 상처가 빨리 아문다 (${Math.ceil(me.goyak / 60)}분)`);   // 254장
   if (S.wx && S.wx.otter && S.pos) { const o = S.wx.otter, d = dist(o[0], o[1], S.pos.x, S.pos.y);   // 수달 (257장)
     if (d <= ((S.balance || {})["otter.r"] ?? 15)) state.push("수달이 노는 여울: 물고기가 잘 문다"); else if (d < 120) { const dx = o[0] - S.pos.x, dy = o[1] - S.pos.y, dw = Math.abs(dx) > Math.abs(dy) * 2 ? (dx > 0 ? "동" : "서") : Math.abs(dy) > Math.abs(dx) * 2 ? (dy > 0 ? "남" : "북") : (dy > 0 ? "남" : "북") + (dx > 0 ? "동" : "서"); state.push(`${dw}쪽 ${Math.round(d)}m 여울에 수달이 논다 (물고기가 많은 곳)`); } }
@@ -678,6 +679,7 @@ function contextActions() {
       if (inv["새참"]) { const fr = (S.balance || {})["sc.field"] ?? 10, atF = S.structs.some((st) => (st[1] === "밭" || st[1] === "논") && dist(st[2], st[3], pp[1], pp[2]) <= fr); A(`${nm}에게 새참 건네기${atF ? " · 밭둑에서 먹고 힘낸다" : ""}`, () => send({ t: "give", id: pp[0], item: "새참" }), GUIDE.cur === "scgive" ? "E" : null, at, "join"); }   // 238장
       if (inv["오곡밥"] && ((S.wx && S.wx.daebo) || GUIDE.cur === "ogokshare")) A(`${nm}에게 오곡밥 나누기${(me.ogokTo || []).includes(pp[0]) ? " (벌써 나눔)" : ` (${(me.ogokTo || []).length}/3집)`}`, () => send({ t: "give", id: pp[0], item: "오곡밥" }), null, at, "join");   // 266장
       if (me.tkOpen && me.safe !== "shelter" && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["tk.r"] ?? 12) - 0.5) A(me.tkRest > 0 ? `토끼몰이: 숨 돌리는 중 (${me.tkRest}초)` : `${nm}과 토끼몰이 ("워어이-!")`, me.tkRest > 0 ? null : () => send({ t: "tokki_drive" }), GUIDE.cur === "tokki" && !(me.tkRest > 0) ? "E" : null, at, me.tkRest > 0 ? "none" : "join");   // 275장
+      if ((pp[4] & 16384) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["dong.rub_r"] ?? 3) - 0.3) A(`${nm}의 언 손 비벼 주기 (동상)`, () => send({ t: "dong_rub", id: pp[0] }), "E", at, "join");   // 277장
       if ((pp[4] & 8192) && !me.newcomer && !(me.majungTo || []).includes(pp[0])) { const food = shareFood(inv); if (food && food !== "생고기") A(`${nm} 마중: ${food} 건네기 · 갓 왔다`, () => send({ t: "give", id: pp[0], item: food }), GUIDE.cur === "majung" ? "E" : null, at, "join"); }   // 271장
       if ((me.odiLips || 0) > 0) A(`${nm}에게 보랏빛 입가 보여 주기`, () => send({ t: "odi_show", id: pp[0] }), GUIDE.cur === "odilaugh" ? "E" : null, at, "join");   // 264장 오디
       if (inv["부채"] && (me.dano || GUIDE.cur === "buchaegift")) A(`${nm}에게 부채 건네기${me.dano ? " (단오선)" : ""}`, () => send({ t: "give", id: pp[0], item: "부채" }), null, at, "join");   // 261장
@@ -1180,6 +1182,7 @@ function contextActions() {
   if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
   if (inv["국화차"] && (GUIDE.cur === "ghtea" || GUIDE.cur === "ghjungyang" || me.tipsy > 0 || (me.stamina || 100) < 40)) A(`국화차 마시기${S.wx && S.wx.jungyang && !me.ghDone ? " (중양절!)" : ""}`, () => send({ t: "use", item: "국화차" }), "E", null, "gather");   // 208장
   if (inv["국화전"] && (GUIDE.cur === "ghjungyang" || (me.stamina || 100) < 40)) A(`국화전 먹기${S.wx && S.wx.jungyang && !me.ghDone ? " (중양절!)" : ""}`, () => send({ t: "use", item: "국화전" }), "E", null, "eat");
+  if (inv["쑥물"] && me.dong) A("쑥물에 언 손발 담그기 (동상)", () => send({ t: "use", item: "쑥물" }), "E", null, "revive");   // 277장
   if (inv["군고구마"] && (GUIDE.cur === "ggroast" || me.hunger < 40 || (S.wx && S.wx.season === "겨울" && me.warmth < 60))) A("군고구마 먹기" + (curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["gg.share_r"] ?? 4)) ? " (반 갈라 나눠 먹기)" : ""), () => send({ t: "use", item: "군고구마" }), "E", null, "eat");   // 276장
   if (inv["구운 감자"] && (GUIDE.cur === "gamjaroast" || me.hunger < 40)) A("구운 감자 먹기", () => send({ t: "use", item: "구운 감자" }), "E", null, "eat");   // 210장
   if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (GUIDE.cur === "toadsand" || !(me.toadSand > 0))) A("두껍아 두껍아 (모래집 짓기)", () => send({ t: "toad_sand" }), "E", null, "gather");   // 209장

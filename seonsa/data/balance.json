@@ -375,6 +375,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dongsang", "name": "동상", "items": [
+      {"key": "dong.cold", "label": "동상이 드는 체온", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "겨울 지붕 밖에서 체온이 이보다 낮으면 손발이 언다."},
+      {"key": "dong.secs", "label": "동상이 들기까지 버틴 시간", "unit": "초", "default": 60.0, "min": 1, "max": 3600, "step": 5, "live": true, "desc": ""},
+      {"key": "dong.speed", "label": "동상 걸음 배율", "unit": "배", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dong.work", "label": "동상 일 시간 배율", "unit": "배", "default": 1.3, "min": 1, "max": 5, "step": 0.05, "live": true, "desc": "손이 굼떠 일이 더디다."},
+      {"key": "dong.warm", "label": "동상이 풀리는 체온", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dong.heal", "label": "동상이 저절로 풀리는 시간", "unit": "초", "default": 600.0, "min": 1, "max": 7200, "step": 10, "live": true, "desc": "따뜻하게 지낸 시간."},
+      {"key": "dong.soak", "label": "쑥물에 담가 풀리는 시간", "unit": "초", "default": 600.0, "min": 0, "max": 7200, "step": 10, "live": true, "desc": ""},
+      {"key": "dong.rub", "label": "이웃이 비벼 줘 풀리는 시간", "unit": "초", "default": 200.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "dong.rub_r", "label": "언 손 비벼 주는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dong.rub_rest", "label": "비벼 준 뒤 다시 비비기까지", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "dong.joy", "label": "언 손 비벼 주기 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "goguma", "name": "고구마", "items": [
       {"key": "gg.find", "label": "봄·여름 풀숲에서 고구마 줍기 확률", "unit": "", "default": 0.01, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": "풀 한 번 뜯을 때. 보부상도 판다."},
       {"key": "gg.n", "label": "한 번에 줍는 고구마", "unit": "개", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

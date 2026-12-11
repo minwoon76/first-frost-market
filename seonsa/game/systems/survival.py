@@ -50,6 +50,7 @@ class SurvivalSystem:
         a = p.action
         if a and a["kind"] == kind and all(a.get(k) == v for k, v in data.items()) and self.t < a["end"]:
             return   # 같은 일을 또 눌렀다: 하던 것을 처음부터 다시 하지 않는다
+        dur *= self.dong_work(p)   # 동상 걸린 손은 굼뜨다 (dongsang.py)
         p.action = {"kind": kind, "end": self.t + dur, "dur": dur, "x": p.x, "y": p.y, **data}
         p.mx = p.my = 0.0
 
@@ -133,6 +134,7 @@ class SurvivalSystem:
             base *= self.jin_speed(p)   # 비 온 뒤 진창 (jinchang.py)
             base *= self.seolpi_speed(p)   # 깊은 눈 (seolpi.py)
             base *= self.dap_speed(p)   # 대보름 다리밟기 한 해 (dapgyo.py)
+            base *= self.dong_speed(p)   # 동상 (dongsang.py)
         base *= self.compass_speed(p)
         base *= self.snake_slow(p)   # 뱀독에 다리가 부었다 (snake.py)
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)

@@ -7887,6 +7887,43 @@ class FirstVillage(unittest.TestCase):
         self.assertIn(p.id, q.known)
         self.assertIn("고구마", W.SELL if hasattr(W, "SELL") else __import__("game.systems.bobusang", fromlist=["SELL"]).SELL)
 
+    def test_dongsang_freeze_soak_and_rub(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd + 1) * W.CYCLE + 60                # 겨울
+        p.x, p.y = 1500.0, 1500.0
+        self.assertFalse(w.in_shelter(p.x, p.y))
+        p.warmth = 5.0
+        for _ in range(int(W.B["dong.secs"]) + 2):
+            p.warmth = 5.0
+            w._step_dongsang(1.0)
+        self.assertTrue(w.dong_on(p))
+        self.assertEqual(p.dong_got, 1)
+        self.assertEqual(w.dong_speed(p), W.B["dong.speed"])
+        p.inv["쑥물"] = 1
+        w.command(p, {"t": "use", "item": "쑥물"})
+        self.assertEqual(p.dong_soaks, 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        if W.B["dong.soak"] < W.B["dong.heal"]:
+            self.assertTrue(w.dong_on(p))
+        p.dong, p.dong_heal = True, 0.0
+        q.x, q.y = p.x + 1.0, p.y
+        w.command(q, {"t": "dong_rub", "id": p.id})
+        self.assertEqual(q.dong_rubs, 1)
+        self.assertAlmostEqual(p.dong_heal, W.B["dong.rub"], delta=0.01)
+        self.assertIn(q.id, p.known)
+        w.command(q, {"t": "dong_rub", "id": p.id})
+        self.assertEqual(q.dong_rubs, 1)                   # 손이 얼얼하다
+        p.warmth = 90.0
+        for _ in range(int(W.B["dong.heal"]) + 5):
+            w._step_dongsang(1.0)
+        self.assertFalse(w.dong_on(p))
+        self.assertGreaterEqual(p.dong_cured, 1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

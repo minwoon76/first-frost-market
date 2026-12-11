@@ -2234,6 +2234,19 @@ function contextActions() {
     if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 타임캡슐 (436장): 넣기, 봉하기, 열기
+  for (const st of S.structs) {
+    if (st[1] !== "타임캡슐" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["cap.reach"] ?? 3)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, open = fi["봉"] || 0, mine = st[4] === me.id;
+    if (!open) {
+      if (!mine) continue;
+      const n = Object.entries(fi).filter(([k]) => k.startsWith("물건:")).reduce((a, [, v]) => a + v, 0);
+      const keep = (S.selItem && inv[S.selItem] && S.selItem !== "타임캡슐") ? S.selItem : ["사진", "편지", "진주", "조가비", "깃털", "솔방울", "낙엽", "돌", "나뭇가지"].find((k) => inv[k]);
+      if (keep && n < ((S.balance || {})["cap.max"] ?? 5)) A(`타임캡슐에 ${keep} 넣기 (${n}/${(S.balance || {})["cap.max"] ?? 5})`, () => send({ t: "cap_put", id: st[0], item: keep }), GUIDE.cur === "capseal" && n < 1 ? "E" : null, at, "store");
+      if (n > 0) A(`타임캡슐 봉하기 (${(S.balance || {})["cap.days"] ?? 12}일 뒤에 연다)`, () => send({ t: "cap_seal", id: st[0] }), GUIDE.cur === "capseal" ? "E" : null, at, "store");
+    } else if ((S.clockDay || 0) >= open) A(mine ? "타임캡슐 열기 (그때의 나에게서)" : "먼저 간 이의 타임캡슐 열기", () => send({ t: "cap_open", id: st[0] }), "E", at, "loot");
+    else if (mine) A(`타임캡슐 · ${open}일째에 연다 (${open - (S.clockDay || 0)}일 남음)`, null, null, at, "none");
+  }
   // 눈사태 (435장): 파묻히면 눈 헤치기, 묻힌 이웃 파내기
   if ((me.avaBuried || 0) > 0) A(`눈 헤치기 (${me.avaBuried}초)`, () => send({ t: "ava_dig" }), "E", null, "dig");
   else for (const q of me.avaNear || []) {

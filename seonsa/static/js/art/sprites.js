@@ -1804,6 +1804,24 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawCapsule(st, x, y, u, lw, g, now) {   // 436장 타임캡슐: 봉하기 전엔 구덩이 속 토기 항아리, 봉한 뒤엔 흙 둔덕과 끈 맨 말뚝, 열 날이 되면 반짝
+  const fi = st[5] || {}, sealed = (fi["봉"] || 0) > 0;
+  if (!sealed) {
+    g.fillStyle = "#4a3524"; g.beginPath(); g.ellipse(x, y, u * 0.95, u * 0.42, 0, 0, TAU); g.fill();   // 구덩이
+    blob(g, x + u * 1.0, y - u * 0.05, u * 0.45, u * 0.22, "#8a6a45", lw * 0.7, 0.3);   // 파낸 흙
+    inked(g, "#b8744a", lw, (c) => { c.moveTo(x - u * 0.38, y - u * 0.05); c.quadraticCurveTo(x - u * 0.48, y - u * 0.6, x - u * 0.2, y - u * 0.75); c.lineTo(x + u * 0.2, y - u * 0.75); c.quadraticCurveTo(x + u * 0.48, y - u * 0.6, x + u * 0.38, y - u * 0.05); c.closePath(); });   // 항아리
+    g.fillStyle = "#2e2118"; g.beginPath(); g.ellipse(x, y - u * 0.75, u * 0.2, u * 0.07, 0, 0, TAU); g.fill();
+    const n = Object.keys(fi).filter((k) => k.startsWith("물건:")).length;
+    for (let i = 0; i < n; i++) { g.fillStyle = ["#e8d9a8", "#9ec6e0", "#e7a0a0", "#b5d39a", "#d9b8e6"][i % 5]; g.beginPath(); g.arc(x - u * 0.12 + i * u * 0.07, y - u * 0.8 - (i % 2) * u * 0.05, u * 0.06, 0, TAU); g.fill(); }   // 넣은 것들이 살짝 보인다
+    return;
+  }
+  groundShadow(g, x, y, u * 0.9, u * 0.25);
+  inked(g, "#8a6a45", lw, (c) => { c.moveTo(x - u * 0.9, y + u * 0.1); c.quadraticCurveTo(x - u * 0.5, y - u * 0.45, x, y - u * 0.48); c.quadraticCurveTo(x + u * 0.55, y - u * 0.42, x + u * 0.9, y + u * 0.1); c.closePath(); });   // 흙 둔덕
+  g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.ellipse(x - u * 0.25, y - u * 0.25, u * 0.3, u * 0.08, -0.2, 0, TAU); g.fill();
+  g.strokeStyle = "#6b4a2b"; g.lineWidth = lw * 1.2; g.lineCap = "round"; g.beginPath(); g.moveTo(x + u * 0.15, y - u * 0.35); g.lineTo(x + u * 0.2, y - u * 1.5); g.stroke();   // 말뚝
+  g.strokeStyle = "#c8443a"; g.lineWidth = lw * 0.8; g.beginPath(); g.moveTo(x + u * 0.18, y - u * 1.25); g.quadraticCurveTo(x + u * 0.45, y - u * 1.2 + Math.sin(now / 400) * u * 0.05, x + u * 0.5, y - u * 0.95); g.stroke();   // 붉은 끈
+  if ((S.clockDay || 0) >= fi["봉"]) { const k = 0.5 + 0.5 * Math.sin(now / 200); g.fillStyle = `rgba(255,230,120,${0.4 + 0.5 * k})`; for (let i = 0; i < 4; i++) { const a = now / 600 + i * 1.57; g.beginPath(); g.arc(x + Math.cos(a) * u * 0.6, y - u * 0.4 + Math.sin(a) * u * 0.2 - k * u * 0.2, u * 0.07, 0, TAU); g.fill(); } }   // 열 날이 되었다
+}
 function drawCheongbaek(st, x, y, u, lw, g, now) {   // 434장 청백기: 장대 둘에 파랑·하양 깃발, 바람에 펄럭
   groundShadow(g, x, y, u * 0.9, u * 0.25);
   for (const [dx, col] of [[-0.45, "#3d6fb0"], [0.45, "#f3efe4"]]) {
@@ -3323,6 +3341,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "타임캡슐") {
+    drawCapsule(st, x, y, u, lw, g, now);
   } else if (kind === "청백기") {
     drawCheongbaek(st, x, y, u, lw, g, now);
   } else if (kind === "세탁기") {

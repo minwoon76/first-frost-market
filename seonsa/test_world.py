@@ -10621,6 +10621,46 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_taimkaepsul_put_seal_open_and_inherit(self):
+        w = fresh_world()
+        p = arrive(w, "묻는 이")
+        q = arrive(w, "뒷사람")
+        for o in (p, q):
+            o.x, o.y = 700.0, 700.0
+        s = W.Struct(w.nid(), "타임캡슐", 700.0, 701.0, p.id)
+        w.structs[s.id] = s
+        self.assertFalse(w._cmd_cap_seal(p, {"id": s.id}))   # 빈 항아리
+        p.inv["진주"] = 1
+        p.inv["조가비"] = 3
+        self.assertTrue(w._cmd_cap_put(p, {"id": s.id, "item": "진주"}))
+        self.assertTrue(w._cmd_cap_put(p, {"id": s.id, "item": "조가비"}))
+        self.assertFalse(w._cmd_cap_put(q, {"id": s.id, "item": "조가비"}))   # 남의 것
+        self.assertNotIn("진주", p.inv)
+        self.assertEqual(w.cap_items(s), {"진주": 1, "조가비": 1})
+        self.assertTrue(w._cmd_cap_seal(p, {"id": s.id}))
+        self.assertEqual(p.cap_sealed, 1)
+        self.assertFalse(w._cmd_cap_put(p, {"id": s.id, "item": "조가비"}))
+        self.assertFalse(w._cmd_cap_open(p, {"id": s.id}))   # 아직 이르다
+        w.t += W.CYCLE * W.B["cap.days"]
+        self.assertFalse(w._cmd_cap_open(q, {"id": s.id}))   # 주인이 살아 있다
+        p.hp = 50.0
+        self.assertTrue(w._cmd_cap_open(p, {"id": s.id}))
+        self.assertEqual(p.inv.get("진주"), 1)
+        self.assertEqual(p.cap_opened, 1)
+        self.assertEqual(p.hp, 50.0 + W.B["cap.heal"])
+        self.assertNotIn(s.id, w.structs)
+        # 먼저 간 이의 캡슐은 누구든 열어 물려받는다
+        s2 = W.Struct(w.nid(), "타임캡슐", 700.0, 701.0, p.id)
+        w.structs[s2.id] = s2
+        w._cmd_cap_put(p, {"id": s2.id, "item": "진주"})
+        w._cmd_cap_seal(p, {"id": s2.id})
+        w.t += W.CYCLE * W.B["cap.days"]
+        p.alive = False
+        self.assertTrue(w._cmd_cap_open(q, {"id": s2.id}))
+        self.assertEqual(q.inv.get("진주"), 1)
+        self.assertEqual(q.cap_others, 1)
+        self.assertIn(p.id, q.known)
+
     def test_nunsatae_bury_dig_and_bot_rescue(self):
         import types
         w = fresh_world()

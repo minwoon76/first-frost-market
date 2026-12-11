@@ -258,6 +258,7 @@ class SurvivalSystem:
                 loss = B["person.night_cold_torch"]
             loss *= p.perk("person.cold_mult")
             loss *= self.jb_cold(p)   # 짚방석 깔고 자면 (jipbang.py)
+            loss *= self.pad_cold(p)   # 전기장판 (jangpan.py)
             p.warmth = max(0.0, p.warmth - loss * self.weather_cold(p) * dt)
         else:
             cold = self.weather_cold(p)

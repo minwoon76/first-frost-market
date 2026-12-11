@@ -10091,6 +10091,29 @@ class FirstVillage(unittest.TestCase):
             del w.structs[h.id]
             p.inv = {}
 
+    def test_jangpan_pad_keeps_sleeper_warm(self):
+        w = fresh_world()
+        p = arrive(w, "장판")
+        p.waiting_train = False
+        try:
+            p.inv = {"전기장판": 1, "전지": 1}
+            p.pad_left = 0.0
+            self.assertEqual(w.pad_cold(p), 1.0)   # 안 잔다
+            p.action = {"kind": "sleep", "t": 0, "dur": 1e9}
+            self.assertEqual(w.pad_cold(p), W.B["pad.k"])
+            p.warmth = 30.0
+            w._pad_acc = 1.0
+            w._step_jangpan(0.0)
+            self.assertEqual(p.pad_cells, 1)   # 가방 전지를 갈아 끼웠다
+            self.assertFalse(p.inv.get("전지"))
+            self.assertGreater(p.warmth, 30.0)
+            self.assertEqual(p.pad_nights, 1)
+            p.pad_left = 0.0
+            self.assertEqual(w.pad_cold(p), 1.0)   # 전기가 없다
+        finally:
+            p.action = None
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -322,6 +322,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.strokeStyle = "#5a4a3a"; g.lineWidth = Math.max(1, sc * 0.05); g.beginPath(); g.moveTo(mx, my - sc * 0.06); g.lineTo(mx - f * sc * 0.1, my + sc * 0.3); g.stroke();
     const pa = moving ? now / 40 : 0.6; g.strokeStyle = "#d8c27a"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(mx - f * sc * 0.1, my + sc * 0.3 - Math.cos(pa) * sc * 0.18); g.lineTo(mx - f * sc * 0.1, my + sc * 0.3 + Math.cos(pa) * sc * 0.18); g.stroke();
   }
+  if (!artCtx && has("jipeo")) {   // 집어등 (357장): 앞으로 내민 장대 끝 쇠 갓 아래 하얀 유리 알, 물 위로 흰 빛 고리
+    const f = Math.cos(isMe && (S.input.x || S.input.y) ? S.myFacing : (face || 0)) >= 0 ? 1 : -1, lx = x + f * sc * 1.3, ly = y - sc * 1.9, gl = 0.8 + Math.sin(now / 200 + id) * 0.1;
+    g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x + f * sc * 0.3, y - sc * 0.9); g.lineTo(lx, ly); g.stroke();
+    const gr = g.createRadialGradient(lx, ly + sc * 0.25, 0, lx, ly + sc * 0.25, sc * 1.3); gr.addColorStop(0, `rgba(255,255,235,${0.55 * gl})`); gr.addColorStop(1, "rgba(255,255,235,0)"); g.fillStyle = gr; g.beginPath(); g.arc(lx, ly + sc * 0.25, sc * 1.3, 0, TAU); g.fill();
+    inked(g, "#5a4a3a", lw * 0.7, (c) => { c.moveTo(lx - sc * 0.22, ly + sc * 0.05); c.lineTo(lx, ly - sc * 0.12); c.lineTo(lx + sc * 0.22, ly + sc * 0.05); c.closePath(); });
+    g.fillStyle = `rgba(255,252,220,${gl})`; g.beginPath(); g.arc(lx, ly + sc * 0.2, sc * 0.14, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(255,255,235,0.45)"; g.lineWidth = Math.max(1, sc * 0.03); g.beginPath(); g.ellipse(lx, y + sc * 0.1, sc * (0.6 + Math.sin(now / 400) * 0.05), sc * 0.18, 0, 0, TAU); g.stroke();
+  }
   if (!artCtx && has("sled")) {   // 개썰매: 몸 뒤로 나무 날 썰매와 짐 보따리
     const bx = x - sc * 1.0, by = y + sc * 0.05;
     g.strokeStyle = "#6b4a2a"; g.lineWidth = Math.max(1, sc * 0.07); g.lineCap = "round";

@@ -10518,6 +10518,33 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jibeo_lamp_draws_fish_at_night(self):
+        w = fresh_world()
+        p = arrive(w, "집어")
+        p.waiting_train = False
+        try:
+            p.inv = {"집어등": 1}
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                self.assertEqual(w.jip_bite(p), 1.0)   # 전지가 없다
+                p.inv["전지"] = 1
+                k = w.jip_bite(p)
+                self.assertGreaterEqual(k, W.B["jip.bite"])
+                self.assertNotIn("전지", p.inv)
+                self.assertEqual(p.jip_cells, 1)
+                self.assertAlmostEqual(p.jip_left, W.B["jip.secs"] - W.B["fish.time"])
+                w.jip_caught(p)
+                self.assertEqual(p.jip_fish, 1)
+                p.action = {"kind": "fish", "end": w.t + 5}
+                self.assertIn("jipeo", w.gear_of(p))
+                p.action = None
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                left = p.jip_left
+                self.assertEqual(w.jip_bite(p), 1.0)   # 낮엔 안 켠다
+                self.assertEqual(p.jip_left, left)
+        finally:
+            p.inv = {}
+            p.action = None
+
     def test_geonjo_dryer_dries_rack_in_rain(self):
         w = fresh_world()
         p = arrive(w, "건조")

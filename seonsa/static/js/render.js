@@ -508,6 +508,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const p of ps) {
     const isMe = S.me && p[0] === S.me.id; const x = isMe ? S.pos.x : p[1], y = isMe ? S.pos.y : p[2];
     if (p[4] & 4) hole(toX(x), toY(y), sc * (7 + Math.random() * 0.3), 0.95);
+    if ((p[9] || []).includes("jipeo")) { const f = isMe && (S.input.x || S.input.y) ? S.myFacing : p[3]; hole(toX(x + Math.cos(f) * 1.6), toY(y + Math.sin(f) * 1.6) - sc * 1.2, sc * 5.5, 0.9); }   // 집어등 (357장)
     if (p[4] & 8) { const f = isMe && (S.input.x || S.input.y) ? S.myFacing : p[3]; hole(toX(x + Math.cos(f) * 4), toY(y + Math.sin(f) * 4), sc * 6, 0.8); }
   }
   ctx.setTransform(1, 0, 0, 1, 0, 0);

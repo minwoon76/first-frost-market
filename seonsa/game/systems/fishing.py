@@ -105,6 +105,7 @@ class FishingSystem:
         worm = self.jiren_bite(p)   # 지렁이 미끼 (jireongi.py)
         bite *= worm
         bite *= self.yeoneo_bite()   # 연어 철 (yeoneo.py)
+        bite *= self.jip_bite(p)   # 집어등 (jibeo.py)
         otter = self.otter_bite(p)   # 수달 노는 여울 (sudal.py)
         bite *= otter
         if left <= 0 or self.rng.random() >= bite:
@@ -120,6 +121,7 @@ class FishingSystem:
         self.jiren_bait_used(p, worm)
         self.maemi_bait_used(p)
         self.otter_fish(p, otter)
+        self.jip_caught(p)   # 집어등 (jibeo.py)
         if self.yeoneo_fish(p):   # 연어 (yeoneo.py)
             return
         if self.megi_fish(p):   # 메기 (megi.py)

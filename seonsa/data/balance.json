@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jibeo", "name": "집어등", "items": [
+      {"key": "jip.bite", "label": "밤에 집어등 켜고 낚을 때 입질 배율", "unit": "배", "default": 2.0, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": "언 강 얼음 구멍에서도"},
+      {"key": "jip.boat", "label": "배 위에서 집어등을 켤 때 입질 덤 배율", "unit": "배", "default": 1.3, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": "jip.bite 위에 곱한다"},
+      {"key": "jip.secs", "label": "전지 하나로 집어등이 켜지는 시간", "unit": "초", "default": 600.0, "min": 30, "max": 36000, "step": 30, "live": true, "desc": "밤에 낚싯줄을 드리운 동안만 닳는다"}
+    ]},
     {"id": "geonjo", "name": "전기 건조기", "items": [
       {"key": "dry.k", "label": "건조기 단 덕장이 마르는 빠르기", "unit": "배", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": "비가 와도, 겨울이어도 이 빠르기로 마른다"},
       {"key": "dry.charge", "label": "전지 하나로 건조기가 도는 시간", "unit": "초", "default": 600.0, "min": 30, "max": 36000, "step": 30, "live": true, "desc": "말리는 동안만 닳는다. 발전기·전봇대 곁이면 전지 없이"}

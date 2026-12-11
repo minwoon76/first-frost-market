@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gasmask", "name": "방독면", "items": [
+      {"key": "mask.filter", "label": "숯 거름통 하나로 막는 시간", "unit": "초", "default": 900.0, "min": 60, "max": 5000, "step": 30, "live": true, "desc": "먼지·연기·가스를 막을 때만 닳는다"},
+      {"key": "mask.dust", "label": "황사에 상하는 몫", "unit": "배", "default": 0.0, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mask.smoke", "label": "산불 곁에서 상하는 몫", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mask.germ", "label": "돌림병 옮을 확률 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "flare", "name": "신호탄", "items": [
       {"key": "flr.r", "label": "신호탄 아래 호랑이 쫓는 거리", "unit": "m", "default": 40.0, "min": 0, "max": 150, "step": 5, "live": true, "desc": "타는 동안 이 안의 호랑이는 계속 달아난다"},
       {"key": "flr.flee", "label": "호랑이 놀라 달아나는 시간", "unit": "초", "default": 20.0, "min": 0, "max": 120, "step": 5, "live": true, "desc": ""},

@@ -10621,6 +10621,38 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_bangdok_gas_mask_blocks_dust_smoke_gas_and_refills(self):
+        w = fresh_world()
+        p = arrive(w, "쓰는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        p.inv = {"방독면": 1, "숯": 1}
+        w.mask_made(p, "방독면")
+        self.assertEqual(p.mask_filter, W.B["mask.filter"])
+        # 황사: 상하지 않는다
+        self.assertEqual(w.mask_dust(p), W.B["mask.dust"])
+        self.assertLess(p.mask_filter, W.B["mask.filter"])
+        # 산불 연기: 반만
+        self.assertEqual(w.mask_smoke(p, 1.0), W.B["mask.smoke"])
+        # 연탄가스: 막는다
+        self.assertTrue(w.mask_gas_safe(p))
+        # 돌림병
+        self.assertEqual(w.mask_guard(p), W.B["mask.germ"])
+        # 숯 통이 다 닳으면 가방 숯으로 채운다
+        p.mask_filter = 0.0
+        self.assertIsNotNone(w.mask_dust(p))
+        self.assertEqual(p.mask_refills, 1)
+        self.assertNotIn("숯", p.inv)
+        p.mask_filter = 0.0
+        self.assertIsNone(w.mask_dust(p))   # 숯이 없다
+        self.assertEqual(w.mask_smoke(p, 1.0), 1.0)
+        p.inv["숯"] = 1
+        w._use(p, "방독면")
+        self.assertEqual(p.mask_filter, W.B["mask.filter"])
+        self.assertEqual(p.mask_refills, 2)
+        p.inv = {}
+        self.assertEqual(w.mask_guard(p), 1.0)
+
     def test_sinhotan_flare_scares_tigers_calls_help_and_burns_out(self):
         import types
         w = fresh_world()

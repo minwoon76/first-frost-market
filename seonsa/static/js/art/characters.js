@@ -303,6 +303,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.strokeStyle = "rgba(150,120,80,0.6)"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(mx - mw * 0.8, my - headR * 0.05); g.quadraticCurveTo(mx, my + headR * 0.05, mx + mw * 0.8, my - headR * 0.05); g.stroke();
       if (S.wx && S.wx.dust) { const fl = Math.sin(now / 150 + id) * headR * 0.15, sx = d === "side" ? -1 : 1; inked(g, "#e8dcc0", lw * 0.6, (c) => { c.moveTo(-sx * mw, my - headR * 0.2); c.quadraticCurveTo(-sx * (mw + headR * 0.5), my - headR * 0.1 + fl, -sx * (mw + headR * 0.75), my + headR * 0.15 + fl); c.lineTo(-sx * (mw + headR * 0.45), my + headR * 0.2); c.closePath(); }); }
     }
+    if (has("방독면") && !has("tal") && d !== "back") {   // 방독면 (406장): 가죽 얼굴 덮개, 유리 눈알 둘, 입 앞 숯 통
+      const sd = d === "side", mx = sd ? headR * 0.3 : 0, mw = sd ? headR * 0.75 : headR * 0.95;
+      inked(g, "#6b5a45", lw * 0.8, (c) => c.ellipse(mx, headY + headR * 0.05, mw, headR * 0.92, 0, 0, TAU));
+      for (const ex of sd ? [mx + headR * 0.3] : [-headR * 0.38, headR * 0.38]) { inked(g, "#cfe6ee", lw * 0.7, (c) => c.arc(ex, headY - headR * 0.18, headR * 0.26, 0, TAU)); g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.arc(ex - headR * 0.08, headY - headR * 0.26, headR * 0.07, 0, TAU); g.fill(); }
+      const cx = sd ? mx + headR * 0.55 : 0, cy = headY + headR * 0.55;
+      inked(g, "#8a8f94", lw * 0.8, (c) => sd ? c.ellipse(cx, cy, headR * 0.32, headR * 0.26, 0, 0, TAU) : c.ellipse(cx, cy, headR * 0.3, headR * 0.34, 0, 0, TAU));
+      g.strokeStyle = "rgba(40,40,40,0.55)"; g.lineWidth = lw * 0.4; g.beginPath(); for (const k of [-0.12, 0, 0.12]) { g.moveTo(cx - headR * 0.18, cy + headR * k); g.lineTo(cx + headR * 0.18, cy + headR * k); } g.stroke();
+    }
     if (has("청동 투구") && !has("tal")) {   // 청동 투구: 머리를 덮는 둥근 청동 모자, 가운데 솟은 꼭지, 가장자리 띠
       inked(g, "#b0813c", lw, (c) => { c.moveTo(-headR * 1.08, headY - headR * 0.15); c.quadraticCurveTo(-headR * 1.1, headY - headR * 1.25, 0, headY - headR * 1.28); c.quadraticCurveTo(headR * 1.1, headY - headR * 1.25, headR * 1.08, headY - headR * 0.15); c.closePath(); });
       inked(g, "#8e6428", lw * 0.7, (c) => rrect(c, -headR * 1.12, headY - headR * 0.28, headR * 2.24, headR * 0.22, headR * 0.08));

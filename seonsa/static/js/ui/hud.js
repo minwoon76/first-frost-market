@@ -306,6 +306,7 @@ function renderItemMenu() {
   if (item === "산삼") btns.push(["먹기", () => send({ t: "use", item })]);
   if (item === "반창고") btns.push(["붙이기", () => send({ t: "use", item })]);
   if (item === "휴대폰") btns.push([me.phoneOn ? "손전등 끄기" : `손전등 켜기 (${me.phone}초)`, () => send({ t: "use", item })]);
+  if (item === "방독면") btns.push([(me.maskLeft || 0) < ((S.balance || {})["mask.filter"] ?? 900) * 0.5 && inv["숯"] ? "숯 통 갈아 끼우기" : `숯 통 ${Math.round((me.maskLeft || 0) * 100 / ((S.balance || {})["mask.filter"] ?? 900))}% 남음`, () => send({ t: "use", item })]);   // 406장
   if (item === "텐트") btns.push(["앞에 펴기", () => send({ t: "use", item })]);   // 342장
   if (item === "보온병") btns.push([(me.flask || 0) > 0 ? `한 잔 마시기 (${me.flask}잔)` : "불 곁에서 끓인 물 채우기", () => send({ t: "use", item })]);   // 341장
   if (item === "굴뚝") btns.push(["내 집 지붕에 올리기", () => send({ t: "use", item })]);   // 338장

@@ -65,6 +65,8 @@ class SeoktanSystem:
             return False
         if self.gul_gas_safe(p):   # 굴뚝으로 연기가 빠진다 (gulttuk.py)
             return False
+        if self.mask_gas_safe(p):   # 방독면 (bangdok.py)
+            return False
         p._coal_gas_t = self.t
         p.hp = max(min(p.hp, 20.0), p.hp - B["coal.gas_hurt"])   # 깨우지만 죽이진 않는다
         p.coal_gassed = getattr(p, "coal_gassed", 0) + 1

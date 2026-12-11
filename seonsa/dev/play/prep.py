@@ -26,6 +26,7 @@
   NEWBOT=1     첫 주민을 갓 온 사람으로 (BOTS=1과 함께, 271장 마중)
   THIEF=1      수배된 떠돌이 도둑 하나를 집 곁에 (BOTS=1과 함께)
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
+  GRUDGE=3     첫 주민이 시험하는 사람에게 앙금 (289장 화해)
   OTHER_FIELD='{"dx":-30,"dy":-4,"inv":{"콩":6,"자람":80}}'   첫 주민(BOTS=1) 것인 밭 하나 (282장 콩서리)
 """
 import json
@@ -93,6 +94,9 @@ if os.environ.get("BOTS"):   # BOTS=1: 주민을 미리 만들어 집 곁에 둔
         o.x, o.y, o.waiting_train = hx - 6 + i * 3, hy + 9, False
         if os.environ.get("NEWBOT") and i == 0:   # NEWBOT=1: 첫 주민을 갓 온 사람으로 (271장 마중)
             o.newcomer_until = w.t + 900.0
+if os.environ.get("GRUDGE"):   # GRUDGE=3: 첫 주민의 앙금 (289장 화해)
+    o = next(o for o in w.people.values() if o.bot and o.bot.role != "thief")
+    o.bot.memory_bad[p.id] = int(os.environ["GRUDGE"])
 if os.environ.get("OTHER_FIELD"):   # OTHER_FIELD: 남(첫 주민)의 밭 (282장 콩서리)
     e = json.loads(os.environ["OTHER_FIELD"])
     o = next(o for o in w.people.values() if o is not p)

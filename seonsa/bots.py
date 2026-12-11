@@ -156,6 +156,8 @@ class Bot:
         self.person = person or world.create_person(None, JOB_OF[role])
         self.person.bot = self
         self.reset()
+        self.memory_bad.update({int(k): v for k, v in (getattr(self.person, "_bot_bad", None) or {}).items()})   # 저장된 앙금·고마움 (289장)
+        self.helped.update({int(k): v for k, v in (getattr(self.person, "_bot_helped", None) or {}).items()})
 
     def reset(self):
         self.next_think = 0.0

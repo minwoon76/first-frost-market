@@ -8355,6 +8355,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bs_dongji, 1)
         self.assertGreaterEqual(b.bot.helped.get(p.id, 0), h0 + int(W.B["bs.helped"]))
 
+    def test_hwahae_sorry_return_stolen_and_freed(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        from bots import spawn_bots
+        before = set(w.people)
+        spawn_bots(w)
+        b = next(o for o in w.people.values() if o.bot and o.bot.role != "thief" and o.id not in before)
+        b.x, b.y, b.waiting_train = p.x + 2, p.y, False
+        self.assertNotIn(b.id, w.hw_grudges(p))
+        b.bot.memory_bad[p.id] = 5
+        w.rope_mark(p, "끈", seen=True)
+        self.assertTrue(w.wanted(p))
+        self.assertIn(b.id, w.hw_grudges(p))
+        p.inv = {"열매": 1, "끈": 1, "막걸리": 1}
+        w.command(p, {"t": "hw_sorry", "id": b.id, "item": "돌"})   # 없는 것
+        self.assertFalse(getattr(p, "hw_sorry", 0))
+        w.command(p, {"t": "hw_sorry", "id": b.id, "item": "열매"})
+        self.assertEqual(p.hw_sorry, 1)
+        self.assertEqual(b.bot.memory_bad[p.id], 5 - int(W.B["hw.reduce"]))
+        w.command(p, {"t": "hw_sorry", "id": b.id, "item": "끈"})   # 아직 쉬는 중
+        self.assertEqual(p.hw_sorry, 1)
+        p.hw_until = 0.0
+        w.command(p, {"t": "hw_sorry", "id": b.id, "item": "끈"})   # 훔친 것 돌려주기
+        self.assertNotIn(p.id, b.bot.memory_bad)
+        self.assertEqual(p.hw_made, 1)
+        self.assertFalse(w.wanted(p))
+        self.assertNotIn("끈", p.stolen_goods)
+        self.assertEqual(b.inv.get("끈", 0) >= 1, True)
+        b.bot.memory_bad[p.id] = 3                         # 앙금은 저장된다
+        b.bot.helped[p.id] = 2
+        d = json.loads(json.dumps(w.to_dict()))
+        bd = next(x for x in d["people"] if x["id"] == b.id)
+        self.assertEqual(bd["bot_bad"], {str(p.id): 3})
+        self.assertEqual(bd["bot_helped"].get(str(p.id)), 2)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

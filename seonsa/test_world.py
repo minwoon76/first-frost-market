@@ -2606,8 +2606,12 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(l["land"])
         self.assertLess(f.inv.get("씨앗", 0), 6)   # 갉아먹었다
         p.x, p.y = l["x"] + 1, l["y"]
+        saved = {k: a for k, a in w.animals.items() if W.dist(a.x, a.y, p.x, p.y) < 80}   # 떠돌던 멧돼지가 들이받으면 손이 멈춘다
+        for k in saved:
+            del w.animals[k]
         w.command(p, {"t": "locust_catch"})
         run(w, 3.5)
+        w.animals.update(saved)
         self.assertGreater(p.inv.get("메뚜기", 0), 0)
         fi = W.Fire(w.nid(), f.x + 3, f.y, p.id)
         fi.lit, fi.fuel = True, 900
@@ -9535,6 +9539,26 @@ class FirstVillage(unittest.TestCase):
             p.x, p.y = ox, oy
             p.inv = {}
             p.hp = 100.0
+
+    def test_jumeok_riceball_eaten_in_sleep(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"쌀밥": 1, "소금": 1}
+        w._finish_craft(p, {"r": "주먹밥"})
+        self.assertEqual(p.inv.get("주먹밥"), 3)
+        self.assertEqual(p.jm_made, 1)
+        p.hunger = 50.0
+        self.assertFalse(w.jm_night(p))   # 아직 배부르다
+        p.hunger = W.B["jm.hungry"] - 1
+        self.assertTrue(w.jm_night(p))
+        self.assertEqual(p.inv.get("주먹밥"), 2)
+        self.assertEqual(p.jm_night, 1)
+        self.assertGreater(p.hunger, W.B["jm.hungry"])
+        p.inv = {}
+        p.hunger = 1.0
+        self.assertFalse(w.jm_night(p))
+        p.hunger = 90.0
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

@@ -174,6 +174,8 @@ class SocialSystem:
         o = self._person_near(p, a["id"], 2.6)
         if not o or not o.inv:
             return p.say("눈치를 챘는지 멀어졌다.")
+        if self.lock_blocks(p, o):   # 자물쇠 (jamulsoe.py)
+            return
         choices = [i for i in o.inv if not (i == "휴대폰" and o.phone_on)]
         if not choices:
             return

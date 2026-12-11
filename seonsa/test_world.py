@@ -10523,6 +10523,32 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jamulsoe_lock_blocks_pickpocket(self):
+        w = fresh_world()
+        p = arrive(w, "주인")
+        t = arrive(w, "손")
+        p.waiting_train = t.waiting_train = False
+        t.x, t.y = p.x + 1, p.y
+        p.inv = {"자물쇠": 1, "구리": 3}
+        w.lock_made(p, "자물쇠")
+        old = (W.B["lock.block"], W.B["lock.wear"])
+        W.B["lock.block"], W.B["lock.wear"] = 1.0, 0.0
+        try:
+            w._finish_steal(t, {"id": p.id})
+            self.assertEqual(p.inv.get("구리"), 3)
+            self.assertNotIn("구리", t.inv)
+            self.assertEqual(p.lock_saves, 1)
+            W.B["lock.block"] = 0.0
+            w._finish_steal(t, {"id": p.id})
+            self.assertEqual(sum(t.inv.get(k, 0) for k in ("구리", "자물쇠")), 1)
+            p.inv = {"자물쇠": 1, "구리": 3}
+            W.B["lock.block"], W.B["lock.wear"] = 1.0, 1.0
+            w._finish_steal(t, {"id": p.id})
+            self.assertNotIn("자물쇠", p.inv)
+            self.assertEqual(p.lock_broken, 1)
+        finally:
+            W.B["lock.block"], W.B["lock.wear"] = old
+
     def test_sinmun_press_prints_news_with_tiger_and_season(self):
         w = fresh_world()
         p = arrive(w, "기자")

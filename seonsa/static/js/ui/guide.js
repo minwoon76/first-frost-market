@@ -1493,6 +1493,10 @@ function guideUpdate(m) {
     if (hm && ((recipes[hm[1]].home || {}).tier || 1) >= 2) { setCraftHint(null); GUIDE.target = { x: hm[2], y: hm[3], kind: "struct" }; return `<div class="gt" title="몸이 덜덜 떨린다. 집 안으로 들어가 녹이자">${iconImg(hm[1], "gic")}</div>`; }
     if (uf) { setCraftHint(null); GUIDE.target = fireTarget(uf, me); return `<div class="gt" title="몸이 덜덜 떨린다. 불붙일 것을 챙겨 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
   }
+  if (S.pos && S.animals && me.safe !== "fire" && !(cur && cur.id === "bearhunt" && ((me.inv["화살"] || 0) + (me.inv["깃 화살"] || 0)) > 0)) {   // 깨어 있는 반달곰이 코앞이면 하던 일을 두고 물러선다 (run34 217일째: 곰에 한 대 맞고도 그 자리에서 풀 천막 재료를 모으다 쓰러짐)
+    const bw = S.animals.find((a) => a[1] === "bear" && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < ((S.balance || {})["bear.charge_range"] ?? 5) + 7);
+    if (bw) { const ang = Math.atan2(S.pos.y - bw[3], S.pos.x - bw[2]); setCraftHint(null); GUIDE.target = { x: S.pos.x + Math.cos(ang) * 30, y: S.pos.y + Math.sin(ang) * 30, kind: "spot", strict: true }; return `<div class="gt" title="반달곰이 코앞이다! 하던 일을 두고 천천히 물러서자">${iconImg("곰가죽", "gic")}</div>`; }
+  }
   if (S.pos && S.wx && S.wx.season === "가을" && (m.dark || 0) < ((S.balance || {})["wasp.dusk"] ?? 0.35) && !(cur && cur.id === "waspburn" && me.torch > 0)) {   // 말벌집 곁(204장): 서성이지 말고 물러선다. 어두우면 벌이 굼떠 안 쏘인다 (run34 178일째: 말벌집 곁 풀 천막을 밤새 들락날락하다 호랑이)
     const nr = (S.balance || {})["wasp.near"] ?? 2.5; let wr = null;
     for (const [, rs] of S.buckets) { for (const r of rs) if (Math.abs(r.x - S.pos.x) < nr + 1 && Math.abs(r.y - S.pos.y) < nr + 1 && waspActive(r) && dist(r.x, r.y, S.pos.x, S.pos.y) < nr + 0.6) { wr = r; break; } if (wr) break; }

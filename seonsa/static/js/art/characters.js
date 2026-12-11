@@ -157,6 +157,10 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = shade(skin, -0.05); g.beginPath(); g.ellipse(bx + (d === "side" ? headR * 0.15 : 0), headY + headR * 0.6, headR * 0.22, headR * 0.12, 0, 0, TAU); g.fill();
     }
     drawFace(g, downed ? (sleeping ? "sleep" : "down") : mood, d, fx, eyeY, headR, u, lw, now, id);
+    if (has("brow") && d !== "back") {   // 그믐밤에 자서 하얗게 센 눈썹 (280장)
+      g.strokeStyle = "#f4f2ec"; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = "round";
+      for (const ex of d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36]) { g.beginPath(); g.moveTo(ex - headR * 0.2, eyeY - headR * 0.3); g.quadraticCurveTo(ex, eyeY - headR * 0.44, ex + headR * 0.2, eyeY - headR * 0.3); g.stroke(); }
+    }
     if (has("odi") && d !== "back") {   // 오디 물든 입가 (264장): 입 둘레 보랏빛 얼룩과 턱에 몇 방울
       const mx = d === "side" ? fx + u * 0.02 : 0, my = eyeY + u * 0.2;
       g.fillStyle = "rgba(112,28,104,0.68)"; g.beginPath(); g.ellipse(mx, my + u * 0.01, u * (d === "side" ? 0.09 : 0.14), u * 0.075, 0, 0, TAU); g.fill();

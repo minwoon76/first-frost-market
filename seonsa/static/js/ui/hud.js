@@ -190,6 +190,8 @@ function updateHud(m) {
   if ((me.odiLips || 0) > 0) state.push("오디 물로 입가가 보랏빛이다. 이웃이 보면 웃음이 터진다");   // 264장
   if ((me.odiCool || 0) > 0) state.push(`오디청 기운: 더위를 덜 탄다 (${Math.ceil(me.odiCool / 60)}분)`);
   if ((me.nok || 0) > 0) state.push(`녹각탕 기운: 추위를 덜 탄다 (${Math.ceil(me.nok / 60)}분)`);   // 259장
+  if (S.wx && S.wx.suse) state.push(me.suseSlept ? "섣달그믐 밤: 깜빡 잠들었다... 아침에 눈썹이 세겠다" : "섣달그믐 밤: 자면 눈썹이 센다! 불가에서 묵은해를 지키자");   // 280장
+  if (me.suseLuck) state.push("새해 복: 그믐밤을 새웠다. 설날 일이 손에 착착 붙는다");
   if (me.gye && me.gye.m) state.push(`계: 계원 ${me.gye.m.length}명 · 모인 곗돈 ${me.gye.pot} · 다음 차례 ${me.gye.mine ? "나" : me.gye.turn}${me.gyeDue ? " · 오늘 장날, 곗돈을 붓자" : ""}`);   // 278장
   if (me.dong) state.push(`동상: 손발이 얼어 걸음도 손도 굼뜨다 · 따뜻하게 지내면 풀린다 (${Math.round(100 * (me.dongHeal || 0) / ((S.balance || {})["dong.heal"] ?? 600))}%)`);   // 277장
   if ((me.goyak || 0) > 0) state.push(`고약을 붙였다: 상처가 빨리 아문다 (${Math.ceil(me.goyak / 60)}분)`);   // 254장
@@ -681,6 +683,7 @@ function contextActions() {
       if (inv["오곡밥"] && ((S.wx && S.wx.daebo) || GUIDE.cur === "ogokshare")) A(`${nm}에게 오곡밥 나누기${(me.ogokTo || []).includes(pp[0]) ? " (벌써 나눔)" : ` (${(me.ogokTo || []).length}/3집)`}`, () => send({ t: "give", id: pp[0], item: "오곡밥" }), null, at, "join");   // 266장
       if (me.tkOpen && me.safe !== "shelter" && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["tk.r"] ?? 12) - 0.5) A(me.tkRest > 0 ? `토끼몰이: 숨 돌리는 중 (${me.tkRest}초)` : `${nm}과 토끼몰이 ("워어이-!")`, me.tkRest > 0 ? null : () => send({ t: "tokki_drive" }), GUIDE.cur === "tokki" && !(me.tkRest > 0) ? "E" : null, at, me.tkRest > 0 ? "none" : "join");   // 275장
       if (dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["gye.r"] ?? 4) - 0.3 && !(me.gye && (me.gye.m || []).includes(pp[0])) && (GUIDE.cur === "gyejoin" || (me.gye && (me.gye.inv || []).includes(pp[0])))) A((me.gye && (me.gye.inv || []).includes(pp[0])) ? `${nm}과 계 들기 (저쪽이 청했다)` : `${nm}에게 계 들자고 하기`, () => send({ t: "gye_join", id: pp[0] }), GUIDE.cur === "gyejoin" ? "E" : null, at, "join");   // 278장
+      if (S.wx && S.wx.suse && pp[7] === "sleep" && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["suse.reach"] ?? 2) - 0.2) { const fl = ["가루", "메밀가루", "도토리 가루"].find((f) => inv[f]); if (fl) A(`잠든 ${nm} 눈썹에 ${fl} 바르기 (그믐밤 장난)`, () => send({ t: "suse_flour", id: pp[0] }), null, at, "join"); }   // 280장
       if ((pp[4] & 16384) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["dong.rub_r"] ?? 3) - 0.3) A(`${nm}의 언 손 비벼 주기 (동상)`, () => send({ t: "dong_rub", id: pp[0] }), "E", at, "join");   // 277장
       if ((pp[4] & 8192) && !me.newcomer && !(me.majungTo || []).includes(pp[0])) { const food = shareFood(inv); if (food && food !== "생고기") A(`${nm} 마중: ${food} 건네기 · 갓 왔다`, () => send({ t: "give", id: pp[0], item: food }), GUIDE.cur === "majung" ? "E" : null, at, "join"); }   // 271장
       if ((me.odiLips || 0) > 0) A(`${nm}에게 보랏빛 입가 보여 주기`, () => send({ t: "odi_show", id: pp[0] }), GUIDE.cur === "odilaugh" ? "E" : null, at, "join");   // 264장 오디

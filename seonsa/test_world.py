@@ -8014,6 +8014,39 @@ class FirstVillage(unittest.TestCase):
         w._step_iron(0.0)
         self.assertEqual(bl.inv.get("쇠"), int(W.B["byeol.iron"]))
 
+    def test_suse_stay_awake_luck_and_brow(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        self.addCleanup(setattr, w, "weather_until", w.weather_until)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd - 1) * W.CYCLE + W.DAY_LEN + 30.0   # 겨울 마지막 날 밤
+        self.assertTrue(w.suse_eve())
+        w.night_index += 1
+        p.x, p.y = W.CAMP[0] + 60, W.CAMP[1] + 60
+        q.x, q.y = p.x + 1.5, p.y
+        w._step_suse(0.1)
+        self.assertTrue(w.suse_on())
+        q.action = {"kind": "sleep", "end": w.t + 1e9, "dur": 1e9, "x": q.x, "y": q.y}
+        p.inv["메밀가루"] = 1
+        w.command(p, {"t": "suse_flour", "id": q.id})
+        self.assertEqual(p.suse_pranks, 1)
+        self.assertTrue(w.brow_white(q))
+        self.assertIsNone(q.action)
+        self.assertNotIn("메밀가루", p.inv)
+        w.t = 3 * sd * W.CYCLE + 30.0   # 설날 아침
+        self.assertLess(w.dark, 0.3)
+        w._step_suse(0.1)
+        self.assertEqual(p.suse_awake, 1)
+        self.assertEqual(getattr(q, "suse_awake", 0), 0)
+        self.assertEqual(q.suse_slept_n, 1)
+        self.assertTrue(w.is_seol())
+        self.assertEqual(w.suse_work(p), W.B["suse.work"])
+        self.assertEqual(w.suse_work(q), 1.0)
+        self.assertIn("brow", w.gear_of(q))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

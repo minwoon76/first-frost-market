@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "suse", "name": "섣달그믐 밤새기", "items": [
+      {"key": "suse.brow", "label": "센 눈썹이 보이는 동안", "unit": "초", "default": 1800.0, "min": 0, "max": 36000, "step": 60, "live": true, "desc": "그믐밤에 잠들면."},
+      {"key": "suse.with", "label": "함께 새운 이웃 거리", "unit": "m", "default": 8.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "suse.joy", "label": "밤새기·눈썹 장난 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "suse.work", "label": "새해 복: 설날 일 시간 배율", "unit": "배", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": "밤을 새운 사람만."},
+      {"key": "suse.reach", "label": "눈썹 장난 거리", "unit": "m", "default": 2.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "byeol", "name": "별똥별", "items": [
       {"key": "byeol.chance", "label": "별똥별 쏟아지는 밤 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "여름·가을 맑은 밤마다."},
       {"key": "byeol.with", "label": "함께 비는 거리", "unit": "m", "default": 6.0, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": ""},

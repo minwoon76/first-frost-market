@@ -8119,6 +8119,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.ks_ate, 1)
         self.assertIn("구운 콩", __import__("game.config", fromlist=["RECIPES"]).RECIPES)
 
+    def test_jachigi_solo_record_versus_and_catch(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.waiting_train = False
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        w.weather = "clear"
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w.command(p, {"t": "jachigi"})
+            self.assertIsNone(p.action)                   # 채가 없으면 못 친다
+            p.inv = {"나뭇가지": 2}
+            p.knows.add("자치기 채")
+            w.command(p, {"t": "craft", "r": "자치기 채"})
+            run(w, 4.0)
+            self.assertEqual(p.inv.get("자치기 채"), 1)
+            p.stamina = 100.0
+            w.command(p, {"t": "jachigi"})
+            self.assertEqual(p.action["kind"], "jachi")
+            run(w, W.B["jc.time"] + 0.5)
+            self.assertEqual(p.jc_plays, 1)
+            self.assertEqual(p.jc_skill, 1)
+            self.assertGreaterEqual(p.jc_best, 1)
+            o = arrive(w, "맞수")
+            o.connected = True
+            o.waiting_train = False
+            o.x, o.y = p.x + 3, p.y
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):   # 알이 잡힌다
+                p.stamina = 100.0
+                w.command(p, {"t": "jachigi"})
+                run(w, W.B["jc.time"] + 0.5)
+            self.assertEqual(p.jc_caught, 1)
+            self.assertEqual(o.jc_wins, 1)
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.99), \
+                    unittest.mock.patch.object(w, "_jc_roll", side_effect=[40, 10]):   # 내가 멀리, 맞수는 짧게
+                p.stamina = 100.0
+                w.command(p, {"t": "jachigi"})
+                run(w, W.B["jc.time"] + 0.5)
+            self.assertEqual(p.jc_wins, 1)
+            self.assertIn(o.id, p.known)
+            self.assertTrue(any("자치기" in e["m"] for e in o.out))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

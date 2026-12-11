@@ -1136,6 +1136,7 @@ function contextActions() {
     A(`공기놀이${rain ? " (비 오는 날 놀거리)" : ""}${me.gonggiBest ? ` · 최고 ${me.gonggiBest}단` : ""}`, () => send({ t: "gonggi_play" }), GUIDE.cur === "gonggiplay" ? "E" : null, null, "story");
   }
   // 제기차기 (154장): 해 있을 때 집 밖에서
+  if (me.inv["자치기 채"] && !me.act && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && !(S.wx && ["rain", "storm"].includes(S.wx.w)) && me.safe !== "shelter" && (me.stamina ?? 100) >= ((S.balance || {})["jc.stamina"] ?? 6)) { const jm = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jc.r"] ?? 8)); A(`자치기${jm ? ` (${jm[5]}과 겨루기)` : ""}${me.jcBest ? ` · 내 기록 ${me.jcBest}자` : ""}`, () => send({ t: "jachigi" }), GUIDE.cur === "jachiplay" ? "E" : null, null, "story"); }   // 283장
   if (me.inv["제기"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && !(S.wx && ["rain", "storm"].includes(S.wx.w)) && me.safe !== "shelter" && (me.stamina ?? 100) >= ((S.balance || {})["jegi.stamina"] ?? 8)) A(`제기차기${me.jegiBest ? ` (내 기록 ${me.jegiBest}번)` : ""}`, () => send({ t: "jegi_kick" }), GUIDE.cur === "jegikick" ? "E" : null, null, "story");
   // 무지개 (153장): 무지개 끝 파기
   if (S.rb && dist(S.rb[0], S.rb[1], S.pos.x, S.pos.y) < ((S.balance || {})["rain.bow_reach"] ?? 3)) A("무지개 끝 땅 파기 (보물이 묻혀 있다던데)", () => send({ t: "bow_dig" }), "E", null, "story");

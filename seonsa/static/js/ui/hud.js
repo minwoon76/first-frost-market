@@ -1465,7 +1465,9 @@ function contextActions() {
     if (st[1] !== "베틀" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, need = (S.balance || {})["loom.threads"] ?? 3;
     if (fi["삼베"]) A(`베틀에서 삼베 ${fi["삼베"]}필 끊어 내기`, () => send({ t: "loom_take", id: st[0] }), "E", at, "loot");
-    if ((fi["짜는"] || 0) > 0) A(`베를 짜는 중 · ${Math.ceil(fi["짜는"])}초 남음`, null, null, at, "none");
+    if (inv["전동기"] && !fi["전동기"]) A("베틀에 전동기 달기", () => send({ t: "use", item: "전동기" }), "E", at, "build");   // 전동기 (348장)
+    if (fi["전동기"] && inv["전지"] && (fi["전기"] || 0) < 300 && !gridNearC(st[2], st[3])) A("베틀 전동기에 전지 잇기", () => send({ t: "motor_on", id: st[0] }), (fi["짜는"] || 0) > 0 ? "E" : null, at, "light");
+    if ((fi["짜는"] || 0) > 0) A(`베를 짜는 중 · ${Math.ceil(fi["짜는"])}초 남음${fi["전동기"] && (fi["전기"] || gridNearC(st[2], st[3])) ? " · 전동기가 돈다" : ""}`, null, null, at, "none");
     else if ((inv["실"] || 0) >= need) A(`베틀에 실 걸기 (실 ${need})`, () => send({ t: "loom_put", id: st[0] }), "E", at, "cook");
     else if (!fi["삼베"]) A(`베틀: 실 ${inv["실"] || 0}/${need} 있어야 베를 짠다`, null, null, at, "none");
     break;

@@ -10372,6 +10372,33 @@ class FirstVillage(unittest.TestCase):
             p.x, p.y = old
             p.inv = {}
 
+    def test_jeondong_motor_speeds_loom(self):
+        w = fresh_world()
+        p = arrive(w, "모터")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "베틀", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            p.inv = {"전동기": 1, "전지": 1}
+            w.command(p, {"t": "use", "item": "전동기"})
+            self.assertEqual(s.inv.get("전동기"), 1)
+            self.assertFalse(p.inv.get("전동기"))
+            with unittest.mock.patch.object(type(w), "grid_near", return_value=False):
+                s.inv["짜는"] = 100.0
+                w._loom_acc = 2.0
+                w._step_loom(0.0)
+                self.assertAlmostEqual(s.inv["짜는"], 98.0)   # 전기가 없으면 그대로
+                w.command(p, {"t": "motor_on", "id": s.id})
+                self.assertEqual(s.inv.get("전기"), W.B["motor.charge"])
+                w._loom_acc = 2.0
+                w._step_loom(0.0)
+                self.assertAlmostEqual(s.inv["짜는"], 98.0 - 2.0 * W.B["motor.k"])
+                self.assertAlmostEqual(s.inv["전기"], W.B["motor.charge"] - 2.0)
+                self.assertGreater(p.motor_secs, 0)
+        finally:
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

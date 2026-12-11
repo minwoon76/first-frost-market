@@ -1736,7 +1736,8 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
   if (on) { g.fillStyle = "rgba(255,255,255,0.45)"; for (let i = 0; i < 3; i++) { const ph = (now / 1600 + i / 3 + hash(st[0], 2)) % 1; g.beginPath(); g.arc(x + Math.sin(ph * 6 + i) * u * 0.15, y - u * (1.7 + ph * 1.2), u * (0.1 + ph * 0.18), 0, TAU); g.fill(); } }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(on ? `전기밥솥 · ${fi["전기"] ? `${Math.floor(fi["전기"] / (bl["cook.cost"] ?? 120))}번` : "전봇대 전기"} · 불 없이 밥을 짓는다` : "전기밥솥 · 전기를 잇자", x, y - u * 2.2, u, "#f3ead8");
 }
-function cookerLiveC(st) { const bl = S.balance || {}, wire = bl["dyn.wire"] ?? 12; return ((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기") && dist(o[2], o[3], st[2], st[3]) <= wire); }
+function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기") && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
+function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
 function drawYangsu(st, x, y, u, lw, g, now) {   // 345장 양수기: 쇠 몸통 전동기, 구리 감개, 위로 솟은 관에서 대나무 홈통이 비스듬히 뻗는다. 돌면 물이 흐른다
   const fi = st[5] || {}, on = !!fi["돈다"];
   const base = cachedSprite("yangsu345", 5.0, 3.4, 2.0, 3.0, (c, uu) => {
@@ -2542,6 +2543,13 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMill(st, x, y, u, lw, g, now);
   } else if (kind === "베틀") {
     drawLoom(st, x, y, u, lw, g, now);
+    if ((st[5] || {})["전동기"]) {   // 전동기 (348장): 베틀 옆 구리 모터, 돌면 굴대가 반짝 돈다
+      const mx = x + u * 1.35, my = y - u * 0.45, run = ((st[5] || {})["짜는"] || 0) > 0 && (((st[5] || {})["전기"] || 0) > 0 || gridNearC(st[2], st[3]));
+      inked(g, "#b8743a", lw, (c) => c.ellipse(mx, my, u * 0.32, u * 0.26, 0, 0, TAU));
+      g.strokeStyle = "#8a4f22"; g.lineWidth = Math.max(1, lw * 0.5); for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(mx + i * u * 0.1, my - u * 0.22); g.lineTo(mx + i * u * 0.1, my + u * 0.22); g.stroke(); }
+      const a = run ? now / 60 : 0; g.strokeStyle = "#5f6b70"; g.lineWidth = Math.max(1, lw); g.beginPath(); g.moveTo(mx - u * 0.45, my); g.lineTo(mx - u * 0.32, my); g.stroke();
+      g.strokeStyle = run ? "#ffe27a" : "#6a7478"; g.beginPath(); g.moveTo(mx + Math.cos(a) * u * 0.12, my + Math.sin(a) * u * 0.12); g.lineTo(mx - Math.cos(a) * u * 0.12, my - Math.sin(a) * u * 0.12); g.stroke();
+    }
   } else if (kind === "올가미") {
     drawSnare(st, x, y, u, lw, g, now);
   } else if (kind === "토끼 우리") {

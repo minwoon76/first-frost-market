@@ -61,7 +61,7 @@ class LoomSystem:
         for s in self.structs.values():
             if s.kind != LOOM or s.inv.get("짜는", 0) <= 0:
                 continue
-            s.inv["짜는"] = max(0.0, s.inv["짜는"] - step)
+            s.inv["짜는"] = max(0.0, s.inv["짜는"] - step * self.motor_k(s, step))   # 전동기 (jeondong.py)
             if s.inv["짜는"] <= 0:
                 s.inv.pop("짜는", None)
                 s.inv["삼베"] = s.inv.get("삼베", 0) + int(B["loom.yield"])

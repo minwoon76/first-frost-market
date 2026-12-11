@@ -304,6 +304,7 @@ function renderItemMenu() {
   if (item === "산삼") btns.push(["먹기", () => send({ t: "use", item })]);
   if (item === "반창고") btns.push(["붙이기", () => send({ t: "use", item })]);
   if (item === "휴대폰") btns.push([me.phoneOn ? "손전등 끄기" : `손전등 켜기 (${me.phone}초)`, () => send({ t: "use", item })]);
+  if (item === "보온병") btns.push([(me.flask || 0) > 0 ? `한 잔 마시기 (${me.flask}잔)` : "불 곁에서 끓인 물 채우기", () => send({ t: "use", item })]);   // 341장
   if (item === "굴뚝") btns.push(["내 집 지붕에 올리기", () => send({ t: "use", item })]);   // 338장
   if (item === "확성기") btns.push([`"다들 모여요!" 외치기 (${me.megaLeft || 0}번${!(me.megaLeft > 0) && me.inv["전지"] ? " · 전지 끼우기" : ""})`, () => send({ t: "use", item })]);   // 337장
   if (item === "호루라기") btns.push([`불기 (${me.whistle}번)`, () => send({ t: "use", item })]);
@@ -1878,6 +1879,12 @@ function contextActions() {
     if (st[1] !== "전기 울타리" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `울타리에 전지 더 잇기 (${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "울타리에 전지 이어 전기 흘리기", () => send({ t: "ef_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
+  }
+  // 보온병 (341장): 불 곁에서 채우고, 추우면 마신다
+  if (inv["보온병"]) {
+    const ff = (S.balance || {})["flask.fire"] ?? 2.5, fl = me.flask || 0, nearLit = S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) <= ff);
+    if (nearLit && inv["물 토기"] && fl < ((S.balance || {})["flask.cups"] ?? 3)) A("보온병에 끓인 물 채우기", () => send({ t: "use", item: "보온병" }), GUIDE.cur === "flaskfill" ? "E" : null, null, "cook");
+    else if (fl > 0 && (me.warmth < 40 || GUIDE.cur === "flaskdrink")) A(`보온병 한 잔 마시기 (체온 +${(S.balance || {})["flask.warm"] ?? 25}, ${fl}잔)`, () => send({ t: "use", item: "보온병" }), "E", null, "eat");
   }
   // 굴뚝 (338장): 집 안에서 지붕에 올린다
   const gulH = inv["굴뚝"] && homeStruct();

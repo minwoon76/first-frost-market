@@ -10133,6 +10133,38 @@ class FirstVillage(unittest.TestCase):
         finally:
             p.inv = {}
 
+    def test_boonbyeong_flask_fill_and_drink(self):
+        w = fresh_world()
+        p = arrive(w, "보온")
+        p.waiting_train = False
+        f = None
+        try:
+            p.inv = {"보온병": 1, "물 토기": 1}
+            p.flask = 0
+            w._use(p, "보온병")
+            self.assertEqual(getattr(p, "flask_fills", 0), 0)   # 불이 없다
+            f = W.Fire(w.nid(), p.x + 1, p.y, p.id) if hasattr(W, "Fire") else None
+            if f is None:
+                self.skipTest("Fire 없음")
+            f.lit = True
+            f.fuel = 100.0
+            w.fires[f.id] = f
+            w._use(p, "보온병")
+            self.assertEqual(p.flask, W.B["flask.cups"])
+            self.assertEqual(p.inv.get("토기"), 1)
+            del w.fires[f.id]
+            f = None
+            p.warmth = 20.0
+            w._use(p, "보온병")
+            self.assertEqual(p.warmth, 20.0 + W.B["flask.warm"])
+            self.assertEqual(p.flask, W.B["flask.cups"] - 1)
+            self.assertEqual(p.flask_saves, 1)
+        finally:
+            if f is not None:
+                w.fires.pop(f.id, None)
+            p.inv = {}
+            p.warmth = 100.0
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

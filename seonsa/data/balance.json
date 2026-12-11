@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "boonbyeong", "name": "보온병", "items": [
+      {"key": "flask.cups", "label": "보온병 한 번 채우면 마시는 잔", "unit": "잔", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "flask.warm", "label": "보온병 한 잔에 오르는 체온", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "flask.fire", "label": "보온병을 채울 수 있는 불 곁 거리", "unit": "m", "default": 2.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "radio", "name": "라디오", "items": [
       {"key": "fm.days", "label": "전지 하나로 라디오 저녁 일기예보를 듣는 날", "unit": "번", "default": 5, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "fm.dusk", "label": "라디오 저녁 일기예보가 나오는 어둠", "unit": "", "default": 0.3, "min": 0.05, "max": 0.7, "step": 0.05, "live": true, "desc": "해 질 녘 하루 한 번"},

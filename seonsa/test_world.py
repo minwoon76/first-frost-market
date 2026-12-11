@@ -10621,6 +10621,23 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_jjigae_stew_shared_pot(self):
+        w = fresh_world()
+        p = arrive(w, "끓인 이")
+        q = arrive(w, "숟가락 든 이")
+        p.waiting_train = q.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 701.0, 700.0
+        q.hunger, q.warmth = 30.0, 40.0
+        p.inv = {"김치찌개": 1}
+        w._use(p, "김치찌개")
+        self.assertEqual(p.kjj_eaten, 1)
+        self.assertEqual(p.kjj_shared, 1)
+        self.assertAlmostEqual(q.hunger, 30.0 + W.B["kjj.mate_hunger"])
+        self.assertAlmostEqual(q.warmth, 40.0 + W.B["kjj.mate_warm"])
+        self.assertIn(p.id, q.known)
+        p.inv = {}
+
     def test_jjimjil_sauna_warms_heals_and_cools(self):
         w = fresh_world()
         p = arrive(w, "땀 빼는 이")

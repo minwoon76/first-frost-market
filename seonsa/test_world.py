@@ -10621,6 +10621,34 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_sadari_climb_tree_is_safe_from_tiger(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "오르는 이")
+        p.waiting_train = False
+        tree = next(r for r in w.res.values() if r.kind == "tree")
+        p.x, p.y = tree.x + 1.0, tree.y
+        p.inv = {"사다리": 1}
+        w.ldr_made(p, "사다리")
+        tg = types.SimpleNamespace(id=-97, x=p.x + 15, y=p.y, state="stalk", state_t=0, target=p.id, flee_from=None)
+        w.tigers[tg.id] = tg
+        try:
+            with unittest.mock.patch.object(type(w), "fire_at", return_value=None), \
+                    unittest.mock.patch.object(type(w), "in_shelter", return_value=None):
+                self.assertTrue(w._cmd_ldr_climb(p, {}))
+                self.assertEqual(p.action["kind"], "climb")
+                self.assertEqual(w.is_safe(p), "tree")
+            self.assertEqual(p.ldr_saves, 1)
+            self.assertEqual(tg.state, "flee")
+            self.assertEqual(w.ldr_gam(p), W.B["ldr.gam"])
+            w.t = p.action["end"] + 1
+            self.assertNotEqual(w.is_safe(p), "tree")
+            p.inv = {}
+            self.assertEqual(w.ldr_sweep(p), 1.0)
+        finally:
+            w.tigers.pop(tg.id, None)
+            p.inv = {}
+
     def test_hotteok_warms_more_in_cold_and_can_burn(self):
         w = fresh_world()
         p = arrive(w, "호떡 먹는 이")

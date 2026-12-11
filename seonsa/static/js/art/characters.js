@@ -38,6 +38,13 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   if (act === "swing" && !downed) { const ph = Math.sin(now / 520 + id); g.translate(ph * sc * 0.9, -Math.abs(ph) * sc * 0.55 - sc * 0.25); g.rotate(-ph * 0.25); }   // 그네: 앞뒤로 크게 흔들리며 오른다
   if (has("pray") && !downed) { const b = Math.max(0, Math.sin(now / 900 + id)); g.translate(0, b * sc * 0.08); g.scale(1, 1 - b * 0.12); }   // 기우제: 천천히 엎드려 절한다
   if (has("tal") && !downed) { g.translate(0, -Math.abs(Math.sin(now / 260 + id)) * sc * 0.12); g.rotate(Math.sin(now / 520 + id) * 0.16); }   // 탈춤: 덩실덩실 뛰며 어깨를 흔든다
+  if (act === "climb" && !downed) {   // 412장 사다리로 나무 위: 기댄 사다리를 끌어올려 가지 위에 앉았다
+    g.save(); g.translate(u * 0.55, -u * 0.2); g.rotate(-0.12);
+    g.strokeStyle = "#8a5a2a"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(-u * 0.22, 0); g.lineTo(-u * 0.22, -u * 3.2); g.moveTo(u * 0.22, 0); g.lineTo(u * 0.22, -u * 3.2); g.stroke();
+    g.lineWidth = lw * 0.8; g.beginPath(); for (let k = 1; k < 7; k++) { g.moveTo(-u * 0.22, -k * u * 0.45); g.lineTo(u * 0.22, -k * u * 0.45); } g.stroke();
+    g.restore();
+    g.translate(0, -u * 2.6);   // 가지 위
+  }
   if (act === "dive" && !downed) {   // 410장 잠수: 물속에 잠겨 물결과 공기 방울만 보인다
     const t = now / 700 + id;
     g.fillStyle = "rgba(70,140,185,0.55)"; g.beginPath(); g.ellipse(0, -u * 0.1, u * 0.85, u * 0.32, 0, 0, TAU); g.fill();   // 잠긴 자리 물빛

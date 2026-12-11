@@ -10621,6 +10621,35 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_hanpa_cold_wave_warn_cold_burn_and_survive(self):
+        w = fresh_world()
+        p = arrive(w, "한파 버티는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        sd = int(W.B["time.season_days"])
+        day = next(d for d in range(2, 200) if w._season_of(d) == "겨울" and w._season_of(d + 1) == "겨울")
+        w.t = (day - 1) * W.CYCLE + W.DAY_LEN - 1.0   # 해 질 녘
+        w._omens = {("hanpa", day + 1): True, ("hanpa", day): False}
+        w.weather = "clear"
+        self.assertTrue(w.dark >= W.B["hanpa.warn_dark"])
+        cold0 = w.weather_cold(p)
+        w._step_hanpa(1.0)
+        self.assertEqual(p.hanpa_warned, 1)
+        self.assertEqual(w.hanpa_wx(), 1)
+        self.assertTrue(any("한파" in o for o in w.star_omens()))
+        w.t = day * W.CYCLE + 10.0   # 이튿날 동틀 녘
+        w._step_hanpa(1.0)
+        self.assertTrue(w.hanpa())
+        self.assertEqual(w.hanpa_wx(), 2)
+        self.assertAlmostEqual(w.weather_cold(p), cold0 * W.B["hanpa.cold"], places=5)
+        f = W.Fire(w.nid(), 700.0, 702.0, p.id)
+        self.assertGreater(w.fire_burn_rate(f), 1.0)
+        w.t = (day + 1) * W.CYCLE + 5.0
+        w._omens[("hanpa", day + 2)] = False
+        w._step_hanpa(1.0)
+        self.assertFalse(w.hanpa())
+        self.assertEqual(p.hanpa_survived, 1)
+
     def test_ilgi_diary_night_ink_and_grave_legacy(self):
         w = fresh_world()
         p = arrive(w, "일기 쓰는 이")

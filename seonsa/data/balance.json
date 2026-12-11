@@ -377,6 +377,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hanpa", "name": "한파", "items": [
+      {"key": "hanpa.chance", "label": "겨울 하루가 한파일 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "전날 해 질 녘에 안다"},
+      {"key": "hanpa.cold", "label": "한파 추위 배율", "unit": "배", "default": 1.7, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "바깥 추위 (옷·집이 덜어 준다)"},
+      {"key": "hanpa.burn", "label": "한파에 불이 타는 빠르기", "unit": "배", "default": 1.4, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "hanpa.warn_dark", "label": "전날 알게 되는 어둠", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "해 질 녘"}
+    ]},
     {"id": "ilgi", "name": "일기장", "items": [
       {"key": "diary.dark", "label": "일기 쓸 수 있는 어둠", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "해가 진 뒤"},
       {"key": "diary.ink", "label": "먹 하나로 쓰는 날", "unit": "일", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

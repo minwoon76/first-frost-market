@@ -555,6 +555,13 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
     g.strokeStyle = "#efe6d2"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); g.moveTo(-u * 0.25 + Math.cos(-1) * u * 0.55, Math.sin(-1) * u * 0.55); g.lineTo(-u * 0.25 + Math.cos(1) * u * 0.55, Math.sin(1) * u * 0.55); g.stroke();
     g.restore();
   }
+  if (has("baby")) {   // 아기 (447장): 등에 포대기로 업은 아기, 빼꼼 내민 얼굴
+    const by = bodyTop + u * 0.25, bx = d === "side" ? -u * 0.35 : 0;
+    inked(g, "#e8a0a8", lw * 0.8, (c) => c.ellipse(bx, by + u * 0.18, u * 0.36, u * 0.32, 0, 0, TAU));
+    if (d !== "front") { inked(g, "#f4d2b0", lw * 0.7, (c) => c.arc(bx, by - u * 0.12, u * 0.17, 0, TAU)); g.fillStyle = "#2a2622"; g.beginPath(); g.arc(bx - u * 0.06, by - u * 0.13, u * 0.025, 0, TAU); g.arc(bx + u * 0.06, by - u * 0.13, u * 0.025, 0, TAU); g.fill(); }
+    else { inked(g, "#f4d2b0", lw * 0.7, (c) => c.arc(bx + u * 0.3, bodyTop - u * 0.05, u * 0.14, 0, TAU)); }
+    g.strokeStyle = "#c87080"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(-u * 0.3, bodyTop + u * 0.15); g.lineTo(u * 0.3, bodyTop + u * 0.45); g.stroke();
+  }
   if (has("gun")) {   // 442장 엽총: 등에 멘 쇠 대롱, 나무 개머리. 쏜 직후엔 총구에서 화약 연기
     g.save(); g.translate(sx + (back ? u * 0.08 : -u * 0.08), bodyTop + u * 0.35); g.rotate(back ? -0.6 : 0.6);
     g.strokeStyle = THEME.ink; g.lineWidth = u * 0.07 + lw * 2; g.lineCap = "round"; g.beginPath(); g.moveTo(0, u * 0.2); g.lineTo(0, -u * 1.4); g.stroke();

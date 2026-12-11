@@ -1174,6 +1174,16 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (me.baby) {   // 아기 (447장)
+    const [nm, age, full, due, dol] = me.baby;
+    if (!nm) A(`아기가 생겼다 · ${due > 0 ? due + "일 뒤에 만난다" : "곧 태어난다"}`, null, null, null, "none");
+    else {
+      const fd = ["우유", "조 죽", "호박죽", "쌀밥"].find((k) => inv[k]), cry = full < ((S.balance || {})["baby.cry"] ?? 25);
+      if (me.babyNear && fd && full < 90) A(`${nm}에게 ${fd} 먹이기 (배 ${full}${cry ? " · 운다!" : ""})`, () => send({ t: "baby_feed" }), cry || GUIDE.cur === "babyfeed" ? "E" : null, null, "eat");
+      else if (cry) A(`${nm}이(가) 배고파 운다! ${fd ? "집으로 가서 먹이자" : "우유나 죽을 마련하자"}`, null, null, null, "none");
+      if (!dol && age >= (((S.balance || {})["time.season_days"] ?? 6) * 4) && me.babyNear) A(`${nm} 돌잔치 열기 (손님 둘 이상)`, () => send({ t: "baby_dol" }), null, null, "join");
+    }
+  }
   if (me.inv["경비행기"] && me.planeOk && (me.inv["전지"] || 0) >= ((S.balance || {})["plane.cells"] ?? 1)) {   // 경비행기 (446장): 집·열차 칸·마을 깃발·강 건너로
     const rng = ((S.balance || {})["plane.range"] ?? 500) - 5, h = homeStruct(), dests = [], put = (nm, x, y) => { const d = dist(x, y, S.pos.x, S.pos.y); if (d < 25) return; const k = Math.min(1, rng / d); dests.push([d <= rng ? nm : nm + " 쪽", S.pos.x + (x - S.pos.x) * k, S.pos.y + (y - S.pos.y) * k]); };
     if (h) put("집", h[2] + 4, h[3] + 6);

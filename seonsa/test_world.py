@@ -10704,6 +10704,55 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_agi_baby_born_feed_cry_walk_dol(self):
+        from game.entities import Struct
+        w = fresh_world()
+        p = arrive(w, "엄마")
+        o = arrive(w, "아빠")
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        o.x, o.y, o.waiting_train = 2502.0, 2500.0, False
+        w.structs.clear()
+        h = Struct(w.nid(), "흙집", p.x, p.y, p.id); w.structs[h.id] = h
+        p.spouse, o.spouse = o.id, p.id
+        w.was_night = False
+        w.night_index += 1
+        with unittest.mock.patch.dict(W.B, {"baby.chance": 1.0}):
+            w._baby_acc = 2; w._step_agi(0.1)
+        self.assertEqual(p.baby_due, w.day_no + int(W.B["baby.days"]))
+        self.assertEqual(w.baby_view(p)[3], int(W.B["baby.days"]))
+        day0 = w.day_no
+        with unittest.mock.patch.object(type(w), "day_no", new_callable=unittest.mock.PropertyMock, return_value=day0 + 3):
+            w._baby_acc = 2; w._step_agi(0.1)
+            self.assertIsNotNone(p.baby)
+            self.assertEqual(p.baby_born_n, 1)
+            self.assertIs(o.baby, p.baby)   # 함께 기른다
+            # 배가 꺼지면 운다
+            p.baby["full"] = 10.0
+            p.joy = 100.0
+            w._baby_acc = 2; w._step_agi(0.1)
+            self.assertEqual(p.joy, 0.0)
+            self.assertEqual(p.baby_cries, 1)
+            # 먹이기
+            self.assertFalse(w._cmd_baby_feed(p, {}))
+            p.inv["조 죽"] = 1
+            self.assertTrue(w._cmd_baby_feed(p, {}))
+            self.assertEqual(p.baby["full"], 100.0)
+            p.x += 30
+            p.inv["조 죽"] = 1
+            p.baby["full"] = 10.0
+            self.assertFalse(w._cmd_baby_feed(p, {}))   # 집이 멀다
+            p.x -= 30
+        year = int(W.B["time.season_days"]) * 4
+        with unittest.mock.patch.object(type(w), "day_no", new_callable=unittest.mock.PropertyMock, return_value=day0 + 3 + year):
+            w._baby_acc = 2; w._step_agi(0.1)
+            self.assertEqual(p.baby_walked, 1)
+            self.assertFalse(w._cmd_baby_dol(p, {}))   # 손님 하나뿐
+            q = arrive(w, "손님"); q.x, q.y, q.waiting_train = p.x + 1, p.y + 1, False
+            self.assertTrue(w._cmd_baby_dol(p, {}))
+        self.assertEqual(p.baby_dol_done, 1)
+        self.assertIn(p.baby["dol"], ("실", "붓", "조가비", "활", "쌀"))
+        self.assertIsNotNone(w.snapshot(p, [], None)["me"]["baby"])
+
     def test_bihaenggi_plane_fly_land_crash_passenger(self):
         from game.terrain import MEADOW, FOREST, CELL
         w = fresh_world()

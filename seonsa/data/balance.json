@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sajin", "name": "사진첩", "items": [
+      {"key": "photo.batt", "label": "사진 한 장에 드는 배터리", "unit": "초", "default": 20.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "전지 하나가 180초"},
+      {"key": "photo.joy", "label": "새 사진을 찍었을 때 기쁨 시간", "unit": "초", "default": 180.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "photo.flash_r", "label": "밤 플래시가 호랑이를 쫓는 거리", "unit": "m", "default": 10.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": "하룻밤 한 번"},
+      {"key": "photo.flash_secs", "label": "플래시에 호랑이가 달아나는 시간", "unit": "초", "default": 6.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bungdae", "name": "붕대", "items": [
       {"key": "band.wait", "label": "쓰러진 뒤 스스로 붕대를 감기까지", "unit": "초", "default": 8.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": "쓰러진 뒤 숨 멎기까지보다 짧아야 한다"},
       {"key": "band.safe", "label": "스스로 감으려면 맹수가 없어야 하는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": "호랑이·멧돼지·곰"},

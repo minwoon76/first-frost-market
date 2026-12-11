@@ -9855,6 +9855,38 @@ class FirstVillage(unittest.TestCase):
             p.hp = 100.0
             q.action = None
 
+    def test_sajin_photo_album_and_flash(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "찍는이")
+        p.waiting_train = False
+        old_tigers = w.tigers
+        try:
+            p.inv = {"휴대폰": 1}
+            p.phone_batt = 10.0
+            w.command(p, {"t": "photo_take"})
+            self.assertFalse(getattr(p, "photos", None))   # 배터리가 모자라다
+            p.phone_batt = 100.0
+            w.tigers = {}
+            with unittest.mock.patch.object(w, "_photo_subject", return_value=("들판 풍경", "")):
+                w.command(p, {"t": "photo_take"})
+                w.command(p, {"t": "photo_take"})
+            self.assertEqual(p.photos, ["들판 풍경"])   # 같은 것은 한 장
+            self.assertEqual(p.photo_shots, 2)
+            self.assertAlmostEqual(p.phone_batt, 100.0 - 2 * W.B["photo.batt"])
+            tg = types.SimpleNamespace(x=p.x + 5, y=p.y, state="stalk", id=1)
+            w.tigers = {1: tg}
+            fled = []
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9), \
+                    unittest.mock.patch.object(w, "_tiger_flee", side_effect=lambda t, q, s: fled.append(s)):
+                w.command(p, {"t": "photo_take"})
+                w.command(p, {"t": "photo_take"})
+            self.assertIn("호랑이", p.photos)
+            self.assertEqual(fled, [W.B["photo.flash_secs"]])   # 하룻밤 한 번
+        finally:
+            w.tigers = old_tigers
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

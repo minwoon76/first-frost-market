@@ -1786,6 +1786,7 @@ function guideUpdate(m) {
     if (me.safe === "shelter" || me.safe === "wreck") { GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true } : null; return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`; }   // 가리킬 곳이 없으면 곁의 다른 일(강강술래 열기)로 칸 밖에 나섰다가 흩어진 뒤 호랑이 (run34 172일째)
     const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home), u = nearFire(300, false);
     const ut = u && fireTarget(u, me);   // 밤엔 땔감 찾아 어둠 속 나무로 가지 않는다: 탈 것이 없으면 집으로
+    if (u && !lightMissing(me).length && dist(u[1], u[2], S.pos.x, S.pos.y) > 80 && !((me.torch || 0) > 0)) { const ph = pitHere(me); if (ph) return ph; }   // 먼 꺼진 불까지 어둠을 건너기보다 곁에 새로 피운다 (run34 311일째 밤)
     if (u && !lightMissing(me).length && ut.kind === "fire" && (!home || dist(u[1], u[2], S.pos.x, S.pos.y) < dist(home[2], home[3], S.pos.x, S.pos.y))) {
       GUIDE.target = ut;
       return `<div class="gt" title="불이 꺼졌다! 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`;
@@ -1840,7 +1841,9 @@ function guideUpdate(m) {
       && !(nightish && me.safe === "wreck" && !nearFire(20, true))) {   // 밤에 열차 칸에 있으면 먼 불가로 어둠을 건너지 않는다 (오가다 호랑이를 만난다)
     const wf = nearFire(400, true);
     const uf = !wf && nearFire(400, false);
-    if (!wf && !uf && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="몸이 덜덜 떨린다. 여기에 모닥불 자리를 만들어 불을 피우자">${iconImg("__fire", "gic")}</div>`; }
+    const ufFar = uf && nightish && S.pos && dist(uf[1], uf[2], S.pos.x, S.pos.y) > 80;   // run34 311일째 밤: 폭우에 풀 천막이 무너져 체온 20, 354m 밖 꺼진 불로 어둠을 건너다 호랑이 → 곁에서 모닥불 자리를 새로 만든다
+    if (!wf && (!uf || ufFar) && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="몸이 덜덜 떨린다. 여기에 모닥불 자리를 만들어 불을 피우자">${iconImg("__fire", "gic")}</div>`; }
+    if (!wf && ufFar && !lightMissing(me).length) { const ph = pitHere(me); if (ph) return ph; const ntf = nightTorch(me); if (ntf) return ntf; }
     if (uf && !lightMissing(me).length) { setCraftHint(null); GUIDE.target = fireTarget(uf, me); return `<div class="gt" title="몸이 덜덜 떨린다. 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
     if (wf && nightish && me.safe !== "fire") { const nt = nightTorch(me); if (nt) return nt; }   // run34 174일째: 체온 15에 풀 천막을 나서 37m 불가로 가다 호랑이
     if (wf) { setCraftHint(null); GUIDE.target = { x: wf[1], y: wf[2], kind: "fire" }; return `<div class="gt" title="몸이 덜덜 떨린다. 불 곁에서 녹이자${me.inv["가죽옷"] ? "" : " (가죽옷이 있으면 덜 춥다)"}">${iconImg("__fire", "gic")}</div>`; }
@@ -5189,6 +5192,14 @@ function coldFireMat(me, m) {
   if (dark && d > 8 && !((me.torch || 0) > 0)) { const nt = nightTorch(me); if (nt) { GUIDE.coldMatT = Date.now(); return nt; } if (d > 10) return null; }
   GUIDE.target = t; setCraftHint(null); GUIDE.coldMatT = Date.now();
   return `<div class="gt" title="집 안이 식어 간다. 곁에서 모닥불 자리 재료 ${mf[0]}부터 채우자">${iconImg("__moon", "gic")}${iconImg(mf[0], "gic")}</div>`;
+}
+// 밤에 먼 불로 어둠을 건너지 않고 곁에 모닥불 자리를 만든다: 만들 수 있으면 만들고, 모자란 재료가 60m 안에 있으면 그것부터 (run34 311일째 밤: 폭우에 풀 천막이 무너진 뒤 354m 밖 꺼진 불로 가다 호랑이)
+function pitHere(me) {
+  if (!S.pos) return null;
+  if (canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="먼 불까지 어둠을 건너지 말고 여기에 모닥불 자리를 만들어 불을 피우자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+  const pn = (recipes["모닥불 자리"] || {}).need || {}, miss = Object.keys(pn).find((k) => (me.inv[k] || 0) < pn[k]), nsp = miss && nextStepFor(miss);
+  if (nsp && nsp.target && dist(nsp.target.x, nsp.target.y, S.pos.x, S.pos.y) < 60) { GUIDE.target = nsp.target; setCraftHint(null); return `<div class="gt" title="먼 불까지 어둠을 건너지 말고 곁에서 ${miss}부터 모아 모닥불 자리를 만들자">${iconImg("__moon", "gic")}${iconImg(miss, "gic")}</div>`; }
+  return null;
 }
 function nightTorch(me) {
   if (!((me.torch || 0) > 0) && me.inv["손전등"] && ((me.flashLeft || 0) > 0 || me.inv["전지"]) && S.pos) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "손전등 켜기", strict: true }; return `<div class="gt" title="어둠 속으로 나서기 전에 손전등을 켜자 (호랑이가 불빛을 꺼린다)">${iconImg("손전등", "gic")}</div>`; }   // 손전등 (375장)

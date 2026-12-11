@@ -10523,6 +10523,39 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_sohwa_extinguisher_puts_out_wildfire_from_afar(self):
+        w = fresh_world()
+        p = arrive(w, "소화기")
+        p.waiting_train = False
+        try:
+            p.inv = {"소화기": 1, "소금": 2}
+            w.shk_made(p, "소화기")
+            self.assertEqual(p.shk_left, int(W.B["shk.uses"]))
+            trees = [r for r in w.res.values() if r.kind == "tree" and r.amt > 0]
+            t0 = trees[0]
+            near = [r for _, r in w.res_near(t0.x, t0.y, 5, "tree") if r.id != t0.id][:2]
+            for r in [t0] + near:
+                w.wildfire_ignite(r)
+            n = len(w.wildfires)
+            p.x, p.y = t0.x + 400, t0.y
+            w.command(p, {"t": "use", "item": "소화기"})
+            self.assertEqual(len(w.wildfires), n)   # 멀면 안 뿜는다
+            self.assertEqual(p.shk_left, int(W.B["shk.uses"]))
+            p.x, p.y = t0.x + W.B["wildfire.heat"] + 2.5, t0.y   # 데는 거리 밖
+            w.command(p, {"t": "use", "item": "소화기"})
+            self.assertNotIn(t0.id, {wf["rid"] for wf in w.wildfires.values()})
+            self.assertGreaterEqual(p.shk_out, 1)
+            self.assertEqual(p.shk_left, int(W.B["shk.uses"]) - 1)
+            p.shk_left = 0   # 비면 소금으로 채운다
+            w.wildfire_ignite(t0)
+            w.command(p, {"t": "use", "item": "소화기"})
+            self.assertEqual(p.shk_refills, 1)
+            self.assertNotIn("소금", p.inv)
+            self.assertFalse(w.wildfire_near(p.x, p.y, W.B["shk.reach"]))
+        finally:
+            p.inv = {}
+            w.wildfires.clear()
+
     def test_ramyeon_night_snack_with_kimchi(self):
         w = fresh_world()
         p = arrive(w, "라면")

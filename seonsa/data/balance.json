@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sohwa", "name": "소화기", "items": [
+      {"key": "shk.uses", "label": "소화기 한 통으로 뿜는 횟수", "unit": "번", "default": 4.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": "다 쓰면 소금으로 다시 채운다"},
+      {"key": "shk.reach", "label": "소화기가 닿는 거리", "unit": "m", "default": 8.0, "min": 3, "max": 20, "step": 0.5, "live": true, "desc": "산불 데는 거리보다 멀다"},
+      {"key": "shk.max", "label": "한 번 뿜어 끄는 나무 수", "unit": "그루", "default": 4.0, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "shk.salt", "label": "다시 채우는 소금", "unit": "개", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "ramyeon", "name": "라면", "items": [
       {"key": "ra.night_joy", "label": "밤에 먹는 야식 라면 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": "기운도 가득 찬다"},
       {"key": "ra.kimchi", "label": "김치를 곁들이면 더 차는 배", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": "김치 하나를 쓴다"}

@@ -31,6 +31,7 @@
 """
 import json
 import os
+import math
 import sys
 from pathlib import Path
 
@@ -95,6 +96,11 @@ if os.environ.get("NOSTRUCT") != "1":
 if os.environ.get("POS"):   # POS='10,-8': 집에서 그만큼 떨어진 곳에서 시작
     dx, dy = map(float, os.environ["POS"].split(","))
     p.x, p.y, p.waiting_train = hx + dx, hy + dy, False
+if os.environ.get("WILDFIRE"):   # WILDFIRE=3: 사람에게서 가까운 나무 셋이 탄다 (373장 소화기)
+    w.weather, w.weather_until = "clear", w.t + 3000
+    trees = sorted((r for r in w.res.values() if r.kind == "tree" and r.amt > 0 and math.hypot(r.x - p.x, r.y - p.y) > 12), key=lambda r: math.hypot(r.x - p.x, r.y - p.y))
+    for r in trees[:int(os.environ["WILDFIRE"])]:
+        w.wildfire_ignite(r)
 if os.environ.get("BOTS"):   # BOTS=1: 주민을 미리 만들어 집 곁에 둔다 (VILLAGE 와 함께면 마을 사람)
     from bots import spawn_bots
     spawn_bots(w)

@@ -29,6 +29,8 @@ class ItemSystem:
             return self.goyak_use(p)   # 고약 (goyak.py)
         if item == "폭죽":
             return self.hy_bang(p)   # 폭죽 (hwayak.py)
+        if item == "소화기":
+            return self.shk_use(p)   # 소화기 (sohwa.py)
         if item == "들것":
             return self.deul_use(p)   # 들것 (deulgeot.py)
         if item == "백신":

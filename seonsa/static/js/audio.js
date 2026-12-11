@@ -145,6 +145,10 @@ const Snd = {
         o("sawtooth", 95, 150, t, 0.9, 0.12); o("square", 190, 300, t + 0.05, 0.8, 0.05); nz("bandpass", 2400, 2, t + 0.1, 0.7, 0.18);
         break;
       }
+      case "spray": {   // 소화기 (373장): 치이익- 가루를 뿜는 소리
+        nz("highpass", 2600, 0.7, t, 1.1, 0.5); nz("bandpass", 900, 1, t + 0.05, 0.9, 0.25); o("sine", 90, 60, t, 0.2, 0.05);
+        break;
+      }
       case "ring": {   // 전화기 (363장): 따르르릉- 쇠 종 두 개가 번갈아
         for (const s0 of [0, 0.7]) for (let i = 0; i < 10; i++) o("triangle", i % 2 ? 1180 : 1320, null, t + s0 + i * 0.045, 0.05, 0.12);
         break;

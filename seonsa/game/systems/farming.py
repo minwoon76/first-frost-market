@@ -390,6 +390,7 @@ class FarmingSystem:
                 w = 100.0
             if s.kind == "밭":
                 w = self.ditch_topup(s, w, winter)   # 도랑 물길이 닿은 밭 (ditch.py)
+                w = self.pump_topup(s, w, winter)   # 도는 양수기 곁 밭 (yangsu.py)
             if w < B["farm.jar_give_below"] and not winter:   # 곁의 물독이 마른 밭에 물을 댄다
                 for j in self.jars():
                     if j.inv.get("물", 0) >= 1 and dist(j.x, j.y, s.x, s.y) <= B["farm.jar_range"]:

@@ -183,6 +183,7 @@ class CraftingSystem:
             self.alarm_built(p, name)   # 경보기 (gyeongbo.py)
             self.pole_built(p, name)   # 전봇대 (jeonbong.py)
             self.fr_built(p, name)   # 냉장고 (naengjang.py)
+            self.pump_built(p, name)   # 양수기 (yangsu.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

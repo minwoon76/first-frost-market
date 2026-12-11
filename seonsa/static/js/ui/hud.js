@@ -1904,6 +1904,13 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 양수기 (345장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "양수기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {};
+    if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
   // 냉장고 (344장): 전지 잇기, 고기 넣기, 고기·얼음 꺼내기
   for (const st of S.structs) {
     if (st[1] !== "냉장고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

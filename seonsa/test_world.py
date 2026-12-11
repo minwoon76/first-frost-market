@@ -10271,6 +10271,49 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_yangsu_pump_waters_nearby_fields(self):
+        from game.terrain import river_x, river_w
+        w = fresh_world()
+        p = arrive(w, "양수")
+        p.waiting_train = False
+        y = p.y
+        bx = river_x(y) + river_w(y) / 2 + 2
+        old = (p.x, p.y)
+        s = W.Struct(w.nid(), "양수기", bx, y, p.id)
+        f = W.Struct(w.nid(), "밭", bx + 8, y, p.id)
+        far = W.Struct(w.nid(), "밭", bx + 40, y, p.id)
+        for o in (s, f, far):
+            w.structs[o.id] = o
+        try:
+            p.x, p.y = bx, y
+            self.assertIsNone(w.pump_check_place(p))
+            p.x = bx + 60
+            self.assertIsNotNone(w.pump_check_place(p))   # 강에서 멀고 우물도 없다
+            p.x = bx + 1
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "pump_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["pump.charge"])
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                    unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=False), \
+                    unittest.mock.patch.object(type(w), "grid_near", return_value=False):
+                w._pump_acc = 1.0
+                w._step_yangsu(0.0)
+                self.assertTrue(s.inv.get("돈다"))
+                self.assertLess(s.inv.get("전기"), W.B["pump.charge"])
+                self.assertEqual(w.pump_topup(f, 10.0, False), W.B["pump.level"])
+                self.assertEqual(w.pump_topup(far, 10.0, False), 10.0)   # 홈통이 안 닿는다
+                self.assertEqual(w.pump_topup(f, 10.0, True), 10.0)   # 겨울
+                self.assertGreater(p.pump_water, 0)
+                s.inv["전기"] = 0.5
+                w._pump_acc = 1.0
+                w._step_yangsu(0.0)
+                self.assertFalse(s.inv.get("돈다"))
+        finally:
+            for o in (s, f, far):
+                del w.structs[o.id]
+            p.x, p.y = old
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

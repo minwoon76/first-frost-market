@@ -2393,6 +2393,12 @@ class FirstVillage(unittest.TestCase):
             w._step_person(p, 0.5)   # 큰 걸음에도 멈출 점을 지나치지 않는다
         self.assertAlmostEqual(p.x, x0 + 2.0, delta=0.01)
         self.assertEqual(p.mx, 0.0)
+        y0 = p.y   # 늦은 화면이 옆으로 비껴 보내도 서버가 멈출 점으로 곧게 몬다 (run34 186일째 불가 둘레 맴돌기)
+        w.command(p, {"t": "input", "x": 0, "y": 1, "stop": [p.x + 6.0, y0]})
+        for _ in range(40):
+            w._step_person(p, 0.2)
+        self.assertAlmostEqual(p.x, x0 + 8.0, delta=0.05)
+        self.assertAlmostEqual(p.y, y0, delta=0.05)
 
     def test_dadum_and_durumagi(self):
         w = fresh_world()
@@ -7808,6 +7814,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.sir_hunger(p), W.B["sir.slow"])
         w.t = p.sir_until + 1
         self.assertEqual(w.sir_hunger(p), 1.0)
+
+    def test_tokki_drive_needs_pals_and_snow(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        self.addCleanup(setattr, w, "snow_ground", getattr(w, "snow_ground", 0.0))
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        p.connected = q.connected = True
+        self.addCleanup(setattr, p, "connected", False)
+        self.addCleanup(setattr, q, "connected", False)
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd + 1) * W.CYCLE + 60                # 겨울 낮
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 1500.0, 1500.0
+        w.snow_ground = 0.0
+        self.assertFalse(w.tk_open())
+        w.snow_ground = 60.0
+        self.assertTrue(w.tk_open())
+        w.command(p, {"t": "tokki_drive"})
+        self.assertEqual(getattr(p, "tk_drives", 0), 0)    # 혼자는 못 몬다
+        q.x, q.y = p.x + 3, p.y
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.command(p, {"t": "tokki_drive"})
+        self.assertEqual(p.tk_drives, 1)
+        self.assertEqual(p.tk_caught, 1)
+        self.assertEqual(p.inv.get("생고기"), 1)
+        self.assertEqual(p.inv.get("가죽"), 1)
+        self.assertEqual(q.tk_helped, 1)
+        self.assertIn(q.id, p.known)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.command(p, {"t": "tokki_drive"})
+        self.assertEqual(p.tk_drives, 1)                   # 숨 고르기
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

@@ -177,8 +177,12 @@ class SurvivalSystem:
             if p.action and p.action["kind"] != "swing":
                 p.action = None
             sp = self._speed(p)
-            nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
             stop = getattr(p, "stop_at", None)
+            if stop:   # 눌러 가는 점이 있으면 서버가 그 점 쪽으로 곧게 몬다 (화면이 늦으면 늦은 방향으로 불가 둘레를 빙빙 돌았다: run34 186일째)
+                sd, ml = math.hypot(stop[0] - p.x, stop[1] - p.y), math.hypot(p.mx, p.my)
+                if sd > 0.01:
+                    p.mx, p.my = (stop[0] - p.x) / sd * ml, (stop[1] - p.y) / sd * ml
+            nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
             if stop and math.hypot(stop[0] - p.x, stop[1] - p.y) <= math.hypot(p.mx, p.my) * sp * dt + 0.05:
                 nx, ny = stop
                 p.mx = p.my = 0.0

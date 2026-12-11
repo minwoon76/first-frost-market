@@ -135,7 +135,7 @@ function autoSteer() {
     else if (a.kind === "person" && a.pid) send({ t: "greet", id: a.pid });
     S.auto = null; return null;
   }
-  if (a.kind === "spot") a.stopAt = { x: a.x, y: a.y };   // 자리로 갈 땐 서버가 그 점에서 멈춘다 (빠른 배속·느린 화면에서 좁은 열차 칸을 지나쳐 어둠으로 나가지 않게, run34 175일째)
+  if (!["person", "dog"].includes(a.kind)) a.stopAt = { x: a.x, y: a.y };   // 서 있는 대상: 서버가 그 점으로 곧게 몰고 거기서 멈춘다 (늦은 화면에서 불가 둘레를 빙빙 돌던 것, run34 186일째)   // 자리로 갈 땐 서버가 그 점에서 멈춘다 (빠른 배속·느린 화면에서 좁은 열차 칸을 지나쳐 어둠으로 나가지 않게, run34 175일째)
   return { x: (a.x - S.pos.x) / d, y: (a.y - S.pos.y) / d };
 }
 cv.addEventListener("pointerdown", (e) => {

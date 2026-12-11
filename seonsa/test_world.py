@@ -10621,6 +10621,27 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_hotteok_warms_more_in_cold_and_can_burn(self):
+        w = fresh_world()
+        p = arrive(w, "호떡 먹는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        p.inv = {"호떡": 2}
+        p.warmth = 40.0
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            w._use(p, "호떡")
+        self.assertEqual(p.htk_eaten, 1)
+        self.assertAlmostEqual(p.warmth, 40.0 + W.B["htk.warm"] * W.B["htk.cold"])
+        w.htk_made(p, "호떡")   # 갓 구웠다
+        p.hp = 50.0
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._use(p, "호떡")
+        self.assertEqual(p.htk_burns, 1)
+        self.assertLess(p.hp, 50.0)
+        p.inv = {}
+
     def test_found_lighter_has_a_little_gas(self):
         w = fresh_world()
         p = arrive(w, "주운 이")

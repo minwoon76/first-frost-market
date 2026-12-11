@@ -377,6 +377,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hotteok", "name": "호떡", "items": [
+      {"key": "htk.warm", "label": "호떡이 데우는 체온", "unit": "", "default": 10.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "htk.cold", "label": "겨울·밤 바깥 데움 배율", "unit": "배", "default": 1.8, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "htk.joy", "label": "호떡 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "htk.hot", "label": "갓 구운 호떡으로 치는 시간", "unit": "초", "default": 120.0, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""},
+      {"key": "htk.burn", "label": "갓 구운 호떡에 데일 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "htk.burn_hp", "label": "데어 깎이는 체력", "unit": "", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "dive", "name": "물안경과 진주", "items": [
       {"key": "dive.time", "label": "잠수 시간", "unit": "초", "default": 8.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "dive.shells", "label": "한 번에 건지는 조가비 (평균)", "unit": "개", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},

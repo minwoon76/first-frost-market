@@ -2234,6 +2234,14 @@ function contextActions() {
     if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 청백기 (434장): 달리기 시합 열기
+  for (const st of S.structs) {
+    if (st[1] !== "청백기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["race.join"] ?? 8)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, rc = (me.races || []).find((r) => r[0] === st[0]);
+    if (rc) { A(`달리기 중! 동쪽 결승선까지 (${rc[3]}초)`, null, null, at, "none"); continue; }
+    const n = curPeople().filter((q) => dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["race.join"] ?? 8)).length;
+    A(n >= 2 ? `달리기 시합 열기 (${n}명)` : "달리기 시합 · 함께 뛸 사람이 곁에 있어야 한다", n >= 2 ? () => send({ t: "race_open", id: st[0] }) : null, GUIDE.cur === "racerun" && n >= 2 ? "E" : null, at, "join");
+  }
   // 세탁기 (433장): 물 붓기, 돌리기
   for (const st of S.structs) {
     if (st[1] !== "세탁기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["wash.reach"] ?? 3.2)) continue;

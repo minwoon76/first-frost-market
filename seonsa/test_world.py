@@ -10621,6 +10621,39 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_undonghoe_race_bots_humans_prize_fit(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "달리는 이")
+        q = arrive(w, "주민")
+        for o in (p, q):
+            o.waiting_train = False
+            o.x, o.y = 700.0, 700.0
+        for o in w.people.values():
+            if o not in (p, q):
+                o.x, o.y = 100.0, 100.0
+        s = W.Struct(w.nid(), "청백기", 700.0, 701.0, p.id)
+        w.structs[s.id] = s
+        q.bot = types.SimpleNamespace(role="farmer", on_witness=lambda *x: None, on_kicked=lambda *x: None)
+        try:
+            self.assertTrue(w._cmd_race_open(p, {"id": s.id}))
+            self.assertFalse(w._cmd_race_open(p, {"id": s.id}))
+            gx, gy = w.race_goal(s)
+            p.x, p.y = gx, gy   # 사람은 결승선에 먼저
+            w._step_undonghoe(0.1)
+            self.assertEqual(w.races[s.id]["order"], [p.id])
+            w.t += W.B["race.len"] / (W.B["person.run_speed"] * 0.7)
+            w._step_undonghoe(0.1)
+            self.assertNotIn(s.id, w.races)
+            self.assertEqual(p.race_wins, 1)
+            self.assertEqual(p.race_runs, 1)
+            self.assertEqual(q.race_runs, 1)
+            self.assertIn(q.id, p.known)
+            self.assertEqual(p.inv.get("조가비", 0), int(W.B["race.prize"]))
+            self.assertAlmostEqual(w.race_fit(p), 1 - W.B["race.fit"])
+        finally:
+            q.bot = None
+
     def test_setakgi_washer_fill_run_power_and_share(self):
         w = fresh_world()
         p = arrive(w, "빨래하는 이")

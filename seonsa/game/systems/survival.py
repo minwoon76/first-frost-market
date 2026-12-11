@@ -245,7 +245,7 @@ class SurvivalSystem:
             p.facing = math.atan2(p.my, p.mx)
             p.last_move = self.t
             if p.run:
-                drain = p.perk("person.stamina_drain") * self.straw_sun(p) * self.ginseng_drain(p) * self.bike_stamina(p) * self.car_stamina(p)   # 자전거 (jajeongeo.py), 증기 자동차
+                drain = p.perk("person.stamina_drain") * self.straw_sun(p) * self.ginseng_drain(p) * self.bike_stamina(p) * self.car_stamina(p) * self.race_fit(p)   # 운동회 (undonghoe.py), 자전거 (jajeongeo.py), 증기 자동차
                 p.stamina = max(0.0, p.stamina - drain * dt)
                 if p.stamina <= 0:
                     p.run = False

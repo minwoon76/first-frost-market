@@ -171,6 +171,7 @@ function draw(now, dt) {
   XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
+  for (const rc of (S.me && S.me.races) || []) add(toY(rc[2]), () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
   if (S.me && S.me.lynxWarn) add(1e9, () => drawLynxEyes(S.me.lynxWarn, toX, toY, sc, now));   // 432장 스라소니: 나뭇가지 위 노란 눈
   for (const pl of (S.me && S.me.pdLanterns) || []) add(1e9, () => drawPungdeung(pl, toX, toY, sc, now));   // 418장 풍등: 하늘에 떠서 맨 위에   // 405장 신호탄: 하늘에 떠서 맨 위에
   for (const rl of (S.me && S.me.rails) || []) add(-1e9, () => drawRailLine(rl, toX, toY, sc, left, top, vw, vh));   // 400장 철길: 땅에 깔린다
@@ -495,6 +496,15 @@ function drawPungdeung(pl, toX, toY, sc, now) {
 function flareY(fl, toY, sc) {
   const k = fl[3] > 0 ? Math.max(0, Math.min(1, fl[2] / fl[3])) : 0;
   return toY(fl[1]) - sc * (3.5 + 3.5 * k);
+}
+function drawRaceGoal(rc, toX, toY, sc, now) {
+  const x = toX(rc[1]), y = toY(rc[2]), h = sc * ((S.balance || {})["race.finish"] ?? 3);
+  ctx.save();
+  ctx.strokeStyle = "#7a5230"; ctx.lineWidth = Math.max(1, sc * 0.12); ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x, y - h); ctx.lineTo(x, y - h - sc * 1.4); ctx.moveTo(x, y + h); ctx.lineTo(x, y + h - sc * 1.4); ctx.stroke();
+  ctx.strokeStyle = "#e0453a"; ctx.lineWidth = Math.max(1, sc * 0.1); ctx.beginPath(); ctx.moveTo(x, y - h - sc * 1.0); ctx.quadraticCurveTo(x + Math.sin(now / 300) * sc * 0.2, y - sc * 1.0, x, y + h - sc * 1.0); ctx.stroke();   // 결승 테이프
+  ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = `bold ${Math.round(sc * 0.55)}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(`결승 ${rc[4]}/${rc[5]} · ${rc[3]}초`, x, y - h - sc * 1.7);
+  ctx.restore();
 }
 function drawLynxEyes(lw, toX, toY, sc, now) {
   sc *= 1.6; const x = toX(lw[0]) + sc * 0.25, y = toY(lw[1]) - sc * 1.95, blink = (Math.sin(now / 700) > 0.93) ? 0.15 : 1;

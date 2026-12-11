@@ -1804,6 +1804,15 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawCheongbaek(st, x, y, u, lw, g, now) {   // 434장 청백기: 장대 둘에 파랑·하양 깃발, 바람에 펄럭
+  groundShadow(g, x, y, u * 0.9, u * 0.25);
+  for (const [dx, col] of [[-0.45, "#3d6fb0"], [0.45, "#f3efe4"]]) {
+    const px = x + dx * u, wv = Math.sin(now / 260 + dx * 4) * u * 0.12;
+    g.strokeStyle = "#7a5230"; g.lineWidth = lw * 1.1; g.lineCap = "round"; g.beginPath(); g.moveTo(px, y); g.lineTo(px, y - u * 2.6); g.stroke();
+    inked(g, col, lw * 0.8, (p) => { p.moveTo(px, y - u * 2.55); p.quadraticCurveTo(px + u * 0.45, y - u * 2.45 + wv, px + u * 0.9, y - u * 2.3 + wv); p.lineTo(px + u * 0.9, y - u * 1.75 + wv); p.quadraticCurveTo(px + u * 0.45, y - u * 1.9 + wv, px, y - u * 1.95); p.closePath(); });
+  }
+  g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = lw * 1.4; g.setLineDash([u * 0.3, u * 0.2]); g.beginPath(); g.moveTo(x - u * 1.2, y + u * 0.3); g.lineTo(x + u * 1.2, y + u * 0.3); g.stroke(); g.setLineDash([]);   // 출발선
+}
 function drawSetakgi(st, x, y, u, lw, g, now) {   // 433장 세탁기: 쇠테 두른 나무 통, 구리 축, 돌 때 덜컹 흔들리고 거품
   const fi = st[5] || {}, run = (fi["돎"] || 0) > 0, sh = run ? Math.sin(now / 45) * u * 0.05 : 0;
   groundShadow(g, x, y, u * 1.0, u * 0.3);
@@ -3295,6 +3304,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "청백기") {
+    drawCheongbaek(st, x, y, u, lw, g, now);
   } else if (kind === "세탁기") {
     drawSetakgi(st, x, y, u, lw, g, now);
   } else if (kind === "염소 우리") {

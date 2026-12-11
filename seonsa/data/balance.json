@@ -377,6 +377,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "undonghoe", "name": "운동회 달리기", "items": [
+      {"key": "race.join", "label": "함께 출발하는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": "청백기 곁"},
+      {"key": "race.len", "label": "결승선까지", "unit": "m", "default": 60.0, "min": 10, "max": 400, "step": 10, "live": true, "desc": "깃발에서 동쪽"},
+      {"key": "race.finish", "label": "결승선 너비", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "race.secs", "label": "시합 시간", "unit": "초", "default": 45.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "race.prize", "label": "1등 상", "unit": "조가비", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": "깃발 주인이 주고, 없으면 그냥"},
+      {"key": "race.fit", "label": "한 번 뛸 때마다 덜 지치는 몫", "unit": "", "default": 0.02, "min": 0, "max": 0.2, "step": 0.01, "live": true, "desc": "달리기 기력"},
+      {"key": "race.fit_max", "label": "덜 지치는 몫 최대", "unit": "", "default": 0.2, "min": 0, "max": 0.8, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "setakgi", "name": "세탁기", "items": [
       {"key": "wash.water", "label": "한 번 돌리는 물", "unit": "토기", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "wash.secs", "label": "도는 시간", "unit": "초", "default": 30.0, "min": 1, "max": 600, "step": 5, "live": true, "desc": ""},

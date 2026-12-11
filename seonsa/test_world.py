@@ -8923,6 +8923,47 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(w.web_mend(p))
         self.assertFalse(w.web_mend(p))
 
+    def test_megi_catfish_jar_warns_quake(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        old_qa = w.quake_at
+        self.addCleanup(setattr, w, "quake_at", old_qa)
+        p.inv = {"물고기": 1}
+        with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=False), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+            self.assertTrue(w.megi_fish(p))
+        self.assertEqual(p.inv.get("메기"), 1)
+        self.assertFalse(p.inv.get("물고기"))
+        jar = W.Struct(w.nid(), "물독", p.x + 1, p.y, p.id)
+        jar.inv = {"물": 5}
+        w.structs[jar.id] = jar
+        self.addCleanup(w.structs.pop, jar.id, None)
+        w.command(p, {"t": "megi_jar", "id": jar.id})
+        self.assertFalse(jar.inv.get("메기"))   # 물이 모자라다
+        jar.inv["물"] = 80
+        w.command(p, {"t": "megi_jar", "id": jar.id})
+        self.assertEqual(jar.inv.get("메기"), 1)
+        self.assertEqual(p.megi_jars, 1)
+        p.x, p.y = jar.x + 10, jar.y
+        w.quake_at = w.t + W.B["megi.warn"] + 10
+        w._megi_acc = 5.0
+        w._step_megi(0.1)
+        self.assertEqual(getattr(p, "megi_warned", 0), 0)   # 아직 이르다
+        w.quake_at = w.t + W.B["megi.warn"] - 1
+        w._megi_acc = 5.0
+        w._step_megi(0.1)
+        self.assertEqual(p.megi_warned, 1)
+        w._megi_acc = 5.0
+        w._step_megi(0.1)
+        self.assertEqual(p.megi_warned, 1)   # 한 번만
+        w.quake_at = None
+        jar.inv["물"] = 0
+        w._megi_dry_t = -1e9
+        w._megi_acc = 5.0
+        w._step_megi(0.1)
+        self.assertFalse(jar.inv.get("메기"))   # 마른 독에서 죽었다
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

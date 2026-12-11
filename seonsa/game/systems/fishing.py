@@ -122,6 +122,8 @@ class FishingSystem:
         self.otter_fish(p, otter)
         if self.yeoneo_fish(p):   # 연어 (yeoneo.py)
             return
+        if self.megi_fish(p):   # 메기 (megi.py)
+            return
         self.fog_fish_note(p)
         if boat:
             p.canoe_fish = getattr(p, "canoe_fish", 0) + 1

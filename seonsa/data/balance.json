@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "megi", "name": "메기", "items": [
+      {"key": "megi.chance", "label": "낚은 물고기가 메기일 꼴", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "얼지 않은 강"},
+      {"key": "megi.warn", "label": "메기가 날뛰는 때 (땅울림 앞)", "unit": "초", "default": 30.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "강가 들메기는 이것의 0.6"},
+      {"key": "megi.range", "label": "메기 독 소리가 닿는 거리", "unit": "m", "default": 30.0, "min": 3, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "megi.bank", "label": "들메기를 보는 강둑 거리", "unit": "m", "default": 6.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "megi.water", "label": "메기가 살 물독 물", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "geomi", "name": "거미줄", "items": [
       {"key": "web.dawn", "label": "이슬 거미줄 아침 (하루 중)", "unit": "", "default": 0.12, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "web.clear_min", "label": "맑음이 이만큼 남아야 거미줄", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""},

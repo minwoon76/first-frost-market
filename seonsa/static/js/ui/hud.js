@@ -1926,6 +1926,12 @@ function contextActions() {
     const pd = S.structs.find((st) => st[1] === "논" && ((st[5] || {})["물"] || 0) >= (B_["urung.wet"] ?? 50) && dist(st[2], st[3], S.pos.x, S.pos.y) <= rr);
     const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6;
     if (!winter && (pd || me.mukWater) && (!dk || me.torch > 0)) A("진흙 더듬어 우렁이 줍기", () => send({ t: "urung_pick" }), GUIDE.cur === "urungpick" ? "E" : null, pd ? { x: pd[2], y: pd[3], kind: "struct" } : null, "gather");
+    if (inv["메기"]) for (const st of S.structs) {   // 303장 메기 독
+      if (st[4] !== me.id || st[1] !== "물독" || (st[5] || {})["메기"] || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+      const wet = ((st[5] || {})["물"] || 0) >= ((S.balance || {})["megi.water"] ?? 20);
+      A(wet ? "물독에 메기 넣기 (지진을 먼저 안다)" : "물독에 메기 넣기 · 물을 더 채우자", wet ? () => send({ t: "megi_jar", id: st[0] }) : null, GUIDE.cur === "megijar" && wet ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, wet ? "build" : "none");
+      break;
+    }
     if (inv["우렁이"]) for (const st of S.structs) {
       if (st[4] !== me.id || (st[1] !== "논" && st[1] !== "물독") || (st[5] || {})["우렁이"] || dist(st[2], st[3], S.pos.x, S.pos.y) > rr) continue;
       const pad = st[1] === "논";

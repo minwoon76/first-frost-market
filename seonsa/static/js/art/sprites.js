@@ -851,6 +851,13 @@ function drawJar(st, x, y, u, lw, g, now) {
   blob(g, 0, -u * 1.55, u * 0.55, u * 0.17, "#8a4a26", lw);
   blob(g, 0, -u * 1.53, u * 0.42, u * 0.11, k > 0.02 ? (k > 0.5 ? "#5aa6d6" : "#7cb6d2") : "#4a2a14", 0);
   if (k > 0.02) { g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.ellipse(-u * 0.12, -u * 1.56, u * 0.12, u * 0.03, 0, 0, TAU); g.fill(); }
+  if ((st[5] || {})["메기"]) {   // 메기 독 (303장): 물 위로 넓적한 머리와 긴 수염. 땅이 흔들리려 하면 퍼덕퍼덕 물을 튀긴다
+    const qk = S.wx && S.wx.quake, sh = qk ? Math.sin(now / 60) * u * 0.08 : Math.sin(now / 1800 + st[0]) * u * 0.05, hx = u * 0.08 + sh, hy = -u * 1.55 - (qk ? Math.abs(Math.sin(now / 90)) * u * 0.12 : 0);
+    g.fillStyle = "#4b4a3e"; g.beginPath(); g.ellipse(hx, hy, u * 0.2, u * 0.08, 0, Math.PI, TAU); g.fill();
+    g.fillStyle = "#f2efe2"; g.beginPath(); g.arc(hx - u * 0.1, hy - u * 0.03, u * 0.025, 0, TAU); g.fill(); g.beginPath(); g.arc(hx + u * 0.1, hy - u * 0.03, u * 0.025, 0, TAU); g.fill();
+    g.strokeStyle = "#2f2e26"; g.lineWidth = Math.max(0.8, u * 0.022); for (const sd of [-1, 1]) { const w0 = Math.sin(now / 400 + sd) * u * 0.05; g.beginPath(); g.moveTo(hx + sd * u * 0.13, hy); g.quadraticCurveTo(hx + sd * u * 0.32, hy - u * 0.02 + w0, hx + sd * u * 0.42, hy + u * 0.08 + w0); g.stroke(); }
+    if (qk) { g.fillStyle = "rgba(190,225,245,0.9)"; for (let i = 0; i < 5; i++) { const a = now / 120 + i * 1.3; g.beginPath(); g.arc(hx + Math.cos(a) * u * 0.35, hy - Math.abs(Math.sin(a * 1.7)) * u * 0.35, u * 0.035, 0, TAU); g.fill(); } }
+  }
   if ((st[5] || {})["우렁이"]) { const a = Math.sin(now / 5000 + st[0]) * 0.5; drawUrungSnail(g, Math.cos(a) * u * 0.42, -u * 1.62 + Math.sin(a) * u * 0.06, u * 0.32, lw, now, Math.cos(a) > 0 ? 1 : -1); }   // 우렁각시 (189장)
   g.restore();
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`물독 ${Math.round(wv)}`, x, y - u * 2.2, u, "#cfe8ff");

@@ -728,8 +728,8 @@ function contextActions() {
     if (!lit && fuel > 0) {
       const dk_ = (S.snaps[S.snaps.length - 1] || {}).dark || 0, wx_ = S.wx || {};
       const sunny = inv["돋보기"] && inv["마른풀"] && dk_ < ((S.balance || {})["glass.sun_dark"] ?? 0.2) && !["rain", "storm", "snow"].includes(wx_.w) && !wx_.dust && !wx_.white;
-      const how = me.torch > 0 ? "횃불로" : sunny ? "돋보기로 볕을 모아" : me.lighter > 0 ? "라이터로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"] || inv["돌도끼"]) ? "부싯돌로" : null;
-      const tinder = me.torch > 0 || me.lighter > 0 || inv["마른풀"] || inv["솔방울"];
+      const how = me.torch > 0 ? "횃불로" : sunny ? "돋보기로 볕을 모아" : me.lighter > 0 ? "라이터로" : inv["성냥"] ? "성냥으로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"] || inv["돌도끼"]) ? "부싯돌로" : null;
+      const tinder = me.torch > 0 || me.lighter > 0 || inv["성냥"] || inv["마른풀"] || inv["솔방울"];
       if (how && !tinder) A("불 붙이기 (불쏘시개 마른풀이 없다)", null, null, at, "none");
       else if (how) A(`${how} 불 붙이기${!(me.torch > 0 || me.lighter > 0 || sunny) && inv["솔방울"] ? " · 솔방울 불쏘시개" : ""}`, () => send({ t: "light", id: fid }), null, at, "light");
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
@@ -1793,7 +1793,7 @@ function contextActions() {
   if (me.yaksu && me.yaksu.length && S.pos && !me.yaksuDone) { const ys = me.yaksu.map((s) => [s, dist(s[0], s[1], S.pos.x, S.pos.y)]).sort((a, b) => a[1] - b[1])[0];   // 263장
     if (ys[1] <= ((S.balance || {})["yaksu.reach"] ?? 3) - 0.3) A("약수 마시기", () => send({ t: "yaksu_drink" }), "E", { x: ys[0][0], y: ys[0][1], kind: "struct" }, "eat"); }
   if (me.tickItch || (GUIDE.cur === "tickcheck" && S.wx && S.wx.season === "여름")) A("몸 살피기 (진드기 떼기)", () => send({ t: "tick_check" }), me.tickItch ? "E" : null, null, "revive");   // 262장
-  if (inv["횃불"] && inv["라이터"] && !(me.torch > 0) && (!nearFireAt(S.pos.x, S.pos.y, 4) || GUIDE.cur === "dapgyo")) A("라이터로 횃불 붙이기", () => send({ t: "torch" }), null, null, "light");   // 곁에 불이 없을 때 (밤길)
+  if (inv["횃불"] && ((inv["라이터"] && me.lighter > 0) || inv["성냥"]) && !(me.torch > 0) && (!nearFireAt(S.pos.x, S.pos.y, 4) || GUIDE.cur === "dapgyo")) A(me.lighter > 0 ? "라이터로 횃불 붙이기" : "성냥으로 횃불 붙이기", () => send({ t: "torch" }), null, null, "light");   // 라이터 가스가 다 되면 단추를 띄우지 않는다 (run34 222일째: 빈 라이터로 횃불 붙이기만 눌렀다)   // 곁에 불이 없을 때 (밤길)
   if (inv["구운 콩"] && (GUIDE.cur === "kongroast" || me.hunger < 40)) A("구운 콩 까먹기" + (curPeople().some((q) => q[0] !== me.id && (q[4] & 32768) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["ks.share_r"] ?? 4)) ? " (시커먼 입끼리 깔깔)" : " (입가가 숯검정이 된다)"), () => send({ t: "use", item: "구운 콩" }), "E", null, "eat");   // 282장
   if (inv["시래깃국"] && (GUIDE.cur === "sirsoup" || me.warmth < 50 || me.hunger < 50)) A("시래깃국 먹기 (속이 데워지고 든든하다)", () => send({ t: "use", item: "시래깃국" }), "E", null, "eat");   // 274장
   if (inv["빙어구이"] && (GUIDE.cur === "binggui" || me.warmth < 50 || me.hunger < 50)) A("빙어구이 먹기 (언 몸이 녹는다)", () => send({ t: "use", item: "빙어구이" }), "E", null, "eat");   // 268장

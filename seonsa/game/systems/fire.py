@@ -110,6 +110,8 @@ class FireSystem:
                 p.take("라이터")
                 p.say("라이터 가스가 다 됐다.")
             return self._ignite(p, f, "라이터")
+        if self.sn_strike(p):   # 성냥 (seongnyang.py)
+            return self._ignite(p, f, "성냥")
         if not self.pine_tinder(p):
             return p.say("불쏘시개(마른풀·솔방울·솔가리)가 있어야 불씨가 옮겨 붙는다.")
         if p.has("활비비"):
@@ -150,6 +152,13 @@ class FireSystem:
             if p.lighter == 0:
                 p.take("라이터")
                 p.say("라이터 가스가 다 됐다.")
+            return True
+        if (not f or not f.lit) and p.has("횃불") and p.torch <= 0 and p.has("성냥"):   # 성냥으로 (seongnyang.py)
+            self.sn_strike(p)
+            p.take("횃불")
+            p.torch = B["tools.torch_time"]
+            note = self.songjin_torch(p)
+            p.say(f"성냥을 치익 그어 횃불에 불을 붙였다.{note} {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
             return True
         if not f or not f.lit:
             return p.say("불이 붙어 있는 곳에서만 횃불을 붙일 수 있다.")

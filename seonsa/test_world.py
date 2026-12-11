@@ -9402,6 +9402,30 @@ class FirstVillage(unittest.TestCase):
         del w.structs[s.id]
         p.inv = {}
 
+    def test_seongnyang_match_lights_fire_and_torch(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"성냥": 2, "횃불": 1}
+        p.lighter, p.torch = 0, 0
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = False, 300
+        w.fires[f.id] = f
+        w.command(p, {"t": "light", "id": f.id})
+        self.assertTrue(f.lit)   # 불쏘시개 없이도 바로 붙는다
+        self.assertEqual(p.inv.get("성냥"), 1)
+        self.assertEqual(p.sn_used, 1)
+        del w.fires[f.id]
+        p.x += 50
+        w.command(p, {"t": "torch"})
+        self.assertGreater(p.torch, 0)
+        self.assertNotIn("성냥", p.inv)
+        self.assertNotIn("횃불", p.inv)
+        self.assertTrue(W.RECIPES["성냥"].get("invent"))
+        p.x -= 50
+        p.inv = {}
+        p.torch = 0
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

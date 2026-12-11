@@ -139,6 +139,7 @@ class SurvivalSystem:
         base *= self.compass_speed(p)
         base *= self.snake_slow(p)   # 뱀독에 다리가 부었다 (snake.py)
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)
+        base *= self.gr_speed(p)   # 굴렁쇠 (gulleong.py)
         base *= self.horse_speed(p)   # 말을 타면 빠르다 (horse.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]
@@ -195,6 +196,7 @@ class SurvivalSystem:
             if self.riding(p):
                 p.horse_walk = getattr(p, "horse_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             self.road_walked(p, math.hypot(p.mx, p.my) * sp * dt)
+            self.gr_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 굴렁쇠 (gulleong.py)
             self.binpan_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 빙판 (binpan.py)
             if getattr(p, "sled_on", False):
                 p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt

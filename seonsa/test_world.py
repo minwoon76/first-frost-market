@@ -8492,6 +8492,53 @@ class FirstVillage(unittest.TestCase):
         for q in (o, b):
             q.x, q.y = W.CAMP[0] + 500, W.CAMP[1] + 500
 
+    def test_gulleong_roll_speed_cheer_and_fall(self):
+        from unittest.mock import patch, PropertyMock
+        from game.terrain import MEADOW, FOREST
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        def find(kind):
+            for r in range(40, 600, 7):
+                for k in range(24):
+                    import math
+                    x, y = W.CAMP[0] + math.cos(k) * r, W.CAMP[1] + math.sin(k) * r
+                    if w.cell(x, y) == kind and not w.in_shelter(x, y):
+                        return x, y
+        mx, my = find(MEADOW)
+        fx, fy = find(FOREST)
+        p.x, p.y = mx, my
+        p.inv = {"나뭇가지": 3, "끈": 1}
+        w.command(p, {"t": "craft", "r": "굴렁쇠"})
+        if p.action:
+            w._finish_craft(p, p.action)
+            p.action = None
+        self.assertEqual(p.inv.get("굴렁쇠"), 1)
+        with patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.0), patch.object(w, "snow_depth", return_value=0.0):
+            base = w._speed(p)
+            w.command(p, {"t": "gr_roll"})
+            self.assertTrue(w.gr_rolling(p))
+            self.assertIn("gulleong", w.gear_of(p))
+            self.assertAlmostEqual(w._speed(p), base * W.B["gr.speed"], places=3)
+            o = arrive(w, "구경꾼")
+            o.x, o.y, o.waiting_train = p.x + 3, p.y, False
+            p.joy = 0.0
+            for _ in range(int(W.B["gr.joy_m"]) + 5):
+                w.gr_walked(p, 1.0)
+            self.assertGreater(p.joy, 0)
+            self.assertEqual(p.gr_cheers, 1)
+            w.gr_walked(p, 1.0)
+            self.assertEqual(p.gr_cheers, 1)              # 하루 한 번
+            self.assertGreaterEqual(p.gr_best, W.B["gr.joy_m"])
+            p.x, p.y = fx, fy
+            w.gr_walked(p, 1.0)
+            self.assertFalse(w.gr_rolling(p))
+            self.assertEqual(p.gr_falls, 1)
+            w.command(p, {"t": "gr_roll"})                 # 숲에선 못 굴린다
+            self.assertFalse(w.gr_rolling(p))
+        o.x, o.y = W.CAMP[0] + 500, W.CAMP[1] + 500
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

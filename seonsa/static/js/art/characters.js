@@ -76,6 +76,13 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     } else inked(g, look.shoes || "#3b2a20", lw * 0.8, (c) => c.ellipse(fx, fy, u * (d === "side" ? 0.15 : 0.12), u * 0.065, 0, 0, TAU));
     if (has("beoseon") && !has("털신")) inked(g, "#f6f2e8", lw * 0.6, (c) => rrect(c, fx - u * 0.1, fy - u * 0.13, u * 0.2, u * 0.09, u * 0.03));   // 버선목 (288장): 신 위로 하얀 버선
   };
+  if (has("gulleong") && !downed) {   // 굴렁쇠 (292장): 앞에서 또르르 구르는 테와 손에서 뻗은 굴렁대
+    const hx = d === "side" ? u * 0.85 : u * 0.62, hy = -u * 0.4, hr = u * 0.38, rot = now / 120;
+    g.strokeStyle = "#3b2a20"; g.lineWidth = lw * 1.6; g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.stroke();
+    g.strokeStyle = "#c39256"; g.lineWidth = lw * 0.9; g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.stroke();
+    g.strokeStyle = "rgba(90,60,30,0.7)"; g.lineWidth = lw * 0.6; g.beginPath(); g.arc(hx, hy, hr, rot, rot + 0.5); g.stroke();   // 끈 매듭이 돈다
+    g.strokeStyle = "#7a5530"; g.lineWidth = lw * 0.9; g.lineCap = "round"; g.beginPath(); g.moveTo(d === "side" ? u * 0.2 : u * 0.32, bodyTop + u * 0.45); g.lineTo(hx - hr * 0.55, hy + hr * 0.2); g.stroke();
+  }
   if (d === "side") { leg(0, 0, step * u * 0.14); leg(0, 0, -step * u * 0.14); }
   else { leg(-u * 0.14, Math.max(0, step) * u * 0.08, 0); leg(u * 0.14, Math.max(0, -step) * u * 0.08, 0); }
   if (look.acc === "stripes" && d !== "side") { // 트레이닝 바지 옆줄

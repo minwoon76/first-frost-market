@@ -10621,6 +10621,47 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_jipdeuri_party_guests_gifts_and_warm_home(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "집주인")
+        q = arrive(w, "이웃")
+        b = arrive(w, "주민")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        h = W.Struct(w.nid(), "흙집", 700.0, 700.0, p.id)
+        w.structs[h.id] = h
+        p.x, p.y = 700.0, 700.5
+        q.x, q.y = 703.0, 700.0
+        b.x, b.y = 740.0, 700.0
+        b.bot = types.SimpleNamespace(role="farmer", on_witness=lambda *x: None, on_kicked=lambda *x: None, listen_to=None)
+        try:
+            self.assertFalse(w._cmd_hwm_open(p, {"id": h.id}))   # 먹을 것이 없다
+            p.inv["열매"] = 5
+            self.assertTrue(w._cmd_hwm_open(p, {"id": h.id}))
+            self.assertEqual(p.inv["열매"], 5 - int(W.B["hwm.food"]))
+            self.assertEqual(b.bot.listen_to, p.id)
+            self.assertFalse(w._cmd_hwm_open(p, {"id": h.id}))
+            w._step_jipdeuri(0.1)
+            self.assertIn(q.id, w.hwms[h.id]["guests"])
+            self.assertEqual(q.hwm_visits, 1)
+            self.assertIn(p.id, q.known)
+            b.x, b.y = 701.0, 702.0
+            n = p.count()
+            w._step_jipdeuri(0.1)
+            self.assertEqual(p.hwm_gifts, 1)
+            self.assertEqual(p.count(), n + 1)
+            w.t += W.B["hwm.secs"]
+            w._step_jipdeuri(0.1)
+        finally:
+            b.bot = None
+        self.assertNotIn(h.id, w.hwms)
+        self.assertEqual(p.hwm_guests, 2)
+        self.assertEqual(w.hwm_warm(p), W.B["hwm.warm"])
+        q.x, q.y = 100.0, 100.0
+        self.assertEqual(w.hwm_warm(q), 1.0)
+        self.assertFalse(w._cmd_hwm_open(p, {"id": h.id}))   # 한 번만
+
     def test_taimkaepsul_put_seal_open_and_inherit(self):
         w = fresh_world()
         p = arrive(w, "묻는 이")

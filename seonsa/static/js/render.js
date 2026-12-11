@@ -171,7 +171,8 @@ function draw(now, dt) {
   XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
-  for (const rc of (S.me && S.me.races) || []) add(toY(rc[2]), () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
+  for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
+  for (const rc of (S.me && S.me.races) || []) add(rc[2], () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
   if (S.me && S.me.lynxWarn) add(1e9, () => drawLynxEyes(S.me.lynxWarn, toX, toY, sc, now));   // 432장 스라소니: 나뭇가지 위 노란 눈
   for (const pl of (S.me && S.me.pdLanterns) || []) add(1e9, () => drawPungdeung(pl, toX, toY, sc, now));   // 418장 풍등: 하늘에 떠서 맨 위에   // 405장 신호탄: 하늘에 떠서 맨 위에
   for (const rl of (S.me && S.me.rails) || []) add(-1e9, () => drawRailLine(rl, toX, toY, sc, left, top, vw, vh));   // 400장 철길: 땅에 깔린다
@@ -496,6 +497,23 @@ function drawPungdeung(pl, toX, toY, sc, now) {
 function flareY(fl, toY, sc) {
   const k = fl[3] > 0 ? Math.max(0, Math.min(1, fl[2] / fl[3])) : 0;
   return toY(fl[1]) - sc * (3.5 + 3.5 * k);
+}
+function drawHwmParty(st, hw, toX, toY, sc, now, top) {   // 437장 집들이: 집 앞 멍석 위 둥근 소반에 음식 그릇, 위로 떠오르는 음표와 웃음
+  const x = toX(st[2]) - sc * 2.0, y = toY(st[3]) + sc * 2.6;
+  ctx.save();
+  if (top) {   // 음표·글은 맨 위에
+    ctx.fillStyle = "#3a2418"; ctx.font = `${Math.round(sc * 0.6)}px sans-serif`; ctx.textAlign = "center";
+    for (let k = 0; k < 3; k++) { const ph = (now / 1600 + k / 3) % 1; ctx.globalAlpha = 1 - ph; ctx.fillText(k % 2 ? "♪" : "♬", x + Math.sin(k * 2.1 + now / 500) * sc * 0.9, y - sc * 0.8 - ph * sc * 2.2); }
+    ctx.globalAlpha = 1; ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.font = `bold ${Math.round(sc * 0.5)}px sans-serif`; ctx.fillText(`집들이 · 손님 ${hw[2]}명`, x, y + sc * 1.2);
+    ctx.restore(); return;
+  }
+  ctx.fillStyle = "#c9a46a"; ctx.strokeStyle = "#7a5a32"; ctx.lineWidth = Math.max(1, sc * 0.06);
+  ctx.beginPath(); ctx.ellipse(x, y, sc * 1.5, sc * 0.6, 0, 0, TAU); ctx.fill(); ctx.stroke();   // 멍석
+  ctx.strokeStyle = "rgba(122,90,50,0.45)"; for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(x + i * sc * 0.4, y - sc * 0.55); ctx.lineTo(x + i * sc * 0.4, y + sc * 0.55); ctx.stroke(); }
+  ctx.fillStyle = "#8b3a2a"; ctx.strokeStyle = "#3a2418"; ctx.beginPath(); ctx.ellipse(x, y - sc * 0.25, sc * 0.75, sc * 0.3, 0, 0, TAU); ctx.fill(); ctx.stroke();   // 소반
+  ctx.fillRect(x - sc * 0.5, y - sc * 0.25, sc * 0.08, sc * 0.35); ctx.fillRect(x + sc * 0.42, y - sc * 0.25, sc * 0.08, sc * 0.35);
+  for (const [dx, col] of [[-0.35, "#f3ead2"], [0, "#e05a3a"], [0.35, "#9bbf5a"]]) { ctx.fillStyle = "#e9e1cf"; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.32, sc * 0.17, sc * 0.08, 0, 0, TAU); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.36, sc * 0.12, sc * 0.06, 0, Math.PI, 0); ctx.fill(); }   // 그릇
+  ctx.restore();
 }
 function drawRaceGoal(rc, toX, toY, sc, now) {
   const x = toX(rc[1]), y = toY(rc[2]), h = sc * ((S.balance || {})["race.finish"] ?? 3);

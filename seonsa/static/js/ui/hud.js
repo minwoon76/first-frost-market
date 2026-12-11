@@ -2234,6 +2234,14 @@ function contextActions() {
     if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 집들이 (437장): 내 집 안에서 잔치 열기
+  { const hs = S.structs.find((st) => st[4] === me.id && recipes[st[1]] && recipes[st[1]].place === "shelter" && dist(st[2], st[3], S.pos.x, S.pos.y) < 3.5);
+    if (hs && !(hs[5] || {})["집들이"]) {
+      const need = (S.balance || {})["hwm.food"] ?? 3, have = (typeof foods !== "undefined" ? foods : []).reduce((a, k) => a + (inv[k] || 0), 0);
+      A(have >= need ? `집들이 열기 (먹을 것 ${need}개로 상 차리기)` : `집들이 · 먹을 것 ${need}개가 있어야 상을 차린다 (${have})`, have >= need ? () => send({ t: "hwm_open", id: hs[0] }) : null, GUIDE.cur === "hwmopen" && have >= need ? "E" : null, null, "join");
+    }
+    const pt = (me.hwm || []).find((h) => hs && h[0] === hs[0]); if (pt) A(`집들이 잔치 중 · 손님 ${pt[2]}명 (${pt[1]}초)`, null, null, null, "none");
+  }
   // 타임캡슐 (436장): 넣기, 봉하기, 열기
   for (const st of S.structs) {
     if (st[1] !== "타임캡슐" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["cap.reach"] ?? 3)) continue;

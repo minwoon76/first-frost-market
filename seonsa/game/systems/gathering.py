@@ -100,6 +100,7 @@ class GatheringSystem:
         self.gosari_find(p, r)
         self.ssuk_find(p, r)
         self.lady_find(p, r)   # 무당벌레 (mudang.py)
+        self.so_pick(p, r, a["item"])   # 소쿠리 (sokuri.py)
         self.ot_find(p, r)
         self.gal_find(p, r)
         self.gaeam_find(p, r)

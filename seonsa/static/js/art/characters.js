@@ -424,6 +424,16 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
 }
 function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   const w = d === "side" ? 0.27 : 0.33;
+  if (has("sokuri") && d !== "back") { // 소쿠리 (319장): 허리춤에 낀 얕은 대바구니
+    const bx = d === "side" ? u * 0.12 : -u * 0.36, by = bodyBot - u * 0.16, r = u * 0.2;
+    g.save(); g.translate(bx, by); g.rotate(d === "side" ? 0.08 : -0.12);
+    inked(g, "#d8b979", lw, (c) => { c.moveTo(-r, -r * 0.2); c.quadraticCurveTo(-r * 0.9, r * 0.8, 0, r * 0.8); c.quadraticCurveTo(r * 0.9, r * 0.8, r, -r * 0.2); c.closePath(); });
+    g.strokeStyle = "rgba(120,85,40,0.7)"; g.lineWidth = Math.max(1, lw * 0.45); g.beginPath();
+    for (const k of [-0.55, -0.2, 0.15, 0.5]) { g.moveTo(k * r, -r * 0.1); g.lineTo(k * r * 0.8, r * 0.7); }
+    g.moveTo(-r * 0.92, r * 0.25); g.quadraticCurveTo(0, r * 0.45, r * 0.92, r * 0.25); g.stroke();
+    inked(g, "#b8924e", lw * 0.8, (c) => c.ellipse(0, -r * 0.2, r * 1.02, r * 0.22, 0, 0, TAU));
+    g.restore();
+  }
   if (has("wed") && !has("도롱이")) { // 짝: 허리에 매듭지어 늘어뜨린 청실홍실
     const bx = d === "side" ? u * 0.05 : u * 0.17, by = bodyBot - u * 0.12;
     g.lineCap = "round";

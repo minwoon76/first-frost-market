@@ -9426,6 +9426,39 @@ class FirstVillage(unittest.TestCase):
         p.inv = {}
         p.torch = 0
 
+    def test_sokuri_basket_extra_pick_and_breaks(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"대나무": 2, "끈": 1}
+        w._finish_craft(p, {"r": "소쿠리"})
+        self.assertEqual(p.inv.get("소쿠리"), 1)
+        self.assertEqual(p.so_made, 1)
+        self.assertIn("sokuri", w.gear_of(p))
+        bush = next(r for r in w.res.values() if r.kind == "bush")
+        grass = next(r for r in w.res.values() if r.kind == "grass")
+        old_amt, old_g, old_re = bush.amt, grass.amt, bush.regrow_at
+        bush.amt = 5
+        try:
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+                self.assertFalse(w.so_pick(p, grass, "마른풀"))   # 풀은 아니다
+                self.assertTrue(w.so_pick(p, bush, "열매"))
+            self.assertEqual(p.inv.get("열매"), 1)
+            self.assertEqual(bush.amt, 4)
+            self.assertEqual(p.so_extra, 1)
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+                self.assertFalse(w.so_pick(p, bush, "열매"))
+            p.so_wear = int(W.B["so.uses"]) - 1
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+                self.assertTrue(w.so_pick(p, bush, "열매"))
+            self.assertNotIn("소쿠리", p.inv)   # 터졌다
+            self.assertEqual(p.so_broken, 1)
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+                self.assertFalse(w.so_pick(p, bush, "열매"))   # 소쿠리가 없다
+        finally:
+            bush.amt, grass.amt, bush.regrow_at = old_amt, old_g, old_re
+        p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

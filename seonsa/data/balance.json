@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sokuri", "name": "소쿠리", "items": [
+      {"key": "so.extra", "label": "한 줌 더 담을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "열매·도토리·버섯·뽕잎"},
+      {"key": "so.uses", "label": "더 담다 터지는 번", "unit": "번", "default": 40, "min": 1, "max": 500, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bungeo", "name": "붕어 기르기", "items": [
       {"key": "bung.cap", "label": "연못 하나에 사는 붕어", "unit": "마리", "default": 8, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "bung.breed", "label": "하루에 새끼 칠 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "둘 넘게, 겨울 빼고"},

@@ -226,6 +226,19 @@ function draw(now, dt) {
   drawParticles(toX, toY, sc, dt);
   for (const fx of S.fx) {
     const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "bubble") {   // 비눗방울 (450장): 대롱 끝에서 동글동글 떠올라 바람 따라 흐르다 톡 (겨울 맑은 날엔 서리꽃 얼음 방울)
+      const life = fx.ice ? 2.9 : 2.6; if (age > life) continue;
+      for (let i = 0; i < fx.n; i++) {
+        const st = i * 0.12, a = age - st; if (a < 0 || a > life - (i % 4) * 0.35) continue;
+        const r = sc * (0.2 + ((i * 37) % 10) / 28) * Math.min(1, a * 3 + 0.3), drift = Math.sin(a * 2 + i) * sc * 0.6 + a * sc * (1.3 + (i % 3) * 0.5), X = toX(fx.x) + sc * 0.7 + drift, Y = toY(fx.y) - sc * 1.7 - a * sc * (1.1 + (i % 5) * 0.25) - (i % 2) * sc * 0.3;
+        ctx.fillStyle = fx.ice ? "rgba(225,240,255,0.45)" : "rgba(190,225,255,0.18)"; ctx.strokeStyle = fx.ice ? "rgba(140,180,220,0.9)" : "rgba(110,150,200,0.7)"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.fill(); ctx.stroke();
+        if (fx.sun && !fx.ice) { ctx.strokeStyle = `hsla(${(a * 120 + i * 40) % 360},85%,65%,0.6)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, r * 0.82, 0.3, 1.9); ctx.stroke(); }
+        if (fx.ice) { ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3 + i; ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(t) * r * 0.75, Y + Math.sin(t) * r * 0.75); } ctx.stroke(); }
+        ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.beginPath(); ctx.arc(X - r * 0.38, Y - r * 0.38, r * 0.22, 0, TAU); ctx.fill();
+      }
+      continue;
+    }
     if (fx.kind === "neol") {   // 널뛰기: 널 양 끝에서 두 사람이 번갈아 솟고 "쿵!" "덕!"
       if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y) - sc * 0.5, ph = age / 0.32;
       for (const e of [-1, 1]) {

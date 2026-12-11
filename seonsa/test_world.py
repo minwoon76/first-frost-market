@@ -10704,6 +10704,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_binutbang_blow_crowd_sun_ice_rain(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        far = arrive(w, "다")
+        q.x, q.y = p.x + 3, p.y
+        far.x, far.y = p.x + 60, p.y
+        p.inv["비눗물"] = 3
+        w.t = W.CYCLE * 0.3   # 여름 낮
+        w.weather = "rain"
+        w.command(p, {"t": "use", "item": "비눗물"})
+        self.assertEqual(p.inv.get("비눗물"), 3)   # 비엔 못 분다
+        w.weather = "clear"
+        w.command(p, {"t": "use", "item": "비눗물"})
+        self.assertEqual(p.inv.get("비눗물"), 2)
+        self.assertEqual(p.bub_blows, 1)
+        self.assertEqual(p.bub_watchers, 1)
+        self.assertIn(p.id, q.known)
+        self.assertNotIn(p.id, far.known)
+        self.assertGreaterEqual(q.joy, W.B["bub.joy"] * 2 - 1e-6)
+        w.command(p, {"t": "use", "item": "비눗물"})
+        self.assertEqual(p.bub_watchers, 1)   # 같은 이는 한 번만 센다
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + 1)   # 겨울 맑은 낮
+        w.command(p, {"t": "use", "item": "비눗물"})
+        self.assertEqual(getattr(p, "bub_frozen", 0), 1)
+
     def test_punggyeong_hang_storm_read_ward_calm(self):
         w = fresh_world()
         p = arrive(w)

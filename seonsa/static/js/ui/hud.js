@@ -43,6 +43,7 @@ function onEvent(e) {
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       if (e.fx === "jumak") { S.particles.push({ x: e.x + 1, y: e.y - 1, vx: 0, vy: -0.8, life: 2.2, max: 2.2, text: "+조가비" }); }
       if (e.fx === "neol") { S.fx.push({ kind: "neol", x: e.x, y: e.y, h: e.h || 1, t: performance.now() }); }
+      if (e.fx === "bubble") { S.fx.push({ kind: "bubble", x: e.x, y: e.y, n: e.n || 12, ice: e.ice, sun: e.sun, t: performance.now() }); }
       if (e.fx === "jul") { S.fx.push({ kind: "jul", x: e.x, y: e.y, n: e.n || 4, win: e.win, t: performance.now() }); }
       if (e.fx === "bolt") { S.flash = 0.85; S.fx.push({ kind: "bolt", x: e.x, y: e.y, t: performance.now() }); }
       if (e.fx === "hawk") { Snd.play("pick", 0.3); S.fx.push({ kind: "hawk", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
@@ -1174,6 +1175,7 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (inv["비눗물"] && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("비눗방울 불기", () => send({ t: "use", item: "비눗물" }), null, null, "gather");   // 450장
   if (inv["풍경"] && !me.pgHung && myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["pg.reach"] ?? 4))) A("처마 끝에 풍경 달기", () => send({ t: "use", item: "풍경" }), null, null, "gather");   // 449장
   if (S.wx && S.wx.season === "겨울" && S.pos && (inv["한지"] || inv["밀초"])) {   // 성탄 트리 (448장)
     const xt = S.wx.xmasTrees || [], reach = (S.balance || {})["xmas.reach"] ?? 3;

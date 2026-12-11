@@ -1405,6 +1405,11 @@ function guideUpdate(m) {
   if (duskSoon) GUIDE.duskDay = m.dayNo; else if (!m.night && GUIDE.duskDay === m.dayNo && backD > 4) duskSoon = true;   // 한 번 돌아가기 시작하면 해 질 때까지 (가까워졌다고 다시 사냥하러 나가지 않게)
   const nightish = m.night || (m.dark || 0) > 0.6 || duskSoon;   // 해질녘 어스름부터는 불이 먼저
   const litFire = nightish && (nearFire(200, true) || nearFire(3000, true));   // 멀어도 타는 불이 있으면 그리로
+  if (S.pos && me.inv["폭죽"]) {   // 316장: 호랑이가 다가오면 폭죽부터 (불·횃불·라이터가 있을 때)
+    const hr = (S.balance || {})["hy.r"] ?? 45, lit = (me.torch || 0) > 0 || (me.lighter || 0) > 0 || S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 3);
+    const tg = lit && (S.tigers || []).find((t) => t[4] !== "trapped" && t[4] !== "flee" && dist(t[1], t[2], S.pos.x, S.pos.y) < Math.min(30, hr * 0.7));
+    if (tg) { setCraftHint(null); GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "폭죽", strict: true }; return `<div class="gt" title="호랑이가 다가온다! 폭죽을 터뜨려 쫓자">${iconImg("폭죽", "gic")}</div>`; }
+  }
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
   const trapHunt = cur && (cur.ch || 1) === 13 && cur.id !== "pit" && cur.id !== "tale" && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"]));   // 구덩이에 빠진 호랑이는 밤이라도 잡으러 간다
   const duskPantry = S.pos && !m.night && (m.dark || 0) < 0.8 && me.hunger < 60 && backTo && !foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], backTo[2], backTo[3]) < 15 && dist(st[2], st[3], S.pos.x, S.pos.y) < 20 && foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && (st[5] || {})[k]));   // 해 질 녘 집 곁 창고에서 밤 먹을 것 챙기기는 불가로 돌아가기보다 먼저 (run34: 둘 사이를 오가다 해가 졌다)

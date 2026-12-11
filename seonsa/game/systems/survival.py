@@ -263,6 +263,8 @@ class SurvivalSystem:
             p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["ondol.warm"] * dt)
         elif self.heater_warm(p, dt):   # 켜진 전기난로 곁 (nanro.py)
             p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["heater.warm"] * dt)
+        elif self.rad_warm(p, dt):   # 달아오른 라디에이터 곁 (radiator.py)
+            p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["rad.warm"] * dt)
         elif self.stm_warm_at(p.x, p.y):   # 도는 증기기관 곁 (jeunggi.py)
             p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["stm.heat"] * dt)
         elif self.dark > 0.5:

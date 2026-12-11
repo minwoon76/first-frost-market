@@ -10523,6 +10523,30 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_radiator_warms_from_running_steam_engine(self):
+        w = fresh_world()
+        p = arrive(w, "라디")
+        p.waiting_train = False
+        eng = W.Struct(w.nid(), "증기기관", p.x + 300, p.y, p.id)
+        eng.inv = {"땔감": 100.0, "돈다": 1}
+        rad = W.Struct(w.nid(), "라디에이터", eng.x + 10, eng.y, p.id)
+        rad.inv = {}
+        w.structs[eng.id] = eng
+        w.structs[rad.id] = rad
+        w.rad_built(p, "라디에이터")
+        w._rad_acc = 0.0
+        w._step_radiator(1.0)
+        self.assertTrue(rad.inv.get("따뜻"))
+        self.assertAlmostEqual(eng.inv["땔감"], 100.0 - W.B["rad.fuel"], places=3)
+        p.x, p.y = rad.x + 1, rad.y
+        self.assertTrue(w.rad_warm(p, 1.0))
+        w._step_radiator(1.0)
+        self.assertGreater(p.rad_secs, 0)
+        eng.inv = {}
+        w._step_radiator(1.0)
+        self.assertNotIn("따뜻", rad.inv)
+        self.assertFalse(w.rad_warm(p, 1.0))
+
     def test_jamulsoe_lock_blocks_pickpocket(self):
         w = fresh_world()
         p = arrive(w, "주인")

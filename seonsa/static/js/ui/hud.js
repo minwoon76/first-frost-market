@@ -399,6 +399,10 @@ function cookerNear(name) {   // 전기밥솥 (347장): 곁에 전기 든 밥솥
   const bl = S.balance || {}, wire = bl["dyn.wire"] ?? 12;
   return S.structs.find((st) => st[1] === "전기밥솥" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["cook.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], st[2], st[3]) <= wire))) || null;
 }
+function solarNear(name) {   // 태양열 조리기 (386장): 맑은 낮 곁이면 먹을 것은 불 없이 짓는다
+  if (!S.pos || !foods.includes(name) || !(S.me && S.me.solLive)) return null;
+  return S.structs.find((st) => st[1] === "태양열 조리기" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["sol.reach"] ?? 3)) || null;
+}
 function ovenNear() {   // 전기 오븐 (365장): 곁에 달궈진 오븐
   if (!S.pos) return null;
   const bl = S.balance || {};
@@ -407,7 +411,7 @@ function ovenNear() {   // 전기 오븐 (365장): 곁에 달궈진 오븐
 function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 ""
   const r = recipes[name];
   if (r && r.oven && S.pos && !ovenNear()) return "달궈진 전기 오븐 곁에서만 굽는다";
-  if (r && r.fire && S.pos && !cookerNear(name) && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) < (f[6] || 0) + 3)) return "불 곁에서만 할 수 있다. 타는 불 곁으로 가자";
+  if (r && r.fire && S.pos && !cookerNear(name) && !solarNear(name) && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) < (f[6] || 0) + 3)) return "불 곁에서만 할 수 있다. 타는 불 곁으로 가자";
   if (!r || !r.place || !S.pos) return "";
   if (r.place === "fire") {   // 서버 _start_craft 와 같은 규칙
     const c = cellAt(S.pos.x, S.pos.y);

@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "taeyang", "name": "태양열 조리기", "items": [
+      {"key": "sol.reach", "label": "곁에서 햇빛으로 짓는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sol.dark", "label": "이 어둠 밑이면 햇빛이 든다", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sol.cloudy", "label": "흐린 날 짓는 시간 배율", "unit": "배", "default": 1.8, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "buljong", "name": "불종", "items": [
       {"key": "fbell.reach", "label": "불종이 알아채는 산불 거리", "unit": "m", "default": 70.0, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "fbell.call", "label": "종소리가 닿아 주민이 오는 거리", "unit": "m", "default": 200.0, "min": 20, "max": 1000, "step": 10, "live": true, "desc": ""}

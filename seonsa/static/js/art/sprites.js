@@ -1769,6 +1769,25 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawTaeyang(st, x, y, u, lw, g, now) {   // 386장 태양열 조리기: 세 발 받침 위 오목한 구리 접시, 가운데 그을린 토기 냄비. 맑은 낮이면 눈부신 반짝임과 김
+  const base = cachedSprite("taeyang386", 4.4, 3.8, 2.2, 3.5, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.7, uu * 0.35);
+    c.strokeStyle = "#6e4a26"; c.lineWidth = l * 1.2; c.beginPath(); c.moveTo(-uu * 1.0, 0); c.lineTo(-uu * 0.2, -uu * 1.2); c.moveTo(uu * 1.0, 0); c.lineTo(uu * 0.2, -uu * 1.2); c.moveTo(0, uu * 0.15); c.lineTo(0, -uu * 1.2); c.stroke();   // 세 발
+    inked(c, "#c8843a", l, (p) => { p.moveTo(-uu * 2.0, -uu * 2.9); p.quadraticCurveTo(0, -uu * 0.3, uu * 2.0, -uu * 2.9); p.quadraticCurveTo(0, -uu * 2.2, -uu * 2.0, -uu * 2.9); });   // 오목 구리 접시
+    c.strokeStyle = "rgba(120,60,20,0.45)"; c.lineWidth = l * 0.5; c.beginPath(); for (const k of [-1.2, -0.4, 0.4, 1.2]) { c.moveTo(k * uu, -uu * 2.4 + Math.abs(k) * uu * 0.25); c.lineTo(k * uu * 0.4, -uu * 1.35); } c.stroke();   // 두드린 결
+    c.strokeStyle = "#5a4630"; c.lineWidth = l * 0.6; c.beginPath(); c.moveTo(0, -uu * 1.35); c.lineTo(0, -uu * 2.1); c.stroke();
+    inked(c, "#3a2a22", l * 0.8, (p) => p.ellipse(0, -uu * 2.2, uu * 0.42, uu * 0.3, 0, 0, TAU));   // 그을린 냄비
+    c.fillStyle = "rgba(200,230,240,0.5)"; c.beginPath(); c.ellipse(0, -uu * 2.42, uu * 0.38, uu * 0.1, 0, 0, TAU); c.fill();   // 유리 뚜껑
+  });
+  blit(base, x, y);
+  if (S.me && S.me.solLive) {
+    const a = 0.35 + Math.abs(Math.sin(now / 400)) * 0.35; g.fillStyle = `rgba(255,250,210,${a})`; g.beginPath(); g.arc(x, y - u * 2.2, u * 0.55, 0, TAU); g.fill();
+    g.strokeStyle = `rgba(255,255,240,${a})`; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); for (let k = 0; k < 6; k++) { const t = k / 6 * TAU + now / 2000; g.moveTo(x + Math.cos(t) * u * 0.7, y - u * 2.2 + Math.sin(t) * u * 0.5); g.lineTo(x + Math.cos(t) * u * 1.05, y - u * 2.2 + Math.sin(t) * u * 0.75); } g.stroke();
+    for (let i = 0; i < 2; i++) { const t = (now / 1400 + i / 2) % 1; g.fillStyle = `rgba(255,255,255,${0.45 * (1 - t)})`; g.beginPath(); g.arc(x + Math.sin(t * 6 + i) * u * 0.2, y - u * (2.6 + t * 1.2), u * (0.12 + t * 0.15), 0, TAU); g.fill(); }   // 김
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("태양열 조리기", x, y - u * 3.4, u, "#f3ead8");
+}
 function drawBuljong(st, x, y, u, lw, g, now) {   // 385장 불종: 기둥 둘에 맞배 지붕, 가운데 구리 종, 들보에 매단 물동이. 울릴 때는 종이 흔들리고 붉은 빛
   const ring = !!(st[5] || {})["울림"], jars = (st[5] || {})["토기"] || 0;
   const base = cachedSprite("buljong385", 4.4, 6.2, 2.2, 5.8, (c, uu) => {
@@ -2909,6 +2928,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "태양열 조리기") {
+    drawTaeyang(st, x, y, u, lw, g, now);
   } else if (kind === "불종") {
     drawBuljong(st, x, y, u, lw, g, now);
   } else if (kind === "열기구") {

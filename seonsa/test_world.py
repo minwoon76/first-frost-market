@@ -10523,6 +10523,35 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_taeyang_solar_cooker_cooks_food_on_clear_day(self):
+        w = fresh_world()
+        p = arrive(w, "햇빛")
+        p.waiting_train = False
+        old = (p.x, p.y)
+        try:
+            p.x, p.y = old[0] + 300, old[1]
+            while w.fire_at(p.x, p.y, 3.0) or w.cell(p.x, p.y) == "w":
+                p.x += 13
+            sol = W.Struct(w.nid(), "태양열 조리기", p.x + 1, p.y, p.id)
+            sol.inv = {}
+            w.structs[sol.id] = sol
+            w.sol_built(p, "태양열 조리기")
+            food = next(k for k, r in W.RECIPES.items() if r.get("fire") and (W.ITEMS.get(k) or {}).get("food"))
+            w.weather = "clear"
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                self.assertIs(w.sol_at(p, food), sol)
+                self.assertIsNone(w.sol_at(p, "돌도끼"))
+                self.assertEqual(w.sol_speed(p, food), 1.0)
+                w.sol_used(p, food)
+                self.assertEqual(p.sol_meals, 1)
+                w.weather = "rain"
+                self.assertIsNone(w.sol_at(p, food))
+            w.weather = "clear"
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                self.assertIsNone(w.sol_at(p, food))
+        finally:
+            p.x, p.y = old
+
     def test_buljong_bell_rings_for_wildfire_and_bots_douse(self):
         w = fresh_world()
         p = arrive(w, "불종")

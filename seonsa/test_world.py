@@ -10198,6 +10198,38 @@ class FirstVillage(unittest.TestCase):
                 w.structs.pop(k, None)
             p.inv = {}
 
+    def test_jeonbong_pole_chain_powers_far_lamp(self):
+        w = fresh_world()
+        p = arrive(w, "전봇")
+        p.waiting_train = False
+        x0, y0 = p.x + 300, p.y + 300
+        dyn = W.Struct(w.nid(), "물레 발전기", x0, y0, p.id)
+        q1 = W.Struct(w.nid(), "전봇대", x0 + 18, y0, p.id)
+        q2 = W.Struct(w.nid(), "전봇대", x0 + 36, y0, p.id)
+        lamp = W.Struct(w.nid(), "전등", x0 + 45, y0, p.id)
+        fan = W.Struct(w.nid(), "선풍기", x0 + 40, y0 + 4, p.id)
+        made = [dyn, q1, q2, lamp, fan]
+        for s in made:
+            w.structs[s.id] = s
+        try:
+            w._grid_cache = None
+            with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=False), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                self.assertTrue(w.grid_near(lamp.x, lamp.y))   # 발전기 → 18m → 36m → 전등 9m
+                self.assertTrue(q2.inv.get("전기"))
+                self.assertTrue(w.fan_wired(fan))
+                w._dyn_acc = 1.0
+                w._step_baljeon(0.0)
+                self.assertEqual(lamp.inv.get("불"), W.B["dyn.lamp"])
+                del w.structs[q1.id]   # 가운데 전봇대가 없으면 끊긴다
+                w._grid_cache = None
+                self.assertFalse(w.grid_near(lamp.x, lamp.y))
+                self.assertFalse(q2.inv.get("전기"))
+        finally:
+            for s in made:
+                w.structs.pop(s.id, None)
+            w._grid_cache = None
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

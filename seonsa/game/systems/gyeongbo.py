@@ -47,7 +47,7 @@ class GyeongboSystem:
         return True
 
     def alarm_live(self, s):
-        return s.kind == ALARM and s.inv.get("전기", 0) > 0
+        return s.kind == ALARM and (s.inv.get("전기", 0) > 0 or self.grid_near(s.x, s.y))   # 전기 길이면 전지 없이 (jeonbong.py)
 
     def alarm_near(self, x, y):
         """밤에 켜진 경보기가 지키는 곳이면 그 경보기"""
@@ -116,11 +116,12 @@ class GyeongboSystem:
         for s in list(self.structs.values()):
             if not self.alarm_live(s):
                 continue
-            s.inv["전기"] = max(0.0, s.inv["전기"] - step)
-            if s.inv["전기"] <= 0:
-                s.inv.pop("전기", None)
-                self.structs_changed = True
-                continue
+            if not self.grid_near(s.x, s.y):
+                s.inv["전기"] = max(0.0, s.inv["전기"] - step)
+                if s.inv["전기"] <= 0:
+                    s.inv.pop("전기", None)
+                    self.structs_changed = True
+                    continue
             for bid, bx, by, name in beasts:
                 if dist(bx, by, s.x, s.y) > B["alarm.range"]:
                     continue

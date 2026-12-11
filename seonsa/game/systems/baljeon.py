@@ -67,9 +67,9 @@ class BaljeonSystem:
                     s.inv["돌기"] = 0.0
                     s.inv[CELL] = s.inv.get(CELL, 0) + 1
                     self.structs_changed = True
-            if dark:
-                for lp in self.structs.values():
-                    if lp.kind == "전등" and dist(lp.x, lp.y, s.x, s.y) <= B["dyn.wire"] and lp.inv.get("불", 0) < B["dyn.lamp"]:
-                        if lp.inv.get("불", 0) <= 0:
-                            self.structs_changed = True
-                        lp.inv["불"] = B["dyn.lamp"]
+        if dark:   # 발전기·전봇대 전기 길 곁 전등 (jeonbong.py)
+            for lp in self.structs.values():
+                if lp.kind == "전등" and lp.inv.get("불", 0) < B["dyn.lamp"] and self.grid_near(lp.x, lp.y):
+                    if lp.inv.get("불", 0) <= 0:
+                        self.structs_changed = True
+                    lp.inv["불"] = B["dyn.lamp"]

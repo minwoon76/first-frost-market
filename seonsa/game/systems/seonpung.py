@@ -53,7 +53,7 @@ class SeonpungSystem:
         return self.hot() or self.dark > 0.5
 
     def fan_wired(self, s):
-        return any(self.dyn_running(d) and dist(d.x, d.y, s.x, s.y) <= B["dyn.wire"] for d in self.structs.values() if d.kind == "물레 발전기")
+        return self.grid_near(s.x, s.y)   # 발전기·전봇대 전기 길 (jeonbong.py)
 
     def fan_powered(self, s):
         return s.kind == FAN and (s.inv.get("전기", 0) > 0 or self.fan_wired(s))

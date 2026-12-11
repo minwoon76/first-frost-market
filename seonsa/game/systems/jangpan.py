@@ -27,7 +27,7 @@ class JangpanSystem:
         return bool(a and a.get("kind") == "sleep" and p.inv.get(PAD))
 
     def pad_wired(self, p):
-        return any(s.kind == "물레 발전기" and self.dyn_running(s) and dist(s.x, s.y, p.x, p.y) <= B["dyn.wire"] for s in self.structs.values())
+        return self.grid_near(p.x, p.y)   # 발전기·전봇대 전기 길 (jeonbong.py)
 
     def pad_on(self, p):
         if not self._pad_sleeping(p):

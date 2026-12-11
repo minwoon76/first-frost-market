@@ -1720,6 +1720,29 @@ function drawJeongi(st, x, y, u, lw, g, now) {   // 327장 전기 울타리: 말
   if (on && (now / 90 + hash(st[0], 3) * 40) % 40 < 1.5) { const sx = x + (hash(st[0], Math.floor(now / 3600)) - 0.5) * 2.4 * u, sy = y - 1.15 * u; g.strokeStyle = "#fff27a"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.1 * u, sy - 0.18 * u); g.lineTo(sx - 0.04 * u, sy - 0.22 * u); g.lineTo(sx + 0.08 * u, sy - 0.4 * u); g.stroke(); }   // 파직
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `전기 울타리 · ${Math.round((fi["전기"] || 0) / 60)}분${fi["찌릿"] ? ` · ${fi["찌릿"]}번 쫓음` : ""}` : "전기 울타리 · 전지를 잇자", x, y - u * 1.9, u, "#f3ead8");
 }
+function drawJeonbong(st, x, y, u, lw, g, now) {   // 343장 전봇대: 통나무 기둥, 가로대, 흰 사기 애자. 전기가 든 이웃 전봇대·발전기로 전깃줄이 처져 걸린다
+  const fi = st[5] || {}, on = !!fi["전기"], H = u * 4.2;
+  const base = cachedSprite("jeonbong", 2.4, 4.8, 1.2, 4.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.45, uu * 0.14);
+    inked(c, "#6e4a26", l, (p) => p.rect(-uu * 0.12, -uu * 4.2, uu * 0.24, uu * 4.18));
+    inked(c, "#7a5228", l, (p) => p.rect(-uu * 0.9, -uu * 3.95, uu * 1.8, uu * 0.16));
+    for (const sx of [-0.7, 0, 0.7]) inked(c, "#f1ece0", l * 0.7, (p) => p.ellipse(sx * uu, -uu * 4.02, uu * 0.08, uu * 0.11, 0, 0, TAU));
+  });
+  blit(base, x, y);
+  if (on) {
+    const span = (S.balance || {})["pole.span"] ?? 20;
+    g.strokeStyle = "rgba(40,30,25,0.75)"; g.lineWidth = Math.max(1, u * 0.035);
+    for (const o of S.structs) {
+      if (o === st || dist(o[2], o[3], st[2], st[3]) > span) continue;
+      const pole = o[1] === "전봇대" && (o[5] || {})["전기"] && o[0] < st[0], dyn = o[1] === "물레 발전기";
+      if (!pole && !dyn) continue;
+      const ox = x + (o[2] - st[2]) * u, oy = y + (o[3] - st[3]) * u - (pole ? H - u * 0.1 : u * 1.4);
+      for (const dx of pole ? [-0.7, 0.7] : [0]) { const ax = x + dx * u, ay = y - H + u * 0.12, bx = ox + dx * u, sag = Math.min(u * 1.2, dist(ax, ay, bx, oy) * 0.08); g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2, (ay + oy) / 2 + sag, bx, oy); g.stroke(); }
+    }
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(on ? "전봇대 · 전기가 든다" : "전봇대 · 발전기나 전기 든 전봇대에서 멀다", x, y - H - u * 0.5, u, "#f3ead8");
+}
 function drawTent(st, x, y, u, lw, g, now) {   // 342장 텐트: 대나무 활대 둘이 엇갈린 주황 돔, 앞 지퍼 문이 살짝 열렸다
   const s = cachedSprite("tent342", 5.2, 3.6, 2.6, 3.2, (c, uu) => {
     const l = lineW(uu);
@@ -2520,6 +2543,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMailbox(st, x, y, u, lw, g, now);
   } else if (kind === "전기 울타리") {
     drawJeongi(st, x, y, u, lw, g, now);
+  } else if (kind === "전봇대") {
+    drawJeonbong(st, x, y, u, lw, g, now);
   } else if (kind === "텐트") {
     drawTent(st, x, y, u, lw, g, now);
   } else if (kind === "경보기") {

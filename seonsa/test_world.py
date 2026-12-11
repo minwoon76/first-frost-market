@@ -10621,6 +10621,45 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_baduk_game_with_neighbour(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "기사")
+        q = arrive(w, "동네 할아버지")
+        for o in (p, q):
+            o.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 730.0, 700.0
+        s = W.Struct(w.nid(), "바둑판", 701.0, 700.0, p.id)
+        w.structs[s.id] = s
+        q.bot = types.SimpleNamespace(role="farmer", helped={}, listen_to=None, on_witness=lambda *a: None)
+        try:
+            w._cmd_go_play(p, {"id": s.id})   # 곁에 아무도 없다: 불러온다
+            self.assertEqual(q.bot.listen_to, p.id)
+            self.assertNotIn("대국", s.inv)
+            q.x = 704.0
+            w._cmd_go_play(p, {"id": s.id})
+            self.assertGreater(s.inv.get("대국", 0), 0)
+            w.rng.random = lambda: 0.0   # p 가 이긴다
+            hunger = p.hunger
+            for _ in range(int(W.B["go.secs"]) + 2):
+                w._step_baduk(1.0)
+            self.assertNotIn("대국", s.inv)
+            self.assertEqual(p.go_wins, 1)
+            self.assertEqual(q.go_games, 1)
+            self.assertEqual(q.bot.helped.get(p.id), 1)
+            self.assertGreater(q.go_skill_, p.go_skill_ - 1)
+            self.assertLess(p.hunger, hunger)
+            w._cmd_go_play(p, {"id": s.id})   # 다시 한 판, 이번엔 상대가 떠난다
+            q.x = 800.0
+            w._step_baduk(1.0)
+            self.assertNotIn("대국", s.inv)
+            self.assertEqual(p.go_games, 1)
+        finally:
+            w.rng.__dict__.pop("random", None)
+            q.bot = None
+            w.structs.pop(s.id, None)
+
     def test_darimi_press_warms_and_wins_trust(self):
         import types
         w = fresh_world()

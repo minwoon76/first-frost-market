@@ -2014,6 +2014,12 @@ function contextActions() {
     if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
     break;
   }
+  // 바둑판 (422장): 한 판 두기
+  for (const st of S.structs) {
+    if (st[1] !== "바둑판" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["go.reach"] ?? 3)) continue;
+    if (!(st[5] || {})["대국"]) A("바둑 한 판 두자고 하기", () => send({ t: "go_play", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "join");
+    break;
+  }
   // 파출소 (420장): 분실물 찾기
   for (const st of S.structs) {
     if (st[1] !== "파출소" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pol.reach"] ?? 3.5)) continue;

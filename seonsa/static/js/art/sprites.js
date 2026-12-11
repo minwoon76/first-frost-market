@@ -1804,6 +1804,31 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawGoban(st, x, y, u, lw, g, now) {   // 422장 바둑판: 다리 달린 통나무 판, 숯 줄, 돌 통 둘. 대국 중이면 돌이 하나씩 늘어난다
+  const base = cachedSprite("goban422", 3.2, 2.4, 1.6, 2.0, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.4, uu * 0.35);
+    inked(c, "#8a5a2e", l, (p) => { p.rect(-uu * 1.05, -uu * 0.45, uu * 0.22, uu * 0.45); p.rect(uu * 0.83, -uu * 0.45, uu * 0.22, uu * 0.45); });   // 다리
+    inked(c, "#b8873e", l, (p) => { p.moveTo(-uu * 1.2, -uu * 0.45); p.lineTo(uu * 1.2, -uu * 0.45); p.lineTo(uu * 1.2, -uu * 0.75); p.lineTo(-uu * 1.2, -uu * 0.75); p.closePath(); });   // 옆면
+    inked(c, "#e2bf74", l, (p) => { p.moveTo(-uu * 1.2, -uu * 0.75); p.lineTo(uu * 1.2, -uu * 0.75); p.lineTo(uu * 0.95, -uu * 1.6); p.lineTo(-uu * 0.95, -uu * 1.6); p.closePath(); });   // 윗면 (비스듬히)
+    c.strokeStyle = "rgba(40,28,16,0.6)"; c.lineWidth = l * 0.35; c.beginPath();
+    for (let k = 0; k <= 8; k++) { const t = k / 8; const y0 = -uu * (0.82 + t * 0.72), hw = uu * (1.1 - t * 0.22); c.moveTo(-hw, y0); c.lineTo(hw, y0); const xb = -uu * 1.1 + t * uu * 2.2, xt = -uu * 0.88 + t * uu * 1.76; c.moveTo(xb, -uu * 0.82); c.lineTo(xt, -uu * 1.54); }
+    c.stroke();
+    inked(c, "#6a4424", l * 0.8, (p) => p.ellipse(-uu * 1.45, -uu * 0.15, uu * 0.22, uu * 0.14, 0, 0, TAU));   // 돌 통
+    inked(c, "#6a4424", l * 0.8, (p) => p.ellipse(uu * 1.45, -uu * 0.15, uu * 0.22, uu * 0.14, 0, 0, TAU));
+    c.fillStyle = "#26221e"; c.beginPath(); c.arc(-uu * 1.45, -uu * 0.2, uu * 0.08, 0, TAU); c.fill();
+    c.fillStyle = "#f4efe4"; c.beginPath(); c.arc(uu * 1.45, -uu * 0.2, uu * 0.08, 0, TAU); c.fill();
+  });
+  blit(base, x, y);
+  const left = (st[5] || {})["대국"] || 0, total = ((S.balance || {})["go.secs"] ?? 45), n = left > 0 ? Math.min(24, 3 + Math.floor((total - left) / total * 22)) : 4;
+  for (let i = 0; i < n; i++) {   // 판 위 돌 (자리는 늘 같게)
+    const a = Math.sin(st[0] * 7.3 + i * 12.9898) * 43758.5453, b = Math.sin(st[0] * 3.1 + i * 78.233) * 12543.123;
+    const tx = (a - Math.floor(a)), ty = (b - Math.floor(b)), gx = Math.round(tx * 8) / 8, gy = Math.round(ty * 8) / 8;
+    const py = y - u * (0.82 + gy * 0.72), hw = u * (1.1 - gy * 0.22), px = x - hw + gx * hw * 2;
+    g.fillStyle = i % 2 ? "#f4efe4" : "#26221e"; g.strokeStyle = "rgba(20,14,8,0.6)"; g.lineWidth = lw * 0.3;
+    g.beginPath(); g.ellipse(px, py, u * 0.085, u * 0.055, 0, 0, TAU); g.fill(); g.stroke();
+  }
+}
 function drawPachulso(st, x, y, u, lw, g, now) {   // 420장 파출소: 돌담에 진흙 바른 작은 집, 파란 지붕, 문 위 나무 현판, 처마 등불
   const base = cachedSprite("pachulso420", 4.8, 4.6, 2.4, 4.3, (c, uu) => {
     const l = lineW(uu);
@@ -3213,6 +3238,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "바둑판") {
+    drawGoban(st, x, y, u, lw, g, now);
   } else if (kind === "파출소") {
     drawPachulso(st, x, y, u, lw, g, now);
   } else if (kind === "뻥튀기 기계") {

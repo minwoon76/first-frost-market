@@ -10704,6 +10704,53 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_punggyeong_hang_storm_read_ward_calm(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        p.inv.update({"청동": 1, "끈": 1, "나뭇가지": 1})
+        p.inv["풍경"] = 1
+        p.x += 30
+        w.command(p, {"t": "use", "item": "풍경"})
+        self.assertFalse(h.inv.get("풍경"))   # 집 곁이어야
+        p.x -= 28
+        w.command(p, {"t": "use", "item": "풍경"})
+        self.assertEqual(h.inv.get("풍경"), 1)
+        self.assertFalse(p.inv.get("풍경"))
+        self.assertEqual(p.pg_hung, 1)
+        # 흐린 하늘: 폭우가 미리 정해지고 소리로 안다
+        w.t = W.CYCLE * 0.3   # 여름 낮
+        w.weather, w.weather_until = "cloudy", w.t + 100
+        w._ant_storm = None
+        old = W.B["weather.storm_chance"]
+        self.addCleanup(W.B.__setitem__, "weather.storm_chance", old)
+        W.B["weather.storm_chance"] = 1.0
+        w._step_punggyeong(3.0)
+        self.assertEqual(p.pg_reads, 1)
+        self.assertEqual(p.pg_storms, 1)
+        self.assertTrue(w._ant_storm)
+        w._step_punggyeong(3.0)
+        self.assertEqual(p.pg_reads, 1)   # 흐린 하늘 한 번에 한 번
+        w.t = w.weather_until + 1
+        w._step_weather(1.0)
+        self.assertEqual(w.weather, "storm")
+        # 도깨비 막기
+        self.assertTrue(w.pg_ward(p))
+        p.x += 100
+        self.assertFalse(w.pg_ward(p))
+        # 맑은 낮 마음 놓임
+        p.x -= 100
+        w.weather, w.weather_until = "clear", w.t + 999
+        w.t = W.CYCLE * 1.3
+        W.B["pg.calm"], oc = 100.0, W.B["pg.calm"]
+        self.addCleanup(W.B.__setitem__, "pg.calm", oc)
+        w._step_punggyeong(3.0)
+        self.assertEqual(p.pg_calms, 1)
+        w._step_punggyeong(3.0)
+        self.assertEqual(p.pg_calms, 1)
+
     def test_seongtan_tree_gift_carol_spring(self):
         from game.systems.solbang import is_pine
         w = fresh_world()

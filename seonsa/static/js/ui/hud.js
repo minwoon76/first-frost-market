@@ -1174,6 +1174,7 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (inv["풍경"] && !me.pgHung && myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["pg.reach"] ?? 4))) A("처마 끝에 풍경 달기", () => send({ t: "use", item: "풍경" }), null, null, "gather");   // 449장
   if (S.wx && S.wx.season === "겨울" && S.pos && (inv["한지"] || inv["밀초"])) {   // 성탄 트리 (448장)
     const xt = S.wx.xmasTrees || [], reach = (S.balance || {})["xmas.reach"] ?? 3;
     const pine = nearbyRes(reach).filter((r) => r.kind === "tree" && isPineTree(r)).sort((a, b) => dist(a.x, a.y, S.pos.x, S.pos.y) - dist(b.x, b.y, S.pos.x, S.pos.y))[0];

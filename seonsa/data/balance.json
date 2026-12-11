@@ -377,6 +377,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "punggyeong", "name": "풍경", "items": [
+      {"key": "pg.reach", "label": "풍경 달 집까지 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pg.r", "label": "풍경 소리가 닿는 거리", "unit": "m", "default": 20.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": "날씨 읽기·도깨비 막기·마음 놓임"},
+      {"key": "pg.calm", "label": "맑은 낮 풍경 소리에 마음 놓일 확률", "unit": "/분", "default": 0.1, "min": 0, "max": 1, "step": 0.02, "live": true, "desc": "하루 한 번"},
+      {"key": "pg.joy", "label": "마음 놓임 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
     {"id": "seongtan", "name": "성탄절", "items": [
       {"key": "xmas.day", "label": "성탄절 (겨울 몇째 날)", "unit": "일", "default": 5.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": "동지(팥죽) 다음 날"},
       {"key": "xmas.reach", "label": "트리 꾸밀 소나무까지 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

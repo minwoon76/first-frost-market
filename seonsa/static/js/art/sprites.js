@@ -4192,6 +4192,21 @@ function drawJegi(pp, toX, toY, u, now) {   // 제기차기: 발등 위로 오�
   g.restore();
 }
 
+function drawPunggyeong(st, x, y, u, now) {   // 처마 풍경 (449장): 처마 끝 청동 종, 추 끝 물고기 바람판이 바람 따라 흔들린다 (폭우·태풍엔 세차게)
+  if (!onScreen(x, y, 140)) return;
+  const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", px = x + u * (big ? 2.5 : 1.5), py = y - u * (big ? 2.85 : 2.15), lw = Math.max(1, u * 0.04);
+  const wind = S.wx && (S.wx.w === "storm" || S.wx.typhoon) ? 1 : S.wx && (S.wx.w === "rain" || S.wx.w === "cloudy") ? 0.55 : 0.2;
+  const sw = Math.sin(now / (wind > 0.9 ? 120 : 420) + st[0]) * 0.35 * wind + Math.sin(now / 900 + st[0] * 3) * 0.08;
+  g.save(); g.translate(px, py); g.scale(1.5, 1.5); g.rotate(sw * 0.4);
+  g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, u * 0.3); g.stroke();
+  g.fillStyle = "#5f9a86"; g.beginPath(); g.moveTo(-u * 0.08, u * 0.3); g.quadraticCurveTo(-u * 0.24, u * 0.34, -u * 0.24, u * 0.62); g.lineTo(u * 0.24, u * 0.62); g.quadraticCurveTo(u * 0.24, u * 0.34, u * 0.08, u * 0.3); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "rgba(200,240,225,0.6)"; g.fillRect(-u * 0.16, u * 0.38, u * 0.05, u * 0.18);
+  g.translate(0, u * 0.62); g.rotate(sw * 1.4);
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, u * 0.3); g.stroke();
+  g.fillStyle = "#d8b25a"; g.beginPath(); g.moveTo(-u * 0.14, u * 0.42); g.quadraticCurveTo(0, u * 0.28, u * 0.14, u * 0.42); g.lineTo(u * 0.24, u * 0.34); g.lineTo(u * 0.24, u * 0.52); g.lineTo(u * 0.14, u * 0.44); g.quadraticCurveTo(0, u * 0.56, -u * 0.14, u * 0.42); g.closePath(); g.fill(); g.stroke();
+  g.restore();
+  if (wind > 0.5 && Math.sin(now / 160 + st[0]) > 0.6) { g.strokeStyle = "rgba(60,60,60,0.5)"; g.lineWidth = lw; for (const k of [1, 2]) { g.beginPath(); g.arc(px, py + u * 0.5, u * 0.3 * k, -0.5, 0.5); g.stroke(); } }   // 쨍그랑
+}
 function drawIcicles(st, x, y, u, now) {   // 처마 고드름: 처마 끝을 따라 길고 짧은 얼음 송곳이 주렁주렁, 볕에 녹은 물방울이 똑똑
   const n = Math.min(12, Math.floor(st[5]["고드름"] || 0)), g = ctx, seed = st[0] * 11;
   if (n < 1 || !onScreen(x, y, 140)) return;

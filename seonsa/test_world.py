@@ -8072,6 +8072,53 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "yaho"})
         self.assertFalse(any("야호" in m.get("m", "") for m in far.out))
 
+    def test_kongseori_steal_caught_roast_and_laugh(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        sd = int(W.B["time.season_days"])
+        w.t = (sd + 1) * W.CYCLE + 60                    # 가을
+        f = W.Struct(w.nid(), "밭", p.x + 60, p.y + 60, q.id)
+        f.inv = {"콩": 6, "자람": 80.0}
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        q.x, q.y = f.x + 5, f.y                          # 임자가 곁에 깨어 있다 → 들킨다
+        p.inv = {}
+        w.command(p, {"t": "kongseori", "id": f.id})
+        self.assertEqual(p.ks_caught, 1)
+        self.assertEqual(f.inv["콩"], 6)
+        self.assertEqual(p.inv.get("콩대", 0), int(W.B["ks.gift"]))
+        w.command(p, {"t": "kongseori", "id": f.id})     # 하루 한 번
+        self.assertEqual(getattr(p, "ks_done", 0), 0)
+        w.t += W.CYCLE                                    # 이튿날, 임자는 멀리
+        q.x, q.y = f.x + 200, f.y
+        w.command(p, {"t": "kongseori", "id": f.id})
+        self.assertEqual(p.ks_done, 1)
+        self.assertEqual(f.inv["콩"], 6 - int(W.B["ks.take"]))
+        self.assertEqual(q.ks_lost, 1)
+        own = W.Struct(w.nid(), "밭", p.x + 3, p.y, p.id)
+        own.inv = {"콩": 6, "자람": 80.0}
+        w.structs[own.id] = own
+        self.addCleanup(w.structs.pop, own.id, None)
+        w.t += W.CYCLE
+        w.command(p, {"t": "kongseori", "id": own.id})   # 내 밭은 안 된다
+        self.assertEqual(own.inv["콩"], 6)
+        p.inv = {"구운 콩": 1}
+        q.inv = {"구운 콩": 1}
+        q.x, q.y = p.x + 2, p.y
+        w.command(q, {"t": "use", "item": "구운 콩"})
+        self.assertTrue(w.soot_face(q))
+        self.assertEqual(getattr(q, "ks_laughs", 0), 0)
+        w.command(p, {"t": "use", "item": "구운 콩"})
+        self.assertIn("soot", w.gear_of(p))
+        self.assertEqual(p.ks_laughs, 1)
+        self.assertEqual(q.ks_laughs, 1)
+        self.assertEqual(p.ks_ate, 1)
+        self.assertIn("구운 콩", __import__("game.config", fromlist=["RECIPES"]).RECIPES)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -781,6 +781,7 @@ function contextActions() {
     const crop = fieldCrop(fd), wet = fieldWater(fd), soil = fieldSoil(fd);
     const soilTxt = soil < 60 ? ` · 땅심 ${Math.round(soil)} (지친 땅)` : "";
     if (mine && crop && !me.gosureDone) { const gf = ["떡", "쌀밥", "보리밥", "콩조밥", "조 죽", "열매", "도토리묵", "쑥떡", "약과", "개암"].find((k) => inv[k]); if (gf) A(`고수레 (${gf} 한 술 던지기) · 까마귀가 씨를 안 쫀다`, () => send({ t: "gosure", id: sid }), GUIDE.cur === "gosure" ? "E" : null, at, "give"); }   // 232장
+    if (!mine && fd["콩"] > 1 && (fd["자람"] || 0) >= ((S.balance || {})["ks.ripe"] ?? 60) && me.ksOpen) A("콩서리 (몰래 콩대 뽑기 · 임자가 곁에 있으면 들킨다)", () => send({ t: "kongseori", id: sid }), GUIDE.cur === "kongseori" ? "E" : null, at, "gather");   // 282장
     if (inv["물 토기"] && wet < 90) A(`${mine ? "" : "이웃 "}밭에 물 주기 (물기 ${Math.round(wet)})`, () => send({ t: "water", id: sid }), crop && wet < 25 ? "E" : null, at, "gather");
     if ((inv["지렁이"] || 0) >= ((S.balance || {})["jiren.put"] ?? 2) && soil < 100 && mine) A(`밭에 지렁이 놓아주기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["jiren.soil"] ?? 10)))})`, () => send({ t: "jiren_put", id: sid }), GUIDE.cur === "jirenput" ? "E" : null, at, "gather");   // 240장
     if (inv["거름"] && soil < 100 && mine) A(`밭에 거름 뿌리기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["compost.soil"] ?? 25)))})`, () => send({ t: "manure", id: sid }), soil < 60 ? "E" : null, at, "gather");
@@ -1747,6 +1748,7 @@ function contextActions() {
     if (ys[1] <= ((S.balance || {})["yaksu.reach"] ?? 3) - 0.3) A("약수 마시기", () => send({ t: "yaksu_drink" }), "E", { x: ys[0][0], y: ys[0][1], kind: "struct" }, "eat"); }
   if (me.tickItch || (GUIDE.cur === "tickcheck" && S.wx && S.wx.season === "여름")) A("몸 살피기 (진드기 떼기)", () => send({ t: "tick_check" }), me.tickItch ? "E" : null, null, "revive");   // 262장
   if (inv["횃불"] && inv["라이터"] && !(me.torch > 0) && (!nearFireAt(S.pos.x, S.pos.y, 4) || GUIDE.cur === "dapgyo")) A("라이터로 횃불 붙이기", () => send({ t: "torch" }), null, null, "light");   // 곁에 불이 없을 때 (밤길)
+  if (inv["구운 콩"] && (GUIDE.cur === "kongroast" || me.hunger < 40)) A("구운 콩 까먹기" + (curPeople().some((q) => q[0] !== me.id && (q[4] & 32768) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["ks.share_r"] ?? 4)) ? " (시커먼 입끼리 깔깔)" : " (입가가 숯검정이 된다)"), () => send({ t: "use", item: "구운 콩" }), "E", null, "eat");   // 282장
   if (inv["시래깃국"] && (GUIDE.cur === "sirsoup" || me.warmth < 50 || me.hunger < 50)) A("시래깃국 먹기 (속이 데워지고 든든하다)", () => send({ t: "use", item: "시래깃국" }), "E", null, "eat");   // 274장
   if (inv["빙어구이"] && (GUIDE.cur === "binggui" || me.warmth < 50 || me.hunger < 50)) A("빙어구이 먹기 (언 몸이 녹는다)", () => send({ t: "use", item: "빙어구이" }), "E", null, "eat");   // 268장
   if (inv["족대"] && me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) A("족대로 물고기 뜨기 (곁에서 함께 뜨면 더 든다)", () => send({ t: "jokdae" }), GUIDE.cur === "jokscoop" ? "E" : null, null, "gather");   // 273장

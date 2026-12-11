@@ -161,6 +161,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.strokeStyle = "#f4f2ec"; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = "round";
       for (const ex of d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36]) { g.beginPath(); g.moveTo(ex - headR * 0.2, eyeY - headR * 0.3); g.quadraticCurveTo(ex, eyeY - headR * 0.44, ex + headR * 0.2, eyeY - headR * 0.3); g.stroke(); }
     }
+    if (has("soot") && d !== "back") {   // 구운 콩 까먹은 숯검정 입가 (282장): 입 둘레 검댕과 볼에 손가락 자국
+      const mx = d === "side" ? fx + u * 0.02 : 0, my = eyeY + u * 0.2;
+      g.fillStyle = "rgba(38,32,28,0.62)"; g.beginPath(); g.ellipse(mx, my + u * 0.015, u * (d === "side" ? 0.1 : 0.16), u * 0.08, 0, 0, TAU); g.fill();
+      g.strokeStyle = "rgba(38,32,28,0.5)"; g.lineWidth = Math.max(1, u * 0.035); g.lineCap = "round";
+      for (const cx of d === "side" ? [fx + headR * 0.05] : [fx - headR * 0.5]) { g.beginPath(); g.moveTo(cx - headR * 0.12, eyeY + headR * 0.32); g.lineTo(cx + headR * 0.14, eyeY + headR * 0.38); g.stroke(); }
+    }
     if (has("odi") && d !== "back") {   // 오디 물든 입가 (264장): 입 둘레 보랏빛 얼룩과 턱에 몇 방울
       const mx = d === "side" ? fx + u * 0.02 : 0, my = eyeY + u * 0.2;
       g.fillStyle = "rgba(112,28,104,0.68)"; g.beginPath(); g.ellipse(mx, my + u * 0.01, u * (d === "side" ? 0.09 : 0.14), u * 0.075, 0, 0, TAU); g.fill();

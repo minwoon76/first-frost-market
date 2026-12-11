@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kongseori", "name": "콩서리", "items": [
+      {"key": "ks.ripe", "label": "서리할 만큼 찬 콩밭 자람", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ks.reach", "label": "콩밭에 닿는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ks.take", "label": "한 번에 뽑는 콩대", "unit": "포기", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": "밭에 한 포기는 남긴다. 하루 한 번."},
+      {"key": "ks.watch", "label": "밭 임자에게 들키는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "임자가 깨어 있을 때."},
+      {"key": "ks.gift", "label": "들켰을 때 임자가 쥐여 주는 콩대", "unit": "포기", "default": 1.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ks.soot", "label": "구운 콩 먹은 숯검정 입가", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "ks.share_r", "label": "검은 입끼리 깔깔 웃는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ks.joy", "label": "깔깔 웃은 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "yaho", "name": "야호", "items": [
       {"key": "yaho.hear", "label": "야호가 들리는 거리", "unit": "m", "default": 300.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
       {"key": "yaho.rest", "label": "다시 외치기까지", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},

@@ -8556,6 +8556,48 @@ class FirstVillage(unittest.TestCase):
         self.assertNotIn("mangtae", w.gear_of(p))
         self.assertEqual(p.inv_cap(), cap0 + int(W.B["mt.cap"]) + int(W.B["jige.cap"]))
 
+    def test_gamau_tame_and_fish_with_string(self):
+        from game.terrain import river_x, river_w
+        w = fresh_world()
+        if w.river_frozen:
+            self.skipTest("겨울")
+        p = arrive(w)
+        p.waiting_train = False
+        y = W.CAMP[1] + 30
+        p.x, p.y = river_x(y) + river_w(y) / 2 + 1.0, y
+        p.inv = {"물고기": 1}
+        p.gm_calls = int(W.B["gm.sure"]) - 1          # 다음 부름엔 꼭 온다
+        w.command(p, {"t": "gm_call"})
+        self.assertEqual(p.action["kind"], "gamau")
+        w._finish_gamau(p, p.action)
+        p.action = None
+        self.assertEqual(p.inv.get("가마우지"), 1)
+        self.assertNotIn("물고기", p.inv)
+        self.assertIn("gamau", w.gear_of(p))
+        self.assertEqual(p.count(), 0)                   # 무게 없음
+        seg = w._fish_seg(p.y)
+        w.fish_stock[seg] = 20
+        w.command(p, {"t": "gm_fish"})                   # 끈 없이: 몽땅 삼킨다
+        w._finish_gmfish(p, p.action)
+        p.action = None
+        self.assertEqual(p.gm_swallowed, 1)
+        self.assertNotIn("물고기", p.inv)
+        w.command(p, {"t": "gm_fish"})                   # 날개 말리는 중
+        self.assertIsNone(p.action)
+        p.gm_ready = 0.0
+        p.inv["끈"] = 1
+        before = w.fish_stock[seg]
+        w.command(p, {"t": "gm_fish"})
+        w._finish_gmfish(p, p.action)
+        p.action = None
+        self.assertGreaterEqual(p.inv.get("물고기", 0), 1)
+        self.assertEqual(p.gm_fish, p.inv["물고기"])
+        self.assertEqual(w.fish_stock[seg], before - p.inv["물고기"] - 1)
+        p.x += 80                                        # 강에서 멀면 못 푼다
+        p.gm_ready = 0.0
+        w.command(p, {"t": "gm_fish"})
+        self.assertIsNone(p.action)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

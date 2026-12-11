@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gamau", "name": "가마우지", "items": [
+      {"key": "gm.reach", "label": "가마우지를 부르고 푸는 강가 거리", "unit": "m", "default": 4.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gm.call_time", "label": "부르며 기다리는 동안", "unit": "초", "default": 8.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gm.come", "label": "가마우지가 내려앉을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gm.sure", "label": "이만큼 부르면 꼭 온다", "unit": "번", "default": 4.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gm.fish_time", "label": "자맥질하는 동안", "unit": "초", "default": 10.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gm.max", "label": "한 번에 물어 오는 물고기 (많아야)", "unit": "마리", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": "여름엔 하나 더. 하나는 가마우지 몫."},
+      {"key": "gm.rest", "label": "다음 자맥질까지 날개 말리기", "unit": "초", "default": 90.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "gm.joy", "label": "가마우지 고기잡이 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "mangtae", "name": "망태기", "items": [
       {"key": "mt.cap", "label": "망태기에 더 드는 물건", "unit": "개", "default": 6.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": "끈 2·마른풀 4로 엮는 그물 자루. 지게·삼베 자루와 함께 들면 다 더한다."}
     ]},

@@ -200,6 +200,15 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       else { g.arc(-u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(u * 0.23, eyeY); g.arc(u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(-u * 0.03, eyeY); g.lineTo(u * 0.03, eyeY); }
       g.stroke();
     }
+    if (has("gamau") && !downed) {   // 가마우지 (294장): 매와 반대 어깨에 앉은 검은 물새, 갈고리 부리와 초록 눈, 목에 맨 끈
+      const s = d === "side" ? 1 : -1, k = headR * 1.4, hx = -s * headR * 1.45, hy = headY + headR * 0.6, bob = Math.sin(now / 650 + id * 3) * k * 0.04;
+      inked(g, "#1f2326", lw * 0.7, (c) => { c.moveTo(hx - s * k * 0.05, hy + bob + k * 0.4); c.lineTo(hx - s * k * 0.3, hy + bob + k * 0.85); c.lineTo(hx + s * k * 0.1, hy + bob + k * 0.5); c.closePath(); });
+      inked(g, "#2a2f33", lw * 0.8, (c) => c.ellipse(hx, hy + bob, k * 0.3, k * 0.5, s * 0.2, 0, TAU));
+      inked(g, "#2a2f33", lw * 0.7, (c) => { c.moveTo(hx + s * k * 0.05, hy + bob - k * 0.3); c.quadraticCurveTo(hx + s * k * 0.12, hy + bob - k * 0.7, hx + s * k * 0.05, hy + bob - k * 0.82); c.lineTo(hx - s * k * 0.12, hy + bob - k * 0.78); c.quadraticCurveTo(hx - s * k * 0.08, hy + bob - k * 0.5, hx - s * k * 0.15, hy + bob - k * 0.25); c.closePath(); });
+      inked(g, "#e0b040", lw * 0.5, (c) => { c.moveTo(hx + s * k * 0.05, hy + bob - k * 0.82); c.lineTo(hx + s * k * 0.4, hy + bob - k * 0.76); c.quadraticCurveTo(hx + s * k * 0.44, hy + bob - k * 0.7, hx + s * k * 0.38, hy + bob - k * 0.68); c.lineTo(hx + s * k * 0.06, hy + bob - k * 0.7); c.closePath(); });
+      g.fillStyle = "#7fd0a8"; g.beginPath(); g.arc(hx + s * k * 0.0, hy + bob - k * 0.76, k * 0.05, 0, TAU); g.fill();
+      g.strokeStyle = "#c8a060"; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(hx - s * k * 0.02, hy + bob - k * 0.45, k * 0.14, k * 0.05, 0, 0, TAU); g.stroke();
+    }
     if (has("hawk") && !downed) {   // 매: 어깨 위 장갑에 앉은 갈색 매 (흰 가슴 줄무늬, 노란 부리, 꼬리깃)
       const s = d === "side" ? -1 : 1, k = headR * 1.55, hx = -s * headR * 1.5, hy = headY + headR * 0.55, bob = Math.sin(now / 700 + id) * k * 0.04;
       inked(g, "#4a3420", lw * 0.7, (c) => { c.moveTo(hx - s * k * 0.1, hy + bob + k * 0.45); c.lineTo(hx - s * k * 0.28, hy + bob + k * 0.95); c.lineTo(hx + s * k * 0.12, hy + bob + k * 0.55); c.closePath(); });

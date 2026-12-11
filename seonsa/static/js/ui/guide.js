@@ -1570,12 +1570,14 @@ function guideUpdate(m) {
   if (outOfLight(pantry)) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
   let share = me.hunger < Math.min(30, (S.balance || {})["dj.hungry"] ?? 50) && !food && !pantry && (() => { let best = null, bd = 150; for (const st of S.structs) { if (st[1] !== "나눔 뒤주" || !foods.some((k) => (st[5] || {})[k])) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = { x: st[2], y: st[3], kind: "struct", want: "뒤주에서" }; } } return best; })();   // 나눔 뒤주 (323장): 가방이 차도 그 자리에서 먹는다
   if (outOfLight(share)) share = null;
+  let beg = !share && me.hunger < 30 && !food && !pantry && (() => { const q = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && !(me.hsToday || []).includes(q[0])).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; return q && dist(q[1], q[2], S.pos.x, S.pos.y) < 40 ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "밥 한 술" } : null; })();   // run34 234일째: 겨울에 갓 온 사람이 이웃 곁에 붙어 있으면서 굶어 죽었다 → 밥 한 술 청하기 (287장)
+  if (outOfLight(beg) && !(me.safe === "group" && dist(beg.x, beg.y, S.pos.x, S.pos.y) < 6)) beg = null;
   let bush = (me.hunger < 30 || (supper && me.hunger < 50)) && !food && !unload && !pantry && !(nightish && !litFire && !starving) && nearestRes("bush", 1, me.hunger < 15 ? 600 : me.hunger < 30 ? 160 : 60);   // 해 질 녘 배가 덜 찼으면 가까운 덤불에서 저녁거리를 (run34 100일째)   // 아주 배고프면 멀리까지
   if (outOfLight(bush)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
-  if ((food || pantry || bush || unload || share) && !(me.act && me.act[0] === "sleep" && !(food && me.hunger < 12))) {   // 자다가도 배가 아주 고프면 가방 것을 먹는다   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
+  if ((food || pantry || bush || unload || share || beg) && !(me.act && me.act[0] === "sleep" && !(food && me.hunger < 12))) {   // 자다가도 배가 아주 고프면 가방 것을 먹는다   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
     setCraftHint(null);
-    if (!food) GUIDE.target = share || unload || pantry || bush;
-    const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : share ? "배가 고프다. 누구든 열 수 있는 나눔 뒤주에서 한 끼 꺼내 먹자" : unload ? "배가 고픈데 가방이 꽉 찼다. 짐을 장작더미나 창고에 두고 열매를 따자" : pantry ? josa(me.hunger < 30 ? `배가 고프다. 창고에 둔 ${pantry.item}을(를) 꺼내 먹자` : `해가 진다. 밤에 먹을 ${pantry.item}을(를) 창고에서 챙겨 두자`) : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
+    if (!food) GUIDE.target = share || beg || unload || pantry || bush;
+    const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : share ? "배가 고프다. 누구든 열 수 있는 나눔 뒤주에서 한 끼 꺼내 먹자" : beg ? "배가 고프다. 곁의 이웃에게 밥 한 술 청하자" : unload ? "배가 고픈데 가방이 꽉 찼다. 짐을 장작더미나 창고에 두고 열매를 따자" : pantry ? josa(me.hunger < 30 ? `배가 고프다. 창고에 둔 ${pantry.item}을(를) 꺼내 먹자` : `해가 진다. 밤에 먹을 ${pantry.item}을(를) 창고에서 챙겨 두자`) : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
     return `<div class="gt" title="${esc(tip)}">${iconImg("__eat", "gic")}${iconImg(food || (pantry && pantry.item) || "열매", "gic")}</div>`;
   }
   if (!cur) { setCraftHint(null); return null; }

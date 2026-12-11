@@ -52,6 +52,7 @@ class SurvivalSystem:
             return   # 같은 일을 또 눌렀다: 하던 것을 처음부터 다시 하지 않는다
         dur *= self.dong_work(p)   # 동상 걸린 손은 굼뜨다 (dongsang.py)
         dur *= self.suse_work(p)   # 그믐밤을 새운 새해 복: 설날 일이 빠르다 (suse.py)
+        dur *= self.nong_work(p, kind)   # 농악 장단 (nongak.py)
         p.action = {"kind": kind, "end": self.t + dur, "dur": dur, "x": p.x, "y": p.y, **data}
         p.mx = p.my = 0.0
 

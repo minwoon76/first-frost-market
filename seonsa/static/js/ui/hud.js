@@ -1142,6 +1142,7 @@ function contextActions() {
   if (me.hgDue && !me.hgDone) { const bl = S.balance || {}, gn = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["hg.r"] ?? 10)).length, need = bl["hg.need"] ?? 3, fr = nearFire(6, true);
     A(`환갑잔치 열기 (이웃 ${gn}/${need}${fr ? "" : " · 불 곁에서"})`, gn >= need && fr ? () => send({ t: "hg_feast" }) : null, GUIDE.cur === "hgfeast" && gn >= need && fr ? "E" : null, null, "join"); }
   // 야호 (281장): 넓은 땅에서 서로를 찾는 소리
+  if (inv["꽹과리"]) A(me.nongOn ? "꽹과리 그치기" : "꽹과리 치기 \"깽깽 깨갱깽\" (곁 들일이 빨라진다)", () => send({ t: "nong_play" }), GUIDE.cur === "nongplay" && !me.nongOn ? "E" : null, null, "join");   // 307장 농악
   if (inv["꿩피리"] && me.safe !== "shelter" && me.safe !== "wreck" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) A(me.kkwRest > 0 ? `꿩피리: 숨 고르는 중 (${me.kkwRest}초)` : "꿩피리 불기 \"꿩- 꿩-\" (꿩을 꾀어 온다)", me.kkwRest > 0 ? null : () => send({ t: "kkw_call" }), GUIDE.cur === "kkwcall" && !(me.kkwRest > 0) ? "E" : null, null, me.kkwRest > 0 ? "none" : "gather");   // 306장 꿩피리
   if (me.safe !== "shelter" && me.safe !== "wreck" && (GUIDE.cur === "yaho" || me.yahoHeard || !curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 40))) A(me.yahoRest > 0 ? `야호: 목이 칼칼하다 (${me.yahoRest}초)` : me.yahoHeard ? "\"야호-!\" 대답하기" : "\"야호-!\" 외치기 (멀리 있는 사람 찾기)", me.yahoRest > 0 ? null : () => send({ t: "yaho" }), GUIDE.cur === "yaho" && !(me.yahoRest > 0) ? "E" : null, null, me.yahoRest > 0 ? "none" : "join");
   // 별똥별 (279장): 맑은 여름·가을 밤 소원, 떨어진 별똥돌 줍기

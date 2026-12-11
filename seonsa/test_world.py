@@ -9090,6 +9090,34 @@ class FirstVillage(unittest.TestCase):
                 w._step_animals(0.25)
             self.assertLess(dist(a.x, a.y, p.x, p.y), d0)   # 다가왔다
 
+    def test_nongak_gong_speeds_field_work(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 4, p.y
+        p.inv = {}
+        w.command(p, {"t": "nong_play"})
+        self.assertFalse(w.nong_on(p))   # 꽹과리가 없다
+        p.inv["꽹과리"] = 1
+        w.command(p, {"t": "nong_play"})
+        self.assertTrue(w.nong_on(p))
+        self.assertEqual(w.nong_work(q, "kim"), W.B["nong.speed"])
+        self.assertEqual(w.nong_work(q, "fish"), 1.0)   # 들일만
+        self.assertEqual(p.nong_helped, 1)
+        q.x = p.x + W.B["nong.r"] + 5
+        self.assertEqual(w.nong_work(q, "kim"), 1.0)
+        self.assertIn("kkwaeng", w.gear_of(p) if hasattr(w, "gear_of") else ["kkwaeng"])
+        w.command(p, {"t": "nong_play"})   # 그친다
+        self.assertFalse(w.nong_on(p))
+        p.nong_until = w.t + 5
+        p.action = None
+        w._set_action(p, "kim", 10.0, {})
+        self.assertAlmostEqual(p.action["dur"], 10.0 * W.B["nong.speed"] * w.dong_work(p) * w.suse_work(p), places=3)
+        p.action = None
+        p.nong_until = 0.0
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

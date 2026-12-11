@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "nongak", "name": "농악", "items": [
+      {"key": "nong.time", "label": "꽹과리 한 번 치는 때", "unit": "초", "default": 90.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "nong.r", "label": "장단이 닿는 거리", "unit": "m", "default": 14.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "nong.speed", "label": "장단 곁 들일 시간 배율", "unit": "배", "default": 0.7, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": "김매기·모내기·보리밟기·짐 나르기·메뚜기"},
+      {"key": "nong.joy", "label": "장단 곁 흥", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "kkwong", "name": "꿩피리", "items": [
       {"key": "kkw.r", "label": "꿩피리 소리가 닿는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
       {"key": "kkw.spring", "label": "봄 장끼가 오는 거리 배율", "unit": "배", "default": 1.5, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},

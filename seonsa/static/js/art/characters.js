@@ -76,6 +76,15 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     } else inked(g, look.shoes || "#3b2a20", lw * 0.8, (c) => c.ellipse(fx, fy, u * (d === "side" ? 0.15 : 0.12), u * 0.065, 0, 0, TAU));
     if (has("beoseon") && !has("털신")) inked(g, "#f6f2e8", lw * 0.6, (c) => rrect(c, fx - u * 0.1, fy - u * 0.13, u * 0.2, u * 0.09, u * 0.03));   // 버선목 (288장): 신 위로 하얀 버선
   };
+  if (has("kkwaeng") && !downed) {   // 꽹과리 (307장): 왼손에 든 놋빛 꽹과리를 오른손 채로 깽깽, 머리 위로 장단 음표
+    const kx = d === "side" ? u * 0.5 : -u * 0.48, ky = bodyTop + u * 0.15, hit = Math.abs(Math.sin(now / 110)), tt = now / 1000;
+    g.save(); g.translate(kx, ky); g.rotate(d === "side" ? 0.2 : -0.25);
+    inked(g, "#d8b04a", lw, (c) => c.ellipse(0, 0, u * 0.3, u * 0.3, 0, 0, TAU)); g.strokeStyle = "rgba(120,80,20,0.6)"; g.lineWidth = lw * 0.6; g.beginPath(); g.arc(0, 0, u * 0.2, 0, TAU); g.stroke();
+    g.fillStyle = "rgba(255,250,220,0.7)"; g.beginPath(); g.ellipse(-u * 0.08, -u * 0.1, u * 0.08, u * 0.04, -0.5, 0, TAU); g.fill();
+    g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 1.1; g.lineCap = "round"; g.beginPath(); g.moveTo(u * 0.42, u * 0.25 - hit * u * 0.15); g.lineTo(u * 0.1, -u * 0.02 - hit * u * 0.12); g.stroke();   // 채
+    g.restore();
+    g.fillStyle = THEME.ink; for (let i = 0; i < 2; i++) { const k = (tt * 0.8 + i * 0.5) % 1, nx = kx + (i ? 1 : -1) * u * (0.2 + k * 0.4), ny = bodyTop - u * (0.3 + k * 0.9); g.globalAlpha = 1 - k; g.beginPath(); g.ellipse(nx, ny, u * 0.07, u * 0.05, -0.4, 0, TAU); g.fill(); g.fillRect(nx + u * 0.05, ny - u * 0.25, Math.max(1, u * 0.025), u * 0.25); g.globalAlpha = 1; }
+  }
   if (has("gulleong") && !downed) {   // 굴렁쇠 (292장): 앞에서 또르르 구르는 테와 손에서 뻗은 굴렁대
     const hx = d === "side" ? u * 0.85 : u * 0.62, hy = -u * 0.4, hr = u * 0.38, rot = now / 120;
     g.strokeStyle = "#3b2a20"; g.lineWidth = lw * 1.6; g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.stroke();

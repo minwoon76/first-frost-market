@@ -3791,14 +3791,19 @@ class FirstVillage(unittest.TestCase):
             self.assertIsNone(p.action)   # 주머니 없으면 못 잡는다
             p.inv["반딧불 주머니"] = 1
             p.x, p.y = s[0] + 1, s[1]
-            for _ in range(8):
+            for _ in range(24):
                 near = [(k, v) for k, v in w.fly_swarms.items() if math.hypot(v[0] - p.x, v[1] - p.y) < 40]
                 if getattr(p, "flies", 0) >= W.B["fly.glow"] or not near:
                     break
                 k, v = near[0]
                 p.x, p.y = v[0] + 1, v[1]
+                w.weather = "clear"
                 w.command(p, {"t": "fly_catch", "i": k})
-                run(w, W.B["fly.time"] + 0.5)
+                with unittest.mock.patch.object(type(w), "_step_banddi", lambda self, dt: None):   # 잡는 사이 떼가 흩어지지 않게 (시험 흔들림)
+                    run(w, W.B["fly.time"] + 0.5)
+                p.x, p.y = river_x(y) + river_w(y) / 2 + 12, y
+                w.weather = "clear"   # 그새 비가 오면 떼가 사라진다 (시험 흔들림)
+                run(w, 2.1)   # 강가로 돌아오면 새 떼가 날아든다
             self.assertGreaterEqual(p.flies, W.B["fly.glow"])
             self.assertGreaterEqual(p.fly_caught, p.flies)
             self.assertTrue(w.fly_lit(p.x + 2, p.y))
@@ -10164,6 +10169,34 @@ class FirstVillage(unittest.TestCase):
                 w.fires.pop(f.id, None)
             p.inv = {}
             p.warmth = 100.0
+
+    def test_tent_pack_and_pitch(self):
+        w = fresh_world()
+        p = arrive(w, "텐트")
+        p.waiting_train = False
+        p.x, p.y = p.x + 60, p.y + 40
+        s = W.Struct(w.nid(), "텐트", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        made = []
+        try:
+            self.assertIs(w.in_shelter(s.x, s.y), s)   # 지붕 밑이다
+            p.inv = {}
+            w.command(p, {"t": "tent_pack", "id": s.id})
+            self.assertNotIn(s.id, w.structs)
+            self.assertEqual(p.inv.get("텐트"), 1)
+            self.assertEqual(p.tent_packs, 1)
+            before = set(w.structs)
+            w._use(p, "텐트")
+            made = [k for k in w.structs if k not in before]
+            self.assertEqual(len(made), 1)
+            self.assertEqual(w.structs[made[0]].kind, "텐트")
+            self.assertFalse(p.inv.get("텐트"))
+            self.assertEqual(p.tent_pitches, 1)
+        finally:
+            w.structs.pop(s.id, None)
+            for k in made:
+                w.structs.pop(k, None)
+            p.inv = {}
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

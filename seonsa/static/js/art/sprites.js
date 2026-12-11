@@ -1720,6 +1720,19 @@ function drawJeongi(st, x, y, u, lw, g, now) {   // 327장 전기 울타리: 말
   if (on && (now / 90 + hash(st[0], 3) * 40) % 40 < 1.5) { const sx = x + (hash(st[0], Math.floor(now / 3600)) - 0.5) * 2.4 * u, sy = y - 1.15 * u; g.strokeStyle = "#fff27a"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.1 * u, sy - 0.18 * u); g.lineTo(sx - 0.04 * u, sy - 0.22 * u); g.lineTo(sx + 0.08 * u, sy - 0.4 * u); g.stroke(); }   // 파직
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `전기 울타리 · ${Math.round((fi["전기"] || 0) / 60)}분${fi["찌릿"] ? ` · ${fi["찌릿"]}번 쫓음` : ""}` : "전기 울타리 · 전지를 잇자", x, y - u * 1.9, u, "#f3ead8");
 }
+function drawTent(st, x, y, u, lw, g, now) {   // 342장 텐트: 대나무 활대 둘이 엇갈린 주황 돔, 앞 지퍼 문이 살짝 열렸다
+  const s = cachedSprite("tent342", 5.2, 3.6, 2.6, 3.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 2.3, uu * 0.55);
+    inked(c, "#e07a2e", l, (p) => { p.moveTo(-uu * 2.1, 0); p.bezierCurveTo(-uu * 1.9, -uu * 2.9, uu * 1.9, -uu * 2.9, uu * 2.1, 0); p.closePath(); });
+    c.fillStyle = "rgba(255,255,255,0.18)"; c.beginPath(); c.moveTo(-uu * 1.6, -uu * 0.3); c.bezierCurveTo(-uu * 1.4, -uu * 2.2, -uu * 0.2, -uu * 2.4, uu * 0.2, -uu * 2.2); c.lineTo(-uu * 0.4, -uu * 2.0); c.bezierCurveTo(-uu * 1.0, -uu * 1.8, -uu * 1.2, -uu * 0.9, -uu * 1.6, -uu * 0.3); c.fill();
+    c.strokeStyle = "#c9b27a"; c.lineWidth = uu * 0.07; c.beginPath(); c.moveTo(-uu * 2.0, 0); c.quadraticCurveTo(uu * 0.3, -uu * 3.2, uu * 1.4, 0); c.moveTo(uu * 2.0, 0); c.quadraticCurveTo(-uu * 0.3, -uu * 3.2, -uu * 1.4, 0); c.stroke();   // 대나무 활대
+    inked(c, "#3a2a20", l * 0.8, (p) => { p.moveTo(-uu * 0.55, 0); p.quadraticCurveTo(0, -uu * 1.6, uu * 0.55, 0); p.closePath(); });   // 문
+    c.strokeStyle = "#e07a2e"; c.lineWidth = uu * 0.06; c.beginPath(); c.moveTo(uu * 0.05, -uu * 1.15); c.lineTo(uu * 0.4, -uu * 0.1); c.stroke();   // 젖힌 문자락
+    c.strokeStyle = THEME.ink; c.lineWidth = l * 0.6; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * uu * 1.6, -uu * 1.3); c.lineTo(sx * uu * 2.5, uu * 0.15); c.stroke(); }   // 당김 줄
+  });
+  blit(s, x, y);
+}
 function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 기둥 위 붉은 쇠 종, 구리 줄 망치, 둘레 말뚝에 늘인 끈. 울리면 종이 흔들리고 소리 물결
   const fi = st[5] || {}, armed = (fi["전기"] || 0) > 0, tnow = (S.snaps[S.snaps.length - 1] || {}).time || 0, ring = fi["울림"] != null && tnow - fi["울림"] < 4;
   const base = cachedSprite("gyeongbo", 2.4, 3.0, 1.2, 2.8, (c, uu) => {
@@ -2507,6 +2520,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMailbox(st, x, y, u, lw, g, now);
   } else if (kind === "전기 울타리") {
     drawJeongi(st, x, y, u, lw, g, now);
+  } else if (kind === "텐트") {
+    drawTent(st, x, y, u, lw, g, now);
   } else if (kind === "경보기") {
     drawGyeongbo(st, x, y, u, lw, g, now);
   } else if (kind === "선풍기") {

@@ -1364,6 +1364,21 @@ function guideUpdate(m) {
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
   const trapHunt = cur && (cur.ch || 1) === 13 && cur.id !== "pit" && cur.id !== "tale" && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"]));   // 구덩이에 빠진 호랑이는 밤이라도 잡으러 간다
   const duskPantry = S.pos && !m.night && (m.dark || 0) < 0.8 && me.hunger < 60 && backTo && !foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], backTo[2], backTo[3]) < 15 && dist(st[2], st[3], S.pos.x, S.pos.y) < 20 && foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && (st[5] || {})[k]));   // 해 질 녘 집 곁 창고에서 밤 먹을 것 챙기기는 불가로 돌아가기보다 먼저 (run34: 둘 사이를 오가다 해가 졌다)
+  {   // 겨울밤 채비: 해 지기 전에 집 곁에 불을 마련한다 (run34 205일째: 부싯돌도 불 자리도 없이 움막 안에서 밤새 얼어 죽음)
+    const wintry = S.wx && (S.wx.season === "겨울" || (S.wx.season === "가을" && m.dayNo % 24 === 12));   // 가을 마지막 날 밤은 겨울로 넘어간다
+    const wh = wintry && S.pos && cur && !cur.night && !m.night && (m.dark || 0) < 0.6 && m.dusk != null && m.dusk < 500 && myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
+    if (wh && dist(wh[2], wh[3], S.pos.x, S.pos.y) < 80 && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], wh[2], wh[3]) < 14) && !nearFire(200, true) && !(me.hunger < 15)) {
+      const uf = S.fires.filter((f) => !f[4] && dist(f[1], f[2], wh[2], wh[3]) < 14).sort((a, b) => dist(a[1], a[2], wh[2], wh[3]) - dist(b[1], b[2], wh[2], wh[3]))[0];
+      let ns = null, why = "";
+      if (uf) { const lm = lightMissing(me); if (lm.length) { ns = nextStepFor(lm[0][0]); why = `불붙일 ${lm[0][0]}부터`; } else { ns = { target: fireTarget(uf, me) }; why = "집 곁 불을 지피자"; } }
+      else if (canCraft("모닥불 자리")) { if (dist(wh[2], wh[3], S.pos.x, S.pos.y) > 5) ns = { target: { x: wh[2], y: wh[3], kind: "struct", strict: true } }; else ns = { craft: "모닥불 자리" }; why = "집 곁에 모닥불 자리를 만들자"; }
+      else { const mf = missingFor("모닥불 자리")[0]; if (mf) { ns = nextStepFor(mf[0]); why = `모닥불 자리 재료 ${mf[0]}부터`; } }
+      if (ns && (ns.target || ns.craft)) {
+        GUIDE.target = ns.target || null; if (ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); } else setCraftHint(null);
+        return `<div class="gt" title="겨울밤엔 불 없는 집도 얼어붙는다. 해 지기 전에 ${why}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`;
+      }
+    }
+  }
   if (S.wx && S.wx.hail && S.pos && !["shelter", "wreck"].includes(me.safe) && !me.inv["삿갓"]) {   // 우박: 가까운 지붕 밑으로 (run34 187·189일째: 우박 맞으며 일하다 체력 100→22)
     const roofs = S.structs.filter((st) => recipes[st[1]] && recipes[st[1]].home).map((st) => ({ x: st[2], y: st[3] }));
     if (S.wreck) roofs.push({ x: S.wreck[0], y: S.wreck[1] });

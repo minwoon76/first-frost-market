@@ -129,6 +129,7 @@ class SurvivalSystem:
         if getattr(p, "sled_on", False) and self.season == "겨울":   # 개썰매: 눈밭·언 강을 미끄러진다
             base *= B["sled.speed"]
         base *= self.boat_speed(p)   # 모터배 (moteo.py)
+        base *= self.deul_speed(p)   # 들것 (deulgeot.py)
         base *= self.sk_speed(p)   # 뼈 스케이트로 언 강 지치기 (eolgeum.py)
         if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
             base *= B["shoe.speed"]
@@ -177,7 +178,9 @@ class SurvivalSystem:
         if not p.present:
             return
         if p.downed:
-            p.downed_left -= dt
+            p.downed_left -= self.deul_bleed(p, dt)   # 들것·진료소 (deulgeot.py)
+            if not p.downed:
+                return
             if self.band_self(p):   # 붕대로 스스로 지혈 (bungdae.py)
                 return
             if p.downed_left <= 0:

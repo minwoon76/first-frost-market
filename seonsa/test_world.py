@@ -71,6 +71,10 @@ def run(w, secs):
         w.step()
 
 
+
+def dist_(a, b):
+    return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5
+
 class Rules(unittest.TestCase):
     def test_train_arrival_and_names_hidden(self):
         w = fresh_world()
@@ -10518,6 +10522,38 @@ class FirstVillage(unittest.TestCase):
             w.tigers.pop(tg.id, None)
             del w.structs[s.id]
             p.inv = {}
+
+    def test_deulgeot_stretcher_to_clinic(self):
+        w = fresh_world()
+        p = arrive(w, "들것꾼")
+        o = arrive(w, "다친이")
+        p.waiting_train = o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        cl = W.Struct(w.nid(), "진료소", p.x + 40, p.y, p.id)
+        try:
+            p.inv = {"들것": 1}
+            w.command(p, {"t": "use", "item": "들것"})
+            self.assertIsNone(getattr(p, "deul_on", None))   # 쓰러진 사람이 없다
+            o.downed, o.hp, o.downed_left = True, 0.0, W.B["person.downed_time"]
+            w.command(p, {"t": "use", "item": "들것"})
+            self.assertEqual(p.deul_on, o.id)
+            self.assertEqual(w.deul_speed(p), W.B["dgt.speed"])
+            self.assertAlmostEqual(w.deul_bleed(o, 10.0), 10.0 * W.B["dgt.slow"])
+            p.x += 5
+            w._step_deulgeot(0.1)
+            self.assertLess(dist_(o, p), 1.0)   # 함께 간다
+            w.structs[cl.id] = cl
+            p.x, p.y = cl.x, cl.y
+            w._step_deulgeot(0.1)
+            self.assertEqual(w.deul_bleed(o, W.B["dgt.clinic"] + 1), 0.0)
+            self.assertFalse(o.downed)
+            self.assertGreaterEqual(o.hp, W.B["dgt.hp"])
+            self.assertEqual(p.deul_saved, 1)
+            self.assertIsNone(p.deul_on)
+        finally:
+            w.structs.pop(cl.id, None)
+            p.inv = {}
+            o.downed = False
 
     def test_angyeong_glasses_speed_crafts(self):
         w = fresh_world()

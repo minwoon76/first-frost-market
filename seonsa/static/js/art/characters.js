@@ -190,6 +190,16 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + now / 4000; inked(g, "#d8423a", lw * 0.5, (c) => c.ellipse(hx + Math.cos(a) * headR * 0.13, hy + Math.sin(a) * headR * 0.13, headR * 0.12, headR * 0.09, a, 0, TAU)); }
       g.fillStyle = "#f2c84b"; g.beginPath(); g.arc(hx, hy, headR * 0.07, 0, TAU); g.fill();
     }
+    if (has("안경") && look.acc !== "glasses" && !has("tal") && d !== "back") {   // 안경 (370장): 동그란 쇠테 유리알 둘과 콧등 다리, 옆모습이면 알 하나와 귀로 가는 다리
+      g.strokeStyle = "#3a3632"; g.lineWidth = Math.max(1, lw * 0.55); g.fillStyle = "rgba(200,230,240,0.25)";
+      const eyes = d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36];
+      for (const ex of eyes) { g.beginPath(); g.arc(ex, eyeY, headR * 0.24, 0, TAU); g.fill(); g.stroke(); }
+      g.beginPath();
+      if (d === "side") { g.moveTo(eyes[0] - headR * 0.24, eyeY); g.lineTo(eyes[0] - headR * 0.8, eyeY - headR * 0.08); }
+      else { g.moveTo(eyes[0] + headR * 0.24, eyeY); g.quadraticCurveTo(0, eyeY - headR * 0.1, eyes[1] - headR * 0.24, eyeY); }
+      g.stroke();
+      g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = Math.max(1, lw * 0.35); for (const ex of eyes) { g.beginPath(); g.arc(ex, eyeY, headR * 0.15, -2.4, -1.7); g.stroke(); }
+    }
     if (has("brow") && d !== "back") {   // 그믐밤에 자서 하얗게 센 눈썹 (280장)
       g.strokeStyle = "#f4f2ec"; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = "round";
       for (const ex of d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36]) { g.beginPath(); g.moveTo(ex - headR * 0.2, eyeY - headR * 0.3); g.quadraticCurveTo(ex, eyeY - headR * 0.44, ex + headR * 0.2, eyeY - headR * 0.3); g.stroke(); }

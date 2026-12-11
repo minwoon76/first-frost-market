@@ -10519,6 +10519,21 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_angyeong_glasses_speed_crafts(self):
+        w = fresh_world()
+        p = arrive(w, "안경")
+        p.waiting_train = False
+        try:
+            p.inv = {}
+            self.assertEqual(w.glass_speed(p), 1.0)
+            p.inv = {"안경": 1}
+            self.assertEqual(w.glass_speed(p), W.B["glass.k"])
+            self.assertIn("안경", w.gear_of(p))   # 얼굴에 쓴다
+            w.glass_made_now(p, "안경")
+            self.assertEqual(p.glass_made, 1)
+        finally:
+            p.inv = {}
+
     def test_baeksin_vaccine_wards_plague(self):
         w = fresh_world()
         p = arrive(w, "백신")

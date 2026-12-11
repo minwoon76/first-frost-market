@@ -7849,6 +7849,44 @@ class FirstVillage(unittest.TestCase):
             w.command(p, {"t": "tokki_drive"})
         self.assertEqual(p.tk_drives, 1)                   # 숨 고르기
 
+    def test_goguma_sow_harvest_and_share_roast(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        w.t = 600.0   # 여름
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.goguma_find(p, grass))
+        self.assertEqual(p.inv.get("고구마"), int(W.B["gg.n"]))
+        f = W.Struct(w.nid(), "밭", p.x + 60, p.y + 60, p.id)
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        p.inv = {"고구마": 4}
+        w.command(p, {"t": "sow", "id": f.id, "crop": "고구마"})
+        self.assertEqual(f.inv.get("고구마"), 4)
+        f.inv["자람"] = 100.0
+        f.inv["땅심"] = 20.0
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertGreaterEqual(p.inv.get("고구마", 0), int(4 * W.B["gg.yield"] * 0.8) - 1)
+        self.assertEqual(p.gg_harvests, 1)
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd + 1) * W.CYCLE + 60                # 겨울
+        q.x, q.y = p.x + 2, p.y
+        p.inv["군고구마"] = 1
+        p.warmth = 30.0
+        w.command(p, {"t": "use", "item": "군고구마"})
+        self.assertEqual(p.gg_roasted, 1)
+        self.assertEqual(p.gg_shared, 1)
+        self.assertGreaterEqual(p.warmth, 30.0 + W.B["gg.winter_warm"])
+        self.assertIn(p.id, q.known)
+        self.assertIn("고구마", W.SELL if hasattr(W, "SELL") else __import__("game.systems.bobusang", fromlist=["SELL"]).SELL)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

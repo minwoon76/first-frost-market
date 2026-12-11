@@ -77,6 +77,8 @@ class ItemSystem:
             self.doraji_eat(p, food["doraji"])
         if food.get("gamja"):   # 감자 (gamja.py)
             self.gamja_eat(p, food["gamja"] == 2)
+        if food.get("goguma"):   # 고구마 (goguma.py)
+            self.goguma_eat(p, food["goguma"] == 2)
         if food.get("gukhwa_tea"):   # 국화차 (gukhwa.py)
             self.gh_tea(p)
         if food.get("gukhwa"):   # 국화전

@@ -103,6 +103,7 @@ class GatheringSystem:
         self.jiren_find(p, r)
         self.songhwa_find(p, r)
         self.mu_find(p, r)
+        self.goguma_find(p, r)   # 고구마 (goguma.py)
         self.sik_find(p, r)   # 한식 묘목 (sikmok.py)
         self.mosi_find(p, r)   # 모시풀 (mosi.py)
         self.nok_find(p, r)   # 떨어진 사슴뿔 (nokgak.py)

@@ -1942,6 +1942,12 @@ function contextActions() {
     const at = { x: st[2], y: st[3], kind: "struct" };
     if ((me.mailIn || 0) > 0) A(`우체통에서 편지 꺼내 읽기 (${me.mailIn}통)`, () => send({ t: "mail_read", id: st[0] }), "E", at, "loot");
     if (inv["편지"]) for (const [pid, nm] of (me.mailTo || []).slice(0, 3)) A(`${nm}에게 편지 부치기`, () => send({ t: "mail_post", id: st[0], to: pid }), null, at, "join");
+    // 소포 (382장): 먹을거리(없으면 가장 많은 것)를 보자기에 싸서 부치고, 내게 온 소포를 찾는다
+    if ((me.pclIn || 0) > 0) A(`우체통에서 소포 찾기 (${me.pclIn}개)`, () => send({ t: "parcel_take", id: st[0] }), "E", at, "loot");
+    if (inv["소포 보자기"]) {
+      const no = new Set(["말", "매", "개", "소포 보자기", "편지", "돌도끼", "라이터", "돌괭이"]), it = shareFood(inv) || Object.keys(inv).filter((k) => !no.has(k) && !Object.values(recipes).some((r) => (r.tools || []).includes(k))).sort((a, b) => inv[b] - inv[a])[0];
+      if (it) { const n = Math.min(inv[it], (S.balance || {})["pcl.max"] ?? 10); for (const [pid, nm] of (me.mailTo || []).slice(0, 2)) A(`${nm}에게 ${it} ${n}개 소포 부치기`, () => send({ t: "parcel_post", id: st[0], to: pid, item: it }), null, at, "join"); }
+    }
     break;
   }
   // 전기 울타리 (327장): 전지를 잇는다

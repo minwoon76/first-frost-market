@@ -10523,6 +10523,46 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_sopo_parcel_reaches_far_neighbor_and_bot_sends_thanks(self):
+        w = fresh_world()
+        p = arrive(w, "소포")
+        p.waiting_train = False
+        box = W.Struct(w.nid(), "우체통", p.x + 1, p.y, p.id)
+        box.inv = {}
+        w.structs[box.id] = box
+        import types
+        bot = arrive(w, "받는 주민")
+        bot.waiting_train = False
+        bot.x += 300   # 멀리 사는 주민
+        bot.bot = types.SimpleNamespace(helped={})
+        try:
+            bot.inv = {"떡": 5}
+            p.known.add(bot.id)
+            p.inv = {"소포 보자기": 1, "곶감": 12}
+            w.pcl_made(p, "소포 보자기")
+            self.assertEqual(p.pcl_made, 1)
+            w.command(p, {"t": "parcel_post", "id": box.id, "to": bot.id, "item": "곶감"})
+            self.assertEqual(p.pcl_sent, 1)
+            self.assertEqual(p.inv.get("곶감"), 12 - int(W.B["pcl.max"]))
+            self.assertNotIn("소포 보자기", p.inv)
+            self.assertEqual(bot.parcels[-1][1:3], ["곶감", int(W.B["pcl.max"])])
+            before = bot.bot.helped.get(p.id, 0)
+            w._pcl_day = None
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                w._step_sopo(0.1)
+            self.assertEqual(bot.bot.helped.get(p.id, 0), before + int(W.B["pcl.helped"]))
+            self.assertEqual(w.parcels_waiting(p), 1)
+            self.assertEqual(p.parcels[0][3], "gift")
+            p.inv = {}
+            w.command(p, {"t": "parcel_take", "id": box.id})
+            self.assertEqual(p.pcl_got, 1)
+            self.assertEqual(p.pcl_thanks, 1)
+            self.assertEqual(w.parcels_waiting(p), 0)
+            self.assertEqual(p.inv.get("떡"), int(W.B["pcl.gift"]))
+        finally:
+            p.inv = {}
+            bot.bot = None
+
     def test_yeolgi_balloon_flies_far_safe_from_tigers(self):
         w = fresh_world()
         p = arrive(w, "열기구")

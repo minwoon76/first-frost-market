@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sopo", "name": "소포", "items": [
+      {"key": "pcl.max", "label": "한 소포에 싸는 물건 수", "unit": "개", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "pcl.joy", "label": "소포를 받고·받힐 때 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "pcl.helped", "label": "주민이 소포를 받고 쌓는 고마움", "unit": "", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "pcl.gift", "label": "주민 답례 소포에 싸는 먹을거리", "unit": "개", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "yeolgi", "name": "열기구", "items": [
       {"key": "bal.speed", "label": "열기구 나는 빠르기", "unit": "m/s", "default": 9.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
       {"key": "bal.range", "label": "한 번에 날 수 있는 거리", "unit": "m", "default": 700.0, "min": 50, "max": 5000, "step": 50, "live": true, "desc": ""},

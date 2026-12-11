@@ -8539,6 +8539,23 @@ class FirstVillage(unittest.TestCase):
             self.assertFalse(w.gr_rolling(p))
         o.x, o.y = W.CAMP[0] + 500, W.CAMP[1] + 500
 
+    def test_mangtae_adds_bag_room(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"끈": 2, "마른풀": 4}
+        cap0 = p.inv_cap()
+        w.command(p, {"t": "craft", "r": "망태기"})
+        if p.action:
+            w._finish_craft(p, p.action)
+            p.action = None
+        self.assertEqual(p.inv.get("망태기"), 1)
+        self.assertEqual(p.inv_cap(), cap0 + int(W.B["mt.cap"]))
+        self.assertIn("mangtae", w.gear_of(p))
+        p.inv["지게"] = 1
+        self.assertNotIn("mangtae", w.gear_of(p))
+        self.assertEqual(p.inv_cap(), cap0 + int(W.B["mt.cap"]) + int(W.B["jige.cap"]))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

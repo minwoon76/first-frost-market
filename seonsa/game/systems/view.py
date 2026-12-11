@@ -71,6 +71,8 @@ class ViewSystem:
             out.append("canoe")
         if p.inv.get("지게"):
             out.append("jige")
+        elif p.inv.get("망태기") and not p.inv.get("삼베 자루"):   # 망태기 (293장)
+            out.append("mangtae")
         if p.inv.get("매"):
             out.append("hawk")
         if self.on_tower(p):

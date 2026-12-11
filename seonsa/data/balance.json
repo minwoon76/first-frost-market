@@ -375,6 +375,9 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mangtae", "name": "망태기", "items": [
+      {"key": "mt.cap", "label": "망태기에 더 드는 물건", "unit": "개", "default": 6.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": "끈 2·마른풀 4로 엮는 그물 자루. 지게·삼베 자루와 함께 들면 다 더한다."}
+    ]},
     {"id": "gulleong", "name": "굴렁쇠", "items": [
       {"key": "gr.speed", "label": "굴렁쇠 굴리며 걸음", "unit": "배", "default": 1.15, "min": 0.5, "max": 3, "step": 0.05, "live": true, "desc": "들판·자갈밭·길에서."},
       {"key": "gr.snow", "label": "이보다 깊은 눈이면 넘어짐", "unit": "", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},

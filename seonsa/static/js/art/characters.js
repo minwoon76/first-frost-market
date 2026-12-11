@@ -381,8 +381,20 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
       g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(bx - r * 0.55, by - r * 1.05); g.quadraticCurveTo(bx, by - r * 0.8, bx + r * 0.55, by - r * 1.05); g.stroke();
     } else { g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(-u * 0.2, bodyTop + u * 0.02); g.lineTo(-u * 0.24, bodyBot - u * 0.1); g.moveTo(u * 0.2, bodyTop + u * 0.02); g.lineTo(u * 0.24, bodyBot - u * 0.1); g.stroke(); }
   }
+  // 망태기 (293장): 새끼 그물코가 보이는 멜빵 자루, 짐이 많으면 불룩하다
+  if (has("mangtae")) {
+    const r = u * (0.22 + Math.min(load, 4) * 0.035), by = bodyTop + u * 0.36, bx = d === "side" ? -u * 0.32 - r * 0.45 : 0;
+    if (back || d === "side") {
+      inked(g, "#c9a868", lw, (c) => { c.moveTo(bx - r * 0.7, by - r * 0.9); c.quadraticCurveTo(bx - r * 1.15, by + r * 0.5, bx - r * 0.5, by + r * 1.05); c.quadraticCurveTo(bx, by + r * 1.25, bx + r * 0.5, by + r * 1.05); c.quadraticCurveTo(bx + r * 1.15, by + r * 0.5, bx + r * 0.7, by - r * 0.9); c.closePath(); });
+      g.save(); g.beginPath(); g.ellipse(bx, by + r * 0.15, r * 0.95, r * 1.0, 0, 0, TAU); g.clip();
+      g.strokeStyle = "rgba(110,80,40,0.75)"; g.lineWidth = Math.max(1, lw * 0.5); g.beginPath();
+      for (let k = -4; k <= 4; k++) { g.moveTo(bx + k * r * 0.32 - r, by - r); g.lineTo(bx + k * r * 0.32 + r, by + r * 1.3); g.moveTo(bx + k * r * 0.32 + r, by - r); g.lineTo(bx + k * r * 0.32 - r, by + r * 1.3); }
+      g.stroke(); g.restore();
+      g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(bx - r * 0.7, by - r * 0.9); g.quadraticCurveTo(bx, by - r * 0.6, bx + r * 0.7, by - r * 0.9); g.stroke();
+    } else { g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(-u * 0.2, bodyTop + u * 0.02); g.lineTo(-u * 0.24, bodyBot - u * 0.12); g.moveTo(u * 0.2, bodyTop + u * 0.02); g.lineTo(u * 0.24, bodyBot - u * 0.12); g.stroke(); }
+  }
   // 짐 보따리: 많이 들수록 커진다
-  if (load > 0 && !has("삼베 자루") && !has("jige")) {
+  if (load > 0 && !has("삼베 자루") && !has("jige") && !has("mangtae")) {
     const r = u * (0.13 + load * 0.06), by = bodyTop + u * 0.28 - load * u * 0.05;
     const bx = d === "side" ? -u * 0.3 - r * 0.6 : back ? 0 : u * 0.05;
     if (back || d === "side" || load >= 2) {

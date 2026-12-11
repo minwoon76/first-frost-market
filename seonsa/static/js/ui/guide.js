@@ -1937,6 +1937,19 @@ function guideUpdate(m) {
     for (const [, rs] of S.buckets) { for (const r of rs) if (Math.abs(r.x - S.pos.x) < nr + 1 && Math.abs(r.y - S.pos.y) < nr + 1 && waspActive(r) && dist(r.x, r.y, S.pos.x, S.pos.y) < nr + 0.6) { wr = r; break; } if (wr) break; }
     if (wr) { const d = Math.max(0.3, dist(wr.x, wr.y, S.pos.x, S.pos.y)); setCraftHint(null); GUIDE.target = { x: wr.x + (S.pos.x - wr.x) / d * (nr + 3), y: wr.y + (S.pos.y - wr.y) / d * (nr + 3), kind: "spot", strict: true }; return `<div class="gt" title="윙윙- 말벌집 곁이다. 물러서자">${iconImg("말벌집", "gic")}</div>`; }
   }
+  if (S.pos && S.wx && S.wx.w === "storm" && me.safe !== "shelter") {   // 벼락이 먼저: run34 334일째 폭우에 배고픔·돌 줍기 안내가 나무 곁(0.4m) 무덤가에 세워 둬 벼락 두 번에 죽음 (아래 폭우 나무 피하기까지 닿지 못했다)
+    const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 1.5; let vx = 0, vy = 0, close = false;
+    const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0;
+    for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) {
+      if (r.kind !== "tree") continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d > R + 3) continue;
+      if (d < R) close = true; const k = Math.max(d, 0.3); vx += (S.pos.x - r.x) / k / k; vy += (S.pos.y - r.y) / k / k;
+    }
+    if (close) {
+      const n = Math.hypot(vx, vy) || 1; setCraftHint(null);
+      GUIDE.target = { x: S.pos.x + vx / n * (R + 2), y: S.pos.y + vy / n * (R + 2), kind: "spot", strict: true };
+      return `<div class="gt" title="천둥이 운다! 큰 나무 곁엔 벼락이 떨어진다. 나무에서 떨어지자">${iconImg("벼락부적", "gic")}</div>`;
+    }
+  }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
   const hl = me.hp < 50 ? 45 : 30;   // 다쳐 있으면 배를 40 넘게 채워야 체력이 돈다 (run34 300일째: 배 25~35에 체력 6으로 반나절)
   const food = me.hunger < (nightish ? 50 : hl) && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])) || (me.hunger < 1 && me.hp < 70 && me.inv["생고기"] && !nearFire(6, true) && "생고기"));   // 굶어 죽게 됐는데 구울 불이 없으면 날고기라도 (run34 171일째 밤)   // 씨로 쓸 콩·조는 정말 배고플 때만

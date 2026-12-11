@@ -91,6 +91,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.restore();
     g.fillStyle = THEME.ink; for (let i = 0; i < 2; i++) { const k = (tt * 0.8 + i * 0.5) % 1, nx = kx + (i ? 1 : -1) * u * (0.2 + k * 0.4), ny = bodyTop - u * (0.3 + k * 0.9); g.globalAlpha = 1 - k; g.beginPath(); g.ellipse(nx, ny, u * 0.07, u * 0.05, -0.4, 0, TAU); g.fill(); g.fillRect(nx + u * 0.05, ny - u * 0.25, Math.max(1, u * 0.025), u * 0.25); g.globalAlpha = 1; }
   }
+  if (has("glider")) {   // 행글라이더 (394장): 머리 위 대나무 세모 뼈대에 삼베 날개, 끈에 매달린 사람. 그림자는 땅에 멀리
+    g.save(); g.translate(0, -u * 1.2 - Math.sin(now / 300) * u * 0.08);
+    const W2 = u * 2.2;
+    g.fillStyle = "#e9dcc0"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(0, bodyTop - u * 0.9); g.lineTo(-W2, bodyTop - u * 0.1); g.quadraticCurveTo(0, bodyTop - u * 0.45, W2, bodyTop - u * 0.1); g.closePath(); g.fill(); g.stroke();   // 날개
+    g.strokeStyle = "rgba(160,110,50,0.8)"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(0, bodyTop - u * 0.9); g.lineTo(0, bodyTop - u * 0.3); g.moveTo(-W2 * 0.55, bodyTop - u * 0.35); g.lineTo(W2 * 0.55, bodyTop - u * 0.35); g.stroke();   // 대나무 살
+    g.strokeStyle = "#7a5530"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(-u * 0.25, bodyTop - u * 0.32); g.lineTo(-u * 0.12, bodyTop + u * 0.15); g.moveTo(u * 0.25, bodyTop - u * 0.32); g.lineTo(u * 0.12, bodyTop + u * 0.15); g.stroke();   // 끈
+    g.restore();
+  }
   if (has("steamcar") && !downed) {   // 증기 자동차 (393장): 사람을 태운 나무 차체, 쇠 테 두른 바퀴 넷, 뒤에 쇠 솥과 굴뚝. 바퀴살이 돌고 굴뚝에서 김
     const side = d === "side", wr = u * 0.34, rot = now / 80, L = side ? u * 1.1 : u * 0.95;
     g.fillStyle = "#8a5a2e"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.rect(-L, -u * 0.62, L * 2, u * 0.5); g.fill(); g.stroke(); g.fillStyle = "#a0703c"; g.fillRect(-L + lw, -u * 0.6, L * 2 - lw * 2, u * 0.12);   // 차체

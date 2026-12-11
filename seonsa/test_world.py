@@ -10523,6 +10523,42 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_geullaideo_glider_flies_from_rock_safely(self):
+        w = fresh_world()
+        p = arrive(w, "날개")
+        p.waiting_train = False
+        rock = None
+        for yy in range(0, int(W.H), 9):
+            for xx in range(0, int(W.W), 9):
+                if w.cell(xx, yy) == W.ROCK:
+                    rock = (xx, yy)
+                    break
+            if rock:
+                break
+        self.assertIsNotNone(rock)
+        p.inv = {"행글라이더": 1}
+        w.gl_made(p, "행글라이더")
+        p.x, p.y = rock[0] + 200, rock[1] + 200
+        for _ in range(200):
+            if not w.gl_launch_ok(p):
+                break
+            p.x, p.y = (p.x + 37) % W.W, (p.y + 23) % W.H
+        self.assertIsNone(w.gl_launch_ok(p))
+        w._cmd_glide(p, {"x": p.x + 50, "y": p.y})
+        self.assertFalse(w.gl_flying(p))   # 평지에선 못 뜬다
+        p.x, p.y = rock
+        w.weather = "clear"
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            self.assertTrue(w._cmd_glide(p, {"x": p.x + 500, "y": p.y}))
+        self.assertTrue(w.gl_flying(p))
+        self.assertEqual(w.is_safe(p), "sky")
+        a = p.action
+        self.assertAlmostEqual(W.dist(a["x0"], a["y0"], a["x1"], a["y1"]), W.B["gl.range"], places=3)
+        w._finish_glide(p, a)
+        p.action = None
+        self.assertEqual(p.gl_flights, 1)
+        self.assertAlmostEqual(p.x, a["x1"])
+
     def test_jadongcha_steam_car_speeds_and_burns_fuel(self):
         w = fresh_world()
         p = arrive(w, "운전")

@@ -1167,6 +1167,12 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (me.inv["행글라이더"] && me.glOk) {   // 행글라이더 (394장): 망루 위·바위 끝에서 집 쪽이나 강 건너로
+    const bl = S.balance || {}, rng = (bl["gl.range"] ?? 90) - 3, h = homeStruct(), dests = [];
+    if (h) { const d = dist(h[2], h[3], S.pos.x, S.pos.y); if (d > 10) { const k = Math.min(1, rng / d); dests.push([d <= rng ? "집" : "집 쪽", S.pos.x + (h[2] + 3 - S.pos.x) * k, S.pos.y + (h[3] + 2 - S.pos.y) * k]); } }
+    const rx = riverX(S.pos.y), off = S.pos.x - rx; if (Math.abs(off) < rng - 25) { const tx = rx - Math.sign(off || 1) * Math.min(rng - Math.abs(off) - 2, 25); dests.push(["강 건너", tx, S.pos.y + 6]); }
+    let n = 0; for (const [nm, dx, dy] of dests) { const d = dist(dx, dy, S.pos.x, S.pos.y); if (d < 6) continue; n++; A(`행글라이더로 ${nm}까지 날기 (${Math.round(d)}m)`, () => send({ t: "glide", x: dx, y: dy }), n === 1 ? "E" : null, null, "travel"); }
+  }
   if (me.inv["증기 자동차"] && (me.carOn || me.carFuel > 0 || me.inv["석탄"] || me.inv["장작"])) A(me.carOn ? `증기 자동차에서 내리기 (이번 ${me.carRun || 0}m · 땔감 ${me.carFuel || 0}m)` : "증기 자동차 몰기", () => send({ t: "car_drive" }), null, null, "join");   // 증기 자동차 (393장)
   if (me.inv["자전거"] && (me.bikeOn || ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6)) A(me.bikeOn ? `자전거에서 내리기 (이번 ${me.bikeRun || 0}m)` : "자전거 타기", () => send({ t: "bike_ride" }), null, null, "join");   // 329장
   if (me.inv["굴렁쇠"] && (me.grOn || ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6)) A(me.grOn ? `굴렁쇠 세우기 (이번 ${me.grRun || 0}m)` : "굴렁쇠 굴리기", () => send({ t: "gr_roll" }), null, null, "join");   // 292장

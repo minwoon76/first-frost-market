@@ -9676,6 +9676,41 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jeongi_fence_zaps_gorani_and_drains(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "전기 울타리", p.x + 1, p.y, p.id)
+        f = W.Struct(w.nid(), "밭", p.x + 5, p.y, p.id)
+        w.structs[s.id] = s
+        w.structs[f.id] = f
+        old_w = w.weather
+        try:
+            w.command(p, {"t": "ef_on", "id": s.id})
+            self.assertFalse(s.inv.get("전기"))   # 전지가 없다
+            self.assertFalse(w.ef_guard(f, "고라니"))
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "ef_on", "id": s.id})
+            self.assertAlmostEqual(s.inv.get("전기"), W.B["ef.charge"])
+            self.assertEqual(p.ef_ons, 1)
+            self.assertTrue(w.ef_guard(f, "고라니"))
+            self.assertEqual(p.ef_zaps, 1)
+            far = W.Struct(w.nid(), "밭", p.x + 40, p.y, p.id)
+            self.assertFalse(w.ef_guard(far, "토끼"))   # 멀면 못 지킨다
+            w.weather = "rain"
+            w._ef_acc = 1.0
+            w._step_jeongi(0.0)
+            self.assertAlmostEqual(s.inv.get("전기"), W.B["ef.charge"] - W.B["ef.rain"])   # 비에 빨리 샌다
+            s.inv["전기"] = 0.5
+            w._ef_acc = 1.0
+            w._step_jeongi(0.0)
+            self.assertFalse(w.ef_live(s))
+        finally:
+            w.weather = old_w
+            del w.structs[s.id]
+            del w.structs[f.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

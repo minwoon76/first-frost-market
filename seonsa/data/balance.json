@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jeongi", "name": "전기 울타리", "items": [
+      {"key": "ef.charge", "label": "전지 하나로 줄에 전기가 흐르는 시간", "unit": "초", "default": 3600, "min": 60, "max": 14400, "step": 60, "live": true, "desc": "많아야 두 배까지 잇는다"},
+      {"key": "ef.range", "label": "전기 울타리가 지키는 밭 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "토끼·고라니를 쫓는다"},
+      {"key": "ef.rain", "label": "비 올 때 전기가 새는 배율", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": "젖은 줄"}
+    ]},
     {"id": "jeondeung", "name": "전등", "items": [
       {"key": "jdg.burn", "label": "전지 하나로 켜지는 시간", "unit": "초", "default": 1800, "min": 60, "max": 7200, "step": 60, "live": true, "desc": "비·폭우에도 꺼지지 않는다. 둘레는 횃대와 같다"}
     ]},

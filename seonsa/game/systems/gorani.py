@@ -49,6 +49,8 @@ class GoraniSystem:
             if self.rng.random() >= B["gor.raid"]:
                 continue
             o = self.people.get(s.owner)
+            if self.ef_guard(s, "고라니"):   # 전기 울타리 (jeongi.py)
+                continue
             r = self.rattle_near(s.x, s.y)
             if r:
                 r.inv["울림"] = r.inv.get("울림", 0) + 1

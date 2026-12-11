@@ -1664,6 +1664,21 @@ function drawPungcha(st, x, y, u, lw, g, now) {   // 315장 풍차: 돌 받침 �
   if (fi["가루"]) { g.fillStyle = "#f3ecd8"; g.beginPath(); g.ellipse(x + u * 0.6, y - u * 0.2, u * 0.3, u * 0.09, 0, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `풍차 · 가루 ${fi["가루"]}되!` : busy ? (windy ? `풍차 · 찧는 중 ${fi["곡식"]}되` : "풍차 · 바람을 기다린다") : "풍차", x, y - u * 6.4, u, "#f3ead8");
 }
+function drawJeongi(st, x, y, u, lw, g, now) {   // 327장 전기 울타리: 말뚝 셋, 머리에 마른 나무 토막, 쇠줄 두 겹. 전기가 흐르면 줄이 파르르 떨고 가끔 불꽃이 튄다
+  const fi = st[5] || {}, on = (fi["전기"] || 0) > 0;
+  g.fillStyle = "rgba(40,30,20,0.16)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.7, u * 0.3, 0, 0, TAU); g.fill();
+  const frame = cachedSprite("jeongi", 3.8, 1.9, 1.9, 1.7, (c, uu) => {
+    const l = lineW(uu);
+    for (const s of [-1, 0, 1]) { inked(c, "#6b4a2a", l, (p) => p.rect(s * 1.5 * uu - 0.07 * uu, -1.35 * uu, 0.14 * uu, 1.4 * uu)); inked(c, "#c9b48a", l * 0.7, (p) => p.rect(s * 1.5 * uu - 0.1 * uu, -1.5 * uu, 0.2 * uu, 0.18 * uu)); }   // 말뚝·나무 토막
+    inked(c, "#c87a3e", l * 0.8, (p) => p.rect(-1.5 * uu - 0.32 * uu, -0.5 * uu, 0.22 * uu, 0.3 * uu));   // 구리 단자
+  });
+  blit(frame, x, y);
+  const amp = on ? Math.sin(now / 35 + st[0]) * 0.02 * u : 0;
+  g.lineWidth = Math.max(1, lw * 0.6);
+  for (const yy of [1.15, 0.6]) { g.strokeStyle = on ? "#c8d2da" : "#8d949a"; g.beginPath(); g.moveTo(x - 1.5 * u, y - yy * u); g.quadraticCurveTo(x - 0.75 * u, y - yy * u + 0.06 * u + amp, x, y - yy * u); g.quadraticCurveTo(x + 0.75 * u, y - yy * u + 0.06 * u - amp, x + 1.5 * u, y - yy * u); g.stroke(); }
+  if (on && (now / 90 + hash(st[0], 3) * 40) % 40 < 1.5) { const sx = x + (hash(st[0], Math.floor(now / 3600)) - 0.5) * 2.4 * u, sy = y - 1.15 * u; g.strokeStyle = "#fff27a"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.1 * u, sy - 0.18 * u); g.lineTo(sx - 0.04 * u, sy - 0.22 * u); g.lineTo(sx + 0.08 * u, sy - 0.4 * u); g.stroke(); }   // 파직
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `전기 울타리 · ${Math.round((fi["전기"] || 0) / 60)}분${fi["찌릿"] ? ` · ${fi["찌릿"]}번 쫓음` : ""}` : "전기 울타리 · 전지를 잇자", x, y - u * 1.9, u, "#f3ead8");
+}
 function drawJeondeung(st, x, y, u, lw, g, now) {   // 326장 전등: 돌 받침 장대 끝 구리 갓 아래 유리 알. 켜지면 필라멘트가 주황빛으로 달아오른다
   const fi = st[5] || {}, on = (fi["불"] || 0) > 0;
   const base = cachedSprite("jeondeung", 1.6, 3.6, 0.8, 3.4, (c, uu) => {
@@ -2397,6 +2412,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "전기 울타리") {
+    drawJeongi(st, x, y, u, lw, g, now);
   } else if (kind === "전등") {
     drawJeondeung(st, x, y, u, lw, g, now);
   } else if (kind === "나눔 뒤주") {

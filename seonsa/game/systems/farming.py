@@ -542,6 +542,10 @@ class FarmingSystem:
                 a.wander = (s.x + self.rng.uniform(-1.5, 1.5), s.y + self.rng.uniform(-1.5, 1.5))
                 continue
             if self.rng.random() < B["farm.pest_chance"] * step / 60.0 * self.scarecrow_rabbit(s):   # 허수아비 곁엔 토끼도 덜 온다
+                if self.ef_guard(s, "토끼"):   # 전기 울타리 (jeongi.py): 파직! 달아난다
+                    a.flee_until = self.t + 30.0
+                    a.wander = (a.x + (a.x - s.x) * 4 + self.rng.uniform(-3, 3), a.y + (a.y - s.y) * 4 + self.rng.uniform(-3, 3))
+                    return
                 crop, n = planted(s)
                 s.inv[crop] = n - 1
                 self.structs_changed = True

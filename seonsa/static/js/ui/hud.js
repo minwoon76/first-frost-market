@@ -1852,6 +1852,12 @@ function contextActions() {
     if (inv["새끼오리"] && (fi["물"] || 0) >= ((S.balance || {})["duck.wet"] ?? 30) && (fi["오리"] || 0) < ((S.balance || {})["duck.max"] ?? 3)) A("새끼오리 풀기", () => send({ t: "duck_set", id: st[0] }), "E", at, "give");
     break;
   }
+  // 전기 울타리 (327장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "전기 울타리" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `울타리에 전지 더 잇기 (${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "울타리에 전지 이어 전기 흘리기", () => send({ t: "ef_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
   // 전등 (326장): 전지를 끼워 켠다
   for (const st of S.structs) {
     if (st[1] !== "전등" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

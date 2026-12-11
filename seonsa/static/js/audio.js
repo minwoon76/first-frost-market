@@ -133,6 +133,10 @@ const Snd = {
         o("triangle", 690, 610, t + 1.1, 0.5, 0.05);   // 메아리처럼 여린 끝
         break;
       }
+      case "zap": {   // 전기 울타리 (327장): 파직-
+        nz("highpass", 4200, 1, t, 0.05, 0.7); nz("bandpass", 1800, 2, t + 0.03, 0.08, 0.4); o("sawtooth", 120, 60, t, 0.12, 0.08);
+        break;
+      }
       case "rattle": {   // 조가비 딸랑이 줄 (270장)
         for (let i = 0; i < 7; i++) { const tt = t + i * 0.07 + R() * 0.03; nz("bandpass", 3200 + R() * 900, 8, tt, 0.05, 0.5); o("triangle", 2100 + R() * 500, 1700, tt, 0.06, 0.05); }
         break;

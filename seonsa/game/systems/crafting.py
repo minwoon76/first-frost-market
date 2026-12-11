@@ -177,6 +177,7 @@ class CraftingSystem:
             self.pc_built(p, name)   # 풍차 (pungcha.py)
             self.dj_built(p, name)   # 나눔 뒤주 (duiju.py)
             self.jdg_built(p, name)   # 전등 (jeondeung.py)
+            self.ef_built(p, name)   # 전기 울타리 (jeongi.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

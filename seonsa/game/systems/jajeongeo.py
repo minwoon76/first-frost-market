@@ -53,6 +53,7 @@ class JajeongeoSystem:
         why = self._bike_rough(p)
         if why:
             return p.say(f"{why}에선 자전거를 탈 수 없다. 트인 들판이나 돌길로 나가자.")
+        p.car_on_ = False   # 증기 자동차에선 내린다 (jadongcha.py)
         p.bike_on_ = True
         p.bike_run = 0.0
         if getattr(p, "bike_dist", 0.0) <= 0 and not p.bot:

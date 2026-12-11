@@ -91,6 +91,18 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.restore();
     g.fillStyle = THEME.ink; for (let i = 0; i < 2; i++) { const k = (tt * 0.8 + i * 0.5) % 1, nx = kx + (i ? 1 : -1) * u * (0.2 + k * 0.4), ny = bodyTop - u * (0.3 + k * 0.9); g.globalAlpha = 1 - k; g.beginPath(); g.ellipse(nx, ny, u * 0.07, u * 0.05, -0.4, 0, TAU); g.fill(); g.fillRect(nx + u * 0.05, ny - u * 0.25, Math.max(1, u * 0.025), u * 0.25); g.globalAlpha = 1; }
   }
+  if (has("steamcar") && !downed) {   // 증기 자동차 (393장): 사람을 태운 나무 차체, 쇠 테 두른 바퀴 넷, 뒤에 쇠 솥과 굴뚝. 바퀴살이 돌고 굴뚝에서 김
+    const side = d === "side", wr = u * 0.34, rot = now / 80, L = side ? u * 1.1 : u * 0.95;
+    g.fillStyle = "#8a5a2e"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.rect(-L, -u * 0.62, L * 2, u * 0.5); g.fill(); g.stroke(); g.fillStyle = "#a0703c"; g.fillRect(-L + lw, -u * 0.6, L * 2 - lw * 2, u * 0.12);   // 차체
+    g.fillStyle = "#6b6f76"; g.beginPath(); g.rect(side ? -L - u * 0.05 : L - u * 0.45, -u * 1.15, u * 0.5, u * 0.55); g.fill(); g.stroke();   // 솥
+    g.fillStyle = "#3e4248"; g.beginPath(); g.rect(side ? -L + u * 0.08 : L - u * 0.3, -u * 1.65, u * 0.18, u * 0.5); g.fill(); g.stroke();   // 굴뚝
+    for (let i = 0; i < 2; i++) { const t = (now / 700 + i / 2) % 1; g.fillStyle = `rgba(235,235,235,${0.6 * (1 - t)})`; g.beginPath(); g.arc((side ? -L + u * 0.17 : L - u * 0.21) - t * u * 0.4, -u * (1.6 + t * 0.9), u * (0.12 + t * 0.2), 0, TAU); g.fill(); }
+    const wheels = side ? [[-L * 0.65, 0], [L * 0.65, 0]] : [[-L * 0.9, 0], [L * 0.9, 0]];
+    for (const [cx, cy] of wheels) { g.save(); g.translate(cx, cy); g.scale(side ? 1 : 0.35, 1);
+      g.strokeStyle = "#3b2a20"; g.lineWidth = lw * 1.8; g.beginPath(); g.arc(0, 0, wr, 0, TAU); g.stroke();
+      g.strokeStyle = "#9aa3ab"; g.lineWidth = lw * 0.7; g.beginPath(); g.arc(0, 0, wr, 0, TAU); g.stroke();
+      g.strokeStyle = "rgba(90,60,30,0.85)"; g.lineWidth = lw * 0.5; g.beginPath(); for (let k = 0; k < 3; k++) { const a = rot + k * Math.PI / 3; g.moveTo(Math.cos(a) * wr, Math.sin(a) * wr); g.lineTo(-Math.cos(a) * wr, -Math.sin(a) * wr); } g.stroke(); g.restore(); }
+  }
   if (has("bike") && !downed) {   // 자전거 (329장): 발밑 나무 바퀴 둘, 쇠 뼈대, 가죽 안장. 바퀴살이 돈다
     const wr = u * 0.34, rot = now / 90, wx = d === "side" ? u * 0.62 : u * 0.18, wy = -u * 0.02 + wr * 0.1;
     const wheels = d === "side" ? [[-wx, wy], [wx, wy]] : [[0, wy - u * 0.1], [0, wy + u * 0.12]];

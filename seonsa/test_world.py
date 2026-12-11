@@ -10523,6 +10523,36 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jadongcha_steam_car_speeds_and_burns_fuel(self):
+        w = fresh_world()
+        p = arrive(w, "운전")
+        p.waiting_train = False
+        for _ in range(400):
+            if w._car_rough(p) is None:
+                break
+            p.x += 7
+        self.assertIsNone(w._car_rough(p))
+        cap0 = p.inv_cap()
+        p.inv = {"증기 자동차": 1}
+        self.assertEqual(p.inv_cap(), cap0 + int(W.B["car.cap"]))
+        w.car_made(p, "증기 자동차")
+        w._cmd_car_drive(p, {})
+        self.assertFalse(w.car_on(p))   # 땔감이 없으면 못 몬다
+        p.inv["장작"] = 1
+        p.inv["석탄"] = 1
+        self.assertTrue(w._cmd_car_drive(p, {}))
+        self.assertTrue(w.car_on(p))
+        self.assertNotIn("석탄", p.inv)   # 석탄부터
+        self.assertEqual(p.car_fuel, W.B["car.coal"])
+        self.assertGreater(w.car_speed(p), 1.5)
+        w.car_walked(p, W.B["car.coal"] + 1)
+        self.assertNotIn("장작", p.inv)   # 떨어지면 장작을 넣는다
+        self.assertTrue(w.car_on(p))
+        w.car_walked(p, W.B["car.wood"] + 5)
+        self.assertFalse(w.car_on(p))   # 다 떨어지면 선다
+        self.assertEqual(p.car_stops, 1)
+        self.assertGreater(p.car_dist, W.B["car.coal"])
+
     def test_chugeum_gramophone_plays_and_scares_tiger_at_night(self):
         w = fresh_world()
         p = arrive(w, "음악")

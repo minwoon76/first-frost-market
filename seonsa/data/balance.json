@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jadongcha", "name": "증기 자동차", "items": [
+      {"key": "car.field", "label": "들판에서 걸음 배율", "unit": "배", "default": 2.0, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "car.road", "label": "돌길에서 걸음 배율", "unit": "배", "default": 2.8, "min": 1, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "car.stamina", "label": "달리기 기력 소모 배율", "unit": "배", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "car.cap", "label": "지니면 더 싣는 짐", "unit": "개", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "car.coal", "label": "석탄 하나로 달리는 거리", "unit": "m", "default": 600.0, "min": 50, "max": 5000, "step": 50, "live": true, "desc": ""},
+      {"key": "car.wood", "label": "장작 하나로 달리는 거리", "unit": "m", "default": 180.0, "min": 20, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "car.snow", "label": "이보다 깊은 눈에선 못 몬다", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "chugeum", "name": "축음기", "items": [
       {"key": "gram.reach", "label": "태엽 감는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "gram.secs", "label": "한 번 감으면 노래가 흐르는 시간", "unit": "초", "default": 300.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},

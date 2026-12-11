@@ -148,7 +148,7 @@ class SurvivalSystem:
         base *= self.snake_slow(p)   # 뱀독에 다리가 부었다 (snake.py)
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)
         base *= self.gr_speed(p)   # 굴렁쇠 (gulleong.py)
-        base *= self.bike_speed(p)   # 자전거 (jajeongeo.py)
+        base *= self.bike_speed(p) * self.car_speed(p)   # 자전거 (jajeongeo.py), 증기 자동차 (jadongcha.py)
         base *= self.horse_speed(p)   # 말을 타면 빠르다 (horse.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]
@@ -217,6 +217,7 @@ class SurvivalSystem:
             self.binpan_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 빙판 (binpan.py)
             self.sk_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 얼음 지치기 (eolgeum.py)
             self.bike_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 자전거 (jajeongeo.py)
+            self.car_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 증기 자동차 (jadongcha.py)
             if getattr(p, "sled_on", False):
                 p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if self.cell(p.x, p.y) != WATER:
@@ -239,7 +240,7 @@ class SurvivalSystem:
             p.facing = math.atan2(p.my, p.mx)
             p.last_move = self.t
             if p.run:
-                drain = p.perk("person.stamina_drain") * self.straw_sun(p) * self.ginseng_drain(p) * self.bike_stamina(p)   # 자전거 (jajeongeo.py)
+                drain = p.perk("person.stamina_drain") * self.straw_sun(p) * self.ginseng_drain(p) * self.bike_stamina(p) * self.car_stamina(p)   # 자전거 (jajeongeo.py), 증기 자동차
                 p.stamina = max(0.0, p.stamina - drain * dt)
                 if p.stamina <= 0:
                     p.run = False

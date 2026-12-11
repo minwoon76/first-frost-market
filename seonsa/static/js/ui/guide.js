@@ -1653,10 +1653,14 @@ function guideUpdate(m) {
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
   const trapHunt = cur && (cur.ch || 1) === 13 && cur.id !== "pit" && cur.id !== "tale" && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"]));   // 구덩이에 빠진 호랑이는 밤이라도 잡으러 간다
   const duskPantry = S.pos && !m.night && (m.dark || 0) < 0.8 && me.hunger < 60 && backTo && !foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], backTo[2], backTo[3]) < 15 && dist(st[2], st[3], S.pos.x, S.pos.y) < 20 && foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && (st[5] || {})[k]));   // 해 질 녘 집 곁 창고에서 밤 먹을 것 챙기기는 불가로 돌아가기보다 먼저 (run34: 둘 사이를 오가다 해가 졌다)
+  {   // 가방에 바로 먹을 것이 있으면 무엇보다 먼저 먹는다: 제자리에서 먹으니 밤에도 위험하지 않다 (run34 306일째: 배 13·체력 27로 열매 2개를 든 채 불가와 나무를 오갔다)
+    const hlE = me.hp < 50 ? 45 : 30, bite = me.hunger < hlE && !(me.act && me.act[0] === "sleep") && foods.find((it) => !["생고기", "콩", "조", "씨앗"].includes(it) && me.inv[it]);
+    if (bite) { setCraftHint(null); return `<div class="gt" title="${esc(`배가 고프다. ${bite} 먹기 (행동 단추)`)}">${iconImg("__eat", "gic")}${iconImg(bite, "gic")}</div>`; }
+  }
   {   // 겨울밤 채비: 해 지기 전에 집 곁에 불을 마련한다 (run34 205일째: 부싯돌도 불 자리도 없이 움막 안에서 밤새 얼어 죽음)
     const wintry = S.wx && (S.wx.season === "겨울" || (S.wx.season === "가을" && m.dayNo % 24 === 12));   // 가을 마지막 날 밤은 겨울로 넘어간다
     const wh = wintry && S.pos && cur && !cur.night && !m.night && (m.dark || 0) < 0.6 && m.dusk != null && m.dusk < 500 && myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
-    if (wh && dist(wh[2], wh[3], S.pos.x, S.pos.y) < 80 && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], wh[2], wh[3]) < 14) && !nearFire(12, true) && !(me.hunger < 15)) {
+    if (wh && me.warmth >= 30 && dist(wh[2], wh[3], S.pos.x, S.pos.y) < 80 && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], wh[2], wh[3]) < 14) && !nearFire(12, true) && !(me.hunger < 15)) {
       const uf = S.fires.filter((f) => !f[4] && dist(f[1], f[2], wh[2], wh[3]) < 14).sort((a, b) => dist(a[1], a[2], wh[2], wh[3]) - dist(b[1], b[2], wh[2], wh[3]))[0];
       let ns = null, why = "";
       if (uf) { const lm = lightMissing(me); if (lm.length) { ns = nextStepFor(lm[0][0]); why = `불붙일 ${lm[0][0]}부터`; } else { ns = { target: fireTarget(uf, me) }; why = "집 곁 불을 지피자"; } }
@@ -1698,6 +1702,7 @@ function guideUpdate(m) {
     }
     if (coldTent && me.safe === "shelter" && !m.night && dist(backTo[2], backTo[3], S.pos.x, S.pos.y) < 6) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="겨울밤 풀 천막은 얼어붙는다. 어두워지기 전에 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (me.safe === "shelter" && me.warmth < 50 && S.wx && S.wx.season !== "여름" && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) > 14) {   // run34 248일째: 가을밤 불 없는 흙집에서 깨어나 체온 35→7까지 곡만 하다 얼어 죽었다   // 겨울밤 불 없는 집 안이 식어 간다: 먼 불 대신 곁에 불을 (run34 211일째: 풀 천막서 체온 14까지 자다 24m 꺼진 불로 어둠을 건너다 호랑이)
+      if (dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 25) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="집 안이 식어 간다. 곁의 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }   // 코앞(25m)에 타는 불이 있으면 새 불 자리 재료를 찾아 나무로 가지 않는다 (run34 306일째 밤)
       const uf = nearFire(40, false), ut = uf && canLight(me) && fireTarget(uf, me);
       if (ut && ut.kind === "fire" && dist(ut.x, ut.y, S.pos.x, S.pos.y) <= 8) { GUIDE.target = ut; return `<div class="gt" title="집 안이 식어 간다. 코앞의 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
       if (canLight(me) && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="집 안이 식어 간다. 어둠을 건너지 말고 곁에 모닥불 자리를 만들어 불을 피우자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }

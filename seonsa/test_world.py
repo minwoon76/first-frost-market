@@ -10621,6 +10621,40 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_pachulso_deters_and_catches_wanted(self):
+        w = fresh_world()
+        p = arrive(w, "순경")
+        thief = arrive(w, "좀도둑")
+        victim = arrive(w, "가방 주인")
+        for o in (p, thief, victim):
+            o.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        victim.x, victim.y = 705.0, 700.0
+        thief.x, thief.y = 706.0, 700.0
+        s = W.Struct(w.nid(), "파출소", 700.0, 702.0, p.id)
+        w.structs[s.id] = s
+        try:
+            victim.inv = {"열매": 2}
+            w.rng.random = lambda: 0.0
+            self.assertTrue(w.pol_blocks(thief, victim))
+            self.assertTrue(w.wanted(thief))
+            self.assertEqual(p.pol_deters, 1)
+            thief.inv = {"돌": 1}
+            thief.stolen_goods = ["돌"]
+            w._step_pachulso(2.5)
+            self.assertTrue(w.bound(thief))
+            self.assertEqual(s.inv.get("돌"), 1)
+            self.assertEqual(p.pol_caught, 1)
+            p.inv = {}
+            p.x, p.y = 700.0, 701.0
+            self.assertTrue(w._cmd_pol_take(p, {"id": s.id}))
+            self.assertEqual(p.inv.get("돌"), 1)
+            w.rng.random = lambda: 0.99
+            self.assertFalse(w.pol_blocks(victim, thief))
+        finally:
+            w.rng.__dict__.pop("random", None)
+            w.structs.pop(s.id, None)
+
     def test_bangpae_shield_blocks_and_startles(self):
         w = fresh_world()
         p = arrive(w, "방패 든 이")

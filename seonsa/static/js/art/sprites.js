@@ -1804,6 +1804,25 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawPachulso(st, x, y, u, lw, g, now) {   // 420장 파출소: 돌담에 진흙 바른 작은 집, 파란 지붕, 문 위 나무 현판, 처마 등불
+  const base = cachedSprite("pachulso420", 4.8, 4.6, 2.4, 4.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 2.1, uu * 0.45);
+    inked(c, "#cdbb98", l, (p) => p.rect(-uu * 1.8, -uu * 2.3, uu * 3.6, uu * 2.3));   // 진흙 벽
+    c.strokeStyle = "rgba(110,90,60,0.4)"; c.lineWidth = l * 0.45; c.beginPath(); for (const [a, b] of [[-1.4, -0.5], [0.9, -0.8], [-0.6, -1.7], [1.3, -1.9]]) { c.ellipse(uu * a, uu * b, uu * 0.22, uu * 0.13, 0, 0, TAU); } c.stroke();   // 돌 자국
+    inked(c, "#3d6aa8", l, (p) => { p.moveTo(-uu * 2.25, -uu * 2.2); p.lineTo(-uu * 1.5, -uu * 3.4); p.lineTo(uu * 1.5, -uu * 3.4); p.lineTo(uu * 2.25, -uu * 2.2); p.closePath(); });   // 파란 지붕
+    c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = l * 0.5; c.beginPath(); for (const k of [-1, -0.3, 0.4, 1.1]) { c.moveTo(uu * k * 1.4, -uu * 2.25); c.lineTo(uu * k, -uu * 3.35); } c.stroke();
+    inked(c, "#5a3a1e", l, (p) => p.rect(-uu * 0.42, -uu * 1.4, uu * 0.84, uu * 1.4));   // 문
+    inked(c, "#f0e2b8", l * 0.8, (p) => p.rect(-uu * 0.9, -uu * 2.05, uu * 1.8, uu * 0.42));   // 현판
+    c.fillStyle = "#3a2a1a"; c.font = `bold ${Math.round(uu * 0.32)}px sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("파출소", 0, -uu * 1.84);
+    inked(c, "#9fc0e0", l * 0.7, (p) => p.rect(uu * 0.75, -uu * 1.5, uu * 0.75, uu * 0.6));   // 창
+  });
+  blit(base, x, y);
+  const dark = (S.snaps[S.snaps.length - 1] || {}).dark || 0, fk = 0.85 + Math.sin(now / 120 + st[0]) * 0.1;   // 처마 등불
+  g.fillStyle = "#5a3a1e"; g.fillRect(x - u * 1.55, y - u * 2.2, u * 0.05, u * 0.3);
+  g.fillStyle = dark > 0.3 ? `rgba(255,205,90,${0.95 * fk})` : "#e8b860"; g.beginPath(); g.arc(x - u * 1.53, y - u * 1.8, u * 0.17, 0, TAU); g.fill();
+  if (dark > 0.3) { const gr = g.createRadialGradient(x - u * 1.53, y - u * 1.8, 0, x - u * 1.53, y - u * 1.8, u * 1.6); gr.addColorStop(0, `rgba(255,200,90,${0.35 * dark})`); gr.addColorStop(1, "rgba(255,200,90,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x - u * 1.53, y - u * 1.8, u * 1.6, 0, TAU); g.fill(); }
+}
 function drawPpeong(st, x, y, u, lw, g, now) {   // 417장 뻥튀기 기계: 돌 아궁이 위에 눕힌 까만 쇠통, 옆 손잡이, 앞에 철망 자루. 달구는 동안 손잡이가 돌고 불씨가 붉다
   const base = cachedSprite("ppeong417", 4.4, 3.4, 2.2, 3.1, (c, uu) => {
     const l = lineW(uu);
@@ -3194,6 +3213,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "파출소") {
+    drawPachulso(st, x, y, u, lw, g, now);
   } else if (kind === "뻥튀기 기계") {
     drawPpeong(st, x, y, u, lw, g, now);
   } else if (kind === "금고") {

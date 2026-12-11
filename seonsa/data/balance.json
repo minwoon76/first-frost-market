@@ -377,6 +377,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "pachulso", "name": "파출소", "items": [
+      {"key": "pol.r", "label": "도둑이 겁먹는 거리", "unit": "m", "default": 40.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "pol.deter", "label": "손을 빼는 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pol.catch", "label": "수배자가 붙잡히는 거리", "unit": "m", "default": 10.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "pol.reach", "label": "분실물 찾는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "bangpae", "name": "방패", "items": [
       {"key": "shd.block", "label": "막아 낼 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "짐승이 칠 때마다."},
       {"key": "shd.k", "label": "막았을 때 다치는 배율", "unit": "배", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

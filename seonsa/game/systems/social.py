@@ -176,6 +176,8 @@ class SocialSystem:
             return p.say("눈치를 챘는지 멀어졌다.")
         if self.lock_blocks(p, o):   # 자물쇠 (jamulsoe.py)
             return
+        if self.pol_blocks(p, o):   # 파출소 (pachulso.py)
+            return
         choices = [i for i in o.inv if not (i == "휴대폰" and o.phone_on)]
         if not choices:
             return

@@ -2014,6 +2014,13 @@ function contextActions() {
     if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
     break;
   }
+  // 파출소 (420장): 분실물 찾기
+  for (const st of S.structs) {
+    if (st[1] !== "파출소" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pol.reach"] ?? 3.5)) continue;
+    const n = Object.values(st[5] || {}).reduce((a, b) => a + (typeof b === "number" ? b : 0), 0);
+    if (n > 0) A(`파출소 분실물 찾기 (${n})`, () => send({ t: "pol_take", id: st[0] }), null, { x: st[2], y: st[3], kind: "struct" }, "store");
+    break;
+  }
   // 뻥튀기 기계 (417장): 낟알 넣기
   for (const st of S.structs) {
     if (st[1] !== "뻥튀기 기계" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pop.reach"] ?? 3)) continue;

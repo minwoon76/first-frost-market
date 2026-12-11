@@ -1928,6 +1928,8 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 통조림 (374장): 배가 출출하면 딴다 (빈 깡통은 돌아온다)
+  for (const cn of ["통조림", "생선 통조림"]) if (inv[cn] && (GUIDE.cur === "tongeat" || me.hunger < 70)) { A(`${cn} 따 먹기`, () => send({ t: "use", item: cn }), GUIDE.cur === "tongeat" ? "E" : null, null, "eat"); break; }
   // 소화기 (373장): 닿는 거리 안에 타는 나무가 있으면 뿜는다
   if (inv["소화기"] && (S.wf || []).some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["shk.reach"] ?? 8))) A((me.shkLeft || 0) > 0 ? `소화기 뿜기 (남은 ${me.shkLeft}번)` : `소화기 채워 뿜기 (소금 ${(S.balance || {})["shk.salt"] ?? 2})`, () => send({ t: "use", item: "소화기" }), "E", null, "light");
   // 라면 (372장): 끓인 라면은 배가 덜 고파도 바로 먹는다 (식으면 불어 터진다)

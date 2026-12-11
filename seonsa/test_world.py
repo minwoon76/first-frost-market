@@ -10523,6 +10523,29 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_tongjorim_can_keeps_and_returns_tin(self):
+        w = fresh_world()
+        p = arrive(w, "깡통")
+        p.waiting_train = False
+        try:
+            p.inv = {"통조림": 1}
+            p.hunger = 10.0
+            w.command(p, {"t": "use", "item": "통조림"})
+            self.assertEqual(p.can_eaten, 1)
+            self.assertEqual(p.inv.get("깡통"), 1)   # 빈 깡통이 돌아온다
+            self.assertGreaterEqual(p.hunger, 10.0 + 50 + W.B["can.hungry_bonus"] - 1)
+            w.t = 2 * int(W.B["time.season_days"]) * W.CYCLE + 600   # 겨울 (여름부터 센다)
+            self.assertEqual(w.season, "겨울")
+            p.inv["생선 통조림"] = 1
+            p.hunger = 60.0
+            w.command(p, {"t": "use", "item": "생선 통조림"})
+            self.assertEqual(p.can_winter, 1)
+            self.assertEqual(p.inv.get("깡통"), 2)
+            w.can_made(p, "통조림")
+            self.assertEqual(p.can_made, 1)
+        finally:
+            p.inv = {}
+
     def test_sohwa_extinguisher_puts_out_wildfire_from_afar(self):
         w = fresh_world()
         p = arrive(w, "소화기")

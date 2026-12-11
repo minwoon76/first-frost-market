@@ -84,6 +84,7 @@ class ItemSystem:
 
     def _eat(self, p, item, food):
         p.take(item)
+        hunger_before = p.hunger
         gain = food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)   # 밥에 젓갈 한 숟갈 (jeotgal.py)
         p.hunger = min(100.0, p.hunger + gain)
         if food.get("warmth"):
@@ -105,6 +106,8 @@ class ItemSystem:
                 return p.say(food.get("sick_msg", "배탈이 났다."), "warn")
         if food.get("tipsy"):
             self.sul_drink(p)
+        if food.get("can"):   # 통조림 (tongjorim.py)
+            self.can_eat(p, hunger_before)
         if food.get("ramyeon"):   # 라면 (ramyeon.py)
             self.ramyeon_eat(p)
         if food.get("sujebi"):   # 수제비 (sujebi.py)

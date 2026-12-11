@@ -1502,7 +1502,7 @@ function guideUpdate(m) {
       if (tr && dist(tr.x, tr.y, litFire[1], litFire[2]) < (litFire[6] || 8) - 2.5) { GUIDE.target = tr; return `<div class="gt" title="불이 사위어 간다. 불빛 안 나무에서 가지를 꺾어 불에 넣자">${iconImg("__fire", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
     }
     if (coldTent && me.safe === "shelter" && !m.night && dist(backTo[2], backTo[3], S.pos.x, S.pos.y) < 6) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="겨울밤 풀 천막은 얼어붙는다. 어두워지기 전에 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
-    if (me.safe === "shelter" && me.warmth < 50 && S.wx && S.wx.season === "겨울" && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) > 14) {   // 겨울밤 불 없는 집 안이 식어 간다: 먼 불 대신 곁에 불을 (run34 211일째: 풀 천막서 체온 14까지 자다 24m 꺼진 불로 어둠을 건너다 호랑이)
+    if (me.safe === "shelter" && me.warmth < 50 && S.wx && S.wx.season !== "여름" && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) > 14) {   // run34 248일째: 가을밤 불 없는 흙집에서 깨어나 체온 35→7까지 곡만 하다 얼어 죽었다   // 겨울밤 불 없는 집 안이 식어 간다: 먼 불 대신 곁에 불을 (run34 211일째: 풀 천막서 체온 14까지 자다 24m 꺼진 불로 어둠을 건너다 호랑이)
       const uf = nearFire(40, false), ut = uf && canLight(me) && fireTarget(uf, me);
       if (ut && ut.kind === "fire" && dist(ut.x, ut.y, S.pos.x, S.pos.y) <= 8) { GUIDE.target = ut; return `<div class="gt" title="집 안이 식어 간다. 코앞의 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
       if (canLight(me) && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="집 안이 식어 간다. 어둠을 건너지 말고 곁에 모닥불 자리를 만들어 불을 피우자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }

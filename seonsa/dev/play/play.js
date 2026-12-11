@@ -80,7 +80,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     if (st.target && (!st.auto || moved)) await p.evaluate((t) => startAuto(t), st.target);
     else if (!st.target && !st.auto) {
       const eat = ((st.how || '').match(/배가 고프다\. (.+?) 먹기 \(행동 단추\)/) || [])[1];   // run34 235일째: 먹으라는 안내에 마른풀 뜯기만 누르다 얼었다
-      const did = await p.evaluate((eat) => { const a = (eat && ctxActs.find((a) => a[1] && a[0].startsWith(eat + " 먹기"))) || ctxActs.find((a) => a[1] && !/잠에서|내리기|내려놓기|거두기 \(모은|눈 굴리기|눈뭉치 던지기|슬쩍|장작더미에서|무덤에서 짐/.test(a[0])); if (a) { a[1](); return a[0]; } return null; }, eat);
+      const did = await p.evaluate((eat) => { const a = (eat && ctxActs.find((a) => a[1] && a[0].startsWith(eat + " 먹기"))) || ctxActs.find((a) => a[1] && !/잠에서|내리기|내려놓기|거두기 \(모은|눈 굴리기|눈뭉치 던지기|슬쩍|장작더미에서|무덤에서 짐|곡하기/.test(a[0])); if (a) { a[1](); return a[0]; } return null; }, eat);
       if (did) log.push(`[${T()}]   행동: ${did}`);
       await p.waitForTimeout(1500);
     }

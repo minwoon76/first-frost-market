@@ -9173,6 +9173,42 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(W.RECIPES["도르래"].get("invent"))
         p.inv = {}
 
+    def test_jeolgu_pounds_grain_and_pairs(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 1.5, p.y
+        p.inv = {"쌀": 3}
+        p.action = None
+        w.command(p, {"t": "jeolgu"})
+        self.assertIsNone(p.action)   # 절구가 없다
+        p.inv["절구"] = 1
+        w.command(p, {"t": "jeolgu"})
+        self.assertEqual(p.action["kind"], "jeolgu")
+        self.assertIsNone(p.action["mate"])
+        w._finish_jeolgu(p, p.action)
+        self.assertEqual(p.inv.get("가루"), 1)
+        self.assertEqual(p.inv.get("쌀"), 1)
+        p.action = None
+        w.command(p, {"t": "jeolgu"})   # 쌀 1되로는 모자란다
+        self.assertIsNone(p.action)
+        p.inv["조"] = 2
+        q.inv = {"절구": 1, "쌀": 2}
+        q.action = None
+        w.command(q, {"t": "jeolgu"})
+        w.command(p, {"t": "jeolgu"})
+        self.assertEqual(p.action["mate"], q.id)
+        self.assertAlmostEqual(p.action["dur"], W.B["jeolgu.time"] * W.B["jeolgu.pair"] * w.dong_work(p) * w.suse_work(p), places=3)
+        w._finish_jeolgu(p, p.action)
+        self.assertEqual(p.jeolgu_pairs, 1)
+        self.assertEqual(p.jeolgu_flour, 2)
+        self.assertNotIn("조", p.inv)
+        p.action = q.action = None
+        p.inv = {}
+        q.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

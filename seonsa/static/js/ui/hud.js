@@ -1135,6 +1135,7 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["굴렁쇠"] && (me.grOn || ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6)) A(me.grOn ? `굴렁쇠 세우기 (이번 ${me.grRun || 0}m)` : "굴렁쇠 굴리기", () => send({ t: "gr_roll" }), null, null, "join");   // 292장
   if (me.sb) A(me.sb[2] === "hide" ? `숨바꼭질: 술래가 세는 중 ${me.sb[3]}초 · 멀리 덤불 뒤로` : `숨바꼭질: 술래가 찾는 중 ${me.sb[3]}초 · 꼼짝 말자`, null, null, null, "none");   // 291장

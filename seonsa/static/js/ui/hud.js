@@ -1453,8 +1453,12 @@ function contextActions() {
     const yj = st[1] === "연자방아", horseNear = yj && curPeople().some((q) => (q[9] || []).includes("horse") && dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["yeonja.horse"] ?? 8));
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, cap = (S.balance || {})["mill.cap"] ?? 6, mine = st[4] === me.id;
     if (fi["가루"]) A(`${st[1]}에서 가루 ${fi["가루"]}되 퍼 담기`, () => send({ t: "mill_take", id: st[0] }), "E", at, "loot");
+    if (inv["전동기"] && !fi["전동기"]) A(`${st[1]}에 전동기 달기`, () => send({ t: "use", item: "전동기" }), "E", at, "build");   // 전기 방앗간 (349장)
+    if (fi["전동기"] && inv["전지"] && (fi["전기"] || 0) < 300 && !gridNearC(st[2], st[3])) A(`${st[1]} 전동기에 전지 잇기`, () => send({ t: "motor_on", id: st[0] }), (fi["곡식"] || 0) > 0 ? "E" : null, at, "light");
+    const motorOn = fi["전동기"] && ((fi["전기"] || 0) > 0 || gridNearC(st[2], st[3]));
+    if ((fi["곡식"] || 0) > 0 && motorOn) A(`위잉- 전동기로 찧는 중 · 곡식 ${fi["곡식"]}되 남음`, null, null, at, "none");
     const g = ["쌀", "조"].find((k) => inv[k]);
-    if ((fi["곡식"] || 0) > 0 && pc) A(`${windy ? "날개가 삐걱삐걱 돈다" : "바람이 잔잔해 멈췄다 (흐리거나 비 오면 돈다)"} · 곡식 ${fi["곡식"]}되 남음`, null, null, at, "none");
+    if (motorOn) { /* 전동기가 찧는다 */ } else if ((fi["곡식"] || 0) > 0 && pc) A(`${windy ? "날개가 삐걱삐걱 돈다" : "바람이 잔잔해 멈췄다 (흐리거나 비 오면 돈다)"} · 곡식 ${fi["곡식"]}되 남음`, null, null, at, "none");
     else if ((fi["곡식"] || 0) > 0) A(yj ? `빙글빙글 찧는 중 · 곡식 ${fi["곡식"]}되 남음${horseNear || me.inv["말"] ? "" : " (말이 곁에 있어야 돈다)"}` : `쿵덕쿵덕 찧는 중 · 곡식 ${fi["곡식"]}되 남음${S.wx && S.wx.season === "겨울" ? " (강이 얼어 멈췄다)" : ""}`, null, null, at, "none");
     if (g && (fi["곡식"] || 0) < cap) { const n = Math.min(inv[g], cap - (fi["곡식"] || 0)); A(`${st[1]}에 ${g} ${n}되 찧기${mine ? "" : ` · 삯 조가비 ${n * ((S.balance || {})["mill.fee"] ?? 1)}`}`, () => send({ t: "mill_put", id: st[0], item: g, n }), "E", at, "cook"); }
     else if (!g && !fi["가루"] && !(fi["곡식"] > 0)) A(`${st[1]}: 찧을 곡식(조·쌀)이 없다`, null, null, at, "none");

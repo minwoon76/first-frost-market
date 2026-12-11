@@ -10399,6 +10399,31 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jeondong_motor_runs_frozen_mill(self):
+        w = fresh_world()
+        p = arrive(w, "방앗")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "물레방아", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            p.inv = {"전동기": 1, "전지": 1}
+            w.command(p, {"t": "use", "item": "전동기"})
+            self.assertEqual(s.inv.get("전동기"), 1)
+            s.inv["곡식"] = 2
+            s.inv["찧는"] = W.B["mill.time"]
+            with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=True), \
+                    unittest.mock.patch.object(type(w), "grid_near", return_value=False):
+                self.assertFalse(w.mill_running(s))   # 강이 얼었고 전기가 없다
+                w.command(p, {"t": "motor_on", "id": s.id})
+                self.assertTrue(w.mill_running(s))
+                w._mill_acc = W.B["mill.time"] / W.B["motor.k"] + 0.5
+                w._step_mill(0.0)
+                self.assertEqual(s.inv.get("가루"), 1)
+                self.assertEqual(p.motor_flour, 1)
+        finally:
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

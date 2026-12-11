@@ -40,6 +40,8 @@ class MillSystem:
         return None
 
     def mill_running(self, s):
+        if self.motor_powered(s):   # 전동기 (jeondong.py, 349장)
+            return True
         if s.kind == "풍차":   # 바람이 불어야 돈다 (pungcha.py)
             return self.pc_wind(s)
         if s.kind == YEONJA:   # 말이 곁에서 돌을 끌어야 돈다
@@ -110,12 +112,13 @@ class MillSystem:
         for s in self.structs.values():
             if s.kind not in MILLS or s.inv.get("곡식", 0) < 1 or not self.mill_running(s):
                 continue
-            s.inv["찧는"] = s.inv.get("찧는", self.mill_time(s)) - step
+            s.inv["찧는"] = s.inv.get("찧는", self.mill_time(s)) - step * self.motor_k(s, step)   # 전동기 (jeondong.py)
             if s.inv["찧는"] > 0:
                 continue
             s.inv["곡식"] -= 1
             s.inv["가루"] = s.inv.get("가루", 0) + 1
             self.pc_ground(s)   # 풍차 (pungcha.py)
+            self.motor_ground(s)   # 전동기 (jeondong.py)
             if s.kind == YEONJA:
                 m = self.people.get(getattr(s, "miller", None) or s.owner)
                 if m:

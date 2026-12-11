@@ -91,7 +91,7 @@ class MalbeolSystem:
             return p.say("말벌집이 달린 나무 곁에 서야 한다.")
         if not self.wasp_active(r):
             return p.say("이 나무엔 말벌집이 없다.")
-        if p.torch <= 0:
+        if p.torch <= 0 or self.flash_lit(p):
             self._sting(p, B["wasp.swarm"], "벌집을 건드리자 말벌 떼가 새까맣게 달려들었다! 불 붙인 횃불 연기로 벌을 쫓으며 하자.")
             return False
         if self.dark < B["wasp.dusk"]:   # 낮: 연기에 흩어지지만 한 방은 쏘인다. 해 질 녘이면 벌이 다 들어와 굼떠 안 쏘인다

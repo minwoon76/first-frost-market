@@ -212,7 +212,7 @@ function updateHud(m) {
   else if (me.safe === "group") state.push("사람들 곁이라 덜 무섭다");
   let extra = "";
   if ((me.heat || 0) > 0) extra += bar("더위", me.heat, "#ff6a2a", me.heat >= 70);   // 불볕더위 (heat.py)
-  if (me.torch > 0) extra += bar("횃불", me.torch / 2.4, "#ff9a3c");
+  if (me.torch > 0) extra += me.flashOn ? bar("손전등", me.torch / (((S.balance || {})["flash.time"] ?? 900) / 100), "#f4f0c0") : bar("횃불", me.torch / 2.4, "#ff9a3c");
   if (me.phoneOn) extra += bar("폰", me.phone / 1.8, "#8fd3ff");
   drawMoodBadge(me);
   $("bodyBars").innerHTML = bar("체력", me.hp, "#e8574a", me.hp < 35) + bar("배", me.hunger, "#e7b23e", me.hunger < 20) + bar("체온", me.warmth, me.warmth < 25 ? "#7fb2ff" : "#ff8f5a", me.warmth < 25) +
@@ -278,8 +278,8 @@ function renderInv(me) {
   for (const [item, n] of items) {
     const d = document.createElement("div");
     if (item === "__torch") {
-      d.className = "slot lit"; d.innerHTML = `${iconImg("__torch")}`;
-      d.title = "들고 있는 횃불. 맹수가 덮치지 못한다.";
+      d.className = "slot lit"; d.innerHTML = `${iconImg(me.flashOn ? "손전등" : "__torch")}`;
+      d.title = me.flashOn ? "켜 둔 손전등. 맹수가 불빛을 꺼린다. 몸은 데워 주지 않는다." : "들고 있는 횃불. 맹수가 덮치지 못한다.";
     } else {
       d.className = "slot" + (S.selItem === item ? " sel" : "") + (item === "휴대폰" && me.phoneOn ? " lit" : "");
       d.innerHTML = `${iconImg(item)}${n > 1 ? `<span class="n">${n}</span>` : ""}`; d.title = `${item} · ${itemInfo[item] || ""}`;
@@ -743,8 +743,8 @@ function contextActions() {
     if (!lit && fuel > 0) {
       const dk_ = (S.snaps[S.snaps.length - 1] || {}).dark || 0, wx_ = S.wx || {};
       const sunny = inv["돋보기"] && inv["마른풀"] && dk_ < ((S.balance || {})["glass.sun_dark"] ?? 0.2) && !["rain", "storm", "snow"].includes(wx_.w) && !wx_.dust && !wx_.white;
-      const how = me.torch > 0 ? "횃불로" : sunny ? "돋보기로 볕을 모아" : me.lighter > 0 ? "라이터로" : inv["성냥"] ? "성냥으로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"] || inv["돌도끼"]) ? "부싯돌로" : null;
-      const tinder = me.torch > 0 || me.lighter > 0 || inv["성냥"] || inv["마른풀"] || inv["솔방울"];
+      const how = me.torch > 0 && !me.flashOn ? "횃불로" : sunny ? "돋보기로 볕을 모아" : me.lighter > 0 ? "라이터로" : inv["성냥"] ? "성냥으로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"] || inv["돌도끼"]) ? "부싯돌로" : null;
+      const tinder = (me.torch > 0 && !me.flashOn) || me.lighter > 0 || inv["성냥"] || inv["마른풀"] || inv["솔방울"];
       if (how && !tinder) A("불 붙이기 (불쏘시개 마른풀이 없다)", null, null, at, "none");
       else if (how) A(`${how} 불 붙이기${!(me.torch > 0 || me.lighter > 0 || sunny) && inv["솔방울"] ? " · 솔방울 불쏘시개" : ""}`, () => send({ t: "light", id: fid }), null, at, "light");
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
@@ -1928,6 +1928,10 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 손전등 (375장): 어두우면 켜고, 밝으면 꺼서 전지를 아낀다
+  if (inv["손전등"]) { const dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+    if (me.flashOn) { if (dk < 0.4 || GUIDE.cur === "flashoff") A(`손전등 끄기 (${Math.round(me.torch / 60)}분 남음)`, () => send({ t: "use", item: "손전등" }), GUIDE.cur === "flashoff" ? "E" : null, null, "light"); }
+    else if (!(me.torch > 0) && ((me.flashLeft || 0) > 0 || inv["전지"]) && (dk >= 0.4 || GUIDE.cur === "flashon" || (GUIDE.target && GUIDE.target.want === "손전등 켜기"))) A(`손전등 켜기 (${(me.flashLeft || 0) > 0 ? Math.round(me.flashLeft / 60) + "분" : "전지 갈아 끼우기"})`, () => send({ t: "use", item: "손전등" }), "E", null, "light"); }
   // 통조림 (374장): 배가 출출하면 딴다 (빈 깡통은 돌아온다)
   for (const cn of ["통조림", "생선 통조림"]) if (inv[cn] && (GUIDE.cur === "tongeat" || me.hunger < 70)) { A(`${cn} 따 먹기`, () => send({ t: "use", item: cn }), GUIDE.cur === "tongeat" ? "E" : null, null, "eat"); break; }
   // 소화기 (373장): 닿는 거리 안에 타는 나무가 있으면 뿜는다

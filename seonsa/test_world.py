@@ -10523,6 +10523,44 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_sonjeon_flashlight_lights_not_warms_survives_water(self):
+        w = fresh_world()
+        p = arrive(w, "손전등")
+        p.waiting_train = False
+        try:
+            p.inv = {"손전등": 1, "전지": 1}
+            w.flash_made(p, "손전등")
+            self.assertEqual(p.flash_left, W.B["flash.time"])
+            w.command(p, {"t": "use", "item": "손전등"})
+            self.assertTrue(w.flash_lit(p))
+            self.assertEqual(p.torch, W.B["flash.time"])
+            self.assertEqual(p.inv.get("전지"), 1)   # 만들 때 넣은 전지부터
+            from game.entities import Fire
+            f = Fire(w.nid(), p.x + 1, p.y, p.id)
+            f.lit, f.fuel = False, 300
+            w.fires[f.id] = f
+            p.lighter = 0
+            w.command(p, {"t": "light", "id": f.id})
+            self.assertFalse(f.lit)   # 손전등으로는 불이 안 붙는다
+            w.command(p, {"t": "use", "item": "손전등"})   # 끄면 남는다
+            self.assertFalse(w.flash_lit(p))
+            self.assertEqual(p.torch, 0)
+            self.assertGreater(p.flash_left, 0)
+            w.command(p, {"t": "use", "item": "손전등"})
+            p.torch = 0.5
+            w.flash_tick(p, 1.0)
+            p.torch = 0
+            self.assertTrue(w.flash_out(p))
+            self.assertFalse(p.flash_on)
+            w.command(p, {"t": "use", "item": "손전등"})   # 새 전지로
+            self.assertEqual(p.flash_cells, 1)
+            self.assertNotIn("전지", p.inv)
+            self.assertTrue(w.flash_lit(p))
+        finally:
+            p.inv = {}
+            p.torch = 0
+            p.flash_on = False
+
     def test_tongjorim_can_keeps_and_returns_tin(self):
         w = fresh_world()
         p = arrive(w, "깡통")

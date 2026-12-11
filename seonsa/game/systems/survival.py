@@ -261,7 +261,7 @@ class SurvivalSystem:
             loss = B["person.night_cold"]
             if in_wreck(p.x, p.y):
                 loss = B["person.night_cold_wreck"]
-            elif p.torch > 0:
+            elif p.torch > 0 and not self.flash_lit(p):   # 손전등은 몸을 데우지 않는다 (sonjeon.py)
                 loss = B["person.night_cold_torch"]
             loss *= p.perk("person.cold_mult")
             loss *= self.jb_cold(p)   # 짚방석 깔고 자면 (jipbang.py)
@@ -278,12 +278,14 @@ class SurvivalSystem:
         if c == WATER and not p.has("떼배") and not p.has("통나무배") and self.season != "겨울":
             p.warmth = max(0.0, p.warmth - B["person.water_cold"] * dt)
         if p.torch > 0:
+            self.flash_tick(p, dt)
             p.torch -= dt
-            if c == WATER and self.season != "겨울" and self.rng.random() < dt * B["tools.torch_water_out"]:
+            if c == WATER and self.season != "겨울" and not self.flash_lit(p) and self.rng.random() < dt * B["tools.torch_water_out"]:
                 p.torch = 0
             if p.torch <= 0:
                 p.torch = 0
-                p.say("횃불이 꺼졌다.", "warn")
+                if not self.flash_out(p):   # 손전등 (sonjeon.py)
+                    p.say("횃불이 꺼졌다.", "warn")
         if p.phone_on:
             p.phone_batt -= dt
             if p.phone_batt <= 0:

@@ -98,7 +98,7 @@ class FireSystem:
             return p.say("이미 타고 있다.")
         if f.fuel <= 0:
             return p.say("탈 것이 없다. 가지를 먼저 넣자.")
-        if p.torch > 0:
+        if p.torch > 0 and not self.flash_lit(p):   # 손전등은 불씨가 아니다 (sonjeon.py)
             return self._ignite(p, f, "횃불")
         if self.hwaro_ember(p):   # 화로 숯불에서 불씨를 옮긴다 (hwaro.py)
             p.hwaro_embers = getattr(p, "hwaro_embers", 0) + 1

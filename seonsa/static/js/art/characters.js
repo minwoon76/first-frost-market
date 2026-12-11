@@ -113,7 +113,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const arm = (ax, ay, sw, col) => inked(g, col, lw, (c) => c.ellipse(ax, ay + sw, u * 0.12, u * 0.25, 0, 0, TAU));
   const armSwing = step * u * 0.08;
   if (d === "side") arm(-u * 0.02, bodyTop + u * 0.36, -armSwing, shirtD);
-  if (d === "back" && flags & 4) drawTorch(g, u * 0.36, bodyTop + u * 0.5, u, now, lw);
+  if (d === "back" && flags & 4) (flags & 65536 ? drawFlash : drawTorch)(g, u * 0.36, bodyTop + u * 0.5, u, now, lw);
 
   // 몸통
   inked(g, shirt, lw, (c) => {
@@ -165,7 +165,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(hx + k * u * 0.045, hy + u * 0.065 - Math.abs(k) * u * 0.012, u * 0.028, u * 0.024, 0, 0, Math.PI * 2); g.fill(); }
     g.fillStyle = "rgba(255,210,190,0.7)"; g.beginPath(); g.arc(hx - u * 0.05, hy + u * 0.055, u * 0.007, 0, Math.PI * 2); g.fill();
   }
-  if (d !== "back" && flags & 4) drawTorch(g, hx, hy, u, now, lw);
+  if (d !== "back" && flags & 4) (flags & 65536 ? drawFlash : drawTorch)(g, hx, hy, u, now, lw);
   if (flags & 8) { inked(g, "#20262c", lw * 0.6, (c) => rrect(c, hx - u * 0.07, hy - u * 0.2, u * 0.14, u * 0.22, u * 0.03)); g.fillStyle = "#dff2ff"; g.fillRect(hx - u * 0.04, hy - u * 0.17, u * 0.08, u * 0.12); }
 
   // 머리
@@ -548,6 +548,14 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   }
 }
 
+// 손전등 (375장): 쇠 통 끝에서 하얀 빛줄기
+function drawFlash(g, hx, hy, u, now, lw) {
+  g.save(); g.translate(hx, hy); g.rotate(-0.5);
+  g.fillStyle = "rgba(255,250,205,0.32)"; g.beginPath(); g.moveTo(u * 0.05, -u * 0.34); g.lineTo(-u * 0.35, -u * 1.5); g.lineTo(u * 0.45, -u * 1.5); g.closePath(); g.fill();
+  inked(g, "#5a5f66", lw * 0.6, (c) => c.rect(-u * 0.06, -u * 0.36, u * 0.12, u * 0.4));
+  g.fillStyle = "#fff7c8"; g.fillRect(-u * 0.07, -u * 0.4, u * 0.14, u * 0.06);
+  g.restore();
+}
 function drawTorch(g, hx, hy, u, now, lw) {
   inked(g, THEME.trunk, lw * 0.7, (c) => { c.moveTo(hx, hy + u * 0.05); c.lineTo(hx + u * 0.12, hy - u * 0.55); });
   const fl = Math.sin(now / 60) * 0.12;

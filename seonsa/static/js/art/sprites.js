@@ -2306,6 +2306,11 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSnowman(st, x, y, u, lw, g, now);
   } else if (kind === "부엉이 집") {
     drawOwlBox(st, x, y, u, lw, g, now);
+  } else if (kind === "별똥돌") {   // 별똥별 (279장): 그을린 구덩이 한가운데 까만 돌, 밤엔 잉걸처럼 은은히 빛난다
+    g.save(); g.fillStyle = "rgba(40,28,18,0.45)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.3, u * 0.6, 0, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(90,70,50,0.7)"; g.lineWidth = Math.max(1, lw * 0.8); g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.15, u * 0.5, 0, 0, TAU); g.stroke(); g.restore();
+    inked(g, "#2e2a2a", lw, (c) => { c.moveTo(x - u * 0.45, y); c.quadraticCurveTo(x - u * 0.4, y - u * 0.5, x, y - u * 0.55); c.quadraticCurveTo(x + u * 0.5, y - u * 0.45, x + u * 0.45, y); c.quadraticCurveTo(x, y + u * 0.2, x - u * 0.45, y); });
+    const glow = 0.35 + 0.25 * Math.sin(now / 600 + st[0]); g.fillStyle = `rgba(255,140,60,${glow})`; for (const [dx, dy] of [[-0.15, -0.25], [0.18, -0.15], [0.02, -0.4]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, u * 0.05, 0, TAU); g.fill(); }
   } else if (kind === "보부상") {
     drawPeddler(st, x, y, u, lw, g, now);
   } else if (kind === "투호 항아리") {
@@ -3447,6 +3452,22 @@ function drawEclipse(depth, now) {   // 일식 (216장): 화면 위 하늘에 �
   g.restore();
 }
 
+function drawMeteors(now, darkness) {   // 별똥별 (279장): 밤하늘을 금빛 줄이 비스듬히 긋고 사라진다
+  const g = ctx, a = Math.min(1, (darkness - 0.5) / 0.3);
+  if (a <= 0) return;
+  g.save(); g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+  for (let i = 0; i < 6; i++) {
+    const period = 1800 + hash(i, 91) * 2600, ph = ((now + hash(i, 92) * period) % period) / period;
+    if (ph > 0.35) continue;
+    const k = ph / 0.35, sx = hash(Math.floor((now + hash(i, 92) * period) / period), 93 + i) * W, sy = H * (0.05 + hash(Math.floor((now + hash(i, 92) * period) / period), 97 + i) * 0.3);
+    const len = Math.min(W, H) * 0.22, hx = sx - len * k * 1.2, hy = sy + len * k * 0.7;
+    const grd = g.createLinearGradient(hx + len * 0.6, hy - len * 0.35, hx, hy);
+    grd.addColorStop(0, "rgba(255,230,160,0)"); grd.addColorStop(1, `rgba(255,240,200,${0.9 * a * (1 - k * 0.6)})`);
+    g.strokeStyle = grd; g.lineWidth = 2; g.beginPath(); g.moveTo(hx + len * 0.6, hy - len * 0.35); g.lineTo(hx, hy); g.stroke();
+    g.fillStyle = `rgba(255,250,230,${a * (1 - k * 0.5)})`; g.beginPath(); g.arc(hx, hy, 2.2, 0, TAU); g.fill();
+  }
+  g.restore();
+}
 function drawOjakgyo(now, darkness) {
   const g = ctx, a = Math.min(1, (darkness - 0.3) / 0.4), w = W, top = H * 0.16, band = H * 0.09;
   g.save(); g.globalAlpha = a;

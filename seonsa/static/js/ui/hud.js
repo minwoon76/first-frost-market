@@ -1115,6 +1115,9 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 별똥별 (279장): 맑은 여름·가을 밤 소원, 떨어진 별똥돌 줍기
+  if (S.wx && S.wx.byeol && !me.byeolDone && me.safe !== "shelter") A("별똥별에 소원 빌기", () => send({ t: "byeol_wish" }), GUIDE.cur === "byeolwish" ? "E" : null, null, "join");
+  for (const bs of (S.wx && S.wx.byeolStones) || []) if (dist(bs[1], bs[2], S.pos.x, S.pos.y) <= ((S.balance || {})["byeol.reach"] ?? 2.5) - 0.3) A("별똥돌 줍기 (하늘에서 떨어진 돌)", () => send({ t: "byeol_pick", id: bs[0] }), "E", { x: bs[1], y: bs[2], kind: "struct" }, "gather");
   // 보부상 (256장): 장날 마을 어귀에 짐을 푼 장사꾼과 흥정
   if (me.bobu) { const st = S.structs.find((s) => s[0] === me.bobu.id);
     if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["bobu.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };

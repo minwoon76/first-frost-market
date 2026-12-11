@@ -7967,6 +7967,53 @@ class FirstVillage(unittest.TestCase):
         d = json.loads(json.dumps(w.to_dict()))
         self.assertEqual([x["m"] for x in d["gyes"]], [g["m"]])
 
+    def test_byeol_wish_fall_pick_and_smelt(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        self.addCleanup(setattr, w, "weather_until", w.weather_until)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        w.t = W.CYCLE * 2 + W.DAY_LEN + 60.0   # 여름 밤
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.assertGreater(w.dark, 0.6)
+        p.x, p.y = W.CAMP[0] + 60, W.CAMP[1] + 60
+        q.x, q.y = p.x + 2, p.y
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._step_byeol(0.1)
+        self.assertTrue(w.byeol_on())
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+            w.command(q, {"t": "byeol_wish"})                # 불덩이는 아직
+        import itertools, random as _r
+        seq = itertools.chain([0.0], iter(_r.Random(3).random, None))
+        with unittest.mock.patch.object(w.rng, "random", side_effect=lambda: next(seq)):
+            w.command(p, {"t": "byeol_wish"})
+        self.assertEqual(p.byeol_wishes, 1)
+        self.assertEqual(p.byeol_with, 1)
+        self.assertIn(q.id, p.known)
+        stones = w.byeol_stones()
+        self.assertEqual(len(stones), 1)
+        sid, sx, sy = stones[0]
+        self.addCleanup(w.structs.pop, sid, None)
+        w.command(p, {"t": "byeol_wish"})
+        self.assertEqual(p.byeol_wishes, 1)                  # 하룻밤 한 번
+        p.x, p.y = sx + 1, sy
+        p.inv = {}
+        w.command(p, {"t": "byeol_pick", "id": sid})
+        self.assertEqual(p.inv.get("별똥돌"), 1)
+        self.assertEqual(p.byeol_found, 1)
+        self.assertEqual(w.byeol_stones(), [])
+        bl = W.Struct(w.nid(), "쇠부리 가마", p.x + 1, p.y, p.id)
+        w.structs[bl.id] = bl
+        self.addCleanup(w.structs.pop, bl.id, None)
+        p.inv["숯"] = int(W.B["iron.coal"])
+        w.command(p, {"t": "iron_smelt", "id": bl.id})
+        self.assertNotIn("별똥돌", p.inv)
+        bl.inv["부리는"] = 0.5
+        w._iron_acc = 2.0
+        w._step_iron(0.0)
+        self.assertEqual(bl.inv.get("쇠"), int(W.B["byeol.iron"]))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

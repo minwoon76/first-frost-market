@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "byeol", "name": "별똥별", "items": [
+      {"key": "byeol.chance", "label": "별똥별 쏟아지는 밤 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "여름·가을 맑은 밤마다."},
+      {"key": "byeol.with", "label": "함께 비는 거리", "unit": "m", "default": 6.0, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": ""},
+      {"key": "byeol.joy", "label": "소원 빈 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "byeol.fall", "label": "소원 빌 때 불덩이가 떨어질 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "하룻밤에 하나."},
+      {"key": "byeol.fall_min", "label": "불덩이가 떨어지는 가장 가까운 거리", "unit": "m", "default": 30.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "byeol.fall_r", "label": "불덩이가 떨어지는 가장 먼 거리", "unit": "m", "default": 150.0, "min": 1, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "byeol.reach", "label": "별똥돌 줍는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "byeol.iron", "label": "별똥돌 하나로 나오는 쇠", "unit": "덩이", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": "쇠부리 가마에 사철 대신."}
+    ]},
     {"id": "gye", "name": "계", "items": [
       {"key": "gye.r", "label": "계 들자고 청하는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "gye.max", "label": "한 계 계원 수", "unit": "명", "default": 6.0, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},

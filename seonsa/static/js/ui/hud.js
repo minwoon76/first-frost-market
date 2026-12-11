@@ -306,6 +306,7 @@ function renderItemMenu() {
   if (item === "산삼") btns.push(["먹기", () => send({ t: "use", item })]);
   if (item === "반창고") btns.push(["붙이기", () => send({ t: "use", item })]);
   if (item === "휴대폰") btns.push([me.phoneOn ? "손전등 끄기" : `손전등 켜기 (${me.phone}초)`, () => send({ t: "use", item })]);
+  if (item === "진주") btns.push(["곁 사람에게 선물하기", () => send({ t: "use", item })]);   // 410장
   if (item === "방독면") btns.push([(me.maskLeft || 0) < ((S.balance || {})["mask.filter"] ?? 900) * 0.5 && inv["숯"] ? "숯 통 갈아 끼우기" : `숯 통 ${Math.round((me.maskLeft || 0) * 100 / ((S.balance || {})["mask.filter"] ?? 900))}% 남음`, () => send({ t: "use", item })]);   // 406장
   if (item === "텐트") btns.push(["앞에 펴기", () => send({ t: "use", item })]);   // 342장
   if (item === "보온병") btns.push([(me.flask || 0) > 0 ? `한 잔 마시기 (${me.flask}잔)` : "불 곁에서 끓인 물 채우기", () => send({ t: "use", item })]);   // 341장
@@ -1232,6 +1233,7 @@ function contextActions() {
     if (fd["박"]) A(`지붕에 열린 박 따기 (${fd["박"]}통)`, () => send({ t: "bak_take", id: h[0] }), GUIDE.cur === "baktake" ? "E" : null, at, "gather");
   } }
   // 멱감기 (160장): 강물 곁, 해 있을 때 (겨울 빼고)
+  if (inv["물안경"] && me.mukWater && S.wx && S.wx.season !== "겨울" && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) <= 0.6) A("물안경 쓰고 강바닥 잠수 (조가비·진주)", () => send({ t: "dive" }), GUIDE.cur === "divego" ? "E" : null, null, "gather");   // 410장
   if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5)) { const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6; if (!dk || me.torch > 0) A(dk ? "횃불 비춰 밤 다슬기 줍기 (많다)" : "돌 밑 다슬기 줍기", () => send({ t: "daseul_pick" }), GUIDE.cur === "daseulpick" ? "E" : null, null, "gather"); }   // 166장
   if (S.wx && S.wx.season === "봄" && inv["돌"]) {   // 대추나무 시집보내기 (237장): 봄, 가지 틈에 돌
     const wed = new Set(me.daechuWed || []); let tr = null; for (const [, rs] of S.buckets) { for (const r of rs) if (isDaechu(r) && !wed.has(r.id) && dist(r.x, r.y, S.pos.x, S.pos.y) <= ((S.balance || {})["daechu.reach"] ?? 2.5) - 0.3) { tr = r; break; } if (tr) break; }

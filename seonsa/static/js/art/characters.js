@@ -38,6 +38,17 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   if (act === "swing" && !downed) { const ph = Math.sin(now / 520 + id); g.translate(ph * sc * 0.9, -Math.abs(ph) * sc * 0.55 - sc * 0.25); g.rotate(-ph * 0.25); }   // 그네: 앞뒤로 크게 흔들리며 오른다
   if (has("pray") && !downed) { const b = Math.max(0, Math.sin(now / 900 + id)); g.translate(0, b * sc * 0.08); g.scale(1, 1 - b * 0.12); }   // 기우제: 천천히 엎드려 절한다
   if (has("tal") && !downed) { g.translate(0, -Math.abs(Math.sin(now / 260 + id)) * sc * 0.12); g.rotate(Math.sin(now / 520 + id) * 0.16); }   // 탈춤: 덩실덩실 뛰며 어깨를 흔든다
+  if (act === "dive" && !downed) {   // 410장 잠수: 물속에 잠겨 물결과 공기 방울만 보인다
+    const t = now / 700 + id;
+    g.fillStyle = "rgba(70,140,185,0.55)"; g.beginPath(); g.ellipse(0, -u * 0.1, u * 0.85, u * 0.32, 0, 0, TAU); g.fill();   // 잠긴 자리 물빛
+    g.fillStyle = "#3a2a20"; g.beginPath(); g.ellipse(0, -u * 0.18, u * 0.28, u * 0.13, 0, Math.PI, 0); g.fill();   // 수면 위 정수리
+    g.strokeStyle = "rgba(235,250,255,0.85)"; g.lineWidth = lw * 0.6;
+    for (let k = 0; k < 3; k++) { const ph = ((t + k / 3) % 1); g.globalAlpha = 1 - ph; g.beginPath(); g.ellipse(0, -u * 0.1, u * (0.3 + ph * 0.9), u * (0.12 + ph * 0.35), 0, 0, TAU); g.stroke(); }
+    g.globalAlpha = 1; g.fillStyle = "rgba(245,252,255,0.9)";
+    for (let k = 0; k < 4; k++) { const ph = ((now / 500 + id + k / 4) % 1); g.beginPath(); g.arc(Math.sin(k * 2.3 + id) * u * 0.25, -u * 0.15 - ph * u * 0.9, u * (0.05 + 0.04 * (k % 2)), 0, TAU); g.fill(); }
+    g.restore(); THEME.paper.k = 1;
+    return;
+  }
   // 살금살금: 몸을 낮추고 앞으로 살짝 숙인다
   if (isMe && moving && !downed && S.input && !S.input.run && Math.hypot(S.input.x, S.input.y) <= 0.5) { g.transform(1.06, 0, -(S.input.x || 0) * 0.15, 0.82, 0, 0); }
   if (downed) {
@@ -303,6 +314,11 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.strokeStyle = "rgba(150,120,80,0.6)"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(mx - mw * 0.8, my - headR * 0.05); g.quadraticCurveTo(mx, my + headR * 0.05, mx + mw * 0.8, my - headR * 0.05); g.stroke();
       if (S.wx && S.wx.dust) { const fl = Math.sin(now / 150 + id) * headR * 0.15, sx = d === "side" ? -1 : 1; inked(g, "#e8dcc0", lw * 0.6, (c) => { c.moveTo(-sx * mw, my - headR * 0.2); c.quadraticCurveTo(-sx * (mw + headR * 0.5), my - headR * 0.1 + fl, -sx * (mw + headR * 0.75), my + headR * 0.15 + fl); c.lineTo(-sx * (mw + headR * 0.45), my + headR * 0.2); c.closePath(); }); }
     }
+    if (has("물안경") && !has("tal") && !has("방독면") && d !== "back") {   // 물안경 (410장): 이마 위로 올려 쓴 동그란 유리 둘
+      const sd = d === "side", gy = headY - headR * 0.62;
+      g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(0, gy, headR * 1.02, headR * 0.3, 0, Math.PI * 1.05, Math.PI * 1.95, true); g.stroke();
+      for (const ex of sd ? [headR * 0.45] : [-headR * 0.36, headR * 0.36]) { inked(g, "#9ad0e0", lw * 0.6, (cc) => cc.ellipse(ex, gy, headR * 0.27, headR * 0.21, 0, 0, TAU)); g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.arc(ex - headR * 0.08, gy - headR * 0.06, headR * 0.06, 0, TAU); g.fill(); }
+    }
     if (has("방독면") && !has("tal") && d !== "back") {   // 방독면 (406장): 가죽 얼굴 덮개, 유리 눈알 둘, 입 앞 숯 통
       const sd = d === "side", mx = sd ? headR * 0.3 : 0, mw = sd ? headR * 0.75 : headR * 0.95;
       inked(g, "#6b5a45", lw * 0.8, (c) => c.ellipse(mx, headY + headR * 0.05, mw, headR * 0.92, 0, 0, TAU));
@@ -351,7 +367,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     if (d === "back") { inked(g, look.band, lw * 0.7, (c) => { c.moveTo(0, headY - headR * 0.2); c.lineTo(-headR * 0.35, headY + headR * 0.4); c.lineTo(-headR * 0.1, headY + headR * 0.45); c.closePath(); }); }
   }
   // 모자 (머리에 쓴 것이 있으면 직업 모자는 벗는다)
-  const capOff = has("안전모") || has("청동 투구") || has("삿갓");
+  const capOff = has("안전모") || has("청동 투구") || has("삿갓") || has("물안경");
   if (capOff) { /* 안전모·투구·삿갓 */ } else if (look.acc === "toque") {
     inked(g, "#ffffff", lw, (c) => { c.moveTo(-headR * 0.6, headY - headR * 0.6); c.lineTo(-headR * 0.55, headY - headR * 1.25); c.arc(-headR * 0.3, headY - headR * 1.4, headR * 0.35, Math.PI, Math.PI * 1.9); c.arc(headR * 0.25, headY - headR * 1.45, headR * 0.38, Math.PI * 1.1, Math.PI * 2.05); c.lineTo(headR * 0.6, headY - headR * 0.6); c.closePath(); });
   } else if (look.acc === "cap") {

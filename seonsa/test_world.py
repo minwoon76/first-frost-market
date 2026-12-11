@@ -10621,6 +10621,35 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_mulangyeong_dive_finds_pearls_and_gifts(self):
+        w = fresh_world()
+        p = arrive(w, "잠수부")
+        q = arrive(w, "받는 이")
+        p.waiting_train = q.waiting_train = False
+        y = 700.0
+        p.x, p.y = W.river_x(y) - W.river_w(y) / 2 - 0.5, y
+        q.x, q.y = p.x - 1.0, y
+        p.inv = {"물안경": 1}
+        w.dive_made(p, "물안경")
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w.flood = 0.0
+            self.assertTrue(w._cmd_dive(p, {}))
+            self.assertEqual(p.action["kind"], "dive")
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+                w._finish_dive(p, p.action)
+        self.assertEqual(p.dive_count, 1)
+        self.assertEqual(p.inv.get("진주"), 1)
+        w._use(p, "진주")
+        self.assertEqual(p.pearl_gifts, 1)
+        self.assertEqual(q.inv.get("진주"), 1)
+        self.assertNotIn("진주", p.inv)
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            p.action = None
+            w._cmd_dive(p, {})
+            self.assertIsNone(p.action)
+        p.inv, q.inv = {}, {}
+
     def test_tangpa_fill_at_fire_slows_cooling(self):
         w = fresh_world()
         p = arrive(w, "안고 자는 이")

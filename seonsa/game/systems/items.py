@@ -29,6 +29,8 @@ class ItemSystem:
             return self.goyak_use(p)   # 고약 (goyak.py)
         if item == "폭죽":
             return self.hy_bang(p)   # 폭죽 (hwayak.py)
+        if item == "진주":
+            return self.pearl_give(p)   # 진주 (mulangyeong.py)
         if item == "탕파":
             return self.tp_fill(p)   # 탕파 (tangpa.py)
         if item == "방독면":

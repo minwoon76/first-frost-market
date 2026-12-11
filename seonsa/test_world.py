@@ -656,6 +656,8 @@ class FirstVillage(unittest.TestCase):
                 del w.animals[a.id]
         self.addCleanup(W.B.__setitem__, "mole.chance", W.B["mole.chance"])
         W.B["mole.chance"] = 0.0   # 두더지 없이 (dudeoji 시험이 따로 본다)
+        self.addCleanup(W.B.__setitem__, "aph.chance", W.B["aph.chance"])
+        W.B["aph.chance"] = 0.0   # 진딧물 없이 (mudang 시험이 따로 본다)
         self.addCleanup(W.B.__setitem__, "kim.chance", W.B["kim.chance"])
         W.B["kim.chance"] = 0.0   # 김 없이 (kimmae 시험이 따로 본다)
         w.weather = "clear"
@@ -691,6 +693,8 @@ class FirstVillage(unittest.TestCase):
         fl.inv = {"씨앗": 3, "자람": 10, "물": 30}
         w.structs[fl.id] = fl
         w.weather = "clear"
+        self.addCleanup(W.B.__setitem__, "aph.chance", W.B["aph.chance"])
+        W.B["aph.chance"] = 0.0   # 진딧물 없이 (mudang 시험이 따로 본다)
         self.addCleanup(W.B.__setitem__, "kim.chance", W.B["kim.chance"])
         W.B["kim.chance"] = 0.0   # 김 없이 마르기만 본다 (kimmae 시험이 따로 본다)
         self.addCleanup(W.B.__setitem__, "mole.chance", W.B["mole.chance"])
@@ -5158,7 +5162,7 @@ class FirstVillage(unittest.TestCase):
         w = fresh_world()
         p = arrive(w)
         w.t = W.CYCLE * 0.3 + W.CYCLE * 2   # 여름
-        for k, v in (("kim.chance", 0.0), ("mole.chance", 0.0)):
+        for k, v in (("kim.chance", 0.0), ("mole.chance", 0.0), ("aph.chance", 0.0)):
             self.addCleanup(W.B.__setitem__, k, W.B[k])
             W.B[k] = v
         for a in list(w.animals.values()):
@@ -9118,6 +9122,41 @@ class FirstVillage(unittest.TestCase):
         p.action = None
         p.nong_until = 0.0
 
+    def test_mudang_aphids_and_ladybug(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        f = W.Struct(w.nid(), "밭", p.x + 2, p.y, p.id)
+        f.inv = {"콩": 4, "자람": 30, "땅심": 80}
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.aphid_roll(f, 60.0)
+        self.assertEqual(f.inv.get("진딧물"), 1)
+        self.assertEqual(w.aphid_grow(f), W.B["aph.grow"])
+        p.inv = {"재": 1}
+        w.command(p, {"t": "aph_ash", "id": f.id})
+        self.assertEqual(f.inv.get("진딧물"), 1)   # 재가 모자라다
+        p.inv["재"] = 2
+        w.command(p, {"t": "aph_ash", "id": f.id})
+        self.assertFalse(f.inv.get("진딧물"))
+        self.assertEqual(p.aph_ash, 1)
+        f.inv["진딧물"] = 1
+        p.inv["무당벌레"] = 1
+        w.command(p, {"t": "aph_lady", "id": f.id})
+        self.assertFalse(f.inv.get("진딧물"))
+        self.assertEqual(f.inv["무당벌레"], w.day_no + int(W.B["aph.guard"]))
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.aphid_roll(f, 60.0)
+        self.assertFalse(f.inv.get("진딧물"))   # 무당벌레가 지킨다
+        r = next(r for r in w.res.values() if r.kind == "grass")
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="봄"), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.lady_find(p, r))
+        self.assertEqual(p.inv.get("무당벌레"), 1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))
@@ -10544,6 +10583,8 @@ class FirstVillage(unittest.TestCase):
         p.inv["볍씨"] = 2
         w.command(p, {"t": "sow", "id": fl.id, "crop": "볍씨"})
         self.assertNotIn("볍씨", fl.inv)                    # 볍씨는 밭에 못 심는다
+        self.addCleanup(W.B.__setitem__, "aph.chance", W.B["aph.chance"])
+        W.B["aph.chance"] = 0.0   # 진딧물 없이 (mudang 시험이 따로 본다)
         self.addCleanup(W.B.__setitem__, "kim.chance", W.B["kim.chance"])
         W.B["kim.chance"] = 0.0   # 김 없이 (kimmae 시험이 따로 본다)
         w.t = 30   # 여름

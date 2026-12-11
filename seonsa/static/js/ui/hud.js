@@ -1948,6 +1948,18 @@ function contextActions() {
       break;
     }
   }
+  // 진딧물: 재 뿌리기 / 무당벌레 놓기 (308장)
+  for (const st of S.structs) {
+    const B_ = S.balance || {};
+    if (st[1] !== "밭" || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["aph.reach"] ?? 3.5) - 0.4) continue;
+    const fd = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, guarded = (fd["무당벌레"] ?? -1) >= (S.clockDay || 0), ash = B_["aph.ash"] ?? 2;
+    if (fd["진딧물"] && inv["무당벌레"]) A("밭에 무당벌레 놓아 주기 (진딧물을 먹는다)", () => send({ t: "aph_lady", id: st[0] }), "E", at, "revive");
+    else if (fd["진딧물"] && (inv["재"] || 0) >= ash) A(`진딧물 낀 잎에 재 뿌리기 (재 ${ash})`, () => send({ t: "aph_ash", id: st[0] }), "E", at, "revive");
+    else if (fd["진딧물"]) A(`진딧물이 꼈다 · 재 ${ash}줌이나 무당벌레가 있어야 한다`, null, null, at, "none");
+    else if (inv["무당벌레"] && !guarded && st[4] === me.id) A("밭에 무당벌레 풀어 두기 (진딧물을 막는다)", () => send({ t: "aph_lady", id: st[0] }), null, at, "build");
+    else continue;
+    break;
+  }
   // 두더지: 밭 곁에서 굴 파 잡기 / 바람개비 꽂기 (162장)
   for (const st of S.structs) {
     const B_ = S.balance || {};

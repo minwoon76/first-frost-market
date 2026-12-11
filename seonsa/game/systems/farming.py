@@ -432,6 +432,7 @@ class FarmingSystem:
                     grow *= B["farm.thirsty_mult"]
             grow *= self.hail_cover_grow(s)
             grow *= self.mole_grow(s)   # 두더지 (dudeoji.py)
+            grow *= self.aphid_grow(s)   # 진딧물 (mudang.py)
             grow *= self.kim_grow(s)   # 김 (kimmae.py)
             grow *= self.chuk_grow(s)   # 측우기 (chukugi.py)
             if winter_all and s.inv.get("온실"):
@@ -461,6 +462,7 @@ class FarmingSystem:
             self._field_pests(s, step)
             if planted(s)[0]:
                 self.mole_roll(s, step)
+                self.aphid_roll(s, step)   # 진딧물 (mudang.py)
             if planted(s)[0]:
                 self.kim_roll(s, step)
 

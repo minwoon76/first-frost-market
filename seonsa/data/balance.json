@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mudang", "name": "무당벌레", "items": [
+      {"key": "aph.chance", "label": "분마다 진딧물 낄 확률", "unit": "", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": "봄·여름 밭"},
+      {"key": "aph.grow", "label": "진딧물 낀 밭 자람 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "aph.find", "label": "풀 뜯다 무당벌레 잡을 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "봄·여름"},
+      {"key": "aph.ash", "label": "뿌릴 재", "unit": "줌", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "aph.guard", "label": "무당벌레가 지키는 날", "unit": "일", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "aph.reach", "label": "밭 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "nongak", "name": "농악", "items": [
       {"key": "nong.time", "label": "꽹과리 한 번 치는 때", "unit": "초", "default": 90.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "nong.r", "label": "장단이 닿는 거리", "unit": "m", "default": 14.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},

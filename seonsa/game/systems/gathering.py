@@ -99,6 +99,7 @@ class GatheringSystem:
         self.darae_find(p, r)
         self.gosari_find(p, r)
         self.ssuk_find(p, r)
+        self.lady_find(p, r)   # 무당벌레 (mudang.py)
         self.ot_find(p, r)
         self.gal_find(p, r)
         self.gaeam_find(p, r)

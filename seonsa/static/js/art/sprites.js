@@ -814,6 +814,12 @@ function drawField(st, x, y, u, lw, g, now) {
     if (S.wx && S.wx.hail) { g.fillStyle = "rgba(245,250,255,0.95)"; for (let k = 0; k < 7; k++) { const a = seed + k * 2.3; g.beginPath(); g.arc(x + Math.sin(a) * cw * 0.8, y + Math.cos(a * 1.4) * ch * 0.7 - lift * 0.6, u * 0.06, 0, TAU); g.fill(); } }
   }
   if (fd["김"]) drawKimWeeds(fd["김"], x, y, u, lw, g, now, W2, H2, seed);   // 김 (188장)
+  if (fd["진딧물"] || (fd["무당벌레"] ?? -1) >= (S.clockDay || 0)) {   // 진딧물 낀 잎의 검은 점들과 잎을 기어다니는 빨간 무당벌레 (308장)
+    const t = now / 1000;
+    if (fd["진딧물"]) { g.fillStyle = "rgba(40,45,25,0.75)"; for (let k = 0; k < 26; k++) { const a = seed * 3 + k * 1.91; g.beginPath(); g.arc(x + Math.sin(a) * W2 * 0.8, y + Math.cos(a * 1.3) * H2 * 0.7 - u * 0.25, Math.max(0.8, u * 0.028), 0, TAU); g.fill(); } }
+    if ((fd["무당벌레"] ?? -1) >= (S.clockDay || 0)) for (let k = 0; k < 3; k++) { const a = seed + k * 2.1 + t * 0.3, lx = x + Math.sin(a) * W2 * 0.6, ly = y + Math.cos(a * 1.2) * H2 * 0.5 - u * 0.25;
+      g.fillStyle = "#d8352a"; g.beginPath(); g.ellipse(lx, ly, u * 0.07, u * 0.055, a, 0, TAU); g.fill(); g.fillStyle = "#1b1b1b"; g.beginPath(); g.arc(lx + Math.cos(a) * u * 0.06, ly + Math.sin(a) * u * 0.05, u * 0.03, 0, TAU); g.fill(); for (const o of [-1, 1]) { g.beginPath(); g.arc(lx + o * u * 0.025, ly + u * 0.01, u * 0.012, 0, TAU); g.fill(); } }
+  }
   if (fd["두더지"] || fd["바람개비"]) drawMoleField(fd, x, y, u, lw, g, now, W2, H2, seed);   // 두더지 흙더미·바람개비 (162장)
   if (bor && fd["들뜸"]) {   // 들뜬 보리밭: 얼어 부푼 흙덩이 (197장)
     g.fillStyle = "#8a6a48"; g.strokeStyle = "rgba(60,40,20,0.6)"; g.lineWidth = lw * 0.5;

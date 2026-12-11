@@ -1784,6 +1784,29 @@ function drawRailLine(rl, toX, toY, u, left, top, vw, vh) {   // 400장 철길: 
   for (const s of [-0.36, 0.36]) { g.beginPath(); g.moveTo(toX(ax + ux * t0 + nx * s), toY(ay + uy * t0 + ny * s)); g.lineTo(toX(ax + ux * t1 + nx * s), toY(ay + uy * t1 + ny * s)); g.stroke(); }
 }
 
+function drawSigyetap(st, x, y, u, lw, g, now) {   // 403장 시계탑: 돌을 쌓은 네모난 탑, 꼭대기 둥근 시계판(유리), 지붕 위 구리 종. 바늘은 이 땅의 시각을 가리킨다
+  const base = cachedSprite("sigyetap403", 5.0, 11.0, 2.5, 10.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.9, uu * 0.45);
+    inked(c, "#a9a397", l, (p) => { p.moveTo(-uu * 1.6, 0); p.lineTo(-uu * 1.25, -uu * 7.0); p.lineTo(uu * 1.25, -uu * 7.0); p.lineTo(uu * 1.6, 0); p.closePath(); });   // 탑
+    c.strokeStyle = "rgba(80,72,62,0.55)"; c.lineWidth = l * 0.45; c.beginPath();
+    for (let k = 1; k < 10; k++) { const yy = -k * uu * 0.7, w = 1.6 - (1.6 - 1.25) * k / 10; c.moveTo(-uu * w, yy); c.lineTo(uu * w, yy); for (let j = -1; j <= 1; j++) { const xx = (j + (k % 2 ? 0.5 : 0)) * uu * 0.9; if (Math.abs(xx) < uu * w) { c.moveTo(xx, yy); c.lineTo(xx, yy + uu * 0.7); } } }
+    c.stroke();
+    inked(c, "#5a3a1c", l, (p) => p.rect(-uu * 0.45, -uu * 1.4, uu * 0.9, uu * 1.4));   // 문
+    inked(c, "#8a8478", l, (p) => p.rect(-uu * 1.45, -uu * 8.7, uu * 2.9, uu * 1.8));   // 시계칸
+    inked(c, "#6b3a2a", l, (p) => { p.moveTo(-uu * 1.75, -uu * 8.6); p.lineTo(0, -uu * 10.0); p.lineTo(uu * 1.75, -uu * 8.6); p.closePath(); });   // 지붕
+    inked(c, "#c8843a", l * 0.8, (p) => { p.moveTo(-uu * 0.32, -uu * 9.15); p.quadraticCurveTo(-uu * 0.3, -uu * 9.65, 0, -uu * 9.7); p.quadraticCurveTo(uu * 0.3, -uu * 9.65, uu * 0.32, -uu * 9.15); p.closePath(); });   // 구리 종
+  });
+  blit(base, x, y);
+  const cx = x, cy = y - u * 7.8, R = u * 0.82;
+  g.fillStyle = "#f4efdc"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, lw); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.stroke();
+  g.strokeStyle = "#5a3a1c"; g.lineWidth = Math.max(1, lw * 0.5); g.beginPath(); for (let k = 0; k < 12; k++) { const a = k * TAU / 12; g.moveTo(cx + Math.cos(a) * R * 0.8, cy + Math.sin(a) * R * 0.8); g.lineTo(cx + Math.cos(a) * R * 0.93, cy + Math.sin(a) * R * 0.93); } g.stroke();
+  const m = S.snaps[S.snaps.length - 1], mins = m ? (m.tod / 3600) * 1440 + 360 : 0, hA = ((mins / 60) % 12) / 12 * TAU - TAU / 4, mA = (mins % 60) / 60 * TAU - TAU / 4;
+  g.strokeStyle = "#2a1e14"; g.lineCap = "round"; g.lineWidth = Math.max(1.5, lw * 1.1); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(hA) * R * 0.48, cy + Math.sin(hA) * R * 0.48); g.stroke();
+  g.lineWidth = Math.max(1, lw * 0.7); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(mA) * R * 0.75, cy + Math.sin(mA) * R * 0.75); g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(cx - R * 0.35, cy - R * 0.4, R * 0.22, R * 0.12, -0.6, 0, TAU); g.fill();   // 유리 반짝
+}
+
 function drawGicha(st, x, y, u, lw, g, now) {   // 400장 정거장: 돌 승강장, 침목 위 쇠 철길 두 줄, 그 위에 작은 증기 기관차(초록 솥, 붉은 바퀴, 굴뚝 김)
   const base = cachedSprite("gicha400", 8.4, 5.4, 4.2, 4.6, (c, uu) => {
     const l = lineW(uu);
@@ -3099,6 +3122,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "시계탑") {
+    drawSigyetap(st, x, y, u, lw, g, now);
   } else if (kind === "정거장") {
     drawGicha(st, x, y, u, lw, g, now);
   } else if (kind === "뒷간") {

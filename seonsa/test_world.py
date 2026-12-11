@@ -10523,6 +10523,38 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_sigyetap_rings_before_dusk_and_at_dawn(self):
+        w = fresh_world()
+        p = arrive(w, "종지기")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        s = W.Struct(w.nid(), "시계탑", 705.0, 700.0, p.id)
+        w.structs[s.id] = s
+        w.ctw_built(p, "시계탑")
+        self.assertEqual(p.ctw_built, 1)
+        warn_at = W.DAY_LEN - W.FADE - W.B["ctw.warn"]
+        day0 = (w.day_no - 1) * W.CYCLE
+        w.t = day0 + warn_at - 5
+        w._ctw_last = None
+        w._step_sigyetap(0.1)
+        p.out.clear()
+        w.t = day0 + warn_at + 1
+        w._step_sigyetap(0.1)
+        self.assertEqual(p.ctw_heard, 1)
+        self.assertTrue(any("해가 진다" in m.get("m", "") for m in p.out))
+        w._step_sigyetap(0.1)
+        self.assertEqual(p.ctw_heard, 1)   # 한 번만
+        w.t = day0 + W.CYCLE - 2
+        w._step_sigyetap(0.1)
+        w.t = day0 + W.CYCLE + 1
+        w._step_sigyetap(0.1)
+        self.assertEqual(p.ctw_heard, 2)
+        self.assertEqual(p.ctw_rings, 2)
+        far = arrive(w, "먼 이")
+        far.waiting_train = False
+        far.x, far.y = 705.0 + W.B["ctw.r"] + 50, 700.0
+        self.assertEqual(getattr(far, "ctw_heard", 0), 0)
+
     def test_hwamul_cargo_between_stations(self):
         w = fresh_world()
         p = arrive(w, "부치는 이")

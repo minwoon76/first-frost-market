@@ -281,11 +281,12 @@ class SurvivalSystem:
             loss *= self.pad_cold(p)   # 전기장판 (jangpan.py)
             loss *= self.bag_cold(p)   # 침낭 (chimnang.py)
             loss *= self.tp_cold(p)   # 탕파 (tangpa.py)
+            loss *= self.irn_cold(p)   # 다리미 (darimi.py)
             p.warmth = max(0.0, p.warmth - loss * self.weather_cold(p) * dt)
         else:
             cold = self.weather_cold(p)
             if cold > B["person.day_cold_threshold"]:   # 한겨울 낮이나 비 맞을 때는 낮에도 식는다
-                p.warmth = max(0.0, p.warmth - B["person.day_cold"] * cold * self.bag_cold(p) * self.tp_cold(p) * dt)   # 침낭 (chimnang.py)
+                p.warmth = max(0.0, p.warmth - B["person.day_cold"] * cold * self.bag_cold(p) * self.tp_cold(p) * self.irn_cold(p) * dt)   # 침낭 (chimnang.py)
             elif p.warmth < B["person.day_warm_cap"]:
                 p.warmth = min(B["person.day_warm_cap"], p.warmth + B["person.day_warm"] * dt)
         if c == WATER and self.on_bridge(p.x, p.y):

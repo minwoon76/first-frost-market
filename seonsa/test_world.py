@@ -10621,6 +10621,40 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_darimi_press_warms_and_wins_trust(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "다림질하는 이")
+        q = arrive(w, "이웃")
+        for o in (p, q):
+            o.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 703.0, 700.0
+        p.inv = {"다리미": 1}
+        w.irn_made(p, "다리미")
+        with unittest.mock.patch.object(type(w), "fire_at", return_value=object()):
+            w._use(p, "다리미")
+            self.assertEqual(getattr(p, "irn_uses", 0), 0)   # 다릴 옷이 없다
+            p.inv = {"다리미": 1, "가죽옷": 1, "숯": 1}
+            w._use(p, "다리미")
+        self.assertEqual(p.irn_uses, 1)
+        self.assertEqual(p.inv.get("숯", 0), 0)
+        self.assertEqual(w.irn_cold(p), W.B["irn.k"])
+        q.bot = types.SimpleNamespace(role="farmer", helped={})
+        try:
+            with unittest.mock.patch.object(type(w), "weather_cold", return_value=0.0):
+                w._irn_acc = 0.0
+                w._step_darimi(2.5)
+                w._step_darimi(2.5)
+            self.assertEqual(q.bot.helped.get(p.id), 1)   # 한 번만
+            self.assertEqual(p.irn_seen, 1)
+            with unittest.mock.patch.object(type(w), "weather_cold", return_value=W.B["irn.wet"] + 1):
+                w._step_darimi(2.5)
+            self.assertEqual(w.irn_cold(p), 1.0)   # 비에 젖어 풀렸다
+        finally:
+            q.bot = None
+        p.inv = {}
+
     def test_pachulso_deters_and_catches_wanted(self):
         w = fresh_world()
         p = arrive(w, "순경")

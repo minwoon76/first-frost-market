@@ -37,6 +37,8 @@ class ItemSystem:
             return self.ytn_spread(p)   # 연탄재 (yeontan.py)
         if item == "진주":
             return self.pearl_give(p)   # 진주 (mulangyeong.py)
+        if item == "다리미":
+            return self.irn_use(p)   # 다리미 (darimi.py)
         if item == "탕파":
             return self.tp_fill(p)   # 탕파 (tangpa.py)
         if item == "방독면":

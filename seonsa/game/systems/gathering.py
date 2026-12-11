@@ -38,6 +38,7 @@ class GatheringSystem:
                 return p.say("이 나무는 더 팰 게 없다.")
             item, dur = "장작", 3.0
         dur *= self.axe_speed(p, r.kind)   # 구리·쇠 날은 빠르다 (iron.py)
+        dur *= self.dd_fast(r, mode)   # 고사목 (ddakttagu.py)
         dur *= self.drum_speed(p)   # 북소리에 흥이 나면 빠르다 (drum.py)
         dur *= self.daedong_speed(p)   # 대동제 뒤 며칠 (daedong.py)
         dur *= self.glove_speed(p, dur)   # 겨울 털장갑 (janggap.py)
@@ -76,6 +77,7 @@ class GatheringSystem:
         self.baechu_seed(p, r)
         self.namul_find(p, r)
         self.pine_find(p, r)
+        self.dd_log(p, r, a["item"])   # 고사목 장작 (ddakttagu.py)
         self.bam_find(p, r)
         self.chik_find(p, r)
         self.daenamu_find(p, r)

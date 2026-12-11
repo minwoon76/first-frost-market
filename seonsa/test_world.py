@@ -8769,6 +8769,37 @@ class FirstVillage(unittest.TestCase):
         finally:
             w.weather = old_w
 
+    def test_ddakttagu_dead_tree_logs_and_woodpecker(self):
+        from unittest.mock import patch, PropertyMock
+        from game.systems.ddakttagu import is_dead
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        dead = next(r for r in w.res.values() if is_dead(r) and r.amt >= 2)
+        live = next(r for r in w.res.values() if r.kind == "tree" and not is_dead(r) and r.amt >= 2)
+        p.inv = {"돌도끼": 1}
+        p.x, p.y = live.x + 1, live.y
+        w.command(p, {"t": "gather", "id": live.id, "mode": "log"})
+        d_live = p.action["end"] - w.t if "end" in p.action else p.action.get("dur")
+        w._finish_gather(p, p.action)
+        p.action = None
+        self.assertEqual(p.inv.get("장작"), 1)
+        p.inv = {"돌도끼": 1}
+        p.x, p.y = dead.x + 1, dead.y
+        with patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.0):
+            w._dd_acc = 10.0
+            w._step_ddakttagu(1.0)
+            self.assertGreaterEqual(p.dd_heard, 1)
+            self.assertIsNotNone(w.dd_view(p))
+        w.command(p, {"t": "gather", "id": dead.id, "mode": "log"})
+        d_dead = p.action["end"] - w.t if "end" in p.action else p.action.get("dur")
+        self.assertLess(d_dead, d_live)
+        w._finish_gather(p, p.action)
+        p.action = None
+        self.assertEqual(p.inv.get("장작"), 1 + int(W.B["dd.extra"]))
+        self.assertEqual(p.dd_logs, 1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

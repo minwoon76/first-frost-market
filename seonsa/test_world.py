@@ -8679,7 +8679,8 @@ class FirstVillage(unittest.TestCase):
             self.assertEqual(p.action["kind"], "light")
             a = dict(p.action)
             a["chance"] = 1.0
-            w._finish_light(p, a)
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):   # 불 붙는 확률은 많아야 0.95: 흔들리지 않게
+                w._finish_light(p, a)
             p.action = None
             self.assertTrue(f.lit)
             self.assertEqual(p.inv.get("솔가리", 0), int(W.B["sg.n"]) - 1)
@@ -9253,6 +9254,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.jt_reset, 1)
         del w.structs[s.id]
         p.inv = {}
+
+    def test_mulchong_cools_neighbour(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 3, p.y
+        p.inv = {"물총": 1, "물 토기": 1}
+        q.heat = 80.0
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            w.command(p, {"t": "mc_shoot", "id": q.id})
+        self.assertEqual(q.heat, 80.0)   # 겨울엔 안 쏜다
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                unittest.mock.patch.object(w, "near_river", return_value=False):
+            w.command(p, {"t": "mc_shoot", "id": q.id})
+            self.assertEqual(q.heat, 80.0 - W.B["mc.cool"])
+            self.assertEqual(p.inv.get("토기"), 1)   # 물 토기를 썼다
+            self.assertNotIn("물 토기", p.inv)
+            w.command(p, {"t": "mc_shoot", "id": q.id})
+            self.assertEqual(p.mc_shots, 1)   # 채우는 중
+            p.mc_rest = 0.0
+            w.command(p, {"t": "mc_shoot", "id": q.id})
+            self.assertEqual(p.mc_shots, 1)   # 물이 없다
+        self.assertEqual(q.mc_hit_by, 1)
+        p.inv = {}
+        q.heat = 0.0
+        p.mc_rest = 0.0
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

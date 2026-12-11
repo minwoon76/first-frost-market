@@ -30,6 +30,8 @@ class SicknessSystem:
             return False
         if self.doraji_ward(p, kind):   # 도라지청 (doraji.py)
             return False
+        if self.pen_ward(p, kind):   # 페니실린 (penicillin.py)
+            return False
         p.ill, p.ill_t = kind, secs or B["ill.time"]
         p.ills = getattr(p, "ills", 0) + 1
         if not p.bot:

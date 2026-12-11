@@ -10519,6 +10519,36 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_penicillin_cures_and_wards(self):
+        w = fresh_world()
+        p = arrive(w, "페니실린")
+        o = arrive(w, "앓는이")
+        p.waiting_train = o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        try:
+            p.knows.add("현미경")
+            self.assertTrue(w.knows(p, "페니실린"))
+            p.inv = {"페니실린": 2}
+            p.ill = o.ill = ""
+            w.command(p, {"t": "use", "item": "페니실린"})
+            self.assertEqual(p.inv.get("페니실린"), 2)   # 앓는 사람이 없으면 아낀다
+            o.ill, o.ill_t, o.hp = "배탈", 100.0, 40.0
+            w.command(p, {"t": "use", "item": "페니실린"})
+            self.assertEqual(o.ill, "")
+            self.assertEqual(o.hp, 40.0 + W.B["pen.heal"])
+            self.assertEqual(p.pen_others, 1)
+            self.assertFalse(w.fall_ill(o, "고뿔"))   # 약 기운
+            self.assertEqual(o.ill, "")
+            p.ill, p.ill_t = "고뿔", 100.0
+            w.command(p, {"t": "use", "item": "페니실린"})
+            self.assertEqual(p.ill, "")
+            self.assertNotIn("페니실린", p.inv)
+            o.pen_until = 0.0
+            self.assertTrue(w.fall_ill(o, "고뿔"))
+        finally:
+            p.inv = {}
+            p.ill = o.ill = ""
+
     def test_hyeonmi_microscope_teaches_germs(self):
         w = fresh_world()
         p = arrive(w, "현미경")

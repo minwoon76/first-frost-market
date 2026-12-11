@@ -53,6 +53,7 @@ class BinpanSystem:
                 p.mx = p.my = 0.0
                 p.stop_at = None
                 p.binpan_slips = getattr(p, "binpan_slips", 0) + 1
+                self.bone_slip(p)   # 골절 (bumok.py)
                 p.say("꽈당! 빙판에 미끄러져 엉덩방아를 찧었다. 아이고... 짚신에 새끼줄을 감으면 덜 미끄럽다.", "warn")
                 self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 빙판에 꽈당 넘어졌다.", p.x, p.y)
                 if p.hp <= 0:

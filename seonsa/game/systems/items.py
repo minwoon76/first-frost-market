@@ -37,6 +37,8 @@ class ItemSystem:
             return self.ytn_spread(p)   # 연탄재 (yeontan.py)
         if item == "진주":
             return self.pearl_give(p)   # 진주 (mulangyeong.py)
+        if item == "부목":
+            return self.bone_splint_use(p)   # 부목 (bumok.py)
         if item == "칫솔":
             return self.teeth_brush(p)   # 칫솔 (chisol.py)
         if item == "다리미":

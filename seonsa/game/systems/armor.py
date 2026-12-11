@@ -30,6 +30,7 @@ class ArmorSystem:
         k = self.armor_guard(p)
         hurt = dmg * k
         p.hp -= hurt
+        self.bone_hit(p, hurt)   # 골절 (bumok.py)
         saved = dmg - hurt
         if saved > 0:
             p.armor_blocked = round(getattr(p, "armor_blocked", 0) + saved, 1)

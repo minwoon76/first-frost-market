@@ -10621,6 +10621,37 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_bumok_break_and_splint(self):
+        w = fresh_world()
+        p = arrive(w, "넘어진 이")
+        q = arrive(w, "곁 사람")
+        for o in (p, q):
+            o.waiting_train = False
+            o.x, o.y = 700.0, 700.0
+        base = w._speed(p)
+        w.rng.random = lambda: 0.0
+        try:
+            self.assertTrue(w.bone_slip(p))
+        finally:
+            w.rng.__dict__.pop("random", None)
+        self.assertTrue(w.bone_broken(p))
+        self.assertAlmostEqual(w._speed(p), base * W.B["bone.slow"], places=3)
+        p.inv = {"부목": 1}
+        left = p.bone_until - w.t
+        w._use(p, "부목")
+        self.assertTrue(p.bone_splinted)
+        self.assertAlmostEqual(p.bone_until - w.t, left * W.B["bone.splint"], places=3)
+        self.assertAlmostEqual(w._speed(p), base * W.B["bone.splint_slow"], places=3)
+        q.inv = {"부목": 1}   # 다 댔으니 곁 사람이 쓸 데가 없다
+        w._use(q, "부목")
+        self.assertEqual(q.inv.get("부목"), 1)
+        w.t = p.bone_until + 1
+        w._bone_acc = 5.0
+        w._step_bumok(0.1)
+        self.assertFalse(w.bone_broken(p))
+        self.assertFalse(p.bone_splinted)
+        p.inv = {}; q.inv = {}
+
     def test_yeomso_goat_milk_and_cheese(self):
         import types
         w = fresh_world()

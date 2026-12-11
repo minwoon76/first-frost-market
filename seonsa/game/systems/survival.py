@@ -146,6 +146,7 @@ class SurvivalSystem:
             base *= self.dong_speed(p)   # 동상 (dongsang.py)
         base *= self.compass_speed(p)
         base *= self.snake_slow(p)   # 뱀독에 다리가 부었다 (snake.py)
+        base *= self.bone_speed(p)   # 부러진 다리 (bumok.py)
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)
         base *= self.gr_speed(p)   # 굴렁쇠 (gulleong.py)
         base *= self.bike_speed(p) * self.car_speed(p)   # 자전거 (jajeongeo.py), 증기 자동차 (jadongcha.py)

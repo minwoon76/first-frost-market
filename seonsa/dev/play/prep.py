@@ -77,6 +77,10 @@ if os.environ.get("NOSTRUCT") != "1":
     f = Fire(w.nid(), hx, hy + 6, p.id)
     f.lit, f.fuel, f.pile = True, 900, {"장작": 6}
     w.fires[f.id] = f
+    if os.environ.get("FIRE_OUT"):   # FIRE_OUT=1: 집 곁 불이 다 타서 꺼졌다 (땔감도 없다)
+        f.lit, f.fuel, f.pile = False, 0, {}
+        if os.environ["FIRE_OUT"] == "far":   # 꺼진 불이 어둠 건너 20m
+            f.x = hx + 20
     if os.environ.get("FIRE_UNLIT"):   # FIRE_UNLIT=1: 꺼진 불 자리 하나 더 (땔감은 있다)
         f2 = Fire(w.nid(), hx + 14, hy + 6, p.id)
         f2.fuel = 60

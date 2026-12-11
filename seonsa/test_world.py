@@ -10519,6 +10519,49 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_bulmaeul_lit_village_scares_tigers(self):
+        w = fresh_world()
+        p = arrive(w, "불마을")
+        p.waiting_train = False
+        x0, y0 = p.x + 3, p.y
+        wg = W.Struct(w.nid(), "바람 발전기", x0, y0, p.id)
+        lamps = [W.Struct(w.nid(), "전등", x0 + dx, y0 + dy, p.id) for dx, dy in ((4, 0), (-4, 0), (0, 4))]
+        made = [wg] + lamps
+        for s in made:
+            w.structs[s.id] = s
+        old = w.weather
+        tg = None
+        try:
+            w.weather = "storm"
+            w._grid_cache = None
+            for s in lamps[:2]:
+                s.inv["불"] = 100.0
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                self.assertEqual(w.bm_cores(), [])   # 둘로는 모자란다
+                lamps[2].inv["불"] = 100.0
+                self.assertEqual(len(w.bm_cores()), 3)
+                tg = W.Tiger(w.nid(), x0 + 30, y0) if hasattr(W, "Tiger") else None
+                if tg is not None:
+                    tg.state = "stalk"
+                    w.tigers[tg.id] = tg
+                w._bm_acc = 3.0
+                w._step_bulmaeul(0.0)
+                self.assertEqual(p.bm_nights, 1)
+                self.assertGreater(p.joy, 0)
+                if tg is not None:
+                    self.assertEqual(tg.state, "flee")
+                    self.assertEqual(p.bm_scares, 1)
+                w._bm_acc = 3.0
+                w._step_bulmaeul(0.0)
+                self.assertEqual(p.bm_nights, 1)   # 밤마다 한 번
+        finally:
+            w.weather = old
+            for s in made:
+                w.structs.pop(s.id, None)
+            if tg is not None:
+                w.tigers.pop(tg.id, None)
+            w._grid_cache = None
+
     def test_gyeongun_tiller_plows_without_horse(self):
         w = fresh_world()
         p = arrive(w, "경운")

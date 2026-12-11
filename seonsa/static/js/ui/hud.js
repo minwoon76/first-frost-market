@@ -308,7 +308,7 @@ function renderItemMenu() {
   const near = nearestPerson(3.5);
   if (near) btns.push([`${near[5]}에게 건네기`, () => send({ t: "give", id: near[0], item })]);
   const f = myFire(3.5);
-  if (f && ["나뭇가지", "장작", "마른풀", "숯", "솔방울"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
+  if (f && ["나뭇가지", "장작", "마른풀", "숯", "솔방울", "석탄"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
   btns.push(["내려놓기", () => { send({ t: "drop", item }); S.selItem = null; }]);
   el.innerHTML = `<p title="${esc(itemInfo[item] || "")}">${iconImg(item, "ric")}${me.inv[item] > 1 ? `<b>×${me.inv[item]}</b>` : ""}</p><div class="row"></div>`;
   const row = el.querySelector(".row");
@@ -740,8 +740,8 @@ function contextActions() {
     if (lit && inv["쑥 다발"]) A((S.sm || []).includes(fid) ? "쑥 다발 더 얹기 (연기를 늘린다)" : "불에 쑥 다발 얹어 연기 피우기", () => send({ t: "smudge", id: fid }), null, at, "fuel");
     // 불이 약하면 넣기가 먼저, 넉넉하면 장작더미에 쌓기가 먼저
     const weak = lit && fuel < 150;
-    for (const it of ["장작", "나뭇가지", "숯", "솔방울"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it }), null, at, weak ? "light" : "fuel");
-    for (const it of ["장작", "나뭇가지"]) if (inv[it] > 0) A(`장작더미에 ${it} 모두 두기`, () => send({ t: "pile_put", id: fid, item: it, n: inv[it] }), null, at, "fuel");
+    for (const it of ["장작", "나뭇가지", "숯", "솔방울", "석탄"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it }), null, at, weak ? "light" : "fuel");
+    for (const it of ["장작", "나뭇가지", "석탄"]) if (inv[it] > 0) A(`장작더미에 ${it} 모두 두기`, () => send({ t: "pile_put", id: fid, item: it, n: inv[it] }), null, at, "fuel");
     for (const it of Object.keys(pile)) A(`장작더미에서 ${it} 가져오기 (${pile[it]})`, () => send({ t: "pile_take", id: fid, item: it, n: 1 }), null, at, "store");
     if (lit && inv["생고기"]) A("고기 굽기", () => send({ t: "craft", r: "구운 고기" }), null, at, "cook");
     if (lit && inv["물고기"]) A("물고기 굽기", () => send({ t: "craft", r: "구운 물고기" }), null, at, "cook");

@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seoktan", "name": "석탄", "items": [
+      {"key": "coal.share", "label": "바윗돌 가운데 검은 바위 비율", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": false, "desc": "화면의 검은 바위와 같다"},
+      {"key": "coal.chance", "label": "검은 바위에서 돌을 캘 때 석탄이 나올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "coal.smoke_r", "label": "석탄 연기가 닿는 거리", "unit": "m", "default": 4.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": "곁 사람 기쁨이 깎인다"},
+      {"key": "coal.smoke_secs", "label": "석탄을 넣은 뒤 연기가 나는 시간", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "coal.gas_hurt", "label": "지붕 아래 석탄불 곁에서 잘 때 연탄가스로 잃는 체력", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": "깨우지만 체력 20 밑으로는 안 깎는다. 5분에 한 번"}
+    ]},
     {"id": "jeongi", "name": "전기 울타리", "items": [
       {"key": "ef.charge", "label": "전지 하나로 줄에 전기가 흐르는 시간", "unit": "초", "default": 3600, "min": 60, "max": 14400, "step": 60, "live": true, "desc": "많아야 두 배까지 잇는다"},
       {"key": "ef.range", "label": "전기 울타리가 지키는 밭 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "토끼·고라니를 쫓는다"},

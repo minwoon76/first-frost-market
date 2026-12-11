@@ -51,6 +51,9 @@ class SleepSystem:
                 p.action = None
                 p.say("몸이 꽁꽁 얼어 잠이 깼다. 이대로 자면 얼어 죽는다. 불을 피우자!", "warn")
                 continue
+            if self.coal_gas(p):   # 지붕 아래 석탄불: 연탄가스 (seoktan.py)
+                p.action = None
+                continue
             self.jm_night(p)   # 머리맡 주먹밥: 배가 꺼지면 깨기 전에 먹는다 (jumeok.py)
             if p.hunger < B["sleep.wake_hunger"]:
                 p.action = None

@@ -187,6 +187,15 @@ function drawRes(r, x, y, sc, now) {
       g.strokeStyle = dk; g.lineWidth = Math.max(1, u * 0.012); g.beginPath(); for (let k = 0; k < 5; k++) { const t1 = k * TAU / 5 - Math.PI / 2; g.moveTo(fx, fy); g.lineTo(fx + Math.cos(t1) * u * 0.18, fy + Math.sin(t1) * u * 0.15); } g.stroke();
       g.fillStyle = "#f2e6a0"; g.beginPath(); g.arc(fx, fy, u * 0.035, 0, TAU); g.fill();
     }
+  } else if (r.kind === "stone" && isCoalRock(r)) {   // 328장 석탄: 까만 바위에 반짝이는 결
+    const s = cachedSprite("coalrock" + (h * 3 | 0), 1.6, 1.2, 0.8, 0.9, (c, uu) => {
+      const l = lineW(uu);
+      groundShadow(c, uu * 0.05, 0, uu * 0.62, uu * 0.2);
+      inked(c, "#2f2c2e", l, (p) => { p.moveTo(-uu * 0.55, 0); p.lineTo(-uu * 0.5, -uu * 0.45); p.lineTo(-uu * 0.15, -uu * 0.64); p.lineTo(uu * 0.3, -uu * 0.55); p.lineTo(uu * 0.56, -uu * 0.1); p.quadraticCurveTo(0, uu * 0.12, -uu * 0.55, 0); });
+      c.fillStyle = "#4a4648"; c.beginPath(); c.moveTo(-uu * 0.45, -uu * 0.42); c.lineTo(-uu * 0.15, -uu * 0.58); c.lineTo(uu * 0.25, -uu * 0.5); c.lineTo(-uu * 0.05, -uu * 0.32); c.closePath(); c.fill();
+      c.fillStyle = "#cfd6e0"; for (const [sx, sy] of [[-0.25, -0.45], [0.1, -0.4], [0.3, -0.25], [-0.1, -0.2]]) { c.beginPath(); c.arc(sx * uu, sy * uu, uu * 0.025, 0, TAU); c.fill(); }
+    });
+    blit(s, x, y, empty ? 0.5 : 1);
   } else if (r.kind === "stone") {
     const s = cachedSprite("stone" + (h * 3 | 0), 1.6, 1.2, 0.8, 0.9, (c, uu) => {
       const l = lineW(uu);
@@ -3479,6 +3488,7 @@ function drawDaechu(r, x, y, u) {   // 대추나무: 가을엔 잎 사이 반들
     g.fillStyle = "rgba(255,230,210,0.6)"; g.beginPath(); g.arc(cx - u * 0.018, cy - u * 0.025, u * 0.017, 0, TAU); g.fill(); }
 }
 
+function isCoalRock(r) { return r.kind === "stone" && hash(r.id, 17) < ((S.balance || {})["coal.share"] ?? 0.12); }   // 검은 바위 (328장, seoktan.py is_coal)
 function isDeadTree(r) { const v = Math.floor(hash(r.id, 3) * 4); return r.kind === "tree" && (v === 0 || v === 2) && hash(r.id, 11) < ((S.balance || {})["dd.dead"] ?? 0.08); }   // 고사목 (299장, ddakttagu.py is_dead)
 function drawDeadTree(r, x, y, u, behind) {   // 고사목: 잎 없이 껍질 벗겨진 회갈색 줄기와 앙상한 가지, 딱따구리 구멍. 딱따구리 소리가 나는 나무엔 붉은 머리 딱따구리가 붙어 쫀다
   const g = ctx; g.save(); if (behind) g.globalAlpha = 0.42;

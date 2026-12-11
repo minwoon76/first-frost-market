@@ -78,6 +78,7 @@ class GatheringSystem:
         self.namul_find(p, r)
         self.pine_find(p, r)
         self.dd_log(p, r, a["item"])   # 고사목 장작 (ddakttagu.py)
+        self.coal_find(p, r, a["item"])   # 검은 바위 석탄 (seoktan.py)
         self.bam_find(p, r)
         self.chik_find(p, r)
         self.daenamu_find(p, r)

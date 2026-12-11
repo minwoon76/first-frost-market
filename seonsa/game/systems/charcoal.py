@@ -79,7 +79,7 @@ class CharcoalSystem:
         coal = math.ceil(wood / 2)
         if p.inv.get("숯", 0) >= coal:
             return ("숯", coal), B["char.kiln_speed"]
-        return None
+        return self.coal_kiln(p, wood)   # 석탄 (seoktan.py)
 
     def _step_charcoal(self, dt):
         self._char_acc += dt

@@ -9711,6 +9711,42 @@ class FirstVillage(unittest.TestCase):
             del w.structs[f.id]
             p.inv = {}
 
+    def test_seoktan_coal_find_burn_and_gas(self):
+        from game.systems.seoktan import is_coal
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        rock = next(r for r in w.res.values() if r.kind == "stone" and is_coal(r))
+        plain = next(r for r in w.res.values() if r.kind == "stone" and not is_coal(r))
+        p.inv = {}
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w.coal_find(p, plain, "돌")
+            self.assertFalse(p.inv.get("석탄"))
+            w.coal_find(p, rock, "돌")
+        self.assertEqual(p.inv.get("석탄"), 1)
+        self.assertEqual(p.coal_found, 1)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 100.0
+        w.fires[f.id] = f
+        try:
+            w.command(p, {"t": "fuel", "id": f.id, "item": "석탄"})
+            self.assertGreater(f.fuel, 800)
+            self.assertEqual(p.coal_burns2, 1)
+            self.assertIs(w.coal_smoky(p.x, p.y), f)
+            with unittest.mock.patch.object(w, "in_shelter", return_value=None):
+                self.assertFalse(w.coal_gas(p))   # 바깥이면 괜찮다
+            p.hp = 80.0
+            with unittest.mock.patch.object(w, "in_shelter", return_value=object()):
+                self.assertTrue(w.coal_gas(p))
+                self.assertEqual(p.hp, 80.0 - W.B["coal.gas_hurt"])
+                self.assertFalse(w.coal_gas(p))   # 5분에 한 번
+            p.inv = {"석탄": 2}
+            self.assertEqual(w.kiln_fuel(p, 6), (("석탄", 2), W.B["char.kiln_speed"]))
+        finally:
+            del w.fires[f.id]
+            p.inv = {}
+            p.hp = 100.0
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

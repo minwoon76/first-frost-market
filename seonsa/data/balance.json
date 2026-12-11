@@ -377,6 +377,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "myeongham", "name": "명함", "items": [
+      {"key": "card.reach", "label": "명함 건넬 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "card.range", "label": "명함 받은 이가 지도에 보이는 거리", "unit": "m", "default": 2000.0, "min": 0, "max": 30000, "step": 100, "live": true, "desc": ""},
+      {"key": "card.joy", "label": "주고받은 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
     {"id": "keopi", "name": "보리 커피", "items": [
       {"key": "cof.stamina", "label": "한 잔 기력", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
       {"key": "cof.joy", "label": "한 잔 기분", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},

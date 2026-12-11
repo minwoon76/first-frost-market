@@ -10704,6 +10704,27 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_myeongham_give_swap_map_bot(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 2, p.y
+        p.inv["명함"] = 2
+        q.inv["명함"] = 1
+        w.command(p, {"t": "use", "item": "명함"})
+        self.assertIn(p.id, q.cards)
+        self.assertEqual(p.inv.get("명함"), 1)
+        w.command(p, {"t": "use", "item": "명함"})
+        self.assertEqual(p.inv.get("명함"), 1)   # 같은 이에겐 한 번
+        w.command(q, {"t": "use", "item": "명함"})
+        self.assertEqual(q.card_swaps, 1)
+        self.assertEqual(p.card_swaps, 1)
+        # 멀리 가도 지도에 보인다
+        q.x = p.x + 500
+        self.assertEqual([c[0] for c in w.card_view(p)], [q.id])
+        q.x = p.x + W.B["card.range"] + 10
+        self.assertEqual(w.card_view(p), [])
+
     def test_keopi_drink_awake_withdrawal(self):
         w = fresh_world()
         p = arrive(w)

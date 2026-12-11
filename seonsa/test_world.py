@@ -9493,6 +9493,49 @@ class FirstVillage(unittest.TestCase):
         p.knows.discard("소줏고리")
         del w.fires[f.id]
 
+    def test_eolgeum_bone_skates_on_ice(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"뼈": 2, "끈": 2}
+        w._finish_craft(p, {"r": "뼈 스케이트"})
+        self.assertEqual(p.inv.get("뼈 스케이트"), 1)
+        self.assertEqual(p.sk_made, 1)
+        ox, oy = p.x, p.y
+        p.y = oy
+        p.x = W.river_x(p.y)
+        self.assertEqual(w.cell(p.x, p.y), W.WATER)
+        season = unittest.mock.PropertyMock
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=season, return_value="겨울"):
+                if w.on_bridge(p.x, p.y):
+                    p.y += 40; p.x = W.river_x(p.y)
+                self.assertTrue(w.sk_on(p))
+                self.assertIn("skate", w.gear_of(p))
+                fast = w._speed(p)
+                p.inv.pop("뼈 스케이트")
+                slow = w._speed(p)
+                self.assertAlmostEqual(fast / slow, W.B["sk.speed"])
+                p.inv["뼈 스케이트"] = 1
+                hp = p.hp
+                with unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+                    w.sk_walked(p, 10.0)
+                self.assertEqual(p.sk_walk, 10.0)
+                self.assertEqual(p.hp, hp)
+                first = w.sk_slip_chance(p)
+                with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+                    w.sk_walked(p, 1.0)
+                self.assertEqual(p.sk_falls, 1)
+                self.assertAlmostEqual(p.hp, hp - W.B["sk.dmg"])
+                p.sk_walk = W.B["sk.learn"] * 2
+                self.assertLess(w.sk_slip_chance(p), first)   # 지칠수록 는다
+            with unittest.mock.patch.object(type(w), "season", new_callable=season, return_value="여름"):
+                self.assertFalse(w.sk_on(p))
+        finally:
+            p.x, p.y = ox, oy
+            p.inv = {}
+            p.hp = 100.0
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

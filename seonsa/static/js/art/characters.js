@@ -311,6 +311,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, "#c9a777", lw * 0.7, (c) => c.ellipse(bx - sc * 0.1, by - sc * 0.5, sc * 0.4, sc * 0.22, 0, 0, TAU));
     g.strokeStyle = "rgba(90,60,30,0.6)"; g.lineWidth = Math.max(1, sc * 0.03); g.beginPath(); g.moveTo(bx + sc * 0.5, by - sc * 0.3); g.lineTo(x - sc * 0.15, y - sc * 0.6); g.stroke();
   }
+  if (!artCtx && has("skate")) {   // 뼈 스케이트 (321장): 발밑 하얀 뼈 날 두 짝, 뒤로 얼음 긁힌 자국
+    const t = now / 500 + id;
+    g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = Math.max(1, sc * 0.03); g.lineCap = "round";
+    for (const k of [-1, 1]) { g.beginPath(); g.moveTo(x + k * sc * 0.15, y + sc * 0.08); g.quadraticCurveTo(x - sc * 0.8, y + sc * (0.1 + k * 0.08 + Math.sin(t) * 0.03), x - sc * 1.6, y + sc * (0.02 + k * 0.12)); g.stroke(); }
+    for (const k of [-1, 1]) inked(g, "#efe6d2", lw * 0.6, (c) => { c.moveTo(x + k * sc * 0.15 - sc * 0.2, y + sc * 0.02); c.lineTo(x + k * sc * 0.15 + sc * 0.2, y + sc * 0.02); c.quadraticCurveTo(x + k * sc * 0.15 + sc * 0.28, y + sc * 0.06, x + k * sc * 0.15 + sc * 0.18, y + sc * 0.09); c.lineTo(x + k * sc * 0.15 - sc * 0.2, y + sc * 0.09); c.closePath(); });
+  }
   const kite = !artCtx && gear.find((it) => typeof it === "string" && it.startsWith("kite:"));   // 연: 손에서 하늘로 처진 연줄, 마름모 연과 꼬리가 바람에 흔들린다
   if (kite) {
     const h = +kite.slice(5), kx = x + sc * (2 + h * 0.12) + Math.sin(now / 900 + id) * sc * 0.4, ky = y - sc * (2.5 + h * 0.28) + Math.cos(now / 700 + id) * sc * 0.25, hx = x + sc * 0.4, hy = y - sc * 1.1;

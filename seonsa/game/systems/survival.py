@@ -128,6 +128,7 @@ class SurvivalSystem:
             base *= B["move.forest_mult"]
         if getattr(p, "sled_on", False) and self.season == "겨울":   # 개썰매: 눈밭·언 강을 미끄러진다
             base *= B["sled.speed"]
+        base *= self.sk_speed(p)   # 뼈 스케이트로 언 강 지치기 (eolgeum.py)
         if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
             base *= B["shoe.speed"]
         base *= self.sul_speed(p)
@@ -200,6 +201,7 @@ class SurvivalSystem:
             self.road_walked(p, math.hypot(p.mx, p.my) * sp * dt)
             self.gr_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 굴렁쇠 (gulleong.py)
             self.binpan_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 빙판 (binpan.py)
+            self.sk_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 얼음 지치기 (eolgeum.py)
             if getattr(p, "sled_on", False):
                 p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if self.cell(p.x, p.y) != WATER:

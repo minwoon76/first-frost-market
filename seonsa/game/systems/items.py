@@ -116,6 +116,8 @@ class ItemSystem:
             self.sul_drink(p)
         if food.get("can"):   # 통조림 (tongjorim.py)
             self.can_eat(p, hunger_before)
+        if food.get("bingsu"):   # 팥빙수 (bingsu.py)
+            self.bingsu_eat(p)
         if food.get("ramyeon"):   # 라면 (ramyeon.py)
             self.ramyeon_eat(p)
         if food.get("sujebi"):   # 수제비 (sujebi.py)

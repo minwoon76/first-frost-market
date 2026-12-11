@@ -10523,6 +10523,23 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_bingsu_cools_and_shares(self):
+        w = fresh_world()
+        p = arrive(w, "먹는 이")
+        q = arrive(w, "곁 사람")
+        for o in (p, q):
+            o.waiting_train = False
+            o.heat = 80.0
+        q.x, q.y = p.x + 1.0, p.y
+        p.inv = {"팥빙수": 1}
+        w.bsu_made(p, "팥빙수")
+        w._use(p, "팥빙수") if hasattr(w, "_use") else w._eat(p, "팥빙수", W.ITEMS["팥빙수"]["food"])
+        self.assertNotIn("팥빙수", p.inv)
+        self.assertEqual(p.bsu_eaten, 1)
+        self.assertAlmostEqual(p.heat, 80.0 - W.B["bsu.cool"])
+        self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
+        self.assertEqual(p.bsu_shared, 1)
+
     def test_gicha_train_rides_between_stations(self):
         w = fresh_world()
         p = arrive(w, "기관사")

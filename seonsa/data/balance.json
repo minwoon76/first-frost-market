@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bungdae", "name": "붕대", "items": [
+      {"key": "band.wait", "label": "쓰러진 뒤 스스로 붕대를 감기까지", "unit": "초", "default": 8.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": "쓰러진 뒤 숨 멎기까지보다 짧아야 한다"},
+      {"key": "band.safe", "label": "스스로 감으려면 맹수가 없어야 하는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": "호랑이·멧돼지·곰"},
+      {"key": "band.hp", "label": "스스로 일어난 뒤 체력", "unit": "", "default": 15.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "band.revive_k", "label": "붕대로 남을 일으키는 시간 배율", "unit": "배", "default": 0.5, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "band.revive_hp", "label": "붕대로 일으킨 사람이 더 얻는 체력", "unit": "", "default": 20.0, "min": 0, "max": 75, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "pyeonji", "name": "편지와 우체통", "items": [
       {"key": "mail.per_day", "label": "한 사람에게 하루 부칠 수 있는 편지", "unit": "통", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "mail.joy", "label": "편지를 읽고·읽힐 때 기쁨 시간", "unit": "초", "default": 240.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""},

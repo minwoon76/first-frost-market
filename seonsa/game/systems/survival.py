@@ -177,6 +177,8 @@ class SurvivalSystem:
             return
         if p.downed:
             p.downed_left -= dt
+            if self.band_self(p):   # 붕대로 스스로 지혈 (bungdae.py)
+                return
             if p.downed_left <= 0:
                 self._die(p, p.cause or "상처")
             return

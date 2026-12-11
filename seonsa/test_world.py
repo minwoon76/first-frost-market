@@ -9810,6 +9810,51 @@ class FirstVillage(unittest.TestCase):
             del w.structs[box.id]
             p.inv = {}
 
+    def test_bungdae_self_bandage_and_revive(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "다친이")
+        q = arrive(w, "돕는이")
+        p.waiting_train = q.waiting_train = False
+        old_tigers, old_animals = w.tigers, w.animals
+        w.tigers, w.animals = {}, {}
+        try:
+            p.inv = {}
+            p.hunger = p.warmth = 80.0
+            w._down(p, "멧돼지")
+            w._step_person(p, W.B["band.wait"] + 1)
+            self.assertTrue(p.downed)   # 붕대가 없다
+            p.inv = {"붕대": 1}
+            w._down(p, "멧돼지")
+            w._step_person(p, 1.0)
+            self.assertTrue(p.downed)   # 아직 버티는 중
+            w.tigers = {1: types.SimpleNamespace(x=p.x + 3, y=p.y)}
+            w._step_person(p, W.B["band.wait"])
+            self.assertTrue(p.downed)   # 호랑이가 곁에 있다
+            w.tigers = {}
+            w._step_person(p, 0.5)
+            self.assertFalse(p.downed)
+            self.assertEqual(p.hp, W.B["band.hp"])
+            self.assertEqual(p.band_self_n, 1)
+            self.assertFalse(p.inv.get("붕대"))
+            # 남을 일으키기
+            p.inv = {}
+            w._down(p, "멧돼지")
+            q.inv = {"붕대": 1}
+            q.x, q.y = p.x + 1, p.y
+            w._start_revive(q, p.id)
+            self.assertEqual(w.band_revive_k(q), W.B["band.revive_k"])
+            w._finish_revive(q, {"id": p.id})
+            self.assertFalse(p.downed)
+            self.assertEqual(p.hp, W.B["person.revive_hp"] + W.B["band.revive_hp"])
+            self.assertEqual(q.band_aid, 1)
+        finally:
+            w.tigers, w.animals = old_tigers, old_animals
+            p.inv, q.inv = {}, {}
+            p.downed = False
+            p.hp = 100.0
+            q.action = None
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

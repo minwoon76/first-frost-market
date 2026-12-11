@@ -218,7 +218,7 @@ function updateHud(m) {
   $("bodyBars").innerHTML = bar("체력", me.hp, "#e8574a", me.hp < 35) + bar("배", me.hunger, "#e7b23e", me.hunger < 20) + bar("체온", me.warmth, me.warmth < 25 ? "#7fb2ff" : "#ff8f5a", me.warmth < 25) +
     bar("기력", me.stamina, "#b9d97a") + extra;
   // 쓰러짐
-  if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>말하기(Enter)로 도움을 청할 수 있다</small>`; }
+  if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>${me.inv && me.inv["붕대"] ? "붕대가 있다. 곁에 맹수가 없으면 이를 악물고 동여맨다..." : "말하기(Enter)로 도움을 청할 수 있다"}</small>`; }   // 붕대 (331장)
   else $("downed").classList.add("hidden");
   // 목표 안내
   const gh = guideUpdate(m);

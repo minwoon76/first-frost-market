@@ -10621,6 +10621,34 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_jjimjil_sauna_warms_heals_and_cools(self):
+        w = fresh_world()
+        p = arrive(w, "땀 빼는 이")
+        q = arrive(w, "같이 앉은 이")
+        p.waiting_train = q.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 701.0, 700.0
+        s = W.Struct(w.nid(), "찜질방", 700.0, 701.0, p.id)
+        w.structs[s.id] = s
+        try:
+            p.inv = {"장작": 3}
+            w._cmd_sauna_fire(p, {"id": s.id})
+            self.assertEqual(p.sauna_fires, 1)
+            self.assertEqual(s.inv["열"], W.B["sauna.heat"])
+            self.assertIs(w.sauna_warm_at(p.x, p.y), s)
+            self.assertEqual(w.sauna_dong(p), W.B["sauna.dong"])
+            p.hp, p.hunger = 50.0, 60.0
+            w._step_jjimjil(10.0)
+            self.assertAlmostEqual(p.hp, 50.0 + W.B["sauna.heal"] * 10.0)
+            self.assertEqual(p.sauna_mates, 1)
+            self.assertAlmostEqual(s.inv["열"], W.B["sauna.heat"] - 10.0)
+            w._step_jjimjil(W.B["sauna.heat"])
+            self.assertNotIn("열", s.inv)
+            self.assertIsNone(w.sauna_warm_at(p.x, p.y))
+        finally:
+            w.structs.pop(s.id, None)
+            p.inv = {}
+
     def test_sadari_climb_tree_is_safe_from_tiger(self):
         import types
         w = fresh_world()

@@ -45,7 +45,7 @@ class DongsangSystem:
                 continue
             if self.dong_on(p):
                 if p.warmth >= B["dong.warm"]:
-                    self._dong_ease(p, dt)
+                    self._dong_ease(p, dt * self.sauna_dong(p))   # 찜질방 (jjimjil.py)
                 continue
             if not winter or p.bot:
                 p._dong_acc = 0.0

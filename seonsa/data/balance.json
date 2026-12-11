@@ -377,6 +377,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sauna", "name": "찜질방", "items": [
+      {"key": "sauna.reach", "label": "아궁이 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sauna.wood", "label": "한 번에 때는 장작", "unit": "개", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sauna.heat", "label": "장작 한 번에 오르는 열", "unit": "초", "default": 600.0, "min": 60, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "sauna.max", "label": "열 최대", "unit": "초", "default": 1800.0, "min": 60, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "sauna.r", "label": "찜질방 안 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sauna.heal", "label": "찜질하며 더 도는 체력 (초당)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sauna.dong", "label": "동상 풀리는 배율", "unit": "배", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sauna.joy", "label": "함께 찜질하는 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "ladder", "name": "사다리", "items": [
       {"key": "ldr.reach", "label": "사다리 걸 나무까지 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "ldr.secs", "label": "나무 위에 머무는 시간", "unit": "초", "default": 90.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": "걸음을 옮기면 그 전에 내려온다"},

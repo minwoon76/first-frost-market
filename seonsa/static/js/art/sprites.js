@@ -1784,6 +1784,26 @@ function drawRailLine(rl, toX, toY, u, left, top, vw, vh) {   // 400장 철길: 
   for (const s of [-0.36, 0.36]) { g.beginPath(); g.moveTo(toX(ax + ux * t0 + nx * s), toY(ay + uy * t0 + ny * s)); g.lineTo(toX(ax + ux * t1 + nx * s), toY(ay + uy * t1 + ny * s)); g.stroke(); }
 }
 
+function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을 두껍게 바른 둥근 황토 가마방, 아치 문, 옆 아궁이와 굴뚝. 데워지면 김이 오른다
+  const base = cachedSprite("jjimjil413", 5.0, 4.2, 2.5, 3.9, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 2.2, uu * 0.5);
+    inked(c, "#c98e5a", l, (p) => { p.moveTo(-uu * 2.0, 0); p.quadraticCurveTo(-uu * 2.1, -uu * 2.9, 0, -uu * 3.0); p.quadraticCurveTo(uu * 2.1, -uu * 2.9, uu * 2.0, 0); p.closePath(); });   // 황토 돔
+    c.strokeStyle = "rgba(120,70,40,0.35)"; c.lineWidth = l * 0.5; c.beginPath(); for (const k of [0.8, 1.6, 2.3]) { c.moveTo(-uu * (2.0 - k * 0.25), -uu * k); c.quadraticCurveTo(0, -uu * (k + 0.25), uu * (2.0 - k * 0.25), -uu * k); } c.stroke();
+    c.fillStyle = "rgba(255,240,210,0.25)"; c.beginPath(); c.ellipse(-uu * 0.9, -uu * 2.1, uu * 0.5, uu * 0.3, -0.5, 0, TAU); c.fill();
+    inked(c, "#4a2a18", l, (p) => { p.moveTo(-uu * 0.5, 0); p.lineTo(-uu * 0.5, -uu * 1.1); p.quadraticCurveTo(0, -uu * 1.6, uu * 0.5, -uu * 1.1); p.lineTo(uu * 0.5, 0); p.closePath(); });   // 아치 문
+    inked(c, "#e8d8b0", l * 0.6, (p) => p.rect(-uu * 0.45, -uu * 0.95, uu * 0.9, uu * 0.18));   // 문 가림천
+    inked(c, "#8a8478", l, (p) => p.rect(uu * 1.25, -uu * 3.0, uu * 0.42, uu * 1.4));   // 굴뚝
+    inked(c, "#7a7268", l, (p) => { p.moveTo(uu * 1.4, 0); p.lineTo(uu * 1.4, -uu * 0.55); p.quadraticCurveTo(uu * 1.75, -uu * 0.8, uu * 2.1, -uu * 0.55); p.lineTo(uu * 2.1, 0); p.closePath(); });   // 아궁이
+    c.fillStyle = "#2a1a10"; c.beginPath(); c.arc(uu * 1.75, -uu * 0.2, uu * 0.18, Math.PI, 0); c.fill();
+  });
+  blit(base, x, y);
+  const heat = (st[5] || {})["열"] || 0;
+  if (heat > 0) {
+    g.fillStyle = "rgba(255,140,60,0.9)"; g.beginPath(); g.arc(x + u * 1.75, y - u * 0.25, u * 0.13 * (1 + Math.sin(now / 90) * 0.2), 0, TAU); g.fill();   // 아궁이 불씨
+    for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
+  }
+}
 function drawGeumgo(st, x, y, u, lw, g, now) {   // 407장 금고: 돌로 두껍게 쌓은 작은 집, 쇠문에 둥근 다이얼과 자물쇠, 처마 밑 현판
   const base = cachedSprite("geumgo407", 4.2, 4.6, 2.1, 4.3, (c, uu) => {
     const l = lineW(uu);
@@ -3145,6 +3165,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "찜질방") {
+    drawJjimjil(st, x, y, u, lw, g, now);
   } else if (kind === "금고") {
     drawGeumgo(st, x, y, u, lw, g, now);
   } else if (kind === "시계탑") {

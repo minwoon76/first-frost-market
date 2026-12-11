@@ -10523,6 +10523,38 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_anjeonmo_helmet_softens_falling_hail(self):
+        w = fresh_world()
+        a = arrive(w, "모자")
+        b = arrive(w, "맨머리")
+        for q in (a, b):
+            q.waiting_train = False
+            q.x, q.y = 700.0, 700.0
+            q.hp = 100.0
+        while w.in_shelter(a.x, a.y):
+            a.x += 10.0
+        b.x, b.y = a.x, a.y
+        a.inv = {"안전모": 1}
+        w.helm_made(a, "안전모")
+        self.assertEqual(a.helm_made, 1)
+        old = W.B["helm.wear"]
+        W.B["helm.wear"] = 0.0
+        try:
+            w.hail_start()
+            w._hail_acc = W.B["hail.every"]
+            w._step_hail(0.01)
+            lost_a, lost_b = 100.0 - a.hp, 100.0 - b.hp
+            self.assertGreater(lost_b, 0)
+            self.assertAlmostEqual(lost_a, lost_b * W.B["helm.k"], places=4)
+            self.assertEqual(a.helm_saves, 1)
+            W.B["helm.wear"] = 1.0
+            self.assertEqual(w.helm_hit(a, "고드름"), W.B["helm.k"])
+            self.assertNotIn("안전모", a.inv)
+            self.assertEqual(a.helm_broken, 1)
+            self.assertEqual(w.helm_hit(a, "고드름"), 1.0)
+        finally:
+            W.B["helm.wear"] = old
+
     def test_geullaideo_glider_flies_from_rock_safely(self):
         w = fresh_world()
         p = arrive(w, "날개")

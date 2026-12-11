@@ -296,6 +296,14 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       inked(g, "#c9973e", lw * 0.6, (c) => c.ellipse(0, headY - headR * 1.3, headR * 0.14, headR * 0.2, 0, 0, TAU));
       g.fillStyle = "rgba(255,240,200,0.35)"; g.beginPath(); g.ellipse(-headR * 0.45, headY - headR * 0.85, headR * 0.18, headR * 0.3, -0.5, 0, TAU); g.fill();
     }
+    if (has("안전모") && !has("tal")) {   // 안전모 (395장): 쇠 바가지에 빙 두른 챙, 가운데 솟은 등줄, 가죽 턱끈과 징
+      g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.55; g.beginPath(); g.moveTo(-headR * 0.85, headY - headR * 0.25); g.lineTo(-headR * 0.6, headY + headR * 0.65); g.moveTo(headR * 0.85, headY - headR * 0.25); g.lineTo(headR * 0.6, headY + headR * 0.65); g.stroke();
+      inked(g, "#7d858e", lw, (c) => { c.moveTo(-headR * 1.02, headY - headR * 0.3); c.quadraticCurveTo(-headR * 1.05, headY - headR * 1.38, 0, headY - headR * 1.42); c.quadraticCurveTo(headR * 1.05, headY - headR * 1.38, headR * 1.02, headY - headR * 0.3); c.closePath(); });
+      inked(g, "#646c75", lw * 0.8, (c) => c.ellipse(0, headY - headR * 0.28, headR * 1.38, headR * 0.2, 0, 0, TAU));
+      inked(g, "#8c949d", lw * 0.6, (c) => rrect(c, -headR * 0.12, headY - headR * 1.4, headR * 0.24, headR * 1.05, headR * 0.1));
+      g.fillStyle = "#3d4248"; for (const k of [-0.7, -0.35, 0.35, 0.7]) { g.beginPath(); g.arc(k * headR, headY - headR * 0.5, headR * 0.055, 0, TAU); g.fill(); }
+      g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(-headR * 0.5, headY - headR * 0.95, headR * 0.16, headR * 0.3, -0.5, 0, TAU); g.fill();
+    }
     if (has("삿갓") && !has("tal")) {   // 삿갓: 머리보다 훨씬 넓은 납작한 고깔, 풀잎 결, 턱끈
       g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(-headR * 0.75, headY - headR * 0.3); g.lineTo(-headR * 0.55, headY + headR * 0.7); g.moveTo(headR * 0.75, headY - headR * 0.3); g.lineTo(headR * 0.55, headY + headR * 0.7); g.stroke();
       inked(g, "#cfae6a", lw, (c) => { c.moveTo(-headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(-headR * 0.6, headY - headR * 1.05, 0, headY - headR * 1.75); c.quadraticCurveTo(headR * 0.6, headY - headR * 1.05, headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(0, headY - headR * 0.12, -headR * 1.85, headY - headR * 0.35); c.closePath(); });
@@ -321,8 +329,9 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, look.band, lw * 0.8, (c) => { c.moveTo(-headR * 1.0, headY - headR * 0.28); c.quadraticCurveTo(0, headY - headR * 0.52, headR * 1.0, headY - headR * 0.28); c.lineTo(headR * 0.98, headY - headR * 0.05); c.quadraticCurveTo(0, headY - headR * 0.3, -headR * 0.98, headY - headR * 0.05); c.closePath(); });
     if (d === "back") { inked(g, look.band, lw * 0.7, (c) => { c.moveTo(0, headY - headR * 0.2); c.lineTo(-headR * 0.35, headY + headR * 0.4); c.lineTo(-headR * 0.1, headY + headR * 0.45); c.closePath(); }); }
   }
-  // 모자
-  if (look.acc === "toque") {
+  // 모자 (머리에 쓴 것이 있으면 직업 모자는 벗는다)
+  const capOff = has("안전모") || has("청동 투구") || has("삿갓");
+  if (capOff) { /* 안전모·투구·삿갓 */ } else if (look.acc === "toque") {
     inked(g, "#ffffff", lw, (c) => { c.moveTo(-headR * 0.6, headY - headR * 0.6); c.lineTo(-headR * 0.55, headY - headR * 1.25); c.arc(-headR * 0.3, headY - headR * 1.4, headR * 0.35, Math.PI, Math.PI * 1.9); c.arc(headR * 0.25, headY - headR * 1.45, headR * 0.38, Math.PI * 1.1, Math.PI * 2.05); c.lineTo(headR * 0.6, headY - headR * 0.6); c.closePath(); });
   } else if (look.acc === "cap") {
     inked(g, "#ffffff", lw, (c) => { c.moveTo(-headR * 0.7, headY - headR * 0.55); c.lineTo(-headR * 0.5, headY - headR * 1.05); c.lineTo(headR * 0.5, headY - headR * 1.05); c.lineTo(headR * 0.7, headY - headR * 0.55); c.closePath(); });

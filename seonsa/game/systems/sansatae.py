@@ -71,7 +71,7 @@ class SansataeSystem:
             if not o.alive or not o.present or o.downed:
                 continue
             if dist(o.x, o.y, sl["x"], sl["y"]) <= r and not in_wreck(o.x, o.y):
-                o.hp -= B["slide.hurt"]
+                o.hp -= B["slide.hurt"] * self.helm_hit(o, "돌덩이")   # 안전모 (anjeonmo.py)
                 o.cause = "산사태"
                 if not o.bot:
                     o.slide_hits = getattr(o, "slide_hits", 0) + 1

@@ -56,6 +56,8 @@ class HailSystem:
             if not p.alive or not p.present or getattr(p, "downed", False) or self.in_shelter(p.x, p.y) or in_wreck(p.x, p.y):
                 continue
             dmg = B["hail.dmg"] * (B["hail.hat"] if p.has("삿갓") else 1.0)
+            if dmg > 0:
+                dmg *= self.helm_hit(p, "우박")   # 안전모 (anjeonmo.py)
             if dmg <= 0:
                 continue
             p.hp -= dmg

@@ -80,7 +80,7 @@ class JijinSystem:
                 continue
             p.jijin_seen = getattr(p, "jijin_seen", 0) + 1
             if self.in_shelter(p.x, p.y):
-                p.hp -= B["jijin.hurt"]
+                p.hp -= B["jijin.hurt"] * self.helm_hit(p, "서까래")   # 안전모 (anjeonmo.py)
                 p.cause = "지진"
                 p.jijin_hurt = getattr(p, "jijin_hurt", 0) + 1
                 p.say("쿠르릉! 집이 휘청이며 흙벽과 서까래가 쏟아졌다! 다음엔 밖으로 뛰쳐나가자.", "danger")

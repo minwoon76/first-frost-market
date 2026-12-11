@@ -1853,6 +1853,7 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "연못" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["yeon.reach"] ?? 2.5) - 0.3) continue;
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, mine = st[4] === me.id, g = fi["자람"] || 0, sea = S.wx && S.wx.season;
+    { const bc = (S.balance || {})["bung.cap"] ?? 8, bn = fi["붕어"] || 0; if (inv["물고기"] && bn < bc) A(`연못에 붕어 풀어 주기 (${bn}마리)`, () => send({ t: "bung_put", id: st[0] }), GUIDE.cur === "bungput" ? "E" : null, at, "gather"); if (mine && bn > 2) A(`붕어 한 마리 건지기 (${bn}마리)`, () => send({ t: "bung_take", id: st[0] }), null, at, "gather"); }   // 317장
     if (mine && !fi["연"] && inv["연근"] && sea !== "겨울") A("연못에 연근 묻기", () => send({ t: "yeon_plant", id: st[0] }), "E", at, "gather");
     else if (mine && fi["연"] && g >= 100 && sea === "여름") A("연잎 따기", () => send({ t: "yeon_take", id: st[0] }), "E", at, "gather");
     else if (mine && fi["연"] && g >= 100 && sea === "가을") A("연근 캐기", () => send({ t: "yeon_take", id: st[0] }), "E", at, "gather");

@@ -4119,6 +4119,11 @@ function drawPond(st, x, y, u, lw, g, now) {   // 연못 (212장): 돌 두른 �
   if (frozen) { g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = Math.max(1, u * 0.025); g.beginPath(); g.moveTo(x - rx * 0.5, y - ry * 0.2); g.lineTo(x - rx * 0.1, y + ry * 0.1); g.lineTo(x + rx * 0.3, y - ry * 0.05); g.moveTo(x - rx * 0.1, y + ry * 0.1); g.lineTo(x, y + ry * 0.5); g.stroke(); }
   else { g.strokeStyle = "rgba(220,240,245,0.45)"; g.lineWidth = Math.max(1, u * 0.02); for (let i = 0; i < 3; i++) { const ph = ((now / 2600 + i / 3 + st[0] * 0.13) % 1), cx = x + (hash(st[0], 70 + i) - 0.5) * rx, cy = y + (hash(st[0], 80 + i) - 0.5) * ry * 0.8; g.globalAlpha = 1 - ph; g.beginPath(); g.ellipse(cx, cy, u * (0.08 + ph * 0.3), u * (0.03 + ph * 0.12), 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;
     g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x - rx * 0.35, y - ry * 0.45, rx * 0.35, ry * 0.12, -0.1, 0, TAU); g.fill(); }
+  if (!frozen && (fi["붕어"] || 0) > 0) {   // 317장 붕어: 물속을 맴도는 거무스름한 붕어 그림자
+    for (let i = 0; i < Math.min(5, fi["붕어"]); i++) { const ph = now / (2600 + i * 450) + hash(st[0], 90 + i) * TAU, rr = 0.35 + hash(st[0], 95 + i) * 0.4, fx = x + Math.cos(ph) * rx * rr, fy = y + Math.sin(ph) * ry * rr, dir = ph + Math.PI / 2;
+      g.save(); g.translate(fx, fy); g.rotate(Math.atan2(Math.sin(dir) * ry, Math.cos(dir) * rx)); g.fillStyle = i % 2 ? "rgba(60,50,30,0.55)" : "rgba(150,110,50,0.55)";
+      g.beginPath(); g.ellipse(0, 0, u * 0.17, u * 0.07, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(-u * 0.15, 0); g.lineTo(-u * 0.27, -u * 0.07); g.lineTo(-u * 0.27, u * 0.07); g.closePath(); g.fill(); g.restore(); }
+  }
   g.restore();
   if (has && !frozen) {
     const pads = Math.max(1, Math.round(gr / 100 * 7)), wither = sea === "가을";

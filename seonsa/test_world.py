@@ -9374,6 +9374,34 @@ class FirstVillage(unittest.TestCase):
         p.inv = {}
         p.torch = 0
 
+    def test_bungeo_pond_fish_breed(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "연못", p.x + 1, p.y, p.id)
+        s.inv = {}
+        w.structs[s.id] = s
+        p.inv = {"물고기": 2}
+        w.command(p, {"t": "bung_put", "id": s.id})
+        w.command(p, {"t": "bung_put", "id": s.id})
+        self.assertEqual(s.inv.get("붕어"), 2)
+        self.assertNotIn("물고기", p.inv)
+        w.command(p, {"t": "bung_take", "id": s.id})   # 씨붕어 둘은 남긴다
+        self.assertEqual(s.inv.get("붕어"), 2)
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            s.inv["붕어날"] = w.day_no - 1
+            w._bung_acc = 10.0
+            w._step_bungeo(0.0)
+        self.assertEqual(s.inv.get("붕어"), 3)
+        self.assertEqual(p.bung_born, 1)
+        self.assertEqual(w.bung_mosq(p), W.B["bung.mosq"])
+        w.command(p, {"t": "bung_take", "id": s.id})
+        self.assertEqual(p.inv.get("물고기"), 1)
+        self.assertEqual(s.inv.get("붕어"), 2)
+        del w.structs[s.id]
+        p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

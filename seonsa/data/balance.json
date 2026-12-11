@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bungeo", "name": "붕어 기르기", "items": [
+      {"key": "bung.cap", "label": "연못 하나에 사는 붕어", "unit": "마리", "default": 8, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "bung.breed", "label": "하루에 새끼 칠 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "둘 넘게, 겨울 빼고"},
+      {"key": "bung.r", "label": "모기가 주는 연못 둘레", "unit": "m", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "bung.mosq", "label": "모기 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "hwayak", "name": "화약과 폭죽", "items": [
       {"key": "hy.sulfur", "label": "하루에 긁는 유황", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": "온천 곁"},
       {"key": "hy.r", "label": "폭죽 소리가 닿는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": "호랑이·짐승이 달아난다"},

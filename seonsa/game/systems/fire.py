@@ -60,6 +60,7 @@ class FireSystem:
         f.fuel = min(B["fire.max_fuel"], f.fuel + burn)
         self.coal_burned(p, item)
         self.coal_lit(p, f, item)   # 석탄 연기 (seoktan.py)
+        self.ytn_fed(p, f, item)   # 연탄 (yeontan.py)
         p.out.append({"k": "fuel", "m": f"불에 {item}을(를) 넣었다."})
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 불에 {item}을(를) 넣었다.", f.x, f.y)
         if f.lit:
@@ -196,7 +197,7 @@ class FireSystem:
                 continue
             f.fuel -= dt * self.fire_burn_rate(f)   # 밤바람·비에 더 빨리 탄다
             if f.fuel < B["fire.pile_feed_below"] and f.pile:   # 곁에 쌓아 둔 장작더미에서 한 개씩 무너져 들어간다 (잠든 사이 불이 꺼지지 않게)
-                for item in ("장작", "나뭇가지", "석탄"):
+                for item in ("장작", "나뭇가지", "석탄", "연탄"):
                     if f.pile.get(item, 0) > 0:
                         f.pile[item] -= 1
                         if f.pile[item] <= 0:
@@ -204,6 +205,7 @@ class FireSystem:
                         f.fuel = min(B["fire.max_fuel"], f.fuel + ITEMS.get(item, {}).get("fuel", 0))
                         if item == "석탄":
                             self.coal_lit(self.people.get(f.builder), f, item)   # 석탄 (seoktan.py)
+                        self.ytn_fed(None, f, item)   # 연탄 (yeontan.py)
                         break
             if f.fuel <= 0:
                 f.fuel = 0

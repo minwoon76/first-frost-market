@@ -123,6 +123,8 @@ function draw(now, dt) {
   if (S.fp && S.fp.length) drawFootprints(S.fp, toX, toY, sc);   // 눈 위 발자국 (157장)
   if (S.wx.seori === 2) drawFrost(left, top, vw, vh, toX, toY, sc, now);   // 서리 내린 아침: 하얀 서리꽃 (196장)
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
+  if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
+  if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
   if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)
   else if (S.wx.mud) drawMud(left, top, vw, vh, toX, toY, sc);   // 비 온 뒤 진창 (226장)
   // 마을 경계 (땅에 그린 점선)

@@ -10621,6 +10621,38 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_yeontan_burns_changes_and_grits_ice(self):
+        w = fresh_world()
+        p = arrive(w, "연탄 가는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        f = W.Fire(w.nid(), 701.0, 700.0, p.id); f.lit = True; f.fuel = 100.0; w.fires[f.id] = f
+        try:
+            p.inv = {"연탄": 2}
+            w._fuel(p, f.id, "연탄")
+            self.assertEqual(f.ytn_in, 1)
+            self.assertEqual(p.ytn_burned, 1)
+            self.assertGreater(f.fuel, 100.0 + W.ITEMS["연탄"]["fuel"] - 1)
+            w._step_yeontan(W.B["ytn.burn"] + 1)
+            self.assertEqual(f.ytn_in, 0)
+            self.assertEqual(f.ytn_spent, 1)
+            w._fuel(p, f.id, "연탄")   # 연탄 갈기: 다 탄 것을 꺼낸다
+            self.assertEqual(p.inv.get("연탄재"), 1)
+            self.assertEqual(p.ytn_changes, 1)
+            self.assertEqual(f.ytn_spent, 0)
+            self.assertTrue(w.ytn_hot(p.x, p.y))
+            w.ice_until = w.t + 1000
+            w._use(p, "연탄재")
+            self.assertEqual(p.ytn_grits, 1)
+            self.assertNotIn("연탄재", p.inv)
+            self.assertTrue(w.ytn_gritted(p))
+            p.x += W.B["ytn.grit_r"] + 1
+            self.assertFalse(w.ytn_gritted(p))
+        finally:
+            w.fires.pop(f.id, None)
+            w.ytn_grit = []
+            p.inv = {}
+
     def test_jjigae_stew_shared_pot(self):
         w = fresh_world()
         p = arrive(w, "끓인 이")

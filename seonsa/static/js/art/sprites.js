@@ -3914,6 +3914,17 @@ function drawFrost(left, top, vw, vh, toX, toY, u, now) {   // 서리 (196장): 
   g.restore();
 }
 
+// 415장 연탄재: 언 길에 부숴 뿌린 잿빛 부스러기 (자리마다 같은 무늬)
+function drawYtnGrit(wx, wy, x, y, sc) {
+  const r = ((S.balance || {})["ytn.grit_r"] ?? 6) * 0.8, k = Math.round(wx * 7 + wy * 13);
+  ctx.save();
+  for (let i = 0; i < 110; i++) {
+    const a = hash(k, i) * Math.PI * 2, d = Math.sqrt(hash(k, i + 100)) * r, s = (0.1 + hash(k, i + 200) * 0.18) * sc;
+    ctx.fillStyle = i % 5 === 0 ? "rgba(70,62,56,0.55)" : "rgba(190,182,170,0.75)";
+    ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * d * sc, y + Math.sin(a) * d * sc * 0.6, s, s * 0.7, a, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
 function drawIceSheen(left, top, vw, vh, toX, toY, u, now) {
   const g = ctx, cell = 5, x0 = Math.floor(left / cell) - 1, y0 = Math.floor(top / cell) - 1, x1 = Math.floor((left + vw) / cell) + 1, y1 = Math.floor((top + vh) / cell) + 1;
   g.save();

@@ -40,7 +40,7 @@ class BinpanSystem:
     def binpan_walked(self, p, d):
         if d <= 0 or p.bot or not self.icy() or self.in_shelter(p.x, p.y) or self.road_at(p.x, p.y):
             return
-        if p.has(SHOE):
+        if p.has(SHOE) or self.ytn_gritted(p):   # 연탄재 뿌린 길 (yeontan.py)
             p.binpan_safe = getattr(p, "binpan_safe", 0.0) + d
             return
         p._bp_m = getattr(p, "_bp_m", 0.0) + d

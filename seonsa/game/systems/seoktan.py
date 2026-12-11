@@ -61,7 +61,7 @@ class SeoktanSystem:
 
     def coal_gas(self, p):
         """잠들 때: 지붕 아래에서 석탄불 곁이면 연탄가스. 참이면 깨운다."""
-        if not self.coal_smoky(p.x, p.y) or not self.in_shelter(p.x, p.y) or self.t < getattr(p, "_coal_gas_t", -1e9) + 300:
+        if not (self.coal_smoky(p.x, p.y) or self.ytn_hot(p.x, p.y)) or not self.in_shelter(p.x, p.y) or self.t < getattr(p, "_coal_gas_t", -1e9) + 300:
             return False
         if self.gul_gas_safe(p):   # 굴뚝으로 연기가 빠진다 (gulttuk.py)
             return False

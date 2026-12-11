@@ -1317,6 +1317,12 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 등대 (388장): 전지 넣기
+  for (const st of S.structs) {
+    if (st[1] !== "등대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"] && ((st[5] || {})["전지"] || 0) < ((S.balance || {})["lhs.cap"] ?? 4)) A("등대에 전지 넣기", () => send({ t: "lhs_charge", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
   // 증기기관 (387장): 아궁이에 석탄·장작 넣기
   for (const st of S.structs) {
     if (st[1] !== "증기기관" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

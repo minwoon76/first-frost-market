@@ -10523,6 +10523,39 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_deungdae_lighthouse_lights_in_fog_and_guides(self):
+        w = fresh_world()
+        p = arrive(w, "등대")
+        q = arrive(w, "길손")
+        p.waiting_train = q.waiting_train = False
+        lh = W.Struct(w.nid(), "등대", p.x + 300, p.y, p.id)
+        lh.inv = {}
+        w.structs[lh.id] = lh
+        w.lhs_built(p, "등대")
+        p.x, p.y = lh.x + 1, lh.y
+        p.inv["전지"] = 2
+        self.assertTrue(w._cmd_lhs_charge(p, {"id": lh.id}))
+        self.assertEqual(lh.inv.get("전지"), 2)
+        self.assertNotIn("전지", p.inv)
+        w.fog_until = w.t + 500
+        w._lhs_acc = 0.0
+        w._step_deungdae(1.0)
+        self.assertTrue(lh.inv.get("켜짐"))
+        self.assertEqual(lh.inv.get("전지"), 1)
+        self.assertEqual(p.lhs_lits, 1)
+        q.x, q.y = lh.x + 60, lh.y + 5
+        self.assertIs(w.lhs_guide(q), lh)
+        self.assertEqual(w.compass_speed(q), 1.0)
+        self.assertFalse(w.fog_lost(q))
+        self.assertEqual(p.lhs_guided, 1)
+        w.lhs_guide(q)
+        self.assertEqual(p.lhs_guided, 1)
+        w.fog_until = 0.0
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w._step_deungdae(1.0)
+        self.assertNotIn("켜짐", lh.inv)
+        self.assertIsNone(w.lhs_guide(q))
+
     def test_jeunggi_steam_engine_burns_fuel_and_powers_grid(self):
         w = fresh_world()
         p = arrive(w, "증기")

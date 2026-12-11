@@ -491,6 +491,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const st of S.structs) if (st[1] === "등대" && (st[5] || {})["켜짐"]) { hole(toX(st[2]), toY(st[3]) - sc * 6.6, sc * 7, 1); const a = now / 1600 + st[0]; hole(toX(st[2]) + Math.cos(a) * sc * 16, toY(st[3]) - sc * 6.6 + Math.sin(a) * sc * 8, sc * 5, 0.7); }   // 등대 (388장): 등롱 빛과 도는 빛줄기 끝
   for (const st of S.structs) if (st[1] === "전기난로" && (st[5] || {})["달음"]) hole(toX(st[2]), toY(st[3]) - sc * 0.9, sc * (3 + Math.sin(now / 300 + st[0]) * 0.1), 0.8);   // 전기난로 (353장): 붉은 빛
   for (const st of S.structs) if (st[1] === "망루" && (st[5] || {})["비춤"]) {   // 탐조등 (352장): 도는 빛줄기 끝 둥근 빛 (drawTower 곁 그림과 같은 자리)
     const a = now / 1400, R = ((S.balance || {})["sl.range"] ?? 35) * sc * 0.55, hx = toX(st[2]), hy = toY(st[3]) - sc * 5.6;

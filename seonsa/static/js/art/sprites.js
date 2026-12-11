@@ -1769,6 +1769,31 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawDeungdae(st, x, y, u, lw, g, now) {   // 388장 등대: 아래가 넓은 둥근 돌탑, 흰 띠 둘, 꼭대기 유리 등롱과 고깔 지붕. 켜지면 등롱이 노랗게 빛나고 빛줄기가 빙빙 돈다
+  const fi = st[5] || {}, on = !!fi["켜짐"];
+  const base = cachedSprite("deungdae388", 4.0, 8.6, 2.0, 8.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.6, uu * 0.4);
+    inked(c, "#a49c8e", l, (p) => { p.moveTo(-uu * 1.3, 0); p.lineTo(-uu * 0.75, -uu * 6.0); p.lineTo(uu * 0.75, -uu * 6.0); p.lineTo(uu * 1.3, 0); p.quadraticCurveTo(0, uu * 0.35, -uu * 1.3, 0); });   // 돌탑
+    c.strokeStyle = "rgba(70,60,50,0.4)"; c.lineWidth = l * 0.5; c.beginPath();
+    for (let r = 1; r < 6; r++) { const w0 = 1.3 - r * 0.092; c.moveTo(-uu * w0, -uu * r); c.quadraticCurveTo(0, -uu * (r - 0.2), uu * w0, -uu * r); for (let k = -1; k <= 1; k++) { const xx = (k + (r % 2) * 0.5) * uu * 0.55; c.moveTo(xx, -uu * r); c.lineTo(xx, -uu * (r - 1)); } }
+    c.stroke();
+    c.fillStyle = "#efe8da"; for (const r of [1.8, 3.9]) { const w0 = 1.3 - r * 0.092; c.beginPath(); c.moveTo(-uu * w0, -uu * r); c.lineTo(uu * w0, -uu * r); c.lineTo(uu * (w0 - 0.05), -uu * (r + 0.55)); c.lineTo(-uu * (w0 - 0.05), -uu * (r + 0.55)); c.closePath(); c.fill(); }   // 흰 띠
+    inked(c, "#3a2a22", l * 0.8, (p) => p.rect(-uu * 0.18, -uu * 0.95, uu * 0.36, uu * 0.8));   // 문
+    inked(c, "#6e4a26", l, (p) => p.rect(-uu * 0.95, -uu * 6.25, uu * 1.9, uu * 0.28));   // 난간
+    inked(c, "rgba(190,220,230,0.55)", l * 0.8, (p) => p.rect(-uu * 0.55, -uu * 7.15, uu * 1.1, uu * 0.9));   // 유리 등롱
+    inked(c, "#8a3a2a", l, (p) => { p.moveTo(-uu * 0.75, -uu * 7.15); p.lineTo(0, -uu * 8.0); p.lineTo(uu * 0.75, -uu * 7.15); p.closePath(); });   // 고깔 지붕
+  });
+  blit(base, x, y);
+  const ly = y - u * 6.7;
+  if (on) {
+    const a = now / 1600 + st[0], bx = Math.cos(a), by = Math.sin(a) * 0.5;
+    const gr = g.createLinearGradient(x, ly, x + bx * u * 16, ly + by * u * 16); gr.addColorStop(0, "rgba(255,240,170,0.55)"); gr.addColorStop(1, "rgba(255,240,170,0)");
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x, ly); g.lineTo(x + (bx - by * 0.25) * u * 16, ly + (by + bx * 0.12) * u * 16); g.lineTo(x + (bx + by * 0.25) * u * 16, ly + (by - bx * 0.12) * u * 16); g.closePath(); g.fill();   // 빛줄기
+    g.fillStyle = "rgba(255,236,150,0.95)"; g.beginPath(); g.arc(x, ly, u * 0.36, 0, TAU); g.fill();
+  } else { g.fillStyle = "rgba(90,80,60,0.6)"; g.beginPath(); g.arc(x, ly, u * 0.22, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 12) { const n = fi["전지"] || 0; worldLabel(`등대 · ${on ? "불빛이 돈다" : "꺼짐"}${n ? ` · 전지 ${n}` : ""}`, x, y - u * 8.6, u, "#f3ead8"); }
+}
 function drawJeunggi(st, x, y, u, lw, g, now) {   // 387장 증기기관: 돌 아궁이 위 누운 쇠 솥, 굴뚝, 옆으로 피스톤 막대와 구리 줄 감은 큰 바퀴. 돌면 아궁이가 붉고 바퀴가 돌며 김이 뿜어 오른다
   const fi = st[5] || {}, run = !!fi["돈다"];
   const base = cachedSprite("jeunggi387", 6.4, 5.6, 3.0, 5.0, (c, uu) => {
@@ -2954,6 +2979,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "등대") {
+    drawDeungdae(st, x, y, u, lw, g, now);
   } else if (kind === "증기기관") {
     drawJeunggi(st, x, y, u, lw, g, now);
   } else if (kind === "태양열 조리기") {

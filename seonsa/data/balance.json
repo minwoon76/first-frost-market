@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "deungdae", "name": "등대", "items": [
+      {"key": "lhs.reach", "label": "불빛 보고 길을 아는 거리", "unit": "m", "default": 150.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "lhs.cell", "label": "전지 하나로 켜 두는 시간", "unit": "초", "default": 240.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "lhs.cap", "label": "등대에 넣어 둘 전지", "unit": "개", "default": 4.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jeunggi", "name": "증기기관", "items": [
       {"key": "stm.coal", "label": "석탄 하나로 도는 시간", "unit": "초", "default": 300.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
       {"key": "stm.wood", "label": "장작 하나로 도는 시간", "unit": "초", "default": 90.0, "min": 5, "max": 1000, "step": 5, "live": true, "desc": ""},

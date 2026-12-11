@@ -10704,6 +10704,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bihaenggi_plane_fly_land_crash_passenger(self):
+        from game.terrain import MEADOW, FOREST, CELL
+        w = fresh_world()
+        p = arrive(w, "조종사")
+        q = arrive(w, "손님")
+        p.waiting_train = q.waiting_train = False
+        self.assertIn("경비행기", W.RECIPES)
+        # 트인 풀밭 찾기
+        spot = None
+        for yy in range(100, 1100, 10):
+            for xx in range(100, 1100, 10):
+                p.x, p.y = float(xx), float(yy)
+                if w.plane_ok(p):
+                    spot = (p.x, p.y)
+                    break
+            if spot:
+                break
+        self.assertIsNotNone(spot)
+        q.x, q.y = p.x + 1, p.y
+        p.inv["경비행기"] = 1; p.inv["전지"] = 2
+        w.weather = "clear"
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0), \
+                unittest.mock.patch.object(type(w), "cell", return_value=MEADOW):
+            r = w._cmd_plane_fly(p, {"x": p.x + 200, "y": p.y}); self.assertTrue(r, (p.out[-3:], p.action))
+            self.assertEqual(w.is_safe(p), "sky")
+            self.assertTrue(w.plane_flying(q))
+            self.assertEqual(p.inv["전지"], 1)
+            for _ in range(int(200 / W.B["plane.speed"] / 0.1) + 30):
+                w.step(0.1)
+        self.assertEqual(p.plane_flights, 1)
+        self.assertAlmostEqual(p.x, spot[0] + 200, delta=1)
+        self.assertAlmostEqual(q.x, spot[0] + 201.2, delta=1.5)
+        self.assertEqual(p.plane_rides, 1)
+        # 숲에 곤두박질
+        hp = p.hp
+        a = {"x0": p.x, "y0": p.y, "x1": p.x + 100, "y1": p.y, "mate": None}
+        with unittest.mock.patch.object(type(w), "cell", return_value=FOREST), unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._finish_plane(p, a)
+        self.assertEqual(p.plane_crashes, 1)
+        self.assertEqual(p.inv.get("경비행기", 0), 0)
+        self.assertEqual(p.hp, hp - W.B["plane.hurt"])
+
     def test_bomul_hide_hint_dig_return_bot(self):
         w = fresh_world()
         p = arrive(w, "숨기는 이")

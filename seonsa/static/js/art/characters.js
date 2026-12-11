@@ -21,6 +21,10 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g0.save(); g0.translate(x + sway, y - lift + sc * 0.5); balloonArt(g0, sc * 1.4, lineW(sc), true); g0.restore();
     x += sway; y -= lift;
   }
+  if (has("plane") && !artCtx) {   // 경비행기 (446장): 땅엔 비행기 그림자, 사람은 조종석에 앉아 높이 떠 간다
+    const g0 = ctx; g0.fillStyle = "rgba(0,0,0,0.16)"; g0.beginPath(); g0.ellipse(x, y, sc * 2.6, sc * 0.35, 0, 0, Math.PI * 2); g0.ellipse(x, y, sc * 0.5, sc * 0.6, 0, 0, Math.PI * 2); g0.fill();
+    y -= sc * (2.4 + Math.sin(now / 700 + id) * 0.15);
+  }
   if (has("horse") && !(flags & 2) && act !== "sleep") { drawRiddenHorse(x, y, sc, now, moving, face, has("cart")); y -= sc * 1.15 * (THEME.personScale || 1); }   // 말 등에 올라탔다
   let look = lookFor(color);
   const dyed = gear.find((it) => typeof it === "string" && it.startsWith("dye:"));   // 물들인 윗옷 (직업 겉모습은 그대로)
@@ -141,6 +145,15 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 1.1; g.lineCap = "round"; g.beginPath(); g.moveTo(u * 0.42, u * 0.25 - hit * u * 0.15); g.lineTo(u * 0.1, -u * 0.02 - hit * u * 0.12); g.stroke();   // 채
     g.restore();
     g.fillStyle = THEME.ink; for (let i = 0; i < 2; i++) { const k = (tt * 0.8 + i * 0.5) % 1, nx = kx + (i ? 1 : -1) * u * (0.2 + k * 0.4), ny = bodyTop - u * (0.3 + k * 0.9); g.globalAlpha = 1 - k; g.beginPath(); g.ellipse(nx, ny, u * 0.07, u * 0.05, -0.4, 0, TAU); g.fill(); g.fillRect(nx + u * 0.05, ny - u * 0.25, Math.max(1, u * 0.025), u * 0.25); g.globalAlpha = 1; }
+  }
+  if (has("plane")) {   // 경비행기 (446장): 사람 밑에 붉은 동체, 넓은 날개, 코끝에서 도는 프로펠러, 땅엔 멀리 그림자
+    g.save(); g.translate(0, -u * 0.25);
+    const Wn = u * 2.6, side = d === "side";
+    g.fillStyle = "#e3d3a8"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.ellipse(0, bodyBot - u * 0.05, Wn, u * 0.22, 0, 0, TAU); g.fill(); g.stroke();   // 날개
+    g.fillStyle = "#c8402e"; g.beginPath(); g.ellipse(side ? u * 0.2 : 0, bodyBot + u * 0.05, side ? u * 1.3 : u * 0.45, u * 0.38, 0, 0, TAU); g.fill(); g.stroke();   // 동체
+    const px = side ? u * 1.5 : 0, py = bodyBot + (side ? 0 : u * 0.35), sp = now / 40;
+    g.strokeStyle = "rgba(90,60,30,0.85)"; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(px + Math.cos(sp) * u * 0.5 * (side ? 0.25 : 1), py + Math.sin(sp) * u * 0.5); g.lineTo(px - Math.cos(sp) * u * 0.5 * (side ? 0.25 : 1), py - Math.sin(sp) * u * 0.5); g.stroke();   // 프로펠러
+    g.restore();
   }
   if (has("glider")) {   // 행글라이더 (394장): 머리 위 대나무 세모 뼈대에 삼베 날개, 끈에 매달린 사람. 그림자는 땅에 멀리
     g.save(); g.translate(0, -u * 1.2 - Math.sin(now / 300) * u * 0.08);
@@ -442,6 +455,10 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, "#7a5228", lw, (c) => { c.moveTo(x - sc * 1.4, y - sc * 0.35); c.quadraticCurveTo(x, y + sc * 0.35, x + sc * 1.4, y - sc * 0.35); c.quadraticCurveTo(x, y - sc * 0.15, x - sc * 1.4, y - sc * 0.35); c.closePath(); });
     g.strokeStyle = "#5a3a1e"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x - sc * 1.3, y - sc * 0.33); g.quadraticCurveTo(x, y - sc * 0.12, x + sc * 1.3, y - sc * 0.33); g.stroke();
     const oa = Math.sin(t * 2) * 0.5; g.strokeStyle = "#8a6237"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x + sc * 0.35, y - sc * 1.0); g.lineTo(x + sc * (0.9 + oa * 0.3), y + sc * 0.2); g.stroke();
+  }
+  if (!artCtx && has("plane")) {   // 경비행기 (446장): 조종석 앞 가리개가 다리를 가린다
+    inked(g, "#c8402e", lw, (c) => c.ellipse(x, y - sc * 0.12, sc * 0.62, sc * 0.34, 0, 0, Math.PI * 2));
+    g.fillStyle = "rgba(160,210,235,0.75)"; g.beginPath(); g.ellipse(x, y - sc * 0.32, sc * 0.4, sc * 0.1, 0, 0, Math.PI * 2); g.fill();
   }
   if (!artCtx && has("balloon")) {   // 열기구 (381장): 소쿠리 앞면이 다리를 가린다
     const l = lineW(sc), b = sc * 1.4; g.save(); g.translate(x, y + sc * 0.5);

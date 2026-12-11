@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yongdure", "name": "용두레", "items": [
+      {"key": "yd.bank", "label": "강에서 닿는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "밭이 강에서 이만큼 안"},
+      {"key": "yd.time", "label": "한 번 퍼 대는 시간", "unit": "초", "default": 8.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "yd.water", "label": "오르는 물기", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "곁 밭은 절반"},
+      {"key": "yd.spread", "label": "곁 밭까지 거리", "unit": "m", "default": 5.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "mulchong", "name": "물총", "items": [
       {"key": "mc.r", "label": "물총이 닿는 거리", "unit": "m", "default": 7.0, "min": 2, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "mc.water", "label": "공짜로 물 채우는 강가 거리", "unit": "m", "default": 4.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},

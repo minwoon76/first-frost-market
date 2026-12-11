@@ -9283,6 +9283,35 @@ class FirstVillage(unittest.TestCase):
         q.heat = 0.0
         p.mc_rest = 0.0
 
+    def test_yongdure_waters_riverside_fields(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        y = p.y
+        x = W.river_x(y) + W.river_w(y) / 2 + 3
+        f1 = W.Struct(w.nid(), "밭", x, y, p.id)
+        f1.inv = {"물": 10.0, "마름": 3}
+        f2 = W.Struct(w.nid(), "밭", x + 3, y, p.id)
+        f2.inv = {"물": 10.0}
+        w.structs[f1.id] = f1
+        w.structs[f2.id] = f2
+        p.x, p.y = x + 1, y
+        p.inv = {}
+        p.action = None
+        w.command(p, {"t": "yd_scoop", "id": f1.id})
+        self.assertIsNone(p.action)   # 용두레가 없다
+        p.inv["용두레"] = 1
+        w.command(p, {"t": "yd_scoop", "id": f1.id})
+        self.assertEqual(p.action["kind"], "yongdure")
+        w._finish_yongdure(p, p.action)
+        p.action = None
+        self.assertEqual(f1.inv["물"], 10.0 + W.B["yd.water"])
+        self.assertEqual(f1.inv["마름"], 0)
+        self.assertEqual(f2.inv["물"], 10.0 + W.B["yd.water"] * 0.5)
+        self.assertEqual(p.yd_fields, 2)
+        del w.structs[f1.id], w.structs[f2.id]
+        p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

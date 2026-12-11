@@ -1200,7 +1200,7 @@ function millSpot() {   // 물레방아 자리: 집에서 가까운 강가, 다�
 }
 function cookPick() { return ["쌀밥", "콩조밥", "조 죽", "고기 국", "구운 고기", "구운 물고기"].find((k) => recipes[k] && canCraft(k)) || null; }   // 전기밥솥 (347장)
 function nearHomeSpot() {   // 집 곁 빈 자리 (378장 피뢰침 등): 집에서 6~9m
-  const free = (x, y) => { const c = cellAt(x, y); return !(c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y) || S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < 4.3)); };
+  const free = (x, y) => { const c = cellAt(x, y); return !(c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y) || S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < 4.3) || S.fires.some((f) => dist(f[1], f[2], x, y) < 5.5)); };   // 모닥불 위에 겹쳐 짓지 않게
   const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home); if (!home) return null;
   for (const r of [7.5, 9, 10.5]) for (let k = 0; k < 12; k++) { const a = (k / 12 + 0.25) * Math.PI * 2, x = home[2] + Math.cos(a) * r, y = home[3] + Math.sin(a) * r; if (free(x, y)) return { x, y, kind: "spot", strict: true }; }
   return null;

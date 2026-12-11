@@ -1769,6 +1769,25 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawSinmun(st, x, y, u, lw, g, now) {   // 389장 인쇄기: 나무 틀 두 기둥 위 들보, 가운데 쇠 나사와 손잡이, 아래 누름판과 먹 묻은 활자판, 곁에 마르는 신문 한 장
+  const base = cachedSprite("sinmun389", 4.6, 5.0, 2.3, 4.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.9, uu * 0.4);
+    inked(c, "#8a5a2e", l, (p) => p.rect(-uu * 1.5, -uu * 3.6, uu * 0.32, uu * 3.6));
+    inked(c, "#8a5a2e", l, (p) => p.rect(uu * 1.18, -uu * 3.6, uu * 0.32, uu * 3.6));   // 기둥
+    inked(c, "#7a4e26", l, (p) => p.rect(-uu * 1.65, -uu * 3.95, uu * 3.3, uu * 0.45));   // 들보
+    inked(c, "#7a4e26", l, (p) => p.rect(-uu * 1.4, -uu * 1.25, uu * 2.8, uu * 0.5));   // 판대
+    inked(c, "#2c2622", l * 0.7, (p) => p.rect(-uu * 0.9, -uu * 1.42, uu * 1.8, uu * 0.18));   // 먹 묻은 활자판
+    c.strokeStyle = "#6b6f76"; c.lineWidth = l * 1.3; c.beginPath(); c.moveTo(0, -uu * 3.5); c.lineTo(0, -uu * 2.15); c.stroke();
+    c.strokeStyle = "rgba(40,40,45,0.6)"; c.lineWidth = l * 0.5; c.beginPath(); for (let k = 0; k < 6; k++) { c.moveTo(-uu * 0.12, -uu * (3.4 - k * 0.2)); c.lineTo(uu * 0.12, -uu * (3.3 - k * 0.2)); } c.stroke();   // 나사 골
+    inked(c, "#9aa0a8", l, (p) => p.rect(-uu * 0.95, -uu * 2.15, uu * 1.9, uu * 0.3));   // 누름판
+    c.strokeStyle = "#5a3a1c"; c.lineWidth = l * 1.1; c.beginPath(); c.moveTo(-uu * 0.9, -uu * 3.0); c.lineTo(uu * 0.9, -uu * 2.85); c.stroke();   // 손잡이
+    inked(c, "#f1ead8", l * 0.6, (p) => { p.moveTo(uu * 1.6, -uu * 0.15); p.lineTo(uu * 2.2, -uu * 0.3); p.lineTo(uu * 2.15, -uu * 1.15); p.lineTo(uu * 1.55, -uu * 1.0); p.closePath(); });   // 마르는 신문
+    c.strokeStyle = "rgba(40,30,25,0.6)"; c.lineWidth = l * 0.35; c.beginPath(); for (let k = 0; k < 4; k++) { c.moveTo(uu * 1.65, -uu * (0.95 - k * 0.18)); c.lineTo(uu * 2.08, -uu * (1.05 - k * 0.18)); } c.stroke();
+  });
+  blit(base, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("인쇄기 · 「선사 일보」", x, y - u * 4.6, u, "#f3ead8");
+}
 function drawDeungdae(st, x, y, u, lw, g, now) {   // 388장 등대: 아래가 넓은 둥근 돌탑, 흰 띠 둘, 꼭대기 유리 등롱과 고깔 지붕. 켜지면 등롱이 노랗게 빛나고 빛줄기가 빙빙 돈다
   const fi = st[5] || {}, on = !!fi["켜짐"];
   const base = cachedSprite("deungdae388", 4.0, 8.6, 2.0, 8.2, (c, uu) => {
@@ -2979,6 +2998,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "인쇄기") {
+    drawSinmun(st, x, y, u, lw, g, now);
   } else if (kind === "등대") {
     drawDeungdae(st, x, y, u, lw, g, now);
   } else if (kind === "증기기관") {

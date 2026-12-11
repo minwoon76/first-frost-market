@@ -10523,6 +10523,39 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_sinmun_press_prints_news_with_tiger_and_season(self):
+        w = fresh_world()
+        p = arrive(w, "기자")
+        p.waiting_train = False
+        pr = W.Struct(w.nid(), "인쇄기", p.x + 1, p.y, p.id)
+        pr.inv = {}
+        w.structs[pr.id] = pr
+        w.press_built(p, "인쇄기")
+        self.assertFalse(w._cmd_news_print(p, {"id": pr.id}))
+        p.inv["한지"] = 1
+        p.inv["먹"] = 1
+        self.assertTrue(w._cmd_news_print(p, {"id": pr.id}))
+        self.assertEqual(p.inv.get("신문"), int(W.B["news.copies"]))
+        self.assertNotIn("한지", p.inv)
+        w.inventions.append({"name": "증기기관", "by": "갑", "job": "광부", "day": 3, "season": "가을", "t": 0})
+        tg = next(iter(w.tigers.values()), None)
+        if tg is not None:
+            tg.x, tg.y = p.x + 150, p.y
+            for o in list(w.tigers.values()):
+                if o is not tg:
+                    o.x, o.y = p.x + 3000, p.y + 3000
+        got, lines = w.news_lines(p)
+        if tg is not None:
+            self.assertIs(got, tg)
+            self.assertIn("동쪽", lines[0])
+        self.assertIn("까지", lines[1])
+        self.assertTrue(any("증기기관" in l for l in lines))
+        n = p.inv["신문"]
+        w._cmd_use(p, {"item": "신문"})
+        self.assertEqual(p.inv.get("신문", 0), n - 1)
+        self.assertEqual(p.news_read, 1)
+        self.assertGreater(p.joy, 0)
+
     def test_deungdae_lighthouse_lights_in_fog_and_guides(self):
         w = fresh_world()
         p = arrive(w, "등대")

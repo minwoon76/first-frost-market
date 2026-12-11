@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sinmun", "name": "인쇄기와 신문", "items": [
+      {"key": "news.reach", "label": "인쇄기 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "news.copies", "label": "한 판에 찍는 부수", "unit": "부", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "news.tiger", "label": "호랑이 소식이 실리는 거리", "unit": "m", "default": 400.0, "min": 50, "max": 3000, "step": 50, "live": true, "desc": ""},
+      {"key": "news.joy", "label": "읽으면 기쁜 시간", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "news.share", "label": "곁 주민에게 소식이 퍼지는 거리", "unit": "m", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "news.warn", "label": "호랑이 소식을 기억하는 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "deungdae", "name": "등대", "items": [
       {"key": "lhs.reach", "label": "불빛 보고 길을 아는 거리", "unit": "m", "default": 150.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": ""},
       {"key": "lhs.cell", "label": "전지 하나로 켜 두는 시간", "unit": "초", "default": 240.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},

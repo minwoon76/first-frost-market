@@ -1317,6 +1317,12 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 인쇄기 (389장): 신문 찍기
+  for (const st of S.structs) {
+    if (st[1] !== "인쇄기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["news.reach"] ?? 3) - 0.2) continue;
+    if (inv["한지"] && inv["먹"]) A("신문 찍기 (한지 1, 먹 1 → 세 부)", () => send({ t: "news_print", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
   // 등대 (388장): 전지 넣기
   for (const st of S.structs) {
     if (st[1] !== "등대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
@@ -2004,6 +2010,7 @@ function contextActions() {
   }
   // 구급상자 (377장): 곁 다친 이웃 먼저, 없으면 나
   if (inv["유언장"] && !me.willTo) for (const [pid, nm] of (me.mailTo || []).slice(0, 2)) A(`유언장에 ${nm}의 이름 적기 (내가 먼저 가면 짐을 남긴다)`, () => send({ t: "will_write", to: pid }), null, null, "none");   // 유언장 (384장)
+  if (inv["신문"]) A(`신문 읽기 (「선사 일보」 ${inv["신문"]}부)`, () => send({ t: "use", item: "신문" }), null, null, "none");   // 신문 (389장)
   if (inv["자명종"] && !me.clkOn) A("자명종 맞추기 (불이 사그라들거나 동트면 깨운다)", () => send({ t: "use", item: "자명종" }), null, null, "none");   // 자명종 (383장)
   if (inv["구급상자"]) { const bl = S.balance || {}, hurtN = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["kit.reach"] ?? 3) && (q[4] & 131072));
     const ok = (me.kitLeft || 0) > 0 || ((inv["붕대"] || 0) >= (bl["kit.refill_band"] ?? 2) && (inv["약초"] || 0) >= (bl["kit.refill_herb"] ?? 2));

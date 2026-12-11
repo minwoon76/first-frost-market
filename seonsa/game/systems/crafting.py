@@ -203,6 +203,7 @@ class CraftingSystem:
             self.sol_built(p, name)   # 태양열 조리기 (taeyang.py)
             self.stm_built(p, name)   # 증기기관 (jeunggi.py)
             self.lhs_built(p, name)   # 등대 (deungdae.py)
+            self.press_built(p, name)   # 인쇄기 (sinmun.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

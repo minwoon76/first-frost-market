@@ -10704,6 +10704,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_julneomgi_solo_skill_group_winter(self):
+        w = fresh_world()
+        p = arrive(w, "줄넘기")
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        for o in list(w.people.values()):
+            if o is not p:
+                o.x, o.y = 100.0, 100.0
+        self.assertIn("줄넘기", W.RECIPES)
+        p.inv["줄넘기"] = 1
+        p.stamina = 100.0
+        w._use(p, "줄넘기")
+        self.assertEqual(p.jr_plays, 1)
+        self.assertGreater(p.jr_best, 0)
+        self.assertEqual(p.stamina, 100 - W.B["jr.stamina"])
+        p.stamina = 1.0
+        w._use(p, "줄넘기")
+        self.assertEqual(p.jr_plays, 1)   # 기력 모자람
+        a = arrive(w, "하나"); b = arrive(w, "둘")
+        for o in (a, b):
+            o.x, o.y, o.waiting_train = p.x + 1, p.y, False
+        p.stamina = 100.0
+        w._use(p, "줄넘기")
+        self.assertEqual(p.jr_group, 1)
+        self.assertIn(a.id, b.known)
+        self.assertGreater(a.jr_group_best, 0)
+        self.assertEqual(p.jr_skill, 2.0)
+
     def test_dosirak_field_lunch_share_kimchi(self):
         w = fresh_world()
         p = arrive(w, "들밥")

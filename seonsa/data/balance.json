@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jwideot", "name": "쥐덫", "items": [
+      {"key": "jt.catch", "label": "쥐가 덫에 걸릴 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "쥐가 꾈 때"},
+      {"key": "jt.max", "label": "창고 하나에 놓는 덫", "unit": "개", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "jt.reach", "label": "놓는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jt.trust", "label": "남의 창고에 놓아 줄 때 마음", "unit": "", "default": 1, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jipbang", "name": "짚방석", "items": [
       {"key": "jb.sleep", "label": "자는 밤 체온 식는 배율", "unit": "배", "default": 0.7, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": "불 없는 밤"},
       {"key": "jb.joy", "label": "푹 잔 아침 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}

@@ -77,6 +77,8 @@ class GrainJarSystem:
         for s in list(self.structs.values()):
             if s.kind != "창고" or sum(s.inv.get(k, 0) for k in MICE_FOOD) < B["mice.min"] or self.rng.random() >= B["mice.chance"] * self.jwibul_mice(self.people.get(s.owner)) * self.cat_mice(s) * self.gamani_mice(s) * self.owl_mice(s) * self.gosa_mice(s):
                 continue
+            if self.jt_catch(s):   # 쥐덫 (jwideot.py)
+                continue
             k = max((g for g in MICE_FOOD if s.inv.get(g)), key=lambda g: s.inv[g])
             s.inv[k] -= 1
             if s.inv[k] <= 0:

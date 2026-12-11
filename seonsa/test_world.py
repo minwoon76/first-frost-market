@@ -9229,6 +9229,31 @@ class FirstVillage(unittest.TestCase):
         p.action = None
         p.joy = 0.0
 
+    def test_jwideot_trap_catches_mice(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "창고", p.x + 1, p.y, p.id)
+        s.inv = {"조": 10}
+        w.structs[s.id] = s
+        p.inv = {"쥐덫": 3}
+        for _ in range(3):
+            w.command(p, {"t": "jt_set", "id": s.id})
+        self.assertEqual(s.inv.get("쥐덫"), int(W.B["jt.max"]))
+        self.assertEqual(p.inv.get("쥐덫"), 1)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            self.assertTrue(w.jt_catch(s))
+        self.assertEqual(s.inv.get("튕긴 쥐덫"), 1)
+        self.assertEqual(p.jt_caught, 1)
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.99):
+            self.assertFalse(w.jt_catch(s))
+        w.command(p, {"t": "jt_set", "id": s.id})   # 튕긴 덫을 다시 세운다
+        self.assertNotIn("튕긴 쥐덫", s.inv)
+        self.assertEqual(s.inv.get("쥐덫"), int(W.B["jt.max"]))
+        self.assertEqual(p.jt_reset, 1)
+        del w.structs[s.id]
+        p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -69,7 +69,7 @@ class SlingSystem:
             l = self.locusts[pest[1]]
             l["n"] -= B["sling.locust"]
             return p.say("휙! 돌에 맞은 메뚜기 떼가 흩어졌다가 다시 뭉친다.", "good")
-        chance = B["sling.acc"] - bd / B["sling.falloff"]
+        chance = B["sling.acc"] - bd / B["sling.falloff"] + self.bi_aim(p)   # 비석치기 눈대중 (biseok.py)
         if self.rng.random() > chance:
             if isinstance(best, Animal):
                 best.flee_until = self.t + 3

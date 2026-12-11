@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "biseok", "name": "비석치기", "items": [
+      {"key": "bi.time", "label": "한 번 던지는 동안", "unit": "초", "default": 4.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "bi.base", "label": "맞힐 확률 (기본)", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bi.per", "label": "솜씨 하나에 더 맞힘", "unit": "", "default": 0.03, "min": 0, "max": 0.2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bi.step", "label": "단계 하나에 덜 맞힘", "unit": "", "default": 0.07, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": "던지기 → … → 머리에 이고 가기 (일곱 단계)."},
+      {"key": "bi.cap", "label": "솜씨 끝", "unit": "", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "bi.sling", "label": "솜씨 하나에 돌팔매 더 맞힘", "unit": "", "default": 0.01, "min": 0, "max": 0.1, "step": 0.005, "live": true, "desc": "눈대중."},
+      {"key": "bi.joy", "label": "일곱 단계 다 깬 기쁨", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": "한 단계는 0.3배, 곁 이웃은 반."}
+    ]},
     {"id": "gangjeong", "name": "강정", "items": [
       {"key": "gang.stamina", "label": "강정 먹고 돋는 기운", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "먼 길 길양식."},
       {"key": "gang.joy", "label": "설날 강정 나눈 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},

@@ -8722,6 +8722,53 @@ class FirstVillage(unittest.TestCase):
         finally:
             w.fires.pop(f.id, None)
 
+    def test_biseok_stages_skill_and_sling(self):
+        from unittest.mock import patch, PropertyMock
+        from game.terrain import MEADOW
+        import math
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        spot = None
+        for r in range(40, 600, 7):
+            for k in range(24):
+                x, y = W.CAMP[0] + math.cos(k) * r, W.CAMP[1] + math.sin(k) * r
+                if w.cell(x, y) == MEADOW and not w.in_shelter(x, y):
+                    spot = (x, y)
+                    break
+            if spot:
+                break
+        p.x, p.y = spot
+        old_w = w.weather
+        try:
+            w.weather = "clear"
+            with patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.0):
+                p.inv = {"돌": 1}
+                w.command(p, {"t": "biseok"})
+                self.assertIsNone(p.action)                 # 돌 둘
+                p.inv = {"돌": 2}
+                a0 = w.bi_aim(p)
+                with patch.object(w, "_bi_roll", return_value=0.0):
+                    for i in range(7):
+                        w.command(p, {"t": "biseok"})
+                        self.assertEqual(p.action["kind"], "biseok")
+                        w._finish_biseok(p, p.action)
+                        p.action = None
+                self.assertEqual(p.bi_clears, 1)
+                self.assertEqual(p.bi_best, 7)
+                self.assertEqual(p.bi_stage, 0)
+                self.assertEqual(p.bi_skill, 7)
+                self.assertAlmostEqual(w.bi_aim(p), a0 + 7 * W.B["bi.sling"])
+                p.bi_stage = 3
+                with patch.object(w, "_bi_roll", return_value=0.999):   # 놓치면 처음부터
+                    w.command(p, {"t": "biseok"})
+                    w._finish_biseok(p, p.action)
+                    p.action = None
+                self.assertEqual(p.bi_stage, 0)
+                self.assertEqual(p.inv["돌"], 2)            # 돌은 그대로
+        finally:
+            w.weather = old_w
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

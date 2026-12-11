@@ -1606,6 +1606,8 @@ function guideUpdate(m) {
     if (wf) { setCraftHint(null); GUIDE.target = { x: wf[1], y: wf[2], kind: "fire" }; return `<div class="gt" title="몸이 덜덜 떨린다. 불 곁에서 녹이자${me.inv["가죽옷"] ? "" : " (가죽옷이 있으면 덜 춥다)"}">${iconImg("__fire", "gic")}</div>`; }
     const hm = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 타는 불이 없고 불도 못 붙이면: 따뜻한 집 안으로, 아니면 불붙일 것부터 챙긴다
     if (hm && ((recipes[hm[1]].home || {}).tier || 1) >= 2) { setCraftHint(null); GUIDE.target = { x: hm[2], y: hm[3], kind: "struct" }; return `<div class="gt" title="몸이 덜덜 떨린다. 집 안으로 들어가 녹이자">${iconImg(hm[1], "gic")}</div>`; }
+    const lmc = uf && lightMissing(me)[0], nsc = lmc && nextStepFor(lmc[0]);   // 불붙일 것이 없으면 그것부터 찾아 나선다 (run34 253일째: 라이터 가스가 떨어진 채 꺼진 불 곁에 서서 얼어 죽음)
+    if (nsc && (nsc.target || nsc.craft)) { GUIDE.target = nsc.target || null; if (nsc.craft) { GUIDE.craft = nsc.craft; setCraftHint(nsc.craft); } else setCraftHint(null); return `<div class="gt" title="몸이 덜덜 떨린다. 불붙일 ${lmc[0]}부터 챙기자">${iconImg(lmc[0], "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (uf) { setCraftHint(null); GUIDE.target = fireTarget(uf, me); return `<div class="gt" title="몸이 덜덜 떨린다. 불붙일 것을 챙겨 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
   }
   if (S.pos && S.animals && me.safe !== "fire" && !(cur && cur.id === "bearhunt" && ((me.inv["화살"] || 0) + (me.inv["깃 화살"] || 0)) > 0)) {   // 깨어 있는 반달곰이 코앞이면 하던 일을 두고 물러선다 (run34 217일째: 곰에 한 대 맞고도 그 자리에서 풀 천막 재료를 모으다 쓰러짐)

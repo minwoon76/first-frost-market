@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gangjeong", "name": "강정", "items": [
+      {"key": "gang.stamina", "label": "강정 먹고 돋는 기운", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "먼 길 길양식."},
+      {"key": "gang.joy", "label": "설날 강정 나눈 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "gang.helped", "label": "설날 강정 받은 주민의 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "solgari", "name": "솔가리", "items": [
       {"key": "sg.time", "label": "솔가리 긁는 동안", "unit": "초", "default": 5.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "sg.n", "label": "한 번에 긁는 솔가리", "unit": "줌", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": "한 소나무에서 하루 한 번."},

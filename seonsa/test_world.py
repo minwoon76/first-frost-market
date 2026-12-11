@@ -8688,6 +8688,40 @@ class FirstVillage(unittest.TestCase):
             w.weather = old_w
             w.fires.pop(f.id, None)
 
+    def test_gangjeong_make_eat_and_seol_gift(self):
+        from unittest.mock import patch
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 3000
+        w.fires[f.id] = f
+        try:
+            p.inv = {"조청": 1, "쌀": 2}
+            w.command(p, {"t": "craft", "r": "강정"})
+            if p.action:
+                w._finish_craft(p, p.action)
+                p.action = None
+            self.assertEqual(p.inv.get("강정"), 4)
+            self.assertEqual(p.gang_made, 1)
+            p.stamina = 50.0
+            w._use(p, "강정")
+            self.assertEqual(p.gang_eaten, 1)
+            self.assertGreaterEqual(p.stamina, 50.0 + W.B["gang.stamina"] - 0.5)
+            o = arrive(w, "이웃")
+            o.x, o.y, o.waiting_train = p.x + 1.5, p.y, False
+            with patch.object(type(w), "is_seol", return_value=False):
+                w.command(p, {"t": "give", "id": o.id, "item": "강정"})
+            self.assertEqual(getattr(p, "gang_gifts", 0), 0)
+            with patch.object(type(w), "is_seol", return_value=True):
+                w.command(p, {"t": "give", "id": o.id, "item": "강정"})
+                self.assertEqual(p.gang_gifts, 1)
+                w.command(p, {"t": "give", "id": o.id, "item": "강정"})   # 한 해 한 번
+                self.assertEqual(p.gang_gifts, 1)
+            o.x, o.y = W.CAMP[0] + 500, W.CAMP[1] + 500
+        finally:
+            w.fires.pop(f.id, None)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

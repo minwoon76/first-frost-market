@@ -124,6 +124,7 @@ class SocialSystem:
         self.majung_gift(p, o, item)   # 갓 온 사람 마중 (majung.py)
         self.hs_gift(p, o, item)   # 밥 한 술·은혜 갚기 (bapsul.py)
         self.bs_gift(p, o, item)   # 동지헌말 버선 (beoseon.py)
+        self.gang_gift(p, o, item)   # 설날 강정 (gangjeong.py)
         self.sc_gift(p, o, item)   # 새참 (saecham.py)
         self.silk_gift(p, o, item)
         self.ice_gift(p, o, item)

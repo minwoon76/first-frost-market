@@ -9650,6 +9650,32 @@ class FirstVillage(unittest.TestCase):
         p.knows.discard("전지")
         p.inv = {}
 
+    def test_jeondeung_lamp_wards_and_rainproof(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "전등", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        old_w = w.weather
+        try:
+            w.command(p, {"t": "jdg_on", "id": s.id})
+            self.assertFalse(s.inv.get("불"))   # 전지가 없다
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "jdg_on", "id": s.id})
+            self.assertAlmostEqual(s.inv.get("불"), W.B["jdg.burn"])
+            self.assertEqual(p.jdg_ons, 1)
+            self.assertTrue(w.torchpost_lit(s))
+            self.assertIs(w.torchpost_at(s.x + 1, s.y), s)   # 횃대처럼 맹수를 막는다
+            w.weather = "storm"
+            w._tp_acc = 1.0
+            w._step_torchpost(0.0)
+            self.assertTrue(w.torchpost_lit(s))   # 폭우에도 안 꺼진다
+            self.assertAlmostEqual(s.inv.get("불"), W.B["jdg.burn"] - 1.0)
+        finally:
+            w.weather = old_w
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

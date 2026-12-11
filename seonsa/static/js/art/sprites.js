@@ -1664,6 +1664,24 @@ function drawPungcha(st, x, y, u, lw, g, now) {   // 315장 풍차: 돌 받침 �
   if (fi["가루"]) { g.fillStyle = "#f3ecd8"; g.beginPath(); g.ellipse(x + u * 0.6, y - u * 0.2, u * 0.3, u * 0.09, 0, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `풍차 · 가루 ${fi["가루"]}되!` : busy ? (windy ? `풍차 · 찧는 중 ${fi["곡식"]}되` : "풍차 · 바람을 기다린다") : "풍차", x, y - u * 6.4, u, "#f3ead8");
 }
+function drawJeondeung(st, x, y, u, lw, g, now) {   // 326장 전등: 돌 받침 장대 끝 구리 갓 아래 유리 알. 켜지면 필라멘트가 주황빛으로 달아오른다
+  const fi = st[5] || {}, on = (fi["불"] || 0) > 0;
+  const base = cachedSprite("jeondeung", 1.6, 3.6, 0.8, 3.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.6, uu * 0.2);
+    inked(c, "#8f8a80", l, (p) => p.ellipse(0, -uu * 0.08, uu * 0.5, uu * 0.18, 0, 0, TAU));
+    inked(c, "#7a5228", l, (p) => p.rect(-uu * 0.07, -uu * 2.9, uu * 0.14, uu * 2.85));
+    inked(c, "#7a5228", l * 0.8, (p) => { p.moveTo(0, -uu * 2.85); p.lineTo(uu * 0.55, -uu * 2.85); p.lineTo(uu * 0.55, -uu * 2.75); p.lineTo(0, -uu * 2.75); p.closePath(); });
+    c.strokeStyle = "#c87a3e"; c.lineWidth = uu * 0.03; c.beginPath(); c.moveTo(uu * 0.05, -uu * 0.4); c.quadraticCurveTo(uu * 0.25, -uu * 1.6, uu * 0.08, -uu * 2.7); c.stroke();   // 구리 줄
+    inked(c, "#c87a3e", l * 0.8, (p) => { p.moveTo(uu * 0.3, -uu * 2.75); p.lineTo(uu * 0.8, -uu * 2.75); p.lineTo(uu * 0.66, -uu * 2.55); p.lineTo(uu * 0.44, -uu * 2.55); p.closePath(); });   // 구리 갓
+  });
+  blit(base, x, y);
+  const bx = x + u * 0.55, by = y - u * 2.32;
+  if (on) { const gl = g.createRadialGradient(bx, by, 0, bx, by, u * 0.9); gl.addColorStop(0, "rgba(255,230,150,0.75)"); gl.addColorStop(1, "rgba(255,200,100,0)"); g.fillStyle = gl; g.beginPath(); g.arc(bx, by, u * 0.9, 0, TAU); g.fill(); }
+  inked(g, on ? "rgba(255,244,200,0.95)" : "rgba(220,235,245,0.6)", lw * 0.7, (c) => c.ellipse(bx, by, u * 0.2, u * 0.24, 0, 0, TAU));
+  g.strokeStyle = on ? "#ff9a30" : "#5a4a3a"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(bx - u * 0.08, by + u * 0.08); g.quadraticCurveTo(bx, by - u * 0.14, bx + u * 0.08, by + u * 0.08); g.stroke();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `전등 · ${Math.round((fi["불"] || 0) / 60)}분` : "전등 · 전지를 끼우자", x, y - u * 3.6, u, "#f3ead8");
+}
 function drawDuiju(st, x, y, u, lw, g, now) {   // 323장 나눔 뒤주: 네 발 달린 나무 뒤주, 가운데 둥근 마개. 먹을 것이 들면 뚜껑 틈으로 쌀알
   const fi = st[5] || {}, n = Object.entries(fi).reduce((a, [k, v]) => a + (foods.includes(k) ? v : 0), 0);
   const base = cachedSprite("duiju", 1.6, 2.2, 0.6, 1.9, (c, uu) => {
@@ -2379,6 +2397,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "전등") {
+    drawJeondeung(st, x, y, u, lw, g, now);
   } else if (kind === "나눔 뒤주") {
     drawDuiju(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {

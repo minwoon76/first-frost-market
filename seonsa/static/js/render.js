@@ -466,7 +466,7 @@ function lightAt(x, y, ps) {
   for (const f of S.fires) if (f[4] && dist(x, y, f[1], f[2]) < f[6] + 1) return true;
   for (const st of S.structs) if (st[1] === "봉화대" && ((st[5] || {})["타는"] || 0) > 0 && dist(x, y, st[2], st[3]) < 8) return true;
   for (const f of (S.wf || [])) if (dist(x, y, f[1], f[2]) < 7) return true;
-  for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0 && dist(x, y, st[2], st[3]) < ((S.balance || {})["torchpost.radius"] ?? 5) + 1) return true;
+  for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0 && dist(x, y, st[2], st[3]) < ((S.balance || {})["torchpost.radius"] ?? 5) + 1) return true;
   for (const st of S.structs) if (st[1] === "연등" && ((st[5] || {})["기름"] || 0) > 0 && dist(x, y, st[2], st[3]) < ((S.balance || {})["deung.r"] ?? 4.5)) return true;   // 연등 (217장)
   for (const p of ps) if ((p[4] & 4 || p[4] & 8) && dist(x, y, p[1], p[2]) < 7) return true;
   for (const p of ps) if (((S.ff || [])[1] || []).includes(p[0]) && dist(x, y, p[1], p[2]) < ((S.balance || {})["fly.light"] ?? 4)) return true;   // 반딧불 주머니
@@ -490,7 +490,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   hole(toX(S.pos.x), toY(S.pos.y), sc * 3.2, 0.55);
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
-  for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
   for (const st of S.structs) if (st[1] === "연등" && ((st[5] || {})["기름"] || 0) > 0) hole(toX(st[2]) + sc * 0.6, toY(st[3]) - sc * 2.1, sc * (((S.balance || {})["deung.r"] ?? 4.5) + 0.5) * (1 + Math.sin(now / 140 + st[0]) * 0.02), 0.85);   // 연등: 은은한 등불
   for (const wp of ((S.dk || [])[0] || [])) hole(toX(wp[1]), toY(wp[2]) - sc * 2.2, sc * (3 + Math.sin(now / 90 + wp[0]) * 0.3), 0.55);   // 도깨비불: 어둠 속 푸른 불
   for (const sp of ((S.dk || [])[1] || [])) hole(toX(sp[1]), toY(sp[2]), sc * 2.2, 0.7);   // 도깨비 자리
@@ -520,8 +520,8 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
     g.addColorStop(0, `rgba(255,120,40,${0.4 * darkness})`); g.addColorStop(1, "rgba(255,80,20,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }
-  for (const st of S.structs) if (st[1] === "횃대" && ((st[5] || {})["불"] || 0) > 0) {
-    const x = toX(st[2]), y = toY(st[3]) - sc * 1.8, r = sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1), L = THEME.fireLight, g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) {
+    const x = toX(st[2]), y = toY(st[3]) - sc * 1.8, r = sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1), L = st[1] === "전등" ? [255, 226, 160] : THEME.fireLight, g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${0.3 * darkness})`); g.addColorStop(1, "rgba(255,100,20,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }

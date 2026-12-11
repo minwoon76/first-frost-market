@@ -701,6 +701,7 @@ function contextActions() {
       if (!(pp[4] & 2) && S.structs.some((st) => st[1] === "씨름판" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["ssireum.ring"] ?? 10))) { const rs = ((S.me.ssireumRest || {})[pp[0]] || 0); A(rs > 0 ? `${nm}와 씨름: 숨 돌리는 중 (${rs}초)` : `${nm}와 씨름 한 판 (샅바 잡기)`, rs > 0 ? null : () => send({ t: "ssireum", id: pp[0] }), null, at, rs > 0 ? "none" : "join"); }
       if ((inv["엿"] || 0) >= 2 && !(pp[4] & 2)) { const yr = ((S.me.yeotRest || {})[pp[0]] || 0); A(yr > 0 ? `${nm}와 엿치기: 엿 녹이는 중 (${yr}초)` : `${nm}와 엿치기 (엿 ${inv["엿"]}가락)`, yr > 0 ? null : () => send({ t: "yeotchigi", id: pp[0] }), null, at, yr > 0 ? "none" : "join"); }
       if ((pp[4] & 2048) && !(pp[4] & 4096)) A(inv["포승줄"] ? `도둑 ${nm}을(를) 포승줄로 묶기` : `${nm}은(는) 수배된 도둑이다 · 포승줄(밧줄 2)이 있으면 묶는다`, inv["포승줄"] ? () => send({ t: "rope_bind", id: pp[0] }) : null, inv["포승줄"] ? "E" : null, at, inv["포승줄"] ? "revive" : "none");
+      if ((pp[4] & 4096) && me.trialJudge && !(me.trials || []).some((t) => t[0] === pp[0]) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["trial.reach"] ?? 4)) A(`${nm}의 재판 열기 · 마을 사람들이 죄를 가린다`, () => send({ t: "trial_open", pid: pp[0] }), GUIDE.cur === "trialopen" ? "E" : null, null, "village");   // 429장
       if (inv["윷"] && !(pp[4] & 2)) A(`${nm}와 윷놀이 한 판`, () => send({ t: "yut_play", id: pp[0] }), null, at, "join");
       if (me.hunger < ((S.balance || {})["hs.hungry"] ?? 40) && !(me.hsToday || []).includes(pp[0]) && !(pp[4] & 2)) A(`${nm}에게 "밥 한 술만…" 청하기`, () => send({ t: "hs_ask", id: pp[0] }), GUIDE.cur === "hsask" ? "E" : null, at, "join");   // 287장
       if ((me.hwGrudge || []).includes(pp[0])) { const so = (me.stolen || []).find((k) => inv[k]) || (inv["막걸리"] ? "막걸리" : shareFood(inv)); A(me.hwRest > 0 ? `${nm}에게 사과: 조금 있다가 (${me.hwRest}초)` : so && so !== "생고기" ? `${nm}에게 고개 숙여 사과하기 (${so} 내밀기)` : `${nm}이(가) 나를 언짢아한다 · 먹을 것이나 술을 들고 사과하자`, me.hwRest > 0 || !so || so === "생고기" ? null : () => send({ t: "hw_sorry", id: pp[0], item: so }), GUIDE.cur === "hwsorry" ? "E" : null, at, "join"); }   // 289장
@@ -2032,6 +2033,13 @@ function contextActions() {
     A("나를 이장으로 뽑기", () => send({ t: "vote_cast", id: st[0], pid: me.id }), GUIDE.cur === "votecast" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "village");
     for (const pp of curPeople()) if (pp[0] !== me.id && (v[5] || []).includes(pp[0]) && dist(pp[1], pp[2], st[2], st[3]) < 15) A(`${pp[5] || "이웃"}을(를) 이장으로 뽑기`, () => send({ t: "vote_cast", id: st[0], pid: pp[0] }), null, { x: st[2], y: st[3], kind: "struct" }, "village");
     break;
+  }
+  // 마을 재판 (429장): 곁의 재판에 유죄·무죄 돌 놓기
+  for (const tr of (me.trials || [])) {
+    if (tr[8] || tr[0] === me.id) continue;
+    const mine = tr[7] === 1 ? " · 내 표" : "", mine0 = tr[7] === 0 ? " · 내 표" : "";
+    A(`재판: ${tr[1]} 유죄 (${tr[3]}표, ${tr[2]}초)${mine}`, () => send({ t: "trial_vote", pid: tr[0], guilty: true }), null, null, "village");
+    A(`재판: ${tr[1]} 무죄 (${tr[4]}표)${mine0}`, () => send({ t: "trial_vote", pid: tr[0], guilty: false }), null, null, "village");
   }
   // 바둑판 (422장): 한 판 두기
   for (const st of S.structs) {

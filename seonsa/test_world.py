@@ -10621,6 +10621,60 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_jaepan_village_trial_fine_exile_and_free(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "이장")
+        a = arrive(w, "주민 갑")
+        b = arrive(w, "주민 을")
+        t = arrive(w, "도둑")
+        for o in (p, a, b, t):
+            o.waiting_train = False
+            o.x, o.y = 700.0, 700.0
+        flag = W.Struct(w.nid(), "마을 깃발", 700.0, 700.0, p.id)
+        w.structs[flag.id] = flag
+        v = {"id": flag.id, "name": "시험 마을", "founder": p.id, "founder_name": p.name, "members": {p.id, a.id, b.id, t.id}, "banned": set(), "x": 700.0, "y": 700.0, "day": w.day_no}
+        w.villages[flag.id] = v
+        for o in (p, a, b, t):
+            o.village = flag.id
+        a.bot = types.SimpleNamespace(role="farmer", memory_bad={t.id: 2}, on_witness=lambda *x: None, on_kicked=lambda *x: None)
+        try:
+            self.assertFalse(w.trial_judge_ok(a))
+            self.assertTrue(w.trial_judge_ok(p))   # 이장이 없으면 세운 사람
+            self.assertFalse(w._cmd_trial_open(p, {"pid": t.id}))   # 묶이지 않았다
+            t.bound_until = w.t + 30
+            t.rope_caught = 3
+            t.inv[W.MONEY if hasattr(W, "MONEY") else "조가비"] = 7
+            self.assertTrue(w._cmd_trial_open(p, {"pid": t.id}))
+            self.assertTrue(w.trials[t.id]["votes"][a.id])   # 당한 주민은 유죄
+            self.assertTrue(w._cmd_trial_vote(b, {"pid": t.id, "guilty": True}))
+            self.assertIsNone(w._cmd_trial_vote(p, {"pid": t.id, "guilty": False}))   # 재판관은 못 고른다
+            self.assertEqual(w.trial_view(b)[0][3], 2)
+            w.t += W.B["trial.secs"] + 1
+            w._step_jaepan(1.0)
+            self.assertNotIn(t.id, w.trials)
+            self.assertEqual(t.trial_guilty, 1)
+            self.assertEqual(p.inv.get("조가비"), 7)
+            self.assertFalse(t.inv.get("조가비"))
+            self.assertIn(t.id, v["banned"])   # 세 번 붙잡혔다
+            self.assertIsNone(t.village)
+            self.assertFalse(w.bound(t))
+            # 무죄
+            b.bound_until = w.t + 30
+            a.bot.memory_bad = {}
+            w.rng.random = lambda: 0.99
+            try:
+                self.assertTrue(w._cmd_trial_open(p, {"pid": b.id}))
+            finally:
+                w.rng.__dict__.pop("random", None)
+            w.t += W.B["trial.secs"] + 1
+            w._step_jaepan(1.0)
+            self.assertEqual(b.trial_freed, 1)
+            self.assertFalse(w.bound(b))
+            self.assertEqual(p.trial_held, 2)
+        finally:
+            a.bot = b.bot = None
+
     def test_seuki_ski_deep_snow_speed_and_fall(self):
         w = fresh_world()
         p = arrive(w, "스키 타는 이")

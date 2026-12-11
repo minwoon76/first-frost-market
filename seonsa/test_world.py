@@ -10033,6 +10033,38 @@ class FirstVillage(unittest.TestCase):
             p.action = None
             p.inv = {}
 
+    def test_hwakseong_megaphone_gathers_and_scares(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "확성")
+        o = arrive(w, "멀리")
+        p.waiting_train = o.waiting_train = False
+        tg = None
+        try:
+            p.inv = {"확성기": 1}
+            p.mega_left = 0
+            w._use(p, "확성기")
+            self.assertEqual(getattr(p, "mega_calls", 0), 0)   # 전지가 없다
+            p.inv["전지"] = 1
+            o.x, o.y = p.x + 200, p.y
+            o.out.clear()
+            tg = types.SimpleNamespace(id=-91, x=p.x + 10, y=p.y, state="stalk")
+            w.tigers[tg.id] = tg
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.1), \
+                    unittest.mock.patch.object(type(w), "_tiger_flee") as flee:
+                w._use(p, "확성기")
+                flee.assert_called_once()
+            self.assertEqual(p.mega_calls, 1)
+            self.assertEqual(p.mega_cells, 1)
+            self.assertEqual(p.mega_left, W.B["mega.uses"] - 1)
+            self.assertEqual(p.mega_scares, 1)
+            self.assertTrue(any(m.get("name", "").startswith("[확성기]") for m in o.out))
+            self.assertTrue(w.mega_calling(p))
+        finally:
+            if tg is not None:
+                w.tigers.pop(tg.id, None)
+            p.inv, o.inv = {}, {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

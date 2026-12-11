@@ -10065,6 +10065,32 @@ class FirstVillage(unittest.TestCase):
                 w.tigers.pop(tg.id, None)
             p.inv, o.inv = {}, {}
 
+    def test_gulttuk_chimney_stops_coal_gas_and_saves_wood(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "굴뚝")
+        p.waiting_train = False
+        h = W.Struct(w.nid(), "움막", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        try:
+            self.assertIs(w.in_shelter(p.x, p.y), h)
+            f = types.SimpleNamespace(x=p.x, y=p.y)
+            self.assertEqual(w.gul_burn(f), 1.0)
+            p.inv = {"굴뚝": 1}
+            w._use(p, "굴뚝")
+            self.assertEqual(h.inv.get("굴뚝"), 1)
+            self.assertEqual(p.gul_built, 1)
+            self.assertFalse(p.inv.get("굴뚝"))
+            self.assertEqual(w.gul_burn(f), W.B["gul.burn"])
+            with unittest.mock.patch.object(type(w), "coal_smoky", return_value=True):
+                hp = p.hp
+                self.assertFalse(w.coal_gas(p))   # 굴뚝으로 빠진다
+                self.assertEqual(p.hp, hp)
+                self.assertEqual(p.gul_saved, 1)
+        finally:
+            del w.structs[h.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

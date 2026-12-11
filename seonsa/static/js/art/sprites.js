@@ -2244,6 +2244,16 @@ function drawRoofSnow(st, x, y, u, now) {   // 지붕 눈: 꼭대기부터 덮�
   if (k >= 0.7) { const sh = Math.sin(now / 90) * u * 0.03; g.strokeStyle = "rgba(160,40,30,0.75)"; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = "round"; g.beginPath(); g.moveTo(x - w - u * 0.15 + sh, yb - u * 0.3); g.lineTo(x - w - u * 0.4 + sh, yb - u * 0.5); g.moveTo(x + w + u * 0.15 - sh, yb - u * 0.3); g.lineTo(x + w + u * 0.4 - sh, yb - u * 0.5); g.stroke(); }   // 삐걱 표시
   g.restore();
 }
+function drawChimney(st, x, y, u, now) {   // 338장 굴뚝: 지붕 오른쪽 뒤로 솟은 돌 굴뚝. 집 안 불이 타면 연기가 몽글몽글
+  if (!onScreen(x, y, 140)) return;
+  const g = ctx, lw = lineW(u), cx = x + u * 1.15, top = y - u * 4.1;
+  inked(g, "#9a9488", lw, (c) => c.rect(cx - u * 0.28, top, u * 0.56, u * 1.5));
+  g.strokeStyle = "rgba(90,80,70,0.6)"; g.lineWidth = Math.max(1, u * 0.03);
+  for (let i = 1; i < 4; i++) { const yy = top + i * u * 0.36; g.beginPath(); g.moveTo(cx - u * 0.28, yy); g.lineTo(cx + u * 0.28, yy); g.stroke(); g.beginPath(); g.moveTo(cx + (i % 2 ? -0.05 : 0.1) * u, yy - u * 0.36); g.lineTo(cx + (i % 2 ? -0.05 : 0.1) * u, yy); g.stroke(); }
+  inked(g, "#7d776c", lw, (c) => c.rect(cx - u * 0.34, top - u * 0.12, u * 0.68, u * 0.16));
+  const lit = S.fires.some((f) => f[4] && dist(f[1], f[2], st[2], st[3]) < 4);
+  if (lit) for (let i = 0; i < 4; i++) { const t = ((now / 2400) + i / 4) % 1, r = u * (0.18 + t * 0.45); g.fillStyle = `rgba(200,198,192,${0.55 * (1 - t)})`; g.beginPath(); g.arc(cx + Math.sin(t * 5 + i) * u * 0.25 + t * u * 0.6, top - u * 0.2 - t * u * 2.2, r, 0, TAU); g.fill(); }
+}
 function drawRoofWear(st, x, y, u, now) {   // 삭은 지붕: 거뭇한 얼룩과 뚫린 구멍, 비 오면 처마로 물이 뚝뚝
   const roof = st[5]["지붕"], k = Math.max(0, Math.min(1, (60 - roof) / 60)), g = ctx, seed = st[0] * 13;
   if (!onScreen(x, y, 140)) return;

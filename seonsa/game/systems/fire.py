@@ -208,4 +208,4 @@ class FireSystem:
             k *= B["fire.rain_burn"]
         elif self.weather == "storm" and not self.in_shelter(f.x, f.y):
             k *= B["fire.storm_burn"]
-        return k
+        return k * self.gul_burn(f)   # 굴뚝 (gulttuk.py)

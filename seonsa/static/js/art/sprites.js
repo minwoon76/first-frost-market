@@ -4192,6 +4192,21 @@ function drawJegi(pp, toX, toY, u, now) {   // 제기차기: 발등 위로 오�
   g.restore();
 }
 
+function drawHwabun(st, x, y, u, now) {   // 문가 화분 (451장): 자람만큼 줄기가 오르고, 꽃이 피면 분홍 꽃송이. 목마르면 잎이 처진다
+  if (!onScreen(x, y, 140)) return;
+  const g = ctx, inv = st[5] || {}, big = st[1] !== "움막" && st[1] !== "풀 천막", px = x + u * (big ? 1.3 : 0.9), py = y + u * 0.3, lw = Math.max(1, u * 0.05);
+  u *= 1.45;
+  const grow = Math.min(1, ((inv["화분자람"] || 0) + 1) / (((S.balance || {})["hwa.grow"] ?? 4) + 1)), dry = (S.clockDay || 0) - (inv["화분물"] || 0), droop = dry >= 2 ? 0.6 : 0, flower = inv["화분꽃"];
+  g.fillStyle = "rgba(40,30,20,0.18)"; g.beginPath(); g.ellipse(px, py + u * 0.02, u * 0.3, u * 0.08, 0, 0, TAU); g.fill();
+  const sh = u * (0.25 + grow * 0.6), sway = Math.sin(now / 1100 + st[0]) * 0.05;
+  g.strokeStyle = dry >= 2 ? "#8a8a3a" : "#4f8a3a"; g.lineWidth = lw * 1.6; g.lineCap = "round"; g.beginPath(); g.moveTo(px, py - u * 0.3); g.quadraticCurveTo(px + u * (sway + droop * 0.2), py - u * 0.3 - sh * 0.6, px + u * (sway * 2 + droop * 0.35), py - u * 0.3 - sh * (1 - droop * 0.3)); g.stroke();
+  const tx = px + u * (sway * 2 + droop * 0.35), ty = py - u * 0.3 - sh * (1 - droop * 0.3);
+  for (const s of [-1, 1]) { g.fillStyle = dry >= 2 ? "#a8a04a" : "#7cb84e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.8; g.beginPath(); g.ellipse(px + s * u * 0.17, py - u * 0.3 - sh * 0.45 + droop * u * 0.1, u * 0.17, u * 0.07, s * (-0.5 + droop), 0, TAU); g.fill(); g.stroke(); }
+  if (flower) { for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + now / 4000; g.fillStyle = "#e86fa8"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(tx + Math.cos(a) * u * 0.1, ty + Math.sin(a) * u * 0.1, u * 0.09, u * 0.06, a, 0, TAU); g.fill(); g.stroke(); } g.fillStyle = "#f7d860"; g.beginPath(); g.arc(tx, ty, u * 0.05, 0, TAU); g.fill(); }
+  else if (grow > 0.5) { g.fillStyle = "#9cc86a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(tx, ty, u * 0.06, u * 0.1, 0, 0, TAU); g.fill(); g.stroke(); }
+  g.fillStyle = "#b86a3e"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(px - u * 0.24, py - u * 0.32); g.lineTo(px + u * 0.24, py - u * 0.32); g.lineTo(px + u * 0.18, py); g.lineTo(px - u * 0.18, py); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = dry >= 1 ? "#a88a5a" : "#5a3a22"; g.beginPath(); g.ellipse(px, py - u * 0.32, u * 0.22, u * 0.05, 0, 0, TAU); g.fill();
+}
 function drawPunggyeong(st, x, y, u, now) {   // 처마 풍경 (449장): 처마 끝 청동 종, 추 끝 물고기 바람판이 바람 따라 흔들린다 (폭우·태풍엔 세차게)
   if (!onScreen(x, y, 140)) return;
   const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", px = x + u * (big ? 2.5 : 1.5), py = y - u * (big ? 2.85 : 2.15), lw = Math.max(1, u * 0.04);

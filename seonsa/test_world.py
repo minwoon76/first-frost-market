@@ -10704,6 +10704,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hwabun_set_water_bloom_wither(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 0.3   # 여름 낮
+        p.inv["화분"] = 1
+        w.command(p, {"t": "use", "item": "화분"})
+        self.assertEqual(h.inv.get("화분"), 1)
+        self.assertEqual(w.hwa_dry(h), 1)   # 첫 물부터
+        p.inv["물 토기"] = 6
+        w.command(p, {"t": "hwa_water", "id": h.id})
+        w.command(p, {"t": "hwa_water", "id": h.id})
+        self.assertEqual(p.inv.get("물 토기"), 5)   # 오늘은 벌써 젖었다
+        grow = int(W.B["hwa.grow"])
+        for d in range(1, grow + 1):
+            w.t = W.CYCLE * (0.3 + d)
+            w.was_night = False
+            w.command(p, {"t": "hwa_water", "id": h.id})
+            w._step_hwabun(1.0)
+        self.assertEqual(p.hwa_waters, grow + 1)
+        self.assertTrue(h.inv.get("화분꽃"))
+        self.assertEqual(p.hwa_blooms, 1)
+        self.assertGreaterEqual(getattr(p, "hwa_morn", 0), 1)
+        self.assertEqual(p.inv.get("토기"), grow + 1)
+        # 굶기면 말라 죽는다
+        w.t = W.CYCLE * (0.3 + grow + int(W.B["hwa.dry"]) + 1)
+        w._step_hwabun(1.0)
+        self.assertFalse(h.inv.get("화분"))
+        self.assertEqual(p.hwa_withered, 1)
+
     def test_binutbang_blow_crowd_sun_ice_rain(self):
         w = fresh_world()
         p = arrive(w, "가")

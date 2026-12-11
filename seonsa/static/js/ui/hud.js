@@ -1175,6 +1175,10 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  { const hp = me.hwa, h = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home), R_ = (S.balance || {})["hwa.reach"] ?? 4;   // 화분 (451장)
+    if (inv["화분"] && !hp && h && dist(h[2], h[3], S.pos.x, S.pos.y) <= R_) A("화분 놓기 (문가에)", () => send({ t: "use", item: "화분" }), null, null, "gather");
+    const ps = (S.structs || []).find((st) => (st[5] || {})["화분"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= R_);
+    if (ps && inv["물 토기"] && (S.clockDay || 0) - ((ps[5] || {})["화분물"] || 0) >= 1) A(`화분에 물 주기${hp && hp[0] === ps[0] && hp[1] >= 2 ? ` (${hp[1]}일째 목마르다!)` : ""}`, () => send({ t: "hwa_water", id: ps[0] }), null, null, "gather"); }
   if (inv["비눗물"] && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("비눗방울 불기", () => send({ t: "use", item: "비눗물" }), null, null, "gather");   // 450장
   if (inv["풍경"] && !me.pgHung && myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["pg.reach"] ?? 4))) A("처마 끝에 풍경 달기", () => send({ t: "use", item: "풍경" }), null, null, "gather");   // 449장
   if (S.wx && S.wx.season === "겨울" && S.pos && (inv["한지"] || inv["밀초"])) {   // 성탄 트리 (448장)

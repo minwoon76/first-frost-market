@@ -1720,6 +1720,23 @@ function drawJeongi(st, x, y, u, lw, g, now) {   // 327장 전기 울타리: 말
   if (on && (now / 90 + hash(st[0], 3) * 40) % 40 < 1.5) { const sx = x + (hash(st[0], Math.floor(now / 3600)) - 0.5) * 2.4 * u, sy = y - 1.15 * u; g.strokeStyle = "#fff27a"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.1 * u, sy - 0.18 * u); g.lineTo(sx - 0.04 * u, sy - 0.22 * u); g.lineTo(sx + 0.08 * u, sy - 0.4 * u); g.stroke(); }   // 파직
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `전기 울타리 · ${Math.round((fi["전기"] || 0) / 60)}분${fi["찌릿"] ? ` · ${fi["찌릿"]}번 쫓음` : ""}` : "전기 울타리 · 전지를 잇자", x, y - u * 1.9, u, "#f3ead8");
 }
+function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받침 위 둥근 쇠 겉솥, 뚜껑 손잡이, 빨간 불. 전기가 들면 김이 오른다
+  const fi = st[5] || {}, bl = S.balance || {}, on = cookerLiveC(st);
+  const base = cachedSprite("bapsot347", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.8, uu * 0.22);
+    inked(c, "#8a8580", l, (p) => p.rect(-uu * 0.75, -uu * 0.35, uu * 1.5, uu * 0.33));   // 돌 받침
+    inked(c, "#e8e2d4", l, (p) => p.ellipse(0, -uu * 0.9, uu * 0.7, uu * 0.6, 0, 0, TAU));   // 겉솥
+    inked(c, "#aeb6ba", l, (p) => p.ellipse(0, -uu * 1.35, uu * 0.6, uu * 0.24, 0, 0, TAU));   // 뚜껑
+    inked(c, "#6e4a26", l * 0.8, (p) => p.rect(-uu * 0.14, -uu * 1.68, uu * 0.28, uu * 0.16));
+    c.strokeStyle = "#b8743a"; c.lineWidth = l * 0.8; c.beginPath(); c.moveTo(uu * 0.65, -uu * 0.7); c.quadraticCurveTo(uu * 1.1, -uu * 0.5, uu * 1.0, -uu * 0.1); c.stroke();   // 구리 줄
+  });
+  blit(base, x, y);
+  g.fillStyle = on ? "#ff5a40" : "#6a4a40"; g.beginPath(); g.arc(x + u * 0.32, y - u * 0.75, u * 0.07, 0, TAU); g.fill();
+  if (on) { g.fillStyle = "rgba(255,255,255,0.45)"; for (let i = 0; i < 3; i++) { const ph = (now / 1600 + i / 3 + hash(st[0], 2)) % 1; g.beginPath(); g.arc(x + Math.sin(ph * 6 + i) * u * 0.15, y - u * (1.7 + ph * 1.2), u * (0.1 + ph * 0.18), 0, TAU); g.fill(); } }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(on ? `전기밥솥 · ${fi["전기"] ? `${Math.floor(fi["전기"] / (bl["cook.cost"] ?? 120))}번` : "전봇대 전기"} · 불 없이 밥을 짓는다` : "전기밥솥 · 전기를 잇자", x, y - u * 2.2, u, "#f3ead8");
+}
+function cookerLiveC(st) { const bl = S.balance || {}, wire = bl["dyn.wire"] ?? 12; return ((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기") && dist(o[2], o[3], st[2], st[3]) <= wire); }
 function drawYangsu(st, x, y, u, lw, g, now) {   // 345장 양수기: 쇠 몸통 전동기, 구리 감개, 위로 솟은 관에서 대나무 홈통이 비스듬히 뻗는다. 돌면 물이 흐른다
   const fi = st[5] || {}, on = !!fi["돈다"];
   const base = cachedSprite("yangsu345", 5.0, 3.4, 2.0, 3.0, (c, uu) => {
@@ -2591,6 +2608,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMailbox(st, x, y, u, lw, g, now);
   } else if (kind === "전기 울타리") {
     drawJeongi(st, x, y, u, lw, g, now);
+  } else if (kind === "전기밥솥") {
+    drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "양수기") {
     drawYangsu(st, x, y, u, lw, g, now);
   } else if (kind === "냉장고") {

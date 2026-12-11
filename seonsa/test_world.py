@@ -10342,6 +10342,36 @@ class FirstVillage(unittest.TestCase):
             p.x, p.y, r.amt = old
             p.inv = {}
 
+    def test_bapsot_cooks_without_fire(self):
+        w = fresh_world()
+        p = arrive(w, "밥솥")
+        p.waiting_train = False
+        old = (p.x, p.y)
+        p.x, p.y = old[0] + 300, old[1] + 300   # 불에서 멀리
+        s = W.Struct(w.nid(), "전기밥솥", p.x + 1.5, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            self.assertIsNone(w.fire_at(p.x, p.y, 3.0))
+            p.inv = {"생고기": 2, "전지": 1}
+            with unittest.mock.patch.object(type(w), "grid_near", return_value=False):
+                self.assertIsNone(w.cooker_at(p, "구운 고기"))   # 전기가 없다
+                w.command(p, {"t": "cook_on", "id": s.id})
+                self.assertEqual(s.inv.get("전기"), W.B["cook.charge"])
+                self.assertIsNone(w.cooker_at(p, "토기"))   # 먹을 것만
+                w._start_craft(p, "구운 고기")
+                self.assertIsNotNone(p.action)
+                a = p.action
+                p.action = None
+                w._finish_craft(p, a if isinstance(a, dict) else {"r": "구운 고기"})
+                self.assertEqual(p.inv.get("구운 고기"), 1)
+                self.assertEqual(p.cook_meals, 1)
+                self.assertEqual(s.inv.get("전기"), W.B["cook.charge"] - W.B["cook.cost"])
+        finally:
+            p.action = None
+            del w.structs[s.id]
+            p.x, p.y = old
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

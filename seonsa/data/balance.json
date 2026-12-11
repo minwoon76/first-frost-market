@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bapsot", "name": "전기밥솥", "items": [
+      {"key": "cook.charge", "label": "전지 하나로 전기밥솥에 드는 전기", "unit": "초", "default": 600.0, "min": 60, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "cook.cost", "label": "전기밥솥 한 번 지을 때 쓰는 전기", "unit": "초", "default": 120.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": "전봇대 전기면 안 닳는다"},
+      {"key": "cook.reach", "label": "전기밥솥 곁에서 지을 수 있는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "cook.speed", "label": "전기밥솥으로 짓는 시간 배율", "unit": "배", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "jeongitop", "name": "전기톱", "items": [
       {"key": "saw.secs", "label": "전지 하나로 전기톱이 도는 시간", "unit": "초", "default": 60.0, "min": 5, "max": 3600, "step": 5, "live": true, "desc": "장작 한 번 패는 데 3초 × saw.k"},
       {"key": "saw.k", "label": "전기톱으로 장작 패는 시간 배율", "unit": "배", "default": 0.35, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},

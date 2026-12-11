@@ -9925,6 +9925,35 @@ class FirstVillage(unittest.TestCase):
             del w.structs[lamp.id]
             p.inv = {}
 
+    def test_mujeon_radio_talks_far_and_sos(self):
+        w = fresh_world()
+        a = arrive(w, "무전갑")
+        b = arrive(w, "무전을")
+        c = arrive(w, "맨손")
+        a.waiting_train = b.waiting_train = c.waiting_train = False
+        try:
+            a.inv, b.inv, c.inv = {"무전기": 1}, {"무전기": 1}, {}
+            a.radio_left = 0
+            b.x, b.y = a.x + 300, a.y
+            c.x, c.y = a.x + 300, a.y + 2
+            b.out.clear(); c.out.clear()
+            w._chat(a, "여기 호랑이 있어요")
+            self.assertFalse(any(m.get("k") == "chat" for m in b.out))   # 전지가 없다
+            a.inv["전지"] = 1
+            w._chat(a, "여기 호랑이 있어요")
+            self.assertTrue(any(m.get("k") == "chat" and m["name"].startswith("[무전]") for m in b.out))
+            self.assertFalse(any(m.get("k") == "chat" for m in c.out))   # 무전기 없는 사람은 못 듣는다
+            self.assertEqual(a.radio_left, W.B["radio.msgs"] - 1)
+            self.assertEqual(a.radio_cells, 1)
+            b.out.clear()
+            w._down(a, "호랑이")
+            self.assertTrue(any("구조 요청" in m.get("m", "") for m in b.out))
+            self.assertEqual(a.radio_sos, 1)
+        finally:
+            a.downed = False
+            a.hp = 100.0
+            a.inv, b.inv, c.inv = {}, {}, {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

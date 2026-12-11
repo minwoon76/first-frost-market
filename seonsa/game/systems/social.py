@@ -70,6 +70,7 @@ class SocialSystem:
                 o.out.append({"k": "chat", "who": p.id, "name": self.label_for(o, p), "m": text})
                 if o.bot and o is not p:
                     o.bot.on_chat(p, text)
+        self.radio_chat(p, text)   # 무전기 (mujeon.py)
 
     def _greet(self, p, pid):
         o = self._person_near(p, pid, 5.0)

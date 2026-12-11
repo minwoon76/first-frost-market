@@ -306,6 +306,7 @@ class SurvivalSystem:
         self.broadcast("누군가 비명을 지르며 쓰러졌다!", "scream", p.x, p.y, 60, snd="scream", who=p.id)
         for o in self.bots_near(p.x, p.y, 60, exclude=p):
             o.bot.on_downed(p)
+        self.radio_sos(p)   # 무전기 구조 신호 (mujeon.py)
 
     def _die(self, p, cause):
         p.alive = False

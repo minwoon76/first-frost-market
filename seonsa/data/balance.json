@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gye", "name": "계", "items": [
+      {"key": "gye.r", "label": "계 들자고 청하는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gye.max", "label": "한 계 계원 수", "unit": "명", "default": 6.0, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "gye.due", "label": "장날마다 붓는 곗돈", "unit": "조가비", "default": 5.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gye.max_skip", "label": "곗돈 떼먹으면 쫓겨나는 번", "unit": "번", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gye.joy", "label": "곗날 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "dongsang", "name": "동상", "items": [
       {"key": "dong.cold", "label": "동상이 드는 체온", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "겨울 지붕 밖에서 체온이 이보다 낮으면 손발이 언다."},
       {"key": "dong.secs", "label": "동상이 들기까지 버틴 시간", "unit": "초", "default": 60.0, "min": 1, "max": 3600, "step": 5, "live": true, "desc": ""},

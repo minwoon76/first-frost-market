@@ -7924,6 +7924,49 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.dong_on(p))
         self.assertGreaterEqual(p.dong_cured, 1)
 
+    def test_gye_join_pay_rotate_and_skip(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        self.addCleanup(setattr, w, "gyes", {})
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        p.x, p.y = 1500.0, 1500.0
+        q.x, q.y = p.x + 2, p.y
+        w.command(p, {"t": "gye_join", "id": q.id})
+        self.assertIsNone(w.gye_of(p))                       # 청만 했다
+        w.command(q, {"t": "gye_join", "id": p.id})
+        g = w.gye_of(p)
+        self.assertIs(g, w.gye_of(q))
+        every = int(W.B["jangnal.every"])
+        while not w.jangnal_day():
+            w.t += 60.0
+        due = int(W.B["gye.due"])
+        p.inv["조가비"], q.inv["조가비"] = due, due
+        w._step_gye(0.1)
+        self.assertTrue(w.gye_due_now(p))
+        w.command(p, {"t": "gye_pay"})
+        self.assertEqual(g["pot"], due)
+        w.command(q, {"t": "gye_pay"})
+        self.assertEqual(g["pot"], 0)                         # 모두 부어 차례 계원이 탔다
+        self.assertEqual(p.inv.get("조가비", 0) + q.inv.get("조가비", 0), 2 * due)
+        self.assertEqual(getattr(p, "gye_got", 0) + getattr(q, "gye_got", 0), 2 * due)
+        d0 = w.day_no
+        while w.day_no == d0 or not w.jangnal_day():
+            w.t += 60.0
+        w._step_gye(0.1)
+        q.inv["조가비"] = due
+        w.command(q, {"t": "gye_pay"})                         # p는 안 붓는다
+        while w.jangnal_day():
+            w.t += 60.0
+        while w.day_no == g["day"]:
+            w.t += 60.0
+        w._step_gye(0.1)
+        self.assertEqual(p.gye_skips, 1)
+        self.assertEqual(g["pot"], 0)
+        d = json.loads(json.dumps(w.to_dict()))
+        self.assertEqual([x["m"] for x in d["gyes"]], [g["m"]])
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

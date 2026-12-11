@@ -1804,7 +1804,7 @@ function guideUpdate(m) {
   if (cur.id === "dream" && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
   else if (cur.id === "dream" && (m.dark || 0) > 0.45) GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기" };   // 불 곁이면 바로 눈 붙이기 (E가 불 넣기로 가지 않게)
   if (cur.id === "greet" && S.pos) { // 가장 가까운 낯선 사람을 가리킨다
-    let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0] }; } }
+    let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "에게 인사하기" }; } }   // want: 곁 사람의 다른 단추(밥 한 술·숨바꼭질)를 먼저 누르며 세 시간 서 있던 일 (run34 287일째)
   }
   if (cur.animal && S.pos) { // 가장 가까운 짐승
     let bd = 200; for (const a of S.animals) { if (!cur.animal.includes(a[1])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }

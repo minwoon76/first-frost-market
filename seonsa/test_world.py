@@ -10621,6 +10621,42 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_pungdeung_flies_cheers_and_may_spark(self):
+        w = fresh_world()
+        p = arrive(w, "소원 비는 이")
+        q = arrive(w, "올려다보는 이")
+        p.waiting_train = q.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 710.0, 700.0
+        try:
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9), unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="가을"):
+                w.weather = "clear"
+                p.inv = {"풍등": 1}
+                self.assertTrue(w._use(p, "풍등") or p.pd_flown == 1)
+                self.assertEqual(p.pd_flown, 1)
+                self.assertEqual(len(w.pd_lanterns), 1)
+                w._step_pungdeung(1.5)
+                self.assertGreaterEqual(p.pd_watchers, 1)
+                self.assertEqual(w.pd_view(q)[0][3], int(W.B["pd.secs"]))
+                w.wildfire_dry = lambda: True
+                w.rng.random = lambda: 0.0
+                w.pd_lanterns[0]["x"], w.pd_lanterns[0]["y"] = 700.0, 700.0
+                tree = next((r for _, r in w.res_near(700.0, 700.0, 400, "tree")), None)
+                if tree:
+                    w.pd_lanterns[0]["x"], w.pd_lanterns[0]["y"] = tree.x, tree.y
+                    w.pd_lanterns[0]["vx"] = w.pd_lanterns[0]["vy"] = 0.0
+                w.t += W.B["pd.secs"] + 1
+                w._step_pungdeung(1.0)
+                self.assertEqual(w.pd_lanterns, [])
+                if tree:
+                    self.assertEqual(p.pd_fires, 1)
+        finally:
+            w.__dict__.pop("wildfire_dry", None)
+            w.__dict__.get("rng") and w.rng.__dict__.pop("random", None)
+            w.wildfires.clear()
+            w.pd_lanterns = []
+            p.inv = {}
+
     def test_ppeong_bang_scares_feeds_and_calls(self):
         w = fresh_world()
         p = arrive(w, "뻥튀기 장수")

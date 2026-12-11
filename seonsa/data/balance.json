@@ -377,6 +377,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "pungdeung", "name": "풍등", "items": [
+      {"key": "pd.dark", "label": "띄울 수 있는 어둠", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pd.secs", "label": "하늘에 떠 있는 시간", "unit": "초", "default": 90.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "pd.drift", "label": "바람에 흘러가는 빠르기", "unit": "m/초", "default": 0.6, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "pd.see", "label": "보이는 거리", "unit": "m", "default": 90.0, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "pd.joy", "label": "보는 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": "보름달·대보름엔 두 배."},
+      {"key": "pd.call", "label": "주민이 다가와 함께 보는 거리", "unit": "m", "default": 50.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "pd.crowd", "label": "곁에 머무는 시간", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "pd.fire_p", "label": "마른 날 떨어져 산불 날 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pd.land_r", "label": "떨어진 곳 불붙는 거리", "unit": "m", "default": 6.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "ppeong", "name": "뻥튀기", "items": [
       {"key": "pop.reach", "label": "기계 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "pop.secs", "label": "통 달구는 시간", "unit": "초", "default": 40.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},

@@ -29,6 +29,8 @@ class ItemSystem:
             return self.goyak_use(p)   # 고약 (goyak.py)
         if item == "폭죽":
             return self.hy_bang(p)   # 폭죽 (hwayak.py)
+        if item == "풍등":
+            return self.pd_fly(p)   # 풍등 (pungdeung.py)
         if item == "저울":
             return self.scale_weigh(p)   # 저울 (jeoul.py)
         if item == "연탄재":

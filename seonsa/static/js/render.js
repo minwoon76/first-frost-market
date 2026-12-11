@@ -170,7 +170,8 @@ function draw(now, dt) {
   const meInWreck = inWreck(meX, meY);
   XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
-  for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));   // 405장 신호탄: 하늘에 떠서 맨 위에
+  for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
+  for (const pl of (S.me && S.me.pdLanterns) || []) add(1e9, () => drawPungdeung(pl, toX, toY, sc, now));   // 418장 풍등: 하늘에 떠서 맨 위에   // 405장 신호탄: 하늘에 떠서 맨 위에
   for (const rl of (S.me && S.me.rails) || []) add(-1e9, () => drawRailLine(rl, toX, toY, sc, left, top, vw, vh));   // 400장 철길: 땅에 깔린다
   for (const st of S.structs) {
     if (st[1] === "가시 울타리") { // 말뚝 하나하나를 따로 세워 앞뒤가 맞게 그린다
@@ -478,6 +479,18 @@ function lightAt(x, y, ps) {
 }
 
 // 405장 신호탄: 처음엔 높이 솟았다가 타는 동안 천천히 내려온다 (fl = [x, y, 남은 초, 타는 초])
+function pdY(pl, toY, sc) { return toY(pl[1]) - sc * Math.min(16, 1.5 + pl[2] * 0.35); }   // 418장 풍등: 천천히 오른다
+function drawPungdeung(pl, toX, toY, sc, now) {
+  const x = toX(pl[0]) + Math.sin(now / 900 + pl[0]) * sc * 0.3, y = pdY(pl, toY, sc), k = Math.max(0.35, 1 - Math.max(0, pl[2] - pl[3] + 8) / 8), fk = (0.9 + Math.sin(now / 110 + pl[1]) * 0.08) * k;
+  ctx.save();
+  const g = ctx.createRadialGradient(x, y, 0, x, y, sc * 2.6 * fk); g.addColorStop(0, "rgba(255,220,140,0.75)"); g.addColorStop(1, "rgba(255,160,60,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, sc * 2.6 * fk, 0, TAU); ctx.fill();
+  ctx.fillStyle = `rgba(255,${200 + Math.floor(fk * 30)},140,0.95)`; ctx.strokeStyle = "#8a5a32"; ctx.lineWidth = Math.max(1, sc * 0.07);
+  ctx.beginPath(); ctx.moveTo(x - sc * 0.45, y + sc * 0.55); ctx.quadraticCurveTo(x - sc * 0.75, y - sc * 0.4, x - sc * 0.4, y - sc * 0.85); ctx.quadraticCurveTo(x, y - sc * 1.05, x + sc * 0.4, y - sc * 0.85); ctx.quadraticCurveTo(x + sc * 0.75, y - sc * 0.4, x + sc * 0.45, y + sc * 0.55); ctx.closePath(); ctx.fill(); ctx.stroke();   // 한지 등
+  ctx.strokeStyle = "rgba(138,90,50,0.6)"; ctx.lineWidth = Math.max(1, sc * 0.04); ctx.beginPath(); ctx.moveTo(x, y - sc * 1.0); ctx.lineTo(x, y + sc * 0.55); ctx.moveTo(x - sc * 0.62, y - sc * 0.2); ctx.quadraticCurveTo(x, y - sc * 0.05, x + sc * 0.62, y - sc * 0.2); ctx.stroke();   // 대나무 살
+  ctx.fillStyle = "#fff6c8"; ctx.beginPath(); ctx.arc(x, y + sc * 0.45, sc * 0.14 * fk, 0, TAU); ctx.fill();   // 밀랍 불
+  ctx.restore();
+}
 function flareY(fl, toY, sc) {
   const k = fl[3] > 0 ? Math.max(0, Math.min(1, fl[2] / fl[3])) : 0;
   return toY(fl[1]) - sc * (3.5 + 3.5 * k);
@@ -516,6 +529,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const pl of (S.me && S.me.pdLanterns) || []) hole(toX(pl[0]), pdY(pl, toY, sc), sc * 3.2, 1);   // 풍등 (418장)
   for (const fl of (S.me && S.me.flares) || []) { const fy = flareY(fl, toY, sc); hole(toX(fl[0]), fy, sc * 9, 1); hole(toX(fl[0]), toY(fl[1]), sc * ((S.balance || {})["flr.r"] ?? 40) * 0.3, 0.75); }   // 신호탄 (405장): 붉은 빛이 둘레를 밝힌다
   for (const st of S.structs) if (st[1] === "등대" && (st[5] || {})["켜짐"]) { hole(toX(st[2]), toY(st[3]) - sc * 6.6, sc * 7, 1); const a = now / 1600 + st[0]; hole(toX(st[2]) + Math.cos(a) * sc * 16, toY(st[3]) - sc * 6.6 + Math.sin(a) * sc * 8, sc * 5, 0.7); }   // 등대 (388장): 등롱 빛과 도는 빛줄기 끝
   for (const st of S.structs) if (st[1] === "전기난로" && (st[5] || {})["달음"]) hole(toX(st[2]), toY(st[3]) - sc * 0.9, sc * (3 + Math.sin(now / 300 + st[0]) * 0.1), 0.8);   // 전기난로 (353장): 붉은 빛

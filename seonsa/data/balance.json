@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "baeksin", "name": "백신", "items": [
+      {"key": "vax.reach", "label": "백신을 놓아 주는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "vax.herd", "label": "땅 전체 전설이 되는 맞은 사람 수", "unit": "명", "default": 5, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "uiwon", "name": "진료소", "items": [
       {"key": "clinic.r", "label": "진료소 안으로 치는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "clinic.k", "label": "진료소에서 병이 낫는 빠르기", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.1, "live": true, "desc": "쉬면 빨리 낫는 것과 곱해진다"},

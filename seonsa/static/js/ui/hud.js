@@ -1928,6 +1928,8 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 백신 (369장): 곁에 안 맞은 사람이 있으면 그 사람에게, 없으면 나에게 (서버가 가린다)
+  if (inv["백신"]) { const nb = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["vax.reach"] ?? 3)); if (nb) A(`${nb[5]}에게 백신 놓기`, () => send({ t: "use", item: "백신" }), me.vaxed ? "E" : null, { x: nb[1], y: nb[2], kind: "person" }, "join"); else if (!me.vaxed) A("팔뚝에 백신 놓기 (돌림병 평생 안 걸림)", () => send({ t: "use", item: "백신" }), "E", null, "eat"); }
   // 페니실린 (367장): 내가 앓으면 내가, 아니면 곁에 앓는 사람에게
   if (inv["페니실린"]) { if (me.ill) A(`페니실린 먹기 (${me.ill})`, () => send({ t: "use", item: "페니실린" }), "E", null, "eat"); else { const sick = curPeople().find((q) => q[0] !== me.id && (q[4] & 128) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["pen.reach"] ?? 3)); if (sick) A(`${sick[5]}에게 페니실린 먹이기`, () => send({ t: "use", item: "페니실린" }), "E", { x: sick[1], y: sick[2], kind: "person" }, "eat"); } }
   // 현미경 (366장): 밝은 데서 들여다본다. 곁 사람에게도 보여 준다

@@ -10519,6 +10519,34 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_baeksin_vaccine_wards_plague(self):
+        w = fresh_world()
+        p = arrive(w, "백신")
+        o = arrive(w, "이웃")
+        p.waiting_train = o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        try:
+            p.knows.add("페니실린")
+            self.assertTrue(w.knows(p, "백신"))
+            p.inv = {"백신": 2}
+            p.vaxed = o.vaxed = False
+            p.ill = o.ill = ""
+            w.command(p, {"t": "use", "item": "백신"})
+            self.assertTrue(o.vaxed)   # 곁 사람이 먼저
+            self.assertFalse(p.vaxed)
+            self.assertEqual(p.vax_given, 1)
+            self.assertFalse(w.fall_ill(o, "돌림병"))
+            self.assertEqual(o.ill, "")
+            self.assertTrue(w.fall_ill(o, "고뿔"))   # 다른 병은 걸린다
+            o.ill = ""
+            w.command(p, {"t": "use", "item": "백신"})
+            self.assertTrue(p.vaxed)   # 곁에 안 맞은 사람이 없으면 나
+            self.assertNotIn("백신", p.inv)
+        finally:
+            p.inv = {}
+            p.ill = o.ill = ""
+            p.vaxed = o.vaxed = False
+
     def test_uiwon_clinic_heals_faster(self):
         w = fresh_world()
         p = arrive(w, "의사")

@@ -810,7 +810,7 @@ class Bot:
         if pid is None:
             return False
         o = w.people.get(pid)
-        tal = w.t < max(getattr(o, "talchum_until", 0), getattr(o, "giuje_until", 0), getattr(o, "mega_until", 0), getattr(o, "show_until", 0), getattr(o, "tel_until", 0)) if o else False   # 탈춤 구경·기우제·확성기·영사기·전화도 같이 모인다
+        tal = w.t < max(getattr(o, "talchum_until", 0), getattr(o, "giuje_until", 0), getattr(o, "mega_until", 0), getattr(o, "show_until", 0), getattr(o, "tel_until", 0), getattr(o, "class_until", 0)) if o else False   # 탈춤 구경·기우제·확성기·영사기·전화도 같이 모인다
         if not o or not o.active or (w.t >= getattr(o, "flute_until", 0) and not tal):
             self.listen_to = None
             return False

@@ -55,7 +55,7 @@ w.next_train = w.t + 30
 p.hunger, p.warmth = 90.0, 90.0
 p.inv.update(json.loads(os.environ.get("INV", "{}")))
 for k, v in json.loads(os.environ.get("ATTR", "{}")).items():   # ATTR='{"iron_made":1}': 기록 값
-    setattr(p, k, v)
+    setattr(p, k, set(v) if k in ("mastered", "knows") else v)   # ATTR='{"mastered":["손전등"]}': 손에 익힌 발명
 for k in filter(None, os.environ.get("KNOWS", "돌괭이,토기").split(",")):
     p.knows.add(k)
     p.mastered.add(k)

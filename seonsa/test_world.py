@@ -10523,6 +10523,42 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_chilpan_board_teaches_everyone_near_at_once(self):
+        w = fresh_world()
+        p = arrive(w, "칠판")
+        p.waiting_train = False
+        old = (p.x, p.y)
+        bd = W.Struct(w.nid(), "칠판", p.x + 1, p.y, p.id)
+        bd.inv = {}
+        w.structs[bd.id] = bd
+        others = [o for o in w.people.values() if o is not p]
+        saved = [(o, o.x, o.y, o.active) for o in others]
+        try:
+            p.mastered = {"손전등"}
+            for o in others:
+                o.x, o.y = p.x + 500, p.y + 500
+            w.command(p, {"t": "class_teach", "id": bd.id})
+            self.assertFalse(getattr(p, "class_count", 0))   # 곁에 아무도 없다
+            studs = [arrive(w, "학생1"), arrive(w, "학생2")]
+            for i, o in enumerate(studs):
+                o.waiting_train = False
+                o.x, o.y = bd.x + 2 + i, bd.y
+                o.knows.discard("손전등")
+                o.action = None
+            w.command(p, {"t": "class_teach", "id": bd.id})
+            self.assertEqual(p.action["kind"], "class")
+            w._finish_class(p, p.action)
+            p.action = None
+            self.assertEqual(p.class_count, 1)
+            self.assertEqual(p.class_students, len(studs))
+            for o in studs:
+                self.assertIn("손전등", o.knows)
+        finally:
+            for o, x, y, a in saved:
+                o.x, o.y = x, y
+            w.structs.pop(bd.id, None)
+            p.x, p.y = old
+
     def test_piroe_lightning_rod_takes_bolt_and_charges_cell(self):
         w = fresh_world()
         p = arrive(w, "피뢰침")

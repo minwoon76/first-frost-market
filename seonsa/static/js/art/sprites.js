@@ -1769,6 +1769,22 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawChilpan(st, x, y, u, lw, g, now) {   // 379장 칠판: 두 다리에 세운 널빤지, 숯검정 판에 하얀 분필 글씨, 밑 받침에 분필 토막
+  const base = cachedSprite("chilpan379", 4.0, 3.6, 2.0, 3.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.6, uu * 0.3);
+    inked(c, "#6e4a26", l, (p) => { p.rect(-uu * 1.5, -uu * 2.2, uu * 0.18, uu * 2.2); p.rect(uu * 1.32, -uu * 2.2, uu * 0.18, uu * 2.2); });   // 다리
+    inked(c, "#8a6a4a", l, (p) => p.rect(-uu * 1.7, -uu * 3.0, uu * 3.4, uu * 1.9));   // 나무 테
+    c.fillStyle = "#2f4a3a"; c.fillRect(-uu * 1.55, -uu * 2.87, uu * 3.1, uu * 1.64);   // 숯검정 판
+    c.strokeStyle = "rgba(244,239,226,0.9)"; c.lineWidth = l * 0.6;
+    c.beginPath(); c.moveTo(-uu * 1.3, -uu * 2.55); c.lineTo(-uu * 0.3, -uu * 2.55); c.moveTo(-uu * 1.3, -uu * 2.2); c.lineTo(uu * 0.6, -uu * 2.2); c.moveTo(-uu * 1.3, -uu * 1.85); c.lineTo(uu * 0.1, -uu * 1.85); c.stroke();
+    c.beginPath(); c.arc(uu * 0.95, -uu * 2.25, uu * 0.35, 0, TAU); c.stroke();   // 동그라미 그림
+    inked(c, "#7a5a36", l * 0.8, (p) => p.rect(-uu * 1.6, -uu * 1.2, uu * 3.2, uu * 0.14));   // 분필 받침
+    c.fillStyle = "#f4efe2"; c.fillRect(uu * 0.6, -uu * 1.3, uu * 0.32, uu * 0.08);
+  });
+  blit(base, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("칠판", x, y - u * 3.3, u, "#f3ead8");
+}
 function drawPiroe(st, x, y, u, lw, g, now) {   // 378장 피뢰침: 돌 받침에 박은 긴 장대, 끝에 구리 촉, 장대를 감고 내려와 땅에 박힌 구리 줄. 찬 전지는 받침 곁에
   const base = cachedSprite("piroe378", 2.4, 7.2, 1.2, 6.8, (c, uu) => {
     const l = lineW(uu);
@@ -2845,6 +2861,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "칠판") {
+    drawChilpan(st, x, y, u, lw, g, now);
   } else if (kind === "피뢰침") {
     drawPiroe(st, x, y, u, lw, g, now);
   } else if (kind === "수도") {

@@ -1312,6 +1312,14 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 칠판 (379장): 곁에 모인 사람 모두에게 한꺼번에 가르친다
+  for (const st of S.structs) {
+    if (st[1] !== "칠판" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, n = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["board.reach"] ?? 8)).length;
+    if ((me.mastered || []).length) A(n ? `칠판으로 수업하기 (곁 ${n}명)` : "칠판 두드려 이웃 부르기", () => send({ t: "class_teach", id: st[0] }), "E", at, "teach");
+    else A("칠판 · 내가 발명한 것이 있어야 가르친다", null, null, at, "none");
+    break;
+  }
   // 피뢰침 (378장): 벼락이 채운 전지 꺼내기
   for (const st of S.structs) {
     if (st[1] !== "피뢰침" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

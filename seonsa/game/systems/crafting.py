@@ -197,6 +197,7 @@ class CraftingSystem:
             self.clinic_built(p, name)   # 진료소 (uiwon.py)
             self.tap_built(p, name)   # 수도 (sudo.py)
             self.rod_built(p, name)   # 피뢰침 (piroe.py)
+            self.board_built(p, name)   # 칠판 (chilpan.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

@@ -1809,21 +1809,22 @@ function guideUpdate(m) {
     if (wr) { const d = Math.max(0.3, dist(wr.x, wr.y, S.pos.x, S.pos.y)); setCraftHint(null); GUIDE.target = { x: wr.x + (S.pos.x - wr.x) / d * (nr + 3), y: wr.y + (S.pos.y - wr.y) / d * (nr + 3), kind: "spot", strict: true }; return `<div class="gt" title="윙윙- 말벌집 곁이다. 물러서자">${iconImg("말벌집", "gic")}</div>`; }
   }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
-  const food = me.hunger < (nightish ? 50 : 30) && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])) || (me.hunger < 1 && me.hp < 70 && me.inv["생고기"] && !nearFire(6, true) && "생고기"));   // 굶어 죽게 됐는데 구울 불이 없으면 날고기라도 (run34 171일째 밤)   // 씨로 쓸 콩·조는 정말 배고플 때만
+  const hl = me.hp < 50 ? 45 : 30;   // 다쳐 있으면 배를 40 넘게 채워야 체력이 돈다 (run34 300일째: 배 25~35에 체력 6으로 반나절)
+  const food = me.hunger < (nightish ? 50 : hl) && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])) || (me.hunger < 1 && me.hp < 70 && me.inv["생고기"] && !nearFire(6, true) && "생고기"));   // 굶어 죽게 됐는데 구울 불이 없으면 날고기라도 (run34 171일째 밤)   // 씨로 쓸 콩·조는 정말 배고플 때만
   const starving = me.hunger < 1 && me.hp < 22;   // run34 215일째: 열차 칸에서 체력 40에 어둠 속 24m 덤불로 나섰다 호랑이 (새벽까지 버틸 만했다). 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다 (60이면 아침까지 버틸 수 있는데 어둠 속 덤불로 나섰다 호랑이, run34 171일째)
   const outOfLight = (t) => nightish && !starving && t && !(nearPantry && t.kind === "struct" && dist(t.x, t.y, S.pos.x, S.pos.y) < 15) && !(litFire && me.safe === "fire" && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5 - (t.kind === "struct" ? INTERACT.reach : 0));   // 창고는 손 닿는 거리에 서니 그만큼 더 안쪽이어야   // 밤엔 불빛 안에 있을 때 불빛 안의 것만 (열차 칸·집에서 나서지 않는다)   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
-  const full = me.hunger < 30 && !food && bagFull(me);
+  const full = me.hunger < hl && !food && bagFull(me);
   let unload = full && unloadTarget(me);
   if (outOfLight(unload)) unload = null;   // 밤엔 창고까지 짐 풀러 나가지 않는다 (먹을 것도 아침에)
   // 창고에 쌓아 둔 먹을거리가 있으면 그것부터 (덤불까지 헤매지 않게). 씨로 쓸 조·콩은 정말 배고플 때만
   const supper = !food && !unload && me.hunger < 60 && (m.dark || 0) > 0.25 && !m.night && !foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && me.inv[k]);   // 해 질 녘: 밤에 먹을 것을 미리 가방에 (밤엔 불빛 밖 창고에 못 간다)
-  let pantry = (me.hunger < 30 || supper) && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();
+  let pantry = (me.hunger < hl || supper) && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();
   if (outOfLight(pantry)) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
   let share = me.hunger < Math.min(30, (S.balance || {})["dj.hungry"] ?? 50) && !food && !pantry && (() => { let best = null, bd = 150; for (const st of S.structs) { if (st[1] !== "나눔 뒤주" || !foods.some((k) => (st[5] || {})[k])) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = { x: st[2], y: st[3], kind: "struct", want: "뒤주에서" }; } } return best; })();   // 나눔 뒤주 (323장): 가방이 차도 그 자리에서 먹는다
   if (outOfLight(share)) share = null;
   let beg = !share && me.hunger < 30 && !food && !pantry && (() => { const q = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && !(me.hsToday || []).includes(q[0])).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; return q && dist(q[1], q[2], S.pos.x, S.pos.y) < 40 ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "밥 한 술" } : null; })();   // run34 234일째: 겨울에 갓 온 사람이 이웃 곁에 붙어 있으면서 굶어 죽었다 → 밥 한 술 청하기 (287장)
   if (outOfLight(beg) && !(me.safe === "group" && dist(beg.x, beg.y, S.pos.x, S.pos.y) < 6)) beg = null;
-  let bush = (me.hunger < 30 || (supper && me.hunger < 50)) && !food && !unload && !pantry && !(nightish && !litFire && !starving) && nearestRes("bush", 1, me.hunger < 15 ? 600 : me.hunger < 30 ? 160 : 60);   // 해 질 녘 배가 덜 찼으면 가까운 덤불에서 저녁거리를 (run34 100일째)   // 아주 배고프면 멀리까지
+  let bush = (me.hunger < hl || (supper && me.hunger < 50)) && !food && !unload && !pantry && !(nightish && !litFire && !starving) && nearestRes("bush", 1, me.hunger < 15 ? 600 : me.hunger < 30 ? 160 : 60);   // 해 질 녘 배가 덜 찼으면 가까운 덤불에서 저녁거리를 (run34 100일째)   // 아주 배고프면 멀리까지
   if (outOfLight(bush)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
   if ((food || pantry || bush || unload || share || beg) && !(me.act && me.act[0] === "sleep" && !(food && me.hunger < 12))) {   // 자다가도 배가 아주 고프면 가방 것을 먹는다   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
     setCraftHint(null);

@@ -1873,6 +1873,25 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
 }
+function drawNanro(st, x, y, u, lw, g, now) {   // 353장 전기난로: 구운 진흙 판에 구리 줄 꼬불꼬불, 앞엔 쇠 갓 살. 켜지면 줄이 빨갛게 달아오르고 아지랑이가 인다
+  const fi = st[5] || {}, on = !!fi["달음"];
+  const base = cachedSprite("nanro", 1.9, 2.2, 0.95, 2.0, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.6, uu * 0.18);
+    inked(c, "#6e6458", l, (p) => { p.rect(-uu * 0.42, -uu * 0.16, uu * 0.1, uu * 0.14); p.rect(uu * 0.32, -uu * 0.16, uu * 0.1, uu * 0.14); });   // 쇠 다리
+    inked(c, "#b9824f", l, (p) => p.rect(-uu * 0.5, -uu * 1.5, uu * 1.0, uu * 1.36));   // 구운 진흙 몸통
+    inked(c, "#7c4a28", l * 0.8, (p) => p.rect(-uu * 0.38, -uu * 1.36, uu * 0.76, uu * 1.0));   // 안쪽 판
+    c.fillStyle = "rgba(255,240,210,0.25)"; c.fillRect(-uu * 0.44, -uu * 1.46, uu * 0.12, uu * 1.2);   // 왼쪽 밝은 면
+  });
+  blit(base, x, y);
+  const top = y - u * 1.36, h = u * 1.0, w = u * 0.76, glow = on ? 0.75 + Math.sin(now / 300 + st[0]) * 0.15 : 0;
+  if (on) { const gr = g.createRadialGradient(x, top + h / 2, 0, x, top + h / 2, u * 1.4); gr.addColorStop(0, `rgba(255,120,40,${0.45 * glow})`); gr.addColorStop(1, "rgba(255,120,40,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, top + h / 2, u * 1.4, 0, TAU); g.fill(); }
+  g.strokeStyle = on ? `rgb(255,${Math.round(90 + 60 * glow)},40)` : "#c87a3e"; g.lineWidth = Math.max(1, u * (on ? 0.06 : 0.045));
+  for (let r = 0; r < 4; r++) { const yy = top + h * (0.18 + r * 0.22); g.beginPath(); for (let i = 0; i <= 12; i++) { const xx = x - w * 0.4 + (w * 0.8) * i / 12; const oy = Math.sin(i * Math.PI) * u * 0.05; i ? g.lineTo(xx, yy + (i % 2 ? oy + u * 0.05 : -u * 0.05)) : g.moveTo(xx, yy); } g.stroke(); }
+  g.strokeStyle = "#4a4038"; g.lineWidth = Math.max(1, u * 0.035); for (let i = 0; i < 5; i++) { const xx = x - w * 0.4 + w * 0.2 * i; g.beginPath(); g.moveTo(xx, top); g.lineTo(xx, top + h); g.stroke(); }   // 쇠 갓 살
+  if (on) { g.strokeStyle = "rgba(255,230,200,0.35)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 1400 + i / 3) % 1, hx = x + (i - 1) * u * 0.28, hy = top - t * u * 0.9; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx + u * 0.12, hy - u * 0.15, hx, hy - u * 0.3); g.stroke(); } g.globalAlpha = 1; }   // 아지랑이
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) { const left = Math.round((fi["전기"] || 0) / 60), wired = typeof gridNearC === "function" && gridNearC(st[2], st[3]); worldLabel(on ? `전기난로 · 따끈${left > 0 && !wired ? ` ${left}분` : ""}` : (left > 0 || wired) ? `전기난로${left > 0 ? ` · ${left}분` : ""} (추운 밤·겨울에 켜진다)` : "전기난로 · 전지를 잇자", x, y - u * 2.0, u, "#f3ead8"); }
+}
 function drawSeonpung(st, x, y, u, lw, g, now) {   // 335장 선풍기: 돌 받침에 나무 기둥, 구리 감은 굴대 통, 대나무 날개 넷. 돌면 날개가 번지고 바람 줄이 인다
   const fi = st[5] || {}, spin = !!fi["돈다"];
   const base = cachedSprite("seonpung", 1.8, 2.6, 0.9, 2.4, (c, uu) => {
@@ -2673,6 +2692,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawTent(st, x, y, u, lw, g, now);
   } else if (kind === "경보기") {
     drawGyeongbo(st, x, y, u, lw, g, now);
+  } else if (kind === "전기난로") {
+    drawNanro(st, x, y, u, lw, g, now);
   } else if (kind === "선풍기") {
     drawSeonpung(st, x, y, u, lw, g, now);
   } else if (kind === "전등") {

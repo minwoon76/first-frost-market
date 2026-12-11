@@ -1915,6 +1915,12 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 전기난로 (353장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "전기난로" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"] && !gridNearC(st[2], st[3])) A(((st[5] || {})["전기"] || 0) > 0 ? `전기난로에 전지 더 잇기 (${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "전기난로에 전지 잇기", () => send({ t: "heater_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
   // 탐조등 (352장): 망루에 달고 전지를 잇는다
   for (const st of S.structs) {
     if (st[1] !== "망루" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

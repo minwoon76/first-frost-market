@@ -10518,6 +10518,45 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_nanro_heater_warms_without_fire(self):
+        w = fresh_world()
+        p = arrive(w, "난로")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "전기난로", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "heater_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["heater.charge"])
+            self.assertEqual(p.heater_ons, 1)
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                w._heater_acc = 1.0
+                w._step_nanro(0.0)
+            self.assertFalse(s.inv.get("달음"))   # 여름엔 안 켜진다
+            self.assertEqual(s.inv.get("전기"), W.B["heater.charge"])
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                w._heater_acc = 1.0
+                w._step_nanro(0.0)
+                self.assertTrue(s.inv.get("달음"))
+                self.assertLess(s.inv.get("전기"), W.B["heater.charge"])
+                self.assertTrue(w.heater_warm(p, 1.0))
+                self.assertEqual(p.heater_nights, 1)
+                self.assertIsNone(w.fire_at(p.x, p.y, 1.0))   # 불은 없다
+                p.warmth = 20.0
+                w.heater_warm(p, 0.0)
+                p.x += 30
+                self.assertFalse(w.heater_warm(p, 1.0))   # 온기가 안 닿는다
+                p.x -= 30
+                s.inv["전기"] = 0.5
+                w._heater_acc = 1.0
+                w._step_nanro(0.0)
+                self.assertFalse(s.inv.get("달음"))   # 전지가 다 됐다
+                self.assertNotIn("전기", s.inv)
+        finally:
+            w.structs.pop(s.id, None)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

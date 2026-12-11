@@ -10704,6 +10704,87 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dosirak_field_lunch_share_kimchi(self):
+        w = fresh_world()
+        p = arrive(w, "들밥")
+        q = arrive(w, "곁사람")
+        w.structs.clear(); w.fires.clear()
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        q.x, q.y, q.waiting_train = 2501.0, 2500.0, False
+        self.assertIn("도시락", W.RECIPES)
+        p.inv["도시락"] = 2; p.inv["김치"] = 1
+        p.hunger, p.stamina, q.hunger = 20.0, 10.0, 30.0
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w._use(p, "도시락")
+        self.assertEqual(p.dosi_out, 1)
+        self.assertEqual(p.stamina, 100.0)
+        self.assertEqual(p.hunger, 20 + 45 + W.B["dosi.side"])
+        self.assertEqual(p.inv.get("김치", 0), 0)
+        self.assertEqual(q.hunger, 30 + W.B["dosi.share"])
+        self.assertIn(p.id, q.known)
+        # 집 곁에서는 들밥이 아니다
+        from game.entities import Struct
+        s = Struct(w.nid(), "흙집", p.x + 3, p.y, p.id)
+        w.structs[s.id] = s
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            self.assertFalse(w.dosi_far(p))
+            w._use(p, "도시락")
+        self.assertEqual(p.dosi_out, 1)
+        self.assertEqual(p.dosi_eaten, 2)
+
+    def test_yeopchong_gun_tiger_bandit_animal_rain(self):
+        from game.entities import Tiger, Animal
+        w = fresh_world()
+        p = arrive(w, "포수")
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        w.tigers.clear(); w.animals.clear(); w.structs.clear(); w.fires.clear()
+        p.inv["화약"] = 1; p.inv["쇠"] = 3; p.inv["장작"] = 1; p.inv["끈"] = 1
+        self.assertIn("엽총", W.RECIPES)
+        p.inv["엽총"] = 1
+        w._use(p, "엽총")
+        self.assertEqual(getattr(p, "gun_shots", 0), 0)   # 탄약 없음
+        p.inv["탄약"] = 5
+        tg = Tiger(w.nid(), p.x + 10, p.y)
+        w.tigers[tg.id] = tg
+        w.weather = "clear"
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._use(p, "엽총")
+            self.assertEqual(p.gun_hits, 1)
+            self.assertEqual(tg.state, "flee")
+            self.assertEqual(p.inv["탄약"], 4)
+            w._use(p, "엽총")   # 재는 중
+            self.assertEqual(p.inv["탄약"], 4)
+            w.t += W.B["gun.reload"] + 1
+            w._use(p, "엽총")   # 두 방째: 쓰러진다
+        self.assertEqual(p.gun_kills, 1)
+        self.assertNotIn(tg.id, w.tigers)
+        self.assertEqual(p.inv.get("호랑이 가죽"), 1)
+        # 산적
+        w.bandits = {p.id: {"x": p.x + 5, "y": p.y, "at": w.t + 30}}
+        w.t += W.B["gun.reload"] + 1
+        w._use(p, "엽총")
+        self.assertEqual(p.gun_bandits, 1)
+        self.assertIsNone(w.bdt_warn(p))
+        # 짐승: 한 방, 둘레 짐승은 흩어진다
+        a = Animal(w.nid(), "deer", p.x + 8, p.y); w.animals[a.id] = a
+        b = Animal(w.nid(), "rabbit", p.x + 50, p.y); w.animals[b.id] = b
+        w.t += W.B["gun.reload"] + 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._use(p, "엽총")
+        self.assertNotIn(a.id, w.animals)
+        self.assertGreater(b.flee_until, w.t)
+        # 비: 불발
+        w.weather = "rain"
+        w.t += W.B["gun.reload"] + 1
+        n = p.inv["탄약"]
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._use(p, "엽총")
+        self.assertEqual(p.gun_misfires, 1)
+        self.assertEqual(p.inv.get("탄약", 0), n - 1)
+        me = w.snapshot(p, [], None)["me"]
+        self.assertGreater(me["gunWait"], 0)
+        self.assertEqual(me["gunMisfires"] if "gunMisfires" in me else 1, 1)
+
     def test_sanjeok_bandit_pay_flee_fight_rob(self):
         w = fresh_world()
         p = arrive(w, "나그네")

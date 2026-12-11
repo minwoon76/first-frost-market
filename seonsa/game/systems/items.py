@@ -39,6 +39,8 @@ class ItemSystem:
             return self.pearl_give(p)   # 진주 (mulangyeong.py)
         if item == "죽마":
             return self.stilt_use(p)   # 죽마 (jukma.py)
+        if item == "엽총":
+            return self.gun_fire(p)   # 엽총 (yeopchong.py)
         if item == "버킷리스트":
             return self.bucket_use(p)   # 버킷리스트 (beokit.py)
         if item == "일기장":
@@ -154,6 +156,8 @@ class ItemSystem:
             self.mandu_eat(p)
         if food.get("naengmyeon"):   # 냉면 (mandu.py)
             self.naengmyeon_eat(p)
+        if food.get("dosi"):   # 도시락 (dosirak.py)
+            self.dosi_eat(p)
         if food.get("bday"):   # 생일 케이크 (saengil.py)
             self.bday_eat(p)
         if food.get("bingsu"):   # 팥빙수 (bingsu.py)

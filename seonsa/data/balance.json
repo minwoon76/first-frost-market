@@ -377,6 +377,25 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dosirak", "name": "도시락", "items": [
+      {"key": "dosi.far", "label": "들밥으로 치는 집·불에서 떨어진 거리", "unit": "m", "default": 40.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "dosi.joy", "label": "들밥 기쁨", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": "나눠 받은 사람은 절반"},
+      {"key": "dosi.warm", "label": "겨울 들밥 체온", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dosi.side", "label": "김치 곁들이면 더 차는 배", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dosi.r", "label": "한 술씩 나누는 거리", "unit": "m", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dosi.share", "label": "나눠 받은 사람 배", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "yeopchong", "name": "엽총", "items": [
+      {"key": "gun.range", "label": "엽총이 닿는 거리", "unit": "m", "default": 25.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gun.reload", "label": "다시 쏘기까지", "unit": "초", "default": 8.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": "탄약 재는 시간"},
+      {"key": "gun.hit", "label": "맞힐 확률", "unit": "", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gun.dmg", "label": "호랑이에게 주는 피해", "unit": "", "default": 3.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": "호랑이 체력은 tiger.hp(5): 두 방이면 쓰러진다"},
+      {"key": "gun.dmg_animal", "label": "짐승에게 주는 피해", "unit": "", "default": 5.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gun.flee", "label": "맞은 호랑이가 달아나는 시간", "unit": "초", "default": 120.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "빗나가면 절반"},
+      {"key": "gun.wet", "label": "비 올 때 불발 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "지붕 밑이면 안 젖는다"},
+      {"key": "gun.loud", "label": "총소리가 짐승을 흩는 거리", "unit": "m", "default": 80.0, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "gun.startle", "label": "곁 이웃이 놀라는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "pyeongsang", "name": "평상", "items": [
       {"key": "pys.r", "label": "평상에 앉은 걸로 치는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "pys.cool", "label": "여름 더위가 더 식는 빠르기", "unit": "/초", "default": 0.5, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},

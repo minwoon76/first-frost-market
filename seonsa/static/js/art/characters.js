@@ -538,6 +538,14 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
     g.strokeStyle = "#efe6d2"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); g.moveTo(-u * 0.25 + Math.cos(-1) * u * 0.55, Math.sin(-1) * u * 0.55); g.lineTo(-u * 0.25 + Math.cos(1) * u * 0.55, Math.sin(1) * u * 0.55); g.stroke();
     g.restore();
   }
+  if (has("gun")) {   // 442장 엽총: 등에 멘 쇠 대롱, 나무 개머리. 쏜 직후엔 총구에서 화약 연기
+    g.save(); g.translate(sx + (back ? u * 0.08 : -u * 0.08), bodyTop + u * 0.35); g.rotate(back ? -0.6 : 0.6);
+    g.strokeStyle = THEME.ink; g.lineWidth = u * 0.07 + lw * 2; g.lineCap = "round"; g.beginPath(); g.moveTo(0, u * 0.2); g.lineTo(0, -u * 1.4); g.stroke();
+    g.strokeStyle = "#55565c"; g.lineWidth = u * 0.06; g.stroke();
+    inked(g, "#a8743e", lw * 0.8, (c) => { c.moveTo(-u * 0.07, u * 0.1); c.lineTo(u * 0.07, u * 0.1); c.lineTo(u * 0.12, u * 0.6); c.lineTo(-u * 0.1, u * 0.55); c.closePath(); });
+    if (has("gunsmoke")) { const k = (now % 2000) / 2000; for (let i = 0; i < 3; i++) { g.fillStyle = `rgba(225,222,215,${0.7 - i * 0.18})`; g.beginPath(); g.arc(u * (0.05 + i * 0.12) * (1 + k), -u * (1.5 + i * 0.22) - k * u * 0.3, u * (0.12 + i * 0.07), 0, TAU); g.fill(); } }
+    g.restore();
+  }
   if (has("낚싯대")) {   // 낚싯대: 등 뒤로 길게, 끝에 낚싯줄이 늘어진다
     g.save(); g.translate(sx, bodyTop + u * 0.4); g.rotate(back ? 0.35 : -0.35);
     g.strokeStyle = THEME.ink; g.lineWidth = u * 0.05 + lw * 2; g.lineCap = "round"; g.beginPath(); g.moveTo(0, u * 0.5); g.lineTo(0, -u * 1.25); g.stroke();

@@ -679,6 +679,7 @@ function contextActions() {
       if (inv["윷"] && !(pp[4] & 2)) A(`${nm}와 윷놀이 한 판`, () => send({ t: "yut_play", id: pp[0] }), null, at, "join");
       if (me.hunger < ((S.balance || {})["hs.hungry"] ?? 40) && !(me.hsToday || []).includes(pp[0]) && !(pp[4] & 2)) A(`${nm}에게 "밥 한 술만…" 청하기`, () => send({ t: "hs_ask", id: pp[0] }), GUIDE.cur === "hsask" ? "E" : null, at, "join");   // 287장
       if ((me.hwGrudge || []).includes(pp[0])) { const so = (me.stolen || []).find((k) => inv[k]) || (inv["막걸리"] ? "막걸리" : shareFood(inv)); A(me.hwRest > 0 ? `${nm}에게 사과: 조금 있다가 (${me.hwRest}초)` : so && so !== "생고기" ? `${nm}에게 고개 숙여 사과하기 (${so} 내밀기)` : `${nm}이(가) 나를 언짢아한다 · 먹을 것이나 술을 들고 사과하자`, me.hwRest > 0 || !so || so === "생고기" ? null : () => send({ t: "hw_sorry", id: pp[0], item: so }), GUIDE.cur === "hwsorry" ? "E" : null, at, "join"); }   // 289장
+      if (!(pp[4] & 2) && !me.sb && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(me.sbRest > 0 ? `${nm}와 숨바꼭질: 숨 돌리는 중 (${me.sbRest}초)` : `${nm}와 숨바꼭질 하자 (${nm} 술래)`, me.sbRest > 0 ? null : () => send({ t: "sumba", id: pp[0] }), GUIDE.cur === "sbask" || GUIDE.cur === "sbhide" ? "E" : null, at, me.sbRest > 0 ? "none" : "join");   // 291장
       if (inv["버선"] && me.dongji && !(pp[4] & 2)) A(`${nm}에게 동지 버선 지어 드리기 (오래 사시라고)`, () => send({ t: "give", id: pp[0], item: "버선" }), GUIDE.cur === "bsgift" ? "E" : null, at, "join");   // 288장
       if ((me.hsOwe || []).includes(pp[0]) && !(me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food && food !== "생고기") A(`${nm}에게 ${food} 건네 밥 한 술 은혜 갚기`, () => send({ t: "give", id: pp[0], item: food }), GUIDE.cur === "hsrepay" ? "E" : null, at, "join"); }
       if ((me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food) A(`${nm}에게 ${food} 건네 품 갚기`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join"); }
@@ -1125,6 +1126,7 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  if (me.sb) A(me.sb[2] === "hide" ? `숨바꼭질: 술래가 세는 중 ${me.sb[3]}초 · 멀리 덤불 뒤로` : `숨바꼭질: 술래가 찾는 중 ${me.sb[3]}초 · 꼼짝 말자`, null, null, null, "none");   // 291장
   // 환갑잔치 (290장): 불 곁에 이웃이 모이면
   if (me.hgDue && !me.hgDone) { const bl = S.balance || {}, gn = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["hg.r"] ?? 10)).length, need = bl["hg.need"] ?? 3, fr = nearFire(6, true);
     A(`환갑잔치 열기 (이웃 ${gn}/${need}${fr ? "" : " · 불 곁에서"})`, gn >= need && fr ? () => send({ t: "hg_feast" }) : null, GUIDE.cur === "hgfeast" && gn >= need && fr ? "E" : null, null, "join"); }

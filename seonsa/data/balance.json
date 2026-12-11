@@ -375,6 +375,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sumba", "name": "숨바꼭질", "items": [
+      {"key": "sb.r", "label": "숨바꼭질 청하는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "sb.count", "label": "술래가 세는 동안", "unit": "초", "default": 30.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": "그새 숨는다."},
+      {"key": "sb.search", "label": "술래가 찾는 동안", "unit": "초", "default": 30.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "sb.spot", "label": "사람 술래가 찾는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sb.min_d", "label": "이보다 가까우면 바로 들킴", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "술래가 눈 감은 자리에서."},
+      {"key": "sb.find", "label": "주민 술래가 찾을 확률 (기본)", "unit": "", "default": 0.85, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sb.per_m", "label": "멀어질수록 덜 찾음 (m마다)", "unit": "", "default": 0.015, "min": 0, "max": 0.2, "step": 0.005, "live": true, "desc": ""},
+      {"key": "sb.cover_r", "label": "가림막(덤불·나무)으로 치는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sb.bush", "label": "덤불 뒤면 덜 찾음", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sb.tree", "label": "나무 뒤면 덜 찾음", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sb.roof", "label": "지붕 밑이면 덜 찾음", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sb.joy", "label": "이긴 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": "진 쪽은 반."},
+      {"key": "sb.rest", "label": "다음 판까지 쉬기", "unit": "초", "default": 30.0, "min": 0, "max": 3600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "hwangap", "name": "환갑잔치", "items": [
       {"key": "hg.days", "label": "환갑으로 치는 산 날", "unit": "일", "default": 60.0, "min": 1, "max": 1000, "step": 1, "live": true, "desc": "열차에서 눈뜬 날부터."},
       {"key": "hg.need", "label": "잔치에 모여야 할 이웃", "unit": "명", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

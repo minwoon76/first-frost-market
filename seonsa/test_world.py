@@ -8429,6 +8429,69 @@ class FirstVillage(unittest.TestCase):
         for o in gs:
             o.x, o.y = W.CAMP[0] + 400, W.CAMP[1] + 400
 
+    def test_sumba_hide_and_seek(self):
+        from unittest.mock import patch, PropertyMock
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        p.x, p.y = W.CAMP[0] + 60, W.CAMP[1] - 50
+        o = arrive(w, "술래")
+        o.x, o.y, o.waiting_train = p.x + 2, p.y, False
+        o.connected = True
+        with patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.0):
+            w.command(p, {"t": "sumba", "id": o.id})
+            self.assertTrue(p.sb)
+            self.assertEqual(o._sb_seeking, p.id)
+            self.assertEqual(w.sb_view(p)[2], "hide")
+            w.command(p, {"t": "sumba", "id": o.id})        # 두 판은 못 한다
+            # 사람 술래: 세는 동안엔 곁에 있어도 안 잡힌다, 다 센 뒤 다가가면 찾는다
+            w._sb_acc = 5.0
+            w._step_sumba(1.0)
+            self.assertTrue(p.sb)
+            p.sb["t"] -= W.B["sb.count"] + 1
+            w._sb_acc = 5.0
+            w._step_sumba(1.0)
+            self.assertIsNone(p.sb)
+            self.assertEqual(p.sb_found, 1)
+            self.assertEqual(o.sb_seeks, 1)
+            self.assertIsNone(o._sb_seeking)
+            w.command(p, {"t": "sumba", "id": o.id})        # 숨 돌리기
+            self.assertFalse(p.sb)
+            p.sb_until = 0.0
+            # 주민 술래: 멀리 숨으면 못 찾는다 (굴림 고정)
+            from bots import spawn_bots
+            before = set(w.people)
+            spawn_bots(w)
+            b = next(q for q in w.people.values() if q.bot and q.bot.role != "thief" and q.id not in before)
+            b.x, b.y, b.waiting_train = p.x + 2, p.y, False
+            w.command(p, {"t": "sumba", "id": b.id})
+            self.assertTrue(p.sb)
+            p.x += W.B["sb.min_d"] + 40
+            p.sb["t"] -= W.B["sb.count"] + W.B["sb.search"] + 1
+            w._sb_acc = 5.0
+            with patch.object(w, "_sb_roll", return_value=0.99):
+                w._step_sumba(1.0)
+            self.assertEqual(p.sb_wins, 1)
+            self.assertGreaterEqual(b.bot.helped.get(p.id, 0), 1)
+            # 코앞에 숨으면 바로 들킨다
+            p.sb_until = 0.0
+            p.x, p.y = b.x + 3, b.y
+            w.command(p, {"t": "sumba", "id": b.id})
+            p.sb["t"] -= W.B["sb.count"] + W.B["sb.search"] + 1
+            w._sb_acc = 5.0
+            with patch.object(w, "_sb_roll", return_value=0.99):
+                w._step_sumba(1.0)
+            self.assertEqual(p.sb_found, 2)
+            self.assertEqual(p.sb_plays, 3)
+        # 밤엔 못 한다
+        p.sb_until = 0.0
+        with patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.9):
+            w.command(p, {"t": "sumba", "id": b.id})
+            self.assertFalse(p.sb)
+        for q in (o, b):
+            q.x, q.y = W.CAMP[0] + 500, W.CAMP[1] + 500
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

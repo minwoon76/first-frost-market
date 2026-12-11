@@ -10621,6 +10621,48 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_seongeo_elects_trusted_chief(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "출마한 이")
+        a = arrive(w, "주민 갑")
+        b = arrive(w, "주민 을")
+        for o in (p, a, b):
+            o.waiting_train = False
+            o.x, o.y = 700.0, 700.0
+        flag = W.Struct(w.nid(), "마을 깃발", 700.0, 700.0, p.id)
+        w.structs[flag.id] = flag
+        v = {"id": flag.id, "name": "시험 마을", "founder": a.id, "founder_name": a.name, "members": {p.id, a.id, b.id}, "banned": set(), "x": 700.0, "y": 700.0, "day": w.day_no}
+        w.villages[flag.id] = v
+        for o in (p, a, b):
+            o.village = flag.id
+        s = W.Struct(w.nid(), "투표함", 701.0, 700.0, p.id)
+        s.village = flag.id
+        w.structs[s.id] = s
+        a.bot = types.SimpleNamespace(role="farmer", helped={p.id: 3, b.id: 1}, on_witness=lambda *x: None, on_kicked=lambda *x: None)
+        b.bot = types.SimpleNamespace(role="farmer", helped={a.id: 2}, on_witness=lambda *x: None, on_kicked=lambda *x: None)
+        try:
+            self.assertTrue(w._cmd_vote_open(p, {"id": s.id}))
+            self.assertFalse(w._cmd_vote_open(p, {"id": s.id}))   # 이미 열렸다
+            self.assertTrue(w._cmd_vote_cast(p, {"id": s.id, "pid": p.id}))
+            w._vote_acc = 0.0
+            for _ in range(int(W.B["vote.secs"]) + 2):
+                w._step_seongeo(1.0)
+            self.assertEqual(v["chief"], p.id)   # 나 + 갑 = 2표, 을은 갑에게 1표
+            self.assertEqual(p.chief_won, 1)
+            self.assertEqual(b.bot.helped.get(p.id), 1)
+            self.assertTrue(w.is_chief(p))
+            w._vote_day = w.day_no - 1   # 새 날: 수고비
+            shells = p.inv.get("조가비", 0)
+            w._step_seongeo(0.1)
+            self.assertEqual(p.inv.get("조가비", 0) - shells, 2 * int(W.B["vote.fee"]))
+            w._village_kick(p, b.id)   # 이장은 쫓아낼 수 있다
+            self.assertNotIn(b.id, v["members"])
+            self.assertFalse(w._cmd_vote_open(p, {"id": s.id}))   # 한 철에 한 번
+        finally:
+            a.bot = b.bot = None
+            w.structs.pop(s.id, None); w.structs.pop(flag.id, None); w.villages.pop(flag.id, None)
+
     def test_chisol_sweets_ache_and_brush(self):
         w = fresh_world()
         p = arrive(w, "단것 좋아하는 이")

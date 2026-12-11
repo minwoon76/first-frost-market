@@ -213,6 +213,7 @@ class CraftingSystem:
             self.pop_built(p, name)   # 뻥튀기 기계 (ppeong.py)
             self.pol_built(p, name)   # 파출소 (pachulso.py)
             self.go_built(p, name)   # 바둑판 (baduk.py)
+            self.vote_built(p, name)   # 투표함 (seongeo.py)
             self.sauna_built(p, name)   # 찜질방 (jjimjil.py)
             self.sik_built(p, name, built)
             if place == "road":

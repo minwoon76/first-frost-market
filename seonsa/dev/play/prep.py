@@ -90,6 +90,10 @@ if os.environ.get("NOSTRUCT") != "1":
         f2 = Fire(w.nid(), hx + 14, hy + 6, p.id)
         f2.fuel = 60
         w.fires[f2.id] = f2
+    if os.environ.get("VILLAGE"):   # VILLAGE=1: 집 곁에 마을 깃발, 시험하는 사람이 세운 마을 (424장 이장 선거)
+        fl = put("마을 깃발", hx - 8, hy - 6, None)
+        w.villages[fl.id] = {"id": fl.id, "name": "시험 마을", "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set(), "x": fl.x, "y": fl.y, "day": w.day_no}
+        fl.village, p.village = fl.id, fl.id
     for e in json.loads(os.environ.get("EXTRA", "[]")):
         ey = hy + e.get("dy", 0)
         put(e["kind"], W.river_x(ey) if e.get("river") else hx + e.get("dx", 0), ey, e.get("inv"))

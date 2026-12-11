@@ -2014,6 +2014,16 @@ function contextActions() {
     if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
     break;
   }
+  // 투표함 (424장): 이장 선거 열기·표 던지기
+  for (const st of S.structs) {
+    if (st[1] !== "투표함" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["vote.reach"] ?? 3.5)) continue;
+    const v = (S.villages || []).find((v) => v[0] === me.village && dist(v[2], v[3], st[2], st[3]) < 80);
+    if (!v) break;
+    if (!(st[5] || {})["투표"]) { if (v[10] == null || (S.clockDay || 0) - v[10] >= ((S.balance || {})["vote.gap"] ?? 6)) A(`'${v[1]}' 이장 선거 열기${v[9] ? ` · 지금 이장 ${v[9]}` : ""}`, () => send({ t: "vote_open", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "village"); break; }
+    A("나를 이장으로 뽑기", () => send({ t: "vote_cast", id: st[0], pid: me.id }), GUIDE.cur === "votecast" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "village");
+    for (const pp of curPeople()) if (pp[0] !== me.id && (v[5] || []).includes(pp[0]) && dist(pp[1], pp[2], st[2], st[3]) < 15) A(`${pp[5] || "이웃"}을(를) 이장으로 뽑기`, () => send({ t: "vote_cast", id: st[0], pid: pp[0] }), null, { x: st[2], y: st[3], kind: "struct" }, "village");
+    break;
+  }
   // 바둑판 (422장): 한 판 두기
   for (const st of S.structs) {
     if (st[1] !== "바둑판" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["go.reach"] ?? 3)) continue;

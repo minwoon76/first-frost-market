@@ -1804,6 +1804,26 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawTupyo(st, x, y, u, lw, g, now) {   // 424장 투표함: 나무 궤짝, 뚜껑 틈, 한지에 먹 글씨. 선거 중엔 한지 쪽지가 꽂혀 있고 작은 깃발이 선다
+  const base = cachedSprite("tupyo424", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.0, uu * 0.3);
+    inked(c, "#a8743e", l, (p) => p.rect(-uu * 0.8, -uu * 1.2, uu * 1.6, uu * 1.2));   // 앞면
+    inked(c, "#c48d52", l, (p) => { p.moveTo(-uu * 0.8, -uu * 1.2); p.lineTo(-uu * 0.5, -uu * 1.55); p.lineTo(uu * 1.05, -uu * 1.55); p.lineTo(uu * 0.8, -uu * 1.2); p.closePath(); });   // 뚜껑
+    inked(c, "#8a5a2e", l, (p) => { p.moveTo(uu * 0.8, -uu * 1.2); p.lineTo(uu * 1.05, -uu * 1.55); p.lineTo(uu * 1.05, -uu * 0.35); p.lineTo(uu * 0.8, 0); p.closePath(); });   // 옆면
+    c.fillStyle = "#2a1a10"; c.fillRect(-uu * 0.05, -uu * 1.42, uu * 0.55, uu * 0.07);   // 틈
+    inked(c, "#f4ecd8", l * 0.6, (p) => p.rect(-uu * 0.55, -uu * 0.95, uu * 1.1, uu * 0.6));   // 한지
+    c.fillStyle = "#2a1a10"; c.font = `bold ${Math.round(uu * 0.3)}px sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("투표함", 0, -uu * 0.65);
+  });
+  blit(base, x, y);
+  if ((st[5] || {})["투표"]) {
+    g.fillStyle = "#f4ecd8"; g.strokeStyle = "rgba(40,30,20,0.6)"; g.lineWidth = lw * 0.4;
+    g.beginPath(); g.rect(x + u * 0.1, y - u * 1.75, u * 0.28, u * 0.32); g.fill(); g.stroke();   // 꽂힌 쪽지
+    g.strokeStyle = "#5a3a1e"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(x - u * 0.9, y); g.lineTo(x - u * 0.9, y - u * 2.3); g.stroke();
+    const wv = Math.sin(now / 300) * u * 0.06;
+    g.fillStyle = "#d8452a"; g.beginPath(); g.moveTo(x - u * 0.9, y - u * 2.3); g.lineTo(x - u * 0.3, y - u * 2.15 + wv); g.lineTo(x - u * 0.9, y - u * 2.0); g.closePath(); g.fill();   // 선거 중 깃발
+  }
+}
 function drawGoban(st, x, y, u, lw, g, now) {   // 422장 바둑판: 다리 달린 통나무 판, 숯 줄, 돌 통 둘. 대국 중이면 돌이 하나씩 늘어난다
   const base = cachedSprite("goban422", 3.2, 2.4, 1.6, 2.0, (c, uu) => {
     const l = lineW(uu);
@@ -3238,6 +3258,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "투표함") {
+    drawTupyo(st, x, y, u, lw, g, now);
   } else if (kind === "바둑판") {
     drawGoban(st, x, y, u, lw, g, now);
   } else if (kind === "파출소") {

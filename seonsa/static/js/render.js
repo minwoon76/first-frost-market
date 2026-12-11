@@ -171,6 +171,7 @@ function draw(now, dt) {
   XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
+  if (S.me && S.me.lynxWarn) add(1e9, () => drawLynxEyes(S.me.lynxWarn, toX, toY, sc, now));   // 432장 스라소니: 나뭇가지 위 노란 눈
   for (const pl of (S.me && S.me.pdLanterns) || []) add(1e9, () => drawPungdeung(pl, toX, toY, sc, now));   // 418장 풍등: 하늘에 떠서 맨 위에   // 405장 신호탄: 하늘에 떠서 맨 위에
   for (const rl of (S.me && S.me.rails) || []) add(-1e9, () => drawRailLine(rl, toX, toY, sc, left, top, vw, vh));   // 400장 철길: 땅에 깔린다
   for (const st of S.structs) {
@@ -495,6 +496,16 @@ function flareY(fl, toY, sc) {
   const k = fl[3] > 0 ? Math.max(0, Math.min(1, fl[2] / fl[3])) : 0;
   return toY(fl[1]) - sc * (3.5 + 3.5 * k);
 }
+function drawLynxEyes(lw, toX, toY, sc, now) {
+  sc *= 1.6; const x = toX(lw[0]) + sc * 0.25, y = toY(lw[1]) - sc * 1.95, blink = (Math.sin(now / 700) > 0.93) ? 0.15 : 1;
+  ctx.save();
+  ctx.fillStyle = "rgba(255,214,80,0.22)"; ctx.beginPath(); ctx.ellipse(x, y, sc * 0.9, sc * 0.45, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#ffd84a"; ctx.strokeStyle = "#3a2a10"; ctx.lineWidth = Math.max(1, sc * 0.05);
+  for (const dx of [-0.28, 0.28]) { ctx.beginPath(); ctx.ellipse(x + dx * sc, y, sc * 0.16, sc * 0.11 * blink, dx > 0 ? -0.25 : 0.25, 0, TAU); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = "#1a1208"; for (const dx of [-0.28, 0.28]) { ctx.beginPath(); ctx.ellipse(x + dx * sc, y, sc * 0.035, sc * 0.09 * blink, 0, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = "#3a2a10"; ctx.lineWidth = Math.max(1, sc * 0.07); ctx.beginPath(); ctx.moveTo(x - sc * 0.55, y - sc * 0.22); ctx.lineTo(x - sc * 0.5, y - sc * 0.5); ctx.moveTo(x + sc * 0.55, y - sc * 0.22); ctx.lineTo(x + sc * 0.5, y - sc * 0.5); ctx.stroke();   // 귀 끝 털
+  ctx.restore();
+}
 function drawFlare(fl, toX, toY, sc, now) {
   const x = toX(fl[0]), y = flareY(fl, toY, sc), gy = toY(fl[1]);
   ctx.save();
@@ -530,6 +541,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
   for (const pl of (S.me && S.me.pdLanterns) || []) hole(toX(pl[0]), pdY(pl, toY, sc), sc * 3.2, 1);   // 풍등 (418장)
+  if (S.me && S.me.lynxWarn) hole(toX(S.me.lynxWarn[0]) + sc * 0.4, toY(S.me.lynxWarn[1]) - sc * 3.1, sc * 0.9, 0.9);   // 스라소니 눈빛 (432장)
   for (const fl of (S.me && S.me.flares) || []) { const fy = flareY(fl, toY, sc); hole(toX(fl[0]), fy, sc * 9, 1); hole(toX(fl[0]), toY(fl[1]), sc * ((S.balance || {})["flr.r"] ?? 40) * 0.3, 0.75); }   // 신호탄 (405장): 붉은 빛이 둘레를 밝힌다
   for (const st of S.structs) if (st[1] === "등대" && (st[5] || {})["켜짐"]) { hole(toX(st[2]), toY(st[3]) - sc * 6.6, sc * 7, 1); const a = now / 1600 + st[0]; hole(toX(st[2]) + Math.cos(a) * sc * 16, toY(st[3]) - sc * 6.6 + Math.sin(a) * sc * 8, sc * 5, 0.7); }   // 등대 (388장): 등롱 빛과 도는 빛줄기 끝
   for (const st of S.structs) if (st[1] === "전기난로" && (st[5] || {})["달음"]) hole(toX(st[2]), toY(st[3]) - sc * 0.9, sc * (3 + Math.sin(now / 300 + st[0]) * 0.1), 0.8);   // 전기난로 (353장): 붉은 빛

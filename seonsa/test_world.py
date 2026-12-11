@@ -10621,6 +10621,67 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_seuraso_lynx_ambush_flee_pounce_and_kill(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "숲길 걷는 이")
+        p.waiting_train = False
+        tree = types.SimpleNamespace(x=700.0, y=700.0, kind="tree", amt=5)
+        p.x, p.y = 702.0, 700.0
+        p.inv = {"생고기": 2}
+        day = next(d for d in range(2, 400) if w._season_of(d) == "겨울")
+        w.t = (day - 1) * W.CYCLE + W.DAY_LEN - 1.0
+        self.assertEqual(w.season, "겨울")
+        with unittest.mock.patch.object(type(w), "res_near", return_value=[(2.0, tree)]), unittest.mock.patch.object(type(w), "is_safe", return_value=None):
+            others = [o for o in w.people.values() if o is not p]
+            for o in others:
+                o.x, o.y = 100.0, 100.0
+            w.rng.random = lambda: 0.0
+            try:
+                w._lynx_acc = 1.0
+                w._step_seuraso(0.1)
+            finally:
+                w.rng.__dict__.pop("random", None)
+            self.assertIn(p.id, w.lynx_ambush)
+            self.assertEqual(p.lynx_seen, 1)
+            self.assertIsNotNone(w.lynx_warn(p))
+            # 물러나면 사라진다
+            p.x = 702.0 + W.B["lynx.flee"] + 1
+            w._lynx_acc = 1.0
+            w.rng.random = lambda: 0.99
+            try:
+                w._step_seuraso(0.1)
+            finally:
+                w.rng.__dict__.pop("random", None)
+            self.assertNotIn(p.id, w.lynx_ambush)
+            self.assertEqual(p.lynx_escaped, 1)
+            # 맨손이면 할퀴고 생고기를 물어 간다
+            p.x = 702.0
+            w.lynx_ambush[p.id] = {"x": 700.0, "y": 700.0, "at": w.t - 1, "d0": 2.0}
+            hp = p.hp
+            w._lynx_acc = 1.0
+            w.rng.random = lambda: 0.99
+            try:
+                w._step_seuraso(0.1)
+            finally:
+                w.rng.__dict__.pop("random", None)
+            self.assertLess(p.hp, hp)
+            self.assertEqual(p.inv.get("생고기"), 1)
+            self.assertEqual(p.lynx_robbed, 1)
+            # 창을 들면 잡는다
+            p.inv["돌창"] = 1
+            w.lynx_ambush[p.id] = {"x": 700.0, "y": 700.0, "at": w.t - 1, "d0": 2.0}
+            w._lynx_acc = 1.0
+            w.rng.random = lambda: 0.0
+            try:
+                w._step_seuraso(0.1)
+            finally:
+                w.rng.__dict__.pop("random", None)
+            self.assertEqual(p.inv.get("스라소니 가죽"), 1)
+            self.assertEqual(p.lynx_killed, 1)
+        p.inv["스라소니 털모자"] = 1
+        self.assertEqual(w.lynx_hat(p), W.B["lynx.hat"])
+
     def test_hanpa_cold_wave_warn_cold_burn_and_survive(self):
         w = fresh_world()
         p = arrive(w, "한파 버티는 이")

@@ -123,6 +123,7 @@ class SocialSystem:
         self.ogok_gift(p, o, item)   # 대보름 오곡밥 (ogok.py)
         self.majung_gift(p, o, item)   # 갓 온 사람 마중 (majung.py)
         self.hs_gift(p, o, item)   # 밥 한 술·은혜 갚기 (bapsul.py)
+        self.bs_gift(p, o, item)   # 동지헌말 버선 (beoseon.py)
         self.sc_gift(p, o, item)   # 새참 (saecham.py)
         self.silk_gift(p, o, item)
         self.ice_gift(p, o, item)

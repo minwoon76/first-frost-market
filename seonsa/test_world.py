@@ -8322,6 +8322,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.hs_fed, 1)
         self.assertEqual(w.hs_owes(q), {str(p.id): 1})
 
+    def test_beoseon_warm_slow_frost_and_dongji_gift(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        p.inv = {"삼베": 1, "솜": 1}
+        p.knows.add("버선")
+        w.command(p, {"t": "craft", "r": "버선"})
+        run(w, 6.0)
+        self.assertEqual(p.inv.get("버선"), 1)
+        self.assertEqual(p.bs_made, 1)
+        self.assertIn("beoseon", w.gear_of(p))
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd + 1) * W.CYCLE + 60                # 겨울
+        k1 = w.weather_cold(p)
+        p.inv.pop("버선")
+        k0 = w.weather_cold(p)
+        self.assertAlmostEqual(k1, k0 * W.B["bs.cold"], places=5)
+        self.assertEqual(w.bs_dong(p), 1.0)
+        p.inv["버선"] = 1
+        self.assertEqual(w.bs_dong(p), W.B["bs.dong"])
+        from bots import spawn_bots
+        before = set(w.people)
+        spawn_bots(w)
+        b = next(o for o in w.people.values() if o.bot and o.bot.role != "thief" and o.id not in before)
+        b.x, b.y, b.waiting_train = p.x + 2, p.y, False
+        with unittest.mock.patch.object(type(w), "is_dongji", return_value=True):
+            h0 = b.bot.helped.get(p.id, 0)
+            w.command(p, {"t": "give", "id": b.id, "item": "버선"})
+        self.assertEqual(p.bs_dongji, 1)
+        self.assertGreaterEqual(b.bot.helped.get(p.id, 0), h0 + int(W.B["bs.helped"]))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

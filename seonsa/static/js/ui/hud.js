@@ -678,6 +678,7 @@ function contextActions() {
       if ((pp[4] & 2048) && !(pp[4] & 4096)) A(inv["포승줄"] ? `도둑 ${nm}을(를) 포승줄로 묶기` : `${nm}은(는) 수배된 도둑이다 · 포승줄(밧줄 2)이 있으면 묶는다`, inv["포승줄"] ? () => send({ t: "rope_bind", id: pp[0] }) : null, inv["포승줄"] ? "E" : null, at, inv["포승줄"] ? "revive" : "none");
       if (inv["윷"] && !(pp[4] & 2)) A(`${nm}와 윷놀이 한 판`, () => send({ t: "yut_play", id: pp[0] }), null, at, "join");
       if (me.hunger < ((S.balance || {})["hs.hungry"] ?? 40) && !(me.hsToday || []).includes(pp[0]) && !(pp[4] & 2)) A(`${nm}에게 "밥 한 술만…" 청하기`, () => send({ t: "hs_ask", id: pp[0] }), GUIDE.cur === "hsask" ? "E" : null, at, "join");   // 287장
+      if (inv["버선"] && me.dongji && !(pp[4] & 2)) A(`${nm}에게 동지 버선 지어 드리기 (오래 사시라고)`, () => send({ t: "give", id: pp[0], item: "버선" }), GUIDE.cur === "bsgift" ? "E" : null, at, "join");   // 288장
       if ((me.hsOwe || []).includes(pp[0]) && !(me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food && food !== "생고기") A(`${nm}에게 ${food} 건네 밥 한 술 은혜 갚기`, () => send({ t: "give", id: pp[0], item: food }), GUIDE.cur === "hsrepay" ? "E" : null, at, "join"); }
       if ((me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food) A(`${nm}에게 ${food} 건네 품 갚기`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join"); }
       if (inv["토기"] && GUIDE.cur === "potgift") A(`${nm}에게 토기 하나 건네기`, () => send({ t: "give", id: pp[0], item: "토기" }), null, at, "join");

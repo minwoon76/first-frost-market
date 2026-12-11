@@ -74,6 +74,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       inked(g, "#9a6a3e", lw * 0.8, (c) => { c.ellipse(fx, fy, u * (d === "side" ? 0.17 : 0.14), u * 0.085, 0, 0, TAU); c.rect(fx - u * 0.12, fy - u * 0.16, u * 0.24, u * 0.16); });
       g.fillStyle = "#efe2c8"; g.beginPath(); for (let k = -2; k <= 2; k++) g.ellipse(fx + k * u * 0.055, fy - u * 0.16, u * 0.045, u * 0.035, 0, 0, TAU); g.fill();
     } else inked(g, look.shoes || "#3b2a20", lw * 0.8, (c) => c.ellipse(fx, fy, u * (d === "side" ? 0.15 : 0.12), u * 0.065, 0, 0, TAU));
+    if (has("beoseon") && !has("털신")) inked(g, "#f6f2e8", lw * 0.6, (c) => rrect(c, fx - u * 0.1, fy - u * 0.13, u * 0.2, u * 0.09, u * 0.03));   // 버선목 (288장): 신 위로 하얀 버선
   };
   if (d === "side") { leg(0, 0, step * u * 0.14); leg(0, 0, -step * u * 0.14); }
   else { leg(-u * 0.14, Math.max(0, step) * u * 0.08, 0); leg(u * 0.14, Math.max(0, -step) * u * 0.08, 0); }

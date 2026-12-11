@@ -145,6 +145,7 @@ class WeatherSystem:
         k *= self.dadum_cold(p)   # 두루마기
         k *= self.fox_scarf(p)   # 여우 목도리 (yeou.py)
         k *= self.glove_cold(p)   # 털장갑 (janggap.py)
+        k *= self.bs_cold(p)   # 버선 (beoseon.py)
         k *= self.seol_cold(p)   # 설날 떡국 (seol.py)
         k *= self.cotton_cold(p)   # 솜옷 (mokhwa.py)
         k *= self.coat_cold(p)   # 겨울에 입고 온 출근 외투 (majung.py)

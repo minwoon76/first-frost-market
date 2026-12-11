@@ -130,7 +130,7 @@ function autoSteer() {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다
     // 돈이 드는 일(가판에서 사기)은 닿자마자 하지 않는다. 가서 고르게 한다
     const here = (c) => c[1] && c[3] && (dist(c[3].x, c[3].y, a.x, a.y) < 0.5 || (a.kind === "river" && c[3].kind === "river")) && !/ 사기 · /.test(c[0]);   // 강가는 어디서든 긷는다
-    const act = (a.want && ctxActs.find((c) => (here(c) || (a.kind === "spot" && c[1] && !c[3])) && c[0].includes(a.want))) || (a.strict ? null : ctxActs.find(here));   // strict: 가기만 한다 (만들러 불가에 갈 때)   // 안내가 바라는 일(예: 장작 패기)이 먼저
+    const act = (a.want && ctxActs.find((c) => (here(c) || (a.kind === "spot" && c[1] && !c[3])) && c[0].includes(a.want))) || (a.strict ? null : ctxActs.find(here) || ctxActs.find((c) => c[1] && c[3] && c[3].kind === a.kind && c[3].id != null && dist(c[3].x, c[3].y, S.pos.x, S.pos.y) <= INTERACT.reach + 0.5));   // 같은 종류 자원이 곁에 있으면 그것이라도 (run34 210일째: 겨울 아침 풀 곁에 서서 단추를 못 찾고 세 시간 얼어 죽음)   // strict: 가기만 한다 (만들러 불가에 갈 때)   // 안내가 바라는 일(예: 장작 패기)이 먼저
     if (act) act[1]();
     else if (a.kind === "person" && a.pid) send({ t: "greet", id: a.pid });
     S.auto = null; return null;

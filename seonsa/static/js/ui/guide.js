@@ -1775,6 +1775,13 @@ function guideUpdate(m) {
     if (ns && ns.target && dist(ns.target.x, ns.target.y, S.pos.x, S.pos.y) < 60) { GUIDE.target = ns.target; return `<div class="gt" title="곧 해가 진다. 곁에 불이 없다. 어두워지기 전에 불 피울 ${lm[0][0]}부터 챙기자">${iconImg("__moon", "gic")}${iconImg(lm[0][0], "gic")}</div>`; }
     if (ns && ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); return `<div class="gt" title="곧 해가 진다. 불 피울 ${ns.craft}부터 만들자">${iconImg("__moon", "gic")}${iconImg(ns.craft, "gic")}</div>`; }
   }
+  if (S.pos && S.wx && S.wx.ice && !me.inv["새끼 신"] && !m.night && (m.dark || 0) <= 0.3 && me.hunger > 25 && me.warmth > 40 && knowsRecipe("새끼 신") && !(cur && cur.night)) {   // 빙판인데 새끼 신이 없다: 낮에 미리 감아 둔다 (run34 303~304일째: 빙판에 열 번 넘어져 체력 100→44)
+    GUIDE.craftName = "새끼 신";   // 짐을 덜 때 짚신 재료(마른풀)는 남긴다 (bagSurplus)
+    if (canCraft("새끼 신")) { GUIDE.craft = "새끼 신"; setCraftHint("새끼 신"); return `<div class="gt" title="땅이 꽁꽁 얼었다. 짚신에 새끼줄을 감아 새끼 신부터 신자">${iconImg("새끼 신", "gic")}</div>`; }
+    const mf = missingFor("새끼 신")[0], ns = mf ? (bagFull(me) ? { target: unloadTarget(me) } : nextStepFor(mf[0])) : null;   // 가방이 꽉 찼으면 짐부터 덜고
+    if (ns && ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); return `<div class="gt" title="빙판에 미끄러지지 않게 새끼 신 재료 ${ns.craft}부터">${iconImg("새끼 신", "gic")}${iconImg(ns.craft, "gic")}</div>`; }
+    if (ns && ns.target && dist(ns.target.x, ns.target.y, S.pos.x, S.pos.y) < 120) { GUIDE.target = ns.target; return `<div class="gt" title="빙판에 미끄러지지 않게 새끼 신 재료 ${mf[0]}부터">${iconImg("새끼 신", "gic")}${iconImg(mf[0], "gic")}</div>`; }
+  }
   if (S.pos && !m.night && (m.dark || 0) <= 0.2 && !(S.wx && S.wx.season === "여름") && !bagFull(me) && me.hunger > 25 && me.warmth > 40) {   // 낮: 라이터 가스가 떨어졌는데 부싯돌·돌이 없으면 미리 챙긴다 (run34 283일째: 이웃 불에 기대 있다가 그 불마저 꺼진 밤, 빈 라이터만 들고 천막에서 체온 0)
     const lm = lightMissing(me), ns = lm.length ? nextStepFor(lm[0][0]) : null;
     if (ns && ns.target && dist(ns.target.x, ns.target.y, S.pos.x, S.pos.y) < 200) { GUIDE.target = ns.target; return `<div class="gt" title="라이터도 부싯돌도 없다. 밤이 오기 전에 불 피울 ${lm[0][0]}부터 챙겨 두자">${iconImg("__fire", "gic")}${iconImg(lm[0][0], "gic")}</div>`; }

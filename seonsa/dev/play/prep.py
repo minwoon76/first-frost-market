@@ -14,6 +14,7 @@
   BOTS=1       주민을 미리 집 곁에
   PLAGUE=1     주민 하나가 돌림병 (집 곁)
   NOSTRUCT=1   집·창고·밭·불 없이
+  NOHOME=1     집·창고·밭 없이 (불 자리는 둔다)
   DOG=1        길든 개 한 마리를 곁에
   GRAVE=1      집 곁에 먼저 간 사람의 무덤
   HURT=1       다친 주민 하나를 집 곁에
@@ -97,6 +98,8 @@ if os.environ.get("NOSTRUCT") != "1":
     for e in json.loads(os.environ.get("EXTRA", "[]")):
         ey = hy + e.get("dy", 0)
         put(e["kind"], W.river_x(ey) if e.get("river") else hx + e.get("dx", 0), ey, e.get("inv"))
+if os.environ.get("NOHOME"):   # NOHOME=1: 집·창고·밭 없이 (불 자리만)
+    w.structs.clear()
 if os.environ.get("POS"):   # POS='10,-8': 집에서 그만큼 떨어진 곳에서 시작
     dx, dy = map(float, os.environ["POS"].split(","))
     p.x, p.y, p.waiting_train = hx + dx, hy + dy, False

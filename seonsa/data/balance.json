@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "geomi", "name": "거미줄", "items": [
+      {"key": "web.dawn", "label": "이슬 거미줄 아침 (하루 중)", "unit": "", "default": 0.12, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "web.clear_min", "label": "맑음이 이만큼 남아야 거미줄", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""},
+      {"key": "web.near", "label": "거미줄이 걸리는 거리", "unit": "m", "default": 14.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "web.reach", "label": "살필 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "web.net", "label": "거미줄 감은 매미채 더 잡을 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "gaemi", "name": "개미 떼", "items": [
       {"key": "ant.lead", "label": "흐려지기 앞 개미 징조 때", "unit": "초", "default": 240.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "0이면 징조 없이 바로 흐려진다"},
       {"key": "ant.near", "label": "개미 떼가 나오는 거리", "unit": "m", "default": 7.0, "min": 3, "max": 30, "step": 0.5, "live": true, "desc": ""},

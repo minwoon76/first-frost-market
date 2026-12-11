@@ -8886,6 +8886,43 @@ class FirstVillage(unittest.TestCase):
             self.assertEqual(w.weather, "cloudy")   # 겨울엔 개미가 없다
         w.flood = 0.0
 
+    def test_geomi_dew_web_and_cicada_net(self):
+        from game.terrain import CYCLE
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        old = (w.weather, w.weather_until)
+        def back():
+            w.weather, w.weather_until = old
+            p.web = None
+        self.addCleanup(back)
+        tod = unittest.mock.patch.object(type(w), "tod", new_callable=unittest.mock.PropertyMock, return_value=60.0)
+        sea = unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름")
+        with tod, sea:
+            w.weather, w.weather_until = "rain", w.t + 3000
+            w._step_geomi(5.0)
+            self.assertIsNone(getattr(p, "web", None))
+            w.weather = "clear"
+            self.assertTrue(w.web_time())
+            b = min(w.res_near(p.x, p.y, 200, "bush", need_amt=False), key=lambda e: e[0])[1]
+            p.x, p.y = b.x + 2, b.y
+            w._step_geomi(5.0)
+            self.assertIsNotNone(p.web)
+            p.x, p.y = p.web["x"], p.web["y"]
+            n0 = p.inv.get("거미줄", 0)
+            w.command(p, {"t": "web_look"})
+            self.assertEqual(p.web_looks, 1)
+            self.assertEqual(p.inv.get("거미줄", 0), n0 + 1)
+            w.command(p, {"t": "web_look"})   # 같은 거미줄은 한 번만 걷는다
+            self.assertEqual(p.inv.get("거미줄", 0), n0 + 1)
+        with unittest.mock.patch.object(type(w), "tod", new_callable=unittest.mock.PropertyMock, return_value=CYCLE * 0.5):
+            self.assertFalse(w.web_time())
+        self.assertEqual(w.web_net(p), W.B["web.net"])
+        self.assertEqual(p.inv.get("거미줄", 0), n0)
+        p.inv["거미줄"] = 1
+        self.assertTrue(w.web_mend(p))
+        self.assertFalse(w.web_mend(p))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

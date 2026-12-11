@@ -3607,6 +3607,20 @@ function drawSnowman(st, x, y, u, lw, g, now) {
 }
 
 // 연어 (187장): 강물 위로 은빛 연어가 상류 쪽으로 펄떡 뛰어오르고, 떨어진 자리에 물보라 동그라미
+function drawWeb(wb, x, y, u, now) {   // 거미줄 (302장): 나무·덤불 사이 둥근 거미줄에 이슬방울이 햇살에 반짝이고 가운데 거미 한 마리
+  if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, t = now / 1000, cx = x, cy = y - u * 1.3, R = u * 0.75, n = 8;
+  g.save(); g.strokeStyle = "rgba(245,245,240,0.85)"; g.lineWidth = Math.max(0.8, u * 0.025);
+  for (let i = 0; i < n; i++) { const a = i / n * TAU; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * R * 1.25, cy + Math.sin(a) * R * 1.1); g.stroke(); }   // 날실
+  for (let k = 1; k <= 4; k++) { const rr = R * k / 4; g.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * TAU, px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.9; if (i) g.quadraticCurveTo(cx + Math.cos(a - Math.PI / n) * rr * 0.86, cy + Math.sin(a - Math.PI / n) * rr * 0.78, px, py); else g.moveTo(px, py); } g.stroke(); }   // 씨실 (안으로 처진 곡선)
+  for (let i = 0; i < 14; i++) { const a = i * 2.4, rr = R * (0.3 + (i * 37 % 10) / 14), px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.9, tw = 0.5 + 0.5 * Math.sin(t * 2.5 + i * 1.7);
+    g.fillStyle = `rgba(200,235,255,${0.55 + 0.4 * tw})`; g.beginPath(); g.arc(px, py, u * 0.045, 0, TAU); g.fill(); if (tw > 0.85) { g.fillStyle = "rgba(255,255,255,0.95)"; g.beginPath(); g.arc(px - u * 0.012, py - u * 0.012, u * 0.02, 0, TAU); g.fill(); } }   // 이슬
+  g.fillStyle = "#2a2520"; g.beginPath(); g.ellipse(cx, cy + u * 0.03, u * 0.07, u * 0.09, 0, 0, TAU); g.fill(); g.beginPath(); g.arc(cx, cy - u * 0.08, u * 0.045, 0, TAU); g.fill();   // 거미
+  g.strokeStyle = "#2a2520"; g.lineWidth = Math.max(0.8, u * 0.02); for (const sd of [-1, 1]) for (const k of [-0.06, 0, 0.06]) { g.beginPath(); g.moveTo(cx, cy + k * u); g.lineTo(cx + sd * u * 0.16, cy + (k - 0.05) * u); g.lineTo(cx + sd * u * 0.2, cy + (k + 0.04) * u); g.stroke(); }
+  g.restore();
+  if (S.pos && dist(wb[0], wb[1], S.pos.x, S.pos.y) < 6) worldLabel(wb[2] ? "거미줄 · 오늘은 맑다" : "이슬 거미줄", x, y - u * 2.3, u, "#f3ead8");
+}
+
 function drawAnts(a, x, y, u, now) {   // 개미 떼 (301장): 흙 둔덕 구멍에서 개미가 줄지어 나온다. 큰비면 흰 알을 물고 한쪽 높은 데로, 보통 비면 구멍 어귀로 흙 알갱이를 물어 나른다
   if (!onScreen(x, y, u * 4)) return;
   const g = ctx, lw = lineW(u), t = now / 1000, storm = !!a[2];

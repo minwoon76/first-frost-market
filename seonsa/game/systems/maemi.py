@@ -74,7 +74,7 @@ class MaemiSystem:
     def _finish_maemi(self, p, a):
         if not self.maemi_season():
             return p.say("매미가 울음을 그쳤다.")
-        if self.rng.random() < B["maemi.catch"]:
+        if self.rng.random() < B["maemi.catch"] + self.web_net(p):   # 거미줄 (geomi.py)
             if p.add(BUG) <= 0:
                 return p.say("매미를 잡았지만 가방이 꽉 찼다. 놓아주었다.", "warn")
             p.maemi_caught = getattr(p, "maemi_caught", 0) + 1
@@ -83,7 +83,7 @@ class MaemiSystem:
         else:
             p.maemi_miss = getattr(p, "maemi_miss", 0) + 1
             p.say("휙! 놓쳤다. 매미가 찌익 오줌을 갈기고 날아갔다. 퉤퉤!")
-        if self.rng.random() < B["maemi.wear"]:
+        if self.rng.random() < B["maemi.wear"] and not self.web_mend(p):
             p.take(NET)
             p.say("매미채 고리가 찢어졌다. 새로 만들어야 한다.", "warn")
 

@@ -1415,6 +1415,7 @@ function nextStepFor(item, depth = 0) {
   const lying = groundItem(item); if (lying) return { target: lying };   // 땅에 떨어진 것(잡은 짐승의 가죽 등)부터 줍자
   const keepPlace = depth === 0 && GUIDE.craftName && (recipes[GUIDE.craftName] || {}).place;   // 땅에 짓는 것은 창고 재료를 셈에 넣는다
   if (!keepPlace && !bagFull(me)) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[item]); if (st) { GUIDE.fetch = [item, Math.max(1, Math.min(st[5][item], 4, (me.cap || 30) - Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0)))]; return { target: { x: st[2], y: st[3], kind: "struct", want: "만들 재료" } }; } }   // 재료의 재료가 창고에 있으면 꺼내 온다
+  if (ITEM_RES[item] && bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u }; }   // 가방이 꽉 찼으면 따도 못 든다: 짐부터 덜자 (run34 301일째: 꽉 찬 가방으로 나무 앞에서 두 시간 반 가지를 꺾으려다 얼어 갔다)
   if (ITEM_RES[item]) return { target: nearestRes(ITEM_RES[item]) || nearestRes(ITEM_RES[item], 1, 300) };   // 가까이 없으면 더 멀리 (진흙은 강가에만)
   if (item === "물고기") return me.inv["낚싯대"] ? { target: fishSpot(me) } : nextStepFor("낚싯대", depth + 1);
   if (item === "가죽" || item === "생고기" || item === "뼈") { // 짐승에게서: 창이 없으면 창부터

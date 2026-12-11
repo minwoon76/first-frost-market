@@ -1982,9 +1982,9 @@ function contextActions() {
     else A(`${g[3]}의 무덤${g[9] ? " · 풀이 무성하다" : ""} · 돌날이나 낫이 있어야 벌초한다`, null, null, at, "none");
     break;
   }
-  // 무덤·짐
-  for (const g of S.graves) {
-    if (dist(g[1], g[2], S.pos.x, S.pos.y) > 2.8) continue;
+  // 무덤·짐 (안내가 가리키는 무덤·짐부터: 무덤 곁에 떨어진 짐이 무덤 단추에 가려 못 줍던 것, run34 201일째)
+  const gRef = GUIDE.target && GUIDE.target.kind === "grave" ? GUIDE.target : S.pos;
+  for (const g of S.graves.filter((g) => dist(g[1], g[2], S.pos.x, S.pos.y) <= 2.8).sort((a, b) => dist(a[1], a[2], gRef.x, gRef.y) - dist(b[1], b[2], gRef.x, gRef.y))) {
     const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n));
     if (!g[3] && hasInv && bagFull(me) && !Object.keys(g[7]).every((k) => k === "조가비")) continue;   // 가방이 꽉 차면 떨어진 짐은 못 줍는다 (run31: 밤새 줍기만 되풀이)
     if (hasInv || unread) {

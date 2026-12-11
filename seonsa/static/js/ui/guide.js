@@ -1578,6 +1578,8 @@ function guideUpdate(m) {
    // 불이 꺼진 밤: 이웃 곁에 붙어 있으면 어둠 속으로 나서지 않는다 (run34 83일째 새벽, 꺼진 불가에서 무덤 줍기로 나섰다가 호랑이)
     setCraftHint(null);
     const u0 = nearFire(30, false), ut0 = u0 && !lightMissing(me).length && fireTarget(u0, me);   // 곁의 꺼진 불은 바로 다시 붙인다 (run34 89일째 겨울밤: 기다리다 얼고 호랑이)
+    const lurk = me.warmth > 20 && (S.tigers || []).some((t) => t[4] !== "trapped" && t[4] !== "flee" && dist(t[1], t[2], S.pos.x, S.pos.y) < 45);   // run34 260일째 새벽: 불이 꺼지자 맴돌던 호랑이 곁을 지나 21m 열차 칸으로 나서다 한 번에 쓰러짐
+    if (lurk && !(ut0 && ut0.kind === "fire" && dist(ut0.x, ut0.y, S.pos.x, S.pos.y) <= 4)) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true }; return `<div class="gt" title="호랑이가 어둠 속을 맴돈다. 이웃 곁에서 꼼짝 말고 날이 밝기를 기다리자">${iconImg("__moon", "gic")}</div>`; }
     if (ut0 && ut0.kind === "fire") { GUIDE.target = ut0; return `<div class="gt" title="불이 꺼졌다! 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     const darkOut = (m.night || (m.dark || 0) > 0.6) && ut0 && dist(ut0.x, ut0.y, S.pos.x, S.pos.y) > 3;   // 어둠 속 나무로 나서기 전에 횃불부터, 횃불도 못 들면 체온 30까지는 이웃 곁에서 버틴다 (run34 206일째 새벽: 체온 50에 13m 나무로 땔감 하러 갔다 호랑이)
     if (ut0 && me.warmth < 50 && darkOut) { const keep = ut0, nt = nightTorch(me); if (nt) return nt; GUIDE.target = null; if (me.warmth > 30) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "눈 붙이기", strict: true }; return `<div class="gt" title="불이 꺼졌다. 어둠 속 나무는 위험하다. 이웃 곁에 붙어 날이 밝기를 기다리자">${iconImg("__moon", "gic")}</div>`; } GUIDE.target = keep; }

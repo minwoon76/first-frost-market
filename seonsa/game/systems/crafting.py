@@ -207,6 +207,7 @@ class CraftingSystem:
             self.rad_built(p, name)   # 라디에이터 (radiator.py)
             self.gram_built(p, name)   # 축음기 (chugeum.py)
             self.dg_built(p, name)   # 뒷간 (dwitgan.py)
+            self.rail_built(p, name)   # 정거장 (gicha.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

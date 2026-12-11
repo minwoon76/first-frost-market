@@ -103,6 +103,15 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.strokeStyle = "#7a5530"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(-u * 0.25, bodyTop - u * 0.32); g.lineTo(-u * 0.12, bodyTop + u * 0.15); g.moveTo(u * 0.25, bodyTop - u * 0.32); g.lineTo(u * 0.12, bodyTop + u * 0.15); g.stroke();   // 끈
     g.restore();
   }
+  if (has("train") && !downed) {   // 증기 기관차 (400장): 사람은 붉은 운전칸에 서 있고, 앞으로 초록 솥과 굴뚝, 발밑에 철길과 붉은 바퀴
+    const side = d === "side", L = u * 1.5, rot = now / 70;
+    g.strokeStyle = "#70777f"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(-L * 1.4, u * 0.1); g.lineTo(L * 1.4, u * 0.1); g.moveTo(-L * 1.4, u * 0.28); g.lineTo(L * 1.4, u * 0.28); g.stroke();
+    g.fillStyle = "#3f6b4a"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.rect(side ? -L * 1.3 : -L * 1.1, -u * 0.95, L * 1.0, u * 0.75); g.fill(); g.stroke();   // 솥
+    g.fillStyle = "#2f3236"; g.beginPath(); g.rect(side ? -L * 1.15 : -L * 0.95, -u * 1.55, u * 0.3, u * 0.6); g.fill(); g.stroke();   // 굴뚝
+    for (let i = 0; i < 3; i++) { const t = (now / 600 + i / 3) % 1; g.fillStyle = `rgba(240,240,240,${0.6 * (1 - t)})`; g.beginPath(); g.arc((side ? -L * 1.15 : -L * 0.95) + u * 0.15 + t * u * 1.2, -u * (1.6 + t * 0.7), u * (0.15 + t * 0.25), 0, TAU); g.fill(); }
+    g.fillStyle = "#7a3a2a"; g.beginPath(); g.rect(-u * 0.55, -u * 0.62, u * 1.1, u * 0.45); g.fill(); g.stroke();   // 운전칸 아래
+    for (const wx of side ? [-L * 0.95, -L * 0.45, L * 0.2] : [-L * 0.8, L * 0.2]) { g.save(); g.translate(wx, u * 0.0); g.scale(side ? 1 : 0.45, 1); g.fillStyle = "#a8382a"; g.beginPath(); g.arc(0, 0, u * 0.28, 0, TAU); g.fill(); g.stroke(); g.strokeStyle = "rgba(40,20,10,0.7)"; g.lineWidth = lw * 0.45; g.beginPath(); g.moveTo(Math.cos(rot) * u * 0.25, Math.sin(rot) * u * 0.25); g.lineTo(-Math.cos(rot) * u * 0.25, -Math.sin(rot) * u * 0.25); g.stroke(); g.restore(); }
+  }
   if (has("steamcar") && !downed) {   // 증기 자동차 (393장): 사람을 태운 나무 차체, 쇠 테 두른 바퀴 넷, 뒤에 쇠 솥과 굴뚝. 바퀴살이 돌고 굴뚝에서 김
     const side = d === "side", wr = u * 0.34, rot = now / 80, L = side ? u * 1.1 : u * 0.95;
     g.fillStyle = "#8a5a2e"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.rect(-L, -u * 0.62, L * 2, u * 0.5); g.fill(); g.stroke(); g.fillStyle = "#a0703c"; g.fillRect(-L + lw, -u * 0.6, L * 2 - lw * 2, u * 0.12);   // 차체

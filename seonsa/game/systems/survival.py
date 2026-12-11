@@ -41,14 +41,14 @@ class SurvivalSystem:
     # 행동 진행 (채집·제작·불 붙이기...): 시간이 다 되면 그 시스템의 _finish_<종류> 를 부른다
     FINISH = {"gather": "_finish_gather", "craft": "_finish_craft", "light": "_finish_light",
               "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach", "story": "_finish_story",
-              "fish": "_finish_fish", "jokdae": "_finish_jokdae", "ice": "_finish_ice", "haul": "_finish_haul", "swing": "_finish_swing", "locust": "_finish_locust", "chim": "_finish_chim", "hawk": "_finish_hawk", "naru": "_finish_naru", "neol": "_finish_neol", "snowsweep": "_finish_snowsweep", "onsen": "_finish_onsen", "ebath": "_finish_ebath", "ropebind": "_finish_ropebind", "bookwrite": "_finish_bookwrite", "bookread": "_finish_bookread", "cave": "_finish_cave", "stargaze": "_finish_stargaze", "flycatch": "_finish_flycatch", "jegi": "_finish_jegi", "godrum": "_finish_godrum", "sebae": "_finish_sebae", "mukgam": "_finish_mukgam", "mole": "_finish_mole", "mulsu": "_finish_mulsu", "daseul": "_finish_daseul", "bureom": "_finish_bureom", "frog": "_finish_frog", "paengi": "_finish_paengi", "changpo": "_finish_changpo", "maemi": "_finish_maemi", "snowroll": "_finish_snowroll", "yeoneo": "_finish_yeoneo", "kim": "_finish_kim", "urung": "_finish_urung", "ttok": "_finish_ttok", "mo": "_finish_mo", "bori": "_finish_bori", "miku": "_finish_miku", "bongsua": "_finish_bongsua", "eunhaeng": "_finish_eunhaeng", "toadsand": "_finish_toadsand", "doraji": "_finish_doraji", "crab": "_finish_crab", "oil": "_finish_oil", "tuho": "_finish_tuho", "gonggi": "_finish_gonggi", "uchi": "_finish_uchi", "jachi": "_finish_jachi", "ppallae": "_finish_ppallae", "gamau": "_finish_gamau", "gmfish": "_finish_gmfish", "solgari": "_finish_solgari", "biseok": "_finish_biseok", "jeolgu": "_finish_jeolgu", "yongdure": "_finish_yongdure", "class": "_finish_class", "balloon": "_finish_balloon", "glide": "_finish_glide"}
+              "fish": "_finish_fish", "jokdae": "_finish_jokdae", "ice": "_finish_ice", "haul": "_finish_haul", "swing": "_finish_swing", "locust": "_finish_locust", "chim": "_finish_chim", "hawk": "_finish_hawk", "naru": "_finish_naru", "neol": "_finish_neol", "snowsweep": "_finish_snowsweep", "onsen": "_finish_onsen", "ebath": "_finish_ebath", "ropebind": "_finish_ropebind", "bookwrite": "_finish_bookwrite", "bookread": "_finish_bookread", "cave": "_finish_cave", "stargaze": "_finish_stargaze", "flycatch": "_finish_flycatch", "jegi": "_finish_jegi", "godrum": "_finish_godrum", "sebae": "_finish_sebae", "mukgam": "_finish_mukgam", "mole": "_finish_mole", "mulsu": "_finish_mulsu", "daseul": "_finish_daseul", "bureom": "_finish_bureom", "frog": "_finish_frog", "paengi": "_finish_paengi", "changpo": "_finish_changpo", "maemi": "_finish_maemi", "snowroll": "_finish_snowroll", "yeoneo": "_finish_yeoneo", "kim": "_finish_kim", "urung": "_finish_urung", "ttok": "_finish_ttok", "mo": "_finish_mo", "bori": "_finish_bori", "miku": "_finish_miku", "bongsua": "_finish_bongsua", "eunhaeng": "_finish_eunhaeng", "toadsand": "_finish_toadsand", "doraji": "_finish_doraji", "crab": "_finish_crab", "oil": "_finish_oil", "tuho": "_finish_tuho", "gonggi": "_finish_gonggi", "uchi": "_finish_uchi", "jachi": "_finish_jachi", "ppallae": "_finish_ppallae", "gamau": "_finish_gamau", "gmfish": "_finish_gmfish", "solgari": "_finish_solgari", "biseok": "_finish_biseok", "jeolgu": "_finish_jeolgu", "yongdure": "_finish_yongdure", "class": "_finish_class", "balloon": "_finish_balloon", "glide": "_finish_glide", "rail": "_finish_rail"}
 
     def _busy(self, p):
         return p.action is not None
 
     def _set_action(self, p, kind, dur, data):
         a = p.action
-        if a and a["kind"] in ("balloon", "glide") and kind != a["kind"] and self.t < a["end"]:
+        if a and a["kind"] in ("balloon", "glide", "rail") and kind != a["kind"] and self.t < a["end"]:
             return   # 열기구 위에서는 다른 일을 못 한다 (yeolgi.py)
         if a and a["kind"] == kind and all(a.get(k) == v for k, v in data.items()) and self.t < a["end"]:
             return   # 같은 일을 또 눌렀다: 하던 것을 처음부터 다시 하지 않는다
@@ -190,7 +190,7 @@ class SurvivalSystem:
                 self._die(p, p.cause or "상처")
             return
         moving = abs(p.mx) + abs(p.my) > 0.01
-        if moving and (self.bal_flying(p) or self.gl_flying(p)):   # 열기구 위·행글라이더 (geullaideo.py): 걸어도 소쿠리 안 (yeolgi.py)
+        if moving and (self.bal_flying(p) or self.gl_flying(p) or self.rail_riding(p)):   # 열기구 위·행글라이더 (geullaideo.py): 걸어도 소쿠리 안 (yeolgi.py)
             p.mx = p.my = 0.0
             moving = False
         if moving:

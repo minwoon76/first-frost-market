@@ -1769,6 +1769,47 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawRailLine(rl, toX, toY, u, left, top, vw, vh) {   // 400장 철길: 정거장 둘 사이 침목과 쇠 철길 두 줄 (화면 안 몫만)
+  const g = ctx, [ax, ay, bx, by] = rl, L = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux;
+  let t0 = 0, t1 = L;   // 화면 상자에 잘라 넣기
+  const cx = left + vw / 2, cy = top + vh / 2, along = (cx - ax) * ux + (cy - ay) * uy, half = Math.hypot(vw, vh) * 0.6;
+  t0 = Math.max(0, along - half); t1 = Math.min(L, along + half);
+  if (t1 <= t0) return;
+  g.fillStyle = "#6b4a2a";
+  for (let t = Math.ceil(t0 / 0.9) * 0.9; t <= t1; t += 0.9) {
+    const px = ax + ux * t, py = ay + uy * t;
+    g.beginPath(); g.moveTo(toX(px + nx * 0.55 - ux * 0.12), toY(py + ny * 0.55 - uy * 0.12)); g.lineTo(toX(px + nx * 0.55 + ux * 0.12), toY(py + ny * 0.55 + uy * 0.12)); g.lineTo(toX(px - nx * 0.55 + ux * 0.12), toY(py - ny * 0.55 + uy * 0.12)); g.lineTo(toX(px - nx * 0.55 - ux * 0.12), toY(py - ny * 0.55 - uy * 0.12)); g.closePath(); g.fill();
+  }
+  g.strokeStyle = "#70777f"; g.lineWidth = Math.max(1.5, u * 0.09); g.lineCap = "butt";
+  for (const s of [-0.36, 0.36]) { g.beginPath(); g.moveTo(toX(ax + ux * t0 + nx * s), toY(ay + uy * t0 + ny * s)); g.lineTo(toX(ax + ux * t1 + nx * s), toY(ay + uy * t1 + ny * s)); g.stroke(); }
+}
+
+function drawGicha(st, x, y, u, lw, g, now) {   // 400장 정거장: 돌 승강장, 침목 위 쇠 철길 두 줄, 그 위에 작은 증기 기관차(초록 솥, 붉은 바퀴, 굴뚝 김)
+  const base = cachedSprite("gicha400", 8.4, 5.4, 4.2, 4.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 3.6, uu * 0.5);
+    inked(c, "#a9a397", l, (p) => p.rect(-uu * 3.8, -uu * 0.05, uu * 7.6, uu * 0.45));   // 승강장 돌
+    c.strokeStyle = "rgba(80,70,60,0.5)"; c.lineWidth = l * 0.45; c.beginPath(); for (let i = -3; i <= 3; i++) { c.moveTo(i * uu * 1.05, -uu * 0.05); c.lineTo(i * uu * 1.05, uu * 0.4); } c.stroke();
+    c.fillStyle = "#6b4a2a"; for (let i = -7; i <= 7; i++) c.fillRect(i * uu * 0.5 - uu * 0.09, -uu * 0.42, uu * 0.18, uu * 0.42);   // 침목
+    c.strokeStyle = "#70777f"; c.lineWidth = l * 1.1; c.beginPath(); c.moveTo(-uu * 4.0, -uu * 0.36); c.lineTo(uu * 4.0, -uu * 0.36); c.moveTo(-uu * 4.0, -uu * 0.1); c.lineTo(uu * 4.0, -uu * 0.1); c.stroke();   // 철길
+    inked(c, "#3f6b4a", l, (p) => { p.rect(-uu * 1.9, -uu * 1.75, uu * 2.4, uu * 1.05); });   // 솥 몸통
+    inked(c, "#36583f", l * 0.8, (p) => p.ellipse(-uu * 1.9, -uu * 1.22, uu * 0.22, uu * 0.52, 0, 0, TAU));   // 솥 앞
+    inked(c, "#7a3a2a", l, (p) => p.rect(uu * 0.45, -uu * 2.45, uu * 1.35, uu * 1.75));   // 운전칸
+    inked(c, "#cfe3ea", l * 0.6, (p) => p.rect(uu * 0.7, -uu * 2.2, uu * 0.85, uu * 0.55));   // 창
+    inked(c, "#2f3236", l, (p) => p.rect(uu * 0.3, -uu * 2.62, uu * 1.65, uu * 0.2));   // 지붕
+    inked(c, "#2f3236", l, (p) => { p.moveTo(-uu * 1.55, -uu * 1.75); p.lineTo(-uu * 1.7, -uu * 2.6); p.lineTo(-uu * 1.1, -uu * 2.6); p.lineTo(-uu * 1.25, -uu * 1.75); p.closePath(); });   // 굴뚝
+    c.strokeStyle = "#c8a040"; c.lineWidth = l * 0.7; c.beginPath(); c.moveTo(-uu * 1.9, -uu * 1.55); c.lineTo(uu * 0.45, -uu * 1.55); c.stroke();   // 놋쇠 띠
+    inked(c, "#c8a040", l * 0.6, (p) => p.ellipse(-uu * 0.4, -uu * 1.9, uu * 0.18, uu * 0.14, 0, 0, TAU));   // 기적
+  });
+  blit(base, x, y);
+  const rot = now / 900;
+  for (const wx of [-1.45, -0.55, 0.9]) {   // 바퀴
+    g.fillStyle = "#a8382a"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, lw * 0.8); g.beginPath(); g.arc(x + wx * u, y - u * 0.62, u * 0.34, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(40,20,10,0.7)"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); for (let k = 0; k < 2; k++) { const a = rot + k * Math.PI / 2; g.moveTo(x + wx * u + Math.cos(a) * u * 0.3, y - u * 0.62 + Math.sin(a) * u * 0.3); g.lineTo(x + wx * u - Math.cos(a) * u * 0.3, y - u * 0.62 - Math.sin(a) * u * 0.3); } g.stroke();
+  }
+  for (let i = 0; i < 3; i++) { const t = (now / 1400 + i / 3) % 1; g.fillStyle = `rgba(240,240,240,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x - u * 1.4 - t * u * 0.8, y - u * (2.75 + t * 1.4), u * (0.2 + t * 0.35), 0, TAU); g.fill(); }
+}
+
 function drawDwitgan(st, x, y, u, lw, g, now) {   // 397장 뒷간: 돌을 두른 낮은 받침, 거적 벽 세 면, 앞은 거적 문발, 위로 이엉 고깔 지붕. 똥이 차면 파리가 맴돈다
   const fi = st[5] || {}, dung = fi["똥"] || 0;
   const base = cachedSprite("dwitgan397", 4.6, 5.6, 2.3, 5.2, (c, uu) => {
@@ -3058,6 +3099,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "정거장") {
+    drawGicha(st, x, y, u, lw, g, now);
   } else if (kind === "뒷간") {
     drawDwitgan(st, x, y, u, lw, g, now);
   } else if (kind === "축음기") {

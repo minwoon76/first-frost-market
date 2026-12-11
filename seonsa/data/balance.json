@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gicha", "name": "증기 기관차", "items": [
+      {"key": "rail.max", "label": "철길로 이어지는 정거장 거리", "unit": "m", "default": 2000.0, "min": 100, "max": 20000, "step": 100, "live": true, "desc": ""},
+      {"key": "rail.near", "label": "안내가 정거장을 찾는 거리", "unit": "m", "default": 600.0, "min": 50, "max": 5000, "step": 50, "live": true, "desc": ""},
+      {"key": "rail.board", "label": "정거장 곁 (타는 거리)", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "rail.speed", "label": "기차 빠르기", "unit": "m/초", "default": 14.0, "min": 2, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "rail.coal_m", "label": "석탄 하나로 가는 거리", "unit": "m", "default": 800.0, "min": 50, "max": 5000, "step": 50, "live": true, "desc": ""},
+      {"key": "rail.wood_m", "label": "장작 하나로 가는 거리", "unit": "m", "default": 250.0, "min": 20, "max": 2000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "janghwa", "name": "가죽 장화", "items": [
       {"key": "boot.snake", "label": "독사가 무는 확률 배율", "unit": "배", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "boot.tick", "label": "진드기가 붙는 확률 배율", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

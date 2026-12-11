@@ -1325,6 +1325,14 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 증기 기관차 (400장): 정거장 곁에서 이어진 정거장으로
+  for (const r of me.rail || []) {
+    const [sid, to, dir, d, coal, wood] = r;
+    const fuel = (inv["석탄"] || 0) >= coal ? `석탄 ${coal}` : (inv["장작"] || 0) >= wood ? `장작 ${wood}` : null;
+    if (!fuel) continue;
+    const st = S.structs.find((x) => x[0] === sid);
+    A(`기차 타고 ${dir}쪽 ${d}m 정거장으로 (${fuel})`, () => send({ t: "rail_go", id: sid, to }), "E", st ? { x: st[2], y: st[3], kind: "struct" } : null, "join");
+  }
   // 뒷간 (397장): 퍼내기
   for (const st of S.structs) {
     if (st[1] !== "뒷간" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.3) continue;

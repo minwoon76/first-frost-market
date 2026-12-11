@@ -10523,6 +10523,47 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_gicha_train_rides_between_stations(self):
+        w = fresh_world()
+        p = arrive(w, "기관사")
+        q = arrive(w, "손님")
+        for o in (p, q):
+            o.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 701.0, 701.0
+        a = W.Struct(w.nid(), "정거장", 700.0, 702.0, p.id)
+        far = W.Struct(w.nid(), "정거장", 700.0 + 900.0, 702.0, p.id)
+        lone = W.Struct(w.nid(), "정거장", 700.0, 702.0 + W.B["rail.max"] + 3000.0, p.id)
+        for s in (a, far, lone):
+            w.structs[s.id] = s
+        w.rail_built(p, "정거장")
+        self.assertEqual(p.rail_built, 1)
+        self.assertEqual([o.id for o in w.rail_links(a)], [far.id])
+        v = w.rail_view(p)
+        self.assertEqual(v[0][1], far.id)
+        self.assertEqual(v[0][3], 900)
+        self.assertEqual(w.rail_near(p), [a.x, a.y])
+        p.inv = {}
+        self.assertFalse(w._cmd_rail_go(p, {"id": a.id, "to": far.id}))
+        self.assertFalse(w._cmd_rail_go(p, {"id": a.id, "to": lone.id}))
+        p.inv = {"석탄": 3}
+        self.assertTrue(w._cmd_rail_go(p, {"id": a.id, "to": far.id}))
+        self.assertEqual(p.inv.get("석탄"), 3 - 2)   # 900m → 석탄 2
+        self.assertTrue(w.rail_riding(p) and w.rail_riding(q))
+        self.assertEqual(w.is_safe(p), "sky")
+        self.assertEqual(p.rail_guests, 1)
+        self.assertIn("train", w.gear_of(p))
+        end = p.action["end"]
+        while w.t < end + 0.5:
+            w.t += 0.5
+            w._step_gicha(0.5)
+            w._step_actions(0.5) if hasattr(w, "_step_actions") else None
+        if w.rail_riding(p):
+            w._finish_rail(p, p.action)
+            p.action = None
+        self.assertLess(abs(p.x - far.x), 4.0)
+        self.assertEqual(p.rail_rides, 1)
+
     def test_janghwa_boots_ward_snake_tick_slip_mud(self):
         w = fresh_world()
         p = arrive(w, "장화")

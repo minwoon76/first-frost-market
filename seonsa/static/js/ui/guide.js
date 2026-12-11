@@ -1339,6 +1339,13 @@ function guideUpdate(m) {
   // 밤: 할 일보다 살아남기가 먼저. 타는 불이 있으면 그리로 (없으면 불 피우기 단계를 그대로 안내)
   const trapHunt = cur && (cur.ch || 1) === 13 && cur.id !== "pit" && cur.id !== "tale" && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"]));   // 구덩이에 빠진 호랑이는 밤이라도 잡으러 간다
   const duskPantry = S.pos && !m.night && (m.dark || 0) < 0.8 && me.hunger < 60 && backTo && !foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], backTo[2], backTo[3]) < 15 && dist(st[2], st[3], S.pos.x, S.pos.y) < 20 && foods.some((k) => !["콩", "조", "생고기", "씨앗"].includes(k) && (st[5] || {})[k]));   // 해 질 녘 집 곁 창고에서 밤 먹을 것 챙기기는 불가로 돌아가기보다 먼저 (run34: 둘 사이를 오가다 해가 졌다)
+  if (S.wx && S.wx.hail && S.pos && !["shelter", "wreck"].includes(me.safe) && !me.inv["삿갓"]) {   // 우박: 가까운 지붕 밑으로 (run34 187·189일째: 우박 맞으며 일하다 체력 100→22)
+    const roofs = S.structs.filter((st) => recipes[st[1]] && recipes[st[1]].home).map((st) => ({ x: st[2], y: st[3] }));
+    if (S.wreck) roofs.push({ x: S.wreck[0], y: S.wreck[1] });
+    const rf = roofs.sort((a, b) => dist(a.x, a.y, S.pos.x, S.pos.y) - dist(b.x, b.y, S.pos.x, S.pos.y))[0];
+    if (rf && dist(rf.x, rf.y, S.pos.x, S.pos.y) < 60) { GUIDE.target = { x: rf.x, y: rf.y, kind: "spot", strict: true }; setCraftHint(null);
+      return `<div class="gt" title="우박이다! 가까운 지붕 밑으로 피하자">${iconImg("__moon", "gic")}${iconImg("거적", "gic")}</div>`; }
+  }
   if (litFire && !trapHunt && !duskPantry && (!cur || !cur.night) && !(me.hunger < 1 && me.hp < 40)) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
     setCraftHint(null);
     const fw = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null, pl = litFire[5] || {};

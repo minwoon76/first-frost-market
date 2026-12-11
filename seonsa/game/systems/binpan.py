@@ -46,7 +46,7 @@ class BinpanSystem:
         p._bp_m = getattr(p, "_bp_m", 0.0) + d
         while p._bp_m >= 1.0:
             p._bp_m -= 1.0
-            if self.rng.random() < B["binpan.slip"]:
+            if self.boot_roll(p, B["binpan.slip"], "slip"):   # 가죽 장화 (janghwa.py)
                 p._bp_m = 0.0
                 p.hp -= B["binpan.dmg"]
                 p.cause = "빙판"

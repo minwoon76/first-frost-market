@@ -71,7 +71,7 @@ class SnakeSystem:
             for p in self.people.values():
                 if p.bot or not p.active or p.downed or self.riding(p) or dist(p.x, p.y, s[0], s[1]) > B["snake.reach"]:
                     continue
-                if self.rng.random() < B["snake.strike"] * step:
+                if self.boot_roll(p, B["snake.strike"] * step, "snake"):   # 가죽 장화 (janghwa.py)
                     self._snake_bite(p)
                     del self.snakes[i]
                     break

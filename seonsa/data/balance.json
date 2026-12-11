@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "janghwa", "name": "가죽 장화", "items": [
+      {"key": "boot.snake", "label": "독사가 무는 확률 배율", "unit": "배", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "boot.tick", "label": "진드기가 붙는 확률 배율", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "boot.slip", "label": "빙판에 미끄러질 확률 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "ondogye", "name": "온도계", "items": [
       {"key": "thermo.every", "label": "체온 빠르기를 재는 간격", "unit": "초", "default": 4.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "thermo.warn", "label": "크게 경고하는 남은 시간", "unit": "초", "default": 90.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": "실제 초 (게임 속도 1 기준)"}

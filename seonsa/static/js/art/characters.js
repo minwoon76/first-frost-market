@@ -76,7 +76,11 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, look.pants || THEME.pants, lw, (c) => rrect(c, lx - u * 0.11 + swing, -u * 0.38 - lift, u * 0.22, u * 0.38 + lift * 0.2, u * 0.08));
     // 신발: 발끝이 살짝 앞으로 나온 어두운 덩어리 (손그림 그림처럼 발이 땅을 딛는 느낌)
     const fy = -lift * 0.8 - u * 0.04, fx = lx + swing + (d === "side" ? u * 0.04 : 0);
-    if (has("털신")) {   // 털신: 발목까지 덮는 가죽 신과 복슬한 털 테두리
+    if (has("가죽 장화") && !has("털신")) {   // 가죽 장화 (399장): 정강이까지 올라오는 검붉은 통가죽, 기름 먹은 윤기, 목에 끈 매듭
+      inked(g, "#4a2e22", lw * 0.8, (c) => { c.ellipse(fx, fy, u * (d === "side" ? 0.17 : 0.14), u * 0.085, 0, 0, TAU); c.rect(fx - u * 0.12, fy - u * 0.3, u * 0.24, u * 0.3); });
+      g.strokeStyle = "#7a5030"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(fx - u * 0.12, fy - u * 0.28); g.lineTo(fx + u * 0.12, fy - u * 0.28); g.stroke();
+      g.fillStyle = "rgba(255,235,200,0.35)"; g.beginPath(); g.ellipse(fx - u * 0.05, fy - u * 0.15, u * 0.025, u * 0.09, 0, 0, TAU); g.fill();
+    } else if (has("털신")) {   // 털신: 발목까지 덮는 가죽 신과 복슬한 털 테두리
       inked(g, "#9a6a3e", lw * 0.8, (c) => { c.ellipse(fx, fy, u * (d === "side" ? 0.17 : 0.14), u * 0.085, 0, 0, TAU); c.rect(fx - u * 0.12, fy - u * 0.16, u * 0.24, u * 0.16); });
       g.fillStyle = "#efe2c8"; g.beginPath(); for (let k = -2; k <= 2; k++) g.ellipse(fx + k * u * 0.055, fy - u * 0.16, u * 0.045, u * 0.035, 0, 0, TAU); g.fill();
     } else inked(g, look.shoes || "#3b2a20", lw * 0.8, (c) => c.ellipse(fx, fy, u * (d === "side" ? 0.15 : 0.12), u * 0.065, 0, 0, TAU));

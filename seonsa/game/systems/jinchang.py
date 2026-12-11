@@ -29,7 +29,7 @@ class JinchangSystem:
         """_speed 가 부른다 (뭍에서만)."""
         if not self.jin_mud() or self.road_at(p.x, p.y):
             return 1.0
-        if p.has(CLOG):
+        if p.has(CLOG) or self.boot_on(p):   # 가죽 장화 (janghwa.py)
             return 1.0
         return B["jin.slow"]
 
@@ -39,6 +39,8 @@ class JinchangSystem:
             return d
         if p.has(CLOG):
             p.jin_clog = getattr(p, "jin_clog", 0.0) + d
+            return 0.0
+        if self.boot_mud(p, d):   # 가죽 장화 (janghwa.py)
             return 0.0
         return d * B["jin.shoe"]
 

@@ -25,7 +25,7 @@ class JindeugiSystem:
         if p.has("쑥"):
             k *= B["tick.ssuk"]
         k *= self.pr_tick(p)   # 빨래한 뽀송한 옷 (ppallae.py)
-        if self.rng.random() >= k:
+        if not self.boot_roll(p, k, "tick"):   # 가죽 장화 (janghwa.py)
             return False
         p.tick_on = self.t
         p.tick_got = getattr(p, "tick_got", 0) + 1

@@ -10523,6 +10523,33 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_janghwa_boots_ward_snake_tick_slip_mud(self):
+        w = fresh_world()
+        p = arrive(w, "장화")
+        p.waiting_train = False
+        p.inv = {"가죽 장화": 1}
+        w.boot_made(p, "가죽 장화")
+        self.assertEqual(p.boot_made, 1)
+        self.assertEqual(w.boot_k(p, "snake"), W.B["boot.snake"])
+        old = W.B["boot.snake"]
+        try:
+            W.B["boot.snake"] = 0.0
+            self.assertFalse(any(w.boot_roll(p, 1.0, "snake") for _ in range(5)))
+            self.assertEqual(p.boot_saves, 5)
+            W.B["boot.snake"] = 1.0
+            self.assertTrue(w.boot_roll(p, 1.0, "snake"))
+        finally:
+            W.B["boot.snake"] = old
+        p.inv = {}
+        self.assertTrue(w.boot_roll(p, 1.0, "slip"))
+        self.assertFalse(w.boot_roll(p, 0.0, "slip"))
+        with unittest.mock.patch.object(type(w), "jin_mud", lambda self: True), unittest.mock.patch.object(type(w), "road_at", lambda self, x, y: False):
+            self.assertEqual(w.jin_speed(p), W.B["jin.slow"])
+            p.inv = {"가죽 장화": 1}
+            self.assertEqual(w.jin_speed(p), 1.0)
+            self.assertEqual(w.jin_shoe_wear(p, 5.0), 0.0)
+            self.assertEqual(p.boot_mud, 5.0)
+
     def test_ondogye_thermometer_warns_before_freezing(self):
         w = fresh_world()
         p = arrive(w, "추운 이")

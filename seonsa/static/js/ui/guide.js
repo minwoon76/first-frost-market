@@ -1509,7 +1509,7 @@ function bagSurplus(me) {
   for (const [it, n] of Object.entries(me.inv)) {
     if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "가죽옷", "등잔", "수레", "호랑이 가죽", "곰가죽", "벼락부적", "매 장갑", "동아줄", "옥 귀걸이", "산삼"].includes(it)) continue;   // 이야깃거리·귀한 것은 버리지 않는다 (run22: 호랑이 가죽을 내려놓아 13장 이야기에서 막힘)
     const keep1 = it === "부싯돌" || it === "라이터" || it === "신호탄";   // 불씨는 하나는 꼭 남긴다 (run34 296일째: 하나뿐인 부싯돌을 내려놓고 굶다 쓰러짐). 빈 라이터 여럿은 버린다
-    const extra = n - Math.max(need[it] || 0, keep1 ? 1 : 0), score = extra + (used.has(it) || foods.includes(it) ? 0 : 100);
+    const extra = n - Math.max(need[it] || 0, keep1 ? 1 : 0), score = extra + (used.has(it) || foods.includes(it) ? 0 : 100) - (foods.includes(it) || it === "장작" || it === "나뭇가지" ? 50 : 0);   // 먹을 것·땔감은 맨 나중에
     if (extra > 0 && (!best || score > best[2])) best = [it, extra, score];
   }
   return best;
@@ -1524,7 +1524,11 @@ function unloadTarget(me) {
   const st = sts.find((x) => !(h && place && dist(x[2], x[3], h[2], h[3]) > rs)), f = nearFire(80);   // 지을 재료는 집 곁 창고에만 (먼 창고에 두면 셈에 안 들어 다시 모으게 된다)
   if (st) return { x: st[2], y: st[3], kind: "struct", want: "넣기" };   // 창고가 먼저 (무엇이든 넣는다)
   const wood = me.inv["장작"] ? "장작" : "나뭇가지", need = (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {};
-  if (f && me.inv[wood] && !need[wood]) return { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + wood };
+  if (f && me.inv[wood] && !need[wood]) {   // 가지 한둘 들고 장작더미를 오가기만 하면 (run34 299일째: 잡동사니 23개에 가지 하나씩, 밤새 땔감 모으다 굶음) 잡동사니부터 내려놓는다
+    const junk = bagSurplus(me);
+    if (junk && junk[2] > 0 && (me.inv[wood] || 0) <= 2 && S.pos) return { x: S.pos.x, y: S.pos.y, kind: "spot", want: "내려놓기" };
+    return { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + wood };
+  }
   // 창고가 없는데 짓는 데 쓸 가지를 장작더미에 두면 다시 모으기만 되풀이한다: 덜 쓰는 것을 내려놓자
   const sp = bagSurplus(me);
   if (sp && S.pos) return { x: S.pos.x, y: S.pos.y, kind: "spot", want: "내려놓기" };

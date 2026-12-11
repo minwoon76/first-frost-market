@@ -37,6 +37,8 @@ class ItemSystem:
             return self.ytn_spread(p)   # 연탄재 (yeontan.py)
         if item == "진주":
             return self.pearl_give(p)   # 진주 (mulangyeong.py)
+        if item == "칫솔":
+            return self.teeth_brush(p)   # 칫솔 (chisol.py)
         if item == "다리미":
             return self.irn_use(p)   # 다리미 (darimi.py)
         if item == "탕파":
@@ -109,7 +111,7 @@ class ItemSystem:
     def _eat(self, p, item, food):
         p.take(item)
         hunger_before = p.hunger
-        gain = food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)   # 밥에 젓갈 한 숟갈 (jeotgal.py)
+        gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)) * self.teeth_chew(p, item)   # 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
         p.hunger = min(100.0, p.hunger + gain)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])

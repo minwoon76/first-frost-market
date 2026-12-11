@@ -10621,6 +10621,35 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_chisol_sweets_ache_and_brush(self):
+        w = fresh_world()
+        p = arrive(w, "단것 좋아하는 이")
+        p.waiting_train = False
+        p.inv = {"엿": 8, "칫솔": 1, "소금": 1, "구운 고기": 1}
+        for _ in range(6):
+            w._use(p, "엿")
+        self.assertGreaterEqual(p.teeth, W.B["teeth.sweet"] * 6 - 1)
+        w._teeth_day = w.day_no - 1
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_chisol(1.0)
+            self.assertTrue(w.teeth_aching(p))
+            p.hunger = 10.0
+            w._use(p, "구운 고기")
+            gain = p.hunger - 10.0
+            self.assertLess(gain, W.ITEMS["구운 고기"]["food"]["hunger"] + 0.01)
+            left = p.ache_until - w.t
+            w._use(p, "칫솔")
+            self.assertEqual(p.teeth, 0.0)
+            self.assertEqual(p.inv.get("소금", 0), 0)
+            self.assertAlmostEqual(p.ache_until - w.t, left * W.B["teeth.cure"], places=3)
+            w._use(p, "엿")
+            w._use(p, "칫솔")   # 소금 없이는 반만
+            self.assertAlmostEqual(p.teeth, W.B["teeth.sweet"] * 0.5, places=3)
+        finally:
+            w.rng.__dict__.pop("random", None)
+        p.inv = {}
+
     def test_baduk_game_with_neighbour(self):
         import types
         w = fresh_world()

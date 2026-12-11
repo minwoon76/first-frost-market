@@ -377,6 +377,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chisol", "name": "칫솔", "items": [
+      {"key": "teeth.sweet", "label": "단것 한 번에 이에 끼는 양", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "엿·꿀·약과·호떡·뻥튀기 …"},
+      {"key": "teeth.meal", "label": "다른 것 한 번에 끼는 양", "unit": "", "default": 1.5, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "teeth.ache", "label": "치통이 시작될 수 있는 양", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "넘은 만큼 날이 밝을 때 확률"},
+      {"key": "teeth.ache_secs", "label": "치통이 가는 시간", "unit": "초", "default": 1200.0, "min": 60, "max": 6000, "step": 60, "live": true, "desc": ""},
+      {"key": "teeth.k", "label": "치통 중 배가 차는 배율", "unit": "배", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "teeth.cure", "label": "소금으로 닦으면 남은 치통 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "baduk", "name": "바둑", "items": [
       {"key": "go.reach", "label": "판 앞에 앉는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "go.near", "label": "마주 앉을 사람을 찾는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": "이보다 2m 더 멀어지면 판이 깨진다"},

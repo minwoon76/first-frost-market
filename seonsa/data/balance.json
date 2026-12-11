@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gyeongbo", "name": "경보기", "items": [
+      {"key": "alarm.charge", "label": "전지 하나로 경보기가 밤을 지키는 시간", "unit": "초", "default": 1800.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "밤(어둠 > 0.5)에만 닳는다"},
+      {"key": "alarm.range", "label": "경보기 끈이 지키는 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": "호랑이·멧돼지·반달곰·늑대 떼·밤도둑"},
+      {"key": "alarm.wake", "label": "경보기 소리에 자는 사람이 깨는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
+      {"key": "alarm.gap", "label": "같은 짐승에 경보기가 다시 우는 간격", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "seonpung", "name": "선풍기", "items": [
       {"key": "fan.charge", "label": "전지 하나로 선풍기가 도는 시간", "unit": "초", "default": 1800.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "여름 불볕더위 한낮과 밤에만 돌고 닳는다"},
       {"key": "fan.range", "label": "선풍기 바람이 닿는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

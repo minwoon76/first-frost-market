@@ -1875,6 +1875,12 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `울타리에 전지 더 잇기 (${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "울타리에 전지 이어 전기 흘리기", () => send({ t: "ef_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 경보기 (336장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "경보기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
   // 선풍기 (335장): 전지를 끼운다
   for (const st of S.structs) {
     if (st[1] !== "선풍기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

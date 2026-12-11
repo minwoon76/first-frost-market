@@ -9991,6 +9991,48 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_gyeongbo_alarm_wakes_sleeper_and_scares_thief(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "경보")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "경보기", p.x + 3, p.y, p.id)
+        w.structs[s.id] = s
+        tg = None
+        try:
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "alarm_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["alarm.charge"])
+            self.assertEqual(p.alarm_ons, 1)
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.1):
+                self.assertIsNone(w.alarm_near(s.x, s.y))   # 낮엔 안 지킨다
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                self.assertIs(w.alarm_near(s.x + 5, s.y), s)
+                self.assertIsNone(w.alarm_near(s.x + 50, s.y))
+                p.action = {"kind": "sleep", "t": 0, "dur": 1e9}
+                p.out.clear()
+                tg = types.SimpleNamespace(id=-77, x=s.x + 6, y=s.y, state="stalk")
+                w.tigers[tg.id] = tg
+                w._alarm_acc = 1.0
+                w._step_gyeongbo(0.0)
+                self.assertIsNone(p.action)   # 깼다
+                self.assertTrue(any("호랑이" in m.get("m", "") and m.get("snd") == "bell" for m in p.out))
+                self.assertEqual(p.alarm_rings, 1)
+                self.assertLess(s.inv.get("전기"), W.B["alarm.charge"])
+                w._alarm_acc = 1.0
+                w._step_gyeongbo(0.0)
+                self.assertEqual(p.alarm_rings, 1)   # 같은 짐승은 잠시 뒤에 다시
+                thief = types.SimpleNamespace(id=-78, x=s.x + 2, y=s.y, bot=None)
+                self.assertTrue(w.alarm_deter(thief, s))
+                self.assertFalse(w.alarm_deter(thief, s))   # 하룻밤 한 번
+                self.assertEqual(p.alarm_thieves, 1)
+        finally:
+            if tg is not None:
+                w.tigers.pop(tg.id, None)
+            del w.structs[s.id]
+            p.action = None
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

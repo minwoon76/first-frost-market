@@ -128,6 +128,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("chuseok", ["추석이네요. 고향 산소엔 누가 가 있을까요.", "송편 생각이 나네요.", "먼저 간 분들도 보고 계시겠죠.", "벌초하느라 수고했어요."])
     _r.setdefault("daedong", ["얼씨구! 대동제다!", "이렇게 다 같이 먹으니 사람 사는 것 같네요.", "내년에도 또 해요!", "이 마을 들어오길 잘했어요."])
     _r.setdefault("chim", ["아이고, 따끔하더니 시원하네요.", "손끝이 야무지시네요.", "이제 좀 살 것 같아요. 고마워요."])
+    _r.setdefault("alarm", ["앗, 따르릉! 깜짝이야... 오늘은 글렀다.", "끈에 발이 걸렸네. 저 종 소리 참 요란하다.", "경보기라니, 별걸 다 만드네."])
     _r.setdefault("jangseung", ["으, 저 눈 좀 봐... 오늘은 그냥 가자.", "장승이 노려보네. 괜히 찜찜하다.", "천하대장군이라... 여긴 건드리지 말자."])
     _r.setdefault("talchum_watch", ["얼쑤!", "좋다! 잘한다!", "하하, 탈 표정 좀 봐요!", "어깨춤이 절로 나네요.", "양반 흉내가 딱이네!"])
     _r.setdefault("ssireum_win", ["으라차! 제가 이겼네요. 힘 좀 더 기르고 와요!", "안다리 한 방이면 끝이죠, 하하.", "명절 씨름판 생각나네요. 한 판 더?"])
@@ -1339,6 +1340,9 @@ class Bot:
             guard = w.jangseung_near(f.x, f.y)   # 장승이 지키는 불가엔 손대지 못한다 (예순여덟째 장)
             if guard:
                 w.jangseung_deter(p, guard)
+            elif dist(p.x, p.y, f.x, f.y) < 25 and w.alarm_near(f.x, f.y):   # 경보기 끈 (336장)
+                guard = w.alarm_near(f.x, f.y)
+                w.alarm_deter(p, guard)
             # 장작더미 슬쩍
             if not guard and f.pile and w.t - self.last_steal > 75:
                 watchers = [o for o in w.people.values() if o.active and o is not p and dist(o.x, o.y, f.x, f.y) < 6]
@@ -1359,8 +1363,8 @@ class Bot:
                     sh = w.in_shelter(o.x, o.y)
                     if sh and sh.owner == o.id:
                         continue   # 제 집 안에 든 사람은 건드리지 못한다
-                    if w.jangseung_near(o.x, o.y):
-                        continue   # 장승 곁 사람도
+                    if w.jangseung_near(o.x, o.y) or w.alarm_near(o.x, o.y):
+                        continue   # 장승·경보기 곁 사람도
                     still = w.t - o.last_move > 5 and o.inv
                     if still and self.rng.random() < 0.3:
                         self.stealing_from = o.id

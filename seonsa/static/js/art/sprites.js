@@ -1804,6 +1804,29 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawGoatpen(st, x, y, u, lw, g, now) {   // 425장 염소 우리: 나뭇가지 울, 꼴 구유, 안에 흰 염소들 (수만큼, 고개를 까딱)
+  const base = cachedSprite("goatpen425", 5.2, 3.4, 2.6, 2.9, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 2.4, uu * 0.5);
+    c.fillStyle = "rgba(150,120,70,0.35)"; c.beginPath(); c.ellipse(0, -uu * 0.2, uu * 2.2, uu * 0.75, 0, 0, TAU); c.fill();   // 밟힌 흙
+    inked(c, "#8a5a2e", l, (p) => p.rect(uu * 1.0, -uu * 0.55, uu * 0.9, uu * 0.35));   // 구유
+  });
+  blit(base, x, y);
+  const fi = st[5] || {}, n = Math.min(4, fi["염소"] || 0);
+  if (fi["꼴"]) { g.fillStyle = "#c9b064"; g.beginPath(); g.ellipse(x + u * 1.45, y - u * 0.58, u * 0.4, u * 0.1, 0, 0, TAU); g.fill(); }
+  for (let i = 0; i < n; i++) {
+    const k = 1.45, gx = x + (-1.5 + i * 1.0) * u, gy = y - u * (0.15 + (i % 2) * 0.3), bob = Math.sin(now / 400 + i * 1.7) * u * k * 0.05;
+    g.fillStyle = "#f4f1e8"; g.strokeStyle = "rgba(60,48,36,0.8)"; g.lineWidth = lw * 0.5;
+    g.beginPath(); g.ellipse(gx, gy - u * k * 0.35, u * k * 0.36, u * k * 0.22, 0, 0, TAU); g.fill(); g.stroke();   // 몸
+    g.beginPath(); g.ellipse(gx + u * k * 0.34, gy - u * k * 0.58 + bob, u * k * 0.15, u * k * 0.13, 0, 0, TAU); g.fill(); g.stroke();   // 머리
+    g.strokeStyle = "#5a4a3a"; g.lineWidth = lw * 0.6; g.beginPath();
+    for (const dx of [-0.22, -0.08, 0.12, 0.24]) { g.moveTo(gx + dx * u, gy - u * k * 0.18); g.lineTo(gx + dx * u, gy); }
+    g.moveTo(gx + u * k * 0.3, gy - u * k * 0.68 + bob); g.lineTo(gx + u * k * 0.24, gy - u * k * 0.8 + bob); g.moveTo(gx + u * k * 0.4, gy - u * k * 0.68 + bob); g.lineTo(gx + u * k * 0.44, gy - u * k * 0.8 + bob); g.stroke();   // 다리·뿔
+  }
+  g.strokeStyle = "#8a5a2e"; g.lineWidth = lw * 1.1; g.beginPath();   // 앞 울 (염소 앞에)
+  for (let k = 0; k <= 8; k++) { const px = x + (-2.2 + k * 0.55) * u; g.moveTo(px, y + u * 0.15); g.lineTo(px, y - u * 0.75); }
+  g.moveTo(x - u * 2.3, y - u * 0.25); g.lineTo(x + u * 2.3, y - u * 0.25); g.moveTo(x - u * 2.3, y - u * 0.6); g.lineTo(x + u * 2.3, y - u * 0.6); g.stroke();
+}
 function drawTupyo(st, x, y, u, lw, g, now) {   // 424장 투표함: 나무 궤짝, 뚜껑 틈, 한지에 먹 글씨. 선거 중엔 한지 쪽지가 꽂혀 있고 작은 깃발이 선다
   const base = cachedSprite("tupyo424", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
     const l = lineW(uu);
@@ -3258,6 +3281,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "염소 우리") {
+    drawGoatpen(st, x, y, u, lw, g, now);
   } else if (kind === "투표함") {
     drawTupyo(st, x, y, u, lw, g, now);
   } else if (kind === "바둑판") {

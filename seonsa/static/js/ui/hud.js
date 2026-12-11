@@ -2014,6 +2014,15 @@ function contextActions() {
     if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
     break;
   }
+  // 염소 우리 (425장): 새끼 넣기·꼴 넣기·젖 짜기
+  for (const st of S.structs) {
+    if (st[1] !== "염소 우리" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["goat.reach"] ?? 3.5)) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, goats = fi["염소"] || 0;
+    if (inv["새끼 염소"] && goats < ((S.balance || {})["goat.cap"] ?? 4)) A("새끼 염소를 우리에 넣기", () => send({ t: "goat_put", id: st[0] }), "E", at, "store");
+    if (fi["우유"]) A(`염소 젖 짜기 (우유 ${fi["우유"]})`, () => send({ t: "goat_milk", id: st[0] }), "E", at, "loot");
+    if (goats && (fi["꼴"] || 0) < ((S.balance || {})["goat.feed_cap"] ?? 12) && ["마른풀", "솔잎", "나물", "열매", "고사리"].some((k) => inv[k])) A(`구유에 꼴 넣기 (염소 ${goats} · 꼴 ${fi["꼴"] || 0})`, () => send({ t: "goat_feed", id: st[0] }), null, at, "fuel");
+    break;
+  }
   // 투표함 (424장): 이장 선거 열기·표 던지기
   for (const st of S.structs) {
     if (st[1] !== "투표함" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["vote.reach"] ?? 3.5)) continue;

@@ -10621,6 +10621,49 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_yeomso_goat_milk_and_cheese(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "염소 치는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        r = types.SimpleNamespace(kind="stone")
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="봄"):
+            w.rng.random = lambda: 0.0
+            try:
+                w.goat_find(p, r)
+            finally:
+                w.rng.__dict__.pop("random", None)
+        self.assertEqual(p.inv.get("새끼 염소"), 1)
+        s = W.Struct(w.nid(), "염소 우리", 701.0, 700.0, p.id)
+        w.structs[s.id] = s
+        try:
+            p.inv.update({"새끼 염소": 2, "마른풀": 5})
+            w._cmd_goat_put(p, {"id": s.id})
+            w._cmd_goat_put(p, {"id": s.id})
+            self.assertEqual(s.inv["염소"], 2)
+            w._cmd_goat_milk(p, {"id": s.id})
+            self.assertEqual(p.inv.get("우유", 0), 0)   # 아직 젖이 없다
+            w._cmd_goat_feed(p, {"id": s.id})
+            self.assertEqual(s.inv["꼴"], 5)
+            w._goat_day = w.day_no - 1
+            w.rng.random = lambda: 0.0   # 새끼도 친다
+            w._step_yeomso(1.0)
+            self.assertEqual(s.inv["우유"], 2)
+            self.assertEqual(s.inv["꼴"], 3)
+            self.assertEqual(s.inv["염소"], 3)
+            w._cmd_goat_milk(p, {"id": s.id})
+            self.assertEqual(p.inv.get("우유"), 2)
+            self.assertEqual(p.goat_milked, 2)
+            self.assertIn("치즈", W.RECIPES)
+            hunger = p.hunger = 40.0
+            w._use(p, "우유")
+            self.assertGreater(p.hunger, hunger)
+        finally:
+            w.rng.__dict__.pop("random", None)
+            w.structs.pop(s.id, None)
+        p.inv = {}
+
     def test_seongeo_elects_trusted_chief(self):
         import types
         w = fresh_world()

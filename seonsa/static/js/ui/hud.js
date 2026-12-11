@@ -1604,9 +1604,11 @@ function contextActions() {
       const rc = GUIDE.craftName && recipes[GUIDE.craftName], need = (rc && (!rc.place || GUIDE.craftName === "물독" || ["beacon", "carving", "net", "paddy", "mill", "bridge"].includes(rc.place)) && rc.need) || (["beaconfuel", "beaconlight", "beaconcall"].includes(GUIDE.cur) ? { "장작": (S.balance || {})["beacon.wood"] ?? 4, "마른풀": 1 } : {});   // 집에서 먼 곳에 짓는 것(봉화대·물레방아 등)의 재료, 봉화 땔감도 들고 간다   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
       const kc = GUIDE.keepCraft && GUIDE.keepCraft[0] === GUIDE.cur && recipes[GUIDE.keepCraft[1]];   // 지금 단계에서 만들려던 것의 재료도 남긴다
       const needK = Object.assign({}, need); if (kc && kc.need) for (const [it, n] of Object.entries(kc.need)) needK[it] = Math.max(needK[it] || 0, n);
+      if (rc && rc.need) for (const [it, n] of Object.entries(rc.need)) if ((inv[it] || 0) < n && recipes[it] && recipes[it].need) for (const [s, k] of Object.entries(recipes[it].need)) needK[s] = Math.max(needK[s] || 0, k);   // run34 244일째: 모자란 재료(토기)를 만들 재료(진흙)를 꺼냈다 도로 넣기를 되풀이했다
       const KEEP_N = { "부싯돌": 1, "콩": ["jangbean", "meju"].includes(GUIDE.cur) ? 12 : 4, "휴대폰": 1, "사원증": 1, "돌창": 1, "씨앗": 6, "볍씨": 6 };   // 지니는 것이라도 이만큼 넘으면 창고로 (가방이 이것들로 꽉 차지 않게)
-      const put = Object.entries(inv).map(([it, n]) => [it, n - Math.max(needK[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
-      for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => send({ t: "store_put", id: sid, item: it, n }), null, at, "store");
+      const keepOf = (it) => Math.max(needK[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0);
+      const put = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => { const k = Math.min(n, ((S.me && S.me.inv[it]) || 0) - keepOf(it)); if (k > 0) send({ t: "store_put", id: sid, item: it, n: k }); }, null, at, "store");   // run34 245일째: 같은 단추를 두 번 눌러 남겨 둘 나뭇가지까지 넣고, 다시 꺼내 가방이 차기를 되풀이했다
       if (!put.length) A("창고에 넣을 것이 없다", null, null, at, "none");
     }
     break;

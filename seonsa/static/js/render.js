@@ -172,6 +172,7 @@ function draw(now, dt) {
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
+  for (const o of (S.wx && S.wx.orgs) || []) add(1e9, () => drawOrgNotes(o, toX, toY, sc, now));   // 460장 오르골 가락
   for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
   for (const mt of (S.me && S.me.mats) || []) add(-1e9, () => drawDotjari(mt, toX, toY, sc, now));   // 453장 돗자리 (땅에 깔린다)
   for (const rc of (S.me && S.me.races) || []) add(rc[2], () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
@@ -530,6 +531,19 @@ function drawHwmParty(st, hw, toX, toY, sc, now, top) {   // 437장 집들이: �
   ctx.fillRect(x - sc * 0.5, y - sc * 0.25, sc * 0.08, sc * 0.35); ctx.fillRect(x + sc * 0.42, y - sc * 0.25, sc * 0.08, sc * 0.35);
   for (const [dx, col] of [[-0.35, "#f3ead2"], [0, "#e05a3a"], [0.35, "#9bbf5a"]]) { ctx.fillStyle = "#e9e1cf"; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.32, sc * 0.17, sc * 0.08, 0, 0, TAU); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.36, sc * 0.12, sc * 0.06, 0, Math.PI, 0); ctx.fill(); }   // 그릇
   ctx.restore();
+}
+function drawOrgNotes(o, toX, toY, sc, now) {   // 460장 오르골: 품에 든 작은 상자에서 음표가 하늘하늘 피어오른다
+  const me = S.me && o[0] === S.me.id && S.pos, px = me ? S.pos.x : o[1], py = me ? S.pos.y : o[2];
+  const x = toX(px), y = toY(py) - sc * 1.9, g = ctx;
+  g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+  for (let i = 0; i < 4; i++) {
+    const t = ((now / 2600 + i / 4 + o[0] * 0.13) % 1), a = Math.sin(t * Math.PI);
+    g.globalAlpha = 0.95 * a; g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = Math.max(1.5, sc * 0.06); g.fillStyle = ["#c0392b", "#2e6fb0", "#3f8a3a", "#8e44ad"][i];
+    g.font = `bold ${Math.round(sc * (0.55 + 0.2 * a))}px serif`;
+    const nx = x + Math.sin(t * 6.3 + i) * sc * 0.6 + (i - 1.5) * sc * 0.25, ny = y - t * sc * 1.8;
+    g.strokeText(i % 2 ? "♫" : "♪", nx, ny); g.fillText(i % 2 ? "♫" : "♪", nx, ny);
+  }
+  g.restore();
 }
 function drawCoil(c, toX, toY, sc, now) {   // 457장 모기향: 쇠 받침 위 초록 똬리, 타 들어간 만큼 재로 바뀌고, 끝엔 불씨와 가는 연기
   const x = toX(c[1]), y = toY(c[2]), g = ctx, lw = Math.max(1, sc * 0.03), left = c[3], turns = 3.2, R = sc * 0.55;

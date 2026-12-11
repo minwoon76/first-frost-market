@@ -79,6 +79,7 @@ class SleepSystem:
             rest *= self.ibul_rest(p, sh)   # 깃털 이불 (ibul.py)
             rest *= self.ipchun_rest(p, sh)   # 입춘첩 (ipchun.py)
             rest *= self.mosi_rest(p)   # 죽부인 (mosi.py)
+            rest *= self.org_rest(p)   # 오르골 (orgol.py)
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])
             if p.hunger > 30 and p.warmth > 30:

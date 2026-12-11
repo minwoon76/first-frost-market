@@ -10704,6 +10704,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_orgol_wind_joy_sleep_bots(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 3, p.y
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.x, bp.y = p.x + 15, p.y
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.inv["오르골"] = 1
+        self.assertEqual(w.org_rest(q), 1.0)
+        w.command(p, {"t": "use", "item": "오르골"})
+        self.assertTrue(w.org_playing(p))
+        self.assertEqual(p.inv.get("오르골"), 1)   # 닳지 않는다
+        self.assertEqual(b.listen_to, p.id)
+        self.assertEqual(w.org_rest(q), W.B["org.sleep"])
+        q.joy = 0.0
+        w._step_orgol(1.0)
+        self.assertGreater(q.joy, 0)
+        self.assertIn(p.id, q.known)
+        self.assertEqual(p.org_heard, 1)
+        w._step_orgol(1.0)
+        self.assertEqual(p.org_heard, 1)   # 한 곡에 한 번
+        self.assertEqual([o[0] for o in w.org_view()], [p.id])
+        w.t += W.B["org.secs"] + 1
+        self.assertFalse(w.org_playing(p))
+        w.command(p, {"t": "use", "item": "오르골"})
+        self.assertFalse(w.org_playing(p))   # 태엽 쉬는 틈
+        w.t += W.B["org.rest"]
+        w.command(p, {"t": "use", "item": "오르골"})
+        self.assertTrue(w.org_playing(p))
+        self.assertEqual(p.org_plays, 2)
+
     def test_ttakji_play_win_lose_bot_king(self):
         import game.systems.ttakji as TJ
         w = fresh_world()

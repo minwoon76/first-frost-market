@@ -8244,6 +8244,43 @@ class FirstVillage(unittest.TestCase):
             self.assertEqual(q.jd_helped, 1)
             self.assertIn(q.id, p.known)
 
+    def test_jeonyeok_smoke_seen_far_and_followed_home(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        hx, hy = W.CAMP[0] + 200, W.CAMP[1] + 200
+        h = W.Struct(w.nid(), "흙집", hx, hy, p.id)
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        f = W.Fire(w.nid(), hx, hy + 5, p.id)
+        f.lit, f.fuel = True, 5000
+        w.fires[f.id] = f
+        self.addCleanup(w.fires.pop, f.id, None)
+        w.t = 10 * W.CYCLE + 300.0                        # 한낮: 연기 없음
+        self.assertEqual(w.jy_smokes(), [])
+        w.t = 10 * W.CYCLE + W.DAY_LEN - 100.0            # 해 질 녘
+        w._jy_cache = None
+        self.assertEqual(len(w.jy_smokes()), 1)
+        p.x, p.y = hx + 250, hy                           # 멀리 나와 있다
+        v = w.jy_view(p)
+        self.assertEqual(v[2], "서")
+        w._step_jeonyeok(2.5)
+        self.assertEqual(p.jy_seen, 1)
+        self.assertTrue(any("저녁연기" in e["m"] for e in p.out))
+        w._step_jeonyeok(2.5)
+        self.assertEqual(p.jy_seen, 1)                    # 저녁마다 한 번
+        p.x, p.y = f.x + 3, f.y
+        w._step_jeonyeok(2.5)
+        self.assertEqual(p.jy_home, 1)
+        self.assertIsNone(w.jy_view(p))                   # 불가에선 안 보여 준다
+        w.weather = "rain"
+        w._jy_cache = None
+        self.assertEqual(w.jy_smokes(), [])               # 비엔 연기가 깔린다
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

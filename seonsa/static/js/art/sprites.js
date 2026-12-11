@@ -3458,6 +3458,23 @@ function drawEclipse(depth, now) {   // 일식 (216장): 화면 위 하늘에 �
   g.restore();
 }
 
+function drawEveningSmoke(list, toX, toY, u, now, darkness) {   // 저녁연기 (286장): 집 곁 불에서 노을빛 연기가 하늘로 가늘게 피어오른다
+  const g = ctx, H = u * 26, W = ctx.canvas.width;
+  g.save(); g.lineCap = "round";
+  for (const [sx, sy] of list) {
+    const bx = toX(sx), by = toY(sy) - u * 0.6;
+    if (bx < -u * 12 || bx > W + u * 12 || by < -u * 2 || by - H > ctx.canvas.height) continue;
+    const seed = (sx * 13.1 + sy * 7.7) % 6.28;
+    for (let k = 0; k < 14; k++) {
+      const t = ((now / 2600 + k / 14) % 1), y = by - t * H, sway = Math.sin(seed + t * 4 + now / 1700) * u * (0.3 + t * 2.4) + t * t * u * 4;
+      const r = u * (0.35 + t * 1.6), al = (1 - t) * (0.32 - darkness * 0.12);
+      if (al <= 0) continue;
+      g.fillStyle = `rgba(${200 + Math.round(30 * (1 - t))},${190 + Math.round(10 * t)},${185 + Math.round(20 * t)},${al.toFixed(3)})`;
+      g.beginPath(); g.ellipse(bx + sway, y, r, r * 0.75, 0, 0, TAU); g.fill();
+    }
+  }
+  g.restore();
+}
 function drawMeteors(now, darkness) {   // 별똥별 (279장): 밤하늘을 금빛 줄이 비스듬히 긋고 사라진다
   const g = ctx, a = Math.min(1, (darkness - 0.5) / 0.3);
   if (a <= 0) return;

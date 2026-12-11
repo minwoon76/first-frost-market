@@ -178,6 +178,7 @@ function updateHud(m) {
   if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
   if (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)) state.push(me.inv["설피"] ? `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 설피 덕에 빠지지 않는다` : `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 걸음마다 푹푹 빠진다 (설피를 엮자)`);   // 260장
   if (me.tickItch) state.push("어딘가 근질근질하다: 진드기가 붙었나? 몸을 살피자");   // 262장
+  if (me.jySmoke) state.push(`저녁연기: ${me.jySmoke[2]}쪽 ${Math.round(me.jySmoke[3] / 10) * 10}m (사람 사는 곳)`);   // 286장
   if ((me.fresh || 0) > 0) state.push(`빨래한 옷: 뽀송하다 (${Math.ceil(me.fresh / 60)}분)`);   // 284장
   if ((me.sirFull || 0) > 0) state.push(`시래깃국: 든든하다 (${Math.ceil(me.sirFull / 60)}분)`);   // 274장
   if (S.wx && S.wx.halo) state.push(me.haloDone ? "달무리: 내일 비가 온다. 비 채비를 하자" : "달 둘레에 무리가 졌다. 밖에서 올려다보자");   // 272장

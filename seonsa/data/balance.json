@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hyeonmi", "name": "현미경", "items": [
+      {"key": "germ.sick", "label": "세균을 알면 날것 배탈 배수", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "비누와 함께 곱해진다"},
+      {"key": "germ.plague", "label": "세균을 알면 돌림병 옮는 배수", "unit": "배", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "germ.show", "label": "함께 들여다보는 거리", "unit": "m", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": "그 안 사람도 세균을 알게 된다"},
+      {"key": "germ.light", "label": "밤에 들여다볼 불빛 거리", "unit": "m", "default": 8.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "obeun", "name": "전기 오븐", "items": [
       {"key": "oven.charge", "label": "전지 하나로 달구는 전기", "unit": "초", "default": 900.0, "min": 30, "max": 36000, "step": 30, "live": true, "desc": ""},
       {"key": "oven.cost", "label": "빵 한 판 굽는 데 드는 전기", "unit": "초", "default": 300.0, "min": 1, "max": 3600, "step": 10, "live": true, "desc": "발전기·전봇대 곁이면 안 든다"},

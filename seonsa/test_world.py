@@ -10519,6 +10519,30 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_hyeonmi_microscope_teaches_germs(self):
+        w = fresh_world()
+        p = arrive(w, "현미경")
+        o = arrive(w, "곁사람")
+        p.waiting_train = o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        try:
+            self.assertEqual(w.germ_sick(p), 1.0)
+            p.inv = {"현미경": 1, "생고기": 1}
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                w.fires.clear()
+                w.command(p, {"t": "use", "item": "현미경"})
+                self.assertFalse(getattr(p, "germ_known", False))   # 어두워 못 본다
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.1):
+                w.command(p, {"t": "use", "item": "현미경"})
+            self.assertTrue(p.germ_known)
+            self.assertTrue(getattr(o, "germ_known", False))   # 곁 사람도 함께 봤다
+            self.assertEqual(p.germ_shown, 1)
+            self.assertEqual(w.germ_sick(p), W.B["germ.sick"])
+            self.assertEqual(w.germ_plague(o), W.B["germ.plague"])
+            self.assertEqual(p.inv.get("현미경"), 1)   # 닳지 않는다
+        finally:
+            p.inv = {}
+
     def test_obeun_oven_bakes_bread(self):
         w = fresh_world()
         p = arrive(w, "빵굽기")

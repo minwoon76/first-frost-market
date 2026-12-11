@@ -1928,6 +1928,8 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 현미경 (366장): 밝은 데서 들여다본다. 곁 사람에게도 보여 준다
+  if (inv["현미경"]) { const dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.5, lit = !dark || nearFire(((S.balance || {})["germ.light"] ?? 8) - 0.5, true), others = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["germ.show"] ?? 4)).length; if (lit && (!me.germKnown || others)) A(me.germKnown ? `현미경 보여 주기 (곁 ${others}명)` : "현미경으로 물 한 방울 들여다보기", () => send({ t: "use", item: "현미경" }), me.germKnown ? null : "E", null, "gather"); }
   // 전기 오븐 (365장): 전지 잇기
   for (const st of S.structs) {
     if (st[1] !== "전기 오븐" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

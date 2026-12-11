@@ -29,6 +29,8 @@ class ItemSystem:
             return self.goyak_use(p)   # 고약 (goyak.py)
         if item == "폭죽":
             return self.hy_bang(p)   # 폭죽 (hwayak.py)
+        if item == "현미경":
+            return self.germ_look(p)   # 현미경 (hyeonmi.py)
         if item == "건조기":
             return self.dry_fit(p)   # 전기 건조기 (geonjo.py)
         if item == "전기 풀무":
@@ -82,9 +84,13 @@ class ItemSystem:
             p.joy = max(getattr(p, "joy", 0.0), food["joy"])
         if food.get("sick_chance"):
             roll = self.rng.random()
-            if food["sick_chance"] * self.soap_sick(p) <= roll < food["sick_chance"]:
-                self.soap_saved(p)   # 비누로 씻은 손 (soap.py)
-            if roll < food["sick_chance"] * self.soap_sick(p):
+            k = self.soap_sick(p) * self.germ_sick(p)   # 비누 (soap.py), 현미경으로 안 세균 (hyeonmi.py)
+            if food["sick_chance"] * k <= roll < food["sick_chance"]:
+                if food["sick_chance"] * self.soap_sick(p) <= roll:
+                    self.germ_saved(p)
+                else:
+                    self.soap_saved(p)   # 비누로 씻은 손 (soap.py)
+            if roll < food["sick_chance"] * k:
                 p.hp -= food.get("sick_damage", 0)
                 p.cause = food.get("sick_cause", "배탈")
                 self.fall_ill(p, "배탈", B["ill.time"] * B["ill.food_time"])

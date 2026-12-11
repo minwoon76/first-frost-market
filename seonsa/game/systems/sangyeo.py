@@ -14,7 +14,31 @@ from ..terrain import dist
 
 
 class SangyeoSystem:
-    COMMANDS = {"sangyeo": ("_cmd_sangyeo", True)}
+    COMMANDS = {"sangyeo": ("_cmd_sangyeo", True), "gok": ("_cmd_gok", True)}
+
+    def _cmd_gok(self, p, msg):
+        """무덤 곁에서 곡을 한다: "아이고, 아이고…" 곁(B["sangyeo.call"]m) 주민이 상여를 메러 모여든다."""
+        g = self.graves.get(msg.get("id"))
+        if not g or not g.name or g.cause == "drop" or dist(g.x, g.y, p.x, p.y) > B["sangyeo.reach"]:
+            return p.say("무덤 곁에 서야 한다.")
+        if getattr(g, "funeral", 0):
+            return p.say(f"{g.name}은(는) 벌써 꽃상여로 보냈다.")
+        if self.dark > 0.6:
+            return p.say("밤엔 아무도 오지 않는다. 날이 밝으면 곡을 하자.")
+        if self.t < getattr(p, "gok_until", 0.0):
+            return p.say("목이 멘다. 조금 있다가.")
+        p.gok_until = self.t + B["sangyeo.gok_rest"]
+        n = 0
+        for o in self.people.values():
+            if o is p or not o.bot or not o.alive or not o.present or o.downed or o.bot.role == "thief":
+                continue
+            if dist(o.x, o.y, g.x, g.y) <= B["sangyeo.call"]:
+                o.gok_to = (g.id, self.t + B["sangyeo.gok_time"])
+                n += 1
+        p.gok_calls = getattr(p, "gok_calls", 0) + 1
+        p.say(f"\"아이고, 아이고…\" {g.name}의 무덤 앞에서 곡을 했다." + (f" 곡소리를 듣고 이웃 {n}명이 모여든다." if n else " 곡소리가 들판에 흩어진다. 가까이 사는 이웃이 없나 보다."), "good" if n else "info")
+        self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {g.name}의 무덤 앞에서 곡을 한다.", g.x, g.y)
+        return True
 
     def sangyeo_mourners(self, p, g):
         return [o for o in self.people.values() if o is not p and o.alive and o.present and not o.downed

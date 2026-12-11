@@ -2007,7 +2007,8 @@ function contextActions() {
     if (!g[3] || g[6] === "drop" || dist(g[1], g[2], S.pos.x, S.pos.y) > 2.9) continue;
     if (!g[10]) {   // 304장 상여: 이웃이 모이면 상엿소리를 메겨 꽃상여로 보낸다
       const B_ = S.balance || {}, need = B_["sangyeo.need"] ?? 2, nn = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], g[1], g[2]) <= (B_["sangyeo.r"] ?? 8) - 0.3).length;
-      A(nn >= need ? `상엿소리 메기기 · ${g[3]}을(를) 꽃상여로 보내기 (곁 ${nn}명)` : `${g[3]}을(를) 꽃상여로 보내려면 이웃이 더 모여야 한다 (${nn}/${need})`, nn >= need ? () => send({ t: "sangyeo", id: g[0] }) : null, nn >= need && GUIDE.cur === "sangyeo" ? "E" : null, { x: g[1], y: g[2], kind: "grave" }, nn >= need ? "join" : "none");
+      if (nn >= need) A(`상엿소리 메기기 · ${g[3]}을(를) 꽃상여로 보내기 (곁 ${nn}명)`, () => send({ t: "sangyeo", id: g[0] }), GUIDE.cur === "sangyeo" ? "E" : null, { x: g[1], y: g[2], kind: "grave" }, "join");
+      else A(`곡하기 "아이고…" · 이웃을 불러 꽃상여로 보내자 (${nn}/${need})`, () => send({ t: "gok", id: g[0] }), GUIDE.cur === "sangyeo" ? "E" : null, { x: g[1], y: g[2], kind: "grave" }, "join");
     }
     const at = { x: g[1], y: g[2], kind: "grave" }, cut = ["청동 낫", "돌날", "쇠도끼"].find((k) => inv[k]), offer = ["떡", "꿀떡", "곶감", "구운 고기", "구운 물고기", "삶은 알", "두부", "콩조밥", "쌀밥", "도토리묵", "열매"].find((k) => inv[k]);
     if ((me.tendedToday || []).includes(g[0])) A(`${g[3]}의 무덤 · 오늘 벌초했다`, null, null, at, "none");

@@ -379,6 +379,9 @@
       {"key": "sangyeo.need", "label": "상여를 멜 이웃 수", "unit": "명", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": "소리를 메기는 사람 빼고"},
       {"key": "sangyeo.r", "label": "함께 보낼 이웃 거리", "unit": "m", "default": 8.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "sangyeo.reach", "label": "무덤 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sangyeo.call", "label": "곡소리를 듣고 모이는 거리", "unit": "m", "default": 70.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": "주민"},
+      {"key": "sangyeo.gok_time", "label": "곡소리 듣고 무덤 곁에 머무는 때", "unit": "초", "default": 90.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "sangyeo.gok_rest", "label": "다시 곡을 하기까지", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "sangyeo.joy", "label": "함께 보낸 뒤 기쁨", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "sangyeo.late", "label": "늦은 장례로 치는 때", "unit": "초", "default": 7200.0, "min": 0, "max": 100000, "step": 600, "live": true, "desc": "마지막 벌초 뒤"}
     ]},

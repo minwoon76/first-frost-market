@@ -117,6 +117,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("ice", ["얼음이라니! 이 더위에 살 것 같아요.", "아이스 아메리카노 생각나네요. 고마워요!", "시원하다~ 여름에 얼음이 어디서 났어요?"])
     _r.setdefault("silk", ["명주옷이라니! 이렇게 보드라운 건 처음이에요.", "실크 블라우스보다 낫네요. 고마워요!", "가볍고 따뜻해요. 아껴 입을게요."])
     _r.setdefault("dye", ["와, 제 옷이 이렇게 고와졌어요! 고마워요.", "쪽빛이라니... 청바지 생각나네요.", "물든 옷 입으니 사람 사는 것 같아요!"])
+    _r.setdefault("gok", ["아이고… 좋은 사람이었는데.", "같이 보내 드려요. 혼자 가시게 할 순 없지.", "꽃상여 메러 왔어요.", "어허 어허… 소리 메기면 받을게요."])
     _r.setdefault("pumasi", ["품앗이요? 당연히 가야죠!", "일손 필요하면 언제든 불러요.", "같이 하면 금방 끝나요. 가요!"])
     _r.setdefault("pumasi_thanks", ["품 갚아 줘서 고마워요. 다음에도 불러요!", "잘 먹을게요. 이웃 좋다는 게 이런 거죠.", "주고받는 게 정이죠!"])
     _r.setdefault("pot", ["토기 고마워요! 마침 물 길을 그릇이 없었어요.", "반듯하네요. 돌림판으로 빚었어요?", "이 그릇에 국 끓여 먹을게요."])
@@ -626,6 +627,8 @@ class Bot:
             return
         if self.listen_maybe():
             return
+        if self.gok_maybe():
+            return
         if self.archery_watch_maybe():
             return
         if self.kite_watch_maybe():
@@ -809,6 +812,21 @@ class Bot:
             return False
         if self.go(o.x, o.y, near=(B["talchum.watch"] if tal else B["flute.listen"]) - 1.5):
             self.chat_maybe("talchum_watch" if tal else "music", 60)
+        return True
+
+    def gok_maybe(self):
+        """곡소리를 들으면 무덤 곁으로 모여 상여를 멜 채비를 한다 (sangyeo.py 가 gok_to 를 정한다)."""
+        w, p = self.w, self.p
+        gt = getattr(p, "gok_to", None)
+        if not gt:
+            return False
+        g = w.graves.get(gt[0])
+        if not g or getattr(g, "funeral", 0) or w.t >= gt[1] or w.dark > 0.6 or p.hunger < 20:
+            p.gok_to = None
+            return False
+        a = (p.id % 7) / 7.0 * 6.283
+        if self.go(g.x + math.cos(a) * 2.5, g.y + math.sin(a) * 2.5, near=1.0):
+            self.chat_maybe("gok", 40)
         return True
 
     def pumasi_maybe(self):

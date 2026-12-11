@@ -9006,6 +9006,37 @@ class FirstVillage(unittest.TestCase):
         row = w.graves_list()
         self.assertEqual([x for x in row if x[0] == g.id][0][10], 1)
 
+    def test_sangyeo_gok_calls_bots(self):
+        from game.entities import Grave
+        from bots import spawn_bots
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        bots = [o for o in w.people.values() if o.bot and o.bot.role != "thief" and o.alive]
+        if not bots:
+            spawn_bots(w)
+            bots = [o for o in w.people.values() if o.bot and o.bot.role != "thief" and o.alive]
+        b = bots[0]
+        old = (b.x, b.y, b.waiting_train)
+        b.waiting_train = False
+        self.addCleanup(lambda: (setattr(b, "x", old[0]), setattr(b, "y", old[1]), setattr(b, "waiting_train", old[2]), setattr(b, "gok_to", None)))
+        o = w.create_person("떠난 이", "농부")
+        o.x, o.y, o.born = p.x + 1, p.y, 0.0
+        g = Grave(w.nid(), o, "호랑이", w.t)
+        w.graves[g.id] = g
+        del w.people[o.id]
+        self.addCleanup(w.graves.pop, g.id, None)
+        b.x, b.y = g.x + 30, g.y
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w.command(p, {"t": "gok", "id": g.id})
+            self.assertEqual(p.gok_calls, 1)
+            self.assertEqual(b.gok_to[0], g.id)
+            b.bot.next_think = 0
+            for _ in range(3):
+                b.bot.next_think = 0
+                b.bot.gok_maybe()
+            self.assertTrue(b.bot.gok_maybe())
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

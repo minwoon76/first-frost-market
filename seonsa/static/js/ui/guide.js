@@ -1356,7 +1356,7 @@ function guideUpdate(m) {
     setCraftHint(null);
     const fw = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null, pl = litFire[5] || {};
     const nightFuel = litFire[3] + (pl["장작"] || 0) * 240 + (pl["나뭇가지"] || 0) * 60;
-    if (fw && me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && nightFuel < 1500) {   // 밤새 불이 버티게 (잠든 사이 꺼지면 호랑이가 온다)
+    if (fw && me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && nightFuel < 2600) {   // 밤새 불이 버티게 (잠든 사이 꺼지면 호랑이가 온다). 밤 1200초 × 밤바람 1.3 × 비 1.6 = 2500초쯤 (run34 196일째: 1500으로 잠들었다가 새벽에 꺼져 호랑이)
       GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire", want: "장작더미에 " + fw };
       return `<div class="gt" title="밤새 불이 꺼지지 않게 장작더미에 땔감을 쌓아 두자">${iconImg("__fire", "gic")}${iconImg(fw, "gic")}</div>`;
     }

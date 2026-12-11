@@ -2051,6 +2051,23 @@ function drawLimeWall(st, x, y, u) {   // 회벽: 집 모퉁이에 회반죽 통
   inked(g, "#b9bcc0", Math.max(1.2, u * 0.04), (c) => { c.moveTo(bx - u * 0.2, by - u * 0.58); c.lineTo(bx + u * 0.12, by - u * 0.66); c.lineTo(bx + u * 0.18, by - u * 0.56); c.lineTo(bx - u * 0.12, by - u * 0.5); c.closePath(); });   // 흙손 날
   g.restore();
 }
+function drawRoofNeowa(st, x, y, u, now) {   // 너와집 (305장): 초가 고깔 위에 잿빛 밤색 널빤지를 비늘처럼 겹쳐 덮고 둥근 누름돌을 얹었다
+  if (!onScreen(x, y, 140)) return;
+  const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", pk = big ? 5.05 : 4.55, wk = big ? 1.4 : 1.0, seed = st[0] * 11;
+  const peak = y - u * pk, yb = y - u * (pk - 0.85 - (big ? 1.5 : 1.25) * 0.85), w = u * (0.45 + 1.05 * 0.85) * wk;
+  g.save();
+  g.beginPath(); g.moveTo(x - u * 0.12, peak); g.quadraticCurveTo(x - w * 0.45, peak + (yb - peak) * 0.35, x - w, yb); g.quadraticCurveTo(x, yb + u * 0.35, x + w, yb); g.quadraticCurveTo(x + w * 0.45, peak + (yb - peak) * 0.35, x + u * 0.12, peak); g.closePath();
+  g.fillStyle = "#8d7b63"; g.fill(); g.strokeStyle = THEME.ink; g.lineWidth = lineW(u) * 0.9; g.stroke();
+  g.save(); g.clip();
+  const rows = 5;
+  for (let r = 0; r < rows; r++) { const t = (r + 1) / (rows + 0.5), ry = peak + (yb - peak) * t + u * 0.12 * t, rw = w * (0.25 + 0.8 * t);
+    g.strokeStyle = "rgba(50,38,26,0.55)"; g.lineWidth = Math.max(1, u * 0.035); g.beginPath(); g.moveTo(x - rw, ry); g.quadraticCurveTo(x, ry + u * 0.18 * t, x + rw, ry); g.stroke();   // 줄눈
+    const n = 3 + r * 2; for (let i = 0; i <= n; i++) { const px = x - rw + (2 * rw) * i / n + ((r % 2) ? rw / n : 0); g.beginPath(); g.moveTo(px, ry - u * 0.32 * (1 - t * 0.3)); g.lineTo(px + u * 0.02, ry + u * 0.04); g.stroke(); }   // 널 사이 금
+    g.fillStyle = r % 2 ? "rgba(255,240,210,0.08)" : "rgba(40,30,20,0.08)"; g.fillRect(x - rw, ry - u * 0.3, rw * 2, u * 0.3); }
+  g.restore();
+  for (let i = 0; i < 5; i++) { const t = 0.35 + (i % 3) * 0.22, px = x + (i - 2) * w * 0.32, py = peak + (yb - peak) * t + u * 0.1 + Math.sin(seed + i) * u * 0.05; blob(g, px, py, u * 0.17, u * 0.12, i % 2 ? "#9a968c" : "#8a867d", lineW(u) * 0.6); }   // 누름돌
+  g.restore();
+}
 function drawRoofSnow(st, x, y, u, now) {   // 지붕 눈: 꼭대기부터 덮은 흰 고깔. 많이 쌓일수록 처마 쪽으로 내려오고, 무거우면 고드름과 삐걱 표시
   const sn = st[5]["눈"] || 0, k = Math.min(1, sn / 100), g = ctx, seed = st[0] * 7;
   if (!onScreen(x, y, 140) || sn < 3) return;

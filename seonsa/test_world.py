@@ -9037,6 +9037,29 @@ class FirstVillage(unittest.TestCase):
                 b.bot.gok_maybe()
             self.assertTrue(b.bot.gok_maybe())
 
+    def test_neowa_roof_lasts(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        h = W.Struct(w.nid(), "흙집", p.x + 2, p.y, p.id)
+        h.inv = {"지붕": 40.0}
+        w.structs[h.id] = h
+        self.addCleanup(w.structs.pop, h.id, None)
+        p.inv = {"너와": 3, "돌": 4}
+        w.command(p, {"t": "neowa", "id": h.id})
+        self.assertFalse(h.inv.get("너와"))   # 모자란다
+        self.assertEqual(w.neowa_decay(h), 1.0)
+        p.inv = {"너와": 8, "돌": 4}
+        w.command(p, {"t": "neowa", "id": h.id})
+        self.assertEqual(h.inv.get("너와"), 1)
+        self.assertEqual(h.inv["지붕"], 100.0)
+        self.assertFalse(p.inv.get("너와"))
+        self.assertEqual(p.neowa_roofs, 1)
+        self.assertEqual(w.neowa_decay(h), W.B["neowa.decay"])
+        self.assertEqual(w.neowa_hit(h), W.B["neowa.hit"])
+        w._snow_crush(h, p)
+        self.assertAlmostEqual(h.inv["지붕"], round(100.0 - W.B["snow.crush"] * W.B["neowa.hit"], 1), places=1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

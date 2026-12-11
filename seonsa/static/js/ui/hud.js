@@ -1066,6 +1066,13 @@ function contextActions() {
     else A(fi["삿갓"] ? "허수아비 · 삿갓을 쓰고 밭을 지킨다" : "허수아비 · 삿갓을 씌우면 더 잘 속는다", null, null, at, "none");
     break;
   }
+  // 305장 너와집: 내 집 지붕에 너와를 얹는다
+  if (inv["너와"]) for (const st of S.structs) {
+    if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].home) || st[1] === "기와집" || (st[5] || {})["너와"] || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["neowa.reach"] ?? 5) - 0.4) continue;
+    const B_ = S.balance || {}, nd = B_["neowa.need"] ?? 8, ns = B_["neowa.stones"] ?? 4, ok = (inv["너와"] || 0) >= nd && (inv["돌"] || 0) >= ns;
+    A(ok ? `지붕에 너와 얹기 (너와집)` : `너와 지붕 · 너와 ${inv["너와"] || 0}/${nd}, 누름돌 ${inv["돌"] || 0}/${ns}`, ok ? () => send({ t: "neowa", id: st[0] }) : null, ok && GUIDE.cur === "neowaroof" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, ok ? "build" : "none");
+    break;
+  }
   // 이엉 잇기: 삭은 지붕에 새 이엉을 얹는다
   for (const st of S.structs) {
     if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].home) || dist(st[2], st[3], S.pos.x, S.pos.y) > 4.6) continue;

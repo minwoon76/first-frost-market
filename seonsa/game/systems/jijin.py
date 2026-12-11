@@ -68,7 +68,7 @@ class JijinSystem:
         for s in self.structs.values():
             role = struct_role(s.kind)
             if role == "shelter":
-                s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["jijin.roof"]), 1)
+                s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["jijin.roof"] * self.neowa_hit(s)), 1)
             elif s.kind == "창고" and s.inv.get("토기", 0) > 0:
                 n = math.ceil(s.inv["토기"] * B["jijin.pot"])
                 s.inv["토기"] -= n

@@ -62,7 +62,7 @@ class SnowloadSystem:
     def _snow_crush(self, s, o):
         s.inv[SNOW] = B["snow.after"]
         if s.kind not in TILED:
-            s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["snow.crush"]), 1)
+            s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["snow.crush"] * self.neowa_hit(s)), 1)
         self.structs_changed = True
         o.snow_crushes = getattr(o, "snow_crushes", 0) + 1
         r = home_of(s.kind)["radius"]

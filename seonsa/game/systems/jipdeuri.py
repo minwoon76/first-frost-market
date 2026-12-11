@@ -49,6 +49,7 @@ class JipdeuriSystem:
         s.inv["집들이"] = float(self.day_no)
         self.structs_changed = True
         p.hwm_held = getattr(p, "hwm_held", 0) + 1
+        p.gather_until, p.gather_at = self.t + B["hwm.secs"], (s.x, s.y)   # 주민이 집 앞으로 모인다 (bots.listen_maybe)
         for o in self.people.values():
             if o is p or not o.active or o.downed or dist(o.x, o.y, s.x, s.y) > B["hwm.range"]:
                 continue

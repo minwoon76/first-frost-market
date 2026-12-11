@@ -831,6 +831,12 @@ class Bot:
             return False
         o = w.people.get(pid)
         tal = w.t < max(getattr(o, "talchum_until", 0), getattr(o, "giuje_until", 0), getattr(o, "mega_until", 0), getattr(o, "show_until", 0), getattr(o, "tel_until", 0), getattr(o, "class_until", 0), getattr(o, "flr_until", 0), getattr(o, "pop_until", 0), getattr(o, "pd_until", 0), getattr(o, "go_until", 0)) if o else False   # 신호탄(405장)도 달려온다 · 탈춤 구경·기우제·확성기·영사기·전화도 같이 모인다
+        if o and o.active and w.t < getattr(o, "gather_until", 0):   # 집들이(437장)·평상(441장): 정한 자리로 모인다
+            gx, gy = getattr(o, "gather_at", None) or (o.x, o.y)
+            a = (self.p.id % 7) / 7.0 * 6.283
+            if self.go(gx + math.cos(a) * 1.3, gy + math.sin(a) * 0.9, near=0.6):
+                self.chat_maybe("music", 90)
+            return True
         if not o or not o.active or (w.t >= getattr(o, "flute_until", 0) and not tal):
             self.listen_to = None
             return False

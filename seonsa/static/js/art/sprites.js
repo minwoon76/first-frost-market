@@ -1804,6 +1804,24 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawPyeongsang(st, x, y, u, lw, g, now) {   // 441장 평상: 네 다리 위 널찍한 나무 마루, 널빤지 이음, 비스듬히 본 윗면과 앞 테
+  groundShadow(g, x, y + u * 0.1, u * 1.5, u * 0.4);
+  g.strokeStyle = "#5a3b20"; g.lineWidth = lw * 1.6; g.lineCap = "round"; g.beginPath();
+  for (const [dx, dy] of [[-1.25, 0.05], [1.25, 0.05], [-1.05, -0.55], [1.05, -0.55]]) { g.moveTo(x + dx * u, y + dy * u - u * 0.45); g.lineTo(x + dx * u, y + dy * u); }
+  g.stroke();   // 다리
+  inked(g, "#c89a5c", lw, (c) => { c.moveTo(x - u * 1.4, y - u * 0.45); c.lineTo(x - u * 1.15, y - u * 1.05); c.lineTo(x + u * 1.15, y - u * 1.05); c.lineTo(x + u * 1.4, y - u * 0.45); c.closePath(); });   // 윗면
+  inked(g, "#9c6f3c", lw, (c) => { c.moveTo(x - u * 1.4, y - u * 0.45); c.lineTo(x + u * 1.4, y - u * 0.45); c.lineTo(x + u * 1.4, y - u * 0.3); c.lineTo(x - u * 1.4, y - u * 0.3); c.closePath(); });   // 앞 테
+  g.strokeStyle = "rgba(90,58,30,0.55)"; g.lineWidth = lw * 0.5; g.beginPath();
+  for (let i = 1; i < 6; i++) { const k = i / 6; g.moveTo(x - u * 1.4 + k * u * 2.8, y - u * 0.45); g.lineTo(x - u * 1.15 + k * u * 2.3, y - u * 1.05); }
+  g.stroke();   // 널 이음
+  g.fillStyle = "rgba(255,240,200,0.22)"; g.beginPath(); g.ellipse(x - u * 0.35, y - u * 0.8, u * 0.55, u * 0.1, 0, 0, TAU); g.fill();   // 윤기
+  if (((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.3 && S.wx && S.wx.season === "여름") {   // 여름밤: 모깃불 연기 한 줄
+    g.strokeStyle = "rgba(220,220,220,0.35)"; g.lineWidth = lw * 0.9; g.beginPath();
+    const t = now / 900; g.moveTo(x + u * 1.7, y - u * 0.1);
+    for (let i = 1; i <= 5; i++) g.lineTo(x + u * 1.7 + Math.sin(t + i) * u * 0.18, y - u * 0.1 - i * u * 0.35);
+    g.stroke();
+  }
+}
 function drawCapsule(st, x, y, u, lw, g, now) {   // 436장 타임캡슐: 봉하기 전엔 구덩이 속 토기 항아리, 봉한 뒤엔 흙 둔덕과 끈 맨 말뚝, 열 날이 되면 반짝
   const fi = st[5] || {}, sealed = (fi["봉"] || 0) > 0;
   if (!sealed) {
@@ -3341,6 +3359,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "평상") {
+    drawPyeongsang(st, x, y, u, lw, g, now);
   } else if (kind === "타임캡슐") {
     drawCapsule(st, x, y, u, lw, g, now);
   } else if (kind === "청백기") {

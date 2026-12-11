@@ -10621,6 +10621,52 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_pyeongsang_cool_chat_and_summer_night(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "평상 주인")
+        q = arrive(w, "옆집")
+        b = arrive(w, "주민")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.inv.update({"장작": 6, "끈": 2, "돌도끼": 1})
+        p.x, p.y = 700.0, 700.0
+        s = W.Struct(w.nid(), "평상", 700.0, 701.0, p.id)
+        w.structs[s.id] = s
+        w.pys_built(p, "평상")
+        self.assertEqual(p.pys_built, 1)
+        w.t = 30
+        self.assertEqual(w.season, "여름")
+        p.heat = 50.0
+        w._step_pyeongsang(1.0)
+        self.assertLess(p.heat, 50.0)
+        self.assertGreater(p.pys_secs, 0)
+        self.assertEqual(getattr(p, "pys_chats", 0), 0)   # 낮엔 이야기꽃 없다
+        w.t = W.DAY_LEN + 60
+        self.assertGreaterEqual(w.dark, W.B["pys.dusk"])
+        b.x, b.y = 720.0, 700.0
+        b.bot = types.SimpleNamespace(role="farmer", on_witness=lambda *x: None, on_kicked=lambda *x: None, listen_to=None)
+        try:
+            w._step_pyeongsang(1.0)
+            self.assertEqual(b.bot.listen_to, p.id)   # 여름밤 주민이 모여든다
+            q.x, q.y = 701.0, 700.0
+            w._step_pyeongsang(1.0)
+            w.t += W.B["pys.chat"] + 1
+            w._step_pyeongsang(1.0)
+        finally:
+            b.bot = None
+        self.assertEqual(p.pys_chats, 1)
+        self.assertIn(q.id, p.known)
+        self.assertIn(p.id, q.known)
+        self.assertGreater(p.joy, 0)
+        p.heat = 40.0
+        p.action = {"kind": "sleep"}
+        w._step_pyeongsang(1.0)
+        self.assertEqual(p.heat, 0.0)
+        self.assertEqual(p.pys_nights, 1)
+        w._step_pyeongsang(1.0)
+        self.assertEqual(p.pys_nights, 1)   # 하룻밤 한 번
+
     def test_beokit_bucket_list_draw_and_tick(self):
         w = fresh_world()
         p = arrive(w, "꿈꾸는 이")

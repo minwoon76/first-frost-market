@@ -1980,6 +1980,7 @@ function contextActions() {
     break;
   }
   // 구급상자 (377장): 곁 다친 이웃 먼저, 없으면 나
+  if (inv["자명종"] && !me.clkOn) A("자명종 맞추기 (불이 사그라들거나 동트면 깨운다)", () => send({ t: "use", item: "자명종" }), null, null, "none");   // 자명종 (383장)
   if (inv["구급상자"]) { const bl = S.balance || {}, hurtN = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["kit.reach"] ?? 3) && (q[4] & 131072));
     const ok = (me.kitLeft || 0) > 0 || ((inv["붕대"] || 0) >= (bl["kit.refill_band"] ?? 2) && (inv["약초"] || 0) >= (bl["kit.refill_herb"] ?? 2));
     if (ok && (hurtN || me.hp < 60 || (GUIDE.cur === "kituse" && me.hp < 100))) A(hurtN ? `구급상자로 ${hurtN[5] || "이웃"} 상처 싸매 주기` : `구급상자로 상처 싸매기 (체력 ${Math.round(me.hp)})`, () => send({ t: "use", item: "구급상자" }), GUIDE.cur === "kituse" ? "E" : null, null, "revive"); }

@@ -63,6 +63,8 @@ class SleepSystem:
                 p.action = None
                 continue
             self.bag_note(p)   # 침낭 (chimnang.py)
+            if self.clk_sleep(p):   # 자명종: 불이 사그라들거나 동틀 녘 (jamyeong.py)
+                continue
             self.jm_night(p)   # 머리맡 주먹밥: 배가 꺼지면 깨기 전에 먹는다 (jumeok.py)
             if p.hunger < B["sleep.wake_hunger"]:
                 p.action = None

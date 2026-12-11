@@ -10523,6 +10523,38 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jamyeong_alarm_wakes_for_dying_fire_and_dawn(self):
+        w = fresh_world()
+        p = arrive(w, "자명종")
+        p.waiting_train = False
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel, f.pile = True, 50.0, {}
+        w.fires[f.id] = f
+        try:
+            p.inv = {"자명종": 1}
+            w.clk_made(p, "자명종")
+            self.assertTrue(p.clk_on)
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
+                self.assertFalse(w.clk_sleep(p))   # 넣을 땔감이 없으면 울리지 않는다
+                p.inv["장작"] = 2
+                self.assertTrue(w.clk_sleep(p))
+                self.assertIsNone(p.action)
+                self.assertEqual(p.clk_fires, 1)
+                f.fuel = 500.0
+                p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
+                self.assertFalse(w.clk_sleep(p))
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.3):
+                self.assertTrue(w.clk_sleep(p))
+                self.assertEqual(p.clk_mornings, 1)
+                self.assertEqual(w.clk_work(p), W.B["clk.work"])
+            w.command(p, {"t": "use", "item": "자명종"})
+            self.assertFalse(p.clk_on)
+        finally:
+            p.inv = {}
+            p.action = None
+            w.fires.pop(f.id, None)
+
     def test_sopo_parcel_reaches_far_neighbor_and_bot_sends_thanks(self):
         w = fresh_world()
         p = arrive(w, "소포")

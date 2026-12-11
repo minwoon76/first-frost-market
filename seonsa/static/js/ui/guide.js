@@ -1406,6 +1406,12 @@ function guideUpdate(m) {
       return `<div class="gt" title="밤새 불이 꺼지지 않게 장작더미에 땔감을 쌓아 두자">${iconImg("__fire", "gic")}${iconImg(fw, "gic")}</div>`;
     }
     if (coldTent && me.safe === "shelter" && !m.night && dist(backTo[2], backTo[3], S.pos.x, S.pos.y) < 6) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="겨울밤 풀 천막은 얼어붙는다. 어두워지기 전에 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+    if (me.safe === "shelter" && me.warmth < 50 && S.wx && S.wx.season === "겨울" && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) > 14) {   // 겨울밤 불 없는 집 안이 식어 간다: 먼 불 대신 곁에 불을 (run34 211일째: 풀 천막서 체온 14까지 자다 24m 꺼진 불로 어둠을 건너다 호랑이)
+      const uf = nearFire(40, false), ut = uf && canLight(me) && fireTarget(uf, me);
+      if (ut && ut.kind === "fire" && dist(ut.x, ut.y, S.pos.x, S.pos.y) <= 8) { GUIDE.target = ut; return `<div class="gt" title="집 안이 식어 간다. 코앞의 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+      if (canLight(me) && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="집 안이 식어 간다. 어둠을 건너지 말고 곁에 모닥불 자리를 만들어 불을 피우자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+      if (ut && ut.kind === "fire") { const nt = nightTorch(me); if (nt) return nt; if (me.warmth < 25) { GUIDE.target = ut; return `<div class="gt" title="몸이 얼어 간다. 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; } }
+    }
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) { if (!cur) return null; }   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       const homeWarm = home && (S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], home[2], home[3]) < 12) || (recipes[home[1]].home || {}).tier >= 2 || (S.wx && S.wx.season !== "겨울" && me.warmth > 40 && (m.night || (m.dark || 0) > 0.6) && dist(home[2], home[3], S.pos.x, S.pos.y) < 25));   // 겨울이 아닌 한밤엔 곁의 내 풀 천막이 먼 불보다 낫다 (run34 129일째: 40m 어둠을 건너 불가로 가다 호랑이)   // 불 없는 풀 천막은 밤새 얼어붙는다: 불가가 낫다

@@ -1853,6 +1853,14 @@ function contextActions() {
     if (inv["새끼오리"] && (fi["물"] || 0) >= ((S.balance || {})["duck.wet"] ?? 30) && (fi["오리"] || 0) < ((S.balance || {})["duck.max"] ?? 3)) A("새끼오리 풀기", () => send({ t: "duck_set", id: st[0] }), "E", at, "give");
     break;
   }
+  // 우체통 (330장): 편지 꺼내 읽기, 이름 아는 사람에게 부치기
+  for (const st of S.structs) {
+    if (st[1] !== "우체통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" };
+    if ((me.mailIn || 0) > 0) A(`우체통에서 편지 꺼내 읽기 (${me.mailIn}통)`, () => send({ t: "mail_read", id: st[0] }), "E", at, "loot");
+    if (inv["편지"]) for (const [pid, nm] of (me.mailTo || []).slice(0, 3)) A(`${nm}에게 편지 부치기`, () => send({ t: "mail_post", id: st[0], to: pid }), null, at, "join");
+    break;
+  }
   // 전기 울타리 (327장): 전지를 잇는다
   for (const st of S.structs) {
     if (st[1] !== "전기 울타리" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

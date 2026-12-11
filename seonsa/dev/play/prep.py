@@ -102,6 +102,8 @@ if os.environ.get("BOTS"):   # BOTS=1: 주민을 미리 만들어 집 곁에 둔
         o.x, o.y, o.waiting_train = hx - 6 + i * 3, hy + 9, False
         if os.environ.get("NEWBOT") and i == 0:   # NEWBOT=1: 첫 주민을 갓 온 사람으로 (271장 마중)
             o.newcomer_until = w.t + 900.0
+    if os.environ.get("KNOWN"):   # KNOWN=1: 주민 이름을 다 안다 (330장 편지)
+        p.known.update(o.id for o in w.people.values() if o.bot and o.bot.role != "thief")
 if os.environ.get("GRUDGE"):   # GRUDGE=3: 첫 주민의 앙금 (289장 화해)
     o = next(o for o in w.people.values() if o.bot and o.bot.role != "thief")
     o.bot.memory_bad[p.id] = int(os.environ["GRUDGE"])

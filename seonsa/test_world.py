@@ -9770,6 +9770,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(int(p.bike_best), 120)
         p.inv = {}
 
+    def test_pyeonji_letter_waits_and_bot_replies(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "편지꾼")
+        o = arrive(w, "받는이")
+        p.waiting_train = o.waiting_train = False
+        box = W.Struct(w.nid(), "우체통", p.x + 1, p.y, p.id)
+        w.structs[box.id] = box
+        try:
+            p.inv = {"편지": 3}
+            w.command(p, {"t": "mail_post", "id": box.id, "to": o.id})
+            self.assertFalse(getattr(o, "mail", None))   # 이름을 모르면 못 부친다
+            p.known.add(o.id)
+            o.connected = False
+            self.assertIn([o.id, o.name], w.mail_to_list(p))
+            w.command(p, {"t": "mail_post", "id": box.id, "to": o.id})
+            self.assertEqual(o.mail, [[p.id, w.day_no]])
+            self.assertEqual(p.mail_sent, 1)
+            self.assertEqual(w.mail_waiting(o), 1)
+            o.connected = True
+            o.x, o.y = box.x, box.y + 1
+            w.command(o, {"t": "mail_read", "id": box.id})
+            self.assertEqual(o.mail, [])
+            self.assertEqual(o.mail_read, 1)
+            self.assertGreater(p.joy, 0)
+            # 주민은 다음 날 아침 답장
+            o.bot = types.SimpleNamespace(helped={})
+            w.command(p, {"t": "mail_post", "id": box.id, "to": o.id})
+            w._mail_day = None
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                w._step_pyeonji(1.0)
+            self.assertEqual(o.bot.helped.get(p.id), W.B["mail.helped"])
+            self.assertEqual(p.mail, [[o.id, "reply"]])
+            w.command(p, {"t": "mail_read", "id": box.id})
+            self.assertEqual(p.mail_replies, 1)
+        finally:
+            o.bot = None
+            del w.structs[box.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

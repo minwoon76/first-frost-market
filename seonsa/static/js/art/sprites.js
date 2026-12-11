@@ -1673,6 +1673,23 @@ function drawPungcha(st, x, y, u, lw, g, now) {   // 315장 풍차: 돌 받침 �
   if (fi["가루"]) { g.fillStyle = "#f3ecd8"; g.beginPath(); g.ellipse(x + u * 0.6, y - u * 0.2, u * 0.3, u * 0.09, 0, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `풍차 · 가루 ${fi["가루"]}되!` : busy ? (windy ? `풍차 · 찧는 중 ${fi["곡식"]}되` : "풍차 · 바람을 기다린다") : "풍차", x, y - u * 6.4, u, "#f3ead8");
 }
+function drawMailbox(st, x, y, u, lw, g, now) {   // 330장 우체통: 나무 기둥 위 지붕 달린 빨간 통, 앞에 편지 구멍. 편지가 들었으면 흰 귀퉁이가 삐죽
+  const fi = st[5] || {}, n = fi["편지"] || 0;
+  const frame = cachedSprite("mailbox", 1.6, 2.6, 0.8, 2.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.45, uu * 0.15);
+    inked(c, "#6b4a2a", l, (p) => p.rect(-uu * 0.07, -uu * 1.2, uu * 0.14, uu * 1.2));
+    inked(c, "#c8452f", l, (p) => p.rect(-uu * 0.42, -uu * 2.0, uu * 0.84, uu * 0.85));
+    c.fillStyle = "rgba(255,255,255,0.18)"; c.fillRect(-uu * 0.36, -uu * 1.95, uu * 0.12, uu * 0.72);
+    inked(c, "#8a2e22", l, (p) => { p.moveTo(-uu * 0.52, -uu * 1.98); p.lineTo(0, -uu * 2.3); p.lineTo(uu * 0.52, -uu * 1.98); p.closePath(); });
+    inked(c, "#2c1c14", l * 0.6, (p) => p.rect(-uu * 0.26, -uu * 1.72, uu * 0.52, uu * 0.08));   // 편지 구멍
+    c.strokeStyle = "#f3ead8"; c.lineWidth = l * 0.6; c.beginPath(); c.moveTo(-uu * 0.18, -uu * 1.45); c.lineTo(uu * 0.18, -uu * 1.45); c.moveTo(-uu * 0.12, -uu * 1.35); c.lineTo(uu * 0.12, -uu * 1.35); c.stroke();
+  });
+  blit(frame, x, y);
+  if (n > 0) { g.fillStyle = "#f6f0e0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.save(); g.translate(x + u * 0.05, y - u * 1.72); g.rotate(-0.15 + Math.sin(now / 500) * 0.04); g.fillRect(-u * 0.16, -u * 0.18, u * 0.32, u * 0.2); g.strokeRect(-u * 0.16, -u * 0.18, u * 0.32, u * 0.2); g.restore(); }
+  const mine = S.me && (S.me.mailIn || 0) > 0;
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(mine ? `우체통 · 내 편지 ${S.me.mailIn}통` : "우체통", x, y - u * 2.5, u, "#f3ead8");
+}
 function drawJeongi(st, x, y, u, lw, g, now) {   // 327장 전기 울타리: 말뚝 셋, 머리에 마른 나무 토막, 쇠줄 두 겹. 전기가 흐르면 줄이 파르르 떨고 가끔 불꽃이 튄다
   const fi = st[5] || {}, on = (fi["전기"] || 0) > 0;
   g.fillStyle = "rgba(40,30,20,0.16)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.7, u * 0.3, 0, 0, TAU); g.fill();
@@ -2421,6 +2438,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "우체통") {
+    drawMailbox(st, x, y, u, lw, g, now);
   } else if (kind === "전기 울타리") {
     drawJeongi(st, x, y, u, lw, g, now);
   } else if (kind === "전등") {

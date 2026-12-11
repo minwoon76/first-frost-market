@@ -205,6 +205,7 @@ class CraftingSystem:
             self.lhs_built(p, name)   # 등대 (deungdae.py)
             self.press_built(p, name)   # 인쇄기 (sinmun.py)
             self.rad_built(p, name)   # 라디에이터 (radiator.py)
+            self.gram_built(p, name)   # 축음기 (chugeum.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

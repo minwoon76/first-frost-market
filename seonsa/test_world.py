@@ -10523,6 +10523,34 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_chugeum_gramophone_plays_and_scares_tiger_at_night(self):
+        w = fresh_world()
+        p = arrive(w, "음악")
+        p.waiting_train = False
+        gm = W.Struct(w.nid(), "축음기", p.x + 1, p.y, p.id)
+        gm.inv = {}
+        w.structs[gm.id] = gm
+        w.gram_built(p, "축음기")
+        self.assertTrue(w._cmd_gram_wind(p, {"id": gm.id}))
+        self.assertEqual(gm.inv["돎"], W.B["gram.secs"])
+        self.assertFalse(w._cmd_gram_wind(p, {"id": gm.id}))
+        import types
+        tg = types.SimpleNamespace(id=999002, x=gm.x + 10, y=gm.y, state="stalk", state_t=0, target=None)
+        old_tigers = dict(w.tigers)
+        w.tigers.clear()
+        w.tigers[tg.id] = tg
+        self.addCleanup(lambda: (w.tigers.clear(), w.tigers.update(old_tigers)))
+        w._gram_acc = 0.0
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+            w._step_chugeum(1.0)
+        self.assertEqual(tg.state, "flee")
+        self.assertEqual(p.gram_scares, 1)
+        self.assertGreater(p.joy, 0)
+        gm.inv["돎"] = 0.5
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w._step_chugeum(1.0)
+        self.assertNotIn("돎", gm.inv)
+
     def test_radiator_warms_from_running_steam_engine(self):
         w = fresh_world()
         p = arrive(w, "라디")

@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chugeum", "name": "축음기", "items": [
+      {"key": "gram.reach", "label": "태엽 감는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gram.secs", "label": "한 번 감으면 노래가 흐르는 시간", "unit": "초", "default": 300.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "gram.listen", "label": "노래가 들리는 거리", "unit": "m", "default": 15.0, "min": 2, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "gram.joy", "label": "들으면 기쁜 시간", "unit": "초", "default": 30.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "gram.scare", "label": "밤에 호랑이가 놀라 달아나는 거리", "unit": "m", "default": 28.0, "min": 0, "max": 150, "step": 1, "live": true, "desc": ""},
+      {"key": "gram.flee", "label": "놀란 호랑이가 달아나는 시간", "unit": "초", "default": 40.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "gram.again", "label": "같은 호랑이를 다시 쫓기까지", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "radiator", "name": "라디에이터", "items": [
       {"key": "rad.pipe", "label": "증기기관에서 김이 닿는 거리", "unit": "m", "default": 25.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "rad.range", "label": "곁이 따뜻한 거리", "unit": "m", "default": 3.5, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},

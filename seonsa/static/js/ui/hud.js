@@ -1317,6 +1317,13 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 축음기 (392장): 태엽 감기
+  for (const st of S.structs) {
+    if (st[1] !== "축음기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gram.reach"] ?? 3) - 0.2) continue;
+    const left = (st[5] || {})["돎"] || 0;
+    if (left <= ((S.balance || {})["gram.secs"] ?? 300) * 0.5) A(left > 0 ? "축음기 태엽 감기 (노래가 곧 끝난다)" : "축음기 태엽 감기 (노래 틀기)", () => send({ t: "gram_wind", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "join");
+    break;
+  }
   // 인쇄기 (389장): 신문 찍기
   for (const st of S.structs) {
     if (st[1] !== "인쇄기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["news.reach"] ?? 3) - 0.2) continue;

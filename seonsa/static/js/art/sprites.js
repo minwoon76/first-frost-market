@@ -1769,6 +1769,27 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawChugeum(st, x, y, u, lw, g, now) {   // 392장 축음기: 낮은 나무 다리 탁자 위 나무 상자, 위에 토기 판, 옆으로 굽은 구리 나팔. 돌면 판이 돌고 음표가 떠오른다
+  const fi = st[5] || {}, on = (fi["돎"] || 0) > 0;
+  const base = cachedSprite("chugeum392", 4.4, 4.6, 2.0, 4.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.4, uu * 0.3);
+    c.strokeStyle = "#5a3a1c"; c.lineWidth = l * 1.2; c.beginPath(); c.moveTo(-uu * 0.9, 0); c.lineTo(-uu * 0.8, -uu * 0.9); c.moveTo(uu * 0.9, 0); c.lineTo(uu * 0.8, -uu * 0.9); c.stroke();   // 다리
+    inked(c, "#8a5a2e", l, (p) => p.rect(-uu * 1.1, -uu * 1.9, uu * 2.2, uu * 1.0));   // 상자
+    c.strokeStyle = "rgba(60,35,15,0.5)"; c.lineWidth = l * 0.5; c.beginPath(); c.rect(-uu * 0.9, -uu * 1.75, uu * 1.8, uu * 0.7); c.stroke();
+    c.strokeStyle = "#c8a040"; c.lineWidth = l * 0.9; c.beginPath(); c.moveTo(uu * 1.1, -uu * 1.4); c.lineTo(uu * 1.45, -uu * 1.4); c.stroke();   // 태엽 손잡이
+  });
+  blit(base, x, y);
+  const da = on ? now / 220 : 0;
+  g.fillStyle = "#2c2622"; g.strokeStyle = "#1a1512"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.ellipse(x - u * 0.15, y - u * 1.98, u * 0.85, u * 0.28, 0, 0, TAU); g.fill(); g.stroke();   // 판
+  g.strokeStyle = "rgba(200,190,170,0.5)"; g.beginPath(); g.moveTo(x - u * 0.15, y - u * 1.98); g.lineTo(x - u * 0.15 + Math.cos(da) * u * 0.7, y - u * 1.98 + Math.sin(da) * u * 0.22); g.stroke();   // 판의 빛 (돈다)
+  g.fillStyle = "#b5432e"; g.beginPath(); g.ellipse(x - u * 0.15, y - u * 1.98, u * 0.18, u * 0.07, 0, 0, TAU); g.fill();
+  g.strokeStyle = "#8a6a30"; g.lineWidth = Math.max(1, lw * 1.1); g.beginPath(); g.moveTo(x + u * 0.55, y - u * 1.95); g.quadraticCurveTo(x + u * 0.8, y - u * 2.7, x + u * 0.2, y - u * 3.0); g.stroke();   // 나팔 목
+  g.fillStyle = "#d09a48"; g.strokeStyle = "#5a3a1c"; g.beginPath(); g.moveTo(x + u * 0.2, y - u * 3.0); g.lineTo(x - u * 0.9, y - u * 3.9); g.quadraticCurveTo(x - u * 1.25, y - u * 3.1, x - u * 0.55, y - u * 2.5); g.closePath(); g.fill(); g.stroke();   // 구리 나팔
+  g.fillStyle = "rgba(90,50,20,0.55)"; g.beginPath(); g.ellipse(x - u * 0.85, y - u * 3.25, u * 0.22, u * 0.62, -0.7, 0, TAU); g.fill();
+  if (on) for (let i = 0; i < 3; i++) { const t = (now / 1500 + i / 3) % 1; g.fillStyle = `rgba(60,40,30,${0.8 * (1 - t)})`; g.font = `${Math.round(u * (0.7 + t * 0.3))}px sans-serif`; g.fillText(i % 2 ? "♪" : "♫", x - u * (1.2 + t * 0.9) + Math.sin(t * 6 + i) * u * 0.3, y - u * (3.6 + t * 2.0)); }   // 음표
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`축음기 · ${on ? `노래가 흐른다 ${Math.ceil((fi["돎"] || 0) / 60)}분` : "조용하다"}`, x, y - u * 4.4, u, "#f3ead8");
+}
 function drawRadiator(st, x, y, u, lw, g, now) {   // 391장 라디에이터: 돌 받침 위 주름진 쇠 관 여섯 골, 옆으로 구리 관이 땅으로 들어간다. 달아오르면 붉은 기와 아지랑이
   const on = !!(st[5] || {})["따뜻"];
   const base = cachedSprite("radiator391", 4.2, 3.6, 2.1, 3.3, (c, uu) => {
@@ -3015,6 +3036,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "축음기") {
+    drawChugeum(st, x, y, u, lw, g, now);
   } else if (kind === "라디에이터") {
     drawRadiator(st, x, y, u, lw, g, now);
   } else if (kind === "인쇄기") {

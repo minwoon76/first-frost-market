@@ -2234,6 +2234,8 @@ function contextActions() {
     if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 생일 케이크 (438장): 생일날 촛불 불기
+  if (inv["생일 케이크"] && (me.bdayToday || me.hunger < 30)) A(me.bdayToday ? "생일 케이크 먹기 (촛불 후~)" : "생일 케이크 먹기 (생일은 아니지만)", () => send({ t: "use", item: "생일 케이크" }), me.bdayToday && GUIDE.cur === "bdayblow" ? "E" : null, null, "eat");
   // 집들이 (437장): 내 집 안에서 잔치 열기
   { const hs = S.structs.find((st) => st[4] === me.id && recipes[st[1]] && recipes[st[1]].place === "shelter" && dist(st[2], st[3], S.pos.x, S.pos.y) < 3.5);
     if (hs && !(hs[5] || {})["집들이"]) {

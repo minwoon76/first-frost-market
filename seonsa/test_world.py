@@ -10621,6 +10621,41 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_saengil_birthday_gifts_and_cake(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "생일인 이")
+        q = arrive(w, "곁 사람")
+        b = arrive(w, "주민")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        for o in (p, q):
+            o.x, o.y = 700.0, 700.0
+        b.x, b.y = 701.0, 700.0
+        self.assertFalse(w.bday_today(p))
+        p.inv["생일 케이크"] = 2
+        w._eat(p, "생일 케이크", W.ITEMS["생일 케이크"]["food"])
+        self.assertEqual(getattr(p, "bday_wishes", 0), 0)   # 생일이 아니면 그냥 달다
+        year = int(W.B["time.season_days"]) * 4
+        w.t = p.born + year * W.CYCLE + 5
+        self.assertTrue(w.bday_today(p))
+        b.known.add(p.id)
+        b.bot = types.SimpleNamespace(role="farmer", on_witness=lambda *x: None, on_kicked=lambda *x: None)
+        try:
+            w._step_saengil(2.0)
+            w._step_saengil(2.0)
+        finally:
+            b.bot = None
+        self.assertEqual(p.bday_age, 1)
+        self.assertEqual(p.bday_gifts, 1)
+        p.hp, q.hunger = 50.0, 50.0
+        w._eat(p, "생일 케이크", W.ITEMS["생일 케이크"]["food"])
+        self.assertEqual(p.bday_wishes, 1)
+        self.assertEqual(p.hp, 50.0 + W.B["bday.heal"])
+        self.assertEqual(q.hunger, 50.0 + W.B["bday.slice"])
+        self.assertIn(p.id, q.known)
+        self.assertGreaterEqual(p.bday_shared, 1)
+
     def test_jipdeuri_party_guests_gifts_and_warm_home(self):
         import types
         w = fresh_world()

@@ -377,6 +377,11 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = "#3d4248"; for (const k of [-0.7, -0.35, 0.35, 0.7]) { g.beginPath(); g.arc(k * headR, headY - headR * 0.5, headR * 0.055, 0, TAU); g.fill(); }
       g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(-headR * 0.5, headY - headR * 0.95, headR * 0.16, headR * 0.3, -0.5, 0, TAU); g.fill();
     }
+    if (has("bdayhat") && !has("tal") && !has("안전모") && !has("청동 투구") && !has("삿갓")) {   // 438장 생일: 줄무늬 고깔모자에 방울
+      inked(g, "#f2c94c", lw * 0.8, (c) => { c.moveTo(-headR * 0.55, headY - headR * 0.75); c.lineTo(headR * 0.15, headY - headR * 2.1); c.lineTo(headR * 0.6, headY - headR * 0.7); c.closePath(); });
+      g.strokeStyle = "#e05a7a"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(-headR * 0.3, headY - headR * 1.1); g.lineTo(headR * 0.48, headY - headR * 1.05); g.moveTo(-headR * 0.05, headY - headR * 1.5); g.lineTo(headR * 0.36, headY - headR * 1.47); g.stroke();
+      g.fillStyle = "#4fa3e0"; g.beginPath(); g.arc(headR * 0.15, headY - headR * 2.15, headR * 0.16, 0, TAU); g.fill();
+    }
     if (has("삿갓") && !has("tal")) {   // 삿갓: 머리보다 훨씬 넓은 납작한 고깔, 풀잎 결, 턱끈
       g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(-headR * 0.75, headY - headR * 0.3); g.lineTo(-headR * 0.55, headY + headR * 0.7); g.moveTo(headR * 0.75, headY - headR * 0.3); g.lineTo(headR * 0.55, headY + headR * 0.7); g.stroke();
       inked(g, "#cfae6a", lw, (c) => { c.moveTo(-headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(-headR * 0.6, headY - headR * 1.05, 0, headY - headR * 1.75); c.quadraticCurveTo(headR * 0.6, headY - headR * 1.05, headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(0, headY - headR * 0.12, -headR * 1.85, headY - headR * 0.35); c.closePath(); });
@@ -403,7 +408,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     if (d === "back") { inked(g, look.band, lw * 0.7, (c) => { c.moveTo(0, headY - headR * 0.2); c.lineTo(-headR * 0.35, headY + headR * 0.4); c.lineTo(-headR * 0.1, headY + headR * 0.45); c.closePath(); }); }
   }
   // 모자 (머리에 쓴 것이 있으면 직업 모자는 벗는다)
-  const capOff = has("안전모") || has("청동 투구") || has("삿갓") || has("물안경");
+  const capOff = has("안전모") || has("청동 투구") || has("삿갓") || has("물안경") || has("bdayhat");
   if (capOff) { /* 안전모·투구·삿갓 */ } else if (look.acc === "toque") {
     inked(g, "#ffffff", lw, (c) => { c.moveTo(-headR * 0.6, headY - headR * 0.6); c.lineTo(-headR * 0.55, headY - headR * 1.25); c.arc(-headR * 0.3, headY - headR * 1.4, headR * 0.35, Math.PI, Math.PI * 1.9); c.arc(headR * 0.25, headY - headR * 1.45, headR * 0.38, Math.PI * 1.1, Math.PI * 2.05); c.lineTo(headR * 0.6, headY - headR * 0.6); c.closePath(); });
   } else if (look.acc === "cap") {

@@ -152,6 +152,8 @@ class ItemSystem:
             self.mandu_eat(p)
         if food.get("naengmyeon"):   # 냉면 (mandu.py)
             self.naengmyeon_eat(p)
+        if food.get("bday"):   # 생일 케이크 (saengil.py)
+            self.bday_eat(p)
         if food.get("bingsu"):   # 팥빙수 (bingsu.py)
             self.bingsu_eat(p)
         if food.get("ramyeon"):   # 라면 (ramyeon.py)

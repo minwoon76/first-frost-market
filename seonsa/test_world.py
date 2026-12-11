@@ -9209,6 +9209,26 @@ class FirstVillage(unittest.TestCase):
         p.inv = {}
         q.inv = {}
 
+    def test_jipbang_mat_keeps_sleeper_warm(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"짚방석": 1}
+        p.action = None
+        self.assertEqual(w.jb_cold(p), 1.0)   # 깨어 있다
+        p.action = {"kind": "sleep", "end": w.t + 1e9, "dur": 1e9, "x": p.x, "y": p.y}
+        self.assertEqual(w.jb_cold(p), W.B["jb.sleep"])
+        self.assertEqual(p.jb_nights, 1)
+        w.jb_cold(p)
+        self.assertEqual(p.jb_nights, 1)   # 하룻밤에 한 번
+        p.joy = 0.0
+        w.jb_wake(p)
+        self.assertEqual(p.joy, W.B["jb.joy"])
+        p.inv = {}
+        self.assertEqual(w.jb_cold(p), 1.0)
+        p.action = None
+        p.joy = 0.0
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

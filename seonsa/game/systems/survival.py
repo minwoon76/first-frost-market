@@ -251,6 +251,7 @@ class SurvivalSystem:
             elif p.torch > 0:
                 loss = B["person.night_cold_torch"]
             loss *= p.perk("person.cold_mult")
+            loss *= self.jb_cold(p)   # 짚방석 깔고 자면 (jipbang.py)
             p.warmth = max(0.0, p.warmth - loss * self.weather_cold(p) * dt)
         else:
             cold = self.weather_cold(p)

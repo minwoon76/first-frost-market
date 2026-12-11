@@ -41,6 +41,7 @@ class SleepSystem:
             if self.dark < B["sleep.min_dark"] * 0.5:
                 p.action = None
                 p.say("아침 햇살에 눈을 떴다. 몸이 한결 가볍다.", "good")
+                self.jb_wake(p)   # 짚방석 (jipbang.py)
                 continue
             if not self._sleep_place_ok(p):   # 불이 꺼졌다: 자는 사이 위험해지면 깬다
                 p.action = None

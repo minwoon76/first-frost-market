@@ -75,7 +75,10 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     if (st.craft) {
       await p.evaluate(() => setPanel('craft')); await p.waitForTimeout(250);
       const btn = await p.$(`#craft button[data-r="${st.craft}"]`);
-      if (btn) await btn.click({ force: true, timeout: 3000 }).catch((e) => log.push('만들기 실패 ' + e.message)); else log.push('만들기 단추 없음 ' + st.craft);
+      if (btn) await btn.click({ force: true, timeout: 3000 }).catch(async (e) => {   // 오래 켠 페이지에선 click 이 "navigations" 기다리다 3초를 넘긴다 (run34 322·331일째): DOM 에서 바로 누른다
+        const ok = await p.evaluate((r) => { const b = document.querySelector(`#craft button[data-r="${r}"]`); if (!b) return false; b.click(); return true; }, st.craft).catch(() => false);
+        log.push('만들기 실패 → DOM 누름 ' + (ok ? '됨' : '안 됨') + ' ' + e.message.split('\n')[0]);
+      }); else log.push('만들기 단추 없음 ' + st.craft);
       await p.waitForTimeout(300); await p.evaluate(() => setPanel(null)); await p.waitForTimeout(1200); continue;
     }
     const moved = st.target && st.autoT && (st.autoT.kind !== st.target.kind || Math.hypot(st.autoT.x - st.target.x, st.autoT.y - st.target.y) > 15);   // 안내가 바뀌면 사람처럼 새 목표로

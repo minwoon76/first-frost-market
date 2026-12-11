@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seonpung", "name": "선풍기", "items": [
+      {"key": "fan.charge", "label": "전지 하나로 선풍기가 도는 시간", "unit": "초", "default": 1800.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "여름 불볕더위 한낮과 밤에만 돌고 닳는다"},
+      {"key": "fan.range", "label": "선풍기 바람이 닿는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fan.k", "label": "선풍기 바람 속에서 더위가 쌓이는 배율", "unit": "배", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "모기도 못 붙는다"}
+    ]},
     {"id": "mujeon", "name": "무전기", "items": [
       {"key": "radio.msgs", "label": "전지 하나로 무전기로 말할 수 있는 번", "unit": "번", "default": 12, "min": 1, "max": 200, "step": 1, "live": true, "desc": "쓰러질 때 구조 신호도 한 번"}
     ]},

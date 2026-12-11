@@ -57,6 +57,7 @@ class HeatSystem:
         k *= self.dm_heat(p)   # 등목 (deungmok.py)
         k *= self.changpo_heat(p)   # 창포물 (changpo.py)
         k *= self.boknal_heat(p)   # 삼계탕 (boknal.py)
+        k *= self.fan_heat(p)   # 선풍기 (seonpung.py)
         if p.has("삿갓"):
             k *= B["heat.hat"]
         if p.has("부채"):

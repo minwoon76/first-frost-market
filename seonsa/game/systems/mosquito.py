@@ -20,6 +20,8 @@ class MosquitoSystem:
     def mosq_guarded(self, p):
         if self.smudge_at(p.x, p.y):
             return "쑥"
+        if self.fan_mosq(p):   # 선풍기 바람 (seonpung.py)
+            return "선풍기"
         if p.inv.get("모기장") and ((p.action and p.action.get("kind") == "sleep") or self.in_shelter(p.x, p.y)):
             return "모기장"
         return None

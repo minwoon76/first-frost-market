@@ -1720,6 +1720,24 @@ function drawJeongi(st, x, y, u, lw, g, now) {   // 327장 전기 울타리: 말
   if (on && (now / 90 + hash(st[0], 3) * 40) % 40 < 1.5) { const sx = x + (hash(st[0], Math.floor(now / 3600)) - 0.5) * 2.4 * u, sy = y - 1.15 * u; g.strokeStyle = "#fff27a"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.1 * u, sy - 0.18 * u); g.lineTo(sx - 0.04 * u, sy - 0.22 * u); g.lineTo(sx + 0.08 * u, sy - 0.4 * u); g.stroke(); }   // 파직
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `전기 울타리 · ${Math.round((fi["전기"] || 0) / 60)}분${fi["찌릿"] ? ` · ${fi["찌릿"]}번 쫓음` : ""}` : "전기 울타리 · 전지를 잇자", x, y - u * 1.9, u, "#f3ead8");
 }
+function drawSeonpung(st, x, y, u, lw, g, now) {   // 335장 선풍기: 돌 받침에 나무 기둥, 구리 감은 굴대 통, 대나무 날개 넷. 돌면 날개가 번지고 바람 줄이 인다
+  const fi = st[5] || {}, spin = !!fi["돈다"];
+  const base = cachedSprite("seonpung", 1.8, 2.6, 0.9, 2.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.55, uu * 0.18);
+    inked(c, "#8f8a80", l, (p) => p.ellipse(0, -uu * 0.08, uu * 0.45, uu * 0.16, 0, 0, TAU));
+    inked(c, "#7a5228", l, (p) => p.rect(-uu * 0.07, -uu * 1.45, uu * 0.14, uu * 1.4));
+    inked(c, "#c87a3e", l, (p) => p.ellipse(0, -uu * 1.6, uu * 0.26, uu * 0.2, 0, 0, TAU));   // 구리 감은 전동기
+    c.strokeStyle = "#8a4a1e"; c.lineWidth = uu * 0.025; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(i * uu * 0.08, -uu * 1.78); c.lineTo(i * uu * 0.08, -uu * 1.42); c.stroke(); }
+  });
+  blit(base, x, y);
+  const cx = x, cy = y - u * 1.6, a0 = spin ? now / 60 : 0.4;
+  if (spin) { g.fillStyle = "rgba(225,232,200,0.35)"; g.beginPath(); g.arc(cx, cy, u * 0.72, 0, TAU); g.fill(); }
+  else for (let i = 0; i < 4; i++) { const a = a0 + i * Math.PI / 2; inked(g, "#d8c27a", lw * 0.7, (c) => c.ellipse(cx + Math.cos(a) * u * 0.4, cy + Math.sin(a) * u * 0.4 * 0.8, u * 0.3, u * 0.1, a, 0, TAU)); }
+  inked(g, "#5a4a3a", lw * 0.6, (c) => c.arc(cx, cy, u * 0.08, 0, TAU));
+  if (spin) { g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = ((now / 700 + i / 3) % 1), wx = cx + u * (0.8 + t * 1.6), wy = cy - u * 0.3 + i * u * 0.3; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + u * 0.3, wy - u * 0.12, wx + u * 0.6, wy); g.stroke(); } g.globalAlpha = 1; }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(spin ? `선풍기 · 윙-${(fi["전기"] || 0) > 0 ? ` ${Math.round(fi["전기"] / 60)}분` : ""}` : (fi["전기"] || 0) > 0 ? `선풍기 · ${Math.round(fi["전기"] / 60)}분 (여름 더위·밤에 돈다)` : "선풍기 · 전지를 끼우자", x, y - u * 2.6, u, "#f3ead8");
+}
 function drawJeondeung(st, x, y, u, lw, g, now) {   // 326장 전등: 돌 받침 장대 끝 구리 갓 아래 유리 알. 켜지면 필라멘트가 주황빛으로 달아오른다
   const fi = st[5] || {}, on = (fi["불"] || 0) > 0;
   const base = cachedSprite("jeondeung", 1.6, 3.6, 0.8, 3.4, (c, uu) => {
@@ -2459,6 +2477,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMailbox(st, x, y, u, lw, g, now);
   } else if (kind === "전기 울타리") {
     drawJeongi(st, x, y, u, lw, g, now);
+  } else if (kind === "선풍기") {
+    drawSeonpung(st, x, y, u, lw, g, now);
   } else if (kind === "전등") {
     drawJeondeung(st, x, y, u, lw, g, now);
   } else if (kind === "나눔 뒤주") {

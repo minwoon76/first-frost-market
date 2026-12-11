@@ -9954,6 +9954,43 @@ class FirstVillage(unittest.TestCase):
             a.hp = 100.0
             a.inv, b.inv, c.inv = {}, {}, {}
 
+    def test_seonpung_fan_cools_heat_and_mosquitoes(self):
+        w = fresh_world()
+        p = arrive(w, "선풍")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "선풍기", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        old_season = w.season
+        try:
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "fan_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["fan.charge"])
+            self.assertEqual(p.fan_ons, 1)
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="가을"):
+                w._fan_acc = 1.0
+                w._step_seonpung(0.0)
+            self.assertFalse(s.inv.get("돈다"))   # 여름이 아니면 안 돈다
+            self.assertEqual(s.inv.get("전기"), W.B["fan.charge"])
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                w._fan_acc = 1.0
+                w._step_seonpung(0.0)
+                self.assertTrue(s.inv.get("돈다"))
+                self.assertLess(s.inv.get("전기"), W.B["fan.charge"])
+                self.assertEqual(w.fan_heat(p), W.B["fan.k"])
+                self.assertEqual(w.mosq_guarded(p), "선풍기")
+                self.assertEqual(p.fan_mosq, 1)
+                p.x += 30
+                self.assertEqual(w.fan_heat(p), 1.0)   # 바람이 안 닿는다
+                p.x -= 30
+                s.inv["전기"] = 0.5
+                w._fan_acc = 1.0
+                w._step_seonpung(0.0)
+                self.assertFalse(s.inv.get("돈다"))   # 전지가 다 됐다
+        finally:
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -1720,6 +1720,36 @@ function drawJeongi(st, x, y, u, lw, g, now) {   // 327장 전기 울타리: 말
   if (on && (now / 90 + hash(st[0], 3) * 40) % 40 < 1.5) { const sx = x + (hash(st[0], Math.floor(now / 3600)) - 0.5) * 2.4 * u, sy = y - 1.15 * u; g.strokeStyle = "#fff27a"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 0.1 * u, sy - 0.18 * u); g.lineTo(sx - 0.04 * u, sy - 0.22 * u); g.lineTo(sx + 0.08 * u, sy - 0.4 * u); g.stroke(); }   // 파직
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(on ? `전기 울타리 · ${Math.round((fi["전기"] || 0) / 60)}분${fi["찌릿"] ? ` · ${fi["찌릿"]}번 쫓음` : ""}` : "전기 울타리 · 전지를 잇자", x, y - u * 1.9, u, "#f3ead8");
 }
+function drawYeongsa(st, x, y, u, lw, g, now) {   // 350장 영사기: 쇠 상자에 필름 바퀴 둘, 앞 렌즈. 6m 앞 삼베 막. 틀면 빛줄기와 막에 떠나온 세상의 그림이 흐른다
+  const fi = st[5] || {}, on = !!fi["상영"];
+  const base = cachedSprite("yeongsa350", 9.0, 5.0, 1.5, 4.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.7, uu * 0.2);
+    for (const lx of [-0.45, 0.45]) inked(c, "#6e4a26", l * 0.7, (p) => { p.moveTo(lx * uu, 0); p.lineTo(lx * uu * 0.4, -uu * 0.8); p.lineTo(lx * uu * 0.4 + uu * 0.05, -uu * 0.8); p.lineTo(lx * uu + uu * 0.05, 0); p.closePath(); });   // 다리
+    inked(c, "#5f6b70", l, (p) => p.rect(-uu * 0.55, -uu * 1.35, uu * 1.0, uu * 0.6));
+    for (const rx of [-0.3, 0.2]) { inked(c, "#3a2a20", l * 0.8, (p) => p.arc(rx * uu, -uu * 1.62, uu * 0.27, 0, TAU)); inked(c, "#8a8580", l * 0.5, (p) => p.arc(rx * uu, -uu * 1.62, uu * 0.07, 0, TAU)); }
+    inked(c, "#9aa4a8", l, (p) => p.rect(uu * 0.45, -uu * 1.2, uu * 0.25, uu * 0.3));
+    inked(c, "#bfe6f2", l * 0.6, (p) => p.ellipse(uu * 0.72, -uu * 1.05, uu * 0.06, uu * 0.13, 0, 0, TAU));
+    for (const px of [4.0, 7.0]) inked(c, "#6e4a26", l, (p) => p.rect(uu * px - uu * 0.07, -uu * 4.0, uu * 0.14, uu * 4.0));   // 막 기둥
+    inked(c, "#efe7d2", l, (p) => p.rect(uu * 4.05, -uu * 3.85, uu * 2.9, uu * 2.0));   // 삼베 막
+    c.strokeStyle = "rgba(150,130,100,0.35)"; c.lineWidth = l * 0.4; for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(uu * 4.05, -uu * (3.85 - i * 0.33)); c.lineTo(uu * 6.95, -uu * (3.85 - i * 0.33)); c.stroke(); }
+  });
+  blit(base, x, y);
+  if (!on) { if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("영사기 · 밤에 틀자", x, y - u * 2.3, u, "#f3ead8"); return; }
+  const L = x + u * 4.05, T = y - u * 3.85, Wd = u * 2.9, Hd = u * 2.0, reel = (fi["필름"] || 0) % 6, fl = 0.85 + Math.sin(now / 70) * 0.08;
+  g.save(); g.globalAlpha = 0.18 * fl; g.fillStyle = "#fff5c8"; g.beginPath(); g.moveTo(x + u * 0.72, y - u * 1.05); g.lineTo(L, T); g.lineTo(L, T + Hd); g.closePath(); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.rect(L, T, Wd, Hd); g.clip(); g.globalAlpha = fl;
+  g.fillStyle = ["#7aa0c8", "#6c7a8a", "#f0c6d8", "#1c2440", "#e8c890", "#f6e2c0"][reel]; g.fillRect(L, T, Wd, Hd);
+  const ph = (now / 2600) % 1;
+  g.fillStyle = "rgba(40,30,30,0.85)";
+  if (reel === 0) { const tx = L - Wd + ph * Wd * 2; g.fillRect(tx, T + Hd * 0.45, Wd * 0.9, Hd * 0.3); g.fillStyle = "#ffe9a0"; for (let i = 0; i < 6; i++) g.fillRect(tx + Wd * (0.05 + i * 0.14), T + Hd * 0.5, Wd * 0.08, Hd * 0.1); g.fillStyle = "#3aa055"; g.fillRect(tx, T + Hd * 0.66, Wd * 0.9, Hd * 0.03); }   // 2호선
+  else if (reel === 1) { for (let i = 0; i < 7; i++) { const h = Hd * (0.35 + ((i * 37) % 5) * 0.1); g.fillRect(L + i * Wd * 0.15, T + Hd - h, Wd * 0.12, h); } g.strokeStyle = "rgba(220,230,255,0.6)"; g.lineWidth = 1; for (let i = 0; i < 14; i++) { const rx = L + ((i * 53 + now / 8) % Wd), ry = T + ((i * 29 + now / 4) % Hd); g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 2, ry + 6); g.stroke(); } }   // 비 오는 빌딩 숲
+  else if (reel === 2) { const cx = L + Wd / 2, cy = T + Hd * 0.55; g.fillRect(cx - Wd * 0.3, cy - Hd * 0.35, Wd * 0.6, Hd * 0.08); for (let i = 0; i < 4; i++) { const a = now / 500 + i * 1.57, hx = cx + Math.cos(a) * Wd * 0.25; g.fillRect(hx - 3, cy - Hd * 0.27, 2, Hd * 0.35 + Math.sin(a * 2) * 3); g.beginPath(); g.ellipse(hx, cy + Hd * 0.1 + Math.sin(a * 2) * 3, Wd * 0.05, Hd * 0.06, 0, 0, TAU); g.fill(); } }   // 회전목마
+  else if (reel === 3) { for (let i = 0; i < 3; i++) { const k = (ph * 3 + i / 3) % 1, fx = L + Wd * (0.25 + i * 0.25), fy = T + Hd * 0.35; g.strokeStyle = ["#ff7a6a", "#ffe27a", "#9ad8ff"][i]; g.lineWidth = 1.5; for (let j = 0; j < 10; j++) { const a = j * 0.628; g.beginPath(); g.moveTo(fx + Math.cos(a) * k * Wd * 0.04, fy + Math.sin(a) * k * Wd * 0.04); g.lineTo(fx + Math.cos(a) * k * Wd * 0.12, fy + Math.sin(a) * k * Wd * 0.12); g.stroke(); } } g.fillStyle = "rgba(10,15,30,0.9)"; g.fillRect(L, T + Hd * 0.82, Wd, Hd * 0.18); }   // 한강 불꽃
+  else if (reel === 4) { g.fillStyle = "#555"; g.fillRect(L, T + Hd * 0.55, Wd, Hd * 0.3); for (let i = 0; i < 6; i++) { g.fillStyle = ["#d04040", "#4060c0", "#e0e0e0"][i % 3]; g.fillRect(L + ((i * Wd * 0.18 + ph * Wd * 0.2) % Wd), T + Hd * (0.6 + (i % 2) * 0.12), Wd * 0.1, Hd * 0.08); } }   // 귀성길
+  else { g.fillStyle = "#e05030"; g.beginPath(); g.ellipse(L + Wd / 2, T + Hd * 0.62, Wd * 0.25, Hd * 0.16, 0, 0, TAU); g.fill(); g.fillStyle = "#f6f0e0"; for (let i = 0; i < 5; i++) g.fillRect(L + Wd * (0.36 + i * 0.06), T + Hd * 0.55, Wd * 0.03, Hd * 0.12); g.strokeStyle = "rgba(255,255,255,0.6)"; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(L + Wd * (0.42 + i * 0.08), T + Hd * 0.45); g.quadraticCurveTo(L + Wd * (0.46 + i * 0.08), T + Hd * (0.3 - ph * 0.1), L + Wd * (0.42 + i * 0.08), T + Hd * 0.15); g.stroke(); } }   // 떡볶이
+  g.restore();
+}
 function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받침 위 둥근 쇠 겉솥, 뚜껑 손잡이, 빨간 불. 전기가 들면 김이 오른다
   const fi = st[5] || {}, bl = S.balance || {}, on = cookerLiveC(st);
   const base = cachedSprite("bapsot347", 2.6, 2.6, 1.3, 2.3, (c, uu) => {
@@ -2616,6 +2646,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawMailbox(st, x, y, u, lw, g, now);
   } else if (kind === "전기 울타리") {
     drawJeongi(st, x, y, u, lw, g, now);
+  } else if (kind === "영사기") {
+    drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "양수기") {

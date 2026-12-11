@@ -185,6 +185,7 @@ class CraftingSystem:
             self.fr_built(p, name)   # 냉장고 (naengjang.py)
             self.pump_built(p, name)   # 양수기 (yangsu.py)
             self.cook_built(p, name)   # 전기밥솥 (bapsot.py)
+            self.show_built(p, name)   # 영사기 (yeongsa.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

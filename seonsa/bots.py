@@ -128,6 +128,7 @@ for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
     _r.setdefault("chuseok", ["추석이네요. 고향 산소엔 누가 가 있을까요.", "송편 생각이 나네요.", "먼저 간 분들도 보고 계시겠죠.", "벌초하느라 수고했어요."])
     _r.setdefault("daedong", ["얼씨구! 대동제다!", "이렇게 다 같이 먹으니 사람 사는 것 같네요.", "내년에도 또 해요!", "이 마을 들어오길 잘했어요."])
     _r.setdefault("chim", ["아이고, 따끔하더니 시원하네요.", "손끝이 야무지시네요.", "이제 좀 살 것 같아요. 고마워요."])
+    _r.setdefault("show", ["저기 지하철 좀 봐요... 2호선이네.", "아이고, 떡볶이 먹고 싶다.", "꿈인가 생시인가. 우리 동네다.", "다들 잘 있을까요, 거기 사람들.", "와아... 불꽃놀이다!"])
     _r.setdefault("mega", ["네, 갑니다! 무슨 일이에요?", "어이쿠 귀청이야. 왜 불렀어요?", "확성기 소리 듣고 왔어요.", "무슨 일 났어요? 다들 모이래서."])
     _r.setdefault("alarm", ["앗, 따르릉! 깜짝이야... 오늘은 글렀다.", "끈에 발이 걸렸네. 저 종 소리 참 요란하다.", "경보기라니, 별걸 다 만드네."])
     _r.setdefault("jangseung", ["으, 저 눈 좀 봐... 오늘은 그냥 가자.", "장승이 노려보네. 괜히 찜찜하다.", "천하대장군이라... 여긴 건드리지 말자."])
@@ -809,12 +810,12 @@ class Bot:
         if pid is None:
             return False
         o = w.people.get(pid)
-        tal = w.t < max(getattr(o, "talchum_until", 0), getattr(o, "giuje_until", 0), getattr(o, "mega_until", 0)) if o else False   # 탈춤 구경·기우제·확성기도 같이 모인다
+        tal = w.t < max(getattr(o, "talchum_until", 0), getattr(o, "giuje_until", 0), getattr(o, "mega_until", 0), getattr(o, "show_until", 0)) if o else False   # 탈춤 구경·기우제·확성기·영사기도 같이 모인다
         if not o or not o.active or (w.t >= getattr(o, "flute_until", 0) and not tal):
             self.listen_to = None
             return False
         if self.go(o.x, o.y, near=(B["talchum.watch"] if tal else B["flute.listen"]) - 1.5):
-            self.chat_maybe("mega" if w.t < getattr(o, "mega_until", 0) else "talchum_watch" if tal else "music", 60)
+            self.chat_maybe("show" if w.t < getattr(o, "show_until", 0) else "mega" if w.t < getattr(o, "mega_until", 0) else "talchum_watch" if tal else "music", 60)
         return True
 
     def gok_maybe(self):

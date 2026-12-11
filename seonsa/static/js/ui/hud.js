@@ -1915,6 +1915,14 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 영사기 (350장): 밤에 튼다
+  for (const st of S.structs) {
+    if (st[1] !== "영사기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > ((S.balance || {})["show.dark"] ?? 0.5), wired = gridNearC(st[2], st[3]);
+    if (fi["상영"]) A("영사기가 돌아간다 · 다들 모여 본다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else if (dark && (wired || inv["전지"])) A(`영사기 틀기${wired ? "" : " (전지 1)"} · 이웃이 모여든다`, () => send({ t: "show_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "talk");
+    break;
+  }
   // 전기밥솥 (347장): 전지를 잇는다
   for (const st of S.structs) {
     if (st[1] !== "전기밥솥" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

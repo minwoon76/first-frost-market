@@ -133,6 +133,10 @@ const Snd = {
         o("triangle", 690, 610, t + 1.1, 0.5, 0.05);   // 메아리처럼 여린 끝
         break;
       }
+      case "reel": {   // 영사기 (350장): 찰칵찰칵 필름 넘어가는 소리
+        for (let i = 0; i < 10; i++) { const tt = t + i * 0.09; nz("bandpass", 2600 + R() * 600, 6, tt, 0.03, 0.35); o("square", 140, 120, tt, 0.02, 0.03); }
+        break;
+      }
       case "ding": {   // 전기밥솥 (347장): 띠리리- 다 됐다는 가락
         [880, 1109, 1319, 1760].forEach((f, i) => o("sine", f, f, t + i * 0.13, 0.22, 0.08)); nz("highpass", 3000, 1, t + 0.55, 0.5, 0.12);
         break;

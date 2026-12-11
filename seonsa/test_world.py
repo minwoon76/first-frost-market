@@ -10424,6 +10424,37 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_yeongsa_projector_gathers_and_cheers(self):
+        w = fresh_world()
+        p = arrive(w, "영사")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "영사기", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            p.inv = {"전지": 1}
+            with unittest.mock.patch.object(type(w), "grid_near", return_value=False):
+                with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.1):
+                    w.command(p, {"t": "show_on", "id": s.id})
+                    self.assertFalse(s.inv.get("상영"))   # 낮엔 안 보인다
+                with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                    w.command(p, {"t": "show_on", "id": s.id})
+                    self.assertTrue(s.inv.get("상영"))
+                    self.assertFalse(p.inv.get("전지"))
+                    self.assertEqual(p.show_count, 1)
+                    p.joy = 0.0
+                    w._show_acc = 2.0
+                    w._step_yeongsa(0.0)
+                    self.assertGreaterEqual(p.joy, W.B["show.joy"])
+                    self.assertEqual(p.show_seen, 1)
+                    s.inv["상영"] = w.t - 1
+                    w._show_acc = 2.0
+                    w._step_yeongsa(0.0)
+                    self.assertFalse(s.inv.get("상영"))
+                    self.assertGreaterEqual(p.show_viewers, 1)
+        finally:
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

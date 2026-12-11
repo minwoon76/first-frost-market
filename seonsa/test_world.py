@@ -10621,6 +10621,24 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_tangpa_fill_at_fire_slows_cooling(self):
+        w = fresh_world()
+        p = arrive(w, "안고 자는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        p.inv = {"탕파": 1}
+        w.tp_made(p, "탕파")
+        w._use(p, "탕파")
+        self.assertEqual(getattr(p, "tp_fills", 0), 0)   # 불이 없다
+        self.assertEqual(w.tp_cold(p), 1.0)
+        with unittest.mock.patch.object(type(w), "fire_at", return_value=object()):
+            w._use(p, "탕파")
+        self.assertEqual(p.tp_fills, 1)
+        self.assertEqual(w.tp_cold(p), W.B["tp.k"])
+        w.t += W.B["tp.secs"] + 1
+        self.assertEqual(w.tp_cold(p), 1.0)
+        p.inv = {}
+
     def test_geonppang_auto_eats_when_starving(self):
         w = fresh_world()
         p = arrive(w, "굶는 이")

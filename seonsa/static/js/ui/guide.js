@@ -1502,8 +1502,9 @@ function bagSurplus(me) {
   const used = new Set(Object.values(recipes).flatMap((r) => Object.keys(r.need || {})));   // 아무 데도 안 쓰는 것(교통카드 같은)부터 내려놓는다
   let best = null;
   for (const [it, n] of Object.entries(me.inv)) {
-    if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "라이터", "가죽옷", "등잔", "수레", "호랑이 가죽", "곰가죽", "벼락부적", "매 장갑", "동아줄", "옥 귀걸이", "산삼"].includes(it)) continue;   // 이야깃거리·귀한 것은 버리지 않는다 (run22: 호랑이 가죽을 내려놓아 13장 이야기에서 막힘)
-    const extra = n - (need[it] || 0), score = extra + (used.has(it) || foods.includes(it) ? 0 : 100);
+    if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "가죽옷", "등잔", "수레", "호랑이 가죽", "곰가죽", "벼락부적", "매 장갑", "동아줄", "옥 귀걸이", "산삼"].includes(it)) continue;   // 이야깃거리·귀한 것은 버리지 않는다 (run22: 호랑이 가죽을 내려놓아 13장 이야기에서 막힘)
+    const keep1 = it === "부싯돌" || it === "라이터" || it === "신호탄";   // 불씨는 하나는 꼭 남긴다 (run34 296일째: 하나뿐인 부싯돌을 내려놓고 굶다 쓰러짐). 빈 라이터 여럿은 버린다
+    const extra = n - Math.max(need[it] || 0, keep1 ? 1 : 0), score = extra + (used.has(it) || foods.includes(it) ? 0 : 100);
     if (extra > 0 && (!best || score > best[2])) best = [it, extra, score];
   }
   return best;

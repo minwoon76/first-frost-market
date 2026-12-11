@@ -1922,6 +1922,16 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 목욕통 (362장): 물 붓기, 전지 잇기, 몸 담그기
+  for (const st of S.structs) {
+    if (st[1] !== "목욕통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, cost = B_["bath.cost"] ?? 300, hot = gridNearC(st[2], st[3]) || (fi["전기"] || 0) >= cost, water = fi["물"] || 0;
+    if (water >= 1 && hot) A(`목욕통에 몸 담그기${me.ill === "고뿔" ? " · 고뿔이 낫는다" : me.warmth < 60 ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "bath", id: st[0] }), "E", at, "rest");
+    if (water < (B_["bath.water"] ?? 2) && inv["물 토기"]) A(`목욕통에 물 붓기 (${water}/${B_["bath.water"] ?? 2})`, () => send({ t: "bath_fill", id: st[0] }), water < 1 ? "E" : null, at, "gather");
+    if (!hot && inv["전지"]) A("목욕통에 전지 잇기", () => send({ t: "bath_on", id: st[0] }), "E", at, "light");
+    if (!water && !inv["물 토기"]) A("목욕통 · 물 토기로 물을 떠 와 붓자", null, null, at, "none");
+    break;
+  }
   // 재봉틀 (361장): 전지를 잇는다
   for (const st of S.structs) {
     if (st[1] !== "재봉틀" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

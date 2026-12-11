@@ -189,6 +189,7 @@ class CraftingSystem:
             self.heater_built(p, name)   # 전기난로 (nanro.py)
             self.wg_built(p, name)   # 바람 발전기 (baram.py)
             self.sew_built(p, name)   # 재봉틀 (jaebong.py)
+            self.bath_built(p, name)   # 목욕통 (mogyok.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

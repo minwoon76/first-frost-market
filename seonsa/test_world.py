@@ -10519,6 +10519,39 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_mogyok_bath_warms_heals_cures(self):
+        w = fresh_world()
+        p = arrive(w, "목욕")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "목욕통", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            w._grid_cache = None
+            p.inv = {"물 토기": 1}
+            w.command(p, {"t": "bath_fill", "id": s.id})
+            self.assertEqual(s.inv.get("물"), 1)
+            self.assertEqual(p.inv.get("토기"), 1)   # 토기는 돌려받는다
+            self.assertFalse(w.bath_hot(s))   # 아직 차다
+            w.command(p, {"t": "bath", "id": s.id})
+            self.assertFalse(p.action and p.action.get("kind") == "ebath")
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "bath_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["bath.charge"])
+            w.command(p, {"t": "bath", "id": s.id})
+            self.assertEqual(p.action.get("kind"), "ebath")
+            p.warmth, p.hp, p.ill = 20.0, 50.0, "고뿔"
+            w._finish_ebath(p, {"id": s.id})
+            self.assertEqual(p.warmth, 100.0)
+            self.assertEqual(p.hp, 50.0 + W.B["bath.heal"])
+            self.assertNotEqual(getattr(p, "ill", ""), "고뿔")
+            self.assertEqual(p.bath_cures, 1)
+            self.assertEqual(s.inv.get("물", 0), 0)
+            self.assertEqual(s.inv.get("전기"), W.B["bath.charge"] - W.B["bath.cost"])
+        finally:
+            w.structs.pop(s.id, None)
+            p.inv = {}
+            p.action = None
+
     def test_jaebong_sewing_machine_speeds_clothes(self):
         w = fresh_world()
         p = arrive(w, "재봉")

@@ -375,6 +375,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mogyok", "name": "목욕통", "items": [
+      {"key": "bath.water", "label": "목욕통에 담기는 물 (물 토기 수)", "unit": "개", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": "한 번 담그면 하나 쓴다"},
+      {"key": "bath.charge", "label": "전지 하나로 데우는 전기", "unit": "초", "default": 900.0, "min": 30, "max": 36000, "step": 30, "live": true, "desc": ""},
+      {"key": "bath.cost", "label": "한 번 담글 때 드는 전기", "unit": "초", "default": 300.0, "min": 1, "max": 3600, "step": 10, "live": true, "desc": "발전기·전봇대 곁이면 안 든다"},
+      {"key": "bath.time", "label": "몸 담그는 시간", "unit": "초", "default": 8.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "bath.heal", "label": "목욕하면 오르는 체력", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "온천보다 조금 덜"},
+      {"key": "bath.clean", "label": "목욕 뒤 깨끗한 시간", "unit": "초", "default": 600.0, "min": 0, "max": 7200, "step": 30, "live": true, "desc": "비누처럼 탈이 덜 난다"},
+      {"key": "bath.joy", "label": "목욕 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "jaebong", "name": "재봉틀", "items": [
       {"key": "sew.charge", "label": "전지 하나로 재봉틀이 도는 시간", "unit": "초", "default": 900.0, "min": 30, "max": 36000, "step": 30, "live": true, "desc": "발전기·전봇대 곁이면 전지 없이"},
       {"key": "sew.cost", "label": "옷 한 벌에 드는 전기", "unit": "초", "default": 300.0, "min": 1, "max": 3600, "step": 10, "live": true, "desc": ""},

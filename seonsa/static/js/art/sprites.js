@@ -1873,6 +1873,22 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
 }
+function drawMogyok(st, x, y, u, lw, g, now) {   // 362장 목욕통: 통나무 널을 둥글게 짠 큰 통, 쇠 테 둘. 물이 있으면 찰랑, 데워지면 김이 오른다
+  const fi = st[5] || {}, water = fi["물"] || 0, hot = water > 0 && (gridNearC(st[2], st[3]) || (fi["전기"] || 0) >= ((S.balance || {})["bath.cost"] ?? 300));
+  const base = cachedSprite("mogyok", 2.6, 2.2, 1.3, 1.9, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.1, uu * 0.3);
+    inked(c, "#9a6a3a", l, (p) => { p.moveTo(-uu * 1.0, -uu * 1.1); p.lineTo(-uu * 0.9, -uu * 0.1); p.quadraticCurveTo(0, uu * 0.2, uu * 0.9, -uu * 0.1); p.lineTo(uu * 1.0, -uu * 1.1); p.closePath(); });
+    c.strokeStyle = "rgba(60,35,15,0.6)"; c.lineWidth = l * 0.6; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * uu * 0.27, -uu * 1.05); c.lineTo(i * uu * 0.25, -uu * 0.05); c.stroke(); }   // 널빤지 결
+    c.strokeStyle = "#5a5450"; c.lineWidth = uu * 0.07; for (const yy of [-0.85, -0.35]) { c.beginPath(); c.moveTo(-uu * 0.98, uu * yy); c.quadraticCurveTo(0, uu * (yy + 0.22), uu * 0.98, uu * yy); c.stroke(); }   // 쇠 테
+    inked(c, "#b88850", l, (p) => p.ellipse(0, -uu * 1.1, uu * 1.0, uu * 0.3, 0, 0, TAU));   // 통 아가리
+    c.fillStyle = "#3a2414"; c.beginPath(); c.ellipse(0, -uu * 1.1, uu * 0.86, uu * 0.22, 0, 0, TAU); c.fill();
+  });
+  blit(base, x, y);
+  if (water > 0) { g.fillStyle = hot ? "#7fb6c4" : "#5f8ea0"; g.beginPath(); g.ellipse(x, y - u * 1.1, u * 0.84, u * 0.2, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.ellipse(x + Math.sin(now / 500) * u * 0.1, y - u * 1.1, u * 0.4, u * 0.08, 0, 0, TAU); g.stroke(); }
+  if (hot) { g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = Math.max(1, u * 0.05); for (let i = 0; i < 3; i++) { const t = (now / 1500 + i / 3) % 1, hx = x + (i - 1) * u * 0.4, hy = y - u * (1.2 + t * 1.3); g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx + u * 0.18, hy - u * 0.2, hx, hy - u * 0.42); g.stroke(); } g.globalAlpha = 1; }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`목욕통 · ${!water ? "비었다" : hot ? "김이 모락모락" : "물이 차다"}`, x, y - u * 2.0, u, "#f3ead8");
+}
 function drawJaebong(st, x, y, u, lw, g, now) {   // 361장 재봉틀: 나무 상판 위 검은 쇠 몸통(굽은 팔), 오른쪽 구리 바퀴, 왼쪽 끝 뼈 바늘. 전기가 들면 바늘이 오르내리고 바퀴가 돈다
   const fi = st[5] || {}, live = ((fi["전기"] || 0) >= ((S.balance || {})["sew.cost"] ?? 300)) || gridNearC(st[2], st[3]);
   const base = cachedSprite("jaebong", 2.0, 2.4, 1.0, 2.2, (c, uu) => {
@@ -2731,6 +2747,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "목욕통") {
+    drawMogyok(st, x, y, u, lw, g, now);
   } else if (kind === "재봉틀") {
     drawJaebong(st, x, y, u, lw, g, now);
   } else if (kind === "바람 발전기") {

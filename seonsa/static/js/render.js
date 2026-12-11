@@ -157,7 +157,7 @@ function draw(now, dt) {
   for (const ct of (S.ct || [])) add(ct[2], () => drawCat(ct, toX(ct[1]), toY(ct[2]), sc, now));   // 고양이
   for (const sp of ((S.dk || [])[1] || [])) add(sp[2] - 0.5, () => drawDkSpot(sp, toX(sp[1]), toY(sp[2]), sc, now));   // 도깨비 자리: 푸른 빛이 스민 흙
   for (const wp of ((S.dk || [])[0] || [])) add(wp[2] + 3, () => drawWisp(wp, toX(wp[1]), toY(wp[2]), sc, now));   // 도깨비불
-  for (const ls of (S.ls || [])) add(ls[1] - (ls[3] ? 0 : 50), () => drawSlide(ls, toX, toY, sc, now));   // 산사태: 경고 땐 위에, 무너진 뒤엔 흙더미
+  for (const ls of (S.ls || [])) add(ls[1] - (ls[3] ? (ls[7] ? ls[2] : 0) : 50), () => drawSlide(ls, toX, toY, sc, now));   // 산사태: 경고 땐 위에, 무너진 뒤엔 흙더미
   for (const sn of (S.sn || [])) add(sn[2], () => drawSnake(sn, toX(sn[1]), toY(sn[2]), sc, now));
   for (const c of (S.jb || [])) add(c[2], () => drawJebiChick(c, toX, toY, sc, now));
   for (const d of (S.dr || [])) add(d[2] + 0.3, () => drawSquirrel(d, toX, toY, sc, now));   // 가을 다람쥐 (150장)

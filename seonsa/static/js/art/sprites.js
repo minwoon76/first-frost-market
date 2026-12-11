@@ -2837,6 +2837,25 @@ function drawSlide(ls, toX, toY, u, now) {   // 산사태: 경고 땐 벼랑에�
   const g = ctx, x = toX(ls[0]), y = toY(ls[1]), r = ls[2] * u, cx = toX(ls[5]), cy = toY(ls[6]);
   if (!onScreen(x, y, r + 200)) return;
   g.save();
+  if (ls[7]) {   // 435장 눈사태: 경고 땐 벼랑에서 하얀 눈가루가 흘러내리고 푸른 점선, 무너진 뒤엔 뭉게뭉게 눈 더미
+    if (!ls[3]) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 160);
+      g.strokeStyle = `rgba(60,110,190,${0.45 + 0.4 * pulse})`; g.lineWidth = Math.max(2, u * 0.1); g.setLineDash([u * 0.5, u * 0.35]);
+      g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+      g.fillStyle = "rgba(80,130,210,0.08)"; g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, TAU); g.fill();
+      for (let i = 0; i < 12; i++) {   // 흘러내리는 눈덩이
+        const k = ((now / 700 + i * 0.29) % 1), bx = cx + (x - cx) * k + Math.sin(i * 3.1) * u * 1.4, by = cy + (y - cy) * k - Math.abs(Math.sin(k * 7 + i)) * u * 0.5;
+        inked(g, "#f6f9fc", Math.max(1, u * 0.04), (c) => c.arc(bx, by, u * (0.15 + (i % 3) * 0.08), 0, TAU));
+      }
+      g.fillStyle = "rgba(240,246,252,0.35)"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(cx + Math.sin(now / 300 + i) * u * 1.3, cy - u * 0.35 * i, u * (0.7 + i * 0.18), 0, TAU); g.fill(); }   // 눈보라 가루
+    } else {
+      inked(g, "#f4f8fc", lineW(u), (c) => { c.moveTo(x - r, y + r * 0.15); c.quadraticCurveTo(x - r * 0.75, y - r * 0.35, x - r * 0.35, y - r * 0.4); c.quadraticCurveTo(x, y - r * 0.62, x + r * 0.35, y - r * 0.42); c.quadraticCurveTo(x + r * 0.8, y - r * 0.35, x + r, y + r * 0.15); c.quadraticCurveTo(x, y + r * 0.45, x - r, y + r * 0.15); });
+      g.fillStyle = "rgba(150,180,220,0.35)"; g.beginPath(); g.ellipse(x + r * 0.3, y + r * 0.02, r * 0.55, r * 0.16, 0, 0, TAU); g.fill();   // 푸른 그늘
+      g.fillStyle = "#ffffff"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(x + Math.sin(i * 2.3) * r * 0.55, y - r * 0.2 + Math.cos(i * 1.7) * r * 0.15, u * (0.3 + (i % 3) * 0.12), 0, TAU); g.fill(); }
+    }
+    g.restore();
+    return;
+  }
   if (!ls[3]) {
     const pulse = 0.5 + 0.5 * Math.sin(now / 160);
     g.strokeStyle = `rgba(200,60,40,${0.45 + 0.4 * pulse})`; g.lineWidth = Math.max(2, u * 0.1); g.setLineDash([u * 0.5, u * 0.35]);

@@ -377,6 +377,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "nunsatae", "name": "눈사태", "items": [
+      {"key": "ava.snow", "label": "눈사태가 나는 쌓인 눈", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "겨울"},
+      {"key": "ava.chance", "label": "30초마다 일어날 확률", "unit": "", "default": 0.03, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": "밖에 있는 사람 곁 벼랑"},
+      {"key": "ava.near", "label": "벼랑까지 거리", "unit": "m", "default": 16.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ava.warn", "label": "갈라지고 쏟아지기까지", "unit": "초", "default": 10.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "ava.hurt", "label": "덮치면 다침", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ava.bury", "label": "파묻혀 있는 시간", "unit": "초", "default": 60.0, "min": 1, "max": 600, "step": 5, "live": true, "desc": "스스로 헤치거나 누가 파내면 줄어든다"},
+      {"key": "ava.cold", "label": "파묻혔을 때 추위", "unit": "배", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ava.self", "label": "스스로 한 번 헤치면", "unit": "초", "default": 6.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "ava.hand", "label": "이웃이 맨손으로 한 번 파면", "unit": "초", "default": 15.0, "min": 0, "max": 300, "step": 1, "live": true, "desc": "넉가래면 단번에"},
+      {"key": "ava.reach", "label": "파내는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ava.roof", "label": "덮친 집 지붕 깎임", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "축대 곁은 멀쩡"},
+      {"key": "ava.bot_r", "label": "주민이 달려와 파내는 거리", "unit": "m", "default": 15.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "ava.bot_secs", "label": "주민이 파내기까지", "unit": "초", "default": 20.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "undonghoe", "name": "운동회 달리기", "items": [
       {"key": "race.join", "label": "함께 출발하는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": "청백기 곁"},
       {"key": "race.len", "label": "결승선까지", "unit": "m", "default": 60.0, "min": 10, "max": 400, "step": 10, "live": true, "desc": "깃발에서 동쪽"},

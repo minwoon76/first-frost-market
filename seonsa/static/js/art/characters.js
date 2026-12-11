@@ -63,6 +63,17 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.strokeStyle = "#6b4a2b"; g.lineWidth = lw * 0.55; g.beginPath(); g.moveTo(-u * 0.42, -u * 0.95); g.lineTo(-u * 0.62 - sl, u * 0.08); g.moveTo(u * 0.42, -u * 0.95); g.lineTo(u * 0.3 + sl, u * 0.08); g.stroke();   // 폴
     if (moving) g.rotate(0.1);
   }
+  if (has("buried")) {   // 435장 눈사태: 눈 더미에 파묻혀 머리 꼭대기와 허우적대는 손만 보인다
+    const t = now / 300 + id;
+    g.fillStyle = "rgba(90,110,140,0.22)"; g.beginPath(); g.ellipse(u * 0.1, u * 0.05, u * 1.1, u * 0.3, 0, 0, TAU); g.fill();
+    g.fillStyle = "#3a2a20"; g.beginPath(); g.ellipse(0, -u * 0.72, u * 0.26, u * 0.15, 0, Math.PI, 0); g.fill();   // 정수리
+    g.strokeStyle = "#e7c9a4"; g.lineWidth = lw * 1.3; g.lineCap = "round"; g.beginPath(); g.moveTo(u * 0.38, -u * 0.6); g.lineTo(u * 0.5 + Math.sin(t) * u * 0.12, -u * 0.95); g.stroke();   // 허우적대는 손
+    inked(g, "#f4f8fc", lw, (c) => { c.moveTo(-u * 0.95, u * 0.05); c.quadraticCurveTo(-u * 0.8, -u * 0.55, -u * 0.25, -u * 0.62); c.quadraticCurveTo(u * 0.05, -u * 0.8, u * 0.35, -u * 0.6); c.quadraticCurveTo(u * 0.9, -u * 0.5, u * 1.0, u * 0.05); c.closePath(); });
+    g.fillStyle = "rgba(170,195,225,0.55)"; g.beginPath(); g.ellipse(u * 0.35, -u * 0.1, u * 0.45, u * 0.12, 0, 0, TAU); g.fill();   // 눈 그늘
+    g.fillStyle = "#fff"; for (let k = 0; k < 3; k++) { const ph = (t * 0.3 + k / 3) % 1; g.globalAlpha = 1 - ph; g.beginPath(); g.arc(u * 0.5 + Math.sin(k * 2 + id) * u * 0.3, -u * 0.8 - ph * u * 0.4, u * 0.05, 0, TAU); g.fill(); }   // 흩날리는 눈가루
+    g.globalAlpha = 1; g.restore(); THEME.paper.k = 1;
+    return;
+  }
   if (act === "dive" && !downed) {   // 410장 잠수: 물속에 잠겨 물결과 공기 방울만 보인다
     const t = now / 700 + id;
     g.fillStyle = "rgba(70,140,185,0.55)"; g.beginPath(); g.ellipse(0, -u * 0.1, u * 0.85, u * 0.32, 0, 0, TAU); g.fill();   // 잠긴 자리 물빛

@@ -10621,6 +10621,69 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_nunsatae_bury_dig_and_bot_rescue(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "묻힌 이")
+        q = arrive(w, "파내는 이")
+        spot = None
+        for r in range(40, 3000, 20):
+            for k in range(24):
+                a = k / 24 * 6.283
+                x, y = W.CAMP[0] + r * math.cos(a), W.CAMP[1] + r * math.sin(a)
+                if w.cell(x, y) == W.CLIFF:
+                    for dx, dy in ((0, 6), (0, -6), (6, 0), (-6, 0)):
+                        if w.cell(x + dx, y + dy) not in (W.CLIFF, W.WATER):
+                            spot = (x + dx, y + dy)
+                            break
+                if spot:
+                    break
+            if spot:
+                break
+        self.assertIsNotNone(spot)
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = spot
+        sl = w.slide_start(p, warn=1, snow=True)
+        self.assertEqual(p.ava_seen, 1)
+        self.assertEqual(w.slide_view(None, None)[-1][7], 1)
+        p.x, p.y = sl["x"], sl["y"]
+        hp = p.hp
+        w.t = sl["at"]
+        w._step_sansatae(0.1)
+        self.assertTrue(w.ava_buried(p))
+        self.assertEqual(p.ava_buried, 1)
+        self.assertEqual(p.hp, hp - W.B["ava.hurt"])
+        self.assertEqual(w._speed(p), 0.0)
+        self.assertFalse(any(g.inv.get("돌") for g in w.graves.values()))
+        self.assertEqual(w.ava_cold(p), W.B["ava.cold"])
+        # 스스로 헤치면 줄어든다
+        left = p.ava_until
+        w._cmd_ava_dig(p, {})
+        self.assertAlmostEqual(p.ava_until, left - W.B["ava.self"])
+        # 이웃이 넉가래로 단번에
+        q.x, q.y = p.x + 1, p.y
+        self.assertEqual(w.ava_near(q)[0][0], p.id)
+        q.inv["넉가래"] = 1
+        self.assertTrue(w._cmd_ava_dig(q, {"pid": p.id}))
+        self.assertFalse(w.ava_buried(p))
+        self.assertEqual(p.ava_freed, 1)
+        self.assertEqual(q.ava_dug, 1)
+        self.assertIn(p.id, q.known)
+        # 곁 주민이 달려와 파낸다
+        q.x, q.y = 100.0, 100.0
+        p.ava_until = w.t + 100
+        p.ava_since = w.t - W.B["ava.bot_secs"]
+        b = arrive(w, "주민")
+        b.x, b.y = p.x + 5, p.y
+        b.bot = types.SimpleNamespace(role="farmer", on_witness=lambda *x: None, on_kicked=lambda *x: None)
+        try:
+            w._step_nunsatae(0.1)
+        finally:
+            b.bot = None
+        self.assertFalse(w.ava_buried(p))
+        self.assertEqual(p.ava_freed, 2)
+
     def test_undonghoe_race_bots_humans_prize_fit(self):
         import types
         w = fresh_world()

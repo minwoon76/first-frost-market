@@ -39,32 +39,38 @@ class SansataeSystem:
                     best, bd = (cx, cy), d
         return best
 
-    def slide_start(self, p, warn=None):
+    def slide_start(self, p, warn=None, snow=False):
         """p 곁 벼랑에서 산사태 경고를 띄운다. 벼랑이 없으면 None"""
-        c = self.cliff_near(p.x, p.y, B["slide.near"])
+        c = self.cliff_near(p.x, p.y, B["ava.near"] if snow else B["slide.near"])
         if c is None:
             return None
         d = max(0.01, dist(c[0], c[1], p.x, p.y))
         k = min(B["slide.reach"], d)
         x, y = c[0] + (p.x - c[0]) / d * k, c[1] + (p.y - c[1]) / d * k
-        sl = {"x": x, "y": y, "cx": c[0], "cy": c[1], "at": self.t + (B["slide.warn"] if warn is None else warn), "warned": [], "done": None}
+        sl = {"x": x, "y": y, "cx": c[0], "cy": c[1], "at": self.t + (B["slide.warn"] if warn is None else warn), "warned": [], "done": None, "snow": snow}
         self.slides.append(sl)
         for o in self.people.values():
             if o.alive and o.present and dist(o.x, o.y, x, y) < 60:
                 sl["warned"].append(o.id)
                 if not o.bot:
+                    if snow:   # 눈사태 (nunsatae.py)
+                        o.ava_seen = getattr(o, "ava_seen", 0) + 1
+                        o.out.append({"k": "danger", "m": "쩌억— 산비탈 눈 더미가 갈라진다! 눈사태다. 벼랑 밑에서 얼른 물러서자!"})
+                        continue
                     o.slide_seen = getattr(o, "slide_seen", 0) + 1
                     o.out.append({"k": "danger", "m": "우르르… 산비탈에서 흙과 돌이 후두둑 굴러 내린다! 산사태다. 벼랑 밑에서 얼른 물러서자!"})
         return sl
 
     def slide_view(self, vx, vy):
-        return [[round(s["x"], 1), round(s["y"], 1), B["slide.r"], 1 if s["done"] else 0, round(max(0.0, s["at"] - self.t)), round(s["cx"], 1), round(s["cy"], 1)]
+        return [[round(s["x"], 1), round(s["y"], 1), B["slide.r"], 1 if s["done"] else 0, round(max(0.0, s["at"] - self.t)), round(s["cx"], 1), round(s["cy"], 1), 1 if s.get("snow") else 0]
                 for s in self.slides if vx is None or (abs(s["x"] - vx) < 90 and abs(s["y"] - vy) < 90)]
 
     def _slide_walled(self, s):
         return any(o.kind == "축대" and dist(o.x, o.y, s.x, s.y) <= B["slide.wall"] for o in self.structs.values()) or self.sik_roots(s)
 
     def _slide_fall(self, sl):
+        if sl.get("snow"):
+            return self.ava_fall(sl)   # 눈사태 (nunsatae.py)
         sl["done"] = self.t
         r = B["slide.r"]
         for o in self.people.values():

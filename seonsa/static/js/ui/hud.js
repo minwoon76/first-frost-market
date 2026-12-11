@@ -656,7 +656,7 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
-const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11 };
+const ACT_PRI = { revive: 0, dig: 1, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11 };
 // 밭 짐 읽기: 심은 것 ["조"|"콩", 포기], 물기, 땅심
 function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : fd["참외씨"] ? ["참외", fd["참외씨"]] : fd["목화씨"] ? ["목화", fd["목화씨"]] : fd["호박씨"] ? ["호박", fd["호박씨"]] : fd["메밀"] ? ["메밀", fd["메밀"]] : fd["보리"] ? ["보리", fd["보리"]] : fd["옥수수씨"] ? ["옥수수", fd["옥수수씨"]] : fd["감자"] ? ["감자", fd["감자"]] : fd["들깨"] ? ["들깨", fd["들깨"]] : fd["무씨"] ? ["무", fd["무씨"]] : fd["고구마"] ? ["고구마", fd["고구마"]] : null; }
 function fieldWater(fd) { return fd["물"] ?? 70; }
@@ -2233,6 +2233,12 @@ function contextActions() {
     const fi = st[5] || {};
     if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
+  }
+  // 눈사태 (435장): 파묻히면 눈 헤치기, 묻힌 이웃 파내기
+  if ((me.avaBuried || 0) > 0) A(`눈 헤치기 (${me.avaBuried}초)`, () => send({ t: "ava_dig" }), "E", null, "dig");
+  else for (const q of me.avaNear || []) {
+    if (dist(q[2], q[3], S.pos.x, S.pos.y) > ((S.balance || {})["ava.reach"] ?? 3)) continue;
+    A(inv["넉가래"] ? `${q[1]} 넉가래로 파내기` : `${q[1]} 맨손으로 파내기`, () => send({ t: "ava_dig", pid: q[0] }), "E", null, "dig");
   }
   // 청백기 (434장): 달리기 시합 열기
   for (const st of S.structs) {

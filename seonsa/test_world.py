@@ -10518,6 +10518,38 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_moteo_boat_motor_speeds_canoe(self):
+        w = fresh_world()
+        p = arrive(w, "모터")
+        p.waiting_train = False
+        y = p.y
+        p.x = W.river_x(y)
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                        unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=False):
+                if w.cell(p.x, p.y) != "w" or w.on_bridge(p.x, p.y):
+                    self.skipTest("강 한가운데가 아니다")
+                p.inv = {"통나무배": 1}
+                base = w._speed(p)
+                p.inv = {"통나무배": 1, "배 모터": 1}
+                self.assertEqual(w._speed(p), base)   # 전지가 없으면 그대로
+                p.inv["전지"] = 1
+                self.assertAlmostEqual(w._speed(p), base * W.B["boat.k"], places=4)
+                w.boat_moved(p, 3.0, 1.0)
+                self.assertNotIn("전지", p.inv)   # 전지를 끼웠다
+                self.assertEqual(p.boat_cells, 1)
+                self.assertAlmostEqual(p.boat_left, W.B["boat.secs"] - 1.0)
+                self.assertEqual(p.boat_walk, 3.0)
+                self.assertIn("boatmotor", w.gear_of(p))
+                p.boat_left = 0.5
+                w.boat_moved(p, 2.0, 1.0)
+                self.assertEqual(p.boat_left, 0.0)
+                self.assertEqual(w._speed(p), base)   # 다 닳으면 노를 젓는다
+                w.boat_moved(p, 2.0, 1.0)
+                self.assertEqual(p.boat_best, 5)
+        finally:
+            p.inv = {}
+
     def test_pulmu_bellows_speeds_kiln_and_bloomery(self):
         w = fresh_world()
         p = arrive(w, "풀무")

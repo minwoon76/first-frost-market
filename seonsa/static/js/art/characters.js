@@ -313,6 +313,15 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.strokeStyle = "#5a3a1e"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x - sc * 1.3, y - sc * 0.33); g.quadraticCurveTo(x, y - sc * 0.12, x + sc * 1.3, y - sc * 0.33); g.stroke();
     const oa = Math.sin(t * 2) * 0.5; g.strokeStyle = "#8a6237"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x + sc * 0.35, y - sc * 1.0); g.lineTo(x + sc * (0.9 + oa * 0.3), y + sc * 0.2); g.stroke();
   }
+  if (!artCtx && has("boatmotor")) {   // 모터배 (355장): 배 꼬리 구리 모터, 도는 대나무 프로펠러, 뒤로 길게 흰 물살
+    const f = Math.cos(isMe && (S.input.x || S.input.y) ? S.myFacing : (face || 0)) >= 0 ? 1 : -1, mx = x - f * sc * 1.45, my = y - sc * 0.3;
+    g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = Math.max(1, sc * 0.05);
+    if (moving) for (let i = 0; i < 4; i++) { const t = (now / 350 + i / 4) % 1, wx = mx - f * sc * (0.3 + t * 2.2), sp = sc * (0.12 + t * 0.5); g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(wx, my + sc * 0.25 - sp); g.quadraticCurveTo(wx - f * sc * 0.2, my + sc * 0.25, wx, my + sc * 0.25 + sp); g.stroke(); } g.globalAlpha = 1;
+    inked(g, "#c87a3e", lw, (c) => c.rect(mx - sc * 0.18, my - sc * 0.42, sc * 0.36, sc * 0.36));
+    g.strokeStyle = "#8a4a1e"; g.lineWidth = Math.max(1, sc * 0.025); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(mx - sc * 0.18 + i * sc * 0.09, my - sc * 0.42); g.lineTo(mx - sc * 0.18 + i * sc * 0.09, my - sc * 0.06); g.stroke(); }
+    g.strokeStyle = "#5a4a3a"; g.lineWidth = Math.max(1, sc * 0.05); g.beginPath(); g.moveTo(mx, my - sc * 0.06); g.lineTo(mx - f * sc * 0.1, my + sc * 0.3); g.stroke();
+    const pa = moving ? now / 40 : 0.6; g.strokeStyle = "#d8c27a"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(mx - f * sc * 0.1, my + sc * 0.3 - Math.cos(pa) * sc * 0.18); g.lineTo(mx - f * sc * 0.1, my + sc * 0.3 + Math.cos(pa) * sc * 0.18); g.stroke();
+  }
   if (!artCtx && has("sled")) {   // 개썰매: 몸 뒤로 나무 날 썰매와 짐 보따리
     const bx = x - sc * 1.0, by = y + sc * 0.05;
     g.strokeStyle = "#6b4a2a"; g.lineWidth = Math.max(1, sc * 0.07); g.lineCap = "round";

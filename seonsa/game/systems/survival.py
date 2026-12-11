@@ -128,6 +128,7 @@ class SurvivalSystem:
             base *= B["move.forest_mult"]
         if getattr(p, "sled_on", False) and self.season == "겨울":   # 개썰매: 눈밭·언 강을 미끄러진다
             base *= B["sled.speed"]
+        base *= self.boat_speed(p)   # 모터배 (moteo.py)
         base *= self.sk_speed(p)   # 뼈 스케이트로 언 강 지치기 (eolgeum.py)
         if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
             base *= B["shoe.speed"]
@@ -199,6 +200,7 @@ class SurvivalSystem:
                 p.stop_at = None
             if p.inv.get("통나무배") and self.cell(p.x, p.y) == WATER and not self.river_frozen:   # 노 저어 간 물길
                 p.canoe_walk = getattr(p, "canoe_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
+            self.boat_moved(p, math.hypot(p.mx, p.my) * sp * dt, dt)   # 모터배 (moteo.py)
             if self.riding(p):
                 p.horse_walk = getattr(p, "horse_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             self.road_walked(p, math.hypot(p.mx, p.my) * sp * dt)

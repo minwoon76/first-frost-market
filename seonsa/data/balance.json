@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "moteo", "name": "모터배", "items": [
+      {"key": "boat.k", "label": "배 모터가 돌 때 통나무배 속도 배율", "unit": "배", "default": 1.8, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "canoe.mult 위에 곱한다"},
+      {"key": "boat.secs", "label": "전지 하나로 배 모터가 도는 시간", "unit": "초", "default": 300.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": "물 위에서 움직이는 동안만 닳는다"}
+    ]},
     {"id": "pulmu", "name": "전기 풀무", "items": [
       {"key": "bf.k", "label": "전기 풀무 단 가마가 달아오르는 배율", "unit": "배", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": "가마·쇠부리 가마. 녹이는 동안만 전기가 닳는다"},
       {"key": "bf.charge", "label": "전지 하나로 전기 풀무가 도는 시간", "unit": "초", "default": 600.0, "min": 30, "max": 36000, "step": 30, "live": true, "desc": "발전기·전봇대 곁이면 전지 없이"}

@@ -1313,6 +1313,22 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 열기구 (381장): 내 열기구 곁에서 집·열차 칸·마을로 하늘을 건넌다
+  for (const st of S.structs) {
+    if (st[1] !== "열기구" || (st[5] || {})["날음"] || dist(st[2], st[3], S.pos.x, S.pos.y) > 2.9) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, bl = S.balance || {}, nw = bl["bal.wood"] ?? 4, nc = bl["bal.coal"] ?? 2, rng = bl["bal.range"] ?? 700;
+    const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.5, wet = S.wx && (S.wx.w === "rain" || S.wx.w === "storm");
+    if (dk || wet) { A(dk ? "열기구 · 날이 밝으면 띄운다" : "열기구 · 비바람엔 못 띄운다", null, null, at, "none"); break; }
+    if ((me.inv["장작"] || 0) < nw && (me.inv["석탄"] || 0) < nc) { A(`열기구 · 장작 ${nw}개(석탄 ${nc}개)를 때야 뜬다`, null, null, at, "none"); break; }
+    const dests = [], h = homeStruct();
+    if (h) dests.push(["집", h[2] + 3, h[3] + 2]);
+    if (S.wreck) dests.push(["열차 칸", S.wreck[0] + 6, S.wreck[1] + 6]);
+    for (const v of S.villages || []) dests.push([String(v[1] || "").endsWith("마을") ? v[1] : `${v[1] || ""} 마을`, v[2] + 4, v[3] + 4]);
+    let n = 0;
+    for (const [nm, dx, dy] of dests) { const d = dist(dx, dy, st[2], st[3]); if (d < 60 || d > rng || n >= 3) continue; n++; A(`열기구로 ${nm}까지 날기 (${Math.round(d)}m)`, () => send({ t: "balloon_fly", id: st[0], x: dx, y: dy }), n === 1 ? "E" : null, at, "travel"); }
+    if (!n) { const a = Math.random() * Math.PI * 2; A("열기구 띄워 멀리 둘러보기 (300m)", () => send({ t: "balloon_fly", id: st[0], x: st[2] + Math.cos(a) * 300, y: st[3] + Math.sin(a) * 300 }), "E", at, "travel"); }
+    break;
+  }
   // 칠판 (379장): 곁에 모인 사람 모두에게 한꺼번에 가르친다
   for (const st of S.structs) {
     if (st[1] !== "칠판" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

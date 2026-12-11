@@ -1769,6 +1769,31 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function balloonArt(c, uu, l, glow) {   // 381장 열기구 그림 한 벌: 쪽빛·삼베빛 띠 주머니, 밧줄, 쇠 화로, 소쿠리 (0,0 = 소쿠리 밑)
+  c.strokeStyle = "#5a4630"; c.lineWidth = Math.max(1, l * 0.5);
+  c.beginPath(); for (const k of [-0.55, -0.2, 0.2, 0.55]) { c.moveTo(k * uu, -uu * 0.75); c.lineTo(k * uu * 1.9, -uu * 2.35); } c.stroke();   // 밧줄
+  inked(c, "#e7d6ae", l, (p) => { p.moveTo(-uu * 0.75, -uu * 2.3); p.bezierCurveTo(-uu * 2.6, -uu * 3.2, -uu * 2.4, -uu * 6.6, 0, -uu * 6.7); p.bezierCurveTo(uu * 2.4, -uu * 6.6, uu * 2.6, -uu * 3.2, uu * 0.75, -uu * 2.3); p.closePath(); });   // 주머니
+  c.save(); c.clip(); c.fillStyle = "#3f6f8f";
+  for (const k of [-1.5, -0.5, 0.5, 1.5]) { c.beginPath(); c.ellipse(k * uu, -uu * 4.6, uu * 0.32, uu * 2.4, k * 0.08, 0, TAU); c.fill(); }   // 쪽빛 띠
+  c.fillStyle = "#b8452f"; c.fillRect(-uu * 2.6, -uu * 3.3, uu * 5.2, uu * 0.3);   // 붉은 허리띠
+  c.fillStyle = "rgba(255,255,255,0.28)"; c.beginPath(); c.ellipse(-uu * 0.9, -uu * 5.3, uu * 0.35, uu * 0.9, -0.3, 0, TAU); c.fill(); c.restore();
+  if (glow) { const gr = c.createRadialGradient(0, -uu * 1.95, 0, 0, -uu * 1.95, uu * 0.8); gr.addColorStop(0, "rgba(255,190,80,0.95)"); gr.addColorStop(1, "rgba(255,120,40,0)"); c.fillStyle = gr; c.beginPath(); c.arc(0, -uu * 1.95, uu * 0.8, 0, TAU); c.fill(); }   // 화로 불꽃
+  inked(c, "#4a4a4a", l * 0.8, (p) => p.rect(-uu * 0.22, -uu * 1.75, uu * 0.44, uu * 0.3));   // 쇠 화로
+  inked(c, "#b08850", l, (p) => { p.moveTo(-uu * 0.75, -uu * 0.85); p.lineTo(uu * 0.75, -uu * 0.85); p.lineTo(uu * 0.6, 0); p.lineTo(-uu * 0.6, 0); p.closePath(); });   // 소쿠리
+  c.strokeStyle = "rgba(90,60,30,0.6)"; c.lineWidth = Math.max(1, l * 0.45); c.beginPath(); for (const k of [-0.6, -0.3, 0, 0.3]) { c.moveTo(-uu * 0.7, k * uu); c.lineTo(uu * 0.7, k * uu); } c.stroke();
+}
+function drawYeolgi(st, x, y, u, lw, g, now) {   // 381장 열기구: 말뚝에 매어 둔 열기구. 떠 있는 동안은 사람 쪽에서 그린다
+  if ((st[5] || {})["날음"]) return;
+  const base = cachedSprite("yeolgi381", 6.0, 7.4, 3.0, 7.0, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.6, uu * 0.35);
+    c.strokeStyle = "#5a4630"; c.lineWidth = Math.max(1, l * 0.5); c.beginPath(); c.moveTo(uu * 0.6, -uu * 0.2); c.lineTo(uu * 1.6, uu * 0.1); c.stroke();   // 매어 둔 줄
+    inked(c, "#7a5228", l * 0.8, (p) => p.rect(uu * 1.5, -uu * 0.35, uu * 0.18, uu * 0.5));   // 말뚝
+    balloonArt(c, uu, l, false);
+  });
+  blit(base, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("열기구", x, y - u * 7.0, u, "#f3ead8");
+}
 function drawChilpan(st, x, y, u, lw, g, now) {   // 379장 칠판: 두 다리에 세운 널빤지, 숯검정 판에 하얀 분필 글씨, 밑 받침에 분필 토막
   const base = cachedSprite("chilpan379", 4.0, 3.6, 2.0, 3.3, (c, uu) => {
     const l = lineW(uu);
@@ -2861,6 +2886,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "열기구") {
+    drawYeolgi(st, x, y, u, lw, g, now);
   } else if (kind === "칠판") {
     drawChilpan(st, x, y, u, lw, g, now);
   } else if (kind === "피뢰침") {

@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yeolgi", "name": "열기구", "items": [
+      {"key": "bal.speed", "label": "열기구 나는 빠르기", "unit": "m/s", "default": 9.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bal.range", "label": "한 번에 날 수 있는 거리", "unit": "m", "default": 700.0, "min": 50, "max": 5000, "step": 50, "live": true, "desc": ""},
+      {"key": "bal.wood", "label": "한 번 띄우는 장작", "unit": "개", "default": 4.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bal.coal", "label": "또는 석탄", "unit": "개", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bal.look", "label": "하늘에서 호랑이를 알아보는 거리", "unit": "m", "default": 200.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "bal.joy", "label": "처음 날아 본 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "chimnang", "name": "침낭", "items": [
       {"key": "bag.sleep", "label": "침낭 속에서 자는 동안 체온 식는 배율", "unit": "배", "default": 0.4, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": "짚방석과 겹친다"},
       {"key": "bag.tiger", "label": "바깥잠을 깨우는 호랑이 거리", "unit": "m", "default": 60.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": "깨어 있는 호랑이"},

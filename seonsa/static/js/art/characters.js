@@ -15,6 +15,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const mood = mood0 || (flags & 64 ? "hurt" : flags & 32 ? "cold" : "calm");
   if (!artCtx && !onScreen(x, y)) return;
   if (has("tower")) y -= sc * 2.75;   // 망루 발판 위에 서 있다
+  if (has("balloon") && !artCtx) {   // 열기구 (381장): 땅 그림자는 아래, 사람은 소쿠리에 타고 높이 떠 있다
+    const g0 = ctx, sway = Math.sin(now / 900 + id) * sc * 0.15, lift = sc * (2.5 + Math.sin(now / 1300 + id) * 0.2);
+    g0.fillStyle = "rgba(0,0,0,0.18)"; g0.beginPath(); g0.ellipse(x, y, sc * 1.6, sc * 0.4, 0, 0, Math.PI * 2); g0.fill();
+    g0.save(); g0.translate(x + sway, y - lift + sc * 0.5); balloonArt(g0, sc * 1.4, lineW(sc), true); g0.restore();
+    x += sway; y -= lift;
+  }
   if (has("horse") && !(flags & 2) && act !== "sleep") { drawRiddenHorse(x, y, sc, now, moving, face, has("cart")); y -= sc * 1.15 * (THEME.personScale || 1); }   // 말 등에 올라탔다
   let look = lookFor(color);
   const dyed = gear.find((it) => typeof it === "string" && it.startsWith("dye:"));   // 물들인 윗옷 (직업 겉모습은 그대로)
@@ -329,6 +335,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, "#7a5228", lw, (c) => { c.moveTo(x - sc * 1.4, y - sc * 0.35); c.quadraticCurveTo(x, y + sc * 0.35, x + sc * 1.4, y - sc * 0.35); c.quadraticCurveTo(x, y - sc * 0.15, x - sc * 1.4, y - sc * 0.35); c.closePath(); });
     g.strokeStyle = "#5a3a1e"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x - sc * 1.3, y - sc * 0.33); g.quadraticCurveTo(x, y - sc * 0.12, x + sc * 1.3, y - sc * 0.33); g.stroke();
     const oa = Math.sin(t * 2) * 0.5; g.strokeStyle = "#8a6237"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x + sc * 0.35, y - sc * 1.0); g.lineTo(x + sc * (0.9 + oa * 0.3), y + sc * 0.2); g.stroke();
+  }
+  if (!artCtx && has("balloon")) {   // 열기구 (381장): 소쿠리 앞면이 다리를 가린다
+    const l = lineW(sc), b = sc * 1.4; g.save(); g.translate(x, y + sc * 0.5);
+    inked(g, "#b08850", l, (c) => { c.moveTo(-b * 0.75, -b * 0.85); c.lineTo(b * 0.75, -b * 0.85); c.lineTo(b * 0.6, 0); c.lineTo(-b * 0.6, 0); c.closePath(); });
+    g.strokeStyle = "rgba(90,60,30,0.6)"; g.lineWidth = Math.max(1, l * 0.45); g.beginPath(); for (const k of [-0.6, -0.3]) { g.moveTo(-b * 0.7, k * b); g.lineTo(b * 0.7, k * b); } g.stroke();
+    g.restore();
   }
   if (!artCtx && has("boatmotor")) {   // 모터배 (355장): 배 꼬리 구리 모터, 도는 대나무 프로펠러, 뒤로 길게 흰 물살
     const f = Math.cos(isMe && (S.input.x || S.input.y) ? S.myFacing : (face || 0)) >= 0 ? 1 : -1, mx = x - f * sc * 1.45, my = y - sc * 0.3;

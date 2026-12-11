@@ -10523,6 +10523,55 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_yeolgi_balloon_flies_far_safe_from_tigers(self):
+        w = fresh_world()
+        p = arrive(w, "열기구")
+        p.waiting_train = False
+        old = (p.x, p.y)
+        bal = W.Struct(w.nid(), "열기구", p.x + 1, p.y, p.id)
+        bal.inv = {}
+        w.structs[bal.id] = bal
+        try:
+            w.bal_built(p, "열기구")
+            self.assertEqual(p.bal_built, 1)
+            dest = None
+            for k in range(0, 360, 15):
+                import math as _m
+                tx, ty = bal.x + _m.cos(_m.radians(k)) * 300, bal.y + _m.sin(_m.radians(k)) * 300
+                if w.cell(tx, ty) not in ("w", "c"):
+                    dest = (tx, ty)
+                    break
+            self.assertIsNotNone(dest)
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                w.weather = "clear"
+                p.inv = {}
+                w.command(p, {"t": "balloon_fly", "id": bal.id, "x": dest[0], "y": dest[1]})
+                self.assertFalse(w.bal_flying(p))   # 장작이 없다
+                p.inv = {"장작": 5}
+                w.command(p, {"t": "balloon_fly", "id": bal.id, "x": dest[0], "y": dest[1]})
+                self.assertTrue(w.bal_flying(p))
+                self.assertEqual(p.inv.get("장작"), 1)
+                self.assertEqual(w.is_safe(p), "sky")
+                self.assertTrue(bal.inv.get("날음"))
+                p.mx = 1.0   # 걸으려 해도 소쿠리 안
+                a = p.action
+                w.t = (a["end"] + a["x"] * 0) - a["dur"] / 2
+                w._step_yeolgi(0.1)
+                self.assertLess(abs(p.x - (a["x0"] + a["x1"]) / 2), 2.0)
+                w.t = a["end"] + 0.1
+                w._finish_balloon(p, a)
+                p.action = None
+            self.assertAlmostEqual(p.x, dest[0], places=3)
+            self.assertEqual(p.bal_flights, 1)
+            self.assertGreater(p.bal_best, 250)
+            self.assertNotIn("날음", bal.inv)
+            self.assertLess(W.dist(bal.x, bal.y, p.x, p.y), 3.0)
+        finally:
+            p.inv = {}
+            p.action = None
+            p.mx = p.my = 0.0
+            p.x, p.y = old
+
     def test_chimnang_sleeping_bag_sleeps_outside_and_keeps_warm(self):
         w = fresh_world()
         p = arrive(w, "침낭")

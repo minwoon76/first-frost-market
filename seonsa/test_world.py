@@ -10621,6 +10621,25 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_geonppang_auto_eats_when_starving(self):
+        w = fresh_world()
+        p = arrive(w, "굶는 이")
+        p.waiting_train = False
+        p.inv = {"건빵": 2}
+        p.hunger = 30.0
+        w._gp_acc = 0.0
+        w._step_geonppang(W.B["gp.every"] + 0.1)
+        self.assertEqual(p.inv["건빵"], 2)   # 아직 배고프지 않다
+        p.hunger = W.B["gp.auto"] - 1
+        w._step_geonppang(W.B["gp.every"] + 0.1)
+        self.assertEqual(p.inv["건빵"], 1)
+        self.assertEqual(p.gp_auto, 1)
+        self.assertEqual(p.gp_eaten, 1)
+        self.assertGreater(p.hunger, W.B["gp.auto"])
+        w.gp_made(p, "건빵")
+        self.assertEqual(p.gp_made, 1)
+        p.inv = {}
+
     def test_geumgo_vault_deposits_interest_and_inheritance(self):
         import types
         w = fresh_world()

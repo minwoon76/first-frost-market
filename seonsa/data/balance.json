@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "geonppang", "name": "건빵", "items": [
+      {"key": "gp.auto", "label": "건빵을 저절로 꺼내 먹는 배고픔", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": "배가 이 아래면 잠든 사이에도 하나 씹는다"},
+      {"key": "gp.every", "label": "건빵 살피는 틈", "unit": "초", "default": 5.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "vault", "name": "금고", "items": [
       {"key": "vault.reach", "label": "금고 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "vault.keep", "label": "맡길 때 가방에 남기는 조가비", "unit": "개", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},

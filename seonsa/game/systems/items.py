@@ -120,6 +120,8 @@ class ItemSystem:
             self.sul_drink(p)
         if food.get("can"):   # 통조림 (tongjorim.py)
             self.can_eat(p, hunger_before)
+        if food.get("geonppang"):   # 건빵 (geonppang.py)
+            self.gp_eat(p)
         if food.get("mandu"):   # 만두 (mandu.py)
             self.mandu_eat(p)
         if food.get("naengmyeon"):   # 냉면 (mandu.py)

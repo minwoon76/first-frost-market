@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "naengjang", "name": "냉장고", "items": [
+      {"key": "fr.charge", "label": "전지 하나로 냉장고가 도는 시간", "unit": "초", "default": 2400.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "철 가리지 않고 늘 닳는다. 발전기·전봇대 곁이면 안 닳는다"},
+      {"key": "fr.cap", "label": "냉장고에 넣는 고기 수", "unit": "개", "default": 12, "min": 1, "max": 60, "step": 1, "live": true, "desc": "생고기·물고기"},
+      {"key": "fr.ice_secs", "label": "냉장고가 얼음덩이 하나 얼리는 시간", "unit": "초", "default": 600.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "fr.ice_cap", "label": "냉장고 얼음 칸", "unit": "개", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jeonbong", "name": "전봇대", "items": [
       {"key": "pole.span", "label": "전봇대 사이 전깃줄이 닿는 거리", "unit": "m", "default": 20.0, "min": 5, "max": 80, "step": 1, "live": true, "desc": "발전기에서 줄줄이 이어진다. 전기가 든 전봇대 dyn.wire 안 전등·선풍기·경보기·전기장판이 전지 없이 돈다"}
     ]},

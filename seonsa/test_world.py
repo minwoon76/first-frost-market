@@ -10230,6 +10230,47 @@ class FirstVillage(unittest.TestCase):
                 w.structs.pop(s.id, None)
             w._grid_cache = None
 
+    def test_naengjang_fridge_keeps_meat_and_makes_ice(self):
+        w = fresh_world()
+        p = arrive(w, "냉장")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "냉장고", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            p.inv = {"생고기": 3, "전지": 1}
+            w.command(p, {"t": "fr_put", "id": s.id})
+            self.assertEqual(s.inv.get("생고기"), 3)
+            self.assertEqual(p.fr_puts, 3)
+            w.command(p, {"t": "fr_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["fr.charge"])
+            self.assertTrue(s.inv.get("찬"))
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"), \
+                    unittest.mock.patch.object(w.rng, "random", return_value=0.0), \
+                    unittest.mock.patch.object(type(w), "grid_near", return_value=False):
+                w._fr_acc = W.B["fr.ice_secs"]
+                w._step_naengjang(0.0)
+                self.assertEqual(s.inv.get("생고기"), 3)   # 돌면 한여름에도 안 상한다
+                self.assertEqual(s.inv.get("얼음덩이"), 1)
+                self.assertEqual(p.fr_ice, 1)
+                self.assertLess(s.inv.get("전기"), W.B["fr.charge"])
+                w.command(p, {"t": "fr_take", "id": s.id, "item": "얼음덩이"})
+                self.assertEqual(p.inv.get("얼음덩이"), 1)
+                s.inv["전기"] = 1.0
+                w._fr_acc = 2.0
+                w._step_naengjang(0.0)
+                self.assertFalse(s.inv.get("찬"))   # 전지가 다 됐다
+                w._fr_acc = 60.0
+                w._step_naengjang(0.0)
+                self.assertLess(s.inv.get("생고기", 0), 3)   # 전기가 끊기면 상한다
+            with unittest.mock.patch.object(type(w), "grid_near", return_value=True):
+                w._fr_acc = 2.0
+                w._step_naengjang(0.0)
+                self.assertTrue(s.inv.get("찬"))   # 전봇대 곁이면 전지 없이 돈다
+                self.assertFalse(s.inv.get("전기"))
+        finally:
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

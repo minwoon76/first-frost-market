@@ -1904,6 +1904,16 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 냉장고 (344장): 전지 잇기, 고기 넣기, 고기·얼음 꺼내기
+  for (const st of S.structs) {
+    if (st[1] !== "냉장고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, food = (fi["생고기"] || 0) + (fi["물고기"] || 0);
+    if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["fr.charge"] ?? 2400) && (!fi["찬"] || fi["전기"])) A((fi["전기"] || 0) > 0 ? `냉장고에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "냉장고에 전지 잇기", () => send({ t: "fr_on", id: st[0] }), (fi["전기"] || 0) < 300 ? "E" : null, at, "light");
+    if ((inv["생고기"] || inv["물고기"]) && food < ((S.balance || {})["fr.cap"] ?? 12)) A(`냉장고에 고기 넣기 (${food})`, () => send({ t: "fr_put", id: st[0] }), "E", at, "store");
+    if (st[4] === S.me.id && !bagFull(me)) for (const it of ["생고기", "물고기"]) if (fi[it] && (me.hunger < 60 || GUIDE.cur === "frtake")) A(`냉장고에서 ${it} 꺼내기 (${fi[it]})`, () => send({ t: "fr_take", id: st[0], item: it, n: 2 }), null, at, "store");
+    if (!bagFull(me) && fi["얼음덩이"]) A(`냉장고에서 얼음덩이 꺼내기 (${fi["얼음덩이"]})`, () => send({ t: "fr_take", id: st[0], item: "얼음덩이", n: 1 }), GUIDE.cur === "frice" ? "E" : null, at, "store");
+    break;
+  }
   // 선풍기 (335장): 전지를 끼운다
   for (const st of S.structs) {
     if (st[1] !== "선풍기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

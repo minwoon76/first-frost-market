@@ -3664,6 +3664,8 @@ class FirstVillage(unittest.TestCase):
         w = fresh_world()
         p = arrive(w)
         p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        w.weather, w.weather_until = "clear", w.t + 1e7   # 비에 불이 꺼지거나 재가 쓸려 가면 흔들린다
+        self.addCleanup(setattr, w, "weather_until", w.t)
         f = W.Fire(w.nid(), p.x, p.y + 1, p.id)
         f.lit, f.fuel = True, 5000
         w.fires[f.id] = f
@@ -8200,6 +8202,46 @@ class FirstVillage(unittest.TestCase):
             self.assertEqual(p.pr_gossip, 1)
             self.assertGreaterEqual(p.pr_learned, 1)
             self.assertGreaterEqual(q.pr_learned, 1)
+            self.assertIn(q.id, p.known)
+
+    def test_jangdok_sun_rain_spoil_and_neighbor_close(self):
+        w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        p.connected = q.connected = True
+        w.t = 600.0
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
+        s = W.Struct(w.nid(), "장독", W.CAMP[0] + 60, W.CAMP[1] + 60, p.id)
+        s.inv = {"메주": 2, "익음": 10.0}
+        s.brewer = p.id
+        w.structs[s.id] = s
+        self.addCleanup(w.structs.pop, s.id, None)
+        p.x, p.y = s.x + 1, s.y
+        q.x, q.y = s.x + 300, s.y
+        dark = unittest.mock.PropertyMock(return_value=0.0)
+        with unittest.mock.patch.object(type(w), "dark", new=dark):
+            w.command(q, {"t": "jd_open", "id": s.id})
+            self.assertNotIn("열림", s.inv)
+            w.command(p, {"t": "jd_open", "id": s.id})
+            self.assertEqual(s.inv.get("열림"), 1)
+            self.assertEqual(w.jd_sun_mult(s), W.B["jd.sun"])
+            w.weather = "rain"                                # 비가 온다
+            w._step_jangdok(2.5)
+            self.assertIn("_rain", s.inv)
+            self.assertTrue(any("비설거지" in e["m"] for e in p.out))
+            w.t += W.B["jd.grace"] + 1
+            before = s.inv["익음"]
+            w._step_jangdok(2.5)
+            self.assertEqual(s.inv.get("젖음"), 1)
+            self.assertLess(s.inv["익음"], before)
+            self.assertEqual(p.jd_spoiled, 1)
+            q.x, q.y = s.x + 2, s.y                           # 이웃이 대신 닫아 준다
+            w.command(q, {"t": "jd_close", "id": s.id})
+            self.assertNotIn("열림", s.inv)
+            self.assertEqual(q.jd_helped, 1)
             self.assertIn(q.id, p.known)
 
     def test_balance_group_ids_and_keys_unique(self):

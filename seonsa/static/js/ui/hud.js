@@ -1479,8 +1479,11 @@ function contextActions() {
   }
   // 장독: 메주와 물을 담그고, 다 익으면 된장을 푼다
   for (const st of S.structs) {
-    if (st[1] !== "장독" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    if (st[1] !== "장독" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;   // 장독: 담그기·뚜껑(285장)·푸기
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, cap = (S.balance || {})["jang.cap"] ?? 3;
+    const rainNow = S.wx && ["rain", "storm"].includes(S.wx.w), darkNow = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.45;   // 285장 비설거지
+    if (fi["열림"]) A(rainNow ? "비설거지! 장독 뚜껑 닫기" : `장독 뚜껑 닫기${darkNow ? " (밤이슬 막기)" : ""}${st[4] !== S.me.id ? " (이웃 장독)" : ""}`, () => send({ t: "jd_close", id: st[0] }), rainNow || darkNow || GUIDE.cur === "jdsun" ? "E" : null, at, "store");
+    else if ((fi["익음"] || 0) > 0 && st[4] === S.me.id && !rainNow && !darkNow) A("장독 뚜껑 열어 볕 쬐기 (더 빨리 익는다)", () => send({ t: "jd_open", id: st[0] }), GUIDE.cur === "jdsun" ? "E" : null, at, "store");
     if (fi["된장"]) A(`장독에서 된장 ${fi["된장"]}덩이 푸기`, () => send({ t: "jang_take", id: st[0] }), "E", at, "loot");
     else if ((fi["익음"] || 0) > 0) A(`장이 익는 중 · ${Math.floor(fi["익음"])}% (메주 ${fi["메주"] || 0})`, null, null, at, "none");
     else if (inv["메주"] && inv["물 토기"]) A(`장 담그기 (메주 ${Math.min(inv["메주"], cap)} · 물 토기 1)`, () => send({ t: "jang_put", id: st[0] }), "E", at, "cook");

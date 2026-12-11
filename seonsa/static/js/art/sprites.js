@@ -1685,8 +1685,14 @@ function drawCrock(st, x, y, u, lw, g, now) {   // 장독: 배부른 갈색 독�
   });
   blit(s, x, y);
   const lift = ripe ? Math.abs(Math.sin(now / 300)) * u * 0.08 : 0;
+  if (fi["열림"]) {   // 285장: 뚜껑 열고 볕 쬐는 장독 (뚜껑은 곁에 비스듬히 기대 둔다, 아가리에 장 빛)
+    g.fillStyle = fi["젖음"] ? "#5a4a3a" : "#4a2a14"; g.beginPath(); g.ellipse(x, y - u * 1.55, u * 0.44, u * 0.11, 0, 0, TAU); g.fill();
+    g.fillStyle = "rgba(255,230,160,0.45)"; g.beginPath(); g.ellipse(x - u * 0.12, y - u * 1.57, u * 0.16, u * 0.04, 0, 0, TAU); g.fill();
+    inked(g, "#8a5532", lw, (c) => c.ellipse(x + u * 0.95, y - u * 0.45, u * 0.17, u * 0.55, 0.35, 0, TAU));
+  } else {
   inked(g, "#8a5532", lw, (c) => c.ellipse(x, y - u * 1.62 - lift, u * 0.58, u * 0.17, 0, 0, TAU));   // 뚜껑
   inked(g, "#8a5532", lw * 0.7, (c) => c.ellipse(x, y - u * 1.75 - lift, u * 0.12, u * 0.07, 0, 0, TAU));
+  }
   if (on || ripe) {   // 구수한 김
     g.strokeStyle = ripe ? "rgba(240,225,190,0.75)" : "rgba(240,235,220,0.4)"; g.lineWidth = Math.max(1, u * 0.05); g.lineCap = "round";
     for (let i = 0; i < (ripe ? 3 : 1); i++) { const t = (now / 1400 + i / 3) % 1, sx = x + (i - 1) * u * 0.25; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(sx, y - u * 1.9 - t * u * 0.9); g.quadraticCurveTo(sx + u * 0.15, y - u * 2.1 - t * u * 0.9, sx, y - u * 2.3 - t * u * 0.9); g.stroke(); } g.globalAlpha = 1;

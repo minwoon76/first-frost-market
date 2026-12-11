@@ -1788,7 +1788,7 @@ function guideUpdate(m) {
     setCraftHint(null); GUIDE.target = !S.pos ? null : me.safe === "shelter" || me.safe === "wreck" ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true } : { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true };
     return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
-  if (nightish && !litFire && (!cur || !cur.night) && S.pos && me.safe === "group" && me.warmth > 15 && !(me.hunger < 1 && me.hp < 22)) {   // 체온 30이면 아직 버틴다 (run34 116일째: 30에 어둠 속 무덤으로 나섰다가 호랑이)
+  if (nightish && !litFire && (!cur || !cur.night || cur.id === "dream") && S.pos && me.safe === "group" && me.warmth > 15 && !(me.hunger < 1 && me.hp < 22)) {   // 체온 30이면 아직 버틴다 (run34 116일째: 30에 어둠 속 무덤으로 나섰다가 호랑이)
    // 불이 꺼진 밤: 이웃 곁에 붙어 있으면 어둠 속으로 나서지 않는다 (run34 83일째 새벽, 꺼진 불가에서 무덤 줍기로 나섰다가 호랑이)
     setCraftHint(null);
     const u0 = nearFire(30, false), ut0 = u0 && !lightMissing(me).length && fireTarget(u0, me);   // 곁의 꺼진 불은 바로 다시 붙인다 (run34 89일째 겨울밤: 기다리다 얼고 호랑이)

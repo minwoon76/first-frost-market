@@ -211,6 +211,7 @@ function updateHud(m) {
   else if (me.safe === "fence") state.push("울타리 안: 호랑이가 못 들어온다");
   else if (me.safe === "group") state.push("사람들 곁이라 덜 무섭다");
   let extra = "";
+  if (me.thermo != null) extra += `<div class="bar thermo" title="온도계: ${me.thermo > 0 ? "몸이 데워지는 중" : me.thermo === 0 ? "체온이 그대로다" : `이대로면 ${-me.thermo}분 뒤 얼어 쓰러진다`}" style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:2px;color:${me.thermo > 0 ? "#ffb070" : me.thermo === 0 ? "#e8dcc0" : -me.thermo < 60 ? "#ff6a5a" : "#9cc8ff"}">${iconImg("온도계", "gic")}${me.thermo > 0 ? "▲ 데워짐" : me.thermo === 0 ? "━ 그대로" : `▼ ${-me.thermo}분`}</div>`;   // 온도계 (398장)
   if ((me.heat || 0) > 0) extra += bar("더위", me.heat, "#ff6a2a", me.heat >= 70);   // 불볕더위 (heat.py)
   if (me.torch > 0) extra += me.flashOn ? bar("손전등", me.torch / (((S.balance || {})["flash.time"] ?? 900) / 100), "#f4f0c0") : bar("횃불", me.torch / 2.4, "#ff9a3c");
   if (me.phoneOn) extra += bar("폰", me.phone / 1.8, "#8fd3ff");

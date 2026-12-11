@@ -352,6 +352,8 @@ canvas#cv { height: 100dvh; }
 #hud .mood-face { width: 46px; height: 46px; }
 #hud .mood-face canvas { left: -11.5px; top: -27px; width: 69px; height: 129px; }
 #hud #bodyBars { display: grid; grid-template-columns: repeat(2, 64px); gap: 4px 8px; }
+#hud .bar.thermo { grid-column: 1 / -1; white-space: nowrap; }
+#hud .bar.thermo img.gic { width: 16px; height: 16px; flex: none; }   /* 온도계 (398장) */
 #hud .bar.gauge { margin: 0; gap: 4px; }
 #hud .bar.gauge img.gic { width: 16px; height: 16px; }
 #hud .bar.gauge i { height: 8px; }

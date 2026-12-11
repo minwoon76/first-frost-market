@@ -10523,6 +10523,35 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_ondogye_thermometer_warns_before_freezing(self):
+        w = fresh_world()
+        p = arrive(w, "추운 이")
+        p.waiting_train = False
+        p.inv = {"온도계": 1}
+        w.thermo_made(p, "온도계")
+        self.assertEqual(p.thermo_made, 1)
+        every = W.B["thermo.every"]
+        p.warmth = 50.0
+        w._thermo_acc = 0.0
+        w._step_ondogye(every)
+        self.assertEqual(w.thermo_view(p), 0)
+        p.warmth = 50.0 - every * 0.5   # 초당 0.5씩 식는다 → 남은 ~98초
+        w._step_ondogye(every)
+        left = w.thermo_left(p)
+        self.assertAlmostEqual(left, p.warmth / 0.5, places=3)
+        self.assertLess(w.thermo_view(p), 0)
+        self.assertEqual(getattr(p, "thermo_warns", 0), 0 if left >= W.B["thermo.warn"] else 1)
+        p.warmth -= every * 2.0   # 빨리 식는다 → 경고
+        w._step_ondogye(every)
+        self.assertEqual(p.thermo_warns, 1)
+        p.warmth -= every * 2.0
+        w._step_ondogye(every)
+        self.assertEqual(p.thermo_warns, 1)   # 한 번만
+        p.warmth += every * 3.0
+        w._step_ondogye(every)
+        self.assertEqual(w.thermo_view(p), 1)
+        self.assertFalse(p.thermo_warned)
+
     def test_dwitgan_outhouse_fills_and_guards(self):
         w = fresh_world()
         p = arrive(w, "주인")

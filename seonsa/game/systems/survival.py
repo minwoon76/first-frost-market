@@ -299,7 +299,7 @@ class SurvivalSystem:
             p.hp -= B["person.freeze_damage"] * dt
             p.cause = "추위"
         if p.hunger > 40 and p.warmth > 40 and p.hp < 100:
-            p.hp = min(100.0, p.hp + B["person.regen"] * dt * self.goyak_regen(p))   # 고약 (goyak.py)
+            p.hp = min(100.0, p.hp + B["person.regen"] * dt * self.goyak_regen(p) * self.kit_regen(p))   # 고약 (goyak.py)
         if p.hp <= 0:
             self._down(p, p.cause or "상처")
 

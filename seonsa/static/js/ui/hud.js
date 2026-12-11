@@ -1940,6 +1940,10 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 구급상자 (377장): 곁 다친 이웃 먼저, 없으면 나
+  if (inv["구급상자"]) { const bl = S.balance || {}, hurtN = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["kit.reach"] ?? 3) && (q[4] & 131072));
+    const ok = (me.kitLeft || 0) > 0 || ((inv["붕대"] || 0) >= (bl["kit.refill_band"] ?? 2) && (inv["약초"] || 0) >= (bl["kit.refill_herb"] ?? 2));
+    if (ok && (hurtN || me.hp < 60 || (GUIDE.cur === "kituse" && me.hp < 100))) A(hurtN ? `구급상자로 ${hurtN[5] || "이웃"} 상처 싸매 주기` : `구급상자로 상처 싸매기 (체력 ${Math.round(me.hp)})`, () => send({ t: "use", item: "구급상자" }), GUIDE.cur === "kituse" ? "E" : null, null, "revive"); }
   // 손전등 (375장): 어두우면 켜고, 밝으면 꺼서 전지를 아낀다
   if (inv["손전등"]) { const dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
     if (me.flashOn) { if (dk < 0.4 || GUIDE.cur === "flashoff") A(`손전등 끄기 (${Math.round(me.torch / 60)}분 남음)`, () => send({ t: "use", item: "손전등" }), GUIDE.cur === "flashoff" ? "E" : null, null, "light"); }

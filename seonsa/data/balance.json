@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gugeup", "name": "구급상자", "items": [
+      {"key": "kit.uses", "label": "구급상자 한 상자로 쓰는 횟수", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "kit.hp", "label": "한 번에 채우는 체력", "unit": "", "default": 35.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "kit.secs", "label": "싸맨 뒤 체력이 빨리 도는 시간", "unit": "초", "default": 180.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "kit.regen", "label": "그동안 체력 도는 배수", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kit.reach", "label": "곁 다친 사람을 싸매 주는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kit.hurt", "label": "이 체력 밑이면 곁 사람부터 싸맨다", "unit": "", "default": 70.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "kit.refill_band", "label": "다시 채우는 붕대", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "kit.refill_herb", "label": "다시 채우는 약초", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sudo", "name": "수도", "items": [
       {"key": "tap.pipe", "label": "양수기에서 수도까지 관을 묻는 거리", "unit": "m", "default": 60.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "tap.cost", "label": "물 한 토기에 드는 양수기 전기", "unit": "초", "default": 20.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": "전기 길에 있는 양수기는 그냥"}

@@ -10523,6 +10523,33 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_gugeup_first_aid_kit_heals_neighbor_first(self):
+        w = fresh_world()
+        p = arrive(w, "구급상자")
+        p.waiting_train = False
+        try:
+            p.inv = {"구급상자": 1, "붕대": 2, "약초": 2}
+            w.kit_made(p, "구급상자")
+            self.assertEqual(p.kit_left, int(W.B["kit.uses"]))
+            p.hp = 100.0
+            others = [o for o in w.people.values() if o is not p and o.active and not o.downed]
+            if others:
+                o = others[0]
+                o.x, o.y, o.hp = p.x + 1, p.y, 30.0
+                w.command(p, {"t": "use", "item": "구급상자"})
+                self.assertEqual(o.hp, 30.0 + W.B["kit.hp"])
+                self.assertEqual(p.kit_others, 1)
+                o.x += 50
+            p.hp = 40.0
+            p.kit_left = 0   # 비면 붕대·약초로 채운다
+            w.command(p, {"t": "use", "item": "구급상자"})
+            self.assertEqual(p.kit_refills, 1)
+            self.assertEqual(p.hp, 40.0 + W.B["kit.hp"])
+            self.assertEqual(w.kit_regen(p), W.B["kit.regen"])
+            self.assertNotIn("붕대", p.inv)
+        finally:
+            p.inv = {}
+
     def test_sudo_tap_draws_water_from_pump_even_in_winter(self):
         w = fresh_world()
         p = arrive(w, "수도")

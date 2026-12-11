@@ -10704,6 +10704,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_keopi_drink_awake_withdrawal(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.3
+        p.inv["보리 커피"] = 5
+        p.stamina = 40.0
+        w.command(p, {"t": "use", "item": "보리 커피"})
+        self.assertAlmostEqual(p.stamina, 40.0 + W.B["cof.stamina"])
+        self.assertTrue(w.cof_awake(p))
+        # 사흘 내리 마시고 하루 거르면 금단
+        for d in (1, 2):
+            w.t = W.CYCLE * (0.3 + d)
+            w.command(p, {"t": "use", "item": "보리 커피"})
+        self.assertEqual(p.cof_streak, 3)
+        w.t = W.CYCLE * (0.3 + 3)   # 거른 날
+        w.was_night = False
+        w._step_keopi(1.0)
+        self.assertFalse(w.cof_aching(p))
+        w.t = W.CYCLE * (0.3 + 4)   # 다음 날 아침
+        w._step_keopi(1.0)
+        self.assertTrue(w.cof_aching(p))
+        self.assertEqual(p.cof_aches, 1)
+        s0 = p.stamina
+        w._step_keopi(10.0)
+        self.assertLess(p.stamina, s0)
+        w.command(p, {"t": "use", "item": "보리 커피"})
+        self.assertFalse(w.cof_aching(p))
+
     def test_kkotdabal_make_give_bot_trust_spouse(self):
         w = fresh_world()
         p = arrive(w, "가")

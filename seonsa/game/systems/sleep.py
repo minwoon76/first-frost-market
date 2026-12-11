@@ -28,6 +28,8 @@ class SleepSystem:
             return p.say("눈을 떴다.")
         if self.dark < B["sleep.min_dark"]:
             return p.say("아직 밝아서 잠이 오지 않는다. 해가 지면 눈을 붙이자.")
+        if self.cof_awake(p):
+            return p.say("보리 커피 탓에 눈이 말똥말똥하다. 잠이 안 온다. 불침번이나 서자.")
         if not self._sleep_place_ok(p):
             if p.inv.get("침낭") and self.cell(p.x, p.y) != "w":
                 return p.say("호랑이 기척이 가깝다. 침낭이 있어도 여기선 눈을 붙일 수 없다.")

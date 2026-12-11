@@ -377,6 +377,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kkotdabal", "name": "꽃다발", "items": [
+      {"key": "bq.flowers", "label": "꽃다발 한 묶음 꽃 수", "unit": "송이", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": "진달래·봉숭아꽃·국화 섞어서"},
+      {"key": "bq.joy", "label": "꽃다발 받은 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": "짝이면 곱절"},
+      {"key": "bq.trust", "label": "주민이 더 고마워하는 횟수", "unit": "번", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": "혼례 청혼 wed.trust 와 함께 센다"}
+    ]},
     {"id": "dotjari", "name": "돗자리", "items": [
       {"key": "mat.r", "label": "돗자리에 앉은 것으로 치는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "mat.secs", "label": "펴 두는 시간", "unit": "초", "default": 600.0, "min": 30, "max": 3600, "step": 30, "live": true, "desc": "지나면 개어 가방으로"},

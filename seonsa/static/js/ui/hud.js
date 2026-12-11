@@ -696,6 +696,7 @@ function contextActions() {
         if (food) A(`${nm}에게 ${food} 나눠 주기${pp[8] === "hungry" ? " · 배고파 보인다" : ""}`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join");
       }
       if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
+      if (inv["꽃다발"]) A(`${nm}에게 꽃다발 건네기${me.spouse && me.spouse[0] === pp[0] ? " (짝)" : ""}`, () => send({ t: "give", id: pp[0], item: "꽃다발" }), null, at, "join");   // 454장
       { const dy = ["쪽물", "열매물"].find((k) => inv[k]); if (dy && GUIDE.cur === "dyegift") A(`${nm}에게 ${dy} 건네기 · 옷을 물들여 준다`, () => send({ t: "give", id: pp[0], item: dy }), null, at, "join"); }
       if (me.smithOrder && me.smithOrder[0] === pp[0] && inv[me.smithOrder[2]]) A(`${nm}에게 ${me.smithOrder[2]} 건네기 · 부탁한 것 (조가비 ${me.smithOrder[3]})`, () => send({ t: "give", id: pp[0], item: me.smithOrder[2] }), "E", at, "join");
       if (inv["곶감"] && GUIDE.cur === "gotgamshare") A(`${nm}에게 곶감 건네기 · 달다`, () => send({ t: "give", id: pp[0], item: "곶감" }), null, at, "join");
@@ -1175,6 +1176,7 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (((inv["진달래"] || 0) + (inv["봉숭아꽃"] || 0) + (inv["국화"] || 0)) >= ((S.balance || {})["bq.flowers"] ?? 3) && (inv["끈"] || inv["넥타이"])) A("꽃다발 묶기 (꽃 셋 · 끈)", () => send({ t: "bq_make" }), null, null, "gather");   // 454장
   if (inv["돗자리"] && S.wx && S.wx.season !== "겨울" && !["rain", "storm"].includes(S.wx.w) && !(S.mats || me.mats || []).some((m) => m[0] === me.id)) A("돗자리 펴기 (앉아 쉬고 함께 먹기)", () => send({ t: "use", item: "돗자리" }), null, null, "gather");   // 453장
   if (me.matHere) A("돗자리에 앉아 쉬는 중 · 여기서 먹으면 배가 더 찬다", null, null, null, "none");
   if (inv["쌍가락지"] && me.spouse && me.spouse[2] && me.ringWith == null) { const q = curPeople().find((q) => q[0] === me.spouse[0]); if (q && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["ring.reach"] ?? 3)) A("짝에게 가락지 끼워 주기", () => send({ t: "use", item: "쌍가락지" }), null, null, "gather"); }   // 452장

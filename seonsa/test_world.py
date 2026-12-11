@@ -10704,6 +10704,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kkotdabal_make_give_bot_trust_spouse(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 1, p.y
+        p.inv.update({"진달래": 2, "국화": 1, "끈": 2})
+        w.command(p, {"t": "bq_make"})
+        self.assertEqual(p.inv.get("꽃다발"), 1)
+        self.assertFalse(p.inv.get("진달래"))
+        self.assertFalse(p.inv.get("국화"))
+        w.command(p, {"t": "bq_make"})
+        self.assertEqual(p.inv.get("꽃다발"), 1)   # 꽃이 모자라다
+        p.spouse, q.spouse = q.id, p.id
+        w.command(p, {"t": "give", "id": q.id, "item": "꽃다발"})
+        self.assertEqual(q.inv.get("꽃다발"), 1)
+        self.assertEqual(p.bq_spouse, 1)
+        self.assertGreaterEqual(q.joy, W.B["bq.joy"] * 2 - 1e-6)
+        # 주민은 더 고마워한다
+        import bots as BOTS
+        bot = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        b = bot.person
+        w.people[b.id] = b
+        b.waiting_train = False
+        if True:
+            b.x, b.y = p.x, p.y + 1
+            p.inv["꽃다발"] = 1
+            h0 = b.bot.helped.get(p.id, 0)
+            w._give(p, b.id, "꽃다발")
+            self.assertGreaterEqual(b.bot.helped.get(p.id, 0), h0 + int(W.B["bq.trust"]))
+
     def test_dotjari_spread_rest_picnic_food_fold(self):
         w = fresh_world()
         p = arrive(w, "가")

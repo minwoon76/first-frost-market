@@ -1766,6 +1766,7 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
   if (on) { g.fillStyle = "rgba(255,255,255,0.45)"; for (let i = 0; i < 3; i++) { const ph = (now / 1600 + i / 3 + hash(st[0], 2)) % 1; g.beginPath(); g.arc(x + Math.sin(ph * 6 + i) * u * 0.15, y - u * (1.7 + ph * 1.2), u * (0.1 + ph * 0.18), 0, TAU); g.fill(); } }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(on ? `전기밥솥 · ${fi["전기"] ? `${Math.floor(fi["전기"] / (bl["cook.cost"] ?? 120))}번` : "전봇대 전기"} · 불 없이 밥을 짓는다` : "전기밥솥 · 전기를 잇자", x, y - u * 2.2, u, "#f3ead8");
 }
+function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기") && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
 function drawYangsu(st, x, y, u, lw, g, now) {   // 345장 양수기: 쇠 몸통 전동기, 구리 감개, 위로 솟은 관에서 대나무 홈통이 비스듬히 뻗는다. 돌면 물이 흐른다

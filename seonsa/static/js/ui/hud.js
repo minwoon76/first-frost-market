@@ -1427,7 +1427,7 @@ function contextActions() {
     if (inv["꿩 알"] && (fi["품는 알"] || 0) < (B_["coop.max_eggs"] ?? 3)) A(`닭장에 꿩 알 품히기 (${inv["꿩 알"]}개)`, () => send({ t: "coop_put", id: st[0] }), "E", at, "cook");
     if (fi["닭"] > 0 && feed && (fi["모이"] || 0) < 4) A(`닭장에 모이 주기 (${feed} · 남은 모이 ${fi["모이"] || 0})`, () => send({ t: "coop_feed", id: st[0], item: feed }), fi["모이"] ? null : "E", at, "cook");
     if (fi["품는 알"]) A(`닭장: 알 ${fi["품는 알"]}개를 품는 중 (${Math.max(0, Math.round((B_["coop.hatch"] ?? 240) - (fi["품음"] || 0)))}초)`, null, null, at, "none");
-    else if (fi["닭"] > 0 && !(fi["알"] > 0)) A(`닭장: 닭 ${fi["닭"]}마리${fi["모이"] ? ` · 모이 ${fi["모이"]}` : " · 모이가 없다"}`, null, null, at, "none");
+    else if (fi["닭"] > 0 && !(fi["알"] > 0)) A(`닭장: 닭 ${fi["닭"]}마리${fi["모이"] ? ` · 모이 ${fi["모이"]}` : " · 모이가 없다"}${coopLitC(st) ? " · 전등 아래 부지런하다" : ""}`, null, null, at, "none");
     else if (!fi["닭"] && !inv["꿩 알"]) A("빈 닭장: 봄·여름 풀숲에서 꿩 알을 찾아 오자", null, null, at, "none");
     break;
   }

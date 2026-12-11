@@ -10455,6 +10455,32 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_dakjang_lamp_coop_lays_in_winter(self):
+        w = fresh_world()
+        p = arrive(w, "닭장")
+        c = W.Struct(w.nid(), "닭장", p.x + 2, p.y, p.id)
+        c.inv = {"닭": 2, "모이": 3}
+        lamp = W.Struct(w.nid(), "전등", p.x + 6, p.y, p.id)
+        w.structs[c.id] = c
+        w.structs[lamp.id] = lamp
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"), \
+                    unittest.mock.patch.object(type(w), "grid_near", return_value=False):
+                self.assertEqual(w.coop_lay_k(c, True), 0.5)   # 꺼진 전등
+                lamp.inv["불"] = 100.0
+                self.assertTrue(w.coop_lit(c))
+                self.assertEqual(w.coop_lay_k(c, True), W.B["clamp.lay"])
+                w._coop_acc = W.B["coop.lay"] / (2 * W.B["clamp.lay"]) + 0.5
+                w._step_coop(0.0)
+                self.assertEqual(c.inv.get("알"), 1)
+                self.assertEqual(p.clamp_eggs, 1)
+                c.inv["품는 알"] = 1
+                c.inv["품음"] = 0
+                self.assertEqual(w.coop_hatch_k(c), W.B["clamp.hatch"])
+        finally:
+            del w.structs[c.id]
+            del w.structs[lamp.id]
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

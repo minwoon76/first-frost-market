@@ -112,9 +112,11 @@ class IronSystem:
                 continue
             o = self.people.get(getattr(s, "smelter", None))
             k = 2.0 if o and o.active and dist(o.x, o.y, s.x, s.y) < B["iron.bellows"] else 1.0   # 풀무질
+            k = max(k, self.bf_k(s, step))   # 전기 풀무 (pulmu.py)
             s.inv["부리는"] = round(max(0.0, s.inv["부리는"] - step * k), 1)
             if s.inv["부리는"] <= 0:
                 del s.inv["부리는"]
+                self.bf_rest(s)
                 s.inv["쇠"] = s.inv.get("쇠", 0) + 1 + (int(B["byeol.iron"]) - 1 if s.inv.pop("운철", 0) else 0)
                 self.structs_changed = True
                 if o and o.active:

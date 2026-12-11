@@ -1055,8 +1055,10 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "쇠부리 가마" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, ore = B_["iron.ore"] ?? 4, coal = B_["iron.coal"] ?? 3;
+    if (inv["전기 풀무"] && !fi["전기 풀무"]) A(`${st[1]}에 전기 풀무 달기`, () => send({ t: "use", item: "전기 풀무" }), "E", at, "build");   // 전기 풀무 (354장)
+    if (fi["전기 풀무"] && inv["전지"] && (fi["전기"] || 0) < 120 && !gridNearC(st[2], st[3])) A(`전기 풀무에 전지 잇기${(fi["전기"] || 0) > 0 ? ` (${Math.round(fi["전기"] / 60)}분)` : ""}`, () => send({ t: "bf_on", id: st[0] }), "E", at, "light");
     if (fi["쇠"] > 0) A(`쇠부리 가마에서 쇠 꺼내기 (${fi["쇠"]}덩이)`, () => send({ t: "iron_take", id: st[0] }), "E", at, "loot");
-    else if (fi["부리는"] > 0) A(`쇠가 녹는 중 · ${Math.ceil(fi["부리는"])}초 (곁에서 풀무를 밟으면 빨라진다)`, null, null, at, "none");
+    else if (fi["부리는"] > 0) A(`쇠가 녹는 중 · ${Math.ceil(fi["부리는"])}초 ${fi["바람"] ? "(전기 풀무가 바람을 넣는다)" : "(곁에서 풀무를 밟으면 빨라진다)"}`, null, null, at, "none");
     else if ((inv["사철"] || 0) >= ore && (inv["숯"] || 0) >= coal) A(`쇠부리 가마 지피기 (사철 ${ore}, 숯 ${coal})`, () => send({ t: "iron_smelt", id: st[0] }), "E", at, "fuel");
     else A(`쇠부리 가마 · 사철 ${inv["사철"] || 0}/${ore}, 숯 ${inv["숯"] || 0}/${coal}`, null, null, at, "none");
     break;
@@ -1488,6 +1490,8 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "가마" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, B_ = S.balance || {}, ore = B_["kiln.ore"] ?? 2, wood = B_["kiln.wood"] ?? 3;
+    if (inv["전기 풀무"] && !fi["전기 풀무"]) A(`${st[1]}에 전기 풀무 달기`, () => send({ t: "use", item: "전기 풀무" }), "E", at, "build");   // 전기 풀무 (354장)
+    if (fi["전기 풀무"] && inv["전지"] && (fi["전기"] || 0) < 120 && !gridNearC(st[2], st[3])) A(`전기 풀무에 전지 잇기${(fi["전기"] || 0) > 0 ? ` (${Math.round(fi["전기"] / 60)}분)` : ""}`, () => send({ t: "bf_on", id: st[0] }), "E", at, "light");
     if (fi["청동"]) A(`가마에서 청동 ${fi["청동"]}덩이 꺼내기`, () => send({ t: "kiln_take", id: st[0] }), "E", at, "loot");
     if (fi["구리"]) A(`가마에서 구리 ${fi["구리"]}덩이 꺼내기`, () => send({ t: "kiln_take", id: st[0] }), "E", at, "loot");
     const cu = B_["bronze.copper"] ?? 1, tin = B_["bronze.tin"] ?? 1;

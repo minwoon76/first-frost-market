@@ -1873,6 +1873,16 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
 }
+function drawPulmu(fi, x, y, u, lw, g, now, id) {   // 354장 전기 풀무: 가마 오른쪽 아궁이에 붙은 가죽 통과 구리 감은 굴대. 바람이 들면 날개가 돌고 바람 줄이 아궁이로 빨려 든다
+  const bx = x + u * 1.7, by = y - u * 0.15, on = !!fi["바람"];
+  inked(g, "#8a5a32", lw, (c) => c.ellipse(bx, by - u * 0.35, u * 0.42, u * 0.32, 0, 0, TAU));   // 가죽 통
+  inked(g, "#c87a3e", lw, (c) => c.rect(bx + u * 0.3, by - u * 0.62, u * 0.34, u * 0.5));   // 구리 감은 전동기
+  g.strokeStyle = "#8a4a1e"; g.lineWidth = Math.max(1, u * 0.025); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(bx + u * (0.3 + i * 0.085), by - u * 0.62); g.lineTo(bx + u * (0.3 + i * 0.085), by - u * 0.12); g.stroke(); }
+  inked(g, "#5a4a3a", lw * 0.8, (c) => c.rect(bx - u * 0.75, by - u * 0.42, u * 0.36, u * 0.12));   // 아궁이로 가는 관
+  const a0 = on ? now / 50 : 0.3; g.strokeStyle = "#d8c27a"; g.lineWidth = Math.max(1, u * 0.05);
+  for (let i = 0; i < 3; i++) { const a = a0 + i * TAU / 3; g.beginPath(); g.moveTo(bx, by - u * 0.35); g.lineTo(bx + Math.cos(a) * u * 0.26, by - u * 0.35 + Math.sin(a) * u * 0.2); g.stroke(); }
+  if (on) { g.strokeStyle = "rgba(255,255,255,0.65)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1, wx = bx - u * (0.8 + t * 0.7), wy = by - u * (0.42 + i * 0.06); g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx - u * 0.25, wy); g.stroke(); } g.globalAlpha = 1; }
+}
 function drawNanro(st, x, y, u, lw, g, now) {   // 353장 전기난로: 구운 진흙 판에 구리 줄 꼬불꼬불, 앞엔 쇠 갓 살. 켜지면 줄이 빨갛게 달아오르고 아지랑이가 인다
   const fi = st[5] || {}, on = !!fi["달음"];
   const base = cachedSprite("nanro", 1.9, 2.2, 0.95, 2.0, (c, uu) => {
@@ -2427,6 +2437,7 @@ function drawStruct(st, x, y, sc, now, behind) {
   if (!onScreen(x, y, 140)) return;
   const u = sc, lw = lineW(sc), g = ctx;
   if ((inv || {})["화로"]) drawHwaro(inv, x, y, u, lw, g, now, id);   // 화로 (193장)
+  if ((inv || {})["전기 풀무"]) drawPulmu(inv, x, y, u, lw, g, now, id);   // 전기 풀무 (354장)
   if (kind === "움막") {
     const s = cachedSprite("hut", 6, 5.4, 3, 4.8, (c, uu) => {
       const l = lineW(uu);

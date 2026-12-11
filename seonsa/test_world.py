@@ -10518,6 +10518,48 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_pulmu_bellows_speeds_kiln_and_bloomery(self):
+        w = fresh_world()
+        p = arrive(w, "풀무")
+        p.waiting_train = False
+        k = W.Struct(w.nid(), "가마", p.x + 2, p.y, p.id)
+        bl = W.Struct(w.nid(), "쇠부리 가마", p.x + 60, p.y, p.id)
+        w.structs[k.id] = k
+        w.structs[bl.id] = bl
+        try:
+            p.inv = {"전기 풀무": 1, "전지": 1}
+            w.command(p, {"t": "use", "item": "전기 풀무"})
+            self.assertEqual(k.inv.get("전기 풀무"), 1)
+            self.assertEqual(p.bf_fits, 1)
+            w.command(p, {"t": "bf_on", "id": k.id})
+            self.assertEqual(k.inv.get("전기"), W.B["bf.charge"])
+            k.inv["굽는"] = 100.0
+            w._kiln_acc = 1.0
+            w._step_kiln(0.0)
+            self.assertAlmostEqual(k.inv["굽는"], 100.0 - W.B["bf.k"], places=3)
+            self.assertLess(k.inv["전기"], W.B["bf.charge"])
+            self.assertEqual(k.inv.get("바람"), 1)
+            self.assertGreater(p.bf_secs, 0)
+            k.inv["굽는"] = 1.0
+            w._kiln_acc = 1.0
+            w._step_kiln(0.0)
+            self.assertNotIn("바람", k.inv)   # 다 녹으면 멈춘다
+            self.assertEqual(k.inv.get("구리"), 1)
+            # 전기 없는 쇠부리 가마는 그대로, 풀무를 달고 전기가 들면 빨라진다
+            bl.inv = {"부리는": 100.0}
+            bl.smelter = p.id
+            w._iron_acc = 1.0
+            w._step_iron(0.0)
+            self.assertAlmostEqual(bl.inv["부리는"], 99.0, places=3)
+            bl.inv.update({"전기 풀무": 1, "전기": 50.0})
+            w._iron_acc = 1.0
+            w._step_iron(0.0)
+            self.assertAlmostEqual(bl.inv["부리는"], 99.0 - W.B["bf.k"], places=3)
+        finally:
+            w.structs.pop(k.id, None)
+            w.structs.pop(bl.id, None)
+            p.inv = {}
+
     def test_nanro_heater_warms_without_fire(self):
         w = fresh_world()
         p = arrive(w, "난로")

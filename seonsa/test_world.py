@@ -3380,6 +3380,10 @@ class FirstVillage(unittest.TestCase):
 
     def test_jijin_hurts_inside_and_jidong_warns_early(self):
         w = fresh_world()
+        self.addCleanup(setattr, w, "t", w.t)
+        w.t = 2 * W.CYCLE + 300.0                         # 여름 한낮 (앞 시험들이 흘린 시각에 밤·겨울이면 밖도 다친다)
+        w.weather, w.weather_until = "clear", w.t + 1e7
+        self.addCleanup(setattr, w, "weather_until", w.t)
         p = arrive(w)
         q = arrive(w, "둘째")
         p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
@@ -8280,6 +8284,43 @@ class FirstVillage(unittest.TestCase):
         w.weather = "rain"
         w._jy_cache = None
         self.assertEqual(w.jy_smokes(), [])               # 비엔 연기가 깔린다
+        w.weather = "clear"                               # 다음 시험(지진)이 같은 세계를 쓴다
+
+    def test_bapsul_ask_bot_and_repay(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        from bots import spawn_bots
+        before = set(w.people)
+        spawn_bots(w)
+        b = next(o for o in w.people.values() if o.bot and o.bot.role != "thief" and o.id not in before)
+        b.x, b.y, b.waiting_train = p.x + 2, p.y, False
+        b.inv = {"열매": 3}
+        p.inv = {}
+        p.hunger = 80.0
+        w.command(p, {"t": "hs_ask", "id": b.id})
+        self.assertFalse(getattr(p, "hs_asked", 0))       # 아직 견딜 만하다
+        p.hunger = 20.0
+        w.command(p, {"t": "hs_ask", "id": b.id})
+        self.assertEqual(p.hs_asked, 1)
+        self.assertEqual(p.inv.get("열매"), 1)
+        self.assertEqual(w.hs_owes(p), {str(b.id): 1})
+        w.command(p, {"t": "hs_ask", "id": b.id})         # 하루 한 번
+        self.assertEqual(p.hs_asked, 1)
+        h0 = b.bot.helped.get(p.id, 0)
+        p.hunger = 90.0
+        w.command(p, {"t": "give", "id": b.id, "item": "열매"})
+        self.assertEqual(p.hs_repaid, 1)
+        self.assertEqual(w.hs_owes(p), {})
+        self.assertGreater(b.bot.helped.get(p.id, 0), h0)
+        q = arrive(w, "이웃")                              # 사람이 배고픈 이를 먹이면 은혜가 남는다
+        q.x, q.y, q.waiting_train = p.x + 1, p.y, False
+        q.hunger = 10.0
+        p.inv = {"열매": 1}
+        w.command(p, {"t": "give", "id": q.id, "item": "열매"})
+        self.assertEqual(p.hs_fed, 1)
+        self.assertEqual(w.hs_owes(q), {str(p.id): 1})
 
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os

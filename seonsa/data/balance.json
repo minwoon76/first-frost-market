@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bapsul", "name": "밥 한 술", "items": [
+      {"key": "hs.hungry", "label": "밥 한 술 청할 만큼 배고픔", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "허기가 이보다 낮으면 청할 수 있고, 이때 받으면 은혜가 남는다."},
+      {"key": "hs.joy", "label": "은혜 갚은 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "hs.helped", "label": "은혜 갚으면 주민이 고마워하는 정도", "unit": "", "default": 3.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jeonyeok", "name": "저녁연기", "items": [
       {"key": "jy.before", "label": "해 지기 전 연기가 오르기 시작", "unit": "초", "default": 300.0, "min": 0, "max": 2000, "step": 30, "live": true, "desc": ""},
       {"key": "jy.after", "label": "해 진 뒤 연기가 보이는 동안", "unit": "초", "default": 200.0, "min": 0, "max": 2000, "step": 30, "live": true, "desc": ""},

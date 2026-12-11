@@ -10519,6 +10519,30 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_gyeongun_tiller_plows_without_horse(self):
+        w = fresh_world()
+        p = arrive(w, "경운")
+        p.waiting_train = False
+        fs = [W.Struct(w.nid(), "밭", p.x + 2 + 4 * i, p.y + 1, p.id) for i in range(4)]
+        for f in fs:
+            w.structs[f.id] = f
+        try:
+            p.inv = {"경운기": 1}
+            w.command(p, {"t": "plow", "id": fs[0].id})
+            self.assertFalse(fs[0].inv.get("갈이"))   # 전지가 없으면 말 쟁기처럼 막힌다
+            p.inv["전지"] = 1
+            w.command(p, {"t": "plow", "id": fs[0].id})
+            n = int(W.B["till.fields"])
+            self.assertEqual(sum(1 for f in fs if f.inv.get("갈이")), min(n, 4))   # 곁 빈 밭까지 줄줄이
+            self.assertEqual(p.till_fields, min(n, 4))
+            self.assertEqual(p.till_cells, 1)
+            self.assertNotIn("전지", p.inv)
+            self.assertEqual(p.till_left, n - min(n, 4))
+        finally:
+            for f in fs:
+                w.structs.pop(f.id, None)
+            p.inv = {}
+
     def test_baram_wind_generator_charges_and_feeds_grid(self):
         w = fresh_world()
         p = arrive(w, "바람")

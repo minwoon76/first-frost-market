@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yeotjangsu", "name": "엿장수", "items": [
+      {"key": "yj.every", "label": "엿장수가 오는 날 간격", "unit": "일", "default": 4.0, "min": 2, "max": 30, "step": 1, "live": true, "desc": "장날과 엇갈린 날 아침에 온다."},
+      {"key": "yj.hear", "label": "가위 소리 들리는 거리", "unit": "m", "default": 80.0, "min": 5, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "yj.reach", "label": "엿 바꾸는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yj.stock", "label": "엿판의 엿", "unit": "가락", "default": 20.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "yj.bonus", "label": "엿장수 마음대로 덤", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "한 가락 더 얹어 줄 확률."}
+    ]},
     {"id": "gamau", "name": "가마우지", "items": [
       {"key": "gm.reach", "label": "가마우지를 부르고 푸는 강가 거리", "unit": "m", "default": 4.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "gm.call_time", "label": "부르며 기다리는 동안", "unit": "초", "default": 8.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

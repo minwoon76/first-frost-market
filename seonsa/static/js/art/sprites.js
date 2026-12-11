@@ -2319,6 +2319,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     const glow = 0.35 + 0.25 * Math.sin(now / 600 + st[0]); g.fillStyle = `rgba(255,140,60,${glow})`; for (const [dx, dy] of [[-0.15, -0.25], [0.18, -0.15], [0.02, -0.4]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, u * 0.05, 0, TAU); g.fill(); }
   } else if (kind === "보부상") {
     drawPeddler(st, x, y, u, lw, g, now);
+  } else if (kind === "엿장수") {
+    drawYeotjangsu(st, x, y, u, lw, g, now);
   } else if (kind === "투호 항아리") {
     drawTuhoPot(st, x, y, u, lw, g, now);
   } else if (kind === "어린 나무") {
@@ -3746,6 +3748,32 @@ function drawPeddler(st, x, y, u, lw, g, now) {   // 보부상 (256장): 패랭�
   inked(g, "#c9a664", lw, (c) => { c.moveTo(px - u * 0.2, py - u * 1.32); c.quadraticCurveTo(px, py - u * 1.62, px + u * 0.2, py - u * 1.32); c.closePath(); });
   for (const sx of [-1, 1]) { g.fillStyle = "#fbfaf5"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(px + sx * u * 0.3, py - u * 1.33, u * 0.08, 0, TAU); g.fill(); g.stroke(); }   // 솜방울
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 12) worldLabel("보부상 · 장날에만 온다", x, y - u * 2.2, u, "#f3ead8");
+}
+function drawYeotjangsu(st, x, y, u, lw, g, now) {   // 엿장수 (295장): 엿판을 얹은 나무 수레 곁에서 큰 가위를 철컥철컥, 고물 자루
+  u *= 1.5;
+  const bob = Math.sin(now / 800 + st[0]) * u * 0.03, clack = Math.abs(Math.sin(now / 160)) * 0.35;
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.5, u * 0.35, 0, 0, TAU); g.fill();
+  // 수레와 엿판
+  for (const wx of [-1.15, -0.25]) { inked(g, "#6a4a2a", lw, (c) => c.arc(x + wx * u, y + u * 0.05, u * 0.22, 0, TAU)); g.strokeStyle = "#a8783e"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(x + wx * u - u * 0.2, y + u * 0.05); g.lineTo(x + wx * u + u * 0.2, y + u * 0.05); g.moveTo(x + wx * u, y - u * 0.15); g.lineTo(x + wx * u, y + u * 0.25); g.stroke(); }
+  inked(g, "#a8783e", lw, (c) => c.rect(x - u * 1.45, y - u * 0.4, u * 1.5, u * 0.3));   // 수레 바닥
+  inked(g, "#8a6232", lw, (c) => c.rect(x - u * 1.35, y - u * 0.62, u * 1.3, u * 0.22));   // 엿판
+  const left = (S.me && S.me.yj && S.me.yj.id === st[0]) ? S.me.yj.left : 10;
+  for (let i = 0; i < Math.min(6, Math.ceil(left / 3)); i++) inked(g, "#f6eedc", lw * 0.5, (c) => rrect(c, x - u * (1.28 - i * 0.2), y - u * 0.7, u * 0.16, u * 0.14, u * 0.04));   // 하얀 엿가락
+  inked(g, "#9a8a6a", lw, (c) => { c.moveTo(x - u * 1.55, y - u * 0.35); c.quadraticCurveTo(x - u * 1.85, y - u * 0.1, x - u * 1.7, y + u * 0.2); c.lineTo(x - u * 1.4, y + u * 0.2); c.closePath(); });   // 고물 자루
+  // 사람
+  const px = x + u * 0.55, py = y + bob;
+  inked(g, "#d8cdb6", lw, (c) => { c.moveTo(px - u * 0.32, py); c.quadraticCurveTo(px - u * 0.38, py - u * 0.75, px, py - u * 0.85); c.quadraticCurveTo(px + u * 0.38, py - u * 0.75, px + u * 0.32, py); c.closePath(); });   // 저고리
+  inked(g, "#e8c49a", lw, (c) => c.arc(px, py - u * 1.08, u * 0.24, 0, TAU));   // 얼굴
+  g.fillStyle = THEME.ink; for (const ex of [-0.08, 0.08]) { g.beginPath(); g.arc(px + ex * u, py - u * 1.1, u * 0.025, 0, TAU); g.fill(); }
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.arc(px, py - u * 1.0, u * 0.1, 0.1, Math.PI - 0.1); g.stroke();   // 함박웃음
+  inked(g, "#f2efe6", lw * 0.7, (c) => { c.ellipse(px, py - u * 1.28, u * 0.27, u * 0.09, 0, 0, TAU); });   // 머리 수건
+  // 큰 가위 (철컥철컥)
+  const gx = px - u * 0.45, gy = py - u * 0.6;
+  g.strokeStyle = "#5a5f66"; g.lineWidth = lw * 1.3; g.lineCap = "round";
+  for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx - u * 0.45, gy + sg * u * clack * 0.5 - u * 0.15); g.stroke(); }
+  g.strokeStyle = "#3a3f46"; g.lineWidth = lw * 0.9; for (const sg of [-1, 1]) { g.beginPath(); g.arc(gx + u * 0.12, gy + sg * u * 0.1, u * 0.07, 0, TAU); g.stroke(); }
+  if (clack > 0.3) { g.fillStyle = "rgba(60,50,40,0.8)"; g.font = `bold ${Math.round(u * 0.28)}px sans-serif`; g.fillText("철컥", gx - u * 0.75, gy - u * 0.35); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 12) worldLabel("엿장수 · 고물 삽니다", x, y - u * 2.0, u, "#f3ead8");
 }
 function drawTuhoPot(st, x, y, u, lw, g, now) {   // 투호 (251장): 돌로 괸 목 긴 항아리, 오늘 들어간 살이 주둥이에 꽂혀 있다
   const fi = st[5] || {}, today = fi["오늘"] === (S.clockDay || 0), n = today ? Math.min(6, Math.max(0, fi["최고"] || 0)) : 0;

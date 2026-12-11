@@ -1136,6 +1136,11 @@ function contextActions() {
   // 별똥별 (279장): 맑은 여름·가을 밤 소원, 떨어진 별똥돌 줍기
   if (S.wx && S.wx.byeol && !me.byeolDone && me.safe !== "shelter") A("별똥별에 소원 빌기", () => send({ t: "byeol_wish" }), GUIDE.cur === "byeolwish" ? "E" : null, null, "join");
   for (const bs of (S.wx && S.wx.byeolStones) || []) if (dist(bs[1], bs[2], S.pos.x, S.pos.y) <= ((S.balance || {})["byeol.reach"] ?? 2.5) - 0.3) A("별똥돌 줍기 (하늘에서 떨어진 돌)", () => send({ t: "byeol_pick", id: bs[0] }), "E", { x: bs[1], y: bs[2], kind: "struct" }, "gather");
+  // 엿장수 (295장): 고물을 엿으로
+  if (me.yj) { const st = S.structs.find((s) => s[0] === me.yj.id);
+    if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["yj.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };
+      for (const [it, n] of Object.entries(me.yj.take)) A(me.yj.left > 0 ? `엿장수에게 ${it} 주고 엿 바꾸기 · 엿 ${n}가락` : `엿장수: 엿판이 비었다`, me.yj.left > 0 ? () => send({ t: "yj_trade", id: st[0], item: it }) : null, GUIDE.cur === "yjtrade" ? "E" : null, at, "store");
+    } }
   // 보부상 (256장): 장날 마을 어귀에 짐을 푼 장사꾼과 흥정
   if (me.bobu) { const st = S.structs.find((s) => s[0] === me.bobu.id);
     if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["bobu.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };

@@ -8598,6 +8598,49 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "gm_fish"})
         self.assertIsNone(p.action)
 
+    def test_yeotjangsu_comes_and_trades_junk(self):
+        from unittest.mock import patch, PropertyMock
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        h = W.Struct(w.nid(), "흙집", W.CAMP[0] + 70, W.CAMP[1] - 60, p.id)
+        w.structs[h.id] = h
+        p.x, p.y = h.x + 2, h.y
+        every = max(2, int(W.B["yj.every"]))
+        try:
+            with patch.object(type(w), "day_no", new_callable=PropertyMock, return_value=every * 10 + every // 2), \
+                 patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.0):
+                self.assertTrue(w.yj_day())
+                w._yj_acc = 10.0
+                w._step_yeotjangsu(1.0)
+                s = w.yj_here()
+                self.assertIsNotNone(s)
+                self.assertEqual(p.yj_heard, 1)
+                p.x, p.y = s.x + 1, s.y
+                p.inv = {"이어폰": 1, "우산": 1, "넥타이": 1}
+                v = w.yj_view(p)
+                self.assertEqual(set(v["take"]), {"이어폰", "우산"})
+                with patch.object(w, "_yj_roll", return_value=0.0):   # 엿장수 마음대로: 덤
+                    w.command(p, {"t": "yj_trade", "id": s.id, "item": "이어폰"})
+                self.assertEqual(p.inv.get("엿"), 2)
+                self.assertEqual(p.yj_bonus, 1)
+                with patch.object(w, "_yj_roll", return_value=0.99):
+                    w.command(p, {"t": "yj_trade", "id": s.id, "item": "우산"})
+                self.assertEqual(p.inv.get("엿"), 4)
+                w.command(p, {"t": "yj_trade", "id": s.id, "item": "넥타이"})   # 고물 아님
+                self.assertIn("넥타이", p.inv)
+                self.assertEqual(p.yj_traded, 2)
+                self.assertEqual(s.inv["엿"], int(W.B["yj.stock"]) - 4)
+            with patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.9):   # 해 지면 떠난다
+                w._yj_acc = 10.0
+                w._step_yeotjangsu(1.0)
+                self.assertIsNone(w.yj_here())
+        finally:
+            w.structs.pop(h.id, None)
+            for st in [st for st in w.structs.values() if st.kind == "엿장수"]:
+                w.structs.pop(st.id, None)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -10314,6 +10314,34 @@ class FirstVillage(unittest.TestCase):
             p.x, p.y = old
             p.inv = {}
 
+    def test_jeongitop_saw_cuts_fast_and_uses_cell(self):
+        w = fresh_world()
+        p = arrive(w, "전톱")
+        p.waiting_train = False
+        r = next(x for x in w.res.values() if x.kind == "tree" and x.amt >= 4)
+        old = (p.x, p.y, r.amt)
+        try:
+            p.x, p.y = r.x + 1, r.y
+            p.inv = {"돌도끼": 1}
+            w._start_gather(p, r.id, "log")
+            plain = p.action["dur"] if isinstance(p.action, dict) else p.action.dur
+            p.action = None
+            p.inv = {"돌도끼": 1, "전기톱": 1, "전지": 1}
+            w._start_gather(p, r.id, "log")
+            a = p.action
+            dur = a["dur"] if isinstance(a, dict) else a.dur
+            self.assertAlmostEqual(dur, plain * W.B["saw.k"], places=3)
+            p.action = None
+            w._finish_gather(p, {"id": r.id, "item": "장작"})
+            self.assertEqual(p.inv.get("장작"), 1 + W.B["saw.extra"])
+            self.assertEqual(p.saw_cuts, 1)
+            self.assertFalse(p.inv.get("전지"))   # 전지를 끼웠다
+            self.assertGreater(p.saw_left, 0)
+        finally:
+            p.action = None
+            p.x, p.y, r.amt = old
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

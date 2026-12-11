@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jeongitop", "name": "전기톱", "items": [
+      {"key": "saw.secs", "label": "전지 하나로 전기톱이 도는 시간", "unit": "초", "default": 60.0, "min": 5, "max": 3600, "step": 5, "live": true, "desc": "장작 한 번 패는 데 3초 × saw.k"},
+      {"key": "saw.k", "label": "전기톱으로 장작 패는 시간 배율", "unit": "배", "default": 0.35, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "saw.extra", "label": "전기톱 덤 장작", "unit": "개", "default": 1, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "saw.scare", "label": "전기톱 소리에 호랑이가 놀라 물러나는 거리", "unit": "m", "default": 20.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "yangsu", "name": "양수기", "items": [
       {"key": "pump.charge", "label": "전지 하나로 양수기가 도는 시간", "unit": "초", "default": 1800.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "겨울이 아닐 때 돌면 닳는다. 발전기·전봇대 곁이면 안 닳는다"},
       {"key": "pump.bank", "label": "양수기를 세울 수 있는 강가 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "우물 곁(8m)에도 세울 수 있다"},

@@ -8843,6 +8843,49 @@ class FirstVillage(unittest.TestCase):
             self.assertEqual(p.kii_salts, 1)
         self.assertEqual(w.t, old_t)
 
+    def test_gaemi_ant_omen_before_rain(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        old = (w.weather, w.weather_until, w.t)
+        def back():
+            w.weather, w.weather_until = old[0], old[1]
+            w._ant_pending, w._ant_storm = False, None
+            p.ant = None
+        self.addCleanup(back)
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"):
+            w.weather, w.weather_until = "clear", w.t - 1
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):   # 비가 오고 폭우
+                w._step_weather(0.1)
+            self.assertEqual(w.weather, "clear")
+            self.assertTrue(w._ant_pending)
+            self.assertTrue(w._ant_storm)
+            self.assertTrue(w.ant_time())
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                w._step_gaemi(5.0)
+            self.assertIsNotNone(p.ant)
+            p.ant_watches = 0
+            p.x, p.y = p.ant["x"] + 0.5, p.ant["y"]
+            w.command(p, {"t": "ant_watch"})
+            self.assertEqual(p.ant_watches, 1)
+            self.assertEqual(p.ant_storms, 1)
+            w.weather_until = w.t - 1
+            w._step_weather(0.1)
+            self.assertEqual(w.weather, "cloudy")
+            self.assertFalse(w._ant_pending)
+            w.weather_until = w.t - 1
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.99), unittest.mock.patch.object(w, "_storm_breaks"):   # 미리 정한 폭우가 그대로
+                w._step_weather(0.1)
+            self.assertEqual(w.weather, "storm")
+            w._step_gaemi(5.0)
+            self.assertIsNone(p.ant)
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+            w.weather, w.weather_until = "clear", w.t - 1
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+                w._step_weather(0.1)
+            self.assertEqual(w.weather, "cloudy")   # 겨울엔 개미가 없다
+        w.flood = 0.0
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

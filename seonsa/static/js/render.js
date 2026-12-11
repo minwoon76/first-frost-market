@@ -116,6 +116,7 @@ function draw(now, dt) {
   if (S.ms && S.ms.length) drawSkips(S.ms, toX, toY, sc, now);
   if (S.yo && S.yo.length) drawSalmon(S.yo, toX, toY, sc, now);   // 강을 거슬러 뛰어오르는 연어 (187장)
   if (S.wx && S.wx.otter) drawOtters(S.wx.otter, toX, toY, sc, now);   // 수달 한 쌍 (257장)
+  if (S.me && S.me.ant) drawAnts(S.me.ant, toX(S.me.ant[0]), toY(S.me.ant[1]), sc, now);   // 개미 떼 (301장)
   if (S.me && S.me.yaksu) for (const [yx, yy] of S.me.yaksu) drawYaksu(yx, yy, toX(yx), toY(yy), sc, now);   // 약수터 (263장)
   if (S.pg && S.pg.length) drawTops(S.pg, toX, toY, sc, now);   // 얼음 위에서 도는 팽이 (175장)   // 물수제비 물결 (164장)
   if (S.fp && S.fp.length) drawFootprints(S.fp, toX, toY, sc);   // 눈 위 발자국 (157장)

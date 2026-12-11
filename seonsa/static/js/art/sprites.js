@@ -3607,6 +3607,24 @@ function drawSnowman(st, x, y, u, lw, g, now) {
 }
 
 // 연어 (187장): 강물 위로 은빛 연어가 상류 쪽으로 펄떡 뛰어오르고, 떨어진 자리에 물보라 동그라미
+function drawAnts(a, x, y, u, now) {   // 개미 떼 (301장): 흙 둔덕 구멍에서 개미가 줄지어 나온다. 큰비면 흰 알을 물고 한쪽 높은 데로, 보통 비면 구멍 어귀로 흙 알갱이를 물어 나른다
+  if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, storm = !!a[2];
+  groundShadow(g, x, y + u * 0.05, u * 0.75, u * 0.2);
+  inked(g, "#a07a4a", lw * 0.7, (c) => { c.moveTo(x - u * 0.7, y); c.quadraticCurveTo(x - u * 0.3, y - u * 0.45, x, y - u * 0.42); c.quadraticCurveTo(x + u * 0.35, y - u * 0.45, x + u * 0.7, y); c.closePath(); });   // 흙 둔덕
+  g.fillStyle = "#3b2a1a"; g.beginPath(); g.ellipse(x, y - u * 0.3, u * 0.1, u * 0.06, 0, 0, TAU); g.fill();   // 구멍
+  g.fillStyle = "rgba(120,90,55,0.7)"; for (const [dx, dy] of [[-0.5, -0.08], [0.45, -0.1], [-0.2, 0.05], [0.25, 0.04], [0.6, 0.02]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, u * 0.035, 0, TAU); g.fill(); }   // 흙 알갱이
+  const n = 9, len = storm ? u * 3.2 : u * 1.6;
+  for (let i = 0; i < n; i++) {
+    const k = ((t * (storm ? 0.22 : 0.35) + i / n) % 1), s = storm ? k : (i % 2 ? k : 1 - k);
+    const px = x + (storm ? s * len * 0.8 : Math.cos(i * 2.1) * s * len * 0.5), py = y - u * 0.3 - (storm ? s * len * 0.55 : Math.sin(i * 2.1) * s * len * 0.25 - s * u * 0.2) + Math.sin(k * 40 + i) * u * 0.03;
+    g.fillStyle = "#1f1712"; for (const o of [-0.06, 0, 0.06]) { g.beginPath(); g.arc(px + o * u, py, u * 0.032, 0, TAU); g.fill(); }   // 머리·가슴·배
+    if (storm && i % 2 === 0) { g.fillStyle = "#f4efe2"; g.beginPath(); g.ellipse(px + u * 0.12, py - u * 0.02, u * 0.05, u * 0.035, 0, 0, TAU); g.fill(); }   // 흰 알
+    else if (!storm && i % 3 === 0) { g.fillStyle = "#8a6a44"; g.beginPath(); g.arc(px + u * 0.1, py, u * 0.03, 0, TAU); g.fill(); }   // 흙 알갱이
+  }
+  if (S.pos && dist(a[0], a[1], S.pos.x, S.pos.y) < 6) worldLabel(storm && a[3] ? "개미 떼 · 큰비 온다" : a[3] ? "개미 떼 · 곧 비" : "개미 떼", x, y - u * 1.0, u, "#f3ead8");
+}
+
 function drawYaksu(wx, wy, x, y, u, now) {   // 약수터 (263장): 이끼 낀 바위 더미 틈의 대롱에서 맑은 물이 졸졸, 아래 돌확에 고여 넘치고 바가지가 걸려 있다
   if (!onScreen(x, y, u * 4)) return;
   const g = ctx, lw = lineW(u), t = now / 1000;

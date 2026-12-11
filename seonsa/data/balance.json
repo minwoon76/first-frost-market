@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gaemi", "name": "개미 떼", "items": [
+      {"key": "ant.lead", "label": "흐려지기 앞 개미 징조 때", "unit": "초", "default": 240.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "0이면 징조 없이 바로 흐려진다"},
+      {"key": "ant.near", "label": "개미 떼가 나오는 거리", "unit": "m", "default": 7.0, "min": 3, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ant.reach", "label": "들여다볼 거리", "unit": "m", "default": 2.0, "min": 0.5, "max": 6, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "kii", "name": "키질", "items": [
       {"key": "kii.yield", "label": "키질하면 거두기 배율", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": "쌀·조·보리·메밀·들깨"},
       {"key": "kii.chaff", "label": "날린 검불 (마른풀)", "unit": "개", "default": 1.0, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""},

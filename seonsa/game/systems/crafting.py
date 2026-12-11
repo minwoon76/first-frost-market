@@ -174,6 +174,7 @@ class CraftingSystem:
             self.chuk_built(p, name)
             self.gor_built(p, name)
             self.mung_built(p, name)
+            self.pc_built(p, name)   # 풍차 (pungcha.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

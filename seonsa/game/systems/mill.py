@@ -15,7 +15,7 @@ from ..terrain import dist, river_x, river_w
 
 MILL = "물레방아"
 YEONJA = "연자방아"
-MILLS = (MILL, YEONJA)
+MILLS = (MILL, YEONJA, "풍차")   # 풍차 (pungcha.py)
 GRAINS = ("조", "쌀")
 
 
@@ -40,12 +40,14 @@ class MillSystem:
         return None
 
     def mill_running(self, s):
+        if s.kind == "풍차":   # 바람이 불어야 돈다 (pungcha.py)
+            return self.pc_wind(s)
         if s.kind == YEONJA:   # 말이 곁에서 돌을 끌어야 돈다
             return any(o.alive and o.present and o.inv.get("말") and dist(o.x, o.y, s.x, s.y) <= B["yeonja.horse"] for o in self.people.values())
         return not self.river_frozen and not (self.flood > 0.5 and self.flooded(s.x, s.y))
 
     def mill_time(self, s):
-        return B["mill.time"] * (B["yeonja.speed"] if s.kind == YEONJA else 1.0)
+        return B["mill.time"] * (B["yeonja.speed"] if s.kind == YEONJA else self.pc_time(s) if s.kind == "풍차" else 1.0)
 
     def _cmd_mill_put(self, p, msg):
         s = self._struct_near(p, msg.get("id"), 3.5)
@@ -75,7 +77,9 @@ class MillSystem:
         s.miller = p.id
         self.structs_changed = True
         p.mills = getattr(p, "mills", 0) + 1
-        if s.kind == YEONJA:
+        if s.kind == "풍차":
+            p.say(f"풍차 밑 확에 {item} {n}되를 부었다. 바람이 불면 날개가 돌며 공이가 찧는다." + (f" (주인에게 조가비 {fee})" if fee else ""), "good")
+        elif s.kind == YEONJA:
             p.say(f"돌확에 {item} {n}되를 부었다. 말이 곁에 있으면 둥근 돌을 끌어 빙글빙글 돌린다." + (f" (주인에게 조가비 {fee})" if fee else ""), "good")
         else:
             p.say(f"확에 {item} {n}되를 부었다. 쿵덕, 쿵덕... 공이가 곡식을 찧는다." + (f" (주인에게 조가비 {fee})" if fee else ""), "good")
@@ -111,6 +115,7 @@ class MillSystem:
                 continue
             s.inv["곡식"] -= 1
             s.inv["가루"] = s.inv.get("가루", 0) + 1
+            self.pc_ground(s)   # 풍차 (pungcha.py)
             if s.kind == YEONJA:
                 m = self.people.get(getattr(s, "miller", None) or s.owner)
                 if m:

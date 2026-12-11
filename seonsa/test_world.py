@@ -9312,6 +9312,37 @@ class FirstVillage(unittest.TestCase):
         del w.structs[f1.id], w.structs[f2.id]
         p.inv = {}
 
+    def test_pungcha_grinds_only_in_wind(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "풍차", p.x + 1, p.y, p.id)
+        s.inv = {}
+        w.structs[s.id] = s
+        p.inv = {"쌀": 2}
+        w.command(p, {"t": "mill_put", "id": s.id, "item": "쌀", "n": 2})
+        self.assertEqual(s.inv.get("곡식"), 2)
+        self.assertAlmostEqual(s.inv["찧는"], W.B["mill.time"] * W.B["pc.speed"], places=3)
+        old = w.weather
+        try:
+            w.weather = "clear"
+            self.assertFalse(w.mill_running(s))
+            w._mill_acc = 0.0
+            w._step_mill(W.B["mill.time"] * 10)
+            self.assertNotIn("가루", s.inv)   # 바람이 없다
+            w.weather = "cloudy"
+            self.assertTrue(w.mill_running(s))
+            w._mill_acc = 0.0
+            w._step_mill(W.B["mill.time"] * W.B["pc.speed"] + 1)
+            self.assertEqual(s.inv.get("가루"), 1)
+            self.assertEqual(p.pc_flour, 1)
+            w.weather = "storm"
+            self.assertEqual(w.mill_time(s), W.B["mill.time"] * W.B["pc.speed"] * W.B["pc.storm"])
+        finally:
+            w.weather = old
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

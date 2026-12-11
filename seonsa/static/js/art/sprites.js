@@ -1641,6 +1641,29 @@ function drawSsireum(st, x, y, u, lw, g, now) {   // 씨름판: 마른풀을 두
   blit(s, x, y);
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("씨름판", x, y - u * 1.6, u, "#f3ead8");
 }
+function drawPungcha(st, x, y, u, lw, g, now) {   // 315장 풍차: 돌 받침 위 나무 기둥, 삼베를 씌운 날개 넷. 바람 부는 날엔 날개가 돈다
+  const fi = st[5] || {}, busy = (fi["곡식"] || 0) > 0, windy = !!(S.wx && ["cloudy", "rain", "storm", "snow"].includes(S.wx.w));
+  const base = cachedSprite("pungcha", 3.0, 5.6, 1.5, 5.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.1, uu * 0.3);
+    inked(c, "#8f8a80", l, (p) => p.ellipse(0, -uu * 0.12, uu * 0.95, uu * 0.3, 0, 0, TAU));   // 돌 받침
+    inked(c, "#8a6237", l, (p) => { p.moveTo(-uu * 0.32, -uu * 0.2); p.lineTo(-uu * 0.15, -uu * 4.0); p.lineTo(uu * 0.15, -uu * 4.0); p.lineTo(uu * 0.32, -uu * 0.2); p.closePath(); });   // 기둥
+    c.strokeStyle = "rgba(60,35,15,0.35)"; c.lineWidth = uu * 0.04; for (const k of [1.0, 2.0, 3.0]) { c.beginPath(); c.moveTo(-uu * (0.3 - k * 0.045), -uu * k); c.lineTo(uu * (0.3 - k * 0.045), -uu * k); c.stroke(); }
+    inked(c, "#c9b48a", l * 0.7, (p) => rrect(p, -uu * 0.35, -uu * 0.55, uu * 0.7, uu * 0.38, uu * 0.06));   // 확
+  });
+  blit(base, x, y);
+  const hx = x, hy = y - u * 4.0, a = (windy ? now / (S.wx && S.wx.w === "storm" ? 260 : 520) : 0.35);
+  for (let i = 0; i < 4; i++) {
+    const t = a + i * Math.PI / 2, cx = Math.cos(t), cy = Math.sin(t) * 0.85;
+    g.strokeStyle = THEME.ink; g.lineWidth = u * 0.1; g.lineCap = "round"; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + cx * u * 2.1, hy + cy * u * 2.1); g.stroke();
+    g.strokeStyle = "#7a5228"; g.lineWidth = u * 0.05; g.stroke();
+    const px = -Math.sin(t), py = Math.cos(t) * 0.85;
+    inked(g, i % 2 ? "#efe2c2" : "#d6c193", lw * 0.7, (c) => { c.moveTo(hx + cx * u * 0.35, hy + cy * u * 0.35); c.lineTo(hx + cx * u * 2.05, hy + cy * u * 2.05); c.lineTo(hx + cx * u * 2.05 + px * u * 0.55, hy + cy * u * 2.05 + py * u * 0.55); c.lineTo(hx + cx * u * 0.35 + px * u * 0.4, hy + cy * u * 0.35 + py * u * 0.4); c.closePath(); });
+  }
+  blob(g, hx, hy, u * 0.17, u * 0.17, "#5a3e22", lw);
+  if (fi["가루"]) { g.fillStyle = "#f3ecd8"; g.beginPath(); g.ellipse(x + u * 0.6, y - u * 0.2, u * 0.3, u * 0.09, 0, 0, TAU); g.fill(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `풍차 · 가루 ${fi["가루"]}되!` : busy ? (windy ? `풍차 · 찧는 중 ${fi["곡식"]}되` : "풍차 · 바람을 기다린다") : "풍차", x, y - u * 6.4, u, "#f3ead8");
+}
 function drawYeonja(st, x, y, u, lw, g, now) {   // 연자방아: 넓은 둥근 돌판 위에 세운 맷돌 바퀴, 가운데 굴대와 말에 멜 채. 돌 땐 바퀴가 돌판을 따라 빙글
   const fi = st[5] || {}, busy = (fi["곡식"] || 0) > 0, horse = busy && curPeople().some((q) => (q[9] || []).includes("horse") && dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["yeonja.horse"] ?? 8));
   const base = cachedSprite("yeonja", 4.2, 2.2, 2.1, 1.7, (c, uu) => {
@@ -2338,6 +2361,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCarving(st, x, y, u, lw, g, now);
   } else if (kind === "봉화대") {
     drawBeacon(st, x, y, u, lw, g, now);
+  } else if (kind === "풍차") {
+    drawPungcha(st, x, y, u, lw, g, now);
   } else if (kind === "연자방아") {
     drawYeonja(st, x, y, u, lw, g, now);
   } else if (kind === "횃대") {

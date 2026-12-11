@@ -10114,6 +10114,25 @@ class FirstVillage(unittest.TestCase):
             p.action = None
             p.inv = {}
 
+    def test_radio_evening_forecast(self):
+        w = fresh_world()
+        p = arrive(w, "라디오")
+        p.waiting_train = False
+        try:
+            p.inv = {"라디오": 1}
+            p.fm_left = 0
+            self.assertFalse(w.fm_cast(p))   # 전지가 없다
+            p.inv["전지"] = 1
+            with unittest.mock.patch.object(type(w), "star_omens", return_value=["별이 붉다. 내일은 불볕더위다. 물을 챙기자"]):
+                self.assertTrue(w.fm_cast(p))
+                self.assertFalse(w.fm_cast(p))   # 하루 한 번
+            self.assertEqual(p.fm_casts, 1)
+            self.assertEqual(p.fm_warns, 1)
+            self.assertEqual(p.fm_cells, 1)
+            self.assertEqual(p.fm_left, W.B["fm.days"] - 1)
+        finally:
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "radio", "name": "라디오", "items": [
+      {"key": "fm.days", "label": "전지 하나로 라디오 저녁 일기예보를 듣는 날", "unit": "번", "default": 5, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "fm.dusk", "label": "라디오 저녁 일기예보가 나오는 어둠", "unit": "", "default": 0.3, "min": 0.05, "max": 0.7, "step": 0.05, "live": true, "desc": "해 질 녘 하루 한 번"},
+      {"key": "fm.joy", "label": "맑은 날 라디오 노래가 주는 기분", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "jangpan", "name": "전기장판", "items": [
       {"key": "pad.secs", "label": "전지 하나로 전기장판이 데워지는 시간", "unit": "초", "default": 900.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "잘 때만 닳는다. 다 되면 가방 전지를 저절로 갈아 끼운다"},
       {"key": "pad.k", "label": "전기장판 깔고 자는 밤 체온이 식는 배율", "unit": "배", "default": 0.1, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

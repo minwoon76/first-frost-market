@@ -1824,6 +1824,7 @@ function contextActions() {
   // 머루와 다래 (218장)
   if (inv["다래"] && (GUIDE.cur === "daraeeat" || (me.stamina || 100) < 40)) A("다래 먹기 (말랑하게 익었다)", () => send({ t: "use", item: "다래" }), "E", null, "eat");
   if (inv["대추차"] && (GUIDE.cur === "daechucha" || (S.wx && S.wx.season === "겨울" && (me.warmth || 100) < 40))) A("대추차 마시기 (기운이 돈다)", () => send({ t: "use", item: "대추차" }), "E", null, "eat");   // 237장
+  if (inv["전지"] && inv["휴대폰"] && ((me.phone || 0) < ((S.balance || {})["jeonji.cap"] ?? 600))) A(`전지로 휴대폰 채우기 (${me.phone || 0}초)`, () => send({ t: "use", item: "전지" }), GUIDE.cur === "jj2charge" ? "E" : null, null, "eat");   // 전지 (325장)
   if (inv["수제비"] && GUIDE.cur === "sujebi") A("수제비 먹기 (뜨끈한 국물)", () => send({ t: "use", item: "수제비" }), "E", null, "eat");   // 수제비 (324장)
   if (inv["소주"] && (GUIDE.cur === "sojudrink" || (me.warmth || 100) < 35 || (me.hp || 100) < 60)) A("소주 마시기 (추위를 덜 타고 상처를 씻는다)", () => send({ t: "use", item: "소주" }), "E", null, "eat");   // 소주 (320장)
   if (inv["머루주"] && (GUIDE.cur === "meoruju" || (me.warmth || 100) < 35)) A("머루주 마시기 (속이 후끈)", () => send({ t: "use", item: "머루주" }), "E", null, "eat");

@@ -9628,6 +9628,28 @@ class FirstVillage(unittest.TestCase):
             del w.fires[f.id]
             p.inv = {}
 
+    def test_jeonji_battery_charges_phone(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        self.assertTrue(W.RECIPES["전지"].get("invent"))
+        p.inv = {"구리": 1, "쇠": 1, "소금": 1, "삼베": 1}
+        p.knows.add("전지")
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._finish_craft(p, {"r": "전지"})
+        self.assertEqual(p.inv.get("전지"), 1)
+        self.assertEqual(p.jj2_made, 1)
+        w._use(p, "전지")
+        self.assertEqual(p.inv.get("전지"), 1)   # 휴대폰이 없으면 안 쓴다
+        p.inv["휴대폰"] = 1
+        p.phone_batt = 0.0
+        w._use(p, "전지")
+        self.assertNotIn("전지", p.inv)
+        self.assertAlmostEqual(p.phone_batt, W.B["jeonji.charge"])
+        self.assertEqual(p.jj2_charged, 1)
+        p.knows.discard("전지")
+        p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

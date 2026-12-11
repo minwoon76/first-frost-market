@@ -85,6 +85,16 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.restore();
     g.fillStyle = THEME.ink; for (let i = 0; i < 2; i++) { const k = (tt * 0.8 + i * 0.5) % 1, nx = kx + (i ? 1 : -1) * u * (0.2 + k * 0.4), ny = bodyTop - u * (0.3 + k * 0.9); g.globalAlpha = 1 - k; g.beginPath(); g.ellipse(nx, ny, u * 0.07, u * 0.05, -0.4, 0, TAU); g.fill(); g.fillRect(nx + u * 0.05, ny - u * 0.25, Math.max(1, u * 0.025), u * 0.25); g.globalAlpha = 1; }
   }
+  if (has("bike") && !downed) {   // 자전거 (329장): 발밑 나무 바퀴 둘, 쇠 뼈대, 가죽 안장. 바퀴살이 돈다
+    const wr = u * 0.34, rot = now / 90, wx = d === "side" ? u * 0.62 : u * 0.18, wy = -u * 0.02 + wr * 0.1;
+    const wheels = d === "side" ? [[-wx, wy], [wx, wy]] : [[0, wy - u * 0.1], [0, wy + u * 0.12]];
+    for (const [cx, cy] of wheels) { g.save(); g.translate(cx, cy); g.scale(d === "side" ? 1 : 0.3, 1);
+      g.strokeStyle = "#3b2a20"; g.lineWidth = lw * 1.7; g.beginPath(); g.arc(0, 0, wr, 0, TAU); g.stroke();
+      g.strokeStyle = "#9aa3ab"; g.lineWidth = lw * 0.7; g.beginPath(); g.arc(0, 0, wr, 0, TAU); g.stroke();
+      g.strokeStyle = "rgba(90,60,30,0.8)"; g.lineWidth = lw * 0.45; g.beginPath(); for (let k = 0; k < 3; k++) { const a = rot + k * Math.PI / 3; g.moveTo(Math.cos(a) * wr, Math.sin(a) * wr); g.lineTo(-Math.cos(a) * wr, -Math.sin(a) * wr); } g.stroke(); g.restore(); }
+    if (d === "side") { g.strokeStyle = "#7d868e"; g.lineWidth = lw * 1.1; g.lineJoin = "round"; g.beginPath(); g.moveTo(-wx, wy); g.lineTo(-u * 0.1, -u * 0.4); g.lineTo(u * 0.45, -u * 0.4); g.lineTo(wx, wy); g.moveTo(-u * 0.1, -u * 0.4); g.lineTo(0, wy); g.lineTo(u * 0.45, -u * 0.4); g.lineTo(u * 0.4, -u * 0.7); g.stroke(); }
+    else { g.strokeStyle = "#7d868e"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(0, wy - u * 0.1); g.lineTo(0, -u * 0.45); g.moveTo(-u * 0.32, -u * 0.62); g.lineTo(u * 0.32, -u * 0.62); g.stroke(); }
+  }
   if (has("gulleong") && !downed) {   // 굴렁쇠 (292장): 앞에서 또르르 구르는 테와 손에서 뻗은 굴렁대
     const hx = d === "side" ? u * 0.85 : u * 0.62, hy = -u * 0.4, hr = u * 0.38, rot = now / 120;
     g.strokeStyle = "#3b2a20"; g.lineWidth = lw * 1.6; g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.stroke();

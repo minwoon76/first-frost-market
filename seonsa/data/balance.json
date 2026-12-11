@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jajeongeo", "name": "자전거", "items": [
+      {"key": "bike.field", "label": "자전거로 들판을 달릴 때 걸음 배율", "unit": "배", "default": 1.5, "min": 1, "max": 4, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bike.road", "label": "자전거로 돌길을 달릴 때 걸음 배율", "unit": "배", "default": 1.9, "min": 1, "max": 4, "step": 0.05, "live": true, "desc": "돌길 배율에 곱해진다"},
+      {"key": "bike.stamina", "label": "자전거 탄 동안 달리기 기력 소모 배율", "unit": "배", "default": 0.5, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bike.snow", "label": "자전거를 못 타는 눈 깊이", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bike.joy_m", "label": "기쁨이 나는 거리", "unit": "m", "default": 60.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "bike.joy", "label": "자전거 기쁨 시간", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "seoktan", "name": "석탄", "items": [
       {"key": "coal.share", "label": "바윗돌 가운데 검은 바위 비율", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": false, "desc": "화면의 검은 바위와 같다"},
       {"key": "coal.chance", "label": "검은 바위에서 돌을 캘 때 석탄이 나올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

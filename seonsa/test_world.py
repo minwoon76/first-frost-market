@@ -9747,6 +9747,29 @@ class FirstVillage(unittest.TestCase):
             p.inv = {}
             p.hp = 100.0
 
+    def test_jajeongeo_bike_speed_and_dismount(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {}
+        w.command(p, {"t": "bike_ride"})
+        self.assertFalse(w.bike_on(p))   # 자전거가 없다
+        p.inv = {"자전거": 1}
+        with unittest.mock.patch.object(w, "_bike_rough", return_value=None), unittest.mock.patch.object(w, "road_at", return_value=None):
+            walk = w._speed(p)
+            w.command(p, {"t": "bike_ride"})
+            self.assertTrue(w.bike_on(p))
+            self.assertAlmostEqual(w._speed(p), walk * W.B["bike.field"])
+            w.bike_walked(p, 120.0)
+            self.assertEqual(int(p.bike_best), 120)
+            self.assertEqual(w.bike_stamina(p), W.B["bike.stamina"])
+        with unittest.mock.patch.object(w, "_bike_rough", return_value="숲"):
+            w.bike_walked(p, 1.0)
+        self.assertFalse(w.bike_on(p))   # 숲에선 내린다
+        self.assertEqual(p.bike_stops, 1)
+        self.assertEqual(int(p.bike_best), 120)
+        p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

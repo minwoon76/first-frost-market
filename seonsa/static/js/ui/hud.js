@@ -1118,6 +1118,8 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 야호 (281장): 넓은 땅에서 서로를 찾는 소리
+  if (me.safe !== "shelter" && me.safe !== "wreck" && (GUIDE.cur === "yaho" || me.yahoHeard || !curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 40))) A(me.yahoRest > 0 ? `야호: 목이 칼칼하다 (${me.yahoRest}초)` : me.yahoHeard ? "\"야호-!\" 대답하기" : "\"야호-!\" 외치기 (멀리 있는 사람 찾기)", me.yahoRest > 0 ? null : () => send({ t: "yaho" }), GUIDE.cur === "yaho" && !(me.yahoRest > 0) ? "E" : null, null, me.yahoRest > 0 ? "none" : "join");
   // 별똥별 (279장): 맑은 여름·가을 밤 소원, 떨어진 별똥돌 줍기
   if (S.wx && S.wx.byeol && !me.byeolDone && me.safe !== "shelter") A("별똥별에 소원 빌기", () => send({ t: "byeol_wish" }), GUIDE.cur === "byeolwish" ? "E" : null, null, "join");
   for (const bs of (S.wx && S.wx.byeolStones) || []) if (dist(bs[1], bs[2], S.pos.x, S.pos.y) <= ((S.balance || {})["byeol.reach"] ?? 2.5) - 0.3) A("별똥돌 줍기 (하늘에서 떨어진 돌)", () => send({ t: "byeol_pick", id: bs[0] }), "E", { x: bs[1], y: bs[2], kind: "struct" }, "gather");

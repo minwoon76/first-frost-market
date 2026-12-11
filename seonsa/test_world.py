@@ -8047,6 +8047,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(w.suse_work(q), 1.0)
         self.assertIn("brow", w.gear_of(q))
 
+    def test_yaho_hear_answer_and_cooldown(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        p.waiting_train = q.waiting_train = False
+        p.x, p.y = W.CAMP[0] + 60, W.CAMP[1] + 60
+        q.x, q.y = p.x + 120, p.y
+        q.out.clear()
+        w.command(p, {"t": "yaho"})
+        self.assertEqual(p.yaho_calls, 1)
+        self.assertTrue(any("야호" in m.get("m", "") and m.get("snd") == "yaho" for m in q.out))
+        self.assertTrue(any("서쪽" in m.get("m", "") for m in q.out))
+        w.command(q, {"t": "yaho"})
+        self.assertEqual(q.yaho_answers, 1)
+        self.assertEqual(p.yaho_replies, 1)
+        w.command(p, {"t": "yaho"})
+        self.assertEqual(p.yaho_calls, 1)                   # 목이 칼칼하다
+        far = arrive(w, "먼 사람")
+        far.waiting_train = False
+        far.x, far.y = p.x + W.B["yaho.hear"] + 50, p.y
+        far.out.clear()
+        w.t += W.B["yaho.rest"] + 1
+        w.command(p, {"t": "yaho"})
+        self.assertFalse(any("야호" in m.get("m", "") for m in far.out))
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

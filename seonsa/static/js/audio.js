@@ -128,6 +128,11 @@ const Snd = {
         o("sawtooth", 1350, 600, t + 0.75, 0.4, 0.16);
         break;
       }
+      case "yaho": {   // 야호 (281장): 멀리서 길게 끄는 사람 목소리 "야-호-"
+        o("triangle", 520, 560, t, 0.35, 0.14); o("triangle", 700, 620, t + 0.38, 0.6, 0.14); nz("bandpass", 900, 3, t, 0.9, 0.04);
+        o("triangle", 690, 610, t + 1.1, 0.5, 0.05);   // 메아리처럼 여린 끝
+        break;
+      }
       case "rattle": {   // 조가비 딸랑이 줄 (270장)
         for (let i = 0; i < 7; i++) { const tt = t + i * 0.07 + R() * 0.03; nz("bandpass", 3200 + R() * 900, 8, tt, 0.05, 0.5); o("triangle", 2100 + R() * 500, 1700, tt, 0.06, 0.05); }
         break;

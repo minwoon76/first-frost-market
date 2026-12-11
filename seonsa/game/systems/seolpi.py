@@ -48,7 +48,7 @@ class SeolpiSystem:
         """_speed 가 부른다 (뭍에서만)."""
         g = self.snow_depth()
         lo = B["seolpi.deep_from"]
-        if g < lo or self.road_at(p.x, p.y) or getattr(p, "sled_on", False) or self.stilt_on(p):   # 죽마 (jukma.py)
+        if g < lo or self.road_at(p.x, p.y) or getattr(p, "sled_on", False) or self.stilt_on(p) or self.ski_on(p):   # 죽마 (jukma.py), 스키 (seuki.py)
             return 1.0
         k = min(1.0, (g - lo) / max(1.0, 100.0 - lo) * 0.6 + 0.4)
         slow = (1.0 - B["seolpi.deep"]) * k

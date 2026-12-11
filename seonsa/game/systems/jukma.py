@@ -33,6 +33,7 @@ class JukmaSystem:
             p.stilt_on_ = False
             return p.say("죽마에서 폴짝 내려섰다.")
         p.stilt_on_ = True
+        p.ski_on_ = False   # 스키 (seuki.py)
         return p.say("죽마에 올라섰다. 키가 훌쩍! 진창도 눈밭도 물 찬 길도 발이 빠지지 않는다. 휘청이지 않게 천천히.", "good")
 
     def stilt_speed(self, p):

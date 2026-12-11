@@ -377,6 +377,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seuki", "name": "스키", "items": [
+      {"key": "ski.speed", "label": "스키 걸음 배율", "unit": "배", "default": 1.45, "min": 0.5, "max": 3, "step": 0.05, "live": true, "desc": "깊은 눈 위에서"},
+      {"key": "ski.fall", "label": "1m마다 넘어질 확률", "unit": "", "default": 0.003, "min": 0, "max": 0.1, "step": 0.001, "live": true, "desc": "처음 탈 때"},
+      {"key": "ski.learn", "label": "익숙해지는 거리", "unit": "m", "default": 500.0, "min": 1, "max": 5000, "step": 50, "live": true, "desc": "탈수록 덜 넘어진다 (최소 25%)"},
+      {"key": "ski.tree", "label": "나무에 부딪힐 거리", "unit": "m", "default": 2.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ski.tree_k", "label": "나무 곁에서 넘어지는 배율", "unit": "배", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ski.dmg", "label": "넘어지면 다치는 체력", "unit": "", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ski.bone", "label": "넘어질 때 뼈가 부러질 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.02, "live": true, "desc": ""}
+    ]},
     {"id": "jukma", "name": "죽마", "items": [
       {"key": "stilt.speed", "label": "죽마 걸음 배율", "unit": "배", "default": 0.8, "min": 0.1, "max": 1.5, "step": 0.05, "live": true, "desc": "진창·깊은 눈에선 그래도 빠르다"},
       {"key": "stilt.fall", "label": "1m마다 휘청 넘어질 확률", "unit": "", "default": 0.004, "min": 0, "max": 0.1, "step": 0.001, "live": true, "desc": "처음 탈 때"},

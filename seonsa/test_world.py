@@ -10621,6 +10621,48 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_seuki_ski_deep_snow_speed_and_fall(self):
+        w = fresh_world()
+        p = arrive(w, "스키 타는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        p.inv = {"스키": 1, "죽마": 1}
+        w.snow_ground = 0.0
+        w._use(p, "스키")
+        self.assertFalse(w.ski_on(p))   # 눈이 얕다
+        w.snow_ground = 90.0
+        with unittest.mock.patch.object(type(w), "road_at", return_value=False), unittest.mock.patch.object(type(w), "cell", return_value=0):
+            slow = w.seolpi_speed(p)
+            self.assertLess(slow, 1.0)
+            w._use(p, "죽마")
+            w._use(p, "스키")
+            self.assertTrue(w.ski_on(p))
+            self.assertFalse(w.stilt_on(p))   # 죽마에서 내린다
+            self.assertEqual(w.seolpi_speed(p), 1.0)
+            self.assertEqual(w.ski_speed(p), W.B["ski.speed"])
+            w.rng.random = lambda: 0.99
+            try:
+                w.ski_walked(p, 40.0)
+            finally:
+                w.rng.__dict__.pop("random", None)
+            self.assertTrue(w.ski_on(p))
+            self.assertGreaterEqual(p.ski_m, 40.0)
+            hp = p.hp
+            w.rng.random = lambda: 0.0
+            try:
+                w.ski_walked(p, 1.5)
+            finally:
+                w.rng.__dict__.pop("random", None)
+            self.assertFalse(w.ski_on(p))
+            self.assertEqual(p.ski_falls, 1)
+            self.assertLess(p.hp, hp)
+            w._use(p, "스키")
+            self.assertTrue(w.ski_on(p))
+            w.snow_ground = 5.0
+            w.ski_walked(p, 2.0)
+            self.assertFalse(w.ski_on(p))   # 눈이 녹으면 벗는다
+        p.bone_until = 0.0
+
     def test_jukma_stilts_mud_flood_and_fall(self):
         w = fresh_world()
         p = arrive(w, "죽마 타는 이")

@@ -53,6 +53,16 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.fillStyle = "#a8743e"; g.fillRect(-u * 0.36, -u * 1.0 - st * u * 0.12, u * 0.18, u * 0.06); g.fillRect(u * 0.18, -u * 1.0 + st * u * 0.12, u * 0.18, u * 0.06);   // 발 디딤
     g.translate(0, -u * 1.0);   // 디딤 위로
   }
+  if (has("ski") && !downed) {   // 428장 스키: 발밑에 앞코가 휜 긴 판 두 짝, 양손에 나뭇가지 폴. 미끄러질 땐 몸을 숙인다
+    const sl = moving ? Math.sin(now / 240 + id) * u * 0.1 : 0;
+    g.lineCap = "round";
+    for (const [dx, o] of [[-0.18, sl], [0.18, -sl]]) {
+      g.fillStyle = "#b98a4e"; g.strokeStyle = "#5a3d22"; g.lineWidth = lw * 0.7;
+      g.beginPath(); g.moveTo(dx * u - u * 0.75 + o, u * 0.05); g.lineTo(dx * u + u * 0.6 + o, u * 0.05); g.quadraticCurveTo(dx * u + u * 0.82 + o, u * 0.05, dx * u + u * 0.86 + o, -u * 0.12); g.lineTo(dx * u + u * 0.72 + o, -u * 0.04); g.lineTo(dx * u - u * 0.75 + o, -u * 0.04); g.closePath(); g.fill(); g.stroke();
+    }
+    g.strokeStyle = "#6b4a2b"; g.lineWidth = lw * 0.55; g.beginPath(); g.moveTo(-u * 0.42, -u * 0.95); g.lineTo(-u * 0.62 - sl, u * 0.08); g.moveTo(u * 0.42, -u * 0.95); g.lineTo(u * 0.3 + sl, u * 0.08); g.stroke();   // 폴
+    if (moving) g.rotate(0.1);
+  }
   if (act === "dive" && !downed) {   // 410장 잠수: 물속에 잠겨 물결과 공기 방울만 보인다
     const t = now / 700 + id;
     g.fillStyle = "rgba(70,140,185,0.55)"; g.beginPath(); g.ellipse(0, -u * 0.1, u * 0.85, u * 0.32, 0, 0, TAU); g.fill();   // 잠긴 자리 물빛

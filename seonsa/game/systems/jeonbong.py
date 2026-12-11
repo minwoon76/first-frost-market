@@ -27,7 +27,7 @@ class JeonbongSystem:
 
     def grid_nodes(self):
         """전기가 든 점들: 도는 발전기 + 줄줄이 이어진 전봇대 (1초마다 새로 센다)"""
-        key = int(self.t)
+        key = (int(self.t), len(self.structs))
         cache = getattr(self, "_grid_cache", None)
         if cache and cache[0] == key:
             return cache[1]

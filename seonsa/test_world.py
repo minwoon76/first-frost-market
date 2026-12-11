@@ -10704,6 +10704,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mogihyang_light_guard_share_rain(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 2, p.y
+        w.weather = "clear"
+        p.inv["모기향"] = 2
+        p.inv.pop("부싯돌", None); p.inv.pop("라이터", None); p.torch = 0
+        for f in list(w.fires.values()):
+            f.lit = False
+        w.command(p, {"t": "use", "item": "모기향"})
+        self.assertEqual(p.inv.get("모기향"), 2)   # 불씨 없음
+        p.inv["부싯돌"] = 1
+        w.command(p, {"t": "use", "item": "모기향"})
+        self.assertEqual(p.inv.get("모기향"), 1)
+        self.assertEqual(p.coil_lit, 1)
+        self.assertEqual(p.coil_shared, 1)
+        self.assertIn(p.id, q.known)
+        self.assertEqual(w.mosq_guarded(q), "모기향")
+        q.x = p.x + W.B["coil.r"] + 3
+        self.assertNotEqual(w.mosq_guarded(q), "모기향")
+        self.assertEqual(len(w.coil_view()), 1)
+        w.command(p, {"t": "use", "item": "모기향"})
+        self.assertEqual(p.inv.get("모기향"), 1)   # 곁에 이미 탄다
+        w.weather = "rain"
+        w._step_mogihyang(3.0)
+        self.assertFalse(w.coil_guard(p))
+        self.assertEqual(w.coil_view()[0][3], 0.0)
+        w.t += W.B["coil.ash"] + 5
+        w._step_mogihyang(3.0)
+        self.assertEqual(w.coil_view(), [])
+
     def test_myeongham_give_swap_map_bot(self):
         w = fresh_world()
         p = arrive(w, "가")

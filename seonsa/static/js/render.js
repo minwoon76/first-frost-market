@@ -172,6 +172,7 @@ function draw(now, dt) {
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
+  for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
   for (const mt of (S.me && S.me.mats) || []) add(-1e9, () => drawDotjari(mt, toX, toY, sc, now));   // 453장 돗자리 (땅에 깔린다)
   for (const rc of (S.me && S.me.races) || []) add(rc[2], () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
   if (S.me && S.me.bdtWarn) add(S.me.bdtWarn[1], () => drawBandit(S.me.bdtWarn, toX, toY, sc, now));   // 439장 산적
@@ -529,6 +530,25 @@ function drawHwmParty(st, hw, toX, toY, sc, now, top) {   // 437장 집들이: �
   ctx.fillRect(x - sc * 0.5, y - sc * 0.25, sc * 0.08, sc * 0.35); ctx.fillRect(x + sc * 0.42, y - sc * 0.25, sc * 0.08, sc * 0.35);
   for (const [dx, col] of [[-0.35, "#f3ead2"], [0, "#e05a3a"], [0.35, "#9bbf5a"]]) { ctx.fillStyle = "#e9e1cf"; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.32, sc * 0.17, sc * 0.08, 0, 0, TAU); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.36, sc * 0.12, sc * 0.06, 0, Math.PI, 0); ctx.fill(); }   // 그릇
   ctx.restore();
+}
+function drawCoil(c, toX, toY, sc, now) {   // 457장 모기향: 쇠 받침 위 초록 똬리, 타 들어간 만큼 재로 바뀌고, 끝엔 불씨와 가는 연기
+  const x = toX(c[1]), y = toY(c[2]), g = ctx, lw = Math.max(1, sc * 0.03), left = c[3], turns = 3.2, R = sc * 0.55;
+  g.save(); g.translate(x, y);
+  g.fillStyle = "rgba(40,30,20,0.18)"; g.beginPath(); g.ellipse(0, sc * 0.04, R * 1.25, R * 0.42, 0, 0, TAU); g.fill();
+  g.fillStyle = "#8b8b86"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.ellipse(0, 0, R * 1.12, R * 0.56, 0, 0, TAU); g.fill(); g.stroke();   // 받침
+  const pt = (a) => { const r = R * (0.12 + 0.88 * a / (turns * TAU)); return [Math.cos(a) * r, Math.sin(a) * r * 0.5 - sc * 0.08]; };
+  const end = turns * TAU, burnt = end * (1 - left);
+  g.lineCap = "round"; g.lineWidth = sc * 0.1;
+  g.strokeStyle = "#b9b4a8"; g.beginPath(); for (let a = 0; a <= burnt; a += 0.15) { const [px, py] = pt(end - a); a === 0 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke();   // 재 (바깥부터 탄다)
+  if (left > 0) {
+    g.strokeStyle = "#3f6b3a"; g.beginPath(); for (let a = 0; a <= end - burnt; a += 0.15) { const [px, py] = pt(a); a === 0 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke();
+    const [tx, ty] = pt(end - burnt), fl = 0.7 + 0.3 * Math.sin(now / 160 + c[0]);
+    g.fillStyle = `rgba(255,${110 + 60 * fl | 0},40,0.95)`; g.beginPath(); g.arc(tx, ty, sc * 0.08 * (0.8 + fl * 0.4), 0, TAU); g.fill();
+    g.strokeStyle = "rgba(225,225,225,0.7)"; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(tx, ty);
+    for (let i = 1; i <= 7; i++) { const t = now / 700 + i * 0.7 + c[0]; g.lineTo(tx + Math.sin(t) * sc * 0.12 * (i / 4), ty - i * sc * 0.22); }
+    g.stroke();
+  }
+  g.restore();
 }
 function drawDotjari(mt, toX, toY, sc, now) {   // 453장 돗자리: 땅에 비스듬히 깔린 짚 돗자리, 빨간 테두리, 위엔 작은 소반 (둘 이상이면 찻잔이 하나 더)
   const x = toX(mt[1]), y = toY(mt[2]), w = sc * 2.0, h = sc * 1.1, g = ctx, lw = Math.max(1, sc * 0.04);

@@ -10481,6 +10481,43 @@ class FirstVillage(unittest.TestCase):
             del w.structs[c.id]
             del w.structs[lamp.id]
 
+    def test_tamjo_searchlight_scares_tiger(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "탐조")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "망루", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        fled = []
+        tg = types.SimpleNamespace(id=999001, x=s.x + 20, y=s.y, state="prowl", state_t=0, target=None)
+        try:
+            p.inv = {"탐조등": 1, "전지": 1}
+            w.command(p, {"t": "use", "item": "탐조등"})
+            self.assertEqual(s.inv.get("탐조등"), 1)
+            w.command(p, {"t": "sl_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["sl.charge"])
+            w.tigers[tg.id] = tg
+            with unittest.mock.patch.object(type(w), "grid_near", return_value=False), \
+                    unittest.mock.patch.object(type(w), "_tiger_flee", lambda self, t, src, secs: fled.append(t.id)):
+                with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.1):
+                    w._sl_acc = 2.0
+                    w._step_tamjo(0.0)
+                    self.assertFalse(s.inv.get("비춤"))   # 낮
+                    self.assertEqual(fled, [])
+                with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                    w._sl_acc = 2.0
+                    w._step_tamjo(0.0)
+                    self.assertTrue(s.inv.get("비춤"))
+                    self.assertEqual(fled, [tg.id])
+                    self.assertEqual(p.sl_scares, 1)
+                    w._sl_acc = 2.0
+                    w._step_tamjo(0.0)
+                    self.assertEqual(fled, [tg.id])   # 같은 호랑이는 sl.again 뒤에
+        finally:
+            w.tigers.pop(tg.id, None)
+            del w.structs[s.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

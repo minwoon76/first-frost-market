@@ -2595,6 +2595,18 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawCairn(st, x, y, u, lw, g, now);
   } else if (kind === "망루") {
     drawTower(st, x, y, u, lw, g, now);
+    const tfi = st[5] || {};
+    if (tfi["탐조등"]) {   // 탐조등 (352장): 망루 꼭대기 쇠 테 렌즈. 밤에 켜지면 빛줄기가 빙빙 돈다
+      const hx = x, hy = y - u * 5.6;
+      inked(g, "#5f6b70", lw, (c) => c.rect(hx - u * 0.35, hy - u * 0.3, u * 0.7, u * 0.5));
+      inked(g, "#fff2b0", lw * 0.6, (c) => c.ellipse(hx + u * 0.35, hy - u * 0.05, u * 0.08, u * 0.2, 0, 0, TAU));
+      if (tfi["비춤"]) {
+        const a = now / 1400, R = ((S.balance || {})["sl.range"] ?? 35) * u * 0.55;
+        g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.16; g.fillStyle = "#fff4c0";
+        g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + Math.cos(a - 0.12) * R, hy + Math.sin(a - 0.12) * R * 0.55 + u * 5); g.lineTo(hx + Math.cos(a + 0.12) * R, hy + Math.sin(a + 0.12) * R * 0.55 + u * 5); g.closePath(); g.fill();
+        g.globalAlpha = 0.22; g.beginPath(); g.ellipse(hx + Math.cos(a) * R, hy + Math.sin(a) * R * 0.55 + u * 5, u * 2.2, u * 1.1, 0, 0, TAU); g.fill(); g.restore();
+      }
+    }
   } else if (kind === "솟대") {
     drawSotdae(st, x, y, u, lw, g, now);
   } else if (kind === "얼음 굴") {

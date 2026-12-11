@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "tamjo", "name": "탐조등", "items": [
+      {"key": "sl.charge", "label": "전지 하나로 탐조등이 밤에 켜지는 시간", "unit": "초", "default": 1200.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": "밤에만 닳는다. 전봇대 곁이면 안 닳는다"},
+      {"key": "sl.range", "label": "탐조등이 비추는 거리", "unit": "m", "default": 35.0, "min": 5, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "sl.flee", "label": "탐조등에 놀란 호랑이가 달아나는 시간", "unit": "초", "default": 30.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "sl.again", "label": "같은 호랑이를 다시 쫓는 틈", "unit": "초", "default": 60.0, "min": 1, "max": 600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "dakjang", "name": "닭장 전등", "items": [
       {"key": "clamp.range", "label": "닭장을 밝히는 전등 거리", "unit": "m", "default": 7.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": "켜진 전등이 이 안에 있거나 닭장이 전봇대 곁이면"},
       {"key": "clamp.lay", "label": "전등 닭장에서 알 낳는 빠르기", "unit": "배", "default": 1.5, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": "겨울에도 늦어지지 않는다"},

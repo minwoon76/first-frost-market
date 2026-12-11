@@ -491,6 +491,11 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const st of S.structs) if (st[1] === "망루" && (st[5] || {})["비춤"]) {   // 탐조등 (352장): 도는 빛줄기 끝 둥근 빛 (drawTower 곁 그림과 같은 자리)
+    const a = now / 1400, R = ((S.balance || {})["sl.range"] ?? 35) * sc * 0.55, hx = toX(st[2]), hy = toY(st[3]) - sc * 5.6;
+    for (const k of [0.12, 0.35, 0.6, 0.85]) hole(hx + Math.cos(a) * R * k, hy + (Math.sin(a) * R * 0.55 + sc * 5) * k, sc * (0.8 + k * 1.6), 0.8);
+    hole(hx + Math.cos(a) * R, hy + Math.sin(a) * R * 0.55 + sc * 5, sc * 3.2, 1);
+  }
   for (const st of S.structs) if (st[1] === "연등" && ((st[5] || {})["기름"] || 0) > 0) hole(toX(st[2]) + sc * 0.6, toY(st[3]) - sc * 2.1, sc * (((S.balance || {})["deung.r"] ?? 4.5) + 0.5) * (1 + Math.sin(now / 140 + st[0]) * 0.02), 0.85);   // 연등: 은은한 등불
   for (const wp of ((S.dk || [])[0] || [])) hole(toX(wp[1]), toY(wp[2]) - sc * 2.2, sc * (3 + Math.sin(now / 90 + wp[0]) * 0.3), 0.55);   // 도깨비불: 어둠 속 푸른 불
   for (const sp of ((S.dk || [])[1] || [])) hole(toX(sp[1]), toY(sp[2]), sc * 2.2, 0.7);   // 도깨비 자리

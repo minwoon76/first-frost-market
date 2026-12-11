@@ -199,6 +199,7 @@ class CraftingSystem:
             self.rod_built(p, name)   # 피뢰침 (piroe.py)
             self.board_built(p, name)   # 칠판 (chilpan.py)
             self.bal_built(p, name)   # 열기구 (yeolgi.py)
+            self.fbell_built(p, name)   # 불종 (buljong.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

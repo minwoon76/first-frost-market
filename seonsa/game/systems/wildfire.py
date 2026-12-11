@@ -124,6 +124,7 @@ class WildfireSystem:
         p.add("토기")
         self.wildfires.pop(wf["id"], None)
         p.douses = getattr(p, "douses", 0) + 1
+        self.fbell_douse(p)   # 불종 (buljong.py)
         saved = any(s.owner != p.id and burnable(s.kind) and dist(s.x, s.y, wf["x"], wf["y"]) < 12 for s in self.structs.values())
         if saved:
             p.wildfire_saves = getattr(p, "wildfire_saves", 0) + 1

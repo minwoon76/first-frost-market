@@ -10523,6 +10523,40 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_buljong_bell_rings_for_wildfire_and_bots_douse(self):
+        w = fresh_world()
+        p = arrive(w, "불종")
+        p.waiting_train = False
+        bell = W.Struct(w.nid(), "불종", p.x + 2, p.y, p.id)
+        bell.inv = {}
+        w.structs[bell.id] = bell
+        w.fbell_built(p, "불종")
+        self.assertEqual(bell.inv.get("토기"), 3)
+        tree = min((r for r in w.res.values() if r.kind == "tree"), key=lambda r: W.dist(r.x, r.y, bell.x, bell.y))
+        bell.x, bell.y = tree.x + 20, tree.y
+        w.wildfires[tree.id] = {"id": tree.id, "x": tree.x, "y": tree.y, "t": w.t}
+        w._fb_acc = 1.0
+        w._step_buljong(0.1)
+        self.assertTrue(bell.inv.get("울림"))
+        self.assertEqual(p.fbell_rings, 1)
+        import types
+        b = arrive(w, "주민")
+        b.waiting_train = False
+        b.x, b.y = bell.x + 1, bell.y
+        b.bot = types.SimpleNamespace(role="farmer", helped={})
+        s, f = w.fbell_duty(b)
+        self.assertIs(s, bell)
+        self.assertTrue(w.fbell_take_jar(b, bell))
+        self.assertEqual(bell.inv["토기"], 2)
+        b.inv["물 토기"] = 1
+        b.x, b.y = f["x"] + 1, f["y"]
+        w.command(b, {"t": "douse", "id": f["id"]})
+        self.assertEqual(p.fbell_douses, 1)
+        w._fb_acc = 1.0
+        w._step_buljong(0.1)
+        self.assertNotIn("울림", bell.inv)
+        b.bot = None
+
     def test_yueon_will_seals_grave_for_heir_and_passes_craft(self):
         w = fresh_world()
         p = arrive(w, "유언")

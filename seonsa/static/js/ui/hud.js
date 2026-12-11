@@ -1313,6 +1313,12 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 불종 (385장): 곁에서 쳐서 이웃을 부른다
+  for (const st of S.structs) {
+    if (st[1] !== "불종" || dist(st[2], st[3], S.pos.x, S.pos.y) > 2.9) continue;
+    A((st[5] || {})["울림"] ? "불종 · 땡땡땡! 산불이다" : "불종 치기 (이웃 부르기)", (st[5] || {})["울림"] ? null : () => send({ t: "bell_ring", id: st[0] }), null, { x: st[2], y: st[3], kind: "struct" }, (st[5] || {})["울림"] ? "none" : "join");
+    break;
+  }
   // 열기구 (381장): 내 열기구 곁에서 집·열차 칸·마을로 하늘을 건넌다
   for (const st of S.structs) {
     if (st[1] !== "열기구" || (st[5] || {})["날음"] || dist(st[2], st[3], S.pos.x, S.pos.y) > 2.9) continue;

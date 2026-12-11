@@ -585,6 +585,26 @@ class Bot:
                 self.cmd(t="input", x=(p.x - f["x"]) / d, y=(p.y - f["y"]) / d)
                 self.chat_maybe("wildfire", 20)
             return
+        duty = w.fbell_duty(p) if self.role != "thief" else None   # 불종이 울린다: 물을 들고 불 끄러 간다 (buljong.py)
+        if duty and not self.busy():
+            s, f = duty
+            if p.has("물 토기"):
+                self.go(f["x"], f["y"], run=True, near=B["wildfire.heat"] + 1.0)   # 가까이 가면 위 산불 갈래가 끼얹는다
+                return
+            if not p.has("토기"):
+                if self.go(s.x, s.y, run=True, near=2.0):
+                    w.fbell_take_jar(p, s)
+                return
+            rx = river_x(p.y)
+            side = 1 if p.x > rx else -1
+            bx = rx + side * (river_w(p.y) / 2 + 1.0)
+            well = min((o for o in w.structs.values() if o.kind == "우물"), key=lambda o: dist(o.x, o.y, p.x, p.y), default=None)
+            if well and dist(well.x, well.y, p.x, p.y) < abs(p.x - bx):
+                if self.go(well.x, well.y, run=True, near=2.5):
+                    self.cmd(t="draw", id=well.id)
+            elif self.go(bx, p.y, run=True, near=1.2):
+                self.cmd(t="draw")
+            return
         # 함정에 빠진 호랑이: 창이 있는 이웃은 함께 잡으러 간다 (앞발이 안 닿는 창 거리에서 찌른다)
         if p.has("돌창") and not self.busy():
             for tg in w.tigers.values():

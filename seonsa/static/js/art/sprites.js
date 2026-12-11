@@ -1873,6 +1873,23 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
 }
+function drawJeonhwa(st, x, y, u, lw, g, now) {   // 363장 전화기: 나무 기둥 위 나무 상자, 위에 놋쇠 종 둘, 옆에 걸린 검은 수화기와 돌리는 손잡이. 이어져 있으면 종이 이따금 떨린다
+  const base = cachedSprite("jeonhwa", 1.6, 2.6, 0.8, 2.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.5, uu * 0.16);
+    inked(c, "#7a5030", l, (p) => p.rect(-uu * 0.1, -uu * 1.1, uu * 0.2, uu * 1.1));   // 기둥
+    inked(c, "#9a6a3a", l, (p) => p.rect(-uu * 0.45, -uu * 2.0, uu * 0.9, uu * 0.95));   // 상자
+    c.strokeStyle = "rgba(60,35,15,0.5)"; c.lineWidth = l * 0.5; c.beginPath(); c.moveTo(-uu * 0.38, -uu * 1.35); c.lineTo(uu * 0.38, -uu * 1.35); c.stroke();
+    inked(c, "#2a2622", l * 0.8, (p) => p.rect(-uu * 0.62, -uu * 1.85, uu * 0.14, uu * 0.55));   // 수화기
+    c.strokeStyle = "#2a2622"; c.lineWidth = l * 0.7; c.beginPath(); c.moveTo(-uu * 0.55, -uu * 1.3); c.quadraticCurveTo(-uu * 0.7, -uu * 1.0, -uu * 0.45, -uu * 1.15); c.stroke();   // 줄
+    c.beginPath(); c.moveTo(uu * 0.45, -uu * 1.5); c.lineTo(uu * 0.62, -uu * 1.5); c.lineTo(uu * 0.62, -uu * 1.35); c.stroke();   // 손잡이
+  });
+  blit(base, x, y);
+  const fi = st[5] || {}, live = gridNearC(st[2], st[3]) || (fi["전기"] || 0) > 0, n = typeof telLinesC === "function" ? telLinesC(st).length : 0;
+  const shake = live && n && Math.floor(now / 1800) % 4 === 0 ? Math.sin(now / 40) * u * 0.03 : 0;
+  for (const dx of [-0.2, 0.2]) { g.fillStyle = "#d8b860"; g.strokeStyle = "#5a4520"; g.lineWidth = Math.max(1, lw * 0.7); g.beginPath(); g.arc(x + dx * u + shake, y - u * 2.0, u * 0.15, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`전화기 · ${!n ? "이어진 데 없음" : live ? `저쪽 ${n}대와 이어짐` : `저쪽 ${n}대와 이어짐 · 받기만`}`, x, y - u * 2.6, u, "#f3ead8");
+}
 function drawMogyok(st, x, y, u, lw, g, now) {   // 362장 목욕통: 통나무 널을 둥글게 짠 큰 통, 쇠 테 둘. 물이 있으면 찰랑, 데워지면 김이 오른다
   const fi = st[5] || {}, water = fi["물"] || 0, hot = water > 0 && (gridNearC(st[2], st[3]) || (fi["전기"] || 0) >= ((S.balance || {})["bath.cost"] ?? 300));
   const base = cachedSprite("mogyok", 2.6, 2.2, 1.3, 1.9, (c, uu) => {
@@ -2747,6 +2764,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "전화기") {
+    drawJeonhwa(st, x, y, u, lw, g, now);
   } else if (kind === "목욕통") {
     drawMogyok(st, x, y, u, lw, g, now);
   } else if (kind === "재봉틀") {

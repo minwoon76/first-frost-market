@@ -10519,6 +10519,45 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jeonhwa_phone_calls_neighbors(self):
+        w = fresh_world()
+        p = arrive(w, "전화")
+        p.waiting_train = False
+        a = W.Struct(w.nid(), "전화기", p.x + 2, p.y, p.id)
+        b = W.Struct(w.nid(), "전화기", p.x + 120, p.y, p.id)
+        w.structs[a.id] = a
+        bots = [o for o in w.people.values() if o.bot and o.active and o.bot.role != "thief"]
+        moved = []
+        try:
+            w._grid_cache = None
+            p.inv = {"전지": 1}
+            w.command(p, {"t": "tel_on", "id": a.id})
+            self.assertEqual(a.inv.get("전기"), int(W.B["tel.calls"]))
+            w.command(p, {"t": "tel_ring", "id": a.id})
+            self.assertEqual(getattr(p, "tel_calls", 0), 0)   # 저쪽 전화기가 없다
+            w.structs[b.id] = b
+            self.assertEqual(w.tel_lines(a), [b])
+            for o in bots[:2]:
+                moved.append((o, o.x, o.y, o.action))
+                o.x, o.y, o.action, o.downed = b.x + 3, b.y, None, False
+                o.bot.listen_to = None
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.1):
+                w.command(p, {"t": "tel_ring", "id": a.id})
+            self.assertEqual(p.tel_calls, 1)
+            self.assertEqual(a.inv.get("전기"), int(W.B["tel.calls"]) - 1)
+            for o, *_ in moved:
+                self.assertEqual(o.bot.listen_to, p.id)
+            self.assertEqual(p.tel_came, len(moved))
+            b.x = a.x + W.B["tel.line"] + 50
+            self.assertEqual(w.tel_lines(a), [])   # 멀면 끊긴다
+        finally:
+            for o, x, y, act in moved:
+                o.x, o.y, o.action = x, y, act
+                o.bot.listen_to = None
+            w.structs.pop(a.id, None)
+            w.structs.pop(b.id, None)
+            p.inv = {}
+
     def test_mogyok_bath_warms_heals_cures(self):
         w = fresh_world()
         p = arrive(w, "목욕")

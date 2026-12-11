@@ -1922,6 +1922,15 @@ function contextActions() {
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 전화기 (363장): 전지 잇기, 전화 걸기
+  for (const st of S.structs) {
+    if (st[1] !== "전화기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, grid = gridNearC(st[2], st[3]), n = telLinesC(st).length;
+    if (!grid && !(fi["전기"] || 0)) A(inv["전지"] ? "전화기에 전지 잇기" : "전화기 · 전지를 잇거나 전기 길 곁에 두자", inv["전지"] ? () => send({ t: "tel_on", id: st[0] }) : null, inv["전지"] ? "E" : null, at, inv["전지"] ? "light" : "none");
+    else if (n) A(`전화 걸기 · 따르릉 (저쪽 ${n}대${grid ? "" : `, 남은 ${fi["전기"]}번`})`, () => send({ t: "tel_ring", id: st[0] }), "E", at, "join");
+    else A(`전화기 · 이어진 전화기가 없다 (${Math.round((S.balance || {})["tel.line"] ?? 300)}m 안에 한 대 더)`, null, null, at, "none");
+    break;
+  }
   // 목욕통 (362장): 물 붓기, 전지 잇기, 몸 담그기
   for (const st of S.structs) {
     if (st[1] !== "목욕통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
@@ -2290,3 +2299,8 @@ function renderContext() {
   });
 }
 
+
+function telLinesC(st) {   // 전화기 (363장): 구리 줄(tel.line m 안)이나 둘 다 전기 길 곁이면 이어진다
+  const line = (S.balance || {})["tel.line"] ?? 300, g = gridNearC(st[2], st[3]);
+  return (S.structs || []).filter((o) => o !== st && o[0] !== st[0] && o[1] === "전화기" && (dist(o[2], o[3], st[2], st[3]) <= line || (g && gridNearC(o[2], o[3]))));
+}

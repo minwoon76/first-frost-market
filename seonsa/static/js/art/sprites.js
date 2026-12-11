@@ -106,6 +106,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && isOt(r)) drawOtScore(r, x, y, sc);   // 옻나무 칼금 (225장)
   if (!behind && isWillow(r)) drawWillow(r, x, y, sc);   // 물가 버드나무 (265장)
   if (!behind && isDaechu(r)) drawDaechu(r, x, y, sc);   // 대추나무 (237장)
+  if (v === 3 && !behind && S.wx && S.wx.xmasTrees && S.wx.xmasTrees.length) { const t = S.wx.xmasTrees.find((q) => q[0] === r.id); if (t) drawXmasTree(r, x, y, sc, t[3]); }   // 성탄 트리 (448장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
     for (let i = 0; i < r.amt; i++) {
@@ -4522,6 +4523,32 @@ function drawDeadTree(r, x, y, u, behind) {   // 고사목: 잎 없이 껍질 �
   }
   g.restore();
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { ctx.strokeStyle = THEME.ink; ctx.lineCap = "round"; for (let i = 0; i < r.amt; i++) { const a = i * 1.7, bx = x + Math.cos(a) * u * 0.9, by = y + Math.sin(a) * u * 0.35 + u * 0.2; ctx.lineWidth = u * 0.14 + 2; ctx.strokeStyle = THEME.ink; ctx.beginPath(); ctx.moveTo(bx - u * 0.35, by); ctx.lineTo(bx + u * 0.35, by - u * 0.08); ctx.stroke(); ctx.lineWidth = u * 0.14; ctx.strokeStyle = "#8d8174"; ctx.stroke(); } }
+}
+function drawXmasTree(r, x, y, u, lit) {   // 성탄 트리 (448장): 층층 소나무에 한지 고리 사슬, 빨강·금빛 방울, 꼭대기 별. 촛불을 달면 밤에 반짝인다
+  const g = ctx, lw = Math.max(1, u * 0.04), now = performance.now(), R = 2.21, base = -2.7, top = -7.2, snap = S.snaps && S.snaps[S.snaps.length - 1], dark = snap ? snap.dark : 0;
+  for (let t = 0; t < 4; t++) {   // 층마다 처진 고리 사슬
+    const k = t / 4, y0 = y + u * lerp(base, top, k) - u * 0.25, w = u * R * (1 - k * 0.62) * 0.85;
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 2.6; g.beginPath(); g.moveTo(x - w, y0 - u * 0.5); g.quadraticCurveTo(x, y0 + u * 0.15, x + w, y0 - u * 0.75); g.stroke();
+    const n = 5 + (3 - t) * 2;
+    for (let i = 0; i <= n; i++) { const s = i / n, px = x - w + 2 * w * s, py = (1 - s) * (1 - s) * (y0 - u * 0.5) + 2 * (1 - s) * s * (y0 + u * 0.15) + s * s * (y0 - u * 0.75);
+      g.fillStyle = ["#f4ecd8", "#e8c44a", "#d9534a"][(i + t) % 3]; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(px, py, u * 0.11, u * 0.08, (i % 2 ? 0.6 : -0.6), 0, TAU); g.fill(); g.stroke(); }
+    for (let i = 0; i < 3 - (t > 1 ? 1 : 0); i++) {   // 방울
+      const bx = x + (hash(r.id, 400 + t * 7 + i) - 0.5) * w * 1.4, by = y0 - u * (0.75 + hash(r.id, 420 + t * 7 + i) * 0.9), bs = u * 0.17;
+      g.fillStyle = i % 2 ? "#e0b030" : "#c8302e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.8; g.beginPath(); g.arc(bx, by, bs, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.75)"; g.beginPath(); g.arc(bx - bs * 0.35, by - bs * 0.35, bs * 0.3, 0, TAU); g.fill();
+    }
+    if (lit) for (let i = 0; i < 3; i++) {   // 촛불
+      const cx = x + (i - 1) * w * 0.6, cy = y0 - u * (0.3 + (i === 1 ? 0.35 : 0)), fl = 0.75 + 0.25 * Math.sin(now / 130 + r.id + i * 2 + t);
+      if (dark > 0.25) { const gr = g.createRadialGradient(cx, cy - u * 0.25, 0, cx, cy - u * 0.25, u * 0.9 * fl); gr.addColorStop(0, `rgba(255,220,130,${0.55 * dark})`); gr.addColorStop(1, "rgba(255,200,100,0)"); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy - u * 0.25, u * 0.9 * fl, 0, TAU); g.fill(); }
+      g.fillStyle = "#f6efe0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.fillRect(cx - u * 0.05, cy - u * 0.12, u * 0.1, u * 0.22); g.strokeRect(cx - u * 0.05, cy - u * 0.12, u * 0.1, u * 0.22);
+      g.fillStyle = "#ffcf4a"; g.beginPath(); g.ellipse(cx, cy - u * 0.2, u * 0.05, u * 0.1 * fl, 0, 0, TAU); g.fill();
+    }
+  }
+  const sy = y - u * 8.2, ss = u * (0.42 + (lit && dark > 0.25 ? 0.05 * Math.sin(now / 300) : 0));   // 꼭대기 한지 별
+  if (dark > 0.25 && lit) { const gr = g.createRadialGradient(x, sy, 0, x, sy, ss * 3); gr.addColorStop(0, `rgba(255,236,150,${0.6 * dark})`); gr.addColorStop(1, "rgba(255,236,150,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, sy, ss * 3, 0, TAU); g.fill(); }
+  g.fillStyle = "#f2c83a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.2; g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ss * 0.45 : ss; g.lineTo(x + Math.cos(a) * rr, sy + Math.sin(a) * rr); }
+  g.closePath(); g.fill(); g.stroke();
 }
 function isWillow(r) { return r.kind === "tree" && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.abs(r.x - riverX(r.y)) - riverW(r.y) / 2 <= ((S.balance || {})["bd.river"] ?? 25); }
 function drawWillow(r, x, y, u) {   // 물가 버드나무 (265장): 가지 끝에서 낭창낭창 늘어진 실가지. 봄엔 연둣빛 새순, 여름 초록, 가을 노랑, 겨울엔 잎 없는 갈색 실

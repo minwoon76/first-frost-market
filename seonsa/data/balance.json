@@ -377,6 +377,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seongtan", "name": "성탄절", "items": [
+      {"key": "xmas.day", "label": "성탄절 (겨울 몇째 날)", "unit": "일", "default": 5.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": "동지(팥죽) 다음 날"},
+      {"key": "xmas.reach", "label": "트리 꾸밀 소나무까지 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "xmas.r", "label": "선물·캐럴이 닿는 트리 둘레", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": "성탄 아침 이 안에서 깬 사람에게 선물 꾸러미"},
+      {"key": "xmas.joy", "label": "선물·캐럴 기쁨", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
     {"id": "agi", "name": "아기", "items": [
       {"key": "baby.chance", "label": "짝과 한집에서 밤을 보내면 아기가 생길 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "동틀 녘마다"},
       {"key": "baby.near", "label": "한집으로 치는 거리", "unit": "m", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},

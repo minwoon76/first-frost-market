@@ -1174,6 +1174,15 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (S.wx && S.wx.season === "겨울" && S.pos && (inv["한지"] || inv["밀초"])) {   // 성탄 트리 (448장)
+    const xt = S.wx.xmasTrees || [], reach = (S.balance || {})["xmas.reach"] ?? 3;
+    const pine = nearbyRes(reach).filter((r) => r.kind === "tree" && isPineTree(r)).sort((a, b) => dist(a.x, a.y, S.pos.x, S.pos.y) - dist(b.x, b.y, S.pos.x, S.pos.y))[0];
+    const cur = pine && xt.find((t) => t[0] === pine.id);
+    if (pine && !cur && inv["한지"]) A(`트리 꾸미기 (한지${inv["밀초"] ? " · 밀초" : ""})`, () => send({ t: "xmas_deco", id: pine.id }), null, { x: pine.x, y: pine.y, kind: "tree", id: pine.id }, "gather");
+    else if (pine && cur && !cur[3] && inv["밀초"]) A("트리에 촛불 달기 (밀초)", () => send({ t: "xmas_deco", id: pine.id }), null, { x: pine.x, y: pine.y, kind: "tree", id: pine.id }, "gather");
+  }
+  if (inv["선물 꾸러미"]) A("선물 꾸러미 풀기", () => send({ t: "use", item: "선물 꾸러미" }), null, null, "gather");   // 448장
+  if (S.wx && S.wx.xmas === 2 && (me.xmasGifts || 0) === 0 && (S.wx.xmasTrees || []).length) A("오늘은 성탄절 · 트리 곁에서 자면 아침에 선물이", null, null, null, "none");
   if (me.baby) {   // 아기 (447장)
     const [nm, age, full, due, dol] = me.baby;
     if (!nm) A(`아기가 생겼다 · ${due > 0 ? due + "일 뒤에 만난다" : "곧 태어난다"}`, null, null, null, "none");

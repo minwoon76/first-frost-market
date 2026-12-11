@@ -586,6 +586,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const t of (S.wx && S.wx.xmasTrees) || []) if (t[3]) { hole(toX(t[1]), toY(t[2]) - sc * 4.6, sc * (3.4 + Math.sin(now / 200 + t[0]) * 0.15), 0.9); hole(toX(t[1]), toY(t[2]) - sc * 8.2, sc * 1.3, 0.9); }   // 성탄 트리 촛불 (448장)
   for (const pl of (S.me && S.me.pdLanterns) || []) hole(toX(pl[0]), pdY(pl, toY, sc), sc * 3.2, 1);   // 풍등 (418장)
   if (S.me && S.me.lynxWarn) hole(toX(S.me.lynxWarn[0]) + sc * 0.4, toY(S.me.lynxWarn[1]) - sc * 3.1, sc * 0.9, 0.9);   // 스라소니 눈빛 (432장)
   for (const fl of (S.me && S.me.flares) || []) { const fy = flareY(fl, toY, sc); hole(toX(fl[0]), fy, sc * 9, 1); hole(toX(fl[0]), toY(fl[1]), sc * ((S.balance || {})["flr.r"] ?? 40) * 0.3, 0.75); }   // 신호탄 (405장): 붉은 빛이 둘레를 밝힌다

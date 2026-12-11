@@ -10704,6 +10704,59 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_seongtan_tree_gift_carol_spring(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        sd = int(W.B["time.season_days"])
+        pine = next(r for r in w.res.values() if is_pine(r))
+        p.x, p.y = pine.x + 1, pine.y
+        q.x, q.y = pine.x - 1, pine.y
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (sd + 1)   # 가을
+        p.inv["한지"] = 1
+        w.command(p, {"t": "xmas_deco", "id": pine.id})
+        self.assertFalse(w._xt())   # 겨울에만
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + 1)   # 겨울 둘째 날
+        self.assertTrue(w.command(p, {"t": "xmas_deco", "id": pine.id}) is not False)
+        self.assertIn(str(pine.id), w.xmas_trees)
+        self.assertFalse(w.xmas_trees[str(pine.id)]["lit"])
+        self.assertEqual(p.inv.get("한지", 0), 0)
+        p.inv["밀초"] = 1
+        w.command(p, {"t": "xmas_deco", "id": pine.id})   # 촛불 더 달기 (한지 없이)
+        self.assertTrue(w.xmas_trees[str(pine.id)]["lit"])
+        self.assertEqual(p.xmas_decos, 2)
+        self.assertIn([pine.id, w.xmas_trees[str(pine.id)]["x"], w.xmas_trees[str(pine.id)]["y"], 1], w.xmas_view())
+        # 성탄 전날 밤: 둘이 모여 캐럴
+        w.t = W.CYCLE * 0.95 + W.CYCLE * (2 * sd + int(W.B["xmas.day"]) - 2)
+        self.assertTrue(w.is_xmas_eve())
+        w.was_night, w.night_index = True, 77
+        w._step_seongtan(3.0)
+        self.assertEqual(p.xmas_carols, 1)
+        self.assertEqual(q.xmas_carols, 1)
+        w._step_seongtan(3.0)
+        self.assertEqual(p.xmas_carols, 1)   # 밤에 한 번
+        # 성탄 아침: 트리 곁 사람 머리맡에 꾸러미, 멀리 있던 사람은 없음
+        q.x = pine.x + W.B["xmas.r"] + 20
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + int(W.B["xmas.day"]) - 1)
+        self.assertTrue(w.is_xmas())
+        w.was_night = False
+        w._step_seongtan(3.0)
+        self.assertEqual(p.inv.get("선물 꾸러미"), 1)
+        self.assertFalse(q.inv.get("선물 꾸러미"))
+        w._xmas_gift_day = -1
+        w._step_seongtan(3.0)
+        self.assertEqual(p.inv.get("선물 꾸러미"), 1)   # 한 해 한 번
+        n0 = sum(p.inv.values())
+        w.command(p, {"t": "use", "item": "선물 꾸러미"})
+        self.assertFalse(p.inv.get("선물 꾸러미"))
+        self.assertGreater(sum(p.inv.values()), n0 - 1)
+        self.assertEqual(p.xmas_gifts, 1)
+        # 봄이 오면 걷는다
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (3 * sd + 1)   # 봄
+        w._step_seongtan(3.0)
+        self.assertFalse(w.xmas_trees)
+
     def test_agi_baby_born_feed_cry_walk_dol(self):
         from game.entities import Struct
         w = fresh_world()

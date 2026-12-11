@@ -10523,6 +10523,26 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_ramyeon_night_snack_with_kimchi(self):
+        w = fresh_world()
+        p = arrive(w, "라면")
+        p.waiting_train = False
+        try:
+            p.knows.add("기름")
+            self.assertTrue(w.knows(p, "생라면"))
+            p.inv = {"라면": 1, "김치": 1}
+            p.hunger, p.stamina = 20.0, 10.0
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                w.command(p, {"t": "use", "item": "라면"})
+            self.assertEqual(p.ra_eaten, 1)
+            self.assertEqual(p.ra_night, 1)
+            self.assertEqual(p.stamina, 100.0)
+            self.assertEqual(p.ra_kimchi, 1)
+            self.assertNotIn("김치", p.inv)
+            self.assertGreaterEqual(p.hunger, 20.0 + 60 + W.B["ra.kimchi"] - 1)
+        finally:
+            p.inv = {}
+
     def test_deulgeot_stretcher_to_clinic(self):
         w = fresh_world()
         p = arrive(w, "들것꾼")

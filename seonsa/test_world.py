@@ -8392,6 +8392,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(bd["bot_bad"], {str(p.id): 3})
         self.assertEqual(bd["bot_helped"].get(str(p.id)), 2)
 
+    def test_hwangap_due_feast_guests_and_flower(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        p.x, p.y = W.CAMP[0] + 50, W.CAMP[1] + 40
+        p.born = w.t - (W.B["hg.days"] + 1) * W.CYCLE
+        w._hg_acc = 100.0
+        w._step_hwangap(1.0)
+        self.assertTrue(p.hg_due)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 5000
+        w.fires[f.id] = f
+        self.addCleanup(w.fires.pop, f.id, None)
+        p.inv = {"떡": 2, "열매": 2}
+        w.command(p, {"t": "hg_feast"})
+        self.assertFalse(getattr(p, "hg_done", False))   # 이웃이 없다
+        gs = []
+        for i in range(int(W.B["hg.need"])):
+            o = arrive(w, f"손님{i}")
+            o.x, o.y, o.waiting_train = p.x + 2 + i, p.y + 1, False
+            o.hunger = 30.0
+            gs.append(o)
+        w.command(p, {"t": "hg_feast"})
+        self.assertTrue(p.hg_done)
+        self.assertFalse(p.hg_due)
+        self.assertNotIn("떡", p.inv)
+        self.assertNotIn("열매", p.inv)
+        for o in gs:
+            self.assertEqual(o.hg_guest, 1)
+            self.assertGreaterEqual(o.hunger, 30.0 + W.B["hg.meal"] - 1)
+        self.assertIn("hwangap", w.gear_of(p))
+        w.command(p, {"t": "hg_feast"})                   # 한 번만
+        self.assertEqual(gs[0].hg_guest, 1)
+        for o in gs:
+            o.x, o.y = W.CAMP[0] + 400, W.CAMP[1] + 400
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

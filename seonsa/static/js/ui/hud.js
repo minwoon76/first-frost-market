@@ -1125,6 +1125,9 @@ function contextActions() {
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
     break;
   }
+  // 환갑잔치 (290장): 불 곁에 이웃이 모이면
+  if (me.hgDue && !me.hgDone) { const bl = S.balance || {}, gn = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["hg.r"] ?? 10)).length, need = bl["hg.need"] ?? 3, fr = nearFire(6, true);
+    A(`환갑잔치 열기 (이웃 ${gn}/${need}${fr ? "" : " · 불 곁에서"})`, gn >= need && fr ? () => send({ t: "hg_feast" }) : null, GUIDE.cur === "hgfeast" && gn >= need && fr ? "E" : null, null, "join"); }
   // 야호 (281장): 넓은 땅에서 서로를 찾는 소리
   if (me.safe !== "shelter" && me.safe !== "wreck" && (GUIDE.cur === "yaho" || me.yahoHeard || !curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 40))) A(me.yahoRest > 0 ? `야호: 목이 칼칼하다 (${me.yahoRest}초)` : me.yahoHeard ? "\"야호-!\" 대답하기" : "\"야호-!\" 외치기 (멀리 있는 사람 찾기)", me.yahoRest > 0 ? null : () => send({ t: "yaho" }), GUIDE.cur === "yaho" && !(me.yahoRest > 0) ? "E" : null, null, me.yahoRest > 0 ? "none" : "join");
   // 별똥별 (279장): 맑은 여름·가을 밤 소원, 떨어진 별똥돌 줍기

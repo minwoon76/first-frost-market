@@ -375,6 +375,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hwangap", "name": "환갑잔치", "items": [
+      {"key": "hg.days", "label": "환갑으로 치는 산 날", "unit": "일", "default": 60.0, "min": 1, "max": 1000, "step": 1, "live": true, "desc": "열차에서 눈뜬 날부터."},
+      {"key": "hg.need", "label": "잔치에 모여야 할 이웃", "unit": "명", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "hg.r", "label": "잔치 자리 거리", "unit": "m", "default": 10.0, "min": 2, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "hg.fire_r", "label": "잔치를 여는 불 곁", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "hg.food", "label": "상에 올릴 먹을 것", "unit": "몫", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": "떡·술·약과는 하나가 둘 몫."},
+      {"key": "hg.meal", "label": "잔치 음식에 차는 배", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "hg.joy", "label": "잔치 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 5000, "step": 10, "live": true, "desc": ""},
+      {"key": "hg.flower", "label": "머리에 꽂은 붉은 꽃", "unit": "초", "default": 3600.0, "min": 0, "max": 20000, "step": 60, "live": true, "desc": ""}
+    ]},
     {"id": "hwahae", "name": "화해", "items": [
       {"key": "hw.reduce", "label": "사과 한 번에 풀리는 앙금", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": "주민 마음속 앙금 (훔치다 들키면 2, 때리면 3)."},
       {"key": "hw.return", "label": "훔친 물건을 돌려주면 더 풀리는 앙금", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},

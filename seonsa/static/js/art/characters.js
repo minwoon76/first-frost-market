@@ -158,6 +158,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = shade(skin, -0.05); g.beginPath(); g.ellipse(bx + (d === "side" ? headR * 0.15 : 0), headY + headR * 0.6, headR * 0.22, headR * 0.12, 0, 0, TAU); g.fill();
     }
     drawFace(g, downed ? (sleeping ? "sleep" : "down") : mood, d, fx, eyeY, headR, u, lw, now, id);
+    if (has("hwangap")) {   // 환갑잔치 (290장): 머리 위 붉은 꽃 한 송이와 초록 잎
+      const hx = (d === "side" ? headR * 0.1 : headR * 0.45), hy = headY - headR * 0.85;
+      g.fillStyle = "#5f8f3a"; g.beginPath(); g.ellipse(hx - headR * 0.22, hy + headR * 0.08, headR * 0.2, headR * 0.08, -0.5, 0, TAU); g.fill();
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + now / 4000; inked(g, "#d8423a", lw * 0.5, (c) => c.ellipse(hx + Math.cos(a) * headR * 0.13, hy + Math.sin(a) * headR * 0.13, headR * 0.12, headR * 0.09, a, 0, TAU)); }
+      g.fillStyle = "#f2c84b"; g.beginPath(); g.arc(hx, hy, headR * 0.07, 0, TAU); g.fill();
+    }
     if (has("brow") && d !== "back") {   // 그믐밤에 자서 하얗게 센 눈썹 (280장)
       g.strokeStyle = "#f4f2ec"; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = "round";
       for (const ex of d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36]) { g.beginPath(); g.moveTo(ex - headR * 0.2, eyeY - headR * 0.3); g.quadraticCurveTo(ex, eyeY - headR * 0.44, ex + headR * 0.2, eyeY - headR * 0.3); g.stroke(); }

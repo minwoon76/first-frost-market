@@ -10523,6 +10523,44 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_yueon_will_seals_grave_for_heir_and_passes_craft(self):
+        w = fresh_world()
+        p = arrive(w, "유언")
+        o = arrive(w, "상속")
+        q = arrive(w, "남")
+        for a in (p, o, q):
+            a.waiting_train = False
+        p.inv = {"유언장": 1, "쇠": 3}
+        w.will_made(p, "유언장")
+        w.command(p, {"t": "will_write", "to": o.id})
+        self.assertFalse(getattr(p, "will_to", 0))   # 이름을 모르면 못 적는다
+        p.known.add(o.id)
+        w.command(p, {"t": "will_write", "to": o.id})
+        self.assertEqual(p.will_to, o.id)
+        p.mastered = {"자명종"}
+        o.knows.discard("자명종")
+        w._die(p, "시험")
+        g = next(g for g in w.graves.values() if g.name == p.name)
+        self.assertNotIn("유언장", g.inv)
+        self.assertEqual(w.will_heir(g), o.id)
+        q.x, q.y = g.x, g.y
+        q.inv = {}
+        w.command(q, {"t": "loot", "id": g.id})
+        self.assertNotIn("쇠", q.inv)   # 남은 손대지 못한다
+        o.x, o.y = g.x, g.y
+        o.inv = {}
+        w.command(o, {"t": "loot", "id": g.id})
+        self.assertEqual(o.inv.get("쇠"), 3)
+        self.assertEqual(o.will_got, 1)
+        self.assertIn("자명종", o.knows)
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            w.save(os.path.join(td, "s.json"))
+            w2 = fresh_world()
+            w2.load(os.path.join(td, "s.json"))
+            self.assertEqual(w2.graves[g.id].heir, o.id)
+            self.assertTrue(w2.graves[g.id].heir_done)
+
     def test_jamyeong_alarm_wakes_for_dying_fire_and_dawn(self):
         w = fresh_world()
         p = arrive(w, "자명종")

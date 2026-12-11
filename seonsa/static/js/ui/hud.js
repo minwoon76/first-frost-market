@@ -1980,6 +1980,7 @@ function contextActions() {
     break;
   }
   // 구급상자 (377장): 곁 다친 이웃 먼저, 없으면 나
+  if (inv["유언장"] && !me.willTo) for (const [pid, nm] of (me.mailTo || []).slice(0, 2)) A(`유언장에 ${nm}의 이름 적기 (내가 먼저 가면 짐을 남긴다)`, () => send({ t: "will_write", to: pid }), null, null, "none");   // 유언장 (384장)
   if (inv["자명종"] && !me.clkOn) A("자명종 맞추기 (불이 사그라들거나 동트면 깨운다)", () => send({ t: "use", item: "자명종" }), null, null, "none");   // 자명종 (383장)
   if (inv["구급상자"]) { const bl = S.balance || {}, hurtN = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["kit.reach"] ?? 3) && (q[4] & 131072));
     const ok = (me.kitLeft || 0) > 0 || ((inv["붕대"] || 0) >= (bl["kit.refill_band"] ?? 2) && (inv["약초"] || 0) >= (bl["kit.refill_herb"] ?? 2));
@@ -2303,8 +2304,9 @@ function contextActions() {
   for (const g of S.graves.filter((g) => dist(g[1], g[2], S.pos.x, S.pos.y) <= 2.8).sort((a, b) => dist(a[1], a[2], gRef.x, gRef.y) - dist(b[1], b[2], gRef.x, gRef.y))) {
     const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n));
     if (!g[3] && hasInv && bagFull(me) && !Object.keys(g[7]).every((k) => k === "조가비")) continue;   // 가방이 꽉 차면 떨어진 짐은 못 줍는다 (run31: 밤새 줍기만 되풀이)
+    if (hasInv && g[11] && g[11] !== me.id) { A(`${g[3]}의 무덤 · 유언장에 다른 이에게 남긴 짐`, null, null, { x: g[1], y: g[2], kind: "grave" }, "none"); break; }   // 유언장 (384장)
     if (hasInv || unread) {
-      const label = !g[3] ? "떨어진 물건 줍기" : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;
+      const label = !g[3] ? "떨어진 물건 줍기" : hasInv && g[11] === me.id ? `${g[3]}이(가) 유언장에 남긴 짐 챙기기` : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;
       A(label, () => send({ t: "loot", id: g[0] }), null, { x: g[1], y: g[2], kind: "grave" }, "loot");
       break;
     }

@@ -203,6 +203,8 @@ class GatheringSystem:
         g = self.graves.get(gid)
         if not g or dist(p.x, p.y, g.x, g.y) > 2.8:
             return
+        if not self.will_loot_ok(p, g):   # 유언장에 적힌 사람 몫 (yueon.py)
+            return
         took = []
         for item in list(g.inv):
             n = p.add(item, g.inv[item])
@@ -212,6 +214,7 @@ class GatheringSystem:
                 if g.inv[item] <= 0:
                     del g.inv[item]
         self._read_grave(p, g)
+        self.will_looted(p, g, took)   # 유언장 (yueon.py)
         if took:
             p.say("주웠다: " + ", ".join(took))
             if g.name:

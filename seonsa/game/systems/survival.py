@@ -331,6 +331,7 @@ class SurvivalSystem:
         g = Grave(self.nid(), p, cause, self.t)
         p.inv = {}
         self.graves[g.id] = g
+        self.will_on_death(p, g)   # 유언장 (yueon.py)
         self.graves_changed = True
         lived = g.lived
         self.record_life(p, cause)

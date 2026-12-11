@@ -340,6 +340,7 @@ function stallSells(st, it) { const g = stallGoods(st); return it !== "조가비
 function stallPrice(st, it) {
   let v = (prices[it] ?? 1) * market.price_mult;
   if (!stallGoods(st).includes("*")) v *= market.specialty_mult;
+  if (S.me && (S.me.scaleStalls || []).includes(st[0])) v *= (S.balance || {})["scale.mult"] ?? 1.25;   // 저울로 다는 가판 (416장)
   return Math.max(1, Math.floor(v + 0.5));
 }
 // 내 얼굴: 지금 기분이 크게 보이는 작은 얼굴 그림
@@ -791,7 +792,7 @@ function contextActions() {
     } else {
       for (const it of goods.slice(0, 4)) {
         const pr = stallPrice(st, it), have = inv["조가비"] || 0;
-        A(`${it} 사기 · 조가비 ${pr}${have < pr ? " (모자람)" : ""}`, () => send({ t: "stall_buy", id: sid, item: it }), null, at, have >= pr ? "store" : "none");
+        A(`${it} 사기 · 조가비 ${pr}${(me.scaleStalls || []).includes(sid) ? " · 저울로 단다" : ""}${have < pr ? " (모자람)" : ""}`, () => send({ t: "stall_buy", id: sid, item: it }), null, at, have >= pr ? "store" : "none");
       }
       if (!goods.length) A(`${st[7] || "가판"}: 아직 올린 물건이 없다`, null, null, at, "none");
     }
@@ -2088,6 +2089,7 @@ function contextActions() {
   if (inv["소화기"] && (S.wf || []).some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["shk.reach"] ?? 8))) A((me.shkLeft || 0) > 0 ? `소화기 뿜기 (남은 ${me.shkLeft}번)` : `소화기 채워 뿜기 (소금 ${(S.balance || {})["shk.salt"] ?? 2})`, () => send({ t: "use", item: "소화기" }), "E", null, "light");
   // 라면 (372장): 끓인 라면은 배가 덜 고파도 바로 먹는다 (식으면 불어 터진다)
   if (inv["사다리"] && me.ldrTree && !(me.act && me.act[0] === "climb")) { const tg = (S.tigers || []).find((t) => t[4] !== "trapped" && dist(t[1], t[2], S.pos.x, S.pos.y) < 40); if (tg || GUIDE.cur === "ldrclimb") A(tg ? "사다리 걸고 나무 위로 피하기!" : "사다리 걸고 나무 위에 올라가 보기", () => send({ t: "ldr_climb" }), tg || GUIDE.cur === "ldrclimb" ? "E" : null, null, tg ? "revive" : "join"); }   // 412장
+  if (inv["저울"] && !me.scaleDay && !me.act) A("저울에 제 몸 달아 보기", () => send({ t: "use", item: "저울" }), GUIDE.cur === "scaleweigh" ? "E" : null, null, "light");   // 416장
   if (me.ytn && !(inv["연탄"] && S.fires.some((f) => f[0] === me.ytn[0]))) A(`다 탄 연탄재 꺼내기 (${me.ytn[1]})`, () => send({ t: "ytn_ash", id: me.ytn[0] }), null, null, "gather");   // 415장
   if (inv["연탄재"] && S.wx && (S.wx.ice || GUIDE.cur === "ytngrit") && me.safe !== "shelter" && !(me.ytnGrit || []).some((g) => dist(g[0], g[1], S.pos.x, S.pos.y) < ((S.balance || {})["ytn.grit_r"] ?? 6) * 0.7)) A("언 길에 연탄재 부숴 뿌리기", () => send({ t: "use", item: "연탄재" }), GUIDE.cur === "ytngrit" ? "E" : null, null, "light");   // 415장
   if (inv["탕파"] && !((me.tpHot || 0) > 60) && S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 3) && (GUIDE.cur === "tpfill" || ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.3 || (S.wx && S.wx.season === "겨울"))) A("탕파에 뜨거운 물 채우기 (안고 자면 덜 춥다)", () => send({ t: "use", item: "탕파" }), GUIDE.cur === "tpfill" ? "E" : null, null, "light");   // 409장

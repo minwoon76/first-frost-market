@@ -1171,9 +1171,9 @@ class Bot:
         if w.dark > 0.4 or self.rng.random() > rate or p.inv.get("조가비", 0) <= 0:
             return False
         rng = w.jangnal_shop_range()
-        for s in w.structs.values():
+        for s in sorted(w.structs.values(), key=lambda s: -w.scale_range(s) if s.kind == "가판" else 0):   # 저울로 다는 가판 먼저, 더 멀리서도 (416장)
             if (s.owner != p.id and s.kind == "가판" and any(i != "조가비" for i in s.inv)
-                    and dist(s.x, s.y, p.x, p.y) < rng):
+                    and dist(s.x, s.y, p.x, p.y) < rng * w.scale_range(s)):
                 self.shopping = s.id
                 return False
         return False

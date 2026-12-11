@@ -10621,6 +10621,38 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_jeoul_scale_stall_and_weigh(self):
+        w = fresh_world()
+        p = arrive(w, "저울 든 장수")
+        q = arrive(w, "손님")
+        p.waiting_train = q.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 701.0, 700.0
+        s = W.Struct(w.nid(), "가판", 700.0, 701.0, p.id)
+        s.job = p.job
+        w.structs[s.id] = s
+        try:
+            item = next(i for i in ("열매", "토기", "돌") if w.stall_sells(s, i))
+            base = w.stall_price(s, item)
+            p.inv = {"저울": 1}
+            self.assertTrue(w.scale_stall(s))
+            self.assertGreaterEqual(w.stall_price(s, item), base)
+            self.assertEqual(w.scale_range(s), W.B["scale.range"])
+            s.inv = {item: 1}
+            q.inv = {"조가비": 99}
+            self.assertTrue(w._cmd_stall_buy(q, {"id": s.id, "item": item}))
+            self.assertEqual(p.scale_sales, 1)
+            p.hunger = 100.0
+            w._use(p, "저울")
+            self.assertEqual(p.scale_weighs, 1)
+            w._use(p, "저울")   # 하루 한 번
+            self.assertEqual(p.scale_weighs, 1)
+            self.assertIn(s.id, w.scale_view(q))
+        finally:
+            w.structs.pop(s.id, None)
+            p.inv = {}
+            q.inv = {}
+
     def test_yeontan_burns_changes_and_grits_ice(self):
         w = fresh_world()
         p = arrive(w, "연탄 가는 이")

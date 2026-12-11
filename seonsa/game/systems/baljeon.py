@@ -31,11 +31,11 @@ class BaljeonSystem:
             p.say("물살에 물레가 돌자 구리 줄 감은 굴대가 윙윙 운다. 발전소다! 이제 전지를 저절로 채운다.", "good")
 
     def dyn_running(self, s):
-        return (s.kind == DYN and not self.river_frozen) or self.wg_running(s)   # 바람 발전기 (baram.py)
+        return (s.kind == DYN and not self.river_frozen) or self.wg_running(s) or self.stm_running(s)   # 증기기관 (jeunggi.py), 바람 발전기 (baram.py)
 
     def _cmd_dyn_take(self, p, msg):
         s = self.structs.get(msg.get("id"))
-        if not s or s.kind not in (DYN, "바람 발전기") or dist(s.x, s.y, p.x, p.y) > 3.5:
+        if not s or s.kind not in (DYN, "바람 발전기", "증기기관") or dist(s.x, s.y, p.x, p.y) > 3.5:
             return p.say("발전기 곁에서 전지를 꺼낸다.")
         n = int(s.inv.get(CELL, 0))
         if n <= 0:
@@ -48,7 +48,9 @@ class BaljeonSystem:
             s.inv.pop(CELL, None)
         self.structs_changed = True
         p.dyn_cells = getattr(p, "dyn_cells", 0) + got
-        if s.kind != DYN:
+        if s.kind == "증기기관":
+            p.stm_cells = getattr(p, "stm_cells", 0) + got
+        elif s.kind != DYN:
             p.wg_cells = getattr(p, "wg_cells", 0) + got
         p.out.append({"k": "got", "m": f"+{CELL} {got}", "item": CELL})
         p.say(f"발전기에서 찌릿한 전지 {got}개를 꺼냈다.", "good")
@@ -67,7 +69,7 @@ class BaljeonSystem:
             if not run:
                 continue
             if s.inv.get(CELL, 0) < B["dyn.cap"]:
-                s.inv["돌기"] = s.inv.get("돌기", 0.0) + step * self.wg_rate(s)
+                s.inv["돌기"] = s.inv.get("돌기", 0.0) + step * self.wg_rate(s) * self.stm_rate(s)
                 if s.inv["돌기"] >= B["dyn.secs"]:
                     s.inv["돌기"] = 0.0
                     s.inv[CELL] = s.inv.get(CELL, 0) + 1

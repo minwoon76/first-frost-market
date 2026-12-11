@@ -31,7 +31,7 @@ class JeonbongSystem:
         cache = getattr(self, "_grid_cache", None)
         if cache and cache[0] == key:
             return cache[1]
-        nodes = [s for s in self.structs.values() if s.kind in (DYN, "바람 발전기") and self.dyn_running(s)]
+        nodes = [s for s in self.structs.values() if s.kind in (DYN, "바람 발전기", "증기기관") and self.dyn_running(s)]
         poles = [s for s in self.structs.values() if s.kind == POLE]
         lit = set()
         frontier = list(nodes)

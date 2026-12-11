@@ -375,6 +375,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jeunggi", "name": "증기기관", "items": [
+      {"key": "stm.coal", "label": "석탄 하나로 도는 시간", "unit": "초", "default": 300.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "stm.wood", "label": "장작 하나로 도는 시간", "unit": "초", "default": 90.0, "min": 5, "max": 1000, "step": 5, "live": true, "desc": ""},
+      {"key": "stm.cap", "label": "아궁이에 넣어 둘 수 있는 땔감", "unit": "초", "default": 1500.0, "min": 60, "max": 10000, "step": 30, "live": true, "desc": ""},
+      {"key": "stm.rate", "label": "물레 발전기보다 전지 채우는 빠르기", "unit": "배", "default": 2.0, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "stm.warm", "label": "곁이 따뜻한 거리", "unit": "m", "default": 2.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "stm.heat", "label": "곁에서 데워지는 빠르기 (불 곁 대비)", "unit": "배", "default": 0.6, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "taeyang", "name": "태양열 조리기", "items": [
       {"key": "sol.reach", "label": "곁에서 햇빛으로 짓는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "sol.dark", "label": "이 어둠 밑이면 햇빛이 든다", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

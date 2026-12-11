@@ -10523,6 +10523,39 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jeunggi_steam_engine_burns_fuel_and_powers_grid(self):
+        w = fresh_world()
+        p = arrive(w, "증기")
+        p.waiting_train = False
+        eng = W.Struct(w.nid(), "증기기관", p.x + 1, p.y, p.id)
+        eng.inv = {}
+        w.structs[eng.id] = eng
+        w.stm_built(p, "증기기관")
+        self.assertFalse(w.dyn_running(eng))
+        p.inv["석탄"] = 1
+        p.inv["장작"] = 2
+        self.assertTrue(w._cmd_steam_feed(p, {"id": eng.id}))
+        self.assertNotIn("석탄", p.inv)
+        self.assertEqual(p.inv.get("장작"), 2)   # 석탄이 있으면 석탄만
+        self.assertEqual(eng.inv["땔감"], W.B["stm.coal"])
+        self.assertTrue(w.dyn_running(eng))
+        w._grid_cache = None
+        self.assertIn((eng.x, eng.y), w.grid_nodes())
+        self.assertIs(w.stm_warm_at(eng.x + 1, eng.y), eng)
+        w._dyn_acc = 0.0
+        for _ in range(int(W.B["dyn.secs"] / W.B["stm.rate"]) + 2):
+            w._step_baljeon(1.0)
+        self.assertGreaterEqual(eng.inv.get("전지", 0), 1)
+        p.x, p.y = eng.x, eng.y
+        self.assertTrue(w._cmd_dyn_take(p, {"id": eng.id}))
+        self.assertEqual(p.stm_cells, 1)
+        eng.inv["땔감"] = 1.0
+        w._stm_acc = 0.0
+        w._step_jeunggi(1.5)
+        self.assertNotIn("돈다", eng.inv)
+        self.assertFalse(w.dyn_running(eng))
+        self.assertIsNone(w.stm_warm_at(eng.x, eng.y))
+
     def test_taeyang_solar_cooker_cooks_food_on_clear_day(self):
         w = fresh_world()
         p = arrive(w, "햇빛")

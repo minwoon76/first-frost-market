@@ -201,6 +201,7 @@ class CraftingSystem:
             self.bal_built(p, name)   # 열기구 (yeolgi.py)
             self.fbell_built(p, name)   # 불종 (buljong.py)
             self.sol_built(p, name)   # 태양열 조리기 (taeyang.py)
+            self.stm_built(p, name)   # 증기기관 (jeunggi.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

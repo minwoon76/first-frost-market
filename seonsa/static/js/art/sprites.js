@@ -1767,8 +1767,34 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(on ? `전기밥솥 · ${fi["전기"] ? `${Math.floor(fi["전기"] / (bl["cook.cost"] ?? 120))}번` : "전봇대 전기"} · 불 없이 밥을 짓는다` : "전기밥솥 · 전기를 잇자", x, y - u * 2.2, u, "#f3ead8");
 }
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
-function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
+function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawJeunggi(st, x, y, u, lw, g, now) {   // 387장 증기기관: 돌 아궁이 위 누운 쇠 솥, 굴뚝, 옆으로 피스톤 막대와 구리 줄 감은 큰 바퀴. 돌면 아궁이가 붉고 바퀴가 돌며 김이 뿜어 오른다
+  const fi = st[5] || {}, run = !!fi["돈다"];
+  const base = cachedSprite("jeunggi387", 6.4, 5.6, 3.0, 5.0, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, uu * 0.3, 0, uu * 2.6, uu * 0.45);
+    for (const [sx, sy, r] of [[-1.7, -0.35, 0.5], [-0.8, -0.3, 0.55], [0.1, -0.32, 0.5], [-1.3, -0.95, 0.45], [-0.35, -0.95, 0.48]]) inked(c, "#9a9488", l * 0.8, (p) => p.ellipse(sx * uu, sy * uu, r * uu, r * 0.62 * uu, 0, 0, TAU));   // 돌 아궁이
+    inked(c, "#2a1e18", l * 0.7, (p) => p.ellipse(-0.8 * uu, -0.55 * uu, 0.32 * uu, 0.24 * uu, 0, 0, TAU));   // 아궁이 입
+    inked(c, "#5d6670", l, (p) => { p.moveTo(-2.0 * uu, -1.3 * uu); p.lineTo(0.5 * uu, -1.3 * uu); p.quadraticCurveTo(0.95 * uu, -1.95 * uu, 0.5 * uu, -2.6 * uu); p.lineTo(-2.0 * uu, -2.6 * uu); p.quadraticCurveTo(-2.45 * uu, -1.95 * uu, -2.0 * uu, -1.3 * uu); });   // 누운 쇠 솥
+    c.strokeStyle = "rgba(255,255,255,0.25)"; c.lineWidth = l * 0.6; c.beginPath(); c.moveTo(-1.8 * uu, -2.35 * uu); c.lineTo(0.3 * uu, -2.35 * uu); c.stroke();
+    c.fillStyle = "#3e4248"; for (const k of [-1.4, -0.6, 0.2]) { c.beginPath(); c.arc(k * uu, -1.95 * uu, uu * 0.07, 0, TAU); c.fill(); }   // 리벳
+    inked(c, "#4a4e55", l, (p) => p.rect(-1.75 * uu, -3.9 * uu, 0.42 * uu, 1.35 * uu));   // 굴뚝
+    inked(c, "#6b6f76", l * 0.8, (p) => p.rect(0.55 * uu, -2.25 * uu, 0.9 * uu, 0.5 * uu));   // 실린더
+    inked(c, "#7a5228", l, (p) => p.rect(1.75 * uu, -1.2 * uu, 0.28 * uu, 1.2 * uu));   // 바퀴 기둥
+  });
+  blit(base, x, y);
+  const wx = x + u * 1.9, wy = y - u * 2.0, R = u * 1.05, ang = run ? now / 260 : 0.4;
+  if (run) { const a = 0.55 + Math.sin(now / 120) * 0.2; g.fillStyle = `rgba(255,${120 + Math.floor(Math.sin(now / 90) * 30)},40,${a})`; g.beginPath(); g.ellipse(x - u * 0.8, y - u * 0.55, u * 0.26, u * 0.18, 0, 0, TAU); g.fill(); }
+  g.strokeStyle = "#3a2a22"; g.lineWidth = Math.max(1, lw * 1.1); g.fillStyle = "#b87333"; g.beginPath(); g.arc(wx, wy, R, 0, TAU); g.stroke();   // 큰 바퀴
+  g.beginPath(); g.arc(wx, wy, R * 0.34, 0, TAU); g.fill(); g.stroke();   // 구리 줄 감은 굴대
+  g.beginPath(); for (let k = 0; k < 6; k++) { const t = ang + k / 6 * TAU; g.moveTo(wx + Math.cos(t) * R * 0.34, wy + Math.sin(t) * R * 0.34); g.lineTo(wx + Math.cos(t) * R, wy + Math.sin(t) * R); } g.stroke();
+  const cx = wx + Math.cos(ang) * R * 0.7, cy = wy + Math.sin(ang) * R * 0.7;   // 크랭크
+  g.strokeStyle = "#8a9098"; g.lineWidth = Math.max(1, lw * 1.3); g.beginPath(); g.moveTo(x + u * 1.2, y - u * 2.0); g.lineTo(cx, cy); g.stroke();   // 피스톤 막대
+  g.fillStyle = "#3a2a22"; g.beginPath(); g.arc(cx, cy, u * 0.1, 0, TAU); g.fill();
+  if (run) for (let i = 0; i < 3; i++) { const t = (now / 1100 + i / 3) % 1; g.fillStyle = `rgba(235,235,235,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x - u * 1.55 + Math.sin(t * 5 + i) * u * 0.3 + t * u * 0.6, y - u * (4.0 + t * 2.0), u * (0.22 + t * 0.4), 0, TAU); g.fill(); }   // 김
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 10) { const n = fi["전지"] || 0, f = Math.round((fi["땔감"] || 0) / 60); worldLabel(`증기기관 · ${run ? `칙칙폭폭 · 땔감 ${f}분` : "아궁이가 식었다"}${n ? ` · 전지 ${n}` : ""}`, x + u * 0.3, y - u * 6.3, u, "#f3ead8"); }
+}
 function drawTaeyang(st, x, y, u, lw, g, now) {   // 386장 태양열 조리기: 세 발 받침 위 오목한 구리 접시, 가운데 그을린 토기 냄비. 맑은 낮이면 눈부신 반짝임과 김
   const base = cachedSprite("taeyang386", 4.4, 3.8, 2.2, 3.5, (c, uu) => {
     const l = lineW(uu);
@@ -1945,7 +1971,7 @@ function drawJeonbong(st, x, y, u, lw, g, now) {   // 343장 전봇대: 통나�
     g.strokeStyle = "rgba(40,30,25,0.75)"; g.lineWidth = Math.max(1, u * 0.035);
     for (const o of S.structs) {
       if (o === st || dist(o[2], o[3], st[2], st[3]) > span) continue;
-      const pole = o[1] === "전봇대" && (o[5] || {})["전기"] && o[0] < st[0], dyn = o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"]);
+      const pole = o[1] === "전봇대" && (o[5] || {})["전기"] && o[0] < st[0], dyn = o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"]);
       if (!pole && !dyn) continue;
       const ox = x + (o[2] - st[2]) * u, oy = y + (o[3] - st[3]) * u - (pole ? H - u * 0.1 : u * 1.4);
       for (const dx of pole ? [-0.7, 0.7] : [0]) { const ax = x + dx * u, ay = y - H + u * 0.12, bx = ox + dx * u, sag = Math.min(u * 1.2, dist(ax, ay, bx, oy) * 0.08); g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2, (ay + oy) / 2 + sag, bx, oy); g.stroke(); }
@@ -2928,6 +2954,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "증기기관") {
+    drawJeunggi(st, x, y, u, lw, g, now);
   } else if (kind === "태양열 조리기") {
     drawTaeyang(st, x, y, u, lw, g, now);
   } else if (kind === "불종") {

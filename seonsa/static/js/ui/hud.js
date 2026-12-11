@@ -397,7 +397,7 @@ function craftWhy(name, blocked) {
 function cookerNear(name) {   // 전기밥솥 (347장): 곁에 전기 든 밥솥이 있으면 먹을 것은 불 없이 짓는다
   if (!S.pos || !foods.includes(name)) return null;
   const bl = S.balance || {}, wire = bl["dyn.wire"] ?? 12;
-  return S.structs.find((st) => st[1] === "전기밥솥" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["cook.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], st[2], st[3]) <= wire))) || null;
+  return S.structs.find((st) => st[1] === "전기밥솥" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["cook.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"])) && dist(o[2], o[3], st[2], st[3]) <= wire))) || null;
 }
 function solarNear(name) {   // 태양열 조리기 (386장): 맑은 낮 곁이면 먹을 것은 불 없이 짓는다
   if (!S.pos || !foods.includes(name) || !(S.me && S.me.solLive)) return null;
@@ -1317,6 +1317,13 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 증기기관 (387장): 아궁이에 석탄·장작 넣기
+  for (const st of S.structs) {
+    if (st[1] !== "증기기관" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const bl = S.balance || {}, fuel = (st[5] || {})["땔감"] || 0, fuelItem = inv["석탄"] ? "석탄" : inv["장작"] ? "장작" : null;
+    if (fuelItem && fuel < (bl["stm.cap"] ?? 1500) - (fuelItem === "석탄" ? (bl["stm.coal"] ?? 300) : (bl["stm.wood"] ?? 90)) * 0.5) A(`증기기관 아궁이에 ${fuelItem} 넣기`, () => send({ t: "steam_feed", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
   // 불종 (385장): 곁에서 쳐서 이웃을 부른다
   for (const st of S.structs) {
     if (st[1] !== "불종" || dist(st[2], st[3], S.pos.x, S.pos.y) > 2.9) continue;
@@ -1941,7 +1948,7 @@ function contextActions() {
   }
   // 물레 발전기 (333장): 채워진 전지 꺼내기
   for (const st of S.structs) {
-    if ((st[1] !== "물레 발전기" && st[1] !== "바람 발전기") || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;   // 바람 발전기 (358장)도
+    if ((st[1] !== "물레 발전기" && st[1] !== "바람 발전기" && st[1] !== "증기기관") || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;   // 바람 발전기 (358장)도
     const n = (st[5] || {})["전지"] || 0;
     if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
     break;

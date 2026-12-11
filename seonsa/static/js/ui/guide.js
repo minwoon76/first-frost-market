@@ -4542,6 +4542,9 @@ function guideUpdate(m) {
     const ls = S.ls.find((q) => !q[3] && dist(q[0], q[1], S.pos.x, S.pos.y) < q[2] + 4);
     if (ls) { const d = Math.max(dist(ls[0], ls[1], S.pos.x, S.pos.y), 0.5), ax = (S.pos.x - ls[5]) || 0.01, ay = (S.pos.y - ls[6]) || 0.01, ad = Math.hypot(ax, ay); GUIDE.target = { x: ls[0] + ax / ad * (ls[2] + 7), y: ls[1] + ay / ad * (ls[2] + 7), kind: "spot", strict: true }; nightWait = false; }
   }
+  if (S.pos && S.wx && S.wx.w === "storm" && me.safe === "shelter" && GUIDE.target && (() => { const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 1.5, t = GUIDE.target; const bx = t.x / 20 | 0, by = t.y / 20 | 0; for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) if (r.kind === "tree" && dist(r.x, r.y, t.x, t.y) < R) return true; return false; })()) {   // 천둥 칠 땐 집 안에서 나무 곁 일로 나서지 않는다 (run34 228일째: 창고 자리를 찾아 집과 나무 곁을 오가다 벼락, 체력 100→55)
+    GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "천둥이 운다. 나무 곁 일은 비가 그친 뒤에 하고 집 안에서 기다리자"; craftName = null; sub = null;
+  }
   if (S.pos && S.wx && S.wx.w === "storm" && me.safe !== "shelter") {   // 벼락: 폭우엔 큰 나무 곁에 서 있지 않는다 (run30: 밭 곁 나무 밑에서 일하다 벼락 세 번 맞아 죽음)
     const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 1.5;
     const treeAt = (x, y) => { let best = null, bd = R; const bx = x / 20 | 0, by = y / 20 | 0; for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) { if (r.kind !== "tree") continue; const d = dist(r.x, r.y, x, y); if (d < bd) { bd = d; best = r; } } return best; };

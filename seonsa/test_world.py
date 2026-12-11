@@ -10621,6 +10621,54 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_sinhotan_flare_scares_tigers_calls_help_and_burns_out(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "쏘는 이")
+        far = arrive(w, "먼 사람")
+        nb = arrive(w, "이웃 주민")
+        tg = None
+        try:
+            for o in (p, far, nb):
+                o.waiting_train = False
+            p.x, p.y = 700.0, 700.0
+            far.x, far.y = 1100.0, 700.0
+            nb.x, nb.y = 800.0, 700.0
+            nb.bot = types.SimpleNamespace(role="farmer", helped={}, listen_to=None)
+            p.inv = {"신호탄": 1}
+            p.lighter, p.torch = 0, 0
+            w._use(p, "신호탄")
+            self.assertEqual(getattr(p, "flr_fired", 0), 0)   # 붙일 불이 없다
+            p.lighter = 1
+            tg = types.SimpleNamespace(id=-95, x=p.x + 20, y=p.y, state="stalk", state_t=0, target=p.id, flee_from=None)
+            w.tigers[tg.id] = tg
+            far.out.clear()
+            w._use(p, "신호탄")
+            self.assertEqual(p.flr_fired, 1)
+            self.assertEqual(p.inv.get("신호탄", 0), 0)
+            self.assertEqual(tg.state, "flee")
+            self.assertEqual(p.flr_scares, 1)
+            self.assertTrue(any(m.get("k") == "danger" and "동쪽" not in m["m"] and "서쪽" in m["m"] for m in far.out))
+            self.assertEqual(nb.bot.listen_to, p.id)
+            self.assertEqual(p.flr_came, 1)
+            self.assertEqual(len(w.flr_view(far)), 1)
+            # 타는 동안 다시 다가온 호랑이도 쫓긴다
+            tg.state = "stalk"
+            w._step_sinhotan(2.5)
+            self.assertEqual(tg.state, "flee")
+            self.assertEqual(p.flr_scares, 2)
+            w.t += W.B["flr.dur"] + 1
+            w._step_sinhotan(2.5)
+            self.assertEqual(w.flares, [])
+            self.assertEqual(w.flr_view(far), [])
+            w.flr_made(p, "신호탄")
+            self.assertEqual(p.flr_made, 1)
+        finally:
+            nb.bot = None
+            if tg is not None:
+                w.tigers.pop(tg.id, None)
+            p.inv = {}
+
     def test_gicha_train_rides_between_stations(self):
         w = fresh_world()
         p = arrive(w, "기관사")

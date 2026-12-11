@@ -168,6 +168,7 @@ function draw(now, dt) {
   const meInWreck = inWreck(meX, meY);
   XRAY = S.playing ? { x: toX(meX), y: toY(meY) - sc * 0.9, r: sc * 1.7 } : null;
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
+  for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));   // 405장 신호탄: 하늘에 떠서 맨 위에
   for (const rl of (S.me && S.me.rails) || []) add(-1e9, () => drawRailLine(rl, toX, toY, sc, left, top, vw, vh));   // 400장 철길: 땅에 깔린다
   for (const st of S.structs) {
     if (st[1] === "가시 울타리") { // 말뚝 하나하나를 따로 세워 앞뒤가 맞게 그린다
@@ -474,6 +475,27 @@ function lightAt(x, y, ps) {
   return false;
 }
 
+// 405장 신호탄: 처음엔 높이 솟았다가 타는 동안 천천히 내려온다 (fl = [x, y, 남은 초, 타는 초])
+function flareY(fl, toY, sc) {
+  const k = fl[3] > 0 ? Math.max(0, Math.min(1, fl[2] / fl[3])) : 0;
+  return toY(fl[1]) - sc * (3.5 + 3.5 * k);
+}
+function drawFlare(fl, toX, toY, sc, now) {
+  const x = toX(fl[0]), y = flareY(fl, toY, sc), gy = toY(fl[1]);
+  ctx.save();
+  ctx.strokeStyle = "rgba(220,215,205,0.35)"; ctx.lineWidth = sc * 0.35; ctx.lineCap = "round";   // 솟아오른 연기 자국
+  ctx.beginPath(); ctx.moveTo(x, gy); for (let i = 1; i <= 8; i++) { const t = i / 8; ctx.lineTo(x + Math.sin(t * 5 + fl[0]) * sc * 0.6 * t, gy + (y - gy) * t); } ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = sc * 0.08; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - sc * 1.4); ctx.stroke();   // 낙하산 줄
+  ctx.fillStyle = "#efe6d2"; ctx.strokeStyle = "#5a4a3a"; ctx.lineWidth = Math.max(1, sc * 0.08);
+  ctx.beginPath(); ctx.ellipse(x, y - sc * 1.4, sc * 0.9, sc * 0.45, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  const fk = 1 + Math.sin(now / 60) * 0.12 + Math.random() * 0.1, g = ctx.createRadialGradient(x, y, 0, x, y, sc * 1.6 * fk);
+  g.addColorStop(0, "#fffbe8"); g.addColorStop(0.3, "#ff8a5a"); g.addColorStop(0.7, "rgba(230,40,30,0.55)"); g.addColorStop(1, "rgba(220,30,20,0)");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, sc * 1.6 * fk, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#ffb070";   // 떨어지는 불티
+  for (let i = 0; i < 6; i++) { const t = ((now / 900 + i / 6) % 1); ctx.globalAlpha = 1 - t; ctx.beginPath(); ctx.arc(x + Math.sin(i * 2.1 + fl[0]) * sc * 0.5 * t, y + sc * 3 * t, sc * 0.12, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
+
 function drawDark(darkness, toX, toY, sc, now, ps) {
   const dw = dark.width, dh = dark.height, k = dw / W;
   dctx.globalCompositeOperation = "source-over";
@@ -492,6 +514,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const fl of (S.me && S.me.flares) || []) { const fy = flareY(fl, toY, sc); hole(toX(fl[0]), fy, sc * 9, 1); hole(toX(fl[0]), toY(fl[1]), sc * ((S.balance || {})["flr.r"] ?? 40) * 0.3, 0.75); }   // 신호탄 (405장): 붉은 빛이 둘레를 밝힌다
   for (const st of S.structs) if (st[1] === "등대" && (st[5] || {})["켜짐"]) { hole(toX(st[2]), toY(st[3]) - sc * 6.6, sc * 7, 1); const a = now / 1600 + st[0]; hole(toX(st[2]) + Math.cos(a) * sc * 16, toY(st[3]) - sc * 6.6 + Math.sin(a) * sc * 8, sc * 5, 0.7); }   // 등대 (388장): 등롱 빛과 도는 빛줄기 끝
   for (const st of S.structs) if (st[1] === "전기난로" && (st[5] || {})["달음"]) hole(toX(st[2]), toY(st[3]) - sc * 0.9, sc * (3 + Math.sin(now / 300 + st[0]) * 0.1), 0.8);   // 전기난로 (353장): 붉은 빛
   for (const st of S.structs) if (st[1] === "망루" && (st[5] || {})["비춤"]) {   // 탐조등 (352장): 도는 빛줄기 끝 둥근 빛 (drawTower 곁 그림과 같은 자리)
@@ -543,6 +566,13 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
     const x = toX(st[2]), y = toY(st[3]) - sc * 3, r = sc * 11, L = THEME.fireLight, g = ctx.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, `rgba(${L[0]},${L[1]},${L[2]},${0.4 * darkness})`); g.addColorStop(1, "rgba(255,100,20,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  for (const fl of (S.me && S.me.flares) || []) {   // 신호탄: 붉게 물든 하늘과 땅
+    const x = toX(fl[0]), y = flareY(fl, toY, sc), fk = 0.85 + Math.sin(now / 70) * 0.08 + Math.random() * 0.07;
+    let g = ctx.createRadialGradient(x, y, 0, x, y, sc * 9 * fk); g.addColorStop(0, `rgba(255,90,60,${0.5 * darkness})`); g.addColorStop(1, "rgba(255,40,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, sc * 9 * fk, 0, TAU); ctx.fill();
+    const gy = toY(fl[1]), gr = sc * ((S.balance || {})["flr.r"] ?? 40) * 0.3; g = ctx.createRadialGradient(x, gy, 0, x, gy, gr); g.addColorStop(0, `rgba(255,70,50,${0.22 * darkness * fk})`); g.addColorStop(1, "rgba(255,40,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, gy, gr, gr * 0.6, 0, 0, TAU); ctx.fill();
   }
   for (const sp of ((S.dk || [])[1] || [])) {   // 도깨비 자리: 흙 틈에서 새는 푸른 빛
     const x = toX(sp[1]), y = toY(sp[2]), r = sc * 1.8, g = ctx.createRadialGradient(x, y, 0, x, y, r);

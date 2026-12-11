@@ -1,6 +1,6 @@
 // 할 일 안내를 사람처럼 따라가는 자동 플레이 (TESTTOK 사람으로 이어 하기).
 // 환경변수: DONE_CH=8 (이 장까지 끝낸 셈) DONE_IDS=a,b (더 끝낸 단계) STOP=단계id (여기서 멈춤)
-//           DUR=초 (최대 시간) OUT=스크린샷 폴더 SHOTS=1 (단계마다 찍기) SHOT_ACT=balloon (그 일 하는 동안 한 장)
+//           DUR=초 (최대 시간) OUT=스크린샷 폴더 SHOTS=1 (단계마다 찍기) SHOT_ACT=balloon (그 일 하는 동안 한 장) SHOT_IF="S.me.flares.length" (식이 처음 참일 때 한 장)
 const { chromium } = require('playwright');
 const OUT = process.env.OUT || '/tmp/claude-0/play/shots';
 const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
@@ -53,6 +53,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
       return { mapPick: GUIDE.mapPick || null, clock: typeof clockText === 'function' ? clockText() : '', hp: Math.round(me.hp), hunger: Math.round(me.hunger), step: GUIDE.cur, allDone: GUIDE_STEPS.every((x) => GUIDE.done.has(x.id)), how: g ? g.title : '', target: GUIDE.target, craft: GUIDE.craft, act: me.act && me.act[0], auto: !!S.auto, autoT: S.auto && { x: S.auto.x, y: S.auto.y, kind: S.auto.kind },
         inv: me.inv, mine: S.structs.filter((x) => x[4] === me.id).map((x) => x[1] + '@' + Math.round(x[2]) + ',' + Math.round(x[3])).join(' '), safe: me.safe, warm: Math.round(me.warmth || 0), pos: S.pos && [Math.round(S.pos.x), Math.round(S.pos.y)], day: S.clockDay, season: S.wx && S.wx.season, dark: (S.snaps[S.snaps.length - 1] || {}).dark, ti: (S.tigers || []).map((t) => [Math.round(t[1]), Math.round(t[2]), t[4]]) };
     });
+    if (process.env.SHOT_IF && !global.__ifShot && await p.evaluate((e) => { try { return !!eval(e); } catch (_) { return false; } }, process.env.SHOT_IF)) { global.__ifShot = 1; await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/if.png` }); }   // SHOT_IF=식 (처음 참이 될 때 한 장)
     if (process.env.SHOT_ACT && !global.__actShot && await p.evaluate((k) => !!(S.me && S.me.act && S.me.act[0] === k), process.env.SHOT_ACT)) { global.__actShot = 1; await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/act-${process.env.SHOT_ACT}.png` }); }   // SHOT_ACT=일 이름: 그 일을 하는 동안 한 장
     if (st.step !== last) { log.push(`[${T()}] 단계 ${st.step} · 날 ${st.day} ${st.season} ${st.clock} 체력${st.hp} 배${st.hunger} · 가방 ${JSON.stringify(st.inv)}`); if (process.env.SHOTS) await p.screenshot({ path: `${OUT}/${String(shot++).padStart(2, '0')}-${st.step}.png` }); last = st.step; }
     if (process.env.INVLOG && Date.now() - (globalThis.lastBeat || 0) > +(process.env.BEAT || 15000)) { globalThis.lastBeat = Date.now(); log.push(`[${T()}]   ♥ ${st.clock} ${st.safe || '-'} 체온${st.warm} 체력${st.hp} 배${st.hunger} ${st.pos} ${st.act || ''}` + (process.env.BEAT ? ' auto=' + JSON.stringify(st.autoT) + ' ti=' + JSON.stringify(st.ti) : '')); }

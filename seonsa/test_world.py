@@ -9157,6 +9157,22 @@ class FirstVillage(unittest.TestCase):
             self.assertTrue(w.lady_find(p, r))
         self.assertEqual(p.inv.get("무당벌레"), 1)
 
+    def test_doreurae_pulley_speeds_big_builds_and_haul(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {}
+        self.assertEqual(w.dor_build(p, "나무집"), 1.0)   # 도르래가 없다
+        p.inv["도르래"] = 1
+        self.assertEqual(w.dor_build(p, "나무집"), W.B["dor.build"])
+        self.assertEqual(w.dor_build(p, "도르래"), 1.0)
+        self.assertEqual(w.dor_work(p, "haul"), W.B["dor.haul"])
+        self.assertEqual(w.dor_work(p, "kim"), 1.0)
+        self.assertGreaterEqual(p.dor_uses, 2)
+        self.assertIn("도르래", W.RECIPES)
+        self.assertTrue(W.RECIPES["도르래"].get("invent"))
+        p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

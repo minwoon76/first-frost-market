@@ -10621,6 +10621,38 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_ppeong_bang_scares_feeds_and_calls(self):
+        w = fresh_world()
+        p = arrive(w, "뻥튀기 장수")
+        q = arrive(w, "구경꾼")
+        p.waiting_train = q.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 703.0, 700.0
+        s = W.Struct(w.nid(), "뻥튀기 기계", 701.0, 700.0, p.id)
+        w.structs[s.id] = s
+        import types
+        tg = types.SimpleNamespace(id=w.nid(), x=720.0, y=700.0, state="prowl")
+        w.tigers[tg.id] = tg
+        fled = []
+        w._tiger_flee = lambda t_, src, secs: fled.append(t_.id)
+        try:
+            p.inv = {"옥수수": 1, "장작": 1}
+            self.assertTrue(w._cmd_pop_load(p, {"id": s.id}))
+            self.assertEqual(p.pop_loads, 1)
+            self.assertNotIn("옥수수", p.inv)
+            q.hunger = 50.0
+            w._step_ppeong(W.B["pop.secs"] + 1)
+            self.assertEqual(p.inv.get("뻥튀기"), int(W.B["pop.n"]))
+            self.assertEqual(p.pop_bangs, 1)
+            self.assertIn(tg.id, fled)
+            self.assertAlmostEqual(q.hunger, 50.0 + W.B["pop.share_hunger"])
+            self.assertNotIn("돎", s.inv)
+        finally:
+            w.structs.pop(s.id, None)
+            w.tigers.pop(tg.id, None)
+            del w._tiger_flee
+            p.inv = {}
+
     def test_jeoul_scale_stall_and_weigh(self):
         w = fresh_world()
         p = arrive(w, "저울 든 장수")

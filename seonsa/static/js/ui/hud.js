@@ -2014,6 +2014,15 @@ function contextActions() {
     if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
     break;
   }
+  // 뻥튀기 기계 (417장): 낟알 넣기
+  for (const st of S.structs) {
+    if (st[1] !== "뻥튀기 기계" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pop.reach"] ?? 3)) continue;
+    const t = (st[5] || {})["돎"] || 0, left = (st[5] || {})["뻥튀기"] || 0, gr = ["쌀", "옥수수", "콩", "보리", "조"].find((k) => inv[k]);
+    if (t > 0) A(`뻥튀기 통 달구는 중 · ${Math.ceil(t)}초 뒤 펑! (귀 막기)`, null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else if (gr && inv["장작"]) A(`뻥튀기 기계에 ${gr} 넣고 돌리기${left ? ` (자루 속 ${left}개 챙기기)` : ""}`, () => send({ t: "pop_load", id: st[0] }), GUIDE.cur === "popbang" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "fuel");
+    else if (left) A(`자루 속 뻥튀기 ${left}개 챙기기`, () => send({ t: "pop_load", id: st[0] }), null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
   // 찜질방 (413장): 장작 때기
   for (const st of S.structs) {
     if (st[1] !== "찜질방" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["sauna.reach"] ?? 3.5)) continue;

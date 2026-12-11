@@ -210,6 +210,7 @@ class CraftingSystem:
             self.rail_built(p, name)   # 정거장 (gicha.py)
             self.ctw_built(p, name)   # 시계탑 (sigyetap.py)
             self.vault_built(p, name)   # 금고 (geumgo.py)
+            self.pop_built(p, name)   # 뻥튀기 기계 (ppeong.py)
             self.sauna_built(p, name)   # 찜질방 (jjimjil.py)
             self.sik_built(p, name, built)
             if place == "road":

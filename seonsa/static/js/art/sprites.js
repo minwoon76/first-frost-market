@@ -1804,6 +1804,33 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawPpeong(st, x, y, u, lw, g, now) {   // 417장 뻥튀기 기계: 돌 아궁이 위에 눕힌 까만 쇠통, 옆 손잡이, 앞에 철망 자루. 달구는 동안 손잡이가 돌고 불씨가 붉다
+  const base = cachedSprite("ppeong417", 4.4, 3.4, 2.2, 3.1, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 2.0, uu * 0.45);
+    inked(c, "#9a9284", l, (p) => { p.moveTo(-uu * 1.3, 0); p.lineTo(-uu * 1.3, -uu * 0.9); p.lineTo(uu * 1.1, -uu * 0.9); p.lineTo(uu * 1.1, 0); p.closePath(); });   // 돌 아궁이
+    c.strokeStyle = "rgba(70,62,54,0.55)"; c.lineWidth = l * 0.45; c.beginPath(); for (const [a, b] of [[-0.5, -0.45], [0.3, -0.45], [-0.1, -0.9]]) { c.moveTo(uu * a, uu * b); c.lineTo(uu * a, uu * (b + 0.45)); } c.moveTo(-uu * 1.3, -uu * 0.45); c.lineTo(uu * 1.1, -uu * 0.45); c.stroke();
+    c.fillStyle = "#2a1a10"; c.beginPath(); c.arc(-uu * 0.1, -uu * 0.05, uu * 0.32, Math.PI, 0); c.fill();   // 아궁이 구멍
+    inked(c, "#5a4632", l, (p) => p.rect(-uu * 1.25, -uu * 2.1, uu * 0.22, uu * 1.25));   // 기둥
+    inked(c, "#5a4632", l, (p) => p.rect(uu * 0.85, -uu * 2.1, uu * 0.22, uu * 1.25));
+    inked(c, "#2e2c2a", l, (p) => { p.moveTo(-uu * 1.0, -uu * 1.95); p.lineTo(uu * 0.8, -uu * 1.95); p.quadraticCurveTo(uu * 1.15, -uu * 1.55, uu * 0.8, -uu * 1.15); p.lineTo(-uu * 1.0, -uu * 1.15); p.quadraticCurveTo(-uu * 1.35, -uu * 1.55, -uu * 1.0, -uu * 1.95); p.closePath(); });   // 쇠통
+    c.fillStyle = "rgba(255,255,255,0.22)"; c.fillRect(-uu * 0.9, -uu * 1.88, uu * 1.6, uu * 0.12);
+    c.strokeStyle = "#1a1816"; c.lineWidth = l * 0.6; c.beginPath(); for (const a of [-0.4, 0.2]) { c.moveTo(uu * a, -uu * 1.95); c.lineTo(uu * a, -uu * 1.15); } c.stroke();   // 쇠테
+    inked(c, "#c8b48a", l * 0.7, (p) => { p.moveTo(-uu * 2.1, -uu * 1.8); p.lineTo(-uu * 1.2, -uu * 1.75); p.lineTo(-uu * 1.2, -uu * 1.3); p.lineTo(-uu * 2.1, -uu * 0.6); p.closePath(); });   // 철망 자루
+    c.strokeStyle = "rgba(90,70,40,0.6)"; c.lineWidth = l * 0.35; c.beginPath(); for (let k = 1; k < 4; k++) { c.moveTo(-uu * (2.1 - k * 0.22), -uu * (1.8 - k * 0.0)); c.lineTo(-uu * (2.1 - k * 0.22), -uu * (0.6 + k * 0.17)); } c.stroke();
+  });
+  const t = (st[5] || {})["돎"] || 0, on = t > 0;
+  const sh = on && t < 3 ? Math.sin(now / 30) * u * 0.05 : 0;
+  blit(base, x + sh, y);
+  const a = on ? now / 220 : 0.6, cx = x + u * 1.25 + sh, cy = y - u * 1.55;   // 손잡이
+  g.strokeStyle = "#3a2a1a"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(cx - u * 0.2, cy); g.lineTo(cx, cy); g.lineTo(cx + Math.cos(a) * u * 0.45, cy + Math.sin(a) * u * 0.45); g.stroke();
+  g.fillStyle = "#8a5a32"; g.beginPath(); g.arc(cx + Math.cos(a) * u * 0.45, cy + Math.sin(a) * u * 0.45, u * 0.09, 0, TAU); g.fill();
+  if (on) {
+    g.fillStyle = `rgba(255,${120 + Math.floor(Math.sin(now / 80) * 30)},50,0.9)`; g.beginPath(); g.arc(x - u * 0.1, y - u * 0.12, u * 0.2, Math.PI, 0); g.fill();   // 불씨
+    for (let k = 0; k < 3; k++) { const q = ((now / 1300 + k / 3 + st[0] * 0.17) % 1); g.fillStyle = `rgba(120,110,100,${0.4 * (1 - q)})`; g.beginPath(); g.arc(x + u * 0.9 + Math.sin(q * 5 + k) * u * 0.2, y - u * 0.9 - q * u * 1.6, u * (0.12 + q * 0.25), 0, TAU); g.fill(); }
+  }
+  if ((st[5] || {})["뻥튀기"]) { g.fillStyle = "#f4ecd8"; for (let k = 0; k < 7; k++) { g.beginPath(); g.arc(x - u * 1.75 + hash(st[0], k) * u * 0.5, y - u * 0.75 - hash(st[0], k + 9) * u * 0.6, u * 0.11, 0, TAU); g.fill(); } }   // 자루 속 뻥튀기
+}
 function drawGeumgo(st, x, y, u, lw, g, now) {   // 407장 금고: 돌로 두껍게 쌓은 작은 집, 쇠문에 둥근 다이얼과 자물쇠, 처마 밑 현판
   const base = cachedSprite("geumgo407", 4.2, 4.6, 2.1, 4.3, (c, uu) => {
     const l = lineW(uu);
@@ -3167,6 +3194,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "뻥튀기 기계") {
+    drawPpeong(st, x, y, u, lw, g, now);
   } else if (kind === "금고") {
     drawGeumgo(st, x, y, u, lw, g, now);
   } else if (kind === "시계탑") {

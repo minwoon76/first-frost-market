@@ -377,6 +377,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ppeong", "name": "뻥튀기", "items": [
+      {"key": "pop.reach", "label": "기계 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pop.secs", "label": "통 달구는 시간", "unit": "초", "default": 40.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "pop.n", "label": "한 번에 나오는 뻥튀기", "unit": "개", "default": 5.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "pop.scare", "label": "호랑이가 놀라는 거리", "unit": "m", "default": 45.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "pop.flee", "label": "호랑이가 달아나는 시간", "unit": "초", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "pop.call", "label": "주민이 몰려오는 거리", "unit": "m", "default": 70.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "pop.crowd", "label": "몰려와 머무는 시간", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "pop.share", "label": "한 줌 나눠 먹는 거리", "unit": "m", "default": 6.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pop.share_hunger", "label": "한 줌에 차는 배", "unit": "", "default": 4.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "pop.joy", "label": "뻥튀기 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "pop.near", "label": "귀가 멍한 거리", "unit": "m", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "jeoul", "name": "저울", "items": [
       {"key": "scale.mult", "label": "저울 가판 값 배율", "unit": "배", "default": 1.25, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": "속일 걱정이 없으니 제값을 더 받는다."},
       {"key": "scale.range", "label": "저울 가판 찾아오는 거리 배율", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},

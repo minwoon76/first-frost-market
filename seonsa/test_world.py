@@ -10523,6 +10523,34 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_dwitgan_outhouse_fills_and_guards(self):
+        w = fresh_world()
+        p = arrive(w, "주인")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        s = W.Struct(w.nid(), "뒷간", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        w.dg_built(p, "뒷간")
+        self.assertEqual(p.dg_built, 1)
+        self.assertEqual(w.dg_guard(p), W.B["dg.plague"])
+        self.assertEqual(w.dg_belly(p), W.B["dg.belly"])
+        far = arrive(w, "먼 사람")
+        far.waiting_train = False
+        far.x, far.y = p.x + W.B["dg.r"] + 50, p.y
+        self.assertEqual(w.dg_guard(far), 1.0)
+        w._dg_day = None
+        w._step_dwitgan(1.0)
+        self.assertEqual(s.inv.get("똥"), 1)
+        w._step_dwitgan(1.0)
+        self.assertEqual(s.inv.get("똥"), 1)
+        self.assertFalse(w._cmd_dg_scoop(p, {"id": s.id}))
+        s.inv["똥"] = 5
+        p.inv = {}
+        self.assertTrue(w._cmd_dg_scoop(p, {"id": s.id}))
+        self.assertEqual(p.inv.get("거름"), 2)
+        self.assertEqual(s.inv.get("똥"), 1)
+        self.assertEqual(p.dg_manure, 2)
+
     def test_gumyeong_vest_floats_in_flood_and_ice(self):
         w = fresh_world()
         a = arrive(w, "조끼")

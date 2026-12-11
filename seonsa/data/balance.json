@@ -375,6 +375,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dwitgan", "name": "뒷간", "items": [
+      {"key": "dg.r", "label": "뒷간 덕을 보는 거리", "unit": "m", "default": 60.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "dg.plague", "label": "돌림병 옮을 확률 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dg.belly", "label": "주민이 저절로 앓을 확률 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dg.max", "label": "뒷간에 차는 똥 최대", "unit": "통", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "dg.per", "label": "거름 하나에 드는 똥", "unit": "통", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "gumyeong", "name": "박 구명조끼", "items": [
       {"key": "gmj.push", "label": "홍수 물살에 떠밀리는 배율", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "gmj.hurt", "label": "물에 빠져 다치는 배율", "unit": "배", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "홍수·살얼음·행글라이더 첨벙"}

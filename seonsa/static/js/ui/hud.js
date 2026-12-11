@@ -1324,6 +1324,13 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 뒷간 (397장): 퍼내기
+  for (const st of S.structs) {
+    if (st[1] !== "뒷간" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.3) continue;
+    const dung = (st[5] || {})["똥"] || 0, per = (S.balance || {})["dg.per"] ?? 2;
+    if (dung >= per) A(`뒷간 퍼내기 (거름 ${Math.floor(dung / per)})`, () => send({ t: "dg_scoop", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
   // 축음기 (392장): 태엽 감기
   for (const st of S.structs) {
     if (st[1] !== "축음기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gram.reach"] ?? 3) - 0.2) continue;

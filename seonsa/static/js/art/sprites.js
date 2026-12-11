@@ -1769,6 +1769,28 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawDwitgan(st, x, y, u, lw, g, now) {   // 397장 뒷간: 돌을 두른 낮은 받침, 거적 벽 세 면, 앞은 거적 문발, 위로 이엉 고깔 지붕. 똥이 차면 파리가 맴돈다
+  const fi = st[5] || {}, dung = fi["똥"] || 0;
+  const base = cachedSprite("dwitgan397", 4.6, 5.6, 2.3, 5.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.6, uu * 0.35);
+    for (let i = -3; i <= 3; i++) inked(c, i % 2 ? "#9a968c" : "#b3aea2", l * 0.7, (p) => p.ellipse(i * uu * 0.42, -uu * 0.05 + Math.abs(i) * uu * 0.02, uu * 0.26, uu * 0.17, 0, 0, TAU));   // 돌 받침
+    inked(c, "#c9a96a", l, (p) => p.rect(-uu * 1.25, -uu * 2.55, uu * 2.5, uu * 2.35));   // 거적 벽
+    c.strokeStyle = "rgba(120,85,40,0.55)"; c.lineWidth = l * 0.45; c.beginPath(); for (let k = 1; k < 7; k++) { c.moveTo(-uu * 1.25, -uu * 0.2 - k * uu * 0.33); c.lineTo(uu * 1.25, -uu * 0.2 - k * uu * 0.33); } c.stroke();
+    inked(c, "#8a6a38", l * 0.8, (p) => p.rect(-uu * 0.5, -uu * 2.15, uu * 1.0, uu * 1.95));   // 문발
+    c.strokeStyle = "rgba(70,45,20,0.6)"; c.lineWidth = l * 0.45; c.beginPath(); for (let k = -2; k <= 2; k++) { c.moveTo(k * uu * 0.2, -uu * 2.15); c.lineTo(k * uu * 0.2, -uu * 0.22); } c.stroke();
+    c.strokeStyle = "#5a3a1c"; c.lineWidth = l * 1.1; c.beginPath(); c.moveTo(-uu * 1.3, -uu * 0.2); c.lineTo(-uu * 1.3, -uu * 2.6); c.moveTo(uu * 1.3, -uu * 0.2); c.lineTo(uu * 1.3, -uu * 2.6); c.stroke();   // 기둥
+    inked(c, "#d8bb72", l, (p) => { p.moveTo(-uu * 1.85, -uu * 2.4); p.quadraticCurveTo(-uu * 0.7, -uu * 3.3, 0, -uu * 4.6); p.quadraticCurveTo(uu * 0.7, -uu * 3.3, uu * 1.85, -uu * 2.4); p.quadraticCurveTo(0, -uu * 2.2, -uu * 1.85, -uu * 2.4); p.closePath(); });   // 이엉 지붕
+    c.strokeStyle = "rgba(130,95,40,0.6)"; c.lineWidth = l * 0.45; c.beginPath(); for (let i = -3; i <= 3; i++) { c.moveTo(0, -uu * 4.5); c.lineTo(i * uu * 0.55, -uu * (2.35 + Math.abs(i) * 0.02)); } c.stroke();
+    c.strokeStyle = "#6b4a2a"; c.lineWidth = l * 0.8; c.beginPath(); c.moveTo(-uu * 0.15, -uu * 4.55); c.lineTo(uu * 0.05, -uu * 4.95); c.stroke();   // 꼭지
+  });
+  blit(base, x, y);
+  if (dung >= ((S.balance || {})["dg.per"] ?? 2)) {   // 파리
+    g.fillStyle = "#1e1a16";
+    for (let k = 0; k < 3; k++) { const a = now / (260 + k * 70) + k * 2.1; g.beginPath(); g.arc(x + u * (1.4 + Math.cos(a) * 0.45), y - u * (1.2 + Math.sin(a * 1.3) * 0.35), Math.max(1, u * 0.06), 0, TAU); g.fill(); }
+  }
+}
+
 function drawChugeum(st, x, y, u, lw, g, now) {   // 392장 축음기: 낮은 나무 다리 탁자 위 나무 상자, 위에 토기 판, 옆으로 굽은 구리 나팔. 돌면 판이 돌고 음표가 떠오른다
   const fi = st[5] || {}, on = (fi["돎"] || 0) > 0;
   const base = cachedSprite("chugeum392", 4.4, 4.6, 2.0, 4.2, (c, uu) => {
@@ -3036,6 +3058,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "뒷간") {
+    drawDwitgan(st, x, y, u, lw, g, now);
   } else if (kind === "축음기") {
     drawChugeum(st, x, y, u, lw, g, now);
   } else if (kind === "라디에이터") {

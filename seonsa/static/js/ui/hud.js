@@ -694,6 +694,7 @@ function contextActions() {
       if (S.wx && S.wx.suse && pp[7] === "sleep" && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["suse.reach"] ?? 2) - 0.2) { const fl = ["가루", "메밀가루", "도토리 가루"].find((f) => inv[f]); if (fl) A(`잠든 ${nm} 눈썹에 ${fl} 바르기 (그믐밤 장난)`, () => send({ t: "suse_flour", id: pp[0] }), null, at, "join"); }   // 280장
       if ((pp[4] & 16384) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["dong.rub_r"] ?? 3) - 0.3) A(`${nm}의 언 손 비벼 주기 (동상)`, () => send({ t: "dong_rub", id: pp[0] }), "E", at, "join");   // 277장
       if ((pp[4] & 8192) && !me.newcomer && !(me.majungTo || []).includes(pp[0])) { const food = shareFood(inv); if (food && food !== "생고기") A(`${nm} 마중: ${food} 건네기 · 갓 왔다`, () => send({ t: "give", id: pp[0], item: food }), GUIDE.cur === "majung" ? "E" : null, at, "join"); }   // 271장
+      if (inv["키"] && me.kiiMorn && !(me.kiiSaltRest > 0) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["kii.r"] ?? 4) - 0.3) A(`키 쓰고 ${nm}에게 소금 얻기`, () => send({ t: "kii_salt", id: pp[0] }), null, at, "join");   // 300장 키질
       if ((me.odiLips || 0) > 0) A(`${nm}에게 보랏빛 입가 보여 주기`, () => send({ t: "odi_show", id: pp[0] }), GUIDE.cur === "odilaugh" ? "E" : null, at, "join");   // 264장 오디
       if (inv["부채"] && (me.dano || GUIDE.cur === "buchaegift")) A(`${nm}에게 부채 건네기${me.dano ? " (단오선)" : ""}`, () => send({ t: "give", id: pp[0], item: "부채" }), null, at, "join");   // 261장
       if (inv["약과"]) A(`${nm}에게 약과 건네기`, () => send({ t: "give", id: pp[0], item: "약과" }), null, at, "join");   // 227장

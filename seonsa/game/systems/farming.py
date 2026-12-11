@@ -285,9 +285,10 @@ class FarmingSystem:
         n, mn = self.mo_yield(p, s, n)   # 모내기 (monae.py)
         n, sjn = self.sj_yield(p, s, n)   # 소쩍새 (sojjeok.py)
         n, dn = self.dori_yield(p, crop, n)   # 도리깨 (dorikkae.py)
+        n, kin = self.kii_yield(p, crop, n)   # 키질 (kii.py)
         n, jrn = self.jori_yield(p, n)   # 복조리 (jori.py)
         n, ogn = self.ogok_yield(p, n)   # 대보름 오곡밥 (ogok.py)
-        note = pn + sn + tn + jn + mn + sjn + dn + jrn + ogn + note + self.onsil_harvest(p, s)
+        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
         got = p.add(item, n)

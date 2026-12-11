@@ -8800,6 +8800,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("장작"), 1 + int(W.B["dd.extra"]))
         self.assertEqual(p.dd_logs, 1)
 
+    def test_kii_winnow_and_salt(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        q.x, q.y = p.x + 60, p.y
+        old_wx, old_t = w.weather, w.t
+        self.addCleanup(setattr, w, "weather", old_wx)
+        p.inv = {}
+        self.assertEqual(w.kii_yield(p, "볍씨", 10), (10, ""))
+        p.inv["키"] = 1
+        self.assertEqual(w.kii_yield(p, "콩", 10)[0], 10)
+        w.weather = "rain"
+        self.assertEqual(w.kii_yield(p, "보리", 10)[0], 10)
+        w.weather = "clear"
+        n, note = w.kii_yield(p, "보리", 10)
+        self.assertEqual(n, max(11, round(10 * W.B["kii.yield"])))
+        self.assertEqual(p.inv.get("마른풀", 0), int(W.B["kii.chaff"]))
+        self.assertEqual(p.kii_winnows, 1)
+        f = W.Struct(w.nid(), "밭", p.x + 30, p.y, p.id)
+        f.inv = {"씨앗": 4, "자람": 100, "땅심": 80}
+        w.structs[f.id] = f
+        self.addCleanup(w.structs.pop, f.id, None)
+        p.x, p.y = f.x + 1, f.y
+        w.command(p, {"t": "harvest", "id": f.id})
+        self.assertEqual(p.kii_winnows, 2)
+        # 오줌싸개 소금 얻기
+        q.x, q.y = p.x + 2, p.y
+        q.inv["소금"] = 2
+        from game.terrain import CYCLE
+        with unittest.mock.patch.object(type(w), "tod", new_callable=unittest.mock.PropertyMock, return_value=CYCLE * 0.9):
+            self.assertFalse(w.command(p, {"t": "kii_salt", "id": q.id}))
+        with unittest.mock.patch.object(type(w), "tod", new_callable=unittest.mock.PropertyMock, return_value=1.0):
+            salt0 = p.inv.get("소금", 0)
+            w.command(p, {"t": "kii_salt", "id": q.id})
+            self.assertEqual(p.inv.get("소금", 0), salt0 + 1)
+            self.assertEqual(q.inv["소금"], 1)
+            self.assertEqual(p.kii_salts, 1)
+            w.command(p, {"t": "kii_salt", "id": q.id})   # 너무 잦다
+            self.assertEqual(p.kii_salts, 1)
+        self.assertEqual(w.t, old_t)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

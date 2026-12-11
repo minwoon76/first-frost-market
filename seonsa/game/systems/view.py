@@ -253,7 +253,7 @@ class ViewSystem:
                 "waiting": viewer.waiting_train,
                 "hp": round(viewer.hp, 1), "hunger": round(viewer.hunger, 1), "warmth": round(viewer.warmth, 1),
                 "stamina": round(viewer.stamina), "inv": viewer.inv, "cap": viewer.inv_cap(), "torch": round(viewer.torch),
-                "phone": round(viewer.phone_batt), "phoneOn": viewer.phone_on, "lighter": viewer.lighter,
+                "phone": round(viewer.phone_batt), "phoneOn": viewer.phone_on, "lighter": viewer.lighter if viewer.lighter > 0 else (int(B["tools.found_lighter"]) if "라이터" in viewer.inv else 0),
                 "whistle": viewer.whistle, "lived": round(self.t - viewer.born), "nights": viewer.nights,
                 "act": [a["kind"], round(1 - (a["end"] - self.t) / a["dur"], 2)] if a else None,
                 "safe": self.is_safe(viewer) if viewer.active else None,

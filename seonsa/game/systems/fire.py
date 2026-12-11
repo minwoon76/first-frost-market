@@ -105,7 +105,7 @@ class FireSystem:
             return self._ignite(p, f, "화롯불 불씨")
         if self.glass_light(p, f.id):   # 돋보기로 볕을 모은다: 라이터 가스를 아낀다 (glass.py)
             return
-        if p.lighter > 0:
+        if self.lighter_ok(p):
             p.lighter -= 1
             if p.lighter == 0:
                 p.take("라이터")
@@ -135,6 +135,14 @@ class FireSystem:
             p.say("불똥이 튀었지만 붙지 않았다. 다시 해보자.", "warn")
             p.out.append({"k": "fx", "fx": "spark", "x": f.x, "y": f.y})
 
+    def lighter_ok(self, p):
+        """라이터에 가스가 남았나. 무덤에서 주운 남의 라이터는 가스가 조금(B["tools.found_lighter"]번) 남아 있다
+        (run34 296일째: 주운 라이터 셋을 들고도 "라이터도 부싯돌도 없다").
+        """
+        if p.lighter <= 0 and p.has("라이터"):
+            p.lighter = int(B["tools.found_lighter"])
+        return p.lighter > 0
+
     def _ignite(self, p, f, how):
         f.lit = True
         p.say(f"{how}(으)로 불을 붙였다! 불길이 살아난다.", "good")
@@ -144,7 +152,7 @@ class FireSystem:
 
     def _light_torch(self, p, fid):
         f = self._fire_near(p, fid)
-        if (not f or not f.lit) and p.has("횃불") and p.lighter > 0 and p.torch <= 0:   # 곁에 불이 없으면 라이터로 (가스 한 번)
+        if (not f or not f.lit) and p.has("횃불") and self.lighter_ok(p) and p.torch <= 0:   # 곁에 불이 없으면 라이터로 (가스 한 번)
             p.lighter -= 1
             p.take("횃불")
             p.torch = B["tools.torch_time"]

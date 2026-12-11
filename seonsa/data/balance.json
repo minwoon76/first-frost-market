@@ -53,6 +53,8 @@
     {"id": "tools", "name": "현대 물건", "items": [
       {"key": "tools.phone_battery", "label": "휴대폰 손전등 시간", "unit": "초", "default": 180.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": "새로 오는 사람부터."},
       {"key": "tools.lighter_uses", "label": "라이터 횟수", "unit": "번", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+
+      {"key": "tools.found_lighter", "label": "주운 남의 라이터 남은 횟수", "unit": "번", "default": 1, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "tools.whistle_uses", "label": "호루라기 횟수", "unit": "번", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "tools.whistle_range", "label": "호루라기가 쫓는 거리", "unit": "m", "default": 20.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "tools.whistle_flee", "label": "호루라기로 쫓는 시간", "unit": "초", "default": 25.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},

@@ -41,7 +41,7 @@ class HwayakSystem:
             p.say("숯과 유황과 초석을 곱게 빻아 섞었다. 까만 가루에 불티가 닿자 치익- 번쩍! 과학실에서 배운 흑색 화약이다.", "good")
 
     def _hy_can_light(self, p):
-        return bool(self.fire_at(p.x, p.y, 3.0)) or (p.torch > 0 and not self.flash_lit(p)) or p.lighter > 0
+        return bool(self.fire_at(p.x, p.y, 3.0)) or (p.torch > 0 and not self.flash_lit(p)) or self.lighter_ok(p)
 
     def hy_bang(self, p):
         """items._use: 폭죽 터뜨리기."""

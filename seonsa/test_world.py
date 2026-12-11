@@ -10621,6 +10621,18 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_found_lighter_has_a_little_gas(self):
+        w = fresh_world()
+        p = arrive(w, "주운 이")
+        p.waiting_train = False
+        p.lighter = 0
+        p.inv = {"라이터": 2}
+        self.assertTrue(w.lighter_ok(p))
+        self.assertEqual(p.lighter, W.B["tools.found_lighter"])
+        p.inv = {}
+        p.lighter = 0
+        self.assertFalse(w.lighter_ok(p))
+
     def test_mulangyeong_dive_finds_pearls_and_gifts(self):
         w = fresh_world()
         p = arrive(w, "잠수부")

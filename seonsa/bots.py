@@ -1222,7 +1222,8 @@ class Bot:
                     self.line("share")
                     return
         pile_n = sum(f.pile.values())
-        if w.is_night or self.dusk_soon(90):
+        lurk = w.dark > 0.4 and any(tg.state not in ("fed", "flee", "trapped") and dist(tg.x, tg.y, p.x, p.y) < 60 for tg in w.tigers.values())   # run34 269일째 새벽: 호랑이가 맴도는데 동트기 전 다들 흩어져 혼자 남은 사람이 물렸다
+        if w.is_night or self.dusk_soon(90) or lurk:
             if w.is_night:
                 self.chat_maybe("night", 70)
             # 장작이 바닥나면 근처 나무까지 뛰어간다

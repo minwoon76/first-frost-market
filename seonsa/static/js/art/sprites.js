@@ -466,6 +466,13 @@ function drawGrave(gr, x, y, sc) {
   g.strokeStyle = "rgba(60,50,40,0.6)"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(x, y - u * 1.0); g.lineTo(x, y - u * 0.5); g.moveTo(x - u * 0.15, y - u * 0.82); g.lineTo(x + u * 0.15, y - u * 0.82); g.stroke();
   g.fillStyle = "#ffd25a"; g.beginPath(); g.arc(x + u * 0.55, y - u * 0.12, u * 0.08, 0, TAU); g.fill();
   }
+  if (gr[10]) {   // 꽃상여로 보낸 무덤 (304장 상여): 봉분 위에 알록달록한 종이꽃과 흰 만장 한 자락
+    const cols = ["#e8505b", "#f7c04a", "#f2f2f2", "#5aa0d8", "#e98ac0", "#9ad06a"];
+    for (let i = 0; i < 9; i++) { const fx = x + (i - 4) * u * 0.2, fy = y - u * 0.3 - Math.sin((i + 0.5) / 9 * Math.PI) * u * 0.18; g.fillStyle = cols[i % cols.length]; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; g.beginPath(); g.arc(fx + Math.cos(a) * u * 0.06, fy + Math.sin(a) * u * 0.05, u * 0.05, 0, TAU); g.fill(); } g.fillStyle = "#fff6c8"; g.beginPath(); g.arc(fx, fy, u * 0.03, 0, TAU); g.fill(); }
+    const sx = x + u * 0.8, sw = Math.sin(performance.now() / 900 + gr[0]) * u * 0.06;
+    g.strokeStyle = "#7a5a34"; g.lineWidth = lw * 0.8; g.beginPath(); g.moveTo(sx, y + u * 0.05); g.lineTo(sx, y - u * 1.7); g.stroke();
+    inked(g, "#f6f3ea", lw * 0.6, (c) => { c.moveTo(sx, y - u * 1.65); c.lineTo(sx + u * 0.3 + sw, y - u * 1.6); c.lineTo(sx + u * 0.28 + sw * 1.6, y - u * 0.75); c.lineTo(sx, y - u * 0.8); c.closePath(); });   // 만장
+  }
   const notes = gr[8] || [];
   if (notes.length) { // 새김 말뚝: 죽은 이가 알던 발명이 그림으로 새겨져 있다
     const px = x - u * 0.85, top = y - u * 1.25;

@@ -8964,6 +8964,48 @@ class FirstVillage(unittest.TestCase):
         w._step_megi(0.1)
         self.assertFalse(jar.inv.get("메기"))   # 마른 독에서 죽었다
 
+    def test_sangyeo_funeral_needs_mourners(self):
+        from game.entities import Grave
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        q = arrive(w)
+        q.waiting_train = False
+        r = arrive(w)
+        r.waiting_train = False
+        o = w.create_person("떠난 이", "농부")
+        o.x, o.y, o.born = p.x + 1, p.y, 0.0
+        o.knows = {"지동의"} if "지동의" in W.RECIPES else set()
+        g = Grave(w.nid(), o, "호랑이", w.t)
+        g.notes = ["지동의"] if "지동의" in W.RECIPES else []
+        w.graves[g.id] = g
+        del w.people[o.id]
+        self.addCleanup(w.graves.pop, g.id, None)
+        q.x, q.y = p.x + 50, p.y
+        r.x, r.y = p.x + 60, p.y
+        w.command(p, {"t": "sangyeo", "id": g.id})
+        self.assertFalse(getattr(g, "funeral", 0))   # 혼자는 못 멘다
+        q.x, q.y = g.x + 2, g.y
+        r.x, r.y = g.x - 2, g.y
+        others = [x for x in w.people.values() if x not in (p, q, r)]
+        saved = [(x, x.x, x.y) for x in others]
+        for x in others:
+            x.x, x.y = x.x + 5000, x.y
+        try:
+            w.command(p, {"t": "sangyeo", "id": g.id})
+        finally:
+            for x, ox, oy in saved:
+                x.x, x.y = ox, oy
+        self.assertEqual(g.funeral, 1)
+        self.assertEqual(p.sangyeo_led, 1)
+        self.assertEqual(q.sangyeo_joined, 1)
+        self.assertEqual(r.sangyeo_joined, 1)
+        if g.notes:
+            self.assertIn("지동의", q.knows)
+        self.assertNotIn(g, w.crow_sites())   # 까마귀가 꼬이지 않는다
+        row = w.graves_list()
+        self.assertEqual([x for x in row if x[0] == g.id][0][10], 1)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

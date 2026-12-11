@@ -21,6 +21,8 @@ class KkamagwiSystem:
         for g in self.graves.values():
             if not g.inv:
                 continue
+            if g.name and getattr(g, "funeral", 0):   # 꽃상여로 보낸 무덤엔 까마귀가 꼬이지 않는다 (sangyeo.py)
+                continue
             if g.name and self.t - getattr(g, "tended", -1e9) < B["crow.fresh"]:
                 out.append(g)
             elif not g.name and g.inv.get("생고기"):

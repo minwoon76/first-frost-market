@@ -1854,6 +1854,13 @@ function contextActions() {
     if (inv["새끼오리"] && (fi["물"] || 0) >= ((S.balance || {})["duck.wet"] ?? 30) && (fi["오리"] || 0) < ((S.balance || {})["duck.max"] ?? 3)) A("새끼오리 풀기", () => send({ t: "duck_set", id: st[0] }), "E", at, "give");
     break;
   }
+  // 물레 발전기 (333장): 채워진 전지 꺼내기
+  for (const st of S.structs) {
+    if (st[1] !== "물레 발전기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const n = (st[5] || {})["전지"] || 0;
+    if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
+    break;
+  }
   // 우체통 (330장): 편지 꺼내 읽기, 이름 아는 사람에게 부치기
   for (const st of S.structs) {
     if (st[1] !== "우체통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

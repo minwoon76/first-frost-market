@@ -148,6 +148,8 @@ class VillageSystem:
             return self.paddy_check_place(p)
         if struct_role(name) == "mill":
             return self.mill_check_place(p)
+        if struct_role(name) == "dynamo":   # 물레 발전기 (baljeon.py)
+            return self.dyn_check_place(p)
         if struct_role(name) == "bridge":
             return self.bridge_check_place(p, name)
         if struct_role(name) == "beacon":

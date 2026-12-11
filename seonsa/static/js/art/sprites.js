@@ -1673,6 +1673,21 @@ function drawPungcha(st, x, y, u, lw, g, now) {   // 315장 풍차: 돌 받침 �
   if (fi["가루"]) { g.fillStyle = "#f3ecd8"; g.beginPath(); g.ellipse(x + u * 0.6, y - u * 0.2, u * 0.3, u * 0.09, 0, 0, TAU); g.fill(); }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(fi["가루"] ? `풍차 · 가루 ${fi["가루"]}되!` : busy ? (windy ? `풍차 · 찧는 중 ${fi["곡식"]}되` : "풍차 · 바람을 기다린다") : "풍차", x, y - u * 6.4, u, "#f3ead8");
 }
+function drawDynamo(st, x, y, u, lw, g, now) {   // 333장 물레 발전기: 강가 둑의 작은 물레(돈다)와 구리 줄 감은 통, 위로 늘인 구리 줄. 전지가 차면 통 위에 노란 불꽃
+  const fi = st[5] || {}, n = fi["전지"] || 0, run = !(S.wx && S.wx.season === "겨울"), rot = run ? now / 400 : 0;
+  g.fillStyle = "rgba(40,30,20,0.16)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.2, u * 0.3, 0, 0, TAU); g.fill();
+  const wx = x - u * 0.55, wy = y - u * 0.75, wr = u * 0.7;
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.4; g.fillStyle = "#8a5a2e"; g.beginPath(); g.arc(wx, wy, wr, 0, TAU); g.stroke();
+  g.strokeStyle = "#a8743e"; g.lineWidth = lw * 0.9; g.beginPath(); g.arc(wx, wy, wr, 0, TAU); g.stroke();
+  for (let k = 0; k < 6; k++) { const a = rot + k * Math.PI / 3, ex = wx + Math.cos(a) * wr, ey = wy + Math.sin(a) * wr; g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.8; g.beginPath(); g.moveTo(wx, wy); g.lineTo(ex, ey); g.stroke(); inked(g, "#9a6a36", lw * 0.6, (c) => c.rect(ex - u * 0.08, ey - u * 0.08, u * 0.16, u * 0.16)); }
+  inked(g, "#5a3a1c", lw * 0.6, (c) => c.arc(wx, wy, u * 0.1, 0, TAU));
+  g.strokeStyle = "#4a3020"; g.lineWidth = lw; g.beginPath(); g.moveTo(wx, wy); g.lineTo(x + u * 0.35, y - u * 0.75); g.stroke();   // 굴대
+  inked(g, "#c87a3e", lw, (c) => c.rect(x + u * 0.1, y - u * 1.05, u * 0.6, u * 0.6));   // 구리 줄 감은 통
+  g.strokeStyle = "rgba(120,60,20,0.7)"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); for (let i = 1; i < 6; i++) { const yy = y - u * 1.05 + i * u * 0.1; g.moveTo(x + u * 0.1, yy); g.lineTo(x + u * 0.7, yy); } g.stroke();
+  g.strokeStyle = "#c87a3e"; g.lineWidth = Math.max(1, lw * 0.5); g.beginPath(); g.moveTo(x + u * 0.6, y - u * 1.05); g.quadraticCurveTo(x + u * 1.0, y - u * 1.9, x + u * 1.3, y - u * 1.6); g.stroke();   // 늘인 구리 줄
+  if (n > 0 && Math.sin(now / 160) > 0.2) { g.strokeStyle = "#fff27a"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(x + u * 0.4, y - u * 1.1); g.lineTo(x + u * 0.48, y - u * 1.3); g.lineTo(x + u * 0.36, y - u * 1.32); g.lineTo(x + u * 0.46, y - u * 1.5); g.stroke(); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(run ? `물레 발전기 · 전지 ${n}` : "물레 발전기 · 강이 얼어 멈췄다", x, y - u * 2.0, u, "#f3ead8");
+}
 function drawMailbox(st, x, y, u, lw, g, now) {   // 330장 우체통: 나무 기둥 위 지붕 달린 빨간 통, 앞에 편지 구멍. 편지가 들었으면 흰 귀퉁이가 삐죽
   const fi = st[5] || {}, n = fi["편지"] || 0;
   const frame = cachedSprite("mailbox", 1.6, 2.6, 0.8, 2.4, (c, uu) => {
@@ -2438,6 +2453,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "물레 발전기") {
+    drawDynamo(st, x, y, u, lw, g, now);
   } else if (kind === "우체통") {
     drawMailbox(st, x, y, u, lw, g, now);
   } else if (kind === "전기 울타리") {

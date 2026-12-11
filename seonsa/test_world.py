@@ -9887,6 +9887,44 @@ class FirstVillage(unittest.TestCase):
             w.tigers = old_tigers
             p.inv = {}
 
+    def test_baljeon_dynamo_charges_cells_and_lamps(self):
+        from game.terrain import river_x, river_w
+        w = fresh_world()
+        p = arrive(w, "발전")
+        p.waiting_train = False
+        y = p.y
+        p.x = river_x(y) + river_w(y) / 2 + 1.0
+        self.assertIsNone(w.dyn_check_place(p))
+        p2x = p.x + 30
+        old_x = p.x
+        p.x = p2x
+        self.assertIsNotNone(w.dyn_check_place(p))   # 강에서 멀다
+        p.x = old_x
+        s = W.Struct(w.nid(), "물레 발전기", p.x, p.y, p.id)
+        lamp = W.Struct(w.nid(), "전등", p.x + 5, p.y, p.id)
+        w.structs[s.id] = s
+        w.structs[lamp.id] = lamp
+        try:
+            with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=False), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                w._dyn_acc = W.B["dyn.secs"]
+                w._step_baljeon(0.0)
+            self.assertEqual(s.inv.get("전지"), 1)
+            self.assertEqual(lamp.inv.get("불"), W.B["dyn.lamp"])   # 밤엔 줄 이은 전등이 켜진다
+            p.inv = {}
+            w.command(p, {"t": "dyn_take", "id": s.id})
+            self.assertEqual(p.inv.get("전지"), 1)
+            self.assertEqual(p.dyn_cells, 1)
+            self.assertFalse(s.inv.get("전지"))
+            with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=True):
+                w._dyn_acc = W.B["dyn.secs"]
+                w._step_baljeon(0.0)
+            self.assertFalse(s.inv.get("전지"))   # 강이 얼면 멈춘다
+        finally:
+            del w.structs[s.id]
+            del w.structs[lamp.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))
@@ -11159,7 +11197,8 @@ class FirstVillage(unittest.TestCase):
         p.inv["낚싯대"] = 1
         W.B["fish.bite"] = 5.0
         try:
-            w._finish_fish(p, {})
+            with unittest.mock.patch.object(w, "megi_fish", return_value=False), unittest.mock.patch.object(w, "yeoneo_fish", return_value=False):   # 메기·연어가 물면 배 낚시로 안 센다 (rng 차례에 따라 흔들림)
+                w._finish_fish(p, {})
         finally:
             W.B["fish.bite"] = 0.5
         self.assertEqual(p.canoe_fish, 1)

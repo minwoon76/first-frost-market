@@ -10621,6 +10621,56 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_sanjeok_bandit_pay_flee_fight_rob(self):
+        w = fresh_world()
+        p = arrive(w, "나그네")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        w.structs.clear()
+        w.fires.clear()
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        p.inv["조가비"] = 20
+        with unittest.mock.patch.dict(W.B, {"bdt.chance": 4.0}), \
+                unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w._step_sanjeok(0.5)
+            self.assertIsNotNone(w.bdt_warn(p))
+            self.assertEqual(p.bdt_seen, 1)
+            # 내주기
+            self.assertTrue(w._cmd_bdt_pay(p, {}))
+            self.assertEqual(p.inv["조가비"], 10)
+            self.assertIsNone(w.bdt_warn(p))
+            # 쉬는 동안 다시 안 나온다
+            w._step_sanjeok(0.5)
+            self.assertIsNone(w.bdt_warn(p))
+            p._bdt_cd = 0
+            p.inv["조가비"] = 20
+            w._step_sanjeok(0.5)
+            # 달아나기
+            a = w.bandits[p.id]
+            p.x = a["x"] + W.B["bdt.flee"] + 5
+            p.y = a["y"]
+            w._step_sanjeok(0.5)
+            self.assertEqual(p.bdt_fled, 1)
+            # 맞서기: 무기 없으면 못 한다, 있으면 이긴다
+            p._bdt_cd = 0
+            w._step_sanjeok(0.5)
+            self.assertFalse(w._cmd_bdt_fight(p, {}))
+            p.inv["돌창"] = 1
+            with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+                self.assertTrue(w._cmd_bdt_fight(p, {}))
+            self.assertEqual(p.bdt_beaten, 1)
+            self.assertEqual(p.inv["조가비"], 20 + int(W.B["bdt.loot"]))
+            # 털리기
+            p._bdt_cd = 0
+            p.inv["진주"] = 1
+            hp = p.hp
+            w._step_sanjeok(0.5)
+            w.t += W.B["bdt.wait"] + 1
+            w._step_sanjeok(0.5)
+        self.assertEqual(p.bdt_robbed, 1)
+        self.assertEqual(p.hp, hp - W.B["bdt.hurt"])
+        self.assertLess(p.inv["조가비"], 26)
+
     def test_saengil_birthday_gifts_and_cake(self):
         import types
         w = fresh_world()

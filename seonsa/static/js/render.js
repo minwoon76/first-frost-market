@@ -173,6 +173,7 @@ function draw(now, dt) {
   for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
   for (const rc of (S.me && S.me.races) || []) add(rc[2], () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
+  if (S.me && S.me.bdtWarn) add(S.me.bdtWarn[1], () => drawBandit(S.me.bdtWarn, toX, toY, sc, now));   // 439장 산적
   if (S.me && S.me.lynxWarn) add(1e9, () => drawLynxEyes(S.me.lynxWarn, toX, toY, sc, now));   // 432장 스라소니: 나뭇가지 위 노란 눈
   for (const pl of (S.me && S.me.pdLanterns) || []) add(1e9, () => drawPungdeung(pl, toX, toY, sc, now));   // 418장 풍등: 하늘에 떠서 맨 위에   // 405장 신호탄: 하늘에 떠서 맨 위에
   for (const rl of (S.me && S.me.rails) || []) add(-1e9, () => drawRailLine(rl, toX, toY, sc, left, top, vw, vh));   // 400장 철길: 땅에 깔린다
@@ -523,6 +524,23 @@ function drawRaceGoal(rc, toX, toY, sc, now) {
   ctx.strokeStyle = "#e0453a"; ctx.lineWidth = Math.max(1, sc * 0.1); ctx.beginPath(); ctx.moveTo(x, y - h - sc * 1.0); ctx.quadraticCurveTo(x + Math.sin(now / 300) * sc * 0.2, y - sc * 1.0, x, y + h - sc * 1.0); ctx.stroke();   // 결승 테이프
   ctx.fillStyle = "rgba(255,255,255,0.8)"; ctx.font = `bold ${Math.round(sc * 0.55)}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(`결승 ${rc[4]}/${rc[5]} · ${rc[3]}초`, x, y - h - sc * 1.7);
   ctx.restore();
+}
+function drawBandit(bw, toX, toY, sc, now) {   // 439장 산적: 누더기 도포에 검은 복면, 어깨에 멘 몽둥이, 다가올 땐 어깨를 들썩
+  const u = sc * 1.1, x = toX(bw[0]), y = toY(bw[1]), bob = Math.abs(Math.sin(now / 180)) * u * 0.06, g = ctx, lw = Math.max(1.5, u * 0.07);
+  g.save();
+  groundShadow(g, x, y, u * 0.5, u * 0.15);
+  g.strokeStyle = "#2a2018"; g.lineWidth = lw * 1.6; g.lineCap = "round"; g.beginPath(); g.moveTo(x - u * 0.15, y - u * 0.05); g.lineTo(x - u * 0.18, y - u * 0.55); g.moveTo(x + u * 0.15, y - u * 0.05); g.lineTo(x + u * 0.18, y - u * 0.55); g.stroke();   // 다리
+  inked(g, "#5d5a4c", lw, (c) => { c.moveTo(x - u * 0.42, y - u * 0.45 - bob); c.lineTo(x - u * 0.32, y - u * 1.35 - bob); c.quadraticCurveTo(x, y - u * 1.5 - bob, x + u * 0.32, y - u * 1.35 - bob); c.lineTo(x + u * 0.42, y - u * 0.45 - bob); c.closePath(); });   // 누더기 도포
+  g.strokeStyle = "#3b382e"; g.lineWidth = lw * 0.6; g.beginPath(); for (const k of [-0.3, -0.05, 0.2]) { g.moveTo(x + k * u, y - u * 0.45 - bob); g.lineTo(x + (k + 0.08) * u, y - u * 0.62 - bob); } g.stroke();   // 해진 자락
+  g.strokeStyle = "#8a6a45"; g.lineWidth = lw; g.beginPath(); g.moveTo(x - u * 0.38, y - u * 1.0 - bob); g.lineTo(x + u * 0.38, y - u * 0.95 - bob); g.stroke();   // 새끼 허리띠
+  inked(g, "#d9b48c", lw, (c) => c.arc(x, y - u * 1.72 - bob, u * 0.3, 0, TAU));   // 얼굴
+  inked(g, "#1c1a18", lw * 0.8, (c) => { c.moveTo(x - u * 0.32, y - u * 1.78 - bob); c.lineTo(x + u * 0.32, y - u * 1.78 - bob); c.lineTo(x + u * 0.3, y - u * 1.5 - bob); c.quadraticCurveTo(x, y - u * 1.4 - bob, x - u * 0.3, y - u * 1.5 - bob); c.closePath(); });   // 복면
+  g.fillStyle = "#1c1a18"; g.beginPath(); g.ellipse(x, y - u * 1.98 - bob, u * 0.3, u * 0.14, 0, Math.PI, 0); g.fill();   // 머리 수건
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(x - u * 0.1, y - u * 1.86 - bob, u * 0.04, 0, TAU); g.arc(x + u * 0.1, y - u * 1.86 - bob, u * 0.04, 0, TAU); g.fill();   // 째려보는 눈
+  g.strokeStyle = "#6b4a2b"; g.lineWidth = lw * 2.2; g.beginPath(); g.moveTo(x + u * 0.3, y - u * 1.2 - bob); g.lineTo(x + u * 0.75, y - u * 2.2 - bob); g.stroke();   // 몽둥이
+  g.fillStyle = "#6b4a2b"; g.beginPath(); g.arc(x + u * 0.78, y - u * 2.27 - bob, u * 0.14, 0, TAU); g.fill();
+  g.fillStyle = "rgba(255,255,255,0.92)"; g.font = `bold ${Math.round(sc * 0.5)}px sans-serif`; g.textAlign = "center"; g.fillText(`산적! ${Math.ceil(bw[2])}초`, x, y - u * 2.6);
+  g.restore();
 }
 function drawLynxEyes(lw, toX, toY, sc, now) {
   sc *= 1.6; const x = toX(lw[0]) + sc * 0.25, y = toY(lw[1]) - sc * 1.95, blink = (Math.sin(now / 700) > 0.93) ? 0.15 : 1;

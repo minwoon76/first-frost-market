@@ -377,6 +377,25 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sanjeok", "name": "산적", "items": [
+      {"key": "bdt.min", "label": "노리는 조가비", "unit": "개", "default": 8.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": "이만큼 넘게 지니면"},
+      {"key": "bdt.far", "label": "집·불에서 떨어진 거리", "unit": "m", "default": 120.0, "min": 0, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "bdt.pol", "label": "파출소가 지키는 거리", "unit": "m", "default": 250.0, "min": 0, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "bdt.alone", "label": "혼자로 치는 거리", "unit": "m", "default": 15.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "bdt.chance", "label": "초당 나올 확률", "unit": "", "default": 0.0005, "min": 0, "max": 1, "step": 0.0005, "live": true, "desc": ""},
+      {"key": "bdt.rest", "label": "다시 나오기까지", "unit": "초", "default": 1200.0, "min": 0, "max": 20000, "step": 60, "live": true, "desc": ""},
+      {"key": "bdt.spawn", "label": "나타나는 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "bdt.wait", "label": "덮치기까지", "unit": "초", "default": 15.0, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "bdt.speed", "label": "다가오는 빠르기", "unit": "m/초", "default": 3.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "걷기보다 느리고 뛰면 따돌린다"},
+      {"key": "bdt.flee", "label": "따돌리는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "bdt.toll", "label": "내주는 몫", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "가진 조가비 중"},
+      {"key": "bdt.rob", "label": "털리는 몫", "unit": "", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "가진 조가비 중 (값진 물건 하나도)"},
+      {"key": "bdt.hurt", "label": "털릴 때 다침", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bdt.win", "label": "맞서 이길 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "창·도끼"},
+      {"key": "bdt.shield", "label": "방패 더하기", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bdt.armor", "label": "가죽 갑옷 더하기", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bdt.loot", "label": "이기면 줍는 조가비", "unit": "개", "default": 6.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "saengil", "name": "생일", "items": [
       {"key": "bday.r", "label": "축하·케이크 나누는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "bday.joy", "label": "촛불 불면 기쁜 시간", "unit": "초", "default": 900.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": "생일이 아니면 절반"},

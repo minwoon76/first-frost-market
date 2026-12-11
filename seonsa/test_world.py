@@ -10704,6 +10704,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ttakji_play_win_lose_bot_king(self):
+        import game.systems.ttakji as TJ
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 2, p.y
+        w.command(p, {"t": "ttak_play", "id": q.id})
+        self.assertEqual(getattr(p, "ttak_plays", 0), 0)   # 딱지 없음
+        p.inv["딱지"] = 2
+        q.inv["딱지"] = 2
+        w.rng.random = lambda: 0.0   # 넘긴다
+        w.command(p, {"t": "ttak_play", "id": q.id})
+        self.assertEqual(p.inv["딱지"], 3)
+        self.assertEqual(q.inv["딱지"], 1)
+        self.assertEqual(p.ttak_wins, 1)
+        self.assertIn(p.id, q.known)
+        w.command(p, {"t": "ttak_play", "id": q.id})
+        self.assertEqual(p.ttak_plays, 1)   # 쉬는 틈
+        w.t += W.B["ttak.rest"] + 1
+        w.rng.random = lambda: 0.99   # 진다
+        w.command(p, {"t": "ttak_play", "id": q.id})
+        self.assertEqual(p.inv["딱지"], 2)
+        self.assertEqual(q.inv["딱지"], 2)
+        self.assertEqual(p.ttak_best, 3)
+        # 주민의 왕딱지
+        import bots as BOTS
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.x, bp.y = p.x - 2, p.y
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        b.ttak, b.ttak_king = 1, True
+        w.rng.random = lambda: 0.0
+        w.command(p, {"t": "ttak_play", "id": bp.id})
+        self.assertEqual(p.inv.get("왕딱지"), 1)
+        self.assertEqual(p.ttak_kings, 1)
+        self.assertGreater(w.ttak_skill(p), p.ttak_skill)
+
     def test_sonnallo_warm_dong_share(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -10519,6 +10519,31 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_uiwon_clinic_heals_faster(self):
+        w = fresh_world()
+        p = arrive(w, "의사")
+        o = arrive(w, "환자")
+        p.waiting_train = o.waiting_train = False
+        s = W.Struct(w.nid(), "진료소", o.x + 2, o.y, p.id)
+        w.structs[s.id] = s
+        try:
+            w._grid_cache = None
+            self.assertEqual(w.clinic_k(o), W.B["clinic.k"])
+            o.hp = 50.0
+            w._clinic_acc = 0.0
+            w._step_uiwon(60.0)
+            self.assertAlmostEqual(o.hp, 50.0 + W.B["clinic.heal"], places=3)
+            self.assertGreater(o.clinic_secs, 0)
+            o.ill, o.ill_t = "고뿔", 1.0
+            w.clinic_cured(o)
+            self.assertEqual(o.clinic_healed, 1)
+            self.assertEqual(p.clinic_patients, 1)
+            o.x += 30
+            self.assertEqual(w.clinic_k(o), 1.0)
+        finally:
+            w.structs.pop(s.id, None)
+            o.ill = ""
+
     def test_penicillin_cures_and_wards(self):
         w = fresh_world()
         p = arrive(w, "페니실린")

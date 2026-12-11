@@ -83,8 +83,9 @@ class SicknessSystem:
                 elif p.bot and self.rng.random() < B["ill.bot_chance"] * mins:
                     self.fall_ill(p, "고뿔" if winter or self.rng.random() < 0.5 else "배탈")
                 continue
-            p.ill_t = getattr(p, "ill_t", 0.0) - step * (B["ill.rest"] if self._resting(p) else 1.0)
+            p.ill_t = getattr(p, "ill_t", 0.0) - step * (B["ill.rest"] if self._resting(p) else 1.0) * self.clinic_k(p)   # 진료소 (uiwon.py)
             if p.ill_t <= 0:
+                self.clinic_cured(p)
                 self.cure(p)
                 continue
             if p.stamina > B["ill.stamina_cap"]:

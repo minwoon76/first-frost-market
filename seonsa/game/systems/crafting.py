@@ -194,6 +194,7 @@ class CraftingSystem:
             self.bath_built(p, name)   # 목욕통 (mogyok.py)
             self.tel_built(p, name)   # 전화기 (jeonhwa.py)
             self.oven_built(p, name)   # 전기 오븐 (obeun.py)
+            self.clinic_built(p, name)   # 진료소 (uiwon.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

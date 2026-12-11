@@ -1873,6 +1873,20 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
 }
+function drawUiwon(st, x, y, u, lw, g, now) {   // 368장 진료소: 흙벽 맞배지붕 집, 문에 흰 삼베 휘장과 붉은 십자, 처마에 말린 약초 다발
+  const base = cachedSprite("uiwon", 4.4, 3.8, 2.2, 3.4, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 2.0, uu * 0.45);
+    inked(c, "#c9a27a", l, (p) => p.rect(-uu * 1.8, -uu * 1.8, uu * 3.6, uu * 1.8));   // 흙벽
+    inked(c, "#8a6a4a", l, (p) => { p.moveTo(-uu * 2.1, -uu * 1.7); p.lineTo(0, -uu * 3.2); p.lineTo(uu * 2.1, -uu * 1.7); p.closePath(); });   // 지붕
+    c.strokeStyle = "rgba(60,40,20,0.4)"; c.lineWidth = l * 0.5; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * uu * 0.28, -uu * (3.1 - Math.abs(i) * 0.2)); c.lineTo(i * uu * 0.6, -uu * 1.75); c.stroke(); }
+    inked(c, "#f1ece0", l * 0.8, (p) => p.rect(-uu * 0.5, -uu * 1.35, uu * 1.0, uu * 1.35));   // 삼베 휘장
+    c.fillStyle = "#c8392a"; c.fillRect(-uu * 0.08, -uu * 1.15, uu * 0.16, uu * 0.6); c.fillRect(-uu * 0.3, -uu * 0.93, uu * 0.6, uu * 0.16);   // 붉은 십자
+    c.strokeStyle = "#6a8a3a"; c.lineWidth = l * 0.8; for (const dx of [-1.4, -1.1, 1.1, 1.4]) { c.beginPath(); c.moveTo(dx * uu, -uu * 1.75); c.lineTo(dx * uu, -uu * 1.35); c.stroke(); c.beginPath(); c.arc(dx * uu, -uu * 1.32, uu * 0.08, 0, TAU); c.stroke(); }   // 약초 다발
+  });
+  blit(base, x, y);
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`진료소${gridNearC(st[2], st[3]) ? " · 불이 환하다" : ""}`, x, y - u * 3.5, u, "#f3ead8");
+}
 function drawObeun(st, x, y, u, lw, g, now) {   // 365장 전기 오븐: 진흙 화덕(둥근 지붕) 앞에 쇠 문, 문 유리창 너머 열선이 달아오르면 주홍빛
   const fi = st[5] || {}, live = ((fi["전기"] || 0) >= ((S.balance || {})["oven.cost"] ?? 300)) || gridNearC(st[2], st[3]);
   const base = cachedSprite("obeun", 2.4, 2.4, 1.2, 2.2, (c, uu) => {
@@ -2779,6 +2793,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "진료소") {
+    drawUiwon(st, x, y, u, lw, g, now);
   } else if (kind === "전기 오븐") {
     drawObeun(st, x, y, u, lw, g, now);
   } else if (kind === "전화기") {

@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "uiwon", "name": "진료소", "items": [
+      {"key": "clinic.r", "label": "진료소 안으로 치는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "clinic.k", "label": "진료소에서 병이 낫는 빠르기", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.1, "live": true, "desc": "쉬면 빨리 낫는 것과 곱해진다"},
+      {"key": "clinic.heal", "label": "진료소에서 1분에 오르는 체력", "unit": "", "default": 6.0, "min": 0, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "clinic.lit", "label": "전기가 든 진료소 배수", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": "전봇대·발전기 곁"}
+    ]},
     {"id": "penicillin", "name": "페니실린", "items": [
       {"key": "pen.reach", "label": "남에게 약을 먹이는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "pen.heal", "label": "페니실린으로 오르는 체력", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

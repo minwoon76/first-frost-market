@@ -1767,7 +1767,7 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(on ? `전기밥솥 · ${fi["전기"] ? `${Math.floor(fi["전기"] / (bl["cook.cost"] ?? 120))}번` : "전봇대 전기"} · 불 없이 밥을 짓는다` : "전기밥솥 · 전기를 잇자", x, y - u * 2.2, u, "#f3ead8");
 }
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
-function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기") && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
+function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
 function drawYangsu(st, x, y, u, lw, g, now) {   // 345장 양수기: 쇠 몸통 전동기, 구리 감개, 위로 솟은 관에서 대나무 홈통이 비스듬히 뻗는다. 돌면 물이 흐른다
   const fi = st[5] || {}, on = !!fi["돈다"];
@@ -1832,7 +1832,7 @@ function drawJeonbong(st, x, y, u, lw, g, now) {   // 343장 전봇대: 통나�
     g.strokeStyle = "rgba(40,30,25,0.75)"; g.lineWidth = Math.max(1, u * 0.035);
     for (const o of S.structs) {
       if (o === st || dist(o[2], o[3], st[2], st[3]) > span) continue;
-      const pole = o[1] === "전봇대" && (o[5] || {})["전기"] && o[0] < st[0], dyn = o[1] === "물레 발전기";
+      const pole = o[1] === "전봇대" && (o[5] || {})["전기"] && o[0] < st[0], dyn = o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"]);
       if (!pole && !dyn) continue;
       const ox = x + (o[2] - st[2]) * u, oy = y + (o[3] - st[3]) * u - (pole ? H - u * 0.1 : u * 1.4);
       for (const dx of pole ? [-0.7, 0.7] : [0]) { const ax = x + dx * u, ay = y - H + u * 0.12, bx = ox + dx * u, sag = Math.min(u * 1.2, dist(ax, ay, bx, oy) * 0.08); g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2, (ay + oy) / 2 + sag, bx, oy); g.stroke(); }
@@ -1872,6 +1872,25 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (armed) { g.fillStyle = Math.floor(now / 700) % 2 ? "#7dff8a" : "#2f7a3a"; g.beginPath(); g.arc(x + u * 0.14, y - u * 1.45, u * 0.05, 0, TAU); g.fill(); }   // 켜짐 불
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
+}
+function drawBaram(st, x, y, u, lw, g, now) {   // 358장 바람 발전기: 돌무더기 받침에 키 큰 장대, 꼭대기 구리 감은 굴대 통과 대나무 날개 셋. 돌면 날개가 빙빙, 멈추면 비스듬히 선다
+  const fi = st[5] || {}, spin = !!fi["돈다"];
+  const base = cachedSprite("baram", 2.4, 7.2, 1.2, 6.9, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, uu * 0.3, 0, uu * 0.8, uu * 0.22);
+    inked(c, "#8f8a80", l, (p) => { p.ellipse(-uu * 0.25, -uu * 0.1, uu * 0.35, uu * 0.2, 0, 0, TAU); p.ellipse(uu * 0.25, -uu * 0.08, uu * 0.32, uu * 0.18, 0, 0, TAU); });
+    inked(c, "#7a5228", l, (p) => { p.moveTo(-uu * 0.12, -uu * 0.1); p.lineTo(-uu * 0.06, -uu * 5.4); p.lineTo(uu * 0.06, -uu * 5.4); p.lineTo(uu * 0.12, -uu * 0.1); p.closePath(); });
+    c.strokeStyle = "#5a3a1c"; c.lineWidth = uu * 0.04; c.beginPath(); c.moveTo(-uu * 0.6, -uu * 0.15); c.lineTo(-uu * 0.05, -uu * 3.2); c.moveTo(uu * 0.6, -uu * 0.15); c.lineTo(uu * 0.05, -uu * 3.2); c.stroke();   // 버팀 끈
+    inked(c, "#c87a3e", l, (p) => p.ellipse(uu * 0.05, -uu * 5.55, uu * 0.32, uu * 0.2, 0, 0, TAU));   // 구리 감은 굴대 통
+    c.strokeStyle = "#8a4a1e"; c.lineWidth = uu * 0.025; for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(uu * (0.05 + i * 0.1), -uu * 5.72); c.lineTo(uu * (0.05 + i * 0.1), -uu * 5.38); c.stroke(); }
+    inked(c, "#7a5228", l * 0.8, (p) => { p.moveTo(uu * 0.35, -uu * 5.6); p.lineTo(uu * 0.9, -uu * 5.75); p.lineTo(uu * 0.9, -uu * 5.4); p.closePath(); });   // 꼬리 날개
+  });
+  blit(base, x, y);
+  const hx = x - u * 0.3, hy = y - u * 5.55, a0 = spin ? now / 140 : 0.5;
+  for (let i = 0; i < 3; i++) { const a = a0 + i * TAU / 3, ex = hx + Math.cos(a) * u * 1.5, ey = hy + Math.sin(a) * u * 1.5; inked(g, "#d8c27a", lw * 0.8, (c) => { c.moveTo(hx + Math.cos(a + 0.25) * u * 0.15, hy + Math.sin(a + 0.25) * u * 0.15); c.lineTo(ex + Math.cos(a + Math.PI / 2) * u * 0.3, ey + Math.sin(a + Math.PI / 2) * u * 0.3); c.lineTo(ex, ey); c.lineTo(hx + Math.cos(a - 0.25) * u * 0.15, hy + Math.sin(a - 0.25) * u * 0.15); c.closePath(); }); }
+  if (spin) { g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = Math.max(1, u * 0.04); g.beginPath(); g.arc(hx, hy, u * 1.35, 0, TAU); g.stroke(); }
+  inked(g, "#5a4a3a", lw * 0.6, (c) => c.arc(hx, hy, u * 0.13, 0, TAU));
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 10) { const n = fi["전지"] || 0; worldLabel(`바람 발전기 · ${spin ? "휘잉-" : "바람이 잔잔하다"}${n ? ` · 전지 ${n}` : ""}`, x, y - u * 7.4, u, "#f3ead8"); }
 }
 function drawGeonjo(fi, x, y, u, lw, g, now, id) {   // 356장 건조기: 덕장 발치 진흙 상자, 앞에 구리 줄, 위로 대나무 날개. 돌면 줄이 붉고 더운 바람이 위로 일렁인다
   const bx = x + u * 0.9, by = y + u * 0.35, on = !!fi["바람"];
@@ -2693,6 +2712,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "바람 발전기") {
+    drawBaram(st, x, y, u, lw, g, now);
   } else if (kind === "물레 발전기") {
     drawDynamo(st, x, y, u, lw, g, now);
   } else if (kind === "우체통") {

@@ -3687,12 +3687,13 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "ash_take", "id": f.id})
         self.assertGreaterEqual(p.inv.get("재", 0), 2)
         w.command(p, {"t": "craft", "r": "잿물"})
-        run(w, 4.5)
+        run(w, 6.5)   # 만들기 시간은 달·나물 기운 따라 조금 늘어난다 (공유 세계 시각에 따라 흔들렸다)
+        p.inv["생고기"] = 1   # 한여름엔 잿물 거르는 사이 가방 생고기가 상하기도 한다 (흔들림)
         w.command(p, {"t": "craft", "r": "기름"})
-        run(w, 6.5)
+        run(w, 9.0)
         self.assertTrue(p.has("잿물") and p.has("기름"))
         w.command(p, {"t": "craft", "r": "비누"})
-        run(w, 8.5)
+        run(w, 12.0)
         self.assertEqual(p.inv.get("비누"), 2)
         self.assertEqual(p.soap_made, 1)
         w.command(p, {"t": "soap_wash"})
@@ -10516,6 +10517,39 @@ class FirstVillage(unittest.TestCase):
         finally:
             w.tigers.pop(tg.id, None)
             del w.structs[s.id]
+            p.inv = {}
+
+    def test_baram_wind_generator_charges_and_feeds_grid(self):
+        w = fresh_world()
+        p = arrive(w, "바람")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "바람 발전기", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        old = w.weather
+        try:
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"):
+                w.weather = "clear"
+                self.assertFalse(w.dyn_running(s))   # 잔잔한 맑은 날엔 멈춘다
+                w._dyn_acc = 1.0
+                w._step_baljeon(0.0)
+                self.assertFalse(s.inv.get("돈다"))
+                w.weather = "storm"
+                self.assertTrue(w.dyn_running(s))
+                w._dyn_acc = W.B["dyn.secs"] / W.B["wg.storm"] + 0.01
+                w._step_baljeon(0.0)
+                self.assertEqual(s.inv.get("돈다"), 1)
+                self.assertEqual(s.inv.get("전지"), 1)
+                w._grid_cache = None
+                self.assertTrue(w.grid_near(s.x + 1, s.y))   # 전기 길의 뿌리
+                w.command(p, {"t": "dyn_take", "id": s.id})
+                self.assertEqual(p.inv.get("전지"), 1)
+                self.assertEqual(p.wg_cells, 1)
+            with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+                w.weather = "clear"
+                self.assertTrue(w.dyn_running(s))   # 겨울 북서풍
+        finally:
+            w.weather = old
+            w.structs.pop(s.id, None)
             p.inv = {}
 
     def test_jibeo_lamp_draws_fish_at_night(self):

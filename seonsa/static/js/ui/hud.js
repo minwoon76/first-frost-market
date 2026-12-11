@@ -396,7 +396,7 @@ function craftWhy(name, blocked) {
 function cookerNear(name) {   // 전기밥솥 (347장): 곁에 전기 든 밥솥이 있으면 먹을 것은 불 없이 짓는다
   if (!S.pos || !foods.includes(name)) return null;
   const bl = S.balance || {}, wire = bl["dyn.wire"] ?? 12;
-  return S.structs.find((st) => st[1] === "전기밥솥" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["cook.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기") && dist(o[2], o[3], st[2], st[3]) <= wire))) || null;
+  return S.structs.find((st) => st[1] === "전기밥솥" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["cook.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], st[2], st[3]) <= wire))) || null;
 }
 function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 ""
   const r = recipes[name];
@@ -1879,7 +1879,7 @@ function contextActions() {
   }
   // 물레 발전기 (333장): 채워진 전지 꺼내기
   for (const st of S.structs) {
-    if (st[1] !== "물레 발전기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if ((st[1] !== "물레 발전기" && st[1] !== "바람 발전기") || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;   // 바람 발전기 (358장)도
     const n = (st[5] || {})["전지"] || 0;
     if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
     break;

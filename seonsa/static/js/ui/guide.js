@@ -2155,8 +2155,8 @@ function guideUpdate(m) {
     const br = S.structs.filter((st) => st[1] === "다리" || st[1] === "징검다리").sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0];
     if (!br) { GUIDE.target = null; farmHow = "강에 다리나 징검다리가 있어야 밟는다"; }
     else if (!me.dapOpen) { GUIDE.target = null; farmHow = "다리밟기는 대보름 달이 뜬 밤에 한다"; }
-    else if (!((me.torch || 0) > 0) && me.inv["라이터"] && me.inv["횃불"]) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "라이터로 횃불 붙이기", strict: true }; farmHow = "어둠 속으로 나서기 전에 횃불부터 붙이자 (호랑이가 불빛을 꺼린다)"; }
-    else if (!((me.torch || 0) > 0) && me.inv["라이터"] && canCraft("횃불")) { GUIDE.target = null; craftName = "횃불"; farmHow = "어둠 속으로 나서기 전에 횃불부터 만들자"; }
+    else if (!((me.torch || 0) > 0) && ((me.inv["라이터"] && (me.lighter || 0) > 0) || me.inv["성냥"]) && me.inv["횃불"]) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "횃불 붙이기", strict: true }; farmHow = "어둠 속으로 나서기 전에 횃불부터 붙이자 (호랑이가 불빛을 꺼린다)"; }
+    else if (!((me.torch || 0) > 0) && ((me.inv["라이터"] && (me.lighter || 0) > 0) || me.inv["성냥"]) && canCraft("횃불")) { GUIDE.target = null; craftName = "횃불"; farmHow = "어둠 속으로 나서기 전에 횃불부터 만들자"; }
     else {
       GUIDE.target = bridgeCrossTarget(br);
       farmHow = `달빛 아래 ${br[1]}를 건너자 (${me.dapNow || 0}/${Math.round((S.balance || {})["dap.need"] ?? 3)})`;
@@ -4775,8 +4775,8 @@ function coldFireMat(me, m) {
   return `<div class="gt" title="집 안이 식어 간다. 곁에서 모닥불 자리 재료 ${mf[0]}부터 채우자">${iconImg("__moon", "gic")}${iconImg(mf[0], "gic")}</div>`;
 }
 function nightTorch(me) {
-  if ((me.torch || 0) > 0 || !me.inv["라이터"] || !S.pos) return null;
-  if (me.inv["횃불"]) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "라이터로 횃불 붙이기", strict: true }; return `<div class="gt" title="어둠 속으로 나서기 전에 라이터로 횃불을 붙이자 (호랑이가 불빛을 꺼린다)">${iconImg("횃불", "gic")}</div>`; }
+  if ((me.torch || 0) > 0 || !((me.inv["라이터"] && (me.lighter || 0) > 0) || me.inv["성냥"]) || !S.pos) return null;   // run34 247일째: 가스 빈 라이터로 횃불을 붙이려 어둠 속에 서 있다 호랑이
+  if (me.inv["횃불"]) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "횃불 붙이기", strict: true }; return `<div class="gt" title="어둠 속으로 나서기 전에 라이터로 횃불을 붙이자 (호랑이가 불빛을 꺼린다)">${iconImg("횃불", "gic")}</div>`; }
   if (canCraft("횃불")) { GUIDE.craft = "횃불"; setCraftHint("횃불"); return `<div class="gt" title="어둠 속으로 나서기 전에 횃불부터 만들자 (호랑이가 불빛을 꺼린다)">${iconImg("횃불", "gic")}</div>`; }
   return null;
 }

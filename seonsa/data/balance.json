@@ -377,6 +377,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "garakji", "name": "쌍가락지", "items": [
+      {"key": "ring.reach", "label": "가락지 끼워 줄 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ring.near", "label": "이만큼 떨어져야 위험을 알린다", "unit": "m", "default": 30.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "가까우면 눈으로 본다"},
+      {"key": "ring.hp", "label": "짝 체력이 이 아래면 알림", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ring.tiger", "label": "짝 곁 호랑이 거리", "unit": "m", "default": 15.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "ring.cool", "label": "한 번 알린 뒤 쉬는 시간", "unit": "초", "default": 90.0, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "ring.joy", "label": "가락지 나눠 낄 때 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": "아침 곁이면 절반"}
+    ]},
     {"id": "hwabun", "name": "화분", "items": [
       {"key": "hwa.reach", "label": "화분 놓기·물 주기 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
       {"key": "hwa.dry", "label": "물 없이 버티는 날", "unit": "일", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": "넘으면 말라 죽는다"},

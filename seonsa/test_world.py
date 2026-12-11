@@ -10704,6 +10704,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_garakji_share_warn_tiger_morn_broken(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.inv["쌍가락지"] = 1
+        w.command(p, {"t": "use", "item": "쌍가락지"})
+        self.assertEqual(p.inv.get("쌍가락지"), 1)   # 짝이 없으면
+        p.spouse, q.spouse = q.id, p.id
+        q.x, q.y = p.x + 2, p.y
+        w.command(p, {"t": "use", "item": "쌍가락지"})
+        self.assertFalse(p.inv.get("쌍가락지"))
+        self.assertEqual((p.ring_with, q.ring_with), (q.id, p.id))
+        # 멀리 떨어진 짝 곁에 호랑이
+        q.x = p.x + 200
+        w.tigers.clear()
+        tg = W.Tiger(w.nid(), q.x + 5, q.y)
+        w.tigers[tg.id] = tg
+        w._step_garakji(3.0)
+        self.assertEqual(p.ring_warns, 1)
+        self.assertEqual(q.ring_warns or 0 if hasattr(q, "ring_warns") else 0, 0)
+        v = w.ring_warn_view(p)
+        self.assertEqual(v[2], "호랑이가 곁에 있다")
+        w._step_garakji(3.0)
+        self.assertEqual(p.ring_warns, 1)   # 쉬는 동안
+        w.tigers.clear()
+        # 짝이 죽으면 갈라진다
+        q.alive = False
+        w._step_garakji(3.0)
+        self.assertIsNone(p.ring_with)
+        self.assertEqual(p.ring_broken, 1)
+
     def test_hwabun_set_water_bloom_wither(self):
         w = fresh_world()
         p = arrive(w)

@@ -111,7 +111,7 @@ class FireSystem:
                 p.say("라이터 가스가 다 됐다.")
             return self._ignite(p, f, "라이터")
         if not self.pine_tinder(p):
-            return p.say("불쏘시개(마른풀이나 솔방울)가 있어야 불씨가 옮겨 붙는다.")
+            return p.say("불쏘시개(마른풀·솔방울·솔가리)가 있어야 불씨가 옮겨 붙는다.")
         if p.has("활비비"):
             return self._set_action(p, "light", B["fire.bowdrill_time"],
                                     {"id": fid, "tool": "활비비", "chance": B["fire.bowdrill_chance"]})

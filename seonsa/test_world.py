@@ -8641,6 +8641,53 @@ class FirstVillage(unittest.TestCase):
             for st in [st for st in w.structs.values() if st.kind == "엿장수"]:
                 w.structs.pop(st.id, None)
 
+    def test_solgari_rake_and_light(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        pine = next(r for r in w.res.values() if is_pine(r))
+        other = next(r for r in w.res.values() if r.kind == "tree" and not is_pine(r))
+        old_w = w.weather
+        try:
+            w.weather = "clear"
+            p.x, p.y = other.x + 1, other.y
+            w.command(p, {"t": "sg_rake", "id": other.id})   # 소나무가 아니다
+            self.assertIsNone(p.action)
+            p.x, p.y = pine.x + 1, pine.y
+            p.inv = {}
+            w.command(p, {"t": "sg_rake", "id": pine.id})
+            self.assertEqual(p.action["kind"], "solgari")
+            w._finish_solgari(p, p.action)
+            p.action = None
+            self.assertEqual(p.inv.get("솔가리"), int(W.B["sg.n"]))
+            w.command(p, {"t": "sg_rake", "id": pine.id})     # 하루 한 번
+            self.assertIsNone(p.action)
+            self.assertTrue(w.pine_tinder(p))
+            # 부싯돌로 불 붙이기: 솔가리를 쓴다
+            f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+            f.lit, f.fuel = False, 300
+            w.fires[f.id] = f
+            p.inv.update({"부싯돌": 1, "돌": 1})
+            p.lighter = 0
+            p.inv.pop("라이터", None)
+            w.command(p, {"t": "light", "id": f.id})
+            self.assertEqual(p.action["kind"], "light")
+            a = dict(p.action)
+            a["chance"] = 1.0
+            w._finish_light(p, a)
+            p.action = None
+            self.assertTrue(f.lit)
+            self.assertEqual(p.inv.get("솔가리", 0), int(W.B["sg.n"]) - 1)
+            self.assertEqual(p.sg_lit, 1)
+            w.weather = "rain"
+            w._sg_day = {}
+            w.command(p, {"t": "sg_rake", "id": pine.id})     # 비에 젖었다
+            self.assertIsNone(p.action)
+        finally:
+            w.weather = old_w
+            w.fires.pop(f.id, None)
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

@@ -1685,6 +1685,11 @@ function guideUpdate(m) {
   if (litFire && !trapHunt && !duskPantry && (!cur || !cur.night) && !(me.hunger < 1 && me.hp < 22)) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
     setCraftHint(null);
     if (coldMatOn() && me.warmth < 50 && canLight(me) && !canCraft("모닥불 자리")) { const cm = coldFireMat(me, m); if (cm) return cm; }   // 모닥불 자리 재료 주우러 나선 길
+    if (GUIDE.ufGo && Date.now() - GUIDE.ufGo.t < 20000 && me.safe !== "fire" && dist(GUIDE.ufGo.x, GUIDE.ufGo.y, S.pos.x, S.pos.y) <= 45) {   // 얼어 가다 꺼진 불로 나섰으면 집과 불 사이를 오가지 말고 곧장 (run34 307일째 밤: 움막과 28m 꺼진 불 사이를 오가다 호랑이)
+      const uf2 = S.fires.find((f) => dist(f[1], f[2], GUIDE.ufGo.x, GUIDE.ufGo.y) < 1.5);
+      if (uf2 && !uf2[4]) { GUIDE.ufGo.t = Date.now(); GUIDE.target = fireTarget(uf2, me); return `<div class="gt" title="몸이 얼어 간다. 꺼진 불까지 곧장 가서 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
+      GUIDE.ufGo = null;
+    }
     if (GUIDE.coldFireT && Date.now() - GUIDE.coldFireT < 15000 && me.safe !== "fire" && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40) { GUIDE.coldFireT = Date.now(); GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="집 안이 얼어 간다. 곁에 피울 수 없으니 가까운 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }   // 불가로 가는 길에 집으로 되돌아가지 않게
     const fw = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null, pl = litFire[5] || {};
     const nightFuel = litFire[3] + (pl["장작"] || 0) * 240 + (pl["나뭇가지"] || 0) * 60;
@@ -1712,7 +1717,7 @@ function guideUpdate(m) {
       if (canLight(me)) { const cm = coldFireMat(me, m); if (cm) return cm; }   // run34 229일째: 돌 하나가 모자라 움막 안에서 체온 50→17
       if (dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40 && (me.warmth < 25 || (me.torch || 0) > 0 || !(m.night || (m.dark || 0) > 0.6))) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; GUIDE.coldFireT = Date.now(); return `<div class="gt" title="집 안이 얼어 간다. 곁에 피울 수 없으니 가까운 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }   // run34 231일째: 가방이 차서 재료를 못 줍고 26m 타는 불을 두고 움막에서 체온 2
       if (dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40) { const nt = nightTorch(me); if (nt) return nt; }
-      if (ut && ut.kind === "fire") { const nt = nightTorch(me); if (nt) return nt; if (me.warmth < 25) { GUIDE.target = ut; return `<div class="gt" title="몸이 얼어 간다. 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; } }
+      if (ut && ut.kind === "fire") { const nt = nightTorch(me); if (nt) return nt; if (me.warmth < 25) { GUIDE.target = ut; GUIDE.ufGo = { x: ut.x, y: ut.y, t: Date.now() }; return `<div class="gt" title="몸이 얼어 간다. 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; } }
     }
     if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) { if (!cur) return null; }   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로

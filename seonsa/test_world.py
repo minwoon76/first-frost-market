@@ -9459,6 +9459,40 @@ class FirstVillage(unittest.TestCase):
             bush.amt, grass.amt, bush.regrow_at = old_amt, old_g, old_re
         p.inv = {}
 
+    def test_soju_still_warms_and_disinfects(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        self.assertTrue(W.RECIPES["소줏고리"].get("invent"))
+        p.inv = {"토기": 2, "진흙": 2}
+        p.knows.add("소줏고리")
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 300
+        w.fires[f.id] = f
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._finish_craft(p, {"r": "소줏고리"})
+        self.assertEqual(p.inv.get("소줏고리"), 1)
+        self.assertEqual(p.soju_still, 1)
+        p.inv["막걸리"] = 2
+        w._finish_craft(p, {"r": "소주"})
+        self.assertEqual(p.inv.get("소주"), 1)
+        self.assertNotIn("막걸리", p.inv)
+        self.assertEqual(p.inv.get("소줏고리"), 1)   # 연장은 남는다
+        self.assertEqual(p.soju_made, 1)
+        before = w.weather_cold(p)
+        p.hp = 70.0
+        w._use(p, "소주")
+        self.assertEqual(p.soju_drunk, 1)
+        self.assertEqual(p.soju_heals, 1)
+        self.assertAlmostEqual(p.hp, 70.0 + W.B["soju.heal"])
+        self.assertAlmostEqual(w.weather_cold(p), before * W.B["soju.cold"])
+        p.soju_until = w.t - 1
+        self.assertAlmostEqual(w.weather_cold(p), before)
+        p.inv = {}
+        p.hp = 100.0
+        p.knows.discard("소줏고리")
+        del w.fires[f.id]
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

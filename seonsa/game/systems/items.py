@@ -73,6 +73,8 @@ class ItemSystem:
                 return p.say(food.get("sick_msg", "배탈이 났다."), "warn")
         if food.get("tipsy"):
             self.sul_drink(p)
+        if food.get("soju"):   # 소주 (soju.py)
+            self.soju_drink(p)
         if food.get("gangjeong"):   # 강정 (gangjeong.py)
             self.gang_eat(p)
         if food.get("chamoe"):   # 참외 (chamoe.py)

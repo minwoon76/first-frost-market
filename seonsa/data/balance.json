@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "soju", "name": "소주", "items": [
+      {"key": "soju.secs", "label": "추위를 덜 타는 시간", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "soju.cold", "label": "추위 배율", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "soju.heal", "label": "상처 소독 체력", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": "다친 몸이면"}
+    ]},
     {"id": "sokuri", "name": "소쿠리", "items": [
       {"key": "so.extra", "label": "한 줌 더 담을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "열매·도토리·버섯·뽕잎"},
       {"key": "so.uses", "label": "더 담다 터지는 번", "unit": "번", "default": 40, "min": 1, "max": 500, "step": 1, "live": true, "desc": ""}

@@ -252,6 +252,7 @@ function goalText(m) {
   const lit = S.fires.filter((f) => f[4]);
   const anyFire = S.fires.length > 0;
   const nearLit = lit.find((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < f[6]);
+  if (me.act && me.act[0] === "sleep" && me.inv["침낭"] && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) return "침낭 속 바깥잠. 호랑이 기척이 가까이 오면 소스라쳐 깬다";
   if (me.act && me.act[0] === "sleep") return "잠든 사이 꿈에서 예전 세상이 떠오른다. 불이 꺼지면 위험하다";
   if (m.night) {
     if (nearLit && nearLit[3] >= 150) return "불 곁은 안전하다. 땔감을 넣고, 졸리면 눈을 붙여라 (꿈에서 발명이 떠오른다)";
@@ -2304,7 +2305,7 @@ function contextActions() {
     A(inv["호랑이 가죽"] ? "불가에서 호랑이 잡은 이야기하기" : "불가에서 예전 세상 이야기하기", () => send({ t: "story" }), null, null, "story");
   }
   if (me.act && me.act[0] === "sleep") A("잠에서 깨기", () => send({ t: "sleep" }), null, null, "revive");
-  else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck", "fence"].includes(me.safe) && me.warmth >= ((S.balance || {})["sleep.wake_cold"] ?? 35) + 5) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
+  else if (snap && snap.dark > 0.45 && (["fire", "shelter", "wreck", "fence"].includes(me.safe) || me.bagOk) && me.warmth >= ((S.balance || {})["sleep.wake_cold"] ?? 35) + 5) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
   // 가방이 꽉 차서 안내가 바라는 재료를 못 들 때: 남는 것을 내려놓기
   if ((GUIDE.craftName || (GUIDE.target && GUIDE.target.want === "내려놓기")) && bagFull(me)) {   // 창고가 꽉 차 배고픈데 짐 둘 곳이 없을 때도
     const sp = bagSurplus(me);

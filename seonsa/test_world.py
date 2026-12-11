@@ -10523,6 +10523,52 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_chimnang_sleeping_bag_sleeps_outside_and_keeps_warm(self):
+        w = fresh_world()
+        p = arrive(w, "침낭")
+        p.waiting_train = False
+        old = (p.x, p.y)
+        try:
+            # 지킴 없는 바깥 땅을 찾는다
+            spot = None
+            for dx in range(60, 600, 7):
+                x, y = old[0] + dx, old[1]
+                p.x, p.y = x, y
+                if w.cell(x, y) != "w" and w.is_safe(p) is None:
+                    spot = (x, y)
+                    break
+            self.assertIsNotNone(spot)
+            for tg in w.tigers.values():
+                tg.state = "home"
+            with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.9):
+                p.inv = {}
+                self.assertFalse(w._sleep_place_ok(p))
+                p.inv = {"침낭": 1}
+                w.bag_made(p, "침낭")
+                self.assertEqual(p.bag_made, 1)
+                self.assertTrue(w._sleep_place_ok(p))
+                w.command(p, {"t": "sleep"})
+                self.assertEqual((p.action or {}).get("kind"), "sleep")
+                self.assertEqual(w.bag_cold(p), W.B["bag.sleep"])
+                self.assertEqual(p.bag_nights, 1)
+                self.assertTrue(p.bag_out_tonight)
+                # 깨어 있는 호랑이가 가까이 오면 깬다
+                tg = next(iter(w.tigers.values()), None)
+                if tg is not None:
+                    tg.state, tg.x, tg.y = "prowl", p.x + 10, p.y
+                    self.assertFalse(w._sleep_place_ok(p))
+                    self.assertEqual(p.bag_woken, 1)
+                    tg.state = "home"
+                w.bag_wake(p)
+                self.assertEqual(p.joy, W.B["bag.joy"])
+                self.assertEqual(p.bag_outside, 1)
+                p.action = None
+                self.assertEqual(w.bag_cold(p), 1.0)
+        finally:
+            p.inv = {}
+            p.action = None
+            p.x, p.y = old
+
     def test_chilpan_board_teaches_everyone_near_at_once(self):
         w = fresh_world()
         p = arrive(w, "칠판")

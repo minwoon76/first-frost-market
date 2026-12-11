@@ -20,7 +20,7 @@ class SleepSystem:
         return True
 
     def _sleep_place_ok(self, p):
-        return self.is_safe(p) in ("fire", "shelter", "wreck", "fence")
+        return self.bag_sleep_place(p, self.is_safe(p) in ("fire", "shelter", "wreck", "fence"))   # 침낭이면 바깥도 (chimnang.py)
 
     def _cmd_sleep(self, p, msg):
         if p.action and p.action["kind"] == "sleep":
@@ -29,9 +29,14 @@ class SleepSystem:
         if self.dark < B["sleep.min_dark"]:
             return p.say("아직 밝아서 잠이 오지 않는다. 해가 지면 눈을 붙이자.")
         if not self._sleep_place_ok(p):
+            if p.inv.get("침낭") and self.cell(p.x, p.y) != "w":
+                return p.say("호랑이 기척이 가깝다. 침낭이 있어도 여기선 눈을 붙일 수 없다.")
             return p.say("여기선 무서워서 잠들 수 없다. 불 곁이나 움막, 열차 칸 안이라면...")
         self._set_action(p, "sleep", 1e9, {})
-        p.say("눈을 감았다. 장작 타는 소리가 멀어진다...", "info")
+        if p.inv.get("침낭") and self.is_safe(p) not in ("fire", "shelter", "wreck", "fence"):
+            p.say("침낭을 펴고 하늘을 이불 삼아 누웠다. 별이 쏟아진다...", "info")
+        else:
+            p.say("눈을 감았다. 장작 타는 소리가 멀어진다...", "info")
 
     def _step_sleep(self, dt):
         for p in self.people.values():
@@ -42,9 +47,12 @@ class SleepSystem:
                 p.action = None
                 p.say("아침 햇살에 눈을 떴다. 몸이 한결 가볍다.", "good")
                 self.jb_wake(p)   # 짚방석 (jipbang.py)
+                self.bag_wake(p)   # 침낭 (chimnang.py)
                 continue
             if not self._sleep_place_ok(p):   # 불이 꺼졌다: 자는 사이 위험해지면 깬다
                 p.action = None
+                if p.inv.get("침낭") and self.cell(p.x, p.y) != "w":
+                    continue   # 침낭 바깥잠: 호랑이 기척에 깼다 (chimnang.py가 말한다)
                 p.say("으슬으슬 추워서 눈을 떴다. 불이 꺼졌다!", "warn")
                 continue
             if p.warmth < B["sleep.wake_cold"]:
@@ -54,6 +62,7 @@ class SleepSystem:
             if self.coal_gas(p):   # 지붕 아래 석탄불: 연탄가스 (seoktan.py)
                 p.action = None
                 continue
+            self.bag_note(p)   # 침낭 (chimnang.py)
             self.jm_night(p)   # 머리맡 주먹밥: 배가 꺼지면 깨기 전에 먹는다 (jumeok.py)
             if p.hunger < B["sleep.wake_hunger"]:
                 p.action = None

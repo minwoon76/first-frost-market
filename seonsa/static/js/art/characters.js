@@ -168,6 +168,13 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   if (d !== "back" && flags & 4) (flags & 65536 ? drawFlash : drawTorch)(g, hx, hy, u, now, lw);
   if (flags & 8) { inked(g, "#20262c", lw * 0.6, (c) => rrect(c, hx - u * 0.07, hy - u * 0.2, u * 0.14, u * 0.22, u * 0.03)); g.fillStyle = "#dff2ff"; g.fillRect(hx - u * 0.04, hy - u * 0.17, u * 0.08, u * 0.12); }
 
+  if (sleeping && flags & 262144) {   // 침낭 (380장): 솜 누빈 쪽빛 자루가 발끝부터 턱까지 덮는다
+    inked(g, "#3f6f8f", lw, (c) => { c.moveTo(-u * 0.42, u * 0.06); c.quadraticCurveTo(-u * 0.5, bodyTop - u * 0.05, -u * 0.38, headY + headR * 0.75); c.quadraticCurveTo(0, headY + headR * 0.45, u * 0.38, headY + headR * 0.75); c.quadraticCurveTo(u * 0.5, bodyTop - u * 0.05, u * 0.42, u * 0.06); c.quadraticCurveTo(0, u * 0.2, -u * 0.42, u * 0.06); });
+    g.strokeStyle = "rgba(20,40,60,0.45)"; g.lineWidth = Math.max(1, lw * 0.5);
+    g.beginPath(); for (const k of [0.25, 0.5, 0.75]) { const yy = u * 0.06 + (headY + headR * 0.7 - u * 0.06) * k; g.moveTo(-u * 0.44, yy); g.quadraticCurveTo(0, yy + u * 0.07, u * 0.44, yy); } g.stroke();   // 누빈 솔기
+    g.fillStyle = "#8a5a32"; g.beginPath(); g.ellipse(0, u * 0.1, u * 0.36, u * 0.08, 0, 0, TAU); g.fill();   // 가죽 바닥
+    g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.ellipse(-u * 0.2, bodyTop, u * 0.08, u * 0.3, 0, 0, TAU); g.fill();
+  }
   // 머리
   if (d === "back") {
     blob(g, 0, headY, headR, headR * 0.96, skin, lw);

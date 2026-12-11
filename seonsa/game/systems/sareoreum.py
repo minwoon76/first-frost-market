@@ -46,7 +46,7 @@ class SareoreumSystem:
                     continue
                 p.ice_falls = getattr(p, "ice_falls", 0) + 1
                 p.warmth = max(0.0, p.warmth - B["ice.cold"])
-                p.hp -= B["ice.hurt"]
+                p.hp -= B["ice.hurt"] * self.gmj_fall(p, "풍덩")   # 박 구명조끼 (gumyeong.py)
                 p.cause = "살얼음"
                 p.say("풍덩! 살얼음이 꺼져 얼음물에 빠졌다! 온몸이 얼어붙는다. 어서 불가로!", "danger")
                 if p.hp <= 0:

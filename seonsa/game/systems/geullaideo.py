@@ -95,7 +95,7 @@ class GeullaideoSystem:
         if crossed:
             p.gl_river = getattr(p, "gl_river", 0) + 1
         if self.cell(p.x, p.y) == WATER:
-            p.warmth = max(0.0, p.warmth - B["gl.splash"])
+            p.warmth = max(0.0, p.warmth - B["gl.splash"] * self.gmj_fall(p, "첨벙"))
             return p.say("첨벙! 물에 내려앉았다. 날개를 끌고 헤엄쳐 나오자. 으슬으슬하다.", "warn")
         if crossed:
             p.say(f"강 위를 훌쩍 날아 건너 사뿐히 내려앉았다! {int(d)}m.", "good")

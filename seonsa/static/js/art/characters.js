@@ -538,6 +538,17 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
     }
     g.strokeStyle = "rgba(110,80,35,0.5)"; g.lineWidth = lw * 0.4; g.beginPath(); for (let i = -5; i <= 5; i++) { g.moveTo(i * u * 0.06, bodyTop + u * 0.02); g.lineTo(i * u * 0.075, bodyTop + u * 0.5); } g.stroke();
   }
+  if (has("박 구명조끼")) { // 박 구명조끼 (396장): 삼베 조끼 위 허리에 하얀 마른 박 셋, 꼭지를 꿴 끈
+    inked(g, "#e6d9b8", lw * 0.7, (c) => rrect(c, -u * (w + 0.02), bodyTop + u * 0.04, u * (w + 0.02) * 2, u * 0.42, u * 0.08));
+    g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(-u * (w + 0.06), bodyTop + u * 0.3); g.lineTo(u * (w + 0.06), bodyTop + u * 0.3); g.stroke();
+    const gs = d === "side" ? [0.0] : [-0.2, 0.2], back = d === "back";
+    for (const gx of gs) {
+      inked(g, back ? "#ddd3b0" : "#f4efdc", lw * 0.7, (c) => { c.ellipse(gx * u, bodyTop + u * 0.3, u * 0.13, u * 0.15, 0, 0, TAU); });
+      inked(g, "#f4efdc", lw * 0.5, (c) => c.ellipse(gx * u, bodyTop + u * 0.13, u * 0.07, u * 0.06, 0, 0, TAU));
+      g.strokeStyle = "#7a8a3a"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(gx * u, bodyTop + u * 0.08); g.lineTo(gx * u + u * 0.03, bodyTop + u * 0.03); g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.ellipse(gx * u - u * 0.05, bodyTop + u * 0.25, u * 0.03, u * 0.05, -0.4, 0, TAU); g.fill();
+    }
+  }
   if (has("가죽 갑옷")) { // 가죽 갑옷: 몸통을 감싼 두꺼운 가죽 판 세 줄, 가죽끈으로 엮은 자국
     for (let k = 0; k < 3; k++) {
       const y0 = bodyTop + u * (0.06 + k * 0.17), ww = w + 0.03 - k * 0.01;

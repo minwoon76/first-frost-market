@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gumyeong", "name": "박 구명조끼", "items": [
+      {"key": "gmj.push", "label": "홍수 물살에 떠밀리는 배율", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gmj.hurt", "label": "물에 빠져 다치는 배율", "unit": "배", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "홍수·살얼음·행글라이더 첨벙"}
+    ]},
     {"id": "anjeonmo", "name": "안전모", "items": [
       {"key": "helm.k", "label": "떨어지는 것에 다치는 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "우박·고드름·산사태·지진"},
       {"key": "helm.wear", "label": "막을 때 우그러질 확률", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""}

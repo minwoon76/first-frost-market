@@ -10523,6 +10523,30 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_gumyeong_vest_floats_in_flood_and_ice(self):
+        w = fresh_world()
+        a = arrive(w, "조끼")
+        b = arrive(w, "맨몸")
+        for q in (a, b):
+            q.waiting_train = False
+            q.y = 800.0
+            q.x = W.river_x(q.y)
+            q.hp = 100.0
+        a.inv = {"박 구명조끼": 1}
+        w.gmj_made(a, "박 구명조끼")
+        self.assertEqual(a.gmj_made, 1)
+        w.flood = 3.0
+        y0 = a.y
+        w._step_flood_current(1.0)
+        lost_a, lost_b = 100.0 - a.hp, 100.0 - b.hp
+        self.assertGreater(lost_b, 0)
+        self.assertAlmostEqual(lost_a, lost_b * W.B["gmj.hurt"], places=4)
+        self.assertAlmostEqual(a.y - y0, (b.y - y0) * W.B["gmj.push"], places=4)
+        self.assertEqual(a.gmj_saves, 1)
+        self.assertEqual(w.gmj_fall(a, "풍덩"), W.B["gmj.hurt"])
+        self.assertEqual(w.gmj_fall(b, "풍덩"), 1.0)
+        self.assertEqual(a.gmj_saves, 2)
+
     def test_anjeonmo_helmet_softens_falling_hail(self):
         w = fresh_world()
         a = arrive(w, "모자")

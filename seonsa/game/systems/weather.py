@@ -116,8 +116,9 @@ class WeatherSystem:
         if self.flood > 0.5:
             for p in self.people.values():
                 if p.active and self.flooded(p.x, p.y) and not p.has("떼배") and not p.has("통나무배"):
-                    p.y = clamp(p.y + B["weather.flood_push"] * dt, 40, H - 40)
-                    p.hp -= B["weather.flood_damage"] * dt
+                    push, hurt = self.gmj_float(p, dt)   # 박 구명조끼 (gumyeong.py)
+                    p.y = clamp(p.y + B["weather.flood_push"] * push * dt, 40, H - 40)
+                    p.hp -= B["weather.flood_damage"] * hurt * dt
                     p.cause = "홍수"
                     if self.rng.random() < dt * 0.3:
                         p.say("물살에 휩쓸리고 있다! 강에서 멀리 벗어나라!", "danger")

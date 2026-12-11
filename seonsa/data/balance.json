@@ -377,6 +377,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "beokit", "name": "버킷리스트", "items": [
+      {"key": "bucket.n", "label": "적는 꿈", "unit": "개", "default": 5.0, "min": 1, "max": 18, "step": 1, "live": true, "desc": "아직 못 해 본 것 중에서"},
+      {"key": "bucket.joy", "label": "하나 이루면 기쁜 시간", "unit": "초", "default": 600.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": "다 이루면 두 배"}
+    ]},
     {"id": "sanjeok", "name": "산적", "items": [
       {"key": "bdt.min", "label": "노리는 조가비", "unit": "개", "default": 8.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": "이만큼 넘게 지니면"},
       {"key": "bdt.far", "label": "집·불에서 떨어진 거리", "unit": "m", "default": 120.0, "min": 0, "max": 1000, "step": 10, "live": true, "desc": ""},

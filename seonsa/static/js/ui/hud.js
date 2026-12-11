@@ -2234,6 +2234,8 @@ function contextActions() {
     if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 버킷리스트 (440장): 펼치기
+  if (inv["버킷리스트"] && !(me.bucket || []).length) A("버킷리스트 펼쳐 꿈 적기", () => send({ t: "use", item: "버킷리스트" }), !(me.bucket || []).length && GUIDE.cur === "bucketread" ? "E" : null, null, "story");
   // 산적 (439장): 내주기, 맞서기
   if (me.bdtWarn) {
     const sh = inv["조가비"] || 0;

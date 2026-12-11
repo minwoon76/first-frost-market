@@ -10621,6 +10621,43 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_beokit_bucket_list_draw_and_tick(self):
+        w = fresh_world()
+        p = arrive(w, "꿈꾸는 이")
+        p.snowmen = 3   # 이미 해 본 것은 안 뽑힌다
+        p.inv["버킷리스트"] = 1
+        self.assertTrue(w.bucket_use(p))
+        self.assertEqual(len(p.bucket), int(W.B["bucket.n"]))
+        self.assertNotIn("snowman", p.bucket)
+        self.assertEqual(w.bucket_view(p)[0][1], 0)
+        k = p.bucket[0]
+        from game.systems.beokit import BY_KEY
+        rec, target = BY_KEY[k][1], BY_KEY[k][2]
+        if rec == "#known":
+            p.known.update(range(10000, 10000 + target))
+        elif rec == "#days":
+            p.born = w.t - (target + 1) * W.CYCLE
+        elif rec == "#spouse":
+            p.spouse = 999
+        else:
+            setattr(p, rec, target)
+        w._step_beokit(5.0)
+        self.assertEqual(p.bucket_got, [k])
+        self.assertEqual(w.bucket_view(p)[0][1], 1)
+        for k2 in p.bucket[1:]:
+            rec, target = BY_KEY[k2][1], BY_KEY[k2][2]
+            if rec == "#known":
+                p.known.update(range(20000, 20000 + target))
+            elif rec == "#days":
+                p.born = w.t - (target + 1) * W.CYCLE
+            elif rec == "#spouse":
+                p.spouse = 999
+            else:
+                setattr(p, rec, target)
+        w._step_beokit(5.0)
+        self.assertEqual(p.bucket_full, 1)
+        self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
     def test_sanjeok_bandit_pay_flee_fight_rob(self):
         w = fresh_world()
         p = arrive(w, "나그네")

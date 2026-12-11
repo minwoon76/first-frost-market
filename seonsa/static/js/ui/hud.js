@@ -1135,6 +1135,7 @@ function contextActions() {
     if (dist(os[0], os[1], S.pos.x, S.pos.y) > ((S.balance || {})["onsen.reach"] ?? 4)) continue;
     const sick = me.ill, cold = (me.warmth ?? 100) < 50;
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
+    if (!me.hySulfurToday) A("바위에 핀 유황 긁기", () => send({ t: "hy_sulfur" }), GUIDE.cur === "hysulfur" ? "E" : null, { x: os[0], y: os[1], kind: "spot" }, "gather");   // 316장
     break;
   }
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
@@ -1626,6 +1627,7 @@ function contextActions() {
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
   for (const it of ["나물무침", "나물"]) if (inv[it] && S.wx && S.wx.season === "봄" && (me.namul || 0) < 60 && me.hunger < 95) { A(`${it} 먹기 (춘곤이 가시고 일이 빨라진다)`, () => send({ t: "use", item: it }), GUIDE.cur === "namuleat" ? "E" : null, null, "eat"); break; }
+  if (inv["폭죽"]) { const hr = (S.balance || {})["hy.r"] ?? 45, tg = (S.tigers || []).find((t) => t[4] !== "trapped" && dist(t[1], t[2], S.pos.x, S.pos.y) < hr * 0.8), lit = (me.torch || 0) > 0 || (me.lighter || 0) > 0 || S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 3); if (lit && (tg || (S.wx && (S.wx.seol || S.wx.daebo)) || GUIDE.cur === "hybang")) A(tg ? "폭죽 터뜨려 호랑이 쫓기 (펑!)" : "폭죽 터뜨리기 (펑!)", () => send({ t: "use", item: "폭죽" }), tg ? "E" : null, null, tg ? "revive" : "join"); }   // 316장
   if (inv["고약"] && me.hp < 80 && !(me.goyak > 0)) A(`고약 붙이기 (체력 ${Math.round(me.hp)} · 상처가 빨리 아문다)`, () => send({ t: "use", item: "고약" }), me.hp < 40 ? "E" : null, null, "revive");   // 254장
   if (inv["산삼"] && (me.hp < 50 || GUIDE.wantGinseng)) A(`산삼 먹기 (몸이 다 낫는다${me.hp < 50 ? ` · 체력 ${Math.round(me.hp)}` : ""})`, () => send({ t: "use", item: "산삼" }), null, null, "eat");
   // 돌팔매: 가까운 작은 짐승·참새 떼·메뚜기 떼

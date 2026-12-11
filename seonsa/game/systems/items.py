@@ -27,6 +27,8 @@ class ItemSystem:
             return self.dong_soak(p)   # 동상 (dongsang.py)
         if item == "고약":
             return self.goyak_use(p)   # 고약 (goyak.py)
+        if item == "폭죽":
+            return self.hy_bang(p)   # 폭죽 (hwayak.py)
         if spec.get("heal"):
             p.take(item)
             p.hp = min(100.0, p.hp + spec["heal"])

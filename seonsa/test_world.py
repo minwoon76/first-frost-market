@@ -9343,6 +9343,37 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_hwayak_sulfur_and_cracker_scares_tiger(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        sx, sy = w.onsen[0]
+        p.x, p.y = sx + 1, sy
+        p.inv = {}
+        w.command(p, {"t": "hy_sulfur"})
+        self.assertEqual(p.inv.get("유황"), int(W.B["hy.sulfur"]))
+        w.command(p, {"t": "hy_sulfur"})   # 하루 한 번
+        self.assertEqual(p.inv.get("유황"), int(W.B["hy.sulfur"]))
+        self.assertTrue(W.RECIPES["화약"].get("invent"))
+        p.x, p.y = sx + 200, sy
+        tg = W.Tiger(w.nid(), p.x + 20, p.y)
+        w.tigers[tg.id] = tg
+        far = W.Tiger(w.nid(), p.x + W.B["hy.r"] + 30, p.y)
+        w.tigers[far.id] = far
+        p.inv = {"폭죽": 2}
+        p.torch, p.lighter = 0, 0
+        w._use(p, "폭죽")
+        self.assertEqual(p.inv.get("폭죽"), 2)   # 붙일 불이 없다
+        p.torch = 30
+        w._use(p, "폭죽")
+        self.assertEqual(p.inv.get("폭죽"), 1)
+        self.assertEqual(tg.state, "flee")
+        self.assertNotEqual(far.state, "flee")
+        self.assertEqual(p.hy_tigers, 1)
+        del w.tigers[tg.id], w.tigers[far.id]
+        p.inv = {}
+        p.torch = 0
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

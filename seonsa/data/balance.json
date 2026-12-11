@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hwayak", "name": "화약과 폭죽", "items": [
+      {"key": "hy.sulfur", "label": "하루에 긁는 유황", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": "온천 곁"},
+      {"key": "hy.r", "label": "폭죽 소리가 닿는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": "호랑이·짐승이 달아난다"},
+      {"key": "hy.flee", "label": "호랑이가 달아나는 시간", "unit": "초", "default": 90.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": "짐승은 절반"},
+      {"key": "hy.joy", "label": "명절 폭죽 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": "설날·대보름"}
+    ]},
     {"id": "pungcha", "name": "풍차", "items": [
       {"key": "pc.speed", "label": "한 되 찧는 시간 배율 (물레방아 대비)", "unit": "배", "default": 1.3, "min": 0.2, "max": 5, "step": 0.1, "live": true, "desc": "바람 부는 날"},
       {"key": "pc.storm", "label": "폭풍엔 시간 배율", "unit": "배", "default": 0.5, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}

@@ -10621,6 +10621,37 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_bangpae_shield_blocks_and_startles(self):
+        w = fresh_world()
+        p = arrive(w, "방패 든 이")
+        p.waiting_train = False
+        try:
+            p.inv = {"방패": 1}
+            p.hp = 100.0
+            w.rng.random = lambda: 0.0
+            hurt = w.beast_hit(p, 40.0)
+            self.assertAlmostEqual(hurt, 40.0 * W.B["shd.k"])
+            self.assertEqual(p.shd_blocks, 1)
+            self.assertEqual(p.shd_left, int(W.B["shd.uses"]) - 1)
+            fled = []
+            w._tiger_flee = lambda tg, src, secs: fled.append(secs)
+            import types
+            self.assertTrue(w.shd_startle(types.SimpleNamespace(id=1), p))
+            self.assertEqual(fled, [W.B["shd.flee"]])
+            for _ in range(int(W.B["shd.uses"])):
+                if p.inv.get("방패"):
+                    w.beast_hit(p, 1.0)
+            self.assertNotIn("방패", p.inv)
+            self.assertEqual(p.shd_broken, 1)
+            w.rng.random = lambda: 0.99
+            p.inv = {"방패": 1}
+            p.hp = 100.0
+            self.assertAlmostEqual(w.beast_hit(p, 10.0), 10.0)
+        finally:
+            w.rng.__dict__.pop("random", None)
+            w.__dict__.pop("_tiger_flee", None)
+            p.inv = {}
+
     def test_pungdeung_flies_cheers_and_may_spark(self):
         w = fresh_world()
         p = arrive(w, "소원 비는 이")

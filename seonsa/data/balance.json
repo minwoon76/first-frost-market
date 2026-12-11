@@ -377,6 +377,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bangpae", "name": "방패", "items": [
+      {"key": "shd.block", "label": "막아 낼 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "짐승이 칠 때마다."},
+      {"key": "shd.k", "label": "막았을 때 다치는 배율", "unit": "배", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "shd.uses", "label": "막아 내는 횟수", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": "다 막으면 쪼개진다."},
+      {"key": "shd.flee", "label": "호랑이가 물러나는 시간", "unit": "초", "default": 25.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "pungdeung", "name": "풍등", "items": [
       {"key": "pd.dark", "label": "띄울 수 있는 어둠", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "pd.secs", "label": "하늘에 떠 있는 시간", "unit": "초", "default": 90.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},

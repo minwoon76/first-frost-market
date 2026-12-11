@@ -208,7 +208,9 @@ class TigerSystem:
                 target.action = None
                 self.broadcast("호랑이가 누군가를 덮쳤다!", "attack", target.x, target.y, 40, snd="roar")
                 target.out.append({"k": "hurt", "m": "호랑이에게 물렸다!", "snd": "hit"})
-                if target.hp <= 0:
+                if self.shd_startle(tg, target):   # 방패로 받아 냈다 (bangpae.py)
+                    pass
+                elif target.hp <= 0:
                     self._down(target, "호랑이")
                     tg.state = "fed"
                     tg.state_t = t + B["tiger.fed_time"]

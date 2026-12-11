@@ -593,6 +593,12 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
       g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.ellipse(gx * u - u * 0.05, bodyTop + u * 0.25, u * 0.03, u * 0.05, -0.4, 0, TAU); g.fill();
     }
   }
+  if (has("방패")) { // 419장 방패: 팔에 낀 둥근 가죽 방패, 장작 결과 가운데 손잡이 테
+    const sx = (d === "back" ? 1 : -1) * u * (w + 0.12), sy = bodyTop + u * 0.32, r = u * 0.3;
+    inked(g, "#a8743e", lw * 0.8, (c) => c.arc(sx, sy, r, 0, TAU));
+    g.strokeStyle = "rgba(90,58,30,0.55)"; g.lineWidth = lw * 0.45; g.beginPath(); for (const k of [-0.5, 0, 0.5]) { const h = Math.sqrt(1 - k * k) * r; g.moveTo(sx + k * r, sy - h); g.lineTo(sx + k * r, sy + h); } g.stroke();
+    inked(g, "#c9a070", lw * 0.6, (c) => c.arc(sx, sy, r * 0.32, 0, TAU));
+  }
   if (has("가죽 갑옷")) { // 가죽 갑옷: 몸통을 감싼 두꺼운 가죽 판 세 줄, 가죽끈으로 엮은 자국
     for (let k = 0; k < 3; k++) {
       const y0 = bodyTop + u * (0.06 + k * 0.17), ww = w + 0.03 - k * 0.01;

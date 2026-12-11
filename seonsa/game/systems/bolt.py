@@ -56,6 +56,8 @@ class BoltSystem:
         if not outside:
             return
         p = self.rng.choice(outside)
+        if self.rod_catch(p):   # 피뢰침 (piroe.py)
+            return
         trees = [r for _, r in self.res_near(p.x, p.y, B["bolt.near"], kind="tree")]   # 가까운 순
         if not trees:
             return

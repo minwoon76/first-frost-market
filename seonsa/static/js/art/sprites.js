@@ -1769,6 +1769,20 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawPiroe(st, x, y, u, lw, g, now) {   // 378장 피뢰침: 돌 받침에 박은 긴 장대, 끝에 구리 촉, 장대를 감고 내려와 땅에 박힌 구리 줄. 찬 전지는 받침 곁에
+  const base = cachedSprite("piroe378", 2.4, 7.2, 1.2, 6.8, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.8, uu * 0.22);
+    inked(c, "#9a958a", l, (p) => p.ellipse(0, -uu * 0.15, uu * 0.6, uu * 0.25, 0, 0, TAU));   // 돌 받침
+    inked(c, "#8a6a4a", l, (p) => p.rect(-uu * 0.11, -uu * 6.0, uu * 0.22, uu * 5.9));   // 장대
+    inked(c, "#c8803a", l, (p) => { p.moveTo(0, -uu * 6.7); p.lineTo(uu * 0.16, -uu * 6.0); p.lineTo(-uu * 0.16, -uu * 6.0); p.closePath(); });   // 구리 촉
+    c.strokeStyle = "#b8743a"; c.lineWidth = l * 0.7; c.beginPath(); c.moveTo(0, -uu * 6.0); for (let i = 0; i < 12; i++) c.lineTo((i % 2 ? 0.14 : -0.14) * uu, -uu * (5.6 - i * 0.45)); c.lineTo(uu * 0.5, -uu * 0.05); c.stroke();   // 감아 내린 구리 줄
+  });
+  blit(base, x, y);
+  const n = (st[5] || {})["전지"] || 0;
+  for (let i = 0; i < n; i++) { g.fillStyle = "#3a3a3a"; g.fillRect(x + u * (0.5 + i * 0.28), y - u * 0.45, u * 0.22, u * 0.36); g.fillStyle = "#c8803a"; g.fillRect(x + u * (0.55 + i * 0.28), y - u * 0.5, u * 0.12, u * 0.06); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`피뢰침${n ? ` · 전지 ${n}` : ""}`, x, y - u * 7.0, u, "#f3ead8");
+}
 function drawSudo(st, x, y, u, lw, g, now) {   // 376장 수도: 돌 받침에 박은 대나무 관, 쇠 꼭지와 붉은 손잡이, 밑에 물받이 돌확
   const base = cachedSprite("sudo376", 2.6, 3.0, 1.3, 2.6, (c, uu) => {
     const l = lineW(uu);
@@ -2831,6 +2845,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "피뢰침") {
+    drawPiroe(st, x, y, u, lw, g, now);
   } else if (kind === "수도") {
     drawSudo(st, x, y, u, lw, g, now);
   } else if (kind === "양수기") {

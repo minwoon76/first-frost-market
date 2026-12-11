@@ -375,6 +375,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "piroe", "name": "피뢰침", "items": [
+      {"key": "rod.reach", "label": "피뢰침이 벼락을 끌어오는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": "벼락 맞을 사람이 이 안이면 나무 대신 피뢰침에"},
+      {"key": "rod.splash", "label": "피뢰침에 붙어 서면 다치는 거리", "unit": "m", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "rod.cap", "label": "피뢰침에 차는 전지 (많아야)", "unit": "개", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": "벼락 하나에 하나"}
+    ]},
     {"id": "gugeup", "name": "구급상자", "items": [
       {"key": "kit.uses", "label": "구급상자 한 상자로 쓰는 횟수", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "kit.hp", "label": "한 번에 채우는 체력", "unit": "", "default": 35.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},

@@ -1312,6 +1312,14 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 피뢰침 (378장): 벼락이 채운 전지 꺼내기
+  for (const st of S.structs) {
+    if (st[1] !== "피뢰침" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const n = (st[5] || {})["전지"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (n > 0) A(`피뢰침에서 전지 꺼내기 (${n})`, () => send({ t: "rod_take", id: st[0] }), "E", at, "store");
+    else A("피뢰침 · 폭우에 벼락을 받으면 전지가 찬다", null, null, at, "none");
+    break;
+  }
   // 수도 (376장): 양수기에서 끌어온 꼭지
   for (const st of S.structs) {
     if (st[1] !== "수도" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

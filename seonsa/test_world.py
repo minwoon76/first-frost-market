@@ -10523,6 +10523,38 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_piroe_lightning_rod_takes_bolt_and_charges_cell(self):
+        w = fresh_world()
+        p = arrive(w, "피뢰침")
+        p.waiting_train = False
+        old = (p.x, p.y)
+        rod = W.Struct(w.nid(), "피뢰침", p.x + 10, p.y, p.id)
+        rod.inv = {}
+        w.structs[rod.id] = rod
+        try:
+            p.hp = 100.0
+            with unittest.mock.patch.object(type(w), "in_shelter", return_value=None):
+                self.assertTrue(w.rod_catch(p))
+            self.assertEqual(p.hp, 100.0)   # 피뢰침이 받았다
+            self.assertEqual(rod.inv.get("전지"), 1)
+            self.assertEqual(p.rod_strikes, 1)
+            self.assertGreaterEqual(p.rod_saved, 1)
+            for _ in range(int(W.B["rod.cap"]) + 2):
+                w.rod_catch(p)
+            self.assertEqual(rod.inv.get("전지"), int(W.B["rod.cap"]))
+            p.x = rod.x + 1
+            p.inv = {}
+            w.command(p, {"t": "rod_take", "id": rod.id})
+            self.assertEqual(p.inv.get("전지"), int(W.B["rod.cap"]))
+            self.assertEqual(p.rod_cells, int(W.B["rod.cap"]))
+            self.assertNotIn("전지", rod.inv)
+            p.x = rod.x + W.B["rod.reach"] + 10
+            self.assertFalse(w.rod_catch(p))   # 멀면 나무에
+        finally:
+            w.structs.pop(rod.id, None)
+            p.x, p.y = old
+            p.inv = {}
+
     def test_gugeup_first_aid_kit_heals_neighbor_first(self):
         w = fresh_world()
         p = arrive(w, "구급상자")

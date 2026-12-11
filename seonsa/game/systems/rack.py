@@ -98,16 +98,24 @@ class RackSystem:
         if self._rack_acc < 2.0:
             return
         step, self._rack_acc = self._rack_acc, 0.0
-        if self.weather in ("rain", "storm"):
-            return
+        rain = self.weather in ("rain", "storm")
         rate = B["rack.winter"] if self.season == "겨울" else 1.0
         for s in self.structs.values():
             if s.kind != RACK or s.inv.get("말림", 0) <= 0 or not self.rack_raw(s):
+                if s.kind == RACK and s.inv.pop("바람", None):
+                    self.structs_changed = True
                 continue
-            s.inv["말림"] = round(s.inv["말림"] - step / rate, 1)
+            k = self.dry_k(s, step, rain)   # 전기 건조기 (geonjo.py)
+            if k > 0:
+                s.inv["말림"] = round(s.inv["말림"] - step * k, 1)
+            elif rain:
+                continue
+            else:
+                s.inv["말림"] = round(s.inv["말림"] - step / rate, 1)
             if s.inv["말림"] > 0:
                 continue
             s.inv.pop("말림", None)
+            s.inv.pop("바람", None)
             for raw, dry in RAW.items():
                 n = s.inv.pop(raw, 0)
                 if n:

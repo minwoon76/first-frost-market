@@ -1873,6 +1873,15 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
 }
+function drawGeonjo(fi, x, y, u, lw, g, now, id) {   // 356장 건조기: 덕장 발치 진흙 상자, 앞에 구리 줄, 위로 대나무 날개. 돌면 줄이 붉고 더운 바람이 위로 일렁인다
+  const bx = x + u * 0.9, by = y + u * 0.35, on = !!fi["바람"];
+  inked(g, "#b9824f", lw, (c) => c.rect(bx - u * 0.42, by - u * 0.55, u * 0.84, u * 0.55));
+  g.strokeStyle = on ? "#ff7a30" : "#c87a3e"; g.lineWidth = Math.max(1, u * 0.045);
+  for (let r = 0; r < 2; r++) { const yy = by - u * (0.4 - r * 0.2); g.beginPath(); for (let i = 0; i <= 8; i++) { const xx = bx - u * 0.32 + u * 0.64 * i / 8; i ? g.lineTo(xx, yy + (i % 2 ? u * 0.04 : -u * 0.04)) : g.moveTo(xx, yy); } g.stroke(); }
+  const a0 = on ? now / 50 : 0.4; g.strokeStyle = "#d8c27a"; g.lineWidth = Math.max(1, u * 0.05);
+  for (let i = 0; i < 2; i++) { const a = a0 + i * Math.PI; g.beginPath(); g.moveTo(bx - Math.cos(a) * u * 0.3, by - u * 0.62); g.lineTo(bx + Math.cos(a) * u * 0.3, by - u * 0.62); g.stroke(); }
+  if (on) { g.strokeStyle = "rgba(255,210,160,0.55)"; g.lineWidth = Math.max(1, u * 0.035); for (let i = 0; i < 3; i++) { const t = (now / 900 + i / 3) % 1, hx = bx + (i - 1) * u * 0.25, hy = by - u * (0.7 + t * 1.6); g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx + u * 0.12, hy - u * 0.15, hx, hy - u * 0.3); g.stroke(); } g.globalAlpha = 1; }
+}
 function drawPulmu(fi, x, y, u, lw, g, now, id) {   // 354장 전기 풀무: 가마 오른쪽 아궁이에 붙은 가죽 통과 구리 감은 굴대. 바람이 들면 날개가 돌고 바람 줄이 아궁이로 빨려 든다
   const bx = x + u * 1.7, by = y - u * 0.15, on = !!fi["바람"];
   inked(g, "#8a5a32", lw, (c) => c.ellipse(bx, by - u * 0.35, u * 0.42, u * 0.32, 0, 0, TAU));   // 가죽 통
@@ -2438,6 +2447,7 @@ function drawStruct(st, x, y, sc, now, behind) {
   const u = sc, lw = lineW(sc), g = ctx;
   if ((inv || {})["화로"]) drawHwaro(inv, x, y, u, lw, g, now, id);   // 화로 (193장)
   if ((inv || {})["전기 풀무"]) drawPulmu(inv, x, y, u, lw, g, now, id);   // 전기 풀무 (354장)
+  if ((inv || {})["건조기"]) drawGeonjo(inv, x, y, u, lw, g, now, id);   // 전기 건조기 (356장)
   if (kind === "움막") {
     const s = cachedSprite("hut", 6, 5.4, 3, 4.8, (c, uu) => {
       const l = lineW(uu);

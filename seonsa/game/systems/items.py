@@ -29,6 +29,8 @@ class ItemSystem:
             return self.goyak_use(p)   # 고약 (goyak.py)
         if item == "폭죽":
             return self.hy_bang(p)   # 폭죽 (hwayak.py)
+        if item == "건조기":
+            return self.dry_fit(p)   # 전기 건조기 (geonjo.py)
         if item == "전기 풀무":
             return self.bf_fit(p)   # 전기 풀무 (pulmu.py)
         if item == "탐조등":

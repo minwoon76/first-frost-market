@@ -10518,6 +10518,39 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_geonjo_dryer_dries_rack_in_rain(self):
+        w = fresh_world()
+        p = arrive(w, "건조")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "덕장", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        old = w.weather
+        try:
+            s.inv = {"물고기": 2, "말림": 100.0}
+            w.weather = "rain"
+            w._rack_acc = 2.0
+            w._step_rack(0.0)
+            self.assertEqual(s.inv["말림"], 100.0)   # 비 오면 안 마른다
+            p.inv = {"건조기": 1, "전지": 1}
+            w.command(p, {"t": "use", "item": "건조기"})
+            self.assertEqual(s.inv.get("건조기"), 1)
+            w.command(p, {"t": "dry_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["dry.charge"])
+            w._rack_acc = 2.0
+            w._step_rack(0.0)
+            self.assertAlmostEqual(s.inv["말림"], 100.0 - 2.0 * W.B["dry.k"], places=3)
+            self.assertEqual(s.inv.get("바람"), 1)
+            self.assertGreater(p.dry_rain, 0)
+            s.inv["말림"] = 1.0
+            w._rack_acc = 2.0
+            w._step_rack(0.0)
+            self.assertEqual(s.inv.get("말린 생선"), 2)
+            self.assertNotIn("바람", s.inv)
+        finally:
+            w.weather = old
+            w.structs.pop(s.id, None)
+            p.inv = {}
+
     def test_moteo_boat_motor_speeds_canoe(self):
         w = fresh_world()
         p = arrive(w, "모터")

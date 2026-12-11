@@ -128,6 +128,7 @@ class SocialSystem:
         self.gang_gift(p, o, item)   # 설날 강정 (gangjeong.py)
         self.sc_gift(p, o, item)   # 새참 (saecham.py)
         self.bq_gift(p, o, item)   # 꽃다발 (kkotdabal.py)
+        self.crane_gift(p, o, item)   # 종이학 (jongihak.py)
         self.silk_gift(p, o, item)
         self.ice_gift(p, o, item)
         self.sul_gift(p, o, item)

@@ -10704,6 +10704,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jongihak_jar_wish_gift(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        goal = int(W.B["crane.goal"])
+        p.inv["종이학"] = goal - 1
+        p.x += 30
+        w.command(p, {"t": "use", "item": "종이학"})
+        self.assertEqual(p.inv.get("종이학"), goal - 1)   # 집에서 멀다
+        p.x -= 30
+        w.command(p, {"t": "use", "item": "종이학"})
+        self.assertNotIn("종이학", p.inv)
+        self.assertEqual(w.crane_jar(p), goal - 1)
+        # 소원: 곁 사람이 낫는다
+        q.x, q.y = p.x + 2, p.y
+        w.fall_ill(q, "고뿔", 500)
+        q.hp = 40.0
+        p.inv["종이학"] = 1
+        w.command(p, {"t": "use", "item": "종이학"})
+        self.assertEqual(p.crane_wishes, 1)
+        self.assertEqual(w.crane_jar(p), 0)
+        self.assertFalse(q.ill)
+        self.assertEqual(q.hp, 100.0)
+        # 앓는 이에게 건네기
+        w.fall_ill(q, "고뿔", 500)
+        t0 = q.ill_t
+        p.inv["종이학"] = 1
+        w._give(p, q.id, "종이학")
+        self.assertAlmostEqual(q.ill_t, t0 - W.B["crane.heal"])
+        self.assertEqual(p.crane_gifts, 1)
+
     def test_orgol_wind_joy_sleep_bots(self):
         import bots as BOTS
         w = fresh_world()

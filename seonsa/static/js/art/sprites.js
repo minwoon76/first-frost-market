@@ -4207,6 +4207,20 @@ function drawHwabun(st, x, y, u, now) {   // 문가 화분 (451장): 자람만�
   g.fillStyle = "#b86a3e"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(px - u * 0.24, py - u * 0.32); g.lineTo(px + u * 0.24, py - u * 0.32); g.lineTo(px + u * 0.18, py); g.lineTo(px - u * 0.18, py); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = dry >= 1 ? "#a88a5a" : "#5a3a22"; g.beginPath(); g.ellipse(px, py - u * 0.32, u * 0.22, u * 0.05, 0, 0, TAU); g.fill();
 }
+function drawCraneString(st, x, y, u, now) {   // 461장 종이학: 처마 반대쪽 끝에 실에 꿴 색색 종이학이 줄줄이 (모인 수만큼 길어진다)
+  if (!onScreen(x, y, 140)) return;
+  const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", px = x - u * (big ? 2.4 : 1.4), py = y - u * (big ? 2.8 : 2.1), lw = Math.max(1, u * 0.035);
+  const goal = (S.balance || {})["crane.goal"] ?? 100, n = Math.max(1, Math.min(7, Math.ceil(st[5]["학병"] / goal * 7)));
+  const cols = ["#e9637a", "#f2b134", "#5aa3d6", "#7cc46b", "#b57ad6", "#f07f3c", "#ffffff"];
+  const sw = Math.sin(now / 700 + st[0]) * 0.12;
+  g.save(); g.translate(px, py); g.scale(1.7, 1.7); g.rotate(sw); g.strokeStyle = "rgba(60,50,40,0.8)"; g.lineWidth = lw; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, u * (0.25 + n * 0.28)); g.stroke();
+  for (let i = 0; i < n; i++) {
+    const cy = u * (0.32 + i * 0.28), flap = Math.sin(now / 300 + i + st[0]) * 0.25;
+    g.fillStyle = cols[i % cols.length]; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7;
+    g.beginPath(); g.moveTo(-u * 0.2, cy); g.lineTo(0, cy + u * 0.06); g.lineTo(u * 0.08, cy - u * (0.16 + flap * 0.1)); g.lineTo(u * 0.05, cy + u * 0.07); g.lineTo(u * 0.2, cy - u * 0.04); g.lineTo(u * 0.07, cy + u * 0.12); g.lineTo(-u * 0.07, cy + u * 0.12); g.closePath(); g.fill(); g.stroke();
+  }
+  g.restore();
+}
 function drawPunggyeong(st, x, y, u, now) {   // 처마 풍경 (449장): 처마 끝 청동 종, 추 끝 물고기 바람판이 바람 따라 흔들린다 (폭우·태풍엔 세차게)
   if (!onScreen(x, y, 140)) return;
   const g = ctx, big = st[1] !== "움막" && st[1] !== "풀 천막", px = x + u * (big ? 2.5 : 1.5), py = y - u * (big ? 2.85 : 2.15), lw = Math.max(1, u * 0.04);

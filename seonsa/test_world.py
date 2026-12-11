@@ -10621,6 +10621,36 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_setakgi_washer_fill_run_power_and_share(self):
+        w = fresh_world()
+        p = arrive(w, "빨래하는 이")
+        q = arrive(w, "곁 사람")
+        for o in (p, q):
+            o.waiting_train = False
+            o.x, o.y = 700.0, 700.0
+        s = W.Struct(w.nid(), "세탁기", 701.0, 700.0, p.id)
+        w.structs[s.id] = s
+        p.inv = {"물 토기": 2, "잿물": 1}
+        self.assertFalse(w._cmd_wash_run(p, {"id": s.id}))   # 물이 없다
+        self.assertTrue(w._cmd_wash_fill(p, {"id": s.id}))
+        self.assertTrue(w._cmd_wash_fill(p, {"id": s.id}))
+        self.assertEqual(p.inv.get("토기"), 2)
+        with unittest.mock.patch.object(type(w), "grid_near", return_value=False):
+            self.assertFalse(w._cmd_wash_run(p, {"id": s.id}))   # 전기가 없다
+            p.inv["전지"] = 1
+            self.assertTrue(w._cmd_wash_run(p, {"id": s.id}))
+        self.assertFalse(p.inv.get("전지"))
+        self.assertFalse(p.inv.get("잿물"))
+        self.assertGreater(s.inv["돎"], 0)
+        for _ in range(int(W.B["wash.secs"]) + 2):
+            w.t += 1.0
+            w._step_setakgi(1.0)
+        self.assertNotIn("돎", s.inv)
+        self.assertEqual(p.wash_runs, 1)
+        self.assertEqual(p.wash_shared, 1)
+        self.assertGreater(q.fresh_until, w.t)
+        self.assertGreater(p.fresh_until, w.t + W.B["pr.fresh"])   # 잿물
+
     def test_seuraso_lynx_ambush_flee_pounce_and_kill(self):
         import types
         w = fresh_world()

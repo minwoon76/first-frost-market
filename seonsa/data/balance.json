@@ -377,6 +377,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "setakgi", "name": "세탁기", "items": [
+      {"key": "wash.water", "label": "한 번 돌리는 물", "unit": "토기", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "wash.secs", "label": "도는 시간", "unit": "초", "default": 30.0, "min": 1, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "wash.r", "label": "함께 뽀송해지는 거리", "unit": "m", "default": 5.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": "다 돌 때 곁에 있으면"},
+      {"key": "wash.reach", "label": "다룰 수 있는 거리", "unit": "m", "default": 3.2, "min": 1, "max": 10, "step": 0.2, "live": true, "desc": ""}
+    ]},
     {"id": "seuraso", "name": "스라소니", "items": [
       {"key": "lynx.chance", "label": "혼자 숲을 지날 때 노릴 확률", "unit": "/초", "default": 0.004, "min": 0, "max": 0.2, "step": 0.001, "live": true, "desc": "겨울 어스름, 나무 곁"},
       {"key": "lynx.dark", "label": "나오는 어둠", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

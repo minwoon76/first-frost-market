@@ -2234,6 +2234,14 @@ function contextActions() {
     if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
+  // 세탁기 (433장): 물 붓기, 돌리기
+  for (const st of S.structs) {
+    if (st[1] !== "세탁기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["wash.reach"] ?? 3.2)) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, need = (S.balance || {})["wash.water"] ?? 2;
+    if ((fi["돎"] || 0) > 0) { A(`세탁기가 돈다 (${Math.ceil(fi["돎"])}초) · 곁에 있으면 함께 뽀송`, null, null, at, "none"); continue; }
+    if ((fi["물"] || 0) < need) A(inv["물 토기"] ? `세탁기에 물 붓기 (${fi["물"] || 0}/${need})` : `세탁기에 물이 모자란다 (${fi["물"] || 0}/${need}) · 물 토기`, inv["물 토기"] ? () => send({ t: "wash_fill", id: st[0] }) : null, GUIDE.cur === "washrun" ? "E" : null, at, "store");
+    else A(`세탁기 돌리기${inv["잿물"] ? " (잿물 넣어)" : ""}`, () => send({ t: "wash_run", id: st[0] }), GUIDE.cur === "washrun" ? "E" : null, at, "store");
+  }
   // 냉장고 (344장): 전지 잇기, 고기 넣기, 고기·얼음 꺼내기
   for (const st of S.structs) {
     if (st[1] !== "냉장고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

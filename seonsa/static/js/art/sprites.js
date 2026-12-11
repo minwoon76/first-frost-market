@@ -1804,6 +1804,20 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawSetakgi(st, x, y, u, lw, g, now) {   // 433장 세탁기: 쇠테 두른 나무 통, 구리 축, 돌 때 덜컹 흔들리고 거품
+  const fi = st[5] || {}, run = (fi["돎"] || 0) > 0, sh = run ? Math.sin(now / 45) * u * 0.05 : 0;
+  groundShadow(g, x, y, u * 1.0, u * 0.3);
+  g.save(); g.translate(x + sh, y);
+  inked(g, "#a8763e", lw, (p) => { p.moveTo(-u * 0.8, 0); p.lineTo(-u * 0.9, -u * 1.6); p.lineTo(u * 0.9, -u * 1.6); p.lineTo(u * 0.8, 0); p.closePath(); });   // 나무 통
+  g.strokeStyle = "#6a6e72"; g.lineWidth = lw * 1.2; g.beginPath(); for (const yy of [-0.3, -1.3]) { g.moveTo(-u * 0.86, yy * u); g.lineTo(u * 0.86, yy * u); } g.stroke();   // 쇠테
+  g.strokeStyle = "rgba(90,60,30,0.6)"; g.lineWidth = lw * 0.5; g.beginPath(); for (const xx of [-0.45, 0, 0.45]) { g.moveTo(xx * u, -u * 0.05); g.lineTo(xx * u * 1.05, -u * 1.55); } g.stroke();   // 널 이음
+  inked(g, "#5a4030", lw * 0.8, (p) => p.ellipse(0, -u * 1.6, u * 0.9, u * 0.28, 0, 0, TAU));   // 아가리
+  if (fi["물"] || run) { g.fillStyle = run ? "#d8e8f0" : "#7fb0cf"; g.beginPath(); g.ellipse(0, -u * 1.6, u * 0.78, u * 0.2, 0, 0, TAU); g.fill(); }
+  if (run) { g.fillStyle = "rgba(255,255,255,0.9)"; for (let i = 0; i < 5; i++) { const a = now / 300 + i * 1.3; g.beginPath(); g.arc(Math.cos(a) * u * 0.5, -u * 1.7 - Math.abs(Math.sin(a * 1.3)) * u * 0.25, u * 0.12, 0, TAU); g.fill(); } }   // 거품
+  inked(g, "#c07a3a", lw * 0.8, (p) => p.rect(u * 0.85, -u * 1.0, u * 0.45, u * 0.18));   // 구리 축
+  g.fillStyle = "#c07a3a"; g.beginPath(); g.arc(u * 1.35, -u * 0.91, u * 0.16, 0, TAU); g.fill();
+  g.restore();
+}
 function drawGoatpen(st, x, y, u, lw, g, now) {   // 425장 염소 우리: 나뭇가지 울, 꼴 구유, 안에 흰 염소들 (수만큼, 고개를 까딱)
   const base = cachedSprite("goatpen425", 5.2, 3.4, 2.6, 2.9, (c, uu) => {
     const l = lineW(uu);
@@ -3281,6 +3295,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "세탁기") {
+    drawSetakgi(st, x, y, u, lw, g, now);
   } else if (kind === "염소 우리") {
     drawGoatpen(st, x, y, u, lw, g, now);
   } else if (kind === "투표함") {

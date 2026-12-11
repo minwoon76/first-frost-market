@@ -9060,6 +9060,36 @@ class FirstVillage(unittest.TestCase):
         w._snow_crush(h, p)
         self.assertAlmostEqual(h.inv["지붕"], round(100.0 - W.B["snow.crush"] * W.B["neowa.hit"], 1), places=1)
 
+    def test_kkwong_pipe_lures_pheasant(self):
+        from game.entities import Animal
+        from game.terrain import dist
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {}
+        a = Animal(w.nid(), "pheasant", p.x + 30, p.y)
+        w.animals[a.id] = a
+        self.addCleanup(w.animals.pop, a.id, None)
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w.command(p, {"t": "kkw_call"})
+            self.assertEqual(getattr(p, "kkw_calls", 0), 0)   # 피리가 없다
+            p.inv["꿩피리"] = 1
+            w.command(p, {"t": "kkw_call"})
+            self.assertEqual(p.kkw_calls, 1)
+            self.assertGreaterEqual(p.kkw_lured, 1)
+            self.assertGreater(a.lure_until, w.t)
+            self.assertAlmostEqual(dist(a.lure_at[0], a.lure_at[1], p.x, p.y), W.B["kkw.stop"], places=3)
+            self.assertEqual(w.kkw_notice(a, p), W.B["kkw.notice"])
+            self.assertEqual(w.kkw_wander(a), a.lure_at)
+            w.command(p, {"t": "kkw_call"})
+            self.assertEqual(p.kkw_calls, 1)   # 숨 고르기
+            p.mx = p.my = 0.0
+            p.run = False
+            d0 = dist(a.x, a.y, p.x, p.y)
+            for _ in range(20):
+                w._step_animals(0.25)
+            self.assertLess(dist(a.x, a.y, p.x, p.y), d0)   # 다가왔다
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

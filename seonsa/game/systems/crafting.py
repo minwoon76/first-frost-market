@@ -101,6 +101,8 @@ class CraftingSystem:
             return p.say("어떻게 만드는지 기억나지 않는다.")
         if rec.get("fire") and not self.fire_at(p.x, p.y, 3.0) and not self.cooker_at(p, name):   # 전기밥솥 (bapsot.py)
             return p.say("불 곁에서만 할 수 있다.")
+        if not self.oven_check(p, rec):   # 전기 오븐 (obeun.py)
+            return p.say("달궈진 전기 오븐 곁에서만 굽는다. 전지를 잇거나 전기 길 곁에 오븐을 두자.")
         place = rec.get("place")
         if place == "fire":
             if self.cell(p.x, p.y) in (WATER, GRAVEL, CLIFF):
@@ -191,6 +193,7 @@ class CraftingSystem:
             self.sew_built(p, name)   # 재봉틀 (jaebong.py)
             self.bath_built(p, name)   # 목욕통 (mogyok.py)
             self.tel_built(p, name)   # 전화기 (jeonhwa.py)
+            self.oven_built(p, name)   # 전기 오븐 (obeun.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)
@@ -205,7 +208,7 @@ class CraftingSystem:
             p.add(name, rec.get("yield", 1))
             self.giwa_built(p, name, rec)
             self.yeot_made_note(p, name, rec.get("yield", 1))
-            self.glass_made_note(p, name); self.hoe_made_note(p, name); self.soap_made_note(p, name); self.gamani_made_note(p, name); self.bam_roasted(p, name); self.song_made(p, name); self.hwajeon_made(p, name); self.ddalgi_made(p, name); self.pyogo_made(p, name); self.nurung_made(p, name); self.crab_made(p, name); self.meoru_made(p, name); self.gosari_made(p, name); self.cg_made(p, name); self.ot_made(p, name); self.jin_made_note(p, name); self.yg_made(p, name); self.dori_made(p, name); self.mulji_made(p, name); self.sc_made(p, name); self.dasik_made(p, name); self.dongchimi_made(p, name); self.sut_made(p, name); self.jori_made(p, name); self.siru_made(p, name); self.goyak_made(p, name); self.seolpi_built(p, name); self.buchae_made(p, name); self.bd_made(p, name); self.ogok_made(p, name); self.jok_made(p, name); self.bs_made_note(p, name); self.gang_made_note(p, name); self.kii_made(p, name); self.neowa_made(p, name); self.nong_made(p, name); self.hy_made(p, name); self.sn_made(p, name); self.so_made(p, name); self.soju_made_note(p, name); self.sk_made(p, name); self.jm_made(p, name); self.sj2_made(p, name); self.jj2_made(p, name); self.radio_made(p, name); self.mega_made(p, name); self.pad_made(p, name); self.fm_made(p, name); self.saw_made(p, name); self.cooker_used(p, name); self.motor_made(p, name); self.bf_made(p, name); self.boat_made(p, name); self.dry_made(p, name); self.jip_made(p, name); self.till_made(p, name); self.sew_used(p, name); self.aed_made(p, name)
+            self.glass_made_note(p, name); self.hoe_made_note(p, name); self.soap_made_note(p, name); self.gamani_made_note(p, name); self.bam_roasted(p, name); self.song_made(p, name); self.hwajeon_made(p, name); self.ddalgi_made(p, name); self.pyogo_made(p, name); self.nurung_made(p, name); self.crab_made(p, name); self.meoru_made(p, name); self.gosari_made(p, name); self.cg_made(p, name); self.ot_made(p, name); self.jin_made_note(p, name); self.yg_made(p, name); self.dori_made(p, name); self.mulji_made(p, name); self.sc_made(p, name); self.dasik_made(p, name); self.dongchimi_made(p, name); self.sut_made(p, name); self.jori_made(p, name); self.siru_made(p, name); self.goyak_made(p, name); self.seolpi_built(p, name); self.buchae_made(p, name); self.bd_made(p, name); self.ogok_made(p, name); self.jok_made(p, name); self.bs_made_note(p, name); self.gang_made_note(p, name); self.kii_made(p, name); self.neowa_made(p, name); self.nong_made(p, name); self.hy_made(p, name); self.sn_made(p, name); self.so_made(p, name); self.soju_made_note(p, name); self.sk_made(p, name); self.jm_made(p, name); self.sj2_made(p, name); self.jj2_made(p, name); self.radio_made(p, name); self.mega_made(p, name); self.pad_made(p, name); self.fm_made(p, name); self.saw_made(p, name); self.cooker_used(p, name); self.motor_made(p, name); self.bf_made(p, name); self.boat_made(p, name); self.dry_made(p, name); self.jip_made(p, name); self.till_made(p, name); self.sew_used(p, name); self.aed_made(p, name); self.oven_used(p, name)
             self.wheel_bonus(p, name)
             self.sot_bonus(p, name)
             p.out.append({"k": "got", "m": f"+{name}", "item": name})

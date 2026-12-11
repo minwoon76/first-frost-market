@@ -398,8 +398,14 @@ function cookerNear(name) {   // 전기밥솥 (347장): 곁에 전기 든 밥솥
   const bl = S.balance || {}, wire = bl["dyn.wire"] ?? 12;
   return S.structs.find((st) => st[1] === "전기밥솥" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["cook.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], st[2], st[3]) <= wire))) || null;
 }
+function ovenNear() {   // 전기 오븐 (365장): 곁에 달궈진 오븐
+  if (!S.pos) return null;
+  const bl = S.balance || {};
+  return S.structs.find((st) => st[1] === "전기 오븐" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["oven.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["oven.cost"] ?? 300) || gridNearC(st[2], st[3]))) || null;
+}
 function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 ""
   const r = recipes[name];
+  if (r && r.oven && S.pos && !ovenNear()) return "달궈진 전기 오븐 곁에서만 굽는다";
   if (r && r.fire && S.pos && !cookerNear(name) && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) < (f[6] || 0) + 3)) return "불 곁에서만 할 수 있다. 타는 불 곁으로 가자";
   if (!r || !r.place || !S.pos) return "";
   if (r.place === "fire") {   // 서버 _start_craft 와 같은 규칙
@@ -1920,6 +1926,13 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "경보기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
     if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 전기 오븐 (365장): 전지 잇기
+  for (const st of S.structs) {
+    if (st[1] !== "전기 오븐" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const e = (st[5] || {})["전기"] || 0, cost = (S.balance || {})["oven.cost"] ?? 300;
+    if (inv["전지"] && !gridNearC(st[2], st[3]) && e < cost * 2) A(e >= cost ? `전기 오븐에 전지 더 잇기 (${Math.floor(e / cost)}판)` : "전기 오븐에 전지 잇기", () => send({ t: "oven_on", id: st[0] }), e >= cost ? null : "E", { x: st[2], y: st[3], kind: "struct" }, "light");
     break;
   }
   // 전화기 (363장): 전지 잇기, 전화 걸기

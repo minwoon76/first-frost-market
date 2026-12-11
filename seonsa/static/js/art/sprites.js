@@ -1873,6 +1873,21 @@ function drawGyeongbo(st, x, y, u, lw, g, now) {   // 336장 경보기: 나무 �
   if (ring) { g.strokeStyle = "rgba(255,240,200,0.8)"; g.lineWidth = Math.max(1, u * 0.03); for (let i = 0; i < 3; i++) { const t = (now / 500 + i / 3) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(bx, by, u * (0.4 + t * 1.2), -Math.PI * 0.9, -Math.PI * 0.1); g.stroke(); } g.globalAlpha = 1; }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(armed ? `경보기 · 밤 ${Math.round((fi["전기"] || 0) / 60)}분` : "경보기 · 전지를 잇자", x, y - u * 2.7, u, "#f3ead8");
 }
+function drawObeun(st, x, y, u, lw, g, now) {   // 365장 전기 오븐: 진흙 화덕(둥근 지붕) 앞에 쇠 문, 문 유리창 너머 열선이 달아오르면 주홍빛
+  const fi = st[5] || {}, live = ((fi["전기"] || 0) >= ((S.balance || {})["oven.cost"] ?? 300)) || gridNearC(st[2], st[3]);
+  const base = cachedSprite("obeun", 2.4, 2.4, 1.2, 2.2, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.0, uu * 0.28);
+    inked(c, "#b98a5e", l, (p) => { p.moveTo(-uu * 1.0, 0); p.lineTo(-uu * 1.0, -uu * 1.0); p.quadraticCurveTo(0, -uu * 2.1, uu * 1.0, -uu * 1.0); p.lineTo(uu * 1.0, 0); p.closePath(); });   // 진흙 화덕
+    c.strokeStyle = "rgba(90,55,25,0.45)"; c.lineWidth = l * 0.5; for (const yy of [-0.35, -0.7, -1.05]) { c.beginPath(); c.moveTo(-uu * 0.95, uu * yy); c.lineTo(uu * 0.95, uu * yy); c.stroke(); }   // 벽돌 줄
+    inked(c, "#5a5450", l, (p) => p.rect(-uu * 0.6, -uu * 1.15, uu * 1.2, uu * 0.95));   // 쇠 문
+    inked(c, "#2a2420", l * 0.7, (p) => p.rect(-uu * 0.45, -uu * 1.0, uu * 0.9, uu * 0.5));   // 유리창
+    c.fillStyle = "#c9b06a"; c.fillRect(-uu * 0.3, -uu * 0.4, uu * 0.6, uu * 0.07);   // 손잡이
+  });
+  blit(base, x, y);
+  if (live) { const k = 0.6 + 0.4 * Math.sin(now / 300); g.fillStyle = `rgba(255,${120 + Math.round(40 * k)},40,${0.55 + 0.3 * k})`; g.fillRect(x - u * 0.42, y - u * 0.97, u * 0.84, u * 0.44); g.strokeStyle = "#ffd070"; g.lineWidth = Math.max(1, u * 0.04); for (const yy of [-0.9, -0.62]) { g.beginPath(); g.moveTo(x - u * 0.4, y + u * yy); for (let i = 1; i <= 8; i++) g.lineTo(x - u * 0.4 + i * u * 0.1, y + u * (yy + (i % 2 ? -0.04 : 0.04))); g.stroke(); } }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`전기 오븐 · ${live ? "달궈졌다" : "식었다"}`, x, y - u * 2.2, u, "#f3ead8");
+}
 function drawJeonhwa(st, x, y, u, lw, g, now) {   // 363장 전화기: 나무 기둥 위 나무 상자, 위에 놋쇠 종 둘, 옆에 걸린 검은 수화기와 돌리는 손잡이. 이어져 있으면 종이 이따금 떨린다
   const base = cachedSprite("jeonhwa", 1.6, 2.6, 0.8, 2.4, (c, uu) => {
     const l = lineW(uu);
@@ -2764,6 +2779,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBeacon(st, x, y, u, lw, g, now);
   } else if (kind === "풍차") {
     drawPungcha(st, x, y, u, lw, g, now);
+  } else if (kind === "전기 오븐") {
+    drawObeun(st, x, y, u, lw, g, now);
   } else if (kind === "전화기") {
     drawJeonhwa(st, x, y, u, lw, g, now);
   } else if (kind === "목욕통") {

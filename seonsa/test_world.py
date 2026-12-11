@@ -10519,6 +10519,37 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_obeun_oven_bakes_bread(self):
+        w = fresh_world()
+        p = arrive(w, "빵굽기")
+        p.waiting_train = False
+        s = W.Struct(w.nid(), "전기 오븐", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        try:
+            w._grid_cache = None
+            p.knows.add("전기 오븐")
+            p.inv = {"가루": 2, "알": 1}
+            self.assertTrue(w.knows(p, "빵"))
+            self.assertIsNone(w.oven_at(p))
+            w._start_craft(p, "빵")
+            self.assertFalse(p.action and p.action.get("kind") == "craft")   # 식은 오븐에선 못 굽는다
+            p.inv["전지"] = 1
+            w.command(p, {"t": "oven_on", "id": s.id})
+            self.assertEqual(s.inv.get("전기"), W.B["oven.charge"])
+            self.assertTrue(w.oven_check(p, W.RECIPES["빵"]))
+            self.assertEqual(p.oven_on_, s.id)
+            p.joy = 0.0
+            w.oven_used(p, "빵")
+            self.assertEqual(p.oven_bakes, 1)
+            self.assertEqual(s.inv.get("전기"), W.B["oven.charge"] - W.B["oven.cost"])
+            self.assertGreaterEqual(p.joy, W.B["oven.joy"])
+            self.assertTrue(w.oven_check(p, W.RECIPES["떡"]))   # 오븐 레시피가 아니면 그냥
+            self.assertIsNone(p.oven_on_)
+        finally:
+            w.structs.pop(s.id, None)
+            p.inv = {}
+            p.action = None
+
     def test_jesedong_aed_fast_strong_revive(self):
         w = fresh_world()
         p = arrive(w, "제세동")

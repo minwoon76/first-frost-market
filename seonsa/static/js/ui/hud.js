@@ -2069,6 +2069,8 @@ function contextActions() {
   // 소화기 (373장): 닿는 거리 안에 타는 나무가 있으면 뿜는다
   if (inv["소화기"] && (S.wf || []).some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["shk.reach"] ?? 8))) A((me.shkLeft || 0) > 0 ? `소화기 뿜기 (남은 ${me.shkLeft}번)` : `소화기 채워 뿜기 (소금 ${(S.balance || {})["shk.salt"] ?? 2})`, () => send({ t: "use", item: "소화기" }), "E", null, "light");
   // 라면 (372장): 끓인 라면은 배가 덜 고파도 바로 먹는다 (식으면 불어 터진다)
+  if (inv["만두"] && (GUIDE.cur === "mdueat" || me.hunger < 70 || (me.warmth || 100) < 50)) A(`만두 먹기${curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["mdu.share"] ?? 3)) ? " (한 접시 나눠)" : ""}`, () => send({ t: "use", item: "만두" }), GUIDE.cur === "mdueat" ? "E" : null, null, "eat");   // 404장
+  if (inv["냉면"] && (GUIDE.cur === "nmeat" || (me.heat || 0) >= 30 || me.hunger < 60)) A("냉면 먹기 (후루룩, 더위가 식는다)", () => send({ t: "use", item: "냉면" }), GUIDE.cur === "nmeat" ? "E" : null, null, "eat");   // 404장
   if (inv["팥빙수"] && (GUIDE.cur === "bsueat" || (me.heat || 0) >= 30 || (S.wx && S.wx.season === "여름"))) A(`팥빙수 먹기${curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["bsu.share"] ?? 3)) ? " (숟가락 나눠)" : ""}`, () => send({ t: "use", item: "팥빙수" }), GUIDE.cur === "bsueat" ? "E" : null, null, "eat");   // 401장
   if (inv["라면"] && (GUIDE.cur === "racook" || me.hunger < 85)) A(`라면 먹기${inv["김치"] ? " (김치 곁들여)" : ""}`, () => send({ t: "use", item: "라면" }), GUIDE.cur === "racook" ? "E" : null, null, "eat");
   // 들것 (371장): 쓰러진 사람을 싣고 진료소로

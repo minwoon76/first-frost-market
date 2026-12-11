@@ -10523,6 +10523,26 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_mandu_warms_shares_and_naengmyeon_cools(self):
+        w = fresh_world()
+        p = arrive(w, "먹는 이")
+        q = arrive(w, "곁 사람")
+        for o in (p, q):
+            o.waiting_train = False
+            o.warmth = 40.0
+            o.heat = 70.0
+        q.x, q.y = p.x + 1.0, p.y
+        p.inv = {"만두": 1, "냉면": 1}
+        w._use(p, "만두")
+        self.assertEqual(p.mdu_eaten, 1)
+        self.assertGreater(p.warmth, 40.0)
+        self.assertGreater(q.warmth, 40.0)
+        self.assertEqual(p.mdu_shared, 1)
+        w._use(p, "냉면")
+        self.assertEqual(p.nm_eaten, 1)
+        self.assertAlmostEqual(p.heat, 70.0 - W.B["mdu.cool"])
+        self.assertEqual(p.inv, {})
+
     def test_sigyetap_rings_before_dusk_and_at_dawn(self):
         w = fresh_world()
         p = arrive(w, "종지기")

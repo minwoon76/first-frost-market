@@ -9600,6 +9600,34 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_sujebi_warms_and_rain_joy(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.inv = {"가루": 2, "물 토기": 1}
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 300
+        w.fires[f.id] = f
+        try:
+            w._finish_craft(p, {"r": "수제비"})
+            self.assertEqual(p.inv.get("수제비"), 2)
+            self.assertEqual(p.inv.get("토기"), 1)   # 그릇은 돌려받는다
+            self.assertEqual(p.sj2_made, 1)
+            p.warmth = 20.0
+            old = w.weather
+            w.weather = "rain"
+            try:
+                w._use(p, "수제비")
+            finally:
+                w.weather = old
+            self.assertEqual(p.sj2_eaten, 1)
+            self.assertEqual(p.sj2_rain, 1)
+            self.assertGreaterEqual(p.warmth, 20.0 + 25 + W.B["sj2.warm"] - 0.01)
+            self.assertGreaterEqual(p.joy, W.B["sj2.rain_joy"])
+        finally:
+            del w.fires[f.id]
+            p.inv = {}
+
     def test_balance_group_ids_and_keys_unique(self):
         import json, collections, os
         b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "balance.json"), encoding="utf-8"))

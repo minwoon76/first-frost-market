@@ -661,7 +661,7 @@ function contextActions() {
   const pp = fp || nearestPerson(3.2);
   if (pp) {
     const nm = pp[5], at = { x: pp[1], y: pp[2], kind: "person" };
-    if (pp[4] & 2) A(`${nm} 일으켜 세우기`, () => send({ t: "revive", id: pp[0] }), "G", at, "revive");
+    if (pp[4] & 2) A(inv["제세동기"] && ((me.aedLeft || 0) > 0 || inv["전지"]) ? `${nm} 제세동기로 일으키기 (쿵!)` : `${nm} 일으켜 세우기`, () => send({ t: "revive", id: pp[0] }), "G", at, "revive");
     else {
       const stranger = /^낯선 /.test(nm);
       if (me.wedOffer === pp[0]) A(`${nm}의 청혼 받아들이기`, () => send({ t: "wed_accept", id: pp[0] }), null, at, "join");

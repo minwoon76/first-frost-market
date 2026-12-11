@@ -203,7 +203,7 @@ class SocialSystem:
         o = self.people.get(pid)
         if not o or not o.downed or dist(p.x, p.y, o.x, o.y) > 2.8:
             return
-        self._set_action(p, "revive", p.perk("person.revive_time") * self.wed_revive(p, o) * self.band_revive_k(p), {"id": pid})   # 붕대 (bungdae.py)
+        self._set_action(p, "revive", p.perk("person.revive_time") * self.wed_revive(p, o) * self.band_revive_k(p) * self.aed_k(p), {"id": pid})   # 붕대 (bungdae.py), 제세동기 (jesedong.py)
 
     def _finish_revive(self, p, a):
         o = self.people.get(a["id"])
@@ -211,6 +211,7 @@ class SocialSystem:
             return
         o.downed = False
         o.hp = B["person.revive_hp"]
+        self.aed_revived(p, o)   # 제세동기 (jesedong.py)
         self.band_revived(p, o)   # 붕대 (bungdae.py)
         o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) 당신을 일으켜 세웠다. 살았다."})
         p.say(f"{self.label_for(p, o)}을(를) 일으켜 세웠다.", "good")

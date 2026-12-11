@@ -10519,6 +10519,37 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_jesedong_aed_fast_strong_revive(self):
+        w = fresh_world()
+        p = arrive(w, "제세동")
+        o = arrive(w, "쓰러짐")
+        p.waiting_train = o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        try:
+            p.inv = {}
+            self.assertEqual(w.aed_k(p), 1.0)
+            p.inv = {"제세동기": 1}
+            w.aed_made(p, "제세동기")
+            self.assertEqual(p.aed_left, int(W.B["aed.uses"]))
+            self.assertEqual(w.aed_k(p), W.B["aed.k"])
+            o.downed, o.hp = True, 0.0
+            o.downed_left = W.B["person.downed_time"]
+            w._finish_revive(p, {"id": o.id})
+            self.assertFalse(o.downed)
+            self.assertGreaterEqual(o.hp, W.B["aed.hp"])
+            self.assertEqual(p.aed_saves, 1)
+            self.assertEqual(p.aed_left, int(W.B["aed.uses"]) - 1)
+            p.aed_left = 0
+            self.assertEqual(w.aed_k(p), 1.0)   # 충전도 전지도 없다
+            p.inv["전지"] = 1
+            o.downed, o.hp = True, 0.0
+            w._finish_revive(p, {"id": o.id})
+            self.assertNotIn("전지", p.inv)
+            self.assertEqual(p.aed_left, int(W.B["aed.uses"]) - 1)
+        finally:
+            p.inv = {}
+            o.downed = False
+
     def test_jeonhwa_phone_calls_neighbors(self):
         w = fresh_world()
         p = arrive(w, "전화")

@@ -375,6 +375,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "vault", "name": "금고", "items": [
+      {"key": "vault.reach", "label": "금고 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "vault.keep", "label": "맡길 때 가방에 남기는 조가비", "unit": "개", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "vault.rate", "label": "하루 이자", "unit": "배", "default": 0.03, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": "맡긴 몫에 곱해 버림"},
+      {"key": "vault.max_int", "label": "하루 이자 상한", "unit": "개", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "gasmask", "name": "방독면", "items": [
       {"key": "mask.filter", "label": "숯 거름통 하나로 막는 시간", "unit": "초", "default": 900.0, "min": 60, "max": 5000, "step": 30, "live": true, "desc": "먼지·연기·가스를 막을 때만 닳는다"},
       {"key": "mask.dust", "label": "황사에 상하는 몫", "unit": "배", "default": 0.0, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

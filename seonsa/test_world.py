@@ -10621,6 +10621,48 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_geumgo_vault_deposits_interest_and_inheritance(self):
+        import types
+        w = fresh_world()
+        p = arrive(w, "맡기는 이")
+        heir = arrive(w, "이을 이")
+        p.waiting_train = heir.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        s = W.Struct(w.nid(), "금고", 702.0, 700.0, p.id)
+        w.structs[s.id] = s
+        try:
+            w.vault_built(p, "금고")
+            self.assertEqual(p.vault_built, 1)
+            p.inv = {"조가비": 105}
+            w._cmd_vault_put(p, {"id": s.id})
+            self.assertEqual(p.inv["조가비"], int(W.B["vault.keep"]))
+            self.assertEqual(p.vault, 100)
+            p.x = 720.0
+            w._cmd_vault_take(p, {"id": s.id, "n": 10})
+            self.assertEqual(p.vault, 100)   # 멀다
+            p.x = 700.0
+            w._cmd_vault_take(p, {"id": s.id, "n": 10})
+            self.assertEqual(p.vault, 90)
+            self.assertEqual(p.inv["조가비"], int(W.B["vault.keep"]) + 10)
+            # 이자: 첫 걸음은 날짜만 적고, 다음 날 붙는다
+            w._vault_day = None
+            w._step_geumgo(0.1)
+            self.assertEqual(p.vault, 90)
+            w._vault_day = w.day_no - 1
+            w._step_geumgo(0.1)
+            self.assertEqual(p.vault, 90 + min(int(W.B["vault.max_int"]), int(90 * W.B["vault.rate"])))
+            self.assertGreater(p.vault_int, 0)
+            # 죽으면 이을 사람에게
+            bal = p.vault
+            g = types.SimpleNamespace(heir=heir.id)
+            w.vault_on_death(p, g)
+            self.assertEqual(p.vault, 0)
+            self.assertEqual(heir.vault, bal)
+            self.assertEqual(heir.vault_got, bal)
+        finally:
+            w.structs.pop(s.id, None)
+            p.inv = {}
+
     def test_bangdok_gas_mask_blocks_dust_smoke_gas_and_refills(self):
         w = fresh_world()
         p = arrive(w, "쓰는 이")

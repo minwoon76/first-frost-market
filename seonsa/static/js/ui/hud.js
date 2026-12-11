@@ -2011,6 +2011,14 @@ function contextActions() {
     if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
     break;
   }
+  // 금고 (407장): 조가비 맡기기·찾기
+  for (const st of S.structs) {
+    if (st[1] !== "금고" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["vault.reach"] ?? 3)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, keep = (S.balance || {})["vault.keep"] ?? 5, sh = inv["조가비"] || 0;
+    if (sh > keep) A(`금고에 조가비 ${sh - keep}개 맡기기 (도둑 걱정 없이 이자가 붙는다)`, () => send({ t: "vault_put", id: st[0] }), GUIDE.cur === "vaultput" ? "E" : null, at, "store");
+    if ((me.vault || 0) > 0) A(`금고에서 조가비 찾기 (맡긴 몫 ${me.vault}개)`, () => send({ t: "vault_take", id: st[0] }), null, at, "loot");
+    break;
+  }
   // 우체통 (330장): 편지 꺼내 읽기, 이름 아는 사람에게 부치기
   for (const st of S.structs) {
     if (st[1] !== "우체통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;

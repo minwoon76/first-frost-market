@@ -1784,6 +1784,29 @@ function drawRailLine(rl, toX, toY, u, left, top, vw, vh) {   // 400장 철길: 
   for (const s of [-0.36, 0.36]) { g.beginPath(); g.moveTo(toX(ax + ux * t0 + nx * s), toY(ay + uy * t0 + ny * s)); g.lineTo(toX(ax + ux * t1 + nx * s), toY(ay + uy * t1 + ny * s)); g.stroke(); }
 }
 
+function drawGeumgo(st, x, y, u, lw, g, now) {   // 407장 금고: 돌로 두껍게 쌓은 작은 집, 쇠문에 둥근 다이얼과 자물쇠, 처마 밑 현판
+  const base = cachedSprite("geumgo407", 4.2, 4.6, 2.1, 4.3, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.9, uu * 0.42);
+    inked(c, "#b3ab9c", l, (p) => p.rect(-uu * 1.6, -uu * 2.6, uu * 3.2, uu * 2.6));   // 돌벽
+    c.strokeStyle = "rgba(80,72,62,0.5)"; c.lineWidth = l * 0.45; c.beginPath();
+    for (let k = 1; k < 5; k++) { const yy = -k * uu * 0.52; c.moveTo(-uu * 1.6, yy); c.lineTo(uu * 1.6, yy); for (let j = -3; j <= 3; j++) { const xx = (j + (k % 2 ? 0.5 : 0)) * uu * 0.55; if (Math.abs(xx) < uu * 1.55) { c.moveTo(xx, yy); c.lineTo(xx, yy + uu * 0.52); } } }
+    c.stroke();
+    inked(c, "#4a4f55", l, (p) => { p.moveTo(-uu * 1.95, -uu * 2.55); p.lineTo(-uu * 1.5, -uu * 3.35); p.lineTo(uu * 1.5, -uu * 3.35); p.lineTo(uu * 1.95, -uu * 2.55); p.closePath(); });   // 검은 기와 지붕
+    c.strokeStyle = "rgba(255,255,255,0.18)"; c.lineWidth = l * 0.5; c.beginPath(); for (let j = -5; j <= 5; j++) { c.moveTo(j * uu * 0.32, -uu * 2.58); c.lineTo(j * uu * 0.27, -uu * 3.3); } c.stroke();
+    inked(c, "#5a3a1c", l * 0.8, (p) => p.rect(-uu * 0.75, -uu * 3.15, uu * 1.5, uu * 0.5));   // 현판
+    c.fillStyle = "#f2e2b0"; c.font = `bold ${uu * 0.36}px sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("금고", 0, -uu * 2.9);
+    inked(c, "#6f767c", l, (p) => p.rect(-uu * 0.62, -uu * 1.95, uu * 1.24, uu * 1.95));   // 쇠문
+    c.strokeStyle = "rgba(30,30,30,0.5)"; c.lineWidth = l * 0.5; c.beginPath(); c.moveTo(-uu * 0.62, -uu * 1.3); c.lineTo(uu * 0.62, -uu * 1.3); c.moveTo(-uu * 0.62, -uu * 0.6); c.lineTo(uu * 0.62, -uu * 0.6); c.stroke();
+    c.fillStyle = "#3a3d40"; for (const [rx, ry] of [[-0.5, -1.8], [0.5, -1.8], [-0.5, -0.15], [0.5, -0.15]]) { c.beginPath(); c.arc(rx * uu, ry * uu, uu * 0.05, 0, TAU); c.fill(); }   // 징
+    inked(c, "#c9a24a", l * 0.7, (p) => p.arc(-uu * 0.12, -uu * 1.05, uu * 0.26, 0, TAU));   // 다이얼
+    c.strokeStyle = "#5a4520"; c.lineWidth = l * 0.4; c.beginPath(); for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; c.moveTo(-uu * 0.12 + Math.cos(a) * uu * 0.17, -uu * 1.05 + Math.sin(a) * uu * 0.17); c.lineTo(-uu * 0.12 + Math.cos(a) * uu * 0.24, -uu * 1.05 + Math.sin(a) * uu * 0.24); } c.stroke();
+    inked(c, "#8a6a2a", l * 0.6, (p) => { p.rect(uu * 0.3, -uu * 1.0, uu * 0.2, uu * 0.24); });   // 자물쇠
+    c.strokeStyle = "#8a6a2a"; c.lineWidth = l * 0.5; c.beginPath(); c.arc(uu * 0.4, -uu * 1.0, uu * 0.08, Math.PI, 0); c.stroke();
+    inked(c, "#8a8478", l * 0.7, (p) => p.rect(-uu * 0.9, -uu * 0.12, uu * 1.8, uu * 0.12));   // 댓돌
+  });
+  blit(base, x, y);
+}
 function drawSigyetap(st, x, y, u, lw, g, now) {   // 403장 시계탑: 돌을 쌓은 네모난 탑, 꼭대기 둥근 시계판(유리), 지붕 위 구리 종. 바늘은 이 땅의 시각을 가리킨다
   const base = cachedSprite("sigyetap403", 5.0, 11.0, 2.5, 10.6, (c, uu) => {
     const l = lineW(uu);
@@ -3122,6 +3145,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "금고") {
+    drawGeumgo(st, x, y, u, lw, g, now);
   } else if (kind === "시계탑") {
     drawSigyetap(st, x, y, u, lw, g, now);
   } else if (kind === "정거장") {

@@ -10523,6 +10523,44 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_sudo_tap_draws_water_from_pump_even_in_winter(self):
+        w = fresh_world()
+        p = arrive(w, "수도")
+        p.waiting_train = False
+        old = (p.x, p.y)
+        wl = W.Struct(w.nid(), "우물", p.x + 100, p.y, p.id)
+        pump = W.Struct(w.nid(), "양수기", p.x + 106, p.y, p.id)
+        tap = W.Struct(w.nid(), "수도", p.x + 140, p.y, 99999)
+        for o in (wl, pump, tap):
+            o.inv = {}
+            w.structs[o.id] = o
+        try:
+            p.x = tap.x + 1
+            self.assertIsNone(w.tap_check_place(p))
+            p.x = pump.x + W.B["tap.pipe"] + 5
+            self.assertIsNotNone(w.tap_check_place(p))
+            p.x = tap.x + 1
+            p.inv = {"토기": 2}
+            with unittest.mock.patch.object(type(w), "grid_near", return_value=False), \
+                    unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="겨울"):
+                w.command(p, {"t": "draw", "id": tap.id})
+                self.assertFalse(getattr(p, "tap_draws", 0))   # 양수기에 전기가 없다
+                self.assertEqual(p.inv.get("토기"), 2)
+                pump.inv["전기"] = W.B["tap.cost"] * 1.5
+                w.command(p, {"t": "draw", "id": tap.id})
+                self.assertEqual(p.tap_draws, 1)
+                self.assertEqual(p.tap_winter, 1)
+                self.assertEqual(p.inv.get("물 토기"), 1)
+                self.assertAlmostEqual(pump.inv["전기"], W.B["tap.cost"] * 0.5)
+            with unittest.mock.patch.object(type(w), "grid_near", return_value=True):
+                w.command(p, {"t": "draw", "id": tap.id})   # 전기 길이면 그냥
+                self.assertEqual(p.tap_draws, 2)
+        finally:
+            for o in (wl, pump, tap):
+                w.structs.pop(o.id, None)
+            p.x, p.y = old
+            p.inv = {}
+
     def test_sonjeon_flashlight_lights_not_warms_survives_water(self):
         w = fresh_world()
         p = arrive(w, "손전등")

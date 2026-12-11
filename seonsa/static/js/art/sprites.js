@@ -1769,6 +1769,22 @@ function drawBapsot(st, x, y, u, lw, g, now) {   // 347장 전기밥솥: 돌 받
 function coopLitC(st) { const r = (S.balance || {})["clamp.range"] ?? 7; return gridNearC(st[2], st[3]) || S.structs.some((o) => o[1] === "전등" && ((o[5] || {})["불"] || 0) > 0 && dist(o[2], o[3], st[2], st[3]) <= r); }   // 닭장 전등 (351장)
 function gridNearC(x, y) { const wire = (S.balance || {})["dyn.wire"] ?? 12; return S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || (o[1] === "바람 발전기" && (o[5] || {})["돈다"])) && dist(o[2], o[3], x, y) <= wire); }   // 서버 grid_near 어림 (343장 전봇대)
 function cookerLiveC(st) { return ((st[5] || {})["전기"] || 0) >= ((S.balance || {})["cook.cost"] ?? 120) || gridNearC(st[2], st[3]); }
+function drawSudo(st, x, y, u, lw, g, now) {   // 376장 수도: 돌 받침에 박은 대나무 관, 쇠 꼭지와 붉은 손잡이, 밑에 물받이 돌확
+  const base = cachedSprite("sudo376", 2.6, 3.0, 1.3, 2.6, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 0.9, uu * 0.25);
+    inked(c, "#9a958a", l, (p) => p.ellipse(uu * 0.35, -uu * 0.15, uu * 0.6, uu * 0.24, 0, 0, TAU));   // 돌확
+    c.fillStyle = "#6f9fc4"; c.beginPath(); c.ellipse(uu * 0.35, -uu * 0.17, uu * 0.42, uu * 0.14, 0, 0, TAU); c.fill();
+    inked(c, "#8fb56a", l, (p) => p.rect(-uu * 0.5, -uu * 1.9, uu * 0.3, uu * 1.85));   // 대나무 관
+    c.strokeStyle = "#5f7d40"; c.lineWidth = l * 0.5; for (const yy of [-1.4, -0.8]) { c.beginPath(); c.moveTo(-uu * 0.5, yy * uu); c.lineTo(-uu * 0.2, yy * uu); c.stroke(); }
+    inked(c, "#7e8488", l, (p) => { p.moveTo(-uu * 0.22, -uu * 1.7); p.lineTo(uu * 0.5, -uu * 1.7); p.lineTo(uu * 0.5, -uu * 1.35); p.lineTo(uu * 0.32, -uu * 1.35); p.lineTo(uu * 0.32, -uu * 1.52); p.lineTo(-uu * 0.22, -uu * 1.52); p.closePath(); });   // 쇠 꼭지
+    c.fillStyle = "#c8392a"; c.fillRect(-uu * 0.05, -uu * 2.0, uu * 0.1, uu * 0.3); c.fillRect(-uu * 0.25, -uu * 2.05, uu * 0.5, uu * 0.09);   // 손잡이
+  });
+  blit(base, x, y);
+  const pump = S.structs.find((o) => o[1] === "양수기" && dist(o[2], o[3], st[2], st[3]) <= ((S.balance || {})["tap.pipe"] ?? 60));
+  if (pump) { g.save(); g.strokeStyle = "rgba(90,70,40,0.25)"; g.setLineDash([u * 0.3, u * 0.4]); g.lineWidth = u * 0.12; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (pump[2] - st[2]) * u, y + (pump[3] - st[3]) * u); g.stroke(); g.restore(); }   // 땅에 묻은 관 자국
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`수도${pump ? "" : " · 양수기가 멀다"}`, x, y - u * 2.4, u, "#f3ead8");
+}
 function drawYangsu(st, x, y, u, lw, g, now) {   // 345장 양수기: 쇠 몸통 전동기, 구리 감개, 위로 솟은 관에서 대나무 홈통이 비스듬히 뻗는다. 돌면 물이 흐른다
   const fi = st[5] || {}, on = !!fi["돈다"];
   const base = cachedSprite("yangsu345", 5.0, 3.4, 2.0, 3.0, (c, uu) => {
@@ -2815,6 +2831,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawYeongsa(st, x, y, u, lw, g, now);
   } else if (kind === "전기밥솥") {
     drawBapsot(st, x, y, u, lw, g, now);
+  } else if (kind === "수도") {
+    drawSudo(st, x, y, u, lw, g, now);
   } else if (kind === "양수기") {
     drawYangsu(st, x, y, u, lw, g, now);
   } else if (kind === "냉장고") {

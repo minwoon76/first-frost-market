@@ -318,6 +318,9 @@ class FarmingSystem:
         if jar and jar.kind == "우물":   # 우물: 마르지 않고, 겨울에도 얼지 않는다
             p.well_draws = getattr(p, "well_draws", 0) + 1
             self.well_used(jar, p)
+        elif jar and jar.kind == "수도":   # 수도 (sudo.py)
+            if not self.tap_draw(p, jar):
+                return False
         elif jar and jar.kind == "물독":
             if jar.inv.get("물", 0) < B["farm.pot_water"]:
                 return p.say("물독이 거의 비었다. 비를 기다리거나 강물을 길어 채우자.")
@@ -329,7 +332,10 @@ class FarmingSystem:
         p.add("물 토기")
         more = self.mulji_draw(p, jar)   # 물지게 (mulji.py)
         p.out.append({"k": "got", "m": f"+물 토기 {1 + more}" if more else "+물 토기", "item": "물 토기"})
-        p.say(f"물지게에 토기 {1 + more}개를 걸어 물을 가득 길었다. 마른 밭에 부어 주자." if more else "토기에 물을 가득 길었다. 마른 밭에 부어 주자.", "good")
+        if jar and jar.kind == "수도":
+            p.say("꼭지를 비트니 콸콸- 맑은 물이 토기에 가득 찼다." + (" 한겨울에도 집 앞에서 물을 받는다." if self.season == "겨울" else ""), "good")
+        else:
+            p.say(f"물지게에 토기 {1 + more}개를 걸어 물을 가득 길었다. 마른 밭에 부어 주자." if more else "토기에 물을 가득 길었다. 마른 밭에 부어 주자.", "good")
         return True
 
     def _cmd_water(self, p, msg):

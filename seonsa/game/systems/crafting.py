@@ -195,6 +195,7 @@ class CraftingSystem:
             self.tel_built(p, name)   # 전화기 (jeonhwa.py)
             self.oven_built(p, name)   # 전기 오븐 (obeun.py)
             self.clinic_built(p, name)   # 진료소 (uiwon.py)
+            self.tap_built(p, name)   # 수도 (sudo.py)
             self.sik_built(p, name, built)
             if place == "road":
                 self.road_built(p)

@@ -416,6 +416,7 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     return "";
   }
   if (r.place === "fence" || upgradeTarget(name)) return "";
+  if (r.place === "tap" && !S.structs.some((st) => st[1] === "양수기" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["tap.pipe"] ?? 60))) return "수도는 양수기 곁(관을 묻을 수 있는 거리)에 놓는다";   // 수도 (376장)
   if (r.place === "trap" && S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12) + 6) return "열차 칸 곁은 호랑이가 돌아 다니지 않는다. 숲 쪽 길목에 파자";
   if (r.place === "flag") { const gap = (S.balance || {})["village.min_gap"] ?? 120, v = (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gap); if (v) return `가까이에 이미 '${v[1]}'이(가) 있다. 그 마을에 들어가거나 더 멀리 가자`; }
   if (r.place === "paddy" && Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["farm.paddy_reach"] ?? 7)) return "논은 강물을 끌어 댈 수 있는 강가에 일구자";
@@ -1309,6 +1310,17 @@ function contextActions() {
     const B_ = S.balance || {}, wood = B_["ondol.wood"] ?? 3, left = (st[5] || {})["데움"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
     if (left < (B_["ondol.time"] ?? 900) * 1.5 && (inv["장작"] || 0) >= wood) A(`구들 불 때기 (장작 ${wood})${left > 0 ? " · 더 넣기" : ""}`, () => send({ t: "ondol_fire", id: st[0] }), left > 0 ? null : "E", at, "fuel");
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
+    break;
+  }
+  // 수도 (376장): 양수기에서 끌어온 꼭지
+  for (const st of S.structs) {
+    if (st[1] !== "수도" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const bl = S.balance || {}, pump = S.structs.find((o) => o[1] === "양수기" && dist(o[2], o[3], st[2], st[3]) <= (bl["tap.pipe"] ?? 60)), at = { x: st[2], y: st[3], kind: "struct" };
+    const power = pump && (gridNearC(pump[2], pump[3]) || ((pump[5] || {})["전기"] || 0) >= (bl["tap.cost"] ?? 20));
+    if (!pump) A("수도 · 이어진 양수기가 없다", null, null, at, "none");
+    else if (!power) A("수도 · 양수기에 전기가 없다 (전지를 잇자)", null, null, at, "none");
+    else if (inv["토기"]) A(`수도꼭지 틀어 물 받기${st[4] !== me.id ? " · 이웃의 수도" : ""}`, () => send({ t: "draw", id: st[0] }), "E", at, "store");
+    else A("수도 · 빈 토기가 있으면 물을 받는다", null, null, at, "none");
     break;
   }
   // 우물: 마르지 않고 얼지 않는 물

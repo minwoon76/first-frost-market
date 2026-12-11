@@ -375,6 +375,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sudo", "name": "수도", "items": [
+      {"key": "tap.pipe", "label": "양수기에서 수도까지 관을 묻는 거리", "unit": "m", "default": 60.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "tap.cost", "label": "물 한 토기에 드는 양수기 전기", "unit": "초", "default": 20.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": "전기 길에 있는 양수기는 그냥"}
+    ]},
     {"id": "sonjeon", "name": "손전등", "items": [
       {"key": "flash.time", "label": "전지 하나로 켜는 시간", "unit": "초", "default": 900.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": "횃불은 240초"}
     ]},

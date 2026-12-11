@@ -10704,6 +10704,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sonnallo_warm_dong_share(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 1.5, p.y
+        w.t = W.CYCLE * (0.3 + 2 * W.B["time.season_days"] + 1)   # 겨울
+        self.assertEqual(w.season, "겨울")
+        cold0 = w.weather_cold(p)
+        p.inv["손난로"] = 1
+        w.command(p, {"t": "hand_share", "id": q.id})
+        self.assertFalse(w.hand_on(q))   # 쥔 손난로가 없다
+        p.warmth = 50.0
+        w.command(p, {"t": "use", "item": "손난로"})
+        self.assertTrue(w.hand_on(p))
+        self.assertEqual(p.hand_used, 1)
+        self.assertNotIn("손난로", p.inv)
+        self.assertAlmostEqual(p.warmth, 50.0 + W.B["hand.warm"])
+        self.assertAlmostEqual(w.weather_cold(p), cold0 * W.B["hand.cold"], places=5)
+        w.command(p, {"t": "hand_share", "id": q.id})
+        self.assertTrue(w.hand_on(q))
+        self.assertIn(p.id, q.known)
+        self.assertEqual(p.hand_shared, 1)
+        w.command(p, {"t": "hand_share", "id": q.id})
+        self.assertEqual(p.hand_shared, 1)   # 한 번
+        # 동상: 체온이 낮아도 풀린다
+        p.dong, p.dong_heal, p.warmth = True, 0.0, 10.0
+        for _ in range(int(W.B["dong.heal"] / W.B["hand.heal"]) + 3):
+            w._step_sonnallo(1.0)
+        self.assertFalse(w.dong_on(p))
+        w.t += W.B["hand.secs"] + 1
+        w._step_sonnallo(1.0)
+        self.assertFalse(w.hand_on(p))
+
     def test_mogihyang_light_guard_share_rain(self):
         w = fresh_world()
         p = arrive(w, "가")

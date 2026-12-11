@@ -377,6 +377,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sonnallo", "name": "손난로", "items": [
+      {"key": "hand.secs", "label": "손난로 하나 따끈한 시간", "unit": "초", "default": 900.0, "min": 60, "max": 7200, "step": 30, "live": true, "desc": "하루는 3600초"},
+      {"key": "hand.cold", "label": "쥐고 있을 때 추위 배율", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hand.dong", "label": "쥐고 있을 때 동상 쌓임 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hand.heal", "label": "동상 풀림 빠르기", "unit": "배", "default": 1.5, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": "체온이 낮아도"},
+      {"key": "hand.warm", "label": "처음 쥘 때 체온", "unit": "", "default": 6.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "hand.r", "label": "손 맞잡을 거리", "unit": "m", "default": 2.5, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hand.share", "label": "맞잡은 사람이 따끈한 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "hand.joy", "label": "맞잡은 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
     {"id": "mogihyang", "name": "모기향", "items": [
       {"key": "coil.r", "label": "모기향이 지키는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
       {"key": "coil.secs", "label": "한 똬리 타는 시간", "unit": "초", "default": 900.0, "min": 60, "max": 7200, "step": 30, "live": true, "desc": "하루는 3600초"},

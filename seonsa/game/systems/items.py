@@ -39,6 +39,8 @@ class ItemSystem:
             return self.pearl_give(p)   # 진주 (mulangyeong.py)
         if item == "죽마":
             return self.stilt_use(p)   # 죽마 (jukma.py)
+        if item == "손난로":
+            return self.hand_use(p)   # 손난로 (sonnallo.py)
         if item == "모기향":
             return self.coil_light(p)   # 모기향 (mogihyang.py)
         if item == "명함":

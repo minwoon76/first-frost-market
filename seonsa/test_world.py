@@ -10621,6 +10621,43 @@ class FirstVillage(unittest.TestCase):
         self.assertAlmostEqual(q.heat, 80.0 - W.B["bsu.cool"] * 0.5)
         self.assertEqual(p.bsu_shared, 1)
 
+    def test_ilgi_diary_night_ink_and_grave_legacy(self):
+        w = fresh_world()
+        p = arrive(w, "일기 쓰는 이")
+        p.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        p.inv = {"일기장": 1, "먹": 1}
+        p.mastered = {"돌괭이", "토기", "일기장"}
+        w.t = (w.day_no - 1) * W.CYCLE + W.CYCLE * 0.3   # 한낮
+        w._use(p, "일기장")
+        self.assertFalse(getattr(p, "diary_days", 0))
+        w.t = (w.day_no - 1) * W.CYCLE + W.CYCLE * 0.9   # 밤
+        p.stamina = 50.0
+        w._use(p, "일기장")
+        self.assertEqual(p.diary_days, 1)
+        self.assertGreater(p.stamina, 50.0)
+        self.assertEqual(p.diary_pages, ["돌괭이", "토기"])
+        w._use(p, "일기장")
+        self.assertEqual(p.diary_days, 1)   # 하루 한 번
+        w.t += W.CYCLE
+        w._use(p, "일기장")
+        w.t += W.CYCLE
+        w._use(p, "일기장")
+        self.assertEqual(p.diary_days, 3)
+        self.assertFalse(p.inv.get("먹"))   # 세 번 쓰면 먹 하나
+        w.t += W.CYCLE
+        w._use(p, "일기장")
+        self.assertEqual(p.diary_days, 3)   # 먹이 없다
+        w._die(p, "추위")
+        g = [x for x in w.graves.values() if x.name == p.name][0]
+        self.assertIn("돌괭이", g.notes)
+        q = arrive(w, "찾아온 이")
+        q.waiting_train = False
+        q.x, q.y = g.x, g.y
+        q.knows.discard("돌괭이")
+        w._read_grave(q, g)
+        self.assertIn("돌괭이", q.knows)
+
     def test_jaepan_village_trial_fine_exile_and_free(self):
         import types
         w = fresh_world()

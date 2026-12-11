@@ -346,6 +346,7 @@ class SurvivalSystem:
         p.inv = {}
         self.graves[g.id] = g
         self.will_on_death(p, g)   # 유언장 (yueon.py)
+        self.diary_on_death(p, g)   # 일기장 (ilgi.py)
         self.vault_on_death(p, g)   # 금고 (geumgo.py)
         self.graves_changed = True
         lived = g.lived

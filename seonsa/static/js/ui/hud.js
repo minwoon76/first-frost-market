@@ -1785,6 +1785,8 @@ function contextActions() {
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
   for (const it of ["나물무침", "나물"]) if (inv[it] && S.wx && S.wx.season === "봄" && (me.namul || 0) < 60 && me.hunger < 95) { A(`${it} 먹기 (춘곤이 가시고 일이 빨라진다)`, () => send({ t: "use", item: it }), GUIDE.cur === "namuleat" ? "E" : null, null, "eat"); break; }
+  if (me.bmulHere) A("보물 파기 (여기다!)", () => send({ t: "bmul_dig" }), "E", null, "dig");   // 445장 보물찾기
+  if (inv["보물쪽지"] && (inv["조가비"] || 0) >= ((S.balance || {})["bmul.shells"] ?? 5)) A(`보물 숨기기 (조가비 ${(S.balance || {})["bmul.shells"] ?? 5}개 묻고 쪽지 돌리기)`, () => send({ t: "use", item: "보물쪽지" }), GUIDE.cur === "bmulhide" ? "E" : null, null, "join");
   if (inv["줄넘기"]) { const jr = (S.balance || {})["jr.r"] ?? 5, crew = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= jr).length; if ((me.stamina || 0) >= ((S.balance || {})["jr.stamina"] ?? 15) && (crew >= 2 || GUIDE.cur === "jrjump" || (S.wx && S.wx.season === "겨울" && me.warmth < 50))) A(crew >= 2 ? `꼬마야 꼬마야 단체 줄넘기 (${crew + 1}명)` : `줄넘기 넘기${me.jrBest ? ` (최고 ${me.jrBest}번)` : ""}`, () => send({ t: "use", item: "줄넘기" }), GUIDE.cur === "jrjump" ? "E" : null, null, "join"); }   // 444장
   if (inv["도시락"] && (me.hunger < 70 || GUIDE.cur === "dosieat")) A(me.dosiOut && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.3 ? "도시락 열기 (들밥!)" : "도시락 열기", () => send({ t: "use", item: "도시락" }), GUIDE.cur === "dosieat" && me.dosiOut ? "E" : null, null, "eat");   // 443장
   if (inv["엽총"] && inv["탄약"]) {   // 442장: 엽총 쏘기

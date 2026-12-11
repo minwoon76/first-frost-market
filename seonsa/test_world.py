@@ -10704,6 +10704,61 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bomul_hide_hint_dig_return_bot(self):
+        w = fresh_world()
+        p = arrive(w, "숨기는 이")
+        q = arrive(w, "찾는 이")
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        q.x, q.y, q.waiting_train = 2520.0, 2500.0, False
+        p.inv["보물쪽지"] = 2; p.inv["조가비"] = 12
+        q.inv["조가비"] = 0
+        w._use(p, "보물쪽지")
+        self.assertEqual(p.bmul_hid, 1)
+        self.assertEqual(p.inv["조가비"], 12 - int(W.B["bmul.shells"]))
+        hints = w.bmul_hints(q)
+        self.assertEqual(len(hints), 1)
+        self.assertIn("걸음", hints[0][1])
+        self.assertEqual(w.bmul_hints(p), [])   # 제 보물은 안 보인다
+        tid, _, lx, ly, ang, d = hints[0]
+        import math
+        self.assertAlmostEqual(lx + math.cos(ang) * d, p.x, delta=1.5)
+        self.assertFalse(w._cmd_bmul_dig(q, {}))   # 먼 곳
+        q.x, q.y = p.x + 1, p.y
+        self.assertIsNotNone(w.bmul_here(q))
+        self.assertIsNone(w.bmul_here(p))
+        w._cmd_bmul_dig(q, {})
+        self.assertEqual(q.inv["조가비"], int(W.B["bmul.shells"]))
+        self.assertEqual(q.bmul_found, 1)
+        self.assertIn(q.id, p.known)
+        self.assertEqual(p.bmul_found_mine, 1)
+        # 못 찾으면 돌아온다
+        w._use(p, "보물쪽지")
+        n = p.inv["조가비"]
+        from game.terrain import CYCLE
+        w.t += W.B["bmul.days"] * CYCLE + 10
+        w._bmul_acc = 10
+        w._step_bomul(0.1)
+        self.assertEqual(p.inv["조가비"], n + int(W.B["bmul.shells"]))
+        # 저장·불러오기
+        w._bmul_hide(p, p.x + 5, p.y, 5)
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            w.save(Path(d) / "s.json")
+            w2 = fresh_world()
+            w2.load(Path(d) / "s.json")
+        self.assertEqual(len(w2.treasures), 1)
+        # 주민이 아침에 숨긴다
+        w.treasures.clear()
+        bot = next((o for o in w.people.values() if o.bot and o.bot.role != "thief"), None)
+        if bot:
+            bot.x, bot.y, bot.waiting_train = q.x + 5, q.y, False
+            w._bmul_day = -1
+            with unittest.mock.patch.dict(W.B, {"bmul.bot_chance": 1.0}), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                w._bmul_acc = 10
+                w._step_bomul(0.1)
+            self.assertEqual(len(w.treasures), 1)
+
     def test_julneomgi_solo_skill_group_winter(self):
         w = fresh_world()
         p = arrive(w, "줄넘기")

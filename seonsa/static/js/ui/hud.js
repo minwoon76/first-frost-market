@@ -1333,6 +1333,21 @@ function contextActions() {
     const st = S.structs.find((x) => x[0] === sid);
     A(`기차 타고 ${dir}쪽 ${d}m 정거장으로 (${fuel})`, () => send({ t: "rail_go", id: sid, to }), "E", st ? { x: st[2], y: st[3], kind: "struct" } : null, "join");
   }
+  // 화물칸 (402장): 승강장 짐 찾기, 가장 많은 짐을 이어진 정거장으로 부치기
+  for (const st of S.structs) {
+    if (st[1] !== "정거장" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["rail.board"] ?? 4) - 0.2) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" };
+    for (const [k, v] of Object.entries(st[5] || {})) if (k.startsWith("화물:") && v > 0) A(`승강장에서 ${k.slice(3)} ${v}개 찾기`, () => send({ t: "cargo_take", id: st[0], item: k.slice(3) }), "E", at, "loot");
+    const r0 = (me.rail || [])[0];
+    if (r0) {
+      const no = new Set(["말", "매", "개", "돌도끼", "라이터", "돌괭이", "석탄", "장작"]), it = Object.keys(inv).filter((k) => !no.has(k) && !Object.values(recipes).some((r) => (r.tools || []).includes(k))).sort((a, b) => inv[b] - inv[a])[0];
+      if (it && ((inv["석탄"] || 0) >= Math.ceil(r0[3] / (((S.balance || {})["rail.coal_m"] ?? 800) * 2)) || (inv["장작"] || 0) >= Math.ceil(r0[3] / (((S.balance || {})["rail.wood_m"] ?? 250) * 2)))) {
+        const n = Math.min(inv[it], (S.balance || {})["cargo.max"] ?? 20);
+        A(`화물칸에 ${it} ${n}개 실어 ${r0[2]}쪽 정거장으로 부치기`, () => send({ t: "cargo_send", id: r0[0], to: r0[1], item: it, n }), null, at, "join");
+      }
+    }
+    break;
+  }
   // 뒷간 (397장): 퍼내기
   for (const st of S.structs) {
     if (st[1] !== "뒷간" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.3) continue;

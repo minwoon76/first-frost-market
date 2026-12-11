@@ -10523,6 +10523,35 @@ class FirstVillage(unittest.TestCase):
             del w.structs[s.id]
             p.inv = {}
 
+    def test_hwamul_cargo_between_stations(self):
+        w = fresh_world()
+        p = arrive(w, "부치는 이")
+        q = arrive(w, "찾는 이")
+        for o in (p, q):
+            o.waiting_train = False
+        p.x, p.y = 700.0, 700.0
+        a = W.Struct(w.nid(), "정거장", 700.0, 701.0, p.id)
+        b = W.Struct(w.nid(), "정거장", 700.0, 701.0 + 1000.0, q.id)
+        for s in (a, b):
+            w.structs[s.id] = s
+        p.inv = {"감자": 30, "장작": 1}
+        self.assertFalse(w._cmd_cargo_send(p, {"id": a.id, "to": b.id, "item": "감자", "n": 5}))   # 1000m → 장작 2
+        p.inv["석탄"] = 1
+        self.assertTrue(w._cmd_cargo_send(p, {"id": a.id, "to": b.id, "item": "감자", "n": 50}))
+        n = int(W.B["cargo.max"])
+        self.assertEqual(p.inv.get("감자"), 30 - n)
+        self.assertNotIn("석탄", p.inv)
+        self.assertEqual(b.inv.get("화물:감자"), n)
+        self.assertEqual(w.cargo_view(b), [["감자", n, p.id]])
+        self.assertFalse(w._cmd_cargo_take(q, {"id": b.id, "item": "감자"}))   # 멀다
+        q.x, q.y = b.x, b.y + 1.0
+        q.inv = {}
+        self.assertTrue(w._cmd_cargo_take(q, {"id": b.id, "item": "감자"}))
+        self.assertEqual(q.inv.get("감자"), n)
+        self.assertNotIn("화물:감자", b.inv)
+        self.assertEqual(q.cargo_got, n)
+        self.assertTrue(any("찾아갔다" in m.get("m", "") for m in p.out))
+
     def test_bingsu_cools_and_shares(self):
         w = fresh_world()
         p = arrive(w, "먹는 이")

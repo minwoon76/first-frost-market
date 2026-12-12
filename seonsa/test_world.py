@@ -10976,6 +10976,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yakson_rub(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(507)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertIsNone(w.yks_to(p))
+        w.fall_ill(bp, "배탈", 600)
+        self.assertEqual(w.yks_to(p), bp.id)
+        t0 = bp.ill_t
+        self.assertTrue(w.command(p, {"t": "yks_give", "id": bp.id}))
+        self.assertLess(bp.ill_t, t0)
+        self.assertEqual(p.yks_gives, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), int(B["yks.bond"]))
+        self.assertIsNone(w.yks_to(p))   # 사이를 둔다
+        self.assertIsNot(w.command(p, {"t": "yks_give", "id": bp.id}), True)
+        w.cure(bp)
+        self.assertIsNone(w.yks_ask_to(p))
+        w.fall_ill(p, "배탈", 600)
+        self.assertIsNone(w.yks_ask_to(p))   # 모르는 이웃
+        p.known.add(bp.id)
+        self.assertEqual(w.yks_ask_to(p), bp.id)
+        t1 = p.ill_t
+        self.assertTrue(w.command(p, {"t": "yks_ask", "id": bp.id}))
+        self.assertLess(p.ill_t, t1)
+        self.assertEqual(p.yks_got, 1)
+
     def test_naite_rings(self):
         w = fresh_world()
         w.rng = __import__("random").Random(506)

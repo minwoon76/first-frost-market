@@ -1619,7 +1619,7 @@ function nextStepFor(item, depth = 0) {
       if (!u && canCraft("모닥불 자리")) return { craft: "모닥불 자리" };
       const lm = lightMissing(me)[0]; return lm && ITEM_RES[lm[0]] ? { target: nearestRes(ITEM_RES[lm[0]], 1, 300) } : {}; }   // 불에서 만드는 것 (토기)
     if (canCraft(item)) return { craft: item };
-    const m = missingFor(item)[0]; if (m) return nextStepFor(m[0], depth + 1);
+    for (const m of missingFor(item)) { const ns = nextStepFor(m[0], depth + 1); if (ns.target || ns.craft || ns.wait) return ns; }
   }
   return {};
 }
@@ -5466,12 +5466,14 @@ function guideUpdate(m) {
   if (craftName && !(recipes[craftName] || {}).place) GUIDE.keepCraft = [cur.id, craftName];   // 해 질 녘 등으로 craftName이 비어도 창고에 넣지 않게 (run34 78일째: 모은 가죽 3을 창고에 넣고 다시 사냥)
   const miss = craftName ? missingFor(craftName, !!cur.upgrade) : cur.id === "light" ? lightMissing(me) : [];
   let sub = learnSub; // 재료를 먼저 만들어야 하면 그것 (예: 끈)
-  if (craftName && miss.length) { const ns = nextStepFor(miss[0][0]); if (ns.target) GUIDE.target = ns.target; sub = ns.craft || null; }
+  if (craftName && miss.length) { let ns = {}; for (const mm of miss) { ns = nextStepFor(mm[0]); if (ns.target || ns.craft || ns.wait) break; } if (ns.target) GUIDE.target = ns.target; sub = ns.craft || null; }   // 재미 시험 62: r34 79일째 뇌우에 강가 진흙이 잠겨 토기 길이 막히자, 둘째 재료(생고기)는 보지 않고 반나절 서서 잠자리 날씨 읽기만 → 막힌 재료는 건너뛰고 다음 재료부터
   if (cur.id === "light" && miss.length) { const k = ITEM_RES[miss[0][0]]; GUIDE.target = k ? (nearestRes(k) || (nextStepFor(miss[0][0]) || {}).target || null) : null; }   // 80m 밖이면 더 멀리·자갈밭까지 (run34 367일째: 부싯돌을 못 찾아 하루 내내 제자리)
   if (miss.length && !GUIDE.target && !bagFull(me)) {   // 모자란 재료가 내 창고에 있으면 꺼내 온다 (다시 캐러 다니지 않게)
     for (const [it, n, h] of miss) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[it]); if (st) { GUIDE.fetch = [it, Math.min(n - h, st[5][it])]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; break; } }
   }
   if (miss.length && !GUIDE.target) { const k = ITEM_RES[miss[0][0]]; if (k) GUIDE.target = nearestRes(k); }
+  let aheadName = null;   // 재미 시험 62: 모자란 재료를 지금 구할 길이 없으면(비에 강가가 잠김 등) 서 있지 말고 이 장 다른 일 재료부터
+  if (miss.length && !GUIDE.target && !sub && (m.dark || 0) <= 0.45 && !bagFull(me)) { const pa = prepAhead(cur); if (pa && !(pa.target && pa.target.want === "만들 재료")) { GUIDE.target = pa.target || null; sub = pa.craft || null; aheadName = pa.name; } else GUIDE.fetch = null; }   // 창고에서 꺼내 오기는 빼고 (꺼내면 가방이 차서 도로 넣기를 되풀이)
   const bagLack = (name) => Object.entries(recipeNeed(name)).filter(([it, n]) => (me.inv[it] || 0) < n);   // 가방에 모자란 것 (창고에서 먼 곳에 지을 때)
   const farBuild = craftName && (craftName === "물독" || ["beacon", "carving", "net", "paddy", "mill", "bridge", "well", "snare"].includes(recipes[craftName] && recipes[craftName].place));   // 집에서 먼 곳에 짓는 것
   let fetchingFar = false;
@@ -5662,6 +5664,7 @@ function guideUpdate(m) {
   else if (duskHold) how = "곧 해가 진다. 멀리 가는 일은 내일 하고, 집 곁에 있자";
   else if (bagHow) how = bagHow;
   else if (miss.length && bagFull(me)) { how = "가방이 꽉 찼다. 창고에 덜어 두거나 남는 것을 내려놓자"; if (!GUIDE.target || Object.values(ITEM_RES).includes(GUIDE.target.kind)) GUIDE.target = unloadTarget(me); }
+  else if (miss.length && aheadName) how = `지금은 ${miss.map(([it]) => it).join("·")} 구할 길이 없다. 그동안 ${aheadName} 재료부터 모으자`;
   else if (miss.length) how = "재료 모으기: " + miss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
   const dots = chSteps.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");
   const gic = ((cur.id === "invent" || cur.id === "upgrade") && craftName) || cur.icon || cur.item || cur.craft || (cur.fire ? "__fire" : RES_ITEM[cur.res]) || "__hand";

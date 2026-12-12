@@ -11050,6 +11050,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_daraekki_get_and_cure(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        w.t = 5 * W.CYCLE + 600.0   # 낮
+        w.rng.random = lambda: 0.0
+        w._drl_t = 10.0
+        w._step_daraekki(0.1)
+        self.assertTrue(w.drl_on(p))
+        self.assertAlmostEqual(w.drl_slow(p), W.B["drl.slow"])
+        left = p.drl_until
+        w.fire_at = lambda x, y, extra=0.0: True
+        self.assertTrue(w.command(p, {"t": "drl_warm"}))
+        self.assertAlmostEqual(p.drl_until, left - W.B["drl.warm"] * W.CYCLE)
+        w.command(p, {"t": "drl_warm"})   # 하루 한 번
+        self.assertEqual(p.drl_warms, 1)
+        p.inv["돌"] = 1
+        self.assertTrue(w.command(p, {"t": "drl_stone"}))
+        self.assertNotIn("돌", p.inv)
+        self.assertEqual(len(w.drl_stones), 1)
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        b.x, b.y = p.x + 0.5, p.y
+        w._drl_t = 10.0
+        w._step_daraekki(0.1)
+        del w.rng.random
+        del w.fire_at
+        self.assertFalse(w.drl_on(p))
+        self.assertEqual(p.drl_passed, 1)
+        self.assertEqual(p.drl_cured, 1)
+        self.assertEqual(w.drl_stones, [])
+        # 씻은 지 얼마 안 되면 안 난다
+        q = arrive(w, "나")
+        q.clean_until = w.t
+        w.t += W.CYCLE
+        w.rng.random = lambda: 0.0
+        w._drl_t = 10.0
+        w._step_daraekki(0.1)
+        del w.rng.random
+        self.assertFalse(w.drl_on(q))
+
     def test_gilannae_tell(self):
         w = fresh_world()
         import bots as BOTS

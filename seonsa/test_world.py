@@ -18,6 +18,8 @@ os.environ["SEONSA_BALANCE"] = ""   # 시험은 운영 중 바꾼 값 없이 기
 import world as W  # noqa: E402
 from bots import spawn_bots  # noqa: E402
 
+W.B["finds.newbie_days"] = W.B["finds.ramp_days"] = 0.0   # 덤 줍기 시험은 막 온 사람으로 하니, 새내기 막기는 따로 시험한다 (test_newbie_no_side_finds)
+
 _WORLD = None
 
 
@@ -540,6 +542,21 @@ class PublicServerSafety(unittest.TestCase):
 
 
 class FirstVillage(unittest.TestCase):
+    def test_newbie_no_side_finds(self):
+        """막 온 사람은 하루 동안 덤(솔잎·해바라기씨 같은 뒤 장 물건)이 안 나오고, 그 뒤엔 나온다."""
+        w = fresh_world()
+        p = arrive(w)
+        self.addCleanup(W.B.__setitem__, "finds.newbie_days", W.B["finds.newbie_days"])
+        self.addCleanup(W.B.__setitem__, "finds.ramp_days", W.B["finds.ramp_days"])
+        W.B["finds.newbie_days"], W.B["finds.ramp_days"] = 1.0, 2.0
+        self.assertFalse(w.finds_open(p))
+        day = W.B["time.day_len"] + W.B["time.night_len"]
+        p.born = w.t - day * (1.0 + W.B["finds.ramp_days"] + 0.1)
+        self.assertTrue(w.finds_open(p))
+        W.B["finds.newbie_days"], W.B["finds.ramp_days"] = 0.0, 0.0
+        p.born = w.t
+        self.assertTrue(w.finds_open(p))
+
     def test_invention_prototype_fails_then_records_inventor(self):
         w = fresh_world()
         p = arrive(w, "민운", "체육교사")          # 활을 기억한다

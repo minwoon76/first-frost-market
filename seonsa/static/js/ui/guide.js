@@ -1720,7 +1720,10 @@ function guideUpdate(m) {
   const inSeason = (s) => (!s.season || !S.wx || s.season.includes(S.wx.season)) && (!s.when || s.when());   // when: 그날만 (설날 등)
   // 기다리기만 하는 단계(봄 맞이)는 겨울 채비가 다 됐으면 낮엔 뒤 장 일을 먼저 한다 (밤엔 다시 불가로)
   let prepReady = null; const waitOk = (s) => !(s.wait && daytime && (prepReady ??= !!springPrep(me).ready));
-  const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
+  // 밤에만 되는 단계(꿈꾸기 등)는 해가 한참 남았으면 뒤 단계(집 짓기 등)를 먼저: 새로 온 사람이 한낮에 불가에서 해 지기만 기다리지 않게
+  const lateDay = daytime && !m.night && m.dusk != null && m.dusk > ((S.balance || {})["guide.night_defer"] ?? 240);
+  const nightLater = (s) => s.night && lateDay && GUIDE_STEPS.some((s2) => s2 !== s && !GUIDE.done.has(s2.id) && !s2.night && !s2.late && !s2.event && (s2.ch || 1) <= (s.ch || 1) + 1 && GUIDE_STEPS.indexOf(s2) > GUIDE_STEPS.indexOf(s) && inSeason(s2));
+  const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s) && !nightLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;
   if (GUIDE.target && !GUIDE.wading) GUIDE.lastGoal = GUIDE.target;   // 물에 들어가기 전 가던 곳 (젖으면 그쪽 물가로 나간다)
   GUIDE.wading = false;

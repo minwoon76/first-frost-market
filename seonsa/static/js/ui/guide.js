@@ -2183,7 +2183,9 @@ function guideUpdate(m) {
     }
   }
   if (cur.id === "teach" && S.pos) { // 가장 가까운 사람에게 (손에 익힌 것을 가르친다)
-    let bd = 300; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "가르치기" }; } }
+    const tg = S.taught || {}, left = (q) => (me.mastered || []).some((r) => !tg[q[0] + ":" + r]);   // 재미 시험 60: r34 77일째 이미 다 아는 이웃 곁에 여덟 시간 서 있었다 (가르칠 단추가 없어도 가장 가까운 사람만 골랐다) → 가르쳐 볼 것이 남은 사람에게
+    let bd = 600; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2) || !left(q)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "가르치기" }; } }
+    if (bd === 600 && (me.mastered || []).length && curPeople().some((q) => q[0] !== me.id && !(q[4] & 2))) GUIDE.taught = true;   // 곁 사람들이 내가 손에 익힌 것을 이미 다 안다: 가르치기는 다음 발명 뒤로 (장이 막히지 않게)
   }
   let craftName = cur.id === "invent" ? inventPick(me) : (springCraft || cur.craft);
   if (cur.id === "flag" && GUIDE.flagDay == null) GUIDE.flagDay = m.dayNo;

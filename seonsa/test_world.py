@@ -1133,6 +1133,22 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.food_gifts, 1)
         self.assertEqual(o.inv.get("육포"), 1)
 
+    def test_walking_into_campfire_slides_around_it(self):
+        """불 돌무더기 너머로 곧게 걸어도 둘레를 돌아 건너편에 닿는다 (막혀 서 있지 않게)."""
+        w = fresh_world()
+        p = arrive(w)
+        f = W.Fire(w.nid(), p.x + 0.9, p.y, p.id)
+        w.fires[f.id] = f
+        p.action = None
+        for _ in range(200):
+            dx, dy = f.x + 3 - p.x, f.y - p.y
+            d = math.hypot(dx, dy)
+            if d < 0.5:
+                break
+            p.mx, p.my = dx / d, dy / d
+            w._step_person(p, 0.05)
+        self.assertLess(math.hypot(f.x + 3 - p.x, f.y - p.y), 1.0)
+
     def test_fed_pup_stays_near_where_it_was_fed(self):
         """믿음이 쌓인 들개 강아지는 먹여 준 곳 곁을 맴돈다 (밤새 떠돌다 사라지지 않게)."""
         w = fresh_world()

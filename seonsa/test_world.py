@@ -10807,6 +10807,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_haemong_dream(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(89)
+        import bots as BOTS
+        from game.terrain import CYCLE, DAY_LEN
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        w.t = w.day_no * CYCLE + DAY_LEN * 0.3
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertIsNone(w.kkum_can(p))   # 꿈이 없다
+        self.assertIsNot(w.command(p, {"t": "kkum_ask", "id": bp.id}), True)
+        w.kkum_dreamt(p)
+        p.kkum_dream = "돼지"
+        self.assertIsNone(w.kkum_can(p))   # 모르는 사이
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        self.assertEqual(w.kkum_can(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "kkum_ask", "id": bp.id}))
+        self.assertEqual(w.kkum_today(p), "돼지")
+        self.assertIsNone(w.kkum_has_dream(p))
+        s0 = p.inv.get("조가비", 0)
+        w.kkum_find(p, None)
+        w.kkum_find(p, None)
+        self.assertEqual(p.inv.get("조가비", 0), s0 + 3)   # 한 번만
+        self.assertEqual(w.kkum_fish_bonus(p), 0.0)
+        w.kkum_dreamt(p)
+        p.kkum_dream = "물고기"
+        w.command(p, {"t": "kkum_ask", "id": bp.id})
+        self.assertEqual(w.kkum_fish_bonus(p), 5.0)
+        w.t += CYCLE
+        self.assertIsNone(w.kkum_today(p))   # 하루만
+        w.kkum_dreamt(p)
+        w.t += CYCLE * 2
+        self.assertIsNone(w.kkum_has_dream(p))   # 오래된 꿈은 잊힌다
+
     def test_jajangga_lull(self):
         w = fresh_world()
         w.rng = __import__("random").Random(88)

@@ -10895,6 +10895,51 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mugunghwa_game(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(102)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        p.x, p.y = 700.0, 300.0
+        bs = []
+        for role in ("keeper", "explorer"):
+            b = BOTS.Bot(w, role)
+            bp = b.person
+            bp.waiting_train = False
+            w.people[bp.id] = bp
+            bp.x, bp.y = 702.0, 301.0
+            bs.append(b)
+            p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        for q in list(w.people.values()):
+            if q is not p and q.bot not in bs:
+                q.x, q.y = 0.0, 0.0
+        self.assertGreaterEqual(w.mgh_can(p), 1)
+        self.assertTrue(w.command(p, {"t": "mgh_open"}))
+        g = w.mgh
+        it = w.people[g["it"]]
+        self.assertAlmostEqual(it.y, 300.0 - B["mgh.dist"])
+        # 돌아볼 때 움직이면 잡힌다
+        g["syl"], g["next"] = len("무궁화꽃이피었습니") - 0, w.t - 1
+        w._step_mugunghwa(0.1)
+        self.assertEqual(g["phase"], "look")
+        p.y -= 1.0
+        w._step_mugunghwa(0.1)
+        self.assertIsNone(w.mgh)
+        # 두 번째 판: 외치는 동안 다가가 등 치기
+        for b in bs:
+            b.person.x, b.person.y = 701.0, 301.0
+        p.x, p.y = 700.0, 300.0
+        self.assertTrue(w.command(p, {"t": "mgh_open"}))
+        g = w.mgh
+        it = w.people[g["it"]]
+        g["runners"] = []
+        p.x, p.y = it.x, it.y + 1.0
+        w._step_mugunghwa(0.1)
+        self.assertIsNone(w.mgh)
+        self.assertEqual(p.mgh_wins, 1)
+        self.assertEqual(p.mgh_plays, 2)
+
     def test_sugeon_game(self):
         w = fresh_world()
         w.rng = __import__("random").Random(101)

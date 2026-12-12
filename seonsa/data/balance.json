@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sabang", "name": "사방치기", "items": [
+      {"key": "sbg.daily", "label": "하루 사방치기 판", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sbg.toss", "label": "첫 칸 돌 들어갈 확률", "unit": "", "default": 0.95, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sbg.toss_drop", "label": "칸마다 줄어드는 확률", "unit": "", "default": 0.06, "min": 0, "max": 0.2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sbg.hop", "label": "깨금발 성공 확률", "unit": "", "default": 0.9, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sbg.stam", "label": "깨금발 기운", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sbg.r", "label": "함께할 주민 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sbg.joy", "label": "사방치기 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "geurimjabalgi", "name": "그림자밟기", "items": [
       {"key": "gsb.min", "label": "한낮 그림자 길이", "unit": "m", "default": 1.0, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": ""},
       {"key": "gsb.max", "label": "아침저녁 그림자 길이", "unit": "m", "default": 6.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

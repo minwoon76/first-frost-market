@@ -11049,6 +11049,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sabang_hopscotch(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(511)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 703.0, 300.0
+        p.known.add(bp.id)
+        p.stamina = 100.0
+        self.assertTrue(w.sbg_can(p))
+        self.assertTrue(w.command(p, {"t": "sbg_open"}))
+        self.assertEqual(p.sbg["rival"], bp.id)
+        self.assertIsNot(w.command(p, {"t": "sbg_hop"}), True)   # 먼저 던진다
+        w.rng.random = lambda: 0.0   # 늘 성공
+        for i in range(40):
+            if not p.sbg:
+                break
+            self.assertTrue(w.command(p, {"t": "sbg_toss" if p.sbg["phase"] == 0 else "sbg_hop"}))
+        self.assertIsNone(p.sbg)
+        self.assertEqual(p.sbg_wins, 1)
+        self.assertEqual(p.sbg_best, 8)
+        w.rng = __import__("random").Random(1)
+        self.assertGreater(w._sbg_hop_p(p), 0)
+        w._hic_start(p)
+        self.assertLess(w._sbg_hop_p(p), B["sbg.hop"])
+        for _ in range(int(B["sbg.daily"])):
+            p.sbg = None
+            w.command(p, {"t": "sbg_open"})
+        p.sbg = None
+        self.assertFalse(w.sbg_can(p))
+
     def test_gsb_shadow_tag(self):
         w = fresh_world()
         w.rng = __import__("random").Random(510)

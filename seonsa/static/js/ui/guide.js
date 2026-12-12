@@ -2098,7 +2098,7 @@ function guideUpdate(m) {
     const hf = winterWoodShort(m, me);
     if (hf) {
       const axe = me.inv["돌도끼"] || me.inv["구리 도끼"] || me.inv["쇠도끼"], tr0 = nearestRes("tree", axe ? 2 : 1, 200), tr = tr0 && axe ? Object.assign(tr0, { want: "장작" }) : tr0;   // 도끼가 있으면 장작(가지 넷 몫)을 팬다: 가지만 주워서는 가방(24칸)이 차기만 했다
-      if (tr && dist(hf[1], hf[2], S.pos.x, S.pos.y) > 60 && dist(tr.x, tr.y, hf[1], hf[2]) > 60) GUIDE.target = { x: hf[1], y: hf[2], kind: "fire" };
+      if (tr && dist(tr.x, tr.y, hf[1], hf[2]) > 60 && m.dusk < 300) GUIDE.target = { x: hf[1], y: hf[2], kind: "fire" };   // 재미 시험 76: 불에서 60m 를 경계로 "먼 나무"↔"불로"를 1분 오갔다 (60m 안팎을 넘나듦) → 해 질 무렵에만 먼 나무를 그만둔다
       else if (tr) GUIDE.target = tr;
       if (GUIDE.target) { setCraftHint(null); return `<div class="gt" title="겨울 해가 짧다. 해 지기 전에 집 불가에 밤새 땔 나무부터 해 두자${S.wx.hanpa ? " (한파라 곱절로)" : ""}">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
     }

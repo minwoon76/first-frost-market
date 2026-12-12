@@ -10976,6 +10976,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ttalkkuk_hiccup(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(508)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertEqual(w.hic_slow(p), 1.0)
+        w.rng.random = lambda: 0.0
+        w.hic_ate(p, 10)
+        self.assertTrue(w.hic_on(p))
+        self.assertEqual(p.hic_n, 1)
+        self.assertGreater(w.hic_slow(p), 1.0)
+        self.assertIsNone(w.hic_ask_to(p))
+        p.known.add(bp.id)
+        self.assertEqual(w.hic_ask_to(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "hic_ask", "id": bp.id}))
+        self.assertFalse(w.hic_on(p))
+        self.assertEqual(p.hic_cured, 1)
+        w._hic_start(p)
+        p.hic_try_t = w.t
+        self.assertIsNot(w.command(p, {"t": "hic_hold"}), True)   # 사이를 둔다
+        p.hic_try_t = -1e9
+        self.assertTrue(w.command(p, {"t": "hic_hold"}))
+        self.assertFalse(w.hic_on(p))
+        w._hic_start(bp)
+        self.assertEqual(w.hic_scare_to(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "hic_scare", "id": bp.id}))
+        self.assertFalse(w.hic_on(bp))
+        self.assertEqual(p.hic_scares, 1)
+        w.rng = __import__("random").Random(1)
+
     def test_yakson_rub(self):
         w = fresh_world()
         w.rng = __import__("random").Random(507)

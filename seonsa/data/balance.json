@@ -391,6 +391,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ttalkkuk", "name": "딸꾹질", "items": [
+      {"key": "hic.hungry", "label": "허겁지겁 먹는 배", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hic.rush", "label": "잇달아 먹는 사이", "unit": "초", "default": 20.0, "min": 0, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "hic.chance", "label": "딸꾹질 날 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hic.secs", "label": "딸꾹질 가는 동안", "unit": "초", "default": 180.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "hic.slow", "label": "딸꾹질 때 줍기 굼뜸", "unit": "배", "default": 1.2, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hic.hold", "label": "숨 참기로 멎을 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hic.hold_cost", "label": "숨 참기 기력", "unit": "", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "hic.hold_gap", "label": "다시 해 볼 사이", "unit": "초", "default": 15.0, "min": 0, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "hic.drink", "label": "물 마셔 멎을 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hic.scare", "label": "놀래서 멎을 확률", "unit": "", "default": 0.85, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hic.r", "label": "놀래 줄 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hic.joy", "label": "딸꾹질 웃음 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "hic.bot_chance", "label": "주민 딸꾹질 빠르기", "unit": "/분", "default": 0.01, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""}
+    ]},
     {"id": "yakson", "name": "약손", "items": [
       {"key": "yks.r", "label": "약손 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "yks.cut", "label": "약손에 줄어드는 앓을 때 몫", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

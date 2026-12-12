@@ -47,6 +47,7 @@ class GatheringSystem:
         dur *= self.moon_speed(p)   # 보름달 소원 (dal.py)
         dur *= self.gwaro_slow(p)   # 몸살 (gwaro.py)
         dur *= self.blis_slow(p)   # 물집 (muljip.py)
+        dur *= self.hic_slow(p)   # 딸꾹질 (ttalkkuk.py)
         dur *= self.gireogi_hurry(p, r.kind)   # 기러기 본 뒤 겨울 채비 (gireogi.py)
         dur *= self.sickle_speed(p, r.kind)   # 청동 낫이면 풀·삼·벼를 빨리 벤다 (sickle.py)
         dur *= self.sut_speed(p, r.kind)   # 숫돌에 간 날 (sutdol.py)

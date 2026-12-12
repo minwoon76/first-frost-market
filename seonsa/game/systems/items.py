@@ -61,6 +61,8 @@ class ItemSystem:
             return self.hwa_use(p)   # 화분 (hwabun.py)
         if item == "해바라기씨":
             return self.sfl_plant(p)   # 해바라기 (haebaragi.py)
+        if item == "도감":
+            return self.dgm_read(p)   # 도감 (dogam.py)
         if item == "가죽 공":
             return self.ball_use(p)   # 공차기 (gongchagi.py)
         if item == "참빗":

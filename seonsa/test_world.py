@@ -10864,6 +10864,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_usan_share(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(96)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 701.0, 300.0
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        w.weather = "clear"
+        self.assertEqual(w.us_wet(p), 1.0)
+        p.inv["대나무"], p.inv["한지"], p.inv["들기름"], p.inv["돌날"] = 1, 1, 1, 1
+        w.us_made(p, "지우산")
+        p.inv["지우산"] = 1
+        self.assertEqual(p.us_left, B["us.life"])
+        w.weather = "rain"
+        self.assertEqual(w.us_wet(p), B["us.dry"])
+        self.assertEqual(w.us_wet(bp), B["us.dry"])   # 곁 사람도 같이
+        self.assertEqual(w.us_partner(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "us_walk", "id": bp.id}))
+        self.assertEqual(bp.bot.listen_to, p.id)
+        for i in range(20):
+            w._step_usan(2.0)
+        self.assertEqual(p.us_shares, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+        self.assertLess(p.us_left, B["us.life"])
+        self.assertIsNone(w.us_partner(p))   # 오늘은 벌써
+        w.weather = "clear"
+        w._step_usan(2.0)
+        self.assertIsNone(p.us_with)
+
     def test_manitto_secret(self):
         w = fresh_world()
         w.rng = __import__("random").Random(95)

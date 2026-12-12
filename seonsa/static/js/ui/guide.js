@@ -1836,6 +1836,11 @@ function guideUpdate(m) {
       if (h) roofs.push({ x: h[2], y: h[3] });
       if (S.wreck && !(S.wx && S.wx.season === "겨울")) roofs.push({ x: S.wreck[0], y: S.wreck[1] });
       const rf = roofs.filter((r) => dist(r.x, r.y, S.pos.x, S.pos.y) < 35).sort((a, b) => dist(a.x, a.y, S.pos.x, S.pos.y) - dist(b.x, b.y, S.pos.x, S.pos.y))[0];
+      if (rf && dist(rf.x, rf.y, S.pos.x, S.pos.y) > 12 && !((me.torch || 0) > 0)) {   // run34 376일째: 31m 어둠 속 천막으로 맨몸으로 가다 호랑이 → 불이 남았을 때 횃불부터 (불에서 옮겨 붙인다)
+        if (me.inv["횃불"] && litFire) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "spot", want: "횃불에 불 옮기기", strict: true }; return `<div class="gt" title="천막이 어둠 건너편이다. 꺼지기 전에 횃불에 불을 옮겨 들고 가자">${iconImg("횃불", "gic")}</div>`; }
+        const nt = nightTorch(me); if (nt) return nt;
+        if (canCraft("횃불")) { GUIDE.craft = "횃불"; setCraftHint("횃불"); return `<div class="gt" title="천막이 어둠 건너편이다. 횃불부터 만들어 불을 옮겨 들고 가자">${iconImg("횃불", "gic")}</div>`; }
+      }
       if (rf) { GUIDE.roofGo = { x: rf.x, y: rf.y, t: Date.now() }; GUIDE.target = { x: rf.x, y: rf.y, kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="땔감도 없이 불이 곧 꺼진다. 불빛이 남았을 때 코앞 지붕 밑으로 들어가자">${iconImg("__moon", "gic")}</div>`; }
     }
     if (me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && nightFuel < 400 && litFire[4] && !canLight(me) && me.inv["횃불"] && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) < (litFire[6] || 8) * 0.55) {   // run34 354일째 새벽: 라이터를 다 써 버린 뒤 불이 다시 꺼지고, 불씨가 없어 횃불도 못 붙이다가 이웃이 떠나자 호랑이 → 꺼지기 전에 횃불에 불을 옮겨 둔다

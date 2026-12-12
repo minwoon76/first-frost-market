@@ -576,6 +576,22 @@ class FirstVillage(unittest.TestCase):
         if not w.is_safe(p):
             self.assertIsNone(w._tiger_pick(tg))
 
+    def test_dream_brings_near_inventions_first(self):
+        """꿈은 지금 재료가 손에 닿는 발명부터 떠올린다 (사흘째 밤에 라디오가 떠오르지 않게)."""
+        w = fresh_world()
+        p = arrive(w)
+        self.assertFalse(w._dream_near(p, "라디오"))
+        self.assertTrue(w._dream_near(p, "가시 울타리") or "끈" not in p.knows)
+        self.addCleanup(W.B.__setitem__, "sleep.invent_chance", W.B["sleep.invent_chance"])
+        W.B["sleep.invent_chance"] = 1.0
+        p.dream_want = None
+        for _ in range(12):
+            w._dream(p)
+        far = [n for n in getattr(p, "dreamed", ()) if not w._dream_near(p, n)]
+        self.assertNotIn("라디오", p.knows)
+        self.assertIn("라디오", [n for n, r in W.RECIPES.items() if r.get("invent")])
+        self.assertEqual(far, [])
+
     def test_sleep_skip_when_everyone_sleeps(self):
         """밤에 접속한 사람이 모두 잠들면 시계가 빨리 가고, 한 사람이라도 깨어 있으면 그대로."""
         w = fresh_world()

@@ -114,11 +114,23 @@ class SleepSystem:
                 p.dream = 0.0
                 self._dream(p)
 
+    DREAM_BASE = frozenset(("마른풀", "나뭇가지", "돌", "열매", "진흙", "조가비", "부싯돌", "장작", "생고기", "가죽", "뼈", "씨앗", "콩", "조", "물고기", "깃털"))
+
+    def _dream_near(self, p, name):
+        """재료·도구가 다 손에 닿는 발명인가: 흔한 재료이거나, 가방에 있거나, 만드는 법을 아는 것."""
+        r = RECIPES[name]
+        for it in list((r.get("need") or {}).keys()) + list(r.get("tools") or []):
+            if it in self.DREAM_BASE or p.inv.get(it) or (it in RECIPES and (it in p.knows or not RECIPES[it].get("invent"))):
+                continue
+            return False
+        return True
+
     def _dream(self, p):
         unknown = [n for n, r in RECIPES.items() if r.get("invent") and n not in p.knows]
-        if unknown and self.rng.random() < B["sleep.invent_chance"]:
-            want = getattr(p, "dream_want", None)   # 애타게 배우려던 것이 꿈에 잘 나온다
-            name = want if want in unknown and self.rng.random() < B["sleep.dream_want_chance"] else self.rng.choice(unknown)
+        want = getattr(p, "dream_want", None)   # 애타게 배우려던 것이 꿈에 잘 나온다
+        near = [n for n in unknown if n == want or self._dream_near(p, n)]   # 지금 손에 닿는 것만 (재미 시험: 사흘째 밤에 라디오·전기 오븐이 떠올랐다)
+        if near and self.rng.random() < B["sleep.invent_chance"]:
+            name = want if want in near and self.rng.random() < B["sleep.dream_want_chance"] else self.rng.choice(near)
             p.knows.add(name)
             if not hasattr(p, "dreamed"):
                 p.dreamed = set()

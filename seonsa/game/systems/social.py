@@ -108,8 +108,16 @@ class SocialSystem:
         o = self._person_near(p, pid, 3.5)
         if not o or not p.has(item):
             return
-        if o.add(item) == 0:
-            return p.say("상대가 더 들 수 없다.")
+        if o.add(item) <= 0:
+            food = (ITEMS.get(item) or {}).get("food")
+            if not food or o.hunger >= 85:
+                return p.say("상대가 더 들 수 없다.")
+            p.take(item)   # 재미 시험 31: 짐이 꽉 찬 배고픈 이웃에게 육포를 70번 내밀다 반나절 → 그 자리에서 받아 먹는다
+            o.inv[item] = o.inv.get(item, 0) + 1
+            self._eat(o, item, food)
+            p.food_gifts = getattr(p, "food_gifts", 0) + 1
+            o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) 건넨 {item}을(를) 그 자리에서 받아 먹었다."})
+            return p.say(f"짐이 꽉 찬 이웃이 {item}을(를) 그 자리에서 받아 먹었다. 고맙다며 웃는다.", "good")
         p.take(item)
         if item == "휴대폰":
             p.phone_on = False

@@ -1155,6 +1155,12 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "give", "id": o.id, "item": "육포"})
         self.assertEqual(p.food_gifts, 1)
         self.assertEqual(o.inv.get("육포"), 1)
+        o.inv["돌"] = 500   # 짐이 꽉 찬 배고픈 이웃은 그 자리에서 받아 먹는다
+        o.hunger, p.inv["육포"] = 30.0, 1
+        w.command(p, {"t": "give", "id": o.id, "item": "육포"})
+        self.assertEqual(p.food_gifts, 2)
+        self.assertFalse(p.has("육포"))
+        self.assertGreater(o.hunger, 30.0)
 
     def test_walking_into_campfire_slides_around_it(self):
         """불 돌무더기 너머로 곧게 걸어도 둘레를 돌아 건너편에 닿는다 (막혀 서 있지 않게)."""
@@ -17522,6 +17528,7 @@ class FirstVillage(unittest.TestCase):
         self.assertIsNone(getattr(me, "village", None))     # 처음 보는 사람: 먼저 거들어 달라
         self.assertTrue(any("들어오고 싶어" in e.get("m", "") for e in chief.out))
         me.inv["열매"] = 2
+        chief.inv.pop("나뭇가지", None)   # 촌장 짐에 받을 자리 (꽉 찬 짐에 건네면 사라지던 것을 막았다)
         w.command(me, {"t": "give", "id": chief.id, "item": "열매"})
         b.pending.clear()
         w.command(me, {"t": "ask_join", "id": chief.id})     # 너무 빨리 다시 말하면 기다리라고

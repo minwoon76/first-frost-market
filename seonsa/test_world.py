@@ -10706,6 +10706,54 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mia_lost_child_take_and_return(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(21)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        w.t = W.CYCLE * 5 + 30
+        self.assertLess(w.dark, 0.2)
+        bp.x, bp.y = 640.0, 300.0
+        m = w.mia_spawn(bp)
+        self.assertIsNotNone(m)
+        self.assertGreaterEqual(W.dist(m["x"], m["y"], bp.x, bp.y), W.B["mia.far"] - 0.01)
+        p.x, p.y = m["x"] + 30, m["y"]
+        w._step_mia(1.0)
+        v = w.mia_view(p)
+        self.assertEqual(v[0], "lost")
+        self.assertEqual(v[6], "서")
+        self.assertEqual(p.mia_heard, 1)
+        w.command(p, {"t": "mia_take"})   # 멀다
+        self.assertEqual(w.mia["state"], "lost")
+        p.x = m["x"] + 1
+        w.command(p, {"t": "mia_take"})
+        self.assertEqual(w.mia["state"], "follow")
+        self.assertEqual(w.mia_view(p)[0], "follow")
+        # 데리고 걸으면 따라온다
+        x0 = m["x"]
+        p.x, p.y = x0 + 6, m["y"]
+        w._step_mia(1.0)
+        self.assertGreater(w.mia["x"], x0 + 1.5)
+        shells = p.inv.get("조가비", 0)
+        p.x, p.y = bp.x + 1, bp.y
+        w.mia["x"], w.mia["y"] = bp.x + 2, bp.y
+        w._step_mia(1.0)
+        self.assertIsNone(w.mia)
+        self.assertEqual(p.mia_found, 1)
+        self.assertEqual(p.inv.get("조가비", 0), shells + int(W.B["mia.prize"]))
+        self.assertGreaterEqual(b.helped.get(p.id, 0), 3)
+        self.assertIn(bp.id, p.known)
+        # 해가 지면 부모가 데려간다
+        w.mia_spawn(bp)
+        w.t = W.CYCLE * 5 + W.DAY_LEN + 200
+        self.assertGreaterEqual(w.dark, W.B["mia.dusk"])
+        w._step_mia(1.0)
+        self.assertIsNone(w.mia)
+
     def test_chambit_lice_sleep_comb(self):
         w = fresh_world()
         w.rng = __import__("random").Random(3)

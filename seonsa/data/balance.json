@@ -377,6 +377,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mia", "name": "길 잃은 아이", "items": [
+      {"key": "mia.chance", "label": "아이가 길을 잃는 확률", "unit": "/일", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mia.far", "label": "부모에게서 떨어진 거리", "unit": "m", "default": 70.0, "min": 10, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "mia.hear", "label": "울음소리 들리는 거리", "unit": "m", "default": 120.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "mia.reach", "label": "손잡을 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mia.speed", "label": "따라오는 빠르기", "unit": "m/초", "default": 3.2, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mia.give", "label": "부모 곁으로 치는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mia.joy", "label": "데려다준 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "mia.prize", "label": "고맙다고 받는 조가비", "unit": "개", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "mia.dusk", "label": "부모가 찾아 데려가는 어둠", "unit": "", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "chambit", "name": "참빗과 이", "items": [
       {"key": "lice.base", "label": "씻지 않고 자면 이가 붙는 확률", "unit": "/밤", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "lice.spread", "label": "이 있는 사람 곁에서 옮는 확률", "unit": "/밤", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

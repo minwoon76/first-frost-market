@@ -174,6 +174,7 @@ function draw(now, dt) {
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
   for (const o of (S.wx && S.wx.orgs) || []) add(1e9, () => drawOrgNotes(o, toX, toY, sc, now));   // 460장 오르골 가락
   for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
+  if (S.wx && S.wx.mia) { const mm = S.wx.mia; add(mm[1], () => drawMia(mm, toX, toY, sc, now)); }   // 468장 길 잃은 아이
   for (const b of (S.wx && S.wx.pboats) || []) add(b[2] - 0.5, () => drawPaperBoat(b, toX, toY, sc, now));   // 466장 종이배
   for (const mt of (S.me && S.me.mats) || []) add(-1e9, () => drawDotjari(mt, toX, toY, sc, now));   // 453장 돗자리 (땅에 깔린다)
   for (const rc of (S.me && S.me.races) || []) add(rc[2], () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
@@ -545,6 +546,26 @@ function drawOrgNotes(o, toX, toY, sc, now) {   // 460장 오르골: 품에 든 
     g.strokeText(i % 2 ? "♫" : "♪", nx, ny); g.fillText(i % 2 ? "♫" : "♪", nx, ny);
   }
   g.restore();
+}
+function drawMia(m, toX, toY, sc, now) {   // 468장 길 잃은 아이: 작은 몸, 노란 저고리, 길을 잃었으면 눈물 뚝뚝·"엄마아", 손잡으면 방긋
+  const g = ctx, u = sc * 0.8, x = toX(m[0]), y = toY(m[1]), lw = Math.max(1, sc * 0.04), lost = !m[2], hop = lost ? 0 : Math.abs(Math.sin(now / 160)) * u * 0.15;
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y, u * 0.7, u * 0.22, 0, 0, TAU); g.fill();
+  const by = y - hop;
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.4; g.lineCap = "round"; g.beginPath(); g.moveTo(x - u * 0.2, by - u * 0.1); g.lineTo(x - u * 0.22, by - u * 0.65); g.moveTo(x + u * 0.2, by - u * 0.1); g.lineTo(x + u * 0.22, by - u * 0.65); g.stroke();   // 다리
+  inked(g, "#f2c94c", lw, (c) => { c.moveTo(x - u * 0.5, by - u * 0.6); c.lineTo(x + u * 0.5, by - u * 0.6); c.lineTo(x + u * 0.38, by - u * 1.55); c.lineTo(x - u * 0.38, by - u * 1.55); c.closePath(); });   // 저고리
+  g.fillStyle = "#d9534f"; g.fillRect(x - u * 0.06, by - u * 1.45, u * 0.12, u * 0.5);   // 고름
+  if (lost) { g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(x - u * 0.38, by - u * 1.45); g.lineTo(x - u * 0.55, by - u * 1.95); g.moveTo(x + u * 0.38, by - u * 1.45); g.lineTo(x + u * 0.55, by - u * 1.95); g.stroke(); }   // 눈 비비는 팔
+  inked(g, "#f6d2b0", lw, (c) => { c.arc(x, by - u * 2.05, u * 0.55, 0, TAU); });   // 얼굴
+  g.fillStyle = "#3b2a1e"; g.beginPath(); g.arc(x, by - u * 2.2, u * 0.56, Math.PI * 1.02, Math.PI * 1.98); g.fill();   // 머리
+  g.beginPath(); g.arc(x, by - u * 2.75, u * 0.17, 0, TAU); g.fill();   // 상투머리
+  g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath();
+  if (lost) { g.moveTo(x - u * 0.28, by - u * 2.05); g.lineTo(x - u * 0.1, by - u * 2.0); g.moveTo(x + u * 0.28, by - u * 2.05); g.lineTo(x + u * 0.1, by - u * 2.0); g.moveTo(x - u * 0.15, by - u * 1.72); g.quadraticCurveTo(x, by - u * 1.85, x + u * 0.15, by - u * 1.72); }
+  else { g.arc(x - u * 0.2, by - u * 2.05, u * 0.08, Math.PI, 0); g.moveTo(x + u * 0.28, by - u * 2.05); g.arc(x + u * 0.2, by - u * 2.05, u * 0.08, Math.PI, 0); g.moveTo(x - u * 0.18, by - u * 1.82); g.quadraticCurveTo(x, by - u * 1.65, x + u * 0.18, by - u * 1.82); }
+  g.stroke();
+  if (lost) {
+    for (let k = 0; k < 2; k++) { const t = ((now / 700 + k * 0.5) % 1); g.fillStyle = `rgba(110,170,235,${0.9 * (1 - t)})`; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(x + sx * u * (0.33 + t * 0.15), by - u * 1.95 + t * u * 0.9, u * 0.07, u * 0.11, 0, 0, TAU); g.fill(); } }   // 눈물
+    if (Math.sin(now / 900) > 0.2) { g.font = `bold ${Math.round(sc * 0.55)}px sans-serif`; g.textAlign = "center"; g.lineWidth = lw * 3; g.strokeStyle = "rgba(255,255,255,0.85)"; g.strokeText("엄마아~", x, by - u * 3.2); g.fillStyle = "#5a3b20"; g.fillText("엄마아~", x, by - u * 3.2); }
+  }
 }
 function drawPaperBoat(b, toX, toY, sc, now) {   // 466장 종이배: 물결 위에 까딱이는 한지 배, 뒤로 잔물결
   const g = ctx, u = sc * 0.7, x = toX(b[1]), y0 = toY(b[2]), bob = Math.sin(now / 420 + b[0]) * u * 0.12, y = y0 + bob, lw = Math.max(1, sc * 0.05), tilt = Math.sin(now / 610 + b[0]) * 0.12;

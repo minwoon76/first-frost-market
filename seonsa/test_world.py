@@ -10864,6 +10864,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_siltteugi_string(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(94)
+        import bots as BOTS
+        from game.config import B
+        from game.systems import siltteugi as S
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        p.inv.pop("끈", None)
+        self.assertIsNone(w.sil_can(p))
+        p.inv["끈"] = 1
+        self.assertEqual(w.sil_can(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "sil_open", "id": bp.id}))
+        self.assertEqual(w.sil_view(p)[5], -1)   # 처음이라 모른다
+        wrong = (S.ANSWER["날틀"] + 1) % 3
+        self.assertTrue(w.command(p, {"t": "sil_take", "m": wrong}))
+        self.assertIsNone(p.sil)   # 엉킴
+        self.assertEqual(p.sil_miss, {"날틀": [wrong]})
+        w.rng.random = lambda: 0.99   # 미끄러지지 않게
+        self.assertTrue(w.command(p, {"t": "sil_open", "id": bp.id}))
+        for i in range(int(B["sil.goal"])):
+            sh = p.sil["shape"]
+            self.assertTrue(w.command(p, {"t": "sil_take", "m": S.ANSWER[sh]}))
+        self.assertIsNone(p.sil)
+        self.assertEqual(p.sil_done, 1)
+        self.assertGreaterEqual(p.inv.get("조가비", 0), 1)
+        self.assertIn("날틀", p.sil_known)
+        self.assertTrue(w.command(p, {"t": "sil_open", "id": bp.id}))
+        self.assertEqual(w.sil_view(p)[5], S.ANSWER["날틀"])   # 손이 기억한다
+
     def test_kkeutmal_chain(self):
         w = fresh_world()
         w.rng = __import__("random").Random(93)

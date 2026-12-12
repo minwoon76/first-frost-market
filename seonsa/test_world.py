@@ -11049,6 +11049,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_buchimgae_fry_and_share(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(529)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        p.x, p.y = 700.0, 500.0
+        b.x, b.y = 725.0, 500.0
+        w.fire_at = lambda x, y, extra=0.0: True
+        w.weather = "clear"
+        p.inv.update({"메밀가루": 1, "김치": 1, "들기름": 1})
+        self.assertEqual(w.jeon_can(p), 0)
+        w.command(p, {"t": "jeon_fry"})
+        self.assertFalse(p.inv.get("부침개"))
+        w.weather = "rain"
+        self.assertEqual(w.jeon_can(p), 2)
+        self.assertTrue(w.command(p, {"t": "jeon_fry"}))
+        self.assertEqual(p.inv.get("부침개"), 4)
+        self.assertFalse(p.inv.get("메밀가루") or p.inv.get("김치") or p.inv.get("들기름"))
+        self.assertEqual(b.bot.listen_to, p.id)
+        self.assertEqual(w.jeon_share_to(p), b)
+        w.command(p, {"t": "jeon_share", "id": b.id})
+        self.assertEqual(p.inv.get("부침개"), 4)
+        b.x = 702.0
+        h = b.bot.helped.get(p.id, 0)
+        self.assertTrue(w.command(p, {"t": "jeon_share", "id": b.id}))
+        self.assertEqual(p.inv.get("부침개"), 3)
+        self.assertEqual(b.bot.helped.get(p.id, 0) - h, 2)
+        self.assertIsNone(w.jeon_share_to(p))
+        w.command(p, {"t": "jeon_share", "id": b.id})
+        self.assertEqual(p.inv.get("부침개"), 3)
+        del w.fire_at
+
     def test_datum_mediate(self):
         w = fresh_world()
         w.rng = __import__("random").Random(528)

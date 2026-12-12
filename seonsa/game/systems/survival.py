@@ -94,6 +94,7 @@ class SurvivalSystem:
             p.out.append({"k": "arrive", "m": "...눈을 떴다.", "train": self.train_count})
         self.broadcast(f"멀리서 쇳소리가 울린다. 강가에 열차 칸이 하나 더 처박혔다. ({len(riders)}명)",
                        "train", snd="train", x2=WRECK[0], y2=WRECK[1], n=len(riders))
+        self.hyang_train()   # 고향 생각 (gohyang.py)
 
     def _reincarnate(self, old):
         """죽은 사람이 다음 열차로 새 캐릭터가 되어 온다. 같은 접속(토큰)과 AI 성격을 이어받는다."""

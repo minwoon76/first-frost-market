@@ -10738,6 +10738,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jimyeong_name_visit(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(68)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        sug = w.plc_suggest(p)
+        self.assertEqual(len(sug), 4)
+        self.assertEqual(sug, w.plc_suggest(p))   # 같은 자리면 같은 이름감
+        self.assertTrue(w.command(p, {"t": "plc_name", "i": 1}))
+        self.assertEqual(p.plc_named, 1)
+        self.assertEqual(w.plc_view()[0][3], sug[1])
+        self.assertIsNone(w.plc_suggest(p))   # 곁엔 더 못 짓는다
+        self.assertIsNot(w.command(p, {"t": "plc_name", "i": 0}), True)
+        q.x, q.y = 705.0, 300.0
+        w._step_jimyeong(2.0)
+        self.assertEqual(len(q.plc_seen), 1)
+        self.assertEqual(p.plc_visits, 1)
+        w._step_jimyeong(2.0)
+        self.assertEqual(p.plc_visits, 1)   # 한 번만
+        d = w.to_dict() if hasattr(w, "to_dict") else None
+        if d is not None:
+            self.assertIn("places", d)
+
     def test_wolcheok_size_contest(self):
         w = fresh_world()
         w.rng = __import__("random").Random(67)

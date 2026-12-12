@@ -11049,6 +11049,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gsb_shadow_tag(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(510)
+        import bots as BOTS
+        from game.config import B
+        from game.core import CYCLE
+        from game.terrain import DAY_LEN
+        w.t = CYCLE * 2 + DAY_LEN * 0.1   # 아침
+        w.weather = "clear"
+        sx, sy = w.gsb_vec()
+        self.assertLess(sx, -1.0)   # 아침 그림자는 서쪽으로 길게
+        w.t = CYCLE * 2 + DAY_LEN * 0.5
+        sx2, sy2 = w.gsb_vec()
+        self.assertLess(abs(sx2), 0.1)
+        self.assertLess(sy2, 0)   # 한낮엔 북쪽으로
+        self.assertLess(abs(sy2), abs(sx) + 0.01)
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 703.0, 300.0
+        p.known.add(bp.id)
+        self.assertTrue(w.gsb_can(p))
+        self.assertTrue(w.command(p, {"t": "tag_open", "mode": "shadow"}))
+        self.assertIsNotNone(w.tag_view()[4])
+        w.tag["freeze"] = w.t - 1
+        sx, sy = w.gsb_vec()
+        p.x, p.y = bp.x - 0.3, bp.y   # 몸에 닿았지만 그림자는 아니다
+        w._step_sullae(0.1)
+        self.assertEqual(w.tag["it"], p.id) if abs(sy) > B["gsb.touch"] + 0.4 else None
+        p.x, p.y = bp.x + sx, bp.y + sy   # 그림자 끝
+        w._step_sullae(0.1)
+        self.assertEqual(w.tag["it"], bp.id)
+        self.assertEqual(p.gsb_steps, 1)
+        self.assertEqual(p.gsb_plays, 1)
+        w.weather = "rain"
+        w.tag = None
+        self.assertFalse(w.gsb_can(p))
+
     def test_dakssaum_fight(self):
         w = fresh_world()
         w.rng = __import__("random").Random(509)

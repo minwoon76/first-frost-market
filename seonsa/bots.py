@@ -1036,15 +1036,16 @@ class Bot:
                 self.go(p.x, p.y, near=5.0)
                 self.chat_maybe("music", 60)
                 return True
+            sx, sy = w.gsb_vec() if t.get("shadow") else (0.0, 0.0)   # 그림자밟기 (510장): 그림자 끝을 쫓는다
             best, bd = None, 1e9
             for pid in t["players"]:
                 o = w.people.get(pid)
                 if o and o is not p and o.alive:
-                    d = dist(o.x, o.y, p.x, p.y)
+                    d = dist(o.x + sx, o.y + sy, p.x, p.y)
                     if d < bd:
                         best, bd = o, d
             if best:
-                self.go(best.x, best.y, run=True, near=0.5)
+                self.go(best.x + sx, best.y + sy, run=True, near=0.5)
             return True
         d = dist(it.x, it.y, p.x, p.y)
         if d < 10 and self.rng.random() < 0.45:   # 깔깔대느라 발이 엉킨다: 사람 술래가 뛰면 잡을 수 있게

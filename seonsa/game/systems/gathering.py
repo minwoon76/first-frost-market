@@ -116,6 +116,7 @@ class GatheringSystem:
             self.tkp_find(p, r)   # 토끼풀 (tokkipul.py)
             self.mdl_find(p, r)   # 민들레 (mindeulle.py)
             self.ang_find(p, r)   # 앵두 (aengdu.py)
+            self.jjr_find(p, r)   # 찔레 (jjille.py)
             self.lady_find(p, r)   # 무당벌레 (mudang.py)
             self.ot_find(p, r)
             self.gal_find(p, r)

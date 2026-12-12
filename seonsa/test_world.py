@@ -11049,6 +11049,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jjille_find_prick_and_ease(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(531)
+        p = arrive(w, "가")
+        class R0: kind = "bush"
+        w.t = (3 * int(W.B["time.season_days"])) * W.CYCLE + W.CYCLE * 0.3   # 봄
+        w.rng.random = lambda: 0.0
+        hp = p.hp
+        self.assertTrue(w.jjr_find(p, R0()))
+        self.assertGreaterEqual(p.inv.get("찔레순", 0), 1)
+        self.assertEqual(p.jjr_pricks, 1)
+        self.assertLess(p.hp, hp)
+        p.callus = 1.0
+        w.jjr_find(p, R0())
+        self.assertEqual(p.jjr_pricks, 1)
+        w.t = (1 * int(W.B["time.season_days"])) * W.CYCLE + W.CYCLE * 0.3   # 가을
+        self.assertEqual(w.season, "가을")
+        self.assertTrue(w.jjr_find(p, R0()))
+        self.assertGreaterEqual(p.inv.get("찔레 열매", 0), 2)
+        del w.rng.random
+        p.fatigue = 50.0
+        w.command(p, {"t": "use", "item": "찔레 열매"})
+        self.assertLess(p.fatigue, 50.0)
+        self.assertEqual(p.jjr_eased, 1)
+        self.assertEqual(p.jjr_eats, 1)
+
     def test_olchaengi_grow_and_free(self):
         w = fresh_world()
         w.rng = __import__("random").Random(530)

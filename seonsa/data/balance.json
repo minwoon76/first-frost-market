@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jjille", "name": "찔레", "items": [
+      {"key": "jjr.shoot", "label": "봄 덤불에서 찔레순 찾을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jjr.hip", "label": "가을 덤불에서 찔레 열매 찾을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jjr.prick", "label": "가시에 찔릴 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jjr.hurt", "label": "찔린 체력", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jjr.glove", "label": "털장갑 끼면 찔림 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jjr.fat", "label": "찔레 열매 하나가 덜어 주는 고단함", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "olchaengi", "name": "올챙이", "items": [
       {"key": "ol.bank", "label": "물가로 치는 거리", "unit": "m", "default": 3.0, "min": 0, "max": 15, "step": 0.5, "live": true, "desc": ""},
       {"key": "ol.min", "label": "뜨는 올챙이 적게", "unit": "마리", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

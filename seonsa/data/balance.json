@@ -391,6 +391,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ssiat", "name": "씨앗 나눔", "items": [
+      {"key": "snm.r", "label": "건네고 받는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snm.days", "label": "나눈 씨앗이 다 자라는 날", "unit": "일", "default": 5.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "snm.mult", "label": "씨앗 하나가 불어나는 열매", "unit": "개", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "snm.max", "label": "동시에 나눌 수 있는 집", "unit": "집", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "simbureum", "name": "심부름", "items": [
       {"key": "sbr.r", "label": "묻고 건네는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "sbr.min", "label": "보따리 받을 이가 떨어진 거리 (넘게)", "unit": "m", "default": 40.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},

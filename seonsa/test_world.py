@@ -11049,6 +11049,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ssiat_share_seeds(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(536)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        p.x, p.y = 700.0, 500.0
+        b.x, b.y = 702.0, 500.0
+        w.t = W.CYCLE * 2.4   # 여름
+        self.assertEqual(w.season, "여름")
+        self.assertIsNone(w.snm_view(p))
+        p.inv["콩"] = 1
+        self.assertEqual(w.snm_view(p), [0, b.id, b.name, "콩"])
+        self.assertTrue(w.command(p, {"t": "snm_give", "id": b.id, "item": "콩"}))
+        self.assertFalse(p.inv.get("콩"))
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        w.command(p, {"t": "snm_take", "id": b.id})   # 덜 자람
+        self.assertFalse(p.inv.get("콩"))
+        d0 = w.day_no
+        while w.day_no < d0 + W.B["snm.days"]:
+            w.t += W.CYCLE / 2
+        self.assertEqual(w.snm_view(p)[0], 1)
+        self.assertTrue(w.command(p, {"t": "snm_take", "id": b.id}))
+        self.assertEqual(p.inv.get("콩"), W.B["snm.mult"])
+        self.assertEqual(b.bot.helped.get(p.id), 2)
+        # 겨울이 오면 죽는다
+        w.t = W.CYCLE * 1.4   # 다시 여름
+        self.assertTrue(w.command(p, {"t": "snm_give", "id": b.id, "item": "콩"}))
+        self.assertEqual(len(p.snm), 1)
+        w.t = (2 * int(W.B["time.season_days"])) * W.CYCLE + W.CYCLE * 0.3
+        self.assertEqual(w.season, "겨울")
+        w.snm_view(p)
+        self.assertEqual(p.snm, {})
+        self.assertEqual(p.snm_lost, 1)
+
     def test_simbureum_errand(self):
         w = fresh_world()
         w.rng = __import__("random").Random(535)

@@ -1804,6 +1804,11 @@ function duskTripNote(m, html) {
   const d = dist(t.x, t.y, S.pos.x, S.pos.y);
   if (d > 3 && d < 30 && !t.strict && t.kind !== "fire" && t.kind !== "spot" && !/불가로|불빛|지붕 밑|집 안/.test(html)) GUIDE.duskTrip = { tg: Object.assign({}, t), html, t: Date.now() };
 }
+// 재미 시험 83: r34 144일째 가방이 꽉 찬 채 창고에서 호랑이 가죽을 꺼내려다 "더 들 수 없다"만 20번 → 창고 꺼내기 길에서 가방이 차 있으면 남는 것부터 넣는다
+function fetchRoom() {
+  const t = GUIDE.target;
+  if (t && t.kind === "struct" && t.want === "만들 재료" && S.me && bagFull(S.me)) GUIDE.target = unloadTarget(S.me) || t;   // 창고도 꽉 찼으면 장작더미·내려놓기로
+}
 function duskTripKeep(m) {
   const k = GUIDE.duskTrip; if (!k || !S.pos || m.night || (m.dark || 0) >= 0.6 || Date.now() - k.t > 20000) return null;
   const r = k.tg.id != null && S.res.get(k.tg.id);

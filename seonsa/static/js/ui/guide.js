@@ -2131,6 +2131,18 @@ function guideUpdate(m) {
   }
   if (GUIDE.target && GUIDE.target.kind === "grave" && !GUIDE.target.want && bagFull(me)) { const u = unloadTarget(me); if (u) GUIDE.target = u; }   // 가방이 꽉 차면 떨어진 것을 못 줍는다: 짐부터 창고에 (run34 60일째 화살 곁에서 이틀 멈춤)
   let farmHow = null;
+  if (cur.site && S.pos && GUIDE.target && GUIDE.target.kind === "struct") {   // 재미 시험 17: 남의 터 곁에 섰지만 보탤 재료가 없어 하루 종일 서 있었다 → 모자란 것을 구해 오자
+    const st = S.structs.find((x) => x[1] === "터" && x[2] === GUIDE.target.x && x[3] === GUIDE.target.y), r = st && recipes[st[7]];
+    if (r) {
+      const need = st[8] && r.upgrade_need ? r.upgrade_need : r.need, miss = Object.entries(need).filter(([it, n]) => (st[5][it] || 0) < n);
+      if (miss.length && !miss.some(([it]) => (me.inv[it] || 0) + (it === "끈" ? me.inv["넥타이"] || 0 : 0) > 0)) {
+        const [it] = miss.find(([x]) => !(recipes[x] && recipes[x].invent && !knowsRecipe(x))) || [];
+        const ns = it ? nextStepFor(it) : {};
+        if (ns.target || ns.craft) { GUIDE.target = ns.target || null; if (ns.craft) craftName = ns.craft; farmHow = josa(`${st[7]} 터에 모자란 ${it}을(를) 구해 오자`); }
+        else GUIDE.helped = true;   // 구할 길이 없으면 넘어간다
+      }
+    }
+  }
   if (S.pos && (cur.ch || 1) === 12 && cur.id !== "table") {   // 여름 잔치
     const t = myTable(), d = tableDishes(t), on = t && ((t[5] || {})["잔치"] || 0) > 0, total = d.reduce((a, [, n]) => a + n, 0), need = (S.balance || {})["feast.min_dishes"] || 4;
     const dish = FEAST_DISHES.find((it) => me.inv[it]);

@@ -391,6 +391,22 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mugunghwa", "name": "무궁화 꽃이 피었습니다", "items": [
+      {"key": "mgh.gather", "label": "모일 주민 거리", "unit": "m", "default": 12.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "mgh.daily", "label": "하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "mgh.dist", "label": "술래까지 거리", "unit": "m", "default": 12.0, "min": 4, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "mgh.fast", "label": "글자 빠를 때", "unit": "초", "default": 0.25, "min": 0.05, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mgh.slow", "label": "글자 느릴 때", "unit": "초", "default": 0.7, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mgh.look", "label": "돌아보는 시간", "unit": "초", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mgh.move", "label": "돌아볼 때 들키는 움직임", "unit": "m", "default": 0.35, "min": 0.05, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mgh.touch", "label": "등 치는 거리", "unit": "m", "default": 2.2, "min": 0.5, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mgh.bot_speed", "label": "주민 걸음", "unit": "m/초", "default": 1.1, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mgh.slip", "label": "주민이 움찔할 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mgh.time", "label": "한 판 시간", "unit": "초", "default": 120.0, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "mgh.prize", "label": "이긴 조가비", "unit": "개", "default": 1.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "mgh.joy", "label": "이긴 기쁨", "unit": "초", "default": 180.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "mgh.lonely", "label": "외로움 덜기", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sugeon", "name": "수건돌리기", "items": [
       {"key": "sgd.gather", "label": "모일 주민 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "sgd.max", "label": "같이 앉는 주민 수", "unit": "명", "default": 4.0, "min": 2, "max": 8, "step": 1, "live": true, "desc": ""},

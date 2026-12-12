@@ -1471,12 +1471,22 @@ function lightMissing(me) {
 }
 // 발명 단계: 기억 조각 중 지금 가장 손쉬운 것을 고른다 (모자란 재료를 날것으로 따져 가장 적은 것)
 const RAW_COST = { "끈": 3, "돌날": 2, "장작": 2, "가죽": 5, "생고기": 4, "토기": 6 };
+const _reachMemo = new Map();
+function reachableItem(it) {   // 얻을 길이 보이는 재료인가 (몇 초씩 기억: 발명 후보마다 다시 찾지 않게)
+  const now = performance.now(), m = _reachMemo.get(it);
+  if (m && now - m[0] < 5000) return m[1];
+  const keep = GUIDE.fetch, ns = nextStepFor(it); GUIDE.fetch = keep;
+  const ok = !!(ns.target || ns.craft); _reachMemo.set(it, [now, ok]); return ok;
+}
 function inventPick(me) {
   const cands = (S.memories || []).filter((n) => recipes[n] && !(me.mastered || []).includes(n) && (!recipes[n].job || recipes[n].job === me.job) && knowsRecipe(n));   // 지난 삶에서 꾼 꿈 기억은 빼고 (run34 74일째: 만들기 창에 없는 활만 붙잡고 멈춤)
   let best = null, bc = 1e9;
   for (const n of cands) {
     let c = 0;
-    for (const [it, k, h] of missingFor(n)) c += (k - h) * (RAW_COST[it] || 1) + (it === "장작" && !me.inv["돌도끼"] ? 8 : 0);
+    for (const [it, k, h] of missingFor(n)) {
+      c += (k - h) * (RAW_COST[it] || 1) + (it === "장작" && !me.inv["돌도끼"] ? 8 : 0);
+      if (!RAW_COST[it] && !reachableItem(it)) c += 500;   // run34 337~340일째: 어디서 얻을지 모르는 석탄이 든 발명을 골라 사흘을 "석탄 0/1"에 멈춰 섰다
+    }
     for (const t of recipes[n].tools || []) if (!me.inv[t]) c += 6;
     if (c < bc) { bc = c; best = n; }
   }

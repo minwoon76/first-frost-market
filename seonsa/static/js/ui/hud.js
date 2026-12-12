@@ -1197,6 +1197,8 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (me.yksTo && S.pos) { const q = curPeople().find((q) => q[0] === me.yksTo); if (q && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["yks.r"] ?? 3) + 0.5) A(`${q[5]} 배 문질러 주기 (약손)`, () => send({ t: "yks_give", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "join"); }   // 507장
+  if (me.yksAsk && S.pos) { const q = curPeople().find((q) => q[0] === me.yksAsk); if (q && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["yks.r"] ?? 3) + 0.5) A(`${q[5]}에게 배 문질러 달라기`, () => send({ t: "yks_ask", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.nytStump) A("나이테 세기", () => send({ t: "nyt_read" }), null, null, "join");   // 506장
   if (me.nytCan) A("나무 보고 방향 잡기", () => send({ t: "nyt_orient" }), null, null, "join");
   if (me.sokReady) A(`속담 한마디: "${me.sokReady[1]}"`, () => send({ t: "sok_say" }), null, null, "join");   // 505장

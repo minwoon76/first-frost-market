@@ -391,6 +391,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sagwa", "name": "사과", "items": [
+      {"key": "sgw.r", "label": "사과하는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sgw.base", "label": "빈손 사과를 받아 줄 마음", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgw.again", "label": "지난번 사과마다 더", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgw.best", "label": "아주 좋아하는 걸 건네면 더", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgw.like", "label": "좋아하는 갈래면 더(싫은 갈래면 덜)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgw.any", "label": "그 밖의 물건이면 더", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgw.deep", "label": "앙금 하나 더 깊을 때마다 덜", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sgw.cut", "label": "받아 주면 줄어드는 앙금", "unit": "", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sgw.joy", "label": "마음 풀린 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "jjille", "name": "찔레", "items": [
       {"key": "jjr.shoot", "label": "봄 덤불에서 찔레순 찾을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "jjr.hip", "label": "가을 덤불에서 찔레 열매 찾을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

@@ -124,7 +124,7 @@ function draw(now, dt) {
   if (S.wx.seori === 2) drawFrost(left, top, vw, vh, toX, toY, sc, now);   // 서리 내린 아침: 하얀 서리꽃 (196장)
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
-  if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
+  if (S.me && S.me.agj) drawAgj(S.me.agj, toX(S.me.agj[0]), toY(S.me.agj[1]), sc, now);   // 아지랑이 (524장)
   if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)
   else if (S.wx.mud) drawMud(left, top, vw, vh, toX, toY, sc);   // 비 온 뒤 진창 (226장)
   // 마을 경계 (땅에 그린 점선)
@@ -568,6 +568,22 @@ function drawWhirl(wh, toX, toY, sc, now) {   // 470장 회오리바람: 아래�
   for (let k = 0; k < 8; k++) { const h = ((t * 0.35 + k / 8) % 1), ang = t * 7 + k * 2.3, r = sc * (0.4 + h * 1.9); const px = x + Math.cos(ang) * r, py = y - h * Hh + Math.sin(ang) * r * 0.28; g.fillStyle = k % 2 ? "#c9b26a" : "#7a5a36"; g.save(); g.translate(px, py); g.rotate(ang * 2); g.fillRect(-sc * 0.12, -sc * 0.03, sc * 0.24, sc * 0.06); g.restore(); }   // 풀잎·흙 부스러기
 }
 const _ballSpin = new Map();
+function drawAgj(g, x, y, sc, now) {   // 524장 아지랑이: 일렁이는 열기 너머 희미한 빌딩 숲, 그 아래 반짝이는 옛 물건
+  const t = now / 1000;
+  ctx.save();
+  const ghost = 0.2 + 0.08 * Math.sin(t * 0.7);
+  ctx.fillStyle = `rgba(120,130,150,${ghost})`;
+  const H_ = [3.2, 4.6, 2.6, 5.4, 3.8, 2.2, 4.2];
+  for (let i = 0; i < H_.length; i++) { const bx = x + (i - 3.5) * sc * 0.9 + Math.sin(t * 2 + i) * sc * 0.06, bh = H_[i] * sc; ctx.fillRect(bx, y - sc * 1.2 - bh, sc * 0.75, bh); }
+  ctx.strokeStyle = `rgba(255,250,230,${0.25 + 0.1 * Math.sin(t * 3)})`;
+  ctx.lineWidth = Math.max(1, sc * 0.05);
+  for (let k = 0; k < 4; k++) { ctx.beginPath(); const yy = y - sc * (0.4 + k * 0.5); for (let i = -6; i <= 6; i++) { const xx = x + i * sc * 0.5, w = Math.sin(t * 4 + i * 0.9 + k) * sc * 0.12; if (i === -6) ctx.moveTo(xx, yy + w); else ctx.lineTo(xx, yy + w); } ctx.stroke(); }
+  const tw = 0.5 + 0.5 * Math.sin(t * 6), r = sc * (0.18 + 0.12 * tw);
+  ctx.fillStyle = `rgba(255,240,170,${0.6 + 0.4 * tw})`;
+  ctx.beginPath(); ctx.moveTo(x, y - r * 2); ctx.lineTo(x + r * 0.5, y - r * 0.5); ctx.lineTo(x + r * 2, y); ctx.lineTo(x + r * 0.5, y + r * 0.5); ctx.lineTo(x, y + r * 2); ctx.lineTo(x - r * 0.5, y + r * 0.5); ctx.lineTo(x - r * 2, y); ctx.lineTo(x - r * 0.5, y - r * 0.5); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
 function drawSun(sn, toX, toY, sc, now) {   // 478장 해바라기: 자라는 줄기와 잎, 핀 꽃은 해를 따라 고개를 돌리고(아침 동쪽→저녁 서쪽, 밤엔 동쪽을 보고 기다림), 여물면 푹 숙인다
   const x = toX(sn[1]), y = toY(sn[2]), u = sc, lw = Math.max(1, sc * 0.035), g0 = sn[3], st = sn[4];
   const m = S.snaps[S.snaps.length - 1] || {}, tod = m.tod || 0, day = !m.night && tod < 2400, f = day ? Math.min(1, Math.max(0, tod / 2400)) : 0;

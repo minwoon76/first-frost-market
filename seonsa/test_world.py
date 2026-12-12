@@ -8599,6 +8599,31 @@ class FirstVillage(unittest.TestCase):
         w.weather = "clear"
         self.assertFalse(b.bot.storm_shelter_maybe())
 
+    def test_bot_finishes_berry_picking_before_wandering_off(self):
+        w = fresh_world()
+        from bots import spawn_bots
+        bots = spawn_bots(w)
+        b = next(o for o in bots if o.role == "keeper")
+        p = b.p
+        p.waiting_train = False
+        w.t = W.CYCLE * 3 + W.CYCLE * 0.3
+        p.hunger, p.warmth, p.hp = 40, 90, 100
+        bush = next(r for d, r in w.res_near(p.x, p.y, 400, "bush"))
+        p.x, p.y = bush.x + 1.0, bush.y
+        w.command(p, {"t": "gather", "id": bush.id})
+        self.assertEqual(p.action["kind"], "gather")
+        b.mushing = next(iter(w.res))   # 다른 곳으로 끄는 버섯 따기
+        b.next_think = 0
+        b.think()
+        w.step(0.1)
+        self.assertIsNotNone(p.action)
+        n0 = p.inv.get("열매", 0)
+        h0 = p.hunger
+        for _ in range(30):
+            b.think()
+            w.step(0.1)
+        self.assertTrue(p.inv.get("열매", 0) > n0 or p.hunger > h0)
+
     def test_hwahae_sorry_return_stolen_and_freed(self):
         w = fresh_world()
         p = arrive(w)

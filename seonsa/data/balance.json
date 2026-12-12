@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ttangttameokgi", "name": "땅따먹기", "items": [
+      {"key": "ddm.reach", "label": "땅따먹기 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ddm.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 2.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ddm.near", "label": "한 칸 튕기기 확률", "unit": "", "default": 0.85, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ddm.far", "label": "두 칸 튕기기 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ddm.turns", "label": "한 판 차례 수", "unit": "번", "default": 14.0, "min": 4, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "ddm.joy", "label": "이긴 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "sabang", "name": "사방치기", "items": [
       {"key": "sbg.daily", "label": "하루 사방치기 판", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "sbg.toss", "label": "첫 칸 돌 들어갈 확률", "unit": "", "default": 0.95, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

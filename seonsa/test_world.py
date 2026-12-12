@@ -11049,6 +11049,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ttangttameokgi_board(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(512)
+        import bots as BOTS
+        from game.systems import ttangttameokgi as T
+        self.assertEqual(T._mid(0, 12), 6)
+        self.assertIsNone(T._mid(0, 11))
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertIsNone(w.ddm_can(p))
+        p.known.add(bp.id)
+        self.assertTrue(w.command(p, {"t": "ddm_open", "id": bp.id}))
+        v = w.ddm_view(p)
+        self.assertEqual(v[2][0], "A")
+        self.assertEqual(v[2][24], "B")
+        self.assertIsNot(w.command(p, {"t": "ddm_flick", "c": 24}), True)
+        board = ["."] * 25
+        board[0] = "A"
+        self.assertEqual(w._ddm_take(board, 12, "A"), 2)   # 두 칸 건너 가운데도
+        self.assertEqual(board[6], "A")
+        for i in range(60):
+            if not p.ddm:
+                break
+            self.assertTrue(w.command(p, {"t": "ddm_flick", "c": w.ddm_view(p)[3][0][0]}))
+        self.assertIsNone(p.ddm)
+        self.assertGreaterEqual(p.ddm_best, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+
     def test_sabang_hopscotch(self):
         w = fresh_world()
         w.rng = __import__("random").Random(511)

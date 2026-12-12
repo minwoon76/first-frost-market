@@ -1806,6 +1806,12 @@ function duskTripNote(m, html) {
   if (d > 3 && d < 30 && !t.strict && t.kind !== "fire" && t.kind !== "spot" && !/불가로|불빛|지붕 밑|집 안/.test(html)) GUIDE.duskTrip = { tg: Object.assign({}, t), html, t: Date.now() };
 }
 // 재미 시험 83: r34 144일째 가방이 꽉 찬 채 창고에서 호랑이 가죽을 꺼내려다 "더 들 수 없다"만 20번 → 창고 꺼내기 길에서 가방이 차 있으면 남는 것부터 넣는다
+// 재미 시험 85: r34 146일째 밤, 종 단계가 "밤엔 못 간다"며 대상을 비우자 집 안에서 E 가 팔씨름·토끼 살금살금을 눌러 집 밖으로 나가 호랑이에게 → 밤에 지붕 밑·불가인데 할 일이 없으면 그 자리 잠
+function nightIdle(m) {
+  const me = S.me; if (!me || !S.pos || GUIDE.target || GUIDE.craft) return;
+  if (!(m.night || (m.dark || 0) > 0.6) || !["shelter", "wreck", "fire", "fence"].includes(me.safe)) return;
+  GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true };
+}
 function fetchRoom() {
   const t = GUIDE.target;
   if (t && t.kind === "struct" && t.want === "만들 재료" && S.me && bagFull(S.me)) GUIDE.target = unloadTarget(S.me) || t;   // 창고도 꽉 찼으면 장작더미·내려놓기로
@@ -5437,7 +5443,7 @@ function guideUpdate(m) {
         if (bFire) { GUIDE.target = fireTarget(bFire, me); farmHow = "종 곁 불이 꺼져 있다. 밤에 불빛 안에서 종을 치게 불을 지피자"; }
         else { craftName = "모닥불 자리"; const sp = bellFireSpot(b); if (canCraft("모닥불 자리") && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5) GUIDE.target = sp; farmHow = "종이 불빛 밖이다. 종 곁에 모닥불을 피우자 (밤에 불빛 안에서 칠 수 있게)"; }
       }
-      else if (!bLit && (m.dark || 0) > 0.45) farmHow = "종이 불빛 밖이라 밤엔 못 간다. 내일 해 지기 전에 종 곁에 불을 피우자";
+      else if (!bLit && (m.dark || 0) > 0.45) { farmHow = "종이 불빛 밖이라 밤엔 못 간다. 내일 해 지기 전에 종 곁에 불을 피우자"; if (S.pos && me.safe) GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true }; }
       else if (!bLit) farmHow = "해 지기 전에 종 곁에 불을 피워 두자 (밤에 불빛 안에서 종을 치게)";
       else if ((m.dark || 0) <= 0.45 && ((m.dark || 0) > 0.05 || (m.dusk != null && m.dusk < 500)) && (() => { const lf = S.fires.find((f) => f[4] && f[3] > 0 && dist(f[1], f[2], b[2], b[3]) < (f[6] || 8) - 2.5); return lf && lf[3] + pileCount(lf) * 60 < 600; })()) {   // 종 곁 불이 밤새 버티게 땔감부터 (새로 피운 불은 금방 꺼진다)
         const lf = S.fires.find((f) => f[4] && f[3] > 0 && dist(f[1], f[2], b[2], b[3]) < (f[6] || 8) - 2.5);

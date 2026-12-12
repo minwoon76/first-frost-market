@@ -10706,6 +10706,50 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bidulgi_tame_send_reply(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(17)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 700.0
+        s = W.Struct(w.nid(), "비둘기장", 701.0, 700.0, p.id)
+        w.structs[s.id] = s
+        w.dove_built(p, "비둘기장")
+        p.inv["조"] = 5
+        for i in range(int(W.B["dove.feeds"])):
+            w.t += W.B["dove.gap"] + 1
+            w.command(p, {"t": "dove_feed", "id": s.id})
+        self.assertEqual(s.inv.get("비둘기"), 2)
+        self.assertEqual(p.dove_feeds, int(W.B["dove.feeds"]))
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 760.0, 700.0
+        w.command(p, {"t": "dove_send", "id": s.id, "to": bp.id})   # 모르는 사람
+        self.assertEqual(getattr(p, "dove_sent", 0), 0)
+        p.known.add(bp.id)
+        self.assertEqual(w.dove_targets(p)[0], bp)
+        w.command(p, {"t": "dove_send", "id": s.id, "to": bp.id})
+        self.assertEqual(p.dove_sent, 1)
+        self.assertEqual(s.inv["비둘기"], 1)
+        self.assertEqual(len(w.doves), 1)
+        bag = p.count()
+        for _ in range(80):
+            w._step_bidulgi(0.25)
+            if not w.doves:
+                break
+        self.assertEqual(w.doves, {})
+        self.assertEqual(s.inv["비둘기"], 2)
+        self.assertEqual(b.helped.get(p.id), 1)
+        self.assertEqual(p.dove_gifts, 1)
+        self.assertEqual(p.count(), bag + 1)
+        # 쉬어야 다시 난다
+        w.command(p, {"t": "dove_send", "id": s.id, "to": bp.id})
+        self.assertEqual(p.dove_sent, 1)
+
     def test_mia_lost_child_take_and_return(self):
         w = fresh_world()
         w.rng = __import__("random").Random(21)

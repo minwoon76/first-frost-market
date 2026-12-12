@@ -174,6 +174,7 @@ function draw(now, dt) {
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
   for (const o of (S.wx && S.wx.orgs) || []) add(1e9, () => drawOrgNotes(o, toX, toY, sc, now));   // 460장 오르골 가락
   for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
+  for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   if (S.wx && S.wx.mia) { const mm = S.wx.mia; add(mm[1], () => drawMia(mm, toX, toY, sc, now)); }   // 468장 길 잃은 아이
   for (const b of (S.wx && S.wx.pboats) || []) add(b[2] - 0.5, () => drawPaperBoat(b, toX, toY, sc, now));   // 466장 종이배
   for (const mt of (S.me && S.me.mats) || []) add(-1e9, () => drawDotjari(mt, toX, toY, sc, now));   // 453장 돗자리 (땅에 깔린다)

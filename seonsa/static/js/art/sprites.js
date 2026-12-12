@@ -1805,6 +1805,27 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function dovePose(g, x, y, s, lw, now, fly, seed) {   // 비둘기 한 마리: 회색 몸, 무지갯빛 목, 날면 날개를 퍼덕
+  const flap = fly ? Math.sin(now / 70 + seed) : 0;
+  inked(g, "#9aa0a8", lw, (c) => { c.ellipse(x, y, s * 0.55, s * 0.32, 0, 0, TAU); });   // 몸
+  g.fillStyle = "#6f8f86"; g.beginPath(); g.ellipse(x + s * 0.38, y - s * 0.18, s * 0.2, s * 0.16, 0, 0, TAU); g.fill();   // 목 깃
+  inked(g, "#b5bac1", lw, (c) => { c.arc(x + s * 0.5, y - s * 0.32, s * 0.2, 0, TAU); });   // 머리
+  g.fillStyle = "#d9534f"; g.beginPath(); g.arc(x + s * 0.56, y - s * 0.36, s * 0.04, 0, TAU); g.fill();   // 눈
+  g.fillStyle = "#e0a05a"; g.beginPath(); g.moveTo(x + s * 0.68, y - s * 0.32); g.lineTo(x + s * 0.82, y - s * 0.28); g.lineTo(x + s * 0.68, y - s * 0.25); g.fill();   // 부리
+  inked(g, "#7d848d", lw, (c) => { if (fly) { c.moveTo(x - s * 0.1, y - s * 0.1); c.lineTo(x - s * 0.5, y - s * (0.2 + 0.7 * flap)); c.lineTo(x + s * 0.25, y - s * 0.12); c.closePath(); } else { c.ellipse(x - s * 0.08, y - s * 0.02, s * 0.38, s * 0.18, -0.2, 0, TAU); } });   // 날개
+}
+function drawDovecote(st, x, y, u, lw, g, now) {   // 469장 비둘기장: 장대 위 작은 나무 집, 둥근 문 둘, 깃든 비둘기가 지붕·횃대에 앉아 고개를 까딱
+  const fi = st[5] || {}, n = fi["비둘기"] || 0;
+  groundShadow(g, x, y + u * 0.05, u * 0.6, u * 0.2);
+  g.strokeStyle = "#5a3b20"; g.lineWidth = lw * 2.2; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - u * 2.6); g.stroke();   // 장대
+  inked(g, "#c89a5c", lw, (c) => { c.rect(x - u * 0.85, y - u * 3.6, u * 1.7, u * 1.05); });   // 집
+  inked(g, "#9c6f3c", lw, (c) => { c.moveTo(x - u * 1.05, y - u * 3.55); c.lineTo(x, y - u * 4.35); c.lineTo(x + u * 1.05, y - u * 3.55); c.closePath(); });   // 지붕
+  g.fillStyle = "#3b2a1e"; for (const sx of [-0.4, 0.4]) { g.beginPath(); g.arc(x + sx * u, y - u * 3.05, u * 0.2, 0, TAU); g.fill(); }   // 둥근 문
+  g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(x - u * 0.95, y - u * 2.62); g.lineTo(x + u * 0.95, y - u * 2.62); g.stroke();   // 횃대
+  const spots = [[-0.55, -2.8], [0.45, -2.8], [0.1, -4.45]];
+  for (let i = 0; i < Math.min(n, 3); i++) { const [sx, sy] = spots[i], bob = Math.sin(now / 300 + i * 2 + st[0]) > 0.7 ? u * 0.05 : 0; dovePose(g, x + sx * u, y + sy * u + bob, u * 0.55, lw * 0.8, now, false, i); }
+  if ((fi["모이"] || 0) > 0) { g.fillStyle = "#e6c35c"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(x + Math.sin(i * 7.3) * u * 0.9, y + u * 0.3 + Math.cos(i * 3.1) * u * 0.2, u * 0.05, 0, TAU); g.fill(); } }   // 뿌린 모이
+}
 function drawSiso(st, x, y, u, lw, g, now) {   // 465장 시소: 둥근 돌 받침 위 긴 널, 양 끝 손잡이. 둘이 타면 콩닥 오르내리고, 꿈쩍 않으면 한쪽에 쿵
   const on = ((S.wx && S.wx.seesaw) || []).find((e) => e[0] === st[0]), state = on ? on[1] : 0;
   const ang = state === 1 ? Math.sin(now / 480 + st[0]) * 0.3 : state === 2 ? 0.34 : 0.3;
@@ -3376,6 +3397,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "비둘기장") {
+    drawDovecote(st, x, y, u, lw, g, now);
   } else if (kind === "시소") {
     drawSiso(st, x, y, u, lw, g, now);
   } else if (kind === "평상") {

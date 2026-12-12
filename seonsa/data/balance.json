@@ -377,6 +377,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bidulgi", "name": "비둘기", "items": [
+      {"key": "dove.reach", "label": "비둘기장 곁 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dove.feeds", "label": "비둘기가 깃드는 모이 수", "unit": "번", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "dove.gap", "label": "모이 다시 주기까지", "unit": "초", "default": 6.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "dove.speed", "label": "비둘기 나는 빠르기", "unit": "m/초", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "dove.rest", "label": "비둘기 다시 날리기까지", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "dove.joy", "label": "비둘기 편지 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "mia", "name": "길 잃은 아이", "items": [
       {"key": "mia.chance", "label": "아이가 길을 잃는 확률", "unit": "/일", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "mia.far", "label": "부모에게서 떨어진 거리", "unit": "m", "default": 70.0, "min": 10, "max": 400, "step": 5, "live": true, "desc": ""},

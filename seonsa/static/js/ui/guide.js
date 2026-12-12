@@ -5311,7 +5311,9 @@ function guideUpdate(m) {
         else farmHow = "불가에 들어 줄 사람이 없다. 이웃이 모인 불가가 보이면 그리로, 아니면 내일 밤에";
       }
     } else if (cur.id !== "trappit") {
-      if (tg && armed) { GUIDE.target = { x: tg[1], y: tg[2], kind: "tiger", tid: tg[0] }; farmHow = me.inv["돌창"] ? "구덩이에 호랑이가 빠졌다! 앞발이 안 닿게 창 끝 거리에서 찌르자" : "구덩이에 호랑이가 빠졌다! 멀찍이서 활을 쏘자"; }
+      const freeT = tg && (m.night || (m.dark || 0) > 0.45) && !((me.torch || 0) > 0) && (S.tigers || []).find((t) => t[4] !== "trapped" && t[4] !== "flee" && (dist(t[1], t[2], tg[1], tg[2]) < 70 || dist(t[1], t[2], S.pos.x, S.pos.y) < 70));   // 재미 시험 68: r34 93일째 밤 함정 호랑이를 찌르러 지붕 밖으로 나서자 맴돌던 다른 호랑이가 덮쳐 죽음 → 밤에 다른 호랑이가 곁에 있으면 (횃불 없이는) 안에서 기다린다
+      if (freeT && armed) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "구덩이에 호랑이가 빠졌지만 다른 호랑이가 어둠 속을 맴돈다. 지금 나서지 말고 안에서 기다리자"; }
+      else if (tg && armed) { GUIDE.target = { x: tg[1], y: tg[2], kind: "tiger", tid: tg[0] }; farmHow = me.inv["돌창"] ? "구덩이에 호랑이가 빠졌다! 앞발이 안 닿게 창 끝 거리에서 찌르자" : "구덩이에 호랑이가 빠졌다! 멀찍이서 활을 쏘자"; }
       else if (tg) { craftName = "돌창"; farmHow = "구덩이에 호랑이가 빠졌는데 맨손이다! 돌창부터"; }
       else if (!tr) {   // 재미 시험 27: 집 곁 장작더미 가지로 '재료가 모였다' → 집 곁에서 파려다 '불에서 멀리'에 막혀 몇 시간 오락가락. 함정 자리엔 장작더미가 없으니 가방에 챙겨 간다
         const sp = trapSpot(), lack = Object.entries(recipeNeed("함정")).find(([k, n]) => (me.inv[k] || 0) < n);

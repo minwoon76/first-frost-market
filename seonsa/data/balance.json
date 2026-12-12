@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "achimchejo", "name": "아침 체조", "items": [
+      {"key": "chj.morning", "label": "동튼 뒤 체조할 수 있는 때", "unit": "초", "default": 400.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "chj.fat", "label": "덜어 주는 고단함", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "chj.stam", "label": "차는 기력", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "chj.joy", "label": "체조 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "chj.r", "label": "따라 하는 이웃 거리", "unit": "m", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "chj.week", "label": "몸이 가벼워지는 연속 일수", "unit": "일", "default": 7.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "chj.fit", "label": "가벼운 몸 고단함 쌓임 배율", "unit": "배", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "darijwi", "name": "다리에 쥐", "items": [
       {"key": "jwr.base", "label": "헤엄칠 때 초마다 쥐 날 확률", "unit": "", "default": 0.004, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
       {"key": "jwr.long", "label": "오래 헤엄치면 곱절 (넘게)", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},

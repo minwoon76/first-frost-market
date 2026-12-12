@@ -27,6 +27,11 @@ class ChambitSystem:
     def lice_clean(self, p):
         return self.t < getattr(p, "clean_until", 0.0) or self.t < getattr(p, "fresh_until", 0.0)
 
+    def lice_can_fix(self, p):
+        """참빗을 들었거나 만들 줄 알거나, 씻을 줄(비누) 알면 이를 털어 낼 수 있다."""
+        kn = getattr(p, "knows", set()) or set()
+        return p.has(COMB) or COMB in kn or "비누" in kn
+
     def lice_rest(self, p):
         """sleep: 이가 들끓으면 가려워 잠을 설친다."""
         return B["lice.rest"] if self.lice_itchy(p) else 1.0
@@ -92,8 +97,14 @@ class ChambitSystem:
             if clean and lice > 0:
                 o.lice = lice = max(0.0, lice - B["lice.wash"] * step)
             if o not in sleepers:
-                if lice >= B["lice.itch"] and not o.bot and self.rng.random() < step / 240.0:
-                    o.say("머리가 근질근질하다. 이가 들끓나 보다. 참빗으로 빗어 내자.", "warn")
+                if lice >= B["lice.itch"] and not o.bot:
+                    # 재미 시험 84: 참빗을 모르는 14장 사람에게 4분마다 "참빗으로 빗어 내자" — 할 수 없는 일을 되풀이해 조름 → 모르면 하루 한 번 가볍게
+                    if self.lice_can_fix(o):
+                        if self.rng.random() < step / 240.0:
+                            o.say("머리가 근질근질하다. 이가 들끓나 보다. 참빗으로 빗어 내자.", "warn")
+                    elif getattr(o, "_lice_nag_day", None) != self.night_index and self.rng.random() < step / 240.0:
+                        o._lice_nag_day = self.night_index
+                        o.say("머리가 근질근질하다. 이가 붙었나 보다… 촘촘한 빗이나 씻을 거리가 있으면 좋으련만.", "info")
                 continue
             if lice > 0 and not clean:
                 o.lice = min(100.0, lice + B["lice.grow"] * step)

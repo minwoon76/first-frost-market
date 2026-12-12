@@ -1805,6 +1805,27 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawKkotbat(st, x, y, u, lw, g, now) {   // 477장 꽃밭: 둥근 돌 두렁, 고른 흙, 심은 꽃(진달래 분홍·봉숭아 빨강·국화 노랑), 핀 철엔 나비가 팔랑
+  const fi = st[5] || {}, bl = (((S.wx && S.wx.fbeds) || []).find((b) => b[0] === st[0]) || [0, 0, 0, 0, 1])[4], winter = S.wx && S.wx.season === "겨울";
+  inked(g, "#6b4f33", lw, (c) => { c.ellipse(x, y, u * 1.25, u * 0.62, 0, 0, TAU); });   // 흙
+  g.fillStyle = "rgba(255,255,255,0.08)"; g.beginPath(); g.ellipse(x - u * 0.2, y - u * 0.12, u * 0.8, u * 0.3, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, sx = x + Math.cos(a) * u * 1.3, sy = y + Math.sin(a) * u * 0.66; inked(g, i % 3 ? "#a8a59c" : "#8f8c84", lw * 0.7, (c) => { c.ellipse(sx, sy, u * 0.2, u * 0.13, a, 0, TAU); }); }   // 돌 두렁
+  const plan = [], kinds = [["진달래", "#e86aa6", "#c94d8a"], ["봉숭아꽃", "#e8443a", "#b52a22"], ["국화", "#f2c230", "#c99a12"]];
+  for (const [f, c1, c2] of kinds) for (let k = 0; k < (fi[f] || 0); k++) plan.push([c1, c2]);
+  const spots = [[-0.7, -0.05], [-0.25, -0.25], [0.25, -0.2], [0.7, 0], [-0.4, 0.22], [0.15, 0.25], [0.55, 0.3], [-0.05, 0.0], [-0.75, 0.3], [0.85, -0.25]];
+  plan.forEach(([c1, c2], i) => { const [sx, sy] = spots[i % spots.length], px = x + sx * u, py = y + sy * u, sway = Math.sin(now / 700 + i) * u * 0.04, h = u * 0.55;
+    g.strokeStyle = "#3f6e32"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + sway, py - h * 0.5, px + sway * 2, py - h); g.stroke();
+    g.fillStyle = "#5b8f45"; g.beginPath(); g.ellipse(px - u * 0.08, py - h * 0.35, u * 0.1, u * 0.05, -0.6, 0, TAU); g.ellipse(px + u * 0.08, py - h * 0.5, u * 0.1, u * 0.05, 0.6, 0, TAU); g.fill();
+    if (winter) return;
+    const fx = px + sway * 2, fy = py - h;
+    g.fillStyle = c1; for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + i; g.beginPath(); g.ellipse(fx + Math.cos(a) * u * 0.1, fy + Math.sin(a) * u * 0.1, u * 0.1, u * 0.065, a, 0, TAU); g.fill(); }
+    g.fillStyle = c2; g.beginPath(); g.arc(fx, fy, u * 0.06, 0, TAU); g.fill(); g.fillStyle = "#fff3b0"; g.beginPath(); g.arc(fx - u * 0.015, fy - u * 0.015, u * 0.025, 0, TAU); g.fill(); });
+  if (bl && plan.length && !winter) for (let b = 0; b < Math.min(2, Math.ceil(plan.length / 3)); b++) {   // 나비
+    const t = now / 1000 + b * 2.3 + st[0], bx = x + Math.sin(t * 0.7) * u * 1.1, by = y - u * 1.0 + Math.sin(t * 1.3) * u * 0.35, fl = Math.abs(Math.sin(now / 90 + b)) * 0.9 + 0.1;
+    g.fillStyle = b % 2 ? "#f5f0e0" : "#f3c94a"; g.strokeStyle = "#3b2a1e"; g.lineWidth = lw * 0.5;
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(bx + s * u * 0.09 * fl, by, u * 0.09 * fl, u * 0.11, s * 0.4, 0, TAU); g.fill(); g.stroke(); }
+    g.fillStyle = "#3b2a1e"; g.fillRect(bx - u * 0.015, by - u * 0.07, u * 0.03, u * 0.14); }
+}
 function drawJultagi(st, x, y, u, lw, g, now) {   // 476장 줄타기 줄: 동서 두 기둥(버팀줄), 팽팽한 줄, 기둥 끝 오색 천
   const L = (S.balance || {})["jtg.len"] ?? 8, h = L / 2, top = u * 2.0;
   for (const s of [-1, 1]) {
@@ -3423,6 +3444,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "꽃밭") {
+    drawKkotbat(st, x, y, u, lw, g, now);
   } else if (kind === "줄타기 줄") {
     drawJultagi(st, x, y, u, lw, g, now);
   } else if (kind === "부탁판") {

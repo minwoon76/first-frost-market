@@ -377,6 +377,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kkotbat", "name": "꽃밭", "items": [
+      {"key": "fb.reach", "label": "꽃밭 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fb.max", "label": "꽃밭 하나에 심는 꽃", "unit": "송이", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "fb.r", "label": "꽃밭을 보는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "fb.joy", "label": "꽃 보는 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "fb.bee_r", "label": "꽃밭이 벌통에 닿는 거리", "unit": "m", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "fb.bee_n", "label": "벌이 반기는 꽃 수", "unit": "송이", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "fb.bee", "label": "꽃밭 곁 꿀 빠르기", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "fb.admire", "label": "하루 감탄하는 주민", "unit": "명", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "fb.wilt", "label": "여름 물 안 주면 시들 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "jultagi", "name": "줄타기", "items": [
       {"key": "jtg.len", "label": "줄 길이", "unit": "m", "default": 8.0, "min": 3, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "jtg.reach", "label": "줄에 오르는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 8, "step": 0.5, "live": true, "desc": ""},

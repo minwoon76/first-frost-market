@@ -10706,6 +10706,61 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kkotbat_plant_bee_admire(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(61)
+        import bots as BOTS
+        from unittest.mock import patch, PropertyMock
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        s = W.Struct(w.nid(), "꽃밭", 701.0, 300.0, p.id)
+        w.structs[s.id] = s
+        w.fb_built(p, "꽃밭")
+        p.inv.update({"진달래": 2, "국화": 2})
+        for _ in range(4):
+            w.command(p, {"t": "fb_plant", "id": s.id})
+        self.assertEqual(w.fb_count(s), 4)
+        self.assertEqual(w.fb_kinds(s), 2)
+        self.assertEqual(p.fb_planted, 4)
+        box = W.Struct(w.nid(), "벌통", 710.0, 300.0, p.id)
+        w.structs[box.id] = box
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="봄"):
+            self.assertAlmostEqual(w.fbed_bee(box), W.B["fb.bee"])
+            w.t = W.CYCLE * 5 + 100
+            p.joy = 0.0
+            bp.x, bp.y = 702.0, 301.0
+            w._step_kkotbat(2.5)
+            self.assertGreater(p.joy, 0)
+            self.assertEqual(p.fb_views, 1)
+            self.assertEqual(bp.bot.helped.get(p.id), 1)
+            self.assertEqual(p.fb_admired, 1)
+            w._step_kkotbat(2.5)
+            self.assertEqual(p.fb_admired, 1)   # 하루 한 번
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="겨울"):
+            self.assertEqual(w.fbed_bee(box), 1.0)
+        # 여름 한낮에 물을 안 주면 시든다
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="여름"):
+            w.weather = "clear"
+            w.t = W.CYCLE * 7 + W.DAY_LEN * 0.5
+            w.rng.random = lambda: 0.0
+            w._step_kkotbat(2.5)
+            self.assertEqual(w.fb_count(s), 3)
+            self.assertEqual(p.fb_lost, 1)
+            # 물을 주면 그날은 괜찮다
+            w.t += W.CYCLE
+            p.inv["물 토기"] = 1
+            p.x, p.y = 701.5, 300.0
+            w.command(p, {"t": "fb_water", "id": s.id})
+            self.assertEqual(p.inv.get("토기"), 1)
+            w._step_kkotbat(2.5)
+            self.assertEqual(w.fb_count(s), 3)
+
     def test_jultagi_cross_fall(self):
         w = fresh_world()
         w.rng = __import__("random").Random(59)

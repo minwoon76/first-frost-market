@@ -11051,6 +11051,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_beolle_catch_feed_fight(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        w.t = 3 * W.CYCLE - 300.0   # 여름밤
+        self.assertEqual(w.season, "여름")
+        type(w).dark = property(lambda self: 0.9)
+        try:
+            w.res_near = lambda x, y, r, kind=None, need_amt=True: [(1.0, object())]
+            w.rng.random = lambda: 0.0
+            self.assertTrue(w.command(p, {"t": "btl_search"}))
+            self.assertEqual(len(p.btl), 1)
+            self.assertEqual(p.btl[0][0], "장수풍뎅이")
+            p.inv["열매"] = 1
+            w.command(p, {"t": "btl_feed", "i": 0})
+            self.assertEqual(p.btl[0][1], 6)
+            b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+            b.waiting_train = False
+            w.people[b.id] = b
+            p.known.add(b.id)
+            b.x, b.y = p.x + 2, p.y
+            self.assertEqual(w.btl_view(p)["rival"][0], b.id)
+            self.assertTrue(w.command(p, {"t": "btl_fight", "i": 0, "id": b.id}))
+            self.assertEqual(p.btl_wins, 1)
+            self.assertEqual(b.bot.helped.get(p.id), 1)
+            w.command(p, {"t": "btl_fight", "i": 0, "id": b.id})   # 하루 한 번
+            self.assertEqual(p.btl_fights, 1)
+            del w.rng.random
+            del w.res_near
+            w.t = 1 * int(W.B["time.season_days"]) * W.CYCLE + 600   # 가을: 다 날아간다
+            self.assertEqual(w._btl_list(p), [])
+        finally:
+            del type(w).dark
+
     def test_bunsil_return_and_keep(self):
         w = fresh_world()
         import bots as BOTS

@@ -391,6 +391,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "banggwi", "name": "방귀", "items": [
+      {"key": "bgw.food", "label": "가스 차는 음식 하나에", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bgw.fade", "label": "초마다 저절로 빠지는 가스", "unit": "", "default": 0.02, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bgw.hold", "label": "부글부글 문턱", "unit": "", "default": 60.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bgw.slow", "label": "부글부글 걸음 배율", "unit": "배", "default": 0.9, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bgw.loud", "label": "터진 방귀 들리는 거리", "unit": "m", "default": 15.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bgw.smell", "label": "냄새 닿는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bgw.notice", "label": "곁에 누가 있을 때 들킬 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bgw.blame_secs", "label": "남 탓할 수 있는 때", "unit": "초", "default": 20.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "bgw.blame", "label": "남 탓이 넘어갈 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "yakjangsu", "name": "약장수", "items": [
       {"key": "ykj.every", "label": "약장수가 오는 날 간격", "unit": "일", "default": 5.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "ykj.price", "label": "만병통치약 값", "unit": "조가비", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},

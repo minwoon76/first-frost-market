@@ -11050,6 +11050,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_banggwi_let_and_blame(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        p.inv["고구마"] = 3
+        for _ in range(3):
+            w.command(p, {"t": "use", "item": "고구마"})
+        self.assertGreaterEqual(p.bgw, W.B["bgw.hold"])
+        self.assertAlmostEqual(w.bgw_speed(p), W.B["bgw.slow"])
+        self.assertTrue(w.command(p, {"t": "bgw_let"}))   # 아무도 없다
+        self.assertEqual(p.bgw_secret, 1)
+        self.assertEqual(p.bgw, 0.0)
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        b.x, b.y = p.x + 2, p.y
+        p.bgw = 80.0
+        w.rng.random = lambda: 0.0   # 들킨다, 남 탓은 넘어간다
+        w.wg_wind = lambda: 1.0
+        w.command(p, {"t": "bgw_let"})
+        self.assertEqual(p.bgw_noticed, 1)
+        self.assertEqual(w.bgw_view(p)[2][0][0], b.id)
+        w.command(p, {"t": "bgw_blame", "id": b.id})
+        self.assertEqual(p.bgw_blamed, 1)
+        self.assertEqual(p.bgw_noticed, 0)
+        self.assertEqual(b.bot.memory_bad.get(p.id), 1)
+        p.bgw = 100.0   # 못 참고 터진다
+        w._bgw_t = 2.0
+        w._step_banggwi(0.1)
+        del w.rng.random
+        del w.wg_wind
+        self.assertEqual(p.bgw_loud, 1)
+
     def test_yakjangsu_fool_and_expose(self):
         w = fresh_world()
         import bots as BOTS

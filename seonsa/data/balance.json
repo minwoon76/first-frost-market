@@ -190,6 +190,7 @@
     ]},
     {"id": "weather", "name": "날씨와 계절", "items": [
       {"key": "weather.cloudy_chance", "label": "맑은 날 흐려질 확률", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "맑음이 끝날 때마다 굴린다."},
+      {"key": "weather.collapse_min", "label": "멀쩡한 지붕도 무너질 몫", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "폭우에 허술한 집이 무너질 확률 = 집의 storm_break × max(이 값, 지붕 샘 정도). 지붕이 삭을수록 잘 무너진다."},
       {"key": "weather.collapse_grace", "label": "무너진 집에서 빠져나올 틈", "unit": "초", "default": 40.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "폭우에 집이 무너지면 안에 있던 사람을 이 시간 동안 맹수가 노리지 않는다."},
       {"key": "weather.storm_chance", "label": "흐린 뒤 폭우가 될 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "겨울엔 눈만 온다."},
       {"key": "weather.flood_max", "label": "폭우 때 강이 넘치는 폭", "unit": "m", "default": 11.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

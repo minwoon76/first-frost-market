@@ -127,7 +127,7 @@ class WeatherSystem:
     def _storm_breaks(self):
         """폭우에 허술한 집(풀 천막 등)이 무너진다."""
         for s in list(self.structs.values()):
-            if self.rng.random() < home_of(s.kind)["storm_break"] and s.kind in RECIPES and RECIPES[s.kind].get("home"):
+            if s.kind in RECIPES and RECIPES[s.kind].get("home") and self.rng.random() < home_of(s.kind)["storm_break"] * max(B["weather.collapse_min"], self.roof_leak(s)):   # 재미 시험 16: 새로 지은 풀 천막이 첫날 밤 폭우에 반반 확률로 무너져 호랑이 밥 → 지붕이 삭을수록 잘 무너진다 (이엉 잇기)
                 inside = [p for p in self.people.values() if p.active and self.in_shelter(p.x, p.y) is s]
                 del self.structs[s.id]
                 self.structs_changed = True

@@ -32,7 +32,7 @@ class BillyeoSystem:
         """곁의 아는 주민 id (빌려주기·빌리기 대상)."""
         if p.bot:
             return None
-        best, bd = None, B["brw.r"] + 0.01
+        best, bd = None, 30.0
         for o in self.people.values():
             if o.bot and o.alive and o.active and not o.downed and o.id in p.known:
                 d = dist(o.x, o.y, p.x, p.y)

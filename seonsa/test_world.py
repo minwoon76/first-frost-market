@@ -11049,6 +11049,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chwihyang_taste(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(522)
+        import bots as BOTS
+        from game.systems import chwihyang as C
+        p = arrive(w, "가")
+        bp = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        like, hate, best = w.cwi_taste(bp.id)
+        self.assertNotEqual(like, hate)
+        self.assertIn(best, C.CATS[like])
+        self.assertIsNone(w.cwi_can(p))
+        p.known.add(bp.id)
+        self.assertEqual(w.cwi_can(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "cwi_ask", "id": bp.id}))
+        self.assertEqual(w.cwi_view(p)[0][1], like)
+        self.assertIsNot(w.command(p, {"t": "cwi_ask", "id": bp.id}), True)
+        h0 = bp.bot.helped.get(p.id, 0)
+        p.inv[best] = 1
+        w._give(p, bp.id, best)
+        self.assertEqual(bp.bot.helped.get(p.id, 0) - h0 >= 4, True)
+        self.assertEqual(p.cwi_best_n, 1)
+        self.assertEqual(w.cwi_view(p)[0][3], best)
+        w.t += 3600 * 2   # 이튿날 (싫은 것: 정 없음)
+        h1 = bp.bot.helped.get(p.id, 0)
+        hi = C.CATS[hate][0]
+        p.inv[hi] = 1
+        w._give(p, bp.id, hi)
+        self.assertLessEqual(bp.bot.helped.get(p.id, 0) - h1, 1)
+
     def test_billyeo_lend_borrow(self):
         w = fresh_world()
         w.rng = __import__("random").Random(521)

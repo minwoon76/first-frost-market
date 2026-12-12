@@ -148,6 +148,7 @@ class SocialSystem:
         self.teddy_gift(p, o, item)   # 곰인형 (gomin.py)
         self.silk_gift(p, o, item)
         self.ice_gift(p, o, item)
+        self.cwi_gift(p, o, item)   # 취향 (chwihyang.py)
         self.sul_gift(p, o, item)
         self.pot_gift(p, o, item)
         self.pumasi_repay(p, o, item)

@@ -377,6 +377,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "noraejarang", "name": "노래자랑", "items": [
+      {"key": "sing.r", "label": "노래자랑 무대 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.min", "label": "열 때 곁에 있어야 할 사람", "unit": "명", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.secs", "label": "노래자랑 시간", "unit": "초", "default": 40.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "sing.luck", "label": "흥 (운)", "unit": "점", "default": 50.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "sing.skill", "label": "솜씨 한 칸 점수", "unit": "점", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.heart", "label": "사람이 직접 부른 정성", "unit": "점", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.skill_max", "label": "노래 솜씨 끝", "unit": "", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.prize", "label": "1등 상 (조가비)", "unit": "개", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.joy", "label": "노래자랑 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "jongihak", "name": "종이학", "items": [
       {"key": "crane.goal", "label": "소원이 이루어지는 학 수", "unit": "마리", "default": 100.0, "min": 3, "max": 1000, "step": 1, "live": true, "desc": "이름은 천 마리지만 놀이로는 백 마리"},
       {"key": "crane.reach", "label": "학병에 넣을 집 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},

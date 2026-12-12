@@ -10704,6 +10704,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_noraejarang_open_sing_close(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 3, p.y
+        p.inv["마이크"] = 1
+        w.command(p, {"t": "use", "item": "마이크"})
+        self.assertEqual(getattr(p, "sing_hosted", 0), 0)   # 곁에 한 명뿐
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.x, bp.y = p.x - 3, p.y
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        w.command(p, {"t": "use", "item": "마이크"})
+        self.assertEqual(p.sing_hosted, 1)
+        self.assertIsNotNone(w.sing_view(q))
+        self.assertIn(bp.id, w.sing_show_near(p)["sang"])   # 주민은 저절로
+        w.command(q, {"t": "sing_sing"})
+        w.command(q, {"t": "sing_sing"})
+        self.assertEqual(len(w.sing_show_near(p)["sang"]), 2)
+        self.assertEqual(len(w.sing_notes()), 2)
+        w.command(p, {"t": "use", "item": "마이크"})   # 이미 열렸다
+        self.assertEqual(p.sing_hosted, 1)
+        w.rng.random = lambda: 0.5
+        shells = q.inv.get("조가비", 0)
+        w.t += W.B["sing.secs"] + 1
+        w._step_noraejarang(1.0)
+        self.assertIsNone(w.sing_view(q))
+        self.assertEqual(q.sing_sung, 1)
+        self.assertEqual(q.sing_wins, 1)   # 정성 점수로 주민을 이긴다
+        self.assertEqual(q.inv.get("조가비", 0), shells + int(W.B["sing.prize"]))
+        self.assertIn(bp.id, q.known)
+        w.command(p, {"t": "use", "item": "마이크"})
+        self.assertEqual(p.sing_hosted, 1)   # 하루 한 번
+
     def test_jongihak_jar_wish_gift(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -37,7 +37,7 @@ const GUIDE_STEPS = [
   { ch: 4, id: "mud", icon: "흙집", upgrade: 3, text: "흙집으로 고쳐 짓기", how: "진흙, 장작, 돌로 집을 단단하게. 폭풍에도 버틴다", done: () => myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && recipes[st[1]].home.tier >= 3) },
   { ch: 4, id: "teach", icon: "__bulb", text: "이웃에게 만드는 법 가르치기", how: "손에 익힌 것을 사람 곁에서 \"가르치기\"", done: () => GUIDE.taught },
   // 다섯째 장: 봄을 기다리며 (마을 지키기, 오래 타는 불빛, 나무집, 겨울 나기)
-  { ch: 5, id: "fence", icon: "가시 울타리", text: "가시 울타리 두르기", craft: "가시 울타리", how: "집이나 불 곁에 울타리를 두르면 호랑이가 넘어오지 못한다", done: () => myStructs().some((st) => st[1] === "가시 울타리") },
+  { ch: 5, id: "fence", icon: "가시 울타리", text: "가시 울타리 두르기", craft: "가시 울타리", how: "집이나 불 곁에 울타리를 두르면 호랑이가 넘어오지 못한다", done: () => myStructs().some((st) => st[1] === "가시 울타리") || homeFenced() },
   { ch: 5, id: "lamp", icon: "등잔", text: "등잔 만들기", item: "등잔", n: 1, craft: "등잔", how: "토기에 기름(생고기)과 심지(마른풀). 겨울밤을 밝힌다" },
   { ch: 5, id: "wood4", icon: "나무집", upgrade: 4, text: "나무집으로 고쳐 짓기", how: "장작, 돌, 끈, 토기 2개와 돌도끼. 가장 따뜻하고 푹 잔다", done: () => myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && recipes[st[1]].home.tier >= 4) },
   { ch: 5, id: "prep", icon: "창고", text: "겨울 먹을거리와 땔감 채우기", how: "창고엔 먹을거리, 집 곁 장작더미엔 땔감. 겨울엔 열매가 거의 안 열린다", done: () => springPrep(S.me).ready },
@@ -1388,6 +1388,11 @@ function ditchSpot() {   // 도랑 팔 자리: 집 높이 강가 둑 (다른 건
     return { x, y, kind: "spot", strict: true };
   }
   return null;
+}
+// 재미 시험 61: r34 78일째 내 흙집이 앞사람이 쳐 둔 울타리 안(2.7m)이라 "가까이에 이미 울타리가 있다"만 하루 내내 → 집이 이미 울타리 안이면 둘렀다고 본다
+function homeFenced() {
+  const h = homeStruct(), r = ((S.balance || {})["village.fence_radius"] ?? 5.5) - 0.5;
+  return !!(h && S.structs.some((st) => recipes[st[1]] && recipes[st[1]].place === "fence" && dist(st[2], st[3], h[2], h[3]) < r));
 }
 function openSpot(cx, cy) {   // 깃발 곁 빈 마당: 다른 것과 6m 넘게 떨어진 맨땅 (지을 때 2m 앞에 놓이므로 넉넉히)
   for (const r of [7, 10, 13, 17, 22]) for (let k = 0; k < 12; k++) {

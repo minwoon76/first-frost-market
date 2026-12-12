@@ -1752,9 +1752,9 @@ function guideUpdate(m) {
   const rabbitNearField = () => myStructs().some((st) => st[1] === "밭" && ((st[5] || {})["두더지"] || (S.animals || []).some((a) => a[1] === "rabbit" && dist(a[2], a[3], st[2], st[3]) < 30)));   // 두더지 든 밭도 지키러
   const gw = GUIDE_STEPS.find((s) => s.grow && !GUIDE.done.has(s.id) && inSeason(s)), gwi = gw ? GUIDE_STEPS.indexOf(gw) : -1;
   const fieldsWaiting = () => { const fs = myStructs().filter((st) => st[1] === "밭" && fieldCrop(st[5] || {})); return fs.length > 0 && fs.every((st) => { const fd = st[5] || {}; return (fd["자람"] || 0) < 100 && fieldWater(fd) >= 25; }); };   // 심은 밭이 다 덜 자랐고 목마르지 않다: 정말 기다릴 때만 (빈 밭은 다음 장 콩 심기 몫)
-  // 재미 시험 22: 조가 자라는 동안 콩도 자라고 콩조밥은 둘 다 거둬야 지을 수 있어 또 기다렸다 → 덜 자란 밭에 매인 일(거두기와 그 장의 뒷일)은 모두 미루고, 네 장 앞까지의 다른 일(육포·뼈·낚싯대·강아지)을 먼저
+  // 재미 시험 22: 조가 자라는 동안 콩도 자라고 콩조밥은 둘 다 거둬야 지을 수 있어 또 기다렸다 → 덜 자란 밭에 매인 일(거두기와 그 장의 뒷일)은 모두 미루고, 여덟 장 앞까지의 다른 일(육포·뼈·낚싯대·강아지·잔치)을 먼저
   const growTied = new Set(); { const seen = new Set(); for (const s of GUIDE_STEPS) { if (GUIDE.done.has(s.id)) continue; const c = s.ch || 1; if (s.grow) seen.add(c); if (s.grow || seen.has(c)) growTied.add(s.id); } }
-  const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 4 && inSeason(s2));
+  const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 8 && inSeason(s2));
   const growLater = (s) => gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id);   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
   const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;

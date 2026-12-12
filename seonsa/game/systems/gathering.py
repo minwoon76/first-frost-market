@@ -122,6 +122,7 @@ class GatheringSystem:
             self.odi_find(p, r)   # 여름 뽕나무 오디 (odi.py)
             self.sfl_find(p, r)   # 해바라기씨 (haebaragi.py)
             self.bk_extra(p, r)   # 바구니 (bagu.py)
+            self.kkum_find(p, r)   # 돼지 꿈 (haemong.py)
             self.bd_find(p, r)   # 봄 물가 버들가지 (beodeul.py)
             self.songjin_find(p, r)
             self.daechu_find(p, r)

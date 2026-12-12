@@ -113,6 +113,7 @@ class SleepSystem:
             p.dream = getattr(p, "dream", 0.0) + dt * self.ibul_slept(p, sh, dt)
             if p.dream >= B["sleep.dream_secs"]:
                 p.dream = 0.0
+                self.kkum_dreamt(p)   # 꿈 하나가 기억에 남는다 (haemong.py)
                 self._dream(p)
 
     DREAM_BASE = frozenset(("마른풀", "나뭇가지", "돌", "열매", "진흙", "조가비", "부싯돌", "장작", "생고기", "가죽", "뼈", "씨앗", "콩", "조", "물고기", "깃털"))

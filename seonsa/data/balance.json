@@ -388,6 +388,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "haemong", "name": "꿈 해몽", "items": [
+      {"key": "kkum.reach", "label": "해몽 청하는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kkum.dark", "label": "해몽 청할 수 있는 어둠 (이 아래)", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kkum.fish_cm", "label": "물고기 꿈 더 큰 물고기", "unit": "cm", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "kkum.pig_shells", "label": "돼지 꿈 조가비", "unit": "개", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "kkum.dragon_joy", "label": "용꿈 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 5000, "step": 30, "live": true, "desc": ""},
+      {"key": "kkum.tooth_tired", "label": "이 빠지는 꿈 고단함", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jajangga", "name": "자장가", "items": [
       {"key": "lull.r", "label": "자장가 들리는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 40, "step": 0.5, "live": true, "desc": ""},
       {"key": "lull.dark", "label": "자장가 부를 어둠", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

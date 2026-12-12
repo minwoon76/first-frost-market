@@ -23,7 +23,7 @@ class WolcheokSystem:
 
     def wc_catch(self, p, worm=False):
         """fishing 이 물고기를 낚은 뒤 부른다. 길이를 재어 돌려준다."""
-        cm = self._wc_len(B["wc.worm"] if worm else 0.0)
+        cm = self._wc_len((B["wc.worm"] if worm else 0.0) + self.kkum_fish_bonus(p))   # 물고기 꿈 (haemong.py)
         p.wc_last = cm
         best = getattr(p, "wc_best", 0.0)
         c = getattr(self, "wc_contest", None)

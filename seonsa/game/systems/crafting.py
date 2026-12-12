@@ -219,6 +219,7 @@ class CraftingSystem:
             self.race_built(p, name)   # 청백기 (undonghoe.py)
             self.cap_built(p, name)   # 타임캡슐 (taimkaepsul.py)
             self.pys_built(p, name)   # 평상 (pyeongsang.py)
+            self.ss_built(p, name)   # 시소 (siso.py)
             self.sauna_built(p, name)   # 찜질방 (jjimjil.py)
             self.sik_built(p, name, built)
             if place == "road":

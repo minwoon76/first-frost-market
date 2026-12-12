@@ -1805,6 +1805,22 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawSiso(st, x, y, u, lw, g, now) {   // 465장 시소: 둥근 돌 받침 위 긴 널, 양 끝 손잡이. 둘이 타면 콩닥 오르내리고, 꿈쩍 않으면 한쪽에 쿵
+  const on = ((S.wx && S.wx.seesaw) || []).find((e) => e[0] === st[0]), state = on ? on[1] : 0;
+  const ang = state === 1 ? Math.sin(now / 480 + st[0]) * 0.3 : state === 2 ? 0.34 : 0.3;
+  groundShadow(g, x, y + u * 0.1, u * 1.6, u * 0.35);
+  const py = y - u * 0.55;
+  inked(g, "#8d8a84", lw, (c) => { c.ellipse(x, y - u * 0.25, u * 0.42, u * 0.32, 0, 0, TAU); });   // 받침 돌
+  g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x - u * 0.12, y - u * 0.38, u * 0.14, u * 0.07, 0, 0, TAU); g.fill();
+  g.save(); g.translate(x, py); g.rotate(ang);
+  inked(g, "#c89a5c", lw, (c) => { c.rect(-u * 1.6, -u * 0.14, u * 3.2, u * 0.24); });   // 널
+  g.strokeStyle = "rgba(90,58,30,0.5)"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(-u * 1.5, u * 0.0); g.lineTo(u * 1.5, u * 0.0); g.stroke();   // 나뭇결
+  g.strokeStyle = "#5a3b20"; g.lineWidth = lw * 1.4; g.lineCap = "round"; g.beginPath();
+  for (const sx of [-1.25, 1.25]) { g.moveTo(sx * u, -u * 0.14); g.lineTo(sx * u, -u * 0.5); g.moveTo(sx * u - u * 0.16, -u * 0.5); g.lineTo(sx * u + u * 0.16, -u * 0.5); }
+  g.stroke();   // 손잡이
+  g.restore();
+  if (state === 1 && Math.sin(now / 480 + st[0]) > 0.9) { g.fillStyle = "rgba(255,255,255,0.8)"; g.font = `bold ${Math.round(u * 0.45)}px sans-serif`; g.fillText("콩!", x + u * 1.3, y - u * 0.2); }
+}
 function drawPyeongsang(st, x, y, u, lw, g, now) {   // 441장 평상: 네 다리 위 널찍한 나무 마루, 널빤지 이음, 비스듬히 본 윗면과 앞 테
   groundShadow(g, x, y + u * 0.1, u * 1.5, u * 0.4);
   g.strokeStyle = "#5a3b20"; g.lineWidth = lw * 1.6; g.lineCap = "round"; g.beginPath();
@@ -3360,6 +3376,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "시소") {
+    drawSiso(st, x, y, u, lw, g, now);
   } else if (kind === "평상") {
     drawPyeongsang(st, x, y, u, lw, g, now);
   } else if (kind === "타임캡슐") {

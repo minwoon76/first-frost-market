@@ -10706,6 +10706,55 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_siso_ride_bounce_and_heavy(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(9)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 700.0
+        p.inv.clear()
+        s = W.Struct(w.nid(), "시소", 700.5, 700.0, p.id)
+        w.structs[s.id] = s
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 710.0, 700.0
+        bp.inv.clear()
+        bp.action = None
+        w.command(p, {"t": "ss_ride"})
+        self.assertEqual(p.ss_seat, s.id)
+        w._step_siso(1.0)
+        self.assertEqual(b.listen_to, p.id)   # 주민이 건너편에 앉으러 온다
+        self.assertEqual(w.ss_view(p)[0], 0)
+        bp.x, bp.y = 701.5, 700.0
+        st0 = p.stamina
+        for _ in range(int(W.B["ss.joy_n"] * W.B["ss.bounce"] / 0.5) + 2):
+            w._step_siso(0.5)
+        self.assertEqual(w.ss_view(p)[0], 1)
+        self.assertGreaterEqual(p.ss_bounces, W.B["ss.joy_n"])
+        self.assertEqual(p.ss_joys, 1)
+        self.assertLess(p.stamina, st0)
+        self.assertIn(bp.id, p.known)
+        self.assertGreaterEqual(b.helped.get(p.id, 0), 1)
+        self.assertIn([s.id, 1], w.ss_wx())
+        # 가방이 무거우면 꿈쩍 않는다
+        p.inv["돌"] = 40
+        w._step_siso(0.5)
+        self.assertEqual(w.ss_view(p)[0], 2)
+        self.assertEqual(p.ss_stuck, 1)
+        n = p.ss_bounces
+        w._step_siso(2.0)
+        self.assertEqual(p.ss_bounces, n)
+        # 멀어지면 내린다
+        p.inv.clear()
+        p.x = 720.0
+        w._step_siso(0.5)
+        self.assertIsNone(p.ss_seat)
+        self.assertEqual(w.ss_wx(), [])
+
     def test_susukkekki_riddle_ask_answer(self):
         w = fresh_world()
         w.rng = __import__("random").Random(5)

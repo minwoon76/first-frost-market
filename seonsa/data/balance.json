@@ -377,6 +377,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "siso", "name": "시소", "items": [
+      {"key": "ss.r", "label": "시소에 앉은 걸로 치는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ss.call", "label": "건너편에 앉으러 오는 주민 거리", "unit": "m", "default": 25.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ss.wait", "label": "주민을 기다리는 시간", "unit": "초", "default": 40.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "ss.body", "label": "몸무게", "unit": "kg", "default": 60.0, "min": 10, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ss.kg", "label": "짐 한 개 무게", "unit": "kg", "default": 0.8, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ss.heavy", "label": "꿈쩍 않는 무게 차", "unit": "kg", "default": 15.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "ss.bounce", "label": "한 번 오르내리는 시간", "unit": "초", "default": 1.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ss.joy_n", "label": "기쁨이 나는 오르내림 수", "unit": "번", "default": 6.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ss.joy", "label": "시소 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "ss.stamina", "label": "한 번에 드는 기력", "unit": "", "default": 0.4, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "susukkekki", "name": "수수께끼", "items": [
       {"key": "rdl.r", "label": "수수께끼 주고받을 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "rdl.secs", "label": "답할 시간", "unit": "초", "default": 30.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},

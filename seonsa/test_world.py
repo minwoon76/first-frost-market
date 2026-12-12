@@ -8645,6 +8645,21 @@ class FirstVillage(unittest.TestCase):
         w.step(0.1)
         self.assertLess(p.inv.get("콩", 0), 3)
 
+    def test_many_tigers_growl_once_per_gap(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        for i in range(4):
+            tg = W.Tiger(w.nid(), p.x + 10 + i, p.y)
+            w.tigers[tg.id] = tg
+        w.t = W.CYCLE * 3 + W.DAY_LEN + 100
+        n = 0
+        for _ in range(100):
+            p.out.clear()
+            w.step(0.1)
+            n += sum(1 for e in p.out if e.get("k") == "growl")
+        self.assertEqual(n, 1)
+
     def test_hwahae_sorry_return_stolen_and_freed(self):
         w = fresh_world()
         p = arrive(w)

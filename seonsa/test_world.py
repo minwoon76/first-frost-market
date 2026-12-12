@@ -10706,6 +10706,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gongchagi_kick_pass(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(53)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 712.0, 300.0
+        w.cell = lambda x, y: "m"
+        p.inv["가죽 공"] = 1
+        w._use(p, "가죽 공")
+        self.assertFalse(p.inv.get("가죽 공"))
+        bid, ball = next(iter(w.balls.items()))
+        # 걸어 들어가면 찬다
+        p.x, p.y = ball["x"] - 0.5, ball["y"]
+        w._step_gongchagi(0.05)
+        self.assertEqual(p.ball_kicks, 1)
+        self.assertGreater(ball["vx"], 0)
+        self.assertEqual(bp.bot.listen_to, p.id)   # 곁 주민이 불려 온다
+        for _ in range(100):
+            w._step_gongchagi(0.05)
+        self.assertLess(abs(ball["vx"]), 0.01)   # 구르다 멈춘다
+        # 불려 온 주민이 공에 닿으면 사람 쪽으로 되차고, 주고받기가 된다
+        bp.x, bp.y = ball["x"] + 1.0, ball["y"]
+        w.t += 1
+        w._step_gongchagi(0.05)
+        self.assertEqual(p.ball_passes, 1)
+        self.assertLess(ball["vx"], 0)
+        self.assertIn(bp.id, p.known)
+        # 줍기
+        ball["vx"] = ball["vy"] = 0.0
+        p.x, p.y = ball["x"] + 0.5, ball["y"]
+        w.command(p, {"t": "ball_take", "id": bid})
+        self.assertEqual(p.inv.get("가죽 공"), 1)
+        self.assertEqual(w.balls, {})
+        del w.cell
+
     def test_gwaro_work_sick_rest(self):
         w = fresh_world()
         w.rng = __import__("random").Random(47)

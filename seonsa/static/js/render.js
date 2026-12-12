@@ -176,6 +176,7 @@ function draw(now, dt) {
   for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
   if (S.wx && S.wx.whirl) { const wh = S.wx.whirl; add(wh[1], () => drawWhirl(wh, toX, toY, sc, now)); }   // 470장 회오리바람
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
+  for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));   // 475장 가죽 공
   if (S.wx && S.wx.nagne) { const ng = S.wx.nagne; add(ng[1], () => drawNagne(ng, toX, toY, sc, now)); }   // 473장 나그네
   if (S.wx && S.wx.mia) { const mm = S.wx.mia; add(mm[1], () => drawMia(mm, toX, toY, sc, now)); }   // 468장 길 잃은 아이
   for (const b of (S.wx && S.wx.pboats) || []) add(b[2] - 0.5, () => drawPaperBoat(b, toX, toY, sc, now));   // 466장 종이배
@@ -562,6 +563,19 @@ function drawWhirl(wh, toX, toY, sc, now) {   // 470장 회오리바람: 아래�
   g.strokeStyle = "rgba(110,85,55,0.7)"; g.lineWidth = Math.max(1.2, sc * 0.07);
   for (let k = 0; k < 4; k++) { g.beginPath(); for (let s = 0; s <= 20; s++) { const h = s / 20, ang = t * 6 + k * 1.57 + h * 9, r = sc * (0.3 + h * 1.7); const px = x + Math.cos(ang) * r + Math.sin(t * 2.2 + h * 3) * sc * 0.35 * h, py = y - h * Hh + Math.sin(ang) * r * 0.28; s ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }   // 도는 줄무늬
   for (let k = 0; k < 8; k++) { const h = ((t * 0.35 + k / 8) % 1), ang = t * 7 + k * 2.3, r = sc * (0.4 + h * 1.9); const px = x + Math.cos(ang) * r, py = y - h * Hh + Math.sin(ang) * r * 0.28; g.fillStyle = k % 2 ? "#c9b26a" : "#7a5a36"; g.save(); g.translate(px, py); g.rotate(ang * 2); g.fillRect(-sc * 0.12, -sc * 0.03, sc * 0.24, sc * 0.06); g.restore(); }   // 풀잎·흙 부스러기
+}
+const _ballSpin = new Map();
+function drawBall(b, toX, toY, sc, now) {   // 475장 가죽 공: 꿰맨 솔기, 구르면 솔기가 돈다, 그림자
+  const x = toX(b[1]), y = toY(b[2]), r = sc * 0.46, lw = Math.max(1, sc * 0.035);
+  const prev = _ballSpin.get(b[0]) || [b[1], b[2], 0]; const rot = prev[2] + (Math.hypot(b[1] - prev[0], b[2] - prev[1]) / 0.32) * Math.sign((b[1] - prev[0]) || 1); _ballSpin.set(b[0], [b[1], b[2], rot]);
+  ctx.save(); ctx.fillStyle = "rgba(40,30,20,0.22)"; ctx.beginPath(); ctx.ellipse(x, y + r * 0.15, r * 1.05, r * 0.35, 0, 0, TAU); ctx.fill();
+  const cy = y - r * 0.9 - (b[3] ? Math.abs(Math.sin(now / 120)) * r * 0.25 : 0);
+  ctx.translate(x, cy); ctx.rotate(rot);
+  ctx.fillStyle = "#a0623a"; ctx.strokeStyle = "#3b2414"; ctx.lineWidth = lw * 1.3; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "#5a3418"; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(-r * 0.95, -r * 0.1); ctx.quadraticCurveTo(0, r * 0.35, r * 0.95, -r * 0.1); ctx.moveTo(-r * 0.05, -r); ctx.quadraticCurveTo(r * 0.4, 0, -r * 0.05, r); ctx.stroke();
+  ctx.strokeStyle = "#f0d9b5"; ctx.lineWidth = lw * 0.7; for (let i = -3; i <= 3; i++) { const sx = i * r * 0.24, sy = -r * 0.1 + r * 0.24 * (1 - (i / 3.9) ** 2); ctx.beginPath(); ctx.moveTo(sx, sy - r * 0.08); ctx.lineTo(sx, sy + r * 0.08); ctx.stroke(); }
+  ctx.rotate(-rot); ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.28, r * 0.16, -0.5, 0, TAU); ctx.fill();
+  ctx.restore();
 }
 function drawNagne(ng, toX, toY, sc, now) {   // 473장 나그네: 삿갓, 잿빛 도포, 지팡이, 막대 끝 봇짐. 묵을 땐 봇짐 풀고 앉아 있다
   const x = toX(ng[0]), y = toY(ng[1]), u = sc * 0.95, lw = Math.max(1, sc * 0.04), walk = ng[2] === "come" || ng[2] === "follow" || ng[2] === "leave", sw = walk ? Math.sin(now / 160) : 0, sit = ng[2] === "stay";

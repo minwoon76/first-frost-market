@@ -377,6 +377,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gongchagi", "name": "공차기", "items": [
+      {"key": "ball.r", "label": "공을 차는 거리", "unit": "m", "default": 0.8, "min": 0.2, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ball.bot_r", "label": "주민이 공을 차는 거리", "unit": "m", "default": 2.0, "min": 0.2, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ball.kick", "label": "공 차는 세기", "unit": "m/초", "default": 7.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ball.run", "label": "뛰며 찰 때 세기", "unit": "배", "default": 1.5, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ball.fric", "label": "공이 느려지는 빠르기", "unit": "m/초²", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ball.call", "label": "공놀이에 주민이 오는 거리", "unit": "m", "default": 25.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ball.pass_t", "label": "주고받기로 치는 시간", "unit": "초", "default": 10.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "ball.joy", "label": "주고받기 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "ball.take", "label": "공 줍는 거리", "unit": "m", "default": 1.5, "min": 0.5, "max": 5, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "gwaro", "name": "과로와 몸살", "items": [
       {"key": "mom.work", "label": "일할 때 쌓이는 고단함", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
       {"key": "mom.run", "label": "뛸 때 더 쌓이는 고단함", "unit": "/초", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},

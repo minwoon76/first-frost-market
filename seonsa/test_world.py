@@ -1133,6 +1133,24 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.food_gifts, 1)
         self.assertEqual(o.inv.get("육포"), 1)
 
+    def test_fed_pup_stays_near_where_it_was_fed(self):
+        """믿음이 쌓인 들개 강아지는 먹여 준 곳 곁을 맴돈다 (밤새 떠돌다 사라지지 않게)."""
+        w = fresh_world()
+        p = arrive(w)
+        from game.systems.dogs import Dog
+        g = Dog(w.nid(), p.x + 1.5, p.y)
+        w.dogs[g.id] = g
+        p.inv["구운 고기"] = 1
+        w.command(p, {"t": "dog_feed", "id": g.id, "item": "구운 고기"})
+        hx, hy = p.x, p.y
+        p.x += 200
+        far = 0.0
+        for _ in range(6000):
+            w.t += 0.5
+            w._step_wild(g, 0.5)
+            far = max(far, math.hypot(g.x - hx, g.y - hy))
+        self.assertLess(far, W.B["dog.haunt_r"] * 1.5 + 3)
+
     def test_wild_pup_is_tamed_by_feeding_then_barks_hunts_and_leaves_if_starved(self):
         w = fresh_world()
         p = arrive(w)

@@ -260,6 +260,8 @@
       {"key": "dog.wild_pop", "label": "숲의 늑대 강아지 수", "unit": "마리", "default": 4, "min": 0, "max": 40, "step": 1, "live": true, "desc": "길들지 않은 강아지가 이만큼 되도록 봄·여름·가을에 새로 나온다."},
       {"key": "dog.respawn_every", "label": "강아지가 새로 나오는 간격", "unit": "초", "default": 600.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
       {"key": "dog.trust_mult", "label": "먹이 한 번에 쌓이는 믿음 배수", "unit": "배", "default": 1.0, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": "뼈 14, 날고기·물고기 22, 구운 것 30, 육포 20에 곱한다. 100이면 길든다."},
+      {"key": "dog.haunt_trust", "label": "먹여 준 곳을 맴도는 믿음", "unit": "%", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "들개 강아지 믿음이 이만큼 쌓이면 마지막으로 먹여 준 곳 곁을 맴돈다 (멀리 떠돌지 않는다)."},
+      {"key": "dog.haunt_r", "label": "맴도는 거리", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "dog.feed_gap", "label": "먹은 뒤 배부른 시간", "unit": "초", "default": 150.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": "이 동안은 먹이를 받지 않는다. 길들이는 데 며칠이 걸리게."},
       {"key": "dog.hungry_secs", "label": "길든 개가 배고파지는 시간", "unit": "초", "default": 3000.0, "min": 60, "max": 20000, "step": 60, "live": true, "desc": "이만큼 굶으면 낑낑대며 짖지도 사냥하지도 않는다. 두 배면 숲으로 떠난다."},
       {"key": "dog.run_speed", "label": "개 달리기 빠르기", "unit": "m/초", "default": 7.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
@@ -1734,6 +1736,7 @@
     {"id": "ddakttagu", "name": "딱따구리", "items": [
       {"key": "dd.dead", "label": "고사목 비율", "unit": "", "default": 0.08, "min": 0, "max": 0.5, "step": 0.01, "live": false, "desc": "소나무·밤나무 아닌 나무 가운데. 바꾸면 숲 그림이 바뀐다."},
       {"key": "dd.hear", "label": "딱따구리 소리 들리는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "dd.say_gap", "label": "딱따구리 알림 간격", "unit": "초", "default": 600.0, "min": 0, "max": 7200, "step": 30, "live": true, "desc": "새 고사목을 들어도 이 시간 안엔 다시 알리지 않는다 (줍는 데는 그대로 쓴다)."},
       {"key": "dd.fast", "label": "고사목 장작 패는 시간", "unit": "배", "default": 0.6, "min": 0.1, "max": 2, "step": 0.05, "live": true, "desc": ""},
       {"key": "dd.extra", "label": "고사목에서 더 나오는 장작", "unit": "개", "default": 1.0, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""}
     ]},

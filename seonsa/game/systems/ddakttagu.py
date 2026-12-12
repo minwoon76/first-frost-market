@@ -69,5 +69,8 @@ class DdakttaguSystem:
                 p.dd_heard = getattr(p, "dd_heard", 0) + 1
                 a = math.degrees(math.atan2(r.y - p.y, r.x - p.x))
                 side = DIRS[int(((a + 22.5) % 360) // 45)]
-                p.out.append({"k": "info", "m": f"또르르르륵… {side}쪽 {round(d):.0f}m 마른 나무에서 딱따구리가 쫀다. 서서 말라 죽은 고사목이다. 도끼로 패면 장작이 잘 쪼개진다.", "x": r.x, "y": r.y})
+                if self.t - getattr(p, "dd_said", -1e9) >= B["dd.say_gap"]:   # 재미 시험 14: 고사목마다 같은 알림이 몇 초 간격으로 여섯 번
+                    p.dd_said = self.t
+                    long = "서서 말라 죽은 고사목이다. 도끼로 패면 장작이 잘 쪼개진다." if p.dd_heard <= 1 else "고사목이다."
+                    p.out.append({"k": "info", "m": f"또르르르륵… {side}쪽 {round(d):.0f}m 마른 나무에서 딱따구리가 쫀다. {long}", "x": r.x, "y": r.y})
                 break

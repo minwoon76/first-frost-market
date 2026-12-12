@@ -377,6 +377,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "saejip", "name": "새집", "items": [
+      {"key": "bh.reach", "label": "새집 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bh.move", "label": "빈 새집에 새가 들 확률(아침)", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bh.eggs", "label": "박새 알", "unit": "개", "default": 4.0, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "bh.hatch", "label": "알이 깨는 날", "unit": "일", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bh.fledge", "label": "새끼가 떠나는 날", "unit": "일", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bh.fed_bonus", "label": "먹이 주면 더 사는 새끼", "unit": "마리", "default": 1.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bh.r", "label": "새집이 닿는 거리", "unit": "m", "default": 20.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bh.mosq", "label": "새집 곁 모기", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bh.morn", "label": "새소리 아침(하루 몫)", "unit": "", "default": 0.12, "min": 0.02, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bh.joy", "label": "새소리 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "eohang", "name": "어항", "items": [
       {"key": "aq.reach", "label": "어항 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "aq.max", "label": "어항 하나에 물고기", "unit": "마리", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

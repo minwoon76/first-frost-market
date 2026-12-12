@@ -224,6 +224,7 @@ class CraftingSystem:
             self.bt_built(p, name)   # 부탁판 (butak.py)
             self.fb_built(p, name)   # 꽃밭 (kkotbat.py)
             self.aq_built(p, name)   # 어항 (eohang.py)
+            self.bh_built(p, name)   # 새집 (saejip.py)
             self.sauna_built(p, name)   # 찜질방 (jjimjil.py)
             self.sik_built(p, name, built)
             if place == "road":

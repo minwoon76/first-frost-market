@@ -518,10 +518,11 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
 }
 // 막혔으면 가까운 빈 땅 (4m 안에 아무것도 없는 곳)
 function nearFireAt(x, y, r) { let best = null, bd = r; for (const f of S.fires) { const d = dist(f[1], f[2], x, y); if (d <= bd) { bd = d; best = f; } } return best; }
-function freeSpotNear(fire) {
+function freeSpotNear(fire, cx, cy) {
   if (!S.pos) return null;
+  if (cx == null) { cx = S.pos.x; cy = S.pos.y; }
   for (let r = 5; r <= 25; r += 2.5) for (let k = 0; k < 12; k++) {
-    const a = (k / 12) * TAU, x = S.pos.x + Math.cos(a) * r, y = S.pos.y + Math.sin(a) * r;
+    const a = (k / 12) * TAU, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
     const c = S.grid ? S.grid[(y / S.cell | 0) * S.GN + (x / S.cell | 0)] : 1;
     if (fire && (c === TERRAIN.g || S.fires.some((f) => dist(f[1], f[2], x, y) < 8))) continue;
     if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => dist(st[2], st[3], x, y) < 5) && !inWreck(x, y)) return { x, y, kind: "spot" };

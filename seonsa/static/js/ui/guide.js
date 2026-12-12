@@ -5558,7 +5558,11 @@ function guideUpdate(m) {
   else if (blockedHere && recipes[craftName].place === "levee") GUIDE.target = leveeSpot();
   else if (blockedHere && flagAway) GUIDE.target = flagAway;
   else if (blockedHere && recipes[craftName].place === "paddy") GUIDE.target = paddySpot();   // 그물은 빈 땅이 아니라 강가로
-  else if (blockedHere) GUIDE.target = freeSpotNear(recipes[craftName] && recipes[craftName].place === "fire");   // 지을 자리가 막혔으면 빈 땅으로 데려간다
+  else if (blockedHere && !(craftName === "창고" && GUIDE.target && GUIDE.target.kind === "spot" && GUIDE.target.strict)) {   // 창고는 위에서 정한 집 곁 빈 마당을 그대로   // 재미 시험 70: r34 100일째 창고 지을 빈 땅을 지금 선 자리에서 찾아 걸을 때마다 바뀌고, 닿으면 집 곁 자리로 되돌아가 "가까이 지은 것이 있어"를 오갔다 → 집 곁에서 찾고 한동안 같은 자리를 지킨다
+    const fz = recipes[craftName] && recipes[craftName].place === "fire", hm = homeStruct(), keep = GUIDE.freeSpot;
+    if (keep && keep.c === craftName && keep.until > Date.now() && !S.structs.some((st) => dist(st[2], st[3], keep.x, keep.y) < 5)) GUIDE.target = { x: keep.x, y: keep.y, kind: "spot" };
+    else { GUIDE.target = hm && dist(hm[2], hm[3], S.pos.x, S.pos.y) < 60 ? freeSpotNear(fz, hm[2], hm[3]) || freeSpotNear(fz) : freeSpotNear(fz); if (GUIDE.target) GUIDE.freeSpot = { x: GUIDE.target.x, y: GUIDE.target.y, c: craftName, until: Date.now() + 90000 }; }
+  }   // 지을 자리가 막혔으면 빈 땅으로 데려간다
   const upHome = cur.upgrade && myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
   const farFromField = craftName === "물독" && !myStructs().some((st) => st[1] === "밭" && dist(st[2], st[3], S.pos.x, S.pos.y) < 6.5);   // 물독은 밭 곁에 놓아야 물이 닿는다
   if (farFromField && canCraft("물독") && !GUIDE.fetch) { const fl = myStructs().find((st) => st[1] === "밭"), sp = fl && jarSpot(fl); if (sp) GUIDE.target = sp; }

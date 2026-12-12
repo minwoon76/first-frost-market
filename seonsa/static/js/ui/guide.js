@@ -1956,7 +1956,7 @@ function guideUpdate(m) {
     }
     if (me.safe === "shelter" || me.safe === "wreck") { GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true } : null; return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`; }   // 가리킬 곳이 없으면 곁의 다른 일(강강술래 열기)로 칸 밖에 나섰다가 흩어진 뒤 호랑이 (run34 172일째)
     let home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home); const u = nearFire(300, false);
-    if (S.pos && (S.tigers || []).some((t) => t[4] !== "trapped" && t[4] !== "flee" && dist(t[1], t[2], S.pos.x, S.pos.y) < 45) && !(u && !lightMissing(me).length && dist(u[1], u[2], S.pos.x, S.pos.y) < 6)) {   // run34 385일째 새벽: 땔감 없이 꺼진 불가에서 이웃이 떠나자 8m 집으로 걸어가다 맴돌던 호랑이에게. 호랑이가 맴돌면 가까운 쪽(집·이웃)으로 뛴다
+    if (S.pos && (S.tigers || []).some((t) => t[4] !== "trapped" && t[4] !== "flee" && dist(t[1], t[2], S.pos.x, S.pos.y) < 45) && !(u && !lightMissing(me).length && dist(u[1], u[2], S.pos.x, S.pos.y) < 6 && (fireTarget(u, me) || {}).kind === "fire")) {   // run34 406일째 새벽: 땔감 없는 꺼진 불 곁이라 이 블록을 건너뛰고 23m 열차 칸으로 걸어가다 호랑이. 땔감이 있어 바로 붙일 수 있을 때만 건너뛴다. run34 385일째 새벽: 땔감 없이 꺼진 불가에서 이웃이 떠나자 8m 집으로 걸어가다 맴돌던 호랑이에게. 호랑이가 맴돌면 가까운 쪽(집·이웃)으로 뛴다
       const nt = nightTorch(me); if (nt) return nt;
       { const hs = nearShelter(60); if (hs && (!home || dist(hs[2], hs[3], S.pos.x, S.pos.y) < dist(home[2], home[3], S.pos.x, S.pos.y))) home = hs; }   // run34 401일째 새벽: 55m 내 천막으로 가다 이웃 천막 가장자리를 들락날락하다 호랑이 → 가까운 남의 집 한가운데로
       const nb = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0], nbd = nb ? dist(nb[1], nb[2], S.pos.x, S.pos.y) : 1e9, hd = home ? dist(home[2], home[3], S.pos.x, S.pos.y) : 1e9;

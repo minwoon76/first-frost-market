@@ -2090,7 +2090,7 @@ function guideUpdate(m) {
   }
   if (S.pos && !m.night && (m.dark || 0) <= 0.2 && !(S.wx && S.wx.season === "여름") && !bagFull(me) && me.hunger > 25 && me.warmth > 40) {   // 낮: 라이터 가스가 떨어졌는데 부싯돌·돌이 없으면 미리 챙긴다 (run34 283일째: 이웃 불에 기대 있다가 그 불마저 꺼진 밤, 빈 라이터만 들고 천막에서 체온 0)
     const lm = lightMissing(me), ns = lm.length ? nextStepFor(lm[0][0]) : null;
-    if (ns && ns.target && dist(ns.target.x, ns.target.y, S.pos.x, S.pos.y) < 200) { GUIDE.target = ns.target; return `<div class="gt" title="라이터도 부싯돌도 없다. 밤이 오기 전에 불 피울 ${lm[0][0]}부터 챙겨 두자">${iconImg("__fire", "gic")}${iconImg(lm[0][0], "gic")}</div>`; }
+    if (ns && ns.target && dist(ns.target.x, ns.target.y, S.pos.x, S.pos.y) < 200) { GUIDE.target = ns.target; return `<div class="gt" title="${lm[0][0] === "마른풀" && me.inv["부싯돌"] ? "부싯돌은 있는데 불쏘시개가 없다" : "라이터도 부싯돌도 없다"}. 밤이 오기 전에 불 피울 ${lm[0][0]}부터 챙겨 두자">${iconImg("__fire", "gic")}${iconImg(lm[0][0], "gic")}</div>`; }
     if (ns && ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); return `<div class="gt" title="불 피울 것이 없다. ${ns.craft}부터 만들어 두자">${iconImg("__fire", "gic")}${iconImg(ns.craft, "gic")}</div>`; }
   }
   const nightSafe = !!(litFire && (!cur || !cur.night));

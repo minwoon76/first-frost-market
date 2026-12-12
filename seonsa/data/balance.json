@@ -377,6 +377,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gwaro", "name": "과로와 몸살", "items": [
+      {"key": "mom.work", "label": "일할 때 쌓이는 고단함", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "mom.run", "label": "뛸 때 더 쌓이는 고단함", "unit": "/초", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "mom.night", "label": "한밤에 안 자고 버틸 때 쌓이는 고단함", "unit": "/초", "default": 0.04, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "mom.sleep", "label": "잘 때 풀리는 고단함", "unit": "/초", "default": 0.12, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mom.bath", "label": "온천·찜질방에서 풀리는 고단함", "unit": "/초", "default": 0.3, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mom.idle", "label": "가만히 쉴 때 풀리는 고단함", "unit": "/초", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "mom.warm_food", "label": "따끈한 음식에 풀리는 고단함", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.honey", "label": "꿀에 풀리는 고단함", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.warn", "label": "뻐근하다고 알려 주는 선", "unit": "", "default": 60.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.sick", "label": "몸살이 나는 선", "unit": "", "default": 85.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.ok", "label": "몸살이 낫는 선", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.slow_walk", "label": "몸살 걸음", "unit": "배", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mom.slow_work", "label": "몸살 일 빠르기", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "nagne", "name": "나그네", "items": [
       {"key": "ng.chance", "label": "해 질 녘 나그네가 찾아올 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "ng.dusk", "label": "찾아오는 때 (낮 길이 비)", "unit": "", "default": 0.75, "min": 0.3, "max": 0.99, "step": 0.01, "live": true, "desc": ""},

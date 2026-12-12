@@ -163,6 +163,7 @@ class ItemSystem:
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):
             p.joy = max(getattr(p, "joy", 0.0), food["joy"])
+        self.gwaro_eat(p, item, food)   # 따끈한 것·꿀은 고단함을 풀어 준다 (gwaro.py)
         if food.get("sick_chance"):
             roll = self.rng.random()
             k = self.soap_sick(p) * self.germ_sick(p)   # 비누 (soap.py), 현미경으로 안 세균 (hyeonmi.py)

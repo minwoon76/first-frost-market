@@ -10706,6 +10706,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gwaro_work_sick_rest(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(47)
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        w.t = W.CYCLE * 5 + 300   # 낮
+        p.fatigue = 0.0
+        p.action = {"kind": "gather", "until": w.t + 1e6}
+        w._step_gwaro(10.0)
+        self.assertAlmostEqual(p.fatigue, W.B["mom.work"] * 10.0, places=1)
+        p.fatigue = W.B["mom.warn"] + 0.5
+        w._step_gwaro(1.0)
+        self.assertTrue(p._mom_warned)
+        self.assertFalse(w.mom_sick_now(p))
+        p.fatigue = W.B["mom.sick"] - 0.01
+        w._step_gwaro(1.0)
+        self.assertTrue(w.mom_sick_now(p))
+        self.assertEqual(p.mom_sick, 1)
+        self.assertAlmostEqual(w.gwaro_slow(p), 1.0 / W.B["mom.slow_work"])
+        self.assertAlmostEqual(w.gwaro_walk(p), W.B["mom.slow_walk"])
+        # 따끈한 것·꿀은 단번에 풀어 준다
+        f0 = p.fatigue
+        p.inv["꿀"] = 1
+        w._eat(p, "꿀", W.ITEMS["꿀"].get("food") or {})
+        self.assertLess(p.fatigue, f0)
+        # 자면 풀리고 몸살이 낫는다
+        p.action = None
+        w.gwaro_sleep(p, 1.0, (p.fatigue - W.B["mom.ok"] + 1) / W.B["mom.sleep"])
+        self.assertFalse(w.mom_sick_now(p))
+        self.assertEqual(p.mom_healed, 1)
+        self.assertEqual(w.gwaro_slow(p), 1.0)
+        # 가만히 쉬어도 조금씩 풀린다
+        p.fatigue = 20.0
+        p.run = False
+        w._step_gwaro(5.0)
+        self.assertLess(p.fatigue, 20.0)
+
     def test_nagne_host_meal_gift(self):
         w = fresh_world()
         w.rng = __import__("random").Random(43)

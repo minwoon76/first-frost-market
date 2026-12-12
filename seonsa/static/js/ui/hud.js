@@ -2621,6 +2621,7 @@ function contextActions() {
     if (seen.has(r.kind)) continue; seen.add(r.kind);
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
     A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : ""), () => send({ t: "gather", id: r.id }), null, at, "gather");
+    acts[acts.length - 1].basic = true;   // 그냥 줍기: 같은 자리의 곁다리 일(도라지 캐기 등)보다 E 가 먼저
     if (r.kind === "tree" && typeof isPineTree === "function" && isPineTree(r) && !(me.sgDone || []).includes(r.id) && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("솔가리 긁기 (불쏘시개)", () => send({ t: "sg_rake", id: r.id }), null, at, "gather");   // 296장
     if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["전기톱"] && ((me.sawLeft || 0) > 0 || inv["전지"]) ? "전기톱" : inv["쇠도끼"] ? "쇠도끼" : inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
   }
@@ -2651,7 +2652,8 @@ function contextActions() {
   if (me.hunger < 1 && me.hp < 70 && inv["생고기"] && !foods.some((it) => it !== "생고기" && inv[it]) && !nearFire(6, true)) A("생고기 그냥 먹기 (배탈이 날 수 있다)", () => send({ t: "use", item: "생고기" }), null, null, "revive");   // 굶어 죽게 됐는데 불이 없으면 날고기라도 (run34 171일째: 고기를 두고 밤에 덤불로 나섰다 호랑이)
   // 우선순위대로 (같으면 넣은 순서)
   const want = GUIDE.target && GUIDE.target.want;   // 안내가 바라는 일(예: 장작 패기)을 같은 대상의 다른 일보다 앞에
-  const pri = (a) => a[4] - (want && a[1] && a[0].includes(want) ? 0.5 : 0);
+  // 풀·나무·덤불·돌 곁의 곁다리 일은 안내가 바라지 않으면 그냥 줍기 뒤로 (재미 시험: 마른풀을 뜯으려 E 를 누르면 도라지만 캐서 첫날 가방이 찼다)
+  const pri = (a) => a[4] - (want && a[1] && a[0].includes(want) ? 0.5 : 0) + (!a.basic && a[3] && RES_ITEM[a[3].kind] && !(want && a[0].includes(want)) ? 0.25 : 0);
   return acts.map((a, i) => [a, i]).sort((x, y) => pri(x[0]) - pri(y[0]) || x[1] - y[1]).map((e) => e[0]);
 }
 let ctxActs = [];

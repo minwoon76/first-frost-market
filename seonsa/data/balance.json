@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dakssaum", "name": "닭싸움", "items": [
+      {"key": "dks.reach", "label": "닭싸움 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dks.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dks.hit", "label": "지면 잃는 균형", "unit": "", "default": 40.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dks.bump", "label": "비기면 잃는 균형", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dks.tell", "label": "몸짓이 참일 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dks.stam", "label": "한 수 기운", "unit": "", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dks.joy", "label": "이긴 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "ttalkkuk", "name": "딸꾹질", "items": [
       {"key": "hic.hungry", "label": "허겁지겁 먹는 배", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "hic.rush", "label": "잇달아 먹는 사이", "unit": "초", "default": 20.0, "min": 0, "max": 300, "step": 1, "live": true, "desc": ""},

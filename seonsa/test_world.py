@@ -11017,6 +11017,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dakssaum_fight(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(509)
+        import bots as BOTS
+        from game.systems import dakssaum as D
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        p.stamina = 100.0
+        self.assertIsNone(w.dks_can(p))
+        p.known.add(bp.id)
+        self.assertEqual(w.dks_can(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "dks_open", "id": bp.id}))
+        self.assertIsNot(w.command(p, {"t": "dks_move", "m": 7}), True)
+        for i in range(30):
+            if not p.dks:
+                break
+            bm = p.dks["mv"]
+            m = (bm + 2) % 3   # 언제나 이기는 수
+            self.assertEqual(D.BEATS[m], bm)
+            self.assertTrue(w.command(p, {"t": "dks_move", "m": m}))
+        self.assertIsNone(p.dks)
+        self.assertEqual(p.dks_wins, 1)
+        self.assertEqual(p.dks_plays, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+
     def test_ttalkkuk_hiccup(self):
         w = fresh_world()
         w.rng = __import__("random").Random(508)

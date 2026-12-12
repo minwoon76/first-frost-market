@@ -11049,6 +11049,55 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_simbureum_errand(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(535)
+        import bots as BOTS
+        p = arrive(w, "가")
+        jobs = iter(BOTS.JOB_OF)
+        a = BOTS.Bot(w, next(jobs)).person
+        b = BOTS.Bot(w, next(jobs)).person
+        for o in (a, b):
+            o.waiting_train = False
+            w.people[o.id] = o
+            p.known.add(o.id)
+        p.x, p.y = 700.0, 500.0
+        a.x, a.y = 702.0, 500.0
+        b.x, b.y = 900.0, 500.0
+        self.assertEqual(w.sbr_view(p)[:2], [0, a.id])
+        self.assertTrue(w.command(p, {"t": "sbr_ask", "id": a.id}))
+        self.assertEqual(p.sbr["to"], b.id)
+        self.assertEqual(w.sbr_view(p)[1], b.id)
+        w.command(p, {"t": "sbr_give", "id": b.id})   # 멀다
+        self.assertIsNotNone(p.sbr)
+        p.x = 898.0
+        m = p.inv.get("조가비", 0)
+        self.assertTrue(w.command(p, {"t": "sbr_give", "id": b.id}))
+        self.assertIsNone(p.sbr)
+        self.assertEqual(p.inv["조가비"] - m, W.B["sbr.pay"] + 1 * W.B["sbr.far"] + W.B["sbr.quick"])
+        self.assertEqual(a.bot.helped.get(p.id), 1)
+        # 풀어 보면 들킨다
+        p.x = 700.0
+        p.sbr_ask_day = {}
+        w.command(p, {"t": "sbr_ask", "id": a.id})
+        self.assertTrue(w.command(p, {"t": "sbr_peek"}))
+        self.assertIsNotNone(w.sbr_view(p)[6])
+        p.x = 898.0
+        w.command(p, {"t": "sbr_give", "id": b.id})
+        self.assertEqual(a.bot.memory_bad.get(p.id), 1)
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        # 늦으면 서운
+        p.x = 700.0
+        p.sbr_ask_day = {}
+        w.command(p, {"t": "sbr_ask", "id": a.id})
+        d0 = w.day_no
+        while w.day_no <= d0 + W.B["sbr.days"]:
+            w.t += W.CYCLE / 2
+        w._sbr_t = 10.0
+        w._step_simbureum(0.1)
+        self.assertIsNone(p.sbr)
+        self.assertEqual(a.bot.memory_bad.get(p.id), 2)
+
     def test_oesang_credit(self):
         w = fresh_world()
         w.rng = __import__("random").Random(534)

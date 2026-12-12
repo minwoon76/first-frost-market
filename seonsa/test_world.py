@@ -10864,6 +10864,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_manitto_secret(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(95)
+        import bots as BOTS
+        from game.config import B
+        from game.core import CYCLE
+        from game.systems import manitto as M
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        w._step_manitto(6.0)
+        self.assertIsNone(getattr(p, "mnt", None))   # 아는 주민이 없다
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        w._step_manitto(6.0)
+        self.assertEqual(p.mnt["bot"], bp.id)
+        like = M.like_of(bp.id)
+        self.assertEqual(w.mnt_view(p)[2], like)
+        p.inv[like] = 2
+        self.assertEqual(w.mnt_can_gift(p)[0], like)
+        for q in list(w.people.values()):
+            if q is not p and q is not bp:
+                q.x, q.y = 0.0, 0.0
+        w.rng.random = lambda: 0.99   # 들키지 않게
+        self.assertTrue(w.command(p, {"t": "mnt_gift", "item": like}))
+        self.assertEqual(p.inv.get(like), 1)
+        self.assertIsNot(w.command(p, {"t": "mnt_gift", "item": like}), True)   # 하루 한 번
+        self.assertEqual(w.mnt_can_gift(p), [])
+        w.t = p.mnt["end"] + 1
+        sh = p.inv.get("조가비", 0)
+        w._step_manitto(6.0)
+        self.assertIsNone(p.mnt)
+        self.assertEqual(p.mnt_secret, 1)
+        self.assertEqual(p.inv.get("조가비", 0), sh + int(B["mnt.prize"]))
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), int(B["mnt.bond"]))
+        w._step_manitto(6.0)
+        self.assertIsNone(p.mnt)   # 쉬는 날
+
     def test_siltteugi_string(self):
         w = fresh_world()
         w.rng = __import__("random").Random(94)

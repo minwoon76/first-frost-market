@@ -11050,6 +11050,56 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yakjangsu_fool_and_expose(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        h = w._new_struct("흙집", p.x + 20, p.y)
+        h.owner = p.id
+        every = int(W.B["ykj.every"])
+        w.t = 600.0
+        while not w.ykj_day():
+            w.t += W.CYCLE   # 오는 날 낮
+        w._ykj_acc = 10.0
+        w._step_yakjangsu(0.1)
+        s = w.ykj_here()
+        self.assertIsNotNone(s)
+        p.x, p.y = s.x + 1, s.y
+        b.x, b.y = s.x + 2, s.y
+        w.rng.random = lambda: 0.0
+        w._ykj_acc = 10.0
+        w._step_yakjangsu(0.1)
+        del w.rng.random
+        self.assertIn(b.id, w._ykj_fooled())
+        self.assertFalse(w.ykj_view(p)["knows"])
+        w.command(p, {"t": "ykj_expose"})   # 모르면 못 밝힌다
+        self.assertIsNotNone(w.ykj_here())
+        w.command(p, {"t": "ykj_sniff"})   # 쑥을 모르면 못 맡는다
+        self.assertFalse(w.ykj_knows(p))
+        p.inv["쑥"] = 1
+        w.command(p, {"t": "ykj_sniff"})
+        self.assertTrue(w.ykj_knows(p))
+        self.assertTrue(w.command(p, {"t": "ykj_expose"}))
+        self.assertIsNone(w.ykj_here())
+        self.assertEqual(p.ykj_exposed, 1)
+        self.assertEqual(b.bot.helped.get(p.id), 2)
+        self.assertFalse(getattr(b, "ill", ""))
+        # 사 먹어 보면 정체를 안다
+        p.inv["조가비"] = 5
+        w.t += every * W.CYCLE
+        w._ykj_acc = 10.0
+        w._step_yakjangsu(0.1)
+        s = w.ykj_here()
+        p.x, p.y = s.x + 1, s.y
+        w.command(p, {"t": "ykj_buy"})
+        self.assertEqual(p.inv.get("만병통치약"), 1)
+        w.command(p, {"t": "use", "item": "만병통치약"})
+        self.assertEqual(p.ykj_fake, 1)
+
     def test_daraekki_get_and_cure(self):
         w = fresh_world()
         import bots as BOTS

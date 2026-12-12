@@ -175,6 +175,7 @@ class ItemSystem:
         self.che_ate(p, hunger_before)   # 체했다 (chehada.py)
         self.mdl_ate(p, item)   # 민들레 (mindeulle.py)
         self.jjr_ate(p, item)   # 찔레 (jjille.py)
+        self.ykj_ate(p, item)   # 약장수 (yakjangsu.py)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):

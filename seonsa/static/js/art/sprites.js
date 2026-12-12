@@ -3587,6 +3587,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     const glow = 0.35 + 0.25 * Math.sin(now / 600 + st[0]); g.fillStyle = `rgba(255,140,60,${glow})`; for (const [dx, dy] of [[-0.15, -0.25], [0.18, -0.15], [0.02, -0.4]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, u * 0.05, 0, TAU); g.fill(); }
   } else if (kind === "보부상") {
     drawPeddler(st, x, y, u, lw, g, now);
+  } else if (kind === "약장수") {
+    drawYakjangsu(st, x, y, u, lw, g, now);
   } else if (kind === "엿장수") {
     drawYeotjangsu(st, x, y, u, lw, g, now);
   } else if (kind === "투호 항아리") {
@@ -5155,6 +5157,31 @@ function drawPeddler(st, x, y, u, lw, g, now) {   // 보부상 (256장): 패랭�
   inked(g, "#c9a664", lw, (c) => { c.moveTo(px - u * 0.2, py - u * 1.32); c.quadraticCurveTo(px, py - u * 1.62, px + u * 0.2, py - u * 1.32); c.closePath(); });
   for (const sx of [-1, 1]) { g.fillStyle = "#fbfaf5"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(px + sx * u * 0.3, py - u * 1.33, u * 0.08, 0, TAU); g.fill(); g.stroke(); }   // 솜방울
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 12) worldLabel("보부상 · 장날에만 온다", x, y - u * 2.2, u, "#f3ead8");
+}
+function drawYakjangsu(st, x, y, u, lw, g, now) {   // 약장수 (547장): 멍석 위 약병들, 북 치는 약장수, "만병통치" 깃발
+  u *= 1.5;
+  const beat = Math.abs(Math.sin(now / 220)), bob = Math.sin(now / 700 + st[0]) * u * 0.03;
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.6, u * 0.35, 0, 0, TAU); g.fill();
+  inked(g, "#c9a96a", lw, (c) => c.rect(x - u * 1.5, y - u * 0.25, u * 1.3, u * 0.4));   // 멍석
+  g.strokeStyle = "rgba(120,90,40,0.5)"; g.lineWidth = lw * 0.4; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(x - u * 1.5 + i * u * 0.22, y - u * 0.25); g.lineTo(x - u * 1.5 + i * u * 0.22, y + u * 0.15); g.stroke(); }
+  for (let i = 0; i < 5; i++) { const bx = x - u * (1.35 - i * 0.24), by = y - u * 0.1; inked(g, i % 2 ? "#6a8a5a" : "#8a5a3a", lw * 0.6, (c) => rrect(c, bx - u * 0.07, by - u * 0.28, u * 0.14, u * 0.28, u * 0.04)); inked(g, "#e8dcc0", lw * 0.4, (c) => c.rect(bx - u * 0.04, by - u * 0.36, u * 0.08, u * 0.08)); }   // 약병
+  g.strokeStyle = "#6a4a2a"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(x - u * 1.6, y + u * 0.1); g.lineTo(x - u * 1.6, y - u * 1.9); g.stroke();   // 깃대
+  inked(g, "#f2e8d0", lw * 0.8, (c) => { c.moveTo(x - u * 1.6, y - u * 1.85); c.lineTo(x - u * 0.95, y - u * 1.75 + Math.sin(now / 400) * u * 0.05); c.lineTo(x - u * 0.95, y - u * 1.05); c.lineTo(x - u * 1.6, y - u * 1.15); c.closePath(); });
+  g.fillStyle = "#a33"; g.font = `bold ${Math.round(u * 0.2)}px sans-serif`; g.fillText("만병", x - u * 1.52, y - u * 1.55); g.fillText("통치", x - u * 1.52, y - u * 1.28);
+  const px = x + u * 0.55, py = y + bob;
+  inked(g, "#b8c4d0", lw, (c) => { c.moveTo(px - u * 0.34, py); c.quadraticCurveTo(px - u * 0.4, py - u * 0.75, px, py - u * 0.85); c.quadraticCurveTo(px + u * 0.4, py - u * 0.75, px + u * 0.34, py); c.closePath(); });   // 두루마기
+  inked(g, "#e8c49a", lw, (c) => c.arc(px, py - u * 1.08, u * 0.24, 0, TAU));   // 얼굴
+  g.fillStyle = THEME.ink; for (const ex of [-0.08, 0.08]) { g.beginPath(); g.arc(px + ex * u, py - u * 1.1, u * 0.025, 0, TAU); g.fill(); }
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(px - u * 0.12, py - u * 0.98); g.quadraticCurveTo(px, py - u * 0.93, px + u * 0.12, py - u * 0.98); g.stroke();   // 능청 웃음
+  g.beginPath(); g.moveTo(px - u * 0.1, py - u * 1.0); g.lineTo(px - u * 0.18, py - u * 0.96); g.moveTo(px + u * 0.1, py - u * 1.0); g.lineTo(px + u * 0.18, py - u * 0.96); g.stroke();   // 팔자수염
+  inked(g, "#2a2a2a", lw * 0.8, (c) => { c.ellipse(px, py - u * 1.3, u * 0.36, u * 0.07, 0, 0, TAU); });   // 갓 챙
+  inked(g, "#2a2a2a", lw * 0.8, (c) => c.rect(px - u * 0.13, py - u * 1.52, u * 0.26, u * 0.22));
+  const dx = px - u * 0.55, dy = py - u * 0.45;   // 북
+  inked(g, "#b0402e", lw, (c) => c.ellipse(dx, dy, u * 0.22, u * 0.3, 0, 0, TAU));
+  inked(g, "#efe2c4", lw * 0.6, (c) => c.ellipse(dx - u * 0.06, dy, u * 0.12, u * 0.27, 0, 0, TAU));
+  g.strokeStyle = "#6a4a2a"; g.lineWidth = lw * 1.1; g.lineCap = "round"; g.beginPath(); g.moveTo(px - u * 0.2, py - u * 0.6); g.lineTo(dx + u * 0.05 + beat * u * 0.15, dy - u * 0.15 - beat * u * 0.25); g.stroke();   // 북채
+  if (beat > 0.85) { g.fillStyle = "rgba(60,50,40,0.8)"; g.font = `bold ${Math.round(u * 0.28)}px sans-serif`; g.fillText("둥", dx - u * 0.6, dy - u * 0.45); }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 12) worldLabel("약장수 · 만병통치약", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawYeotjangsu(st, x, y, u, lw, g, now) {   // 엿장수 (295장): 엿판을 얹은 나무 수레 곁에서 큰 가위를 철컥철컥, 고물 자루
   u *= 1.5;

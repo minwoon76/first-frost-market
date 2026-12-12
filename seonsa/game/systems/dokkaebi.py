@@ -45,7 +45,7 @@ class DokkaebiSystem:
             ex, ey = p.x + math.cos(b) * B["dk.lead"], p.y + math.sin(b) * B["dk.lead"]
             if 20 < ex < W - 20 and 20 < ey < H - 20 and self.cell(ex, ey) != WATER:
                 break
-        self.wisps[p.id] = {"x": x, "y": y, "ex": ex, "ey": ey, "trick": self.rng.random() < B["dk.trick"] and not self.patjuk_on(p) and not self.bongsua_ward(p) and not self.gaeam_ward(p)}
+        self.wisps[p.id] = {"x": x, "y": y, "ex": ex, "ey": ey, "trick": self.rng.random() < B["dk.trick"] and not self.patjuk_on(p) and not self.bongsua_ward(p) and not self.pg_ward(p) and not self.gaeam_ward(p)}
         p.dk_seen = getattr(p, "dk_seen", 0) + 1
         if not p.bot:
             p.say("저 멀리 푸른 불빛이 깜빡인다... 도깨비불이다! 따라가 볼까? 무언가 숨겨 둔 자리로 이끈다지만, 홀리기도 한다.", "info")

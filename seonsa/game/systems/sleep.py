@@ -28,6 +28,8 @@ class SleepSystem:
             return p.say("눈을 떴다.")
         if self.dark < B["sleep.min_dark"]:
             return p.say("아직 밝아서 잠이 오지 않는다. 해가 지면 눈을 붙이자.")
+        if self.cof_awake(p):
+            return p.say("보리 커피 탓에 눈이 말똥말똥하다. 잠이 안 온다. 불침번이나 서자.")
         if not self._sleep_place_ok(p):
             if p.inv.get("침낭") and self.cell(p.x, p.y) != "w":
                 return p.say("호랑이 기척이 가깝다. 침낭이 있어도 여기선 눈을 붙일 수 없다.")
@@ -77,6 +79,10 @@ class SleepSystem:
             rest *= self.ibul_rest(p, sh)   # 깃털 이불 (ibul.py)
             rest *= self.ipchun_rest(p, sh)   # 입춘첩 (ipchun.py)
             rest *= self.mosi_rest(p)   # 죽부인 (mosi.py)
+            rest *= self.org_rest(p)   # 오르골 (orgol.py)
+            rest *= self.lice_rest(p)   # 이가 들끓으면 잠을 설친다 (chambit.py)
+            rest *= self.lonely_rest(p)   # 외로우면 잠이 얕다 (oeroum.py)
+            self.gwaro_sleep(p, rest, dt)   # 자면 고단함이 풀린다 (gwaro.py)
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])
             if p.hunger > 30 and p.warmth > 30:

@@ -21,6 +21,10 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g0.save(); g0.translate(x + sway, y - lift + sc * 0.5); balloonArt(g0, sc * 1.4, lineW(sc), true); g0.restore();
     x += sway; y -= lift;
   }
+  if (has("plane") && !artCtx) {   // 경비행기 (446장): 땅엔 비행기 그림자, 사람은 조종석에 앉아 높이 떠 간다
+    const g0 = ctx; g0.fillStyle = "rgba(0,0,0,0.16)"; g0.beginPath(); g0.ellipse(x, y, sc * 2.6, sc * 0.35, 0, 0, Math.PI * 2); g0.ellipse(x, y, sc * 0.5, sc * 0.6, 0, 0, Math.PI * 2); g0.fill();
+    y -= sc * (2.4 + Math.sin(now / 700 + id) * 0.15);
+  }
   if (has("horse") && !(flags & 2) && act !== "sleep") { drawRiddenHorse(x, y, sc, now, moving, face, has("cart")); y -= sc * 1.15 * (THEME.personScale || 1); }   // 말 등에 올라탔다
   let look = lookFor(color);
   const dyed = gear.find((it) => typeof it === "string" && it.startsWith("dye:"));   // 물들인 윗옷 (직업 겉모습은 그대로)
@@ -45,6 +49,9 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.restore();
     g.translate(0, -u * 2.6);   // 가지 위
   }
+  const jtgG = gear.find((it) => typeof it === "string" && it.startsWith("jtg:"));   // 476장 줄타기: 줄 높이로 올라서 기운 쪽으로 몸이 쏠리고, 손에 편 부채
+  if (jtgG && !downed) { const sw = (+jtgG.slice(4) || 0) / 100; g.translate(0, -u * 1.65); g.rotate(sw * 0.45);
+    g.save(); g.translate(-sw * u * 0.1 + u * 0.55, -u * 1.25); g.rotate(-0.6 - sw * 0.8); g.fillStyle = "#c0392b"; g.strokeStyle = "#5a1f17"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, u * 0.45, -Math.PI * 0.85, -Math.PI * 0.15); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = "rgba(255,240,200,0.7)"; g.lineWidth = lw * 0.4; for (let k = 1; k < 5; k++) { const a = -Math.PI * 0.85 + k * Math.PI * 0.7 / 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * u * 0.43, Math.sin(a) * u * 0.43); g.stroke(); } g.restore(); }
   if (has("stilts") && !downed) {   // 427장 죽마: 긴 대나무 두 대 위에 올라섰다. 걸을 때 번갈아 들린다
     const st = moving ? Math.sin(now / 160 + id) : 0;
     g.strokeStyle = "#7f9a48"; g.lineWidth = lw * 1.2; g.lineCap = "round"; g.beginPath();
@@ -141,6 +148,15 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 1.1; g.lineCap = "round"; g.beginPath(); g.moveTo(u * 0.42, u * 0.25 - hit * u * 0.15); g.lineTo(u * 0.1, -u * 0.02 - hit * u * 0.12); g.stroke();   // 채
     g.restore();
     g.fillStyle = THEME.ink; for (let i = 0; i < 2; i++) { const k = (tt * 0.8 + i * 0.5) % 1, nx = kx + (i ? 1 : -1) * u * (0.2 + k * 0.4), ny = bodyTop - u * (0.3 + k * 0.9); g.globalAlpha = 1 - k; g.beginPath(); g.ellipse(nx, ny, u * 0.07, u * 0.05, -0.4, 0, TAU); g.fill(); g.fillRect(nx + u * 0.05, ny - u * 0.25, Math.max(1, u * 0.025), u * 0.25); g.globalAlpha = 1; }
+  }
+  if (has("plane")) {   // 경비행기 (446장): 사람 밑에 붉은 동체, 넓은 날개, 코끝에서 도는 프로펠러, 땅엔 멀리 그림자
+    g.save(); g.translate(0, -u * 0.25);
+    const Wn = u * 2.6, side = d === "side";
+    g.fillStyle = "#e3d3a8"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.ellipse(0, bodyBot - u * 0.05, Wn, u * 0.22, 0, 0, TAU); g.fill(); g.stroke();   // 날개
+    g.fillStyle = "#c8402e"; g.beginPath(); g.ellipse(side ? u * 0.2 : 0, bodyBot + u * 0.05, side ? u * 1.3 : u * 0.45, u * 0.38, 0, 0, TAU); g.fill(); g.stroke();   // 동체
+    const px = side ? u * 1.5 : 0, py = bodyBot + (side ? 0 : u * 0.35), sp = now / 40;
+    g.strokeStyle = "rgba(90,60,30,0.85)"; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(px + Math.cos(sp) * u * 0.5 * (side ? 0.25 : 1), py + Math.sin(sp) * u * 0.5); g.lineTo(px - Math.cos(sp) * u * 0.5 * (side ? 0.25 : 1), py - Math.sin(sp) * u * 0.5); g.stroke();   // 프로펠러
+    g.restore();
   }
   if (has("glider")) {   // 행글라이더 (394장): 머리 위 대나무 세모 뼈대에 삼베 날개, 끈에 매달린 사람. 그림자는 땅에 멀리
     g.save(); g.translate(0, -u * 1.2 - Math.sin(now / 300) * u * 0.08);
@@ -443,6 +459,10 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.strokeStyle = "#5a3a1e"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x - sc * 1.3, y - sc * 0.33); g.quadraticCurveTo(x, y - sc * 0.12, x + sc * 1.3, y - sc * 0.33); g.stroke();
     const oa = Math.sin(t * 2) * 0.5; g.strokeStyle = "#8a6237"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x + sc * 0.35, y - sc * 1.0); g.lineTo(x + sc * (0.9 + oa * 0.3), y + sc * 0.2); g.stroke();
   }
+  if (!artCtx && has("plane")) {   // 경비행기 (446장): 조종석 앞 가리개가 다리를 가린다
+    inked(g, "#c8402e", lw, (c) => c.ellipse(x, y - sc * 0.12, sc * 0.62, sc * 0.34, 0, 0, Math.PI * 2));
+    g.fillStyle = "rgba(160,210,235,0.75)"; g.beginPath(); g.ellipse(x, y - sc * 0.32, sc * 0.4, sc * 0.1, 0, 0, Math.PI * 2); g.fill();
+  }
   if (!artCtx && has("balloon")) {   // 열기구 (381장): 소쿠리 앞면이 다리를 가린다
     const l = lineW(sc), b = sc * 1.4; g.save(); g.translate(x, y + sc * 0.5);
     inked(g, "#b08850", l, (c) => { c.moveTo(-b * 0.75, -b * 0.85); c.lineTo(b * 0.75, -b * 0.85); c.lineTo(b * 0.6, 0); c.lineTo(-b * 0.6, 0); c.closePath(); });
@@ -536,6 +556,21 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
     g.strokeStyle = THEME.ink; g.lineWidth = u * 0.06 + lw * 2; g.lineCap = "round"; g.beginPath(); g.arc(-u * 0.25, 0, u * 0.55, -1.0, 1.0); g.stroke();
     g.strokeStyle = "#9a6a3e"; g.lineWidth = u * 0.06; g.stroke();
     g.strokeStyle = "#efe6d2"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); g.moveTo(-u * 0.25 + Math.cos(-1) * u * 0.55, Math.sin(-1) * u * 0.55); g.lineTo(-u * 0.25 + Math.cos(1) * u * 0.55, Math.sin(1) * u * 0.55); g.stroke();
+    g.restore();
+  }
+  if (has("baby")) {   // 아기 (447장): 등에 포대기로 업은 아기, 빼꼼 내민 얼굴
+    const by = bodyTop + u * 0.25, bx = d === "side" ? -u * 0.35 : 0;
+    inked(g, "#e8a0a8", lw * 0.8, (c) => c.ellipse(bx, by + u * 0.18, u * 0.36, u * 0.32, 0, 0, TAU));
+    if (d !== "front") { inked(g, "#f4d2b0", lw * 0.7, (c) => c.arc(bx, by - u * 0.12, u * 0.17, 0, TAU)); g.fillStyle = "#2a2622"; g.beginPath(); g.arc(bx - u * 0.06, by - u * 0.13, u * 0.025, 0, TAU); g.arc(bx + u * 0.06, by - u * 0.13, u * 0.025, 0, TAU); g.fill(); }
+    else { inked(g, "#f4d2b0", lw * 0.7, (c) => c.arc(bx + u * 0.3, bodyTop - u * 0.05, u * 0.14, 0, TAU)); }
+    g.strokeStyle = "#c87080"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(-u * 0.3, bodyTop + u * 0.15); g.lineTo(u * 0.3, bodyTop + u * 0.45); g.stroke();
+  }
+  if (has("gun")) {   // 442장 엽총: 등에 멘 쇠 대롱, 나무 개머리. 쏜 직후엔 총구에서 화약 연기
+    g.save(); g.translate(sx + (back ? u * 0.08 : -u * 0.08), bodyTop + u * 0.35); g.rotate(back ? -0.6 : 0.6);
+    g.strokeStyle = THEME.ink; g.lineWidth = u * 0.07 + lw * 2; g.lineCap = "round"; g.beginPath(); g.moveTo(0, u * 0.2); g.lineTo(0, -u * 1.4); g.stroke();
+    g.strokeStyle = "#55565c"; g.lineWidth = u * 0.06; g.stroke();
+    inked(g, "#a8743e", lw * 0.8, (c) => { c.moveTo(-u * 0.07, u * 0.1); c.lineTo(u * 0.07, u * 0.1); c.lineTo(u * 0.12, u * 0.6); c.lineTo(-u * 0.1, u * 0.55); c.closePath(); });
+    if (has("gunsmoke")) { const k = (now % 2000) / 2000; for (let i = 0; i < 3; i++) { g.fillStyle = `rgba(225,222,215,${0.7 - i * 0.18})`; g.beginPath(); g.arc(u * (0.05 + i * 0.12) * (1 + k), -u * (1.5 + i * 0.22) - k * u * 0.3, u * (0.12 + i * 0.07), 0, TAU); g.fill(); } }
     g.restore();
   }
   if (has("낚싯대")) {   // 낚싯대: 등 뒤로 길게, 끝에 낚싯줄이 늘어진다

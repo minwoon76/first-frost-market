@@ -43,6 +43,7 @@ function onEvent(e) {
       if (e.fx === "arrow") { Snd.play("pick", 0.5); S.fx.push({ kind: "arrow", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
       if (e.fx === "jumak") { S.particles.push({ x: e.x + 1, y: e.y - 1, vx: 0, vy: -0.8, life: 2.2, max: 2.2, text: "+조가비" }); }
       if (e.fx === "neol") { S.fx.push({ kind: "neol", x: e.x, y: e.y, h: e.h || 1, t: performance.now() }); }
+      if (e.fx === "bubble") { S.fx.push({ kind: "bubble", x: e.x, y: e.y, n: e.n || 12, ice: e.ice, sun: e.sun, t: performance.now() }); }
       if (e.fx === "jul") { S.fx.push({ kind: "jul", x: e.x, y: e.y, n: e.n || 4, win: e.win, t: performance.now() }); }
       if (e.fx === "bolt") { S.flash = 0.85; S.fx.push({ kind: "bolt", x: e.x, y: e.y, t: performance.now() }); }
       if (e.fx === "hawk") { Snd.play("pick", 0.3); S.fx.push({ kind: "hawk", x: e.x, y: e.y, x3: e.x3, y3: e.y3, t: performance.now() }); }
@@ -695,6 +696,7 @@ function contextActions() {
         if (food) A(`${nm}에게 ${food} 나눠 주기${pp[8] === "hungry" ? " · 배고파 보인다" : ""}`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join");
       }
       if ((inv["꿀"] || inv["꿀떡"]) && GUIDE.cur === "honeyshare") { const hn = inv["꿀떡"] ? "꿀떡" : "꿀"; A(`${nm}에게 ${hn} 나눠 주기`, () => send({ t: "give", id: pp[0], item: hn }), null, at, "join"); }
+      if (inv["꽃다발"]) A(`${nm}에게 꽃다발 건네기${me.spouse && me.spouse[0] === pp[0] ? " (짝)" : ""}`, () => send({ t: "give", id: pp[0], item: "꽃다발" }), null, at, "join");   // 454장
       { const dy = ["쪽물", "열매물"].find((k) => inv[k]); if (dy && GUIDE.cur === "dyegift") A(`${nm}에게 ${dy} 건네기 · 옷을 물들여 준다`, () => send({ t: "give", id: pp[0], item: dy }), null, at, "join"); }
       if (me.smithOrder && me.smithOrder[0] === pp[0] && inv[me.smithOrder[2]]) A(`${nm}에게 ${me.smithOrder[2]} 건네기 · 부탁한 것 (조가비 ${me.smithOrder[3]})`, () => send({ t: "give", id: pp[0], item: me.smithOrder[2] }), "E", at, "join");
       if (inv["곶감"] && GUIDE.cur === "gotgamshare") A(`${nm}에게 곶감 건네기 · 달다`, () => send({ t: "give", id: pp[0], item: "곶감" }), null, at, "join");
@@ -1174,6 +1176,77 @@ function contextActions() {
   { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
   if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
   if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (S.pos) { if (inv["해바라기씨"] && S.wx && (S.wx.season === "봄" || S.wx.season === "여름")) A("해바라기씨 심기", () => send({ t: "use", item: "해바라기씨" }), null, null, "none"); const rr = (S.balance || {})["sfl.reach"] ?? 2.5, sn = ((S.wx && S.wx.suns) || []).find((s) => s[4] === 2 && dist(s[1], s[2], S.pos.x, S.pos.y) <= rr); if (sn) A(`해바라기 씨 거두기 · ${sn[5]}알`, () => send({ t: "sfl_take", id: sn[0] }), null, null, "join"); }   // 478장
+  if (S.pos) { const R_ = (S.balance || {})["fb.reach"] ?? 2.5, c = (S.structs || []).find((st) => st[1] === "꽃밭" && dist(st[2], st[3], S.pos.x, S.pos.y) <= R_); if (c) { const fi = c[5] || {}, n = ["진달래", "봉숭아꽃", "국화"].reduce((a, f) => a + (fi[f] || 0), 0), f = ["진달래", "봉숭아꽃", "국화"].find((f) => inv[f]); if (f && n < ((S.balance || {})["fb.max"] ?? 6)) A(`꽃 심기 (${f}) · ${n}/${(S.balance || {})["fb.max"] ?? 6}`, () => send({ t: "fb_plant", id: c[0], item: f }), null, null, "join"); if (n && inv["물 토기"] && fi["물준날"] !== S.clockDay && S.wx && S.wx.season === "여름") A("꽃밭에 물 주기", () => send({ t: "fb_water", id: c[0] }), null, null, "none"); } }   // 477장
+  if (me.jtg) { A("← 부채를 왼쪽으로", () => send({ t: "jtg_lean", d: -1 }), null, null, "none"); A("부채를 오른쪽으로 →", () => send({ t: "jtg_lean", d: 1 }), null, null, "none"); } else if (S.pos) { const L = (S.balance || {})["jtg.len"] ?? 8, R_ = (S.balance || {})["jtg.reach"] ?? 2.5; const c = (S.structs || []).find((st) => st[1] === "줄타기 줄" && dist(st[2] - L / 2, st[3], S.pos.x, S.pos.y) <= R_); if (c) A("줄에 오르기 (줄타기)", () => send({ t: "jtg_on", id: c[0] }), null, null, "none"); }   // 476장
+  if (inv["가죽 공"]) A("공 내려놓기 (공차기)", () => send({ t: "use", item: "가죽 공" }), null, null, "none"); if (S.pos) for (const b of (S.wx && S.wx.balls) || []) if (!b[3] && dist(b[1], b[2], S.pos.x, S.pos.y) <= ((S.balance || {})["ball.take"] ?? 1.5)) { A("공 줍기", () => send({ t: "ball_take", id: b[0] }), null, null, "none"); break; }   // 475장
+  if (me.momSick) A(`몸살 · 고단함 ${me.fatigue} (쉬고, 자고, 따끈한 걸 먹자)`, null, null, null, "none"); else if ((me.fatigue || 0) >= ((S.balance || {})["mom.warn"] ?? 60)) A(`고단하다 · ${me.fatigue} (좀 쉬엄쉬엄)`, null, null, null, "none");   // 474장
+  if (S.pos && me.nagne && (me.nagne[2] === "come" || me.nagne[2] === "ask") && dist(me.nagne[0], me.nagne[1], S.pos.x, S.pos.y) <= ((S.balance || {})["ng.reach"] ?? 4)) A("나그네 재워 주기", () => send({ t: "ng_host" }), null, null, "join");   // 473장
+  if (S.pos && me.bt) { const c = (S.structs || []).find((st) => st[0] === me.bt[0]); if (c && dist(c[2], c[3], S.pos.x, S.pos.y) <= ((S.balance || {})["bt.reach"] ?? 3)) { let shown = 0; for (const r of me.bt[1]) { if (r[6]) A(`부탁 들어주기: ${r[1]}의 ${r[2]} ${r[3]} → 조가비 ${r[4]}`, () => send({ t: "bt_fill", id: r[0] }), null, null, "join"); else if (shown++ < 3) A(`쪽지 · ${r[1]}: ${r[2]} ${r[3]}개 구함 (조가비 ${r[4]})${r[5] ? " · 내 쪽지" : ""}`, null, null, null, "none"); } const lack = ["장작", "마른풀", "끈", "열매"].find((k) => (inv[k] || 0) < 2); if (lack && (inv["조가비"] || 0) >= 3 && !me.bt[1].some((r) => r[5] && r[2] === lack)) A(`부탁 쪽지 붙이기: ${lack} 4개 구함 (사례 조가비)`, () => send({ t: "bt_post", id: c[0], want: lack, n: 4 }), null, null, "none"); } }   // 472장
+  if ((me.lonely || 0) >= ((S.balance || {})["lonely.sad"] ?? 60)) A(`외롭다 · ${me.lonely} (이웃 곁에 머물며 인사를 나누자)`, null, null, null, "none");   // 471장
+  if (S.pos && S.wx && S.wx.whirl) { const d = Math.round(dist(S.wx.whirl[0], S.wx.whirl[1], S.pos.x, S.pos.y)); if (d < 45) A(`흙먼지 회오리바람 · ${d}m (휘말리면 짐이 날아간다. 비켜서자)`, null, null, null, "none"); }   // 470장
+  if (S.pos) { const R_ = (S.balance || {})["dove.reach"] ?? 3, c = myStructs().find((st) => st[1] === "비둘기장" && dist(st[2], st[3], S.pos.x, S.pos.y) <= R_); if (c) { const fi = c[5] || {}, n = fi["비둘기"] || 0, seed = ["조", "쌀", "보리", "메밀"].find((k) => inv[k]); if (seed && (n === 0 || GUIDE.cur === "dovefeed")) A(n ? `비둘기에게 모이 뿌리기 (${seed})` : `비둘기장 앞에 모이 뿌리기 (${seed}) · ${fi["모이"] || 0}/${(S.balance || {})["dove.feeds"] ?? 3}`, () => send({ t: "dove_feed", id: c[0] }), null, null, "join"); if (n > 0) for (const [pid, nm] of me.doveTo || []) A(`비둘기 날리기 → ${nm}`, () => send({ t: "dove_send", id: c[0], to: pid }), null, null, "greet"); } }   // 469장
+  if (me.mia) { const mm = me.mia; if (mm[0] === "follow") A(`${mm[1]}이(가) 손을 꼭 잡고 따라온다 · ${mm[2]}에게 데려다주자 (${mm[5]}m)`, null, null, null, "none"); else if (S.pos && dist(mm[3], mm[4], S.pos.x, S.pos.y) <= ((S.balance || {})["mia.reach"] ?? 2.5)) A(`우는 ${mm[1]}의 손잡아 주기 (${mm[2]}네 아이)`, () => send({ t: "mia_take" }), null, null, "greet"); else A(`${mm[6]}쪽 ${mm[5]}m에서 아이 울음소리 · ${mm[2]}네 ${mm[1]}`, null, null, null, "none"); }   // 468장
+  if ((me.lice || 0) >= ((S.balance || {})["lice.itch"] ?? 30) && !inv["참빗"]) A(`머리가 근질근질하다 · 이 ${me.lice} (참빗으로 빗어 내자, 씻어도 준다)`, null, null, null, "none");   // 467장
+  if (inv["참빗"] && (me.lice || 0) > 0) A(`참빗으로 머리 빗기 (이 ${me.lice})`, () => send({ t: "use", item: "참빗" }), null, null, "join");
+  if (inv["참빗"] && (me.liceNear || []).length) { const q = curPeople().find((q) => q[0] === me.liceNear[0]); if (q) A(`${q[5]}의 머리를 참빗으로 빗겨 주기 (이가 들끓는다)`, () => send({ t: "lice_comb", id: q[0] }), null, null, "greet"); }
+  if (inv["종이배"] && S.pos && S.wx && S.wx.season !== "겨울" && typeof riverX === "function" && Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2 + 3) A("종이배 띄우기 (소원 적어 강물에)", () => send({ t: "use", item: "종이배" }), null, null, "join");   // 466장
+  if (S.pos) { const R_ = (S.balance || {})["pb.reach"] ?? 9; for (const b of (S.wx && S.wx.pboats) || []) if (dist(b[1], b[2], S.pos.x, S.pos.y) <= R_) { A("떠내려오는 종이배 건지기", () => send({ t: "pb_catch", id: b[0] }), null, null, "join"); break; } }
+  if (me.ss) A(me.ss[0] === 2 ? "시소가 꿈쩍 않는다 · 내리기 (짐을 줄이자)" : me.ss[0] === 1 ? `${me.ss[1]}와(과) 시소 타는 중 · 내리기` : "시소에서 기다리는 중 · 내리기", () => send({ t: "ss_ride" }), null, null, "join");   // 465장
+  else if (S.pos) { const R_ = (S.balance || {})["ss.r"] ?? 3, b = (S.structs || []).find((st) => st[1] === "시소" && dist(st[2], st[3], S.pos.x, S.pos.y) <= R_); if (b) A("시소 타기", () => send({ t: "ss_ride" }), null, null, "join"); }
+  if (me.riddle) { A(`수수께끼: ${me.riddle[1]} (${me.riddle[3]}초)`, null, null, null, "none"); me.riddle[2].forEach((o, i) => A(`답: ${o}`, () => send({ t: "rdl_answer", i }), null, null, "join")); }   // 464장
+  else if (S.pos) { const R_ = (S.balance || {})["rdl.r"] ?? 3, q = curPeople().filter((q) => q[0] !== me.id && !(me.rdlToday || []).includes(q[0]) && dist(q[1], q[2], S.pos.x, S.pos.y) <= R_).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; if (q) A(`${q[5]}에게 수수께끼 내 달라기`, () => send({ t: "rdl_ask", id: q[0] }), null, null, "greet"); }
+  if (me.fright && !inv["곰인형"]) A("무서운 하루였다 · 오늘 밤 악몽을 꿀지도 (곰인형을 안고 자면 괜찮다)", null, null, null, "none");   // 463장
+  if (me.sing) A(me.sing[4] ? `노래자랑 중 · 손뼉 치며 기다리기 (${me.sing[3]}초)` : `노래 부르기 (노래자랑 ${me.sing[3]}초)`, me.sing[4] ? null : () => send({ t: "sing_sing" }), null, null, me.sing[4] ? "none" : "join");   // 462장
+  else if (inv["마이크"] && S.pos) { const R_ = (S.balance || {})["sing.r"] ?? 10, n = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= R_).length; if (n >= ((S.balance || {})["sing.min"] ?? 2)) A(`노래자랑 열기 (곁에 ${n}명)`, () => send({ t: "use", item: "마이크" }), null, null, "join"); }
+  if (inv["종이학"] && S.pos) { const h = homeStruct(), R_ = (S.balance || {})["crane.reach"] ?? 4; if (h && dist(h[2], h[3], S.pos.x, S.pos.y) <= R_) A(`종이학 학병에 넣기 (${(me.craneJar || 0)}/${(S.balance || {})["crane.goal"] ?? 100}마리)`, () => send({ t: "use", item: "종이학" }), null, null, "gather"); }   // 461장
+  if (inv["오르골"]) A(me.orgLeft > 0 ? `오르골 가락이 흐른다 (${me.orgLeft}초)` : "오르골 태엽 감기 (가락이 흐른다)", me.orgLeft > 0 ? null : () => send({ t: "use", item: "오르골" }), null, null, me.orgLeft > 0 ? "none" : "join");   // 460장
+  if ((inv["딱지"] || inv["왕딱지"]) && S.pos) { const R_ = (S.balance || {})["ttak.r"] ?? 3, q = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= R_).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; if (q) A(`딱지치기 (${q[5]}와 한 판)`, () => send({ t: "ttak_play", id: q[0] }), null, null, "greet"); }   // 459장
+  if (inv["손난로"] && !(me.handLeft > 0)) A("손난로 흔들기 (한동안 따끈하다)", () => send({ t: "use", item: "손난로" }), null, null, "fire");   // 458장
+  if (me.handLeft > 0) { A(`손난로 따끈 (${Math.ceil(me.handLeft / 60)}분)`, null, null, null, "none"); if (!me.handShared && S.pos) { const R_ = (S.balance || {})["hand.r"] ?? 2.5, q = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= R_).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; if (q) A(`${q[5]} 언 손 감싸 쥐기 (손난로)`, () => send({ t: "hand_share", id: q[0] }), null, null, "greet"); } }
+  if (inv["모기향"] && !me.coilHere && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A(me.coilCan ? "모기향 피우기 (곁에선 모기가 못 문다)" : "모기향 · 불씨가 있어야 붙인다", me.coilCan ? () => send({ t: "use", item: "모기향" }) : null, null, null, "fire");   // 457장
+  if (me.coilHere && S.wx && S.wx.season === "여름") A("모기향 곁 · 모기가 못 문다", null, null, null, "none");
+  if (inv["명함"] && S.pos) { const to = new Set(me.cardTo || []), R_ = (S.balance || {})["card.reach"] ?? 3.5; if (curPeople().some((q) => q[0] !== S.me.id && !to.has(q[0]) && dist(q[1], q[2], S.pos.x, S.pos.y) <= R_)) A("명함 건네기 (처음 뵙겠습니다)", () => send({ t: "use", item: "명함" }), null, null, "greet"); }   // 456장
+  if (inv["보리 커피"]) A(me.cofAche ? "보리 커피 마시기 (머리가 지끈... 한 잔이면 낫는다)" : `보리 커피 마시기 (기력 · 잠이 달아난다${S.wx && S.wx.season === "겨울" ? " · 몸이 데워진다" : ""})`, () => send({ t: "use", item: "보리 커피" }), null, null, "eat");   // 455장
+  if (me.cofAwake > 0 && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.4) A(`커피 탓에 눈이 말똥말똥 (${me.cofAwake}초)`, null, null, null, "none");
+  if (((inv["진달래"] || 0) + (inv["봉숭아꽃"] || 0) + (inv["국화"] || 0)) >= ((S.balance || {})["bq.flowers"] ?? 3) && (inv["끈"] || inv["넥타이"])) A("꽃다발 묶기 (꽃 셋 · 끈)", () => send({ t: "bq_make" }), null, null, "gather");   // 454장
+  if (inv["돗자리"] && S.wx && S.wx.season !== "겨울" && !["rain", "storm"].includes(S.wx.w) && !(S.mats || me.mats || []).some((m) => m[0] === me.id)) A("돗자리 펴기 (앉아 쉬고 함께 먹기)", () => send({ t: "use", item: "돗자리" }), null, null, "gather");   // 453장
+  if (me.matHere) A("돗자리에 앉아 쉬는 중 · 여기서 먹으면 배가 더 찬다", null, null, null, "none");
+  if (inv["쌍가락지"] && me.spouse && me.spouse[2] && me.ringWith == null) { const q = curPeople().find((q) => q[0] === me.spouse[0]); if (q && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["ring.reach"] ?? 3)) A("짝에게 가락지 끼워 주기", () => send({ t: "use", item: "쌍가락지" }), null, null, "gather"); }   // 452장
+  if (me.ringWarn) { const [rx, ry, why, left] = me.ringWarn; A(`가락지가 조인다: 짝이 ${why} (${Math.round(dist(rx, ry, S.pos.x, S.pos.y))}m · ${left}초)`, () => { GUIDE.target = { x: rx, y: ry, kind: "spot" }; }, null, { x: rx, y: ry, kind: "spot" }, "join"); }
+  { const hp = me.hwa, h = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home), R_ = (S.balance || {})["hwa.reach"] ?? 4;   // 화분 (451장)
+    if (inv["화분"] && !hp && h && dist(h[2], h[3], S.pos.x, S.pos.y) <= R_) A("화분 놓기 (문가에)", () => send({ t: "use", item: "화분" }), null, null, "gather");
+    const ps = (S.structs || []).find((st) => (st[5] || {})["화분"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= R_);
+    if (ps && inv["물 토기"] && (S.clockDay || 0) - ((ps[5] || {})["화분물"] || 0) >= 1) A(`화분에 물 주기${hp && hp[0] === ps[0] && hp[1] >= 2 ? ` (${hp[1]}일째 목마르다!)` : ""}`, () => send({ t: "hwa_water", id: ps[0] }), null, null, "gather"); }
+  if (inv["비눗물"] && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("비눗방울 불기", () => send({ t: "use", item: "비눗물" }), null, null, "gather");   // 450장
+  if (inv["풍경"] && !me.pgHung && myStructs().some((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["pg.reach"] ?? 4))) A("처마 끝에 풍경 달기", () => send({ t: "use", item: "풍경" }), null, null, "gather");   // 449장
+  if (S.wx && S.wx.season === "겨울" && S.pos && (inv["한지"] || inv["밀초"])) {   // 성탄 트리 (448장)
+    const xt = S.wx.xmasTrees || [], reach = (S.balance || {})["xmas.reach"] ?? 3;
+    const pine = nearbyRes(reach).filter((r) => r.kind === "tree" && isPineTree(r)).sort((a, b) => dist(a.x, a.y, S.pos.x, S.pos.y) - dist(b.x, b.y, S.pos.x, S.pos.y))[0];
+    const cur = pine && xt.find((t) => t[0] === pine.id);
+    if (pine && !cur && inv["한지"]) A(`트리 꾸미기 (한지${inv["밀초"] ? " · 밀초" : ""})`, () => send({ t: "xmas_deco", id: pine.id }), null, { x: pine.x, y: pine.y, kind: "tree", id: pine.id }, "gather");
+    else if (pine && cur && !cur[3] && inv["밀초"]) A("트리에 촛불 달기 (밀초)", () => send({ t: "xmas_deco", id: pine.id }), null, { x: pine.x, y: pine.y, kind: "tree", id: pine.id }, "gather");
+  }
+  if (inv["선물 꾸러미"]) A("선물 꾸러미 풀기", () => send({ t: "use", item: "선물 꾸러미" }), null, null, "gather");   // 448장
+  if (S.wx && S.wx.xmas === 2 && (me.xmasGifts || 0) === 0 && (S.wx.xmasTrees || []).length) A("오늘은 성탄절 · 트리 곁에서 자면 아침에 선물이", null, null, null, "none");
+  if (me.baby) {   // 아기 (447장)
+    const [nm, age, full, due, dol] = me.baby;
+    if (!nm) A(`아기가 생겼다 · ${due > 0 ? due + "일 뒤에 만난다" : "곧 태어난다"}`, null, null, null, "none");
+    else {
+      const fd = ["우유", "조 죽", "호박죽", "쌀밥"].find((k) => inv[k]), cry = full < ((S.balance || {})["baby.cry"] ?? 25);
+      if (me.babyNear && fd && full < 90) A(`${nm}에게 ${fd} 먹이기 (배 ${full}${cry ? " · 운다!" : ""})`, () => send({ t: "baby_feed" }), cry || GUIDE.cur === "babyfeed" ? "E" : null, null, "eat");
+      else if (cry) A(`${nm}이(가) 배고파 운다! ${fd ? "집으로 가서 먹이자" : "우유나 죽을 마련하자"}`, null, null, null, "none");
+      if (!dol && age >= (((S.balance || {})["time.season_days"] ?? 6) * 4) && me.babyNear) A(`${nm} 돌잔치 열기 (손님 둘 이상)`, () => send({ t: "baby_dol" }), null, null, "join");
+    }
+  }
+  if (me.inv["경비행기"] && me.planeOk && (me.inv["전지"] || 0) >= ((S.balance || {})["plane.cells"] ?? 1)) {   // 경비행기 (446장): 집·열차 칸·마을 깃발·강 건너로
+    const rng = ((S.balance || {})["plane.range"] ?? 500) - 5, h = homeStruct(), dests = [], put = (nm, x, y) => { const d = dist(x, y, S.pos.x, S.pos.y); if (d < 25) return; const k = Math.min(1, rng / d); dests.push([d <= rng ? nm : nm + " 쪽", S.pos.x + (x - S.pos.x) * k, S.pos.y + (y - S.pos.y) * k]); };
+    if (h) put("집", h[2] + 4, h[3] + 6);
+    if (S.wreck) put("열차 칸", S.wreck[0] + 8, S.wreck[1] + 8);
+    for (const st of S.structs) if (st[1] === "마을 깃발" && !(h && dist(st[2], st[3], h[2], h[3]) < 60)) { put("이웃 마을", st[2] + 6, st[3] + 6); break; }
+    { const rx = riverX(S.pos.y), off = S.pos.x - rx; put("강 건너 들판", rx - Math.sign(off || 1) * 120, S.pos.y); }
+    let n = 0; for (const [nm, dx, dy] of dests.slice(0, 4)) { n++; A(`경비행기로 ${nm}까지 날기 (${Math.round(dist(dx, dy, S.pos.x, S.pos.y))}m · 전지 1)`, () => send({ t: "plane_fly", x: dx, y: dy }), n === 1 ? "E" : null, null, "travel"); }
+  }
   if (me.inv["행글라이더"] && me.glOk) {   // 행글라이더 (394장): 망루 위·바위 끝에서 집 쪽이나 강 건너로
     const bl = S.balance || {}, rng = (bl["gl.range"] ?? 90) - 3, h = homeStruct(), dests = [];
     if (h) { const d = dist(h[2], h[3], S.pos.x, S.pos.y); if (d > 10) { const k = Math.min(1, rng / d); dests.push([d <= rng ? "집" : "집 쪽", S.pos.x + (h[2] + 3 - S.pos.x) * k, S.pos.y + (h[3] + 2 - S.pos.y) * k]); } }
@@ -1785,6 +1858,16 @@ function contextActions() {
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
   for (const it of ["나물무침", "나물"]) if (inv[it] && S.wx && S.wx.season === "봄" && (me.namul || 0) < 60 && me.hunger < 95) { A(`${it} 먹기 (춘곤이 가시고 일이 빨라진다)`, () => send({ t: "use", item: it }), GUIDE.cur === "namuleat" ? "E" : null, null, "eat"); break; }
+  if (me.bmulHere) A("보물 파기 (여기다!)", () => send({ t: "bmul_dig" }), "E", null, "dig");   // 445장 보물찾기
+  if (inv["보물쪽지"] && (inv["조가비"] || 0) >= ((S.balance || {})["bmul.shells"] ?? 5)) A(`보물 숨기기 (조가비 ${(S.balance || {})["bmul.shells"] ?? 5}개 묻고 쪽지 돌리기)`, () => send({ t: "use", item: "보물쪽지" }), GUIDE.cur === "bmulhide" ? "E" : null, null, "join");
+  if (inv["줄넘기"]) { const jr = (S.balance || {})["jr.r"] ?? 5, crew = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= jr).length; if ((me.stamina || 0) >= ((S.balance || {})["jr.stamina"] ?? 15) && (crew >= 2 || GUIDE.cur === "jrjump" || (S.wx && S.wx.season === "겨울" && me.warmth < 50))) A(crew >= 2 ? `꼬마야 꼬마야 단체 줄넘기 (${crew + 1}명)` : `줄넘기 넘기${me.jrBest ? ` (최고 ${me.jrBest}번)` : ""}`, () => send({ t: "use", item: "줄넘기" }), GUIDE.cur === "jrjump" ? "E" : null, null, "join"); }   // 444장
+  if (inv["도시락"] && (me.hunger < 70 || GUIDE.cur === "dosieat")) A(me.dosiOut && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.3 ? "도시락 열기 (들밥!)" : "도시락 열기", () => send({ t: "use", item: "도시락" }), GUIDE.cur === "dosieat" && me.dosiOut ? "E" : null, null, "eat");   // 443장
+  if (inv["엽총"] && inv["탄약"]) {   // 442장: 엽총 쏘기
+    const gr = (S.balance || {})["gun.range"] ?? 25, near = (l, i, j) => (l || []).some((t) => dist(t[i], t[j], S.pos.x, S.pos.y) < gr);
+    const tg = near(S.tigers, 1, 2), bd = me.bdtWarn && dist(me.bdtWarn[0], me.bdtWarn[1], S.pos.x, S.pos.y) < gr, an = near(S.animals, 2, 3);
+    if (me.gunWait > 0) { if (tg || bd) A(`탄약 재는 중 (${Math.ceil(me.gunWait)}초)`, null, null, null, "none"); }
+    else if (tg || bd || an || GUIDE.cur === "gunshoot") A(tg ? "엽총으로 호랑이 쏘기 (탕!)" : bd ? "엽총으로 산적 쫓기 (탕!)" : an ? "엽총으로 짐승 쏘기 (탕!)" : "엽총 쏘기 (탕!)", () => send({ t: "use", item: "엽총" }), tg || bd || (an && GUIDE.cur === "gunshoot") ? "E" : null, null, tg || bd ? "revive" : "stab");
+  }
   if (inv["폭죽"]) { const hr = (S.balance || {})["hy.r"] ?? 45, tg = (S.tigers || []).find((t) => t[4] !== "trapped" && dist(t[1], t[2], S.pos.x, S.pos.y) < hr * 0.8), lit = (me.torch || 0) > 0 || (me.lighter || 0) > 0 || S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 3); if (lit && (tg || (S.wx && (S.wx.seol || S.wx.daebo)) || GUIDE.cur === "hybang")) A(tg ? "폭죽 터뜨려 호랑이 쫓기 (펑!)" : "폭죽 터뜨리기 (펑!)", () => send({ t: "use", item: "폭죽" }), tg ? "E" : null, null, tg ? "revive" : "join"); }   // 316장
   if (inv["고약"] && me.hp < 80 && !(me.goyak > 0)) A(`고약 붙이기 (체력 ${Math.round(me.hp)} · 상처가 빨리 아문다)`, () => send({ t: "use", item: "고약" }), me.hp < 40 ? "E" : null, null, "revive");   // 254장
   if (inv["산삼"] && (me.hp < 50 || GUIDE.wantGinseng)) A(`산삼 먹기 (몸이 다 낫는다${me.hp < 50 ? ` · 체력 ${Math.round(me.hp)}` : ""})`, () => send({ t: "use", item: "산삼" }), null, null, "eat");
@@ -2520,6 +2603,7 @@ function contextActions() {
   for (const g of S.graves.filter((g) => dist(g[1], g[2], S.pos.x, S.pos.y) <= 2.8).sort((a, b) => dist(a[1], a[2], gRef.x, gRef.y) - dist(b[1], b[2], gRef.x, gRef.y))) {
     const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n));
     if (!g[3] && hasInv && bagFull(me) && !Object.keys(g[7]).every((k) => k === "조가비")) continue;   // 가방이 꽉 차면 떨어진 짐은 못 줍는다 (run31: 밤새 줍기만 되풀이)
+    if (!g[3] && hasInv && Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) + Object.entries(g[7]).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) > (me.cap || 30) - 2 && !Object.keys(g[7]).some((k) => k === "조가비" || (GUIDE.craftName && recipes[GUIDE.craftName] && (recipes[GUIDE.craftName].need || {})[k]))) continue;   // run34 337일째: 가방이 거의 찬 채 진흙을 캐러 가며 내려놓기와 곁 짐 줍기를 반나절 되풀이. 걸어가는 길엔 지금 쓸 것만 줍는다
     if (hasInv && g[11] && g[11] !== me.id) { A(`${g[3]}의 무덤 · 유언장에 다른 이에게 남긴 짐`, null, null, { x: g[1], y: g[2], kind: "grave" }, "none"); break; }   // 유언장 (384장)
     if (hasInv || unread) {
       const label = !g[3] ? "떨어진 물건 줍기" : hasInv && g[11] === me.id ? `${g[3]}이(가) 유언장에 남긴 짐 챙기기` : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;

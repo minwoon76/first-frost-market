@@ -39,6 +39,46 @@ class ItemSystem:
             return self.pearl_give(p)   # 진주 (mulangyeong.py)
         if item == "죽마":
             return self.stilt_use(p)   # 죽마 (jukma.py)
+        if item == "마이크":
+            return self.sing_open(p)   # 노래자랑 (noraejarang.py)
+        if item == "종이학":
+            return self.crane_use(p)   # 종이학 (jongihak.py)
+        if item == "오르골":
+            return self.org_wind(p)   # 오르골 (orgol.py)
+        if item == "손난로":
+            return self.hand_use(p)   # 손난로 (sonnallo.py)
+        if item == "모기향":
+            return self.coil_light(p)   # 모기향 (mogihyang.py)
+        if item == "명함":
+            return self.card_use(p)   # 명함 (myeongham.py)
+        if item == "보리 커피":
+            return self.cof_drink(p)   # 보리 커피 (keopi.py)
+        if item == "돗자리":
+            return self.mat_spread(p)   # 돗자리 (dotjari.py)
+        if item == "쌍가락지":
+            return self.ring_use(p)   # 쌍가락지 (garakji.py)
+        if item == "화분":
+            return self.hwa_use(p)   # 화분 (hwabun.py)
+        if item == "해바라기씨":
+            return self.sfl_plant(p)   # 해바라기 (haebaragi.py)
+        if item == "가죽 공":
+            return self.ball_use(p)   # 공차기 (gongchagi.py)
+        if item == "참빗":
+            return self.lice_use(p)   # 참빗 (chambit.py)
+        if item == "종이배":
+            return self.pb_launch(p)   # 종이배 (jongibae.py)
+        if item == "비눗물":
+            return self.bub_blow(p)   # 비눗방울 (binutbang.py)
+        if item == "풍경":
+            return self.pg_use(p)   # 풍경 (punggyeong.py)
+        if item == "선물 꾸러미":
+            return self.gift_open(p)   # 성탄절 (seongtan.py)
+        if item == "보물쪽지":
+            return self.bmul_use(p)   # 보물찾기 (bomul.py)
+        if item == "줄넘기":
+            return self.jr_jump(p)   # 줄넘기 (julneomgi.py)
+        if item == "엽총":
+            return self.gun_fire(p)   # 엽총 (yeopchong.py)
         if item == "버킷리스트":
             return self.bucket_use(p)   # 버킷리스트 (beokit.py)
         if item == "일기장":
@@ -121,12 +161,13 @@ class ItemSystem:
     def _eat(self, p, item, food):
         p.take(item)
         hunger_before = p.hunger
-        gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)) * self.teeth_chew(p, item)   # 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
+        gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)) * self.teeth_chew(p, item) * self.mat_food_mult(p)   # 돗자리 위 소풍밥 (dotjari.py). 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
         p.hunger = min(100.0, p.hunger + gain)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):
             p.joy = max(getattr(p, "joy", 0.0), food["joy"])
+        self.gwaro_eat(p, item, food)   # 따끈한 것·꿀은 고단함을 풀어 준다 (gwaro.py)
         if food.get("sick_chance"):
             roll = self.rng.random()
             k = self.soap_sick(p) * self.germ_sick(p)   # 비누 (soap.py), 현미경으로 안 세균 (hyeonmi.py)
@@ -154,6 +195,8 @@ class ItemSystem:
             self.mandu_eat(p)
         if food.get("naengmyeon"):   # 냉면 (mandu.py)
             self.naengmyeon_eat(p)
+        if food.get("dosi"):   # 도시락 (dosirak.py)
+            self.dosi_eat(p)
         if food.get("bday"):   # 생일 케이크 (saengil.py)
             self.bday_eat(p)
         if food.get("bingsu"):   # 팥빙수 (bingsu.py)

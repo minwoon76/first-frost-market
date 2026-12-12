@@ -16,7 +16,10 @@ class SocialSystem:
     }
 
     def _cmd_chat(self, p, msg):
-        return self._chat(p, str(msg.get("m", ""))[:120])
+        r = self._chat(p, str(msg.get("m", ""))[:120])
+        if any(o is not p and o.present and dist(o.x, o.y, p.x, p.y) <= B["lonely.r"] for o in self.people.values()):
+            self.lonely_ease(p, B["lonely.talk"] * 0.5)   # 외로움 (oeroum.py): 곁에 듣는 이가 있으면
+        return r
 
     def _cmd_ask_teach(self, p, msg):
         """아는 사람에게 만드는 법을 물어본다. 가르쳐 줄지는 그 사람이 정한다."""
@@ -44,7 +47,12 @@ class SocialSystem:
                      teacher.x, teacher.y, exclude=(p.id,))
 
     def _cmd_greet(self, p, msg):
-        return self._greet(p, msg.get("id"))
+        r = self._greet(p, msg.get("id"))
+        o = self.people.get(msg.get("id"))
+        if o and o is not p and o.present and dist(o.x, o.y, p.x, p.y) <= 6:
+            self.lonely_ease(p, B["lonely.talk"])   # 외로움 (oeroum.py)
+            self.lonely_ease(o, B["lonely.talk"])
+        return r
 
     def _cmd_give(self, p, msg):
         return self._give(p, msg.get("id"), msg.get("item"))
@@ -127,6 +135,9 @@ class SocialSystem:
         self.bs_gift(p, o, item)   # 동지헌말 버선 (beoseon.py)
         self.gang_gift(p, o, item)   # 설날 강정 (gangjeong.py)
         self.sc_gift(p, o, item)   # 새참 (saecham.py)
+        self.bq_gift(p, o, item)   # 꽃다발 (kkotdabal.py)
+        self.crane_gift(p, o, item)   # 종이학 (jongihak.py)
+        self.teddy_gift(p, o, item)   # 곰인형 (gomin.py)
         self.silk_gift(p, o, item)
         self.ice_gift(p, o, item)
         self.sul_gift(p, o, item)

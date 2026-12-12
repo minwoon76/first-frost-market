@@ -44,7 +44,7 @@ class BeeboxSystem:
                 continue
             if s.inv.get("꿀", 0) >= B["beebox.cap"]:
                 continue
-            s.inv["고임"] = s.inv.get("고임", 0) + step * self.memil_bee(s)   # 메밀꽃 (memil.py)
+            s.inv["고임"] = s.inv.get("고임", 0) + step * self.memil_bee(s) * self.fbed_bee(s)   # 메밀꽃 (memil.py), 꽃밭 (kkotbat.py)
             if s.inv["고임"] >= B["beebox.honey_time"]:
                 s.inv["고임"] = 0
                 s.inv["꿀"] = s.inv.get("꿀", 0) + 1

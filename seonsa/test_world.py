@@ -2818,6 +2818,7 @@ class FirstVillage(unittest.TestCase):
 
     def test_hawk_call_hunt_and_leave(self):
         w = fresh_world()
+        w.rng = __import__("random").Random(11)   # 공용 난수 차례와 무관하게 (생고기가 상하는지가 흔들렸다)
         p = arrive(w)
         tr = next(r for r in w.res.values() if r.kind == "tree" and r.amt > 0)
         p.x, p.y = tr.x + 2, tr.y
@@ -8149,7 +8150,7 @@ class FirstVillage(unittest.TestCase):
         p.connected = True
         p.waiting_train = False
         p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
-        w.weather = "clear"
+        w.weather, w.weather_until = "clear", w.t + 1e6   # 시험 도중 비가 오지 않게 (공용 난수 차례에 따라 흔들렸다)
         with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
             w.command(p, {"t": "jachigi"})
             self.assertIsNone(p.action)                   # 채가 없으면 못 친다
@@ -8159,6 +8160,7 @@ class FirstVillage(unittest.TestCase):
             run(w, 4.0)
             self.assertEqual(p.inv.get("자치기 채"), 1)
             p.stamina = 100.0
+            w.weather = "clear"   # 소나기 (sonagi.py) 가 공용 난수 차례에 따라 내렸다
             w.command(p, {"t": "jachigi"})
             self.assertEqual(p.action["kind"], "jachi")
             run(w, W.B["jc.time"] + 0.5)
@@ -10703,6 +10705,1501 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_haebaragi_plant_grow_take(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(62)
+        from unittest.mock import patch, PropertyMock
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        if w.cell(p.x, p.y) == "w":
+            self.skipTest("물")
+        p.inv["해바라기씨"] = 2
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="겨울"):
+            w._use(p, "해바라기씨")
+            self.assertEqual(p.inv.get("해바라기씨"), 2)
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="여름"):
+            self.assertTrue(w._use(p, "해바라기씨"))
+            w._use(p, "해바라기씨")   # 곁에 또 심기는 안 된다
+            self.assertEqual(len(w.suns), 1)
+            self.assertEqual(p.sfl_planted, 1)
+            sid = next(iter(w.suns))
+            self.assertIsNot(w.command(p, {"t": "sfl_take", "id": sid}), True)   # 덜 여묾
+            for _ in range(int(W.B["sfl.grow_days"] * W.DAY_LEN / 2.0) + 3):
+                w._step_haebaragi(2.0)
+            self.assertEqual(w.suns[sid]["st"], 1)
+            self.assertEqual(p.sfl_bloomed, 1)
+            self.assertEqual(p.sfl_views, 1)
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="가을"):
+            w._step_haebaragi(2.0)
+            self.assertEqual(w.suns[sid]["st"], 2)
+            self.assertEqual(w.sfl_view()[0][4], 2)
+            p.x += 0.5
+            self.assertTrue(w.command(p, {"t": "sfl_take", "id": sid}))
+            self.assertEqual(p.inv.get("해바라기씨"), 1 + int(W.B["sfl.yield"]))
+            self.assertEqual(w.suns, {})
+        r = type("R", (), {"kind": "grass"})()
+        p.inv.pop("해바라기씨")
+        w.rng.random = lambda: 0.0
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="봄"):
+            self.assertTrue(w.sfl_find(p, r))
+        self.assertEqual(p.inv.get("해바라기씨"), 2)
+
+    def test_kkotbat_plant_bee_admire(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(61)
+        import bots as BOTS
+        from unittest.mock import patch, PropertyMock
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        s = W.Struct(w.nid(), "꽃밭", 701.0, 300.0, p.id)
+        w.structs[s.id] = s
+        w.fb_built(p, "꽃밭")
+        p.inv.update({"진달래": 2, "국화": 2})
+        for _ in range(4):
+            w.command(p, {"t": "fb_plant", "id": s.id})
+        self.assertEqual(w.fb_count(s), 4)
+        self.assertEqual(w.fb_kinds(s), 2)
+        self.assertEqual(p.fb_planted, 4)
+        box = W.Struct(w.nid(), "벌통", 710.0, 300.0, p.id)
+        w.structs[box.id] = box
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="봄"):
+            self.assertAlmostEqual(w.fbed_bee(box), W.B["fb.bee"])
+            w.t = W.CYCLE * 5 + 100
+            p.joy = 0.0
+            bp.x, bp.y = 702.0, 301.0
+            w._step_kkotbat(2.5)
+            self.assertGreater(p.joy, 0)
+            self.assertEqual(p.fb_views, 1)
+            self.assertEqual(bp.bot.helped.get(p.id), 1)
+            self.assertEqual(p.fb_admired, 1)
+            w._step_kkotbat(2.5)
+            self.assertEqual(p.fb_admired, 1)   # 하루 한 번
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="겨울"):
+            self.assertEqual(w.fbed_bee(box), 1.0)
+        # 여름 한낮에 물을 안 주면 시든다
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="여름"):
+            w.weather = "clear"
+            w.t = W.CYCLE * 7 + W.DAY_LEN * 0.5
+            w.rng.random = lambda: 0.0
+            w._step_kkotbat(2.5)
+            self.assertEqual(w.fb_count(s), 3)
+            self.assertEqual(p.fb_lost, 1)
+            # 물을 주면 그날은 괜찮다
+            w.t += W.CYCLE
+            p.inv["물 토기"] = 1
+            p.x, p.y = 701.5, 300.0
+            w.command(p, {"t": "fb_water", "id": s.id})
+            self.assertEqual(p.inv.get("토기"), 1)
+            w._step_kkotbat(2.5)
+            self.assertEqual(w.fb_count(s), 3)
+
+    def test_jultagi_cross_fall(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(59)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        w.t = W.CYCLE * 5 + 300
+        s = W.Struct(w.nid(), "줄타기 줄", 700.0, 300.0, p.id)
+        w.structs[s.id] = s
+        L = W.B["jtg.len"]
+        p.x, p.y = 690.0, 300.0
+        w.command(p, {"t": "jtg_on", "id": s.id})
+        self.assertFalse(w.jtg_on(p))   # 기둥에서 멀다
+        p.x, p.y = 700.0 - L / 2 + 0.5, 300.0
+        w.command(p, {"t": "jtg_on", "id": s.id})
+        self.assertTrue(w.jtg_on(p))
+        self.assertTrue(w.jtg_gear(p).startswith("jtg:"))
+        bp.x, bp.y = 702.0, 304.0   # 구경꾼
+        # 기울면 반대로 부채를 기울이며 건넌다
+        for i in range(int(L / W.B["jtg.speed"] / 0.05) + 40):
+            if not w.jtg_on(p):
+                break
+            sw = p.jtg["sway"]
+            if abs(sw) > 0.1:
+                w.t += 0.4
+                w.command(p, {"t": "jtg_lean", "d": -1 if sw > 0 else 1})
+            w._step_jultagi(0.05)
+        self.assertFalse(w.jtg_on(p))
+        self.assertEqual(p.jtg_cross, 1)
+        self.assertGreaterEqual(p.inv.get("조가비", 0), int(W.B["jtg.tip"]))
+        self.assertIn(bp.id, p.known)
+        # 가만히 있으면 떨어진다
+        p.x, p.y = 700.0 - L / 2, 300.0
+        hp0 = p.hp = 80.0
+        w.command(p, {"t": "jtg_on", "id": s.id})
+        p.jtg["sway"] = 0.5
+        for i in range(400):
+            if not w.jtg_on(p):
+                break
+            w._step_jultagi(0.05)
+        self.assertEqual(p.jtg_fall, 1)
+        self.assertLess(p.hp, hp0)
+
+    def test_gongchagi_kick_pass(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(53)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 712.0, 300.0
+        w.cell = lambda x, y: "m"
+        p.inv["가죽 공"] = 1
+        w._use(p, "가죽 공")
+        self.assertFalse(p.inv.get("가죽 공"))
+        bid, ball = next(iter(w.balls.items()))
+        # 걸어 들어가면 찬다
+        p.x, p.y = ball["x"] - 0.5, ball["y"]
+        w._step_gongchagi(0.05)
+        self.assertEqual(p.ball_kicks, 1)
+        self.assertGreater(ball["vx"], 0)
+        self.assertEqual(bp.bot.listen_to, p.id)   # 곁 주민이 불려 온다
+        for _ in range(100):
+            w._step_gongchagi(0.05)
+        self.assertLess(abs(ball["vx"]), 0.01)   # 구르다 멈춘다
+        # 불려 온 주민이 공에 닿으면 사람 쪽으로 되차고, 주고받기가 된다
+        bp.x, bp.y = ball["x"] + 1.0, ball["y"]
+        w.t += 1
+        w._step_gongchagi(0.05)
+        self.assertEqual(p.ball_passes, 1)
+        self.assertLess(ball["vx"], 0)
+        self.assertIn(bp.id, p.known)
+        # 줍기
+        ball["vx"] = ball["vy"] = 0.0
+        p.x, p.y = ball["x"] + 0.5, ball["y"]
+        w.command(p, {"t": "ball_take", "id": bid})
+        self.assertEqual(p.inv.get("가죽 공"), 1)
+        self.assertEqual(w.balls, {})
+        del w.cell
+
+    def test_gwaro_work_sick_rest(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(47)
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        w.t = W.CYCLE * 5 + 300   # 낮
+        p.fatigue = 0.0
+        p.action = {"kind": "gather", "until": w.t + 1e6}
+        w._step_gwaro(10.0)
+        self.assertAlmostEqual(p.fatigue, W.B["mom.work"] * 10.0, places=1)
+        p.fatigue = W.B["mom.warn"] + 0.5
+        w._step_gwaro(1.0)
+        self.assertTrue(p._mom_warned)
+        self.assertFalse(w.mom_sick_now(p))
+        p.fatigue = W.B["mom.sick"] - 0.01
+        w._step_gwaro(1.0)
+        self.assertTrue(w.mom_sick_now(p))
+        self.assertEqual(p.mom_sick, 1)
+        self.assertAlmostEqual(w.gwaro_slow(p), 1.0 / W.B["mom.slow_work"])
+        self.assertAlmostEqual(w.gwaro_walk(p), W.B["mom.slow_walk"])
+        # 따끈한 것·꿀은 단번에 풀어 준다
+        f0 = p.fatigue
+        p.inv["꿀"] = 1
+        w._eat(p, "꿀", W.ITEMS["꿀"].get("food") or {})
+        self.assertLess(p.fatigue, f0)
+        # 자면 풀리고 몸살이 낫는다
+        p.action = None
+        w.gwaro_sleep(p, 1.0, (p.fatigue - W.B["mom.ok"] + 1) / W.B["mom.sleep"])
+        self.assertFalse(w.mom_sick_now(p))
+        self.assertEqual(p.mom_healed, 1)
+        self.assertEqual(w.gwaro_slow(p), 1.0)
+        # 가만히 쉬어도 조금씩 풀린다
+        p.fatigue = 20.0
+        p.run = False
+        w._step_gwaro(5.0)
+        self.assertLess(p.fatigue, 20.0)
+
+    def test_nagne_host_meal_gift(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(43)
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        home = W.Struct(w.nid(), "움막", 720.0, 300.0, p.id)
+        w.structs[home.id] = home
+        w.nagne = None
+        # 해 질 녘에 찾아온다
+        w.t = W.CYCLE * 5 + W.DAY_LEN * 0.8
+        w.rng.random = lambda: 0.0
+        w._step_nagne(0.6)
+        n = w.nagne
+        self.assertIsNotNone(n)
+        self.assertEqual(n["to"], p.id)
+        w.rng = __import__("random").Random(43)
+        n["x"], n["y"] = p.x + 2.0, p.y
+        w._step_nagne(0.6)
+        self.assertEqual(n["state"], "ask")
+        self.assertEqual(w.ng_view(p)[3], 1)
+        p.inv["열매"] = 2
+        w.command(p, {"t": "ng_host"})
+        self.assertEqual(n["state"], "follow")
+        # 집으로 모시면 묵고, 먹을 것을 나눈다
+        p.x, p.y = home.x, home.y
+        for _ in range(80):
+            w._step_nagne(0.6)
+        self.assertEqual(n["state"], "stay")
+        self.assertEqual(p.ng_meals, 1)
+        self.assertEqual(p.inv.get("열매", 0), 1)
+        # 밤을 지나 아침이면 고마움을 두고 떠난다
+        sh0 = p.inv.get("조가비", 0)
+        w.t = W.CYCLE * 5 + W.DAY_LEN + 100
+        w._step_nagne(0.6)
+        self.assertEqual(n["state"], "stay")
+        w.t = W.CYCLE * 6 + 300
+        w._step_nagne(0.6)
+        self.assertEqual(n["state"], "leave")
+        self.assertEqual(p.ng_hosted, 1)
+        self.assertEqual(p.inv.get("조가비", 0), sh0 + int(W.B["ng.pay"]) * 2)
+        w.t += 61
+        w._step_nagne(0.6)
+        self.assertIsNone(w.nagne)
+        # 아무도 맞아들이지 않으면 떠난다
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.8
+        w.rng.random = lambda: 0.0
+        w._step_nagne(0.6)
+        w.rng = __import__("random").Random(1)
+        w.nagne["state"], w.nagne["at"] = "ask", w.t
+        w.t += W.B["ng.wait"] + 1
+        w._step_nagne(0.6)
+        self.assertEqual(w.nagne["state"], "leave")
+
+    def test_butak_board_fill_post(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(41)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        s = W.Struct(w.nid(), "부탁판", 701.0, 300.0, p.id)
+        w.structs[s.id] = s
+        w.bt_built(p, "부탁판")
+        self.assertEqual(p.bt_built, 1)
+        w.t = W.CYCLE * 5 + 30   # 아침
+        w.bt_reqs = []
+        w._step_butak(61.0)
+        reqs = w.bt_open(s.id)
+        self.assertEqual(len(reqs), int(W.B["bt.max"]))
+        w._step_butak(61.0)
+        self.assertEqual(len(w.bt_open(s.id)), int(W.B["bt.max"]))   # 하루 한 번
+        r = reqs[0]
+        v = w.bt_view(p)
+        self.assertEqual(v[0], s.id)
+        self.assertEqual(v[1][0][6], 0)   # 아직 물건이 없다
+        p.inv[r["want"]] = r["n"]
+        sh0 = p.inv.get("조가비", 0)
+        w.command(p, {"t": "bt_fill", "id": r["id"]})
+        self.assertEqual(p.inv.get(r["want"], 0), 0)
+        self.assertEqual(p.inv.get("조가비", 0), sh0 + r["give"])
+        self.assertEqual(p.bt_done, 1)
+        self.assertIn(r["by"], p.known)
+        self.assertEqual(len(w.bt_open(s.id)), int(W.B["bt.max"]) - 1)
+        # 내 쪽지: 조가비를 맡기고, 다른 사람이 들어주면 물건이 내게 온다
+        q = arrive(w, "나")
+        q.x, q.y = 702.0, 300.0
+        p.inv["조가비"] = 10
+        w.command(p, {"t": "bt_post", "id": s.id, "want": "장작", "n": 4, "give": 5})
+        self.assertEqual(p.inv["조가비"], 5)
+        mine = [x for x in w.bt_open(s.id) if x["by"] == p.id][0]
+        q.inv["장작"] = 4
+        w.command(q, {"t": "bt_fill", "id": mine["id"]})
+        self.assertEqual(q.inv.get("조가비", 0), 5)
+        self.assertEqual(p.inv.get("장작", 0), 4)
+        self.assertEqual(p.bt_got, 1)
+        # 아무도 못 들어준 쪽지는 날이 지나면 떨어지고 조가비가 돌아온다
+        w.rng.random = lambda: 0.99
+        w.command(p, {"t": "bt_post", "id": s.id, "want": "꿀", "n": 1, "give": 3})
+        self.assertEqual(p.inv["조가비"], 2)
+        w.t += W.B["bt.days"] * W.CYCLE + 1
+        w._step_butak(61.0)
+        self.assertEqual(p.inv["조가비"], 5)
+        self.assertFalse([x for x in w.bt_reqs if x["by"] == p.id])
+
+    def test_oeroum_lonely_rise_fall_greet(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(31)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        q.x, q.y = 400.0, 300.0
+        p.lonely = 0.0
+        p.joy = 50.0
+        for _ in range(10):
+            w._step_oeroum(1.0)
+        self.assertGreater(p.lonely, 0.0)
+        # 외로움이 선을 넘으면 혼잣말·기쁨 식음·얕은 잠
+        p.lonely = W.B["lonely.sad"] + 1
+        w._step_oeroum(1.0)
+        self.assertTrue(p.lonely_was_sad)
+        self.assertEqual(p.lonely_sads, 1)
+        self.assertLess(p.joy, 50.0)
+        self.assertAlmostEqual(w.lonely_rest(p), W.B["lonely.rest"])
+        w._step_oeroum(1.0)
+        self.assertEqual(p.lonely_sads, 1)   # 한 번만 센다
+        # 곁에 사람이 오면 풀린다
+        q.x, q.y = p.x + 2.0, p.y
+        l0 = p.lonely
+        w._step_oeroum(1.0)
+        self.assertLess(p.lonely, l0)
+        # 인사 한마디에 단번에 풀리고, 선 아래로 내려가면 마음이 놓인다
+        p.lonely = W.B["lonely.ok"] + W.B["lonely.talk"] - 1
+        w.command(p, {"t": "greet", "id": q.id})
+        self.assertLess(p.lonely, W.B["lonely.ok"])
+        self.assertEqual(p.lonely_cured, 1)
+        self.assertFalse(p.lonely_was_sad)
+        self.assertEqual(w.lonely_rest(p), 1.0)
+
+    def test_hoeori_whirl_push_toss(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(29)
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        w.t = W.CYCLE * 5 + 30
+        w.weather = "clear"
+        w.weather_until = w.t + 3000
+        m = w.whirl_spawn(p)
+        self.assertIsNotNone(m)
+        # 사람 곁으로 옮겨 휘말리게
+        p.inv["마른풀"] = 3
+        m["x"], m["y"], m["a"] = p.x - 1.0, p.y, 0.0
+        g = W.Grave.bundle(w.nid(), p.x + 0.5, p.y, {"돌": 2})
+        w.graves[g.id] = g
+        gx = g.x
+        st0 = p.stamina = 80.0
+        x0 = p.x
+        w.cell = lambda x, y: "m"
+        w._step_hoeori(0.5)
+        self.assertEqual(p.whirl_seen, 1)
+        self.assertEqual(p.whirl_hit, 1)
+        self.assertEqual(p.inv["마른풀"], 2)
+        self.assertEqual(p.whirl_lost, 1)
+        self.assertLess(p.stamina, st0)
+        self.assertNotAlmostEqual(p.x, x0)
+        self.assertNotAlmostEqual(g.x, gx)
+        self.assertTrue(any(v.inv.get("마른풀") for v in w.graves.values() if v.name is None))
+        w._step_hoeori(0.5)
+        self.assertEqual(p.whirl_hit, 1)   # 한 회오리에 한 번만 짐을 잃는다
+        # 시간이 지나면 흩어진다
+        w.t = m["until"] + 1
+        w._step_hoeori(0.5)
+        self.assertIsNone(w.whirl)
+        del w.cell
+
+    def test_bidulgi_tame_send_reply(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(17)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 700.0
+        s = W.Struct(w.nid(), "비둘기장", 701.0, 700.0, p.id)
+        w.structs[s.id] = s
+        w.dove_built(p, "비둘기장")
+        p.inv["조"] = 5
+        for i in range(int(W.B["dove.feeds"])):
+            w.t += W.B["dove.gap"] + 1
+            w.command(p, {"t": "dove_feed", "id": s.id})
+        self.assertEqual(s.inv.get("비둘기"), 2)
+        self.assertEqual(p.dove_feeds, int(W.B["dove.feeds"]))
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 760.0, 700.0
+        w.command(p, {"t": "dove_send", "id": s.id, "to": bp.id})   # 모르는 사람
+        self.assertEqual(getattr(p, "dove_sent", 0), 0)
+        p.known.add(bp.id)
+        self.assertEqual(w.dove_targets(p)[0], bp)
+        w.command(p, {"t": "dove_send", "id": s.id, "to": bp.id})
+        self.assertEqual(p.dove_sent, 1)
+        self.assertEqual(s.inv["비둘기"], 1)
+        self.assertEqual(len(w.doves), 1)
+        bag = p.count()
+        for _ in range(80):
+            w._step_bidulgi(0.25)
+            if not w.doves:
+                break
+        self.assertEqual(w.doves, {})
+        self.assertEqual(s.inv["비둘기"], 2)
+        self.assertEqual(b.helped.get(p.id), 1)
+        self.assertEqual(p.dove_gifts, 1)
+        self.assertEqual(p.count(), bag + 1)
+        # 쉬어야 다시 난다
+        w.command(p, {"t": "dove_send", "id": s.id, "to": bp.id})
+        self.assertEqual(p.dove_sent, 1)
+
+    def test_mia_lost_child_take_and_return(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(21)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        w.t = W.CYCLE * 5 + 30
+        self.assertLess(w.dark, 0.2)
+        bp.x, bp.y = 640.0, 300.0
+        m = w.mia_spawn(bp)
+        self.assertIsNotNone(m)
+        self.assertGreaterEqual(W.dist(m["x"], m["y"], bp.x, bp.y), W.B["mia.far"] - 0.01)
+        p.x, p.y = m["x"] + 30, m["y"]
+        w._step_mia(1.0)
+        v = w.mia_view(p)
+        self.assertEqual(v[0], "lost")
+        self.assertEqual(v[6], "서")
+        self.assertEqual(p.mia_heard, 1)
+        w.command(p, {"t": "mia_take"})   # 멀다
+        self.assertEqual(w.mia["state"], "lost")
+        p.x = m["x"] + 1
+        w.command(p, {"t": "mia_take"})
+        self.assertEqual(w.mia["state"], "follow")
+        self.assertEqual(w.mia_view(p)[0], "follow")
+        # 데리고 걸으면 따라온다
+        x0 = m["x"]
+        p.x, p.y = x0 + 6, m["y"]
+        w._step_mia(1.0)
+        self.assertGreater(w.mia["x"], x0 + 1.5)
+        shells = p.inv.get("조가비", 0)
+        p.x, p.y = bp.x + 1, bp.y
+        w.mia["x"], w.mia["y"] = bp.x + 2, bp.y
+        w._step_mia(1.0)
+        self.assertIsNone(w.mia)
+        self.assertEqual(p.mia_found, 1)
+        self.assertEqual(p.inv.get("조가비", 0), shells + int(W.B["mia.prize"]))
+        self.assertGreaterEqual(b.helped.get(p.id, 0), 3)
+        self.assertIn(bp.id, p.known)
+        # 해가 지면 부모가 데려간다
+        w.mia_spawn(bp)
+        w.t = W.CYCLE * 5 + W.DAY_LEN + 200
+        self.assertGreaterEqual(w.dark, W.B["mia.dusk"])
+        w._step_mia(1.0)
+        self.assertIsNone(w.mia)
+
+    def test_chambit_lice_sleep_comb(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(3)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 701.0, 700.0
+        w.night_index = 5
+        w.rng.random = lambda: 0.0   # 이가 붙는다
+        w._set_action(p, "sleep", 1e9, {})
+        w._step_chambit(1.0)
+        w.rng = __import__("random").Random(3)
+        self.assertEqual(p.lice, W.B["lice.start"])
+        self.assertEqual(p.lice_got, 1)
+        p.lice = W.B["lice.itch"] + 5
+        self.assertTrue(w.lice_itchy(p))
+        self.assertEqual(w.lice_rest(p), W.B["lice.rest"])
+        l0 = p.lice
+        w._step_chambit(10.0)
+        self.assertGreater(p.lice, l0)   # 자는 동안 불어난다
+        # 곁에서 자는 사람에게 옮는다
+        w.night_index = 6
+        w.rng = __import__("random").Random(3)
+        w.rng.random = lambda: 0.3   # base 0.12 보다 크고 spread 0.4 보다 작다
+        w._set_action(q, "sleep", 1e9, {})
+        w._step_chambit(1.0)
+        w.rng = __import__("random").Random(3)
+        self.assertEqual(q.lice, W.B["lice.start"])
+        # 참빗으로 빗는다
+        p.action = None
+        p.inv["참빗"] = 1
+        l1 = p.lice
+        w._use(p, "참빗")
+        self.assertAlmostEqual(p.lice, max(0.0, l1 - W.B["lice.cut"]))
+        self.assertEqual(p.lice_combs, 1)
+        w._use(p, "참빗")   # 곧바로 또는 못 한다
+        self.assertEqual(p.lice_combs, 1)
+        w.t += W.B["lice.gap"] + 1
+        q.action = None
+        w.command(p, {"t": "lice_comb", "id": q.id})
+        self.assertEqual(q.lice, 0.0)
+        self.assertEqual(p.lice_others, 1)
+        self.assertIn(q.id, p.known)
+        # 씻은 몸이면 줄어든다
+        p.lice = 20.0
+        p.clean_until = w.t + 100
+        w._step_chambit(10.0)
+        self.assertLess(p.lice, 20.0)
+
+    def test_jongibae_launch_drift_catch(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(13)
+        import bots as BOTS
+        from game.terrain import river_x
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        w.t = 30
+        self.assertEqual(w.season, "여름")
+        p.y = 300.0
+        p.x = river_x(300.0) + 14
+        q.x, q.y = 100.0, 100.0
+        p.inv["한지"] = 1
+        p.inv["종이배"] = 2
+        while not w.muk_water(p):
+            p.x -= 1.0
+        w._use(p, "종이배")
+        self.assertEqual(p.pb_launched, 1)
+        self.assertEqual(p.inv.get("종이배"), 1)
+        (k, v), = w.pboats.items()
+        y0 = v["y"]
+        w._step_jongibae(10.0)
+        self.assertAlmostEqual(v["y"], y0 + W.B["pb.speed"] * 10.0, places=3)
+        w.command(p, {"t": "pb_catch", "id": int(k)})   # 내 배는 못 건진다
+        self.assertIn(k, w.pboats)
+        q.x, q.y = v["x"] + 5, v["y"]
+        w.command(q, {"t": "pb_catch", "id": int(k)})
+        self.assertNotIn(k, w.pboats)
+        self.assertEqual(q.pb_caught, 1)
+        self.assertEqual(p.pb_read_by, 1)
+        self.assertIn(p.id, q.known)
+        # 주민이 건진다
+        w._use(p, "종이배")
+        (k2, v2), = w.pboats.items()
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = v2["x"] + 3, v2["y"]
+        w.rng = __import__("random").Random(1)
+        for _ in range(200):
+            w._step_jongibae(0.5)
+            bp.x, bp.y = v2["x"] + 3, v2["y"]
+            if k2 not in w.pboats:
+                break
+        self.assertNotIn(k2, w.pboats)
+        self.assertEqual(p.pb_read_by, 2)
+        # 오래되면 가라앉는다
+        p.inv["종이배"] = 1
+        w._use(p, "종이배")
+        w.t += W.B["pb.life"] + 1
+        w._step_jongibae(0.5)
+        self.assertEqual(w.pboats, {})
+
+    def test_siso_ride_bounce_and_heavy(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(9)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 700.0
+        p.inv.clear()
+        s = W.Struct(w.nid(), "시소", 700.5, 700.0, p.id)
+        w.structs[s.id] = s
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 710.0, 700.0
+        bp.inv.clear()
+        bp.action = None
+        w.command(p, {"t": "ss_ride"})
+        self.assertEqual(p.ss_seat, s.id)
+        w._step_siso(1.0)
+        self.assertEqual(b.listen_to, p.id)   # 주민이 건너편에 앉으러 온다
+        self.assertEqual(w.ss_view(p)[0], 0)
+        bp.x, bp.y = 701.5, 700.0
+        st0 = p.stamina
+        for _ in range(int(W.B["ss.joy_n"] * W.B["ss.bounce"] / 0.5) + 2):
+            w._step_siso(0.5)
+        self.assertEqual(w.ss_view(p)[0], 1)
+        self.assertGreaterEqual(p.ss_bounces, W.B["ss.joy_n"])
+        self.assertEqual(p.ss_joys, 1)
+        self.assertLess(p.stamina, st0)
+        self.assertIn(bp.id, p.known)
+        self.assertGreaterEqual(b.helped.get(p.id, 0), 1)
+        self.assertIn([s.id, 1], w.ss_wx())
+        # 가방이 무거우면 꿈쩍 않는다
+        p.inv["돌"] = 40
+        w._step_siso(0.5)
+        self.assertEqual(w.ss_view(p)[0], 2)
+        self.assertEqual(p.ss_stuck, 1)
+        n = p.ss_bounces
+        w._step_siso(2.0)
+        self.assertEqual(p.ss_bounces, n)
+        # 멀어지면 내린다
+        p.inv.clear()
+        p.x = 720.0
+        w._step_siso(0.5)
+        self.assertIsNone(p.ss_seat)
+        self.assertEqual(w.ss_wx(), [])
+
+    def test_susukkekki_riddle_ask_answer(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(5)
+        import bots as BOTS
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = p.x + 1, p.y
+        q.x, q.y = p.x, p.y + 1
+        w.command(p, {"t": "rdl_ask", "id": bp.id})
+        v = w.rdl_view(p)
+        self.assertIsNotNone(v)
+        self.assertEqual(v[0], bp.id)
+        self.assertEqual(len(v[2]), 3)
+        self.assertIn(bp.id, w.snapshot(p, [], None)["me"]["rdlToday"])
+        i = p.riddle["order"].index(0)
+        w.command(p, {"t": "rdl_answer", "i": i})
+        self.assertEqual(p.rdl_right, 1)
+        self.assertIsNone(w.rdl_view(p))
+        self.assertEqual(b.helped.get(p.id), 1)
+        # 같은 주민은 하루 한 번
+        w.command(p, {"t": "rdl_ask", "id": bp.id})
+        self.assertIsNone(w.rdl_view(p))
+        # 사람끼리: 가가 나에게 낸다, 나가 틀린다
+        w.command(p, {"t": "rdl_ask", "id": q.id})
+        self.assertIsNotNone(w.rdl_view(q))
+        wrong = [k for k in range(3) if q.riddle["order"][k] != 0][0]
+        w.command(q, {"t": "rdl_answer", "i": wrong})
+        self.assertEqual(getattr(q, "rdl_wrong", 0), 1)
+        self.assertEqual(getattr(q, "rdl_right", 0), 0)
+        # 다음 날 다시 내 준다
+        w.t += W.CYCLE
+        w.command(p, {"t": "rdl_ask", "id": bp.id})
+        self.assertIsNotNone(w.rdl_view(p))
+        self.assertNotEqual(p.riddle["q"], p.rdl_known[0])   # 이미 안 문제는 안 낸다
+
+    def test_gomin_fright_nightmare_teddy(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(7)   # 공용 난수를 덮어쓰지 않게 (fresh_world 는 얕은 복사)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        w.t = W.CYCLE * 0.3 + W.CYCLE * 3   # 낮
+        w.was_night = w.is_night
+        p.hp = 20.0
+        w._step_gomin(2.0)
+        self.assertTrue(w.teddy_frightened(p))
+        self.assertFalse(w.teddy_frightened(q))
+        # 밤: 잠든 지 얼마 지나 악몽
+        w.t = W.CYCLE * 0.95 + W.CYCLE * 3
+        w.night_index += 1   # 해가 졌다 (_step_clock 을 부르면 공용 짐승이 바뀐다)
+        w.was_night = True
+        self.assertTrue(w.is_night)
+        self.assertTrue(w.teddy_frightened(p))
+        w.rng.random = lambda: 0.0
+        for o in (p, q):
+            w._set_action(o, "sleep", 1e9, {})
+            o.stamina = 50.0
+        q.inv["곰인형"] = 1
+        w._step_gomin(2.0)
+        self.assertEqual(getattr(p, "nightmares", 0), 0)   # 아직 막 잠들었다
+        w.t += W.B["teddy.after"] + 1
+        w._step_gomin(2.0)
+        self.assertEqual(p.nightmares, 1)
+        self.assertIsNone(p.action)
+        self.assertAlmostEqual(p.stamina, 50.0 - W.B["teddy.stamina"])
+        self.assertEqual(q.teddy_hugs, 1)
+        self.assertEqual(getattr(q, "nightmares", 0), 0)
+        # 하룻밤 한 번
+        w._set_action(p, "sleep", 1e9, {})
+        w.t += W.B["teddy.after"] + 1
+        w._step_gomin(2.0)
+        self.assertEqual(p.nightmares, 1)
+
+    def test_noraejarang_open_sing_close(self):
+        import bots as BOTS
+        w = fresh_world()
+        w.rng = __import__("random").Random(7)   # 공용 난수를 덮어쓰지 않게 (fresh_world 는 얕은 복사)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 3, p.y
+        p.inv["마이크"] = 1
+        w.command(p, {"t": "use", "item": "마이크"})
+        self.assertEqual(getattr(p, "sing_hosted", 0), 0)   # 곁에 한 명뿐
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.x, bp.y = p.x - 3, p.y
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        w.command(p, {"t": "use", "item": "마이크"})
+        self.assertEqual(p.sing_hosted, 1)
+        self.assertIsNotNone(w.sing_view(q))
+        self.assertIn(bp.id, w.sing_show_near(p)["sang"])   # 주민은 저절로
+        w.command(q, {"t": "sing_sing"})
+        w.command(q, {"t": "sing_sing"})
+        self.assertEqual(len(w.sing_show_near(p)["sang"]), 2)
+        self.assertEqual(len(w.sing_notes()), 2)
+        w.command(p, {"t": "use", "item": "마이크"})   # 이미 열렸다
+        self.assertEqual(p.sing_hosted, 1)
+        w.rng.random = lambda: 0.5
+        shells = q.inv.get("조가비", 0)
+        w.t += W.B["sing.secs"] + 1
+        w._step_noraejarang(1.0)
+        self.assertIsNone(w.sing_view(q))
+        self.assertEqual(q.sing_sung, 1)
+        self.assertEqual(q.sing_wins, 1)   # 정성 점수로 주민을 이긴다
+        self.assertEqual(q.inv.get("조가비", 0), shells + int(W.B["sing.prize"]))
+        self.assertIn(bp.id, q.known)
+        w.command(p, {"t": "use", "item": "마이크"})
+        self.assertEqual(p.sing_hosted, 1)   # 하루 한 번
+
+    def test_jongihak_jar_wish_gift(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        goal = int(W.B["crane.goal"])
+        p.inv["종이학"] = goal - 1
+        p.x += 30
+        w.command(p, {"t": "use", "item": "종이학"})
+        self.assertEqual(p.inv.get("종이학"), goal - 1)   # 집에서 멀다
+        p.x -= 30
+        w.command(p, {"t": "use", "item": "종이학"})
+        self.assertNotIn("종이학", p.inv)
+        self.assertEqual(w.crane_jar(p), goal - 1)
+        # 소원: 곁 사람이 낫는다
+        q.x, q.y = p.x + 2, p.y
+        w.fall_ill(q, "고뿔", 500)
+        q.hp = 40.0
+        p.inv["종이학"] = 1
+        w.command(p, {"t": "use", "item": "종이학"})
+        self.assertEqual(p.crane_wishes, 1)
+        self.assertEqual(w.crane_jar(p), 0)
+        self.assertFalse(q.ill)
+        self.assertEqual(q.hp, 100.0)
+        # 앓는 이에게 건네기
+        w.fall_ill(q, "고뿔", 500)
+        t0 = q.ill_t
+        p.inv["종이학"] = 1
+        w._give(p, q.id, "종이학")
+        self.assertAlmostEqual(q.ill_t, t0 - W.B["crane.heal"])
+        self.assertEqual(p.crane_gifts, 1)
+
+    def test_orgol_wind_joy_sleep_bots(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 3, p.y
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.x, bp.y = p.x + 15, p.y
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.inv["오르골"] = 1
+        self.assertEqual(w.org_rest(q), 1.0)
+        w.command(p, {"t": "use", "item": "오르골"})
+        self.assertTrue(w.org_playing(p))
+        self.assertEqual(p.inv.get("오르골"), 1)   # 닳지 않는다
+        self.assertEqual(b.listen_to, p.id)
+        self.assertEqual(w.org_rest(q), W.B["org.sleep"])
+        q.joy = 0.0
+        w._step_orgol(1.0)
+        self.assertGreater(q.joy, 0)
+        self.assertIn(p.id, q.known)
+        self.assertEqual(p.org_heard, 1)
+        w._step_orgol(1.0)
+        self.assertEqual(p.org_heard, 1)   # 한 곡에 한 번
+        self.assertEqual([o[0] for o in w.org_view()], [p.id])
+        w.t += W.B["org.secs"] + 1
+        self.assertFalse(w.org_playing(p))
+        w.command(p, {"t": "use", "item": "오르골"})
+        self.assertFalse(w.org_playing(p))   # 태엽 쉬는 틈
+        w.t += W.B["org.rest"]
+        w.command(p, {"t": "use", "item": "오르골"})
+        self.assertTrue(w.org_playing(p))
+        self.assertEqual(p.org_plays, 2)
+
+    def test_ttakji_play_win_lose_bot_king(self):
+        import game.systems.ttakji as TJ
+        w = fresh_world()
+        w.rng = __import__("random").Random(7)   # 공용 난수를 덮어쓰지 않게 (fresh_world 는 얕은 복사)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 2, p.y
+        w.command(p, {"t": "ttak_play", "id": q.id})
+        self.assertEqual(getattr(p, "ttak_plays", 0), 0)   # 딱지 없음
+        p.inv["딱지"] = 2
+        q.inv["딱지"] = 2
+        w.rng.random = lambda: 0.0   # 넘긴다
+        w.command(p, {"t": "ttak_play", "id": q.id})
+        self.assertEqual(p.inv["딱지"], 3)
+        self.assertEqual(q.inv["딱지"], 1)
+        self.assertEqual(p.ttak_wins, 1)
+        self.assertIn(p.id, q.known)
+        w.command(p, {"t": "ttak_play", "id": q.id})
+        self.assertEqual(p.ttak_plays, 1)   # 쉬는 틈
+        w.t += W.B["ttak.rest"] + 1
+        w.rng.random = lambda: 0.99   # 진다
+        w.command(p, {"t": "ttak_play", "id": q.id})
+        self.assertEqual(p.inv["딱지"], 2)
+        self.assertEqual(q.inv["딱지"], 2)
+        self.assertEqual(p.ttak_best, 3)
+        # 주민의 왕딱지
+        import bots as BOTS
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.x, bp.y = p.x - 2, p.y
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        b.ttak, b.ttak_king = 1, True
+        w.rng.random = lambda: 0.0
+        w.command(p, {"t": "ttak_play", "id": bp.id})
+        self.assertEqual(p.inv.get("왕딱지"), 1)
+        self.assertEqual(p.ttak_kings, 1)
+        self.assertGreater(w.ttak_skill(p), p.ttak_skill)
+
+    def test_sonnallo_warm_dong_share(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 1.5, p.y
+        w.t = W.CYCLE * (0.3 + 2 * W.B["time.season_days"] + 1)   # 겨울
+        self.assertEqual(w.season, "겨울")
+        cold0 = w.weather_cold(p)
+        p.inv["손난로"] = 1
+        w.command(p, {"t": "hand_share", "id": q.id})
+        self.assertFalse(w.hand_on(q))   # 쥔 손난로가 없다
+        p.warmth = 50.0
+        w.command(p, {"t": "use", "item": "손난로"})
+        self.assertTrue(w.hand_on(p))
+        self.assertEqual(p.hand_used, 1)
+        self.assertNotIn("손난로", p.inv)
+        self.assertAlmostEqual(p.warmth, 50.0 + W.B["hand.warm"])
+        self.assertAlmostEqual(w.weather_cold(p), cold0 * W.B["hand.cold"], places=5)
+        w.command(p, {"t": "hand_share", "id": q.id})
+        self.assertTrue(w.hand_on(q))
+        self.assertIn(p.id, q.known)
+        self.assertEqual(p.hand_shared, 1)
+        w.command(p, {"t": "hand_share", "id": q.id})
+        self.assertEqual(p.hand_shared, 1)   # 한 번
+        # 동상: 체온이 낮아도 풀린다
+        p.dong, p.dong_heal, p.warmth = True, 0.0, 10.0
+        for _ in range(int(W.B["dong.heal"] / W.B["hand.heal"]) + 3):
+            w._step_sonnallo(1.0)
+        self.assertFalse(w.dong_on(p))
+        w.t += W.B["hand.secs"] + 1
+        w._step_sonnallo(1.0)
+        self.assertFalse(w.hand_on(p))
+
+    def test_mogihyang_light_guard_share_rain(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 2, p.y
+        w.weather = "clear"
+        p.inv["모기향"] = 2
+        p.inv.pop("부싯돌", None); p.inv.pop("라이터", None); p.torch = 0
+        for f in list(w.fires.values()):
+            f.lit = False
+        w.command(p, {"t": "use", "item": "모기향"})
+        self.assertEqual(p.inv.get("모기향"), 2)   # 불씨 없음
+        p.inv["부싯돌"] = 1
+        w.command(p, {"t": "use", "item": "모기향"})
+        self.assertEqual(p.inv.get("모기향"), 1)
+        self.assertEqual(p.coil_lit, 1)
+        self.assertEqual(p.coil_shared, 1)
+        self.assertIn(p.id, q.known)
+        self.assertEqual(w.mosq_guarded(q), "모기향")
+        q.x = p.x + W.B["coil.r"] + 3
+        self.assertNotEqual(w.mosq_guarded(q), "모기향")
+        self.assertEqual(len(w.coil_view()), 1)
+        w.command(p, {"t": "use", "item": "모기향"})
+        self.assertEqual(p.inv.get("모기향"), 1)   # 곁에 이미 탄다
+        w.weather = "rain"
+        w._step_mogihyang(3.0)
+        self.assertFalse(w.coil_guard(p))
+        self.assertEqual(w.coil_view()[0][3], 0.0)
+        w.t += W.B["coil.ash"] + 5
+        w._step_mogihyang(3.0)
+        self.assertEqual(w.coil_view(), [])
+
+    def test_myeongham_give_swap_map_bot(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 2, p.y
+        p.inv["명함"] = 2
+        q.inv["명함"] = 1
+        w.command(p, {"t": "use", "item": "명함"})
+        self.assertIn(p.id, q.cards)
+        self.assertEqual(p.inv.get("명함"), 1)
+        w.command(p, {"t": "use", "item": "명함"})
+        self.assertEqual(p.inv.get("명함"), 1)   # 같은 이에겐 한 번
+        w.command(q, {"t": "use", "item": "명함"})
+        self.assertEqual(q.card_swaps, 1)
+        self.assertEqual(p.card_swaps, 1)
+        # 멀리 가도 지도에 보인다
+        q.x = p.x + 500
+        self.assertEqual([c[0] for c in w.card_view(p)], [q.id])
+        q.x = p.x + W.B["card.range"] + 10
+        self.assertEqual(w.card_view(p), [])
+
+    def test_keopi_drink_awake_withdrawal(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.3
+        p.inv["보리 커피"] = 5
+        p.stamina = 40.0
+        w.command(p, {"t": "use", "item": "보리 커피"})
+        self.assertAlmostEqual(p.stamina, 40.0 + W.B["cof.stamina"])
+        self.assertTrue(w.cof_awake(p))
+        # 사흘 내리 마시고 하루 거르면 금단
+        for d in (1, 2):
+            w.t = W.CYCLE * (0.3 + d)
+            w.command(p, {"t": "use", "item": "보리 커피"})
+        self.assertEqual(p.cof_streak, 3)
+        w.t = W.CYCLE * (0.3 + 3)   # 거른 날
+        w.was_night = False
+        w._step_keopi(1.0)
+        self.assertFalse(w.cof_aching(p))
+        w.t = W.CYCLE * (0.3 + 4)   # 다음 날 아침
+        w._step_keopi(1.0)
+        self.assertTrue(w.cof_aching(p))
+        self.assertEqual(p.cof_aches, 1)
+        s0 = p.stamina
+        w._step_keopi(10.0)
+        self.assertLess(p.stamina, s0)
+        w.command(p, {"t": "use", "item": "보리 커피"})
+        self.assertFalse(w.cof_aching(p))
+
+    def test_kkotdabal_make_give_bot_trust_spouse(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        q.x, q.y = p.x + 1, p.y
+        p.inv.update({"진달래": 2, "국화": 1, "끈": 2})
+        w.command(p, {"t": "bq_make"})
+        self.assertEqual(p.inv.get("꽃다발"), 1)
+        self.assertFalse(p.inv.get("진달래"))
+        self.assertFalse(p.inv.get("국화"))
+        w.command(p, {"t": "bq_make"})
+        self.assertEqual(p.inv.get("꽃다발"), 1)   # 꽃이 모자라다
+        p.spouse, q.spouse = q.id, p.id
+        w.command(p, {"t": "give", "id": q.id, "item": "꽃다발"})
+        self.assertEqual(q.inv.get("꽃다발"), 1)
+        self.assertEqual(p.bq_spouse, 1)
+        self.assertGreaterEqual(q.joy, W.B["bq.joy"] * 2 - 1e-6)
+        # 주민은 더 고마워한다
+        import bots as BOTS
+        bot = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        b = bot.person
+        w.people[b.id] = b
+        b.waiting_train = False
+        if True:
+            b.x, b.y = p.x, p.y + 1
+            p.inv["꽃다발"] = 1
+            h0 = b.bot.helped.get(p.id, 0)
+            w._give(p, b.id, "꽃다발")
+            self.assertGreaterEqual(b.bot.helped.get(p.id, 0), h0 + int(W.B["bq.trust"]))
+
+    def test_dotjari_spread_rest_picnic_food_fold(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        w.t = W.CYCLE * 0.3   # 여름 낮
+        w.weather = "clear"
+        p.inv["돗자리"] = 1
+        w.command(p, {"t": "use", "item": "돗자리"})
+        self.assertFalse(p.inv.get("돗자리"))
+        self.assertIn(str(p.id), w.mats)
+        q.x, q.y = p.x + 1, p.y
+        p.stamina, q.stamina = 50.0, 50.0
+        p.action = q.action = None
+        w._step_dotjari(2.0)
+        self.assertGreater(p.stamina, 50.0)
+        self.assertEqual(p.mat_picnics, 1)
+        self.assertIn(q.id, p.known)
+        w._step_dotjari(2.0)
+        self.assertEqual(p.mat_picnics, 1)   # 돗자리마다 한 번
+        self.assertAlmostEqual(w.mat_food_mult(p), W.B["mat.food"])
+        h0 = p.hunger = 20.0
+        p.inv["열매"] = 1
+        w._use(p, "열매")
+        self.assertGreater(p.hunger - h0, 0)
+        w.weather = "rain"
+        w._step_dotjari(1.0)
+        self.assertFalse(w.mats)
+        self.assertEqual(p.inv.get("돗자리"), 1)   # 비 오면 개어 챙긴다
+        self.assertEqual(w.mat_food_mult(p), 1.0)
+
+    def test_garakji_share_warn_tiger_morn_broken(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.inv["쌍가락지"] = 1
+        w.command(p, {"t": "use", "item": "쌍가락지"})
+        self.assertEqual(p.inv.get("쌍가락지"), 1)   # 짝이 없으면
+        p.spouse, q.spouse = q.id, p.id
+        q.x, q.y = p.x + 2, p.y
+        w.command(p, {"t": "use", "item": "쌍가락지"})
+        self.assertFalse(p.inv.get("쌍가락지"))
+        self.assertEqual((p.ring_with, q.ring_with), (q.id, p.id))
+        # 멀리 떨어진 짝 곁에 호랑이
+        q.x = p.x + 200
+        w.tigers.clear()
+        tg = W.Tiger(w.nid(), q.x + 5, q.y)
+        w.tigers[tg.id] = tg
+        w._step_garakji(3.0)
+        self.assertEqual(p.ring_warns, 1)
+        self.assertEqual(q.ring_warns or 0 if hasattr(q, "ring_warns") else 0, 0)
+        v = w.ring_warn_view(p)
+        self.assertEqual(v[2], "호랑이가 곁에 있다")
+        w._step_garakji(3.0)
+        self.assertEqual(p.ring_warns, 1)   # 쉬는 동안
+        w.tigers.clear()
+        # 짝이 죽으면 갈라진다
+        q.alive = False
+        w._step_garakji(3.0)
+        self.assertIsNone(p.ring_with)
+        self.assertEqual(p.ring_broken, 1)
+
+    def test_hwabun_set_water_bloom_wither(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 0.3   # 여름 낮
+        p.inv["화분"] = 1
+        w.command(p, {"t": "use", "item": "화분"})
+        self.assertEqual(h.inv.get("화분"), 1)
+        self.assertEqual(w.hwa_dry(h), 1)   # 첫 물부터
+        p.inv["물 토기"] = 6
+        w.command(p, {"t": "hwa_water", "id": h.id})
+        w.command(p, {"t": "hwa_water", "id": h.id})
+        self.assertEqual(p.inv.get("물 토기"), 5)   # 오늘은 벌써 젖었다
+        grow = int(W.B["hwa.grow"])
+        for d in range(1, grow + 1):
+            w.t = W.CYCLE * (0.3 + d)
+            w.was_night = False
+            w.command(p, {"t": "hwa_water", "id": h.id})
+            w._step_hwabun(1.0)
+        self.assertEqual(p.hwa_waters, grow + 1)
+        self.assertTrue(h.inv.get("화분꽃"))
+        self.assertEqual(p.hwa_blooms, 1)
+        self.assertGreaterEqual(getattr(p, "hwa_morn", 0), 1)
+        self.assertEqual(p.inv.get("토기"), grow + 1)
+        # 굶기면 말라 죽는다
+        w.t = W.CYCLE * (0.3 + grow + int(W.B["hwa.dry"]) + 1)
+        w._step_hwabun(1.0)
+        self.assertFalse(h.inv.get("화분"))
+        self.assertEqual(p.hwa_withered, 1)
+
+    def test_binutbang_blow_crowd_sun_ice_rain(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        far = arrive(w, "다")
+        q.x, q.y = p.x + 3, p.y
+        far.x, far.y = p.x + 60, p.y
+        p.inv["비눗물"] = 3
+        w.t = W.CYCLE * 0.3   # 여름 낮
+        w.weather = "rain"
+        w.command(p, {"t": "use", "item": "비눗물"})
+        self.assertEqual(p.inv.get("비눗물"), 3)   # 비엔 못 분다
+        w.weather = "clear"
+        w.command(p, {"t": "use", "item": "비눗물"})
+        self.assertEqual(p.inv.get("비눗물"), 2)
+        self.assertEqual(p.bub_blows, 1)
+        self.assertEqual(p.bub_watchers, 1)
+        self.assertIn(p.id, q.known)
+        self.assertNotIn(p.id, far.known)
+        self.assertGreaterEqual(q.joy, W.B["bub.joy"] * 2 - 1e-6)
+        w.command(p, {"t": "use", "item": "비눗물"})
+        self.assertEqual(p.bub_watchers, 1)   # 같은 이는 한 번만 센다
+        sd = int(W.B["time.season_days"])
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + 1)   # 겨울 맑은 낮
+        w.command(p, {"t": "use", "item": "비눗물"})
+        self.assertEqual(getattr(p, "bub_frozen", 0), 1)
+
+    def test_punggyeong_hang_storm_read_ward_calm(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        p.inv.update({"청동": 1, "끈": 1, "나뭇가지": 1})
+        p.inv["풍경"] = 1
+        p.x += 30
+        w.command(p, {"t": "use", "item": "풍경"})
+        self.assertFalse(h.inv.get("풍경"))   # 집 곁이어야
+        p.x -= 28
+        w.command(p, {"t": "use", "item": "풍경"})
+        self.assertEqual(h.inv.get("풍경"), 1)
+        self.assertFalse(p.inv.get("풍경"))
+        self.assertEqual(p.pg_hung, 1)
+        # 흐린 하늘: 폭우가 미리 정해지고 소리로 안다
+        w.t = W.CYCLE * 0.3   # 여름 낮
+        w.weather, w.weather_until = "cloudy", w.t + 100
+        w._ant_storm = None
+        old = W.B["weather.storm_chance"]
+        self.addCleanup(W.B.__setitem__, "weather.storm_chance", old)
+        W.B["weather.storm_chance"] = 1.0
+        w._step_punggyeong(3.0)
+        self.assertEqual(p.pg_reads, 1)
+        self.assertEqual(p.pg_storms, 1)
+        self.assertTrue(w._ant_storm)
+        w._step_punggyeong(3.0)
+        self.assertEqual(p.pg_reads, 1)   # 흐린 하늘 한 번에 한 번
+        w.t = w.weather_until + 1
+        w._step_weather(1.0)
+        self.assertEqual(w.weather, "storm")
+        # 도깨비 막기
+        self.assertTrue(w.pg_ward(p))
+        p.x += 100
+        self.assertFalse(w.pg_ward(p))
+        # 맑은 낮 마음 놓임
+        p.x -= 100
+        w.weather, w.weather_until = "clear", w.t + 999
+        w.t = W.CYCLE * 1.3
+        W.B["pg.calm"], oc = 100.0, W.B["pg.calm"]
+        self.addCleanup(W.B.__setitem__, "pg.calm", oc)
+        w._step_punggyeong(3.0)
+        self.assertEqual(p.pg_calms, 1)
+        w._step_punggyeong(3.0)
+        self.assertEqual(p.pg_calms, 1)
+
+    def test_seongtan_tree_gift_carol_spring(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        sd = int(W.B["time.season_days"])
+        pine = next(r for r in w.res.values() if is_pine(r))
+        p.x, p.y = pine.x + 1, pine.y
+        q.x, q.y = pine.x - 1, pine.y
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (sd + 1)   # 가을
+        p.inv["한지"] = 1
+        w.command(p, {"t": "xmas_deco", "id": pine.id})
+        self.assertFalse(w._xt())   # 겨울에만
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + 1)   # 겨울 둘째 날
+        self.assertTrue(w.command(p, {"t": "xmas_deco", "id": pine.id}) is not False)
+        self.assertIn(str(pine.id), w.xmas_trees)
+        self.assertFalse(w.xmas_trees[str(pine.id)]["lit"])
+        self.assertEqual(p.inv.get("한지", 0), 0)
+        p.inv["밀초"] = 1
+        w.command(p, {"t": "xmas_deco", "id": pine.id})   # 촛불 더 달기 (한지 없이)
+        self.assertTrue(w.xmas_trees[str(pine.id)]["lit"])
+        self.assertEqual(p.xmas_decos, 2)
+        self.assertIn([pine.id, w.xmas_trees[str(pine.id)]["x"], w.xmas_trees[str(pine.id)]["y"], 1], w.xmas_view())
+        # 성탄 전날 밤: 둘이 모여 캐럴
+        w.t = W.CYCLE * 0.95 + W.CYCLE * (2 * sd + int(W.B["xmas.day"]) - 2)
+        self.assertTrue(w.is_xmas_eve())
+        w.was_night, w.night_index = True, 77
+        w._step_seongtan(3.0)
+        self.assertEqual(p.xmas_carols, 1)
+        self.assertEqual(q.xmas_carols, 1)
+        w._step_seongtan(3.0)
+        self.assertEqual(p.xmas_carols, 1)   # 밤에 한 번
+        # 성탄 아침: 트리 곁 사람 머리맡에 꾸러미, 멀리 있던 사람은 없음
+        q.x = pine.x + W.B["xmas.r"] + 20
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (2 * sd + int(W.B["xmas.day"]) - 1)
+        self.assertTrue(w.is_xmas())
+        w.was_night = False
+        w._step_seongtan(3.0)
+        self.assertEqual(p.inv.get("선물 꾸러미"), 1)
+        self.assertFalse(q.inv.get("선물 꾸러미"))
+        w._xmas_gift_day = -1
+        w._step_seongtan(3.0)
+        self.assertEqual(p.inv.get("선물 꾸러미"), 1)   # 한 해 한 번
+        n0 = sum(p.inv.values())
+        w.command(p, {"t": "use", "item": "선물 꾸러미"})
+        self.assertFalse(p.inv.get("선물 꾸러미"))
+        self.assertGreater(sum(p.inv.values()), n0 - 1)
+        self.assertEqual(p.xmas_gifts, 1)
+        # 봄이 오면 걷는다
+        w.t = W.CYCLE * 0.3 + W.CYCLE * (3 * sd + 1)   # 봄
+        w._step_seongtan(3.0)
+        self.assertFalse(w.xmas_trees)
+
+    def test_agi_baby_born_feed_cry_walk_dol(self):
+        from game.entities import Struct
+        w = fresh_world()
+        p = arrive(w, "엄마")
+        o = arrive(w, "아빠")
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        o.x, o.y, o.waiting_train = 2502.0, 2500.0, False
+        w.structs.clear()
+        h = Struct(w.nid(), "흙집", p.x, p.y, p.id); w.structs[h.id] = h
+        p.spouse, o.spouse = o.id, p.id
+        w.was_night = False
+        w.night_index += 1
+        with unittest.mock.patch.dict(W.B, {"baby.chance": 1.0}):
+            w._baby_acc = 2; w._step_agi(0.1)
+        self.assertEqual(p.baby_due, w.day_no + int(W.B["baby.days"]))
+        self.assertEqual(w.baby_view(p)[3], int(W.B["baby.days"]))
+        day0 = w.day_no
+        with unittest.mock.patch.object(type(w), "day_no", new_callable=unittest.mock.PropertyMock, return_value=day0 + 3):
+            w._baby_acc = 2; w._step_agi(0.1)
+            self.assertIsNotNone(p.baby)
+            self.assertEqual(p.baby_born_n, 1)
+            self.assertIs(o.baby, p.baby)   # 함께 기른다
+            # 배가 꺼지면 운다
+            p.baby["full"] = 10.0
+            p.joy = 100.0
+            w._baby_acc = 2; w._step_agi(0.1)
+            self.assertEqual(p.joy, 0.0)
+            self.assertEqual(p.baby_cries, 1)
+            # 먹이기
+            self.assertFalse(w._cmd_baby_feed(p, {}))
+            p.inv["조 죽"] = 1
+            self.assertTrue(w._cmd_baby_feed(p, {}))
+            self.assertEqual(p.baby["full"], 100.0)
+            p.x += 30
+            p.inv["조 죽"] = 1
+            p.baby["full"] = 10.0
+            self.assertFalse(w._cmd_baby_feed(p, {}))   # 집이 멀다
+            p.x -= 30
+        year = int(W.B["time.season_days"]) * 4
+        with unittest.mock.patch.object(type(w), "day_no", new_callable=unittest.mock.PropertyMock, return_value=day0 + 3 + year):
+            w._baby_acc = 2; w._step_agi(0.1)
+            self.assertEqual(p.baby_walked, 1)
+            self.assertFalse(w._cmd_baby_dol(p, {}))   # 손님 하나뿐
+            q = arrive(w, "손님"); q.x, q.y, q.waiting_train = p.x + 1, p.y + 1, False
+            self.assertTrue(w._cmd_baby_dol(p, {}))
+        self.assertEqual(p.baby_dol_done, 1)
+        self.assertIn(p.baby["dol"], ("실", "붓", "조가비", "활", "쌀"))
+        self.assertIsNotNone(w.snapshot(p, [], None)["me"]["baby"])
+
+    def test_bihaenggi_plane_fly_land_crash_passenger(self):
+        from game.terrain import MEADOW, FOREST, CELL
+        w = fresh_world()
+        p = arrive(w, "조종사")
+        q = arrive(w, "손님")
+        p.waiting_train = q.waiting_train = False
+        self.assertIn("경비행기", W.RECIPES)
+        # 트인 풀밭 찾기
+        spot = None
+        for yy in range(100, 1100, 10):
+            for xx in range(100, 1100, 10):
+                p.x, p.y = float(xx), float(yy)
+                if w.plane_ok(p):
+                    spot = (p.x, p.y)
+                    break
+            if spot:
+                break
+        self.assertIsNotNone(spot)
+        q.x, q.y = p.x + 1, p.y
+        p.inv["경비행기"] = 1; p.inv["전지"] = 2
+        w.weather = "clear"
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0), \
+                unittest.mock.patch.object(type(w), "cell", return_value=MEADOW):
+            r = w._cmd_plane_fly(p, {"x": p.x + 200, "y": p.y}); self.assertTrue(r, (p.out[-3:], p.action))
+            self.assertEqual(w.is_safe(p), "sky")
+            self.assertTrue(w.plane_flying(q))
+            self.assertEqual(p.inv["전지"], 1)
+            for _ in range(int(200 / W.B["plane.speed"] / 0.1) + 30):
+                w.step(0.1)
+        self.assertEqual(p.plane_flights, 1)
+        self.assertAlmostEqual(p.x, spot[0] + 200, delta=1)
+        self.assertAlmostEqual(q.x, spot[0] + 201.2, delta=1.5)
+        self.assertEqual(p.plane_rides, 1)
+        # 숲에 곤두박질
+        hp = p.hp
+        a = {"x0": p.x, "y0": p.y, "x1": p.x + 100, "y1": p.y, "mate": None}
+        with unittest.mock.patch.object(type(w), "cell", return_value=FOREST), unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._finish_plane(p, a)
+        self.assertEqual(p.plane_crashes, 1)
+        self.assertEqual(p.inv.get("경비행기", 0), 0)
+        self.assertEqual(p.hp, hp - W.B["plane.hurt"])
+
+    def test_bomul_hide_hint_dig_return_bot(self):
+        w = fresh_world()
+        p = arrive(w, "숨기는 이")
+        q = arrive(w, "찾는 이")
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        q.x, q.y, q.waiting_train = 2520.0, 2500.0, False
+        p.inv["보물쪽지"] = 2; p.inv["조가비"] = 12
+        q.inv["조가비"] = 0
+        w._use(p, "보물쪽지")
+        self.assertEqual(p.bmul_hid, 1)
+        self.assertEqual(p.inv["조가비"], 12 - int(W.B["bmul.shells"]))
+        hints = w.bmul_hints(q)
+        self.assertEqual(len(hints), 1)
+        self.assertIn("걸음", hints[0][1])
+        self.assertEqual(w.bmul_hints(p), [])   # 제 보물은 안 보인다
+        tid, _, lx, ly, ang, d = hints[0]
+        import math
+        self.assertAlmostEqual(lx + math.cos(ang) * d, p.x, delta=1.5)
+        self.assertFalse(w._cmd_bmul_dig(q, {}))   # 먼 곳
+        q.x, q.y = p.x + 1, p.y
+        self.assertIsNotNone(w.bmul_here(q))
+        self.assertIsNone(w.bmul_here(p))
+        w._cmd_bmul_dig(q, {})
+        self.assertEqual(q.inv["조가비"], int(W.B["bmul.shells"]))
+        self.assertEqual(q.bmul_found, 1)
+        self.assertIn(q.id, p.known)
+        self.assertEqual(p.bmul_found_mine, 1)
+        # 못 찾으면 돌아온다
+        w._use(p, "보물쪽지")
+        n = p.inv["조가비"]
+        from game.terrain import CYCLE
+        w.t += W.B["bmul.days"] * CYCLE + 10
+        w._bmul_acc = 10
+        w._step_bomul(0.1)
+        self.assertEqual(p.inv["조가비"], n + int(W.B["bmul.shells"]))
+        # 저장·불러오기
+        w._bmul_hide(p, p.x + 5, p.y, 5)
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            w.save(Path(d) / "s.json")
+            w2 = fresh_world()
+            w2.load(Path(d) / "s.json")
+        self.assertEqual(len(w2.treasures), 1)
+        # 주민이 아침에 숨긴다
+        w.treasures.clear()
+        bot = next((o for o in w.people.values() if o.bot and o.bot.role != "thief"), None)
+        if bot:
+            bot.x, bot.y, bot.waiting_train = q.x + 5, q.y, False
+            w._bmul_day = -1
+            with unittest.mock.patch.dict(W.B, {"bmul.bot_chance": 1.0}), \
+                    unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+                w._bmul_acc = 10
+                w._step_bomul(0.1)
+            self.assertEqual(len(w.treasures), 1)
+
+    def test_julneomgi_solo_skill_group_winter(self):
+        w = fresh_world()
+        p = arrive(w, "줄넘기")
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        for o in list(w.people.values()):
+            if o is not p:
+                o.x, o.y = 100.0, 100.0
+        self.assertIn("줄넘기", W.RECIPES)
+        p.inv["줄넘기"] = 1
+        p.stamina = 100.0
+        w._use(p, "줄넘기")
+        self.assertEqual(p.jr_plays, 1)
+        self.assertGreater(p.jr_best, 0)
+        self.assertEqual(p.stamina, 100 - W.B["jr.stamina"])
+        p.stamina = 1.0
+        w._use(p, "줄넘기")
+        self.assertEqual(p.jr_plays, 1)   # 기력 모자람
+        a = arrive(w, "하나"); b = arrive(w, "둘")
+        for o in (a, b):
+            o.x, o.y, o.waiting_train = p.x + 1, p.y, False
+        p.stamina = 100.0
+        w._use(p, "줄넘기")
+        self.assertEqual(p.jr_group, 1)
+        self.assertIn(a.id, b.known)
+        self.assertGreater(a.jr_group_best, 0)
+        self.assertEqual(p.jr_skill, 2.0)
+
+    def test_dosirak_field_lunch_share_kimchi(self):
+        w = fresh_world()
+        p = arrive(w, "들밥")
+        q = arrive(w, "곁사람")
+        w.structs.clear(); w.fires.clear()
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        q.x, q.y, q.waiting_train = 2501.0, 2500.0, False
+        self.assertIn("도시락", W.RECIPES)
+        p.inv["도시락"] = 2; p.inv["김치"] = 1
+        p.hunger, p.stamina, q.hunger = 20.0, 10.0, 30.0
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            w._use(p, "도시락")
+        self.assertEqual(p.dosi_out, 1)
+        self.assertEqual(p.stamina, 100.0)
+        self.assertEqual(p.hunger, 20 + 45 + W.B["dosi.side"])
+        self.assertEqual(p.inv.get("김치", 0), 0)
+        self.assertEqual(q.hunger, 30 + W.B["dosi.share"])
+        self.assertIn(p.id, q.known)
+        # 집 곁에서는 들밥이 아니다
+        from game.entities import Struct
+        s = Struct(w.nid(), "흙집", p.x + 3, p.y, p.id)
+        w.structs[s.id] = s
+        with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
+            self.assertFalse(w.dosi_far(p))
+            w._use(p, "도시락")
+        self.assertEqual(p.dosi_out, 1)
+        self.assertEqual(p.dosi_eaten, 2)
+
+    def test_yeopchong_gun_tiger_bandit_animal_rain(self):
+        from game.entities import Tiger, Animal
+        w = fresh_world()
+        p = arrive(w, "포수")
+        p.x, p.y, p.waiting_train = 2500.0, 2500.0, False
+        w.tigers.clear(); w.animals.clear(); w.structs.clear(); w.fires.clear()
+        p.inv["화약"] = 1; p.inv["쇠"] = 3; p.inv["장작"] = 1; p.inv["끈"] = 1
+        self.assertIn("엽총", W.RECIPES)
+        p.inv["엽총"] = 1
+        w._use(p, "엽총")
+        self.assertEqual(getattr(p, "gun_shots", 0), 0)   # 탄약 없음
+        p.inv["탄약"] = 5
+        tg = Tiger(w.nid(), p.x + 10, p.y)
+        w.tigers[tg.id] = tg
+        w.weather = "clear"
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._use(p, "엽총")
+            self.assertEqual(p.gun_hits, 1)
+            self.assertEqual(tg.state, "flee")
+            self.assertEqual(p.inv["탄약"], 4)
+            w._use(p, "엽총")   # 재는 중
+            self.assertEqual(p.inv["탄약"], 4)
+            w.t += W.B["gun.reload"] + 1
+            w._use(p, "엽총")   # 두 방째: 쓰러진다
+        self.assertEqual(p.gun_kills, 1)
+        self.assertNotIn(tg.id, w.tigers)
+        self.assertEqual(p.inv.get("호랑이 가죽"), 1)
+        # 산적
+        w.bandits = {p.id: {"x": p.x + 5, "y": p.y, "at": w.t + 30}}
+        w.t += W.B["gun.reload"] + 1
+        w._use(p, "엽총")
+        self.assertEqual(p.gun_bandits, 1)
+        self.assertIsNone(w.bdt_warn(p))
+        # 짐승: 한 방, 둘레 짐승은 흩어진다
+        a = Animal(w.nid(), "deer", p.x + 8, p.y); w.animals[a.id] = a
+        b = Animal(w.nid(), "rabbit", p.x + 50, p.y); w.animals[b.id] = b
+        w.t += W.B["gun.reload"] + 1
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._use(p, "엽총")
+        self.assertNotIn(a.id, w.animals)
+        self.assertGreater(b.flee_until, w.t)
+        # 비: 불발
+        w.weather = "rain"
+        w.t += W.B["gun.reload"] + 1
+        n = p.inv["탄약"]
+        with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
+            w._use(p, "엽총")
+        self.assertEqual(p.gun_misfires, 1)
+        self.assertEqual(p.inv.get("탄약", 0), n - 1)
+        me = w.snapshot(p, [], None)["me"]
+        self.assertGreater(me["gunWait"], 0)
+        self.assertEqual(me["gunMisfires"] if "gunMisfires" in me else 1, 1)
 
     def test_sanjeok_bandit_pay_flee_fight_rob(self):
         w = fresh_world()

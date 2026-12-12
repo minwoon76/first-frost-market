@@ -500,7 +500,7 @@ class WorldCore:
 
     def is_safe(self, p):
         """맹수가 덮치지 못하는 곳인가. 이유를 돌려준다."""
-        if p.action and p.action.get("kind") in ("balloon", "glide", "rail"):   # 행글라이더 (geullaideo.py)도
+        if p.action and p.action.get("kind") in ("balloon", "glide", "rail", "plane"):   # 행글라이더 (geullaideo.py)도
             return "sky"   # 열기구 위 (yeolgi.py)
         if p.action and p.action.get("kind") == "climb" and self.t < p.action["end"]:   # 사다리로 오른 나무 위 (sadari.py)
             return "tree"

@@ -377,6 +377,349 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "haebaragi", "name": "해바라기", "items": [
+      {"key": "sfl.find", "label": "풀 뜯다 해바라기씨 주울 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sfl.find_max", "label": "해바라기씨 줍는 횟수", "unit": "번", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.gap", "label": "해바라기 사이 거리", "unit": "m", "default": 1.0, "min": 0.3, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "sfl.max", "label": "한 사람 해바라기", "unit": "포기", "default": 8.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.grow_days", "label": "해바라기 다 자라는 날", "unit": "일", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sfl.ripe_days", "label": "핀 뒤 씨 여무는 날", "unit": "일", "default": 2.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sfl.yield", "label": "해바라기 한 송이 씨", "unit": "알", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.peck", "label": "참새가 씨 쪼을 확률(30초)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sfl.guard", "label": "참새를 쫓는 거리", "unit": "m", "default": 6.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.reach", "label": "해바라기 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sfl.r", "label": "핀 해바라기를 보는 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.joy", "label": "해바라기 보는 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "kkotbat", "name": "꽃밭", "items": [
+      {"key": "fb.reach", "label": "꽃밭 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "fb.max", "label": "꽃밭 하나에 심는 꽃", "unit": "송이", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "fb.r", "label": "꽃밭을 보는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "fb.joy", "label": "꽃 보는 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "fb.bee_r", "label": "꽃밭이 벌통에 닿는 거리", "unit": "m", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "fb.bee_n", "label": "벌이 반기는 꽃 수", "unit": "송이", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "fb.bee", "label": "꽃밭 곁 꿀 빠르기", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "fb.admire", "label": "하루 감탄하는 주민", "unit": "명", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "fb.wilt", "label": "여름 물 안 주면 시들 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "jultagi", "name": "줄타기", "items": [
+      {"key": "jtg.len", "label": "줄 길이", "unit": "m", "default": 8.0, "min": 3, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jtg.reach", "label": "줄에 오르는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jtg.speed", "label": "줄 위 걸음", "unit": "m/초", "default": 0.5, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jtg.grav", "label": "저절로 기우는 힘", "unit": "", "default": 0.5, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jtg.wind", "label": "바람에 흔들리는 힘", "unit": "", "default": 0.7, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jtg.damp", "label": "흔들림이 잦아드는 빠르기", "unit": "", "default": 1.0, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jtg.push", "label": "부채 한 번 기울이는 힘", "unit": "", "default": 0.45, "min": 0.05, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jtg.lean_gap", "label": "부채 다시 기울이기까지", "unit": "초", "default": 0.35, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jtg.fall_hp", "label": "떨어질 때 다치는 체력", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "jtg.joy", "label": "건넌 기쁨", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "jtg.see", "label": "구경꾼 거리", "unit": "m", "default": 15.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "jtg.tip", "label": "구경꾼마다 던지는 조가비", "unit": "개", "default": 1.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jtg.call", "label": "구경하러 오는 주민 거리", "unit": "m", "default": 40.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "gongchagi", "name": "공차기", "items": [
+      {"key": "ball.r", "label": "공을 차는 거리", "unit": "m", "default": 0.8, "min": 0.2, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ball.bot_r", "label": "주민이 공을 차는 거리", "unit": "m", "default": 2.0, "min": 0.2, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ball.kick", "label": "공 차는 세기", "unit": "m/초", "default": 7.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ball.run", "label": "뛰며 찰 때 세기", "unit": "배", "default": 1.5, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ball.fric", "label": "공이 느려지는 빠르기", "unit": "m/초²", "default": 4.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ball.call", "label": "공놀이에 주민이 오는 거리", "unit": "m", "default": 25.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ball.pass_t", "label": "주고받기로 치는 시간", "unit": "초", "default": 10.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "ball.joy", "label": "주고받기 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "ball.take", "label": "공 줍는 거리", "unit": "m", "default": 1.5, "min": 0.5, "max": 5, "step": 0.5, "live": true, "desc": ""}
+    ]},
+    {"id": "gwaro", "name": "과로와 몸살", "items": [
+      {"key": "mom.work", "label": "일할 때 쌓이는 고단함", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "mom.run", "label": "뛸 때 더 쌓이는 고단함", "unit": "/초", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "mom.night", "label": "한밤에 안 자고 버틸 때 쌓이는 고단함", "unit": "/초", "default": 0.04, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "mom.sleep", "label": "잘 때 풀리는 고단함", "unit": "/초", "default": 0.12, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mom.bath", "label": "온천·찜질방에서 풀리는 고단함", "unit": "/초", "default": 0.3, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mom.idle", "label": "가만히 쉴 때 풀리는 고단함", "unit": "/초", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "mom.warm_food", "label": "따끈한 음식에 풀리는 고단함", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.honey", "label": "꿀에 풀리는 고단함", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.warn", "label": "뻐근하다고 알려 주는 선", "unit": "", "default": 60.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.sick", "label": "몸살이 나는 선", "unit": "", "default": 85.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.ok", "label": "몸살이 낫는 선", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mom.slow_walk", "label": "몸살 걸음", "unit": "배", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mom.slow_work", "label": "몸살 일 빠르기", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "nagne", "name": "나그네", "items": [
+      {"key": "ng.chance", "label": "해 질 녘 나그네가 찾아올 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ng.dusk", "label": "찾아오는 때 (낮 길이 비)", "unit": "", "default": 0.75, "min": 0.3, "max": 0.99, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ng.far", "label": "나타나는 거리", "unit": "m", "default": 35.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ng.speed", "label": "나그네 걸음", "unit": "m/초", "default": 1.4, "min": 0.2, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ng.reach", "label": "맞아들이는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ng.see", "label": "나그네가 보이는 거리", "unit": "m", "default": 80.0, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "ng.wait", "label": "대답을 기다리는 시간", "unit": "초", "default": 240.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "ng.pay", "label": "고마움 조가비", "unit": "개", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ng.rare", "label": "밥을 나눴을 때 산삼 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ng.joy", "label": "나그네 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "butak", "name": "부탁판", "items": [
+      {"key": "bt.reach", "label": "부탁판 곁 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bt.see", "label": "부탁판 쪽지가 보이는 거리", "unit": "m", "default": 20.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bt.max", "label": "판마다 주민 쪽지 수 (사람은 한 사람당)", "unit": "장", "default": 3.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bt.pay", "label": "사례 (물건 값 배)", "unit": "배", "default": 1.5, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bt.days", "label": "쪽지가 붙어 있는 날", "unit": "일", "default": 2.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bt.bot_fill", "label": "주민이 사람 쪽지를 들어줄 확률", "unit": "/분", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bt.joy", "label": "부탁 들어준 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "oeroum", "name": "외로움", "items": [
+      {"key": "lonely.r", "label": "곁에 누가 있는 걸로 치는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.rise", "label": "혼자일 때 쌓이는 외로움", "unit": "/초", "default": 0.012, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
+      {"key": "lonely.fall", "label": "곁에 사람이 있을 때 풀리는 외로움", "unit": "/초", "default": 0.08, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "lonely.pet", "label": "반려동물 곁 외로움 배", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "lonely.talk", "label": "인사·말 한마디에 풀리는 외로움", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.letter", "label": "편지·소식에 풀리는 외로움", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.sad", "label": "외로워 마음이 가라앉는 선", "unit": "", "default": 60.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.ok", "label": "외로움이 풀렸다고 치는 선", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.rest", "label": "외로울 때 잠 회복", "unit": "배", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "lonely.joy_drain", "label": "외로울 때 기쁨이 식는 빠르기", "unit": "/초", "default": 2.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""}
+    ]},
+    {"id": "hoeori", "name": "회오리바람", "items": [
+      {"key": "whirl.chance", "label": "회오리바람이 이는 확률", "unit": "/일", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "whirl.life", "label": "회오리바람이 떠도는 시간", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "whirl.speed", "label": "회오리바람 빠르기", "unit": "m/초", "default": 2.5, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "whirl.r", "label": "휘말리는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "whirl.see", "label": "회오리바람이 보이는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "whirl.stamina", "label": "휘말리면 닳는 기력", "unit": "/초", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "whirl.toss", "label": "짐이 날아가는 거리", "unit": "m", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "whirl.fuel", "label": "불씨가 날려 주는 땔감", "unit": "/초", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "bidulgi", "name": "비둘기", "items": [
+      {"key": "dove.reach", "label": "비둘기장 곁 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dove.feeds", "label": "비둘기가 깃드는 모이 수", "unit": "번", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "dove.gap", "label": "모이 다시 주기까지", "unit": "초", "default": 6.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "dove.speed", "label": "비둘기 나는 빠르기", "unit": "m/초", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "dove.rest", "label": "비둘기 다시 날리기까지", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "dove.joy", "label": "비둘기 편지 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "mia", "name": "길 잃은 아이", "items": [
+      {"key": "mia.chance", "label": "아이가 길을 잃는 확률", "unit": "/일", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mia.far", "label": "부모에게서 떨어진 거리", "unit": "m", "default": 70.0, "min": 10, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "mia.hear", "label": "울음소리 들리는 거리", "unit": "m", "default": 120.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "mia.reach", "label": "손잡을 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mia.speed", "label": "따라오는 빠르기", "unit": "m/초", "default": 3.2, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mia.give", "label": "부모 곁으로 치는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mia.joy", "label": "데려다준 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "mia.prize", "label": "고맙다고 받는 조가비", "unit": "개", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "mia.dusk", "label": "부모가 찾아 데려가는 어둠", "unit": "", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "chambit", "name": "참빗과 이", "items": [
+      {"key": "lice.base", "label": "씻지 않고 자면 이가 붙는 확률", "unit": "/밤", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "lice.spread", "label": "이 있는 사람 곁에서 옮는 확률", "unit": "/밤", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "lice.r", "label": "이가 옮는·빗겨 주는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "lice.start", "label": "처음 붙은 이", "unit": "", "default": 10.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lice.grow", "label": "잘 때 이가 불어나는 빠르기", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "lice.itch", "label": "가려워 잠을 설치는 이", "unit": "", "default": 30.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lice.rest", "label": "가려울 때 잠 회복", "unit": "배", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "lice.wash", "label": "씻은 몸에서 이가 줄어드는 빠르기", "unit": "/초", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "lice.cut", "label": "참빗 한 번에 잡는 이", "unit": "", "default": 40.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lice.gap", "label": "참빗 다시 쓰기까지", "unit": "초", "default": 20.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "lice.joy", "label": "빗겨 준 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "jongibae", "name": "종이배", "items": [
+      {"key": "pb.speed", "label": "종이배 흘러가는 빠르기", "unit": "m/초", "default": 0.6, "min": 0.05, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pb.life", "label": "종이배가 가라앉기까지", "unit": "초", "default": 900.0, "min": 30, "max": 6000, "step": 30, "live": true, "desc": ""},
+      {"key": "pb.reach", "label": "종이배 건질 거리", "unit": "m", "default": 9.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pb.joy", "label": "종이배 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "pb.bot_catch", "label": "주민이 건지는 확률", "unit": "/초", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""}
+    ]},
+    {"id": "siso", "name": "시소", "items": [
+      {"key": "ss.r", "label": "시소에 앉은 걸로 치는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ss.call", "label": "건너편에 앉으러 오는 주민 거리", "unit": "m", "default": 25.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ss.wait", "label": "주민을 기다리는 시간", "unit": "초", "default": 40.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "ss.body", "label": "몸무게", "unit": "kg", "default": 60.0, "min": 10, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ss.kg", "label": "짐 한 개 무게", "unit": "kg", "default": 0.8, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ss.heavy", "label": "꿈쩍 않는 무게 차", "unit": "kg", "default": 15.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "ss.bounce", "label": "한 번 오르내리는 시간", "unit": "초", "default": 1.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ss.joy_n", "label": "기쁨이 나는 오르내림 수", "unit": "번", "default": 6.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ss.joy", "label": "시소 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "ss.stamina", "label": "한 번에 드는 기력", "unit": "", "default": 0.4, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""}
+    ]},
+    {"id": "susukkekki", "name": "수수께끼", "items": [
+      {"key": "rdl.r", "label": "수수께끼 주고받을 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "rdl.secs", "label": "답할 시간", "unit": "초", "default": 30.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "rdl.joy", "label": "맞힌 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "rdl.wise", "label": "꾀돌이가 되는 맞힌 수", "unit": "개", "default": 5.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "gomin", "name": "곰인형과 악몽", "items": [
+      {"key": "teddy.fright_hp", "label": "무서운 일이 된 체력", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "이 밑으로 떨어진 날 밤 악몽"},
+      {"key": "teddy.nightmare", "label": "무서운 날 밤 악몽 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "teddy.after", "label": "잠든 뒤 악몽까지", "unit": "초", "default": 40.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "teddy.stamina", "label": "악몽에 깨면 잃는 기력", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "teddy.joy", "label": "곰인형 안고 잔 포근함", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "noraejarang", "name": "노래자랑", "items": [
+      {"key": "sing.r", "label": "노래자랑 무대 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.min", "label": "열 때 곁에 있어야 할 사람", "unit": "명", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.secs", "label": "노래자랑 시간", "unit": "초", "default": 40.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "sing.luck", "label": "흥 (운)", "unit": "점", "default": 50.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "sing.skill", "label": "솜씨 한 칸 점수", "unit": "점", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.heart", "label": "사람이 직접 부른 정성", "unit": "점", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.skill_max", "label": "노래 솜씨 끝", "unit": "", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.prize", "label": "1등 상 (조가비)", "unit": "개", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sing.joy", "label": "노래자랑 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "jongihak", "name": "종이학", "items": [
+      {"key": "crane.goal", "label": "소원이 이루어지는 학 수", "unit": "마리", "default": 100.0, "min": 3, "max": 1000, "step": 1, "live": true, "desc": "이름은 천 마리지만 놀이로는 백 마리"},
+      {"key": "crane.reach", "label": "학병에 넣을 집 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "crane.r", "label": "소원이 미치는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "crane.joy", "label": "소원 기쁨", "unit": "초", "default": 1800.0, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "crane.heal", "label": "앓는 이에게 건네면 줄어드는 앓는 시간", "unit": "초", "default": 90.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "crane.gift_joy", "label": "건넨 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "orgol", "name": "오르골", "items": [
+      {"key": "org.secs", "label": "태엽 한 번에 도는 시간", "unit": "초", "default": 90.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "org.rest", "label": "태엽 다시 감을 때까지", "unit": "초", "default": 60.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "org.r", "label": "가락이 들리는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "org.call", "label": "주민이 듣고 모여드는 거리", "unit": "m", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "org.joy", "label": "듣는 기쁨", "unit": "초", "default": 180.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "org.sleep", "label": "곁에서 잠 기력 배율", "unit": "배", "default": 1.3, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "ttakji", "name": "딱지", "items": [
+      {"key": "ttak.r", "label": "딱지 칠 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ttak.skill", "label": "솜씨 한 칸 차이에 넘길 확률", "unit": "", "default": 0.05, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ttak.min", "label": "아무리 서툴러도 넘길 확률", "unit": "", "default": 0.15, "min": 0, "max": 0.5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ttak.skill_max", "label": "솜씨 끝", "unit": "", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ttak.rest", "label": "같은 사람과 다시 칠 때까지", "unit": "초", "default": 8.0, "min": 0, "max": 600, "step": 1, "live": true, "desc": ""},
+      {"key": "ttak.joy", "label": "이긴 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "ttak.king", "label": "주민이 왕딱지를 가졌을 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ttak.king_skill", "label": "왕딱지로 칠 때 솜씨 더함", "unit": "", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "sonnallo", "name": "손난로", "items": [
+      {"key": "hand.secs", "label": "손난로 하나 따끈한 시간", "unit": "초", "default": 900.0, "min": 60, "max": 7200, "step": 30, "live": true, "desc": "하루는 3600초"},
+      {"key": "hand.cold", "label": "쥐고 있을 때 추위 배율", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hand.dong", "label": "쥐고 있을 때 동상 쌓임 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hand.heal", "label": "동상 풀림 빠르기", "unit": "배", "default": 1.5, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": "체온이 낮아도"},
+      {"key": "hand.warm", "label": "처음 쥘 때 체온", "unit": "", "default": 6.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "hand.r", "label": "손 맞잡을 거리", "unit": "m", "default": 2.5, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hand.share", "label": "맞잡은 사람이 따끈한 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "hand.joy", "label": "맞잡은 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
+    {"id": "mogihyang", "name": "모기향", "items": [
+      {"key": "coil.r", "label": "모기향이 지키는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "coil.secs", "label": "한 똬리 타는 시간", "unit": "초", "default": 900.0, "min": 60, "max": 7200, "step": 30, "live": true, "desc": "하루는 3600초"},
+      {"key": "coil.fire", "label": "불 붙일 모닥불 거리", "unit": "m", "default": 6.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "coil.joy", "label": "향 곁 단잠 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "coil.ash", "label": "재 똬리가 남는 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "myeongham", "name": "명함", "items": [
+      {"key": "card.reach", "label": "명함 건넬 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "card.range", "label": "명함 받은 이가 지도에 보이는 거리", "unit": "m", "default": 2000.0, "min": 0, "max": 30000, "step": 100, "live": true, "desc": ""},
+      {"key": "card.joy", "label": "주고받은 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
+    {"id": "keopi", "name": "보리 커피", "items": [
+      {"key": "cof.stamina", "label": "한 잔 기력", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "cof.joy", "label": "한 잔 기분", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "cof.warm", "label": "겨울 한 잔 체온", "unit": "", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "cof.awake", "label": "잠이 안 오는 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "cof.habit", "label": "버릇 드는 날 수", "unit": "일", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": "이만큼 날마다 마시다 거르면 금단"},
+      {"key": "cof.ache", "label": "금단 두통 시간", "unit": "초", "default": 600.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "cof.drain", "label": "두통 동안 기력 빠짐", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""}
+    ]},
+    {"id": "kkotdabal", "name": "꽃다발", "items": [
+      {"key": "bq.flowers", "label": "꽃다발 한 묶음 꽃 수", "unit": "송이", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": "진달래·봉숭아꽃·국화 섞어서"},
+      {"key": "bq.joy", "label": "꽃다발 받은 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": "짝이면 곱절"},
+      {"key": "bq.trust", "label": "주민이 더 고마워하는 횟수", "unit": "번", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": "혼례 청혼 wed.trust 와 함께 센다"}
+    ]},
+    {"id": "dotjari", "name": "돗자리", "items": [
+      {"key": "mat.r", "label": "돗자리에 앉은 것으로 치는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mat.secs", "label": "펴 두는 시간", "unit": "초", "default": 600.0, "min": 30, "max": 3600, "step": 30, "live": true, "desc": "지나면 개어 가방으로"},
+      {"key": "mat.rest", "label": "앉아 있으면 기력 차는 빠르기", "unit": "/초", "default": 0.5, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mat.food", "label": "돗자리 위에서 먹으면 배 차는 배수", "unit": "배", "default": 1.3, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mat.joy", "label": "소풍 기쁨", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""},
+      {"key": "mat.call", "label": "와서 앉는 주민 거리", "unit": "m", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "garakji", "name": "쌍가락지", "items": [
+      {"key": "ring.reach", "label": "가락지 끼워 줄 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ring.near", "label": "이만큼 떨어져야 위험을 알린다", "unit": "m", "default": 30.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "가까우면 눈으로 본다"},
+      {"key": "ring.hp", "label": "짝 체력이 이 아래면 알림", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ring.tiger", "label": "짝 곁 호랑이 거리", "unit": "m", "default": 15.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "ring.cool", "label": "한 번 알린 뒤 쉬는 시간", "unit": "초", "default": 90.0, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "ring.joy", "label": "가락지 나눠 낄 때 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": "아침 곁이면 절반"}
+    ]},
+    {"id": "hwabun", "name": "화분", "items": [
+      {"key": "hwa.reach", "label": "화분 놓기·물 주기 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hwa.dry", "label": "물 없이 버티는 날", "unit": "일", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": "넘으면 말라 죽는다"},
+      {"key": "hwa.grow", "label": "꽃 피기까지", "unit": "일", "default": 4.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": "겨울엔 안 자란다"},
+      {"key": "hwa.r", "label": "아침 꽃 기쁨이 닿는 거리", "unit": "m", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "hwa.joy", "label": "아침 꽃 기쁨", "unit": "초", "default": 250.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
+    {"id": "binutbang", "name": "비눗방울", "items": [
+      {"key": "bub.r", "label": "비눗방울 보고 웃는 거리", "unit": "m", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "bub.joy", "label": "비눗방울 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": "맑은 낮엔 곱절"},
+      {"key": "bub.stamina", "label": "부는 사람 기력", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "punggyeong", "name": "풍경", "items": [
+      {"key": "pg.reach", "label": "풍경 달 집까지 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pg.r", "label": "풍경 소리가 닿는 거리", "unit": "m", "default": 20.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": "날씨 읽기·도깨비 막기·마음 놓임"},
+      {"key": "pg.calm", "label": "맑은 낮 풍경 소리에 마음 놓일 확률", "unit": "/분", "default": 0.1, "min": 0, "max": 1, "step": 0.02, "live": true, "desc": "하루 한 번"},
+      {"key": "pg.joy", "label": "마음 놓임 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
+    {"id": "seongtan", "name": "성탄절", "items": [
+      {"key": "xmas.day", "label": "성탄절 (겨울 몇째 날)", "unit": "일", "default": 5.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": "동지(팥죽) 다음 날"},
+      {"key": "xmas.reach", "label": "트리 꾸밀 소나무까지 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "xmas.r", "label": "선물·캐럴이 닿는 트리 둘레", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": "성탄 아침 이 안에서 깬 사람에게 선물 꾸러미"},
+      {"key": "xmas.joy", "label": "선물·캐럴 기쁨", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": ""}
+    ]},
+    {"id": "agi", "name": "아기", "items": [
+      {"key": "baby.chance", "label": "짝과 한집에서 밤을 보내면 아기가 생길 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "동틀 녘마다"},
+      {"key": "baby.near", "label": "한집으로 치는 거리", "unit": "m", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "baby.days", "label": "생기고 태어나기까지", "unit": "일", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "baby.hunger", "label": "아기 배가 꺼지는 빠르기", "unit": "/초", "default": 0.12, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "100에서 0까지 약 14분"},
+      {"key": "baby.cry", "label": "아기가 우는 배", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "baby.cry_gap", "label": "우는 알림 사이", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "baby.tire", "label": "울음에 깎이는 부모 기력", "unit": "/초", "default": 0.05, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": "집 곁에 있을 때"},
+      {"key": "baby.reach", "label": "아기 곁으로 치는 집 거리", "unit": "m", "default": 6.0, "min": 1, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "baby.joy", "label": "먹일 때 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": "걸음마 두 배, 태어날 때 세 배"},
+      {"key": "baby.walk", "label": "첫걸음마까지", "unit": "일", "default": 6.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "baby.dol_r", "label": "돌잔치 손님 거리", "unit": "m", "default": 8.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": "둘 이상"}
+    ]},
+    {"id": "bihaenggi", "name": "경비행기", "items": [
+      {"key": "plane.range", "label": "한 번에 나는 거리", "unit": "m", "default": 500.0, "min": 50, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "plane.speed", "label": "나는 빠르기", "unit": "m/초", "default": 20.0, "min": 2, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "plane.cells", "label": "한 번 뜨는 데 드는 전지", "unit": "개", "default": 1.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "plane.runway", "label": "뜰 때 트여 있어야 하는 둘레", "unit": "m", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": "풀밭·자갈밭"},
+      {"key": "plane.seat", "label": "뒷자리에 태우는 거리", "unit": "m", "default": 3.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "plane.crash", "label": "거친 데 내릴 때 곤두박질 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "숲·바위·물"},
+      {"key": "plane.hurt", "label": "곤두박질 다침", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "뒷자리는 절반"},
+      {"key": "plane.joy", "label": "첫 비행 기쁨", "unit": "초", "default": 900.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
+    {"id": "bomul", "name": "보물찾기", "items": [
+      {"key": "bmul.shells", "label": "묻는 조가비", "unit": "개", "default": 5.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bmul.r", "label": "파낼 수 있는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bmul.hear", "label": "쪽지가 도는 거리", "unit": "m", "default": 300.0, "min": 10, "max": 5000, "step": 10, "live": true, "desc": ""},
+      {"key": "bmul.joy", "label": "찾았을 때 기쁨", "unit": "초", "default": 500.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": "숨긴 사람은 절반"},
+      {"key": "bmul.days", "label": "못 찾으면 돌아오는 날", "unit": "일", "default": 3.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bmul.bot_chance", "label": "주민이 아침에 보물을 숨길 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "한 번에 하나만"}
+    ]},
+    {"id": "julneomgi", "name": "줄넘기", "items": [
+      {"key": "jr.stamina", "label": "한 번 넘는 데 드는 기력", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jr.warm", "label": "겨울에 오르는 체온", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jr.r", "label": "단체 줄넘기에 끼는 거리", "unit": "m", "default": 5.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": "나 말고 둘 이상"},
+      {"key": "jr.joy", "label": "단체 줄넘기 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": "혼자 최고 기록은 절반"},
+      {"key": "jr.skill_max", "label": "솜씨 끝", "unit": "", "default": 30.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": "넘을 때마다 1씩"}
+    ]},
+    {"id": "dosirak", "name": "도시락", "items": [
+      {"key": "dosi.far", "label": "들밥으로 치는 집·불에서 떨어진 거리", "unit": "m", "default": 40.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "dosi.joy", "label": "들밥 기쁨", "unit": "초", "default": 400.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": "나눠 받은 사람은 절반"},
+      {"key": "dosi.warm", "label": "겨울 들밥 체온", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dosi.side", "label": "김치 곁들이면 더 차는 배", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dosi.r", "label": "한 술씩 나누는 거리", "unit": "m", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dosi.share", "label": "나눠 받은 사람 배", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "yeopchong", "name": "엽총", "items": [
+      {"key": "gun.range", "label": "엽총이 닿는 거리", "unit": "m", "default": 25.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gun.reload", "label": "다시 쏘기까지", "unit": "초", "default": 8.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": "탄약 재는 시간"},
+      {"key": "gun.hit", "label": "맞힐 확률", "unit": "", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gun.dmg", "label": "호랑이에게 주는 피해", "unit": "", "default": 3.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": "호랑이 체력은 tiger.hp(5): 두 방이면 쓰러진다"},
+      {"key": "gun.dmg_animal", "label": "짐승에게 주는 피해", "unit": "", "default": 5.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gun.flee", "label": "맞은 호랑이가 달아나는 시간", "unit": "초", "default": 120.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "빗나가면 절반"},
+      {"key": "gun.wet", "label": "비 올 때 불발 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "지붕 밑이면 안 젖는다"},
+      {"key": "gun.loud", "label": "총소리가 짐승을 흩는 거리", "unit": "m", "default": 80.0, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "gun.startle", "label": "곁 이웃이 놀라는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "pyeongsang", "name": "평상", "items": [
       {"key": "pys.r", "label": "평상에 앉은 걸로 치는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "pys.cool", "label": "여름 더위가 더 식는 빠르기", "unit": "/초", "default": 0.5, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},

@@ -53,7 +53,7 @@ class DongsangSystem:
             if p.warmth >= B["dong.cold"] or self.in_shelter(p.x, p.y) or in_wreck(p.x, p.y):
                 p._dong_acc = max(0.0, getattr(p, "_dong_acc", 0.0) - dt * 2)
                 continue
-            p._dong_acc = getattr(p, "_dong_acc", 0.0) + dt * self.bs_dong(p)   # 버선 (beoseon.py)
+            p._dong_acc = getattr(p, "_dong_acc", 0.0) + dt * self.bs_dong(p) * self.hand_dong(p)   # 버선 (beoseon.py) · 손난로 (sonnallo.py)
             if p._dong_acc >= B["dong.secs"]:
                 p.dong = True
                 p.dong_heal = 0.0

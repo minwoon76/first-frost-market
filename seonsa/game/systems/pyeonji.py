@@ -77,6 +77,7 @@ class PyeonjiSystem:
             name = o.name if o else "누군가"
             names.append(name)
             p.mail_read = getattr(p, "mail_read", 0) + 1
+            self.lonely_ease(p, B["lonely.letter"])   # 외로움 (oeroum.py)
             if o and o.alive:
                 o.joy = max(getattr(o, "joy", 0.0), B["mail.joy"])
                 if not o.bot and o.active:

@@ -172,6 +172,16 @@ function draw(now, dt) {
   if (S.wreck) add(S.wreck[1], () => drawWreck(toX, toY, sc, meInWreck));
   for (const fl of (S.me && S.me.flares) || []) add(1e9, () => drawFlare(fl, toX, toY, sc, now));
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
+  for (const o of (S.wx && S.wx.orgs) || []) add(1e9, () => drawOrgNotes(o, toX, toY, sc, now));   // 460장 오르골 가락
+  for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
+  if (S.wx && S.wx.whirl) { const wh = S.wx.whirl; add(wh[1], () => drawWhirl(wh, toX, toY, sc, now)); }   // 470장 회오리바람
+  for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
+  for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));   // 475장 가죽 공
+  for (const sn of (S.wx && S.wx.suns) || []) add(sn[2], () => drawSun(sn, toX, toY, sc, now));   // 478장 해바라기
+  if (S.wx && S.wx.nagne) { const ng = S.wx.nagne; add(ng[1], () => drawNagne(ng, toX, toY, sc, now)); }   // 473장 나그네
+  if (S.wx && S.wx.mia) { const mm = S.wx.mia; add(mm[1], () => drawMia(mm, toX, toY, sc, now)); }   // 468장 길 잃은 아이
+  for (const b of (S.wx && S.wx.pboats) || []) add(b[2] - 0.5, () => drawPaperBoat(b, toX, toY, sc, now));   // 466장 종이배
+  for (const mt of (S.me && S.me.mats) || []) add(-1e9, () => drawDotjari(mt, toX, toY, sc, now));   // 453장 돗자리 (땅에 깔린다)
   for (const rc of (S.me && S.me.races) || []) add(rc[2], () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
   if (S.me && S.me.bdtWarn) add(S.me.bdtWarn[1], () => drawBandit(S.me.bdtWarn, toX, toY, sc, now));   // 439장 산적
   if (S.me && S.me.lynxWarn) add(1e9, () => drawLynxEyes(S.me.lynxWarn, toX, toY, sc, now));   // 432장 스라소니: 나뭇가지 위 노란 눈
@@ -192,7 +202,7 @@ function draw(now, dt) {
     if (st[1] === "다리") { add(st[3] - 3, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 다리는 땅(물) 높이: 건너는 사람이 위에 보이게
     if (st[1] === "밭" || st[1] === "논" || st[1] === "멍석" || st[1] === "씨름판" || st[1] === "약초밭" || st[1] === "얼음 구멍" || st[1] === "함정" || st[1] === "돌길" || st[1] === "도랑") { add(st[3] - 1.4, () => drawStruct(st, toX(st[2]), toY(st[3]), sc, now, false)); continue; }   // 밭은 땅에 붙어 있다: 위에 선 사람이 앞에 보이게
     const behind = recipes[st[1]] && recipes[st[1]].home && meY < st[3] + 0.5 && meY > st[3] - 4.5 && Math.abs(meX - st[2]) < 2.6;
-    add(wreckSortKey(st[2], st[3]), () => { drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind); if (st[5] && st[5]["지붕"] < 60) drawRoofWear(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["너와"]) drawRoofNeowa(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["굴뚝"]) drawChimney(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["눈"] >= 3) drawRoofSnow(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["고드름"] >= 1) drawIcicles(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["이불"]) drawQuiltLine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["회벽"]) drawLimeWall(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "창고" && st[5] && st[5]["가마니"]) drawGamaniStack(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "닭장" && st[5] && (st[5]["올무"] || st[5]["여우"])) drawCoopSnare(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["동여맴"]) drawRoofRope(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["박넝쿨"] || st[5]["박"])) drawGourdVine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["제비집"]) drawJebiNest(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["두꺼비"] || st[5]["업"])) drawToad(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["금줄"] ?? -1) >= (S.clockDay || 0)) drawGeumjulRope(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && S.me && st[5]["복조리"] === S.me.joriYear) drawBokjori(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && S.me && st[5]["입춘"] != null && st[5]["입춘"] >= S.me.ipchunNow) drawIpchun(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["고사"] ?? -1) >= (S.clockDay || 0)) drawGosaSiru(st, toX(st[2]), toY(st[3]), sc, now); if (st[1] === "닭장" && st[5] && (st[5]["덫"] || st[5]["족제비"] === (S.clockDay || 0))) drawWeaselSigns(st, toX(st[2]), toY(st[3]), sc, now); if (st[1] === "우물" && st[5] && st[5]["친날"] != null) drawWellMurk(st, toX(st[2]), toY(st[3]), sc, now, (S.clockDay || 0) - st[5]["친날"]); });
+    add(wreckSortKey(st[2], st[3]), () => { drawStruct(st, toX(st[2]), toY(st[3]), sc, now, behind); if (st[5] && st[5]["지붕"] < 60) drawRoofWear(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["너와"]) drawRoofNeowa(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["굴뚝"]) drawChimney(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["눈"] >= 3) drawRoofSnow(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["고드름"] >= 1) drawIcicles(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["풍경"]) drawPunggyeong(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["학병"] > 0) drawCraneString(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["화분"]) drawHwabun(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["이불"]) drawQuiltLine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["회벽"]) drawLimeWall(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "창고" && st[5] && st[5]["가마니"]) drawGamaniStack(st, toX(st[2]), toY(st[3]), sc); if (st[1] === "닭장" && st[5] && (st[5]["올무"] || st[5]["여우"])) drawCoopSnare(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["동여맴"]) drawRoofRope(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["박넝쿨"] || st[5]["박"])) drawGourdVine(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && st[5]["제비집"]) drawJebiNest(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["두꺼비"] || st[5]["업"])) drawToad(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["금줄"] ?? -1) >= (S.clockDay || 0)) drawGeumjulRope(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && S.me && st[5]["복조리"] === S.me.joriYear) drawBokjori(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && S.me && st[5]["입춘"] != null && st[5]["입춘"] >= S.me.ipchunNow) drawIpchun(st, toX(st[2]), toY(st[3]), sc, now); if (st[5] && (st[5]["고사"] ?? -1) >= (S.clockDay || 0)) drawGosaSiru(st, toX(st[2]), toY(st[3]), sc, now); if (st[1] === "닭장" && st[5] && (st[5]["덫"] || st[5]["족제비"] === (S.clockDay || 0))) drawWeaselSigns(st, toX(st[2]), toY(st[3]), sc, now); if (st[1] === "우물" && st[5] && st[5]["친날"] != null) drawWellMurk(st, toX(st[2]), toY(st[3]), sc, now, (S.clockDay || 0) - st[5]["친날"]); });
   }
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
@@ -226,6 +236,19 @@ function draw(now, dt) {
   drawParticles(toX, toY, sc, dt);
   for (const fx of S.fx) {
     const age = (now - fx.t) / 1000; if (age > 3) continue;
+    if (fx.kind === "bubble") {   // 비눗방울 (450장): 대롱 끝에서 동글동글 떠올라 바람 따라 흐르다 톡 (겨울 맑은 날엔 서리꽃 얼음 방울)
+      const life = fx.ice ? 2.9 : 2.6; if (age > life) continue;
+      for (let i = 0; i < fx.n; i++) {
+        const st = i * 0.12, a = age - st; if (a < 0 || a > life - (i % 4) * 0.35) continue;
+        const r = sc * (0.2 + ((i * 37) % 10) / 28) * Math.min(1, a * 3 + 0.3), drift = Math.sin(a * 2 + i) * sc * 0.6 + a * sc * (1.3 + (i % 3) * 0.5), X = toX(fx.x) + sc * 0.7 + drift, Y = toY(fx.y) - sc * 1.7 - a * sc * (1.1 + (i % 5) * 0.25) - (i % 2) * sc * 0.3;
+        ctx.fillStyle = fx.ice ? "rgba(225,240,255,0.45)" : "rgba(190,225,255,0.18)"; ctx.strokeStyle = fx.ice ? "rgba(140,180,220,0.9)" : "rgba(110,150,200,0.7)"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.fill(); ctx.stroke();
+        if (fx.sun && !fx.ice) { ctx.strokeStyle = `hsla(${(a * 120 + i * 40) % 360},85%,65%,0.6)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, r * 0.82, 0.3, 1.9); ctx.stroke(); }
+        if (fx.ice) { ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 6; k++) { const t = k * Math.PI / 3 + i; ctx.moveTo(X, Y); ctx.lineTo(X + Math.cos(t) * r * 0.75, Y + Math.sin(t) * r * 0.75); } ctx.stroke(); }
+        ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.beginPath(); ctx.arc(X - r * 0.38, Y - r * 0.38, r * 0.22, 0, TAU); ctx.fill();
+      }
+      continue;
+    }
     if (fx.kind === "neol") {   // 널뛰기: 널 양 끝에서 두 사람이 번갈아 솟고 "쿵!" "덕!"
       if (age > 2.8) continue; const X = toX(fx.x), Y = toY(fx.y) - sc * 0.5, ph = age / 0.32;
       for (const e of [-1, 1]) {
@@ -516,6 +539,152 @@ function drawHwmParty(st, hw, toX, toY, sc, now, top) {   // 437장 집들이: �
   for (const [dx, col] of [[-0.35, "#f3ead2"], [0, "#e05a3a"], [0.35, "#9bbf5a"]]) { ctx.fillStyle = "#e9e1cf"; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.32, sc * 0.17, sc * 0.08, 0, 0, TAU); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x + dx * sc, y - sc * 0.36, sc * 0.12, sc * 0.06, 0, Math.PI, 0); ctx.fill(); }   // 그릇
   ctx.restore();
 }
+function drawOrgNotes(o, toX, toY, sc, now) {   // 460장 오르골: 품에 든 작은 상자에서 음표가 하늘하늘 피어오른다
+  const me = S.me && o[0] === S.me.id && S.pos, px = me ? S.pos.x : o[1], py = me ? S.pos.y : o[2];
+  const x = toX(px), y = toY(py) - sc * 1.9, g = ctx;
+  g.save(); g.textAlign = "center"; g.textBaseline = "middle";
+  for (let i = 0; i < 4; i++) {
+    const t = ((now / 2600 + i / 4 + o[0] * 0.13) % 1), a = Math.sin(t * Math.PI);
+    g.globalAlpha = 0.95 * a; g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = Math.max(1.5, sc * 0.06); g.fillStyle = ["#c0392b", "#2e6fb0", "#3f8a3a", "#8e44ad"][i];
+    g.font = `bold ${Math.round(sc * (0.55 + 0.2 * a))}px serif`;
+    const nx = x + Math.sin(t * 6.3 + i) * sc * 0.6 + (i - 1.5) * sc * 0.25, ny = y - t * sc * 1.8;
+    g.strokeText(i % 2 ? "♫" : "♪", nx, ny); g.fillText(i % 2 ? "♫" : "♪", nx, ny);
+  }
+  g.restore();
+}
+function drawWhirl(wh, toX, toY, sc, now) {   // 470장 회오리바람: 아래는 좁고 위로 넓어지는 흙먼지 깔때기, 빙빙 도는 줄무늬와 풀잎·흙 부스러기
+  const g = ctx, x = toX(wh[0]), y = toY(wh[1]), Hh = sc * 5.5, t = now / 1000;
+  g.fillStyle = "rgba(120,95,60,0.22)"; g.beginPath(); g.ellipse(x, y, sc * 1.8, sc * 0.55, 0, 0, TAU); g.fill();   // 바닥 흙먼지
+  { const sw = Math.sin(t * 2.2 + 3) * sc * 0.35; g.fillStyle = "rgba(185,155,110,0.28)"; g.beginPath(); g.moveTo(x - sc * 0.35, y); g.quadraticCurveTo(x - sc * 0.6, y - Hh * 0.5, x - sc * 2.1 + sw, y - Hh); g.lineTo(x + sc * 2.1 + sw, y - Hh); g.quadraticCurveTo(x + sc * 0.6, y - Hh * 0.5, x + sc * 0.35, y); g.closePath(); g.fill(); }   // 흙먼지 깔때기 몸
+  for (let i = 0; i < 14; i++) {   // 깔때기: 높이별 타원 고리
+    const h = i / 13, r = sc * (0.35 + h * 1.8), cy = y - h * Hh, sway = Math.sin(t * 2.2 + h * 3) * sc * 0.35 * h;
+    g.strokeStyle = `rgba(150,120,80,${0.8 - h * 0.4})`; g.lineWidth = Math.max(1.5, sc * (0.18 - h * 0.07));
+    g.beginPath(); g.ellipse(x + sway, cy, r, r * 0.28, 0, Math.PI * (0.1 + ((t * 3 + i) % 2) * 0.05), Math.PI * (1.9 + ((t * 3 + i) % 2) * 0.05)); g.stroke();
+  }
+  g.strokeStyle = "rgba(110,85,55,0.7)"; g.lineWidth = Math.max(1.2, sc * 0.07);
+  for (let k = 0; k < 4; k++) { g.beginPath(); for (let s = 0; s <= 20; s++) { const h = s / 20, ang = t * 6 + k * 1.57 + h * 9, r = sc * (0.3 + h * 1.7); const px = x + Math.cos(ang) * r + Math.sin(t * 2.2 + h * 3) * sc * 0.35 * h, py = y - h * Hh + Math.sin(ang) * r * 0.28; s ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }   // 도는 줄무늬
+  for (let k = 0; k < 8; k++) { const h = ((t * 0.35 + k / 8) % 1), ang = t * 7 + k * 2.3, r = sc * (0.4 + h * 1.9); const px = x + Math.cos(ang) * r, py = y - h * Hh + Math.sin(ang) * r * 0.28; g.fillStyle = k % 2 ? "#c9b26a" : "#7a5a36"; g.save(); g.translate(px, py); g.rotate(ang * 2); g.fillRect(-sc * 0.12, -sc * 0.03, sc * 0.24, sc * 0.06); g.restore(); }   // 풀잎·흙 부스러기
+}
+const _ballSpin = new Map();
+function drawSun(sn, toX, toY, sc, now) {   // 478장 해바라기: 자라는 줄기와 잎, 핀 꽃은 해를 따라 고개를 돌리고(아침 동쪽→저녁 서쪽, 밤엔 동쪽을 보고 기다림), 여물면 푹 숙인다
+  const x = toX(sn[1]), y = toY(sn[2]), u = sc, lw = Math.max(1, sc * 0.035), g0 = sn[3], st = sn[4];
+  const m = S.snaps[S.snaps.length - 1] || {}, tod = m.tod || 0, day = !m.night && tod < 2400, f = day ? Math.min(1, Math.max(0, tod / 2400)) : 0;
+  const face = st === 2 ? 0 : (day ? Math.cos(f * Math.PI) : 0.85);   // +1 동쪽, -1 서쪽
+  const h = u * (0.25 + 2.25 * g0), sway = Math.sin(now / 900 + sn[1]) * u * 0.05 * g0, tx = x + sway, ty = y - h;
+  ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.fillStyle = "rgba(40,30,20,0.18)"; ctx.beginPath(); ctx.ellipse(x, y, u * (0.2 + 0.35 * g0), u * 0.1, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "#3f6e32"; ctx.lineWidth = Math.max(lw, u * (0.05 + 0.07 * g0)); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + sway * 0.3, y - h * 0.5, tx, ty); ctx.stroke();
+  const leaves = Math.max(1, Math.round(g0 * 4));
+  for (let i = 0; i < leaves; i++) { const ly = y - h * (0.18 + i * 0.2), s = i % 2 ? 1 : -1, lsz = u * (0.16 + 0.16 * g0);
+    inked(ctx, "#5b8f45", lw * 0.8, (c) => { c.ellipse(x + sway * (ly - y) / -h + s * lsz * 0.9, ly - lsz * 0.15, lsz, lsz * 0.45, s * -0.5, 0, TAU); }); }
+  if (st === 0 && g0 < 0.75) {   // 봉오리
+    inked(ctx, "#6f9e4f", lw, (c) => { c.arc(tx, ty, u * (0.06 + 0.12 * g0), 0, TAU); }); ctx.restore(); return; }
+  if (st === 0) { inked(ctx, "#7aa856", lw, (c) => { c.arc(tx, ty, u * 0.2, 0, TAU); }); ctx.fillStyle = "#f2c230"; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; ctx.beginPath(); ctx.ellipse(tx + Math.cos(a) * u * 0.2, ty + Math.sin(a) * u * 0.2, u * 0.06, u * 0.03, a, 0, TAU); ctx.fill(); } ctx.restore(); return; }
+  const R0 = u * 0.36, droop = st === 2;
+  const hx = tx + face * u * 0.12, hy = ty + (droop ? u * 0.32 : 0);
+  if (droop) { ctx.strokeStyle = "#5e6e2e"; ctx.lineWidth = Math.max(lw, u * 0.1); ctx.beginPath(); ctx.moveTo(tx, ty + u * 0.05); ctx.quadraticCurveTo(tx + u * 0.18, ty - u * 0.12, hx, hy - R0 * 0.3); ctx.stroke(); }
+  const sx = droop ? 0.75 : Math.max(0.35, Math.abs(face) < 0.2 ? 1 : 1 - Math.abs(face) * 0.45), sy = droop ? 0.55 : 1;   // 옆을 보면 납작한 타원
+  ctx.translate(hx, hy); ctx.scale(sx, sy); if (droop) ctx.rotate(0.25);
+  const petal = droop ? "#c89a2a" : "#f6c62e", n = 18;
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + (sn[0] % 7) * 0.1; ctx.fillStyle = i % 2 ? petal : (droop ? "#b5862a" : "#f0a81e"); ctx.beginPath(); ctx.ellipse(Math.cos(a) * R0 * 1.15, Math.sin(a) * R0 * 1.15, R0 * 0.5, R0 * 0.2, a, 0, TAU); ctx.fill(); }
+  inked(ctx, droop ? "#3a2614" : "#5a3a1e", lw, (c) => { c.arc(0, 0, R0 * 0.78, 0, TAU); });
+  ctx.fillStyle = droop ? "#22160c" : "#3a2412"; for (let k = 0; k < 22; k++) { const rr = Math.sqrt((k + 0.5) / 22) * R0 * 0.68, a = k * 2.399; ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, R0 * 0.055, 0, TAU); ctx.fill(); }   // 씨 무늬(해바라기 나선)
+  ctx.restore();
+}
+function drawBall(b, toX, toY, sc, now) {   // 475장 가죽 공: 꿰맨 솔기, 구르면 솔기가 돈다, 그림자
+  const x = toX(b[1]), y = toY(b[2]), r = sc * 0.46, lw = Math.max(1, sc * 0.035);
+  const prev = _ballSpin.get(b[0]) || [b[1], b[2], 0]; const rot = prev[2] + (Math.hypot(b[1] - prev[0], b[2] - prev[1]) / 0.32) * Math.sign((b[1] - prev[0]) || 1); _ballSpin.set(b[0], [b[1], b[2], rot]);
+  ctx.save(); ctx.fillStyle = "rgba(40,30,20,0.22)"; ctx.beginPath(); ctx.ellipse(x, y + r * 0.15, r * 1.05, r * 0.35, 0, 0, TAU); ctx.fill();
+  const cy = y - r * 0.9 - (b[3] ? Math.abs(Math.sin(now / 120)) * r * 0.25 : 0);
+  ctx.translate(x, cy); ctx.rotate(rot);
+  ctx.fillStyle = "#a0623a"; ctx.strokeStyle = "#3b2414"; ctx.lineWidth = lw * 1.3; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "#5a3418"; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(-r * 0.95, -r * 0.1); ctx.quadraticCurveTo(0, r * 0.35, r * 0.95, -r * 0.1); ctx.moveTo(-r * 0.05, -r); ctx.quadraticCurveTo(r * 0.4, 0, -r * 0.05, r); ctx.stroke();
+  ctx.strokeStyle = "#f0d9b5"; ctx.lineWidth = lw * 0.7; for (let i = -3; i <= 3; i++) { const sx = i * r * 0.24, sy = -r * 0.1 + r * 0.24 * (1 - (i / 3.9) ** 2); ctx.beginPath(); ctx.moveTo(sx, sy - r * 0.08); ctx.lineTo(sx, sy + r * 0.08); ctx.stroke(); }
+  ctx.rotate(-rot); ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.28, r * 0.16, -0.5, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawNagne(ng, toX, toY, sc, now) {   // 473장 나그네: 삿갓, 잿빛 도포, 지팡이, 막대 끝 봇짐. 묵을 땐 봇짐 풀고 앉아 있다
+  const x = toX(ng[0]), y = toY(ng[1]), u = sc * 0.95, lw = Math.max(1, sc * 0.04), walk = ng[2] === "come" || ng[2] === "follow" || ng[2] === "leave", sw = walk ? Math.sin(now / 160) : 0, sit = ng[2] === "stay";
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.fillStyle = "rgba(40,30,20,0.18)"; ctx.beginPath(); ctx.ellipse(x, y, u * 0.55, u * 0.16, 0, 0, TAU); ctx.fill();
+  const by = sit ? u * 0.55 : 0;
+  if (!sit) { ctx.strokeStyle = "#3d3a36"; ctx.lineWidth = u * 0.16; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * u * 0.12, y - u * 0.9); ctx.lineTo(x + s * u * 0.12 + sw * s * u * 0.18, y - u * 0.05); ctx.stroke(); } }   // 다리
+  inked(ctx, "#b9b3a6", lw, (c) => { c.moveTo(x - u * 0.38, y - u * 1.75 + by); c.lineTo(x + u * 0.38, y - u * 1.75 + by); c.lineTo(x + u * 0.5, y - u * 0.6 + by); c.lineTo(x - u * 0.5, y - u * 0.6 + by); c.closePath(); });   // 도포
+  ctx.strokeStyle = "#6e5a44"; ctx.lineWidth = lw * 1.4; ctx.beginPath(); ctx.moveTo(x - u * 0.42, y - u * 1.2 + by); ctx.lineTo(x + u * 0.42, y - u * 1.2 + by); ctx.stroke();   // 띠
+  inked(ctx, "#f1cfa8", lw, (c) => { c.arc(x, y - u * 2.0 + by, u * 0.26, 0, TAU); });   // 얼굴
+  ctx.fillStyle = "#2b2420"; ctx.beginPath(); ctx.arc(x - u * 0.09, y - u * 1.98 + by, u * 0.03, 0, TAU); ctx.arc(x + u * 0.09, y - u * 1.98 + by, u * 0.03, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "#8a7f72"; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x - u * 0.12, y - u * 1.86 + by); ctx.quadraticCurveTo(x, y - u * 1.72 + by, x + u * 0.12, y - u * 1.86 + by); ctx.stroke();   // 수염
+  if (!sit) inked(ctx, "#d8b36a", lw, (c) => { c.moveTo(x - u * 0.72, y - u * 2.1); c.lineTo(x, y - u * 2.62); c.lineTo(x + u * 0.72, y - u * 2.1); c.closePath(); });   // 삿갓
+  else inked(ctx, "#d8b36a", lw, (c) => { c.ellipse(x + u * 0.9, y - u * 0.15, u * 0.5, u * 0.16, 0, 0, TAU); });   // 벗어 둔 삿갓
+  ctx.strokeStyle = "#7a5a34"; ctx.lineWidth = lw * 1.6;
+  if (!sit) { ctx.beginPath(); ctx.moveTo(x + u * 0.55, y - u * 1.5); ctx.lineTo(x + u * 0.7 + sw * u * 0.1, y); ctx.stroke();   // 지팡이
+    ctx.beginPath(); ctx.moveTo(x - u * 0.2, y - u * 1.6); ctx.lineTo(x - u * 0.95, y - u * 2.2); ctx.stroke(); inked(ctx, "#a4683c", lw, (c) => { c.arc(x - u * 1.0, y - u * 2.05, u * 0.3, 0, TAU); }); }   // 막대 끝 봇짐
+  else inked(ctx, "#a4683c", lw, (c) => { c.arc(x - u * 0.85, y - u * 0.25, u * 0.3, 0, TAU); });   // 풀어 둔 봇짐
+  if (ng[2] === "ask") { ctx.font = `${Math.max(11, sc * 0.38)}px sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,250,240,0.9)"; ctx.fillStyle = "#4a3a2a"; ctx.strokeText("하룻밤 묵어 갈 수 있겠소?", x, y - u * 3.0); ctx.fillText("하룻밤 묵어 갈 수 있겠소?", x, y - u * 3.0); }
+  if (sit) { ctx.fillStyle = "rgba(90,80,70,0.7)"; ctx.font = `${Math.max(10, sc * 0.34)}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("z", x + u * 0.4, y - u * 2.5 + Math.sin(now / 500) * u * 0.1); }
+  ctx.restore();
+}
+function drawMia(m, toX, toY, sc, now) {   // 468장 길 잃은 아이: 작은 몸, 노란 저고리, 길을 잃었으면 눈물 뚝뚝·"엄마아", 손잡으면 방긋
+  const g = ctx, u = sc * 0.8, x = toX(m[0]), y = toY(m[1]), lw = Math.max(1, sc * 0.04), lost = !m[2], hop = lost ? 0 : Math.abs(Math.sin(now / 160)) * u * 0.15;
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y, u * 0.7, u * 0.22, 0, 0, TAU); g.fill();
+  const by = y - hop;
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.4; g.lineCap = "round"; g.beginPath(); g.moveTo(x - u * 0.2, by - u * 0.1); g.lineTo(x - u * 0.22, by - u * 0.65); g.moveTo(x + u * 0.2, by - u * 0.1); g.lineTo(x + u * 0.22, by - u * 0.65); g.stroke();   // 다리
+  inked(g, "#f2c94c", lw, (c) => { c.moveTo(x - u * 0.5, by - u * 0.6); c.lineTo(x + u * 0.5, by - u * 0.6); c.lineTo(x + u * 0.38, by - u * 1.55); c.lineTo(x - u * 0.38, by - u * 1.55); c.closePath(); });   // 저고리
+  g.fillStyle = "#d9534f"; g.fillRect(x - u * 0.06, by - u * 1.45, u * 0.12, u * 0.5);   // 고름
+  if (lost) { g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(x - u * 0.38, by - u * 1.45); g.lineTo(x - u * 0.55, by - u * 1.95); g.moveTo(x + u * 0.38, by - u * 1.45); g.lineTo(x + u * 0.55, by - u * 1.95); g.stroke(); }   // 눈 비비는 팔
+  inked(g, "#f6d2b0", lw, (c) => { c.arc(x, by - u * 2.05, u * 0.55, 0, TAU); });   // 얼굴
+  g.fillStyle = "#3b2a1e"; g.beginPath(); g.arc(x, by - u * 2.2, u * 0.56, Math.PI * 1.02, Math.PI * 1.98); g.fill();   // 머리
+  g.beginPath(); g.arc(x, by - u * 2.75, u * 0.17, 0, TAU); g.fill();   // 상투머리
+  g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath();
+  if (lost) { g.moveTo(x - u * 0.28, by - u * 2.05); g.lineTo(x - u * 0.1, by - u * 2.0); g.moveTo(x + u * 0.28, by - u * 2.05); g.lineTo(x + u * 0.1, by - u * 2.0); g.moveTo(x - u * 0.15, by - u * 1.72); g.quadraticCurveTo(x, by - u * 1.85, x + u * 0.15, by - u * 1.72); }
+  else { g.arc(x - u * 0.2, by - u * 2.05, u * 0.08, Math.PI, 0); g.moveTo(x + u * 0.28, by - u * 2.05); g.arc(x + u * 0.2, by - u * 2.05, u * 0.08, Math.PI, 0); g.moveTo(x - u * 0.18, by - u * 1.82); g.quadraticCurveTo(x, by - u * 1.65, x + u * 0.18, by - u * 1.82); }
+  g.stroke();
+  if (lost) {
+    for (let k = 0; k < 2; k++) { const t = ((now / 700 + k * 0.5) % 1); g.fillStyle = `rgba(110,170,235,${0.9 * (1 - t)})`; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(x + sx * u * (0.33 + t * 0.15), by - u * 1.95 + t * u * 0.9, u * 0.07, u * 0.11, 0, 0, TAU); g.fill(); } }   // 눈물
+    if (Math.sin(now / 900) > 0.2) { g.font = `bold ${Math.round(sc * 0.55)}px sans-serif`; g.textAlign = "center"; g.lineWidth = lw * 3; g.strokeStyle = "rgba(255,255,255,0.85)"; g.strokeText("엄마아~", x, by - u * 3.2); g.fillStyle = "#5a3b20"; g.fillText("엄마아~", x, by - u * 3.2); }
+  }
+}
+function drawPaperBoat(b, toX, toY, sc, now) {   // 466장 종이배: 물결 위에 까딱이는 한지 배, 뒤로 잔물결
+  const g = ctx, u = sc * 0.7, x = toX(b[1]), y0 = toY(b[2]), bob = Math.sin(now / 420 + b[0]) * u * 0.12, y = y0 + bob, lw = Math.max(1, sc * 0.05), tilt = Math.sin(now / 610 + b[0]) * 0.12;
+  g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = lw; g.beginPath(); g.ellipse(x, y0 + u * 0.45, u * 1.3, u * 0.28, 0, 0, TAU); g.stroke();   // 잔물결
+  g.save(); g.translate(x, y); g.rotate(tilt);
+  inked(g, "#f1e7cf", lw, (c) => { c.moveTo(-u, 0); c.lineTo(u, 0); c.lineTo(u * 0.6, u * 0.45); c.lineTo(-u * 0.6, u * 0.45); c.closePath(); });   // 배 밑
+  inked(g, "#fbf6ea", lw, (c) => { c.moveTo(-u * 0.5, 0); c.lineTo(0, -u * 0.85); c.lineTo(u * 0.5, 0); c.closePath(); });   // 돛 접은 데
+  g.strokeStyle = "rgba(60,60,90,0.6)"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(-u * 0.2, -u * 0.25); g.lineTo(u * 0.15, -u * 0.3); g.moveTo(-u * 0.15, -u * 0.12); g.lineTo(u * 0.2, -u * 0.15); g.stroke();   // 적은 글씨
+  g.restore();
+}
+function drawCoil(c, toX, toY, sc, now) {   // 457장 모기향: 쇠 받침 위 초록 똬리, 타 들어간 만큼 재로 바뀌고, 끝엔 불씨와 가는 연기
+  const x = toX(c[1]), y = toY(c[2]), g = ctx, lw = Math.max(1, sc * 0.03), left = c[3], turns = 3.2, R = sc * 0.55;
+  g.save(); g.translate(x, y);
+  g.fillStyle = "rgba(40,30,20,0.18)"; g.beginPath(); g.ellipse(0, sc * 0.04, R * 1.25, R * 0.42, 0, 0, TAU); g.fill();
+  g.fillStyle = "#8b8b86"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.ellipse(0, 0, R * 1.12, R * 0.56, 0, 0, TAU); g.fill(); g.stroke();   // 받침
+  const pt = (a) => { const r = R * (0.12 + 0.88 * a / (turns * TAU)); return [Math.cos(a) * r, Math.sin(a) * r * 0.5 - sc * 0.08]; };
+  const end = turns * TAU, burnt = end * (1 - left);
+  g.lineCap = "round"; g.lineWidth = sc * 0.1;
+  g.strokeStyle = "#b9b4a8"; g.beginPath(); for (let a = 0; a <= burnt; a += 0.15) { const [px, py] = pt(end - a); a === 0 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke();   // 재 (바깥부터 탄다)
+  if (left > 0) {
+    g.strokeStyle = "#3f6b3a"; g.beginPath(); for (let a = 0; a <= end - burnt; a += 0.15) { const [px, py] = pt(a); a === 0 ? g.moveTo(px, py) : g.lineTo(px, py); } g.stroke();
+    const [tx, ty] = pt(end - burnt), fl = 0.7 + 0.3 * Math.sin(now / 160 + c[0]);
+    g.fillStyle = `rgba(255,${110 + 60 * fl | 0},40,0.95)`; g.beginPath(); g.arc(tx, ty, sc * 0.08 * (0.8 + fl * 0.4), 0, TAU); g.fill();
+    g.strokeStyle = "rgba(225,225,225,0.7)"; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(tx, ty);
+    for (let i = 1; i <= 7; i++) { const t = now / 700 + i * 0.7 + c[0]; g.lineTo(tx + Math.sin(t) * sc * 0.12 * (i / 4), ty - i * sc * 0.22); }
+    g.stroke();
+  }
+  g.restore();
+}
+function drawDotjari(mt, toX, toY, sc, now) {   // 453장 돗자리: 땅에 비스듬히 깔린 짚 돗자리, 빨간 테두리, 위엔 작은 소반 (둘 이상이면 찻잔이 하나 더)
+  const x = toX(mt[1]), y = toY(mt[2]), w = sc * 2.0, h = sc * 1.1, g = ctx, lw = Math.max(1, sc * 0.04);
+  g.save(); g.translate(x, y + sc * 0.2);
+  g.fillStyle = "rgba(40,30,20,0.15)"; g.beginPath(); g.ellipse(sc * 0.1, sc * 0.1, w * 1.05, h * 0.75, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(-w, -h * 0.15); g.lineTo(w * 0.35, -h * 0.75); g.lineTo(w, h * 0.15); g.lineTo(-w * 0.35, h * 0.75); g.closePath();
+  g.fillStyle = "#dcc779"; g.fill(); g.strokeStyle = "#c0392b"; g.lineWidth = lw * 3; g.stroke(); g.strokeStyle = THEME.ink; g.lineWidth = lw; g.stroke();
+  g.strokeStyle = "rgba(150,120,50,0.6)"; g.lineWidth = lw * 0.8; g.beginPath();
+  for (let k = 1; k < 9; k++) { const t = k / 9; g.moveTo(-w + w * 0.65 * t, -h * 0.15 + h * 0.9 * t); g.lineTo(w * 0.35 + w * 0.65 * t, -h * 0.75 + h * 0.9 * t); }
+  g.stroke();
+  g.fillStyle = "#8a5a2b"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.ellipse(0, -sc * 0.05, sc * 0.45, sc * 0.2, 0, 0, TAU); g.fill(); g.stroke();
+  for (let i = 0; i < Math.min(3, 1 + (mt[3] || 1)); i++) { const cx = (i - 1) * sc * 0.25, cy = -sc * 0.12; g.fillStyle = "#f4ecd8"; g.beginPath(); g.ellipse(cx, cy, sc * 0.09, sc * 0.05, 0, 0, TAU); g.fill(); g.stroke(); }
+  g.restore();
+}
 function drawRaceGoal(rc, toX, toY, sc, now) {
   const x = toX(rc[1]), y = toY(rc[2]), h = sc * ((S.balance || {})["race.finish"] ?? 3);
   ctx.save();
@@ -586,6 +755,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다
+  for (const t of (S.wx && S.wx.xmasTrees) || []) if (t[3]) { hole(toX(t[1]), toY(t[2]) - sc * 4.6, sc * (3.4 + Math.sin(now / 200 + t[0]) * 0.15), 0.9); hole(toX(t[1]), toY(t[2]) - sc * 8.2, sc * 1.3, 0.9); }   // 성탄 트리 촛불 (448장)
   for (const pl of (S.me && S.me.pdLanterns) || []) hole(toX(pl[0]), pdY(pl, toY, sc), sc * 3.2, 1);   // 풍등 (418장)
   if (S.me && S.me.lynxWarn) hole(toX(S.me.lynxWarn[0]) + sc * 0.4, toY(S.me.lynxWarn[1]) - sc * 3.1, sc * 0.9, 0.9);   // 스라소니 눈빛 (432장)
   for (const fl of (S.me && S.me.flares) || []) { const fy = flareY(fl, toY, sc); hole(toX(fl[0]), fy, sc * 9, 1); hole(toX(fl[0]), toY(fl[1]), sc * ((S.balance || {})["flr.r"] ?? 40) * 0.3, 0.75); }   // 신호탄 (405장): 붉은 빛이 둘레를 밝힌다

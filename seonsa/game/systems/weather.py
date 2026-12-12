@@ -168,6 +168,7 @@ class WeatherSystem:
         k *= self.meoru_cold(p)   # 머루주 (darae.py)
         k *= self.nok_cold(p)   # 녹각탕 (nokgak.py)
         k *= self.soju_cold(p)   # 소주 (soju.py)
+        k *= self.hand_cold(p)   # 손난로 (sonnallo.py)
         if self.kiln_warm(p.x, p.y):
             k *= B["kiln.warm"]
         s = self.in_shelter(p.x, p.y)

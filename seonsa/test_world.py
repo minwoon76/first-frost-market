@@ -4648,6 +4648,14 @@ class FirstVillage(unittest.TestCase):
             W.B["mole.bite"] = old
         self.assertEqual(s.inv.get("씨앗"), 3)
         self.assertEqual(p.mole_lost, 1)
+        p.action = {"kind": "sleep"}   # 자는 사이엔 갉지 않는다
+        W.B["mole.bite"], old = 1000.0, W.B["mole.bite"]
+        try:
+            w.mole_roll(s, 5.0)
+        finally:
+            W.B["mole.bite"] = old
+            p.action = None
+        self.assertEqual(s.inv.get("씨앗"), 3)
         p.inv["돌괭이"] = 1
         W.B["mole.hoe"], old = 1.0, W.B["mole.hoe"]
         try:

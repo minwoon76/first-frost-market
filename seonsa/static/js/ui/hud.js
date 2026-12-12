@@ -42,6 +42,12 @@ function onEvent(e) {
       for (const ln of lines) addLog(`<span class="sys">그동안: ${esc(josa(ln))}</span>`);
       break;
     }
+    case "story": {   // 살아온 이야기 (550장)
+      const lines = e.lines || [];
+      banner(e.m, lines[0] || "");
+      for (const ln of lines) addLog(`<span class="sys">지난날: ${esc(josa(ln))}</span>`);
+      break;
+    }
     case "dusk": banner("해가 졌다", "불빛 밖으로 나가지 마라."); addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "dawn": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "fx":
@@ -1238,6 +1244,7 @@ function contextActions() {
   if (me.arm) { const W_ = (S.balance || {})["arm.win"] ?? 10, k = Math.round((me.arm[2] + W_) / (2 * W_) * 10); A(`힘 주기! ${"■".repeat(Math.max(0, k))}${"□".repeat(Math.max(0, 10 - k))} (${me.arm[1]}, ${me.arm[3]}초)`, () => send({ t: "arm_push" }), null, null, "join"); }   // 491장
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan); if (q) A(`${q[5]}에게 팔씨름 청하기`, () => send({ t: "arm_open", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.lif && me.lif[0]) A(`지난날 돌아보기 (${me.lif[1]}일째)`, () => send({ t: "lif_tell" }), null, null, "none");   // 550장
   if (me.srg && me.srg.d > 0) { A(`수렁에 빠졌다 · 깊이 ${me.srg.d}${me.srg.d >= 100 ? " (꼼짝 못 함)" : ""}`, null, null, null, "none"); A(me.srg.lie ? "일어서기" : "몸 눕혀 기어 나가기", () => send({ t: "srg_lie" }), null, null, "none"); }   // 549장
   if (me.bgw) { const b = me.bgw; if (b[0] >= ((S.balance || {})["bgw.hold"] ?? 60)) { A(`뱃속이 부글부글 (${b[0]})${b[1] ? ` · 곁에 ${b[1]}명` : ""}`, null, null, null, "none"); A("몰래 뀌기", () => send({ t: "bgw_let" }), null, null, "none"); } for (const [id, nm] of b[2]) A(`남 탓하기: ${nm}`, () => send({ t: "bgw_blame", id }), null, null, "none"); }   // 548장
   if (me.ykj && S.pos) { const y = me.ykj, st = S.structs.find((s) => s[0] === y.id); if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["ykj.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" }; if (!y.knows) A("약 냄새 맡아 보기", () => send({ t: "ykj_sniff" }), null, at, "join"); A(`만병통치약 사기 · 조가비 ${y.price}`, () => send({ t: "ykj_buy" }), null, at, "join"); if (y.knows) A(`약장수 정체 밝히기${y.fooled ? ` (속아 산 이웃 ${y.fooled})` : ""}`, () => send({ t: "ykj_expose" }), null, at, "join"); } }   // 547장

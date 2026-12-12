@@ -11049,6 +11049,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_oesang_credit(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(534)
+        import bots as BOTS
+        from game.entities import Struct
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 5, p.y
+        s = Struct(w.nid(), "보부상", p.x + 1, p.y, None)
+        s.inv = {"고구마": 3, "소금": 3, "전대": 10}
+        w.structs[s.id] = s
+        pr = w.bobu_price("고구마")
+        self.assertTrue(w.command(p, {"t": "oes_buy", "id": s.id, "item": "고구마"}))
+        self.assertEqual(p.inv.get("고구마"), 1)
+        self.assertEqual(w.oes_view(p)[0], pr)
+        w.command(p, {"t": "oes_buy", "id": s.id, "item": "소금"})   # 한도 넘음
+        self.assertFalse(p.inv.get("소금"))
+        p.inv["조가비"] = pr
+        self.assertTrue(w.command(p, {"t": "oes_pay", "id": s.id}))
+        self.assertEqual(w.oes_owe(p), 0)
+        self.assertEqual(p.oes_trust, 1)
+        self.assertGreater(w.oes_limit(p), W.B["oes.base"])
+        w.command(p, {"t": "oes_buy", "id": s.id, "item": "고구마"})
+        d0 = w.day_no
+        while w.day_no <= d0 + W.B["oes.days"]:
+            w.t += W.CYCLE / 2
+        w._oes_t = 10.0
+        w._step_oesang(0.1)
+        self.assertIsNone(p.oes)
+        self.assertEqual(p.oes_cut, 1)
+        self.assertEqual(w.oes_limit(p), 0)
+        self.assertEqual(b.bot.memory_bad.get(p.id), 1)
+
     def test_heungjeong_haggle(self):
         w = fresh_world()
         w.rng = __import__("random").Random(533)

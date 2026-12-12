@@ -1437,11 +1437,11 @@ function fenceSpot() {   // 집(없으면 지금 자리) 곁에서 다른 울타
   }
   return null;
 }
-function openSpot(cx, cy) {   // 깃발 곁 빈 마당: 다른 것과 6m 넘게 떨어진 맨땅 (지을 때 2m 앞에 놓이므로 넉넉히)
+function openSpot(cx, cy, ok) {   // 깃발 곁 빈 마당: 다른 것과 6m 넘게 떨어진 맨땅 (지을 때 2m 앞에 놓이므로 넉넉히)
   for (const r of [7, 10, 13, 17, 22]) for (let k = 0; k < 12; k++) {
     const a = k / 12 * TAU, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, c = cellAt(x, y);
     if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y)) continue;
-    if (S.structs.some((st) => dist(st[2], st[3], x, y) < 6.5)) continue;
+    if (S.structs.some((st) => dist(st[2], st[3], x, y) < 6.5) || (ok && !ok(x, y))) continue;
     return { x, y, kind: "spot", strict: true };
   }
   return null;
@@ -5605,12 +5605,16 @@ function guideUpdate(m) {
     for (const [it, n] of bagLack(craftName)) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[it]); if (st) { GUIDE.fetch = [it, Math.min(n - (me.inv[it] || 0), st[5][it])]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; fetchingFar = true; break; } }
   }
   else if (craftName && !miss.length && recipes[craftName] && recipes[craftName].place && recipes[craftName].place !== "fire" && !canCraft(craftName)) {   // 재료는 집 둘레에 다 있다: 집으로 가서 짓자
-    const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 3.5) GUIDE.target = { x: h[2], y: h[3], kind: "struct" };
+    const h = homeStruct(), sup = buildSupply(craftName), lack = Object.entries(recipeNeed(craftName)).filter(([k, n]) => (me.inv[k] || 0) + (sup[k] || 0) + (k === "끈" ? (me.inv["넥타이"] || 0) : 0) < n);
+    // 재미 시험 83: r34 132일째 집 곁이 붐벼 빈 마당(10m)에선 집 불 장작더미 가지가 안 닿고, 집 곁에선 "못 짓는다" — 둘 사이를 스무 번 → 집 곁(15m)에 와 있으면 모자란 것을 가방에 챙긴다
+    if (h && dist(h[2], h[3], S.pos.x, S.pos.y) <= 15 && lack.length && !bagFull(me) && (placeBlocked(craftName) || (GUIDE.freeSpot && GUIDE.freeSpot.c === craftName) || craftName === "창고")) { const ns = nextStepFor(lack[0][0]); if (ns.target) { GUIDE.target = ns.target; GUIDE.lackGather = Date.now(); } else if (ns.craft) sub = ns.craft; else if (dist(h[2], h[3], S.pos.x, S.pos.y) > 3.5) GUIDE.target = { x: h[2], y: h[3], kind: "struct" }; }
+    else if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 3.5) GUIDE.target = { x: h[2], y: h[3], kind: "struct" };
   }
   if (craftName === "창고" && !miss.length && !sub) {   // 창고는 집 곁에 (집 지을 때 꺼내 쓰고, 멀리 두면 재료가 셈에 안 든다)
     const h = homeStruct(), near = h && { x: h[2] + 5, y: h[3] + 3, kind: "spot", strict: true };
-    const sp = near && (S.structs.some((st) => dist(st[2], st[3], near.x, near.y) < 6) ? openSpot(h[2], h[3]) : near);   // 집 곁이 꽉 찼으면 가까운 빈 마당 (run27: 막힌 자리와 빈 땅을 오감)
-    if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 2.5 && (placeBlocked("창고") || dist(h[2], h[3], S.pos.x, S.pos.y) > 25)) GUIDE.target = sp;
+    const rng = (S.balance || {})["craft.build_supply_range"] ?? 10, pf = h ? S.fires.filter((f) => f[5] && dist(f[1], f[2], h[2], h[3]) <= rng && Object.keys(recipeNeed("창고")).some((k) => f[5][k])) : [], ok = pf.length ? (x, y) => pf.some((f) => dist(f[1], f[2], x, y) <= rng - 1.5) : null;   // 재미 시험 83: 집 불 장작더미의 가지가 닿는 빈 마당으로 (10m 밖 마당에선 재료가 모자라 "집으로"↔"못 짓는다"를 스무 번)
+    const sp = near && (S.structs.some((st) => dist(st[2], st[3], near.x, near.y) < 6) ? (ok && openSpot(h[2], h[3], ok)) || openSpot(h[2], h[3]) : near);   // 집 곁이 꽉 찼으면 가까운 빈 마당 (run27: 막힌 자리와 빈 땅을 오감)
+    if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 2.5 && (placeBlocked("창고") || dist(h[2], h[3], S.pos.x, S.pos.y) > 25) && !(GUIDE.lackGather && Date.now() - GUIDE.lackGather < 1500)) GUIDE.target = sp;   // 재미 시험 83: 모자란 재료를 챙기러 가는 길엔 빈 마당으로 끌어당기지 않는다
   }
   let bagHow = null;   // 짓는 데 재료가 많이 들어 가방이 넘친다: 집 곁 장작더미·창고에 쌓아 두게
   const yjSt = bagFull(me) && me.yj && me.yj.left > 0 && Object.keys(me.yj.take).length && S.structs.find((s) => s[0] === me.yj.id);   // 295장: 가방이 찼는데 엿장수가 왔으면 고물부터 덜자
@@ -5659,7 +5663,9 @@ function guideUpdate(m) {
   else if (blockedHere && !(craftName === "창고" && GUIDE.target && GUIDE.target.kind === "spot" && GUIDE.target.strict)) {   // 창고는 위에서 정한 집 곁 빈 마당을 그대로   // 재미 시험 70: r34 100일째 창고 지을 빈 땅을 지금 선 자리에서 찾아 걸을 때마다 바뀌고, 닿으면 집 곁 자리로 되돌아가 "가까이 지은 것이 있어"를 오갔다 → 집 곁에서 찾고 한동안 같은 자리를 지킨다
     const fz = recipes[craftName] && recipes[craftName].place === "fire", hm = homeStruct(), keep = GUIDE.freeSpot;
     if (keep && keep.c === craftName && keep.until > Date.now() && !S.structs.some((st) => dist(st[2], st[3], keep.x, keep.y) < 5)) GUIDE.target = { x: keep.x, y: keep.y, kind: "spot" };
-    else { GUIDE.target = hm && dist(hm[2], hm[3], S.pos.x, S.pos.y) < 60 ? freeSpotNear(fz, hm[2], hm[3]) || freeSpotNear(fz) : freeSpotNear(fz); if (GUIDE.target) GUIDE.freeSpot = { x: GUIDE.target.x, y: GUIDE.target.y, c: craftName, until: Date.now() + 90000 }; }
+    else {   // 재미 시험 83: r34 132일째 새 창고 재료(가지)가 집 불 장작더미에 있는데 빈 자리를 10m 밖에 골라, 거기선 재료가 안 닿아 "집으로"↔"여기엔 못 짓는다"를 스무 번 → 장작더미 재료를 쓰면 그 불 곁(build_supply_range)에서 고른다
+      const rng = (S.balance || {})["craft.build_supply_range"] ?? 10, pc = hm ? [hm[2], hm[3]] : [S.pos.x, S.pos.y], pf = S.fires.filter((f) => f[5] && Object.keys(f[5]).length && dist(f[1], f[2], pc[0], pc[1]) <= rng && Object.keys(recipeNeed(craftName)).some((k) => f[5][k])), ok = pf.length ? (x, y) => pf.some((f) => dist(f[1], f[2], x, y) <= rng - 1) : null;
+      GUIDE.target = hm && dist(hm[2], hm[3], S.pos.x, S.pos.y) < 60 ? freeSpotNear(fz, hm[2], hm[3], ok) || freeSpotNear(fz, hm[2], hm[3]) || freeSpotNear(fz) : freeSpotNear(fz, undefined, undefined, ok) || freeSpotNear(fz); if (GUIDE.target) GUIDE.freeSpot = { x: GUIDE.target.x, y: GUIDE.target.y, c: craftName, until: Date.now() + 90000 }; }
   }   // 지을 자리가 막혔으면 빈 땅으로 데려간다
   const upHome = cur.upgrade && myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
   const farFromField = craftName === "물독" && !myStructs().some((st) => st[1] === "밭" && dist(st[2], st[3], S.pos.x, S.pos.y) < 6.5);   // 물독은 밭 곁에 놓아야 물이 닿는다
@@ -5820,7 +5826,8 @@ function springPrep(me) {
   const woodStore = !st && f && mine.find((x) => (x[5] || {})["장작"] || (x[5] || {})["나뭇가지"]);   // 재미 시험 64: r34 85일째 창고 100칸에 장작 16·가지 5가 차 있는데 장작더미는 비고, 창고를 하나 더 지으러 마른풀만 뜯었다 → 창고 땔감을 장작더미로 옮겨 자리를 낸다
   if (mine.length && !st && !woodStore && stockDays() < foodGoal && !GUIDE.craftName) GUIDE.craftName = "창고";   // 새 창고 지을 가지는 장작더미에 넣지 않게 (unloadTarget·bagSurplus가 본다)
   const food = stockDays(), wood = f ? (f[5]["장작"] || 0) + (f[5]["나뭇가지"] || 0) : 0;
-  const pileCarry = f && wood < woodGoal && (me.inv["장작"] ? "장작" : me.inv["나뭇가지"] >= 3 ? "나뭇가지" : null);   // 재미 시험 63: r34 83일째 장작 4를 패면 가방이 차서 창고에 넣고 또 패기를 하루 내내, 장작더미는 4/24 그대로 → 땔감은 장작더미로
+  const storeBuild = mine.length && !st && !woodStore && food < foodGoal;   // 재미 시험 83: 새 창고 지을 가지를 주워 오면 땔감 쌓기가 장작더미에 넣어 버려 "못 짓는다"↔"집으로"를 수십 번 (r34 132일째) → 창고 지을 동안 가지는 들고 있는다
+  const pileCarry = f && wood < woodGoal && (me.inv["장작"] ? "장작" : me.inv["나뭇가지"] >= 3 && !storeBuild ? "나뭇가지" : null);   // 재미 시험 63: r34 83일째 장작 4를 패면 가방이 차서 창고에 넣고 또 패기를 하루 내내, 장작더미는 4/24 그대로 → 땔감은 장작더미로
   if (pileCarry && (me.inv[pileCarry] >= 6 || (woodStore && me.inv[pileCarry] >= 1))) return { target: { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + pileCarry }, how: `땔감은 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
   if (woodStore && !bagFull(me) && wood < woodGoal) { const it = woodStore[5]["장작"] ? "장작" : "나뭇가지"; GUIDE.fetch = [it, Math.min(woodStore[5][it], 8, woodGoal - wood)]; return { target: { x: woodStore[2], y: woodStore[3], kind: "struct", want: "만들 재료" }, how: `창고가 꽉 찼다. 창고의 ${it}을 장작더미로 옮겨 자리를 내자`, prog: `${wood}/${woodGoal}` }; }
   if (bagFull(me) && pileCarry) return { target: { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + pileCarry }, how: `가방이 꽉 찼다. 땔감은 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };

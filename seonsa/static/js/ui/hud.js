@@ -245,7 +245,7 @@ function updateHud(m) {
   if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>${me.inv && me.inv["붕대"] ? "붕대가 있다. 곁에 맹수가 없으면 이를 악물고 동여맨다..." : "말하기(Enter)로 도움을 청할 수 있다"}</small>`; }   // 붕대 (331장)
   else $("downed").classList.add("hidden");
   // 목표 안내
-  const gh = guideUpdate(m);
+  const gh = (() => { const g = guideUpdate(m); return (g && floodHold(m)) || g; })();
   howtoUpdate();
   const goalHtml = gh || esc(goalText(m));
   if ($("goal").dataset.h !== goalHtml) { $("goal").dataset.h = goalHtml; $("goal").innerHTML = goalHtml; $("goal").classList.toggle("guide", !!gh); }

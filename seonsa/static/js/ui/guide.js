@@ -1779,7 +1779,7 @@ function hnTrip(me) {
   return curPeople().some((q) => q[0] !== me.id && !(q[4] & 2) && !(me.hsToday || []).includes(q[0]) && dist(q[1], q[2], S.pos.x, S.pos.y) < 25);
 }
 function guideUpdate(m) {
-  const me = m.me; guideLoad(); S.clockDay = m.dayNo; GUIDE.fetch = null;
+  const me = m.me; guideLoad(); S.clockDay = m.dayNo; GUIDE.fetch = null; GUIDE.darkNow = m.night ? 1 : 0;   // 폭우 먹구름 어둠은 빼고 밤만 (interact 불어난 강 멈춤)
   let changed = false;
   for (let i = 0; i < GUIDE_STEPS.length; i++) {
     const st = GUIDE_STEPS[i]; if (GUIDE.done.has(st.id)) continue;
@@ -5726,6 +5726,23 @@ function springPrep(me) {
 }
 // 큰물: 불어난 강가 (자원 찾기·안내가 물속으로 데려가지 않게)
 // 큰물 때 몸을 둘 곳: 물이 안 든 타는 불·내 집·열차 칸 가운데 가까운 곳
+// 재미 시험 67: r34 92일째 소나기로 불어난 강 건너 집으로 곧장 걸어 물살에 휩쓸림, 재현에선 강가를 오가다 물살·벼락 → 낮에 강이 불었으면 건너편 일은 미루고 이쪽 물 밖·나무 없는 곳에서 기다린다 (hud 가 guideUpdate 뒤에 부른다)
+function floodHold(m) {
+  const f = (S.wx && S.wx.flood) || 0, t = GUIDE.target, me = S.me;
+  if (f <= 0.5 || !t || !S.pos || !me || m.night || me.inv["떼배"] || me.inv["통나무배"] || t.x == null) return null;
+  const side = (x, y) => (x < riverX(y) ? -1 : 1), my = side(S.pos.x, S.pos.y);
+  if (side(t.x, t.y) === my && !floodedAt(t.x, t.y, 0)) return null;
+  if (floodedAt(S.pos.x, S.pos.y, 0)) return null;   // 물살 속이면 위의 물 밖으로 안내가 먼저
+  const dry = dryRefuge(200);
+  if (dry && side(dry.x, dry.y) === my) GUIDE.target = dry;
+  else {
+    const treeNear = (x, y) => { const bx = x / 20 | 0, by = y / 20 | 0; for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) if (r.kind === "tree" && dist(r.x, r.y, x, y) < 6) return true; return false; };
+    let spot = null; for (const k of [14, 20, 26, 34, 44]) for (const dy of [0, 8, -8, 16, -16]) { const y = S.pos.y + dy, x = riverX(y) + my * (riverW(y) / 2 + f + k); if (!spot && !treeNear(x, y) && cellAt(x, y) !== TERRAIN.w && cellAt(x, y) !== TERRAIN.c) spot = { x, y }; }
+    GUIDE.target = Object.assign(spot || { x: riverX(S.pos.y) + my * (riverW(S.pos.y) / 2 + f + 14), y: S.pos.y }, { kind: "spot", strict: true });
+  }
+  setCraftHint(null);
+  return `<div class="gt" title="강물이 불었다. 물이 빠질 때까지 건너지 말고 이쪽 물 밖에서 기다리자">${iconImg("__walk", "gic")}</div>`;
+}
 function dryRefuge(r) {
   if (!S.pos) return null; let best = null, bd = r;
   const take = (x, y, t) => { if (floodedAt(x, y, 0.5)) return; const d = dist(x, y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = Object.assign({ x, y }, t); } };

@@ -11049,6 +11049,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_somun_spread(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(520)
+        import bots as BOTS
+        p = arrive(w, "가")
+        jobs = iter(BOTS.JOB_OF)
+        b1 = BOTS.Bot(w, next(jobs)).person
+        b2 = BOTS.Bot(w, next(jobs)).person
+        for b in (b1, b2):
+            b.waiting_train = False
+            w.people[b.id] = b
+        p.x, p.y = 900.0, 300.0
+        b1.x, b1.y = 700.0, 300.0
+        b2.x, b2.y = 702.0, 300.0
+        b2.known.discard(p.id)
+        b1.bot.helped[p.id] = 3
+        w.rng.random = lambda: 0.0
+        w._step_somun(30.0)
+        self.assertEqual(b2.bot.helped.get(p.id), 1)
+        self.assertEqual(p.smn_good, 1)
+        self.assertEqual(w.somun_rep(p)[0], 2)
+        p.x, p.y = 703.0, 301.0
+        w._step_somun(30.0)
+        self.assertIn(b2.id, p.known)
+        self.assertEqual(p.smn_met, 1)
+        w.rng = __import__("random").Random(520)
+        w.chr_add("시험 마을에 첫 다리가 놓였다.")
+        self.assertEqual(w.somun_can(p) in (b1.id, b2.id), True)
+        self.assertTrue(w.command(p, {"t": "somun_ask", "id": b2.id}))
+        self.assertEqual(p.smn_asks, 1)
+        self.assertIsNot(w.command(p, {"t": "somun_ask", "id": b2.id}), True)
+        b1.bot.memory_bad[p.id] = 2   # 나쁜 소문
+        b3 = BOTS.Bot(w, next(jobs)).person
+        b3.waiting_train = False
+        w.people[b3.id] = b3
+        b3.x, b3.y = 701.0, 300.0
+        b3.known.discard(p.id)
+        b3.bot.helped.pop(p.id, None)
+        w.rng.random = lambda: 0.0
+        w._step_somun(30.0)
+        self.assertEqual(b3.bot.memory_bad.get(p.id), 1)
+        self.assertEqual(p.smn_bad, 1)
+
     def test_haedoji_watch(self):
         w = fresh_world()
         w.rng = __import__("random").Random(519)

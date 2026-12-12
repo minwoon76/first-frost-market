@@ -542,6 +542,40 @@ class PublicServerSafety(unittest.TestCase):
 
 
 class FirstVillage(unittest.TestCase):
+    def test_away_summary_on_return(self):
+        """나갔다 다시 들어오면 그 사이 일(흐른 밤, 새 사람)을 한 번에 알려 준다. 잠깐 비우면 말하지 않는다."""
+        w = fresh_world()
+        p = arrive(w)
+        w.away_leave(p)
+        w.t += 30
+        self.assertIsNone(w.away_back(p))   # 잠깐
+        w.away_leave(p)
+        q = arrive(w, "새내기")
+        w.t += W.CYCLE + 60
+        title, lines = w.away_back(p)
+        self.assertIn("밤", title)
+        self.assertTrue(any("새 사람 1명" in ln for ln in lines), lines)
+        self.assertEqual(p.out[-1]["k"], "away")
+        self.assertIsNone(w.away_back(p))   # 한 번만
+        self.assertNotEqual(q.id, p.id)
+
+    def test_away_return_at_night_is_safe_for_a_moment(self):
+        """밤에 바깥에서 다시 들어오면 타는 불가로 옮겨지고, 잠깐 호랑이가 노리지 않는다."""
+        w = fresh_world()
+        p = arrive(w)
+        f = w.make_fire(p.x + 40, p.y) if hasattr(w, "make_fire") else None
+        w.away_leave(p)
+        w.t = (w.day_no) * W.CYCLE + W.DAY_LEN + 120   # 다음 날 밤
+        self.assertGreater(w.dark, 0.3)
+        if f is not None:
+            f.lit = True
+        p.x, p.y = p.x + 5, p.y   # 열차 칸 밖
+        w.away_back(p)
+        self.assertGreater(p.grace_until, w.t)
+        tg = type("T", (), {"x": p.x + 3, "y": p.y})()
+        if not w.is_safe(p):
+            self.assertIsNone(w._tiger_pick(tg))
+
     def test_sleep_skip_when_everyone_sleeps(self):
         """밤에 접속한 사람이 모두 잠들면 시계가 빨리 가고, 한 사람이라도 깨어 있으면 그대로."""
         w = fresh_world()

@@ -36,6 +36,12 @@ function onEvent(e) {
       banner(S.firstNight ? "첫날 밤을 버텼다" : "또 하룻밤을 버텼다", `${e.n}번째 밤. 동이 튼다.`);
       S.firstNight = false;
       break;
+    case "away": {   // 다시 들어왔다: 그동안 있었던 일 (away.py)
+      const lines = e.lines || [];
+      setTimeout(() => { banner(e.m, lines[0] || ""); Snd.play("dawn", 0.5); }, 1200);
+      for (const ln of lines) addLog(`<span class="sys">그동안: ${esc(josa(ln))}</span>`);
+      break;
+    }
     case "dusk": banner("해가 졌다", "불빛 밖으로 나가지 마라."); addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "dawn": addLog(`<span class="sys">${esc(e.m)}</span>`); break;
     case "fx":

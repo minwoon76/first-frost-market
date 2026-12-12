@@ -11049,6 +11049,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_natjam_nap(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(514)
+        import bots as BOTS
+        from game.config import B
+        from game.core import CYCLE
+        w.t = CYCLE * 2 + 100
+        p = arrive(w, "가")
+        tr = next(r for r in w.res.values() if r.kind == "tree")
+        p.x, p.y = tr.x + 1, tr.y
+        p.stamina = 90.0
+        self.assertFalse(w.nap_can(p))   # 기운이 넉넉하다
+        p.stamina = 20.0
+        self.assertTrue(w.nap_can(p))
+        self.assertTrue(w.command(p, {"t": "nap_start"}))
+        self.assertTrue(w.nap_on(p))
+        w.rng.random = lambda: 0.99   # 장난 없음
+        for _ in range(int(B["nap.secs"] / 2) + 3):
+            w.t += 2.0
+            w._step_natjam(2.0)
+        self.assertFalse(w.nap_on(p))
+        self.assertEqual(p.nap_count, 1)
+        self.assertGreater(p.stamina, 60.0)
+        self.assertFalse(w.nap_can(p))   # 하루 한 번
+        # 하품은 옮는다
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = p.x + 2, p.y
+        w.rng.random = lambda: 0.0
+        w._nap_yawn(p)
+        self.assertEqual(p.nap_spread, 1)
+        w.rng = __import__("random").Random(1)
+
     def test_hwiparam_whistle(self):
         w = fresh_world()
         w.rng = __import__("random").Random(513)

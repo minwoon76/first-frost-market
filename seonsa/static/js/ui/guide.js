@@ -1709,9 +1709,10 @@ function groundItem(item, r = 40) {
 }
 function animalTarget(kinds) {
   if (!S.pos) return null; let bd = 200, t = null;
-  const now = performance.now();
-  for (const a of S.animals) { if (!kinds.includes(a[1]) || (S.wary && S.wary[a[0]] > now)) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) * (a[1] === "rabbit" ? 0.7 : 1); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 토끼가 잡기 쉽다
-  if (!t) for (const a of S.animals) { if (!kinds.includes(a[1])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd + 300) { bd = d - 300; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 가까이 없으면 놀란 짐승이라도, 더 멀리라도 찾아간다
+  const now = performance.now(), fl = (S.wx && S.wx.flood) || 0, mySide = S.pos.x < riverX(S.pos.y);
+  const wet = (x, y) => fl > 0.5 && (floodedAt(x, y, 3) || (x < riverX(y)) !== mySide);   // 재미 시험 78: 큰물엔 물가·강 건너 짐승은 빼고 고른다 (r34 122일째 물가 사슴 하나만 가리켜 "물 빠질 때까지 기다리자"로 세 시간)
+  for (const a of S.animals) { if (!kinds.includes(a[1]) || (S.wary && S.wary[a[0]] > now) || wet(a[2], a[3])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) * (a[1] === "rabbit" ? 0.7 : 1); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 토끼가 잡기 쉽다
+  if (!t) for (const a of S.animals) { if (!kinds.includes(a[1]) || wet(a[2], a[3])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd + 300) { bd = d - 300; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 가까이 없으면 놀란 짐승이라도, 더 멀리라도 찾아간다
   if (!t && kinds.includes("pheasant") && S.trailP) return { x: S.trailP[0], y: S.trailP[1], kind: "animal" };   // 꿩 우는 쪽으로
   if (!t && kinds.includes("horse")) return S.trailH ? { x: S.trailH[0], y: S.trailH[1], kind: "animal" } : null;   // 말발굽 자국을 따라
   if (!t && kinds.includes("bear")) return S.trailB ? { x: S.trailB[0], y: S.trailB[1], kind: "animal" } : null;   // 곰 발자국을 따라
@@ -5571,7 +5572,7 @@ function guideUpdate(m) {
   if (craftName && !(recipes[craftName] || {}).place) GUIDE.keepCraft = [cur.id, craftName];   // 해 질 녘 등으로 craftName이 비어도 창고에 넣지 않게 (run34 78일째: 모은 가죽 3을 창고에 넣고 다시 사냥)
   const miss = craftName ? missingFor(craftName, !!cur.upgrade) : cur.id === "light" ? lightMissing(me) : [];
   let sub = learnSub; // 재료를 먼저 만들어야 하면 그것 (예: 끈)
-  if (craftName && miss.length) { let ns = {}; for (const mm of miss) { ns = nextStepFor(mm[0]); if (ns.target || ns.craft || ns.wait) break; } if (ns.target) GUIDE.target = ns.target; sub = ns.craft || null; }   // 재미 시험 62: r34 79일째 뇌우에 강가 진흙이 잠겨 토기 길이 막히자, 둘째 재료(생고기)는 보지 않고 반나절 서서 잠자리 날씨 읽기만 → 막힌 재료는 건너뛰고 다음 재료부터
+  if (craftName && miss.length) { let ns = {}, ns0 = null; for (const mm of miss) { ns = nextStepFor(mm[0]); if (ns.target && floodedAt(ns.target.x, ns.target.y, 3) && !ns.craft) { ns0 = ns0 || ns; continue; } if (ns.target || ns.craft || ns.wait) break; } if (!(ns.target || ns.craft || ns.wait) && ns0) ns = ns0; if (ns.target) GUIDE.target = ns.target; sub = ns.craft || null; }   // 재미 시험 78: r34 122일째 큰물에 토기(강가 진흙) 길이 막혀 "물 빠질 때까지 기다리자"로 세 시간 서 있었다. 생고기(사냥)는 할 수 있었다 → 물 찬 곳 길은 뒤로   // 재미 시험 62: r34 79일째 뇌우에 강가 진흙이 잠겨 토기 길이 막히자, 둘째 재료(생고기)는 보지 않고 반나절 서서 잠자리 날씨 읽기만 → 막힌 재료는 건너뛰고 다음 재료부터
   if (cur.id === "light" && miss.length) { const k = ITEM_RES[miss[0][0]]; GUIDE.target = k ? (nearestRes(k) || (nextStepFor(miss[0][0]) || {}).target || null) : null; }   // 80m 밖이면 더 멀리·자갈밭까지 (run34 367일째: 부싯돌을 못 찾아 하루 내내 제자리)
   if (miss.length && !GUIDE.target && !bagFull(me)) {   // 모자란 재료가 내 창고에 있으면 꺼내 온다 (다시 캐러 다니지 않게)
     for (const [it, n, h] of miss) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[it]); if (st) { GUIDE.fetch = [it, Math.min(n - h, st[5][it])]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; break; } }

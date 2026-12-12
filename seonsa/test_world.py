@@ -10930,6 +10930,55 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_guseul_marbles(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(504)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertIsNone(w.mbl_can(p))
+        p.known.add(bp.id)
+        self.assertEqual(w.mbl_can(p), bp.id)
+        self.assertIsNot(w.command(p, {"t": "mbl_open", "id": bp.id}), True)   # 구슬 없음
+        p.inv["구슬"] = 30
+        self.assertTrue(w.command(p, {"t": "mbl_open", "id": bp.id}))
+        self.assertIsNotNone(w.mbl_view(p))
+        self.assertIsNot(w.command(p, {"t": "mbl_hide", "n": 1}), True)   # 내 차례 아님
+        total = p.inv["구슬"] + w._mbl_bank(bp.id)[0]
+        for i in range(20):
+            if not p.mbl:
+                break
+            if p.mbl["role"] == 0:
+                self.assertTrue(w.command(p, {"t": "mbl_guess", "g": 1}))
+            else:
+                self.assertTrue(w.command(p, {"t": "mbl_hide", "n": 1}))
+            self.assertEqual(p.inv.get("구슬", 0) + w._mbl_bank(bp.id)[0], total)
+        self.assertIsNone(p.mbl)
+        self.assertEqual(sum(v[1] for v in p.mbl_seen.values()), int(B["mbl.rounds"]))
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+        # 한쪽만 쥐면 읽힌다
+        p.mbl_hist = [1, 1, 1, 1]
+        w.rng = __import__("random").Random(1)
+        p.mbl = {"bot": bp.id, "bname": bp.name, "round": 1, "role": 1, "k": 0, "net": 0}
+        w._mbl_bank(bp.id)[0] = 10
+        before = p.inv["구슬"]
+        w.command(p, {"t": "mbl_hide", "n": 1})
+        self.assertEqual(p.inv["구슬"], before - 1)
+        # 많이 따면 돌려줄 수 있다
+        p.mbl = {"bot": bp.id, "bname": bp.name, "round": 9, "role": 0, "k": 0, "net": 6}
+        w._mbl_end(p)
+        self.assertEqual(w.mbl_back_view(p), bp.id)
+        h0 = bp.bot.helped.get(p.id, 0)
+        self.assertTrue(w.command(p, {"t": "mbl_back"}))
+        self.assertEqual(p.mbl_backs, 1)
+        self.assertGreater(bp.bot.helped.get(p.id, 0), h0)
+
     def test_muljip_blister(self):
         w = fresh_world()
         w.rng = __import__("random").Random(103)

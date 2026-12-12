@@ -380,6 +380,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jimyeong", "name": "땅 이름", "items": [
+      {"key": "plc.gap", "label": "땅 이름 사이 거리", "unit": "m", "default": 80.0, "min": 10, "max": 500, "step": 10, "live": true, "desc": ""},
+      {"key": "plc.max", "label": "한 사람이 짓는 땅 이름", "unit": "곳", "default": 4.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "plc.r", "label": "이름 붙은 땅에 들어서는 거리", "unit": "m", "default": 14.0, "min": 2, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "plc.joy", "label": "이름 붙은 땅에 들어서는 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 1000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "wolcheok", "name": "월척과 낚시 대회", "items": [
       {"key": "wc.mean", "label": "물고기 길이 가운데", "unit": "cm", "default": 22.0, "min": 5, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "wc.sd", "label": "물고기 길이 들쭉날쭉", "unit": "cm", "default": 6.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},

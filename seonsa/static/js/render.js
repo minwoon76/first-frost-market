@@ -177,6 +177,7 @@ function draw(now, dt) {
   if (S.wx && S.wx.whirl) { const wh = S.wx.whirl; add(wh[1], () => drawWhirl(wh, toX, toY, sc, now)); }   // 470장 회오리바람
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));   // 475장 가죽 공
+  for (const pl of (S.wx && S.wx.places) || []) if (S.pos && dist(pl[1], pl[2], S.pos.x, S.pos.y) < 45) add(pl[2], () => drawPlaceSign(pl, toX, toY, sc));   // 484장 땅 이름 팻말
   for (const sn of (S.wx && S.wx.suns) || []) add(sn[2], () => drawSun(sn, toX, toY, sc, now));   // 478장 해바라기
   if (S.wx && S.wx.nagne) { const ng = S.wx.nagne; add(ng[1], () => drawNagne(ng, toX, toY, sc, now)); }   // 473장 나그네
   if (S.wx && S.wx.mia) { const mm = S.wx.mia; add(mm[1], () => drawMia(mm, toX, toY, sc, now)); }   // 468장 길 잃은 아이
@@ -589,6 +590,16 @@ function drawSun(sn, toX, toY, sc, now) {   // 478장 해바라기: 자라는 �
   for (let i = 0; i < n; i++) { const a = i / n * TAU + (sn[0] % 7) * 0.1; ctx.fillStyle = i % 2 ? petal : (droop ? "#b5862a" : "#f0a81e"); ctx.beginPath(); ctx.ellipse(Math.cos(a) * R0 * 1.15, Math.sin(a) * R0 * 1.15, R0 * 0.5, R0 * 0.2, a, 0, TAU); ctx.fill(); }
   inked(ctx, droop ? "#3a2614" : "#5a3a1e", lw, (c) => { c.arc(0, 0, R0 * 0.78, 0, TAU); });
   ctx.fillStyle = droop ? "#22160c" : "#3a2412"; for (let k = 0; k < 22; k++) { const rr = Math.sqrt((k + 0.5) / 22) * R0 * 0.68, a = k * 2.399; ctx.beginPath(); ctx.arc(Math.cos(a) * rr, Math.sin(a) * rr, R0 * 0.055, 0, TAU); ctx.fill(); }   // 씨 무늬(해바라기 나선)
+  ctx.restore();
+}
+function drawPlaceSign(pl, toX, toY, sc) {   // 484장 땅 이름 팻말: 나무 말뚝에 널빤지, 숯으로 쓴 이름
+  const x = toX(pl[1]), y = toY(pl[2]), u = sc, lw = Math.max(1, sc * 0.035);
+  ctx.save(); ctx.font = `bold ${Math.max(12, Math.round(u * 0.5))}px serif`; const tw = ctx.measureText(pl[3]).width, bw = tw + u * 0.6, bh = u * 0.72, by = y - u * 2.1;
+  ctx.fillStyle = "rgba(40,30,20,0.2)"; ctx.beginPath(); ctx.ellipse(x, y, u * 0.3, u * 0.09, 0, 0, TAU); ctx.fill();
+  inked(ctx, "#7a5634", lw, (c) => { c.rect(x - u * 0.07, by, u * 0.14, y - by); });
+  inked(ctx, "#c9a06a", lw, (c) => { c.moveTo(x - bw / 2, by - bh / 2); c.lineTo(x + bw / 2 - u * 0.12, by - bh / 2); c.lineTo(x + bw / 2 + u * 0.08, by); c.lineTo(x + bw / 2 - u * 0.12, by + bh / 2); c.lineTo(x - bw / 2, by + bh / 2); c.closePath(); });
+  ctx.strokeStyle = "rgba(110,70,30,0.35)"; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.moveTo(x - bw / 2 + u * 0.1, by - bh * 0.15); ctx.lineTo(x + bw / 2 - u * 0.2, by - bh * 0.2); ctx.stroke();
+  ctx.fillStyle = "#2b1d12"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(pl[3], x - u * 0.03, by + u * 0.02);
   ctx.restore();
 }
 function drawBall(b, toX, toY, sc, now) {   // 475장 가죽 공: 꿰맨 솔기, 구르면 솔기가 돈다, 그림자

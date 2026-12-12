@@ -93,6 +93,8 @@ function drawMap() {
   }
   g.font = "bold 12px sans-serif"; g.textAlign = "center";
   for (const vl of S.villages || []) { if (!seenAt(vl[2], vl[3])) continue; const [mx, my] = P(vl[2], vl[3]); g.fillStyle = "#3b2a1c"; g.fillText("⚑ " + vl[1], mx, my - 6); }
+  g.font = "italic bold 11px serif"; for (const pl of (S.wx && S.wx.places) || []) { const [mx, my] = P(pl[1], pl[2]); if (mx < 0 || my < 0 || mx > px || my > px) continue; g.fillStyle = "#6b3f1e"; g.fillText("◆ " + pl[3], mx, my - 4); }   // 484장 땅 이름
+  g.font = "bold 12px sans-serif";
   if (S.wreck && seenAt(S.wreck[0], S.wreck[1])) { const [mx, my] = P(S.wreck[0], S.wreck[1]); g.fillStyle = "#3b2a1c"; g.fillText("열차", mx, my - 6); }
   for (const c of (S.me && S.me.cards) || []) {   // 명함 받은 사람 (456장): 어디 있는지 보인다
     const [mx, my] = P(c[2], c[3]); g.fillStyle = "#2e6fb0"; g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.beginPath(); g.arc(mx, my, 4, 0, TAU); g.fill(); g.stroke();

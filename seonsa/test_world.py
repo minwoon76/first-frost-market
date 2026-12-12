@@ -8597,6 +8597,7 @@ class FirstVillage(unittest.TestCase):
                 break
         self.assertTrue(w.in_shelter(b.x, b.y))
         w.weather = "clear"
+        w.hail_until = 0.0   # 모의 중에 우박이 왔을 수 있다
         self.assertFalse(b.bot.storm_shelter_maybe())
 
     def test_bot_finishes_berry_picking_before_wandering_off(self):
@@ -8623,6 +8624,26 @@ class FirstVillage(unittest.TestCase):
             b.think()
             w.step(0.1)
         self.assertTrue(p.inv.get("열매", 0) > n0 or p.hunger > h0)
+        # 가방이 꽉 찼으면 잡동사니를 내려놓고 딴다
+        p.action = None
+        b.mushing = None
+        p.inv = {"라이터": 1, "넥타이": 1, "돌": p.inv_cap() - 2}
+        p.hunger = 33
+        bush.amt = 3
+        h0 = p.hunger
+        for _ in range(80):
+            b.think()
+            w.step(0.1)
+        self.assertLess(p.inv.get("돌", 0), p.inv_cap() - 2)
+        self.assertEqual(p.inv.get("라이터"), 1)
+        self.assertTrue(p.inv.get("열매", 0) > 0 or p.hunger > h0)
+        # 먹을 열매가 없어도 가방의 날콩이라도 먹는다
+        p.inv = {"콩": 3}
+        p.hunger = 20
+        p.action = None
+        b.think()
+        w.step(0.1)
+        self.assertLess(p.inv.get("콩", 0), 3)
 
     def test_hwahae_sorry_return_stolen_and_freed(self):
         w = fresh_world()

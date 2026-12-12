@@ -12,6 +12,9 @@ from game.terrain import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist,
 from game.config import B, ITEMS
 from game.systems.village import struct_role, home_of
 
+# 주민이 가방이 차도 내려놓지 않는 것 (불·사냥·물 도구)
+BOT_KEEP = {"라이터", "횃불", "부싯돌", "활비비", "돌도끼", "돌창", "돌날", "활", "화살", "토기", "물 토기", "호루라기", "돌괭이", "가죽옷"}
+
 LINES = {
     "keeper": {
         "my_site": ["여기에 천막 하나 치려고요. 풀이나 가지 남으면 좀 놔 주세요!"],
@@ -273,6 +276,13 @@ class Bot:
         found = [(d, r) for d, r in self.w.res_near(p.x, p.y, radius, "bush") if self.w.cell(r.x, r.y) != CLIFF]
         if not found:
             return False
+        if p.count() >= p.inv_cap():   # 가방이 꽉 차 열매를 못 따고 덤불 앞에서 굶던 것: 쓸모 적은 짐을 내려놓는다
+            junk = [k for k, n in p.inv.items() if n > 0 and k not in BOT_KEEP and k not in p.WEIGHTLESS
+                    and not (ITEMS.get(k) or {}).get("food")]
+            if junk:
+                k = max(junk, key=lambda k: p.inv[k])
+                self.cmd(t="drop", item=k, n=min(p.inv[k], 3))
+                return True
         r = max(found, key=lambda e: min(e[1].amt, 3) / (e[0] + 25.0))[1]
         if self.go(r.x, r.y, near=1.8):
             self.cmd(t="gather", id=r.id)
@@ -386,6 +396,12 @@ class Bot:
                 if self.p.has(item):
                     self.cmd(t="use", item=item)
                     return True
+            if hu < 30:   # 날콩·나물·버섯이라도 (가방에 먹을 게 있는데 굶어 쓰러지던 것). 탈 날 것은 아주 배고플 때만
+                for item in list(self.p.inv):
+                    food = (ITEMS.get(item) or {}).get("food")
+                    if food and self.p.inv[item] > 0 and item not in ("생고기", "독버섯") and (hu < 15 or not food.get("sick_chance")):
+                        self.cmd(t="use", item=item)
+                        return True
             if hu < 35 and not self.w.is_night and self.gather_food(200):
                 return True
         # 해 지기 전에 밤에 먹을 열매를 챙긴다: 빈손으로 밤을 맞아 새벽마다 굶어 쓰러지던 것 (재미 시험 34)

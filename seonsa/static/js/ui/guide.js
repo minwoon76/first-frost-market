@@ -54,7 +54,7 @@ const GUIDE_STEPS = [
   { ch: 7, id: "sow", icon: "씨앗", text: "밭에 씨 뿌리기", how: "씨앗을 들고 밭 곁에서 E", done: () => myStructs().some((st) => st[1] === "밭" && ((st[5] || {})["씨앗"] || (st[5] || {})["자람"] >= 100)) || (S.me && S.me.inv["조"] > 0) },
   { ch: 7, id: "sprout", grow: true, icon: "__sprout", text: "싹 지키기", how: "울타리 밖 밭엔 토끼가 꼬인다. 곁을 지키거나 활로 쫓자. 비가 오면 쑥쑥 자란다", done: () => myStructs().some((st) => st[1] === "밭" && (st[5] || {})["자람"] >= 100) || (S.me && S.me.inv["조"] > 0) },
   { ch: 7, id: "harvest", grow: true, icon: "조", text: "조 거두기", item: "조", n: 3, how: "누렇게 여문 밭 곁에서 E. 씨앗 하나가 조 세 개로 돌아온다" },
-  { ch: 7, id: "porridge", icon: "조 죽", text: "조 죽 쑤기", item: "조 죽", n: 1, craft: "조 죽", how: "불 곁에서 토기에 조 3개를 끓인다. 고기 없이도 든든하다" },
+  { ch: 7, id: "porridge", crop: true, icon: "조 죽", text: "조 죽 쑤기", item: "조 죽", n: 1, craft: "조 죽", how: "불 곁에서 토기에 조 3개를 끓인다. 고기 없이도 든든하다" },
   // 여덟째 장: 한여름 밭 (물 긷기, 물 주기, 물독, 콩과 땅심, 콩조밥)
   { ch: 8, id: "draw", icon: "물 토기", text: "토기에 강물 긷기", how: "빈 토기를 들고 강가에서 E. 한여름 땡볕엔 밭이 금방 마른다", done: (me) => (me.inv["물 토기"] || 0) > 0 || (me.waterings || 0) > 0 },
   { ch: 8, id: "water", icon: "__water", text: "밭에 물 주기", how: "물 토기를 들고 밭 곁에서 E. 마른 밭은 더디 자라고, 바싹 마르면 포기가 시든다", done: (me) => (me.waterings || 0) > 0 },
@@ -62,7 +62,7 @@ const GUIDE_STEPS = [
   { ch: 8, id: "bean", icon: "콩", text: "덤불에서 콩 꼬투리 찾기", item: "콩", n: 4, res: "bush", how: "덤불에서 열매를 따면 덩굴의 콩 꼬투리가 함께 딸려 온다 (한여름에 가장 많다)", done: (me) => (me.beanHarv || 0) > 0 || myStructs().some((st) => st[1] === "밭" && (st[5] || {})["콩"]) },
   { ch: 8, id: "beansow", icon: "__beansprout", text: "지친 밭에 콩 심기", how: "조를 거둔 밭은 땅심이 준다. 콩을 심으면 땅이 되살아난다", done: (me) => (me.beanHarv || 0) > 0 || myStructs().some((st) => st[1] === "밭" && (st[5] || {})["콩"]) },
   { ch: 8, id: "beanharv", grow: true, icon: "콩", text: "콩 거두기", how: "물기를 살피며 기다리자. 콩은 조보다 빨리 여문다", done: (me) => (me.beanHarv || 0) > 0 },
-  { ch: 8, id: "bap", icon: "콩조밥", text: "콩조밥 짓기", item: "콩조밥", n: 1, craft: "콩조밥", how: "불 곁에서 토기에 조 2와 콩 2. 가장 든든한 밥이다" },
+  { ch: 8, id: "bap", crop: true, icon: "콩조밥", text: "콩조밥 짓기", item: "콩조밥", n: 1, craft: "콩조밥", how: "불 곁에서 토기에 조 2와 콩 2. 가장 든든한 밥이다" },
   // 아홉째 장: 가을걷이 (육포, 곡식 창고, 씨앗 갈무리, 첫서리 전에 거두기, 두 번째 겨울 채비)
   { ch: 9, id: "jerky", icon: "육포", text: "육포 말리기", item: "육포", n: 2, craft: "육포", how: "불 곁에서 생고기 2와 마른풀 1. 생고기는 금방 상하지만 육포는 겨우내 간다" },
   { ch: 9, id: "grain", grow: true, season: ["봄", "여름", "가을"], icon: "__grain", text: "창고에 곡식 쌓기", how: "조와 콩은 상하지 않는다. 밭에서 거둬 창고에 모으자", done: () => storeCount(["조", "콩"]) >= 10 },
@@ -1742,7 +1742,7 @@ function guideUpdate(m) {
   const daytime = (m.dark || 0) <= 0.45;
   if (!daytime) GUIDE.defer.clear();
   // 철이 맞아야 하는 단계(언 강 낚시는 겨울, 배 띄우기는 강이 녹았을 때)는 철이 올 때까지 미뤄 두고 뒤 단계를 먼저 (몇 날을 멍하니 기다리지 않게)
-  const inSeason = (s) => (!s.season || !S.wx || s.season.includes(S.wx.season)) && (!s.when || s.when());   // when: 그날만 (설날 등)
+  const inSeason = (s) => (!s.season || !S.wx || s.season.includes(S.wx.season)) && (!s.grow || !S.wx || S.wx.season !== "겨울") && (!s.when || s.when());   // 재미 시험 26: 언 밭 앞 "봄을 기다리자"는 겨울 동안 빼고 다른 일   // when: 그날만 (설날 등)
   // 기다리기만 하는 단계(봄 맞이)는 겨울 채비가 다 됐으면 낮엔 뒤 장 일을 먼저 한다 (밤엔 다시 불가로)
   let prepReady = null; const waitOk = (s) => !(s.wait && daytime && (prepReady ??= !!springPrep(me).ready));
   // 밤에만 되는 단계(꿈꾸기 등)는 해가 한참 남았으면 뒤 단계(집 짓기 등)를 먼저: 새로 온 사람이 한낮에 불가에서 해 지기만 기다리지 않게
@@ -1755,7 +1755,7 @@ function guideUpdate(m) {
   // 재미 시험 22: 조가 자라는 동안 콩도 자라고 콩조밥은 둘 다 거둬야 지을 수 있어 또 기다렸다 → 덜 자란 밭에 매인 일(거두기와 그 장의 뒷일)은 모두 미루고, 여덟 장 앞까지의 다른 일(육포·뼈·낚싯대·강아지·잔치)을 먼저
   const growTied = new Set(); { const seen = new Set(); for (const s of GUIDE_STEPS) { if (GUIDE.done.has(s.id)) continue; const c = s.ch || 1; if (s.grow) seen.add(c); if (s.grow || seen.has(c)) growTied.add(s.id); } }
   const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 8 && inSeason(s2));
-  const growLater = (s) => gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id);   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
+  const growLater = (s) => (gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id)) || (s.crop && S.wx && S.wx.season === "겨울" && growTied.has(s.id));   // crop: 거둔 곡식으로 짓는 일. 겨울엔 밭이 얼어 봄까지 뒤로   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
   const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;
   if (GUIDE.target && !GUIDE.wading) GUIDE.lastGoal = GUIDE.target;   // 물에 들어가기 전 가던 곳 (젖으면 그쪽 물가로 나간다)
@@ -5191,6 +5191,7 @@ function guideUpdate(m) {
       }
       else if (!armed) { craftName = "돌창"; farmHow = "호랑이가 빠지면 찌를 돌창을 만들어 두자"; }
       else farmHow = (m.dark || 0) > 0.45 ? "미끼를 놓았다. 불가에서 기다리자. 구덩이에 빠지면 울부짖는 소리가 난다" : "미끼를 놓았다. 밤이 오면 호랑이가 냄새를 맡는다. 낮엔 하던 일을 하자";
+      if ((m.dark || 0) <= 0.45 && tr && (tr[5] || {})["미끼"] && armed && !tg) { GUIDE.defer.add(cur.id); for (const id of ["caught", "slay", "tale"]) GUIDE.defer.add(id); }   // 재미 시험 26: 낮에 미끼 얹고 할 일 없이 '야호'·창고 들락날락 → 밤까지 다음 일 먼저
     } else if (canCraft("함정")) { const sp = trapSpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5) { GUIDE.target = sp; farmHow = "불에서 멀리, 호랑이 굴 쪽 길목으로 가서 함정을 파자"; } }
   }
   if (S.pos && (cur.ch || 1) === 11) {   // 곁을 지키는 개

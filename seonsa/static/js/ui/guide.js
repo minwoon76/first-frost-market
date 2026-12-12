@@ -2229,6 +2229,10 @@ function guideUpdate(m) {
     const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : share ? "배가 고프다. 누구든 열 수 있는 나눔 뒤주에서 한 끼 꺼내 먹자" : beg ? "배가 고프다. 곁의 이웃에게 밥 한 술 청하자" : unload ? "배가 고픈데 가방이 꽉 찼다. 짐을 장작더미나 창고에 두고 열매를 따자" : pantry ? josa(me.hunger < 30 ? `배가 고프다. 창고에 둔 ${pantry.item}을(를) 꺼내 먹자` : `해가 진다. 밤에 먹을 ${pantry.item}을(를) 창고에서 챙겨 두자`) : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
     return `<div class="gt" title="${esc(tip)}">${iconImg("__eat", "gic")}${iconImg(food || (pantry && pantry.item) || "열매", "gic")}</div>`;
   }
+  {   // 재미 시험 81: 망태기(가방 +칸)를 창고에 넣어 둔 채 가방이 차기만 했다 → 낮에 곁(80m) 내 창고에 있으면 도로 멘다
+    const mt = !me.inv["망태기"] && !bagFull(me) && !m.night && (m.dark || 0) < 0.45 && S.pos && myStructs().find((st) => st[1] === "창고" && (st[5] || {})["망태기"] && dist(st[2], st[3], S.pos.x, S.pos.y) < 80);
+    if (mt) { setCraftHint(null); GUIDE.target = { x: mt[2], y: mt[3], kind: "struct", want: "망태기" }; return `<div class="gt" title="창고에 둔 망태기를 도로 메자. 가방에 더 들 수 있다">${iconImg("망태기", "gic")}</div>`; }
+  }
   if (!cur) { setCraftHint(null); return null; }
   // 가리킬 곳
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = fireTarget(f, me); }   // 탈 것이 없는 불 자리면 가지부터

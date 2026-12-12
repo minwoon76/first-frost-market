@@ -391,6 +391,22 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "muljip", "name": "물집과 굳은살", "items": [
+      {"key": "blis.work", "label": "일할 때 쓸림(초마다)", "unit": "", "default": 0.12, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "blis.glove", "label": "털장갑 낀 쓸림 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "blis.callus_k", "label": "굳은살 효과", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "blis.form", "label": "물집 잡히는 쓸림", "unit": "", "default": 60.0, "min": 10, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "blis.slow", "label": "물집 있을 때 일 느려짐", "unit": "배", "default": 1.25, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "blis.heal", "label": "쉬면 가라앉음(초마다)", "unit": "", "default": 0.05, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "blis.sleep_k", "label": "자면 더 빨리", "unit": "배", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "blis.wrap_k", "label": "쑥 감싼 동안 더 빨리", "unit": "배", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "blis.wrap_secs", "label": "쑥 감싼 시간", "unit": "초", "default": 600.0, "min": 30, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "blis.heal_to", "label": "다 나았다고 치는 쓸림", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "blis.infect", "label": "터뜨려 덧날 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "blis.sore", "label": "덧났을 때 일 느려짐", "unit": "배", "default": 1.5, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "blis.sore_secs", "label": "덧난 시간", "unit": "초", "default": 900.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "blis.callus", "label": "한 번 나을 때 굳은살", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "mugunghwa", "name": "무궁화 꽃이 피었습니다", "items": [
       {"key": "mgh.gather", "label": "모일 주민 거리", "unit": "m", "default": 12.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "mgh.daily", "label": "하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

@@ -136,7 +136,17 @@ function autoSteer() {
     S.auto = null; return null;
   }
   a.stopAt = { x: a.x, y: a.y };   // 사람·개도 지금 선 자리로 (run34 193일째: 화면이 멈춘 사이 낡은 방향으로 이웃을 지나쳐 50m 어둠 속으로 걸어 나갔다)   // 서 있는 대상: 서버가 그 점으로 곧게 몰고 거기서 멈춘다 (늦은 화면에서 불가 둘레를 빙빙 돌던 것, run34 186일째)   // 자리로 갈 땐 서버가 그 점에서 멈춘다 (빠른 배속·느린 화면에서 좁은 열차 칸을 지나쳐 어둠으로 나가지 않게, run34 175일째)
-  return { x: (a.x - S.pos.x) / d, y: (a.y - S.pos.y) / d };
+  const ux = (a.x - S.pos.x) / d, uy = (a.y - S.pos.y) / d;
+  // 재미 시험 67: r34 92일째 소나기 뒤 불어난 강을 곧장 건너 집에 가다 물살에 휩쓸려 체력 86→74 → 불어난 강물 앞에서는 멈춘다 (낮에만: 밤엔 강가에 서 있는 게 더 위험하다. 뗏목·통나무배가 있으면 그대로. 서버 물살은 다리 위도 휩쓴다)
+  if (typeof floodedAt === "function" && (GUIDE.darkNow || 0) < 0.45 && ((S.wx && S.wx.flood) || 0) > 0.5 && floodedAt(S.pos.x, S.pos.y, 0) && ux * (S.pos.x < riverX(S.pos.y) ? -1 : 1) < 0.2 && !(S.me && (S.me.inv["떼배"] || S.me.inv["통나무배"]))) return { x: S.pos.x < riverX(S.pos.y) ? -1 : 1, y: 0 };   // 이미 물살 속이면 강 쪽으로는 한 걸음도 들이지 말고 곧장 물 밖으로
+  if (typeof floodedAt === "function" && (GUIDE.darkNow || 0) < 0.45 && ((S.wx && S.wx.flood) || 0) > 0.5 && !floodedAt(S.pos.x, S.pos.y, 0) && floodedAt(S.pos.x + ux * 2, S.pos.y + uy * 2, 0) && !(S.me && (S.me.inv["떼배"] || S.me.inv["통나무배"]))) {
+    if (!(S.floodStopT > performance.now()) && typeof toast === "function") toast("강물이 불었다. 물이 빠질 때까지 건너지 말자", "warn");
+    S.floodStopT = performance.now() + 20000;
+    const away = S.pos.x < riverX(S.pos.y) ? -1 : 1;   // 물이 아직 차오르면 물가에 붙어 서지 말고 몇 걸음 물러선다
+    if (floodedAt(S.pos.x - away * 6, S.pos.y, 0)) return { x: away, y: 0 };
+    S.auto = null; return null;
+  }
+  return { x: ux, y: uy };
 }
 cv.addEventListener("pointerdown", (e) => {
   if (!S.playing || !S.me || !S.me.alive) return;

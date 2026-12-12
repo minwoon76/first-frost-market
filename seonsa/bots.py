@@ -921,7 +921,7 @@ class Bot:
     def tag_maybe(self):
         """술래잡기: 술래면 가장 가까운 이를 쫓고, 아니면 술래를 피해 걷는다 (sullae.py)."""
         w, p = self.w, self.p
-        if any((getattr(o, "arm", None) or {}).get("bot") == p.id or (getattr(o, "gonu", None) or {}).get("bot") == p.id for o in w.people.values()):   # 팔씨름 (491장)·고누 (492장): 마주 앉은 채 제자리
+        if any((getattr(o, "arm", None) or {}).get("bot") == p.id or (getattr(o, "gonu", None) or {}).get("bot") == p.id or (getattr(o, "ggm", None) or {}).get("bot") == p.id for o in w.people.values()):   # 팔씨름 (491장)·고누 (492장): 마주 앉은 채 제자리
             self.go(p.x, p.y, near=5.0)
             return True
         t = getattr(w, "tag", None)

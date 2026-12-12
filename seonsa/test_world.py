@@ -10841,6 +10841,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kkeutmal_chain(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(93)
+        import bots as BOTS
+        from game.systems import kkeutmal as K
+        self.assertEqual(K._du("리"), "이")
+        self.assertEqual(K._du("라"), "나")
+        self.assertIn("이불", K._next("리본"[0:0] + "보리", ()))
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertIsNone(w.ggm_can(p))
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        self.assertEqual(w.ggm_can(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "ggm_open", "id": bp.id}))
+        self.assertEqual(p.ggm_plays, 1)
+        if p.ggm:
+            last = p.ggm["last"]
+            for o in w.ggm_view(p)[3]:
+                self.assertIn(o[0], (last[-1], K._du(last[-1])))
+            self.assertIsNot(w.command(p, {"t": "ggm_say", "w": "없는말"}), True)
+        for i in range(40):
+            if not p.ggm:
+                break
+            self.assertTrue(w.command(p, {"t": "ggm_say", "w": w.ggm_view(p)[3][0]}))
+        self.assertIsNone(p.ggm)
+        self.assertGreaterEqual(getattr(p, "ggm_best", 0), 0)
+
     def test_gonu_game(self):
         w = fresh_world()
         w.rng = __import__("random").Random(92)

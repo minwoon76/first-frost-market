@@ -652,6 +652,8 @@ class Bot:
                         self.cmd(t="attack")
                     self.chat_maybe("tiger", 8)
                     return
+        if self.tag_maybe():   # 술래잡기 (490장)
+            return
         if self.jade_maybe():
             return
         if self.pumasi_maybe():
@@ -914,6 +916,44 @@ class Bot:
             return False
         if self.go(o.x + 2.0, o.y + 1.5, near=3.0):
             self.chat_maybe("pumasi", 60)
+        return True
+
+    def tag_maybe(self):
+        """술래잡기: 술래면 가장 가까운 이를 쫓고, 아니면 술래를 피해 걷는다 (sullae.py)."""
+        w, p = self.w, self.p
+        t = getattr(w, "tag", None)
+        if not t or w.t >= t["end"] or p.id not in t["players"]:
+            return False
+        it = w.people.get(t["it"])
+        if not it:
+            return False
+        if it is p:
+            if w.t < t["freeze"]:
+                self.go(p.x, p.y, near=5.0)
+                self.chat_maybe("music", 60)
+                return True
+            best, bd = None, 1e9
+            for pid in t["players"]:
+                o = w.people.get(pid)
+                if o and o is not p and o.alive:
+                    d = dist(o.x, o.y, p.x, p.y)
+                    if d < bd:
+                        best, bd = o, d
+            if best:
+                self.go(best.x, best.y, run=True, near=0.5)
+            return True
+        d = dist(it.x, it.y, p.x, p.y)
+        if d < 10 and self.rng.random() < 0.45:   # 깔깔대느라 발이 엉킨다: 사람 술래가 뛰면 잡을 수 있게
+            self.go(p.x, p.y, near=5.0)
+            self.chat_maybe("music", 20)
+            return True
+        if d < 14:
+            ux, uy = (p.x - it.x) / max(d, 0.1), (p.y - it.y) / max(d, 0.1)
+            if dist(p.x + ux * 4, p.y + uy * 4, t["x"], t["y"]) > 30:   # 너무 멀리 달아나지 않는다: 놀이터 쪽으로 비켜 돈다
+                ux, uy = -uy, ux
+            self.go(p.x + ux * 4, p.y + uy * 4, near=0.5)
+        else:
+            self.go(t["x"], t["y"], near=8.0)
         return True
 
     def jade_maybe(self):

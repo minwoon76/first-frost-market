@@ -10807,6 +10807,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sullae_tag(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(90)
+        import bots as BOTS
+        from game.terrain import CYCLE, DAY_LEN
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        for o in w.people.values():
+            if o is not p and o is not bp:
+                o.x, o.y = 50.0, 50.0
+        w.t = w.day_no * CYCLE + DAY_LEN * 0.3
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 705.0, 300.0
+        self.assertFalse(w.tag_can(p))   # 모르는 사이
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        self.assertTrue(w.tag_can(p))
+        self.assertTrue(w.command(p, {"t": "tag_open"}))
+        self.assertEqual(w.tag_view()[0], p.id)
+        self.assertIsNot(w.command(p, {"t": "tag_open"}), True)
+        p.x = 704.0   # 셋 세는 동안엔 못 잡는다
+        w._step_sullae(0.5)
+        self.assertEqual(w.tag["it"], p.id)
+        w.t = w.tag["freeze"] + 0.1
+        w._step_sullae(0.5)
+        self.assertEqual(w.tag["it"], bp.id)   # 잡았다
+        self.assertEqual(p.tag_catches, 1)
+        b.next_think = 0
+        b.think()   # 주민 술래는 열을 센다
+        w.t = w.tag["end"] + 1
+        w._step_sullae(0.5)
+        self.assertIsNone(w.tag)
+        self.assertEqual(p.tag_wins, 1)
+        self.assertEqual(p.inv.get("조가비"), 2)
+        self.assertEqual(bp.tag_last, 1)
+        self.assertFalse(w.tag_can(p))   # 쉬는 시간
+
     def test_haemong_dream(self):
         w = fresh_world()
         w.rng = __import__("random").Random(89)

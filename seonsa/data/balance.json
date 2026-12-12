@@ -388,6 +388,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sullae", "name": "술래잡기", "items": [
+      {"key": "tag.r", "label": "술래잡기 함께할 거리", "unit": "m", "default": 10.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "tag.time", "label": "술래잡기 시간", "unit": "초", "default": 120.0, "min": 20, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "tag.touch", "label": "잡히는 거리", "unit": "m", "default": 1.5, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tag.freeze", "label": "새 술래가 열 세는 시간", "unit": "초", "default": 3.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "tag.prize", "label": "가장 많이 잡은 이 조가비", "unit": "개", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "tag.joy", "label": "술래잡기 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "tag.rest", "label": "다시 열기까지 쉬는 시간", "unit": "초", "default": 300.0, "min": 0, "max": 5000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "haemong", "name": "꿈 해몽", "items": [
       {"key": "kkum.reach", "label": "해몽 청하는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "kkum.dark", "label": "해몽 청할 수 있는 어둠 (이 아래)", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

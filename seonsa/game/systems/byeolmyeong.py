@@ -32,6 +32,7 @@ NICKS = (
     ("books_written", 1, "글쟁이", False, "책을 썼다며? 대단하네."),
     ("baby_born_n", 1, "아기 키우는", False, "아기는 잘 크지?"),
     ("jtg_cross", 3, "줄광대", False, "줄 위에서 춤추는 걸 봤어."),
+    ("tag_catches", 10, "술래잡기 왕", False, "당신이 술래면 다들 도망가기 바빠."),
     ("kkum_asked", 7, "꿈 많은", False, "오늘은 또 무슨 꿈을 꿨어?"),
     ("lull_sung", 10, "자장가 부르는", False, "당신 노래만 들으면 스르르 잠이 와."),
     ("gd_trips", 5, "길동무 많은", False, "당신이랑 걸으면 길이 짧아져."),

@@ -11049,6 +11049,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_aengdu_spit(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(518)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = p.x + 2, p.y
+        bu = next(r for r in w.res.values() if r.kind == "bush")
+        type(w).season = property(lambda self: "여름")
+        try:
+            w.rng.random = lambda: 0.0
+            self.assertTrue(w.ang_find(p, bu))
+            self.assertGreaterEqual(p.inv.get("앵두", 0), 1)
+            w.rng = __import__("random").Random(518)
+            self.assertIsNot(w.command(p, {"t": "ang_spit", "m": 1}), True)
+            w.command(p, {"t": "use", "item": "앵두"})
+            self.assertTrue(w.ang_has_pit(p))
+            p.known.add(bp.id)
+            self.assertTrue(w.command(p, {"t": "ang_spit", "m": 0}))
+            self.assertEqual(p.ang_spits, 1)
+            self.assertGreater(p.ang_best, 0)
+            self.assertFalse(w.ang_has_pit(p))
+            self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+            w.ang_eat(p)
+            w.rng.random = lambda: 0.0   # 힘껏이면 사레
+            self.assertTrue(w.command(p, {"t": "ang_spit", "m": 2}))
+            self.assertEqual(p.ang_spits, 2)
+        finally:
+            del type(w).season
+
     def test_akasia_rps(self):
         w = fresh_world()
         w.rng = __import__("random").Random(517)

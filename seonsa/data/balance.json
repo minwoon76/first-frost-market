@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "aengdu", "name": "앵두", "items": [
+      {"key": "ang.find", "label": "덤불에서 앵두 찾을 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ang.pit", "label": "입안 씨 남는 시간", "unit": "초", "default": 120.0, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "ang.choke", "label": "힘껏 뱉다 사레 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ang.cough", "label": "사레 기운", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ang.r", "label": "같이 뱉을 이웃 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "ang.joy", "label": "이긴 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "akasia", "name": "아카시아", "items": [
       {"key": "akc.reach", "label": "잎 떼기 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
       {"key": "akc.tree", "label": "잎줄기 꺾을 나무 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},

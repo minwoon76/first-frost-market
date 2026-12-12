@@ -2054,7 +2054,7 @@ function guideUpdate(m) {
   if (cur.site && S.pos) { // 가장 가까운 남의 터
     let bd = 150; for (const st of S.structs) { if (st[1] !== "터" || st[4] === me.id) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; } }
   }
-  if (cur.stallTarget) { const st = myStructs().find((x) => x[1] === "가판"); if (st && (st[5]["조가비"] || !Object.keys(st[5]).some((k) => k !== "조가비"))) GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; else GUIDE.target = nearestRes("shell", 1, 260); } // 팔리길 기다리는 동안 강가 조가비도 줍자
+  if (cur.stallTarget) { const st = myStructs().find((x) => x[1] === "가판"), keep = ["돌창", "돌도끼", "돌괭이", "라이터", "횃불", "휴대폰", "사원증", "활", "화살", "재"], sellable = st && Object.keys(me.inv).some((k) => me.inv[k] > 0 && !keep.includes(k) && stallSells(st, k)); if (st && (st[5]["조가비"] || (sellable && !Object.keys(st[5]).some((k) => k !== "조가비")))) GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; else GUIDE.target = nearestRes("shell", 1, 260); } // 올릴 것이 없으면 가판 앞에 서 있지 말고 강가 조가비부터 (재미 시험: 빈 가판 앞에서 반나절 멍하니). 팔리길 기다리는 동안 강가 조가비도 줍자
   if (cur.stock) { // 먹을 것이 있으면 창고로, 없으면 열매 덤불로
     const st = myStructs().find((x) => x[1] === "창고"), has = [...foods, "생고기"].some((it) => me.inv[it]);
     GUIDE.target = has && st ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || animalTarget(["deer", "rabbit"]);

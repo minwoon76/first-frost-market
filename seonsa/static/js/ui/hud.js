@@ -251,7 +251,7 @@ function updateHud(m) {
   if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>${me.inv && me.inv["붕대"] ? "붕대가 있다. 곁에 맹수가 없으면 이를 악물고 동여맨다..." : "말하기(Enter)로 도움을 청할 수 있다"}</small>`; }   // 붕대 (331장)
   else $("downed").classList.add("hidden");
   // 목표 안내
-  const gh = (() => { const g = guideUpdate(m); duskTripNote(m, g); return (g && floodHold(m)) || g; })();
+  const gh = (() => { const g = guideUpdate(m); duskTripNote(m, g); fetchRoom(); return (g && floodHold(m)) || g; })();
   howtoUpdate();
   const goalHtml = gh || esc(goalText(m));
   if ($("goal").dataset.h !== goalHtml) { $("goal").dataset.h = goalHtml; $("goal").innerHTML = goalHtml; $("goal").classList.toggle("guide", !!gh); }
@@ -1962,7 +1962,7 @@ function contextActions() {
   for (const st of storesNear) {
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" };
     if (["draw", "water", "beansow", "bap"].includes(GUIDE.cur)) for (const [it, k] of [["토기", 1], ["콩", 2], ["조", 2]]) if (st[5][it] && (inv[it] || 0) < k && !(it === "토기" && inv["물 토기"])) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(st[5][it], it === "토기" ? 1 : 6) }), null, at, "store");   // 한여름 밭에 쓸 것
-    if (GUIDE.fetch && st[4] === me.id && st[5][GUIDE.fetch[0]]) { const [it, n] = GUIDE.fetch; A(`창고에서 ${it} ${n}개 꺼내기 · 만들 재료`, () => send({ t: "store_take", id: sid, item: it, n }), null, at, "store"); }
+    if (GUIDE.fetch && !bagFull(me) && st[4] === me.id && st[5][GUIDE.fetch[0]]) { const [it, n] = GUIDE.fetch; A(`창고에서 ${it} ${n}개 꺼내기 · 만들 재료`, () => send({ t: "store_take", id: sid, item: it, n }), null, at, "store"); }
     if (st[5]["씨앗"] && ["sow", "seed"].includes(GUIDE.cur)) A(`창고에서 씨앗 꺼내기 (${st[5]["씨앗"]})`, () => send({ t: "store_take", id: sid, item: "씨앗", n: st[5]["씨앗"] }), null, at, "store");
     // 재미 시험 72: 안내는 17시 반(tod 1650)부터 저녁거리를 꺼내라는데 단추는 어두워져야 떠서(또 열매 하나 들었으면 안 떠서), 창고 곁에서 엉뚱한 장작 꺼내기·넣기를 되풀이
     if (!bagFull(me) && !inv["망태기"] && st[5]["망태기"]) A(`창고에서 망태기 꺼내 메기 (가방 +${(S.balance || {})["mt.cap"] ?? 6}칸)`, () => send({ t: "store_take", id: sid, item: "망태기", n: 1 }), null, at, "store");   // 재미 시험 81

@@ -1740,8 +1740,10 @@ function unloadTarget(me) {
   if (h) sts.sort((a, b) => dist(a[2], a[3], h[2], h[3]) - dist(b[2], b[3], h[2], h[3]));
   const rs = (S.balance || {})["craft.store_supply_range"] ?? 80, place = GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].place;
   const st = sts.find((x) => !(h && place && dist(x[2], x[3], h[2], h[3]) > rs)), f = nearFire(80);   // 지을 재료는 집 곁 창고에만 (먼 창고에 두면 셈에 안 들어 다시 모으게 된다)
-  if (st) return { x: st[2], y: st[3], kind: "struct", want: "넣기" };   // 창고가 먼저 (무엇이든 넣는다)
   const wood = me.inv["장작"] ? "장작" : "나뭇가지", need = (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {};
+  const ws = GUIDE.wwShort && Date.now() - GUIDE.wwShort.t < 20000 && GUIDE.wwShort;   // 재미 시험 74: 겨울 저녁 밤새 땔 나무를 해서는 창고에 넣고 또 하러 갔다 (불 장작더미는 빈 채)
+  if (ws && me.inv[wood] && (!need[wood] || wood === "장작" || (me.inv[wood] || 0) > (need[wood] || 0))) return { x: ws.x, y: ws.y, kind: "fire", want: "장작더미에 " + wood };
+  if (st) return { x: st[2], y: st[3], kind: "struct", want: "넣기" };   // 창고가 먼저 (무엇이든 넣는다)
   if (f && me.inv[wood] && !need[wood]) {   // 가지 한둘 들고 장작더미를 오가기만 하면 (run34 299일째: 잡동사니 23개에 가지 하나씩, 밤새 땔감 모으다 굶음) 잡동사니부터 내려놓는다
     const junk = bagSurplus(me);
     if (junk && junk[2] > 0 && (me.inv[wood] || 0) <= 2 && S.pos) return { x: S.pos.x, y: S.pos.y, kind: "spot", want: "내려놓기" };
@@ -1898,13 +1900,25 @@ function guideUpdate(m) {
     const hlE = me.hp < 50 ? 45 : 30, bite = me.hunger < hlE && !(me.act && me.act[0] === "sleep") && foods.find((it) => !["생고기", "콩", "조", "씨앗"].includes(it) && me.inv[it]);
     if (bite) { setCraftHint(null); return `<div class="gt" title="${esc(`배가 고프다. ${bite} 먹기 (행동 단추)`)}">${iconImg("__eat", "gic")}${iconImg(bite, "gic")}</div>`; }
   }
+  // 재미 시험 74: r34 112일째 한파 저녁 "집 곁 불을 지피자"(꺼진 불로)와 "밤새 땔 나무부터"(30m 나무로)를 다섯 번 오갔다. 불을 붙이고 나무하러 가면 그새 꺼지고, 그러면 다시 불러들였다
+  //   → 땔감이 모자라면 꺼진 불도 집 불로 쳐서 나무부터 다 하고(해 지기 200초 전까지), 그다음에 붙인다
+  const winterWoodShort = (m, me, room = true) => {   // room=false: 가방이 꽉 찼어도 셈 (불 붙이기를 미루고 짐 풀기(장작더미로)에 맡긴다)
+    const hh = homeStruct(); if (!hh || !S.pos || !S.wx || S.wx.season !== "겨울" || m.night || (m.dark || 0) > 0.2 || m.dusk == null || m.dusk >= 600 || (cur && cur.night) || (room && bagFull(me))) return null;
+    const near = S.fires.filter((f) => dist(f[1], f[2], hh[2], hh[3]) < 30).sort((a, b) => (b[4] ? 1 : 0) - (a[4] ? 1 : 0) || dist(a[1], a[2], hh[2], hh[3]) - dist(b[1], b[2], hh[2], hh[3])), hf = near[0];
+    if (!hf || (!hf[4] && m.dusk < 200)) return null;
+    const hfp = hf[5] || {};
+    const short = hf[3] + (hfp["장작"] || 0) * 240 + (hfp["나뭇가지"] || 0) * 60 + (me.inv["장작"] || 0) * 240 + (me.inv["나뭇가지"] || 0) * 60 < (S.wx.hanpa ? 3000 : 1500);
+    if (short) GUIDE.wwShort = { x: hf[1], y: hf[2], t: Date.now() };   // 짐 풀기가 땔감을 창고 말고 이 불 장작더미로
+    return short ? hf : null;
+  };
   {   // 겨울밤 채비: 해 지기 전에 집 곁에 불을 마련한다 (run34 205일째: 부싯돌도 불 자리도 없이 움막 안에서 밤새 얼어 죽음)
     const wintry = S.wx && (S.wx.season === "겨울" || (S.wx.season === "가을" && m.dayNo % 24 === 12));   // 가을 마지막 날 밤은 겨울로 넘어간다
     const wh = wintry && S.pos && cur && !cur.night && !m.night && (m.dark || 0) < 0.6 && m.dusk != null && m.dusk < 500 && myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
     if (wh && me.warmth >= 30 && dist(wh[2], wh[3], S.pos.x, S.pos.y) < 80 && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], wh[2], wh[3]) < 14) && (!nearFire(12, true) || GUIDE.eveFireOn > Date.now()) && !(me.hunger < 30)) {   // 재미 시험 53: 재료(마을 불가 무덤 가지)를 주우러 불가 12m 에 들면 이 안내가 꺼지고 다른 일로 떠나면 다시 켜져 저녁마다 오갔다 → 한 번 시작하면 이어 간다   // run34 372일째: 배 15에서 가방이 꽉 찬 채 나뭇가지를 모으라는 이 안내와 먹으라는 안내를 오가다 굶주려 한밤 덤불로 나섰다 호랑이 → 배 30 아래면 먹기 먼저
       const uf = S.fires.filter((f) => !f[4] && dist(f[1], f[2], wh[2], wh[3]) < 14).sort((a, b) => dist(a[1], a[2], wh[2], wh[3]) - dist(b[1], b[2], wh[2], wh[3]))[0];
       let ns = null, why = "";
-      if (uf) { const lm = lightMissing(me); if (lm.length) { ns = nextStepFor(lm[0][0]); why = `불붙일 ${lm[0][0]}부터`; } else { ns = { target: fireTarget(uf, me) }; why = "집 곁 불을 지피자"; } }
+      if (uf && winterWoodShort(m, me, false)) { /* 땔감부터: 아래 나무하기 안내에 맡긴다 */ }
+      else if (uf) { const lm = lightMissing(me); if (lm.length) { ns = nextStepFor(lm[0][0]); why = `불붙일 ${lm[0][0]}부터`; } else { ns = { target: fireTarget(uf, me) }; why = "집 곁 불을 지피자"; } }
       else if (canCraft("모닥불 자리")) { if (dist(wh[2], wh[3], S.pos.x, S.pos.y) > 5) ns = { target: { x: wh[2], y: wh[3], kind: "struct", strict: true } }; else ns = { craft: "모닥불 자리" }; why = "집 곁에 모닥불 자리를 만들자"; }
       else { const mf = missingFor("모닥불 자리")[0]; if (mf) { ns = nextStepFor(mf[0]); why = `모닥불 자리 재료 ${mf[0]}부터`; } }
       if (ns && ns.target && !ns.craft && ns.target.kind !== "struct" && ns.target.kind !== "fire" && bagFull(me)) ns = null;   // 가방이 꽉 차면 주울 수 없다: 짐 풀기 안내에 맡긴다
@@ -2079,10 +2093,9 @@ function guideUpdate(m) {
   }
   const nightSafe = !!(litFire && (!cur || !cur.night));
   {   // 재미 시험 33: 한파 날 오후 내내 180m 밖에서 사슴을 쫓다 해 질 녘에 돌아오니 땔감이 없어 밤새 불이 꺼지고 얼어 쓰러져 호랑이 → 겨울엔 해 지기 10분 전 집 불 땔감부터
-    const hh = homeStruct(), hf = hh && S.fires.filter((f) => f[4] && dist(f[1], f[2], hh[2], hh[3]) < 30).sort((a, b) => dist(a[1], a[2], hh[2], hh[3]) - dist(b[1], b[2], hh[2], hh[3]))[0], hfp = (hf && hf[5]) || {};
-    if (hf && S.pos && S.wx && S.wx.season === "겨울" && !m.night && (m.dark || 0) <= 0.2 && m.dusk != null && m.dusk < 600 && (!cur || !cur.night) && !bagFull(me)
-      && hf[3] + (hfp["장작"] || 0) * 240 + (hfp["나뭇가지"] || 0) * 60 + (me.inv["장작"] || 0) * 240 + (me.inv["나뭇가지"] || 0) * 60 < (S.wx.hanpa ? 3000 : 1500)) {
-      const tr = nearestRes("tree", 1, 200);
+    const hf = winterWoodShort(m, me);
+    if (hf) {
+      const axe = me.inv["돌도끼"] || me.inv["구리 도끼"] || me.inv["쇠도끼"], tr0 = nearestRes("tree", axe ? 2 : 1, 200), tr = tr0 && axe ? Object.assign(tr0, { want: "장작" }) : tr0;   // 도끼가 있으면 장작(가지 넷 몫)을 팬다: 가지만 주워서는 가방(24칸)이 차기만 했다
       if (tr && dist(hf[1], hf[2], S.pos.x, S.pos.y) > 60 && dist(tr.x, tr.y, hf[1], hf[2]) > 60) GUIDE.target = { x: hf[1], y: hf[2], kind: "fire" };
       else if (tr) GUIDE.target = tr;
       if (GUIDE.target) { setCraftHint(null); return `<div class="gt" title="겨울 해가 짧다. 해 지기 전에 집 불가에 밤새 땔 나무부터 해 두자${S.wx.hanpa ? " (한파라 곱절로)" : ""}">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
@@ -5563,10 +5576,10 @@ function guideUpdate(m) {
   else if (bagFull(me) && !me.inv["망태기"] && !me.inv["지게"] && !me.inv["삼베 자루"] && canCraft("망태기")) { sub = "망태기"; GUIDE.target = null; bagHow = "가방이 꽉 찼다. 끈과 마른풀로 망태기를 엮어 메면 더 든다"; }   // 293장: 새 사람은 무덤 짐으로 가방이 금방 찬다 (run34)
   const subNow = !!(sub && recipes[sub] && canCraft(sub));   // 재미 시험 44: 끈을 꼴 마른풀이 다 있는데 가방이 찼다고 그 마른풀을 내려놓고 다시 뜯기를 반나절 → 지금 만들 수 있는 중간 재료는 만들고 본다 (만들면 짐이 준다)
   if (craftName && miss.length && bagFull(me) && !subNow && recipes[craftName] && recipes[craftName].place && recipes[craftName].place !== "fire") {
-    const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두면 곁에서 지을 때 꺼내 쓴다"; }
+    winterWoodShort(m, me, false); const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두면 곁에서 지을 때 꺼내 쓴다"; }
   }
   else if (GUIDE.learn && learnMiss && bagFull(me) && !subNow && !(GUIDE.target && GUIDE.target.kind === "person")) {   // 배울 때를 기다리며 재료를 모으는데 가방이 꽉 찼다
-    const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두자. 집·울타리를 지을 때 곁에서 꺼내 쓴다"; }
+    winterWoodShort(m, me, false); const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두자. 집·울타리를 지을 때 곁에서 꺼내 쓴다"; }
   }
   if (!bagHow && bagFull(me) && !subNow && GUIDE.target && Object.values(ITEM_RES).includes(GUIDE.target.kind)) {   // 주우러 가는데 가방이 꽉 찼다: 먼저 비우자 (안 그러면 주워도 안 들어간다)
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 창고나 장작더미에 덜어 두고 오자"; }

@@ -55,6 +55,10 @@ class CheomseongSystem:
         ts = self._season_of(tomorrow)
         if ts == "여름" and self.omen_roll("heat", B["heat.chance"], tomorrow):
             out.append("새벽 별이 유난히 붉고 흐리다. 내일은 불볕더위다. 물을 챙기자")
+        if ts == "봄" and (tomorrow - 1) % int(B["time.season_days"]) + 1 <= B["ggot.days"] and self.omen_roll("ggot", B["ggot.chance"], tomorrow):
+            out.append("별빛이 시리게 파랗다. 내일은 꽃샘추위다. 여린 싹에 거적을 덮자")
+        if ts == "겨울" and self.omen_roll("hanpa", B["hanpa.chance"], tomorrow):
+            out.append("별이 바늘처럼 쨍하다. 내일은 한파다. 장작을 넉넉히 쌓자")
         if ts == "봄" and self.omen_roll("hwangsa", B["hwangsa.chance"], tomorrow):
             out.append("서쪽 하늘이 뿌옇다. 내일은 황사다. 수건을 챙기자")
         if ts in ("봄", "가을") and self.omen_roll("fog", B["fog.chance"], tomorrow):

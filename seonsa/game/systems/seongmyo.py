@@ -12,7 +12,7 @@ from ..terrain import dist
 from ..terrain import CYCLE
 
 CUTTERS = ("청동 낫", "돌날", "쇠도끼")
-OFFER = ("떡", "꿀떡", "곶감", "구운 고기", "구운 물고기", "삶은 알", "두부", "콩조밥", "쌀밥", "도토리묵", "열매")
+OFFER = ("다식", "떡", "꿀떡", "곶감", "구운 고기", "구운 물고기", "삶은 알", "두부", "콩조밥", "쌀밥", "도토리묵", "열매")
 
 
 class SeongmyoSystem:
@@ -52,7 +52,7 @@ class SeongmyoSystem:
         note = ""
         if food:
             p.take(food, 1)
-            days *= 2
+            days *= 2 * self.dasik_offer(p, food)   # 다식이면 더 (songhwa.py)
             p.seongmyo_offer = getattr(p, "seongmyo_offer", 0) + 1
             note = f" {food}을(를) 올리고 절을 했다."
         chu = self.chuseok()

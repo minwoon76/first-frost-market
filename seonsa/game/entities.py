@@ -102,14 +102,14 @@ class Person:
         self.kills = 0
 
     # 돈(조가비)은 작은 끈에 꿰어 다녀서 짐 칸을 차지하지 않는다
-    WEIGHTLESS = ("조가비", "말", "달구지", "매")
+    WEIGHTLESS = ("조가비", "말", "달구지", "매", "가마우지")
 
     def count(self):
         return sum(n for k, n in self.inv.items() if k not in self.WEIGHTLESS)
 
     def inv_cap(self):
         """들 수 있는 물건 수. 수레가 있으면 더 든다."""
-        return B["person.inv_limit"] + (B["tools.cart_bonus"] if self.inv.get("수레") else 0) + (B["cloth.sack"] if self.inv.get("삼베 자루") else 0) + (B["sled.cap"] if getattr(self, "sled_on", False) else 0) + (B["jige.cap"] if self.inv.get("지게") else 0) + (B["horse.cap"] if self.inv.get("말") else 0) + (B["cart.cap"] if self.inv.get("말") and self.inv.get("달구지") else 0)
+        return B["person.inv_limit"] + (B["tools.cart_bonus"] if self.inv.get("수레") else 0) + (B["cloth.sack"] if self.inv.get("삼베 자루") else 0) + (B["sled.cap"] if getattr(self, "sled_on", False) else 0) + (B["jige.cap"] if self.inv.get("지게") else 0) + (B["car.cap"] if self.inv.get("증기 자동차") else 0) + (B["mt.cap"] if self.inv.get("망태기") else 0) + (B["horse.cap"] if self.inv.get("말") else 0) + (B["cart.cap"] if self.inv.get("말") and self.inv.get("달구지") else 0)
 
     def add(self, item, n=1):
         if item not in self.WEIGHTLESS:
@@ -151,7 +151,7 @@ class Person:
     def say(self, text, kind="info"):
         self.out.append({"k": kind, "m": text})
         if kind == "good":
-            self.joy = B["mood.joy_secs"]   # 좋은 일이 생기면 잠시 웃는다
+            self.joy = max(getattr(self, "joy", 0.0), B["mood.joy_secs"])   # 좋은 일이 생기면 잠시 웃는다 (앞서 받은 긴 기쁨은 줄이지 않는다)
 
 
 class Animal:

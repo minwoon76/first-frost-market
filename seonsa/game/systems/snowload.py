@@ -62,7 +62,7 @@ class SnowloadSystem:
     def _snow_crush(self, s, o):
         s.inv[SNOW] = B["snow.after"]
         if s.kind not in TILED:
-            s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["snow.crush"]), 1)
+            s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["snow.crush"] * self.neowa_hit(s)), 1)
         self.structs_changed = True
         o.snow_crushes = getattr(o, "snow_crushes", 0) + 1
         r = home_of(s.kind)["radius"]
@@ -82,7 +82,7 @@ class SnowloadSystem:
             return p.say("눈을 쓸 집 곁에 서야 한다.")
         if s.inv.get(SNOW, 0) < 1:
             return p.say("지붕에 쓸 눈이 없다.")
-        self._set_action(p, "snowsweep", B["snow.time"], {"sid": s.id})
+        self._set_action(p, "snowsweep", B["snow.time"] * self.ldr_sweep(p), {"sid": s.id})   # 사다리 (sadari.py)
 
     def _finish_snowsweep(self, p, a):
         s = self.structs.get(a.get("sid"))

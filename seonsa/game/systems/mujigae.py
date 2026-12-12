@@ -41,7 +41,7 @@ class MujigaeSystem:
     def _step_mujigae(self, dt):
         w = getattr(self, "weather", "clear")
         if self._bow_prev in ("rain", "storm") and w not in ("rain", "storm") and self.season != "겨울" \
-                and self.dark < 0.3 and self.rainbow is None and self.rng.random() < B["rain.bow_chance"]:
+                and self.dark < 0.3 and self.rainbow is None and self.rng.random() < B["rain.bow_chance"] * self.sonagi_bow():
             self.rainbow_start()
         self._bow_prev = w
         if self.rainbow and (self.t >= self.rainbow[2] or self.dark > 0.5):

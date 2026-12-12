@@ -10,7 +10,7 @@ from ..config import B
 from .farming import FIELD_KINDS, soil
 
 HEAP = "두엄 더미"
-STUFF = ("마른풀", "비지", "뼈", "짚", "열매", "버섯", "독버섯", "생고기", "물고기")
+STUFF = ("마른풀", "낙엽", "비지", "뼈", "짚", "열매", "버섯", "독버섯", "생고기", "물고기")
 
 
 class CompostSystem:

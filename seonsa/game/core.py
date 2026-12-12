@@ -455,8 +455,8 @@ class WorldCore:
                 return (CYCLE - tod) / FADE
             return 1.0
         if tod > DAY_LEN - FADE:
-            return (tod - (DAY_LEN - FADE)) / FADE
-        return 0.0
+            return max((tod - (DAY_LEN - FADE)) / FADE, self.ilsik_dark())
+        return self.ilsik_dark()   # 한낮 일식 (ilsik.py)
 
     def until_dusk(self):
         tod = self.tod
@@ -500,6 +500,10 @@ class WorldCore:
 
     def is_safe(self, p):
         """맹수가 덮치지 못하는 곳인가. 이유를 돌려준다."""
+        if p.action and p.action.get("kind") in ("balloon", "glide", "rail"):   # 행글라이더 (geullaideo.py)도
+            return "sky"   # 열기구 위 (yeolgi.py)
+        if p.action and p.action.get("kind") == "climb" and self.t < p.action["end"]:   # 사다리로 오른 나무 위 (sadari.py)
+            return "tree"
         if self.fire_at(p.x, p.y):
             return "fire"
         if in_wreck(p.x, p.y):
@@ -510,7 +514,7 @@ class WorldCore:
             return "fence"
         if p.torch > 0:
             return "torch"
-        if self.beacon_safe(p.x, p.y) or self.torchpost_at(p.x, p.y):
+        if self.beacon_safe(p.x, p.y) or self.torchpost_at(p.x, p.y) or self.daljip_at(p.x, p.y) or self.deung_at(p.x, p.y):   # 타는 달집 (daljip.py), 켜진 연등 (yeondeung.py)
             return "fire"
         group = sum(1 for o in self.people.values() if o is not p and o.active and dist(o.x, o.y, p.x, p.y) < 6)
         if group >= B["tiger.group_size"]:

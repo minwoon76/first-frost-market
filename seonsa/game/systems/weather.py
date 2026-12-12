@@ -39,14 +39,22 @@ class WeatherSystem:
         if self.t >= self.weather_until:
             w = self.weather
             if w == "clear":
-                if self.rng.random() < B["weather.cloudy_chance"] * (B["weather.summer_rain_mult"] if s == "여름" else 1.0):
+                pend = getattr(self, "_ant_pending", False)
+                self._ant_pending = False
+                rain = pend or self.halo_forced() or self.rng.random() < B["weather.cloudy_chance"] * (B["weather.summer_rain_mult"] if s == "여름" else 1.0)   # 달무리가 지면 꼭 (dalmuri.py)
+                if rain and not pend and self.ant_omen_start(s != "겨울" and (self.halo_forced() == "storm" or self.rng.random() < B["weather.storm_chance"])):
+                    pass   # 개미 떼 (gaemi.py): 흐려지기 앞서 개미가 먼저 안다
+                elif rain:
                     self.weather, self.weather_until = "cloudy", self.t + self.rng.uniform(300, 600)
                     self.broadcast("하늘이 낮게 깔리고 바람 냄새가 바뀌었다. 곧 " + ("눈이" if s == "겨울" else "비가") + " 올 것 같다.",
                                    "weather")
                 else:
                     self.weather_until = self.t + self.rng.uniform(600, 1500)
             elif w == "cloudy":
-                storm = s != "겨울" and self.rng.random() < B["weather.storm_chance"]
+                pre = getattr(self, "_ant_storm", None)
+                self._ant_storm = None
+                storm = s != "겨울" and (pre if pre is not None else (self.halo_forced() == "storm" or self.rng.random() < B["weather.storm_chance"]))
+                self.halo_used()
                 self.weather = "storm" if storm else "rain"
                 self.weather_until = self.t + self.rng.uniform(360, 720)
                 if s == "겨울":
@@ -75,6 +83,7 @@ class WeatherSystem:
                  "storm": "폭우가 쏟아진다! 강가에서 멀어져라!"}
         if w not in names:
             return False
+        self._ant_pending, self._ant_storm = False, None   # 개미 징조 때도 접는다 (gaemi.py)
         self.weather, self.weather_until = w, self.t + secs
         self.broadcast(names[w], "danger" if w == "storm" else "weather")
         return True
@@ -107,8 +116,10 @@ class WeatherSystem:
         if self.flood > 0.5:
             for p in self.people.values():
                 if p.active and self.flooded(p.x, p.y) and not p.has("떼배") and not p.has("통나무배"):
-                    p.y = clamp(p.y + B["weather.flood_push"] * dt, 40, H - 40)
-                    p.hp -= B["weather.flood_damage"] * dt
+                    push, hurt = self.gmj_float(p, dt)   # 박 구명조끼 (gumyeong.py)
+                    push, hurt = self.stilt_flood(p, push, hurt)   # 죽마 (jukma.py)
+                    p.y = clamp(p.y + B["weather.flood_push"] * push * dt, 40, H - 40)
+                    p.hp -= B["weather.flood_damage"] * hurt * dt
                     p.cause = "홍수"
                     if self.rng.random() < dt * 0.3:
                         p.say("물살에 휩쓸리고 있다! 강에서 멀리 벗어나라!", "danger")
@@ -131,7 +142,7 @@ class WeatherSystem:
             k *= B["cold.summer"]
         wet = self.weather in ("rain", "storm") and not self.thatch_dry(self.in_shelter(p.x, p.y)) and not in_wreck(p.x, p.y)   # 지붕이 많이 새면 집 안도 젖는다
         if wet:
-            k *= 1 + (B["cold.wet"] - 1) * (B["cloth.wet"] if p.has("삼베옷") else 1.0) * self.straw_wet(p)
+            k *= 1 + (B["cold.wet"] - 1) * (B["cloth.wet"] if p.has("삼베옷") else 1.0) * self.straw_wet(p) * self.sonagi_wet(p)
         if p.has("가죽옷"):
             k *= B["cold.leather"]
         if p.has("털신"):
@@ -144,11 +155,23 @@ class WeatherSystem:
         k *= self.dadum_cold(p)   # 두루마기
         k *= self.fox_scarf(p)   # 여우 목도리 (yeou.py)
         k *= self.glove_cold(p)   # 털장갑 (janggap.py)
+        k *= self.bs_cold(p)   # 버선 (beoseon.py)
         k *= self.seol_cold(p)   # 설날 떡국 (seol.py)
         k *= self.cotton_cold(p)   # 솜옷 (mokhwa.py)
+        k *= self.coat_cold(p)   # 겨울에 입고 온 출근 외투 (majung.py)
+        k *= self.ggot_cold(p)   # 꽃샘추위 (ggotsaem.py)
+        k *= self.hanpa_cold(p)   # 한파 (hanpa.py)
+        k *= self.lynx_hat(p)   # 스라소니 털모자 (seuraso.py)
+        k *= self.ava_cold(p)   # 눈에 파묻힘 (nunsatae.py)
+        k *= self.hwm_warm(p)   # 집들이한 집 (jipdeuri.py)
+        k *= self.seori_cold(p)   # 서리 내린 아침 (seori.py)
+        k *= self.meoru_cold(p)   # 머루주 (darae.py)
+        k *= self.nok_cold(p)   # 녹각탕 (nokgak.py)
+        k *= self.soju_cold(p)   # 소주 (soju.py)
         if self.kiln_warm(p.x, p.y):
             k *= B["kiln.warm"]
         s = self.in_shelter(p.x, p.y)
         if s:
             k *= self.thatch_cold(s)   # 지붕이 새면 집이 추위를 덜 막는다
+            k *= self.hwaro_cold(s)   # 숯불 든 화로 (hwaro.py)
         return k

@@ -101,7 +101,7 @@ class TaepungSystem:
                         if o is not None and o.active and not o.bot:
                             o.out.append({"k": "warn", "m": "투둑! 지붕을 동여맨 밧줄이 끊어졌다. 다시 매자!"})
                 else:
-                    s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["taepung.roof"]), 1)
+                    s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["taepung.roof"] * self.neowa_hit(s)), 1)
             elif s.kind in ("밭", "논") and not s.inv.get("온실") and not s.inv.get("덮개"):
                 g = s.inv.get("자람", 0)
                 if 0 < g < 100 and any(s.inv.get(c) for c in ("씨앗", "콩", "배추씨", "볍씨")):

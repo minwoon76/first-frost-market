@@ -24,6 +24,16 @@ class SicknessSystem:
         if getattr(p, "ill", ""):
             p.ill_t = max(getattr(p, "ill_t", 0.0), secs or B["ill.time"])
             return False
+        if self.bureom_ward(p, kind):   # 대보름 부럼 (bureom.py)
+            return False
+        if self.patjuk_ward(p, kind):   # 동지 팥죽 (patjuk.py)
+            return False
+        if self.doraji_ward(p, kind):   # 도라지청 (doraji.py)
+            return False
+        if self.pen_ward(p, kind):   # 페니실린 (penicillin.py)
+            return False
+        if self.vax_ward(p, kind):   # 백신 (baeksin.py)
+            return False
         p.ill, p.ill_t = kind, secs or B["ill.time"]
         p.ills = getattr(p, "ills", 0) + 1
         if not p.bot:
@@ -32,6 +42,7 @@ class SicknessSystem:
                 "모기에 물려 오한과 열이 번갈아 온다. 약탕을 마시거나 집에서 푹 쉬자." if kind == "학질" else \
                 "독이 퍼져 다리가 붓고 기운이 빠진다. 약탕을 마시거나 침을 맞자." if kind == "뱀독" else \
                 "머리가 핑 돌고 기운이 없다. 그늘이나 집에서 쉬며 물을 마시자." if kind == "더위먹음" else \
+                "진드기에 물린 자리가 붉게 붓고 열이 끓는다. 약탕을 마시거나 침을 맞고 푹 쉬자." if kind == "진드기열" else \
                 "콧물이 흐르고 으슬으슬 떨린다. 불가에서 쉬거나 약초를 달여 마시자."
             p.out.append({"k": "warn", "m": f"{kind}에 걸렸다! {tip}"})
         return True
@@ -71,11 +82,12 @@ class SicknessSystem:
                 if p.warmth < B["ill.cold_warmth"] and (wet or winter) and not self._resting(p) \
                         and self.rng.random() < B["ill.cold_chance"] * mins * self.kimchi_guard(p):
                     self.fall_ill(p, "고뿔")
-                elif p.bot and self.rng.random() < B["ill.bot_chance"] * mins:
+                elif p.bot and self.rng.random() < B["ill.bot_chance"] * mins * self.dg_belly(p):   # 뒷간 (dwitgan.py)
                     self.fall_ill(p, "고뿔" if winter or self.rng.random() < 0.5 else "배탈")
                 continue
-            p.ill_t = getattr(p, "ill_t", 0.0) - step * (B["ill.rest"] if self._resting(p) else 1.0)
+            p.ill_t = getattr(p, "ill_t", 0.0) - step * (B["ill.rest"] if self._resting(p) else 1.0) * self.clinic_k(p)   # 진료소 (uiwon.py)
             if p.ill_t <= 0:
+                self.clinic_cured(p)
                 self.cure(p)
                 continue
             if p.stamina > B["ill.stamina_cap"]:

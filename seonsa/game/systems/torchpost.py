@@ -31,7 +31,7 @@ class TorchpostSystem:
         return None
 
     def torchpost_lit(self, s):
-        return s.kind == POST and s.inv.get("불", 0) > 0
+        return s.kind in (POST, "전등") and s.inv.get("불", 0) > 0   # 전등 (jeondeung.py)도 같은 불빛
 
     def torchposts_lit(self):
         return [s for s in self.structs.values() if self.torchpost_lit(s)]
@@ -79,6 +79,15 @@ class TorchpostSystem:
         step, self._tp_acc = self._tp_acc, 0.0
         w = getattr(self, "weather", None)
         for s in self.torchposts_lit():
+            if s.kind == "전등":   # 전등은 비에도 꺼지지 않는다
+                s.inv["불"] = max(0.0, s.inv["불"] - step)
+                if s.inv["불"] <= 0:
+                    s.inv.pop("불", None)
+                    self.structs_changed = True
+                    o = self.people.get(s.owner)
+                    if o and o.active and dist(o.x, o.y, s.x, s.y) < 40:
+                        o.out.append({"k": "", "m": "전등이 깜빡이다 꺼졌다. 전지가 다 됐다.", "x": s.x, "y": s.y})
+                continue
             if w == "storm":
                 s.inv.pop("불", None)
                 self.structs_changed = True

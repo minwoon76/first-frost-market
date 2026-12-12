@@ -95,7 +95,7 @@ class WildfireSystem:
             if not p.active or p.downed:
                 continue
             if any(dist(w["x"], w["y"], p.x, p.y) < heat for w in self.wildfires.values()):
-                p.hp -= B["wildfire.dmg"] * step
+                p.hp -= B["wildfire.dmg"] * step * self.mask_smoke(p, step)   # 방독면 (bangdok.py)
                 p.cause = "산불"
                 if getattr(p, "wf_warn_at", -1e9) < self.t - 8:
                     p.wf_warn_at = self.t
@@ -124,6 +124,7 @@ class WildfireSystem:
         p.add("토기")
         self.wildfires.pop(wf["id"], None)
         p.douses = getattr(p, "douses", 0) + 1
+        self.fbell_douse(p)   # 불종 (buljong.py)
         saved = any(s.owner != p.id and burnable(s.kind) and dist(s.x, s.y, wf["x"], wf["y"]) < 12 for s in self.structs.values())
         if saved:
             p.wildfire_saves = getattr(p, "wildfire_saves", 0) + 1

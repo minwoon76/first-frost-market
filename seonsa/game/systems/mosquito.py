@@ -20,6 +20,8 @@ class MosquitoSystem:
     def mosq_guarded(self, p):
         if self.smudge_at(p.x, p.y):
             return "쑥"
+        if self.fan_mosq(p):   # 선풍기 바람 (seonpung.py)
+            return "선풍기"
         if p.inv.get("모기장") and ((p.action and p.action.get("kind") == "sleep") or self.in_shelter(p.x, p.y)):
             return "모기장"
         return None
@@ -47,11 +49,12 @@ class MosquitoSystem:
                     p.mosq_safe_nights = getattr(p, "mosq_safe_nights", 0) + 1
                     p.out.append({"k": "good", "m": "앵앵거리던 모기가 " + ("매캐한 쑥 연기에 다가오지 못한다." if g == "쑥" else "모기장 밖에서 맴돌 뿐이다.")})
                 continue
-            bites = B["mosq.bite"] * mins * wet
+            k = wet * self.frog_mosq(p) * self.changpo_mosq(p) * self.toad_mosq(p) * self.bung_mosq(p)   # 논 개구리가 장구벌레를 먹는다 (gaeguri.py)
+            bites = B["mosq.bite"] * mins * k
             p.mosq_bites = getattr(p, "mosq_bites", 0.0) + bites
             if getattr(p, "mosq_told", -1) != night:
                 p.mosq_told = night
                 p.out.append({"k": "warn", "m": "앵- 모기가 떼로 달려든다. 여기저기 물려 가렵다. 쑥 다발을 불에 얹거나 모기장을 치자."})
-            if not getattr(p, "ill", "") and self.rng.random() < B["mosq.ill"] * mins * wet:
+            if not getattr(p, "ill", "") and self.rng.random() < B["mosq.ill"] * mins * k:
                 if self.fall_ill(p, ILL, B["mosq.ill_time"]):
                     p.malaria = getattr(p, "malaria", 0) + 1

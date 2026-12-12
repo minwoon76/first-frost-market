@@ -28,7 +28,7 @@ function onEvent(e) {
     case "memory": S.mem.unshift({ m: e.m, t: clockText() }); if (S.mem.length > 60) S.mem.pop(); addLog(`<span class="mem">기억: ${esc(e.m)}</span>`); renderMemory(); break;
     case "got": Snd.play(gotSound(e.item), 0.9); floatText("+" + e.item); flyToBag(e.item); break;
     case "eat": Snd.play("eat"); toast(e.m, "info"); break;
-    case "arrive": if (S.me && S.me.alive) S.flash = 1; break;
+    case "arrive": if (S.me && S.me.alive) S.flash = 1; S.auto = null; break;   // 열차 칸에서 깨어나면 옛 걸음은 잊는다
     case "train": addLog(`<span class="sys">${esc(e.m)}</span>`); S.fx.push({ kind: "train", x: e.x2, y: e.y2, t: performance.now() }); break;
     case "dead": onDeath(e); break;
     case "survived":
@@ -86,7 +86,7 @@ function gotSound(item) {
   return GOT_SND[item] || "pick";
 }
 function onDeath(e) {
-  Snd.play("death"); setPanel(null);
+  Snd.play("death"); setPanel(null); S.auto = null;   // 다음 생의 몸이 옛 걸음을 이어 걷지 않게
   S.playing = false; S.deathShown = true;
   $("hud").classList.add("hidden");
   const h = Math.floor(e.lived / 3600), mi = Math.floor((e.lived % 3600) / 60);
@@ -155,7 +155,7 @@ function updateHud(m) {
   const k = m.night ? clamp((m.tod - 2400) / 1200, 0, 1) : clamp(m.tod / 2400, 0, 1);
   const ang = Math.PI * (1 - k), sx = 30 + Math.cos(ang) * 22, sy = 30 - Math.sin(ang) * 22;
   const orb = m.night
-    ? (S.wx.full ? `<circle cx="${sx}" cy="${sy}" r="8.5" fill="#fff3c0" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx - 2.5}" cy="${sy - 1.5}" r="1.6" fill="#e8d9a0"/><circle cx="${sx + 2}" cy="${sy + 2}" r="1.2" fill="#e8d9a0"/>` : `<circle cx="${sx}" cy="${sy}" r="7" fill="#f3ecd2" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx + 3}" cy="${sy - 2}" r="5.5" fill="#33405e"/>`)
+    ? (S.wx.halo ? `<circle cx="${sx}" cy="${sy}" r="12" fill="none" stroke="rgba(235,230,210,0.55)" stroke-width="2.4"/>${S.wx.halo > 1 ? `<circle cx="${sx}" cy="${sy}" r="15.5" fill="none" stroke="rgba(235,230,210,0.35)" stroke-width="1.8"/>` : ""}` : "") + (S.wx.full ? `<circle cx="${sx}" cy="${sy}" r="8.5" fill="#fff3c0" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx - 2.5}" cy="${sy - 1.5}" r="1.6" fill="#e8d9a0"/><circle cx="${sx + 2}" cy="${sy + 2}" r="1.2" fill="#e8d9a0"/>` : `<circle cx="${sx}" cy="${sy}" r="7" fill="#f3ecd2" stroke="#2b1d14" stroke-width="2"/><circle cx="${sx + 3}" cy="${sy - 2}" r="5.5" fill="#33405e"/>`)
     : `<circle cx="${sx}" cy="${sy}" r="7.5" fill="${cls === "dusk" ? "#ff8a3a" : "#ffd25a"}" stroke="#2b1d14" stroke-width="2"/>`;
   const dial = `<svg class="dial ${cls}" viewBox="0 0 60 36" aria-hidden="true"><path d="M6 30 A24 24 0 0 1 54 30" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round"/><line x1="2" y1="31" x2="58" y2="31" stroke="#2b1d14" stroke-width="3" stroke-linecap="round"/>${orb}</svg>`;
   const lived = me.lived, lh = Math.floor(lived / 3600), lm = Math.floor((lived % 3600) / 60);
@@ -171,20 +171,57 @@ function updateHud(m) {
   if ((me.heat || 0) >= 70) state.push("땡볕에 머리가 지끈거린다");
   if (me.hp < 35) state.push("피를 많이 흘렸다");
   if (me.inv["가죽옷"]) state.push("가죽옷을 입었다");
+  if (me.inv["모시옷"] && S.wx && S.wx.season === "여름") state.push("모시옷을 입었다: 바람이 숭숭, 더위가 덜하다");   // 253장
+  if (me.dwSold && S.wx && S.wx.season === "여름") state.push("대보름에 더위를 팔았다: 땡볕이 덜 괴롭다");   // 229장
+  if ((me.dwBought || 0) > 0 && S.wx && (S.wx.season === "봄" || S.wx.season === "여름")) state.push(`대보름에 더위를 ${me.dwBought}번 샀다: 올여름 더위가 더하다`);
+  if (me.iceCrack) state.push("쩌억! 발밑 얼음이 갈라진다. 어서 뭍으로!"); else if (S.wx && S.wx.thinIce) state.push(me.inv["장대"] ? "강 얼음이 얇다 (장대를 지녔다)" : "강 얼음이 얇다: 살얼음 조심");   // 234장
+  if (S.wx && S.wx.mud) state.push(me.inv["나막신"] ? "진창: 나막신을 신었다 (딸깍딸깍)" : "진창: 발이 푹푹 빠져 걸음이 무겁다");   // 226장
+  if (me.lynxWarn) state.push(`나뭇가지 위 노란 눈! 스라소니가 노린다 (${Math.ceil(me.lynxWarn[2])}초)`);   // 432장
+  if (S.wx && S.wx.hanpa) state.push(S.wx.hanpa === 2 ? "한파! 불 곁을 떠나지 말자" : "내일 한파 · 장작을 넉넉히");   // 431장
+  if (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)) state.push(me.inv["설피"] ? `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 설피 덕에 빠지지 않는다` : `눈이 ${S.wx.snowDeep >= 70 ? "허리께까지" : "무릎께까지"} 쌓였다: 걸음마다 푹푹 빠진다 (설피를 엮자)`);   // 260장
+  if (me.tickItch) state.push("어딘가 근질근질하다: 진드기가 붙었나? 몸을 살피자");   // 262장
+  if (me.jySmoke) state.push(`저녁연기: ${me.jySmoke[2]}쪽 ${Math.round(me.jySmoke[3] / 10) * 10}m (사람 사는 곳)`);   // 286장
+  if ((me.fresh || 0) > 0) state.push(`빨래한 옷: 뽀송하다 (${Math.ceil(me.fresh / 60)}분)`);   // 284장
+  if ((me.sirFull || 0) > 0) state.push(`시래깃국: 든든하다 (${Math.ceil(me.sirFull / 60)}분)`);   // 274장
+  if (S.wx && S.wx.halo) state.push(me.haloDone ? "달무리: 내일 비가 온다. 비 채비를 하자" : "달 둘레에 무리가 졌다. 밖에서 올려다보자");   // 272장
+  if (me.newcomer && !(me.majungGot > 0)) state.push("갓 왔다: 먼저 온 사람에게 인사하면 먹을 것을 나눠 받기도 한다");   // 271장
+  if ((me.majungBuff || 0) > 0) state.push(`마중 받았다: 한동안 허기가 덜하다 (${Math.ceil(me.majungBuff / 60)}분)`);
+  if (me.gorSaved) state.push(`딸랑이 줄: 고라니를 ${me.gorSaved}번 쫓았다`);   // 270장
+  if (me.dapDone) state.push("다리밟기: 올해 다리가 튼튼하다. 걸음이 가볍고 뱀독에 덜 붓는다");   // 269장
+  else if (me.dapOpen && me.dapNow) state.push(`다리밟기: 오늘 밤 ${me.dapNow}번 건넜다`);
+  if (me.gwiDone) state.push("귀밝이술: 올해 귀가 밝다. 불빛 밖에서 호랑이 기척을 멀리서 듣는다");   // 267장
+  if (me.ogokLuck) state.push("대보름 오곡밥을 세 집과 나눴다: 올해 곡식이 넉넉하다");   // 266장
+  if ((me.odiLips || 0) > 0) state.push("오디 물로 입가가 보랏빛이다. 이웃이 보면 웃음이 터진다");   // 264장
+  if ((me.odiCool || 0) > 0) state.push(`오디청 기운: 더위를 덜 탄다 (${Math.ceil(me.odiCool / 60)}분)`);
+  if ((me.nok || 0) > 0) state.push(`녹각탕 기운: 추위를 덜 탄다 (${Math.ceil(me.nok / 60)}분)`);   // 259장
+  if (S.wx && S.wx.suse) state.push(me.suseSlept ? "섣달그믐 밤: 깜빡 잠들었다... 아침에 눈썹이 세겠다" : "섣달그믐 밤: 자면 눈썹이 센다! 불가에서 묵은해를 지키자");   // 280장
+  if (me.suseLuck) state.push("새해 복: 그믐밤을 새웠다. 설날 일이 손에 착착 붙는다");
+  if (me.gye && me.gye.m) state.push(`계: 계원 ${me.gye.m.length}명 · 모인 곗돈 ${me.gye.pot} · 다음 차례 ${me.gye.mine ? "나" : me.gye.turn}${me.gyeDue ? " · 오늘 장날, 곗돈을 붓자" : ""}`);   // 278장
+  if (me.dong) state.push(`동상: 손발이 얼어 걸음도 손도 굼뜨다 · 따뜻하게 지내면 풀린다 (${Math.round(100 * (me.dongHeal || 0) / ((S.balance || {})["dong.heal"] ?? 600))}%)`);   // 277장
+  if ((me.goyak || 0) > 0) state.push(`고약을 붙였다: 상처가 빨리 아문다 (${Math.ceil(me.goyak / 60)}분)`);   // 254장
+  if (S.wx && S.wx.otter && S.pos) { const o = S.wx.otter, d = dist(o[0], o[1], S.pos.x, S.pos.y);   // 수달 (257장)
+    if (d <= ((S.balance || {})["otter.r"] ?? 15)) state.push("수달이 노는 여울: 물고기가 잘 문다"); else if (d < 120) { const dx = o[0] - S.pos.x, dy = o[1] - S.pos.y, dw = Math.abs(dx) > Math.abs(dy) * 2 ? (dx > 0 ? "동" : "서") : Math.abs(dy) > Math.abs(dx) * 2 ? (dy > 0 ? "남" : "북") : (dy > 0 ? "남" : "북") + (dx > 0 ? "동" : "서"); state.push(`${dw}쪽 ${Math.round(d)}m 여울에 수달이 논다 (물고기가 많은 곳)`); } }
+  if ((me.otItch || 0) > 0) state.push(`옻이 올라 근질근질하다 (${Math.ceil(me.otItch / 60)}분)`);   // 225장
+  if (S.wx && S.wx.crows && S.wx.crows.length && S.pos) {   // 까마귀 (221장): 멀리 맴도는 떼
+    const c = S.wx.crows.slice().sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0], d = dist(c[1], c[2], S.pos.x, S.pos.y);
+    if (d > 12 && d < 250) { const dx = c[1] - S.pos.x, dy = c[2] - S.pos.y, dw = Math.abs(dx) > Math.abs(dy) * 2 ? (dx > 0 ? "동" : "서") : Math.abs(dy) > Math.abs(dx) * 2 ? (dy > 0 ? "남" : "북") : (dy > 0 ? "남" : "북") + (dx > 0 ? "동" : "서"); state.push(`${dw}쪽 ${Math.round(d)}m 하늘에 까마귀 떼가 맴돈다${c[3] ? " (유난히 시끄럽다. 호랑이가 곁에 있다!)" : ""}`); }
+  }
+  if (me.ilsikSoon === 0) state.push("별자리로 보니 오늘 한낮에 불개가 해를 문다 (일식)"); else if (me.ilsikSoon === 1) state.push("별자리로 보니 내일 한낮에 일식이 든다");
   if (me.safe === "shelter") state.push("지붕 아래: 바람이 막힌다");
   if (me.safe === "fire") state.push("불 곁은 따뜻하다");
   else if (me.safe === "wreck") state.push("열차 칸 안: 맹수는 못 들어온다");
   else if (me.safe === "fence") state.push("울타리 안: 호랑이가 못 들어온다");
   else if (me.safe === "group") state.push("사람들 곁이라 덜 무섭다");
   let extra = "";
+  if (me.thermo != null) extra += `<div class="bar thermo" title="온도계: ${me.thermo > 0 ? "몸이 데워지는 중" : me.thermo === 0 ? "체온이 그대로다" : `이대로면 ${-me.thermo}분 뒤 얼어 쓰러진다`}" style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:2px;color:${me.thermo > 0 ? "#ffb070" : me.thermo === 0 ? "#e8dcc0" : -me.thermo < 60 ? "#ff6a5a" : "#9cc8ff"}">${iconImg("온도계", "gic")}${me.thermo > 0 ? "▲ 데워짐" : me.thermo === 0 ? "━ 그대로" : `▼ ${-me.thermo}분`}</div>`;   // 온도계 (398장)
   if ((me.heat || 0) > 0) extra += bar("더위", me.heat, "#ff6a2a", me.heat >= 70);   // 불볕더위 (heat.py)
-  if (me.torch > 0) extra += bar("횃불", me.torch / 2.4, "#ff9a3c");
+  if (me.torch > 0) extra += me.flashOn ? bar("손전등", me.torch / (((S.balance || {})["flash.time"] ?? 900) / 100), "#f4f0c0") : bar("횃불", me.torch / 2.4, "#ff9a3c");
   if (me.phoneOn) extra += bar("폰", me.phone / 1.8, "#8fd3ff");
   drawMoodBadge(me);
   $("bodyBars").innerHTML = bar("체력", me.hp, "#e8574a", me.hp < 35) + bar("배", me.hunger, "#e7b23e", me.hunger < 20) + bar("체온", me.warmth, me.warmth < 25 ? "#7fb2ff" : "#ff8f5a", me.warmth < 25) +
     bar("기력", me.stamina, "#b9d97a") + extra;
   // 쓰러짐
-  if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>말하기(Enter)로 도움을 청할 수 있다</small>`; }
+  if (me.downed) { $("downed").classList.remove("hidden"); $("downed").innerHTML = `<b>${Math.ceil(me.downedLeft)}</b>쓰러졌다. 누군가 일으켜 주길...<br><small>${me.inv && me.inv["붕대"] ? "붕대가 있다. 곁에 맹수가 없으면 이를 악물고 동여맨다..." : "말하기(Enter)로 도움을 청할 수 있다"}</small>`; }   // 붕대 (331장)
   else $("downed").classList.add("hidden");
   // 목표 안내
   const gh = guideUpdate(m);
@@ -218,6 +255,7 @@ function goalText(m) {
   const lit = S.fires.filter((f) => f[4]);
   const anyFire = S.fires.length > 0;
   const nearLit = lit.find((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < f[6]);
+  if (me.act && me.act[0] === "sleep" && me.inv["침낭"] && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) return "침낭 속 바깥잠. 호랑이 기척이 가까이 오면 소스라쳐 깬다";
   if (me.act && me.act[0] === "sleep") return "잠든 사이 꿈에서 예전 세상이 떠오른다. 불이 꺼지면 위험하다";
   if (m.night) {
     if (nearLit && nearLit[3] >= 150) return "불 곁은 안전하다. 땔감을 넣고, 졸리면 눈을 붙여라 (꿈에서 발명이 떠오른다)";
@@ -244,8 +282,8 @@ function renderInv(me) {
   for (const [item, n] of items) {
     const d = document.createElement("div");
     if (item === "__torch") {
-      d.className = "slot lit"; d.innerHTML = `${iconImg("__torch")}`;
-      d.title = "들고 있는 횃불. 맹수가 덮치지 못한다.";
+      d.className = "slot lit"; d.innerHTML = `${iconImg(me.flashOn ? "손전등" : "__torch")}`;
+      d.title = me.flashOn ? "켜 둔 손전등. 맹수가 불빛을 꺼린다. 몸은 데워 주지 않는다." : "들고 있는 횃불. 맹수가 덮치지 못한다.";
     } else {
       d.className = "slot" + (S.selItem === item ? " sel" : "") + (item === "휴대폰" && me.phoneOn ? " lit" : "");
       d.innerHTML = `${iconImg(item)}${n > 1 ? `<span class="n">${n}</span>` : ""}`; d.title = `${item} · ${itemInfo[item] || ""}`;
@@ -270,11 +308,17 @@ function renderItemMenu() {
   if (item === "산삼") btns.push(["먹기", () => send({ t: "use", item })]);
   if (item === "반창고") btns.push(["붙이기", () => send({ t: "use", item })]);
   if (item === "휴대폰") btns.push([me.phoneOn ? "손전등 끄기" : `손전등 켜기 (${me.phone}초)`, () => send({ t: "use", item })]);
+  if (item === "진주") btns.push(["곁 사람에게 선물하기", () => send({ t: "use", item })]);   // 410장
+  if (item === "방독면") btns.push([(me.maskLeft || 0) < ((S.balance || {})["mask.filter"] ?? 900) * 0.5 && inv["숯"] ? "숯 통 갈아 끼우기" : `숯 통 ${Math.round((me.maskLeft || 0) * 100 / ((S.balance || {})["mask.filter"] ?? 900))}% 남음`, () => send({ t: "use", item })]);   // 406장
+  if (item === "텐트") btns.push(["앞에 펴기", () => send({ t: "use", item })]);   // 342장
+  if (item === "보온병") btns.push([(me.flask || 0) > 0 ? `한 잔 마시기 (${me.flask}잔)` : "불 곁에서 끓인 물 채우기", () => send({ t: "use", item })]);   // 341장
+  if (item === "굴뚝") btns.push(["내 집 지붕에 올리기", () => send({ t: "use", item })]);   // 338장
+  if (item === "확성기") btns.push([`"다들 모여요!" 외치기 (${me.megaLeft || 0}번${!(me.megaLeft > 0) && me.inv["전지"] ? " · 전지 끼우기" : ""})`, () => send({ t: "use", item })]);   // 337장
   if (item === "호루라기") btns.push([`불기 (${me.whistle}번)`, () => send({ t: "use", item })]);
   const near = nearestPerson(3.5);
   if (near) btns.push([`${near[5]}에게 건네기`, () => send({ t: "give", id: near[0], item })]);
   const f = myFire(3.5);
-  if (f && ["나뭇가지", "장작", "마른풀", "숯", "솔방울"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
+  if (f && ["나뭇가지", "장작", "마른풀", "숯", "솔방울", "석탄"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
   btns.push(["내려놓기", () => { send({ t: "drop", item }); S.selItem = null; }]);
   el.innerHTML = `<p title="${esc(itemInfo[item] || "")}">${iconImg(item, "ric")}${me.inv[item] > 1 ? `<b>×${me.inv[item]}</b>` : ""}</p><div class="row"></div>`;
   const row = el.querySelector(".row");
@@ -298,6 +342,7 @@ function stallSells(st, it) { const g = stallGoods(st); return it !== "조가비
 function stallPrice(st, it) {
   let v = (prices[it] ?? 1) * market.price_mult;
   if (!stallGoods(st).includes("*")) v *= market.specialty_mult;
+  if (S.me && (S.me.scaleStalls || []).includes(st[0])) v *= (S.balance || {})["scale.mult"] ?? 1.25;   // 저울로 다는 가판 (416장)
   return Math.max(1, Math.floor(v + 0.5));
 }
 // 내 얼굴: 지금 기분이 크게 보이는 작은 얼굴 그림
@@ -355,9 +400,24 @@ function craftWhy(name, blocked) {
   return "모자람: " + miss.concat(tools).join(", ");
 }
 // 지을 자리가 막혔는가 (서버 check_place 와 같은 규칙: 4m 안에 지은 것이 있으면 못 짓는다. 고쳐 짓기는 예외)
+function cookerNear(name) {   // 전기밥솥 (347장): 곁에 전기 든 밥솥이 있으면 먹을 것은 불 없이 짓는다
+  if (!S.pos || !foods.includes(name)) return null;
+  const bl = S.balance || {}, wire = bl["dyn.wire"] ?? 12;
+  return S.structs.find((st) => st[1] === "전기밥솥" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["cook.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["cook.cost"] ?? 120) || S.structs.some((o) => ((o[1] === "전봇대" && (o[5] || {})["전기"]) || o[1] === "물레 발전기" || ((o[1] === "바람 발전기" || o[1] === "증기기관") && (o[5] || {})["돈다"])) && dist(o[2], o[3], st[2], st[3]) <= wire))) || null;
+}
+function solarNear(name) {   // 태양열 조리기 (386장): 맑은 낮 곁이면 먹을 것은 불 없이 짓는다
+  if (!S.pos || !foods.includes(name) || !(S.me && S.me.solLive)) return null;
+  return S.structs.find((st) => st[1] === "태양열 조리기" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["sol.reach"] ?? 3)) || null;
+}
+function ovenNear() {   // 전기 오븐 (365장): 곁에 달궈진 오븐
+  if (!S.pos) return null;
+  const bl = S.balance || {};
+  return S.structs.find((st) => st[1] === "전기 오븐" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["oven.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["oven.cost"] ?? 300) || gridNearC(st[2], st[3]))) || null;
+}
 function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 ""
   const r = recipes[name];
-  if (r && r.fire && S.pos && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) < (f[6] || 0) + 3)) return "불 곁에서만 할 수 있다. 타는 불 곁으로 가자";
+  if (r && r.oven && S.pos && !ovenNear()) return "달궈진 전기 오븐 곁에서만 굽는다";
+  if (r && r.fire && S.pos && !cookerNear(name) && !solarNear(name) && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) < (f[6] || 0) + 3)) return "불 곁에서만 할 수 있다. 타는 불 곁으로 가자";
   if (!r || !r.place || !S.pos) return "";
   if (r.place === "fire") {   // 서버 _start_craft 와 같은 규칙
     const c = cellAt(S.pos.x, S.pos.y);
@@ -367,6 +427,7 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     return "";
   }
   if (r.place === "fence" || upgradeTarget(name)) return "";
+  if (r.place === "tap" && !S.structs.some((st) => st[1] === "양수기" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["tap.pipe"] ?? 60))) return "수도는 양수기 곁(관을 묻을 수 있는 거리)에 놓는다";   // 수도 (376장)
   if (r.place === "trap" && S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12) + 6) return "열차 칸 곁은 호랑이가 돌아 다니지 않는다. 숲 쪽 길목에 파자";
   if (r.place === "flag") { const gap = (S.balance || {})["village.min_gap"] ?? 120, v = (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gap); if (v) return `가까이에 이미 '${v[1]}'이(가) 있다. 그 마을에 들어가거나 더 멀리 가자`; }
   if (r.place === "paddy" && Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2 > ((S.balance || {})["farm.paddy_reach"] ?? 7)) return "논은 강물을 끌어 댈 수 있는 강가에 일구자";
@@ -595,9 +656,9 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
-const ACT_PRI = { revive: 0, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11 };
+const ACT_PRI = { revive: 0, dig: 1, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11 };
 // 밭 짐 읽기: 심은 것 ["조"|"콩", 포기], 물기, 땅심
-function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : fd["목화씨"] ? ["목화", fd["목화씨"]] : null; }
+function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : fd["참외씨"] ? ["참외", fd["참외씨"]] : fd["목화씨"] ? ["목화", fd["목화씨"]] : fd["호박씨"] ? ["호박", fd["호박씨"]] : fd["메밀"] ? ["메밀", fd["메밀"]] : fd["보리"] ? ["보리", fd["보리"]] : fd["옥수수씨"] ? ["옥수수", fd["옥수수씨"]] : fd["감자"] ? ["감자", fd["감자"]] : fd["들깨"] ? ["들깨", fd["들깨"]] : fd["무씨"] ? ["무", fd["무씨"]] : fd["고구마"] ? ["고구마", fd["고구마"]] : null; }
 function fieldWater(fd) { return fd["물"] ?? 70; }
 function fieldSoil(fd) { return fd["땅심"] ?? 100; }
 function nearRiver(x, y, pad = 2.6) { return Math.abs(x - riverX(y)) < riverW(y) / 2 + pad; }
@@ -618,7 +679,7 @@ function contextActions() {
   const pp = fp || nearestPerson(3.2);
   if (pp) {
     const nm = pp[5], at = { x: pp[1], y: pp[2], kind: "person" };
-    if (pp[4] & 2) A(`${nm} 일으켜 세우기`, () => send({ t: "revive", id: pp[0] }), "G", at, "revive");
+    if (pp[4] & 2) A(inv["제세동기"] && ((me.aedLeft || 0) > 0 || inv["전지"]) ? `${nm} 제세동기로 일으키기 (쿵!)` : `${nm} 일으켜 세우기`, () => send({ t: "revive", id: pp[0] }), "G", at, "revive");
     else {
       const stranger = /^낯선 /.test(nm);
       if (me.wedOffer === pp[0]) A(`${nm}의 청혼 받아들이기`, () => send({ t: "wed_accept", id: pp[0] }), null, at, "join");
@@ -642,9 +703,30 @@ function contextActions() {
       if (!(pp[4] & 2) && S.structs.some((st) => st[1] === "씨름판" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["ssireum.ring"] ?? 10))) { const rs = ((S.me.ssireumRest || {})[pp[0]] || 0); A(rs > 0 ? `${nm}와 씨름: 숨 돌리는 중 (${rs}초)` : `${nm}와 씨름 한 판 (샅바 잡기)`, rs > 0 ? null : () => send({ t: "ssireum", id: pp[0] }), null, at, rs > 0 ? "none" : "join"); }
       if ((inv["엿"] || 0) >= 2 && !(pp[4] & 2)) { const yr = ((S.me.yeotRest || {})[pp[0]] || 0); A(yr > 0 ? `${nm}와 엿치기: 엿 녹이는 중 (${yr}초)` : `${nm}와 엿치기 (엿 ${inv["엿"]}가락)`, yr > 0 ? null : () => send({ t: "yeotchigi", id: pp[0] }), null, at, yr > 0 ? "none" : "join"); }
       if ((pp[4] & 2048) && !(pp[4] & 4096)) A(inv["포승줄"] ? `도둑 ${nm}을(를) 포승줄로 묶기` : `${nm}은(는) 수배된 도둑이다 · 포승줄(밧줄 2)이 있으면 묶는다`, inv["포승줄"] ? () => send({ t: "rope_bind", id: pp[0] }) : null, inv["포승줄"] ? "E" : null, at, inv["포승줄"] ? "revive" : "none");
+      if ((pp[4] & 4096) && me.trialJudge && !(me.trials || []).some((t) => t[0] === pp[0]) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["trial.reach"] ?? 4)) A(`${nm}의 재판 열기 · 마을 사람들이 죄를 가린다`, () => send({ t: "trial_open", pid: pp[0] }), GUIDE.cur === "trialopen" ? "E" : null, null, "village");   // 429장
       if (inv["윷"] && !(pp[4] & 2)) A(`${nm}와 윷놀이 한 판`, () => send({ t: "yut_play", id: pp[0] }), null, at, "join");
+      if (me.hunger < ((S.balance || {})["hs.hungry"] ?? 40) && !(me.hsToday || []).includes(pp[0]) && !(pp[4] & 2)) A(`${nm}에게 "밥 한 술만…" 청하기`, () => send({ t: "hs_ask", id: pp[0] }), GUIDE.cur === "hsask" ? "E" : null, at, "join");   // 287장
+      if ((me.hwGrudge || []).includes(pp[0])) { const so = (me.stolen || []).find((k) => inv[k]) || (inv["막걸리"] ? "막걸리" : shareFood(inv)); A(me.hwRest > 0 ? `${nm}에게 사과: 조금 있다가 (${me.hwRest}초)` : so && so !== "생고기" ? `${nm}에게 고개 숙여 사과하기 (${so} 내밀기)` : `${nm}이(가) 나를 언짢아한다 · 먹을 것이나 술을 들고 사과하자`, me.hwRest > 0 || !so || so === "생고기" ? null : () => send({ t: "hw_sorry", id: pp[0], item: so }), GUIDE.cur === "hwsorry" ? "E" : null, at, "join"); }   // 289장
+      if (!(pp[4] & 2) && !me.sb && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(me.sbRest > 0 ? `${nm}와 숨바꼭질: 숨 돌리는 중 (${me.sbRest}초)` : `${nm}와 숨바꼭질 하자 (${nm} 술래)`, me.sbRest > 0 ? null : () => send({ t: "sumba", id: pp[0] }), GUIDE.cur === "sbask" || GUIDE.cur === "sbhide" ? "E" : null, at, me.sbRest > 0 ? "none" : "join");   // 291장
+      if (inv["강정"] && S.wx && S.wx.seol && !(pp[4] & 2) && !(me.gangTo || []).includes(pp[0])) A(`${nm}에게 설날 강정 건네기 (올 한 해 달콤하게)`, () => send({ t: "give", id: pp[0], item: "강정" }), GUIDE.cur === "ganggift" ? "E" : null, at, "join");   // 297장
+      if (inv["버선"] && me.dongji && !(pp[4] & 2)) A(`${nm}에게 동지 버선 지어 드리기 (오래 사시라고)`, () => send({ t: "give", id: pp[0], item: "버선" }), GUIDE.cur === "bsgift" ? "E" : null, at, "join");   // 288장
+      if ((me.hsOwe || []).includes(pp[0]) && !(me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food && food !== "생고기") A(`${nm}에게 ${food} 건네 밥 한 술 은혜 갚기`, () => send({ t: "give", id: pp[0], item: food }), GUIDE.cur === "hsrepay" ? "E" : null, at, "join"); }
       if ((me.pumasiOwe || []).includes(pp[0])) { const food = shareFood(inv); if (food) A(`${nm}에게 ${food} 건네 품 갚기`, () => send({ t: "give", id: pp[0], item: food }), null, at, "join"); }
       if (inv["토기"] && GUIDE.cur === "potgift") A(`${nm}에게 토기 하나 건네기`, () => send({ t: "give", id: pp[0], item: "토기" }), null, at, "join");
+      if (me.dwOpen && !me.dwSold) A(`${nm}에게 더위 팔기 ("내 더위 사 가라!")`, () => send({ t: "dw_sell", id: pp[0] }), null, at, "join");   // 229장
+      if (inv["물 토기"] && S.wx && S.wx.season === "여름") A(`${nm}에게 등목해 주기 (찬물 쫙!)`, () => send({ t: "dm_give", id: pp[0] }), GUIDE.cur === "dmgive" ? "E" : null, at, "join");   // 241장
+      if (inv["새참"]) { const fr = (S.balance || {})["sc.field"] ?? 10, atF = S.structs.some((st) => (st[1] === "밭" || st[1] === "논") && dist(st[2], st[3], pp[1], pp[2]) <= fr); A(`${nm}에게 새참 건네기${atF ? " · 밭둑에서 먹고 힘낸다" : ""}`, () => send({ t: "give", id: pp[0], item: "새참" }), GUIDE.cur === "scgive" ? "E" : null, at, "join"); }   // 238장
+      if (inv["오곡밥"] && ((S.wx && S.wx.daebo) || GUIDE.cur === "ogokshare")) A(`${nm}에게 오곡밥 나누기${(me.ogokTo || []).includes(pp[0]) ? " (벌써 나눔)" : ` (${(me.ogokTo || []).length}/3집)`}`, () => send({ t: "give", id: pp[0], item: "오곡밥" }), null, at, "join");   // 266장
+      if (me.tkOpen && me.safe !== "shelter" && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["tk.r"] ?? 12) - 0.5) A(me.tkRest > 0 ? `토끼몰이: 숨 돌리는 중 (${me.tkRest}초)` : `${nm}과 토끼몰이 ("워어이-!")`, me.tkRest > 0 ? null : () => send({ t: "tokki_drive" }), GUIDE.cur === "tokki" && !(me.tkRest > 0) ? "E" : null, at, me.tkRest > 0 ? "none" : "join");   // 275장
+      if (dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["gye.r"] ?? 4) - 0.3 && !(me.gye && (me.gye.m || []).includes(pp[0])) && (GUIDE.cur === "gyejoin" || (me.gye && (me.gye.inv || []).includes(pp[0])))) A((me.gye && (me.gye.inv || []).includes(pp[0])) ? `${nm}과 계 들기 (저쪽이 청했다)` : `${nm}에게 계 들자고 하기`, () => send({ t: "gye_join", id: pp[0] }), GUIDE.cur === "gyejoin" ? "E" : null, at, "join");   // 278장
+      if (S.wx && S.wx.suse && pp[7] === "sleep" && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["suse.reach"] ?? 2) - 0.2) { const fl = ["가루", "메밀가루", "도토리 가루"].find((f) => inv[f]); if (fl) A(`잠든 ${nm} 눈썹에 ${fl} 바르기 (그믐밤 장난)`, () => send({ t: "suse_flour", id: pp[0] }), null, at, "join"); }   // 280장
+      if ((pp[4] & 16384) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["dong.rub_r"] ?? 3) - 0.3) A(`${nm}의 언 손 비벼 주기 (동상)`, () => send({ t: "dong_rub", id: pp[0] }), "E", at, "join");   // 277장
+      if ((pp[4] & 8192) && !me.newcomer && !(me.majungTo || []).includes(pp[0])) { const food = shareFood(inv); if (food && food !== "생고기") A(`${nm} 마중: ${food} 건네기 · 갓 왔다`, () => send({ t: "give", id: pp[0], item: food }), GUIDE.cur === "majung" ? "E" : null, at, "join"); }   // 271장
+      if (inv["키"] && me.kiiMorn && !(me.kiiSaltRest > 0) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["kii.r"] ?? 4) - 0.3) A(`키 쓰고 ${nm}에게 소금 얻기`, () => send({ t: "kii_salt", id: pp[0] }), null, at, "join");   // 300장 키질
+      if (inv["물총"] && S.wx && S.wx.season === "여름" && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["mc.r"] ?? 7) - 0.3) A((me.mcRest || 0) > 0 ? `물총 채우는 중 (${me.mcRest}초)` : `${nm}에게 물총 쏘기 (찍!)`, () => send({ t: "mc_shoot", id: pp[0] }), GUIDE.cur === "mcshoot" ? "E" : null, at, "join");   // 313장
+      if ((me.odiLips || 0) > 0) A(`${nm}에게 보랏빛 입가 보여 주기`, () => send({ t: "odi_show", id: pp[0] }), GUIDE.cur === "odilaugh" ? "E" : null, at, "join");   // 264장 오디
+      if (inv["부채"] && (me.dano || GUIDE.cur === "buchaegift")) A(`${nm}에게 부채 건네기${me.dano ? " (단오선)" : ""}`, () => send({ t: "give", id: pp[0], item: "부채" }), null, at, "join");   // 261장
+      if (inv["약과"]) A(`${nm}에게 약과 건네기`, () => send({ t: "give", id: pp[0], item: "약과" }), null, at, "join");   // 227장
       if (inv["막걸리"]) A(`${nm}에게 막걸리 한 사발 건네기`, () => send({ t: "give", id: pp[0], item: "막걸리" }), null, at, "join");
       if (inv["옥 귀걸이"] >= 2 && GUIDE.cur === "jadepledge") A(`${nm}에게 옥 귀걸이 한 짝 건네기 · 벗을 맺는다`, () => send({ t: "give", id: pp[0], item: "옥 귀걸이" }), null, at, "join");
       if (inv["짚신"] && GUIDE.cur === "shoegift") A(`${nm}에게 짚신 한 켤레 삼아 주기`, () => send({ t: "give", id: pp[0], item: "짚신" }), null, at, "join");
@@ -674,20 +756,20 @@ function contextActions() {
     if (!lit && fuel > 0) {
       const dk_ = (S.snaps[S.snaps.length - 1] || {}).dark || 0, wx_ = S.wx || {};
       const sunny = inv["돋보기"] && inv["마른풀"] && dk_ < ((S.balance || {})["glass.sun_dark"] ?? 0.2) && !["rain", "storm", "snow"].includes(wx_.w) && !wx_.dust && !wx_.white;
-      const how = me.torch > 0 ? "횃불로" : sunny ? "돋보기로 볕을 모아" : me.lighter > 0 ? "라이터로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"]) ? "부싯돌로" : null;
-      const tinder = me.torch > 0 || me.lighter > 0 || inv["마른풀"] || inv["솔방울"];
+      const how = me.torch > 0 && !me.flashOn ? "횃불로" : sunny ? "돋보기로 볕을 모아" : me.lighter > 0 ? "라이터로" : inv["성냥"] ? "성냥으로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"] || inv["돌도끼"]) ? "부싯돌로" : null;
+      const tinder = (me.torch > 0 && !me.flashOn) || me.lighter > 0 || inv["성냥"] || inv["마른풀"] || inv["솔방울"];
       if (how && !tinder) A("불 붙이기 (불쏘시개 마른풀이 없다)", null, null, at, "none");
       else if (how) A(`${how} 불 붙이기${!(me.torch > 0 || me.lighter > 0 || sunny) && inv["솔방울"] ? " · 솔방울 불쏘시개" : ""}`, () => send({ t: "light", id: fid }), null, at, "light");
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
     }
-    if (lit && inv["등잔"] && !inv["횃불"]) A("등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
+    if (lit && inv["등잔"] && !inv["횃불"]) A(inv["들기름"] ? "등잔에 들기름 붓고 불 붙이기" : "등잔에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["밀초"] && !inv["횃불"]) A("밀초에 불 붙이기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["횃불"]) A("횃불에 불 옮기기", () => send({ t: "torch", id: fid }), null, at, "fuel");
     if (lit && inv["쑥 다발"]) A((S.sm || []).includes(fid) ? "쑥 다발 더 얹기 (연기를 늘린다)" : "불에 쑥 다발 얹어 연기 피우기", () => send({ t: "smudge", id: fid }), null, at, "fuel");
     // 불이 약하면 넣기가 먼저, 넉넉하면 장작더미에 쌓기가 먼저
     const weak = lit && fuel < 150;
-    for (const it of ["장작", "나뭇가지", "숯", "솔방울"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})`, () => send({ t: "fuel", id: fid, item: it }), null, at, weak ? "light" : "fuel");
-    for (const it of ["장작", "나뭇가지"]) if (inv[it] > 0) A(`장작더미에 ${it} 모두 두기`, () => send({ t: "pile_put", id: fid, item: it, n: inv[it] }), null, at, "fuel");
+    for (const it of ["장작", "나뭇가지", "숯", "솔방울", "석탄", "연탄"]) if (inv[it]) A(`불에 ${it} 넣기 (${inv[it]})${it === "연탄" && me.ytn && me.ytn[0] === fid ? " · 다 탄 것은 꺼낸다" : ""}`, () => send({ t: "fuel", id: fid, item: it }), it === "연탄" && GUIDE.cur === "ytnburn" ? "E" : null, at, weak ? "light" : "fuel");
+    for (const it of ["장작", "나뭇가지", "석탄", "연탄"]) if (inv[it] > 0) A(`장작더미에 ${it} 모두 두기`, () => send({ t: "pile_put", id: fid, item: it, n: inv[it] }), null, at, "fuel");
     for (const it of Object.keys(pile)) A(`장작더미에서 ${it} 가져오기 (${pile[it]})`, () => send({ t: "pile_take", id: fid, item: it, n: 1 }), null, at, "store");
     if (lit && inv["생고기"]) A("고기 굽기", () => send({ t: "craft", r: "구운 고기" }), null, at, "cook");
     if (lit && inv["물고기"]) A("물고기 굽기", () => send({ t: "craft", r: "구운 물고기" }), null, at, "cook");
@@ -713,7 +795,7 @@ function contextActions() {
     } else {
       for (const it of goods.slice(0, 4)) {
         const pr = stallPrice(st, it), have = inv["조가비"] || 0;
-        A(`${it} 사기 · 조가비 ${pr}${have < pr ? " (모자람)" : ""}`, () => send({ t: "stall_buy", id: sid, item: it }), null, at, have >= pr ? "store" : "none");
+        A(`${it} 사기 · 조가비 ${pr}${(me.scaleStalls || []).includes(sid) ? " · 저울로 단다" : ""}${have < pr ? " (모자람)" : ""}`, () => send({ t: "stall_buy", id: sid, item: it }), null, at, have >= pr ? "store" : "none");
       }
       if (!goods.length) A(`${st[7] || "가판"}: 아직 올린 물건이 없다`, null, null, at, "none");
     }
@@ -736,16 +818,30 @@ function contextActions() {
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" }, fd = st[5] || {}, mine = st[4] === S.me.id;
     const crop = fieldCrop(fd), wet = fieldWater(fd), soil = fieldSoil(fd);
     const soilTxt = soil < 60 ? ` · 땅심 ${Math.round(soil)} (지친 땅)` : "";
+    if (mine && crop && !me.gosureDone) { const gf = ["떡", "쌀밥", "보리밥", "콩조밥", "조 죽", "열매", "도토리묵", "쑥떡", "약과", "개암"].find((k) => inv[k]); if (gf) A(`고수레 (${gf} 한 술 던지기) · 까마귀가 씨를 안 쫀다`, () => send({ t: "gosure", id: sid }), GUIDE.cur === "gosure" ? "E" : null, at, "give"); }   // 232장
+    if (!mine && fd["콩"] > 1 && (fd["자람"] || 0) >= ((S.balance || {})["ks.ripe"] ?? 60) && me.ksOpen) A("콩서리 (몰래 콩대 뽑기 · 임자가 곁에 있으면 들킨다)", () => send({ t: "kongseori", id: sid }), GUIDE.cur === "kongseori" ? "E" : null, at, "gather");   // 282장
+    if (inv["용두레"] && wet < 95 && nearRiver(st[2], st[3], (S.balance || {})["yd.bank"] ?? 8)) A(`용두레로 강물 퍼 대기 (물기 ${Math.round(wet)})`, () => send({ t: "yd_scoop", id: sid }), GUIDE.cur === "ydscoop" ? "E" : null, at, "gather");   // 314장
     if (inv["물 토기"] && wet < 90) A(`${mine ? "" : "이웃 "}밭에 물 주기 (물기 ${Math.round(wet)})`, () => send({ t: "water", id: sid }), crop && wet < 25 ? "E" : null, at, "gather");
+    if ((inv["지렁이"] || 0) >= ((S.balance || {})["jiren.put"] ?? 2) && soil < 100 && mine) A(`밭에 지렁이 놓아주기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["jiren.soil"] ?? 10)))})`, () => send({ t: "jiren_put", id: sid }), GUIDE.cur === "jirenput" ? "E" : null, at, "gather");   // 240장
     if (inv["거름"] && soil < 100 && mine) A(`밭에 거름 뿌리기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["compost.soil"] ?? 25)))})`, () => send({ t: "manure", id: sid }), soil < 60 ? "E" : null, at, "gather");
-    if (!crop && inv["쟁기"] && inv["말"] && !fd["갈이"] && mine) A(`말 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");
+    if (!crop && inv["경운기"] && (inv["전지"] || (me.tillLeft || 0) > 0) && !fd["갈이"] && mine) A(`경운기로 밭 갈기 (곁 빈 밭까지 · 땅심 +${(S.balance || {})["plow.soil"] ?? 10})`, () => send({ t: "plow", id: sid }), "E", at, "gather");   // 경운기 (359장)
+    else if (!crop && inv["쟁기"] && inv["말"] && !fd["갈이"] && mine) A(`말 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");
     if (!crop) {
       const tired = soil < 60 && inv["콩"];
       if (inv["콩"]) A(`밭에 콩 심기 (콩 ${Math.min(inv["콩"], 6)})${tired ? " · 땅을 살린다" : ""}`, () => send({ t: "sow", id: sid, crop: "콩" }), tired || !inv["씨앗"] ? "E" : null, at, "gather");
       if (inv["씨앗"]) A(`밭에 조 씨 뿌리기 (씨앗 ${Math.min(inv["씨앗"], 6)})${soilTxt}`, () => send({ t: "sow", id: sid, crop: "씨앗" }), tired ? null : "E", at, "gather");
       if (inv["배추씨"]) A(`밭에 배추씨 뿌리기 (배추씨 ${Math.min(inv["배추씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "배추씨" }), GUIDE.cur === "baechusow" ? "E" : null, at, "gather");
       if (inv["목화씨"]) A(`밭에 목화씨 심기 (목화씨 ${Math.min(inv["목화씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "목화씨" }), GUIDE.cur === "cottonsow" ? "E" : null, at, "gather");   // 목화 (161장)
-      if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"] && !inv["목화씨"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
+      if (inv["참외씨"]) A(`밭에 참외씨 심기 (참외씨 ${Math.min(inv["참외씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "참외씨" }), GUIDE.cur === "melonsow" ? "E" : null, at, "gather");   // 참외 (171장)
+      if (inv["호박씨"]) A(`밭에 호박씨 심기 (호박씨 ${Math.min(inv["호박씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "호박씨" }), GUIDE.cur === "hobaksow" ? "E" : null, at, "gather");   // 호박 (182장)
+      if (inv["메밀"]) A(`밭에 메밀 흩뿌리기 (메밀 ${Math.min(inv["메밀"], 6)}) · 빨리 여문다`, () => send({ t: "sow", id: sid, crop: "메밀" }), GUIDE.cur === "memilsow" ? "E" : null, at, "gather");   // 메밀 (190장)
+      if (inv["보리"] && S.wx && ["가을", "겨울"].includes(S.wx.season)) A(`밭에 보리 뿌리기 (보리 ${Math.min(inv["보리"], 6)}) · 겨울을 난다`, () => send({ t: "sow", id: sid, crop: "보리" }), GUIDE.cur === "borisow" ? "E" : null, at, "gather");   // 보리 (197장)
+      if (inv["옥수수씨"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 옥수수씨 심기 (옥수수씨 ${Math.min(inv["옥수수씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "옥수수씨" }), GUIDE.cur === "oksusow" ? "E" : null, at, "gather");   // 옥수수 (201장)
+      if (inv["감자"] && S.wx && ["봄", "가을"].includes(S.wx.season)) A(`밭에 감자 묻기 (감자 ${Math.min(inv["감자"], 6)})`, () => send({ t: "sow", id: sid, crop: "감자" }), GUIDE.cur === "gamjasow" ? "E" : null, at, "gather");   // 감자 (210장)
+      if (inv["무씨"] && S.wx && ["여름", "가을"].includes(S.wx.season)) A(`밭에 무씨 뿌리기 (무씨 ${Math.min(inv["무씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "무씨" }), GUIDE.cur === "musow" ? "E" : null, at, "gather");   // 무 (244장)
+      if (inv["고구마"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 고구마 묻기 (고구마 ${Math.min(inv["고구마"], 6)})`, () => send({ t: "sow", id: sid, crop: "고구마" }), GUIDE.cur === "ggsow" ? "E" : null, at, "gather");   // 고구마 (276장)
+      if (inv["들깨"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 들깨 뿌리기 (들깨 ${Math.min(inv["들깨"], 6)})`, () => send({ t: "sow", id: sid, crop: "들깨" }), GUIDE.cur === "deulsow" ? "E" : null, at, "gather");   // 들깨 (215장)
+      if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"] && !inv["목화씨"] && !inv["참외씨"] && !inv["호박씨"] && !inv["메밀"] && !inv["보리"] && !inv["옥수수씨"] && !inv["감자"] && !inv["들깨"] && !inv["무씨"] && !inv["고구마"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
     } else if (fd["자람"] >= 100) A(`${crop[0]} 거두기 (${crop[1]}포기)`, () => send({ t: "harvest", id: sid }), "E", at, "loot");
     else A(`${mine ? "내 " : ""}${crop[0]} 밭: ${S.wx && S.wx.season === "겨울" ? "언 땅, 봄을 기다린다" : `${Math.floor(fd["자람"] || 0)}% 자람`} · ${crop[1]}포기 · ${wet <= 0 ? "바싹 말랐다!" : wet < 25 ? "목마르다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
@@ -862,7 +958,7 @@ function contextActions() {
     if (st[1] !== "책꽂이" || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["book.reach"] ?? 3.5)) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, shelf = st[5] || {}, known = new Set(me.knows || []);
     for (const r of Object.keys(shelf).filter((r) => !known.has(r)).slice(0, 3)) A(`'${r}' 책 읽기 (만드는 법을 배운다)`, () => send({ t: "book_read", id: st[0], r }), GUIDE.cur === "bookread" ? "E" : null, at, "teach");
-    const can = (inv["한지"] || 0) >= (B_["book.paper"] ?? 2) && inv["먹"] && inv["붓"];
+    const can = (inv["한지"] || 0) >= (B_["book.paper"] ?? 2) && inv["먹"] && (inv["붓"] || inv["황모붓"]);
     for (const r of (me.mastered || []).filter((r) => !(r in shelf)).slice(0, can ? 2 : 1)) A(can ? `'${r}' 만드는 법을 책으로 쓰기` : `'${r}' 책 쓰기 · 한지 ${B_["book.paper"] ?? 2}, 먹, 붓이 있어야`, can ? () => send({ t: "book_write", id: st[0], r }) : null, can && GUIDE.cur === "bookwrite" ? "E" : null, at, can ? "teach" : "none");
     break;
   }
@@ -939,9 +1035,11 @@ function contextActions() {
   // 덕장: 물고기·생고기 걸기, 다 마르면 거두기
   for (const st of S.structs) {
     if (st[1] !== "덕장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
-    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0) + (fi["삶은 고사리"] || 0) + (fi["무청"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0) + (fi["말린 고사리"] || 0) + (fi["시래기"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
+    if (inv["건조기"] && !fi["건조기"]) A("덕장에 건조기 달기", () => send({ t: "use", item: "건조기" }), "E", at, "build");   // 전기 건조기 (356장)
+    if (fi["건조기"] && inv["전지"] && (fi["전기"] || 0) < 120 && !gridNearC(st[2], st[3])) A(`건조기에 전지 잇기${(fi["전기"] || 0) > 0 ? ` (${Math.round(fi["전기"] / 60)}분)` : ""}`, () => send({ t: "dry_on", id: st[0] }), "E", at, "light");
     if (dry) A(`덕장에서 마른 것 거두기 (${dry})`, () => send({ t: "rack_take", id: st[0] }), "E", at, "loot");
-    else if ((inv["물고기"] || inv["생고기"] || inv["감"]) && raw < cap) A(`덕장에 ${inv["감"] && !inv["물고기"] && !inv["생고기"] ? "감" : "물고기·고기"} 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
+    else if ((inv["물고기"] || inv["생고기"] || inv["감"] || inv["삶은 고사리"] || inv["무청"]) && raw < cap) A(`덕장에 ${inv["물고기"] || inv["생고기"] ? "물고기·고기" : inv["감"] ? "감" : inv["무청"] ? "무청" : "고사리"} 걸기 (${raw}/${cap})`, () => send({ t: "rack_put", id: st[0] }), "E", at, "store");
     A(dry ? "덕장 · 다 말랐다" : raw ? `덕장 · 마르는 중 (${Math.ceil((fi["말림"] || 0) / 60)}분)` : "덕장 · 비었다", null, null, at, "none");
     break;
   }
@@ -979,8 +1077,10 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "쇠부리 가마" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, ore = B_["iron.ore"] ?? 4, coal = B_["iron.coal"] ?? 3;
+    if (inv["전기 풀무"] && !fi["전기 풀무"]) A(`${st[1]}에 전기 풀무 달기`, () => send({ t: "use", item: "전기 풀무" }), "E", at, "build");   // 전기 풀무 (354장)
+    if (fi["전기 풀무"] && inv["전지"] && (fi["전기"] || 0) < 120 && !gridNearC(st[2], st[3])) A(`전기 풀무에 전지 잇기${(fi["전기"] || 0) > 0 ? ` (${Math.round(fi["전기"] / 60)}분)` : ""}`, () => send({ t: "bf_on", id: st[0] }), "E", at, "light");
     if (fi["쇠"] > 0) A(`쇠부리 가마에서 쇠 꺼내기 (${fi["쇠"]}덩이)`, () => send({ t: "iron_take", id: st[0] }), "E", at, "loot");
-    else if (fi["부리는"] > 0) A(`쇠가 녹는 중 · ${Math.ceil(fi["부리는"])}초 (곁에서 풀무를 밟으면 빨라진다)`, null, null, at, "none");
+    else if (fi["부리는"] > 0) A(`쇠가 녹는 중 · ${Math.ceil(fi["부리는"])}초 ${fi["바람"] ? "(전기 풀무가 바람을 넣는다)" : "(곁에서 풀무를 밟으면 빨라진다)"}`, null, null, at, "none");
     else if ((inv["사철"] || 0) >= ore && (inv["숯"] || 0) >= coal) A(`쇠부리 가마 지피기 (사철 ${ore}, 숯 ${coal})`, () => send({ t: "iron_smelt", id: st[0] }), "E", at, "fuel");
     else A(`쇠부리 가마 · 사철 ${inv["사철"] || 0}/${ore}, 숯 ${inv["숯"] || 0}/${coal}`, null, null, at, "none");
     break;
@@ -999,6 +1099,13 @@ function contextActions() {
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {};
     if (!fi["삿갓"] && inv["삿갓"]) A("허수아비에게 삿갓 씌우기 (참새가 더 잘 속는다)", () => send({ t: "scarecrow_dress", id: st[0] }), "E", at, "gather");
     else A(fi["삿갓"] ? "허수아비 · 삿갓을 쓰고 밭을 지킨다" : "허수아비 · 삿갓을 씌우면 더 잘 속는다", null, null, at, "none");
+    break;
+  }
+  // 305장 너와집: 내 집 지붕에 너와를 얹는다
+  if (inv["너와"]) for (const st of S.structs) {
+    if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].home) || st[1] === "기와집" || (st[5] || {})["너와"] || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["neowa.reach"] ?? 5) - 0.4) continue;
+    const B_ = S.balance || {}, nd = B_["neowa.need"] ?? 8, ns = B_["neowa.stones"] ?? 4, ok = (inv["너와"] || 0) >= nd && (inv["돌"] || 0) >= ns;
+    A(ok ? `지붕에 너와 얹기 (너와집)` : `너와 지붕 · 너와 ${inv["너와"] || 0}/${nd}, 누름돌 ${inv["돌"] || 0}/${ns}`, ok ? () => send({ t: "neowa", id: st[0] }) : null, ok && GUIDE.cur === "neowaroof" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, ok ? "build" : "none");
     break;
   }
   // 이엉 잇기: 삭은 지붕에 새 이엉을 얹는다
@@ -1061,13 +1168,55 @@ function contextActions() {
     if (dist(os[0], os[1], S.pos.x, S.pos.y) > ((S.balance || {})["onsen.reach"] ?? 4)) continue;
     const sick = me.ill, cold = (me.warmth ?? 100) < 50;
     A(`온천에 몸 담그기${sick ? ` · ${me.ill}이(가) 낫는다` : cold ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "onsen_bath" }), "E", { x: os[0], y: os[1], kind: "spot" }, sick || cold ? "revive" : "story");
+    if (!me.hySulfurToday) A("바위에 핀 유황 긁기", () => send({ t: "hy_sulfur" }), GUIDE.cur === "hysulfur" ? "E" : null, { x: os[0], y: os[1], kind: "spot" }, "gather");   // 316장
     break;
   }
+  { const jg = (S.balance || {})["jeolgu.grain"] ?? 2, g = ["쌀", "조"].find((k) => (me.inv[k] || 0) >= jg); if (me.inv["절구"] && g && !me.act) A(`절구에 ${g} 찧기 (${jg}되 → 가루)`, () => send({ t: "jeolgu" }), null, null, "gather"); }   // 310장
+  if ((me.inv["돌"] || 0) >= 2 && (GUIDE.cur === "biplay" || (me.biBest || 0) > 0) && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && typeof cellAt === "function" && [TERRAIN.m, TERRAIN.g].includes(cellAt(S.pos.x, S.pos.y))) A(`비석치기 · ${typeof BI_STAGES !== "undefined" ? BI_STAGES[me.biStage || 0] : ""}`, () => send({ t: "biseok" }), null, null, "join");   // 298장
+  if (me.inv["휴대폰"] && (me.phone || 0) >= ((S.balance || {})["photo.batt"] ?? 20)) A(`휴대폰으로 사진 찍기 (사진첩 ${(me.photos || []).length}장)`, () => send({ t: "photo_take" }), null, null, "join");   // 332장 사진첩
+  if (me.inv["행글라이더"] && me.glOk) {   // 행글라이더 (394장): 망루 위·바위 끝에서 집 쪽이나 강 건너로
+    const bl = S.balance || {}, rng = (bl["gl.range"] ?? 90) - 3, h = homeStruct(), dests = [];
+    if (h) { const d = dist(h[2], h[3], S.pos.x, S.pos.y); if (d > 10) { const k = Math.min(1, rng / d); dests.push([d <= rng ? "집" : "집 쪽", S.pos.x + (h[2] + 3 - S.pos.x) * k, S.pos.y + (h[3] + 2 - S.pos.y) * k]); } }
+    const rx = riverX(S.pos.y), off = S.pos.x - rx; if (Math.abs(off) < rng - 25) { const tx = rx - Math.sign(off || 1) * Math.min(rng - Math.abs(off) - 2, 25); dests.push(["강 건너", tx, S.pos.y + 6]); }
+    let n = 0; for (const [nm, dx, dy] of dests) { const d = dist(dx, dy, S.pos.x, S.pos.y); if (d < 6) continue; n++; A(`행글라이더로 ${nm}까지 날기 (${Math.round(d)}m)`, () => send({ t: "glide", x: dx, y: dy }), n === 1 ? "E" : null, null, "travel"); }
+  }
+  if (me.inv["증기 자동차"] && (me.carOn || me.carFuel > 0 || me.inv["석탄"] || me.inv["장작"])) A(me.carOn ? `증기 자동차에서 내리기 (이번 ${me.carRun || 0}m · 땔감 ${me.carFuel || 0}m)` : "증기 자동차 몰기", () => send({ t: "car_drive" }), null, null, "join");   // 증기 자동차 (393장)
+  if (me.inv["자전거"] && (me.bikeOn || ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6)) A(me.bikeOn ? `자전거에서 내리기 (이번 ${me.bikeRun || 0}m)` : "자전거 타기", () => send({ t: "bike_ride" }), null, null, "join");   // 329장
+  if (me.inv["굴렁쇠"] && (me.grOn || ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6)) A(me.grOn ? `굴렁쇠 세우기 (이번 ${me.grRun || 0}m)` : "굴렁쇠 굴리기", () => send({ t: "gr_roll" }), null, null, "join");   // 292장
+  if (me.sb) A(me.sb[2] === "hide" ? `숨바꼭질: 술래가 세는 중 ${me.sb[3]}초 · 멀리 덤불 뒤로` : `숨바꼭질: 술래가 찾는 중 ${me.sb[3]}초 · 꼼짝 말자`, null, null, null, "none");   // 291장
+  // 환갑잔치 (290장): 불 곁에 이웃이 모이면
+  if (me.hgDue && !me.hgDone) { const bl = S.balance || {}, gn = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["hg.r"] ?? 10)).length, need = bl["hg.need"] ?? 3, fr = nearFire(6, true);
+    A(`환갑잔치 열기 (이웃 ${gn}/${need}${fr ? "" : " · 불 곁에서"})`, gn >= need && fr ? () => send({ t: "hg_feast" }) : null, GUIDE.cur === "hgfeast" && gn >= need && fr ? "E" : null, null, "join"); }
+  // 야호 (281장): 넓은 땅에서 서로를 찾는 소리
+  if (inv["꽹과리"]) A(me.nongOn ? "꽹과리 그치기" : "꽹과리 치기 \"깽깽 깨갱깽\" (곁 들일이 빨라진다)", () => send({ t: "nong_play" }), GUIDE.cur === "nongplay" && !me.nongOn ? "E" : null, null, "join");   // 307장 농악
+  if (inv["꿩피리"] && me.safe !== "shelter" && me.safe !== "wreck" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) A(me.kkwRest > 0 ? `꿩피리: 숨 고르는 중 (${me.kkwRest}초)` : "꿩피리 불기 \"꿩- 꿩-\" (꿩을 꾀어 온다)", me.kkwRest > 0 ? null : () => send({ t: "kkw_call" }), GUIDE.cur === "kkwcall" && !(me.kkwRest > 0) ? "E" : null, null, me.kkwRest > 0 ? "none" : "gather");   // 306장 꿩피리
+  if (me.safe !== "shelter" && me.safe !== "wreck" && (GUIDE.cur === "yaho" || me.yahoHeard || !curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 40))) A(me.yahoRest > 0 ? `야호: 목이 칼칼하다 (${me.yahoRest}초)` : me.yahoHeard ? "\"야호-!\" 대답하기" : "\"야호-!\" 외치기 (멀리 있는 사람 찾기)", me.yahoRest > 0 ? null : () => send({ t: "yaho" }), GUIDE.cur === "yaho" && !(me.yahoRest > 0) ? "E" : null, null, me.yahoRest > 0 ? "none" : "join");
+  // 별똥별 (279장): 맑은 여름·가을 밤 소원, 떨어진 별똥돌 줍기
+  if (S.wx && S.wx.byeol && !me.byeolDone && me.safe !== "shelter") A("별똥별에 소원 빌기", () => send({ t: "byeol_wish" }), GUIDE.cur === "byeolwish" ? "E" : null, null, "join");
+  for (const bs of (S.wx && S.wx.byeolStones) || []) if (dist(bs[1], bs[2], S.pos.x, S.pos.y) <= ((S.balance || {})["byeol.reach"] ?? 2.5) - 0.3) A("별똥돌 줍기 (하늘에서 떨어진 돌)", () => send({ t: "byeol_pick", id: bs[0] }), "E", { x: bs[1], y: bs[2], kind: "struct" }, "gather");
+  // 엿장수 (295장): 고물을 엿으로
+  if (me.yj) { const st = S.structs.find((s) => s[0] === me.yj.id);
+    if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["yj.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };
+      for (const [it, n] of Object.entries(me.yj.take)) A(me.yj.left > 0 ? `엿장수에게 ${it} 주고 엿 바꾸기 · 엿 ${n}가락` : `엿장수: 엿판이 비었다`, me.yj.left > 0 ? () => send({ t: "yj_trade", id: st[0], item: it }) : null, GUIDE.cur === "yjtrade" ? "E" : null, at, "store");
+    } }
+  // 보부상 (256장): 장날 마을 어귀에 짐을 푼 장사꾼과 흥정
+  if (me.bobu) { const st = S.structs.find((s) => s[0] === me.bobu.id);
+    if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["bobu.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };
+      for (const [it, off] of Object.entries(me.bobu.buy)) A(`보부상에게 ${it} 팔기 · 조가비 ${off}${me.bobu.purse < off ? " (전대가 비었다)" : ""}`, me.bobu.purse >= off ? () => send({ t: "bobu_sell", id: st[0], item: it }) : null, GUIDE.cur === "bobusell" ? "E" : null, at, "store");
+      for (const [it, [pr, n]] of Object.entries(me.bobu.sell)) if (n > 0) A(`보부상에게 ${it} 사기 · 조가비 ${pr} (${n}개 남음)`, (inv["조가비"] || 0) >= pr ? () => send({ t: "bobu_buy", id: st[0], item: it }) : null, null, at, "store");
+    } }
+  // 공기놀이 (255장): 앉은자리에서, 비 오는 날에도
+  if ((me.inv["공깃돌"] || 0) >= 5 && !me.act && (((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.75 || me.safe === "fire")) {
+    const rain = S.wx && ["rain", "storm"].includes(S.wx.w);
+    A(`공기놀이${rain ? " (비 오는 날 놀거리)" : ""}${me.gonggiBest ? ` · 최고 ${me.gonggiBest}단` : ""}`, () => send({ t: "gonggi_play" }), GUIDE.cur === "gonggiplay" ? "E" : null, null, "story");
+  }
   // 제기차기 (154장): 해 있을 때 집 밖에서
+  if (me.inv["자치기 채"] && !me.act && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && !(S.wx && ["rain", "storm"].includes(S.wx.w)) && me.safe !== "shelter" && (me.stamina ?? 100) >= ((S.balance || {})["jc.stamina"] ?? 6)) { const jm = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jc.r"] ?? 8)); A(`자치기${jm ? ` (${jm[5]}과 겨루기)` : ""}${me.jcBest ? ` · 내 기록 ${me.jcBest}자` : ""}`, () => send({ t: "jachigi" }), GUIDE.cur === "jachiplay" ? "E" : null, null, "story"); }   // 283장
   if (me.inv["제기"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6 && !(S.wx && ["rain", "storm"].includes(S.wx.w)) && me.safe !== "shelter" && (me.stamina ?? 100) >= ((S.balance || {})["jegi.stamina"] ?? 8)) A(`제기차기${me.jegiBest ? ` (내 기록 ${me.jegiBest}번)` : ""}`, () => send({ t: "jegi_kick" }), GUIDE.cur === "jegikick" ? "E" : null, null, "story");
   // 무지개 (153장): 무지개 끝 파기
   if (S.rb && dist(S.rb[0], S.rb[1], S.pos.x, S.pos.y) < ((S.balance || {})["rain.bow_reach"] ?? 3)) A("무지개 끝 땅 파기 (보물이 묻혀 있다던데)", () => send({ t: "bow_dig" }), "E", null, "story");
   // 보름달 (151장): 밖에서 달맞이 소원
+  if (S.wx && S.wx.chilseok && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.6 && !["rain", "storm", "cloudy"].includes(S.wx.w) && me.safe !== "shelter" && inv["뼈바늘"] && !me.geolgyoDone) A("칠석 걸교 빌기 (직녀성에 솜씨를)", () => send({ t: "geolgyo" }), "E", null, "gather");   // 183장
   if (S.wx && S.wx.full && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.6 && !["rain", "storm", "cloudy"].includes(S.wx.w) && me.safe !== "shelter" && !me.dalTonight) A("보름달에 소원 빌기 (달맞이)", () => send({ t: "dal_wish" }), GUIDE.cur === "dalwish" ? "E" : null, null, "story");
   // 다람쥐 (150장): 가을 도토리 곁 지켜보기, 봐 둔 굴 파기
   if (S.wx && S.wx.season === "가을" && !(me.daramRest > 0) && (me.daramCaches || []).length < ((S.balance || {})["daram.max"] ?? 4) && nearestRes("acorn", 0, (S.balance || {})["daram.reach"] ?? 5)) A("다람쥐가 도토리 묻는 자리 지켜보기", () => send({ t: "daram_watch" }), GUIDE.cur === "daramwatch" ? "E" : null, null, "gather");
@@ -1088,6 +1237,74 @@ function contextActions() {
     if (fd["박"]) A(`지붕에 열린 박 따기 (${fd["박"]}통)`, () => send({ t: "bak_take", id: h[0] }), GUIDE.cur === "baktake" ? "E" : null, at, "gather");
   } }
   // 멱감기 (160장): 강물 곁, 해 있을 때 (겨울 빼고)
+  if (inv["물안경"] && me.mukWater && S.wx && S.wx.season !== "겨울" && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) <= 0.6) A("물안경 쓰고 강바닥 잠수 (조가비·진주)", () => send({ t: "dive" }), GUIDE.cur === "divego" ? "E" : null, null, "gather");   // 410장
+  if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5)) { const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6; if (!dk || me.torch > 0) A(dk ? "횃불 비춰 밤 다슬기 줍기 (많다)" : "돌 밑 다슬기 줍기", () => send({ t: "daseul_pick" }), GUIDE.cur === "daseulpick" ? "E" : null, null, "gather"); }   // 166장
+  if (S.wx && S.wx.season === "봄" && inv["돌"]) {   // 대추나무 시집보내기 (237장): 봄, 가지 틈에 돌
+    const wed = new Set(me.daechuWed || []); let tr = null; for (const [, rs] of S.buckets) { for (const r of rs) if (isDaechu(r) && !wed.has(r.id) && dist(r.x, r.y, S.pos.x, S.pos.y) <= ((S.balance || {})["daechu.reach"] ?? 2.5) - 0.3) { tr = r; break; } if (tr) break; }
+    if (tr) A("대추나무 시집보내기 (가지 틈에 돌)", () => send({ t: "daechu_wed", id: tr.id }), GUIDE.cur === "daechuwed" ? "E" : null, { x: tr.x, y: tr.y, kind: "tree" }, "gather");
+  }
+  if (S.wx && (S.wx.season === "여름" || S.wx.season === "가을")) {   // 도라지 (211장): 꽃 핀 도라지 풀숲 곁
+    let dr = null; for (const [, rs] of S.buckets) { for (const r of rs) if (dorajiOk(r) && dist(r.x, r.y, S.pos.x, S.pos.y) <= ((S.balance || {})["doraji.reach"] ?? 2.5) - 0.3) { dr = r; break; } if (dr) break; }
+    if (dr) A(`도라지 캐기${inv["돌괭이"] ? " (돌괭이)" : ""}`, () => send({ t: "doraji_dig", id: dr.id }), "E", { x: dr.x, y: dr.y, kind: "grass" }, "gather");
+  }
+  if (inv["도라지청"] && (me.ill === "고뿔" || GUIDE.cur === "dorajicheong")) A("도라지청 마시기 (고뿔에 좋다)", () => send({ t: "use", item: "도라지청" }), "E", null, "gather");
+  if (S.wx && S.wx.season === "가을") {   // 말벌집 (204장): 말벌집 나무 곁
+    let wr = null; for (const [, rs] of S.buckets) { for (const r of rs) if (waspActive(r) && dist(r.x, r.y, S.pos.x, S.pos.y) <= ((S.balance || {})["wasp.reach"] ?? 3) - 0.3) { wr = r; break; } if (wr) break; }
+    if (wr) { const dusk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= ((S.balance || {})["wasp.dusk"] ?? 0.35);
+      if (me.torch > 0) A(`횃불로 말벌집 그슬리기${dusk ? "" : " (낮엔 한 방 쏘인다)"}`, () => send({ t: "wasp_burn", id: wr.id }), "E", { x: wr.x, y: wr.y, kind: "tree" }, "fire");
+      else A("말벌집 · 불 붙인 횃불 연기로 쫓아야 한다", null, null, { x: wr.x, y: wr.y, kind: "tree" }, "none"); }
+  }
+  for (const st of S.structs) {   // 미꾸라지 잡기 (203장): 가을, 거둔 빈 논 진흙
+    const fi = st[5] || {};
+    if (st[1] !== "논" || !fi["미꾸라지"] || fieldCrop(fi) || !(S.wx && S.wx.season === "가을") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["miku.reach"] ?? 3.5) - 0.3) continue;
+    A(`진흙 뒤져 미꾸라지 잡기 (${fi["미꾸라지"]}마리)${inv["돌괭이"] ? "" : " · 돌괭이면 더"}`, () => send({ t: "miku_dig", id: st[0] }), GUIDE.cur === "mikudig" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
+  for (const st of S.structs) {   // 개구리 잡기 (169장)
+    if (st[1] !== "논" || !((st[5] || {})["개구리"] > 0) || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["frog.reach"] ?? 4) - 0.4) continue;
+    const n = st[5]["개구리"], many = (S.balance || {})["frog.many"] ?? 3;
+    A(`논의 개구리 잡기 (${n}마리${n <= many ? " · 더 잡으면 모기가 는다" : ""})`, () => send({ t: "frog_catch", id: st[0] }), GUIDE.cur === "frogcatch" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
+  if (S.wx && S.wx.daebo && !me.bureomDone && ((inv["밤"] || 0) + (inv["도토리"] || 0) + (inv["개암"] || 0)) >= ((S.balance || {})["bureom.need"] ?? 2)) A("정월 대보름 부럼 깨물기 (한 해 부스럼 막기)", () => send({ t: "bureom" }), "E", null, "story");   // 168장
+  if (inv["참외"] && (me.heat || 0) >= 40) A("참외 먹기 (아삭, 더위가 식는다)", () => send({ t: "use", item: "참외" }), null, null, "gather");   // 171장
+  if (inv["국화차"] && (GUIDE.cur === "ghtea" || GUIDE.cur === "ghjungyang" || me.tipsy > 0 || (me.stamina || 100) < 40)) A(`국화차 마시기${S.wx && S.wx.jungyang && !me.ghDone ? " (중양절!)" : ""}`, () => send({ t: "use", item: "국화차" }), "E", null, "gather");   // 208장
+  if (inv["국화전"] && (GUIDE.cur === "ghjungyang" || (me.stamina || 100) < 40)) A(`국화전 먹기${S.wx && S.wx.jungyang && !me.ghDone ? " (중양절!)" : ""}`, () => send({ t: "use", item: "국화전" }), "E", null, "eat");
+  if (me.gyeDue) A(`곗돈 ${(S.balance || {})["gye.due"] ?? 5} 조가비 붓기 (모인 곗돈 ${me.gye ? me.gye.pot : 0})`, (inv["조가비"] || 0) >= ((S.balance || {})["gye.due"] ?? 5) ? () => send({ t: "gye_pay" }) : null, GUIDE.cur === "gyepay" ? "E" : null, null, "store");   // 278장
+  if (inv["쑥물"] && me.dong) A("쑥물에 언 손발 담그기 (동상)", () => send({ t: "use", item: "쑥물" }), "E", null, "revive");   // 277장
+  if (inv["군고구마"] && (GUIDE.cur === "ggroast" || me.hunger < 40 || (S.wx && S.wx.season === "겨울" && me.warmth < 60))) A("군고구마 먹기" + (curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["gg.share_r"] ?? 4)) ? " (반 갈라 나눠 먹기)" : ""), () => send({ t: "use", item: "군고구마" }), "E", null, "eat");   // 276장
+  if (inv["구운 감자"] && (GUIDE.cur === "gamjaroast" || me.hunger < 40)) A("구운 감자 먹기", () => send({ t: "use", item: "구운 감자" }), "E", null, "eat");   // 210장
+  if (me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (GUIDE.cur === "toadsand" || !(me.toadSand > 0))) A("두껍아 두껍아 (모래집 짓기)", () => send({ t: "toad_sand" }), "E", null, "gather");   // 209장
+  if (inv["은행 열매"] && me.mukWater && !(S.wx && S.wx.season === "겨울")) A("은행 씻기 (고린 겉껍질 벗기기)", () => send({ t: "eh_wash" }), "E", null, "gather");   // 207장
+  if (inv["구운 은행"] && (GUIDE.cur === "ehroast" || (me.ehToday || 0) < ((S.balance || {})["eh.safe"] ?? 2))) A(`구운 은행 먹기${(me.ehToday || 0) >= ((S.balance || {})["eh.safe"] ?? 2) ? " (오늘은 그만! 은행 독)" : ""}`, () => send({ t: "use", item: "구운 은행" }), "E", null, "eat");
+  if (inv["봉숭아물"] && inv["끈"] && (me.nailsLeft || 0) < 3) A("손톱에 봉숭아물 들이기", () => send({ t: "bongsua_dye" }), "E", null, "craft");   // 205장
+  if (inv["추어탕"] && (GUIDE.cur === "chueotang" || (me.stamina || 100) < 40)) A("추어탕 먹기 (기운이 펄펄)", () => send({ t: "use", item: "추어탕" }), "E", null, "eat");   // 203장
+  if (inv["숭늉"] && (GUIDE.cur === "sungnyung" || me.ill === "배탈" || me.warmth < 40)) A(me.ill === "배탈" ? "숭늉 마시기 (배탈이 가라앉는다)" : "숭늉 마시기 (속이 따뜻하다)", () => send({ t: "use", item: "숭늉" }), "E", null, "eat");   // 202장
+  if (inv["구운 옥수수"] && (GUIDE.cur === "oksueat" || me.hunger < 50)) A("구운 옥수수 먹기", () => send({ t: "use", item: "구운 옥수수" }), "E", null, "eat");   // 201장
+  if (inv["표고국"] && (GUIDE.cur === "pyogoguk" || me.warmth < 40)) A("표고국 먹기 (속이 뜨끈하다)", () => send({ t: "use", item: "표고국" }), "E", null, "eat");   // 200장
+  if (inv["산딸기"] && (GUIDE.cur === "ddalgieat" || (me.stamina || 100) < 40)) A("산딸기 먹기 (무르기 전에)", () => send({ t: "use", item: "산딸기" }), "E", null, "eat");   // 199장
+  if (inv["산딸기청"] && (me.heat || 0) >= 30) A("산딸기청 마시기 (더위가 가신다)", () => send({ t: "use", item: "산딸기청" }), "E", null, "gather");
+  if (inv["식혜"] && (GUIDE.cur === "sikhye" || (me.heat || 0) >= 30 || me.tipsy > 0)) A("식혜 마시기 (더위·술기운이 가신다)", () => send({ t: "use", item: "식혜" }), "E", null, "gather");   // 170장
+  if (S.wx && S.wx.yeoneo && inv["돌창"] && me.mukWater) A("돌창으로 연어 찌르기 (연어 철)", () => send({ t: "yeoneo_spear" }), GUIDE.cur === "salmon" ? "E" : null, null, "gather");   // 187장
+  if (S.wx && S.wx.season === "겨울" && me.safe !== "shelter" && !bagFull(me)) A("눈 굴리기 (눈뭉치)", () => send({ t: "snow_roll" }), ["snowroll", "snowman"].includes(GUIDE.cur) || (GUIDE.cur === "snowfight" && !inv["눈뭉치"]) ? "E" : null, null, "gather");   // 186장
+  if (inv["눈뭉치"]) { let who = null, bd = (S.balance || {})["nunsaram.throw_r"] ?? 8; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; who = q; } } if (who) A("눈뭉치 던지기 (눈싸움)", () => send({ t: "snow_throw", pid: who[0] }), GUIDE.cur === "snowfight" ? "E" : null, null, "gather"); }   // 186장
+  if (S.wx && S.wx.season === "가을" && !me.danpungToday && me.safe !== "shelter" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.3) { const R = (S.balance || {})["danpung.r"] ?? 12; let n = 0; for (const [, rs] of S.buckets) for (const r of rs) if (r.kind === "tree" && Math.floor(hash(r.id, 3) * 4) !== 3 && dist(r.x, r.y, S.pos.x, S.pos.y) < R) n++; if (n >= ((S.balance || {})["danpung.trees"] ?? 3)) A("단풍 구경 (붉게 물든 숲)", () => send({ t: "danpung_view" }), GUIDE.cur === "danpung" ? "E" : null, null, "gather"); }   // 185장
+  { let jw = null, bd = 1e9; for (const q of (S.jj || [])) { const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; jw = q; } }   // 184장 고추잠자리
+    if (jw && bd < ((S.balance || {})["jamjari.watch_r"] ?? 10)) A(jw[4] ? "잠자리가 낮게 난다 · 날씨 읽기" : "잠자리 나는 높이로 날씨 읽기", () => send({ t: "jamjari_watch" }), GUIDE.cur === "jjwatch" ? "E" : null, null, "gather");
+    if (jw && inv["매미채"] && bd < ((S.balance || {})["jamjari.reach"] ?? 3)) A("매미채로 잠자리 잡기", () => send({ t: "jamjari_catch", i: jw[0] }), "E", null, "gather"); }
+  if (inv["매미채"] && S.wx && S.wx.season === "여름") { let mt = null; for (const [, rs] of S.buckets) { for (const r of rs) if (isMaemiTree(r) && dist(r.x, r.y, S.pos.x, S.pos.y) < ((S.balance || {})["maemi.reach"] ?? 3)) { mt = r; break; } if (mt) break; } if (mt) A("매미채로 매미 잡기 (물고기 미끼)", () => send({ t: "maemi_catch", id: mt.id }), "E", null, "gather"); }   // 180장
+  if (inv["매미 허물"] && ["고뿔", "더위먹음", "학질"].includes(me.ill)) A("매미 허물 달여 먹기 (열을 내린다)", () => send({ t: "use", item: "매미 허물" }), "E", null, "gather");   // 180장
+  for (const w of (S.sw || [])) if (dist(w[1], w[2], S.pos.x, S.pos.y) < ((S.balance || {})["bunbong.reach"] ?? 3)) { A("나무에 매달린 벌 떼 받기 (빈 벌통으로)", () => send({ t: "swarm_catch", i: w[0] }), "E", null, "gather"); break; }   // 179장
+  if (inv["창포"] && me.mukWater && !(S.wx && S.wx.season === "겨울") && !(me.changpo > 0 && !(S.wx && S.wx.dano))) A(S.wx && S.wx.dano ? "단옷날 창포물에 머리 감기" : "창포물에 머리 감기 (더위·모기를 덜 탄다)", () => send({ t: "changpo_wash" }), "E", null, "gather");   // 178장
+  if (inv["호박죽"] && (GUIDE.cur === "hobakjuk" || (S.wx && S.wx.season === "겨울" && me.warmth < 60))) A("호박죽 먹기 (겨울엔 몸이 더 데워진다)", () => send({ t: "use", item: "호박죽" }), "E", null, "gather");   // 182장
+  if (inv["삼계탕"] && ((S.wx && S.wx.bok && !me.boknal) || (me.heat || 0) > 50)) A(S.wx && S.wx.bok ? `${S.wx.bok}날 삼계탕 먹기 (이열치열)` : "삼계탕 먹기 (더위를 이긴다)", () => send({ t: "use", item: "삼계탕" }), "E", null, "gather");   // 181장
+  if (inv["팥죽"] && ((S.wx && S.wx.dongji && !me.patjuk) || me.warmth < 40)) A(S.wx && S.wx.dongji ? "동지 팥죽 먹기 (잡귀를 쫓는다)" : "팥죽 먹기 (속이 뜨끈하다)", () => send({ t: "use", item: "팥죽" }), "E", null, "gather");   // 176장
+  if (me.paengiIce && inv["팽이"] && inv["팽이채"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`얼음 위에서 팽이 치기${me.paengiBest ? ` (기록 ${me.paengiBest}초)` : ""}`, () => send({ t: "paengi_spin" }), "E", null, "gather");   // 175장
+  if (me.gireogiNear) A("하늘의 기러기 떼 올려다보기 (겨울이 며칠 남았나)", () => send({ t: "gireogi_watch" }), "E", null, "gather");   // 174장
+  if (inv["목기러기"] && me.spouse && me.spouse[2] && !me.gireogiWed) A("짝에게 목기러기 건네기", () => send({ t: "gireogi_give" }), "E", null, "gather");
+  if (inv["대통밥"] && (GUIDE.cur === "daetong" || (me.stamina ?? 100) < 30)) A("대통밥 먹기 (든든하고 기운이 솟는다)", () => send({ t: "use", item: "대통밥" }), "E", null, "gather");   // 172장
+  if (inv["다슬기국"] && (GUIDE.cur === "daseulsoup" || (me.stamina ?? 100) < 30)) A("다슬기국 먹기 (기운이 돈다)", () => send({ t: "use", item: "다슬기국" }), "E", null, "gather");
+  if (me.mukWater && me.inv["돌"] && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) A(`물수제비 뜨기${me.mulsuBest ? ` (내 기록 ${me.mulsuBest}번)` : ""}`, () => send({ t: "skip_stone" }), GUIDE.cur === "mulsu" ? "E" : null, null, "story");   // 164장
   if (me.mukWater && S.wx && S.wx.season !== "겨울" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) { const fl = (S.wx.flood || 0) >= ((S.balance || {})["muk.flood"] ?? 0.5), hot = S.wx.season === "여름" && (me.heat || 0) >= 50; A(fl ? "멱 감기 · 물이 불었다! 휩쓸린다" : `멱 감기${S.wx.season === "여름" ? " (더위가 싹 가신다)" : " · 물이 차다"}`, () => send({ t: "mukgam" }), !fl && (GUIDE.cur === "mukgam" || hot) ? "E" : null, null, fl ? "none" : "story"); }
   // 발자국 (157장): 곁 눈밭 발자국 살피기 (호랑이 발자국이면 먼저)
   if (S.fp && S.fp.length) { const R = (S.balance || {})["balja.reach"] ?? 3; let tiger = false, any = false; for (const q of S.fp) { if (dist(q[0], q[1], S.pos.x, S.pos.y) > R - 0.2 || (q[2] === "person" && q[4] < 0.05)) continue; any = true; if (q[2] === "tiger") tiger = true; } if (any) A(tiger ? "커다란 발자국 살피기 (호랑이?!)" : "눈 위 발자국 살피기", () => send({ t: "balja_read" }), tiger || GUIDE.cur === "baljaread" ? "E" : null, null, tiger ? "revive" : "story"); }
@@ -1115,12 +1332,119 @@ function contextActions() {
     A(left > 0 ? `구들 · 방바닥이 따끈하다 (${Math.ceil(left / 60)}분)` : `구들 · 식었다 (장작 ${wood}개로 불을 때자)`, null, null, at, "none");
     break;
   }
+  // 증기 기관차 (400장): 정거장 곁에서 이어진 정거장으로
+  for (const r of me.rail || []) {
+    const [sid, to, dir, d, coal, wood] = r;
+    const fuel = (inv["석탄"] || 0) >= coal ? `석탄 ${coal}` : (inv["장작"] || 0) >= wood ? `장작 ${wood}` : null;
+    if (!fuel) continue;
+    const st = S.structs.find((x) => x[0] === sid);
+    A(`기차 타고 ${dir}쪽 ${d}m 정거장으로 (${fuel})`, () => send({ t: "rail_go", id: sid, to }), "E", st ? { x: st[2], y: st[3], kind: "struct" } : null, "join");
+  }
+  // 화물칸 (402장): 승강장 짐 찾기, 가장 많은 짐을 이어진 정거장으로 부치기
+  for (const st of S.structs) {
+    if (st[1] !== "정거장" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["rail.board"] ?? 4) - 0.2) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" };
+    for (const [k, v] of Object.entries(st[5] || {})) if (k.startsWith("화물:") && v > 0) A(`승강장에서 ${k.slice(3)} ${v}개 찾기`, () => send({ t: "cargo_take", id: st[0], item: k.slice(3) }), "E", at, "loot");
+    const r0 = (me.rail || [])[0];
+    if (r0) {
+      const no = new Set(["말", "매", "개", "돌도끼", "라이터", "돌괭이", "석탄", "장작"]), it = Object.keys(inv).filter((k) => !no.has(k) && !Object.values(recipes).some((r) => (r.tools || []).includes(k))).sort((a, b) => inv[b] - inv[a])[0];
+      if (it && ((inv["석탄"] || 0) >= Math.ceil(r0[3] / (((S.balance || {})["rail.coal_m"] ?? 800) * 2)) || (inv["장작"] || 0) >= Math.ceil(r0[3] / (((S.balance || {})["rail.wood_m"] ?? 250) * 2)))) {
+        const n = Math.min(inv[it], (S.balance || {})["cargo.max"] ?? 20);
+        A(`화물칸에 ${it} ${n}개 실어 ${r0[2]}쪽 정거장으로 부치기`, () => send({ t: "cargo_send", id: r0[0], to: r0[1], item: it, n }), null, at, "join");
+      }
+    }
+    break;
+  }
+  // 뒷간 (397장): 퍼내기
+  for (const st of S.structs) {
+    if (st[1] !== "뒷간" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.3) continue;
+    const dung = (st[5] || {})["똥"] || 0, per = (S.balance || {})["dg.per"] ?? 2;
+    if (dung >= per) A(`뒷간 퍼내기 (거름 ${Math.floor(dung / per)})`, () => send({ t: "dg_scoop", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
+  // 축음기 (392장): 태엽 감기
+  for (const st of S.structs) {
+    if (st[1] !== "축음기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gram.reach"] ?? 3) - 0.2) continue;
+    const left = (st[5] || {})["돎"] || 0;
+    if (left <= ((S.balance || {})["gram.secs"] ?? 300) * 0.5) A(left > 0 ? "축음기 태엽 감기 (노래가 곧 끝난다)" : "축음기 태엽 감기 (노래 틀기)", () => send({ t: "gram_wind", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "join");
+    break;
+  }
+  // 인쇄기 (389장): 신문 찍기
+  for (const st of S.structs) {
+    if (st[1] !== "인쇄기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["news.reach"] ?? 3) - 0.2) continue;
+    if (inv["한지"] && inv["먹"]) A("신문 찍기 (한지 1, 먹 1 → 세 부)", () => send({ t: "news_print", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
+  // 등대 (388장): 전지 넣기
+  for (const st of S.structs) {
+    if (st[1] !== "등대" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"] && ((st[5] || {})["전지"] || 0) < ((S.balance || {})["lhs.cap"] ?? 4)) A("등대에 전지 넣기", () => send({ t: "lhs_charge", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
+  // 증기기관 (387장): 아궁이에 석탄·장작 넣기
+  for (const st of S.structs) {
+    if (st[1] !== "증기기관" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const bl = S.balance || {}, fuel = (st[5] || {})["땔감"] || 0, fuelItem = inv["석탄"] ? "석탄" : inv["장작"] ? "장작" : null;
+    if (fuelItem && fuel < (bl["stm.cap"] ?? 1500) - (fuelItem === "석탄" ? (bl["stm.coal"] ?? 300) : (bl["stm.wood"] ?? 90)) * 0.5) A(`증기기관 아궁이에 ${fuelItem} 넣기`, () => send({ t: "steam_feed", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
+  // 불종 (385장): 곁에서 쳐서 이웃을 부른다
+  for (const st of S.structs) {
+    if (st[1] !== "불종" || dist(st[2], st[3], S.pos.x, S.pos.y) > 2.9) continue;
+    A((st[5] || {})["울림"] ? "불종 · 땡땡땡! 산불이다" : "불종 치기 (이웃 부르기)", (st[5] || {})["울림"] ? null : () => send({ t: "bell_ring", id: st[0] }), null, { x: st[2], y: st[3], kind: "struct" }, (st[5] || {})["울림"] ? "none" : "join");
+    break;
+  }
+  // 열기구 (381장): 내 열기구 곁에서 집·열차 칸·마을로 하늘을 건넌다
+  for (const st of S.structs) {
+    if (st[1] !== "열기구" || (st[5] || {})["날음"] || dist(st[2], st[3], S.pos.x, S.pos.y) > 2.9) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, bl = S.balance || {}, nw = bl["bal.wood"] ?? 4, nc = bl["bal.coal"] ?? 2, rng = bl["bal.range"] ?? 700;
+    const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.5, wet = S.wx && (S.wx.w === "rain" || S.wx.w === "storm");
+    if (dk || wet) { A(dk ? "열기구 · 날이 밝으면 띄운다" : "열기구 · 비바람엔 못 띄운다", null, null, at, "none"); break; }
+    if ((me.inv["장작"] || 0) < nw && (me.inv["석탄"] || 0) < nc) { A(`열기구 · 장작 ${nw}개(석탄 ${nc}개)를 때야 뜬다`, null, null, at, "none"); break; }
+    const dests = [], h = homeStruct();
+    if (h) dests.push(["집", h[2] + 3, h[3] + 2]);
+    if (S.wreck) dests.push(["열차 칸", S.wreck[0] + 6, S.wreck[1] + 6]);
+    for (const v of S.villages || []) dests.push([String(v[1] || "").endsWith("마을") ? v[1] : `${v[1] || ""} 마을`, v[2] + 4, v[3] + 4]);
+    let n = 0;
+    for (const [nm, dx, dy] of dests) { const d = dist(dx, dy, st[2], st[3]); if (d < 60 || d > rng || n >= 3) continue; n++; A(`열기구로 ${nm}까지 날기 (${Math.round(d)}m)`, () => send({ t: "balloon_fly", id: st[0], x: dx, y: dy }), n === 1 ? "E" : null, at, "travel"); }
+    if (!n) { const a = Math.random() * Math.PI * 2; A("열기구 띄워 멀리 둘러보기 (300m)", () => send({ t: "balloon_fly", id: st[0], x: st[2] + Math.cos(a) * 300, y: st[3] + Math.sin(a) * 300 }), "E", at, "travel"); }
+    break;
+  }
+  // 칠판 (379장): 곁에 모인 사람 모두에게 한꺼번에 가르친다
+  for (const st of S.structs) {
+    if (st[1] !== "칠판" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, n = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["board.reach"] ?? 8)).length;
+    if ((me.mastered || []).length) A(n ? `칠판으로 수업하기 (곁 ${n}명)` : "칠판 두드려 이웃 부르기", () => send({ t: "class_teach", id: st[0] }), "E", at, "teach");
+    else A("칠판 · 내가 발명한 것이 있어야 가르친다", null, null, at, "none");
+    break;
+  }
+  // 피뢰침 (378장): 벼락이 채운 전지 꺼내기
+  for (const st of S.structs) {
+    if (st[1] !== "피뢰침" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const n = (st[5] || {})["전지"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (n > 0) A(`피뢰침에서 전지 꺼내기 (${n})`, () => send({ t: "rod_take", id: st[0] }), "E", at, "store");
+    else A("피뢰침 · 폭우에 벼락을 받으면 전지가 찬다", null, null, at, "none");
+    break;
+  }
+  // 수도 (376장): 양수기에서 끌어온 꼭지
+  for (const st of S.structs) {
+    if (st[1] !== "수도" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const bl = S.balance || {}, pump = S.structs.find((o) => o[1] === "양수기" && dist(o[2], o[3], st[2], st[3]) <= (bl["tap.pipe"] ?? 60)), at = { x: st[2], y: st[3], kind: "struct" };
+    const power = pump && (gridNearC(pump[2], pump[3]) || ((pump[5] || {})["전기"] || 0) >= (bl["tap.cost"] ?? 20));
+    if (!pump) A("수도 · 이어진 양수기가 없다", null, null, at, "none");
+    else if (!power) A("수도 · 양수기에 전기가 없다 (전지를 잇자)", null, null, at, "none");
+    else if (inv["토기"]) A(`수도꼭지 틀어 물 받기${st[4] !== me.id ? " · 이웃의 수도" : ""}`, () => send({ t: "draw", id: st[0] }), "E", at, "store");
+    else A("수도 · 빈 토기가 있으면 물을 받는다", null, null, at, "none");
+    break;
+  }
   // 우물: 마르지 않고 얼지 않는 물
   for (const st of S.structs) {
     if (st[1] !== "우물" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     if (inv["토기"]) A(`우물물 긷기${st[4] !== me.id ? " · 이웃의 우물" : ""}`, () => send({ t: "draw", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "store");
     else A("우물 · 빈 토기가 있으면 물을 길을 수 있다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
     A("우물물 마시기", () => send({ t: "well_drink", id: st[0] }), inv["토기"] ? null : "E", { x: st[2], y: st[3], kind: "struct" }, "eat");
+    { const ud = st[5] && st[5]["친날"] != null ? (S.clockDay || 0) - st[5]["친날"] : 0, dirty = (S.balance || {})["uchi.dirty"] ?? 6;   // 우물 치기 (258장)
+      if (ud >= 1) A(`우물 치기 · ${ud >= dirty ? "물이 흐려졌다! 배탈 조심" : `친 지 ${ud}일`}`, () => send({ t: "uchi_clean", id: st[0] }), GUIDE.cur === "uchiclean" || ud >= dirty ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft"); }
     break;
   }
   // 물독: 물 붓기, 물 긷기
@@ -1235,11 +1559,12 @@ function contextActions() {
     const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, feed = ["조", "씨앗", "볍씨", "콩"].find((k) => inv[k]);
     if (fi["여우"]) A("올무에 걸린 여우 거두기", () => send({ t: "fox_take", id: st[0] }), "E", at, "loot");
     if (!fi["올무"] && !fi["여우"] && (inv["끈"] || 0) >= (B_["fox.cord"] ?? 2)) A(`닭장 앞에 올무 놓기 (끈 ${B_["fox.cord"] ?? 2} · 여우를 잡는다)`, () => send({ t: "fox_snare", id: st[0] }), ["foxsnare", "foxcatch"].includes(GUIDE.cur) || (me.foxWarn || []).length ? "E" : null, at, "build");
+    if ((fi["닭"] || 0) >= 2 && st[4] === me.id && (S.wx && S.wx.season === "여름" || ["dak", "samgye"].includes(GUIDE.cur))) A("닭 한 마리 잡기 (삼계탕)", () => send({ t: "dak_take", id: st[0] }), ["dak", "samgye", "boknal"].includes(GUIDE.cur) ? "E" : null, at, "loot");   // 181장
     if (fi["알"] > 0) A(`닭장에서 알 거두기 (${fi["알"]}개)`, () => send({ t: "coop_take", id: st[0] }), "E", at, "loot");
     if (inv["꿩 알"] && (fi["품는 알"] || 0) < (B_["coop.max_eggs"] ?? 3)) A(`닭장에 꿩 알 품히기 (${inv["꿩 알"]}개)`, () => send({ t: "coop_put", id: st[0] }), "E", at, "cook");
     if (fi["닭"] > 0 && feed && (fi["모이"] || 0) < 4) A(`닭장에 모이 주기 (${feed} · 남은 모이 ${fi["모이"] || 0})`, () => send({ t: "coop_feed", id: st[0], item: feed }), fi["모이"] ? null : "E", at, "cook");
     if (fi["품는 알"]) A(`닭장: 알 ${fi["품는 알"]}개를 품는 중 (${Math.max(0, Math.round((B_["coop.hatch"] ?? 240) - (fi["품음"] || 0)))}초)`, null, null, at, "none");
-    else if (fi["닭"] > 0 && !(fi["알"] > 0)) A(`닭장: 닭 ${fi["닭"]}마리${fi["모이"] ? ` · 모이 ${fi["모이"]}` : " · 모이가 없다"}`, null, null, at, "none");
+    else if (fi["닭"] > 0 && !(fi["알"] > 0)) A(`닭장: 닭 ${fi["닭"]}마리${fi["모이"] ? ` · 모이 ${fi["모이"]}` : " · 모이가 없다"}${coopLitC(st) ? " · 전등 아래 부지런하다" : ""}`, null, null, at, "none");
     else if (!fi["닭"] && !inv["꿩 알"]) A("빈 닭장: 봄·여름 풀숲에서 꿩 알을 찾아 오자", null, null, at, "none");
     break;
   }
@@ -1260,12 +1585,18 @@ function contextActions() {
   }
   // 물레방아: 곡식을 부어 찧기, 다 되면 가루 퍼 담기 (남의 것이면 삯)
   for (const st of S.structs) {
-    if ((st[1] !== "물레방아" && st[1] !== "연자방아") || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.6) continue;
+    if ((st[1] !== "물레방아" && st[1] !== "연자방아" && st[1] !== "풍차") || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.6) continue;
+    const pc = st[1] === "풍차", windy = !!(S.wx && ["cloudy", "rain", "storm", "snow"].includes(S.wx.w));   // 315장 풍차
     const yj = st[1] === "연자방아", horseNear = yj && curPeople().some((q) => (q[9] || []).includes("horse") && dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["yeonja.horse"] ?? 8));
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, cap = (S.balance || {})["mill.cap"] ?? 6, mine = st[4] === me.id;
     if (fi["가루"]) A(`${st[1]}에서 가루 ${fi["가루"]}되 퍼 담기`, () => send({ t: "mill_take", id: st[0] }), "E", at, "loot");
+    if (inv["전동기"] && !fi["전동기"]) A(`${st[1]}에 전동기 달기`, () => send({ t: "use", item: "전동기" }), "E", at, "build");   // 전기 방앗간 (349장)
+    if (fi["전동기"] && inv["전지"] && (fi["전기"] || 0) < 300 && !gridNearC(st[2], st[3])) A(`${st[1]} 전동기에 전지 잇기`, () => send({ t: "motor_on", id: st[0] }), (fi["곡식"] || 0) > 0 ? "E" : null, at, "light");
+    const motorOn = fi["전동기"] && ((fi["전기"] || 0) > 0 || gridNearC(st[2], st[3]));
+    if ((fi["곡식"] || 0) > 0 && motorOn) A(`위잉- 전동기로 찧는 중 · 곡식 ${fi["곡식"]}되 남음`, null, null, at, "none");
     const g = ["쌀", "조"].find((k) => inv[k]);
-    if ((fi["곡식"] || 0) > 0) A(yj ? `빙글빙글 찧는 중 · 곡식 ${fi["곡식"]}되 남음${horseNear || me.inv["말"] ? "" : " (말이 곁에 있어야 돈다)"}` : `쿵덕쿵덕 찧는 중 · 곡식 ${fi["곡식"]}되 남음${S.wx && S.wx.season === "겨울" ? " (강이 얼어 멈췄다)" : ""}`, null, null, at, "none");
+    if (motorOn) { /* 전동기가 찧는다 */ } else if ((fi["곡식"] || 0) > 0 && pc) A(`${windy ? "날개가 삐걱삐걱 돈다" : "바람이 잔잔해 멈췄다 (흐리거나 비 오면 돈다)"} · 곡식 ${fi["곡식"]}되 남음`, null, null, at, "none");
+    else if ((fi["곡식"] || 0) > 0) A(yj ? `빙글빙글 찧는 중 · 곡식 ${fi["곡식"]}되 남음${horseNear || me.inv["말"] ? "" : " (말이 곁에 있어야 돈다)"}` : `쿵덕쿵덕 찧는 중 · 곡식 ${fi["곡식"]}되 남음${S.wx && S.wx.season === "겨울" ? " (강이 얼어 멈췄다)" : ""}`, null, null, at, "none");
     if (g && (fi["곡식"] || 0) < cap) { const n = Math.min(inv[g], cap - (fi["곡식"] || 0)); A(`${st[1]}에 ${g} ${n}되 찧기${mine ? "" : ` · 삯 조가비 ${n * ((S.balance || {})["mill.fee"] ?? 1)}`}`, () => send({ t: "mill_put", id: st[0], item: g, n }), "E", at, "cook"); }
     else if (!g && !fi["가루"] && !(fi["곡식"] > 0)) A(`${st[1]}: 찧을 곡식(조·쌀)이 없다`, null, null, at, "none");
     break;
@@ -1275,7 +1606,9 @@ function contextActions() {
     if (st[1] !== "베틀" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, need = (S.balance || {})["loom.threads"] ?? 3;
     if (fi["삼베"]) A(`베틀에서 삼베 ${fi["삼베"]}필 끊어 내기`, () => send({ t: "loom_take", id: st[0] }), "E", at, "loot");
-    if ((fi["짜는"] || 0) > 0) A(`베를 짜는 중 · ${Math.ceil(fi["짜는"])}초 남음`, null, null, at, "none");
+    if (inv["전동기"] && !fi["전동기"]) A("베틀에 전동기 달기", () => send({ t: "use", item: "전동기" }), "E", at, "build");   // 전동기 (348장)
+    if (fi["전동기"] && inv["전지"] && (fi["전기"] || 0) < 300 && !gridNearC(st[2], st[3])) A("베틀 전동기에 전지 잇기", () => send({ t: "motor_on", id: st[0] }), (fi["짜는"] || 0) > 0 ? "E" : null, at, "light");
+    if ((fi["짜는"] || 0) > 0) A(`베를 짜는 중 · ${Math.ceil(fi["짜는"])}초 남음${fi["전동기"] && (fi["전기"] || gridNearC(st[2], st[3])) ? " · 전동기가 돈다" : ""}`, null, null, at, "none");
     else if ((inv["실"] || 0) >= need) A(`베틀에 실 걸기 (실 ${need})`, () => send({ t: "loom_put", id: st[0] }), "E", at, "cook");
     else if (!fi["삼베"]) A(`베틀: 실 ${inv["실"] || 0}/${need} 있어야 베를 짠다`, null, null, at, "none");
     break;
@@ -1292,6 +1625,8 @@ function contextActions() {
   for (const st of S.structs) {
     if (st[1] !== "가마" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, B_ = S.balance || {}, ore = B_["kiln.ore"] ?? 2, wood = B_["kiln.wood"] ?? 3;
+    if (inv["전기 풀무"] && !fi["전기 풀무"]) A(`${st[1]}에 전기 풀무 달기`, () => send({ t: "use", item: "전기 풀무" }), "E", at, "build");   // 전기 풀무 (354장)
+    if (fi["전기 풀무"] && inv["전지"] && (fi["전기"] || 0) < 120 && !gridNearC(st[2], st[3])) A(`전기 풀무에 전지 잇기${(fi["전기"] || 0) > 0 ? ` (${Math.round(fi["전기"] / 60)}분)` : ""}`, () => send({ t: "bf_on", id: st[0] }), "E", at, "light");
     if (fi["청동"]) A(`가마에서 청동 ${fi["청동"]}덩이 꺼내기`, () => send({ t: "kiln_take", id: st[0] }), "E", at, "loot");
     if (fi["구리"]) A(`가마에서 구리 ${fi["구리"]}덩이 꺼내기`, () => send({ t: "kiln_take", id: st[0] }), "E", at, "loot");
     const cu = B_["bronze.copper"] ?? 1, tin = B_["bronze.tin"] ?? 1;
@@ -1334,8 +1669,11 @@ function contextActions() {
   }
   // 장독: 메주와 물을 담그고, 다 익으면 된장을 푼다
   for (const st of S.structs) {
-    if (st[1] !== "장독" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    if (st[1] !== "장독" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;   // 장독: 담그기·뚜껑(285장)·푸기
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, cap = (S.balance || {})["jang.cap"] ?? 3;
+    const rainNow = S.wx && ["rain", "storm"].includes(S.wx.w), darkNow = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.45;   // 285장 비설거지
+    if (fi["열림"]) A(rainNow ? "비설거지! 장독 뚜껑 닫기" : `장독 뚜껑 닫기${darkNow ? " (밤이슬 막기)" : ""}${st[4] !== S.me.id ? " (이웃 장독)" : ""}`, () => send({ t: "jd_close", id: st[0] }), rainNow || darkNow || GUIDE.cur === "jdsun" ? "E" : null, at, "store");
+    else if ((fi["익음"] || 0) > 0 && st[4] === S.me.id && !rainNow && !darkNow) A("장독 뚜껑 열어 볕 쬐기 (더 빨리 익는다)", () => send({ t: "jd_open", id: st[0] }), GUIDE.cur === "jdsun" ? "E" : null, at, "store");
     if (fi["된장"]) A(`장독에서 된장 ${fi["된장"]}덩이 푸기`, () => send({ t: "jang_take", id: st[0] }), "E", at, "loot");
     else if ((fi["익음"] || 0) > 0) A(`장이 익는 중 · ${Math.floor(fi["익음"])}% (메주 ${fi["메주"] || 0})`, null, null, at, "none");
     else if (inv["메주"] && inv["물 토기"]) A(`장 담그기 (메주 ${Math.min(inv["메주"], cap)} · 물 토기 1)`, () => send({ t: "jang_put", id: st[0] }), "E", at, "cook");
@@ -1368,7 +1706,10 @@ function contextActions() {
     }
   }
   // 강가: 빈 토기에 물 긷기
-  if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A("토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
+  if (inv["숫돌"] && ["쇠도끼", "구리 도끼", "돌도끼", "청동 낫", "돌날"].some((b) => inv[b]) && (me.sutLeft || 0) < ((S.balance || {})["sut.again"] ?? 120) && (nearRiver(S.pos.x, S.pos.y) || inv["물 토기"])) A(`숫돌에 날 갈기${nearRiver(S.pos.x, S.pos.y) ? "" : " (물 토기)"}`, () => send({ t: "sut_sharpen" }), GUIDE.cur === "sutsharpen" ? "E" : null, null, "craft");   // 245장
+  if (me.hmOpen && !me.hmDone && inv["돌괭이"] && nearRiver(S.pos.x, S.pos.y)) A("호미 씻어 걸기 (호미씻이)", () => send({ t: "hm_wash" }), GUIDE.cur === "hmwash" ? "E" : null, { x: S.pos.x, y: S.pos.y, kind: "river" }, "gather");   // 242장
+  if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A(inv["물지게"] && inv["토기"] >= 2 ? `물지게로 강물 긷기 (토기 ${Math.min(inv["토기"], (S.balance || {})["mulji.n"] ?? 2)}개)` : "토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
+  if (S.wx && S.wx.otter && me.otterPickOpen) { const o = S.wx.otter, bx = o[0] + o[2] * 3.0; if (dist(bx, o[1], S.pos.x, S.pos.y) <= ((S.balance || {})["otter.reach"] ?? 4) - 0.3) A("수달이 늘어놓은 물고기 하나 줍기 (달제어)", () => send({ t: "otter_pick" }), GUIDE.cur === "otterpick" ? "E" : null, { x: bx, y: o[1], kind: "river" }, "gather"); }   // 257장
   // 낚시: 여름·가을엔 강가에서, 겨울엔 언 강에 구멍을 뚫고
   if (nearRiver(S.pos.x, S.pos.y, 3)) {
     const at = { x: S.pos.x, y: S.pos.y, kind: "river" };
@@ -1379,7 +1720,7 @@ function contextActions() {
       if (!hole && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && GUIDE.cur === "icecut") A("도끼로 얼음을 깨 얼음덩이 떠내기", () => send({ t: "ice" }), "E", at, "gather");
       else if (!hole && tool && (inv["낚싯대"] || GUIDE.cur === "icefish")) A(`${tool}(으)로 얼음 깨서 구멍 뚫기`, () => send({ t: "ice" }), inv["낚싯대"] ? "E" : null, at, "gather");
       else if (!hole && inv["낚싯대"]) A("얼음을 깰 돌이나 도끼가 없다", null, null, at, "none");
-    } else if (inv["낚싯대"]) A("강에 낚싯줄 드리우기", () => send({ t: "fish" }), null, at, "gather");
+    } else if (inv["낚싯대"]) A(inv["집어등"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.5 ? "집어등 켜고 강에 낚싯줄 드리우기" : "강에 낚싯줄 드리우기", () => send({ t: "fish" }), null, at, "gather");   // 집어등 (357장)
   }
   // 터: 모자란 재료를 보탠다 (누구든)
   for (const st of S.structs) {
@@ -1406,17 +1747,22 @@ function contextActions() {
     if (st[5]["씨앗"] && ["sow", "seed"].includes(GUIDE.cur)) A(`창고에서 씨앗 꺼내기 (${st[5]["씨앗"]})`, () => send({ t: "store_take", id: sid, item: "씨앗", n: st[5]["씨앗"] }), null, at, "store");
     if (!bagFull(me) && (me.hunger < 30 || (me.hunger < 60 && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.25))) { const it = foods.find((k) => st[5][k] && !inv[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) A(`창고에서 ${it} 꺼내기 · ${me.hunger < 30 ? "배고플 때" : "밤에 먹을 것"} (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(2, st[5][it]) }), null, at, "store"); }
     if (!bagFull(me) && !inv["장작"] && !inv["나뭇가지"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.2) for (const it of ["장작", "나뭇가지"]) if (st[5][it]) { A(`창고에서 ${it} 꺼내기 · 밤 땔감 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(it === "장작" ? 4 : 8, st[5][it]) }), null, at, "store"); break; }
+    { const jtm = (S.balance || {})["jt.max"] ?? 2; if ((st[5]["튕긴 쥐덫"] || 0) > 0) A(`튕긴 쥐덫 다시 세우기`, () => send({ t: "jt_set", id: sid }), "E", at, "store"); else if (inv["쥐덫"] && (st[5]["쥐덫"] || 0) < jtm) A(`창고에 쥐덫 놓기 (${st[5]["쥐덫"] || 0}/${jtm})`, () => send({ t: "jt_set", id: sid }), GUIDE.cur === "jtset" ? "E" : null, at, "store"); }   // 312장
     if (inv["가마니"] && (st[5]["가마니"] || 0) < ((S.balance || {})["gamani.max"] ?? 3)) A(`창고에 가마니 깔기 (칸 +${(S.balance || {})["gamani.room"] ?? 25}, ${st[5]["가마니"] || 0}장)`, () => send({ t: "gamani_lay", id: sid }), GUIDE.cur === "gamanilay" ? "E" : null, at, "store");
     if (!bagFull(me)) for (const it of Object.keys(st[5]).filter((k) => k !== "가마니").slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
     if (["grain", "seedkeep"].includes(GUIDE.cur)) for (const it of ["조", "콩", "씨앗"]) if (inv[it]) A(`창고에 ${it === "씨앗" || GUIDE.cur === "seedkeep" ? "씨앗 갈무리로" : "곡식으로"} ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (["stock", "prep", "spring", "prep9", "icefish", "thaw"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
-      const KEEP = ["조가비", "말", "달구지", "지게", "곰가죽 옷", "북", "윷", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "쇠도끼", "쇠", "사철", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울", "메주", "된장", "소금", "소금 흙", "절인 고기", "자반", "짚신", "지도", "낚싯대", "흙피리"];
+      const KEEP = ["조가비", "말", "달구지", "지게", "곰가죽 옷", "북", "윷", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "쇠도끼", "쇠", "사철", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "나막신", "설피", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울", "메주", "된장", "소금", "소금 흙", "절인 고기", "자반", "짚신", "지도", "낚싯대", "흙피리"];
       const rc = GUIDE.craftName && recipes[GUIDE.craftName], need = (rc && (!rc.place || GUIDE.craftName === "물독" || ["beacon", "carving", "net", "paddy", "mill", "bridge"].includes(rc.place)) && rc.need) || (["beaconfuel", "beaconlight", "beaconcall"].includes(GUIDE.cur) ? { "장작": (S.balance || {})["beacon.wood"] ?? 4, "마른풀": 1 } : {});   // 집에서 먼 곳에 짓는 것(봉화대·물레방아 등)의 재료, 봉화 땔감도 들고 간다   // 지금 만들려는 것(수레 등)에 드는 만큼은 들고 있게
+      const kc = GUIDE.keepCraft && GUIDE.keepCraft[0] === GUIDE.cur && recipes[GUIDE.keepCraft[1]];   // 지금 단계에서 만들려던 것의 재료도 남긴다
+      const needK = Object.assign({}, need); if (kc && kc.need) for (const [it, n] of Object.entries(kc.need)) needK[it] = Math.max(needK[it] || 0, n);
+      if (rc && rc.need) for (const [it, n] of Object.entries(rc.need)) if ((inv[it] || 0) < n && recipes[it] && recipes[it].need) for (const [s, k] of Object.entries(recipes[it].need)) needK[s] = Math.max(needK[s] || 0, k);   // run34 244일째: 모자란 재료(토기)를 만들 재료(진흙)를 꺼냈다 도로 넣기를 되풀이했다
       const KEEP_N = { "부싯돌": 1, "콩": ["jangbean", "meju"].includes(GUIDE.cur) ? 12 : 4, "휴대폰": 1, "사원증": 1, "돌창": 1, "씨앗": 6, "볍씨": 6 };   // 지니는 것이라도 이만큼 넘으면 창고로 (가방이 이것들로 꽉 차지 않게)
-      const put = Object.entries(inv).map(([it, n]) => [it, n - Math.max(need[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
-      for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => send({ t: "store_put", id: sid, item: it, n }), null, at, "store");
+      const keepOf = (it) => Math.max(needK[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0);
+      const put = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => { const k = Math.min(n, ((S.me && S.me.inv[it]) || 0) - keepOf(it)); if (k > 0) send({ t: "store_put", id: sid, item: it, n: k }); }, null, at, "store");   // run34 245일째: 같은 단추를 두 번 눌러 남겨 둘 나뭇가지까지 넣고, 다시 꺼내 가방이 차기를 되풀이했다
       if (!put.length) A("창고에 넣을 것이 없다", null, null, at, "none");
     }
     break;
@@ -1439,6 +1785,8 @@ function contextActions() {
     if (near) { const aid = near[0]; A(`${inv["각궁"] ? "각궁" : "활"} 쏘기: ${ANIMAL_NM[near[1]] || "짐승"} ${Math.round(bd)}m`, () => send({ t: "shoot", id: aid }), "R", { x: near[2], y: near[3], kind: "animal", aid }, "shoot"); }
   }
   for (const it of ["나물무침", "나물"]) if (inv[it] && S.wx && S.wx.season === "봄" && (me.namul || 0) < 60 && me.hunger < 95) { A(`${it} 먹기 (춘곤이 가시고 일이 빨라진다)`, () => send({ t: "use", item: it }), GUIDE.cur === "namuleat" ? "E" : null, null, "eat"); break; }
+  if (inv["폭죽"]) { const hr = (S.balance || {})["hy.r"] ?? 45, tg = (S.tigers || []).find((t) => t[4] !== "trapped" && dist(t[1], t[2], S.pos.x, S.pos.y) < hr * 0.8), lit = (me.torch || 0) > 0 || (me.lighter || 0) > 0 || S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 3); if (lit && (tg || (S.wx && (S.wx.seol || S.wx.daebo)) || GUIDE.cur === "hybang")) A(tg ? "폭죽 터뜨려 호랑이 쫓기 (펑!)" : "폭죽 터뜨리기 (펑!)", () => send({ t: "use", item: "폭죽" }), tg ? "E" : null, null, tg ? "revive" : "join"); }   // 316장
+  if (inv["고약"] && me.hp < 80 && !(me.goyak > 0)) A(`고약 붙이기 (체력 ${Math.round(me.hp)} · 상처가 빨리 아문다)`, () => send({ t: "use", item: "고약" }), me.hp < 40 ? "E" : null, null, "revive");   // 254장
   if (inv["산삼"] && (me.hp < 50 || GUIDE.wantGinseng)) A(`산삼 먹기 (몸이 다 낫는다${me.hp < 50 ? ` · 체력 ${Math.round(me.hp)}` : ""})`, () => send({ t: "use", item: "산삼" }), null, null, "eat");
   // 돌팔매: 가까운 작은 짐승·참새 떼·메뚜기 떼
   if (inv["돌팔매"] && inv["돌"]) {
@@ -1455,6 +1803,9 @@ function contextActions() {
   {
     const bl = S.balance || {}, hfood = ["생고기", "고기", "구운 고기", "육포", "물고기"].find((k) => inv[k]);
     if (!inv["매"] && inv["매 장갑"] && hfood && typeof nearestRes === "function" && nearestRes("tree", 1, bl["hawk.tree"] ?? 5)) A(`매 부르기 (${hfood}을 흔든다)`, () => send({ t: "hawk_call" }), null, null, "story");
+    const gmBank = S.pos && typeof riverX === "function" && Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2 + (bl["gm.reach"] ?? 4) && !(S.wx && S.wx.season === "겨울");   // 가마우지 (294장)
+    if (gmBank && !inv["가마우지"] && inv["물고기"]) A("가마우지 부르기 (물고기를 흔든다)", () => send({ t: "gm_call" }), GUIDE.cur === "gmcall" ? "E" : null, null, "gather");
+    if (gmBank && inv["가마우지"]) A(me.gmRest > 0 ? `가마우지: 날개 말리는 중 (${me.gmRest}초)` : `가마우지 풀기 (고기잡이${inv["끈"] ? "" : " · 목에 맬 끈이 없다"})`, me.gmRest > 0 ? null : () => send({ t: "gm_fish" }), GUIDE.cur === "gmfish" && !(me.gmRest > 0) ? "E" : null, null, me.gmRest > 0 ? "none" : "gather");
     if (inv["매"] && hfood && me.hawkHungry) A(`매 먹이기 (${hfood})`, () => send({ t: "hawk_feed" }), null, null, "eat");
     if (inv["매"] && !me.hawkHungry && !me.hawkRest) {
       let an = null, bd = bl["hawk.range"] ?? 45;
@@ -1494,7 +1845,607 @@ function contextActions() {
     if ((st[1] !== "밭" && st[1] !== "논") || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const fd = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, hail = S.wx && S.wx.hail;
     if (fd["덮개"]) { if (!hail) A("밭의 거적 걷기 (볕이 고스란히 든다)", () => send({ t: "hail_uncover", id: st[0] }), null, at, "none"); }
-    else if (inv["거적"]) A(`밭에 거적 덮기${hail ? " · 우박이다! 서두르자" : " (우박을 막는다, 볕은 조금 덜)"}`, () => send({ t: "hail_cover", id: st[0] }), hail || GUIDE.cur === "hailcover" ? "E" : null, at, hail ? "revive" : "build");
+    else if (inv["거적"]) A(`밭에 거적 덮기${hail ? " · 우박이다! 서두르자" : " (우박을 막는다, 볕은 조금 덜)"}`, () => send({ t: "hail_cover", id: st[0] }), hail || GUIDE.cur === "hailcover" || GUIDE.cur === "ggotcover" ? "E" : null, at, hail ? "revive" : "build");
+    break;
+  }
+  // 김매기: 김 돋은 밭·논 곁에서 (188장)
+  for (const st of S.structs) {
+    const B_ = S.balance || {};
+    if ((st[1] !== "밭" && st[1] !== "논") || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["kim.reach"] ?? 3.5) - 0.4) continue;
+    const fd = st[5] || {}, lv = fd["김"] || 0;
+    if (!lv) continue;
+    const mine = st[4] === me.id;
+    A(`김매기${inv["돌괭이"] ? " (돌괭이)" : " (맨손)"} · 김 ${lv}단계${mine ? "" : " · 이웃 밭"}`, () => send({ t: "kim_weed", id: st[0] }), lv >= 2 || GUIDE.cur === "kimmae" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
+  // 멍석: 볕 좋은 날 곡식 널기 (246장)
+  for (const st of S.structs) {
+    if (st[1] !== "멍석" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, wxw = S.wx && S.wx.w, dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.5;
+    if ((st[5] || {})["널은 날"] === (S.clockDay || 0)) A("멍석 · 오늘 널어 말렸다", null, null, at, "none");
+    else if (wxw === "rain" || wxw === "storm" || dark) A("멍석 · 볕이 나면 곡식을 넌다", null, null, at, "none");
+    else if (!myStructs().some((s) => s[1] === "창고" && dist(s[2], s[3], st[2], st[3]) <= ((S.balance || {})["mung.r"] ?? 16))) A("멍석 · 곁에 내 창고가 없다", null, null, at, "none");
+    else A("멍석에 곡식 널어 말리기", () => send({ t: "mung_spread", id: st[0] }), GUIDE.cur === "mungspread" ? "E" : null, at, "gather");
+    break;
+  }
+  // 측우기: 고인 빗물 재기 (239장)
+  for (const st of S.structs) {
+    if (st[1] !== "측우기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["chuk.reach"] ?? 3) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (fi["읽은 날"] === (S.clockDay || 0)) A(`측우기 · 오늘 쟀다 (${fi["지난"] || 0}mm)`, null, null, at, "none");
+    else A(`측우기 재기 (고인 물 ${fi["물"] || 0}mm)`, () => send({ t: "chuk_read", id: st[0] }), GUIDE.cur === "chukread" ? "E" : null, at, "gather");
+    break;
+  }
+  // 입춘첩: 입춘 무렵 내 집 대문에 (252장)
+  if (me.ipchunOpen && inv["한지"] && inv["먹"] && (inv["붓"] || inv["황모붓"])) for (const st of S.structs) {
+    if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["ipchun.reach"] ?? 4) - 0.3) continue;
+    if ((st[5] || {})["입춘"] === me.ipchunYear) A("입춘첩이 붙은 집 · 입춘대길", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else A("입춘첩 붙이기 (그해 이 집에서 자면 기운이 더 찬다)", () => send({ t: "ipchun_post", id: st[0] }), GUIDE.cur === "ipchun" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft");
+    break;
+  }
+  // 투호: 항아리에서 물러나 살 던지기 (251장)
+  for (const st of S.structs) {
+    if (st[1] !== "투호 항아리") continue;
+    const d = dist(st[2], st[3], S.pos.x, S.pos.y), mn = (S.balance || {})["tuho.min"] ?? 2.5, mx = (S.balance || {})["tuho.max"] ?? 6, at = { x: st[2], y: st[3], kind: "struct" };
+    if (d > mx) continue;
+    if ((inv["투호 살"] || 0) < ((S.balance || {})["tuho.arrows"] ?? 4)) A("투호 항아리 · 투호 살 4개가 있어야 던진다", null, null, at, "none");
+    else if (d < mn) A("투호 던지기 (두어 걸음 물러서서)", () => send({ t: "tuho_throw", id: st[0] }), GUIDE.cur === "tuhothrow" ? "E" : null, at, "story");
+    else A(`투호 던지기 (${d.toFixed(1)}m${d >= mn + 2 ? " · 두 점" : ""})`, () => send({ t: "tuho_throw", id: st[0] }), GUIDE.cur === "tuhothrow" ? "E" : null, null, "story");   // 던질 자리에 섰다: 그 자리에서 (항아리로 걸어가지 않게)
+    break;
+  }
+  // 심은 나무: 자람 보기·가지치기 (250장)
+  for (const st of S.structs) {
+    if (st[1] !== "어린 나무" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (!fi["다 큼"]) A(`어린 나무 · ${fi["자람"] || 0}/${(S.balance || {})["sik.days"] ?? 6}일 자람`, null, null, at, "none");
+    else if (fi["친 날"] === (S.clockDay || 0)) A("심은 나무 · 오늘 가지를 쳤다", null, null, at, "none");
+    else A("가지치기 (나뭇가지·장작)", () => send({ t: "sik_prune", id: st[0] }), null, at, "gather");
+    break;
+  }
+  // 족제비 덫: 닭장 앞에 놓는다 (249장)
+  for (const st of S.structs) {
+    if (st[1] !== "닭장" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jjok.reach"] ?? 3.5) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (fi["족제비"] === (S.clockDay || 0) && !inv["족제비 덫"]) { A("닭장 · 밤새 족제비가 들었다 (덫을 놓자)", null, null, at, "none"); break; }
+    if (!inv["족제비 덫"]) break;
+    if (fi["덫"]) A("닭장 · 족제비 덫이 놓여 있다", null, null, at, "none");
+    else A("족제비 덫 놓기 (밤에 든 족제비가 걸린다)", () => send({ t: "jjok_set", id: st[0] }), GUIDE.cur === "jjokset" ? "E" : null, at, "craft");
+    break;
+  }
+  // 고사: 시루떡을 놓고 집·창고 앞에서 (248장)
+  if (inv["시루떡"]) for (const st of S.structs) {
+    const pl = recipes[st[1]] && recipes[st[1]].place;
+    if (st[4] !== me.id || !(pl === "shelter" || pl === "store") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gosa.reach"] ?? 4) - 0.3) continue;
+    if (((st[5] || {})["고사"] ?? -1) >= (S.clockDay || 0)) continue;
+    A(`고사 지내기 (시루떡 · ${st[1]})`, () => send({ t: "gosa", id: st[0] }), GUIDE.cur === "gosa" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
+  // 복조리: 설날 무렵 내 집 대문에 건다 (247장)
+  if (inv["조리"] && me.joriOpen) for (const st of S.structs) {
+    if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jori.reach"] ?? 4) - 0.3) continue;
+    if ((st[5] || {})["복조리"] === me.joriYear) A("복조리가 걸린 집 · 올해 곡식이 소복하다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else A("복조리 걸기 (올해 거두는 곡식이 소복해진다)", () => send({ t: "jori_hang", id: st[0] }), GUIDE.cur === "jorihang" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft");
+    break;
+  }
+  // 금줄: 내 집 대문에 건다 (236장)
+  if (inv["금줄"]) for (const st of S.structs) {
+    if (st[4] !== me.id || !(recipes[st[1]] && recipes[st[1]].place === "shelter") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["gj.reach"] ?? 4) - 0.3) continue;
+    if (((st[5] || {})["금줄"] ?? -1) >= (S.clockDay || 0)) A("금줄이 걸린 집", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else A("금줄 걸기 (이레 동안 돌림병을 막는다)", () => send({ t: "gj_hang", id: st[0] }), GUIDE.cur === "gjhang" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft");
+    break;
+  }
+  // 두꺼비: 문턱의 두꺼비 들이기 (209장)
+  for (const st of S.structs) {
+    if (!(st[5] || {})["두꺼비"] || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["toad.reach"] ?? 4) - 0.3) continue;
+    A(`두꺼비 들이기${inv["열매"] ? " (열매 1)" : " · 열매가 없다"}`, inv["열매"] ? () => send({ t: "toad_keep", id: st[0] }) : null, inv["열매"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "give");
+    break;
+  }
+  if (me.mukWater && !me.inRiver && S.wx && S.wx.season === "가을" && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= ((S.balance || {})["crab.dark"] ?? 0.4)) {   // 참게잡이 (213장): 가을밤 강가에서 불빛 비추기
+    if (me.torch > 0 || nearFire(((S.balance || {})["crab.fire"] ?? 6) - 0.5, true)) { if ((me.crabLeft ?? 1) > 0) A("불빛 비추며 참게 잡기", () => send({ t: "crab_catch" }), "E", null, "gather"); }
+    else if (GUIDE.cur === "crabcatch") A("참게 잡기 · 횃불에 불을 붙이자", null, null, null, "none");
+  }
+  if (S.wx && S.wx.ilsik > 0 && (inv["북"] || inv["토기"])) A(`${inv["북"] ? "북" : "토기"} 두드려 불개 쫓기`, () => send({ t: "ilsik_bang" }), "E", null, "give");   // 불개와 일식 (216장)
+  if (inv["고사리나물"] && (GUIDE.cur === "gosarinamul" || (me.stamina || 100) < 40)) A("고사리나물 먹기", () => send({ t: "use", item: "고사리나물" }), "E", null, "eat");   // 220장
+  if (me.web && S.pos && dist(me.web[0], me.web[1], S.pos.x, S.pos.y) <= ((S.balance || {})["web.reach"] ?? 2.5) - 0.2) A(me.web[2] ? "이슬 거미줄 다시 살피기" : "이슬 거미줄 살피기 (맑음 징조)", () => send({ t: "web_look" }), me.web[2] ? null : "E", null, "gather");   // 302장 거미줄
+  if (me.ant && S.pos && dist(me.ant[0], me.ant[1], S.pos.x, S.pos.y) <= ((S.balance || {})["ant.reach"] ?? 2) - 0.2) A(me.ant[3] ? "개미 떼 다시 들여다보기" : "개미 떼 들여다보기 (비 징조)", () => send({ t: "ant_watch" }), me.ant[3] ? null : "E", null, "gather");   // 301장 개미 떼
+  if (me.yaksu && me.yaksu.length && S.pos && !me.yaksuDone) { const ys = me.yaksu.map((s) => [s, dist(s[0], s[1], S.pos.x, S.pos.y)]).sort((a, b) => a[1] - b[1])[0];   // 263장
+    if (ys[1] <= ((S.balance || {})["yaksu.reach"] ?? 3) - 0.3) A("약수 마시기", () => send({ t: "yaksu_drink" }), "E", { x: ys[0][0], y: ys[0][1], kind: "struct" }, "eat"); }
+  if (me.tickItch || (GUIDE.cur === "tickcheck" && S.wx && S.wx.season === "여름")) A("몸 살피기 (진드기 떼기)", () => send({ t: "tick_check" }), me.tickItch ? "E" : null, null, "revive");   // 262장
+  if (inv["횃불"] && ((inv["라이터"] && me.lighter > 0) || inv["성냥"]) && !(me.torch > 0) && (!nearFireAt(S.pos.x, S.pos.y, 4) || GUIDE.cur === "dapgyo")) A(me.lighter > 0 ? "라이터로 횃불 붙이기" : "성냥으로 횃불 붙이기", () => send({ t: "torch" }), null, null, "light");   // 라이터 가스가 다 되면 단추를 띄우지 않는다 (run34 222일째: 빈 라이터로 횃불 붙이기만 눌렀다)   // 곁에 불이 없을 때 (밤길)
+  if (inv["구운 콩"] && (GUIDE.cur === "kongroast" || me.hunger < 40)) A("구운 콩 까먹기" + (curPeople().some((q) => q[0] !== me.id && (q[4] & 32768) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["ks.share_r"] ?? 4)) ? " (시커먼 입끼리 깔깔)" : " (입가가 숯검정이 된다)"), () => send({ t: "use", item: "구운 콩" }), "E", null, "eat");   // 282장
+  if (inv["시래깃국"] && (GUIDE.cur === "sirsoup" || me.warmth < 50 || me.hunger < 50)) A("시래깃국 먹기 (속이 데워지고 든든하다)", () => send({ t: "use", item: "시래깃국" }), "E", null, "eat");   // 274장
+  if (inv["빙어구이"] && (GUIDE.cur === "binggui" || me.warmth < 50 || me.hunger < 50)) A("빙어구이 먹기 (언 몸이 녹는다)", () => send({ t: "use", item: "빙어구이" }), "E", null, "eat");   // 268장
+  if (me.prWater && !me.act && S.wx && S.wx.season !== "겨울" && !["rain", "storm"].includes(S.wx.w) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.6) { const pm = curPeople().some((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["pr.r"] ?? 6)); A(`빨래하기${inv["빨래방망이"] ? " (방망이로 탕탕)" : ""}${inv["잿물"] ? " · 잿물 1" : ""}${pm ? " · 이웃과 수다" : ""}`, () => send({ t: "ppallae" }), GUIDE.cur === "prwash" ? "E" : null, null, "gather"); }   // 284장
+  if (inv["족대"] && me.mukWater && S.wx && (S.wx.season === "여름" || S.wx.season === "가을") && (S.wx.flood || 0) < ((S.balance || {})["muk.flood"] ?? 0.5) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.5) A("족대로 물고기 뜨기 (곁에서 함께 뜨면 더 든다)", () => send({ t: "jokdae" }), GUIDE.cur === "jokscoop" ? "E" : null, null, "gather");   // 273장
+  if (S.wx && S.wx.halo && !me.haloDone && me.safe !== "shelter") A(`달무리 보기${S.wx.halo > 1 ? " (두 겹)" : ""}`, () => send({ t: "halo_look" }), GUIDE.cur === "halolook" ? "E" : null, null, "join");   // 272장
+  if (me.gwiOpen && inv["막걸리"] && !me.gwiDone) A("귀밝이술 마시기 (대보름 아침, 막걸리 한 모금)", () => send({ t: "gwi_drink" }), GUIDE.cur === "gwidrink" ? "E" : null, null, "eat");   // 267장
+  if (inv["버들피리"]) A(`버들피리 불기${(me.bdRest || 0) > 0 ? " (숨 고르는 중)" : ""}`, (me.bdRest || 0) > 0 ? null : () => send({ t: "bd_play" }), GUIDE.cur === "bdplay" ? "E" : null, null, "story");   // 265장
+  if (inv["오디"] && (GUIDE.cur === "odieat" || (GUIDE.cur === "odilaugh" && !(me.odiLips > 0)) || me.hunger < 50)) A("오디 먹기 (입가가 보랏빛으로)", () => send({ t: "use", item: "오디" }), "E", null, "eat");   // 264장
+  if (inv["오디청"] && (GUIDE.cur === "odicheong" || (S.wx && S.wx.heat > 0) || (me.stamina ?? 100) < 30)) A("오디청 마시기 (더위가 가신다)", () => send({ t: "use", item: "오디청" }), "E", null, "eat");
+  if (inv["녹각탕"] && (GUIDE.cur === "noktang" || me.warmth < 40 || (me.stamina ?? 100) < 30)) A("녹각탕 마시기 (추위를 덜 탄다)", () => send({ t: "use", item: "녹각탕" }), "E", null, "eat");   // 259장
+  if (inv["뜸쑥"] && (GUIDE.cur === "ssuktteum" || me.ill === "배탈" || me.ill === "고뿔" || me.warmth < 30)) A(`뜸 뜨기 (뜸쑥${me.ill ? ` · ${me.ill}` : ""})`, () => send({ t: "use", item: "뜸쑥" }), "E", null, "revive");   // 222장
+  if (inv["청국장찌개"] && (GUIDE.cur === "cgstew" || me.hunger < 60 || me.warmth < 40)) A(`청국장찌개 먹기${inv["김치"] ? " (김치 넣어)" : inv["두부"] ? " (두부 넣어)" : ""}`, () => send({ t: "use", item: "청국장찌개" }), "E", null, "eat");   // 223장
+  if (inv["옻닭"] && (GUIDE.cur === "otdak" || me.hp < 50 || me.ill === "고뿔" || me.ill === "배탈")) A(`옻닭 먹기${me.otItch > 0 ? " (옻 오름!)" : ""}`, () => send({ t: "use", item: "옻닭" }), "E", null, "eat");   // 225장
+  if (inv["갈대 빗자루"] && !me.galSwept && S.pos && myStructs().some((st) => ["풀 천막", "움막", "흙집", "나무집", "기와집", "창고"].includes(st[1]) && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["gal.sweep_r"] ?? 8))) A("마당 쓸기 (갈대 빗자루)", () => send({ t: "gal_sweep" }), "E", null, "gather");   // 228장
+  if (me.sjTree && !me.sjDone) A("소쩍새 울음 듣기", () => send({ t: "sj_listen" }), "E", null, "story");   // 224장
+  // 젓갈 (219장): 젓 담그기·뜨기, 밥에 곁들이기
+  for (const st of S.structs) {
+    if (st[1] !== "젓독" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["jeot.reach"] ?? 3) - 0.3) continue;
+    const ji = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if ((ji["젓"] || 0) > 0) A(`젓갈 뜨기 (${ji["젓"]})`, () => send({ t: "jeot_take", id: st[0] }), "E", at, "gather");
+    else if ((ji["삭힘"] || 0) > 0) A(`젓독 · 삭는 중`, null, null, at, "none");
+    else if (inv["소금"] && ((inv["물고기"] || 0) >= 2 || (inv["다슬기"] || 0) >= 6 || (inv["참게"] || 0) >= 3)) A("젓 담그기 (소금에 절여)", () => send({ t: "jeot_put", id: st[0] }), "E", at, "craft");
+    else A("젓독 · 소금 1과 물고기 2면 젓을 담근다", null, null, at, "none");
+    break;
+  }
+  if (inv["젓갈"]) { const r = ["쌀밥", "보리밥", "콩조밥", "조 죽"].find((k) => inv[k]); if (r && (GUIDE.cur === "jeotrice" || me.hunger < 40)) A(`젓갈 곁들여 ${r} 먹기`, () => send({ t: "use", item: r }), "E", null, "eat"); }
+  // 머루와 다래 (218장)
+  if (inv["다래"] && (GUIDE.cur === "daraeeat" || (me.stamina || 100) < 40)) A("다래 먹기 (말랑하게 익었다)", () => send({ t: "use", item: "다래" }), "E", null, "eat");
+  if (inv["대추차"] && (GUIDE.cur === "daechucha" || (S.wx && S.wx.season === "겨울" && (me.warmth || 100) < 40))) A("대추차 마시기 (기운이 돈다)", () => send({ t: "use", item: "대추차" }), "E", null, "eat");   // 237장
+  if (inv["전지"] && inv["휴대폰"] && ((me.phone || 0) < ((S.balance || {})["jeonji.cap"] ?? 600))) A(`전지로 휴대폰 채우기 (${me.phone || 0}초)`, () => send({ t: "use", item: "전지" }), GUIDE.cur === "jj2charge" ? "E" : null, null, "eat");   // 전지 (325장)
+  if (inv["수제비"] && GUIDE.cur === "sujebi") A("수제비 먹기 (뜨끈한 국물)", () => send({ t: "use", item: "수제비" }), "E", null, "eat");   // 수제비 (324장)
+  if (inv["소주"] && (GUIDE.cur === "sojudrink" || (me.warmth || 100) < 35 || (me.hp || 100) < 60)) A("소주 마시기 (추위를 덜 타고 상처를 씻는다)", () => send({ t: "use", item: "소주" }), "E", null, "eat");   // 소주 (320장)
+  if (inv["머루주"] && (GUIDE.cur === "meoruju" || (me.warmth || 100) < 35)) A("머루주 마시기 (속이 후끈)", () => send({ t: "use", item: "머루주" }), "E", null, "eat");
+  // 연등: 기름 넣기 (217장)
+  for (const st of S.structs) {
+    if (st[1] !== "연등" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["deung.reach"] ?? 3) - 0.3) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, left = Math.round(((st[5] || {})["기름"] || 0) / 60);
+    if (inv["들기름"] || inv["밀초"]) A(`연등에 기름 넣기 (${inv["들기름"] ? "들기름" : "밀초"}${left ? ` · ${left}분 남음` : ""})`, () => send({ t: "deung_fill", id: st[0] }), "E", at, "fuel");
+    else A(left ? `연등 · 기름 ${left}분어치` : "연등 · 들기름이나 밀초를 넣으면 밤에 밝힌다", null, null, at, "none");
+    break;
+  }
+  // 기름틀: 들깨 짜기 (215장)
+  for (const st of S.structs) {
+    if (st[1] !== "기름틀" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["deul.reach"] ?? 3) - 0.3) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, need = (S.balance || {})["deul.need"] ?? 4;
+    if ((inv["들깨"] || 0) >= need) A(`들기름 짜기 (들깨 ${need}줌${nearFire(5, true) ? " · 곁불에 볶아 갑절" : ""})`, () => send({ t: "oil_press", id: st[0] }), "E", at, "craft");
+    else A(`기름틀 · 들깨 ${need}줌이면 기름을 짠다`, null, null, at, "none");
+    break;
+  }
+  // 논오리: 새끼오리 풀기·오리알 줍기 (214장)
+  for (const st of S.structs) {
+    if (st[1] !== "논" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["duck.reach"] ?? 3.5) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if ((fi["알"] || 0) > 0) A(`오리알 줍기 (${fi["알"]})`, () => send({ t: "duck_egg", id: st[0] }), "E", at, "gather");
+    if (inv["새끼오리"] && (fi["물"] || 0) >= ((S.balance || {})["duck.wet"] ?? 30) && (fi["오리"] || 0) < ((S.balance || {})["duck.max"] ?? 3)) A("새끼오리 풀기", () => send({ t: "duck_set", id: st[0] }), "E", at, "give");
+    break;
+  }
+  // 물레 발전기 (333장): 채워진 전지 꺼내기
+  for (const st of S.structs) {
+    if ((st[1] !== "물레 발전기" && st[1] !== "바람 발전기" && st[1] !== "증기기관") || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;   // 바람 발전기 (358장)도
+    const n = (st[5] || {})["전지"] || 0;
+    if (n > 0) A(`발전기에서 전지 꺼내기 (${n})`, () => send({ t: "dyn_take", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "loot");
+    break;
+  }
+  // 염소 우리 (425장): 새끼 넣기·꼴 넣기·젖 짜기
+  for (const st of S.structs) {
+    if (st[1] !== "염소 우리" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["goat.reach"] ?? 3.5)) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, goats = fi["염소"] || 0;
+    if (inv["새끼 염소"] && goats < ((S.balance || {})["goat.cap"] ?? 4)) A("새끼 염소를 우리에 넣기", () => send({ t: "goat_put", id: st[0] }), "E", at, "store");
+    if (fi["우유"]) A(`염소 젖 짜기 (우유 ${fi["우유"]})`, () => send({ t: "goat_milk", id: st[0] }), "E", at, "loot");
+    if (goats && (fi["꼴"] || 0) < ((S.balance || {})["goat.feed_cap"] ?? 12) && ["마른풀", "솔잎", "나물", "열매", "고사리"].some((k) => inv[k])) A(`구유에 꼴 넣기 (염소 ${goats} · 꼴 ${fi["꼴"] || 0})`, () => send({ t: "goat_feed", id: st[0] }), null, at, "fuel");
+    break;
+  }
+  // 투표함 (424장): 이장 선거 열기·표 던지기
+  for (const st of S.structs) {
+    if (st[1] !== "투표함" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["vote.reach"] ?? 3.5)) continue;
+    const v = (S.villages || []).find((v) => v[0] === me.village && dist(v[2], v[3], st[2], st[3]) < 80);
+    if (!v) break;
+    if (!(st[5] || {})["투표"]) { if (v[10] == null || (S.clockDay || 0) - v[10] >= ((S.balance || {})["vote.gap"] ?? 6)) A(`'${v[1]}' 이장 선거 열기${v[9] ? ` · 지금 이장 ${v[9]}` : ""}`, () => send({ t: "vote_open", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "village"); break; }
+    A("나를 이장으로 뽑기", () => send({ t: "vote_cast", id: st[0], pid: me.id }), GUIDE.cur === "votecast" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "village");
+    for (const pp of curPeople()) if (pp[0] !== me.id && (v[5] || []).includes(pp[0]) && dist(pp[1], pp[2], st[2], st[3]) < 15) A(`${pp[5] || "이웃"}을(를) 이장으로 뽑기`, () => send({ t: "vote_cast", id: st[0], pid: pp[0] }), null, { x: st[2], y: st[3], kind: "struct" }, "village");
+    break;
+  }
+  // 마을 재판 (429장): 곁의 재판에 유죄·무죄 돌 놓기
+  for (const tr of (me.trials || [])) {
+    if (tr[8] || tr[0] === me.id) continue;
+    const mine = tr[7] === 1 ? " · 내 표" : "", mine0 = tr[7] === 0 ? " · 내 표" : "";
+    A(`재판: ${tr[1]} 유죄 (${tr[3]}표, ${tr[2]}초)${mine}`, () => send({ t: "trial_vote", pid: tr[0], guilty: true }), null, null, "village");
+    A(`재판: ${tr[1]} 무죄 (${tr[4]}표)${mine0}`, () => send({ t: "trial_vote", pid: tr[0], guilty: false }), null, null, "village");
+  }
+  // 바둑판 (422장): 한 판 두기
+  for (const st of S.structs) {
+    if (st[1] !== "바둑판" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["go.reach"] ?? 3)) continue;
+    if (!(st[5] || {})["대국"]) A("바둑 한 판 두자고 하기", () => send({ t: "go_play", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "join");
+    break;
+  }
+  // 파출소 (420장): 분실물 찾기
+  for (const st of S.structs) {
+    if (st[1] !== "파출소" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pol.reach"] ?? 3.5)) continue;
+    const n = Object.values(st[5] || {}).reduce((a, b) => a + (typeof b === "number" ? b : 0), 0);
+    if (n > 0) A(`파출소 분실물 찾기 (${n})`, () => send({ t: "pol_take", id: st[0] }), null, { x: st[2], y: st[3], kind: "struct" }, "store");
+    break;
+  }
+  // 뻥튀기 기계 (417장): 낟알 넣기
+  for (const st of S.structs) {
+    if (st[1] !== "뻥튀기 기계" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pop.reach"] ?? 3)) continue;
+    const t = (st[5] || {})["돎"] || 0, left = (st[5] || {})["뻥튀기"] || 0, gr = ["쌀", "옥수수", "콩", "보리", "조"].find((k) => inv[k]);
+    if (t > 0) A(`뻥튀기 통 달구는 중 · ${Math.ceil(t)}초 뒤 펑! (귀 막기)`, null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else if (gr && inv["장작"]) A(`뻥튀기 기계에 ${gr} 넣고 돌리기${left ? ` (자루 속 ${left}개 챙기기)` : ""}`, () => send({ t: "pop_load", id: st[0] }), GUIDE.cur === "popbang" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "fuel");
+    else if (left) A(`자루 속 뻥튀기 ${left}개 챙기기`, () => send({ t: "pop_load", id: st[0] }), null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
+  // 찜질방 (413장): 장작 때기
+  for (const st of S.structs) {
+    if (st[1] !== "찜질방" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["sauna.reach"] ?? 3.5)) continue;
+    const heat = (st[5] || {})["열"] || 0, n = (S.balance || {})["sauna.wood"] ?? 3;
+    if ((inv["장작"] || 0) >= n && heat < 600) A(`찜질방 아궁이에 장작 ${n}개 때기${heat > 0 ? ` (남은 열 ${Math.round(heat / 60)}분)` : ""}`, () => send({ t: "sauna_fire", id: st[0] }), GUIDE.cur === "saunafire" || (me.hp < 60 && heat <= 0) ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "fuel");
+    break;
+  }
+  // 금고 (407장): 조가비 맡기기·찾기
+  for (const st of S.structs) {
+    if (st[1] !== "금고" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["vault.reach"] ?? 3)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, keep = (S.balance || {})["vault.keep"] ?? 5, sh = inv["조가비"] || 0;
+    if (sh > keep) A(`금고에 조가비 ${sh - keep}개 맡기기 (도둑 걱정 없이 이자가 붙는다)`, () => send({ t: "vault_put", id: st[0] }), GUIDE.cur === "vaultput" ? "E" : null, at, "store");
+    if ((me.vault || 0) > 0) A(`금고에서 조가비 찾기 (맡긴 몫 ${me.vault}개)`, () => send({ t: "vault_take", id: st[0] }), null, at, "loot");
+    break;
+  }
+  // 우체통 (330장): 편지 꺼내 읽기, 이름 아는 사람에게 부치기
+  for (const st of S.structs) {
+    if (st[1] !== "우체통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" };
+    if ((me.mailIn || 0) > 0) A(`우체통에서 편지 꺼내 읽기 (${me.mailIn}통)`, () => send({ t: "mail_read", id: st[0] }), "E", at, "loot");
+    if (inv["편지"]) for (const [pid, nm] of (me.mailTo || []).slice(0, 3)) A(`${nm}에게 편지 부치기`, () => send({ t: "mail_post", id: st[0], to: pid }), null, at, "join");
+    // 소포 (382장): 먹을거리(없으면 가장 많은 것)를 보자기에 싸서 부치고, 내게 온 소포를 찾는다
+    if ((me.pclIn || 0) > 0) A(`우체통에서 소포 찾기 (${me.pclIn}개)`, () => send({ t: "parcel_take", id: st[0] }), "E", at, "loot");
+    if (inv["소포 보자기"]) {
+      const no = new Set(["말", "매", "개", "소포 보자기", "편지", "돌도끼", "라이터", "돌괭이"]), it = shareFood(inv) || Object.keys(inv).filter((k) => !no.has(k) && !Object.values(recipes).some((r) => (r.tools || []).includes(k))).sort((a, b) => inv[b] - inv[a])[0];
+      if (it) { const n = Math.min(inv[it], (S.balance || {})["pcl.max"] ?? 10); for (const [pid, nm] of (me.mailTo || []).slice(0, 2)) A(`${nm}에게 ${it} ${n}개 소포 부치기`, () => send({ t: "parcel_post", id: st[0], to: pid, item: it }), null, at, "join"); }
+    }
+    break;
+  }
+  // 전기 울타리 (327장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "전기 울타리" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `울타리에 전지 더 잇기 (${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "울타리에 전지 이어 전기 흘리기", () => send({ t: "ef_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 텐트 (342장): 내 텐트를 걷어 가방에 넣는다
+  for (const st of S.structs) {
+    if (st[1] !== "텐트" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.8) continue;
+    if (GUIDE.cur === "tentpack" || !(S.wx && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.4)) A("텐트 걷어 가방에 넣기", () => send({ t: "tent_pack", id: st[0] }), GUIDE.cur === "tentpack" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "build");
+    break;
+  }
+  // 보온병 (341장): 불 곁에서 채우고, 추우면 마신다
+  if (inv["보온병"]) {
+    const ff = (S.balance || {})["flask.fire"] ?? 2.5, fl = me.flask || 0, nearLit = S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) <= ff);
+    if (nearLit && inv["물 토기"] && fl < ((S.balance || {})["flask.cups"] ?? 3)) A("보온병에 끓인 물 채우기", () => send({ t: "use", item: "보온병" }), GUIDE.cur === "flaskfill" ? "E" : null, null, "cook");
+    else if (fl > 0 && (me.warmth < 40 || GUIDE.cur === "flaskdrink")) A(`보온병 한 잔 마시기 (체온 +${(S.balance || {})["flask.warm"] ?? 25}, ${fl}잔)`, () => send({ t: "use", item: "보온병" }), "E", null, "eat");
+  }
+  // 굴뚝 (338장): 집 안에서 지붕에 올린다
+  const gulH = inv["굴뚝"] && homeStruct();
+  if (gulH && dist(gulH[2], gulH[3], S.pos.x, S.pos.y) < ((recipes[gulH[1]].home || {}).radius || 3) - 0.3) A("굴뚝을 지붕에 올리기 (연기가 빠지고 장작이 덜 닳는다)", () => send({ t: "use", item: "굴뚝" }), GUIDE.cur === "gulset" ? "E" : null, null, "build");
+  // 확성기 (337장): 모일 일이 있을 때 외친다
+  if (inv["확성기"] && ((me.megaLeft || 0) > 0 || inv["전지"]) && (GUIDE.cur === "megacall" || (GUIDE.target && GUIDE.target.want === "확성기"))) A(`확성기로 "다들 모여요!" 외치기 (${me.megaLeft || 0}번)`, () => send({ t: "use", item: "확성기" }), "E", null, "talk");
+  // 경보기 (336장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "경보기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `경보기에 전지 더 잇기 (밤 ${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "경보기에 전지 잇기", () => send({ t: "alarm_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 구급상자 (377장): 곁 다친 이웃 먼저, 없으면 나
+  if (inv["유언장"] && !me.willTo) for (const [pid, nm] of (me.mailTo || []).slice(0, 2)) A(`유언장에 ${nm}의 이름 적기 (내가 먼저 가면 짐을 남긴다)`, () => send({ t: "will_write", to: pid }), null, null, "none");   // 유언장 (384장)
+  if (inv["신문"]) A(`신문 읽기 (「선사 일보」 ${inv["신문"]}부)`, () => send({ t: "use", item: "신문" }), null, null, "none");   // 신문 (389장)
+  if (inv["자명종"] && !me.clkOn) A("자명종 맞추기 (불이 사그라들거나 동트면 깨운다)", () => send({ t: "use", item: "자명종" }), null, null, "none");   // 자명종 (383장)
+  if (inv["구급상자"]) { const bl = S.balance || {}, hurtN = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= (bl["kit.reach"] ?? 3) && (q[4] & 131072));
+    const ok = (me.kitLeft || 0) > 0 || ((inv["붕대"] || 0) >= (bl["kit.refill_band"] ?? 2) && (inv["약초"] || 0) >= (bl["kit.refill_herb"] ?? 2));
+    if (ok && (hurtN || me.hp < 60 || (GUIDE.cur === "kituse" && me.hp < 100))) A(hurtN ? `구급상자로 ${hurtN[5] || "이웃"} 상처 싸매 주기` : `구급상자로 상처 싸매기 (체력 ${Math.round(me.hp)})`, () => send({ t: "use", item: "구급상자" }), GUIDE.cur === "kituse" ? "E" : null, null, "revive"); }
+  // 손전등 (375장): 어두우면 켜고, 밝으면 꺼서 전지를 아낀다
+  if (inv["손전등"]) { const dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+    if (me.flashOn) { if (dk < 0.4 || GUIDE.cur === "flashoff") A(`손전등 끄기 (${Math.round(me.torch / 60)}분 남음)`, () => send({ t: "use", item: "손전등" }), GUIDE.cur === "flashoff" ? "E" : null, null, "light"); }
+    else if (!(me.torch > 0) && ((me.flashLeft || 0) > 0 || inv["전지"]) && (dk >= 0.4 || GUIDE.cur === "flashon" || (GUIDE.target && GUIDE.target.want === "손전등 켜기"))) A(`손전등 켜기 (${(me.flashLeft || 0) > 0 ? Math.round(me.flashLeft / 60) + "분" : "전지 갈아 끼우기"})`, () => send({ t: "use", item: "손전등" }), "E", null, "light"); }
+  // 통조림 (374장): 배가 출출하면 딴다 (빈 깡통은 돌아온다)
+  for (const cn of ["통조림", "생선 통조림"]) if (inv[cn] && (GUIDE.cur === "tongeat" || me.hunger < 70)) { A(`${cn} 따 먹기`, () => send({ t: "use", item: cn }), GUIDE.cur === "tongeat" ? "E" : null, null, "eat"); break; }
+  // 소화기 (373장): 닿는 거리 안에 타는 나무가 있으면 뿜는다
+  if (inv["소화기"] && (S.wf || []).some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["shk.reach"] ?? 8))) A((me.shkLeft || 0) > 0 ? `소화기 뿜기 (남은 ${me.shkLeft}번)` : `소화기 채워 뿜기 (소금 ${(S.balance || {})["shk.salt"] ?? 2})`, () => send({ t: "use", item: "소화기" }), "E", null, "light");
+  // 라면 (372장): 끓인 라면은 배가 덜 고파도 바로 먹는다 (식으면 불어 터진다)
+  if (inv["사다리"] && me.ldrTree && !(me.act && me.act[0] === "climb")) { const tg = (S.tigers || []).find((t) => t[4] !== "trapped" && dist(t[1], t[2], S.pos.x, S.pos.y) < 40); if (tg || GUIDE.cur === "ldrclimb") A(tg ? "사다리 걸고 나무 위로 피하기!" : "사다리 걸고 나무 위에 올라가 보기", () => send({ t: "ldr_climb" }), tg || GUIDE.cur === "ldrclimb" ? "E" : null, null, tg ? "revive" : "join"); }   // 412장
+  if (inv["풍등"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= ((S.balance || {})["pd.dark"] ?? 0.35) && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("풍등에 소원 빌어 띄우기", () => send({ t: "use", item: "풍등" }), GUIDE.cur === "pdfly" ? "E" : null, null, "light");   // 418장
+  if (inv["저울"] && !me.scaleDay && !me.act) A("저울에 제 몸 달아 보기", () => send({ t: "use", item: "저울" }), GUIDE.cur === "scaleweigh" ? "E" : null, null, "light");   // 416장
+  if (me.ytn && !(inv["연탄"] && S.fires.some((f) => f[0] === me.ytn[0]))) A(`다 탄 연탄재 꺼내기 (${me.ytn[1]})`, () => send({ t: "ytn_ash", id: me.ytn[0] }), null, null, "gather");   // 415장
+  if (inv["연탄재"] && S.wx && (S.wx.ice || GUIDE.cur === "ytngrit") && me.safe !== "shelter" && !(me.ytnGrit || []).some((g) => dist(g[0], g[1], S.pos.x, S.pos.y) < ((S.balance || {})["ytn.grit_r"] ?? 6) * 0.7)) A("언 길에 연탄재 부숴 뿌리기", () => send({ t: "use", item: "연탄재" }), GUIDE.cur === "ytngrit" ? "E" : null, null, "light");   // 415장
+  if (inv["죽마"]) A(me.stiltOn ? "죽마에서 내리기" : "죽마에 오르기 (진창·눈·물 찬 길)", () => send({ t: "use", item: "죽마" }), GUIDE.cur === "stiltride" && !me.stiltOn ? "E" : null, null, "light");   // 427장
+  if (inv["일기장"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= ((S.balance || {})["diary.dark"] ?? 0.3)) A(me.diaryToday ? `오늘 일기는 썼다 (${me.diaryDays}일)` : `일기 쓰기${inv["먹"] ? "" : " · 먹이 없다"} (${me.diaryDays || 0}일)`, me.diaryToday || !inv["먹"] ? null : () => send({ t: "use", item: "일기장" }), GUIDE.cur === "diarywrite" && !me.diaryToday ? "E" : null, null, "none");   // 430장
+  if (inv["스키"] && (me.skiOn || (S.wx && (S.wx.snowDeep || 0) >= ((S.balance || {})["seolpi.deep_from"] ?? 30)))) A(me.skiOn ? "스키 벗기" : "스키 신기 (깊은 눈을 미끄러져 간다)", () => send({ t: "use", item: "스키" }), GUIDE.cur === "skiride" && !me.skiOn ? "E" : null, null, "light");   // 428장
+  if (inv["부목"] && (me.bone || 0) > 0 && !me.boneSplinted) A(`부러진 다리에 부목 대기 (${Math.ceil((me.bone || 0) / 60)}분 남음)`, () => send({ t: "use", item: "부목" }), "E", null, "revive");   // 426장
+  if (inv["칫솔"] && ((me.teeth || 0) >= 10 || (me.ache || 0) > 0)) A(`칫솔로 이 닦기${inv["소금"] ? " (소금 찍어)" : ""}${(me.ache || 0) > 0 ? " · 이가 욱신거린다" : ""}`, () => send({ t: "use", item: "칫솔" }), GUIDE.cur === "brush" || (me.ache || 0) > 0 ? "E" : null, null, "eat");   // 423장
+  if (inv["다리미"] && !((me.irn || 0) > 60) && ["가죽옷", "삼베옷", "명주옷", "곰가죽 옷", "솜옷"].some((k) => inv[k]) && S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < ((S.balance || {})["irn.fire"] ?? 3))) A(`다리미로 옷 다리기${inv["숯"] ? " (숯을 담아 오래)" : ""}`, () => send({ t: "use", item: "다리미" }), GUIDE.cur === "irnpress" ? "E" : null, null, "light");   // 421장
+  if (inv["탕파"] && !((me.tpHot || 0) > 60) && S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 3) && (GUIDE.cur === "tpfill" || ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.3 || (S.wx && S.wx.season === "겨울"))) A("탕파에 뜨거운 물 채우기 (안고 자면 덜 춥다)", () => send({ t: "use", item: "탕파" }), GUIDE.cur === "tpfill" ? "E" : null, null, "light");   // 409장
+  if (inv["신호탄"]) { const fr = (S.balance || {})["flr.r"] ?? 40, tg = (S.tigers || []).find((t) => t[4] !== "trapped" && dist(t[1], t[2], S.pos.x, S.pos.y) < fr), lit = (me.torch || 0) > 0 || (me.lighter || 0) > 0 || S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 3); if (lit && (tg || me.downed || GUIDE.cur === "flrfire") && !(me.flares || []).some((f) => dist(f[0], f[1], S.pos.x, S.pos.y) < fr * 0.5)) A(tg ? "신호탄 쏘아 호랑이 쫓기 (피융!)" : "신호탄 쏘아 올리기 (피융!)", () => send({ t: "use", item: "신호탄" }), tg || GUIDE.cur === "flrfire" ? "E" : null, null, tg ? "revive" : "light"); }   // 405장
+  if (inv["김치찌개"] && (GUIDE.cur === "kjjeat" || me.hunger < 60 || (me.warmth || 100) < 50)) A(`김치찌개 먹기${curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["kjj.share"] ?? 3.5)) ? " (한 냄비 나눠)" : ""}`, () => send({ t: "use", item: "김치찌개" }), GUIDE.cur === "kjjeat" ? "E" : null, null, "eat");   // 414장
+  if (inv["호떡"] && (GUIDE.cur === "htkeat" || me.hunger < 70 || (me.warmth || 100) < 50)) A("호떡 먹기 (호호 불어 가며)", () => send({ t: "use", item: "호떡" }), GUIDE.cur === "htkeat" ? "E" : null, null, "eat");   // 411장
+  if (inv["만두"] && (GUIDE.cur === "mdueat" || me.hunger < 70 || (me.warmth || 100) < 50)) A(`만두 먹기${curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["mdu.share"] ?? 3)) ? " (한 접시 나눠)" : ""}`, () => send({ t: "use", item: "만두" }), GUIDE.cur === "mdueat" ? "E" : null, null, "eat");   // 404장
+  if (inv["냉면"] && (GUIDE.cur === "nmeat" || (me.heat || 0) >= 30 || me.hunger < 60)) A("냉면 먹기 (후루룩, 더위가 식는다)", () => send({ t: "use", item: "냉면" }), GUIDE.cur === "nmeat" ? "E" : null, null, "eat");   // 404장
+  if (inv["팥빙수"] && (GUIDE.cur === "bsueat" || (me.heat || 0) >= 30 || (S.wx && S.wx.season === "여름"))) A(`팥빙수 먹기${curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["bsu.share"] ?? 3)) ? " (숟가락 나눠)" : ""}`, () => send({ t: "use", item: "팥빙수" }), GUIDE.cur === "bsueat" ? "E" : null, null, "eat");   // 401장
+  if (inv["라면"] && (GUIDE.cur === "racook" || me.hunger < 85)) A(`라면 먹기${inv["김치"] ? " (김치 곁들여)" : ""}`, () => send({ t: "use", item: "라면" }), GUIDE.cur === "racook" ? "E" : null, null, "eat");
+  // 들것 (371장): 쓰러진 사람을 싣고 진료소로
+  if (inv["들것"]) { if (me.deulOn) A("들것 내려놓기", () => send({ t: "use", item: "들것" }), null, null, "none"); else { const dn = curPeople().find((q) => q[0] !== me.id && (q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["dgt.reach"] ?? 3)); if (dn) A(`${dn[5]} 들것에 싣기 (진료소로)`, () => send({ t: "use", item: "들것" }), null, { x: dn[1], y: dn[2], kind: "person" }, "revive"); } }
+  // 백신 (369장): 곁에 안 맞은 사람이 있으면 그 사람에게, 없으면 나에게 (서버가 가린다)
+  if (inv["백신"]) { const nb = curPeople().find((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["vax.reach"] ?? 3)); if (nb) A(`${nb[5]}에게 백신 놓기`, () => send({ t: "use", item: "백신" }), me.vaxed ? "E" : null, { x: nb[1], y: nb[2], kind: "person" }, "join"); else if (!me.vaxed) A("팔뚝에 백신 놓기 (돌림병 평생 안 걸림)", () => send({ t: "use", item: "백신" }), "E", null, "eat"); }
+  // 페니실린 (367장): 내가 앓으면 내가, 아니면 곁에 앓는 사람에게
+  if (inv["페니실린"]) { if (me.ill) A(`페니실린 먹기 (${me.ill})`, () => send({ t: "use", item: "페니실린" }), "E", null, "eat"); else { const sick = curPeople().find((q) => q[0] !== me.id && (q[4] & 128) && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["pen.reach"] ?? 3)); if (sick) A(`${sick[5]}에게 페니실린 먹이기`, () => send({ t: "use", item: "페니실린" }), "E", { x: sick[1], y: sick[2], kind: "person" }, "eat"); } }
+  // 현미경 (366장): 밝은 데서 들여다본다. 곁 사람에게도 보여 준다
+  if (inv["현미경"]) { const dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) >= 0.5, lit = !dark || nearFire(((S.balance || {})["germ.light"] ?? 8) - 0.5, true), others = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["germ.show"] ?? 4)).length; if (lit && (!me.germKnown || others)) A(me.germKnown ? `현미경 보여 주기 (곁 ${others}명)` : "현미경으로 물 한 방울 들여다보기", () => send({ t: "use", item: "현미경" }), me.germKnown ? null : "E", null, "gather"); }
+  // 전기 오븐 (365장): 전지 잇기
+  for (const st of S.structs) {
+    if (st[1] !== "전기 오븐" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const e = (st[5] || {})["전기"] || 0, cost = (S.balance || {})["oven.cost"] ?? 300;
+    if (inv["전지"] && !gridNearC(st[2], st[3]) && e < cost * 2) A(e >= cost ? `전기 오븐에 전지 더 잇기 (${Math.floor(e / cost)}판)` : "전기 오븐에 전지 잇기", () => send({ t: "oven_on", id: st[0] }), e >= cost ? null : "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 전화기 (363장): 전지 잇기, 전화 걸기
+  for (const st of S.structs) {
+    if (st[1] !== "전화기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, grid = gridNearC(st[2], st[3]), n = telLinesC(st).length;
+    if (!grid && !(fi["전기"] || 0)) A(inv["전지"] ? "전화기에 전지 잇기" : "전화기 · 전지를 잇거나 전기 길 곁에 두자", inv["전지"] ? () => send({ t: "tel_on", id: st[0] }) : null, inv["전지"] ? "E" : null, at, inv["전지"] ? "light" : "none");
+    else if (n) A(`전화 걸기 · 따르릉 (저쪽 ${n}대${grid ? "" : `, 남은 ${fi["전기"]}번`})`, () => send({ t: "tel_ring", id: st[0] }), "E", at, "join");
+    else A(`전화기 · 이어진 전화기가 없다 (${Math.round((S.balance || {})["tel.line"] ?? 300)}m 안에 한 대 더)`, null, null, at, "none");
+    break;
+  }
+  // 목욕통 (362장): 물 붓기, 전지 잇기, 몸 담그기
+  for (const st of S.structs) {
+    if (st[1] !== "목욕통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, B_ = S.balance || {}, cost = B_["bath.cost"] ?? 300, hot = gridNearC(st[2], st[3]) || (fi["전기"] || 0) >= cost, water = fi["물"] || 0;
+    if (water >= 1 && hot) A(`목욕통에 몸 담그기${me.ill === "고뿔" ? " · 고뿔이 낫는다" : me.warmth < 60 ? " · 언 몸이 녹는다" : ""}`, () => send({ t: "bath", id: st[0] }), "E", at, "rest");
+    if (water < (B_["bath.water"] ?? 2) && inv["물 토기"]) A(`목욕통에 물 붓기 (${water}/${B_["bath.water"] ?? 2})`, () => send({ t: "bath_fill", id: st[0] }), water < 1 ? "E" : null, at, "gather");
+    if (!hot && inv["전지"]) A("목욕통에 전지 잇기", () => send({ t: "bath_on", id: st[0] }), "E", at, "light");
+    if (!water && !inv["물 토기"]) A("목욕통 · 물 토기로 물을 떠 와 붓자", null, null, at, "none");
+    break;
+  }
+  // 재봉틀 (361장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "재봉틀" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"] && !gridNearC(st[2], st[3])) A(((st[5] || {})["전기"] || 0) > 0 ? `재봉틀에 전지 더 잇기 (옷 ${Math.floor(((st[5] || {})["전기"] || 0) / ((S.balance || {})["sew.cost"] ?? 300))}벌)` : "재봉틀에 전지 잇기", () => send({ t: "sew_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 전기난로 (353장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "전기난로" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"] && !gridNearC(st[2], st[3])) A(((st[5] || {})["전기"] || 0) > 0 ? `전기난로에 전지 더 잇기 (${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "전기난로에 전지 잇기", () => send({ t: "heater_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 탐조등 (352장): 망루에 달고 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "망루" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (inv["탐조등"] && !fi["탐조등"]) A("망루 꼭대기에 탐조등 달기", () => send({ t: "use", item: "탐조등" }), "E", at, "build");
+    if (fi["탐조등"] && inv["전지"] && (fi["전기"] || 0) < 300 && !gridNearC(st[2], st[3])) A("탐조등에 전지 잇기", () => send({ t: "sl_on", id: st[0] }), "E", at, "light");
+    break;
+  }
+  // 영사기 (350장): 밤에 튼다
+  for (const st of S.structs) {
+    if (st[1] !== "영사기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > ((S.balance || {})["show.dark"] ?? 0.5), wired = gridNearC(st[2], st[3]);
+    if (fi["상영"]) A("영사기가 돌아간다 · 다들 모여 본다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else if (dark && (wired || inv["전지"])) A(`영사기 틀기${wired ? "" : " (전지 1)"} · 이웃이 모여든다`, () => send({ t: "show_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "talk");
+    break;
+  }
+  // 전기밥솥 (347장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "전기밥솥" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {};
+    if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["cook.cost"] ?? 120) * 2) A((fi["전기"] || 0) > 0 ? `전기밥솥에 전지 더 잇기 (${Math.floor((fi["전기"] || 0) / ((S.balance || {})["cook.cost"] ?? 120))}번)` : "전기밥솥에 전지 잇기", () => send({ t: "cook_on", id: st[0] }), (fi["전기"] || 0) < ((S.balance || {})["cook.cost"] ?? 120) && !cookerNear("구운 고기") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 양수기 (345장): 전지를 잇는다
+  for (const st of S.structs) {
+    if (st[1] !== "양수기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {};
+    if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["pump.charge"] ?? 1800)) A((fi["전기"] || 0) > 0 ? `양수기에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "양수기에 전지 잇기", () => send({ t: "pump_on", id: st[0] }), (fi["전기"] || 0) < 300 && !fi["돈다"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 버킷리스트 (440장): 펼치기
+  if (inv["버킷리스트"] && !(me.bucket || []).length) A("버킷리스트 펼쳐 꿈 적기", () => send({ t: "use", item: "버킷리스트" }), !(me.bucket || []).length && GUIDE.cur === "bucketread" ? "E" : null, null, "story");
+  // 산적 (439장): 내주기, 맞서기
+  if (me.bdtWarn) {
+    const sh = inv["조가비"] || 0;
+    if (sh > 0) A(`조가비 내주기 (${Math.max(1, Math.ceil(sh * ((S.balance || {})["bdt.toll"] ?? 0.5)))}개)`, () => send({ t: "bdt_pay" }), "E", null, "revive");
+    if (["청동 검", "돌창", "쇠도끼", "구리 도끼", "돌도끼"].some((k) => inv[k])) A("산적과 맞서기", () => send({ t: "bdt_fight" }), sh > 0 ? "F" : "E", null, "stab");
+  }
+  // 생일 케이크 (438장): 생일날 촛불 불기
+  if (inv["생일 케이크"] && (me.bdayToday || me.hunger < 30)) A(me.bdayToday ? "생일 케이크 먹기 (촛불 후~)" : "생일 케이크 먹기 (생일은 아니지만)", () => send({ t: "use", item: "생일 케이크" }), me.bdayToday && GUIDE.cur === "bdayblow" ? "E" : null, null, "eat");
+  // 집들이 (437장): 내 집 안에서 잔치 열기
+  { const hs = S.structs.find((st) => st[4] === me.id && recipes[st[1]] && recipes[st[1]].place === "shelter" && dist(st[2], st[3], S.pos.x, S.pos.y) < 3.5);
+    if (hs && !(hs[5] || {})["집들이"]) {
+      const need = (S.balance || {})["hwm.food"] ?? 3, have = (typeof foods !== "undefined" ? foods : []).reduce((a, k) => a + (inv[k] || 0), 0);
+      A(have >= need ? `집들이 열기 (먹을 것 ${need}개로 상 차리기)` : `집들이 · 먹을 것 ${need}개가 있어야 상을 차린다 (${have})`, have >= need ? () => send({ t: "hwm_open", id: hs[0] }) : null, GUIDE.cur === "hwmopen" && have >= need ? "E" : null, null, "join");
+    }
+    const pt = (me.hwm || []).find((h) => hs && h[0] === hs[0]); if (pt) A(`집들이 잔치 중 · 손님 ${pt[2]}명 (${pt[1]}초)`, null, null, null, "none");
+  }
+  // 타임캡슐 (436장): 넣기, 봉하기, 열기
+  for (const st of S.structs) {
+    if (st[1] !== "타임캡슐" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["cap.reach"] ?? 3)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {}, open = fi["봉"] || 0, mine = st[4] === me.id;
+    if (!open) {
+      if (!mine) continue;
+      const n = Object.entries(fi).filter(([k]) => k.startsWith("물건:")).reduce((a, [, v]) => a + v, 0);
+      const keep = (S.selItem && inv[S.selItem] && S.selItem !== "타임캡슐") ? S.selItem : ["사진", "편지", "진주", "조가비", "깃털", "솔방울", "낙엽", "돌", "나뭇가지"].find((k) => inv[k]);
+      if (keep && n < ((S.balance || {})["cap.max"] ?? 5)) A(`타임캡슐에 ${keep} 넣기 (${n}/${(S.balance || {})["cap.max"] ?? 5})`, () => send({ t: "cap_put", id: st[0], item: keep }), GUIDE.cur === "capseal" && n < 1 ? "E" : null, at, "store");
+      if (n > 0) A(`타임캡슐 봉하기 (${(S.balance || {})["cap.days"] ?? 12}일 뒤에 연다)`, () => send({ t: "cap_seal", id: st[0] }), GUIDE.cur === "capseal" ? "E" : null, at, "store");
+    } else if ((S.clockDay || 0) >= open) A(mine ? "타임캡슐 열기 (그때의 나에게서)" : "먼저 간 이의 타임캡슐 열기", () => send({ t: "cap_open", id: st[0] }), "E", at, "loot");
+    else if (mine) A(`타임캡슐 · ${open}일째에 연다 (${open - (S.clockDay || 0)}일 남음)`, null, null, at, "none");
+  }
+  // 눈사태 (435장): 파묻히면 눈 헤치기, 묻힌 이웃 파내기
+  if ((me.avaBuried || 0) > 0) A(`눈 헤치기 (${me.avaBuried}초)`, () => send({ t: "ava_dig" }), "E", null, "dig");
+  else for (const q of me.avaNear || []) {
+    if (dist(q[2], q[3], S.pos.x, S.pos.y) > ((S.balance || {})["ava.reach"] ?? 3)) continue;
+    A(inv["넉가래"] ? `${q[1]} 넉가래로 파내기` : `${q[1]} 맨손으로 파내기`, () => send({ t: "ava_dig", pid: q[0] }), "E", null, "dig");
+  }
+  // 청백기 (434장): 달리기 시합 열기
+  for (const st of S.structs) {
+    if (st[1] !== "청백기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["race.join"] ?? 8)) continue;
+    const at = { x: st[2], y: st[3], kind: "struct" }, rc = (me.races || []).find((r) => r[0] === st[0]);
+    if (rc) { A(`달리기 중! 동쪽 결승선까지 (${rc[3]}초)`, null, null, at, "none"); continue; }
+    const n = curPeople().filter((q) => dist(q[1], q[2], st[2], st[3]) <= ((S.balance || {})["race.join"] ?? 8)).length;
+    A(n >= 2 ? `달리기 시합 열기 (${n}명)` : "달리기 시합 · 함께 뛸 사람이 곁에 있어야 한다", n >= 2 ? () => send({ t: "race_open", id: st[0] }) : null, GUIDE.cur === "racerun" && n >= 2 ? "E" : null, at, "join");
+  }
+  // 세탁기 (433장): 물 붓기, 돌리기
+  for (const st of S.structs) {
+    if (st[1] !== "세탁기" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["wash.reach"] ?? 3.2)) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, need = (S.balance || {})["wash.water"] ?? 2;
+    if ((fi["돎"] || 0) > 0) { A(`세탁기가 돈다 (${Math.ceil(fi["돎"])}초) · 곁에 있으면 함께 뽀송`, null, null, at, "none"); continue; }
+    if ((fi["물"] || 0) < need) A(inv["물 토기"] ? `세탁기에 물 붓기 (${fi["물"] || 0}/${need})` : `세탁기에 물이 모자란다 (${fi["물"] || 0}/${need}) · 물 토기`, inv["물 토기"] ? () => send({ t: "wash_fill", id: st[0] }) : null, GUIDE.cur === "washrun" ? "E" : null, at, "store");
+    else A(`세탁기 돌리기${inv["잿물"] ? " (잿물 넣어)" : ""}`, () => send({ t: "wash_run", id: st[0] }), GUIDE.cur === "washrun" ? "E" : null, at, "store");
+  }
+  // 냉장고 (344장): 전지 잇기, 고기 넣기, 고기·얼음 꺼내기
+  for (const st of S.structs) {
+    if (st[1] !== "냉장고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, food = (fi["생고기"] || 0) + (fi["물고기"] || 0);
+    if (inv["전지"] && (fi["전기"] || 0) < ((S.balance || {})["fr.charge"] ?? 2400) && (!fi["찬"] || fi["전기"])) A((fi["전기"] || 0) > 0 ? `냉장고에 전지 더 잇기 (${Math.round((fi["전기"] || 0) / 60)}분)` : "냉장고에 전지 잇기", () => send({ t: "fr_on", id: st[0] }), (fi["전기"] || 0) < 300 ? "E" : null, at, "light");
+    if ((inv["생고기"] || inv["물고기"]) && food < ((S.balance || {})["fr.cap"] ?? 12)) A(`냉장고에 고기 넣기 (${food})`, () => send({ t: "fr_put", id: st[0] }), "E", at, "store");
+    if (st[4] === S.me.id && !bagFull(me)) for (const it of ["생고기", "물고기"]) if (fi[it] && (me.hunger < 60 || GUIDE.cur === "frtake")) A(`냉장고에서 ${it} 꺼내기 (${fi[it]})`, () => send({ t: "fr_take", id: st[0], item: it, n: 2 }), null, at, "store");
+    if (!bagFull(me) && fi["얼음덩이"]) A(`냉장고에서 얼음덩이 꺼내기 (${fi["얼음덩이"]})`, () => send({ t: "fr_take", id: st[0], item: "얼음덩이", n: 1 }), GUIDE.cur === "frice" ? "E" : null, at, "store");
+    break;
+  }
+  // 선풍기 (335장): 전지를 끼운다
+  for (const st of S.structs) {
+    if (st[1] !== "선풍기" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"]) A(((st[5] || {})["전기"] || 0) > 0 ? `선풍기에 전지 더 끼우기 (${Math.round(((st[5] || {})["전기"] || 0) / 60)}분)` : "선풍기에 전지 끼우기", () => send({ t: "fan_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 전등 (326장): 전지를 끼워 켠다
+  for (const st of S.structs) {
+    if (st[1] !== "전등" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+    if (inv["전지"]) A(((st[5] || {})["불"] || 0) > 0 ? `전등에 전지 더 잇기 (${Math.round(((st[5] || {})["불"] || 0) / 60)}분)` : "전등에 전지 끼워 켜기", () => send({ t: "jdg_on", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    break;
+  }
+  // 나눔 뒤주 (323장): 누구나 넣고, 배고프면 누구나 한 끼 꺼내 먹는다
+  for (const st of S.structs) {
+    if (st[1] !== "나눔 뒤주" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["dj.reach"] ?? 2.5) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, n = Object.entries(fi).reduce((a, [k, v]) => a + (foods.includes(k) ? v : 0), 0);
+    if (n > 0 && (me.hunger ?? 100) < ((S.balance || {})["dj.hungry"] ?? 50)) A(`뒤주에서 한 끼 꺼내 먹기 (${n})`, () => send({ t: "dj_take", id: st[0] }), "E", at, "eat");
+    const give = foods.filter((k) => inv[k] && k !== "초코바").sort((a, b) => (foodVal[b] || 0) - (foodVal[a] || 0))[0];
+    if (give && n < ((S.balance || {})["dj.cap"] ?? 20)) A(`뒤주에 ${give} 넣기 (${n})`, () => send({ t: "dj_put", id: st[0], item: give }), GUIDE.cur === "djput" ? "E" : null, at, "give");
+    break;
+  }
+  // 연못: 연근 묻기·연잎·연근 거두기 (212장)
+  for (const st of S.structs) {
+    if (st[1] !== "연못" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["yeon.reach"] ?? 2.5) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, mine = st[4] === me.id, g = fi["자람"] || 0, sea = S.wx && S.wx.season;
+    { const bc = (S.balance || {})["bung.cap"] ?? 8, bn = fi["붕어"] || 0; if (inv["물고기"] && bn < bc) A(`연못에 붕어 풀어 주기 (${bn}마리)`, () => send({ t: "bung_put", id: st[0] }), GUIDE.cur === "bungput" ? "E" : null, at, "gather"); if (mine && bn > 2) A(`붕어 한 마리 건지기 (${bn}마리)`, () => send({ t: "bung_take", id: st[0] }), null, at, "gather"); }   // 317장
+    if (mine && !fi["연"] && inv["연근"] && sea !== "겨울") A("연못에 연근 묻기", () => send({ t: "yeon_plant", id: st[0] }), "E", at, "gather");
+    else if (mine && fi["연"] && g >= 100 && sea === "여름") A("연잎 따기", () => send({ t: "yeon_take", id: st[0] }), "E", at, "gather");
+    else if (mine && fi["연"] && g >= 100 && sea === "가을") A("연근 캐기", () => send({ t: "yeon_take", id: st[0] }), "E", at, "gather");
+    else A(`연못 · ${!fi["연"] ? "연근을 묻으면 연이 자란다" : g < 100 ? `연잎이 떠오르는 중 ${Math.floor(g)}%` : sea === "여름" ? "연꽃이 피었다" : "연이 쉰다"}`, null, null, at, "none");
+    break;
+  }
+  // 부엉이 집: 밑에 쌓인 펠릿 줍기 (206장)
+  for (const st of S.structs) {
+    if (st[1] !== "부엉이 집" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["owl.reach"] ?? 3) - 0.3) continue;
+    const fi = st[5] || {}, n = fi["펠릿"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (n >= 1 && st[4] === me.id) A(`부엉이 집 밑 줍기 (덩이 ${n})`, () => send({ t: "owl_take", id: st[0] }), "E", at, "gather");
+    else A(`부엉이 집 · ${fi["부엉이"] ? "부엉이가 산다" : "밤에 부엉이를 기다린다"}`, null, null, at, "none");
+    break;
+  }
+  // 표고 골목: 표고목에서 따기 (200장)
+  for (const st of S.structs) {
+    if (st[1] !== "표고목" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["pyogo.reach"] ?? 3) - 0.3) continue;
+    const fi = st[5] || {}, n = fi["표고"] || 0, gr = fi["자람"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (n >= 1 && st[4] === me.id) A(`표고 따기 (${n}송이)`, () => send({ t: "pyogo_take", id: st[0] }), "E", at, "gather");
+    else A(`표고목 · ${gr < 100 ? `균사 퍼지는 중 ${Math.floor(gr)}%` : (S.wx && S.wx.pyogoWet ? "표고가 돋는 중" : "비 온 뒤에 돋는다")}`, null, null, at, "none");
+    break;
+  }
+  // 고로쇠: 수액 받이에서 따르기 (198장)
+  for (const st of S.structs) {
+    if (st[1] !== "수액 받이" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["sap.reach"] ?? 3) - 0.3) continue;
+    const v = (st[5] || {})["수액"] || 0, at = { x: st[2], y: st[3], kind: "struct" };
+    if (v >= 1 && st[4] === me.id) A(`고로쇠물 따르기 (${Math.floor(v)}사발)`, () => send({ t: "sap_take", id: st[0] }), "E", at, "gather");
+    else A(`수액 받이 · ${S.wx && S.wx.sap ? `똑똑 고이는 중 ${v.toFixed(1)}사발` : "늦겨울·이른 봄 낮에 고인다"}`, null, null, at, "none");
+    break;
+  }
+  // 보리밟기: 들뜬 보리밭 밟기 (197장)
+  for (const st of S.structs) {
+    const fi = st[5] || {};
+    if (st[1] !== "밭" || !fi["보리"] || !fi["들뜸"] || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["bori.reach"] ?? 3.5) - 0.3) continue;
+    A(`보리밟기 (들뜸 ${fi["들뜸"]}단계)${st[4] === me.id ? "" : " · 이웃 밭"}`, () => send({ t: "bori_tread", id: st[0] }), fi["들뜸"] >= 2 || GUIDE.cur === "boritread" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    break;
+  }
+  // 모내기: 모판에 볍씨·모 찌기, 빈 논에 모내기 (195장)
+  for (const st of S.structs) {
+    if ((st[1] !== "모판" && st[1] !== "논") || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["mo.reach"] ?? 3.5) - 0.3) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, season = S.wx && ["봄", "여름"].includes(S.wx.season);
+    if (st[1] === "모판") {
+      if (fi["모"]) A(`모 찌기 (${fi["모"]}포기)`, () => send({ t: "mo_pull", id: st[0] }), "E", at, "gather");
+      else if (!fi["볍씨"] && inv["볍씨"] && season) A("모판에 볍씨 뿌리기", () => send({ t: "mo_seed", id: st[0] }), GUIDE.cur === "moseed" ? "E" : null, at, "farm");
+      else continue;
+    } else {
+      if (!inv["모"] || st[4] !== me.id || ["씨앗", "콩", "볍씨", "배추씨", "목화씨", "참외씨", "호박씨", "메밀", "보리", "옥수수씨", "감자", "들깨", "무씨", "고구마"].some((c) => fi[c]) || !(fi["물꼬"] || (fi["물"] || 0) >= ((S.balance || {})["farm.paddy_wet"] ?? 40))) continue;
+      A(`논에 모내기 (모 ${Math.min(inv["모"], (S.balance || {})["mo.max"] ?? 6)}포기)`, () => send({ t: "mo_plant", id: st[0] }), GUIDE.cur === "moplant" ? "E" : null, at, "farm");
+    }
+    break;
+  }
+  // 떡메치기: 떡판에서 쌀밥을 쳐 인절미 (194장)
+  for (const st of S.structs) {
+    if (st[1] !== "떡판" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["ttok.reach"] ?? 3) - 0.3) continue;
+    const fi = st[5] || {}, need = (S.balance || {})["ttok.rice"] ?? 2, hits = (S.balance || {})["ttok.hits"] ?? 6;
+    if (!inv["떡메"] || (!fi["밥"] && (inv["쌀밥"] || 0) < need)) continue;
+    A(fi["밥"] ? `떡메 치기 (메질 ${fi["메"] || 0}/${hits})${fi["치는중"] ? " · 함께 쿵덕쿵" : ""}` : `떡판에 쌀밥 ${need}그릇 올려 떡메 치기`, () => send({ t: "ttok_pound", id: st[0] }), GUIDE.cur === "ttokpound" || fi["치는중"] ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "craft");
+    break;
+  }
+  // 화로: 내 집에 들이기·숯 묻기 (193장)
+  for (const st of S.structs) {
+    if (!(recipes[st[1]] && recipes[st[1]].home) || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["hwaro.reach"] ?? 4) - 0.4) continue;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" };
+    if (!fi["화로"]) { if (inv["화로"]) A("집 안에 화로 들이기", () => send({ t: "hwaro_set", id: st[0] }), GUIDE.cur === "hwaroset" ? "E" : null, at, "build"); }
+    else if ((inv["숯"] || inv["장작"]) && (fi["숯불"] || 0) < ((S.balance || {})["hwaro.cap"] ?? 3600) - 60) A(`화로에 ${inv["숯"] ? "숯" : "장작"} 묻기 (숯불 ${Math.round((fi["숯불"] || 0) / 150)}시간)`, () => send({ t: "hwaro_fill", id: st[0] }), GUIDE.cur === "hwarofill" || (S.wx && S.wx.season === "겨울" && !(fi["숯불"] > 0)) ? "E" : null, at, "fuel");
+    else continue;
+    break;
+  }
+  // 달집: 대보름 밤에 불 놓기 (192장)
+  for (const st of S.structs) {
+    if (st[1] !== "달집" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((S.balance || {})["daljip.reach"] ?? 3.5) - 0.4) continue;
+    const snap = S.snaps[S.snaps.length - 1] || {}, burning = ((st[5] || {})["탐"] || 0) > (snap.time || 0);
+    if (burning) A("달집이 활활 탄다 · 소원 빌기", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    else if (S.wx && S.wx.daebo && (snap.dark || 0) >= ((S.balance || {})["daljip.dark"] ?? 0.4)) A(`달집에 불 놓기${me.torch > 0 || me.lighter > 0 ? "" : " (불씨가 있어야 한다)"}`, () => send({ t: "daljip_light", id: st[0] }), "E", { x: st[2], y: st[3], kind: "struct" }, "light");
+    else A(S.wx && S.wx.daebo ? "달집: 달이 뜨면 태운다" : "달집: 정월 대보름 밤에 태운다", null, null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    break;
+  }
+  // 메밀꽃: 꽃 핀 메밀밭 곁에서 바라보기 (190장)
+  for (const st of S.structs) {
+    const fd = st[5] || {}, gr = fd["자람"] || 0, B_ = S.balance || {};
+    if (st[1] !== "밭" || !fd["메밀"] || gr < (B_["memil.bloom_from"] ?? 30) || gr >= (B_["memil.bloom_to"] ?? 95) || (S.wx && S.wx.season === "겨울") || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["memil.view_r"] ?? 5) - 0.4) continue;
+    if (!me.memilToday) A("하얀 메밀꽃밭 바라보기", () => send({ t: "memil_view", id: st[0] }), GUIDE.cur === "memilview" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "none");
+    break;
+  }
+  // 우렁이: 물 찬 논·강가에서 줍기, 내 논에 풀기, 내 물독에 넣기 (189장)
+  {
+    const B_ = S.balance || {}, rr = (B_["urung.reach"] ?? 3.5) - 0.4, winter = S.wx && S.wx.season === "겨울";
+    const pd = S.structs.find((st) => st[1] === "논" && ((st[5] || {})["물"] || 0) >= (B_["urung.wet"] ?? 50) && dist(st[2], st[3], S.pos.x, S.pos.y) <= rr);
+    const dk = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.6;
+    if (!winter && (pd || me.mukWater) && (!dk || me.torch > 0)) A("진흙 더듬어 우렁이 줍기", () => send({ t: "urung_pick" }), GUIDE.cur === "urungpick" ? "E" : null, pd ? { x: pd[2], y: pd[3], kind: "struct" } : null, "gather");
+    if (inv["메기"]) for (const st of S.structs) {   // 303장 메기 독
+      if (st[4] !== me.id || st[1] !== "물독" || (st[5] || {})["메기"] || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.2) continue;
+      const wet = ((st[5] || {})["물"] || 0) >= ((S.balance || {})["megi.water"] ?? 20);
+      A(wet ? "물독에 메기 넣기 (지진을 먼저 안다)" : "물독에 메기 넣기 · 물을 더 채우자", wet ? () => send({ t: "megi_jar", id: st[0] }) : null, GUIDE.cur === "megijar" && wet ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, wet ? "build" : "none");
+      break;
+    }
+    if (inv["우렁이"]) for (const st of S.structs) {
+      if (st[4] !== me.id || (st[1] !== "논" && st[1] !== "물독") || (st[5] || {})["우렁이"] || dist(st[2], st[3], S.pos.x, S.pos.y) > rr) continue;
+      const pad = st[1] === "논";
+      A(pad ? "논에 우렁이 풀기 (김을 갉아 먹는다)" : "물독에 우렁이 넣기 (옛이야기처럼...)", () => send({ t: pad ? "urung_set" : "urung_jar", id: st[0] }), GUIDE.cur === (pad ? "urungset" : "urungjar") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "build");
+      break;
+    }
+  }
+  // 진딧물: 재 뿌리기 / 무당벌레 놓기 (308장)
+  for (const st of S.structs) {
+    const B_ = S.balance || {};
+    if (st[1] !== "밭" || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["aph.reach"] ?? 3.5) - 0.4) continue;
+    const fd = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, guarded = (fd["무당벌레"] ?? -1) >= (S.clockDay || 0), ash = B_["aph.ash"] ?? 2;
+    if (fd["진딧물"] && inv["무당벌레"]) A("밭에 무당벌레 놓아 주기 (진딧물을 먹는다)", () => send({ t: "aph_lady", id: st[0] }), "E", at, "revive");
+    else if (fd["진딧물"] && (inv["재"] || 0) >= ash) A(`진딧물 낀 잎에 재 뿌리기 (재 ${ash})`, () => send({ t: "aph_ash", id: st[0] }), "E", at, "revive");
+    else if (fd["진딧물"]) A(`진딧물이 꼈다 · 재 ${ash}줌이나 무당벌레가 있어야 한다`, null, null, at, "none");
+    else if (inv["무당벌레"] && !guarded && st[4] === me.id) A("밭에 무당벌레 풀어 두기 (진딧물을 막는다)", () => send({ t: "aph_lady", id: st[0] }), null, at, "build");
+    else continue;
+    break;
+  }
+  // 두더지: 밭 곁에서 굴 파 잡기 / 바람개비 꽂기 (162장)
+  for (const st of S.structs) {
+    const B_ = S.balance || {};
+    if (st[1] !== "밭" || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["mole.reach"] ?? 4) - 0.4) continue;
+    const fd = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, mine = st[4] === me.id;
+    if (fd["두더지"]) A(`두더지 굴 파서 잡기${inv["돌괭이"] ? " (돌괭이)" : " (맨손이라 잘 놓친다)"}${mine ? "" : " · 이웃 밭"}`, () => send({ t: "mole_catch", id: st[0] }), "E", at, "revive");
+    else if (inv["바람개비"] && !fd["바람개비"] && mine) A("밭에 바람개비 꽂기 (두더지가 덜 온다)", () => send({ t: "pinwheel_set", id: st[0] }), GUIDE.cur === "pinwheel" ? "E" : null, at, "build");
+    else continue;
     break;
   }
   // 널뛰기: 널 곁에서, 부르는 거리 안 사람과
@@ -1553,19 +2504,25 @@ function contextActions() {
   // 성묘: 먼저 간 사람의 무덤 벌초 (하루 한 번)
   for (const g of S.graves) {
     if (!g[3] || g[6] === "drop" || dist(g[1], g[2], S.pos.x, S.pos.y) > 2.9) continue;
+    if (!g[10]) {   // 304장 상여: 이웃이 모이면 상엿소리를 메겨 꽃상여로 보낸다
+      const B_ = S.balance || {}, need = B_["sangyeo.need"] ?? 2, nn = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], g[1], g[2]) <= (B_["sangyeo.r"] ?? 8) - 0.3).length;
+      if (nn >= need) A(`상엿소리 메기기 · ${g[3]}을(를) 꽃상여로 보내기 (곁 ${nn}명)`, () => send({ t: "sangyeo", id: g[0] }), GUIDE.cur === "sangyeo" ? "E" : null, { x: g[1], y: g[2], kind: "grave" }, "join");
+      else A(`곡하기 "아이고…" · 이웃을 불러 꽃상여로 보내자 (${nn}/${need})`, () => send({ t: "gok", id: g[0] }), GUIDE.cur === "sangyeo" ? "E" : null, { x: g[1], y: g[2], kind: "grave" }, "join");
+    }
     const at = { x: g[1], y: g[2], kind: "grave" }, cut = ["청동 낫", "돌날", "쇠도끼"].find((k) => inv[k]), offer = ["떡", "꿀떡", "곶감", "구운 고기", "구운 물고기", "삶은 알", "두부", "콩조밥", "쌀밥", "도토리묵", "열매"].find((k) => inv[k]);
     if ((me.tendedToday || []).includes(g[0])) A(`${g[3]}의 무덤 · 오늘 벌초했다`, null, null, at, "none");
     else if (cut) A(`${g[3]}의 무덤 벌초하기${offer ? ` · ${offer} 올리기` : ""}${me.chuseok ? " (추석 성묘)" : ""}${g[9] ? " · 풀이 무성하다" : ""}`, () => send({ t: "grave_tend", id: g[0] }), g[9] ? "E" : null, at, "story");
     else A(`${g[3]}의 무덤${g[9] ? " · 풀이 무성하다" : ""} · 돌날이나 낫이 있어야 벌초한다`, null, null, at, "none");
     break;
   }
-  // 무덤·짐
-  for (const g of S.graves) {
-    if (dist(g[1], g[2], S.pos.x, S.pos.y) > 2.8) continue;
+  // 무덤·짐 (안내가 가리키는 무덤·짐부터: 무덤 곁에 떨어진 짐이 무덤 단추에 가려 못 줍던 것, run34 201일째)
+  const gRef = GUIDE.target && GUIDE.target.kind === "grave" ? GUIDE.target : S.pos;
+  for (const g of S.graves.filter((g) => dist(g[1], g[2], S.pos.x, S.pos.y) <= 2.8).sort((a, b) => dist(a[1], a[2], gRef.x, gRef.y) - dist(b[1], b[2], gRef.x, gRef.y))) {
     const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n));
     if (!g[3] && hasInv && bagFull(me) && !Object.keys(g[7]).every((k) => k === "조가비")) continue;   // 가방이 꽉 차면 떨어진 짐은 못 줍는다 (run31: 밤새 줍기만 되풀이)
+    if (hasInv && g[11] && g[11] !== me.id) { A(`${g[3]}의 무덤 · 유언장에 다른 이에게 남긴 짐`, null, null, { x: g[1], y: g[2], kind: "grave" }, "none"); break; }   // 유언장 (384장)
     if (hasInv || unread) {
-      const label = !g[3] ? "떨어진 물건 줍기" : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;
+      const label = !g[3] ? "떨어진 물건 줍기" : hasInv && g[11] === me.id ? `${g[3]}이(가) 유언장에 남긴 짐 챙기기` : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;
       A(label, () => send({ t: "loot", id: g[0] }), null, { x: g[1], y: g[2], kind: "grave" }, "loot");
       break;
     }
@@ -1577,7 +2534,8 @@ function contextActions() {
     if (seen.has(r.kind)) continue; seen.add(r.kind);
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
     A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : ""), () => send({ t: "gather", id: r.id }), null, at, "gather");
-    if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["쇠도끼"] ? "쇠도끼" : inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
+    if (r.kind === "tree" && typeof isPineTree === "function" && isPineTree(r) && !(me.sgDone || []).includes(r.id) && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("솔가리 긁기 (불쏘시개)", () => send({ t: "sg_rake", id: r.id }), null, at, "gather");   // 296장
+    if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["전기톱"] && ((me.sawLeft || 0) > 0 || inv["전지"]) ? "전기톱" : inv["쇠도끼"] ? "쇠도끼" : inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
   }
   if (!rs.length && !acts.length) { const empty = nearbyRes(2.6)[0]; if (empty) A(`${RES_NAME[empty.kind][0]}: 지금은 남은 게 없다`, null, null, { x: empty.x, y: empty.y, kind: empty.kind }, "none"); }
   // 잠
@@ -1588,7 +2546,7 @@ function contextActions() {
     A(inv["호랑이 가죽"] ? "불가에서 호랑이 잡은 이야기하기" : "불가에서 예전 세상 이야기하기", () => send({ t: "story" }), null, null, "story");
   }
   if (me.act && me.act[0] === "sleep") A("잠에서 깨기", () => send({ t: "sleep" }), null, null, "revive");
-  else if (snap && snap.dark > 0.45 && ["fire", "shelter", "wreck", "fence"].includes(me.safe) && me.warmth >= ((S.balance || {})["sleep.wake_cold"] ?? 35) + 5) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
+  else if (snap && snap.dark > 0.45 && (["fire", "shelter", "wreck", "fence"].includes(me.safe) || me.bagOk) && me.warmth >= ((S.balance || {})["sleep.wake_cold"] ?? 35) + 5) A("눈 붙이기 (꿈에서 기억이 떠오른다)", () => send({ t: "sleep" }), null, null, "greetKnown");
   // 가방이 꽉 차서 안내가 바라는 재료를 못 들 때: 남는 것을 내려놓기
   if ((GUIDE.craftName || (GUIDE.target && GUIDE.target.want === "내려놓기")) && bagFull(me)) {   // 창고가 꽉 차 배고픈데 짐 둘 곳이 없을 때도
     const sp = bagSurplus(me);
@@ -1603,6 +2561,7 @@ function contextActions() {
   if (me.ill && inv["약탕"]) A(`약탕 마시기 · ${me.ill}`, () => send({ t: "use", item: "약탕" }), null, null, "revive");
   // 먹기
   if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기" && (me.hunger < 15 || !["조", "콩"].includes(it))) { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
+  if (me.hunger < 1 && me.hp < 70 && inv["생고기"] && !foods.some((it) => it !== "생고기" && inv[it]) && !nearFire(6, true)) A("생고기 그냥 먹기 (배탈이 날 수 있다)", () => send({ t: "use", item: "생고기" }), null, null, "revive");   // 굶어 죽게 됐는데 불이 없으면 날고기라도 (run34 171일째: 고기를 두고 밤에 덤불로 나섰다 호랑이)
   // 우선순위대로 (같으면 넣은 순서)
   const want = GUIDE.target && GUIDE.target.want;   // 안내가 바라는 일(예: 장작 패기)을 같은 대상의 다른 일보다 앞에
   const pri = (a) => a[4] - (want && a[1] && a[0].includes(want) ? 0.5 : 0);
@@ -1645,3 +2604,8 @@ function renderContext() {
   });
 }
 
+
+function telLinesC(st) {   // 전화기 (363장): 구리 줄(tel.line m 안)이나 둘 다 전기 길 곁이면 이어진다
+  const line = (S.balance || {})["tel.line"] ?? 300, g = gridNearC(st[2], st[3]);
+  return (S.structs || []).filter((o) => o !== st && o[0] !== st[0] && o[1] === "전화기" && (dist(o[2], o[3], st[2], st[3]) <= line || (g && gridNearC(o[2], o[3]))));
+}

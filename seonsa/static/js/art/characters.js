@@ -15,6 +15,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const mood = mood0 || (flags & 64 ? "hurt" : flags & 32 ? "cold" : "calm");
   if (!artCtx && !onScreen(x, y)) return;
   if (has("tower")) y -= sc * 2.75;   // 망루 발판 위에 서 있다
+  if (has("balloon") && !artCtx) {   // 열기구 (381장): 땅 그림자는 아래, 사람은 소쿠리에 타고 높이 떠 있다
+    const g0 = ctx, sway = Math.sin(now / 900 + id) * sc * 0.15, lift = sc * (2.5 + Math.sin(now / 1300 + id) * 0.2);
+    g0.fillStyle = "rgba(0,0,0,0.18)"; g0.beginPath(); g0.ellipse(x, y, sc * 1.6, sc * 0.4, 0, 0, Math.PI * 2); g0.fill();
+    g0.save(); g0.translate(x + sway, y - lift + sc * 0.5); balloonArt(g0, sc * 1.4, lineW(sc), true); g0.restore();
+    x += sway; y -= lift;
+  }
   if (has("horse") && !(flags & 2) && act !== "sleep") { drawRiddenHorse(x, y, sc, now, moving, face, has("cart")); y -= sc * 1.15 * (THEME.personScale || 1); }   // 말 등에 올라탔다
   let look = lookFor(color);
   const dyed = gear.find((it) => typeof it === "string" && it.startsWith("dye:"));   // 물들인 윗옷 (직업 겉모습은 그대로)
@@ -32,6 +38,53 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   if (act === "swing" && !downed) { const ph = Math.sin(now / 520 + id); g.translate(ph * sc * 0.9, -Math.abs(ph) * sc * 0.55 - sc * 0.25); g.rotate(-ph * 0.25); }   // 그네: 앞뒤로 크게 흔들리며 오른다
   if (has("pray") && !downed) { const b = Math.max(0, Math.sin(now / 900 + id)); g.translate(0, b * sc * 0.08); g.scale(1, 1 - b * 0.12); }   // 기우제: 천천히 엎드려 절한다
   if (has("tal") && !downed) { g.translate(0, -Math.abs(Math.sin(now / 260 + id)) * sc * 0.12); g.rotate(Math.sin(now / 520 + id) * 0.16); }   // 탈춤: 덩실덩실 뛰며 어깨를 흔든다
+  if (act === "climb" && !downed) {   // 412장 사다리로 나무 위: 기댄 사다리를 끌어올려 가지 위에 앉았다
+    g.save(); g.translate(u * 0.55, -u * 0.2); g.rotate(-0.12);
+    g.strokeStyle = "#8a5a2a"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(-u * 0.22, 0); g.lineTo(-u * 0.22, -u * 3.2); g.moveTo(u * 0.22, 0); g.lineTo(u * 0.22, -u * 3.2); g.stroke();
+    g.lineWidth = lw * 0.8; g.beginPath(); for (let k = 1; k < 7; k++) { g.moveTo(-u * 0.22, -k * u * 0.45); g.lineTo(u * 0.22, -k * u * 0.45); } g.stroke();
+    g.restore();
+    g.translate(0, -u * 2.6);   // 가지 위
+  }
+  if (has("stilts") && !downed) {   // 427장 죽마: 긴 대나무 두 대 위에 올라섰다. 걸을 때 번갈아 들린다
+    const st = moving ? Math.sin(now / 160 + id) : 0;
+    g.strokeStyle = "#7f9a48"; g.lineWidth = lw * 1.2; g.lineCap = "round"; g.beginPath();
+    g.moveTo(-u * 0.2, -st * u * 0.12); g.lineTo(-u * 0.24, -u * 2.1); g.moveTo(u * 0.2, st * u * 0.12); g.lineTo(u * 0.24, -u * 2.1); g.stroke();
+    g.strokeStyle = "#5c7434"; g.lineWidth = lw * 0.6; g.beginPath(); for (const y of [-0.5, -1.0, -1.5]) { g.moveTo(-u * 0.28, y * u); g.lineTo(-u * 0.12, y * u); g.moveTo(u * 0.12, y * u); g.lineTo(u * 0.28, y * u); } g.stroke();   // 마디
+    g.fillStyle = "#a8743e"; g.fillRect(-u * 0.36, -u * 1.0 - st * u * 0.12, u * 0.18, u * 0.06); g.fillRect(u * 0.18, -u * 1.0 + st * u * 0.12, u * 0.18, u * 0.06);   // 발 디딤
+    g.translate(0, -u * 1.0);   // 디딤 위로
+  }
+  if (has("ski") && !downed) {   // 428장 스키: 발밑에 앞코가 휜 긴 판 두 짝, 양손에 나뭇가지 폴. 미끄러질 땐 몸을 숙인다
+    const sl = moving ? Math.sin(now / 240 + id) * u * 0.1 : 0;
+    g.lineCap = "round";
+    for (const [dx, o] of [[-0.18, sl], [0.18, -sl]]) {
+      g.fillStyle = "#b98a4e"; g.strokeStyle = "#5a3d22"; g.lineWidth = lw * 0.7;
+      g.beginPath(); g.moveTo(dx * u - u * 0.75 + o, u * 0.05); g.lineTo(dx * u + u * 0.6 + o, u * 0.05); g.quadraticCurveTo(dx * u + u * 0.82 + o, u * 0.05, dx * u + u * 0.86 + o, -u * 0.12); g.lineTo(dx * u + u * 0.72 + o, -u * 0.04); g.lineTo(dx * u - u * 0.75 + o, -u * 0.04); g.closePath(); g.fill(); g.stroke();
+    }
+    g.strokeStyle = "#6b4a2b"; g.lineWidth = lw * 0.55; g.beginPath(); g.moveTo(-u * 0.42, -u * 0.95); g.lineTo(-u * 0.62 - sl, u * 0.08); g.moveTo(u * 0.42, -u * 0.95); g.lineTo(u * 0.3 + sl, u * 0.08); g.stroke();   // 폴
+    if (moving) g.rotate(0.1);
+  }
+  if (has("buried")) {   // 435장 눈사태: 눈 더미에 파묻혀 머리 꼭대기와 허우적대는 손만 보인다
+    const t = now / 300 + id;
+    g.fillStyle = "rgba(90,110,140,0.22)"; g.beginPath(); g.ellipse(u * 0.1, u * 0.05, u * 1.1, u * 0.3, 0, 0, TAU); g.fill();
+    g.fillStyle = "#3a2a20"; g.beginPath(); g.ellipse(0, -u * 0.72, u * 0.26, u * 0.15, 0, Math.PI, 0); g.fill();   // 정수리
+    g.strokeStyle = "#e7c9a4"; g.lineWidth = lw * 1.3; g.lineCap = "round"; g.beginPath(); g.moveTo(u * 0.38, -u * 0.6); g.lineTo(u * 0.5 + Math.sin(t) * u * 0.12, -u * 0.95); g.stroke();   // 허우적대는 손
+    inked(g, "#f4f8fc", lw, (c) => { c.moveTo(-u * 0.95, u * 0.05); c.quadraticCurveTo(-u * 0.8, -u * 0.55, -u * 0.25, -u * 0.62); c.quadraticCurveTo(u * 0.05, -u * 0.8, u * 0.35, -u * 0.6); c.quadraticCurveTo(u * 0.9, -u * 0.5, u * 1.0, u * 0.05); c.closePath(); });
+    g.fillStyle = "rgba(170,195,225,0.55)"; g.beginPath(); g.ellipse(u * 0.35, -u * 0.1, u * 0.45, u * 0.12, 0, 0, TAU); g.fill();   // 눈 그늘
+    g.fillStyle = "#fff"; for (let k = 0; k < 3; k++) { const ph = (t * 0.3 + k / 3) % 1; g.globalAlpha = 1 - ph; g.beginPath(); g.arc(u * 0.5 + Math.sin(k * 2 + id) * u * 0.3, -u * 0.8 - ph * u * 0.4, u * 0.05, 0, TAU); g.fill(); }   // 흩날리는 눈가루
+    g.globalAlpha = 1; g.restore(); THEME.paper.k = 1;
+    return;
+  }
+  if (act === "dive" && !downed) {   // 410장 잠수: 물속에 잠겨 물결과 공기 방울만 보인다
+    const t = now / 700 + id;
+    g.fillStyle = "rgba(70,140,185,0.55)"; g.beginPath(); g.ellipse(0, -u * 0.1, u * 0.85, u * 0.32, 0, 0, TAU); g.fill();   // 잠긴 자리 물빛
+    g.fillStyle = "#3a2a20"; g.beginPath(); g.ellipse(0, -u * 0.18, u * 0.28, u * 0.13, 0, Math.PI, 0); g.fill();   // 수면 위 정수리
+    g.strokeStyle = "rgba(235,250,255,0.85)"; g.lineWidth = lw * 0.6;
+    for (let k = 0; k < 3; k++) { const ph = ((t + k / 3) % 1); g.globalAlpha = 1 - ph; g.beginPath(); g.ellipse(0, -u * 0.1, u * (0.3 + ph * 0.9), u * (0.12 + ph * 0.35), 0, 0, TAU); g.stroke(); }
+    g.globalAlpha = 1; g.fillStyle = "rgba(245,252,255,0.9)";
+    for (let k = 0; k < 4; k++) { const ph = ((now / 500 + id + k / 4) % 1); g.beginPath(); g.arc(Math.sin(k * 2.3 + id) * u * 0.25, -u * 0.15 - ph * u * 0.9, u * (0.05 + 0.04 * (k % 2)), 0, TAU); g.fill(); }
+    g.restore(); THEME.paper.k = 1;
+    return;
+  }
   // 살금살금: 몸을 낮추고 앞으로 살짝 숙인다
   if (isMe && moving && !downed && S.input && !S.input.run && Math.hypot(S.input.x, S.input.y) <= 0.5) { g.transform(1.06, 0, -(S.input.x || 0) * 0.15, 0.82, 0, 0); }
   if (downed) {
@@ -70,11 +123,71 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, look.pants || THEME.pants, lw, (c) => rrect(c, lx - u * 0.11 + swing, -u * 0.38 - lift, u * 0.22, u * 0.38 + lift * 0.2, u * 0.08));
     // 신발: 발끝이 살짝 앞으로 나온 어두운 덩어리 (손그림 그림처럼 발이 땅을 딛는 느낌)
     const fy = -lift * 0.8 - u * 0.04, fx = lx + swing + (d === "side" ? u * 0.04 : 0);
-    if (has("털신")) {   // 털신: 발목까지 덮는 가죽 신과 복슬한 털 테두리
+    if (has("가죽 장화") && !has("털신")) {   // 가죽 장화 (399장): 정강이까지 올라오는 검붉은 통가죽, 기름 먹은 윤기, 목에 끈 매듭
+      inked(g, "#4a2e22", lw * 0.8, (c) => { c.ellipse(fx, fy, u * (d === "side" ? 0.17 : 0.14), u * 0.085, 0, 0, TAU); c.rect(fx - u * 0.12, fy - u * 0.3, u * 0.24, u * 0.3); });
+      g.strokeStyle = "#7a5030"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(fx - u * 0.12, fy - u * 0.28); g.lineTo(fx + u * 0.12, fy - u * 0.28); g.stroke();
+      g.fillStyle = "rgba(255,235,200,0.35)"; g.beginPath(); g.ellipse(fx - u * 0.05, fy - u * 0.15, u * 0.025, u * 0.09, 0, 0, TAU); g.fill();
+    } else if (has("털신")) {   // 털신: 발목까지 덮는 가죽 신과 복슬한 털 테두리
       inked(g, "#9a6a3e", lw * 0.8, (c) => { c.ellipse(fx, fy, u * (d === "side" ? 0.17 : 0.14), u * 0.085, 0, 0, TAU); c.rect(fx - u * 0.12, fy - u * 0.16, u * 0.24, u * 0.16); });
       g.fillStyle = "#efe2c8"; g.beginPath(); for (let k = -2; k <= 2; k++) g.ellipse(fx + k * u * 0.055, fy - u * 0.16, u * 0.045, u * 0.035, 0, 0, TAU); g.fill();
     } else inked(g, look.shoes || "#3b2a20", lw * 0.8, (c) => c.ellipse(fx, fy, u * (d === "side" ? 0.15 : 0.12), u * 0.065, 0, 0, TAU));
+    if (has("beoseon") && !has("털신")) inked(g, "#f6f2e8", lw * 0.6, (c) => rrect(c, fx - u * 0.1, fy - u * 0.13, u * 0.2, u * 0.09, u * 0.03));   // 버선목 (288장): 신 위로 하얀 버선
   };
+  if (has("kkwaeng") && !downed) {   // 꽹과리 (307장): 왼손에 든 놋빛 꽹과리를 오른손 채로 깽깽, 머리 위로 장단 음표
+    const kx = d === "side" ? u * 0.5 : -u * 0.48, ky = bodyTop + u * 0.15, hit = Math.abs(Math.sin(now / 110)), tt = now / 1000;
+    g.save(); g.translate(kx, ky); g.rotate(d === "side" ? 0.2 : -0.25);
+    inked(g, "#d8b04a", lw, (c) => c.ellipse(0, 0, u * 0.3, u * 0.3, 0, 0, TAU)); g.strokeStyle = "rgba(120,80,20,0.6)"; g.lineWidth = lw * 0.6; g.beginPath(); g.arc(0, 0, u * 0.2, 0, TAU); g.stroke();
+    g.fillStyle = "rgba(255,250,220,0.7)"; g.beginPath(); g.ellipse(-u * 0.08, -u * 0.1, u * 0.08, u * 0.04, -0.5, 0, TAU); g.fill();
+    g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 1.1; g.lineCap = "round"; g.beginPath(); g.moveTo(u * 0.42, u * 0.25 - hit * u * 0.15); g.lineTo(u * 0.1, -u * 0.02 - hit * u * 0.12); g.stroke();   // 채
+    g.restore();
+    g.fillStyle = THEME.ink; for (let i = 0; i < 2; i++) { const k = (tt * 0.8 + i * 0.5) % 1, nx = kx + (i ? 1 : -1) * u * (0.2 + k * 0.4), ny = bodyTop - u * (0.3 + k * 0.9); g.globalAlpha = 1 - k; g.beginPath(); g.ellipse(nx, ny, u * 0.07, u * 0.05, -0.4, 0, TAU); g.fill(); g.fillRect(nx + u * 0.05, ny - u * 0.25, Math.max(1, u * 0.025), u * 0.25); g.globalAlpha = 1; }
+  }
+  if (has("glider")) {   // 행글라이더 (394장): 머리 위 대나무 세모 뼈대에 삼베 날개, 끈에 매달린 사람. 그림자는 땅에 멀리
+    g.save(); g.translate(0, -u * 1.2 - Math.sin(now / 300) * u * 0.08);
+    const W2 = u * 2.2;
+    g.fillStyle = "#e9dcc0"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.moveTo(0, bodyTop - u * 0.9); g.lineTo(-W2, bodyTop - u * 0.1); g.quadraticCurveTo(0, bodyTop - u * 0.45, W2, bodyTop - u * 0.1); g.closePath(); g.fill(); g.stroke();   // 날개
+    g.strokeStyle = "rgba(160,110,50,0.8)"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(0, bodyTop - u * 0.9); g.lineTo(0, bodyTop - u * 0.3); g.moveTo(-W2 * 0.55, bodyTop - u * 0.35); g.lineTo(W2 * 0.55, bodyTop - u * 0.35); g.stroke();   // 대나무 살
+    g.strokeStyle = "#7a5530"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(-u * 0.25, bodyTop - u * 0.32); g.lineTo(-u * 0.12, bodyTop + u * 0.15); g.moveTo(u * 0.25, bodyTop - u * 0.32); g.lineTo(u * 0.12, bodyTop + u * 0.15); g.stroke();   // 끈
+    g.restore();
+  }
+  if (has("train") && !downed) {   // 증기 기관차 (400장): 사람은 붉은 운전칸에 서 있고, 앞으로 초록 솥과 굴뚝, 발밑에 철길과 붉은 바퀴
+    const side = d === "side", L = u * 1.5, rot = now / 70;
+    g.strokeStyle = "#70777f"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(-L * 1.4, u * 0.1); g.lineTo(L * 1.4, u * 0.1); g.moveTo(-L * 1.4, u * 0.28); g.lineTo(L * 1.4, u * 0.28); g.stroke();
+    g.fillStyle = "#3f6b4a"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.rect(side ? -L * 1.3 : -L * 1.1, -u * 0.95, L * 1.0, u * 0.75); g.fill(); g.stroke();   // 솥
+    g.fillStyle = "#2f3236"; g.beginPath(); g.rect(side ? -L * 1.15 : -L * 0.95, -u * 1.55, u * 0.3, u * 0.6); g.fill(); g.stroke();   // 굴뚝
+    for (let i = 0; i < 3; i++) { const t = (now / 600 + i / 3) % 1; g.fillStyle = `rgba(240,240,240,${0.6 * (1 - t)})`; g.beginPath(); g.arc((side ? -L * 1.15 : -L * 0.95) + u * 0.15 + t * u * 1.2, -u * (1.6 + t * 0.7), u * (0.15 + t * 0.25), 0, TAU); g.fill(); }
+    g.fillStyle = "#7a3a2a"; g.beginPath(); g.rect(-u * 0.55, -u * 0.62, u * 1.1, u * 0.45); g.fill(); g.stroke();   // 운전칸 아래
+    for (const wx of side ? [-L * 0.95, -L * 0.45, L * 0.2] : [-L * 0.8, L * 0.2]) { g.save(); g.translate(wx, u * 0.0); g.scale(side ? 1 : 0.45, 1); g.fillStyle = "#a8382a"; g.beginPath(); g.arc(0, 0, u * 0.28, 0, TAU); g.fill(); g.stroke(); g.strokeStyle = "rgba(40,20,10,0.7)"; g.lineWidth = lw * 0.45; g.beginPath(); g.moveTo(Math.cos(rot) * u * 0.25, Math.sin(rot) * u * 0.25); g.lineTo(-Math.cos(rot) * u * 0.25, -Math.sin(rot) * u * 0.25); g.stroke(); g.restore(); }
+  }
+  if (has("steamcar") && !downed) {   // 증기 자동차 (393장): 사람을 태운 나무 차체, 쇠 테 두른 바퀴 넷, 뒤에 쇠 솥과 굴뚝. 바퀴살이 돌고 굴뚝에서 김
+    const side = d === "side", wr = u * 0.34, rot = now / 80, L = side ? u * 1.1 : u * 0.95;
+    g.fillStyle = "#8a5a2e"; g.strokeStyle = THEME.ink; g.lineWidth = lw; g.beginPath(); g.rect(-L, -u * 0.62, L * 2, u * 0.5); g.fill(); g.stroke(); g.fillStyle = "#a0703c"; g.fillRect(-L + lw, -u * 0.6, L * 2 - lw * 2, u * 0.12);   // 차체
+    g.fillStyle = "#6b6f76"; g.beginPath(); g.rect(side ? -L - u * 0.05 : L - u * 0.45, -u * 1.15, u * 0.5, u * 0.55); g.fill(); g.stroke();   // 솥
+    g.fillStyle = "#3e4248"; g.beginPath(); g.rect(side ? -L + u * 0.08 : L - u * 0.3, -u * 1.65, u * 0.18, u * 0.5); g.fill(); g.stroke();   // 굴뚝
+    for (let i = 0; i < 2; i++) { const t = (now / 700 + i / 2) % 1; g.fillStyle = `rgba(235,235,235,${0.6 * (1 - t)})`; g.beginPath(); g.arc((side ? -L + u * 0.17 : L - u * 0.21) - t * u * 0.4, -u * (1.6 + t * 0.9), u * (0.12 + t * 0.2), 0, TAU); g.fill(); }
+    const wheels = side ? [[-L * 0.65, 0], [L * 0.65, 0]] : [[-L * 0.9, 0], [L * 0.9, 0]];
+    for (const [cx, cy] of wheels) { g.save(); g.translate(cx, cy); g.scale(side ? 1 : 0.35, 1);
+      g.strokeStyle = "#3b2a20"; g.lineWidth = lw * 1.8; g.beginPath(); g.arc(0, 0, wr, 0, TAU); g.stroke();
+      g.strokeStyle = "#9aa3ab"; g.lineWidth = lw * 0.7; g.beginPath(); g.arc(0, 0, wr, 0, TAU); g.stroke();
+      g.strokeStyle = "rgba(90,60,30,0.85)"; g.lineWidth = lw * 0.5; g.beginPath(); for (let k = 0; k < 3; k++) { const a = rot + k * Math.PI / 3; g.moveTo(Math.cos(a) * wr, Math.sin(a) * wr); g.lineTo(-Math.cos(a) * wr, -Math.sin(a) * wr); } g.stroke(); g.restore(); }
+  }
+  if (has("bike") && !downed) {   // 자전거 (329장): 발밑 나무 바퀴 둘, 쇠 뼈대, 가죽 안장. 바퀴살이 돈다
+    const wr = u * 0.34, rot = now / 90, wx = d === "side" ? u * 0.62 : u * 0.18, wy = -u * 0.02 + wr * 0.1;
+    const wheels = d === "side" ? [[-wx, wy], [wx, wy]] : [[0, wy - u * 0.1], [0, wy + u * 0.12]];
+    for (const [cx, cy] of wheels) { g.save(); g.translate(cx, cy); g.scale(d === "side" ? 1 : 0.3, 1);
+      g.strokeStyle = "#3b2a20"; g.lineWidth = lw * 1.7; g.beginPath(); g.arc(0, 0, wr, 0, TAU); g.stroke();
+      g.strokeStyle = "#9aa3ab"; g.lineWidth = lw * 0.7; g.beginPath(); g.arc(0, 0, wr, 0, TAU); g.stroke();
+      g.strokeStyle = "rgba(90,60,30,0.8)"; g.lineWidth = lw * 0.45; g.beginPath(); for (let k = 0; k < 3; k++) { const a = rot + k * Math.PI / 3; g.moveTo(Math.cos(a) * wr, Math.sin(a) * wr); g.lineTo(-Math.cos(a) * wr, -Math.sin(a) * wr); } g.stroke(); g.restore(); }
+    if (d === "side") { g.strokeStyle = "#7d868e"; g.lineWidth = lw * 1.1; g.lineJoin = "round"; g.beginPath(); g.moveTo(-wx, wy); g.lineTo(-u * 0.1, -u * 0.4); g.lineTo(u * 0.45, -u * 0.4); g.lineTo(wx, wy); g.moveTo(-u * 0.1, -u * 0.4); g.lineTo(0, wy); g.lineTo(u * 0.45, -u * 0.4); g.lineTo(u * 0.4, -u * 0.7); g.stroke(); }
+    else { g.strokeStyle = "#7d868e"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(0, wy - u * 0.1); g.lineTo(0, -u * 0.45); g.moveTo(-u * 0.32, -u * 0.62); g.lineTo(u * 0.32, -u * 0.62); g.stroke(); }
+  }
+  if (has("gulleong") && !downed) {   // 굴렁쇠 (292장): 앞에서 또르르 구르는 테와 손에서 뻗은 굴렁대
+    const hx = d === "side" ? u * 0.85 : u * 0.62, hy = -u * 0.4, hr = u * 0.38, rot = now / 120;
+    g.strokeStyle = "#3b2a20"; g.lineWidth = lw * 1.6; g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.stroke();
+    g.strokeStyle = "#c39256"; g.lineWidth = lw * 0.9; g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.stroke();
+    g.strokeStyle = "rgba(90,60,30,0.7)"; g.lineWidth = lw * 0.6; g.beginPath(); g.arc(hx, hy, hr, rot, rot + 0.5); g.stroke();   // 끈 매듭이 돈다
+    g.strokeStyle = "#7a5530"; g.lineWidth = lw * 0.9; g.lineCap = "round"; g.beginPath(); g.moveTo(d === "side" ? u * 0.2 : u * 0.32, bodyTop + u * 0.45); g.lineTo(hx - hr * 0.55, hy + hr * 0.2); g.stroke();
+  }
   if (d === "side") { leg(0, 0, step * u * 0.14); leg(0, 0, -step * u * 0.14); }
   else { leg(-u * 0.14, Math.max(0, step) * u * 0.08, 0); leg(u * 0.14, Math.max(0, -step) * u * 0.08, 0); }
   if (look.acc === "stripes" && d !== "side") { // 트레이닝 바지 옆줄
@@ -86,7 +199,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const arm = (ax, ay, sw, col) => inked(g, col, lw, (c) => c.ellipse(ax, ay + sw, u * 0.12, u * 0.25, 0, 0, TAU));
   const armSwing = step * u * 0.08;
   if (d === "side") arm(-u * 0.02, bodyTop + u * 0.36, -armSwing, shirtD);
-  if (d === "back" && flags & 4) drawTorch(g, u * 0.36, bodyTop + u * 0.5, u, now, lw);
+  if (d === "back" && flags & 4) (flags & 65536 ? drawFlash : drawTorch)(g, u * 0.36, bodyTop + u * 0.5, u, now, lw);
 
   // 몸통
   inked(g, shirt, lw, (c) => {
@@ -133,9 +246,21 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const hx = d === "side" ? u * 0.08 : u * 0.42, hy = bodyTop + u * 0.6 + (d === "side" ? armSwing : -armSwing) + workBob;
   if (has("털장갑") && S.wx && S.wx.season === "겨울") { blob(g, hx, hy, u * 0.11, u * 0.12, "#9a6a3c", lw * 0.7); g.fillStyle = "#f1e6cf"; g.fillRect(hx - u * 0.1, hy - u * 0.12, u * 0.2, u * 0.05); }   // 털장갑: 겨울엔 벙어리장갑 낀 손
   else blob(g, hx, hy, u * 0.09, u * 0.09, skin, lw * 0.7);
-  if (d !== "back" && flags & 4) drawTorch(g, hx, hy, u, now, lw);
+  if (has("nails") && d !== "back" && !(has("털장갑") && S.wx && S.wx.season === "겨울")) {   // 봉숭아물(205장): 손끝 손톱이 붉다
+    g.fillStyle = "#d8432f";
+    for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(hx + k * u * 0.045, hy + u * 0.065 - Math.abs(k) * u * 0.012, u * 0.028, u * 0.024, 0, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = "rgba(255,210,190,0.7)"; g.beginPath(); g.arc(hx - u * 0.05, hy + u * 0.055, u * 0.007, 0, Math.PI * 2); g.fill();
+  }
+  if (d !== "back" && flags & 4) (flags & 65536 ? drawFlash : drawTorch)(g, hx, hy, u, now, lw);
   if (flags & 8) { inked(g, "#20262c", lw * 0.6, (c) => rrect(c, hx - u * 0.07, hy - u * 0.2, u * 0.14, u * 0.22, u * 0.03)); g.fillStyle = "#dff2ff"; g.fillRect(hx - u * 0.04, hy - u * 0.17, u * 0.08, u * 0.12); }
 
+  if (sleeping && flags & 262144) {   // 침낭 (380장): 솜 누빈 쪽빛 자루가 발끝부터 턱까지 덮는다
+    inked(g, "#3f6f8f", lw, (c) => { c.moveTo(-u * 0.42, u * 0.06); c.quadraticCurveTo(-u * 0.5, bodyTop - u * 0.05, -u * 0.38, headY + headR * 0.75); c.quadraticCurveTo(0, headY + headR * 0.45, u * 0.38, headY + headR * 0.75); c.quadraticCurveTo(u * 0.5, bodyTop - u * 0.05, u * 0.42, u * 0.06); c.quadraticCurveTo(0, u * 0.2, -u * 0.42, u * 0.06); });
+    g.strokeStyle = "rgba(20,40,60,0.45)"; g.lineWidth = Math.max(1, lw * 0.5);
+    g.beginPath(); for (const k of [0.25, 0.5, 0.75]) { const yy = u * 0.06 + (headY + headR * 0.7 - u * 0.06) * k; g.moveTo(-u * 0.44, yy); g.quadraticCurveTo(0, yy + u * 0.07, u * 0.44, yy); } g.stroke();   // 누빈 솔기
+    g.fillStyle = "#8a5a32"; g.beginPath(); g.ellipse(0, u * 0.1, u * 0.36, u * 0.08, 0, 0, TAU); g.fill();   // 가죽 바닥
+    g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.ellipse(-u * 0.2, bodyTop, u * 0.08, u * 0.3, 0, 0, TAU); g.fill();
+  }
   // 머리
   if (d === "back") {
     blob(g, 0, headY, headR, headR * 0.96, skin, lw);
@@ -152,6 +277,37 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = shade(skin, -0.05); g.beginPath(); g.ellipse(bx + (d === "side" ? headR * 0.15 : 0), headY + headR * 0.6, headR * 0.22, headR * 0.12, 0, 0, TAU); g.fill();
     }
     drawFace(g, downed ? (sleeping ? "sleep" : "down") : mood, d, fx, eyeY, headR, u, lw, now, id);
+    if (has("hwangap")) {   // 환갑잔치 (290장): 머리 위 붉은 꽃 한 송이와 초록 잎
+      const hx = (d === "side" ? headR * 0.1 : headR * 0.45), hy = headY - headR * 0.85;
+      g.fillStyle = "#5f8f3a"; g.beginPath(); g.ellipse(hx - headR * 0.22, hy + headR * 0.08, headR * 0.2, headR * 0.08, -0.5, 0, TAU); g.fill();
+      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + now / 4000; inked(g, "#d8423a", lw * 0.5, (c) => c.ellipse(hx + Math.cos(a) * headR * 0.13, hy + Math.sin(a) * headR * 0.13, headR * 0.12, headR * 0.09, a, 0, TAU)); }
+      g.fillStyle = "#f2c84b"; g.beginPath(); g.arc(hx, hy, headR * 0.07, 0, TAU); g.fill();
+    }
+    if (has("안경") && look.acc !== "glasses" && !has("tal") && d !== "back") {   // 안경 (370장): 동그란 쇠테 유리알 둘과 콧등 다리, 옆모습이면 알 하나와 귀로 가는 다리
+      g.strokeStyle = "#3a3632"; g.lineWidth = Math.max(1, lw * 0.55); g.fillStyle = "rgba(200,230,240,0.25)";
+      const eyes = d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36];
+      for (const ex of eyes) { g.beginPath(); g.arc(ex, eyeY, headR * 0.24, 0, TAU); g.fill(); g.stroke(); }
+      g.beginPath();
+      if (d === "side") { g.moveTo(eyes[0] - headR * 0.24, eyeY); g.lineTo(eyes[0] - headR * 0.8, eyeY - headR * 0.08); }
+      else { g.moveTo(eyes[0] + headR * 0.24, eyeY); g.quadraticCurveTo(0, eyeY - headR * 0.1, eyes[1] - headR * 0.24, eyeY); }
+      g.stroke();
+      g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = Math.max(1, lw * 0.35); for (const ex of eyes) { g.beginPath(); g.arc(ex, eyeY, headR * 0.15, -2.4, -1.7); g.stroke(); }
+    }
+    if (has("brow") && d !== "back") {   // 그믐밤에 자서 하얗게 센 눈썹 (280장)
+      g.strokeStyle = "#f4f2ec"; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = "round";
+      for (const ex of d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36]) { g.beginPath(); g.moveTo(ex - headR * 0.2, eyeY - headR * 0.3); g.quadraticCurveTo(ex, eyeY - headR * 0.44, ex + headR * 0.2, eyeY - headR * 0.3); g.stroke(); }
+    }
+    if (has("soot") && d !== "back") {   // 구운 콩 까먹은 숯검정 입가 (282장): 입 둘레 검댕과 볼에 손가락 자국
+      const mx = d === "side" ? fx + u * 0.02 : 0, my = eyeY + u * 0.2;
+      g.fillStyle = "rgba(38,32,28,0.62)"; g.beginPath(); g.ellipse(mx, my + u * 0.015, u * (d === "side" ? 0.1 : 0.16), u * 0.08, 0, 0, TAU); g.fill();
+      g.strokeStyle = "rgba(38,32,28,0.5)"; g.lineWidth = Math.max(1, u * 0.035); g.lineCap = "round";
+      for (const cx of d === "side" ? [fx + headR * 0.05] : [fx - headR * 0.5]) { g.beginPath(); g.moveTo(cx - headR * 0.12, eyeY + headR * 0.32); g.lineTo(cx + headR * 0.14, eyeY + headR * 0.38); g.stroke(); }
+    }
+    if (has("odi") && d !== "back") {   // 오디 물든 입가 (264장): 입 둘레 보랏빛 얼룩과 턱에 몇 방울
+      const mx = d === "side" ? fx + u * 0.02 : 0, my = eyeY + u * 0.2;
+      g.fillStyle = "rgba(112,28,104,0.68)"; g.beginPath(); g.ellipse(mx, my + u * 0.01, u * (d === "side" ? 0.09 : 0.14), u * 0.075, 0, 0, TAU); g.fill();
+      g.fillStyle = "rgba(70,20,66,0.6)"; for (const [ox, oy, rr] of [[-0.06, 0.09, 0.022], [0.04, 0.11, 0.018], [0.09, 0.05, 0.014]]) { g.beginPath(); g.arc(mx + ox * u * (d === "side" ? 0.5 : 1), my + oy * u, rr * u, 0, TAU); g.fill(); }
+    }
     if (has("tal") && d !== "back") {   // 탈: 얼굴을 덮는 붉은 웃는 나무 탈 (초승달 눈, 함지박 입, 볼연지)
       const mx = d === "side" ? headR * 0.3 : 0, mw = d === "side" ? headR * 0.72 : headR * 0.95;
       inked(g, "#e9d2b0", lw * 0.9, (c) => c.ellipse(mx, headY + headR * 0.12, mw, headR * 1.02, 0, 0, TAU));
@@ -165,6 +321,15 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       if (d === "side") g.arc(fx + u * 0.04, eyeY, u * 0.1, 0, TAU);
       else { g.arc(-u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(u * 0.23, eyeY); g.arc(u * 0.13, eyeY, u * 0.1, 0, TAU); g.moveTo(-u * 0.03, eyeY); g.lineTo(u * 0.03, eyeY); }
       g.stroke();
+    }
+    if (has("gamau") && !downed) {   // 가마우지 (294장): 매와 반대 어깨에 앉은 검은 물새, 갈고리 부리와 초록 눈, 목에 맨 끈
+      const s = d === "side" ? 1 : -1, k = headR * 1.4, hx = -s * headR * 1.45, hy = headY + headR * 0.6, bob = Math.sin(now / 650 + id * 3) * k * 0.04;
+      inked(g, "#1f2326", lw * 0.7, (c) => { c.moveTo(hx - s * k * 0.05, hy + bob + k * 0.4); c.lineTo(hx - s * k * 0.3, hy + bob + k * 0.85); c.lineTo(hx + s * k * 0.1, hy + bob + k * 0.5); c.closePath(); });
+      inked(g, "#2a2f33", lw * 0.8, (c) => c.ellipse(hx, hy + bob, k * 0.3, k * 0.5, s * 0.2, 0, TAU));
+      inked(g, "#2a2f33", lw * 0.7, (c) => { c.moveTo(hx + s * k * 0.05, hy + bob - k * 0.3); c.quadraticCurveTo(hx + s * k * 0.12, hy + bob - k * 0.7, hx + s * k * 0.05, hy + bob - k * 0.82); c.lineTo(hx - s * k * 0.12, hy + bob - k * 0.78); c.quadraticCurveTo(hx - s * k * 0.08, hy + bob - k * 0.5, hx - s * k * 0.15, hy + bob - k * 0.25); c.closePath(); });
+      inked(g, "#e0b040", lw * 0.5, (c) => { c.moveTo(hx + s * k * 0.05, hy + bob - k * 0.82); c.lineTo(hx + s * k * 0.4, hy + bob - k * 0.76); c.quadraticCurveTo(hx + s * k * 0.44, hy + bob - k * 0.7, hx + s * k * 0.38, hy + bob - k * 0.68); c.lineTo(hx + s * k * 0.06, hy + bob - k * 0.7); c.closePath(); });
+      g.fillStyle = "#7fd0a8"; g.beginPath(); g.arc(hx + s * k * 0.0, hy + bob - k * 0.76, k * 0.05, 0, TAU); g.fill();
+      g.strokeStyle = "#c8a060"; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(hx - s * k * 0.02, hy + bob - k * 0.45, k * 0.14, k * 0.05, 0, 0, TAU); g.stroke();
     }
     if (has("hawk") && !downed) {   // 매: 어깨 위 장갑에 앉은 갈색 매 (흰 가슴 줄무늬, 노란 부리, 꼬리깃)
       const s = d === "side" ? -1 : 1, k = headR * 1.55, hx = -s * headR * 1.5, hy = headY + headR * 0.55, bob = Math.sin(now / 700 + id) * k * 0.04;
@@ -185,16 +350,49 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.strokeStyle = "rgba(150,120,80,0.6)"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(mx - mw * 0.8, my - headR * 0.05); g.quadraticCurveTo(mx, my + headR * 0.05, mx + mw * 0.8, my - headR * 0.05); g.stroke();
       if (S.wx && S.wx.dust) { const fl = Math.sin(now / 150 + id) * headR * 0.15, sx = d === "side" ? -1 : 1; inked(g, "#e8dcc0", lw * 0.6, (c) => { c.moveTo(-sx * mw, my - headR * 0.2); c.quadraticCurveTo(-sx * (mw + headR * 0.5), my - headR * 0.1 + fl, -sx * (mw + headR * 0.75), my + headR * 0.15 + fl); c.lineTo(-sx * (mw + headR * 0.45), my + headR * 0.2); c.closePath(); }); }
     }
+    if (has("물안경") && !has("tal") && !has("방독면") && d !== "back") {   // 물안경 (410장): 이마 위로 올려 쓴 동그란 유리 둘
+      const sd = d === "side", gy = headY - headR * 0.62;
+      g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(0, gy, headR * 1.02, headR * 0.3, 0, Math.PI * 1.05, Math.PI * 1.95, true); g.stroke();
+      for (const ex of sd ? [headR * 0.45] : [-headR * 0.36, headR * 0.36]) { inked(g, "#9ad0e0", lw * 0.6, (cc) => cc.ellipse(ex, gy, headR * 0.27, headR * 0.21, 0, 0, TAU)); g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.arc(ex - headR * 0.08, gy - headR * 0.06, headR * 0.06, 0, TAU); g.fill(); }
+    }
+    if (has("방독면") && !has("tal") && d !== "back") {   // 방독면 (406장): 가죽 얼굴 덮개, 유리 눈알 둘, 입 앞 숯 통
+      const sd = d === "side", mx = sd ? headR * 0.3 : 0, mw = sd ? headR * 0.75 : headR * 0.95;
+      inked(g, "#6b5a45", lw * 0.8, (c) => c.ellipse(mx, headY + headR * 0.05, mw, headR * 0.92, 0, 0, TAU));
+      for (const ex of sd ? [mx + headR * 0.3] : [-headR * 0.38, headR * 0.38]) { inked(g, "#cfe6ee", lw * 0.7, (c) => c.arc(ex, headY - headR * 0.18, headR * 0.26, 0, TAU)); g.fillStyle = "rgba(255,255,255,0.7)"; g.beginPath(); g.arc(ex - headR * 0.08, headY - headR * 0.26, headR * 0.07, 0, TAU); g.fill(); }
+      const cx = sd ? mx + headR * 0.55 : 0, cy = headY + headR * 0.55;
+      inked(g, "#8a8f94", lw * 0.8, (c) => sd ? c.ellipse(cx, cy, headR * 0.32, headR * 0.26, 0, 0, TAU) : c.ellipse(cx, cy, headR * 0.3, headR * 0.34, 0, 0, TAU));
+      g.strokeStyle = "rgba(40,40,40,0.55)"; g.lineWidth = lw * 0.4; g.beginPath(); for (const k of [-0.12, 0, 0.12]) { g.moveTo(cx - headR * 0.18, cy + headR * k); g.lineTo(cx + headR * 0.18, cy + headR * k); } g.stroke();
+    }
     if (has("청동 투구") && !has("tal")) {   // 청동 투구: 머리를 덮는 둥근 청동 모자, 가운데 솟은 꼭지, 가장자리 띠
       inked(g, "#b0813c", lw, (c) => { c.moveTo(-headR * 1.08, headY - headR * 0.15); c.quadraticCurveTo(-headR * 1.1, headY - headR * 1.25, 0, headY - headR * 1.28); c.quadraticCurveTo(headR * 1.1, headY - headR * 1.25, headR * 1.08, headY - headR * 0.15); c.closePath(); });
       inked(g, "#8e6428", lw * 0.7, (c) => rrect(c, -headR * 1.12, headY - headR * 0.28, headR * 2.24, headR * 0.22, headR * 0.08));
       inked(g, "#c9973e", lw * 0.6, (c) => c.ellipse(0, headY - headR * 1.3, headR * 0.14, headR * 0.2, 0, 0, TAU));
       g.fillStyle = "rgba(255,240,200,0.35)"; g.beginPath(); g.ellipse(-headR * 0.45, headY - headR * 0.85, headR * 0.18, headR * 0.3, -0.5, 0, TAU); g.fill();
     }
+    if (has("안전모") && !has("tal")) {   // 안전모 (395장): 쇠 바가지에 빙 두른 챙, 가운데 솟은 등줄, 가죽 턱끈과 징
+      g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.55; g.beginPath(); g.moveTo(-headR * 0.85, headY - headR * 0.25); g.lineTo(-headR * 0.6, headY + headR * 0.65); g.moveTo(headR * 0.85, headY - headR * 0.25); g.lineTo(headR * 0.6, headY + headR * 0.65); g.stroke();
+      inked(g, "#7d858e", lw, (c) => { c.moveTo(-headR * 1.02, headY - headR * 0.3); c.quadraticCurveTo(-headR * 1.05, headY - headR * 1.38, 0, headY - headR * 1.42); c.quadraticCurveTo(headR * 1.05, headY - headR * 1.38, headR * 1.02, headY - headR * 0.3); c.closePath(); });
+      inked(g, "#646c75", lw * 0.8, (c) => c.ellipse(0, headY - headR * 0.28, headR * 1.38, headR * 0.2, 0, 0, TAU));
+      inked(g, "#8c949d", lw * 0.6, (c) => rrect(c, -headR * 0.12, headY - headR * 1.4, headR * 0.24, headR * 1.05, headR * 0.1));
+      g.fillStyle = "#3d4248"; for (const k of [-0.7, -0.35, 0.35, 0.7]) { g.beginPath(); g.arc(k * headR, headY - headR * 0.5, headR * 0.055, 0, TAU); g.fill(); }
+      g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(-headR * 0.5, headY - headR * 0.95, headR * 0.16, headR * 0.3, -0.5, 0, TAU); g.fill();
+    }
+    if (has("bdayhat") && !has("tal") && !has("안전모") && !has("청동 투구") && !has("삿갓")) {   // 438장 생일: 줄무늬 고깔모자에 방울
+      inked(g, "#f2c94c", lw * 0.8, (c) => { c.moveTo(-headR * 0.55, headY - headR * 0.75); c.lineTo(headR * 0.15, headY - headR * 2.1); c.lineTo(headR * 0.6, headY - headR * 0.7); c.closePath(); });
+      g.strokeStyle = "#e05a7a"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(-headR * 0.3, headY - headR * 1.1); g.lineTo(headR * 0.48, headY - headR * 1.05); g.moveTo(-headR * 0.05, headY - headR * 1.5); g.lineTo(headR * 0.36, headY - headR * 1.47); g.stroke();
+      g.fillStyle = "#4fa3e0"; g.beginPath(); g.arc(headR * 0.15, headY - headR * 2.15, headR * 0.16, 0, TAU); g.fill();
+    }
     if (has("삿갓") && !has("tal")) {   // 삿갓: 머리보다 훨씬 넓은 납작한 고깔, 풀잎 결, 턱끈
       g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(-headR * 0.75, headY - headR * 0.3); g.lineTo(-headR * 0.55, headY + headR * 0.7); g.moveTo(headR * 0.75, headY - headR * 0.3); g.lineTo(headR * 0.55, headY + headR * 0.7); g.stroke();
       inked(g, "#cfae6a", lw, (c) => { c.moveTo(-headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(-headR * 0.6, headY - headR * 1.05, 0, headY - headR * 1.75); c.quadraticCurveTo(headR * 0.6, headY - headR * 1.05, headR * 1.85, headY - headR * 0.35); c.quadraticCurveTo(0, headY - headR * 0.12, -headR * 1.85, headY - headR * 0.35); c.closePath(); });
       g.strokeStyle = "rgba(120,85,40,0.55)"; g.lineWidth = lw * 0.45; g.beginPath(); for (let i = -3; i <= 3; i++) { g.moveTo(0, headY - headR * 1.7); g.lineTo(i * headR * 0.52, headY - headR * (0.3 + Math.abs(i) * 0.02)); } g.stroke();
+    }
+    if (has("토란잎") && S.wx && (S.wx.w === "rain" || S.wx.w === "storm")) {   // 토란잎 (191장): 비 올 때 줄기를 쥐고 머리 위에 우산처럼, 빗방울이 또르르
+      const lx = headR * 0.35, ly = headY - headR * 1.9, sway = Math.sin(now / 500 + id) * headR * 0.06;
+      g.strokeStyle = "#6a9a3a"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(headR * 1.1, headY + headR * 1.6); g.quadraticCurveTo(headR * 1.0, headY - headR * 0.6, lx + sway, ly + headR * 0.2); g.stroke();
+      inked(g, "#5fa64a", lw, (c) => { c.moveTo(lx + sway - headR * 2.0, ly + headR * 0.45); c.quadraticCurveTo(lx + sway - headR * 1.6, ly - headR * 0.75, lx + sway, ly - headR * 0.6); c.quadraticCurveTo(lx + sway + headR * 1.6, ly - headR * 0.75, lx + sway + headR * 2.0, ly + headR * 0.45); c.quadraticCurveTo(lx + sway + headR * 0.5, ly + headR * 0.15, lx + sway, ly + headR * 0.35); c.quadraticCurveTo(lx + sway - headR * 0.5, ly + headR * 0.15, lx + sway - headR * 2.0, ly + headR * 0.45); c.closePath(); });
+      g.strokeStyle = "rgba(220,245,200,0.7)"; g.lineWidth = lw * 0.45; g.beginPath(); for (const k of [-1.4, -0.7, 0, 0.7, 1.4]) { g.moveTo(lx + sway, ly - headR * 0.1); g.lineTo(lx + sway + k * headR, ly - headR * (0.45 - Math.abs(k) * 0.12)); } g.stroke();
+      g.fillStyle = "rgba(220,240,255,0.95)"; for (let k = 0; k < 3; k++) { const t = ((now / 700 + k / 3 + id * 0.1) % 1), side = k % 2 ? 1 : -1; g.beginPath(); g.arc(lx + sway + side * headR * (1.9 + t * 0.1), ly + headR * (0.45 + t * 1.6), headR * 0.12, 0, TAU); g.fill(); }
     }
     if (has("jade")) {   // 옥 귀걸이: 귓불 아래 한쪽이 트인 푸른 옥 고리
       const ears = d === "side" ? [-headR * 0.15] : [-headR * 0.98, headR * 0.98];
@@ -209,8 +407,9 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, look.band, lw * 0.8, (c) => { c.moveTo(-headR * 1.0, headY - headR * 0.28); c.quadraticCurveTo(0, headY - headR * 0.52, headR * 1.0, headY - headR * 0.28); c.lineTo(headR * 0.98, headY - headR * 0.05); c.quadraticCurveTo(0, headY - headR * 0.3, -headR * 0.98, headY - headR * 0.05); c.closePath(); });
     if (d === "back") { inked(g, look.band, lw * 0.7, (c) => { c.moveTo(0, headY - headR * 0.2); c.lineTo(-headR * 0.35, headY + headR * 0.4); c.lineTo(-headR * 0.1, headY + headR * 0.45); c.closePath(); }); }
   }
-  // 모자
-  if (look.acc === "toque") {
+  // 모자 (머리에 쓴 것이 있으면 직업 모자는 벗는다)
+  const capOff = has("안전모") || has("청동 투구") || has("삿갓") || has("물안경") || has("bdayhat");
+  if (capOff) { /* 안전모·투구·삿갓 */ } else if (look.acc === "toque") {
     inked(g, "#ffffff", lw, (c) => { c.moveTo(-headR * 0.6, headY - headR * 0.6); c.lineTo(-headR * 0.55, headY - headR * 1.25); c.arc(-headR * 0.3, headY - headR * 1.4, headR * 0.35, Math.PI, Math.PI * 1.9); c.arc(headR * 0.25, headY - headR * 1.45, headR * 0.38, Math.PI * 1.1, Math.PI * 2.05); c.lineTo(headR * 0.6, headY - headR * 0.6); c.closePath(); });
   } else if (look.acc === "cap") {
     inked(g, "#ffffff", lw, (c) => { c.moveTo(-headR * 0.7, headY - headR * 0.55); c.lineTo(-headR * 0.5, headY - headR * 1.05); c.lineTo(headR * 0.5, headY - headR * 1.05); c.lineTo(headR * 0.7, headY - headR * 0.55); c.closePath(); });
@@ -244,6 +443,29 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.strokeStyle = "#5a3a1e"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x - sc * 1.3, y - sc * 0.33); g.quadraticCurveTo(x, y - sc * 0.12, x + sc * 1.3, y - sc * 0.33); g.stroke();
     const oa = Math.sin(t * 2) * 0.5; g.strokeStyle = "#8a6237"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x + sc * 0.35, y - sc * 1.0); g.lineTo(x + sc * (0.9 + oa * 0.3), y + sc * 0.2); g.stroke();
   }
+  if (!artCtx && has("balloon")) {   // 열기구 (381장): 소쿠리 앞면이 다리를 가린다
+    const l = lineW(sc), b = sc * 1.4; g.save(); g.translate(x, y + sc * 0.5);
+    inked(g, "#b08850", l, (c) => { c.moveTo(-b * 0.75, -b * 0.85); c.lineTo(b * 0.75, -b * 0.85); c.lineTo(b * 0.6, 0); c.lineTo(-b * 0.6, 0); c.closePath(); });
+    g.strokeStyle = "rgba(90,60,30,0.6)"; g.lineWidth = Math.max(1, l * 0.45); g.beginPath(); for (const k of [-0.6, -0.3]) { g.moveTo(-b * 0.7, k * b); g.lineTo(b * 0.7, k * b); } g.stroke();
+    g.restore();
+  }
+  if (!artCtx && has("boatmotor")) {   // 모터배 (355장): 배 꼬리 구리 모터, 도는 대나무 프로펠러, 뒤로 길게 흰 물살
+    const f = Math.cos(isMe && (S.input.x || S.input.y) ? S.myFacing : (face || 0)) >= 0 ? 1 : -1, mx = x - f * sc * 1.45, my = y - sc * 0.3;
+    g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = Math.max(1, sc * 0.05);
+    if (moving) for (let i = 0; i < 4; i++) { const t = (now / 350 + i / 4) % 1, wx = mx - f * sc * (0.3 + t * 2.2), sp = sc * (0.12 + t * 0.5); g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(wx, my + sc * 0.25 - sp); g.quadraticCurveTo(wx - f * sc * 0.2, my + sc * 0.25, wx, my + sc * 0.25 + sp); g.stroke(); } g.globalAlpha = 1;
+    inked(g, "#c87a3e", lw, (c) => c.rect(mx - sc * 0.18, my - sc * 0.42, sc * 0.36, sc * 0.36));
+    g.strokeStyle = "#8a4a1e"; g.lineWidth = Math.max(1, sc * 0.025); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(mx - sc * 0.18 + i * sc * 0.09, my - sc * 0.42); g.lineTo(mx - sc * 0.18 + i * sc * 0.09, my - sc * 0.06); g.stroke(); }
+    g.strokeStyle = "#5a4a3a"; g.lineWidth = Math.max(1, sc * 0.05); g.beginPath(); g.moveTo(mx, my - sc * 0.06); g.lineTo(mx - f * sc * 0.1, my + sc * 0.3); g.stroke();
+    const pa = moving ? now / 40 : 0.6; g.strokeStyle = "#d8c27a"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(mx - f * sc * 0.1, my + sc * 0.3 - Math.cos(pa) * sc * 0.18); g.lineTo(mx - f * sc * 0.1, my + sc * 0.3 + Math.cos(pa) * sc * 0.18); g.stroke();
+  }
+  if (!artCtx && has("jipeo")) {   // 집어등 (357장): 앞으로 내민 장대 끝 쇠 갓 아래 하얀 유리 알, 물 위로 흰 빛 고리
+    const f = Math.cos(isMe && (S.input.x || S.input.y) ? S.myFacing : (face || 0)) >= 0 ? 1 : -1, lx = x + f * sc * 1.3, ly = y - sc * 1.9, gl = 0.8 + Math.sin(now / 200 + id) * 0.1;
+    g.strokeStyle = "#7a5228"; g.lineWidth = Math.max(1, sc * 0.06); g.beginPath(); g.moveTo(x + f * sc * 0.3, y - sc * 0.9); g.lineTo(lx, ly); g.stroke();
+    const gr = g.createRadialGradient(lx, ly + sc * 0.25, 0, lx, ly + sc * 0.25, sc * 1.3); gr.addColorStop(0, `rgba(255,255,235,${0.55 * gl})`); gr.addColorStop(1, "rgba(255,255,235,0)"); g.fillStyle = gr; g.beginPath(); g.arc(lx, ly + sc * 0.25, sc * 1.3, 0, TAU); g.fill();
+    inked(g, "#5a4a3a", lw * 0.7, (c) => { c.moveTo(lx - sc * 0.22, ly + sc * 0.05); c.lineTo(lx, ly - sc * 0.12); c.lineTo(lx + sc * 0.22, ly + sc * 0.05); c.closePath(); });
+    g.fillStyle = `rgba(255,252,220,${gl})`; g.beginPath(); g.arc(lx, ly + sc * 0.2, sc * 0.14, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(255,255,235,0.45)"; g.lineWidth = Math.max(1, sc * 0.03); g.beginPath(); g.ellipse(lx, y + sc * 0.1, sc * (0.6 + Math.sin(now / 400) * 0.05), sc * 0.18, 0, 0, TAU); g.stroke();
+  }
   if (!artCtx && has("sled")) {   // 개썰매: 몸 뒤로 나무 날 썰매와 짐 보따리
     const bx = x - sc * 1.0, by = y + sc * 0.05;
     g.strokeStyle = "#6b4a2a"; g.lineWidth = Math.max(1, sc * 0.07); g.lineCap = "round";
@@ -251,6 +473,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     inked(g, "#a57a4a", lw * 0.7, (c) => rrect(c, bx - sc * 0.65, by - sc * 0.32, sc * 1.1, sc * 0.18, sc * 0.05));
     inked(g, "#c9a777", lw * 0.7, (c) => c.ellipse(bx - sc * 0.1, by - sc * 0.5, sc * 0.4, sc * 0.22, 0, 0, TAU));
     g.strokeStyle = "rgba(90,60,30,0.6)"; g.lineWidth = Math.max(1, sc * 0.03); g.beginPath(); g.moveTo(bx + sc * 0.5, by - sc * 0.3); g.lineTo(x - sc * 0.15, y - sc * 0.6); g.stroke();
+  }
+  if (!artCtx && has("skate")) {   // 뼈 스케이트 (321장): 발밑 하얀 뼈 날 두 짝, 뒤로 얼음 긁힌 자국
+    const t = now / 500 + id;
+    g.strokeStyle = "rgba(255,255,255,0.6)"; g.lineWidth = Math.max(1, sc * 0.03); g.lineCap = "round";
+    for (const k of [-1, 1]) { g.beginPath(); g.moveTo(x + k * sc * 0.15, y + sc * 0.08); g.quadraticCurveTo(x - sc * 0.8, y + sc * (0.1 + k * 0.08 + Math.sin(t) * 0.03), x - sc * 1.6, y + sc * (0.02 + k * 0.12)); g.stroke(); }
+    for (const k of [-1, 1]) inked(g, "#efe6d2", lw * 0.6, (c) => { c.moveTo(x + k * sc * 0.15 - sc * 0.2, y + sc * 0.02); c.lineTo(x + k * sc * 0.15 + sc * 0.2, y + sc * 0.02); c.quadraticCurveTo(x + k * sc * 0.15 + sc * 0.28, y + sc * 0.06, x + k * sc * 0.15 + sc * 0.18, y + sc * 0.09); c.lineTo(x + k * sc * 0.15 - sc * 0.2, y + sc * 0.09); c.closePath(); });
   }
   const kite = !artCtx && gear.find((it) => typeof it === "string" && it.startsWith("kite:"));   // 연: 손에서 하늘로 처진 연줄, 마름모 연과 꼬리가 바람에 흔들린다
   if (kite) {
@@ -340,8 +568,20 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
       g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(bx - r * 0.55, by - r * 1.05); g.quadraticCurveTo(bx, by - r * 0.8, bx + r * 0.55, by - r * 1.05); g.stroke();
     } else { g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(-u * 0.2, bodyTop + u * 0.02); g.lineTo(-u * 0.24, bodyBot - u * 0.1); g.moveTo(u * 0.2, bodyTop + u * 0.02); g.lineTo(u * 0.24, bodyBot - u * 0.1); g.stroke(); }
   }
+  // 망태기 (293장): 새끼 그물코가 보이는 멜빵 자루, 짐이 많으면 불룩하다
+  if (has("mangtae")) {
+    const r = u * (0.22 + Math.min(load, 4) * 0.035), by = bodyTop + u * 0.36, bx = d === "side" ? -u * 0.32 - r * 0.45 : 0;
+    if (back || d === "side") {
+      inked(g, "#c9a868", lw, (c) => { c.moveTo(bx - r * 0.7, by - r * 0.9); c.quadraticCurveTo(bx - r * 1.15, by + r * 0.5, bx - r * 0.5, by + r * 1.05); c.quadraticCurveTo(bx, by + r * 1.25, bx + r * 0.5, by + r * 1.05); c.quadraticCurveTo(bx + r * 1.15, by + r * 0.5, bx + r * 0.7, by - r * 0.9); c.closePath(); });
+      g.save(); g.beginPath(); g.ellipse(bx, by + r * 0.15, r * 0.95, r * 1.0, 0, 0, TAU); g.clip();
+      g.strokeStyle = "rgba(110,80,40,0.75)"; g.lineWidth = Math.max(1, lw * 0.5); g.beginPath();
+      for (let k = -4; k <= 4; k++) { g.moveTo(bx + k * r * 0.32 - r, by - r); g.lineTo(bx + k * r * 0.32 + r, by + r * 1.3); g.moveTo(bx + k * r * 0.32 + r, by - r); g.lineTo(bx + k * r * 0.32 - r, by + r * 1.3); }
+      g.stroke(); g.restore();
+      g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(bx - r * 0.7, by - r * 0.9); g.quadraticCurveTo(bx, by - r * 0.6, bx + r * 0.7, by - r * 0.9); g.stroke();
+    } else { g.strokeStyle = "#7a5a30"; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(-u * 0.2, bodyTop + u * 0.02); g.lineTo(-u * 0.24, bodyBot - u * 0.12); g.moveTo(u * 0.2, bodyTop + u * 0.02); g.lineTo(u * 0.24, bodyBot - u * 0.12); g.stroke(); }
+  }
   // 짐 보따리: 많이 들수록 커진다
-  if (load > 0 && !has("삼베 자루") && !has("jige")) {
+  if (load > 0 && !has("삼베 자루") && !has("jige") && !has("mangtae")) {
     const r = u * (0.13 + load * 0.06), by = bodyTop + u * 0.28 - load * u * 0.05;
     const bx = d === "side" ? -u * 0.3 - r * 0.6 : back ? 0 : u * 0.05;
     if (back || d === "side" || load >= 2) {
@@ -353,6 +593,16 @@ function drawBackGear(g, u, lw, d, has, load, bodyTop, bodyBot, step, now) {
 }
 function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   const w = d === "side" ? 0.27 : 0.33;
+  if (has("sokuri") && d !== "back") { // 소쿠리 (319장): 허리춤에 낀 얕은 대바구니
+    const bx = d === "side" ? u * 0.12 : -u * 0.36, by = bodyBot - u * 0.16, r = u * 0.2;
+    g.save(); g.translate(bx, by); g.rotate(d === "side" ? 0.08 : -0.12);
+    inked(g, "#d8b979", lw, (c) => { c.moveTo(-r, -r * 0.2); c.quadraticCurveTo(-r * 0.9, r * 0.8, 0, r * 0.8); c.quadraticCurveTo(r * 0.9, r * 0.8, r, -r * 0.2); c.closePath(); });
+    g.strokeStyle = "rgba(120,85,40,0.7)"; g.lineWidth = Math.max(1, lw * 0.45); g.beginPath();
+    for (const k of [-0.55, -0.2, 0.15, 0.5]) { g.moveTo(k * r, -r * 0.1); g.lineTo(k * r * 0.8, r * 0.7); }
+    g.moveTo(-r * 0.92, r * 0.25); g.quadraticCurveTo(0, r * 0.45, r * 0.92, r * 0.25); g.stroke();
+    inked(g, "#b8924e", lw * 0.8, (c) => c.ellipse(0, -r * 0.2, r * 1.02, r * 0.22, 0, 0, TAU));
+    g.restore();
+  }
   if (has("wed") && !has("도롱이")) { // 짝: 허리에 매듭지어 늘어뜨린 청실홍실
     const bx = d === "side" ? u * 0.05 : u * 0.17, by = bodyBot - u * 0.12;
     g.lineCap = "round";
@@ -365,6 +615,23 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
       inked(g, k % 2 ? "#b89552" : "#c9a764", lw * 0.7, (c) => { c.moveTo(-u * (ww - 0.04), y0); c.quadraticCurveTo(0, y0 - u * 0.05, u * (ww - 0.04), y0); c.lineTo(u * ww, y1); for (let i = 6; i >= -6; i--) c.lineTo(i * u * ww / 6, y1 + (i % 2 ? u * 0.05 : 0)); c.closePath(); });
     }
     g.strokeStyle = "rgba(110,80,35,0.5)"; g.lineWidth = lw * 0.4; g.beginPath(); for (let i = -5; i <= 5; i++) { g.moveTo(i * u * 0.06, bodyTop + u * 0.02); g.lineTo(i * u * 0.075, bodyTop + u * 0.5); } g.stroke();
+  }
+  if (has("박 구명조끼")) { // 박 구명조끼 (396장): 삼베 조끼 위 허리에 하얀 마른 박 셋, 꼭지를 꿴 끈
+    inked(g, "#e6d9b8", lw * 0.7, (c) => rrect(c, -u * (w + 0.02), bodyTop + u * 0.04, u * (w + 0.02) * 2, u * 0.42, u * 0.08));
+    g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(-u * (w + 0.06), bodyTop + u * 0.3); g.lineTo(u * (w + 0.06), bodyTop + u * 0.3); g.stroke();
+    const gs = d === "side" ? [0.0] : [-0.2, 0.2], back = d === "back";
+    for (const gx of gs) {
+      inked(g, back ? "#ddd3b0" : "#f4efdc", lw * 0.7, (c) => { c.ellipse(gx * u, bodyTop + u * 0.3, u * 0.13, u * 0.15, 0, 0, TAU); });
+      inked(g, "#f4efdc", lw * 0.5, (c) => c.ellipse(gx * u, bodyTop + u * 0.13, u * 0.07, u * 0.06, 0, 0, TAU));
+      g.strokeStyle = "#7a8a3a"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(gx * u, bodyTop + u * 0.08); g.lineTo(gx * u + u * 0.03, bodyTop + u * 0.03); g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.ellipse(gx * u - u * 0.05, bodyTop + u * 0.25, u * 0.03, u * 0.05, -0.4, 0, TAU); g.fill();
+    }
+  }
+  if (has("방패")) { // 419장 방패: 팔에 낀 둥근 가죽 방패, 장작 결과 가운데 손잡이 테
+    const sx = (d === "back" ? 1 : -1) * u * (w + 0.12), sy = bodyTop + u * 0.32, r = u * 0.3;
+    inked(g, "#a8743e", lw * 0.8, (c) => c.arc(sx, sy, r, 0, TAU));
+    g.strokeStyle = "rgba(90,58,30,0.55)"; g.lineWidth = lw * 0.45; g.beginPath(); for (const k of [-0.5, 0, 0.5]) { const h = Math.sqrt(1 - k * k) * r; g.moveTo(sx + k * r, sy - h); g.lineTo(sx + k * r, sy + h); } g.stroke();
+    inked(g, "#c9a070", lw * 0.6, (c) => c.arc(sx, sy, r * 0.32, 0, TAU));
   }
   if (has("가죽 갑옷")) { // 가죽 갑옷: 몸통을 감싼 두꺼운 가죽 판 세 줄, 가죽끈으로 엮은 자국
     for (let k = 0; k < 3; k++) {
@@ -424,6 +691,14 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
   }
 }
 
+// 손전등 (375장): 쇠 통 끝에서 하얀 빛줄기
+function drawFlash(g, hx, hy, u, now, lw) {
+  g.save(); g.translate(hx, hy); g.rotate(-0.5);
+  g.fillStyle = "rgba(255,250,205,0.32)"; g.beginPath(); g.moveTo(u * 0.05, -u * 0.34); g.lineTo(-u * 0.35, -u * 1.5); g.lineTo(u * 0.45, -u * 1.5); g.closePath(); g.fill();
+  inked(g, "#5a5f66", lw * 0.6, (c) => c.rect(-u * 0.06, -u * 0.36, u * 0.12, u * 0.4));
+  g.fillStyle = "#fff7c8"; g.fillRect(-u * 0.07, -u * 0.4, u * 0.14, u * 0.06);
+  g.restore();
+}
 function drawTorch(g, hx, hy, u, now, lw) {
   inked(g, THEME.trunk, lw * 0.7, (c) => { c.moveTo(hx, hy + u * 0.05); c.lineTo(hx + u * 0.12, hy - u * 0.55); });
   const fl = Math.sin(now / 60) * 0.12;

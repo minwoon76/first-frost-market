@@ -26,9 +26,11 @@ class ArmorSystem:
 
     def beast_hit(self, p, dmg):
         """짐승이 사람을 친다: 갑옷·투구가 막은 만큼 덜 다친다. 실제로 깎인 체력을 돌려준다."""
+        dmg = self.shd_block(p, dmg)   # 방패 (bangpae.py)
         k = self.armor_guard(p)
         hurt = dmg * k
         p.hp -= hurt
+        self.bone_hit(p, hurt)   # 골절 (bumok.py)
         saved = dmg - hurt
         if saved > 0:
             p.armor_blocked = round(getattr(p, "armor_blocked", 0) + saved, 1)

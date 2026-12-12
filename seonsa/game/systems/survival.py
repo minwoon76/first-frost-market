@@ -3,7 +3,7 @@ import math
 
 from ..config import B
 from ..entities import Grave
-from ..terrain import WATER, FOREST, CLIFF, WRECK, WRECK_ANGLE, in_wreck
+from ..terrain import WATER, FOREST, CLIFF, WRECK, WRECK_ANGLE, in_wreck, dist
 
 
 class SurvivalSystem:
@@ -41,15 +41,22 @@ class SurvivalSystem:
     # 행동 진행 (채집·제작·불 붙이기...): 시간이 다 되면 그 시스템의 _finish_<종류> 를 부른다
     FINISH = {"gather": "_finish_gather", "craft": "_finish_craft", "light": "_finish_light",
               "steal": "_finish_steal", "revive": "_finish_revive", "teach": "_finish_teach", "story": "_finish_story",
-              "fish": "_finish_fish", "ice": "_finish_ice", "haul": "_finish_haul", "swing": "_finish_swing", "locust": "_finish_locust", "chim": "_finish_chim", "hawk": "_finish_hawk", "naru": "_finish_naru", "neol": "_finish_neol", "snowsweep": "_finish_snowsweep", "onsen": "_finish_onsen", "ropebind": "_finish_ropebind", "bookwrite": "_finish_bookwrite", "bookread": "_finish_bookread", "cave": "_finish_cave", "stargaze": "_finish_stargaze", "flycatch": "_finish_flycatch", "jegi": "_finish_jegi", "godrum": "_finish_godrum", "sebae": "_finish_sebae", "mukgam": "_finish_mukgam"}
+              "fish": "_finish_fish", "jokdae": "_finish_jokdae", "ice": "_finish_ice", "haul": "_finish_haul", "swing": "_finish_swing", "locust": "_finish_locust", "chim": "_finish_chim", "hawk": "_finish_hawk", "naru": "_finish_naru", "neol": "_finish_neol", "snowsweep": "_finish_snowsweep", "onsen": "_finish_onsen", "ebath": "_finish_ebath", "ropebind": "_finish_ropebind", "bookwrite": "_finish_bookwrite", "bookread": "_finish_bookread", "cave": "_finish_cave", "stargaze": "_finish_stargaze", "flycatch": "_finish_flycatch", "jegi": "_finish_jegi", "godrum": "_finish_godrum", "sebae": "_finish_sebae", "mukgam": "_finish_mukgam", "mole": "_finish_mole", "mulsu": "_finish_mulsu", "daseul": "_finish_daseul", "bureom": "_finish_bureom", "frog": "_finish_frog", "paengi": "_finish_paengi", "changpo": "_finish_changpo", "maemi": "_finish_maemi", "snowroll": "_finish_snowroll", "yeoneo": "_finish_yeoneo", "kim": "_finish_kim", "urung": "_finish_urung", "ttok": "_finish_ttok", "mo": "_finish_mo", "bori": "_finish_bori", "miku": "_finish_miku", "bongsua": "_finish_bongsua", "eunhaeng": "_finish_eunhaeng", "toadsand": "_finish_toadsand", "doraji": "_finish_doraji", "crab": "_finish_crab", "oil": "_finish_oil", "tuho": "_finish_tuho", "gonggi": "_finish_gonggi", "uchi": "_finish_uchi", "jachi": "_finish_jachi", "ppallae": "_finish_ppallae", "gamau": "_finish_gamau", "gmfish": "_finish_gmfish", "solgari": "_finish_solgari", "biseok": "_finish_biseok", "jeolgu": "_finish_jeolgu", "yongdure": "_finish_yongdure", "class": "_finish_class", "balloon": "_finish_balloon", "glide": "_finish_glide", "rail": "_finish_rail", "dive": "_finish_dive", "climb": "_finish_climb"}
 
     def _busy(self, p):
         return p.action is not None
 
     def _set_action(self, p, kind, dur, data):
         a = p.action
+        if a and a["kind"] in ("balloon", "glide", "rail") and kind != a["kind"] and self.t < a["end"]:
+            return   # 열기구 위에서는 다른 일을 못 한다 (yeolgi.py)
         if a and a["kind"] == kind and all(a.get(k) == v for k, v in data.items()) and self.t < a["end"]:
             return   # 같은 일을 또 눌렀다: 하던 것을 처음부터 다시 하지 않는다
+        dur *= self.dong_work(p)   # 동상 걸린 손은 굼뜨다 (dongsang.py)
+        dur *= self.suse_work(p)   # 그믐밤을 새운 새해 복: 설날 일이 빠르다 (suse.py)
+        dur *= self.nong_work(p, kind)   # 농악 장단 (nongak.py)
+        dur *= self.dor_work(p, kind)   # 도르래 (doreurae.py)
+        dur *= self.clk_work(p)   # 자명종에 일찍 깬 아침 (jamyeong.py)
         p.action = {"kind": kind, "end": self.t + dur, "dur": dur, "x": p.x, "y": p.y, **data}
         p.mx = p.my = 0.0
 
@@ -76,11 +83,13 @@ class SurvivalSystem:
             a = -0.6 + i * 0.55
             p.x = WRECK[0] + math.cos(WRECK_ANGLE) * (i * 3 - 4) + 4 * math.cos(a + 1.2)
             p.y = WRECK[1] + math.sin(WRECK_ANGLE) * (i * 3 - 4) + 5 + i * 0.8
-            if self.dark > 0.45:   # 밤에 온 사람은 열차 칸 안에서 눈을 뜬다 (눈 뜨자마자 호랑이에게 죽지 않게)
+            prowl = any(dist(tg.x, tg.y, WRECK[0], WRECK[1]) < 45 for tg in self.tigers.values())   # 호랑이가 곁을 어슬렁거리면 낮이라도 (run34 125일째 새벽: 내리자마자 1분 만에 호랑이)
+            if self.dark > 0.2 or prowl:   # 밤·새벽에 온 사람은 열차 칸 안에서 눈을 뜬다 (눈 뜨자마자 호랑이에게 죽지 않게)
                 k = ((i % 6) - 2.5) * 3.0
                 p.x, p.y = WRECK[0] + math.cos(WRECK_ANGLE) * k, WRECK[1] + math.sin(WRECK_ANGLE) * k
             p.waiting_train = False
             p.born = self.t
+            self.majung_arrive(p)   # 갓 온 사람 (majung.py)
             p.facing = 0.3
             p.out.append({"k": "arrive", "m": "...눈을 떴다.", "train": self.train_count})
         self.broadcast(f"멀리서 쇳소리가 울린다. 강가에 열차 칸이 하나 더 처박혔다. ({len(riders)}명)",
@@ -122,15 +131,28 @@ class SurvivalSystem:
             base *= B["move.forest_mult"]
         if getattr(p, "sled_on", False) and self.season == "겨울":   # 개썰매: 눈밭·언 강을 미끄러진다
             base *= B["sled.speed"]
+        base *= self.boat_speed(p)   # 모터배 (moteo.py)
+        base *= self.deul_speed(p)   # 들것 (deulgeot.py)
+        base *= self.sk_speed(p)   # 뼈 스케이트로 언 강 지치기 (eolgeum.py)
         if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
             base *= B["shoe.speed"]
         base *= self.sul_speed(p)
         base *= self.armor_speed(p)   # 가죽 갑옷은 무겁다 (armor.py)
         if c != WATER:
             base *= self.road_speed(p)   # 돌길 위는 걸음이 가볍다 (road.py)
+            base *= self.jin_speed(p)   # 비 온 뒤 진창 (jinchang.py)
+            base *= self.seolpi_speed(p)   # 깊은 눈 (seolpi.py)
+            base *= self.dap_speed(p)   # 대보름 다리밟기 한 해 (dapgyo.py)
+            base *= self.dong_speed(p)   # 동상 (dongsang.py)
         base *= self.compass_speed(p)
         base *= self.snake_slow(p)   # 뱀독에 다리가 부었다 (snake.py)
+        base *= self.bone_speed(p)   # 부러진 다리 (bumok.py)
+        base *= self.stilt_speed(p)   # 죽마 (jukma.py)
+        base *= self.ski_speed(p)   # 스키 (seuki.py)
+        base *= self.ava_speed(p)   # 눈사태에 파묻힘 (nunsatae.py)
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)
+        base *= self.gr_speed(p)   # 굴렁쇠 (gulleong.py)
+        base *= self.bike_speed(p) * self.car_speed(p)   # 자전거 (jajeongeo.py), 증기 자동차 (jadongcha.py)
         base *= self.horse_speed(p)   # 말을 타면 빠르다 (horse.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]
@@ -163,31 +185,51 @@ class SurvivalSystem:
         if not p.present:
             return
         if p.downed:
-            p.downed_left -= dt
+            p.downed_left -= self.deul_bleed(p, dt)   # 들것·진료소 (deulgeot.py)
+            if not p.downed:
+                return
+            if self.band_self(p):   # 붕대로 스스로 지혈 (bungdae.py)
+                return
             if p.downed_left <= 0:
                 self._die(p, p.cause or "상처")
             return
         moving = abs(p.mx) + abs(p.my) > 0.01
+        if moving and (self.bal_flying(p) or self.gl_flying(p) or self.rail_riding(p)):   # 열기구 위·행글라이더 (geullaideo.py): 걸어도 소쿠리 안 (yeolgi.py)
+            p.mx = p.my = 0.0
+            moving = False
         if moving:
             if p.action and p.action["kind"] != "swing":
                 p.action = None
             sp = self._speed(p)
-            nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
             stop = getattr(p, "stop_at", None)
+            if stop:   # 눌러 가는 점이 있으면 서버가 그 점 쪽으로 곧게 몬다 (화면이 늦으면 늦은 방향으로 불가 둘레를 빙빙 돌았다: run34 186일째)
+                sd, ml = math.hypot(stop[0] - p.x, stop[1] - p.y), math.hypot(p.mx, p.my)
+                if sd > 0.01:
+                    p.mx, p.my = (stop[0] - p.x) / sd * ml, (stop[1] - p.y) / sd * ml
+            nx, ny = p.x + p.mx * sp * dt, p.y + p.my * sp * dt
             if stop and math.hypot(stop[0] - p.x, stop[1] - p.y) <= math.hypot(p.mx, p.my) * sp * dt + 0.05:
                 nx, ny = stop
                 p.mx = p.my = 0.0
                 p.stop_at = None
             if p.inv.get("통나무배") and self.cell(p.x, p.y) == WATER and not self.river_frozen:   # 노 저어 간 물길
                 p.canoe_walk = getattr(p, "canoe_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
+            self.boat_moved(p, math.hypot(p.mx, p.my) * sp * dt, dt)   # 모터배 (moteo.py)
             if self.riding(p):
                 p.horse_walk = getattr(p, "horse_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             self.road_walked(p, math.hypot(p.mx, p.my) * sp * dt)
+            self.gr_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 굴렁쇠 (gulleong.py)
             self.binpan_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 빙판 (binpan.py)
+            self.stilt_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 죽마 (jukma.py)
+            self.ski_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 스키 (seuki.py)
+            self.sk_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 얼음 지치기 (eolgeum.py)
+            self.bike_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 자전거 (jajeongeo.py)
+            self.car_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 증기 자동차 (jadongcha.py)
             if getattr(p, "sled_on", False):
                 p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
+            if self.cell(p.x, p.y) != WATER:
+                self.jin_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 진창 (jinchang.py)
             if p.inv.get("짚신") and self.cell(p.x, p.y) != WATER:
-                self._wear_shoes(p, math.hypot(p.mx, p.my) * sp * dt)
+                self._wear_shoes(p, self.jin_shoe_wear(p, math.hypot(p.mx, p.my) * sp * dt))
                 self.compass_walked(p, math.hypot(p.mx, p.my) * sp * dt)
             if self.cell(nx, p.y) != CLIFF:
                 p.x = nx
@@ -204,7 +246,7 @@ class SurvivalSystem:
             p.facing = math.atan2(p.my, p.mx)
             p.last_move = self.t
             if p.run:
-                drain = p.perk("person.stamina_drain") * self.straw_sun(p) * self.ginseng_drain(p)
+                drain = p.perk("person.stamina_drain") * self.straw_sun(p) * self.ginseng_drain(p) * self.bike_stamina(p) * self.car_stamina(p) * self.race_fit(p)   # 운동회 (undonghoe.py), 자전거 (jajeongeo.py), 증기 자동차
                 p.stamina = max(0.0, p.stamina - drain * dt)
                 if p.stamina <= 0:
                     p.run = False
@@ -219,25 +261,38 @@ class SurvivalSystem:
                 getattr(self, fin)(p, a)
 
         # 몸 상태
-        p.hunger = max(0.0, p.hunger - dt * 100.0 / B["person.hunger_drain_secs"])
+        p.hunger = max(0.0, p.hunger - dt * 100.0 / B["person.hunger_drain_secs"] * self.chik_hunger(p) * self.majung_hunger(p) * self.sir_hunger(p))   # 칡뿌리 (chik.py), 마중 (majung.py)
         fire = self.fire_at(p.x, p.y, 1.0)
         c = self.cell(p.x, p.y)
         if fire:
             p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * dt)
         elif self.ondol_warm(p.x, p.y):   # 데운 구들방: 불 곁처럼 데워진다
             p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["ondol.warm"] * dt)
+        elif self.heater_warm(p, dt):   # 켜진 전기난로 곁 (nanro.py)
+            p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["heater.warm"] * dt)
+        elif self.rad_warm(p, dt):   # 달아오른 라디에이터 곁 (radiator.py)
+            p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["rad.warm"] * dt)
+        elif self.sauna_warm_at(p.x, p.y):   # 데운 찜질방 (jjimjil.py)
+            p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * dt)
+        elif self.stm_warm_at(p.x, p.y):   # 도는 증기기관 곁 (jeunggi.py)
+            p.warmth = min(100.0, p.warmth + B["person.fire_warm"] * B["stm.heat"] * dt)
         elif self.dark > 0.5:
             loss = B["person.night_cold"]
             if in_wreck(p.x, p.y):
                 loss = B["person.night_cold_wreck"]
-            elif p.torch > 0:
+            elif p.torch > 0 and not self.flash_lit(p):   # 손전등은 몸을 데우지 않는다 (sonjeon.py)
                 loss = B["person.night_cold_torch"]
             loss *= p.perk("person.cold_mult")
+            loss *= self.jb_cold(p)   # 짚방석 깔고 자면 (jipbang.py)
+            loss *= self.pad_cold(p)   # 전기장판 (jangpan.py)
+            loss *= self.bag_cold(p)   # 침낭 (chimnang.py)
+            loss *= self.tp_cold(p)   # 탕파 (tangpa.py)
+            loss *= self.irn_cold(p)   # 다리미 (darimi.py)
             p.warmth = max(0.0, p.warmth - loss * self.weather_cold(p) * dt)
         else:
             cold = self.weather_cold(p)
             if cold > B["person.day_cold_threshold"]:   # 한겨울 낮이나 비 맞을 때는 낮에도 식는다
-                p.warmth = max(0.0, p.warmth - B["person.day_cold"] * cold * dt)
+                p.warmth = max(0.0, p.warmth - B["person.day_cold"] * cold * self.bag_cold(p) * self.tp_cold(p) * self.irn_cold(p) * dt)   # 침낭 (chimnang.py)
             elif p.warmth < B["person.day_warm_cap"]:
                 p.warmth = min(B["person.day_warm_cap"], p.warmth + B["person.day_warm"] * dt)
         if c == WATER and self.on_bridge(p.x, p.y):
@@ -245,12 +300,14 @@ class SurvivalSystem:
         if c == WATER and not p.has("떼배") and not p.has("통나무배") and self.season != "겨울":
             p.warmth = max(0.0, p.warmth - B["person.water_cold"] * dt)
         if p.torch > 0:
+            self.flash_tick(p, dt)
             p.torch -= dt
-            if c == WATER and self.season != "겨울" and self.rng.random() < dt * B["tools.torch_water_out"]:
+            if c == WATER and self.season != "겨울" and not self.flash_lit(p) and self.rng.random() < dt * B["tools.torch_water_out"]:
                 p.torch = 0
             if p.torch <= 0:
                 p.torch = 0
-                p.say("횃불이 꺼졌다.", "warn")
+                if not self.flash_out(p):   # 손전등 (sonjeon.py)
+                    p.say("횃불이 꺼졌다.", "warn")
         if p.phone_on:
             p.phone_batt -= dt
             if p.phone_batt <= 0:
@@ -264,7 +321,7 @@ class SurvivalSystem:
             p.hp -= B["person.freeze_damage"] * dt
             p.cause = "추위"
         if p.hunger > 40 and p.warmth > 40 and p.hp < 100:
-            p.hp = min(100.0, p.hp + B["person.regen"] * dt)
+            p.hp = min(100.0, p.hp + B["person.regen"] * dt * self.goyak_regen(p) * self.kit_regen(p))   # 고약 (goyak.py)
         if p.hp <= 0:
             self._down(p, p.cause or "상처")
 
@@ -281,6 +338,7 @@ class SurvivalSystem:
         self.broadcast("누군가 비명을 지르며 쓰러졌다!", "scream", p.x, p.y, 60, snd="scream", who=p.id)
         for o in self.bots_near(p.x, p.y, 60, exclude=p):
             o.bot.on_downed(p)
+        self.radio_sos(p)   # 무전기 구조 신호 (mujeon.py)
 
     def _die(self, p, cause):
         p.alive = False
@@ -288,6 +346,9 @@ class SurvivalSystem:
         g = Grave(self.nid(), p, cause, self.t)
         p.inv = {}
         self.graves[g.id] = g
+        self.will_on_death(p, g)   # 유언장 (yueon.py)
+        self.diary_on_death(p, g)   # 일기장 (ilgi.py)
+        self.vault_on_death(p, g)   # 금고 (geumgo.py)
         self.graves_changed = True
         lived = g.lived
         self.record_life(p, cause)

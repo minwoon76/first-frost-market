@@ -10,7 +10,7 @@ from ..config import B
 
 class GotgamSystem:
     def gam_pick(self, p, r):
-        if r.kind != "bush" or self.season != "가을" or self.rng.random() >= B["gam.chance"]:
+        if r.kind != "bush" or self.season != "가을" or self.rng.random() >= B["gam.chance"] * self.ldr_gam(p):   # 사다리 (sadari.py)
             return
         if p.add("감") > 0:
             p.gam_picked = getattr(p, "gam_picked", 0) + 1

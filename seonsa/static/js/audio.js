@@ -123,6 +123,53 @@ const Snd = {
         nz("lowpass", 160, 0.7, t, 3.2, 0.5, 0.6);
         break;
       }
+      case "gorani": {   // 고라니 (270장): 끼에에엑- 찢어지는 비명
+        o("sawtooth", 1500, 700, t, 0.55, 0.22); o("square", 1180, 520, t + 0.02, 0.5, 0.08); nz("bandpass", 1800, 4, t, 0.45, 0.25);
+        o("sawtooth", 1350, 600, t + 0.75, 0.4, 0.16);
+        break;
+      }
+      case "yaho": {   // 야호 (281장): 멀리서 길게 끄는 사람 목소리 "야-호-"
+        o("triangle", 520, 560, t, 0.35, 0.14); o("triangle", 700, 620, t + 0.38, 0.6, 0.14); nz("bandpass", 900, 3, t, 0.9, 0.04);
+        o("triangle", 690, 610, t + 1.1, 0.5, 0.05);   // 메아리처럼 여린 끝
+        break;
+      }
+      case "reel": {   // 영사기 (350장): 찰칵찰칵 필름 넘어가는 소리
+        for (let i = 0; i < 10; i++) { const tt = t + i * 0.09; nz("bandpass", 2600 + R() * 600, 6, tt, 0.03, 0.35); o("square", 140, 120, tt, 0.02, 0.03); }
+        break;
+      }
+      case "ding": {   // 전기밥솥 (347장): 띠리리- 다 됐다는 가락
+        [880, 1109, 1319, 1760].forEach((f, i) => o("sine", f, f, t + i * 0.13, 0.22, 0.08)); nz("highpass", 3000, 1, t + 0.55, 0.5, 0.12);
+        break;
+      }
+      case "gram": {   // 축음기 (392장): 지직- 하고 흐르는 짧은 가락
+        nz("bandpass", 3200, 1.5, t, 0.35, 0.08);
+        [523, 659, 784, 659, 587, 523].forEach((f, i) => o("triangle", f, f, t + 0.3 + i * 0.22, 0.2, 0.07));
+        break;
+      }
+      case "steam": {   // 증기기관 (387장): 칙- 폭- 김 빠지는 소리 둘
+        for (const s0 of [0, 0.32]) { nz("highpass", 2200, 0.8, t + s0, 0.22, 0.35); o("sine", 70, 50, t + s0, 0.12, 0.08); }
+        break;
+      }
+      case "saw": {   // 전기톱 (346장): 부우우웅-
+        o("sawtooth", 95, 150, t, 0.9, 0.12); o("square", 190, 300, t + 0.05, 0.8, 0.05); nz("bandpass", 2400, 2, t + 0.1, 0.7, 0.18);
+        break;
+      }
+      case "spray": {   // 소화기 (373장): 치이익- 가루를 뿜는 소리
+        nz("highpass", 2600, 0.7, t, 1.1, 0.5); nz("bandpass", 900, 1, t + 0.05, 0.9, 0.25); o("sine", 90, 60, t, 0.2, 0.05);
+        break;
+      }
+      case "ring": {   // 전화기 (363장): 따르르릉- 쇠 종 두 개가 번갈아
+        for (const s0 of [0, 0.7]) for (let i = 0; i < 10; i++) o("triangle", i % 2 ? 1180 : 1320, null, t + s0 + i * 0.045, 0.05, 0.12);
+        break;
+      }
+      case "zap": {   // 전기 울타리 (327장): 파직-
+        nz("highpass", 4200, 1, t, 0.05, 0.7); nz("bandpass", 1800, 2, t + 0.03, 0.08, 0.4); o("sawtooth", 120, 60, t, 0.12, 0.08);
+        break;
+      }
+      case "rattle": {   // 조가비 딸랑이 줄 (270장)
+        for (let i = 0; i < 7; i++) { const tt = t + i * 0.07 + R() * 0.03; nz("bandpass", 3200 + R() * 900, 8, tt, 0.05, 0.5); o("triangle", 2100 + R() * 500, 1700, tt, 0.06, 0.05); }
+        break;
+      }
       case "whistle": {
         const x = ac.createOscillator(); x.frequency.value = 2900; const g = ac.createGain(); this.env(g, t, 0.02, 0.32, 0.7);
         const lfo = ac.createOscillator(); lfo.frequency.value = 30; const lg = ac.createGain(); lg.gain.value = 60; lfo.connect(lg).connect(x.frequency);

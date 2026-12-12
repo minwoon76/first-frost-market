@@ -33,6 +33,7 @@ class MarketSystem:
         v = (ITEMS.get(item) or {}).get("value", 1) * B["market.price_mult"]
         if "*" not in self.stall_goods(s):
             v *= B["market.specialty_mult"]
+        v *= self.scale_mult(s)   # 저울로 다는 가판 (jeoul.py)
         return max(1, int(v + 0.5))
 
     def _cmd_stall_put(self, p, msg):
@@ -91,6 +92,7 @@ class MarketSystem:
         self.structs_changed = True
         if p.id != s.owner:
             self.jangnal_sold(s, item, price)
+        self.scale_sold(p, s, item)   # 저울 (jeoul.py)
         p.out.append({"k": "got", "m": f"+{item}", "item": item})
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {s.name}에서 {item}을(를) 샀다.", s.x, s.y)
         owner = self.people.get(s.owner)

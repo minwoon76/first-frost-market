@@ -88,8 +88,15 @@ function onSnap(m) {
   if (m.fp) S.fp = m.fp;
   if (m.dp) S.dp = m.dp;
   if (m.mk) S.mk = m.mk;
+  if (m.ms) S.ms = m.ms;
   if (m.dr) S.dr = m.dr;
   if ("rb" in m) S.rb = m.rb;
+  if ("gr" in m) S.gr = m.gr;
+  if ("pg" in m) S.pg = m.pg;
+  if ("jy" in m) S.jy = m.jy;   // 저녁연기 (286장)
+  if ("yo" in m) S.yo = m.yo;   // 연어 (187장)
+  if ("jj" in m) S.jj = m.jj;   // 고추잠자리 (184장)
+  if ("sw" in m) S.sw = m.sw;   // 분봉 벌 떼 (179장)   // 팽이 (175장)   // 기러기 떼 (174장)
   if (m.gg) S.gg = m.gg;
   if (m.wl) S.wl = m.wl;
   if (m.an) S.animals = m.an;

@@ -38,12 +38,16 @@ class GatheringSystem:
                 return p.say("이 나무는 더 팰 게 없다.")
             item, dur = "장작", 3.0
         dur *= self.axe_speed(p, r.kind)   # 구리·쇠 날은 빠르다 (iron.py)
+        dur *= self.dd_fast(r, mode)   # 고사목 (ddakttagu.py)
+        dur *= self.saw_speed(p, r, mode)   # 전기톱 (jeongitop.py)
         dur *= self.drum_speed(p)   # 북소리에 흥이 나면 빠르다 (drum.py)
         dur *= self.daedong_speed(p)   # 대동제 뒤 며칠 (daedong.py)
         dur *= self.glove_speed(p, dur)   # 겨울 털장갑 (janggap.py)
         dur *= self.namul_speed(p, dur)   # 봄 춘곤·나물 기운 (namul.py)
         dur *= self.moon_speed(p)   # 보름달 소원 (dal.py)
+        dur *= self.gireogi_hurry(p, r.kind)   # 기러기 본 뒤 겨울 채비 (gireogi.py)
         dur *= self.sickle_speed(p, r.kind)   # 청동 낫이면 풀·삼·벼를 빨리 벤다 (sickle.py)
+        dur *= self.sut_speed(p, r.kind)   # 숫돌에 간 날 (sutdol.py)
         if p.count() >= p.inv_cap():
             return p.say("더 들 수 없다.")
         self._set_action(p, "gather", dur, {"id": rid, "item": item})
@@ -74,13 +78,61 @@ class GatheringSystem:
         self.baechu_seed(p, r)
         self.namul_find(p, r)
         self.pine_find(p, r)
+        self.dd_log(p, r, a["item"])   # 고사목 장작 (ddakttagu.py)
+        self.saw_log(p, r, a["item"])   # 전기톱 장작 (jeongitop.py)
+        self.coal_find(p, r, a["item"])   # 검은 바위 석탄 (seoktan.py)
+        self.bam_find(p, r)
+        self.chik_find(p, r)
+        self.daenamu_find(p, r)
+        self.song_leaf_find(p, r)
+        self.pat_find(p, r)
+        self.jindal_find(p, r)
+        self.ddalgi_find(p, r)
+        self.gh_find(p, r)
+        self.oksusu_find(p, r)
+        self.gamja_find(p, r)
+        self.yeon_find(p, r)
+        self.duck_find(p, r)
+        self.deul_find(p, r)
+        self.bongsua_find(p, r)
+        self.changpo_find(p, r)
+        self.maemi_find(p, r)
+        self.wasp_gather(p, r)
+        self.eh_find(p, r)
+        self.darae_find(p, r)
+        self.gosari_find(p, r)
+        self.ssuk_find(p, r)
+        self.lady_find(p, r)   # 무당벌레 (mudang.py)
+        self.so_pick(p, r, a["item"])   # 소쿠리 (sokuri.py)
+        self.ot_find(p, r)
+        self.gal_find(p, r)
+        self.gaeam_find(p, r)
+        self.jiren_find(p, r)
+        self.songhwa_find(p, r)
+        self.mu_find(p, r)
+        self.goguma_find(p, r)   # 고구마 (goguma.py)
+        self.sik_find(p, r)   # 한식 묘목 (sikmok.py)
+        self.mosi_find(p, r)   # 모시풀 (mosi.py)
+        self.nok_find(p, r)   # 떨어진 사슴뿔 (nokgak.py)
+        self.tick_bite(p, r)   # 여름 풀숲 진드기 (jindeugi.py)
+        self.odi_find(p, r)   # 여름 뽕나무 오디 (odi.py)
+        self.bd_find(p, r)   # 봄 물가 버들가지 (beodeul.py)
+        self.songjin_find(p, r)
+        self.daechu_find(p, r)
+        self.hobak_find(p, r)
+        self.memil_find(p, r)
+        self.bori_find(p, r)
+        self.toran_find(p, r)
+        self.danpung_find(p, r)
         self.dok_find(p, r)
         self.cotton_find(p, r)
+        self.melon_find(p, r)
         self.jachul_find(p, r)
         self.hanji_bark(p, r)
         self.glass_sand(p, r)
         self.snake_rustle(p, r)
         self.ginseng_found(p, r)
+        self.goat_find(p, r)   # 새끼 염소 (yeomso.py)
         self.cart_note(p)
         if p.inv.get("지게") and p.inv.get("장작", 0) >= B["jige.load"] and not getattr(p, "jige_loads", 0):   # 지게로 장작 한 짐
             p.jige_loads = 1
@@ -92,7 +144,7 @@ class GatheringSystem:
                 p.out.append({"k": "got", "m": "+콩", "item": "콩"})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)
         if not p.bot and B["craft.gather_repeat"] and r.amt >= cost and p.count() < p.inv_cap():
-            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * self.axe_speed(p, r.kind) * self.drum_speed(p) * self.daedong_speed(p) * self.sickle_speed(p, r.kind) * self.glove_speed(p) * self.namul_speed(p) * self.moon_speed(p)
+            dur = (3.0 if a["item"] == "장작" else RESOURCES[r.kind]["time"]) * self.axe_speed(p, r.kind) * self.drum_speed(p) * self.daedong_speed(p) * self.sickle_speed(p, r.kind) * self.glove_speed(p) * self.namul_speed(p) * self.moon_speed(p) * self.gireogi_hurry(p, r.kind)
             self._set_action(p, "gather", dur, {"id": r.id, "item": a["item"]})
 
     def regrow_secs(self, kind):
@@ -152,6 +204,8 @@ class GatheringSystem:
         g = self.graves.get(gid)
         if not g or dist(p.x, p.y, g.x, g.y) > 2.8:
             return
+        if not self.will_loot_ok(p, g):   # 유언장에 적힌 사람 몫 (yueon.py)
+            return
         took = []
         for item in list(g.inv):
             n = p.add(item, g.inv[item])
@@ -161,6 +215,7 @@ class GatheringSystem:
                 if g.inv[item] <= 0:
                     del g.inv[item]
         self._read_grave(p, g)
+        self.will_looted(p, g, took)   # 유언장 (yueon.py)
         if took:
             p.say("주웠다: " + ", ".join(took))
             if g.name:

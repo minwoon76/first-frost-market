@@ -66,6 +66,15 @@ class IronSystem:
         if s.inv.get("부리는", 0) > 0:
             return p.say("가마가 이미 달아올라 있다.")
         ore, coal = int(B["iron.ore"]), int(B["iron.coal"])
+        if p.inv.get("별똥돌") and p.inv.get(SAND, 0) < ore and p.inv.get("숯", 0) >= coal:   # 별똥돌 (byeol.py): 사철 대신, 쇠가 더 나온다
+            p.take("별똥돌")
+            p.take("숯", coal)
+            s.inv["부리는"] = B["iron.time"]
+            s.inv["운철"] = 1
+            s.smelter = p.id
+            self.structs_changed = True
+            p.iron_smelts = getattr(p, "iron_smelts", 0) + 1
+            return p.say("하늘에서 떨어진 별똥돌을 숯 사이에 묻고 불을 댕겼다. 속에 박힌 쇠가 녹아 나온다.", "good")
         if p.inv.get(SAND, 0) < ore or p.inv.get("숯", 0) < coal:
             return p.say(f"사철 {ore}과 숯 {coal}이 있어야 쇠를 부린다. 장작으론 쇠가 녹을 만큼 뜨겁지 않다.")
         p.take(SAND, ore)
@@ -103,10 +112,12 @@ class IronSystem:
                 continue
             o = self.people.get(getattr(s, "smelter", None))
             k = 2.0 if o and o.active and dist(o.x, o.y, s.x, s.y) < B["iron.bellows"] else 1.0   # 풀무질
+            k = max(k, self.bf_k(s, step))   # 전기 풀무 (pulmu.py)
             s.inv["부리는"] = round(max(0.0, s.inv["부리는"] - step * k), 1)
             if s.inv["부리는"] <= 0:
                 del s.inv["부리는"]
-                s.inv["쇠"] = s.inv.get("쇠", 0) + 1
+                self.bf_rest(s)
+                s.inv["쇠"] = s.inv.get("쇠", 0) + 1 + (int(B["byeol.iron"]) - 1 if s.inv.pop("운철", 0) else 0)
                 self.structs_changed = True
                 if o and o.active:
                     o.out.append({"k": "good", "m": "쇠부리 가마의 불이 사그라들었다. 쇠가 다 됐다! 꺼내자."})

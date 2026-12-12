@@ -56,6 +56,8 @@ class HailSystem:
             if not p.alive or not p.present or getattr(p, "downed", False) or self.in_shelter(p.x, p.y) or in_wreck(p.x, p.y):
                 continue
             dmg = B["hail.dmg"] * (B["hail.hat"] if p.has("삿갓") else 1.0)
+            if dmg > 0:
+                dmg *= self.helm_hit(p, "우박")   # 안전모 (anjeonmo.py)
             if dmg <= 0:
                 continue
             p.hp -= dmg
@@ -113,6 +115,8 @@ class HailSystem:
         s.inv["덮개"] = 1
         self.structs_changed = True
         p.hail_covers = getattr(p, "hail_covers", 0) + 1
+        self.ggot_covered(p, s)   # 꽃샘추위 (ggotsaem.py)
+        self.seori_covered(p, s)   # 첫서리 (seori.py)
         p.say("말뚝을 박고 거적을 팽팽히 씌웠다. 우박이 와도 싹이 꺾이지 않는다. 볕은 조금 덜 든다.", "good")
 
     def _cmd_hail_uncover(self, p, msg):

@@ -63,7 +63,7 @@ class ThatchSystem:
             if not o or o.bot:
                 continue
             before = self.roof_of(s)
-            s.inv[ROOF] = round(max(0.0, before - loss), 2)
+            s.inv[ROOF] = round(max(0.0, before - loss * self.neowa_decay(s)), 2)   # 너와 지붕 (neowa.py)
             if before >= B["thatch.leak"] > s.inv[ROOF] and o.active:
                 o.out.append({"k": "warn", "m": f"{s.kind} 지붕이 삭아 새기 시작했다. 이엉(마른풀 6, 끈 1)을 엮어 얹자."})
             if int(before) != int(s.inv[ROOF]):

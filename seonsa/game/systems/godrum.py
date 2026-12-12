@@ -69,7 +69,7 @@ class GodrumSystem:
                     p.out.append({"k": "info", "m": "쨍그랑! 처마에서 고드름이 떨어져 산산조각 났다."})
                 continue
             hat = p.has("삿갓")
-            p.hp -= B["godrum.hurt"] * (B["godrum.hat"] if hat else 1.0)
+            p.hp -= B["godrum.hurt"] * (B["godrum.hat"] if hat else 1.0) * self.helm_hit(p, "고드름")   # 안전모 (anjeonmo.py)
             p.godrum_hits = getattr(p, "godrum_hits", 0) + 1
             if hat:
                 p.godrum_hat = getattr(p, "godrum_hat", 0) + 1

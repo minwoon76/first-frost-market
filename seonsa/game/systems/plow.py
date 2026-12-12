@@ -22,18 +22,31 @@ class PlowSystem:
             return p.say("밭 곁에서 쟁기질을 할 수 있다.")
         if not self.may_use(p, s):
             return p.say("남의 밭이다.")
-        if not p.inv.get(PLOW):
+        tiller = self.till_ready(p)   # 경운기 (gyeongun.py): 말 없이 간다
+        if not tiller and not p.inv.get(PLOW):
             return p.say("쟁기가 없다. 청동 보습을 깎아 쟁기부터 만들자.")
-        if not p.inv.get("말"):
+        if not tiller and not p.inv.get("말"):
             return p.say("쟁기는 말이 끌어야 깊이 간다. 들말부터 길들이자.")
         if planted(s)[0]:
             return p.say("이미 무언가 심은 밭이다. 거둔 뒤에 갈자.")
         if s.inv.get("갈이"):
             return p.say("벌써 갈아 둔 밭이다. 씨를 뿌리자.")
-        s.inv["갈이"] = 1
-        s.inv["땅심"] = round(min(100.0, soil(s) + B["plow.soil"]), 1)
-        self.structs_changed = True
-        p.plowed = getattr(p, "plowed", 0) + 1
+
+        def plow_one(f, check=False):
+            if check:
+                return f.kind in FIELD_KINDS and self.may_use(p, f) and not planted(f)[0] and not f.inv.get("갈이")
+            f.inv["갈이"] = 1
+            f.inv["땅심"] = round(min(100.0, soil(f) + B["plow.soil"]), 1)
+            self.structs_changed = True
+            p.plowed = getattr(p, "plowed", 0) + 1
+            return True
+        if tiller:
+            n = self.till_plow(p, s, plow_one)
+            p.say(f"통통통통-! 경운기 날이 돌며 검은 흙을 뒤집는다. 밭 {n}뙈기를 단숨에 갈았다. (땅심 {int(s.inv['땅심'])})", "good")
+            self.broadcast("", "sound", p.x, p.y, 30, snd="saw")
+            self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 통통거리는 쇠 수레로 밭을 갈았다.", p.x, p.y)
+            return True
+        plow_one(s)
         p.say(f"말이 쟁기를 끌자 검은 흙이 뒤집혀 나온다. 깊이 간 밭이라 더 거둘 것이다. (땅심 {int(s.inv['땅심'])})", "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 말에 쟁기를 메어 밭을 갈았다.", p.x, p.y)
         if not getattr(self, "_first_plow", False):

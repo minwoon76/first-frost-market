@@ -48,7 +48,7 @@ class SnakeSystem:
         p.out.append({"k": "warn", "m": "스르륵… 발밑 풀숲에서 독사가 고개를 쳐들었다! 뒤로 물러서자." + ("" if p.inv.get(STICK) else " (지팡이로 풀을 두드리며 다니면 덜 나온다)")})
 
     def snake_slow(self, p):
-        return B["snake.slow"] if getattr(p, "ill", "") == VENOM else 1.0
+        return 1.0 - (1.0 - B["snake.slow"]) * self.dap_snake(p) if getattr(p, "ill", "") == VENOM else 1.0   # 다리밟기 한 해는 덜 붓는다 (dapgyo.py)
 
     def snake_view(self, vx, vy):
         return [[i, round(s[0], 2), round(s[1], 2)] for i, s in self.snakes.items() if vx is None or (abs(s[0] - vx) < 60 and abs(s[1] - vy) < 60)]
@@ -71,7 +71,7 @@ class SnakeSystem:
             for p in self.people.values():
                 if p.bot or not p.active or p.downed or self.riding(p) or dist(p.x, p.y, s[0], s[1]) > B["snake.reach"]:
                     continue
-                if self.rng.random() < B["snake.strike"] * step:
+                if self.boot_roll(p, B["snake.strike"] * step, "snake"):   # 가죽 장화 (janghwa.py)
                     self._snake_bite(p)
                     del self.snakes[i]
                     break

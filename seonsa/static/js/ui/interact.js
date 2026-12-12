@@ -130,11 +130,12 @@ function autoSteer() {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다
     // 돈이 드는 일(가판에서 사기)은 닿자마자 하지 않는다. 가서 고르게 한다
     const here = (c) => c[1] && c[3] && (dist(c[3].x, c[3].y, a.x, a.y) < 0.5 || (a.kind === "river" && c[3].kind === "river")) && !/ 사기 · /.test(c[0]);   // 강가는 어디서든 긷는다
-    const act = (a.want && ctxActs.find((c) => (here(c) || (a.kind === "spot" && c[1] && !c[3])) && c[0].includes(a.want))) || (a.strict ? null : ctxActs.find(here));   // strict: 가기만 한다 (만들러 불가에 갈 때)   // 안내가 바라는 일(예: 장작 패기)이 먼저
+    const act = (a.want && ctxActs.find((c) => (here(c) || (a.kind === "spot" && c[1] && !c[3])) && c[0].includes(a.want))) || (a.strict ? null : ctxActs.find(here) || ctxActs.find((c) => c[1] && c[3] && c[3].kind === a.kind && c[3].id != null && dist(c[3].x, c[3].y, S.pos.x, S.pos.y) <= INTERACT.reach + 0.5));   // 같은 종류 자원이 곁에 있으면 그것이라도 (run34 210일째: 겨울 아침 풀 곁에 서서 단추를 못 찾고 세 시간 얼어 죽음)   // strict: 가기만 한다 (만들러 불가에 갈 때)   // 안내가 바라는 일(예: 장작 패기)이 먼저
     if (act) act[1]();
     else if (a.kind === "person" && a.pid) send({ t: "greet", id: a.pid });
     S.auto = null; return null;
   }
+  a.stopAt = { x: a.x, y: a.y };   // 사람·개도 지금 선 자리로 (run34 193일째: 화면이 멈춘 사이 낡은 방향으로 이웃을 지나쳐 50m 어둠 속으로 걸어 나갔다)   // 서 있는 대상: 서버가 그 점으로 곧게 몰고 거기서 멈춘다 (늦은 화면에서 불가 둘레를 빙빙 돌던 것, run34 186일째)   // 자리로 갈 땐 서버가 그 점에서 멈춘다 (빠른 배속·느린 화면에서 좁은 열차 칸을 지나쳐 어둠으로 나가지 않게, run34 175일째)
   return { x: (a.x - S.pos.x) / d, y: (a.y - S.pos.y) / d };
 }
 cv.addEventListener("pointerdown", (e) => {

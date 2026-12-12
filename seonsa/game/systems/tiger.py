@@ -189,6 +189,8 @@ class TigerSystem:
             return
         elif tg.state in ("stalk", "charge") and self.jade_scares_tiger(tg, target, dt):
             return
+        elif tg.state in ("stalk", "charge") and self.daljip_scares_tiger(tg, target, dt):   # 달집 액막이 (daljip.py)
+            return
         elif tg.state == "stalk":
             ang = math.atan2(tg.y - target.y, tg.x - target.x) + tg.circle_dir * 0.6
             want = B["tiger.circle_dist"]
@@ -206,7 +208,9 @@ class TigerSystem:
                 target.action = None
                 self.broadcast("호랑이가 누군가를 덮쳤다!", "attack", target.x, target.y, 40, snd="roar")
                 target.out.append({"k": "hurt", "m": "호랑이에게 물렸다!", "snd": "hit"})
-                if target.hp <= 0:
+                if self.shd_startle(tg, target):   # 방패로 받아 냈다 (bangpae.py)
+                    pass
+                elif target.hp <= 0:
                     self._down(target, "호랑이")
                     tg.state = "fed"
                     tg.state_t = t + B["tiger.fed_time"]

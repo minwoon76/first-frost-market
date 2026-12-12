@@ -77,9 +77,10 @@ class KilnSystem:
         for s in list(self.structs.values()):
             if s.kind != KILN or s.inv.get("굽는", 0) <= 0:
                 continue
-            s.inv["굽는"] = max(0.0, s.inv["굽는"] - step)
+            s.inv["굽는"] = max(0.0, s.inv["굽는"] - step * self.bf_k(s, step))   # 전기 풀무 (pulmu.py)
             if s.inv["굽는"] <= 0:
                 s.inv.pop("굽는", None)
+                self.bf_rest(s)
                 self.structs_changed = True
                 who = self.people.get(getattr(s, "smelter", None) or s.owner)
                 if self.bronze_done(s, who):

@@ -76,6 +76,7 @@ class JangmaSystem:
                 continue
             have = [k for k in MOLDY if s.inv.get(k, 0) > 0]
             ch = B["jangma.mold"] * (B["jangma.gamani"] if s.inv.get("가마니") else 1.0)
+            ch *= self.mung_mold(s)   # 멍석에 말린 곡식 (meongseok.py)
             if not have or self.rng.random() >= ch:
                 continue
             k = max(have, key=lambda x: s.inv[x])

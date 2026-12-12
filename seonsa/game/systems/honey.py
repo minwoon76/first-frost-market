@@ -15,7 +15,7 @@ class HoneySystem:
     COMMANDS = {}
 
     def hive_smoked(self, p):
-        return p.torch > 0 or any(f.lit and dist(f.x, f.y, p.x, p.y) < 5 for f in self.fires.values())
+        return (p.torch > 0 and not self.flash_lit(p)) or any(f.lit and dist(f.x, f.y, p.x, p.y) < 5 for f in self.fires.values())
 
     def hive_gather(self, p, r):
         """벌집에서 꿀을 딴다 (gathering._finish_gather 가 부른다). 끝까지 처리했으면 True."""

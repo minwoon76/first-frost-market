@@ -59,6 +59,8 @@ class FireSystem:
             return
         f.fuel = min(B["fire.max_fuel"], f.fuel + burn)
         self.coal_burned(p, item)
+        self.coal_lit(p, f, item)   # 석탄 연기 (seoktan.py)
+        self.ytn_fed(p, f, item)   # 연탄 (yeontan.py)
         p.out.append({"k": "fuel", "m": f"불에 {item}을(를) 넣었다."})
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 불에 {item}을(를) 넣었다.", f.x, f.y)
         if f.lit:
@@ -97,22 +99,27 @@ class FireSystem:
             return p.say("이미 타고 있다.")
         if f.fuel <= 0:
             return p.say("탈 것이 없다. 가지를 먼저 넣자.")
-        if p.torch > 0:
+        if p.torch > 0 and not self.flash_lit(p):   # 손전등은 불씨가 아니다 (sonjeon.py)
             return self._ignite(p, f, "횃불")
+        if self.hwaro_ember(p):   # 화로 숯불에서 불씨를 옮긴다 (hwaro.py)
+            p.hwaro_embers = getattr(p, "hwaro_embers", 0) + 1
+            return self._ignite(p, f, "화롯불 불씨")
         if self.glass_light(p, f.id):   # 돋보기로 볕을 모은다: 라이터 가스를 아낀다 (glass.py)
             return
-        if p.lighter > 0:
+        if self.lighter_ok(p):
             p.lighter -= 1
             if p.lighter == 0:
                 p.take("라이터")
                 p.say("라이터 가스가 다 됐다.")
             return self._ignite(p, f, "라이터")
+        if self.sn_strike(p):   # 성냥 (seongnyang.py)
+            return self._ignite(p, f, "성냥")
         if not self.pine_tinder(p):
-            return p.say("불쏘시개(마른풀이나 솔방울)가 있어야 불씨가 옮겨 붙는다.")
+            return p.say("불쏘시개(마른풀·솔방울·솔가리)가 있어야 불씨가 옮겨 붙는다.")
         if p.has("활비비"):
             return self._set_action(p, "light", B["fire.bowdrill_time"],
                                     {"id": fid, "tool": "활비비", "chance": B["fire.bowdrill_chance"]})
-        if p.has("부싯돌") and (p.has("돌날") or p.has("돌")):
+        if p.has("부싯돌") and (p.has("돌날") or p.has("돌") or p.has("돌도끼")):   # 돌도끼 날도 부싯돌을 친다 (run34 68일째: 돌이 없어 꺼진 불을 못 붙이고 밤길에 호랑이)
             return self._set_action(p, "light", B["fire.flint_time"],
                                     {"id": fid, "tool": "부싯돌", "chance": B["fire.flint_chance"]})
         p.say("불을 붙일 도구가 없다. 부싯돌과 돌날, 또는 활비비가 필요하다.")
@@ -129,6 +136,14 @@ class FireSystem:
             p.say("불똥이 튀었지만 붙지 않았다. 다시 해보자.", "warn")
             p.out.append({"k": "fx", "fx": "spark", "x": f.x, "y": f.y})
 
+    def lighter_ok(self, p):
+        """라이터에 가스가 남았나. 무덤에서 주운 남의 라이터는 가스가 조금(B["tools.found_lighter"]번) 남아 있다
+        (run34 296일째: 주운 라이터 셋을 들고도 "라이터도 부싯돌도 없다").
+        """
+        if p.lighter <= 0 and p.has("라이터"):
+            p.lighter = int(B["tools.found_lighter"])
+        return p.lighter > 0
+
     def _ignite(self, p, f, how):
         f.lit = True
         p.say(f"{how}(으)로 불을 붙였다! 불길이 살아난다.", "good")
@@ -138,6 +153,23 @@ class FireSystem:
 
     def _light_torch(self, p, fid):
         f = self._fire_near(p, fid)
+        if (not f or not f.lit) and p.has("횃불") and self.lighter_ok(p) and p.torch <= 0:   # 곁에 불이 없으면 라이터로 (가스 한 번)
+            p.lighter -= 1
+            p.take("횃불")
+            p.torch = B["tools.torch_time"]
+            note = self.songjin_torch(p)
+            p.say(f"라이터를 딸깍, 횃불 끝 마른풀에 불이 붙었다.{note} {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
+            if p.lighter == 0:
+                p.take("라이터")
+                p.say("라이터 가스가 다 됐다.")
+            return True
+        if (not f or not f.lit) and p.has("횃불") and p.torch <= 0 and p.has("성냥"):   # 성냥으로 (seongnyang.py)
+            self.sn_strike(p)
+            p.take("횃불")
+            p.torch = B["tools.torch_time"]
+            note = self.songjin_torch(p)
+            p.say(f"성냥을 치익 그어 횃불에 불을 붙였다.{note} {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
+            return True
         if not f or not f.lit:
             return p.say("불이 붙어 있는 곳에서만 횃불을 붙일 수 있다.")
         if p.has("밀초") and not p.has("횃불"):   # 밀초: 밀랍으로 빚은 초, 오래 탄다
@@ -145,6 +177,8 @@ class FireSystem:
             p.torch = B["tools.candle_time"]
             p.candles_lit = getattr(p, "candles_lit", 0) + 1
             return p.say(f"밀초 심지에 불을 붙였다. 은은한 꿀 냄새. {round(p.torch / 60)}분은 탈 것 같다.", "good")
+        if self.deul_lamp(p):   # 들기름 등잔 (deulkkae.py): 등잔은 남고 기름만 닳는다
+            return
         if p.has("등잔") and not p.has("횃불"):
             p.take("등잔")
             p.torch = B["tools.lamp_time"]
@@ -153,7 +187,8 @@ class FireSystem:
             return p.say("횃불이 없다. 나뭇가지와 마른풀로 만들 수 있다.")
         p.take("횃불")
         p.torch = B["tools.torch_time"]
-        p.say(f"횃불에 불을 옮겼다. {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
+        note = self.songjin_torch(p)   # 송진 관솔불 (songjin.py)
+        p.say(f"횃불에 불을 옮겼다.{note} {round(p.torch / 60)}분쯤 탈 것 같다.", "good")
 
     # ── 매 틱 ──
     def _step_fires(self, dt):
@@ -162,12 +197,15 @@ class FireSystem:
                 continue
             f.fuel -= dt * self.fire_burn_rate(f)   # 밤바람·비에 더 빨리 탄다
             if f.fuel < B["fire.pile_feed_below"] and f.pile:   # 곁에 쌓아 둔 장작더미에서 한 개씩 무너져 들어간다 (잠든 사이 불이 꺼지지 않게)
-                for item in ("장작", "나뭇가지"):
+                for item in ("장작", "나뭇가지", "석탄", "연탄"):
                     if f.pile.get(item, 0) > 0:
                         f.pile[item] -= 1
                         if f.pile[item] <= 0:
                             del f.pile[item]
                         f.fuel = min(B["fire.max_fuel"], f.fuel + ITEMS.get(item, {}).get("fuel", 0))
+                        if item == "석탄":
+                            self.coal_lit(self.people.get(f.builder), f, item)   # 석탄 (seoktan.py)
+                        self.ytn_fed(None, f, item)   # 연탄 (yeontan.py)
                         break
             if f.fuel <= 0:
                 f.fuel = 0
@@ -180,4 +218,4 @@ class FireSystem:
             k *= B["fire.rain_burn"]
         elif self.weather == "storm" and not self.in_shelter(f.x, f.y):
             k *= B["fire.storm_burn"]
-        return k
+        return k * self.gul_burn(f) * self.hanpa_burn(f)   # 굴뚝 (gulttuk.py), 한파 (hanpa.py)

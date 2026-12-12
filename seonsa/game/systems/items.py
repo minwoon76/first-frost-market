@@ -23,6 +23,76 @@ class ItemSystem:
             return self._eat(p, item, food)
         if spec.get("dye"):
             return self.dye_with(p, item)
+        if item == "쑥물":
+            return self.dong_soak(p)   # 동상 (dongsang.py)
+        if item == "고약":
+            return self.goyak_use(p)   # 고약 (goyak.py)
+        if item == "폭죽":
+            return self.hy_bang(p)   # 폭죽 (hwayak.py)
+        if item == "풍등":
+            return self.pd_fly(p)   # 풍등 (pungdeung.py)
+        if item == "저울":
+            return self.scale_weigh(p)   # 저울 (jeoul.py)
+        if item == "연탄재":
+            return self.ytn_spread(p)   # 연탄재 (yeontan.py)
+        if item == "진주":
+            return self.pearl_give(p)   # 진주 (mulangyeong.py)
+        if item == "죽마":
+            return self.stilt_use(p)   # 죽마 (jukma.py)
+        if item == "버킷리스트":
+            return self.bucket_use(p)   # 버킷리스트 (beokit.py)
+        if item == "일기장":
+            return self.diary_use(p)   # 일기장 (ilgi.py)
+        if item == "스키":
+            return self.ski_use(p)   # 스키 (seuki.py)
+        if item == "부목":
+            return self.bone_splint_use(p)   # 부목 (bumok.py)
+        if item == "칫솔":
+            return self.teeth_brush(p)   # 칫솔 (chisol.py)
+        if item == "다리미":
+            return self.irn_use(p)   # 다리미 (darimi.py)
+        if item == "탕파":
+            return self.tp_fill(p)   # 탕파 (tangpa.py)
+        if item == "방독면":
+            return self.mask_use(p)   # 방독면 (bangdok.py)
+        if item == "신호탄":
+            return self.flare_fire(p)   # 신호탄 (sinhotan.py)
+        if item == "신문":
+            return self.news_read(p)   # 신문 (sinmun.py)
+        if item == "자명종":
+            return self.clk_use(p)   # 자명종 (jamyeong.py)
+        if item == "구급상자":
+            return self.kit_use(p)   # 구급상자 (gugeup.py)
+        if item == "손전등":
+            return self.flash_use(p)   # 손전등 (sonjeon.py)
+        if item == "소화기":
+            return self.shk_use(p)   # 소화기 (sohwa.py)
+        if item == "들것":
+            return self.deul_use(p)   # 들것 (deulgeot.py)
+        if item == "백신":
+            return self.vax_use(p)   # 백신 (baeksin.py)
+        if item == "페니실린":
+            return self.pen_use(p)   # 페니실린 (penicillin.py)
+        if item == "현미경":
+            return self.germ_look(p)   # 현미경 (hyeonmi.py)
+        if item == "건조기":
+            return self.dry_fit(p)   # 전기 건조기 (geonjo.py)
+        if item == "전기 풀무":
+            return self.bf_fit(p)   # 전기 풀무 (pulmu.py)
+        if item == "탐조등":
+            return self.sl_fit(p)   # 탐조등 (tamjo.py)
+        if item == "전동기":
+            return self.motor_fit(p)   # 전동기 (jeondong.py)
+        if item == "텐트":
+            return self.tent_pitch(p)   # 텐트 (tent.py)
+        if item == "보온병":
+            return self.flask_use(p)   # 보온병 (boonbyeong.py)
+        if item == "굴뚝":
+            return self.gul_install(p)   # 굴뚝 (gulttuk.py)
+        if item == "확성기":
+            return self.mega_use(p)   # 확성기 (hwakseong.py)
+        if item == "전지":
+            return self.jj2_use(p)   # 전지 (jeonji.py)
         if spec.get("heal"):
             p.take(item)
             p.hp = min(100.0, p.hp + spec["heal"])
@@ -50,7 +120,8 @@ class ItemSystem:
 
     def _eat(self, p, item, food):
         p.take(item)
-        gain = food.get("hunger", 0) + p.perk_food(item)
+        hunger_before = p.hunger
+        gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)) * self.teeth_chew(p, item)   # 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
         p.hunger = min(100.0, p.hunger + gain)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
@@ -58,15 +129,151 @@ class ItemSystem:
             p.joy = max(getattr(p, "joy", 0.0), food["joy"])
         if food.get("sick_chance"):
             roll = self.rng.random()
-            if food["sick_chance"] * self.soap_sick(p) <= roll < food["sick_chance"]:
-                self.soap_saved(p)   # 비누로 씻은 손 (soap.py)
-            if roll < food["sick_chance"] * self.soap_sick(p):
+            k = self.soap_sick(p) * self.germ_sick(p)   # 비누 (soap.py), 현미경으로 안 세균 (hyeonmi.py)
+            if food["sick_chance"] * k <= roll < food["sick_chance"]:
+                if food["sick_chance"] * self.soap_sick(p) <= roll:
+                    self.germ_saved(p)
+                else:
+                    self.soap_saved(p)   # 비누로 씻은 손 (soap.py)
+            if roll < food["sick_chance"] * k:
                 p.hp -= food.get("sick_damage", 0)
                 p.cause = food.get("sick_cause", "배탈")
                 self.fall_ill(p, "배탈", B["ill.time"] * B["ill.food_time"])
                 return p.say(food.get("sick_msg", "배탈이 났다."), "warn")
         if food.get("tipsy"):
             self.sul_drink(p)
+        if food.get("can"):   # 통조림 (tongjorim.py)
+            self.can_eat(p, hunger_before)
+        if food.get("jjigae"):   # 김치찌개 (jjigae.py)
+            self.jjigae_eat(p)
+        if food.get("hotteok"):   # 호떡 (hotteok.py)
+            self.hotteok_eat(p)
+        if food.get("geonppang"):   # 건빵 (geonppang.py)
+            self.gp_eat(p)
+        if food.get("mandu"):   # 만두 (mandu.py)
+            self.mandu_eat(p)
+        if food.get("naengmyeon"):   # 냉면 (mandu.py)
+            self.naengmyeon_eat(p)
+        if food.get("bday"):   # 생일 케이크 (saengil.py)
+            self.bday_eat(p)
+        if food.get("bingsu"):   # 팥빙수 (bingsu.py)
+            self.bingsu_eat(p)
+        if food.get("ramyeon"):   # 라면 (ramyeon.py)
+            self.ramyeon_eat(p)
+        if food.get("sujebi"):   # 수제비 (sujebi.py)
+            self.sujebi_eat(p)
+        if food.get("soju"):   # 소주 (soju.py)
+            self.soju_drink(p)
+        if food.get("gangjeong"):   # 강정 (gangjeong.py)
+            self.gang_eat(p)
+        if food.get("chamoe"):   # 참외 (chamoe.py)
+            self.melon_eat(p)
+        if food.get("sikhye"):   # 식혜 (sikhye.py)
+            self.sikhye_drink(p)
+        if food.get("doraji"):   # 도라지 (doraji.py)
+            self.doraji_eat(p, food["doraji"])
+        if food.get("gamja"):   # 감자 (gamja.py)
+            self.gamja_eat(p, food["gamja"] == 2)
+        if food.get("goguma"):   # 고구마 (goguma.py)
+            self.goguma_eat(p, food["goguma"] == 2)
+        if food.get("gukhwa_tea"):   # 국화차 (gukhwa.py)
+            self.gh_tea(p)
+        if food.get("gukhwa"):   # 국화전
+            self.gh_jeon(p)
+        if food.get("eunhaeng"):   # 구운 은행 (eunhaeng.py)
+            self.eh_eat(p)
+        if food.get("larva"):   # 벌 애벌레 (malbeol.py)
+            self.larva_eat(p)
+        if food.get("chueo"):   # 추어탕 (mikkuraji.py)
+            self.chueo_eat(p)
+        if food.get("sungnyung"):   # 숭늉 (nurungji.py)
+            self.sungnyung_drink(p)
+        if food.get("oksusu"):   # 옥수수 (oksusu.py)
+            self.oksusu_eat(p)
+        if food.get("pyogo"):   # 표고 (pyogo.py)
+            self.pyogo_eat(p)
+        if food.get("ddalgi"):   # 산딸기 (ddalgi.py)
+            self.ddalgi_eat(p)
+        if food.get("mu"):   # 무 (mu.py)
+            self.mu_eat(p)
+        if food.get("dongchimi"):
+            self.dongchimi_drink(p)
+        if food.get("dasik"):   # 다식 (songhwa.py)
+            self.dasik_eat(p)
+        if food.get("saecham"):   # 새참 (saecham.py)
+            self.sc_eat(p)
+        if food.get("daechu"):   # 대추 (daechu.py)
+            self.daechu_eat(p)
+        if food.get("daechu_cha"):
+            self.daechu_cha(p)
+        if food.get("gaeam"):   # 개암 (gaeam.py)
+            self.gaeam_eat(p)
+        if food.get("yakgwa"):   # 약과 (yakgwa.py)
+            self.yg_eat(p)
+        if food.get("otdak"):   # 옻닭 (otchil.py)
+            self.ot_dak(p)
+        if food.get("cg"):   # 청국장 (cheongguk.py)
+            self.cg_eat(p)
+        if food.get("cg_jjigae"):   # 청국장찌개
+            self.cg_jjigae(p)
+        if food.get("ssuk"):   # 쑥떡 (ssuk.py)
+            self.ssuk_tteok_eat(p)
+        if food.get("bingeo"):   # 빙어 (bingeo.py)
+            self.bingeo_eat(p)
+        if food.get("bingeo_gui"):
+            self.bingeo_gui_eat(p)
+        if food.get("siraegi"):   # 시래깃국 (siraegi.py)
+            self.siraegi_eat(p)
+        if food.get("kongseori"):   # 구운 콩 (kongseori.py)
+            self.kongseori_eat(p)
+        if food.get("ogok"):   # 오곡밥 (ogok.py)
+            self.ogok_eat(p)
+        if food.get("odi"):   # 오디 (odi.py)
+            self.odi_eat(p)
+        if food.get("odi_cheong"):   # 오디청
+            self.odi_cheong_drink(p)
+        if food.get("nokgak"):   # 녹각탕 (nokgak.py)
+            self.nok_eat(p)
+        if food.get("ssuk_tteum"):   # 뜸쑥
+            self.ssuk_tteum(p)
+        if food.get("gosari"):   # 고사리나물 (gosari.py)
+            self.gosari_eat(p)
+        if food.get("darae_raw"):   # 풋다래 (darae.py)
+            self.darae_raw_eat(p)
+        if food.get("darae"):
+            self.darae_eat(p)
+        if food.get("meoru"):
+            self.meoru_eat(p)
+        if food.get("meoru_ju"):
+            self.meoru_drink(p)
+        if food.get("ddalgi_cheong"):
+            self.ddalgi_drink(p)
+        if food.get("gorosoe"):   # 고로쇠물 (gorosoe.py)
+            self.gorosoe_drink(p)
+        if food.get("bori"):   # 보리밥 (bori.py)
+            self.bori_eat(p)
+        if food.get("ttok"):   # 인절미 (ttokme.py)
+            self.ttok_eat(p)
+        if food.get("hobak"):   # 호박죽 (hobak.py)
+            self.hobak_eat(p)
+        if food.get("boknal"):   # 삼계탕 (boknal.py)
+            self.boknal_eat(p)
+        if food.get("maemi"):   # 매미 허물 (maemi.py)
+            return self.maemi_shell_eat(p)
+        if food.get("cheol"):   # 철쭉 (hwajeon.py)
+            self.cheol_eat(p)
+        if food.get("hwajeon"):   # 화전 (hwajeon.py)
+            self.hwajeon_eat(p)
+        if food.get("patjuk"):   # 동지 팥죽 (patjuk.py)
+            self.patjuk_eat(p)
+        if food.get("songpyeon"):   # 송편 (songpyeon.py)
+            self.song_eat(p)
+        if food.get("daetong"):   # 대통밥 (daenamu.py)
+            self.daetong_eat(p)
+        if food.get("chik"):   # 칡뿌리 (chik.py)
+            self.chik_eat(p)
+        if food.get("daseul"):   # 다슬기국 (daseulgi.py)
+            self.daseul_eat(p)
         if food.get("seol"):   # 설날 떡국 (seol.py)
             self.seol_eat(p)
         if food.get("namul"):   # 봄나물 (namul.py)

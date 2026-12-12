@@ -101,7 +101,16 @@ class FishingSystem:
         if boat:
             bite *= B["canoe.bite"]
         bite *= self.fog_bite(p)   # 안개 낀 물가 (angae.py)
+        bite *= self.maemi_bite(p)   # 매미 미끼 (maemi.py)
+        worm = self.jiren_bite(p)   # 지렁이 미끼 (jireongi.py)
+        bite *= worm
+        bite *= self.yeoneo_bite()   # 연어 철 (yeoneo.py)
+        bite *= self.jip_bite(p)   # 집어등 (jibeo.py)
+        otter = self.otter_bite(p)   # 수달 노는 여울 (sudal.py)
+        bite *= otter
         if left <= 0 or self.rng.random() >= bite:
+            if self.bingeo_fish(p):   # 겨울 얼음 구멍 빙어 떼 (bingeo.py)
+                return
             if left <= 1:
                 return p.say("한참을 기다려도 입질이 없다. 이 언저리 물고기는 다 낚였나 보다. 다른 곳으로 옮기자.", "warn")
             return p.say("찌가 꼼짝도 않는다... 다시 드리워 보자.")
@@ -109,6 +118,14 @@ class FishingSystem:
             return p.say("물고기를 낚았지만 가방이 꽉 찼다. 놓아주었다.", "warn")
         self.fish_stock[self._fish_seg(y)] = left - 1
         p.fish_caught = getattr(p, "fish_caught", 0) + 1
+        self.jiren_bait_used(p, worm)
+        self.maemi_bait_used(p)
+        self.otter_fish(p, otter)
+        self.jip_caught(p)   # 집어등 (jibeo.py)
+        if self.yeoneo_fish(p):   # 연어 (yeoneo.py)
+            return
+        if self.megi_fish(p):   # 메기 (megi.py)
+            return
         self.fog_fish_note(p)
         if boat:
             p.canoe_fish = getattr(p, "canoe_fish", 0) + 1

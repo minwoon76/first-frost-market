@@ -105,11 +105,12 @@ class CoopSystem:
             if s.kind != COOP:
                 continue
             if s.inv.get("품는 알"):
-                s.inv["품음"] = s.inv.get("품음", 0) + step
+                s.inv["품음"] = s.inv.get("품음", 0) + step * self.coop_hatch_k(s)   # 닭장 전등 (dakjang.py)
                 if s.inv["품음"] >= B["coop.hatch"]:
                     n = min(int(s.inv.pop("품는 알")), int(B["coop.max_birds"]) - int(s.inv.get("닭", 0)))
                     s.inv.pop("품음", None)
                     s.inv["닭"] = s.inv.get("닭", 0) + max(0, n)
+                    self.coop_hatched(s, n)
                     self.structs_changed = True
                     o = self.people.get(s.owner)
                     if o and n > 0:
@@ -119,9 +120,10 @@ class CoopSystem:
             birds = int(s.inv.get("닭", 0))
             if birds <= 0 or s.inv.get("모이", 0) <= 0 or s.inv.get(EGG, 0) >= B["coop.cap"]:
                 continue
-            s.inv["낳기"] = s.inv.get("낳기", 0) + step * birds / (2.0 if winter else 1.0)
+            s.inv["낳기"] = s.inv.get("낳기", 0) + step * birds * self.coop_lay_k(s, winter)   # 겨울엔 느리다, 닭장 전등 (dakjang.py)
             if s.inv["낳기"] >= B["coop.lay"]:
                 s.inv["낳기"] = 0
                 s.inv["모이"] -= 1
                 s.inv[EGG] = s.inv.get(EGG, 0) + 1
+                self.coop_laid(s)
                 self.structs_changed = True

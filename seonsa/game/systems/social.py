@@ -70,6 +70,7 @@ class SocialSystem:
                 o.out.append({"k": "chat", "who": p.id, "name": self.label_for(o, p), "m": text})
                 if o.bot and o is not p:
                     o.bot.on_chat(p, text)
+        self.radio_chat(p, text)   # 무전기 (mujeon.py)
 
     def _greet(self, p, pid):
         o = self._person_near(p, pid, 5.0)
@@ -118,6 +119,14 @@ class SocialSystem:
         self.dried_gift(p, o, item)
         self.dye_gift(p, o, item)
         self.jade_gift(p, o, item)
+        self.yg_gift(p, o, item)   # 약과 (yakgwa.py)
+        self.buchae_gift(p, o, item)   # 단오 부채 (buchae.py)
+        self.ogok_gift(p, o, item)   # 대보름 오곡밥 (ogok.py)
+        self.majung_gift(p, o, item)   # 갓 온 사람 마중 (majung.py)
+        self.hs_gift(p, o, item)   # 밥 한 술·은혜 갚기 (bapsul.py)
+        self.bs_gift(p, o, item)   # 동지헌말 버선 (beoseon.py)
+        self.gang_gift(p, o, item)   # 설날 강정 (gangjeong.py)
+        self.sc_gift(p, o, item)   # 새참 (saecham.py)
         self.silk_gift(p, o, item)
         self.ice_gift(p, o, item)
         self.sul_gift(p, o, item)
@@ -165,6 +174,10 @@ class SocialSystem:
         o = self._person_near(p, a["id"], 2.6)
         if not o or not o.inv:
             return p.say("눈치를 챘는지 멀어졌다.")
+        if self.lock_blocks(p, o):   # 자물쇠 (jamulsoe.py)
+            return
+        if self.pol_blocks(p, o):   # 파출소 (pachulso.py)
+            return
         choices = [i for i in o.inv if not (i == "휴대폰" and o.phone_on)]
         if not choices:
             return
@@ -194,7 +207,7 @@ class SocialSystem:
         o = self.people.get(pid)
         if not o or not o.downed or dist(p.x, p.y, o.x, o.y) > 2.8:
             return
-        self._set_action(p, "revive", p.perk("person.revive_time") * self.wed_revive(p, o), {"id": pid})
+        self._set_action(p, "revive", p.perk("person.revive_time") * self.wed_revive(p, o) * self.band_revive_k(p) * self.aed_k(p), {"id": pid})   # 붕대 (bungdae.py), 제세동기 (jesedong.py)
 
     def _finish_revive(self, p, a):
         o = self.people.get(a["id"])
@@ -202,6 +215,8 @@ class SocialSystem:
             return
         o.downed = False
         o.hp = B["person.revive_hp"]
+        self.aed_revived(p, o)   # 제세동기 (jesedong.py)
+        self.band_revived(p, o)   # 붕대 (bungdae.py)
         o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) 당신을 일으켜 세웠다. 살았다."})
         p.say(f"{self.label_for(p, o)}을(를) 일으켜 세웠다.", "good")
         o.known.add(p.id)  # 생명의 은인 이름은 기억한다

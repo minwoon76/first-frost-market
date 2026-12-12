@@ -41,7 +41,7 @@ class JwibulSystem:
             return p.say("쥐불은 겨울 끝, 봄 갈이 전에 놓는다.")
         if self.dark < B["jwibul.dark"]:
             return p.say("쥐불은 해가 진 뒤에 놓아야 불길이 잘 보인다.")
-        if p.torch <= 0:
+        if p.torch <= 0 or self.flash_lit(p):
             return p.say("불 붙은 횃불이 있어야 한다. 모닥불에서 횃불에 불을 옮기자.")
         if any(s.inv.get(k) for k in CROPS):
             return p.say("심어 둔 것이 있다. 빈 밭에만 쥐불을 놓는다.")

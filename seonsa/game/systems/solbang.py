@@ -44,10 +44,12 @@ class SolbangSystem:
 
     def pine_tinder(self, p):
         """불쏘시개가 있나 (마른풀 또는 솔방울)."""
-        return p.has("마른풀") or p.has(CONE)
+        return p.has("마른풀") or p.has(CONE) or p.has("낙엽") or p.has("솔가리")   # 낙엽 (danpung.py), 솔가리 (solgari.py)
 
     def pine_chance(self, p, chance):
-        return min(0.95, chance * B["pine.light"]) if p.has(CONE) else chance
+        if p.has(CONE):
+            return min(0.95, chance * B["pine.light"])
+        return min(0.95, chance * B["sg.light"]) if p.has("솔가리") else chance
 
     def pine_use(self, p):
         """불이 붙었을 때 쓸 불쏘시개: 솔방울이 있으면 솔방울, 없으면 마른풀."""
@@ -56,4 +58,7 @@ class SolbangSystem:
             if p.pine_lit == 1:
                 p.say("송진 밴 솔방울에 불똥이 닿자 화르륵 타올랐다. 마른풀보다 훨씬 잘 붙는다.", "good")
             return
-        p.take("마른풀")
+        if self.sg_use(p):   # 솔가리 (solgari.py)
+            return
+        if not p.take("마른풀"):
+            p.take("낙엽")

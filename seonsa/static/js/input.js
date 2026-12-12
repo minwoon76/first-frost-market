@@ -67,7 +67,7 @@ function readInput() {
   else if (S.auto) { const st = autoSteer(); if (st) { x = st.x; y = st.y; } }
   const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
   if (keys.has("ControlLeft") || keys.has("ControlRight") || (S.auto && S.auto.sneak)) { x *= 0.52; y *= 0.52; }   // 살금살금
-  const run = (keys.has("ShiftLeft") || keys.has("ShiftRight") || touchRun) && !(S.auto && S.auto.sneak);
+  const run = (keys.has("ShiftLeft") || keys.has("ShiftRight") || touchRun || !!(S.auto && S.auto.run && S.me && S.me.stamina > 5)) && !(S.auto && S.auto.sneak);   // 안내가 뛰라고 한 걸음 (439장 산적, 434장 운동회)
   return { x, y, run };
 }
 function sendInput(now) {

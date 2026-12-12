@@ -148,6 +148,12 @@ class VillageSystem:
             return self.paddy_check_place(p)
         if struct_role(name) == "mill":
             return self.mill_check_place(p)
+        if struct_role(name) == "tap":   # 수도 (sudo.py)
+            return self.tap_check_place(p)
+        if struct_role(name) == "pump":   # 양수기 (yangsu.py)
+            return self.pump_check_place(p)
+        if struct_role(name) == "dynamo":   # 물레 발전기 (baljeon.py)
+            return self.dyn_check_place(p)
         if struct_role(name) == "bridge":
             return self.bridge_check_place(p, name)
         if struct_role(name) == "beacon":
@@ -282,8 +288,8 @@ class VillageSystem:
     def _village_kick(self, p, pid):
         v = self.villages.get(getattr(p, "village", None))
         o = self.people.get(pid)
-        if not v or not o or p.id != v["founder"]:
-            return p.say("마을을 세운 사람만 쫓아낼 수 있다.")
+        if not v or not o or (p.id != v["founder"] and not self.is_chief(p)):   # 이장도 (seongeo.py)
+            return p.say("마을을 세운 사람이나 이장만 쫓아낼 수 있다.")
         if o.id == p.id:
             return
         v["members"].discard(o.id)

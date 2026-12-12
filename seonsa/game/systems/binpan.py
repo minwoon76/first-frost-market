@@ -40,19 +40,20 @@ class BinpanSystem:
     def binpan_walked(self, p, d):
         if d <= 0 or p.bot or not self.icy() or self.in_shelter(p.x, p.y) or self.road_at(p.x, p.y):
             return
-        if p.has(SHOE):
+        if p.has(SHOE) or self.ytn_gritted(p):   # 연탄재 뿌린 길 (yeontan.py)
             p.binpan_safe = getattr(p, "binpan_safe", 0.0) + d
             return
         p._bp_m = getattr(p, "_bp_m", 0.0) + d
         while p._bp_m >= 1.0:
             p._bp_m -= 1.0
-            if self.rng.random() < B["binpan.slip"]:
+            if self.boot_roll(p, B["binpan.slip"], "slip"):   # 가죽 장화 (janghwa.py)
                 p._bp_m = 0.0
                 p.hp -= B["binpan.dmg"]
                 p.cause = "빙판"
                 p.mx = p.my = 0.0
                 p.stop_at = None
                 p.binpan_slips = getattr(p, "binpan_slips", 0) + 1
+                self.bone_slip(p)   # 골절 (bumok.py)
                 p.say("꽈당! 빙판에 미끄러져 엉덩방아를 찧었다. 아이고... 짚신에 새끼줄을 감으면 덜 미끄럽다.", "warn")
                 self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 빙판에 꽈당 넘어졌다.", p.x, p.y)
                 if p.hp <= 0:

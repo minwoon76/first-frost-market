@@ -37,7 +37,7 @@ class AngaeSystem:
 
     def fog_lost(self, p):
         """안개 속에서 길을 잃을 만한 곳인가 (집·불·마을 종에서 먼 바깥)"""
-        if not self.foggy() or self.in_shelter(p.x, p.y) or self.fog_guided(p):
+        if not self.foggy() or self.in_shelter(p.x, p.y) or self.fog_guided(p) or self.lhs_guide(p):   # 등대 (deungdae.py)
             return False
         r = B["fog.lost"]
         if any(dist(f.x, f.y, p.x, p.y) < r for f in self.fires.values()):

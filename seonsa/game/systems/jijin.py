@@ -68,7 +68,7 @@ class JijinSystem:
         for s in self.structs.values():
             role = struct_role(s.kind)
             if role == "shelter":
-                s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["jijin.roof"]), 1)
+                s.inv["지붕"] = round(max(0.0, s.inv.get("지붕", 100.0) - B["jijin.roof"] * self.neowa_hit(s)), 1)
             elif s.kind == "창고" and s.inv.get("토기", 0) > 0:
                 n = math.ceil(s.inv["토기"] * B["jijin.pot"])
                 s.inv["토기"] -= n
@@ -80,7 +80,7 @@ class JijinSystem:
                 continue
             p.jijin_seen = getattr(p, "jijin_seen", 0) + 1
             if self.in_shelter(p.x, p.y):
-                p.hp -= B["jijin.hurt"]
+                p.hp -= B["jijin.hurt"] * self.helm_hit(p, "서까래")   # 안전모 (anjeonmo.py)
                 p.cause = "지진"
                 p.jijin_hurt = getattr(p, "jijin_hurt", 0) + 1
                 p.say("쿠르릉! 집이 휘청이며 흙벽과 서까래가 쏟아졌다! 다음엔 밖으로 뛰쳐나가자.", "danger")

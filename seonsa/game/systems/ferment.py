@@ -81,7 +81,7 @@ class FermentSystem:
                 continue
             rate = self.jang_rate() if rate is None else rate
             old = s.inv["익음"]
-            s.inv["익음"] = min(100.0, old + rate * step)
+            s.inv["익음"] = min(100.0, old + rate * step * self.jd_sun_mult(s))   # 뚜껑 열고 볕 (jangdok.py)
             if s.inv["익음"] >= 100:
                 s.inv.pop("익음", None)
                 n = s.inv.pop("메주", 0)

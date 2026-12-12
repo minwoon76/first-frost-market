@@ -23,11 +23,15 @@
   FOG=600  안개가 그 초만큼 머문다
   CAT=1        창고 곁에 들고양이
   DOKKAEBI=1   (밤에) 도깨비불이 곁에 (홀리지 않는 것)
+  NEWBOT=1     첫 주민을 갓 온 사람으로 (BOTS=1과 함께, 271장 마중)
   THIEF=1      수배된 떠돌이 도둑 하나를 집 곁에 (BOTS=1과 함께)
   EXTRA='[{"kind":"가마","dx":-6,"dy":-4},{"kind":"다리","dy":0,"river":1}]'   더 지어 둘 것 (river=1 이면 강 한가운데)
+  GRUDGE=3     첫 주민이 시험하는 사람에게 앙금 (289장 화해)
+  OTHER_FIELD='{"dx":-30,"dy":-4,"inv":{"콩":6,"자람":80}}'   첫 주민(BOTS=1) 것인 밭 하나 (282장 콩서리)
 """
 import json
 import os
+import math
 import sys
 from pathlib import Path
 
@@ -51,7 +55,7 @@ w.next_train = w.t + 30
 p.hunger, p.warmth = 90.0, 90.0
 p.inv.update(json.loads(os.environ.get("INV", "{}")))
 for k, v in json.loads(os.environ.get("ATTR", "{}")).items():   # ATTR='{"iron_made":1}': 기록 값
-    setattr(p, k, v)
+    setattr(p, k, set(v) if k in ("mastered", "knows") else v)   # ATTR='{"mastered":["손전등"]}': 손에 익힌 발명
 for k in filter(None, os.environ.get("KNOWS", "돌괭이,토기").split(",")):
     p.knows.add(k)
     p.mastered.add(k)
@@ -74,18 +78,51 @@ if os.environ.get("NOSTRUCT") != "1":
     f = Fire(w.nid(), hx, hy + 6, p.id)
     f.lit, f.fuel, f.pile = True, 900, {"장작": 6}
     w.fires[f.id] = f
+    if os.environ.get("FIRE_LOW"):   # FIRE_LOW=300: 집 곁 불이 사위어 간다 (장작더미도 비었다)
+        f.fuel, f.pile = float(os.environ["FIRE_LOW"]), {}
+    if os.environ.get("FIRE_FAR"):   # FIRE_FAR=26: 타는 불이 집에서 그만큼 떨어져 있다
+        f.x = hx + float(os.environ["FIRE_FAR"])
+    if os.environ.get("FIRE_OUT"):   # FIRE_OUT=1: 집 곁 불이 다 타서 꺼졌다 (땔감도 없다)
+        f.lit, f.fuel, f.pile = False, 0, {}
+        if os.environ["FIRE_OUT"] == "far":   # 꺼진 불이 어둠 건너 20m
+            f.x = hx + 20
     if os.environ.get("FIRE_UNLIT"):   # FIRE_UNLIT=1: 꺼진 불 자리 하나 더 (땔감은 있다)
         f2 = Fire(w.nid(), hx + 14, hy + 6, p.id)
         f2.fuel = 60
         w.fires[f2.id] = f2
+    if os.environ.get("VILLAGE"):   # VILLAGE=1: 집 곁에 마을 깃발, 시험하는 사람이 세운 마을 (424장 이장 선거)
+        fl = put("마을 깃발", hx - 8, hy - 6, None)
+        w.villages[fl.id] = {"id": fl.id, "name": "시험 마을", "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set(), "x": fl.x, "y": fl.y, "day": w.day_no}
+        fl.village, p.village = fl.id, fl.id
     for e in json.loads(os.environ.get("EXTRA", "[]")):
         ey = hy + e.get("dy", 0)
         put(e["kind"], W.river_x(ey) if e.get("river") else hx + e.get("dx", 0), ey, e.get("inv"))
+if os.environ.get("POS"):   # POS='10,-8': 집에서 그만큼 떨어진 곳에서 시작
+    dx, dy = map(float, os.environ["POS"].split(","))
+    p.x, p.y, p.waiting_train = hx + dx, hy + dy, False
+if os.environ.get("WILDFIRE"):   # WILDFIRE=3: 사람에게서 가까운 나무 셋이 탄다 (373장 소화기)
+    w.weather, w.weather_until = "clear", w.t + 3000
+    trees = sorted((r for r in w.res.values() if r.kind == "tree" and r.amt > 0 and math.hypot(r.x - p.x, r.y - p.y) > 12), key=lambda r: math.hypot(r.x - p.x, r.y - p.y))
+    for r in trees[:int(os.environ["WILDFIRE"])]:
+        w.wildfire_ignite(r)
 if os.environ.get("BOTS"):   # BOTS=1: 주민을 미리 만들어 집 곁에 둔다 (VILLAGE 와 함께면 마을 사람)
     from bots import spawn_bots
     spawn_bots(w)
     for i, o in enumerate(o for o in w.people.values() if o.bot and o.bot.role != "thief"):
         o.x, o.y, o.waiting_train = hx - 6 + i * 3, hy + 9, False
+        if os.environ.get("NEWBOT") and i == 0:   # NEWBOT=1: 첫 주민을 갓 온 사람으로 (271장 마중)
+            o.newcomer_until = w.t + 900.0
+    if os.environ.get("KNOWN"):   # KNOWN=1: 주민 이름을 다 안다 (330장 편지)
+        p.known.update(o.id for o in w.people.values() if o.bot and o.bot.role != "thief")
+if os.environ.get("GRUDGE"):   # GRUDGE=3: 첫 주민의 앙금 (289장 화해)
+    o = next(o for o in w.people.values() if o.bot and o.bot.role != "thief")
+    o.bot.memory_bad[p.id] = int(os.environ["GRUDGE"])
+if os.environ.get("OTHER_FIELD"):   # OTHER_FIELD: 남(첫 주민)의 밭 (282장 콩서리)
+    e = json.loads(os.environ["OTHER_FIELD"])
+    o = next(o for o in w.people.values() if o is not p)
+    s = Struct(w.nid(), "밭", hx + e.get("dx", 0), hy + e.get("dy", 0), o.id)
+    s.inv = dict(e.get("inv") or {})
+    w.structs[s.id] = s
 if os.environ.get("VILLAGE"):   # VILLAGE=1: 집에 마을을 세우고 지금 있는 주민을 모두 마을 사람으로
     vid = w.nid()
     w.villages[vid] = {"id": vid, "name": "시험마을", "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set(), "x": hx, "y": hy, "day": w.day_no}
@@ -145,6 +182,8 @@ if os.environ.get("CAT"):   # CAT=1: 창고 곁에 들고양이
 if os.environ.get("HEAT"):   # HEAT=초: 불볕더위가 와 있다 (날씨는 맑게)
     w.heat_until = w.t + float(os.environ["HEAT"])
     w.weather = "clear"
+if os.environ.get("GGOT"):   # GGOT=초: 꽃샘추위가 와 있다 (봄 DAY 와 함께)
+    w.ggot_until = w.t + float(os.environ["GGOT"])
 if os.environ.get("FOG"):   # FOG=초: 안개가 끼어 있다 (날씨는 맑게)
     w.fog_until = w.t + float(os.environ["FOG"])
     w.weather = "clear"
@@ -165,5 +204,9 @@ if os.environ.get("WILDFIRE"):   # WILDFIRE=1: 집 곁 숲에 산불 (가문 날
     tr = sorted((r for r in w.res.values() if r.kind == "tree" and r.amt > 0 and 10 < W.dist(r.x, r.y, hx, hy) < 40), key=lambda r: W.dist(r.x, r.y, hx, hy))
     for r in tr[:int(os.environ.get("WILDFIRE"))]:
         w.wildfire_ignite(r)
+newbot_t = {o.id: o.newcomer_until for o in w.people.values() if os.environ.get("NEWBOT") and o.bot and getattr(o, "newcomer_until", 0) > w.t}
+for o in w.people.values():   # 시험 세상 사람은 먼저 와 살던 사람 (271장 마중). NEWBOT 하나만 갓 온 사람
+    o.newcomer_until = newbot_t.get(o.id, 0.0)
+    o.majung_seen = True
 w.save(out)
 print("saved", out, "day", w.day_no, "season", w.season, "person", p.id)

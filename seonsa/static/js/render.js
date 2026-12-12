@@ -176,6 +176,7 @@ function draw(now, dt) {
   for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
   if (S.wx && S.wx.whirl) { const wh = S.wx.whirl; add(wh[1], () => drawWhirl(wh, toX, toY, sc, now)); }   // 470장 회오리바람
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
+  if (S.wx && S.wx.nagne) { const ng = S.wx.nagne; add(ng[1], () => drawNagne(ng, toX, toY, sc, now)); }   // 473장 나그네
   if (S.wx && S.wx.mia) { const mm = S.wx.mia; add(mm[1], () => drawMia(mm, toX, toY, sc, now)); }   // 468장 길 잃은 아이
   for (const b of (S.wx && S.wx.pboats) || []) add(b[2] - 0.5, () => drawPaperBoat(b, toX, toY, sc, now));   // 466장 종이배
   for (const mt of (S.me && S.me.mats) || []) add(-1e9, () => drawDotjari(mt, toX, toY, sc, now));   // 453장 돗자리 (땅에 깔린다)
@@ -561,6 +562,27 @@ function drawWhirl(wh, toX, toY, sc, now) {   // 470장 회오리바람: 아래�
   g.strokeStyle = "rgba(110,85,55,0.7)"; g.lineWidth = Math.max(1.2, sc * 0.07);
   for (let k = 0; k < 4; k++) { g.beginPath(); for (let s = 0; s <= 20; s++) { const h = s / 20, ang = t * 6 + k * 1.57 + h * 9, r = sc * (0.3 + h * 1.7); const px = x + Math.cos(ang) * r + Math.sin(t * 2.2 + h * 3) * sc * 0.35 * h, py = y - h * Hh + Math.sin(ang) * r * 0.28; s ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }   // 도는 줄무늬
   for (let k = 0; k < 8; k++) { const h = ((t * 0.35 + k / 8) % 1), ang = t * 7 + k * 2.3, r = sc * (0.4 + h * 1.9); const px = x + Math.cos(ang) * r, py = y - h * Hh + Math.sin(ang) * r * 0.28; g.fillStyle = k % 2 ? "#c9b26a" : "#7a5a36"; g.save(); g.translate(px, py); g.rotate(ang * 2); g.fillRect(-sc * 0.12, -sc * 0.03, sc * 0.24, sc * 0.06); g.restore(); }   // 풀잎·흙 부스러기
+}
+function drawNagne(ng, toX, toY, sc, now) {   // 473장 나그네: 삿갓, 잿빛 도포, 지팡이, 막대 끝 봇짐. 묵을 땐 봇짐 풀고 앉아 있다
+  const x = toX(ng[0]), y = toY(ng[1]), u = sc * 0.95, lw = Math.max(1, sc * 0.04), walk = ng[2] === "come" || ng[2] === "follow" || ng[2] === "leave", sw = walk ? Math.sin(now / 160) : 0, sit = ng[2] === "stay";
+  ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.fillStyle = "rgba(40,30,20,0.18)"; ctx.beginPath(); ctx.ellipse(x, y, u * 0.55, u * 0.16, 0, 0, TAU); ctx.fill();
+  const by = sit ? u * 0.55 : 0;
+  if (!sit) { ctx.strokeStyle = "#3d3a36"; ctx.lineWidth = u * 0.16; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * u * 0.12, y - u * 0.9); ctx.lineTo(x + s * u * 0.12 + sw * s * u * 0.18, y - u * 0.05); ctx.stroke(); } }   // 다리
+  inked(ctx, "#b9b3a6", lw, (c) => { c.moveTo(x - u * 0.38, y - u * 1.75 + by); c.lineTo(x + u * 0.38, y - u * 1.75 + by); c.lineTo(x + u * 0.5, y - u * 0.6 + by); c.lineTo(x - u * 0.5, y - u * 0.6 + by); c.closePath(); });   // 도포
+  ctx.strokeStyle = "#6e5a44"; ctx.lineWidth = lw * 1.4; ctx.beginPath(); ctx.moveTo(x - u * 0.42, y - u * 1.2 + by); ctx.lineTo(x + u * 0.42, y - u * 1.2 + by); ctx.stroke();   // 띠
+  inked(ctx, "#f1cfa8", lw, (c) => { c.arc(x, y - u * 2.0 + by, u * 0.26, 0, TAU); });   // 얼굴
+  ctx.fillStyle = "#2b2420"; ctx.beginPath(); ctx.arc(x - u * 0.09, y - u * 1.98 + by, u * 0.03, 0, TAU); ctx.arc(x + u * 0.09, y - u * 1.98 + by, u * 0.03, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "#8a7f72"; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x - u * 0.12, y - u * 1.86 + by); ctx.quadraticCurveTo(x, y - u * 1.72 + by, x + u * 0.12, y - u * 1.86 + by); ctx.stroke();   // 수염
+  if (!sit) inked(ctx, "#d8b36a", lw, (c) => { c.moveTo(x - u * 0.72, y - u * 2.1); c.lineTo(x, y - u * 2.62); c.lineTo(x + u * 0.72, y - u * 2.1); c.closePath(); });   // 삿갓
+  else inked(ctx, "#d8b36a", lw, (c) => { c.ellipse(x + u * 0.9, y - u * 0.15, u * 0.5, u * 0.16, 0, 0, TAU); });   // 벗어 둔 삿갓
+  ctx.strokeStyle = "#7a5a34"; ctx.lineWidth = lw * 1.6;
+  if (!sit) { ctx.beginPath(); ctx.moveTo(x + u * 0.55, y - u * 1.5); ctx.lineTo(x + u * 0.7 + sw * u * 0.1, y); ctx.stroke();   // 지팡이
+    ctx.beginPath(); ctx.moveTo(x - u * 0.2, y - u * 1.6); ctx.lineTo(x - u * 0.95, y - u * 2.2); ctx.stroke(); inked(ctx, "#a4683c", lw, (c) => { c.arc(x - u * 1.0, y - u * 2.05, u * 0.3, 0, TAU); }); }   // 막대 끝 봇짐
+  else inked(ctx, "#a4683c", lw, (c) => { c.arc(x - u * 0.85, y - u * 0.25, u * 0.3, 0, TAU); });   // 풀어 둔 봇짐
+  if (ng[2] === "ask") { ctx.font = `${Math.max(11, sc * 0.38)}px sans-serif`; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,250,240,0.9)"; ctx.fillStyle = "#4a3a2a"; ctx.strokeText("하룻밤 묵어 갈 수 있겠소?", x, y - u * 3.0); ctx.fillText("하룻밤 묵어 갈 수 있겠소?", x, y - u * 3.0); }
+  if (sit) { ctx.fillStyle = "rgba(90,80,70,0.7)"; ctx.font = `${Math.max(10, sc * 0.34)}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("z", x + u * 0.4, y - u * 2.5 + Math.sin(now / 500) * u * 0.1); }
+  ctx.restore();
 }
 function drawMia(m, toX, toY, sc, now) {   // 468장 길 잃은 아이: 작은 몸, 노란 저고리, 길을 잃었으면 눈물 뚝뚝·"엄마아", 손잡으면 방긋
   const g = ctx, u = sc * 0.8, x = toX(m[0]), y = toY(m[1]), lw = Math.max(1, sc * 0.04), lost = !m[2], hop = lost ? 0 : Math.abs(Math.sin(now / 160)) * u * 0.15;

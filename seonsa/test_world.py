@@ -10706,6 +10706,61 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_nagne_host_meal_gift(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(43)
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        home = W.Struct(w.nid(), "움막", 720.0, 300.0, p.id)
+        w.structs[home.id] = home
+        w.nagne = None
+        # 해 질 녘에 찾아온다
+        w.t = W.CYCLE * 5 + W.DAY_LEN * 0.8
+        w.rng.random = lambda: 0.0
+        w._step_nagne(0.6)
+        n = w.nagne
+        self.assertIsNotNone(n)
+        self.assertEqual(n["to"], p.id)
+        w.rng = __import__("random").Random(43)
+        n["x"], n["y"] = p.x + 2.0, p.y
+        w._step_nagne(0.6)
+        self.assertEqual(n["state"], "ask")
+        self.assertEqual(w.ng_view(p)[3], 1)
+        p.inv["열매"] = 2
+        w.command(p, {"t": "ng_host"})
+        self.assertEqual(n["state"], "follow")
+        # 집으로 모시면 묵고, 먹을 것을 나눈다
+        p.x, p.y = home.x, home.y
+        for _ in range(80):
+            w._step_nagne(0.6)
+        self.assertEqual(n["state"], "stay")
+        self.assertEqual(p.ng_meals, 1)
+        self.assertEqual(p.inv.get("열매", 0), 1)
+        # 밤을 지나 아침이면 고마움을 두고 떠난다
+        sh0 = p.inv.get("조가비", 0)
+        w.t = W.CYCLE * 5 + W.DAY_LEN + 100
+        w._step_nagne(0.6)
+        self.assertEqual(n["state"], "stay")
+        w.t = W.CYCLE * 6 + 300
+        w._step_nagne(0.6)
+        self.assertEqual(n["state"], "leave")
+        self.assertEqual(p.ng_hosted, 1)
+        self.assertEqual(p.inv.get("조가비", 0), sh0 + int(W.B["ng.pay"]) * 2)
+        w.t += 61
+        w._step_nagne(0.6)
+        self.assertIsNone(w.nagne)
+        # 아무도 맞아들이지 않으면 떠난다
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.8
+        w.rng.random = lambda: 0.0
+        w._step_nagne(0.6)
+        w.rng = __import__("random").Random(1)
+        w.nagne["state"], w.nagne["at"] = "ask", w.t
+        w.t += W.B["ng.wait"] + 1
+        w._step_nagne(0.6)
+        self.assertEqual(w.nagne["state"], "leave")
+
     def test_butak_board_fill_post(self):
         w = fresh_world()
         w.rng = __import__("random").Random(41)

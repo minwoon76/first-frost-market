@@ -377,6 +377,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "nagne", "name": "나그네", "items": [
+      {"key": "ng.chance", "label": "해 질 녘 나그네가 찾아올 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ng.dusk", "label": "찾아오는 때 (낮 길이 비)", "unit": "", "default": 0.75, "min": 0.3, "max": 0.99, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ng.far", "label": "나타나는 거리", "unit": "m", "default": 35.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ng.speed", "label": "나그네 걸음", "unit": "m/초", "default": 1.4, "min": 0.2, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ng.reach", "label": "맞아들이는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ng.see", "label": "나그네가 보이는 거리", "unit": "m", "default": 80.0, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "ng.wait", "label": "대답을 기다리는 시간", "unit": "초", "default": 240.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "ng.pay", "label": "고마움 조가비", "unit": "개", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ng.rare", "label": "밥을 나눴을 때 산삼 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ng.joy", "label": "나그네 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "butak", "name": "부탁판", "items": [
       {"key": "bt.reach", "label": "부탁판 곁 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "bt.see", "label": "부탁판 쪽지가 보이는 거리", "unit": "m", "default": 20.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},

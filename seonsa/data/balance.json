@@ -377,6 +377,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gomin", "name": "곰인형과 악몽", "items": [
+      {"key": "teddy.fright_hp", "label": "무서운 일이 된 체력", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "이 밑으로 떨어진 날 밤 악몽"},
+      {"key": "teddy.nightmare", "label": "무서운 날 밤 악몽 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "teddy.after", "label": "잠든 뒤 악몽까지", "unit": "초", "default": 40.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "teddy.stamina", "label": "악몽에 깨면 잃는 기력", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "teddy.joy", "label": "곰인형 안고 잔 포근함", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "noraejarang", "name": "노래자랑", "items": [
       {"key": "sing.r", "label": "노래자랑 무대 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "sing.min", "label": "열 때 곁에 있어야 할 사람", "unit": "명", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

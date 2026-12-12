@@ -2818,6 +2818,7 @@ class FirstVillage(unittest.TestCase):
 
     def test_hawk_call_hunt_and_leave(self):
         w = fresh_world()
+        w.rng = __import__("random").Random(11)   # 공용 난수 차례와 무관하게 (생고기가 상하는지가 흔들렸다)
         p = arrive(w)
         tr = next(r for r in w.res.values() if r.kind == "tree" and r.amt > 0)
         p.x, p.y = tr.x + 2, tr.y
@@ -8149,7 +8150,7 @@ class FirstVillage(unittest.TestCase):
         p.connected = True
         p.waiting_train = False
         p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
-        w.weather = "clear"
+        w.weather, w.weather_until = "clear", w.t + 1e6   # 시험 도중 비가 오지 않게 (공용 난수 차례에 따라 흔들렸다)
         with unittest.mock.patch.object(type(w), "dark", new_callable=unittest.mock.PropertyMock, return_value=0.0):
             w.command(p, {"t": "jachigi"})
             self.assertIsNone(p.action)                   # 채가 없으면 못 친다
@@ -8159,6 +8160,7 @@ class FirstVillage(unittest.TestCase):
             run(w, 4.0)
             self.assertEqual(p.inv.get("자치기 채"), 1)
             p.stamina = 100.0
+            w.weather = "clear"   # 소나기 (sonagi.py) 가 공용 난수 차례에 따라 내렸다
             w.command(p, {"t": "jachigi"})
             self.assertEqual(p.action["kind"], "jachi")
             run(w, W.B["jc.time"] + 0.5)
@@ -10704,9 +10706,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gomin_fright_nightmare_teddy(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(7)   # 공용 난수를 덮어쓰지 않게 (fresh_world 는 얕은 복사)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        w.t = W.CYCLE * 0.3 + W.CYCLE * 3   # 낮
+        w.was_night = w.is_night
+        p.hp = 20.0
+        w._step_gomin(2.0)
+        self.assertTrue(w.teddy_frightened(p))
+        self.assertFalse(w.teddy_frightened(q))
+        # 밤: 잠든 지 얼마 지나 악몽
+        w.t = W.CYCLE * 0.95 + W.CYCLE * 3
+        w.night_index += 1   # 해가 졌다 (_step_clock 을 부르면 공용 짐승이 바뀐다)
+        w.was_night = True
+        self.assertTrue(w.is_night)
+        self.assertTrue(w.teddy_frightened(p))
+        w.rng.random = lambda: 0.0
+        for o in (p, q):
+            w._set_action(o, "sleep", 1e9, {})
+            o.stamina = 50.0
+        q.inv["곰인형"] = 1
+        w._step_gomin(2.0)
+        self.assertEqual(getattr(p, "nightmares", 0), 0)   # 아직 막 잠들었다
+        w.t += W.B["teddy.after"] + 1
+        w._step_gomin(2.0)
+        self.assertEqual(p.nightmares, 1)
+        self.assertIsNone(p.action)
+        self.assertAlmostEqual(p.stamina, 50.0 - W.B["teddy.stamina"])
+        self.assertEqual(q.teddy_hugs, 1)
+        self.assertEqual(getattr(q, "nightmares", 0), 0)
+        # 하룻밤 한 번
+        w._set_action(p, "sleep", 1e9, {})
+        w.t += W.B["teddy.after"] + 1
+        w._step_gomin(2.0)
+        self.assertEqual(p.nightmares, 1)
+
     def test_noraejarang_open_sing_close(self):
         import bots as BOTS
         w = fresh_world()
+        w.rng = __import__("random").Random(7)   # 공용 난수를 덮어쓰지 않게 (fresh_world 는 얕은 복사)
         p = arrive(w, "가")
         q = arrive(w, "나")
         q.x, q.y = p.x + 3, p.y
@@ -10812,6 +10852,7 @@ class FirstVillage(unittest.TestCase):
     def test_ttakji_play_win_lose_bot_king(self):
         import game.systems.ttakji as TJ
         w = fresh_world()
+        w.rng = __import__("random").Random(7)   # 공용 난수를 덮어쓰지 않게 (fresh_world 는 얕은 복사)
         p = arrive(w, "가")
         q = arrive(w, "나")
         q.x, q.y = p.x + 2, p.y

@@ -119,7 +119,7 @@ class CraftingSystem:
         why = self.glass_check(p, name) or self.hoe_check(p, name) or self.snowman_check(p, name) or self.daljip_check(p, name) or self.gorosoe_check(p, name)   # 유리·석회는 가마 곁에서 (glass.py, hoebyeok.py)
         if why:
             return p.say(why)
-        dur = rec["time"] * p.perk("craft.time_mult") * self.wheel_speed(p, name) * self.sot_speed(p, name) * self.glove_speed(p, rec["time"]) * self.namul_speed(p, rec["time"]) * self.moon_speed(p) * self.gwaro_slow(p) * self.geolgyo_speed(p) * self.dor_build(p, name) * self.cooker_speed(p, name) * self.sew_speed(p, name) * self.glass_speed(p) * self.sol_speed(p, name)   # 태양열 조리기 (taeyang.py). 전기밥솥 (bapsot.py). 도르래 (doreurae.py). 칠석 걸교 (chilseok.py). 돌림판 곁 토기, 가마솥 곁 먹을 것은 빠르다
+        dur = rec["time"] * p.perk("craft.time_mult") * self.wheel_speed(p, name) * self.sot_speed(p, name) * self.glove_speed(p, rec["time"]) * self.namul_speed(p, rec["time"]) * self.moon_speed(p) * self.gwaro_slow(p) * self.blis_slow(p) * self.geolgyo_speed(p) * self.dor_build(p, name) * self.cooker_speed(p, name) * self.sew_speed(p, name) * self.glass_speed(p) * self.sol_speed(p, name)   # 태양열 조리기 (taeyang.py). 전기밥솥 (bapsot.py). 도르래 (doreurae.py). 칠석 걸교 (chilseok.py). 돌림판 곁 토기, 가마솥 곁 먹을 것은 빠르다
         self._set_action(p, "craft", dur, {"r": name, "name": str(getattr(p, "_pending_name", "") or "")})
 
     def _finish_craft(self, p, a):

@@ -10895,6 +10895,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_muljip_blister(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(103)
+        from game.config import B
+        p = arrive(w, "가")
+        p.action = {"kind": "gather"}
+        for i in range(int(B["blis.form"] / B["blis.work"]) + 5):
+            w._blis_acc = 1.0
+            w._step_muljip(0.0)
+        self.assertTrue(p.blis_on)
+        self.assertEqual(w.blis_slow(p), B["blis.slow"])
+        self.assertIsNot(w.command(p, {"t": "blis_wrap"}), True)   # 쑥 없음
+        p.inv["쑥"] = 1
+        self.assertTrue(w.command(p, {"t": "blis_wrap"}))
+        p.action = None
+        for i in range(2000):
+            w._blis_acc = 1.0
+            w.t += 1.0
+            w._step_muljip(0.0)
+            if not p.blis_on:
+                break
+        self.assertFalse(p.blis_on)
+        self.assertAlmostEqual(p.callus, B["blis.callus"])
+        # 굳은살이 박이면 덜 쓸린다
+        p.blis = 0.0
+        p.action = {"kind": "craft"}
+        w._blis_acc = 1.0
+        w._step_muljip(0.0)
+        self.assertLess(p.blis, B["blis.work"])
+        # 터뜨리기
+        p.blis_on = True
+        w.rng.random = lambda: 0.0   # 덧난다
+        self.assertTrue(w.command(p, {"t": "blis_pop"}))
+        self.assertFalse(p.blis_on)
+        self.assertEqual(w.blis_slow(p), B["blis.sore"])
+
     def test_mugunghwa_game(self):
         w = fresh_world()
         w.rng = __import__("random").Random(102)

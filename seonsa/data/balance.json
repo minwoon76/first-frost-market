@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yeondaegi", "name": "마을 연대기", "items": [
+      {"key": "chr.reach", "label": "연대기 읽는 거리(깃발)", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chr.show", "label": "보이는 줄 수", "unit": "줄", "default": 10.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "chr.max", "label": "남기는 줄 수", "unit": "줄", "default": 300.0, "min": 40, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "chr.open", "label": "펼쳐 두는 시간", "unit": "초", "default": 40.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "chr.joy", "label": "읽는 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "chr.lonely", "label": "외로움 덜기", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "yetiyagi", "name": "지난 이야기", "items": [
       {"key": "yet.reach", "label": "이야기 듣는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "yet.bond1", "label": "첫 토막 정", "unit": "", "default": 0.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},

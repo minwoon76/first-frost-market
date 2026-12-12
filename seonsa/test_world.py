@@ -10872,6 +10872,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yeondaegi_chronicle(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(100)
+        from game.config import B
+        from game.core import CYCLE
+        from game.entities import Struct
+        p = arrive(w, "가")
+        p.x, p.y = 700.0, 300.0
+        w._chr_acc = 99
+        w._step_yeondaegi(0.0)
+        self.assertEqual(len(w.chronicle), 1)   # 쓰기 시작
+        self.assertIsNot(w.command(p, {"t": "chr_read"}), True)   # 깃발이 없다
+        s = Struct(w.nid(), "마을 깃발", 701.0, 300.0, p.id)
+        w.structs[s.id] = s
+        w._chr_acc = 99
+        w._step_yeondaegi(0.0)
+        self.assertIn("마을 깃발", w.chronicle[-1][1])
+        n = len(w.chronicle)
+        w._chr_acc = 99
+        w._step_yeondaegi(0.0)
+        self.assertEqual(len(w.chronicle), n)   # 두 번 적지 않는다
+        self.assertTrue(w.command(p, {"t": "chr_read"}))
+        self.assertEqual(len(w.chr_view(p)), n)
+        w.chr_death(p, "호랑이", 10)
+        self.assertIn("호랑이", w.chronicle[-1][1])
+        for i in range(int(B["chr.max"]) + 30):
+            w.chr_add(f"줄 {i}")
+        self.assertEqual(len(w.chronicle), int(B["chr.max"]))
+        self.assertIn("쓰기 시작", w.chronicle[0][1])   # 시작은 남는다
+        w.t += 100 * CYCLE
+        w._chr_acc = 99
+        w._step_yeondaegi(0.0)
+        self.assertIn("일째를 맞았다", w.chronicle[-1][1])
+
     def test_yetiyagi_story(self):
         w = fresh_world()
         w.rng = __import__("random").Random(99)

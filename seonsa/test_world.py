@@ -11049,6 +11049,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_olchaengi_grow_and_free(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(530)
+        from game.terrain import river_x, river_w
+        p = arrive(w, "가")
+        p.y = 600.0
+        p.x = river_x(p.y) - river_w(p.y) / 2 - 1.0
+        p.inv["토기"] = 1
+        w.t = (3 * int(W.B["time.season_days"])) * W.CYCLE + W.CYCLE * 0.3   # 봄
+        self.assertEqual(w.season, "봄")
+        self.assertIsNotNone(w.ol_bank(p))
+        self.assertTrue(w.command(p, {"t": "ol_scoop"}))
+        n = p.olc["n"]
+        self.assertFalse(p.inv.get("토기"))
+        self.assertEqual(w.ol_view(p)[:3], [0, n, 0])
+        w.command(p, {"t": "ol_free"})
+        self.assertIsNotNone(p.olc)
+        d0 = w.day_no
+        while w.day_no < d0 + 3:
+            w.t += W.CYCLE / 4
+        self.assertEqual(w.ol_stage(p), 3)
+        self.assertTrue(w.command(p, {"t": "ol_look"}))
+        self.assertLess(p.olc["n"], n + 1)
+        self.assertEqual(w.ol_free_where(p), 1)
+        self.assertTrue(w.command(p, {"t": "ol_free"}))
+        self.assertIsNone(p.olc)
+        self.assertEqual(p.inv.get("토기"), 1)
+        self.assertGreater(p.ol_freed, 0)
+
     def test_buchimgae_fry_and_share(self):
         w = fresh_world()
         w.rng = __import__("random").Random(529)

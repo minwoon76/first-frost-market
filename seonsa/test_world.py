@@ -11050,6 +11050,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_deunggeuk_scratch(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        w.rng.random = lambda: 0.0
+        w._dgk_t = 20.0
+        w._step_deunggeuk(0.1)
+        self.assertTrue(w.dgk_on(p))
+        self.assertAlmostEqual(w.dgk_slow(p), W.B["dgk.slow"])
+        w.rng.random = lambda: 0.999   # 혼자는 안 닿는다
+        w.command(p, {"t": "dgk_self"})
+        self.assertTrue(w.dgk_on(p))
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 2, p.y
+        self.assertEqual(w.dgk_view(p)[2], b.id)
+        self.assertTrue(w.command(p, {"t": "dgk_ask", "id": b.id}))
+        self.assertFalse(w.dgk_on(p))
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        p.dgk_until = w.t + 100
+        w.command(p, {"t": "dgk_ask", "id": b.id})   # 하루 한 번
+        self.assertTrue(w.dgk_on(p))
+        p.inv["효자손"] = 1
+        w.command(p, {"t": "use", "item": "효자손"})
+        del w.rng.random
+        self.assertFalse(w.dgk_on(p))
+        self.assertEqual(p.dgk_hands, 1)
+
     def test_salaon_tell(self):
         w = fresh_world()
         import bots as BOTS

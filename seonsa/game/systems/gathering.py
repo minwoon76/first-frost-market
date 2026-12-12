@@ -48,6 +48,7 @@ class GatheringSystem:
         dur *= self.gwaro_slow(p)   # 몸살 (gwaro.py)
         dur *= self.blis_slow(p)   # 물집 (muljip.py)
         dur *= self.drl_slow(p)   # 다래끼 (daraekki.py)
+        dur *= self.dgk_slow(p)   # 등 가려움 (deunggeuk.py)
         dur *= self.hyang_slow(p)   # 고향 생각 (gohyang.py)
         dur *= self.hic_slow(p)   # 딸꾹질 (ttalkkuk.py)
         dur *= self.gireogi_hurry(p, r.kind)   # 기러기 본 뒤 겨울 채비 (gireogi.py)

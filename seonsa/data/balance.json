@@ -391,6 +391,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "deunggeuk", "name": "등 긁기", "items": [
+      {"key": "dgk.base", "label": "20초마다 등 가려울 확률", "unit": "", "default": 0.006, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
+      {"key": "dgk.secs", "label": "가려움 가는 때", "unit": "초", "default": 600.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},
+      {"key": "dgk.sweat", "label": "땀 날 때 배율", "unit": "배", "default": 2.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dgk.lice", "label": "이 들끓을 때 배율", "unit": "배", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dgk.slow", "label": "가려울 때 일 느림", "unit": "배", "default": 1.08, "min": 1, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "dgk.reach", "label": "혼자 손 닿을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dgk.strain", "label": "혼자 용쓰면 빠지는 기운", "unit": "", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "dgk.tree_r", "label": "등 비빌 나무 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dgk.r", "label": "긁어 줄 이웃 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dgk.joy", "label": "시원한 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "salaon", "name": "살아온 이야기", "items": [
       {"key": "lif.r", "label": "귀 기울이는 이웃 거리", "unit": "m", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
       {"key": "lif.joy", "label": "돌아본 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},

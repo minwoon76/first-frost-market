@@ -260,6 +260,7 @@ class Rules(unittest.TestCase):
         w._finish_craft(q, {"r": "풀 천막"})
         qt = next(s for s in w.structs.values() if s.kind == "풀 천막")
         q.x, q.y = qt.x, qt.y
+        qt.inv["지붕"] = 0.0   # 삭은 지붕 (새로 지은 지붕은 잘 버틴다)
         q.action = {"kind": "sleep", "end": 1e9}
         for _ in range(20):
             w._storm_breaks()

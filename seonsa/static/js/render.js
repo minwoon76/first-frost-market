@@ -361,7 +361,7 @@ function draw(now, dt) {
     const sx = toX(x), sy = toY(y) - headTop(sc);
     if (p[7] === "sleep") drawZzz(sx - sc * 0.4, toY(y) - sc * 0.9, sc, now, p[0]);
     let ly = null;
-    if (p[7] !== "sleep" && !isMe && (!/^낯선 /.test(p[5]) || p[4] & 2)) { ly = placeLabel(p[5], sx, sy - 8); worldLabel(p[5], sx, ly, sc, p[4] & 2 ? "#ffb3a6" : "#f6eedc"); }
+    if (p[7] !== "sleep" && !isMe && (!/^낯선 /.test(p[5]) || p[4] & 2)) { const nk = S.wx && S.wx.nicks && S.wx.nicks[p[0]], lb = nk && !/^낯선 /.test(p[5]) ? `${nk} ${p[5]}` : p[5]; ly = placeLabel(lb, sx, sy - 8); worldLabel(lb, sx, ly, sc, p[4] & 2 ? "#ffb3a6" : nk ? "#ffe39a" : "#f6eedc"); }   // 485장 별명
     const bub = S.bubbles.get(p[0]);
     if (bub && bub.until > performance.now()) bubbles.push([bub.m, sx, ly != null ? ly - 14 : sy - (isMe ? 4 : 24)]);   // 말풍선은 이름표를 다 그린 뒤 위에
     if (isMe && S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {

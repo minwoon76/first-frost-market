@@ -10772,6 +10772,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_byeolmyeong_nick(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(85)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 705.0, 300.0
+        w._step_byeolmyeong(5.0)
+        self.assertFalse(getattr(p, "nicks", None))   # 해낸 일이 없으면 별명도 없다
+        p.nights = 8
+        p.kills = 1
+        w._step_byeolmyeong(5.0)
+        self.assertEqual(p.nicks, ["호랑이 잡은"])   # 가장 이름난 것부터
+        self.assertEqual(w.nick_view()[str(p.id)], "호랑이 잡은")
+        w._step_byeolmyeong(5.0)
+        self.assertEqual(len(p.nicks), 1)   # 하루 한 번
+        p.nick_day = w.day_no - 1
+        w._step_byeolmyeong(5.0)
+        self.assertEqual(p.nicks, ["호랑이 잡은", "이레를 버틴"])
+        self.assertEqual(p.nick, "이레를 버틴")
+        self.assertTrue(w.command(p, {"t": "nick_wear", "i": 0}))
+        self.assertEqual(p.nick, "호랑이 잡은")
+        p.lice_got = 6
+        p.nick_day = w.day_no - 1
+        w._step_byeolmyeong(5.0)
+        self.assertEqual(p.nick, "이투성이")   # 나쁜 별명은 바로 붙고
+        self.assertIsNot(w.command(p, {"t": "nick_wear", "i": 0}), True)   # 며칠은 못 뗀다
+        self.assertEqual(w.nick_choices(p), [])
+        p.nick_lock = w.day_no
+        self.assertTrue(w.command(p, {"t": "nick_wear", "i": 1}))
+        self.assertEqual(p.nick, "이레를 버틴")
+        bp.x = 900.0
+        p.nick_day = None
+        p.hunts = 20
+        w._step_byeolmyeong(5.0)
+        self.assertNotIn("사냥꾼", p.nicks)   # 주민이 곁에 없으면 안 붙는다
+
     def test_jimyeong_name_visit(self):
         w = fresh_world()
         w.rng = __import__("random").Random(68)

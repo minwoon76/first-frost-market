@@ -11051,6 +11051,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bammasil_visit_and_regular(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 2, p.y
+        w.fire_at = lambda x, y, extra=0.0: True
+        w.t = 2 * W.CYCLE + W.DAY_LEN - 100   # 해 질 녘
+        self.assertEqual(w.msl_view(p)[0], b.id)
+        p.lonely = 80.0
+        w.rng.random = lambda: 0.0
+        self.assertTrue(w.command(p, {"t": "msl_visit", "id": b.id}))
+        self.assertEqual(p.msl_n, 1)
+        self.assertLess(p.lonely, 80.0)
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        w.command(p, {"t": "msl_visit", "id": b.id})   # 저녁마다 한 번
+        self.assertEqual(p.msl_n, 1)
+        self.assertIsNone(w.msl_view(p))
+        for _ in range(2):
+            w.t += W.CYCLE
+            w.command(p, {"t": "msl_visit", "id": b.id})
+        self.assertEqual(p.msl_regulars, 1)
+        self.assertEqual(b.bot.helped.get(p.id), 4)
+        w.t += W.CYCLE - 1200   # 한낮엔 못 간다
+        self.assertIsNone(w.msl_view(p))
+        del w.rng.random
+        del w.fire_at
+
     def test_dalpaengi_find_and_race(self):
         w = fresh_world()
         import bots as BOTS

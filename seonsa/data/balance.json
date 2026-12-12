@@ -391,6 +391,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bammasil", "name": "밤마실", "items": [
+      {"key": "msl.before", "label": "해 지기 전 마실 시작", "unit": "초", "default": 300.0, "min": 0, "max": 2400, "step": 30, "live": true, "desc": ""},
+      {"key": "msl.after", "label": "해 진 뒤 마실 끝", "unit": "초", "default": 300.0, "min": 0, "max": 1200, "step": 30, "live": true, "desc": ""},
+      {"key": "msl.r", "label": "마실 갈 이웃 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "msl.bond", "label": "마실 정", "unit": "", "default": 1.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "msl.ease", "label": "마실로 풀리는 외로움", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "msl.fire", "label": "불가 마실 외로움 배율", "unit": "배", "default": 1.5, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "msl.share", "label": "군것질 나눠 줄 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "msl.food", "label": "군것질 배", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "msl.regular", "label": "단골 되는 마실 번", "unit": "번", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "msl.joy", "label": "마실 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "dalpaengi", "name": "달팽이", "items": [
       {"key": "snl.after", "label": "비 그친 뒤 달팽이 나오는 시간", "unit": "초", "default": 1800.0, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
       {"key": "snl.res_r", "label": "찾을 풀숲 거리", "unit": "m", "default": 4.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},

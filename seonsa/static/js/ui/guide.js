@@ -5728,9 +5728,10 @@ function gravelSpot() {   // 가장 가까운 자갈밭 (부싯돌이 나는 땅
 function nearestRes(kind, min = 1, range = 80) {
   if (!S.pos) return null; let best = null, bd = range;
   const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0, k = Math.ceil(range / 20);
-  const boars = (S.animals || []).filter((a) => a[1] === "boar" && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < range + 10), boarAt = (x, y) => boars.some((a) => dist(a[2], a[3], x, y) < 7);   // 재미 시험 30: 사흘째 덤불 곁 멧돼지에게 연달아 받혀 체력 30 → 멧돼지 곁 자원은 피한다
+  const boars = (S.animals || []).filter((a) => a[1] === "boar" && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < range + 10), boarAt = (x, y) => boars.some((a) => dist(a[2], a[3], x, y) < 7);
+  const iceSide = S.wx && S.wx.thinIce && !(S.me && S.me.inv["장대"]) ? S.pos.x > riverX(S.pos.y) : null, overIce = (x, y) => iceSide !== null && (x > riverX(y)) !== iceSide;   // 재미 시험 41: 겨울 첫날 살얼음 강 건너 나무로 땔감 하러 가다 네 번 빠져 체온 98→0   // 재미 시험 30: 사흘째 덤불 곁 멧돼지에게 연달아 받혀 체력 30 → 멧돼지 곁 자원은 피한다
   for (let i = bx - k; i <= bx + k; i++) for (let j = by - k; j <= by + k; j++) for (const r of S.buckets.get(i + "," + j) || []) {
-    if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3) || (kind === "tree" && waspActive(r)) || boarAt(r.x, r.y) || (GUIDE.resBad && GUIDE.resBad.get(r.id) > Date.now())) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }   // 말벌집 나무는 피한다 (204장)
+    if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3) || (kind === "tree" && waspActive(r)) || boarAt(r.x, r.y) || overIce(r.x, r.y) || (GUIDE.resBad && GUIDE.resBad.get(r.id) > Date.now())) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }   // 말벌집 나무는 피한다 (204장)
   }
   if (best && bd < 1.8) {   // run34 359일째: 곁에 서서도 뜯기지 않는 풀(남의 움막 밑)을 7시간 바라보다 굶었다 → 15초 넘게 줄지 않으면 2분 동안 다른 데로
     const now = Date.now(), ra = GUIDE.resAt;

@@ -39,6 +39,8 @@ class DudeojiSystem:
             return
         mins = step / 60.0
         o = self.people.get(s.owner)
+        if o and not o.bot and (not o.active or (o.action or {}).get("kind") == "sleep"):
+            return   # 재미 시험 24: 자는 사이·자리 비운 사이엔 두더지가 들지도 갉지도 않는다 (깨어 보니 63% 자란 밭이 통째로 쓰러져 있었다)
         if not s.inv.get(MOLE):
             k = (B["mole.pinwheel"] if s.inv.get(WHEEL) else 1.0) * self.owl_mole(s)
             if self.rng.random() < B["mole.chance"] * mins * k:

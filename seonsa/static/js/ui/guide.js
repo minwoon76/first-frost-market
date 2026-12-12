@@ -1458,6 +1458,8 @@ function farmCare(fl, me) {
     if (stP) return { target: { x: stP[2], y: stP[3], kind: "struct", want: "토기 꺼내" }, how: "밭이 말랐다! 창고의 토기를 꺼내 물을 길어 오자" };
     return { target: null, craft: "토기", how: "밭이 말랐다! 물 길을 토기부터 빚자" };
   }
+  const moleF = myStructs().find((st) => st[1] === "밭" && (st[5] || {})["두더지"] && fieldCrop(st[5] || {}));   // 재미 시험 24: 두더지 든 밭은 포기가 하나씩 쓰러진다 → 잡으러
+  if (moleF) return { target: { x: moleF[2], y: moleF[3], kind: "struct", want: "두더지" }, how: me.inv["돌괭이"] ? "밭에 두더지가 들었다! 돌괭이로 굴을 파 잡자" : "밭에 두더지가 들었다! 맨손으로라도 굴을 파 잡자 (돌괭이면 더 잘 잡힌다)" };
   let rb = null, bd = 25; for (const a of S.animals) { if (a[1] !== "rabbit") continue; const d = dist(a[2], a[3], fl[2], fl[3]); if (d < bd) { bd = d; rb = a; } }
   if (rb && me.inv["활"] && me.inv["화살"]) return { target: { x: rb[2], y: rb[3], kind: "animal", aid: rb[0] }, how: "토끼가 밭에 다가온다! 활로 쫓자" };
   const c = fieldCrop(fd);
@@ -1746,12 +1748,12 @@ function guideUpdate(m) {
   const lateDay = daytime && !m.night && m.dusk != null && m.dusk > ((S.balance || {})["guide.night_defer"] ?? 240);
   const nightLater = (s) => s.night && lateDay && GUIDE_STEPS.some((s2) => s2 !== s && !GUIDE.done.has(s2.id) && !s2.night && !s2.late && !s2.event && (s2.ch || 1) <= (s.ch || 1) + 1 && GUIDE_STEPS.indexOf(s2) > GUIDE_STEPS.indexOf(s) && inSeason(s2));
   // 재미 시험 12: 싹·콩이 자라기를 기다리는 동안 할 일이 없어 마른풀만 뜯고 잠자리 날씨 읽기를 29번 눌렀다 → 토끼가 밭 곁에 없으면 다음 일(물 긷기·콩 찾기·육포)을 먼저
-  const rabbitNearField = () => myStructs().some((st) => st[1] === "밭" && (S.animals || []).some((a) => a[1] === "rabbit" && dist(a[2], a[3], st[2], st[3]) < 30));
+  const rabbitNearField = () => myStructs().some((st) => st[1] === "밭" && ((st[5] || {})["두더지"] || (S.animals || []).some((a) => a[1] === "rabbit" && dist(a[2], a[3], st[2], st[3]) < 30)));   // 두더지 든 밭도 지키러
   const gw = GUIDE_STEPS.find((s) => s.grow && !GUIDE.done.has(s.id) && inSeason(s)), gwi = gw ? GUIDE_STEPS.indexOf(gw) : -1;
   const fieldsWaiting = () => { const fs = myStructs().filter((st) => st[1] === "밭" && fieldCrop(st[5] || {})); return fs.length > 0 && fs.every((st) => { const fd = st[5] || {}; return (fd["자람"] || 0) < 100 && fieldWater(fd) >= 25; }); };   // 심은 밭이 다 덜 자랐고 목마르지 않다: 정말 기다릴 때만 (빈 밭은 다음 장 콩 심기 몫)
-  // 재미 시험 22: 조가 자라는 동안 콩도 자라고 콩조밥은 둘 다 거둬야 지을 수 있어 또 기다렸다 → 덜 자란 밭에 매인 일(거두기와 그 장의 뒷일)은 모두 미루고, 세 장 앞까지의 다른 일(육포·뼈·낚싯대)을 먼저
+  // 재미 시험 22: 조가 자라는 동안 콩도 자라고 콩조밥은 둘 다 거둬야 지을 수 있어 또 기다렸다 → 덜 자란 밭에 매인 일(거두기와 그 장의 뒷일)은 모두 미루고, 네 장 앞까지의 다른 일(육포·뼈·낚싯대·강아지)을 먼저
   const growTied = new Set(); { const seen = new Set(); for (const s of GUIDE_STEPS) { if (GUIDE.done.has(s.id)) continue; const c = s.ch || 1; if (s.grow) seen.add(c); if (s.grow || seen.has(c)) growTied.add(s.id); } }
-  const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 3 && inSeason(s2));
+  const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 4 && inSeason(s2));
   const growLater = (s) => gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id);   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
   const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;

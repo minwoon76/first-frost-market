@@ -31,7 +31,7 @@ class CompassSystem:
     def compass_speed(self, p):
         if not self.whiteout() or self.in_shelter(p.x, p.y):
             return 1.0
-        if p.has(COMPASS) or self.fog_guided(p) or self.lhs_guide(p) or (self.foggy() and not self.dusty() and not self.fog_lost(p)):   # 안개는 집·불 곁이면 길을 안다
+        if p.has(COMPASS) or self.nyt_dir(p) or self.fog_guided(p) or self.lhs_guide(p) or (self.foggy() and not self.dusty() and not self.fog_lost(p)):   # 안개는 집·불 곁이면 길을 안다
             return 1.0
         if not p.bot and self.rng.random() < 0.002:
             p.say("누런 먼지(눈보라)에 앞이 안 보인다. 어디가 어딘지 헤맨다... 지남철이 있으면 좋을 텐데.", "warn")

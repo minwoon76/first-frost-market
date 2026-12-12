@@ -78,6 +78,7 @@ class GatheringSystem:
         self.coop_nest(p, r)
         self.dd_log(p, r, a["item"])   # 고사목 장작 (ddakttagu.py)
         self.saw_log(p, r, a["item"])   # 전기톱 장작 (jeongitop.py)
+        self.naite_felled(p, r, a["item"])   # 나이테 (naite.py)
         if self.finds_open(p):   # 재미 시험 14: 한겨울 새로 온 사람이 20초 만에 석탄을 주웠다 (뒤 장 물건)
             self.coal_find(p, r, a["item"])   # 검은 바위 석탄 (seoktan.py)
         self.wasp_gather(p, r)

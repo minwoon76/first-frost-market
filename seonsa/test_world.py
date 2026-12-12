@@ -11049,6 +11049,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_heungjeong_haggle(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(533)
+        from game.entities import Struct
+        p = arrive(w, "가")
+        s = Struct(w.nid(), "보부상", p.x + 1, p.y, None)
+        s.inv = {"소금": 3, "고구마": 3, "전대": 10}
+        w.structs[s.id] = s
+        w.bobu_here = lambda: s
+        p.inv["조가비"] = 100
+        full = w.bobu_price("소금")
+        w.hgl_floor = lambda pp, it: 0.85
+        w.command(p, {"t": "hgl_offer", "id": s.id, "item": "소금", "pct": 60})
+        c = p.hgl["items"]["소금"]["counter"]
+        self.assertTrue(full * 0.6 < c <= full)
+        self.assertEqual(w.hgl_view(p)["소금"], [c, 0])
+        self.assertTrue(w.command(p, {"t": "hgl_accept", "id": s.id, "item": "소금"}))
+        self.assertEqual(p.inv.get("소금"), 1)
+        self.assertEqual(p.inv["조가비"], 100 - c)
+        self.assertEqual(p.hgl_wins, 1)
+        m = p.inv["조가비"]
+        self.assertTrue(w.command(p, {"t": "hgl_offer", "id": s.id, "item": "소금", "pct": 90}))
+        self.assertEqual(p.inv["조가비"], m - __import__("math").ceil(full * 0.9))
+        for _ in range(3):
+            w.command(p, {"t": "hgl_offer", "id": s.id, "item": "고구마", "pct": 60})
+        self.assertEqual(p.hgl["items"]["고구마"]["angry"], 1)
+        self.assertEqual(p.hgl_angry, 1)
+        w.command(p, {"t": "hgl_offer", "id": s.id, "item": "고구마", "pct": 90})
+        self.assertFalse(p.inv.get("고구마"))
+        del w.hgl_floor, w.bobu_here
+
     def test_sagwa_apologize(self):
         w = fresh_world()
         w.rng = __import__("random").Random(532)

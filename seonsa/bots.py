@@ -662,6 +662,10 @@ class Bot:
             return
         if self.relight_nearby():
             return
+        if w.t < getattr(p, "lull_until", 0.0) and w.dark > 0.3:   # 자장가를 들으면 꾸벅꾸벅, 밤길에 나서지 않는다 (488장)
+            self.go(p.x, p.y, near=1.0)
+            self.chat_maybe("music", 120)
+            return
         if self.teach_come_maybe():
             return
         if self.shop_maybe():

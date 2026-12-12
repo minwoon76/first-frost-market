@@ -391,6 +391,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chwihyang", "name": "취향", "items": [
+      {"key": "cwi.r", "label": "취향 묻는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "cwi.like", "label": "좋아하는 갈래 선물 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "cwi.best", "label": "아주 좋아하는 물건 선물 정", "unit": "", "default": 4.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "cwi.trust", "label": "최애를 털어놓는 정", "unit": "", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "cwi.joy", "label": "최애를 맞힌 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "billyeo", "name": "빌려주기", "items": [
       {"key": "brw.r", "label": "빌려주고 빌리는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "brw.bond", "label": "돌려받을 때 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},

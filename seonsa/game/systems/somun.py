@@ -79,10 +79,13 @@ class SomunSystem:
         if p.bot:
             return None
         days = getattr(p, "smn_ask_day", None) or {}
+        best, bd = None, 30.0
         for o in self._smn_bots():
-            if o.id in p.known and days.get(str(o.id)) != self.day_no and dist(o.x, o.y, p.x, p.y) <= B["somun.ask_r"]:
-                return o.id
-        return None
+            if o.id in p.known and days.get(str(o.id)) != self.day_no:
+                d = dist(o.x, o.y, p.x, p.y)
+                if d < bd:
+                    best, bd = o.id, d
+        return best
 
     def _cmd_somun_ask(self, p, msg):
         o = self.people.get(msg.get("id"))

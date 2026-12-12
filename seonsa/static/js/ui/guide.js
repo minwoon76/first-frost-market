@@ -1840,7 +1840,7 @@ function guideUpdate(m) {
   {   // 겨울밤 채비: 해 지기 전에 집 곁에 불을 마련한다 (run34 205일째: 부싯돌도 불 자리도 없이 움막 안에서 밤새 얼어 죽음)
     const wintry = S.wx && (S.wx.season === "겨울" || (S.wx.season === "가을" && m.dayNo % 24 === 12));   // 가을 마지막 날 밤은 겨울로 넘어간다
     const wh = wintry && S.pos && cur && !cur.night && !m.night && (m.dark || 0) < 0.6 && m.dusk != null && m.dusk < 500 && myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);
-    if (wh && me.warmth >= 30 && dist(wh[2], wh[3], S.pos.x, S.pos.y) < 80 && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], wh[2], wh[3]) < 14) && !nearFire(12, true) && !(me.hunger < 30)) {   // run34 372일째: 배 15에서 가방이 꽉 찬 채 나뭇가지를 모으라는 이 안내와 먹으라는 안내를 오가다 굶주려 한밤 덤불로 나섰다 호랑이 → 배 30 아래면 먹기 먼저
+    if (wh && me.warmth >= 30 && dist(wh[2], wh[3], S.pos.x, S.pos.y) < 80 && !S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], wh[2], wh[3]) < 14) && (!nearFire(12, true) || GUIDE.eveFireOn > Date.now()) && !(me.hunger < 30)) {   // 재미 시험 53: 재료(마을 불가 무덤 가지)를 주우러 불가 12m 에 들면 이 안내가 꺼지고 다른 일로 떠나면 다시 켜져 저녁마다 오갔다 → 한 번 시작하면 이어 간다   // run34 372일째: 배 15에서 가방이 꽉 찬 채 나뭇가지를 모으라는 이 안내와 먹으라는 안내를 오가다 굶주려 한밤 덤불로 나섰다 호랑이 → 배 30 아래면 먹기 먼저
       const uf = S.fires.filter((f) => !f[4] && dist(f[1], f[2], wh[2], wh[3]) < 14).sort((a, b) => dist(a[1], a[2], wh[2], wh[3]) - dist(b[1], b[2], wh[2], wh[3]))[0];
       let ns = null, why = "";
       if (uf) { const lm = lightMissing(me); if (lm.length) { ns = nextStepFor(lm[0][0]); why = `불붙일 ${lm[0][0]}부터`; } else { ns = { target: fireTarget(uf, me) }; why = "집 곁 불을 지피자"; } }
@@ -1848,6 +1848,7 @@ function guideUpdate(m) {
       else { const mf = missingFor("모닥불 자리")[0]; if (mf) { ns = nextStepFor(mf[0]); why = `모닥불 자리 재료 ${mf[0]}부터`; } }
       if (ns && ns.target && !ns.craft && ns.target.kind !== "struct" && ns.target.kind !== "fire" && bagFull(me)) ns = null;   // 가방이 꽉 차면 주울 수 없다: 짐 풀기 안내에 맡긴다
       if (ns && (ns.target || ns.craft)) {
+        GUIDE.eveFireOn = Date.now() + 30000;   // 이 안내가 뜨는 동안은 이어 간다 (불가에 들어도)
         GUIDE.target = ns.target || null; if (ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); } else setCraftHint(null);
         return `<div class="gt" title="겨울밤엔 불 없는 집도 얼어붙는다. 해 지기 전에 ${why}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`;
       }

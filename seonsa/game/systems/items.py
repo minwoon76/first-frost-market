@@ -25,6 +25,8 @@ class ItemSystem:
             return self._eat(p, item, food)
         if spec.get("dye"):
             return self.dye_with(p, item)
+        if item == "효자손":
+            return self.dgk_use_hand(p)   # 등 긁기 (deunggeuk.py)
         if item == "쑥물":
             return self.dong_soak(p)   # 동상 (dongsang.py)
         if item == "고약":

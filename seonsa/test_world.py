@@ -11050,6 +11050,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_salaon_tell(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 3, p.y
+        w.t = p.born + 99 * W.CYCLE
+        while not w.is_night:
+            w.t += 60
+        w.fire_at = lambda x, y, extra=0.0: True
+        p.wc_best = 42
+        p.hyang = 50.0
+        self.assertEqual(w.lif_view(p)[0], 1)
+        self.assertTrue(w.command(p, {"t": "lif_tell"}))
+        st = [e for e in p.out if e.get("k") == "story"]
+        self.assertTrue(st)
+        self.assertTrue(any("42cm" in ln for ln in st[-1]["lines"]))
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        self.assertLess(p.hyang, 50.0)
+        self.assertEqual(p.lif_mark, 100)
+        self.assertEqual(w.lif_view(p)[0], 0)
+        del w.fire_at
+
     def test_surung_sink_and_escape(self):
         w = fresh_world()
         import bots as BOTS

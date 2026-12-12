@@ -9,7 +9,11 @@
       {"key": "time.train_every", "label": "다음 열차 간격", "unit": "초", "default": 45.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": "새로 오는 사람과 죽은 사람이 다음 열차를 기다리는 시간."},
       {"key": "time.train_new_wait", "label": "처음 온 사람이 열차를 기다리는 최대 시간", "unit": "초", "default": 6.0, "min": 1, "max": 600, "step": 1, "live": true, "desc": "새로 들어온 사람이 있으면 다음 열차를 이만큼 안으로 당긴다"},
       {"key": "time.season_days", "label": "계절 길이", "unit": "일", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": "계절 하나가 이어지는 날수."},
-      {"key": "time.sleep_skip", "label": "모두 잠든 밤 빨리 감기", "unit": "배", "default": 6.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": "밤에 접속한 사람이 모두 잠들면 세계 시계가 이만큼 빨리 간다. 1이면 끔. 혼자 하는 사람이 20분 밤을 멍하니 보내지 않게."}
+      {"key": "time.sleep_skip", "label": "모두 잠든 밤 빨리 감기", "unit": "배", "default": 6.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": "밤에 접속한 사람이 모두 잠들면 세계 시계가 이만큼 빨리 간다. 1이면 끔. 혼자 하는 사람이 20분 밤을 멍하니 보내지 않게."},
+      {"key": "away.min_secs", "label": "그동안 알림: 비운 시간", "unit": "초", "default": 600.0, "min": 0, "max": 36000, "step": 60, "live": true, "desc": "게임 시간으로 이만큼 넘게 비웠다 돌아오면 그 사이 일(팔린 조가비, 새 사람, 떠난 사람, 새로 선 것, 꺼진 불)을 한 번에 알려 준다."},
+      {"key": "away.near", "label": "그동안 알림: 집 둘레", "unit": "m", "default": 25.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": "새로 선 것·꺼진 불은 집에서 이 거리 안만 센다."},
+      {"key": "away.refuge", "label": "그동안 알림: 밤에 돌아오면 피할 곳 거리", "unit": "m", "default": 300.0, "min": 0, "max": 2000, "step": 10, "live": true, "desc": "어두울 때 다시 들어왔는데 위험한 곳이면 이 거리 안의 내 집이나 타는 불가에서 깨어난다."},
+      {"key": "away.grace", "label": "다시 들어온 뒤 호랑이가 노리지 않는 시간", "unit": "초", "default": 30.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "어두울 때 위험한 곳으로 다시 들어오면 이 시간 동안 호랑이가 노리지 않는다 (불가로 뛸 틈)."}
     ]},
     {"id": "body", "name": "몸 상태", "items": [
       {"key": "person.start_hp", "label": "처음 체력", "unit": "", "default": 100.0, "min": 10, "max": 100, "step": 5, "live": true, "desc": "열차에서 깨어날 때."},

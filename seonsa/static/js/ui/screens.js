@@ -55,7 +55,12 @@ $("btnStart").onclick = () => {
   $("intro").onclick = () => skip();
   setTimeout(() => Snd.play("train", 0.6), 1500 * 2);
 };
-if (S.token) $("btnContinue").classList.remove("hidden");
+if (S.token) {   // 다시 온 사람: 이어서 하기가 큰 단추 (재미 시험: 큰 "출근하기"를 누르면 새 사람이 되어 집·가방을 잃는다)
+  const c = $("btnContinue"), st = $("btnStart");
+  c.classList.remove("hidden", "ghost"); c.classList.add("big");
+  st.classList.remove("big"); st.classList.add("ghost"); st.textContent = "새 사람으로 출근하기";
+  st.parentNode.insertBefore(c, st);
+}
 $("btnContinue").onclick = () => { Snd.init(); S.pendingNew = false; S.resuming = true; connect(); show("black"); $("blackText").textContent = "다시 그 강가로..."; };
 $("nameInput").value = S.name || RANDOM_NAMES[Math.random() * RANDOM_NAMES.length | 0];
 buildJobs($("jobs"));

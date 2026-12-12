@@ -87,7 +87,7 @@ class TigerSystem:
     def _tiger_pick(self, tg):
         best, bd = None, B["tiger.smell_range"]   # 혼자 다니는 사람은 멀리서도 냄새를 맡는다
         for p in self.people.values():
-            if not p.active or self.is_safe(p):
+            if not p.active or self.is_safe(p) or getattr(p, "grace_until", 0) > self.t:   # 막 다시 들어온 사람은 잠깐 (away.py)
                 continue
             d = dist(p.x, p.y, tg.x, tg.y)
             if d < bd:
@@ -137,7 +137,7 @@ class TigerSystem:
         if tg.state == "lured":
             return self.step_tiger_lured(tg, dt)
         target = self.people.get(tg.target) if tg.target else None
-        if target and (not target.active or self.is_safe(target)):
+        if target and (not target.active or self.is_safe(target) or getattr(target, "grace_until", 0) > self.t):
             if target.active and tg.state in ("stalk", "charge"):
                 target.say("호랑이가 낮게 으르렁거리며 물러난다.", "warn")
             target = None

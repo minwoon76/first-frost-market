@@ -222,8 +222,14 @@ class Bot:
         txt = self.rng.choice(arr).format(name=self.p.name, **kw)
         self.w.command(self.p, {"t": "chat", "m": txt})
 
-    def chat_maybe(self, key, gap=40.0, **kw):
+    def chat_maybe(self, key, gap=40.0, same_gap=0.0, **kw):
+        said = getattr(self, "said_at", None)
+        if said is None:
+            said = self.said_at = {}
+        if same_gap and self.w.t - said.get(key, -1e9) < same_gap:   # 같은 말을 되풀이하지 않게
+            return
         if self.w.t >= self.next_chat:
+            said[key] = self.w.t
             self.next_chat = self.w.t + gap + self.rng.random() * gap
             self.line(key, **kw)
 
@@ -620,7 +626,7 @@ class Bot:
 
     def on_tiger(self, tg):
         self.flee_until = self.w.t + 8
-        self.chat_maybe("tiger", 10)
+        self.chat_maybe("tiger", 10, same_gap=B["bot.tiger_chat_gap"])   # 재미 시험 48: 호랑이가 밤새 맴돌면 주민 넷이 "호랑이다! 불빛 밖으로…"를 2초마다 외쳤다
 
     def on_dead(self):
         pass

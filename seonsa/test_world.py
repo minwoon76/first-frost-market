@@ -10723,6 +10723,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bagu_extra_share(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(66)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        r = type("R", (), {"kind": "bush"})()
+        w.rng.random = lambda: 0.0
+        self.assertFalse(w.bk_extra(p, r))   # 바구니 없으면 그대로
+        p.inv["바구니"] = 1
+        w.bk_made(p, "바구니")
+        self.assertTrue(w.bk_extra(p, r))
+        self.assertEqual(p.inv.get("열매"), 1)
+        self.assertFalse(w.bk_extra(p, type("R", (), {"kind": "tree"})()))
+        w.rng = __import__("random").Random(66)
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 701.0, 300.0
+        self.assertIsNot(w.command(p, {"t": "bk_share", "id": bp.id}), True)   # 아직 허전하다
+        p.inv.update({"열매": 4, "구운 고기": 2})
+        self.assertTrue(w.bk_ready(p))
+        self.assertTrue(w.command(p, {"t": "bk_share", "id": bp.id}))
+        n = int(W.B["bk.n"])
+        self.assertEqual(bp.inv.get("열매", 0) + bp.inv.get("구운 고기", 0), n)
+        self.assertEqual(b.helped.get(p.id), int(W.B["bk.helped"]))
+        self.assertEqual(p.bk_shares, 1)
+        p.inv.update({"열매": 9})
+        self.assertIsNot(w.command(p, {"t": "bk_share", "id": bp.id}), True)   # 하루 한 번
+
     def test_dogam_record_read_show(self):
         w = fresh_world()
         w.rng = __import__("random").Random(65)

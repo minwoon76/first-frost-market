@@ -53,7 +53,7 @@ class ViewSystem:
 
     def villages_list(self):
         return [[v["id"], v["name"], round(v["x"], 1), round(v["y"], 1), v["founder"], sorted(v["members"]),
-                 sorted(v["banned"]), v["founder_name"], v.get("chief"), v.get("chief_name"), v.get("vote_day")] for v in self.villages.values()]
+                 sorted(v["banned"]), v["founder_name"], v.get("chief"), v.get("chief_name"), v.get("vote_day")] for v in self.villages.values() if self.village_alive(v)]   # 산 사람이 없는 마을은 빈 터 (재미 시험 18)
 
     def gear_of(self, p):
         """몸에 보이는 물건: 자리마다 하나 (items.json 의 wear) + 짐 부피(0~3)."""

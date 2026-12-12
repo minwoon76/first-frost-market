@@ -2050,6 +2050,12 @@ function guideUpdate(m) {
     GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true };
     return `<div class="gt" title="불이 꺼졌다. 이웃 곁에 붙어 날이 밝기를 기다리자">${iconImg("__moon", "gic")}</div>`;
   }
+  const dawnLeft = m.night && S.world && S.world.day ? S.world.day + S.world.night - (m.tod || 0) : 1e9;   // 날 밝기까지 남은 초
+  if (S.pos && dawnLeft < 400 && (me.safe === "shelter" || me.safe === "wreck") && me.warmth > dawnLeft * 0.05 + 5 && !(me.hunger < 1 && me.hp < 30) && !(me.act && me.act[0] !== "sleep") && !(me.hunger < 50 && foods.some((it) => !["생고기", "콩", "조", "씨앗"].includes(it) && me.inv[it]))) {   // 가방 것은 그 자리에서 먹는다   // run34 451·452일째 새벽: 날 밝기 직전(호랑이는 아직 돈다)에 배 5로 7m 창고에 열매 꺼내러, 체온 17로 21m 꺼진 불 붙이러 열차 칸을 나섰다가 둘 다 호랑이. 곧 밝으니 안에서 버틴다
+    setCraftHint(null);
+    GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true };
+    return `<div class="gt" title="곧 날이 밝는다. 호랑이가 굴로 돌아갈 때까지 지붕 밑에서 버티자">${iconImg("__moon", "gic")}</div>`;
+  }
   const nearPantry = S.pos && me.hunger < 30 && !foods.some((k) => k !== "생고기" && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], S.pos.x, S.pos.y) < 15 && foods.some((k) => k !== "생고기" && (st[5] || {})[k]));   // 밤이라도 코앞 창고의 먹을 것은 꺼내 온다 (run31: 집에서 9m 창고를 두고 굶어 죽음)
   if (nightish && !litFire && (!cur || !cur.night) && cur && ((cur.ch || 1) > 1 || !(me.safe === "shelter" || me.safe === "wreck" || nearWreck)) && !nearPantry && !(me.hunger < 1 && me.hp < 22)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게). 첫째 장도 칸 밖이면 (run34 180일째: 새로 온 사람이 한밤 땔감 줍기로 20m 어둠 속 나무에 갔다 호랑이)
     setCraftHint(null);

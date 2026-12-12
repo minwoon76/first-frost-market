@@ -124,6 +124,7 @@ function draw(now, dt) {
   if (S.wx.seori === 2) drawFrost(left, top, vw, vh, toX, toY, sc, now);   // 서리 내린 아침: 하얀 서리꽃 (196장)
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
+  if (S.me && S.me.lst && S.me.lst.at) drawLostPouch(toX(S.me.lst.at[0]), toY(S.me.lst.at[1]), sc, now);   // 분실물 (552장)
   if (S.me && S.me.srg) for (const b of S.me.srg.bogs) drawBog(b, toX(b[1]), toY(b[2]), sc, now, S.me.srg.wet);   // 수렁 (549장)
   if (S.me && S.me.agj) drawAgj(S.me.agj, toX(S.me.agj[0]), toY(S.me.agj[1]), sc, now);   // 아지랑이 (524장)
   if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)
@@ -569,6 +570,17 @@ function drawWhirl(wh, toX, toY, sc, now) {   // 470장 회오리바람: 아래�
   for (let k = 0; k < 8; k++) { const h = ((t * 0.35 + k / 8) % 1), ang = t * 7 + k * 2.3, r = sc * (0.4 + h * 1.9); const px = x + Math.cos(ang) * r, py = y - h * Hh + Math.sin(ang) * r * 0.28; g.fillStyle = k % 2 ? "#c9b26a" : "#7a5a36"; g.save(); g.translate(px, py); g.rotate(ang * 2); g.fillRect(-sc * 0.12, -sc * 0.03, sc * 0.24, sc * 0.06); g.restore(); }   // 풀잎·흙 부스러기
 }
 const _ballSpin = new Map();
+function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 주머니, 반짝반짝
+  const t = now / 1000, tw = 0.5 + 0.5 * Math.sin(t * 5);
+  ctx.save();
+  ctx.fillStyle = "rgba(40,30,20,0.2)"; ctx.beginPath(); ctx.ellipse(x, y + sc * 0.12, sc * 0.3, sc * 0.08, 0, 0, TAU); ctx.fill();
+  inked(ctx, "#b0643a", Math.max(1, sc * 0.04), (c) => { c.moveTo(x - sc * 0.22, y + sc * 0.1); c.quadraticCurveTo(x - sc * 0.28, y - sc * 0.18, x - sc * 0.08, y - sc * 0.22); c.lineTo(x + sc * 0.08, y - sc * 0.22); c.quadraticCurveTo(x + sc * 0.28, y - sc * 0.18, x + sc * 0.22, y + sc * 0.1); c.closePath(); });
+  ctx.strokeStyle = "#e8c860"; ctx.lineWidth = Math.max(1, sc * 0.04); ctx.beginPath(); ctx.moveTo(x - sc * 0.1, y - sc * 0.22); ctx.lineTo(x + sc * 0.1, y - sc * 0.22); ctx.stroke();
+  const r = sc * (0.1 + 0.08 * tw); ctx.fillStyle = `rgba(255,245,180,${0.5 + 0.5 * tw})`;
+  ctx.beginPath(); ctx.moveTo(x + sc * 0.25, y - sc * 0.4 - r); ctx.lineTo(x + sc * 0.25 + r * 0.3, y - sc * 0.4); ctx.lineTo(x + sc * 0.25, y - sc * 0.4 + r); ctx.lineTo(x + sc * 0.25 - r * 0.3, y - sc * 0.4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
 function drawBog(b, x, y, sc, now, wet) {   // 549장 수렁: 젖은 진흙 웅덩이 (아는 수렁은 짙고 "수렁" 말뚝), 뽀글뽀글 거품
   const r = b[3] * sc, known = b[4], t = now / 1000, a = known ? 0.5 : (wet ? 0.28 : 0.16);
   ctx.save();

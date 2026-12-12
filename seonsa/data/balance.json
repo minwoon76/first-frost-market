@@ -391,6 +391,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bunsil", "name": "분실물", "items": [
+      {"key": "lst.chance", "label": "30초마다 주머니 떨어뜨릴 확률", "unit": "", "default": 0.01, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "lst.near", "label": "사람 곁 주민 거리", "unit": "m", "default": 40.0, "min": 1, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "lst.coins", "label": "주머니 속 조가비", "unit": "개", "default": 4.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "lst.secs", "label": "주머니가 남아 있는 때", "unit": "초", "default": 900.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""},
+      {"key": "lst.see", "label": "반짝임 보이는 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "lst.r", "label": "주인에게 돌려줄 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "lst.bond", "label": "돌려주면 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "lst.thanks", "label": "답례 조가비", "unit": "개", "default": 1.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "lst.witness", "label": "슬쩍하다 들킬 거리", "unit": "m", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "lst.wait", "label": "주인이 찾으러 다니는 때", "unit": "초", "default": 600.0, "min": 30, "max": 7200, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "deunggeuk", "name": "등 긁기", "items": [
       {"key": "dgk.base", "label": "20초마다 등 가려울 확률", "unit": "", "default": 0.006, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
       {"key": "dgk.secs", "label": "가려움 가는 때", "unit": "초", "default": 600.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},

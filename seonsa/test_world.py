@@ -11051,6 +11051,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ireum_carve_and_visit(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        tr = next(r for r in w.res.values() if r.kind == "tree" and r.amt > 0)
+        p.x, p.y = tr.x + 1, tr.y
+        b.x, b.y = tr.x + 2, tr.y
+        p.inv["돌날"] = 1
+        self.assertIsNone(w.nms_view(p))   # 정이 모자라다
+        b.bot.helped[p.id] = 3
+        self.assertEqual(w.nms_view(p)["mate"][:1], [b.id])
+        self.assertTrue(w.command(p, {"t": "nms_carve", "id": b.id}))
+        self.assertEqual(p.nms_n, 1)
+        self.assertEqual(b.bot.helped[p.id], 5)
+        w._step_ireum(6)   # 새긴 날엔 쓰다듬지 않는다
+        self.assertEqual(getattr(p, "nms_visits", 0), 0)
+        w.t += W.CYCLE
+        w._step_ireum(6)
+        self.assertEqual(p.nms_visits, 1)
+        w.t += W.CYCLE
+        tr.amt = 0
+        w._step_ireum(6)
+        self.assertEqual(p.nms_lost, 1)
+        self.assertEqual(p.nms, {})
+
     def test_bammasil_visit_and_regular(self):
         w = fresh_world()
         import bots as BOTS

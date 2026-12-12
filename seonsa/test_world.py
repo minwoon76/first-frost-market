@@ -11049,6 +11049,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_saturi_learn(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(526)
+        import bots as BOTS
+        from game.systems import saturi as S_
+        p = arrive(w, "가")
+        bp = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 500.0
+        bp.x, bp.y = 702.0, 500.0
+        self.assertIsNone(w.stl_can(p))
+        p.known.add(bp.id)
+        self.assertEqual(w.stl_can(p), bp.id)
+        self.assertIsNone(w.stl_greet_to(p))
+        self.assertIsNot(w.command(p, {"t": "stl_greet", "id": bp.id}), True)
+        reg = w.stl_region(bp.id)
+        self.assertTrue(w.command(p, {"t": "stl_talk", "id": bp.id}))
+        self.assertEqual(p.stl_known[reg], 1)
+        self.assertIsNot(w.command(p, {"t": "stl_talk", "id": bp.id}), True)
+        self.assertEqual(w.stl_greet_to(p), bp.id)
+        h0 = bp.bot.helped.get(p.id, 0)
+        self.assertTrue(w.command(p, {"t": "stl_greet", "id": bp.id}))
+        self.assertGreater(bp.bot.helped.get(p.id, 0), h0)
+        self.assertIsNone(w.stl_greet_to(p))
+        for d in range(1, len(S_.PHRASES[reg])):
+            w.t += 3600
+            self.assertTrue(w.command(p, {"t": "stl_talk", "id": bp.id}))
+        self.assertEqual(p.stl_known[reg], len(S_.PHRASES[reg]))
+        w.t += 3600
+        self.assertIsNone(w.stl_can(p))
+
     def test_noeul_watch(self):
         w = fresh_world()
         w.rng = __import__("random").Random(525)

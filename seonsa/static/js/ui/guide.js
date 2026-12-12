@@ -1815,6 +1815,10 @@ function guideUpdate(m) {
       const rf = roofs.filter((r) => dist(r.x, r.y, S.pos.x, S.pos.y) < 35).sort((a, b) => dist(a.x, a.y, S.pos.x, S.pos.y) - dist(b.x, b.y, S.pos.x, S.pos.y))[0];
       if (rf) { GUIDE.roofGo = { x: rf.x, y: rf.y, t: Date.now() }; GUIDE.target = { x: rf.x, y: rf.y, kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="땔감도 없이 불이 곧 꺼진다. 불빛이 남았을 때 코앞 지붕 밑으로 들어가자">${iconImg("__moon", "gic")}</div>`; }
     }
+    if (me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && nightFuel < 400 && litFire[4] && !canLight(me) && me.inv["횃불"] && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) < (litFire[6] || 8) * 0.55) {   // run34 354일째 새벽: 라이터를 다 써 버린 뒤 불이 다시 꺼지고, 불씨가 없어 횃불도 못 붙이다가 이웃이 떠나자 호랑이 → 꺼지기 전에 횃불에 불을 옮겨 둔다
+      GUIDE.target = { x: litFire[1], y: litFire[2], kind: "spot", want: "횃불에 불 옮기기", strict: true };
+      return `<div class="gt" title="불이 곧 꺼지는데 다시 붙일 불씨가 없다. 꺼지기 전에 횃불에 불을 옮겨 두자">${iconImg("__fire", "gic")}${iconImg("횃불", "gic")}</div>`;
+    }
     if (coldTent && me.safe === "shelter" && !m.night && dist(backTo[2], backTo[3], S.pos.x, S.pos.y) < 6) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="겨울밤 풀 천막은 얼어붙는다. 어두워지기 전에 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (me.safe === "shelter" && me.warmth < 50 && S.wx && S.wx.season !== "여름" && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) > 14) {   // run34 248일째: 가을밤 불 없는 흙집에서 깨어나 체온 35→7까지 곡만 하다 얼어 죽었다   // 겨울밤 불 없는 집 안이 식어 간다: 먼 불 대신 곁에 불을 (run34 211일째: 풀 천막서 체온 14까지 자다 24m 꺼진 불로 어둠을 건너다 호랑이)
       if (dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 25) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="집 안이 식어 간다. 곁의 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }   // 코앞(25m)에 타는 불이 있으면 새 불 자리 재료를 찾아 나무로 가지 않는다 (run34 306일째 밤)

@@ -2747,7 +2747,10 @@ function contextActions() {
   // 앓으면 약탕부터
   if (me.ill && inv["약탕"]) A(`약탕 마시기 · ${me.ill}`, () => send({ t: "use", item: "약탕" }), null, null, "revive");
   // 먹기
-  if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기" && (me.hunger < 15 || !["조", "콩"].includes(it))) { A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
+  if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기" && (me.hunger < 15 || !["조", "콩"].includes(it))) {
+    const fv = (typeof foodVal !== "undefined" && foodVal[it]) || 0, fn = fv > 0 && fv < 30 ? Math.min(inv[it], Math.ceil((85 - me.hunger) / fv)) : 1;   // 재미 시험 66: r34 겨울 하루에 열매 하나씩 먹기를 열 번 넘게 눌렀다 → 작은 먹을거리는 한 번에 배불리
+    if (fn >= 2) A(`${it} ${fn}개 배불리 먹기`, () => { for (let i = 0; i < fn; i++) send({ t: "use", item: it }); }, null, null, me.hunger < 30 ? "revive" : "eat");
+    A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }
   if (me.hunger < 1 && me.hp < 70 && inv["생고기"] && !foods.some((it) => it !== "생고기" && inv[it]) && !nearFire(6, true)) A("생고기 그냥 먹기 (배탈이 날 수 있다)", () => send({ t: "use", item: "생고기" }), null, null, "revive");   // 굶어 죽게 됐는데 불이 없으면 날고기라도 (run34 171일째: 고기를 두고 밤에 덤불로 나섰다 호랑이)
   // 우선순위대로 (같으면 넣은 순서)
   const want = GUIDE.target && GUIDE.target.want;   // 안내가 바라는 일(예: 장작 패기)을 같은 대상의 다른 일보다 앞에

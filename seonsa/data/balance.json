@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seumugogae", "name": "스무고개", "items": [
+      {"key": "sgg.reach", "label": "같이 할 이웃 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sgg.daily", "label": "주민마다 하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sgg.max", "label": "고개 수", "unit": "고개", "default": 20.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "sgg.fast", "label": "빨리 맞혔다 치는 고개", "unit": "고개", "default": 6.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sgg.prize", "label": "빨리 맞히면 조가비", "unit": "개", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sgg.joy", "label": "맞힌 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "heopung", "name": "허풍", "items": [
       {"key": "hpg.r", "label": "자랑 들려줄 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "hpg.big", "label": "허풍 배수", "unit": "배", "default": 5.0, "min": 2, "max": 20, "step": 1, "live": true, "desc": ""},

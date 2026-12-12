@@ -1811,7 +1811,7 @@ function guideUpdate(m) {
       const tr = nearestRes("tree", 1, (litFire[6] || 8) + 4);
       if (tr && dist(tr.x, tr.y, litFire[1], litFire[2]) < (litFire[6] || 8) - 2.5) { GUIDE.target = tr; return `<div class="gt" title="불이 사위어 간다. 불빛 안 나무에서 가지를 꺾어 불에 넣자">${iconImg("__fire", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
     }
-    if (!fw && me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && nightFuel < 300 && !(pl["장작"] || pl["나뭇가지"])) {   // 땔감도 없이 불이 곧 꺼진다: 불빛이 남았을 때 코앞 지붕 밑으로 (run34 260·264일째 새벽: 꺼진 불가에 남았다가 맴돌던 호랑이)
+    if (!fw && me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && nightFuel < 500 && !(pl["장작"] || pl["나뭇가지"])) {   // run34 356일째 새벽: 300이면 잠든 사이(밤바람) 놓쳐 꺼진 뒤에야 나섰다 → 500   // 땔감도 없이 불이 곧 꺼진다: 불빛이 남았을 때 코앞 지붕 밑으로 (run34 260·264일째 새벽: 꺼진 불가에 남았다가 맴돌던 호랑이)
       const h = homeStruct(), roofs = [];
       if (h) roofs.push({ x: h[2], y: h[3] });
       if (S.wreck && !(S.wx && S.wx.season === "겨울")) roofs.push({ x: S.wreck[0], y: S.wreck[1] });

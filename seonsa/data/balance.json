@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yeotdeut", "name": "엿듣기", "items": [
+      {"key": "eav.pair", "label": "수다 떠는 둘 사이 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "eav.r", "label": "엿들을 수 있는 거리", "unit": "m", "default": 14.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "eav.min", "label": "너무 가까운 거리", "unit": "m", "default": 4.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "eav.tree", "label": "숨을 나무 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "eav.hid", "label": "숨어서 들킬 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "eav.open", "label": "드러내고 들킬 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "gwitturami", "name": "귀뚜라미", "items": [
       {"key": "gtr.grass_r", "label": "귀뚜라미 잡을 풀숲 거리", "unit": "m", "default": 4.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "gtr.tries", "label": "밤마다 잡기 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

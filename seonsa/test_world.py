@@ -11051,6 +11051,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yeotdeut_listen_and_caught(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        jobs = iter(BOTS.JOB_OF)
+        a = BOTS.Bot(w, next(jobs)).person
+        b = BOTS.Bot(w, next(jobs)).person
+        for o, dx in ((a, 8), (b, 10)):
+            o.waiting_train = False
+            w.people[o.id] = o
+            p.known.add(o.id)
+            o.x, o.y = p.x + dx, p.y
+        a.bot.helped[p.id] = 5
+        v = w.eav_view(p)
+        self.assertEqual(v[6], 1)
+        w.eav_hidden = lambda q: True
+        w.rng.random = lambda: 0.9
+        self.assertTrue(w.command(p, {"t": "eav_listen", "a": v[0], "b": v[2]}))
+        self.assertEqual(p.eav_heard, 1)
+        heard_b = v[2]
+        self.assertEqual((p.cwi_known or {}).get(str(heard_b))[2], 1)
+        self.assertIsNone(w.eav_view(p))   # 둘마다 하루 한 번
+        w.t += W.CYCLE
+        w.eav_hidden = lambda q: False
+        w.rng.random = lambda: 0.3
+        w.command(p, {"t": "eav_listen", "a": a.id, "b": b.id})
+        self.assertEqual(p.eav_caught, 1)
+        self.assertEqual(a.bot.memory_bad.get(p.id), 1)
+        self.assertEqual(b.bot.memory_bad.get(p.id), 1)
+        del w.rng.random
+
     def test_gwitturami_catch_count_sleep(self):
         w = fresh_world()
         p = arrive(w, "가")

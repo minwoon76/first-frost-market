@@ -108,6 +108,7 @@ class DogSystem:
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 개에게 먹이를 주었다.", p.x, p.y)
             return True
         g.trust = min(100.0, g.trust + DOG_FOOD[item] * B["dog.trust_mult"])
+        g.haunt = (p.x, p.y)   # 재미 시험 14: 믿음 84%까지 쌓은 강아지가 밤새 떠돌다 사라져 처음부터 → 먹여 준 곳 곁을 맴돈다
         if g.trust < 100:
             step = "킁킁 냄새를 맡더니 받아먹는다" if g.trust < 40 else "손을 핥는다" if g.trust < 75 else "꼬리를 흔들며 곁을 맴돈다"
             p.say(f"늑대 강아지가 {step}. (믿음 {int(g.trust)}%)", "good")
@@ -201,7 +202,12 @@ class DogSystem:
         if t < g.rest_until:
             return
         if not g.wander or dist(g.x, g.y, *g.wander) < 1.2:
-            g.wander = (clamp(g.x + self.rng.uniform(-18, 18), 40, W - 40), clamp(g.y + self.rng.uniform(-18, 18), 40, H - 40))
+            hx, hy = getattr(g, "haunt", None) or (g.x, g.y)
+            if getattr(g, "haunt", None) and g.trust >= B["dog.haunt_trust"]:
+                r = B["dog.haunt_r"]
+                g.wander = (clamp(hx + self.rng.uniform(-r, r), 40, W - 40), clamp(hy + self.rng.uniform(-r, r), 40, H - 40))
+            else:
+                g.wander = (clamp(g.x + self.rng.uniform(-18, 18), 40, W - 40), clamp(g.y + self.rng.uniform(-18, 18), 40, H - 40))
             g.rest_until = t + self.rng.uniform(3, 10)
             return
         self._dog_move(g, *g.wander, 1.4, dt)

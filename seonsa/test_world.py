@@ -10706,6 +10706,62 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_butak_board_fill_post(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(41)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        s = W.Struct(w.nid(), "부탁판", 701.0, 300.0, p.id)
+        w.structs[s.id] = s
+        w.bt_built(p, "부탁판")
+        self.assertEqual(p.bt_built, 1)
+        w.t = W.CYCLE * 5 + 30   # 아침
+        w.bt_reqs = []
+        w._step_butak(61.0)
+        reqs = w.bt_open(s.id)
+        self.assertEqual(len(reqs), int(W.B["bt.max"]))
+        w._step_butak(61.0)
+        self.assertEqual(len(w.bt_open(s.id)), int(W.B["bt.max"]))   # 하루 한 번
+        r = reqs[0]
+        v = w.bt_view(p)
+        self.assertEqual(v[0], s.id)
+        self.assertEqual(v[1][0][6], 0)   # 아직 물건이 없다
+        p.inv[r["want"]] = r["n"]
+        sh0 = p.inv.get("조가비", 0)
+        w.command(p, {"t": "bt_fill", "id": r["id"]})
+        self.assertEqual(p.inv.get(r["want"], 0), 0)
+        self.assertEqual(p.inv.get("조가비", 0), sh0 + r["give"])
+        self.assertEqual(p.bt_done, 1)
+        self.assertIn(r["by"], p.known)
+        self.assertEqual(len(w.bt_open(s.id)), int(W.B["bt.max"]) - 1)
+        # 내 쪽지: 조가비를 맡기고, 다른 사람이 들어주면 물건이 내게 온다
+        q = arrive(w, "나")
+        q.x, q.y = 702.0, 300.0
+        p.inv["조가비"] = 10
+        w.command(p, {"t": "bt_post", "id": s.id, "want": "장작", "n": 4, "give": 5})
+        self.assertEqual(p.inv["조가비"], 5)
+        mine = [x for x in w.bt_open(s.id) if x["by"] == p.id][0]
+        q.inv["장작"] = 4
+        w.command(q, {"t": "bt_fill", "id": mine["id"]})
+        self.assertEqual(q.inv.get("조가비", 0), 5)
+        self.assertEqual(p.inv.get("장작", 0), 4)
+        self.assertEqual(p.bt_got, 1)
+        # 아무도 못 들어준 쪽지는 날이 지나면 떨어지고 조가비가 돌아온다
+        w.rng.random = lambda: 0.99
+        w.command(p, {"t": "bt_post", "id": s.id, "want": "꿀", "n": 1, "give": 3})
+        self.assertEqual(p.inv["조가비"], 2)
+        w.t += W.B["bt.days"] * W.CYCLE + 1
+        w._step_butak(61.0)
+        self.assertEqual(p.inv["조가비"], 5)
+        self.assertFalse([x for x in w.bt_reqs if x["by"] == p.id])
+
     def test_oeroum_lonely_rise_fall_greet(self):
         w = fresh_world()
         w.rng = __import__("random").Random(31)

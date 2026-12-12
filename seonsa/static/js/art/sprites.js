@@ -1805,6 +1805,17 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawButak(st, x, y, u, lw, g, now) {   // 472장 부탁판: 기둥 둘, 널빤지, 작은 지붕, 붙은 쪽지가 바람에 팔랑
+  const n = (((S.wx && S.wx.bt) || []).find((b) => b[0] === st[0]) || [0, 0])[1];
+  groundShadow(g, x, y + u * 0.05, u * 1.3, u * 0.25);
+  g.strokeStyle = "#5a3b20"; g.lineWidth = lw * 2.4; g.lineCap = "round";
+  for (const sx of [-1.05, 1.05]) { g.beginPath(); g.moveTo(x + sx * u, y); g.lineTo(x + sx * u, y - u * 2.9); g.stroke(); }   // 기둥
+  inked(g, "#c89a5c", lw, (c) => { c.rect(x - u * 1.3, y - u * 2.75, u * 2.6, u * 1.55); });   // 널
+  g.strokeStyle = "rgba(90,59,32,0.35)"; g.lineWidth = lw * 0.6; for (const k of [0.33, 0.66]) { g.beginPath(); g.moveTo(x - u * 1.3, y - u * (2.75 - 1.55 * k)); g.lineTo(x + u * 1.3, y - u * (2.75 - 1.55 * k)); g.stroke(); }   // 널 결
+  inked(g, "#8a5a32", lw, (c) => { c.moveTo(x - u * 1.6, y - u * 2.7); c.lineTo(x, y - u * 3.35); c.lineTo(x + u * 1.6, y - u * 2.7); c.closePath(); });   // 지붕
+  const spots = [[-0.85, -2.45, -0.08], [-0.05, -2.55, 0.06], [0.75, -2.4, -0.04], [-0.45, -1.85, 0.05], [0.4, -1.9, -0.07], [1.0, -1.85, 0.03]];
+  for (let i = 0; i < Math.min(n, spots.length); i++) { const [sx, sy, rot] = spots[i], flap = Math.sin(now / 400 + i * 1.7 + st[0]) * 0.06; g.save(); g.translate(x + sx * u, y + sy * u); g.rotate(rot + flap); inked(g, "#f4ecd8", lw * 0.6, (c) => { c.rect(-u * 0.22, 0, u * 0.44, u * 0.5); }); g.strokeStyle = "rgba(60,40,30,0.55)"; g.lineWidth = Math.max(1, lw * 0.4); for (let j = 0; j < 3; j++) { g.beginPath(); g.moveTo(-u * 0.14, u * (0.12 + j * 0.12)); g.lineTo(u * (0.14 - j * 0.04), u * (0.12 + j * 0.12)); g.stroke(); } g.fillStyle = "#b03a2e"; g.beginPath(); g.arc(0, u * 0.03, u * 0.04, 0, TAU); g.fill(); g.restore(); }   // 쪽지와 압정 대신 붉은 가시
+}
 function dovePose(g, x, y, s, lw, now, fly, seed) {   // 비둘기 한 마리: 회색 몸, 무지갯빛 목, 날면 날개를 퍼덕
   const flap = fly ? Math.sin(now / 70 + seed) : 0;
   inked(g, "#9aa0a8", lw, (c) => { c.ellipse(x, y, s * 0.55, s * 0.32, 0, 0, TAU); });   // 몸
@@ -3397,6 +3408,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "부탁판") {
+    drawButak(st, x, y, u, lw, g, now);
   } else if (kind === "비둘기장") {
     drawDovecote(st, x, y, u, lw, g, now);
   } else if (kind === "시소") {

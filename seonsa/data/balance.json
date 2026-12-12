@@ -377,6 +377,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "butak", "name": "부탁판", "items": [
+      {"key": "bt.reach", "label": "부탁판 곁 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bt.see", "label": "부탁판 쪽지가 보이는 거리", "unit": "m", "default": 20.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bt.max", "label": "판마다 주민 쪽지 수 (사람은 한 사람당)", "unit": "장", "default": 3.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bt.pay", "label": "사례 (물건 값 배)", "unit": "배", "default": 1.5, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bt.days", "label": "쪽지가 붙어 있는 날", "unit": "일", "default": 2.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bt.bot_fill", "label": "주민이 사람 쪽지를 들어줄 확률", "unit": "/분", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bt.joy", "label": "부탁 들어준 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "oeroum", "name": "외로움", "items": [
       {"key": "lonely.r", "label": "곁에 누가 있는 걸로 치는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "lonely.rise", "label": "혼자일 때 쌓이는 외로움", "unit": "/초", "default": 0.012, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},

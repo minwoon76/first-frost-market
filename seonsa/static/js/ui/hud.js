@@ -1233,6 +1233,9 @@ function contextActions() {
   if (me.arm) { const W_ = (S.balance || {})["arm.win"] ?? 10, k = Math.round((me.arm[2] + W_) / (2 * W_) * 10); A(`힘 주기! ${"■".repeat(Math.max(0, k))}${"□".repeat(Math.max(0, 10 - k))} (${me.arm[1]}, ${me.arm[3]}초)`, () => send({ t: "arm_push" }), null, null, "join"); }   // 491장
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan); if (q) A(`${q[5]}에게 팔씨름 청하기`, () => send({ t: "arm_open", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.akc) { const g = me.akc, h = ["가위", "바위", "보"]; A(`잎 떼기: 내 잎 ${"🌿".repeat(Math.max(0, g[2]))} · ${g[1]} ${"🌿".repeat(Math.max(0, g[3]))}${g[4] >= 0 ? ` (지난번 ${g[1]}: ${h[g[4]]})` : ""}`, null, null, null, "none"); h.forEach((w, m) => A(`가위바위보: ${w}`, () => send({ t: "akc_rps", m }), null, null, "join")); }   // 517장
+  else if (me.akcCan && S.pos) { const q = curPeople().find((q) => q[0] === me.akcCan && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["akc.reach"] ?? 4)); if (q) A(`${q[5]}와 아카시아 잎 떼기`, () => send({ t: "akc_open", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
+  if (me.akcLuv && !me.akc) A("아카시아 잎 점치기 (좋아한다, 안 좋아한다…)", () => send({ t: "akc_luv" }), null, null, "none");
   if (me.inv && me.inv["민들레 홀씨"]) A(`민들레 홀씨 불기 (${me.inv["민들레 홀씨"]})`, () => send({ t: "use", item: "민들레 홀씨" }), null, null, "none");   // 516장
   if (me.tkpGive && S.pos) { const q = curPeople().find((q) => q[0] === me.tkpGive); if (q && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["tkp.r"] ?? 3) + 0.5) A(`${q[5]}에게 꽃반지 끼워 주기`, () => send({ t: "tkp_give", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "join"); }   // 515장
   if (me.tkpLuck) A(`네잎클로버 행운 (${me.tkpLuck}초)`, null, null, null, "none");

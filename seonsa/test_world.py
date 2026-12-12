@@ -11049,6 +11049,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_akasia_rps(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(517)
+        import bots as BOTS
+        from game.systems import akasia as A
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        tr = next(r for r in w.res.values() if r.kind == "tree")
+        p.x, p.y = tr.x + 2, tr.y
+        bp.x, bp.y = p.x + 2, p.y
+        type(w).dark = property(lambda self: 0.0)
+        type(w).season = property(lambda self: "봄")
+        try:
+            self.assertIsNone(w.akc_can(p))
+            p.known.add(bp.id)
+            self.assertEqual(w.akc_can(p), bp.id)
+            self.assertTrue(w.command(p, {"t": "akc_open", "id": bp.id}))
+            self.assertIsNot(w.command(p, {"t": "akc_rps", "m": 5}), True)
+            w._akc_pick = lambda g: 0   # 주민은 늘 가위
+            for i in range(30):
+                if not p.akc:
+                    break
+                self.assertTrue(w.command(p, {"t": "akc_rps", "m": 1}))   # 바위
+            del w._akc_pick
+            self.assertIsNone(p.akc)
+            self.assertEqual(p.akc_wins, 1)
+            self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+            self.assertEqual(A.beats(1), 0)
+            self.assertTrue(w.akc_luv_can(p))
+            self.assertTrue(w.command(p, {"t": "akc_luv"}))
+            self.assertEqual(p.akc_luvs, 1)
+            self.assertFalse(w.akc_luv_can(p))
+        finally:
+            del type(w).dark
+            del type(w).season
+
     def test_mindeulle_wish(self):
         w = fresh_world()
         w.rng = __import__("random").Random(516)

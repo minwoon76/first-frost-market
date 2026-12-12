@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "akasia", "name": "아카시아", "items": [
+      {"key": "akc.reach", "label": "잎 떼기 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "akc.tree", "label": "잎줄기 꺾을 나무 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "akc.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "akc.leaves", "label": "줄기 잎 수", "unit": "장", "default": 6.0, "min": 1, "max": 15, "step": 1, "live": true, "desc": ""},
+      {"key": "akc.habit", "label": "주민이 버릇대로 낼 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "akc.joy", "label": "이긴 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "akc.luv_joy", "label": "잎 점 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "mindeulle", "name": "민들레", "items": [
       {"key": "mdl.find", "label": "풀 뜯다 민들레 찾을 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "mdl.cure", "label": "민들레로 줄어드는 배탈 몫", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

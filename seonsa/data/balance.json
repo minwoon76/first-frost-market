@@ -13,7 +13,8 @@
       {"key": "away.min_secs", "label": "그동안 알림: 비운 시간", "unit": "초", "default": 600.0, "min": 0, "max": 36000, "step": 60, "live": true, "desc": "게임 시간으로 이만큼 넘게 비웠다 돌아오면 그 사이 일(팔린 조가비, 새 사람, 떠난 사람, 새로 선 것, 꺼진 불)을 한 번에 알려 준다."},
       {"key": "away.near", "label": "그동안 알림: 집 둘레", "unit": "m", "default": 25.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": "새로 선 것·꺼진 불은 집에서 이 거리 안만 센다."},
       {"key": "away.refuge", "label": "그동안 알림: 밤에 돌아오면 피할 곳 거리", "unit": "m", "default": 300.0, "min": 0, "max": 2000, "step": 10, "live": true, "desc": "어두울 때 다시 들어왔는데 위험한 곳이면 이 거리 안의 내 집이나 타는 불가에서 깨어난다."},
-      {"key": "away.grace", "label": "다시 들어온 뒤 호랑이가 노리지 않는 시간", "unit": "초", "default": 30.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "어두울 때 위험한 곳으로 다시 들어오면 이 시간 동안 호랑이가 노리지 않는다 (불가로 뛸 틈)."}
+      {"key": "away.grace", "label": "다시 들어온 뒤 호랑이가 노리지 않는 시간", "unit": "초", "default": 30.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "어두울 때 위험한 곳으로 다시 들어오면 이 시간 동안 호랑이가 노리지 않는다 (불가로 뛸 틈)."},
+      {"key": "bot.teach_come", "label": "아는 주민이 물으러 오는 사람에게 와 주는 시간", "unit": "초", "default": 240.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "다른 주민이 \"그건 누가 알아요\" 하고 일러 주면, 아는 주민이 이 시간 동안 돌아다니지 않고 묻는 사람 곁으로 와서 기다린다."}
     ]},
     {"id": "body", "name": "몸 상태", "items": [
       {"key": "person.start_hp", "label": "처음 체력", "unit": "", "default": 100.0, "min": 10, "max": 100, "step": 5, "live": true, "desc": "열차에서 깨어날 때."},

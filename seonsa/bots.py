@@ -98,7 +98,7 @@ LINES = {
 JOB_OF = {"keeper": "요리사", "thief": "회사원", "explorer": "체육교사", "timid": "공대생"}
 # 주민이 저마다 더 아는 만드는 법 (재미 시험: 혼자 하는 사람이 5장 가시 울타리·흙집을 물을 데가 없어 하루씩 기다렸다).
 # 물으면 믿을 만한 사람에겐 알려 주고, 아니면 먼저 거들어 달란다 (on_ask_teach) — 이웃과 주고받는 재미.
-LORE_OF = {"keeper": ["흙집", "가죽옷"], "explorer": ["가시 울타리", "등잔"], "timid": ["나무집", "수레", "등잔"], "thief": ["가시 울타리"]}
+LORE_OF = {"keeper": ["흙집", "가죽옷"], "explorer": ["가시 울타리", "등잔"], "timid": ["나무집", "수레", "등잔"]}
 
 
 for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
@@ -202,6 +202,7 @@ class Bot:
         self.thanked = set()
         self.greeted = set()
         self.hint_given = False
+        self.teach_to = None     # (사람 id, 만드는 법, 때까지): 물으러 오는 사람에게 가서 기다린다
         self.last_fuel = 0.0
         self.pending = []        # (시간, 함수)
 
@@ -459,8 +460,12 @@ class Bot:
         if name not in self.p.knows:
             o = self.knower(name, who)
             if o:
+                if o.bot is not None and who.bot is None and o is not self.p:   # 아는 주민을 불러 준다: 그쪽이 묻는 사람에게 온다
+                    o.bot.teach_to = (who.id, name, self.w.t + B["bot.teach_come"])
+                    return reply("no", f"{name}요? 저는 몰라요. {self.label(o)}이(가) 알 거예요. 이리 오라고 불러 줄게요!", o)
                 return reply("no", f"{name}요? 저는 몰라요. {self.label(o)}이(가) 알 거예요.", o)
             return reply("no", f"{name}요? 저도 그건 몰라요. 다른 분께 물어봐요.")
+        self.teach_to = None
         if self.memory_bad.get(who.id, 0) >= 2 or self.role == "thief":
             return reply("no", "그걸 왜 알려 줘야 하죠?")
         by_fire = self.w.dark > 0.45 and self.w.fire_at(self.p.x, self.p.y, 2.0) is not None   # 밤 불가에선 다들 너그럽다
@@ -479,7 +484,7 @@ class Bot:
         """이 만드는 법을 아는 가까운 사람 (묻는 사람에게 일러 줄 사람)."""
         best, bd = None, 600
         for o in self.w.people.values():
-            if o is self.p or o is asker or not o.present or not o.alive or name not in getattr(o, "knows", ()):
+            if o is self.p or o is asker or not o.present or not o.alive or name not in getattr(o, "knows", ()) or getattr(o.bot, "role", None) == "thief":   # 도둑은 알아도 안 알려 준다
                 continue
             d = dist(o.x, o.y, asker.x, asker.y)
             if d < bd:
@@ -656,6 +661,8 @@ class Bot:
         if self.warm_up_maybe():
             return
         if self.relight_nearby():
+            return
+        if self.teach_come_maybe():
             return
         if self.shop_maybe():
             return
@@ -841,6 +848,18 @@ class Bot:
             return True
         self.beacon_at = None
         self.chat_maybe("beacon", 60)
+        return True
+
+    def teach_come_maybe(self):
+        """누가 나를 찾아 만드는 법을 물으러 온다: 돌아다니지 말고 그 사람 곁으로 가서 기다린다 (재미 시험: 하루 종일 탐험가를 쫓았다)."""
+        tc = getattr(self, "teach_to", None)
+        if not tc:
+            return False
+        o = self.w.people.get(tc[0])
+        if not o or not o.active or self.w.t >= tc[2] or tc[1] in getattr(o, "knows", ()) or self.w.dark > 0.6:
+            self.teach_to = None
+            return False
+        self.go(o.x, o.y, near=2.0)
         return True
 
     def listen_maybe(self):

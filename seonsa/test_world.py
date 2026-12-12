@@ -11050,6 +11050,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_darijwi_cramp(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(540)
+        from game.terrain import river_x
+        import bots as BOTS
+        p = arrive(w, "가")
+        p.y = 600.0
+        p.x = river_x(p.y)
+        w.t = W.CYCLE * 2.4   # 여름
+        self.assertTrue(w.jwr_swimming(p))
+        w.rng.random = lambda: 0.0
+        w._jwr_acc = 1.0
+        w._step_darijwi(0.0)
+        self.assertTrue(w.jwr_on(p))
+        self.assertEqual(p.jwr_n, 1)
+        self.assertAlmostEqual(w.jwr_speed(p), W.B["jwr.slow"])
+        hp = p.hp
+        w._jwr_acc = 1.0
+        w._step_darijwi(0.0)
+        self.assertLess(p.hp, hp)
+        self.assertTrue(w.command(p, {"t": "jwr_stretch"}))
+        self.assertFalse(w.jwr_on(p))
+        self.assertEqual(p.jwr_fixed, 1)
+        # 주민이 건져 준다
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        b.x, b.y = p.x + 2, p.y
+        w._jwr_acc = 1.0
+        w._step_darijwi(0.0)
+        self.assertTrue(w.jwr_on(p))
+        w.rng.random = lambda: 0.99
+        w.t += W.B["jwr.bot_secs"] + 1
+        w._jwr_acc = 1.0
+        w._step_darijwi(0.0)
+        self.assertFalse(w.jwr_on(p))
+        self.assertEqual(p.jwr_saved, 1)
+
     def test_cheotnun_promise(self):
         w = fresh_world()
         w.rng = __import__("random").Random(539)

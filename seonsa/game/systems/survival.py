@@ -150,6 +150,7 @@ class SurvivalSystem:
         base *= self.bone_speed(p)   # 부러진 다리 (bumok.py)
         base *= self.stilt_speed(p)   # 죽마 (jukma.py)
         base *= self.gwaro_walk(p)   # 몸살 (gwaro.py)
+        base *= self.jwr_speed(p)   # 다리에 쥐 (darijwi.py)
         base *= self.ski_speed(p)   # 스키 (seuki.py)
         base *= self.ava_speed(p)   # 눈사태에 파묻힘 (nunsatae.py)
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)

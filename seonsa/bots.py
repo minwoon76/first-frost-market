@@ -96,6 +96,9 @@ LINES = {
 }
 
 JOB_OF = {"keeper": "요리사", "thief": "회사원", "explorer": "체육교사", "timid": "공대생"}
+# 주민이 저마다 더 아는 만드는 법 (재미 시험: 혼자 하는 사람이 5장 가시 울타리·흙집을 물을 데가 없어 하루씩 기다렸다).
+# 물으면 믿을 만한 사람에겐 알려 주고, 아니면 먼저 거들어 달란다 (on_ask_teach) — 이웃과 주고받는 재미.
+LORE_OF = {"keeper": ["흙집", "가죽옷"], "explorer": ["가시 울타리", "등잔"], "timid": ["나무집", "수레", "등잔"], "thief": ["가시 울타리"]}
 
 
 for _r in LINES.values():   # 추위 타는 말 (모든 주민 공통)
@@ -181,6 +184,7 @@ class Bot:
         self.helped.update({int(k): v for k, v in (getattr(self.person, "_bot_helped", None) or {}).items()})
 
     def reset(self):
+        self.person.knows = set(getattr(self.person, "knows", ())) | set(LORE_OF.get(self.role, ()))
         self.next_think = 0.0
         self.goal = None
         self.next_chat = 0.0

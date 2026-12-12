@@ -2046,7 +2046,7 @@ function guideUpdate(m) {
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = fireTarget(f, me); }   // 탈 것이 없는 불 자리면 가지부터
   else if (cur.res && !(cur.fire === "lit" && (me.inv["나뭇가지"] || 0) >= 4)) GUIDE.target = nearestRes(cur.res);
   else if (cur.fire === "lit") { const f = nearFire(60, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
-  if (cur.id === "dream" && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(120, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
+  if (cur.id === "dream" && !["fire", "shelter", "wreck", "fence"].includes(me.safe)) { const f = nearFire(3000, true), h = homeStruct(), dF = f ? dist(f[1], f[2], S.pos.x, S.pos.y) : 1e9, dH = h ? dist(h[2], h[3], S.pos.x, S.pos.y) : 1e9; if (f && dF <= dH) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; else if (h) GUIDE.target = { x: h[2], y: h[3], kind: "spot", want: sleepWant(), strict: true }; }   // 낮에 집·가판 일로 멀리 나갔어도 해 질 녘엔 불가로 (재미 시험: 125m 밖에서 해가 져 첫날 밤 호랑이)
   else if (cur.id === "dream" && (m.dark || 0) > 0.45) GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant() };   // 불 곁이면 바로 눈 붙이기 (E가 불 넣기로 가지 않게)
   if (cur.id === "greet" && S.pos) { // 가장 가까운 낯선 사람을 가리킨다
     let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "에게 인사하기" }; } }   // want: 곁 사람의 다른 단추(밥 한 술·숨바꼭질)를 먼저 누르며 세 시간 서 있던 일 (run34 287일째)

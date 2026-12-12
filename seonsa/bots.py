@@ -10,7 +10,7 @@ import random
 
 from game.terrain import (CAMP, WRECK, CYCLE, DAY_LEN, W, H, WATER, CLIFF, dist, in_wreck, clamp, river_x, river_w)
 from game.config import B, ITEMS
-from game.systems.village import struct_role
+from game.systems.village import struct_role, home_of
 
 LINES = {
     "keeper": {
@@ -31,6 +31,7 @@ LINES = {
         "revived": ["살았다... 고마워요, {who}."],
         "share": ["배고프죠? 이거 먹어요.", "열매 남는 거 있어요. 받아요."],
         "tiger": ["불 안으로 들어와요! 빨리!", "호랑이다! 불빛 밖으로 나가지 마요!"],
+        "storm": ["우박이에요! 지붕 밑으로!", "벼락 쳐요! 나무 밑에 있지 말아요!", "비 그칠 때까지 들어가 있어요."],
         "wildfire": ["산불이야! 물 토기 가진 사람 없어요?", "불이 번져요! 강에서 물을 길어 와요!"],
         "dawn": ["해 뜬다... 우리 해냈어요.", "첫날 밤을 버텼네요. 다들 수고했어요."],
         "dead": ["불... 꺼지면 안 되는데..."],
@@ -315,6 +316,29 @@ class Bot:
                 spot = (f.x + math.cos(a) * r, f.y + math.sin(a) * r)
                 self.watch = {"spot": spot, "until": self.w.t + 20 + self.rng.random() * 20}
         self.go(*spot, near=0.8)
+
+    def storm_shelter_maybe(self):
+        """폭우·우박엔 가까운 지붕 밑(누구 집이든)이나 열차 칸으로 비를 피한다.
+        밖에서 일하다 우박·벼락에 이웃이 줄줄이 쓰러지던 것 (재미 시험 34)."""
+        w, p = self.w, self.p
+        if w.weather != "storm" and not w.hailing():
+            return False
+        if w.in_shelter(p.x, p.y) or in_wreck(p.x, p.y):
+            self.go(p.x, p.y, near=1.0)
+            return True
+        best, bd = None, B["bot.storm_seek"]
+        for st in w.structs.values():
+            if struct_role(st.kind) == "shelter":
+                d = dist(st.x, st.y, p.x, p.y)
+                if d < bd:
+                    best, bd = (st.x, st.y, home_of(st.kind)["radius"] * 0.5), d
+        if dist(WRECK[0], WRECK[1], p.x, p.y) < bd:
+            best = (WRECK[0], WRECK[1], 1.0)
+        if not best:
+            return False
+        self.go(best[0], best[1], run=True, near=best[2])
+        self.chat_maybe("storm", 30)
+        return True
 
     def warm_up_maybe(self):
         """몸이 식으면 불 곁(없으면 열차 칸)으로 가서 녹인다. 겨울 낮에도 식기 때문."""
@@ -660,6 +684,8 @@ class Bot:
         if self.pumasi_maybe():
             return
         if self.eat_if_hungry():
+            return
+        if self.storm_shelter_maybe():
             return
         if self.warm_up_maybe():
             return

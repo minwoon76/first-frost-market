@@ -132,11 +132,17 @@ class CraftingSystem:
         sup = self.build_supplies(p, name)
         upgrading = bool(rec.get("upgrade_need") and self.upgrade_target(p, name))
         if rec.get("invent") and not self.invent_roll(p, name):
-            # 시제품 실패: 재료 절반을 잃는다
-            for item, n in need.items():
-                for _ in range(max(1, n // 2)):
+            # 시제품 실패: 재료 절반(내림)을 잃는다. 하나뿐인 귀한 재료(가죽·끈)는 남기고,
+            # 아무것도 안 잃게 되면 가장 많이 든 재료 하나만 잃는다 (가죽을 통째로 잃어 사냥부터 다시 하던 것)
+            lose = {item: n // 2 for item, n in need.items() if n // 2 > 0}
+            if not lose and need:
+                big = max(need, key=lambda k: need[k])
+                lose = {big: 1}
+            for item, n in lose.items():
+                for _ in range(n):
                     self._take_one(p, item, sup)
-            p.say(rec.get("fail", "실패했다.") + " 다시 해 보자. 할수록 손에 익는다.", "warn")
+            lost = ", ".join(f"{k} {v}" for k, v in lose.items())
+            p.say(rec.get("fail", "실패했다.") + (f" ({lost} 잃음)" if lost else "") + " 다시 해 보자. 할수록 손에 익는다.", "warn")
             p.out.append({"k": "fx", "fx": "spark", "x": p.x, "y": p.y})
             return
         for item, n in need.items():

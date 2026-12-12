@@ -668,6 +668,19 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "teach", "id": third.id, "r": "활"})
         run(w, 4.2)
         self.assertIn("활", third.knows)
+        # 시제품 실패는 재료 절반(내림)만: 하나뿐인 가죽·끈은 남고 가장 많은 재료 하나만 잃는다
+        need = dict(w.recipe_need(third, "활"))
+        third.mastered.discard("활")
+        third.inv.clear()
+        third.inv.update({k: v for k, v in need.items()})
+        w.invent_roll = lambda pp, nn: False
+        w.command(third, {"t": "craft", "r": "활"})
+        run(w, 6.0)
+        left = sum(third.inv.get(k, 0) for k in need)
+        self.assertEqual(left, sum(need.values()) - max(1, sum(v // 2 for v in need.values())))
+        for k, v in need.items():
+            if v == 1 and sum(v2 // 2 for v2 in need.values()) > 0:
+                self.assertEqual(third.inv.get(k), 1)
 
     def test_hunt_cook_and_eat(self):
         w = fresh_world()
@@ -8563,6 +8576,28 @@ class FirstVillage(unittest.TestCase):
             w.command(p, {"t": "give", "id": b.id, "item": "버선"})
         self.assertEqual(p.bs_dongji, 1)
         self.assertGreaterEqual(b.bot.helped.get(p.id, 0), h0 + int(W.B["bs.helped"]))
+
+    def test_bots_take_cover_from_storm(self):
+        w = fresh_world()
+        from bots import spawn_bots
+        spawn_bots(w)
+        b = next(o for o in w.people.values() if o.bot and o.bot.role != "thief")
+        b.waiting_train = False
+        b.hunger, b.warmth, b.hp = 90, 90, 100
+        hx, hy = W.WRECK[0] + 60, W.WRECK[1] + 20
+        h = W.Struct(w.nid(), "움막", hx, hy, None)
+        w.structs[h.id] = h
+        b.x, b.y = hx + 25, hy
+        w.weather = "storm"
+        w.weather_until = w.t + 9999
+        for _ in range(200):
+            b.bot.think()
+            w.step(0.1)
+            if w.in_shelter(b.x, b.y):
+                break
+        self.assertTrue(w.in_shelter(b.x, b.y))
+        w.weather = "clear"
+        self.assertFalse(b.bot.storm_shelter_maybe())
 
     def test_hwahae_sorry_return_stolen_and_freed(self):
         w = fresh_world()

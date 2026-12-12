@@ -1913,7 +1913,9 @@ function guideUpdate(m) {
     const fuelHere = ut0 && dist(ut0.x, ut0.y, S.pos.x, S.pos.y) <= 7 && dist(u0[1], u0[2], S.pos.x, S.pos.y) <= 7;   // run34 323일째 새벽: 잠든 새 불이 꺼졌는데 코앞 장작더미(26)를 두고 이웃 곁에 서 있다가, 이웃이 떠나자 호랑이. 코앞 땔감이면 바로 다시 붙인다
     if (fuelHere) { GUIDE.target = ut0; return `<div class="gt" title="불이 꺼졌다! 코앞 땔감을 집어 바로 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
     if (lurk && !(ut0 && ut0.kind === "fire" && dist(ut0.x, ut0.y, S.pos.x, S.pos.y) <= 4)) {
-      { const nt = nightTorch(me); if (nt) return nt; }   // run34 323일째 새벽: 횃불·라이터를 든 채 꺼진 불가 이웃 곁에 서 있다가 이웃이 떠나자 호랑이. 횃불을 들면 혼자여도 덤비지 않는다
+      { const nt = nightTorch(me); if (nt) return nt; }
+      if (me.warmth < 60) { const hm = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home); if (hm && dist(hm[2], hm[3], S.pos.x, S.pos.y) < 25) { GUIDE.target = { x: hm[2], y: hm[3], kind: "struct", run: true }; return `<div class="gt" title="불 꺼진 밤에 몸이 식는다. 호랑이가 맴도니 이웃 곁에서 얼기 전에 코앞 집 안으로 뛰자">${iconImg("__moon", "gic")}${iconImg(hm[1], "gic")}</div>`; } }   // run34 397일째 새벽: 꺼진 불가 이웃 곁에서 체온 20까지 버티다 나무로 땔감 하러 나서 호랑이. 9m 풀 천막이 있었다
+      // run34 323일째 새벽: 횃불·라이터를 든 채 꺼진 불가 이웃 곁에 서 있다가 이웃이 떠나자 호랑이. 횃불을 들면 혼자여도 덤비지 않는다
       const nb0 = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
       if (nb0 && dist(nb0[1], nb0[2], S.pos.x, S.pos.y) > 2.5) { GUIDE.target = { x: nb0[1], y: nb0[2], kind: "spot", strict: true }; return `<div class="gt" title="호랑이가 어둠 속을 맴돈다. 이웃이 움직이면 떨어지지 말고 바싹 따라붙자">${iconImg("__moon", "gic")}</div>`; }   // run34 293일째 새벽: 꺼진 불가에 붙박여 있다 이웃이 떠나자 홀로 남아 호랑이
       GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="호랑이가 어둠 속을 맴돈다. 이웃 곁에서 꼼짝 말고 날이 밝기를 기다리자">${iconImg("__moon", "gic")}</div>`; }

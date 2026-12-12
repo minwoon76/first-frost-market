@@ -1757,7 +1757,8 @@ function guideUpdate(m) {
   const growTied = new Set(); { const seen = new Set(); for (const s of GUIDE_STEPS) { if (GUIDE.done.has(s.id)) continue; const c = s.ch || 1; if (s.grow) seen.add(c); if (s.grow || seen.has(c)) growTied.add(s.id); } }
   const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 8 && inSeason(s2));
   const growLater = (s) => (gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id)) || (s.crop && S.wx && S.wx.season === "겨울" && growTied.has(s.id));   // crop: 거둔 곡식으로 짓는 일. 겨울엔 밭이 얼어 봄까지 뒤로   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
-  const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
+  const trapNow = !GUIDE.done.has("slay") && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"])) ? GUIDE_STEPS.find((s) => s.id === "slay") : null;   // 재미 시험 28: 내 함정에 호랑이가 빠졌는데 안내는 봄 맞이(10장)라 그대로 잠들어 놓쳤다 → 무슨 단계든 잡으러
+  const cur = trapNow || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;
   if (GUIDE.target && !GUIDE.wading) GUIDE.lastGoal = GUIDE.target;   // 물에 들어가기 전 가던 곳 (젖으면 그쪽 물가로 나간다)
   GUIDE.wading = false;

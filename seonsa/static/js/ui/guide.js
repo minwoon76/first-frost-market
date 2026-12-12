@@ -5686,8 +5686,10 @@ function springPrep(me) {
   const at = h ? { x: h[2], y: h[3] } : S.pos;
   let f = null, bd = 60; for (const q of S.fires) { const d = dist(q[1], q[2], at.x, at.y); if (d < bd) { bd = d; f = q; } }
   if (mine.length && !st && stockDays() < foodGoal && !GUIDE.craftName) GUIDE.craftName = "창고";   // 새 창고 지을 가지는 장작더미에 넣지 않게 (unloadTarget·bagSurplus가 본다)
-  if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자" }; }
   const food = stockDays(), wood = f ? (f[5]["장작"] || 0) + (f[5]["나뭇가지"] || 0) : 0;
+  const pileCarry = f && wood < woodGoal && (me.inv["장작"] ? "장작" : me.inv["나뭇가지"] >= 3 ? "나뭇가지" : null);   // 재미 시험 63: r34 83일째 장작 4를 패면 가방이 차서 창고에 넣고 또 패기를 하루 내내, 장작더미는 4/24 그대로 → 땔감은 장작더미로
+  if (bagFull(me) && pileCarry) return { target: { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + pileCarry }, how: `가방이 꽉 찼다. 땔감은 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
+  if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자" }; }
   if (mine.length && !st && food < foodGoal) return { craft: "창고", how: `창고가 꽉 찼다. 먹을거리 둘 창고를 하나 더 짓자 (${food}일치 / ${foodGoal}일치)`, prog: `${food}/${foodGoal}일` };
   if (st && food < foodGoal) {
     const has = [...foods, "생고기"].find((it) => me.inv[it]);

@@ -16942,6 +16942,11 @@ class FirstVillage(unittest.TestCase):
         ev = next(e for e in me.out if e.get("k") == "ask")
         self.assertEqual(ev["res"], "no")
         self.assertIn(ev.get("hint"), [x.p.id for x in bots if "움막" in x.p.knows])
+        o = next(x for x in bots if x.p.id == ev["hint"])
+        if o.role != "thief":   # 일러 준 주민이 묻는 사람에게 와서 기다린다
+            self.assertEqual(o.teach_to[0], me.id)
+            o.p.x, o.p.y = me.x + 30, me.y
+            self.assertTrue(o.teach_come_maybe())
 
     def test_save_and_load_keeps_village(self):
         import tempfile

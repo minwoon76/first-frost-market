@@ -542,6 +542,21 @@ class PublicServerSafety(unittest.TestCase):
 
 
 class FirstVillage(unittest.TestCase):
+    def test_sleep_skip_when_everyone_sleeps(self):
+        """밤에 접속한 사람이 모두 잠들면 시계가 빨리 가고, 한 사람이라도 깨어 있으면 그대로."""
+        w = fresh_world()
+        a, b = arrive(w, "가"), arrive(w, "나")
+        self.assertEqual(w.sleep_skip(), 1.0)   # 낮
+        w.t = (w.day_no - 1) * W.CYCLE + W.DAY_LEN + 60   # 밤
+        self.assertTrue(w.is_night)
+        w._set_action(a, "sleep", 1e9, {})
+        self.assertEqual(w.sleep_skip(), 1.0)   # 나는 깨어 있다
+        w._set_action(b, "sleep", 1e9, {})
+        self.assertEqual(w.sleep_skip(), W.B["time.sleep_skip"])
+        b.connected = False   # 나간 사람은 세지 않는다
+        b.action = None
+        self.assertEqual(w.sleep_skip(), W.B["time.sleep_skip"])
+
     def test_newbie_no_side_finds(self):
         """막 온 사람은 하루 동안 덤(솔잎·해바라기씨 같은 뒤 장 물건)이 안 나오고, 그 뒤엔 나온다."""
         w = fresh_world()

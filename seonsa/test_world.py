@@ -11049,6 +11049,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gohyang_homesick(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(523)
+        import bots as BOTS
+        p = arrive(w, "가")
+        bp = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        p.known.add(bp.id)
+        self.assertEqual(w.hyang_slow(p), 1.0)
+        p.born = w.t - 1000
+        w.hyang_train()
+        h1 = p.hyang
+        self.assertGreater(h1, 0)
+        w.hyang_train()
+        self.assertEqual(p.hyang, h1)   # 하루 한 번
+        p.hyang = 70.0
+        self.assertTrue(w.hyang_blue(p))
+        self.assertGreater(w.hyang_slow(p), 1.0)
+        w._hyang_t = 0.0
+        w._step_gohyang(20.0)
+        self.assertGreater(p.hyang, 70.0)
+        p.inv["사원증"] = 1
+        self.assertIn("사원증", w.hyang_keeps(p))
+        self.assertTrue(w.command(p, {"t": "hyang_keep", "item": "사원증"}))
+        self.assertNotIn("사원증", w.hyang_keeps(p))
+        self.assertIsNot(w.command(p, {"t": "hyang_keep", "item": "사원증"}), True)
+        p.hyang = 80.0
+        self.assertEqual(w.hyang_talk_to(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "hyang_talk", "id": bp.id}))
+        self.assertLess(p.hyang, 80.0)
+        self.assertEqual(p.hyang_cures, 2)
+        p.hyang_cures = 6
+        p.hyang = 90.0
+        p.hyang_talk_day = {}
+        self.assertTrue(w.command(p, {"t": "hyang_talk", "id": bp.id}))
+        self.assertTrue(p.hyang_home)
+
     def test_chwihyang_taste(self):
         w = fresh_world()
         w.rng = __import__("random").Random(522)

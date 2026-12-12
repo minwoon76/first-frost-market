@@ -391,6 +391,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gohyang", "name": "고향 생각", "items": [
+      {"key": "hyang.rise", "label": "고향 생각 쌓임 (초마다)", "unit": "", "default": 0.012, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
+      {"key": "hyang.train", "label": "열차 쇳소리에 쌓임", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hyang.home", "label": "내 집 곁 쌓임 배율", "unit": "배", "default": 0.4, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hyang.blue", "label": "멍해지는 고향 생각", "unit": "", "default": 60.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hyang.slow", "label": "멍할 때 모으기 느림", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hyang.keep", "label": "옛 물건 보면 덜기", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hyang.talk", "label": "옛날 이야기로 덜기", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hyang.r", "label": "이야기 나누는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hyang.settle", "label": "'여기가 내 집' 까지 달랜 번", "unit": "번", "default": 7.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "hyang.settled", "label": "정든 뒤 쌓임 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hyang.joy", "label": "정든 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "chwihyang", "name": "취향", "items": [
       {"key": "cwi.r", "label": "취향 묻는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "cwi.like", "label": "좋아하는 갈래 선물 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},

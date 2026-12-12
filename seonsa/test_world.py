@@ -8645,6 +8645,32 @@ class FirstVillage(unittest.TestCase):
         w.step(0.1)
         self.assertLess(p.inv.get("콩", 0), 3)
 
+    def test_cold_bot_relights_dead_fire_in_winter_day(self):
+        w = fresh_world()
+        from bots import spawn_bots
+        bots = spawn_bots(w)
+        b = next(o for o in bots if o.role == "timid")
+        p = b.p
+        p.waiting_train = False
+        w.t = W.CYCLE * 13 + W.CYCLE * 0.3   # 겨울 낮
+        self.assertEqual(w.season, "겨울")
+        for f in list(w.fires.values()):
+            f.lit = False
+        f = W.Fire(w.nid(), W.WRECK[0] + 40, W.WRECK[1] + 30, None)
+        f.lit, f.fuel = False, 0
+        w.fires[f.id] = f
+        p.x, p.y = f.x + 10, f.y
+        p.warmth, p.hunger, p.hp = 20, 90, 100
+        p.inv = {"나뭇가지": 2}
+        p.lighter = 5
+        for _ in range(400):
+            b.next_think = 0
+            b.think()
+            w.step(0.25)
+            if f.lit:
+                break
+        self.assertTrue(f.lit)
+
     def test_many_tigers_growl_once_per_gap(self):
         w = fresh_world()
         p = arrive(w)

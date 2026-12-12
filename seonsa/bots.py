@@ -382,7 +382,37 @@ class Bot:
                 if self.rng.random() < 0.002:
                     self.chat_maybe("cold", 60)
             return True
+        if self.relight_for_warmth():
+            return True
         self.go(WRECK[0], WRECK[1], run=p.warmth < 15, near=1.0)
+        return True
+
+    def relight_for_warmth(self):
+        """타는 불이 없으면 가까운 꺼진 불에 땔감을 넣고 다시 붙인다. 겨울 낮의 열차 칸은 데워 주지 않아
+        주민이 열차 칸에 모여 앉아 줄줄이 얼어 죽었다 (재미 시험 42)."""
+        w, p = self.w, self.p
+        uf = min((f for f in w.fires.values() if not f.lit and dist(f.x, f.y, p.x, p.y) < B["bot.relight_range"]),
+                 key=lambda f: dist(f.x, f.y, p.x, p.y), default=None)
+        if not uf:
+            return False
+        if uf.fuel < 60:
+            wood = next((i for i in ("장작", "나뭇가지") if p.has(i)), None)
+            if wood:
+                if self.go(uf.x, uf.y, near=2.0):
+                    self.cmd(t="fuel", id=uf.id, item=wood)
+                return True
+            pw = next((i for i in ("장작", "나뭇가지") if uf.pile.get(i)), None)
+            if pw:
+                if self.go(uf.x, uf.y, near=2.0):
+                    self.cmd(t="pile_take", id=uf.id, item=pw, n=1)
+                return True
+            return self.gather("tree", 80, around=(uf.x, uf.y))
+        if not self.can_light():
+            if p.torch <= 0 and p.lighter <= 0 and (p.has("활비비") or (p.has("부싯돌") and (p.has("돌날") or p.has("돌")))):
+                return self.gather("grass", 80, around=(uf.x, uf.y))
+            return False
+        if self.go(uf.x, uf.y, near=2.0) and not self.busy():
+            self.cmd(t="light", id=uf.id)
         return True
 
     def eat_if_hungry(self):
@@ -1371,7 +1401,7 @@ class Bot:
                     if self.go(f.x, f.y, near=2.0):
                         self.cmd(t="pile_take", id=f.id, item="나뭇가지", n=2)
                     return
-            if self.dusk_soon(420) or w.is_night or w.hanpa():   # 재미 시험 32: 한파 낮에 꺼진 불을 아무도 안 붙여 주민 아홉이 얼어 죽었다
+            if self.dusk_soon(420) or w.is_night or w.hanpa() or w.season == "겨울":   # 겨울엔 낮에도 식는다   # 재미 시험 32: 한파 낮에 꺼진 불을 아무도 안 붙여 주민 아홉이 얼어 죽었다
                 if not p.has("마른풀") and p.lighter <= 0:
                     if self.gather("grass", 80, around=(f.x, f.y)):
                         return

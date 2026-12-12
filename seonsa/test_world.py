@@ -630,6 +630,17 @@ class FirstVillage(unittest.TestCase):
         p.inv["돌"] = int(p.inv_cap() * W.B["finds.bag_full"]) + 1   # 가방이 거의 차면 덤은 그만, 본 재료 자리를 남긴다
         self.assertFalse(w.finds_open(p))
 
+    def test_loot_takes_wanted_item_first(self):
+        """가방이 거의 차도 안내가 바라는 것(빗나간 화살)부터 줍는다."""
+        w = fresh_world()
+        p = arrive(w)
+        p.inv = {"돌": p.inv_cap() - 1}
+        g = W.Grave.bundle(w.nid(), p.x + 0.5, p.y, {"생고기": 2, "뼈": 3, "화살": 1})
+        w.graves[g.id] = g
+        w.command(p, {"t": "loot", "id": g.id, "first": "화살"})
+        self.assertEqual(p.inv.get("화살"), 1)
+        self.assertNotIn("화살", g.inv)
+
     def test_invention_prototype_fails_then_records_inventor(self):
         w = fresh_world()
         p = arrive(w, "민운", "체육교사")          # 활을 기억한다

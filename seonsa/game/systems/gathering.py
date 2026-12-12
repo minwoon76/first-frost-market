@@ -21,7 +21,7 @@ class GatheringSystem:
         return self._drop(p, msg.get("item"), int(n) if isinstance(n, (int, float)) and n >= 1 else None)
 
     def _cmd_loot(self, p, msg):
-        return self._loot(p, msg.get("id"))
+        return self._loot(p, msg.get("id"), msg.get("first"))
 
     def _start_gather(self, p, rid, mode=None):
         r = self.res.get(rid)
@@ -217,14 +217,14 @@ class GatheringSystem:
             p.out.append({"k": "inherit", "item": name,
                           "m": f"{g.name}의 무덤 곁 나무에 그림이 새겨져 있다. {hint} '{name}' 만드는 법을 알아냈다."})
 
-    def _loot(self, p, gid):
+    def _loot(self, p, gid, first=None):
         g = self.graves.get(gid)
         if not g or dist(p.x, p.y, g.x, g.y) > 2.8:
             return
         if not self.will_loot_ok(p, g):   # 유언장에 적힌 사람 몫 (yueon.py)
             return
         took = []
-        for item in list(g.inv):
+        for item in sorted(g.inv, key=lambda k: k != first):   # 안내가 바라는 것(빗나간 화살)부터 (재미 시험 11)
             n = p.add(item, g.inv[item])
             if n:
                 took.append(f"{item} {n}")

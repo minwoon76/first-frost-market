@@ -391,6 +391,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "datum", "name": "말다툼", "items": [
+      {"key": "dtm.chance", "label": "30초마다 말다툼 날 확률", "unit": "", "default": 0.01, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "dtm.days", "label": "알아서 풀리는 날", "unit": "일", "default": 2.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dtm.r", "label": "말 붙이는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dtm.bond", "label": "화해시킨 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "dtm.joy", "label": "화해시킨 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "chehada", "name": "체했다", "items": [
       {"key": "che.full", "label": "배부른데 또 먹으면 체할 배", "unit": "", "default": 85.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "che.window", "label": "허겁지겁 셈하는 시간", "unit": "초", "default": 90.0, "min": 10, "max": 600, "step": 5, "live": true, "desc": ""},

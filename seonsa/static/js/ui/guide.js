@@ -84,7 +84,7 @@ const GUIDE_STEPS = [
   { ch: 11, id: "tame", icon: "__dog", text: "강아지 길들이기", how: "먹이를 건넬 때마다 믿음이 쌓인다. 한 번 먹으면 한동안 배불러 하니, 틈틈이 다시 주자", done: () => !!myDog() },
   { ch: 11, id: "dfeed", icon: "뼈", text: "개 밥 챙기기", how: "개도 하루 한 번은 먹어야 한다. 굶기면 낑낑대다 숲으로 떠난다. 잡은 짐승의 뼈를 주자", done: (me) => (me.dogFeeds || 0) > 0 },
   { ch: 11, id: "dhunt", icon: "가죽", text: "개와 함께 토끼 사냥", how: "낮에 개와 함께 토끼가 있는 풀밭을 걸으면 개가 쫓아가 물어 온다", done: (me) => (me.dogCatch || 0) > 0 },
-  { ch: 11, id: "dguard", icon: "__moon", text: "개와 함께 밤 지키기", how: "배부른 개는 밤에 호랑이를 맡으면 짖어 알리고, 나를 노리는 호랑이에게 달려든다. 집 곁에서 \"기다려\" 하면 집을 지킨다", done: (me) => (me.dogNights || 0) > 0 || (me.dogBarks || 0) > 0 },
+  { ch: 11, id: "dguard", night: true, icon: "__moon", text: "개와 함께 밤 지키기", how: "배부른 개는 밤에 호랑이를 맡으면 짖어 알리고, 나를 노리는 호랑이에게 달려든다. 집 곁에서 \"기다려\" 하면 집을 지킨다", done: (me) => (me.dogNights || 0) > 0 || (me.dogBarks || 0) > 0 },
   // 열두째 장: 여름 잔치 (잔칫상, 음식 올리기, 잔치 알리기, 손님 대접, 잔치로 마을 키우기)
   { ch: 12, id: "table", icon: "잔칫상", text: "잔칫상 차리기", craft: "잔칫상", how: "장작 4, 나뭇가지 4, 돌 2. 집 곁 넓은 곳에 놓자", done: () => myStructs().some((st) => st[1] === "잔칫상") },
   { ch: 12, id: "dishes", icon: "콩조밥", text: "잔칫상에 음식 올리기", how: "익힌 음식 네 개, 두 가지 넘게. 창고의 곡식과 고기로 지어 오자", done: (me) => (me.feastCalls || 0) > 0 || feastReady() },
@@ -100,7 +100,7 @@ const GUIDE_STEPS = [
   { ch: 14, id: "smelt", icon: "구리", text: "가마에서 구리 녹이기", how: "구리돌 2와 장작 3을 넣고 지피면 한참 뒤 구리가 녹아 나온다. 굽는 동안 가마 곁은 따뜻하다", done: (me) => (me.smelts || 0) >= 1 },
   { ch: 14, id: "axe", icon: "구리 도끼", text: "구리 도끼 만들기", craft: "구리 도끼", how: "구리 1, 나뭇가지 1, 끈 1. 불 곁에서 두들겨 날을 세운다. 나무·돌을 훨씬 빨리 캔다", done: (me) => !!me.inv["구리 도끼"] },
   { ch: 14, id: "bell", icon: "마을 종", text: "마을 종 달기", craft: "마을 종", how: "구리 2, 장작 2, 끈 2. 불가 곁에 단다. 밤에 호랑이가 다가오면 쳐서 쫓는다", done: () => S.structs.some((st) => st[1] === "마을 종" && S.me && st[4] === S.me.id) },
-  { ch: 14, id: "ring", icon: "__moon", text: "밤에 종을 쳐 마을 지키기", how: "밤에 종 곁에 있다가 호랑이 숨소리가 들리면 종을 치자. 잠든 이웃도 깬다", done: (me) => (me.bellRings || 0) >= 1 },
+  { ch: 14, id: "ring", night: true, icon: "__moon", text: "밤에 종을 쳐 마을 지키기", how: "밤에 종 곁에 있다가 호랑이 숨소리가 들리면 종을 치자. 잠든 이웃도 깬다", done: (me) => (me.bellRings || 0) >= 1 },
   { ch: 15, id: "hemp", icon: "삼 줄기", text: "강가에서 삼 베기", item: "삼 줄기", n: 6, how: "강가 둔치에 손바닥 잎을 단 키 큰 풀이 무리 지어 있다. 줄기 6개를 베어 오자", done: (me) => (me.inv["삼 줄기"] || 0) >= 6 || (me.spins || 0) >= 2 || (me.threads || 0) >= 4 || myStructs().some((st) => st[1] === "그물") },
   { ch: 15, id: "wheel", icon: "물레", text: "물레 짓기", craft: "물레", how: "나뭇가지 4, 돌 2, 끈 2. 집 곁에 바퀴 달린 물레를 세우자", done: () => myStructs().some((st) => st[1] === "물레") || myStructs().some((st) => st[1] === "그물") },
   { ch: 15, id: "spin", icon: "실", text: "삼실 4타래 잣기", how: "물레에 삼 줄기 3개를 걸면 한참 돌아 실 2타래가 감긴다. 두 번 돌리자", done: (me) => (me.threads || 0) >= 4 || myStructs().some((st) => st[1] === "그물") },
@@ -958,7 +958,7 @@ const GUIDE_STEPS = [
   { ch: 102, id: "signmake", icon: "표지 장대", text: "길목에 표지 장대 세우기", craft: "표지 장대", how: "나뭇가지 3, 끈 2. 매듭으로 뜻을 남기면 지나는 사람 누구나 알아본다", done: () => myStructs().some((st) => st[1] === "표지 장대") },
   { ch: 102, id: "signset", icon: "표지 장대", text: "표지에 매듭 뜻 걸기", how: "'호랑이 조심'·'물 있음'·'먹을 것 나눠요' 같은 뜻을 건다. 말이 달라도 매듭은 통한다", done: (me) => (me.signSets || 0) > 0 },
   { ch: 101, id: "mosqnet", icon: "모기장", text: "모기장 짓기", item: "모기장", n: 1, craft: "모기장", how: "삼베 2, 끈 1. 여름밤 강가엔 모기가 떼로 물고, 물리면 학질에 걸린다", done: (me) => (me.inv["모기장"] || 0) > 0 || (me.mosqSafeNights || 0) > 0 },
-  { ch: 101, id: "mosqnight", season: ["여름"], icon: "모기장", text: "모기장 치고 여름밤 자기", how: "모기장을 가지고 집에서 자면 모기가 못 문다. 불에 쑥 다발을 얹어도 연기가 막는다", done: (me) => (me.mosqSafeNights || 0) > 0 },
+  { ch: 101, id: "mosqnight", night: true, season: ["여름"], icon: "모기장", text: "모기장 치고 여름밤 자기", how: "모기장을 가지고 집에서 자면 모기가 못 문다. 불에 쑥 다발을 얹어도 연기가 막는다", done: (me) => (me.mosqSafeNights || 0) > 0 },
   { ch: 100, id: "daedong", icon: "마을 깃발", text: "마을 대동제 열기", how: "마을 한가운데서 먹을거리 6개(가방·창고)를 내놓으면 마을 사람이 다 모여 먹고 논다. 며칠 일손이 가볍고, 소문 듣고 주민이 마을에 든다. 철마다 한 번", done: (me) => (me.daedongCount || 0) > 0 },
   { ch: 99, id: "locustcatch", season: ["여름", "가을"], icon: "메뚜기", text: "밭에 온 메뚜기 떼 잡기", how: "메뚜기 떼가 오면 곁에서 덮쳐 잡는다. 밭 곁에 불을 피우면 연기가 막고, 닭장의 닭도 쪼아 먹는다", done: (me) => (me.locustCatches || 0) > 0 },
   { ch: 99, id: "locustroast", icon: "메뚜기 볶음", text: "메뚜기 볶아 먹기", item: "메뚜기 볶음", n: 1, craft: "메뚜기 볶음", how: "메뚜기 4마리를 불에 볶는다. 고소하다", done: (me) => (me.inv["메뚜기 볶음"] || 0) > 0 || (me.locustCatches || 0) >= 4 && !me.inv["메뚜기"] },
@@ -1054,7 +1054,7 @@ const GUIDE_STEPS = [
   { ch: 69, id: "sicklemake", icon: "청동 낫", text: "청동 낫 두드리기", craft: "청동 낫", item: "청동 낫", n: 1, how: "청동 1, 나뭇가지 1, 끈 1. 불 곁에서 돌로 두드려 휘게 한다", done: (me) => !!me.inv["청동 낫"] || (me.sickleReaps || 0) > 0 },
   { ch: 69, id: "sicklereap", icon: "마른풀", text: "낫으로 풀 열 번 베기", res: "grass", how: "낫을 들면 풀·삼·들벼·약초를 두 배 빨리 벤다. 한 움큼씩 더 나오기도 한다", done: (me) => (me.sickleReaps || 0) >= 10 },
   { ch: 68, id: "jangmake", icon: "장승", text: "집 어귀에 장승 세우기", craft: "장승", how: "장작 4, 숯 1, 돌도끼. 부릅뜬 눈의 천하대장군·지하여장군 한 쌍", done: () => myStructs().some((st) => st[1] === "장승") },
-  { ch: 68, id: "jangguard", icon: "장승", text: "장승이 밤도둑을 쫓는 것 보기", how: "밤이 되면 도둑이 불가를 노린다. 장승 곁 장작더미와 사람은 건드리지 못한다", done: (me) => (me.jangseungSaves || 0) > 0 },
+  { ch: 68, id: "jangguard", night: true, icon: "장승", text: "장승이 밤도둑을 쫓는 것 보기", how: "밤이 되면 도둑이 불가를 노린다. 장승 곁 장작더미와 사람은 건드리지 못한다", done: (me) => (me.jangseungSaves || 0) > 0 },
   { ch: 67, id: "talmake", icon: "탈", text: "웃는 얼굴 탈 깎기", craft: "탈", item: "탈", n: 1, how: "장작 1, 열매물 1, 끈 1, 돌도끼. 붉게 칠한 웃는 얼굴", done: (me) => !!me.inv["탈"] || (me.talchumPlays || 0) > 0 },
   { ch: 67, id: "talplay", icon: "탈", text: "탈 쓰고 춤판 벌이기", how: "사람들 곁에서 탈을 쓰고 춤추면 주민들이 구경 온다", done: (me) => (me.talchumPlays || 0) > 0 },
   { ch: 67, id: "talcrowd", icon: "탈", text: "구경꾼 세 명 모으기", how: "춤추는 동안 곁에 온 사람을 센다. 마을 한가운데, 낮에 추면 많이 온다. 구경꾼이 먹을 것을 던져 주기도 한다", done: (me) => (me.talchumBest || 0) >= 3 },
@@ -1743,6 +1743,7 @@ function guideUpdate(m) {
   // 만드는 법을 밤에 꿈으로 배워야 하는데 낮에 할 일이 없으면, 그 단계는 밤까지 미뤄 두고 다음 일을 먼저 한다 (한나절 멍하니 기다리지 않게)
   const daytime = (m.dark || 0) <= 0.45;
   if (!daytime) GUIDE.defer.clear();
+  if ((m.dark || 0) > 0.15) GUIDE.defer.delete("tale");   // 해 질 녘엔 이야기할 불가로 미리
   // 철이 맞아야 하는 단계(언 강 낚시는 겨울, 배 띄우기는 강이 녹았을 때)는 철이 올 때까지 미뤄 두고 뒤 단계를 먼저 (몇 날을 멍하니 기다리지 않게)
   const inSeason = (s) => (!s.season || !S.wx || s.season.includes(S.wx.season)) && (!s.grow || !S.wx || S.wx.season !== "겨울") && (!s.when || s.when());   // 재미 시험 26: 언 밭 앞 "봄을 기다리자"는 겨울 동안 빼고 다른 일   // when: 그날만 (설날 등)
   // 기다리기만 하는 단계(봄 맞이)는 겨울 채비가 다 됐으면 낮엔 뒤 장 일을 먼저 한다 (밤엔 다시 불가로)
@@ -1759,7 +1760,7 @@ function guideUpdate(m) {
   const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 8 && inSeason(s2));
   const growLater = (s) => (gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id)) || (s.crop && S.wx && S.wx.season === "겨울" && growTied.has(s.id));   // crop: 거둔 곡식으로 짓는 일. 겨울엔 밭이 얼어 봄까지 뒤로   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
   const trapNow = !GUIDE.done.has("slay") && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"])) ? GUIDE_STEPS.find((s) => s.id === "slay") : null;   // 재미 시험 28: 내 함정에 호랑이가 빠졌는데 안내는 봄 맞이(10장)라 그대로 잠들어 놓쳤다 → 무슨 단계든 잡으러
-  const cur = trapNow || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
+  const cur = trapNow || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && (GUIDE.defer.has(s.id) || (GUIDE.waitDefer || {})[s.id] > Date.now())) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;
   if (GUIDE.target && !GUIDE.wading) GUIDE.lastGoal = GUIDE.target;   // 물에 들어가기 전 가던 곳 (젖으면 그쪽 물가로 나간다)
   GUIDE.wading = false;
@@ -5180,6 +5181,7 @@ function guideUpdate(m) {
       else if ((m.dark || 0) <= 0.45) {   // 해 질 녘엔 미리 사람들이 모이는 불가로 (밤에 불빛 밖을 걷지 않게)
         const f = (m.dark || 0) > 0.15 && nearFire(150, true); if (f && dist(f[1], f[2], S.pos.x, S.pos.y) > 5) GUIDE.target = { x: f[1], y: f[2], kind: "fire", strict: true };
         farmHow = "밤이 되면 사람들이 모인 불가에서 호랑이 이야기를 하자" + (f ? ". 해가 지기 전에 불가로" : "");
+        if ((m.dark || 0) <= 0.15) GUIDE.defer.add("tale");   // 재미 시험 29: 한낮 내내 할 일 없이 별명 청하기·창고 뼈 꺼내기 → 저녁까지 다음 일 먼저
       }
       else {   // 사람이 모인 불가로 (내 불가에 아무도 없으면 이웃 불가로)
         let f = null, bd = 250; for (const x of S.fires) { if (!x[4] || !(x[3] > 0)) continue; const d = dist(x[1], x[2], S.pos.x, S.pos.y); if (d < bd && curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], x[1], x[2]) < 7)) { bd = d; f = x; } }
@@ -5549,7 +5551,7 @@ function guideUpdate(m) {
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");
   else if (cur.id === "prep" || cur.id === "prep9" || (cur.id === "icefish" && springHow)) how = springHow || cur.how;
-  else if (farmHow) how = farmHow;
+  else if (farmHow) { how = farmHow; if (daytime && !GUIDE.target && !craftName && !trapNow && /(다른|하던) 일을? 하자|다른 일을 하며|물꼬를 지키며 다른 일/.test(farmHow) && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = Date.now() + 90000; }   // 재미 시험 29: "그동안 다른 일을 하자"인데 할 일을 안 알려 줘 그물 곁에서 다섯 시간 → 낮엔 다음 일을 먼저
   else if (cur.id === "spring" || cur.id === "thaw") how = springHow ? `${springHow} · ${seasonGoal(m, true)}` : seasonGoal(m);
   else if (nightWait) how = "밤이다. 불빛 밖 일은 날이 밝으면 하고, 지금은 눈을 붙여 두자 (꿈에서 발명이 떠오른다)";
   else if (duskHold) how = "곧 해가 진다. 멀리 가는 일은 내일 하고, 집 곁에 있자";

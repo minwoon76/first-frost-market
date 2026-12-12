@@ -11049,6 +11049,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hwiparam_whistle(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(513)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 720.0, 300.0
+        p.known.add(bp.id)
+        s0 = w.hwp_skill(p)
+        w.rng.random = lambda: 0.99   # 실패
+        self.assertTrue(w.command(p, {"t": "hwp_blow"}))
+        self.assertGreater(w.hwp_skill(p), s0)
+        self.assertFalse(w.hwp_ready(p))
+        self.assertIsNot(w.command(p, {"t": "hwp_blow"}), True)
+        p.hwp_t = -1e9
+        w.rng.random = lambda: 0.0   # 성공
+        self.assertTrue(w.command(p, {"t": "hwp_blow"}))
+        self.assertEqual(p.hwp_ok, 1)
+        self.assertEqual(bp.bot.listen_to, p.id)
+        self.assertEqual(p.hwp_calls, 1)
+        type(w).dark = property(lambda self: 1.0)
+        try:
+            w.season_idx = 1
+            p.hwp_t = -1e9
+            if w.season != "겨울":
+                w.command(p, {"t": "hwp_blow"})
+                self.assertEqual(p.hwp_snakes, 1)
+                self.assertTrue(any(s[3] == p.id for s in w.snakes.values()))
+        finally:
+            del type(w).dark
+        w.rng = __import__("random").Random(1)
+
     def test_ttangttameokgi_board(self):
         w = fresh_world()
         w.rng = __import__("random").Random(512)

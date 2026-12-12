@@ -1,0 +1,132 @@
+"""별명 (사백여든다섯째 장 "별명").
+
+- 주민은 내가 한 일을 보고 별명을 붙여 부른다. 깨어 있는 주민이 곁(B["nick.r"]m)에 있을 때 하루 한 번 새 별명이 붙는다.
+  - 해낸 일(NICKS 표: 기록 이름·문턱)마다 별명 하나. 여럿이면 가장 이름난(값/문턱이 큰) 것부터.
+  - "호랑이 잡은 ○○", "월척 낚은 ○○", "인심 좋은 ○○"... 이름표 앞에 붙어 모두에게 보인다 (wx "nicks").
+- 나쁜 별명도 있다 (이투성이·덜렁이·손버릇 나쁜). 붙으면 B["nick.bad_days"]일 동안 떼지 못한다.
+- 얻은 별명은 모아 두고, 그중 하나를 골라 불러 달랄 수 있다 (nick_wear{i}).
+- 새 좋은 별명이 붙으면 작은 기쁨 B["nick.joy"]초.
+- 기록: nick, nicks(목록), nick_day, nick_lock, nick_wears.
+"""
+from ..config import B
+from ..terrain import dist
+
+# (기록 이름, 문턱, 별명, 나쁜가, 주민이 하는 말)
+NICKS = (
+    ("nights", 7, "이레를 버틴", False, "이레를 버텼다지? 이제 어엿한 이 땅 사람이네."),
+    ("nights", 30, "한 달 버틴", False, "벌써 한 달을 살아 냈구먼."),
+    ("nights", 100, "백 밤 버틴", False, "백 밤을 버틴 사람은 처음 보네."),
+    ("kills", 1, "호랑이 잡은", False, "호랑이를 잡았다며! 온 마을이 그 얘기뿐이야."),
+    ("wc_big", 1, "월척 낚은", False, "한 자 넘는 놈을 낚았다면서?"),
+    ("fish_caught", 40, "고기잡이", False, "강가에 가면 늘 당신이 있더라."),
+    ("hunts", 10, "사냥꾼", False, "사냥 솜씨가 보통이 아니야."),
+    ("harvests", 15, "농사꾼", False, "밭이 늘 푸르더군."),
+    ("bk_shares", 3, "인심 좋은", False, "바구니째 나눠 주는 사람은 당신뿐이야."),
+    ("plc_named", 2, "이름 짓는", False, "그 땅 이름들, 다 당신이 지었다며?"),
+    ("rdl_right", 5, "척척박사", False, "내 수수께끼를 다 맞히다니."),
+    ("ssireum_wins", 3, "천하장사", False, "씨름판에서 당할 사람이 없어."),
+    ("race_wins", 2, "날쌘돌이", False, "바람보다 빠르더라."),
+    ("sing_wins", 2, "꾀꼬리", False, "노랫소리가 아직 귀에 맴돌아."),
+    ("letters_sent", 5, "편지쟁이", False, "또 편지 쓰는구먼."),
+    ("fb_planted", 5, "꽃 가꾸는", False, "꽃밭 앞을 지나면 기분이 좋아져."),
+    ("books_written", 1, "글쟁이", False, "책을 썼다며? 대단하네."),
+    ("baby_born_n", 1, "아기 키우는", False, "아기는 잘 크지?"),
+    ("jtg_cross", 3, "줄광대", False, "줄 위에서 춤추는 걸 봤어."),
+    ("lice_got", 5, "이투성이", True, "좀 떨어져 서. 이가 옮을라."),
+    ("bone_breaks", 2, "덜렁이", True, "또 다쳤어? 조심 좀 해."),
+    ("rope_caught", 1, "손버릇 나쁜", True, "내 물건 근처엔 오지 마."),
+)
+
+
+class ByeolmyeongSystem:
+    COMMANDS = {"nick_wear": ("_cmd_nick_wear", True)}
+
+    def nick_earned(self, p):
+        """해낸 일 가운데 아직 별명으로 받지 않은 것, 이름난 차례로."""
+        have = set(getattr(p, "nicks", None) or [])
+        out = []
+        for key, need, nick, bad, line in NICKS:
+            v = getattr(p, key, 0) or 0
+            if not isinstance(v, (int, float)) or v < need or nick in have:
+                continue
+            out.append((v / need * (0.5 if key == "nights" else 1.0) + (100 if bad else 0), nick, bad, line))   # 버틴 날보다 해낸 일이 먼저
+        out.sort(key=lambda e: -e[0])
+        return out
+
+    def nick_bad(self, nick):
+        return any(n == nick and bad for _, _, n, bad, _ in NICKS)
+
+    def nick_locked(self, p):
+        return max(0, int(getattr(p, "nick_lock", -1)) - self.day_no)
+
+    def nick_caller(self, p):
+        best, bd = None, B["nick.r"]
+        for o in self.people.values():
+            if not o.bot or not o.alive or not o.active or o.downed:
+                continue
+            if o.action and o.action.get("kind") == "sleep":
+                continue
+            d = dist(o.x, o.y, p.x, p.y)
+            if d < bd:
+                best, bd = o, d
+        return best
+
+    def _step_byeolmyeong(self, dt):
+        self._nick_acc = getattr(self, "_nick_acc", 0.0) + dt
+        if self._nick_acc < 5.0:
+            return
+        self._nick_acc = 0.0
+        for p in self.people.values():
+            if p.bot or not p.alive or not p.present or not p.active:
+                continue
+            if getattr(p, "nick_day", None) == self.day_no:
+                continue
+            earned = self.nick_earned(p)
+            if not earned:
+                continue
+            o = self.nick_caller(p)
+            if not o:
+                continue
+            _, nick, bad, line = earned[0]
+            p.nicks = list(getattr(p, "nicks", None) or []) + [nick]
+            p.nick_day = self.day_no
+            if bad:
+                p.nick = nick
+                p.nick_lock = self.day_no + int(B["nick.bad_days"])
+                p.say(f"{o.name}: \"{line}\" — 이제 다들 '{nick} {p.name}'(이)라 부른다. 며칠은 떼기 어렵겠다.", "bad")
+            else:
+                if not self.nick_locked(p):
+                    p.nick = nick
+                p.joy = max(getattr(p, "joy", 0.0), B["nick.joy"])
+                p.say(f"{o.name}: \"{line}\" — 이제 다들 '{nick} {p.name}'(이)라 부른다.", "good")
+            self.broadcast(f"주민들이 {p.name}을(를) '{nick} {p.name}'(이)라 부르기 시작했다.", "info", p.x, p.y, 40)
+
+    def _cmd_nick_wear(self, p, msg):
+        nicks = list(getattr(p, "nicks", None) or [])
+        if not nicks:
+            return p.say("아직 별명이 없다. 이름난 일을 해내면 주민들이 붙여 준다.")
+        left = self.nick_locked(p)
+        if left:
+            return p.say(f"'{p.nick}'(이)라는 별명이 아직 입에 붙어 있다. {left}일은 지나야 잊힌다.")
+        try:
+            i = int(msg.get("i", 0))
+        except (TypeError, ValueError):
+            i = 0
+        good = [n for n in nicks if not self.nick_bad(n)]
+        if not good:
+            return p.say("내세울 만한 별명이 아직 없다.")
+        nick = good[i % len(good)]
+        if nick == getattr(p, "nick", None):
+            return p.say(f"벌써 '{nick} {p.name}'(이)라 불린다.")
+        p.nick = nick
+        p.nick_wears = getattr(p, "nick_wears", 0) + 1
+        p.say(f"이웃들에게 '{nick} {p.name}'(이)라 불러 달라고 했다.", "good")
+        return True
+
+    def nick_view(self):
+        return {str(o.id): o.nick for o in self.people.values() if o.alive and getattr(o, "nick", None)}
+
+    def nick_choices(self, p):
+        if self.nick_locked(p):
+            return []
+        return [n for n in (getattr(p, "nicks", None) or []) if not self.nick_bad(n)]

@@ -391,6 +391,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gwitturami", "name": "귀뚜라미", "items": [
+      {"key": "gtr.grass_r", "label": "귀뚜라미 잡을 풀숲 거리", "unit": "m", "default": 4.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gtr.tries", "label": "밤마다 잡기 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gtr.find", "label": "잡을 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gtr.rest", "label": "머리맡 소리 잠 깊이", "unit": "배", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gtr.ease", "label": "밤마다 덜어지는 고향 생각", "unit": "", "default": 6.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gtr.warm", "label": "가을 첫날 밤 기온", "unit": "℃", "default": 20.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "gtr.drop", "label": "가을 날마다 내리는 기온", "unit": "℃", "default": 2.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gtr.cold", "label": "추운 밤 기온", "unit": "℃", "default": 12.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "beolle", "name": "사슴벌레", "items": [
       {"key": "btl.tree_r", "label": "벌레 찾을 나무 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "btl.tries", "label": "밤마다 찾는 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

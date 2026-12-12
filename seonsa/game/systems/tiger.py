@@ -181,9 +181,16 @@ class TigerSystem:
                 tg.circle_dir = self.rng.choice((-1, 1))
                 if t - getattr(tg, "growl_t", -1e9) > B["tiger.growl_gap"]:   # 재미 시험 10: 불가에서 다가섰다 물러서기를 되풀이하며 2초에 서른 번 울렸다
                     tg.growl_t = t
-                    target.out.append({"k": "growl", "m": "가까운 풀숲에서 낮은 숨소리가 들린다... 뭔가 지켜보고 있다.",
-                                       "snd": "growl", "x": tg.x, "y": tg.y})
-                    self.broadcast("어둠 속에서 짐승 숨소리가 들린다.", "growl", tg.x, tg.y, 40, snd="growl")
+                    # 듣는 사람마다 간격: 호랑이 여럿이 맴돌면 2초에 일곱 번 "숨소리"가 쏟아졌다 (재미 시험 39)
+                    for o in self.people.values():
+                        if not o.alive or o.waiting_train or (o is not target and dist(o.x, o.y, tg.x, tg.y) > 40) or t - getattr(o, "growl_heard", -1e9) < B["tiger.growl_gap"]:
+                            continue
+                        o.growl_heard = t
+                        if o is target:
+                            o.out.append({"k": "growl", "m": "가까운 풀숲에서 낮은 숨소리가 들린다... 뭔가 지켜보고 있다.",
+                                          "snd": "growl", "x": tg.x, "y": tg.y})
+                        else:
+                            o.out.append({"k": "growl", "m": "어둠 속에서 짐승 숨소리가 들린다.", "snd": "growl", "x": tg.x, "y": tg.y})
                 for o in self.people.values():
                     if o.bot and dist(o.x, o.y, tg.x, tg.y) < 45:
                         o.bot.on_tiger(tg)

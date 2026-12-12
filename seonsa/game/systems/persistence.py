@@ -13,7 +13,7 @@ class PersistenceSystem:
     PERSON_FIELDS = ("id", "name", "job", "token", "clothes", "color", "x", "y", "facing", "hp", "hunger", "warmth",
                      "stamina", "inv", "torch", "phone_batt", "lighter", "whistle", "alive", "downed", "downed_left",
                      "born", "nights", "kills", "cause", "waiting_train", "lives", "hunts", "village", "bow_kills", "harvests", "waterings", "bean_harvests", "autumn_harvests",
-                     "fish_caught", "ice_holes", "ice_fish", "food_gifts",
+                     "fish_caught", "ice_holes", "ice_fish", "food_gifts", "away_t", "away_shell", "away_grave", "away_pid", "away_sid",
                      "dog_feeds", "dog_catches", "dog_barks", "dog_saves", "dog_nights",
                      "feast_calls", "feast_guests", "feasts", "feast_brought",
                      "baits", "trap_catches", "trap_kills", "tiger_helps", "tiger_tales",

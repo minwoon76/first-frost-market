@@ -175,6 +175,11 @@ class Game:
                 w.next_train = w.t + 3.0
             else:
                 w.next_train = min(w.next_train, w.t + 4.0)   # 오래 기다리지 않게
+        elif p is not None:
+            try:
+                w.away_back(p)   # 그동안 (away.py)
+            except Exception:
+                self._log_crash("away_back")
         p.connected = True
         p.client = client
         self.by_token[token] = p.id
@@ -317,6 +322,10 @@ class Game:
             if p:
                 p.connected = False
                 p.mx = p.my = 0
+                try:
+                    self.world.away_leave(p)
+                except Exception:
+                    self._log_crash("away_leave")
             try:
                 writer.close()
             except Exception:

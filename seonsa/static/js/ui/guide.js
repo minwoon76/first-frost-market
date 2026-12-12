@@ -5657,7 +5657,7 @@ function springPrep(me) {
     return { target: t, how: `겨울 땔감을 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
   }
   if (f && !f[4] && !lightMissing(me).length) return { target: fireTarget(f, me), how: "불이 꺼졌다. 다시 붙이자" };
-  if (!st) { const ss = myStructs().length; return { target: null, how: ss ? "창고가 없다. 만들기에서 창고부터 짓자" : null }; }
+  if (!st && !mine.length) { const ss = myStructs().length; return { target: null, how: ss ? "창고가 없다. 만들기에서 창고부터 짓자" : null }; }   // 재미 시험 54: 창고가 다 찼을 뿐인데(먹을거리는 넉넉) "창고가 없다"며 할 일 없이 서서 팔씨름만 청했다
   return { target: f ? { x: f[1] + 1.5, y: f[2] + 1.5, kind: "spot", strict: true } : null, how: "겨울 채비 끝! 불을 지키고 이웃을 돕자", ready: true };   // 할 일이 없으면 불가에서 (E가 창고 꺼내기를 되풀이하지 않게)
 }
 // 큰물: 불어난 강가 (자원 찾기·안내가 물속으로 데려가지 않게)

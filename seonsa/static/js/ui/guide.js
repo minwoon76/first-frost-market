@@ -53,7 +53,7 @@ const GUIDE_STEPS = [
   { ch: 7, id: "field", icon: "밭", text: "집 곁에 밭 갈기", craft: "밭", how: "집 곁 울타리 안에 밭을 갈면 토끼가 못 들어온다", done: () => myStructs().some((st) => st[1] === "밭") },
   { ch: 7, id: "sow", icon: "씨앗", text: "밭에 씨 뿌리기", how: "씨앗을 들고 밭 곁에서 E", done: () => myStructs().some((st) => st[1] === "밭" && ((st[5] || {})["씨앗"] || (st[5] || {})["자람"] >= 100)) || (S.me && S.me.inv["조"] > 0) },
   { ch: 7, id: "sprout", grow: true, icon: "__sprout", text: "싹 지키기", how: "울타리 밖 밭엔 토끼가 꼬인다. 곁을 지키거나 활로 쫓자. 비가 오면 쑥쑥 자란다", done: () => myStructs().some((st) => st[1] === "밭" && (st[5] || {})["자람"] >= 100) || (S.me && S.me.inv["조"] > 0) },
-  { ch: 7, id: "harvest", icon: "조", text: "조 거두기", item: "조", n: 3, how: "누렇게 여문 밭 곁에서 E. 씨앗 하나가 조 세 개로 돌아온다" },
+  { ch: 7, id: "harvest", grow: true, icon: "조", text: "조 거두기", item: "조", n: 3, how: "누렇게 여문 밭 곁에서 E. 씨앗 하나가 조 세 개로 돌아온다" },
   { ch: 7, id: "porridge", icon: "조 죽", text: "조 죽 쑤기", item: "조 죽", n: 1, craft: "조 죽", how: "불 곁에서 토기에 조 3개를 끓인다. 고기 없이도 든든하다" },
   // 여덟째 장: 한여름 밭 (물 긷기, 물 주기, 물독, 콩과 땅심, 콩조밥)
   { ch: 8, id: "draw", icon: "물 토기", text: "토기에 강물 긷기", how: "빈 토기를 들고 강가에서 E. 한여름 땡볕엔 밭이 금방 마른다", done: (me) => (me.inv["물 토기"] || 0) > 0 || (me.waterings || 0) > 0 },

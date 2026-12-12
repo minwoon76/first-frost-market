@@ -122,6 +122,7 @@
       {"key": "tiger.pick_rate", "label": "사냥감 고르는 빈도", "unit": "/초", "default": 0.8, "min": 0, "max": 20, "step": 0.1, "live": true, "desc": ""},
       {"key": "tiger.prowl_speed", "label": "배회 속도", "unit": "m/초", "default": 3.2, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
       {"key": "tiger.approach_speed", "label": "다가오는 속도", "unit": "m/초", "default": 4.0, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tiger.growl_gap", "label": "숨소리 알림 간격", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": "호랑이가 다가와 맴돌기 시작할 때 숨소리 알림을 이 시간에 한 번만 띄운다."},
       {"key": "tiger.stalk_range", "label": "숨소리 경고 거리", "unit": "m", "default": 26.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": "이 거리에서 맴돌기 시작한다."},
       {"key": "tiger.stalk_min", "label": "맴도는 시간 (최소)", "unit": "초", "default": 4.5, "min": 0, "max": 60, "step": 0.5, "live": true, "desc": "덮치기 전 도망칠 시간."},
       {"key": "tiger.stalk_max", "label": "맴도는 시간 (최대)", "unit": "초", "default": 7.5, "min": 0, "max": 60, "step": 0.5, "live": true, "desc": ""},
@@ -188,6 +189,7 @@
     ]},
     {"id": "weather", "name": "날씨와 계절", "items": [
       {"key": "weather.cloudy_chance", "label": "맑은 날 흐려질 확률", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "맑음이 끝날 때마다 굴린다."},
+      {"key": "weather.collapse_grace", "label": "무너진 집에서 빠져나올 틈", "unit": "초", "default": 40.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": "폭우에 집이 무너지면 안에 있던 사람을 이 시간 동안 맹수가 노리지 않는다."},
       {"key": "weather.storm_chance", "label": "흐린 뒤 폭우가 될 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "겨울엔 눈만 온다."},
       {"key": "weather.flood_max", "label": "폭우 때 강이 넘치는 폭", "unit": "m", "default": 11.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "weather.flood_rise", "label": "강물 불어나는 속도", "unit": "m/초", "default": 0.05, "min": 0.001, "max": 2, "step": 0.01, "live": true, "desc": ""},
@@ -3921,6 +3923,7 @@
       {"key": "sleep.hunger_save", "label": "잘 때 배고픔 덜 줄기", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0.5면 배고픔이 절반 속도로 준다."},
       {"key": "sleep.dream_secs", "label": "꿈 한 번까지 잠자는 시간", "unit": "초", "default": 150.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
       {"key": "sleep.invent_chance", "label": "꿈에서 새 발명이 떠오를 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "아직 모르는 발명 중 하나."},
+      {"key": "sleep.invent_per_night", "label": "하룻밤 꿈 발명 수", "unit": "개", "default": 1.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": "한 밤에 꿈에서 새 발명이 떠오르는 최대 수. 나머지 꿈은 그냥 꿈."},
       {"key": "sleep.dream_want_chance", "label": "배우려던 발명이 꿈에 나올 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "누군가에게 만드는 법을 물어본 적이 있으면, 꿈에서 그것이 떠오를 확률"},
       {"key": "sleep.wake_hunger", "label": "배고파서 잠이 깨는 배부름", "unit": "", "default": 12, "min": 0, "max": 100, "step": 1, "live": true, "desc": "자는 동안 배부름이 이보다 낮아지면 깬다"},
       {"key": "sleep.wake_cold", "label": "추워서 잠이 깨는 체온", "unit": "", "default": 35, "min": 0, "max": 90, "step": 1, "live": true, "desc": "불 없는 집에서 밤새 얼지 않게 (run32)."}

@@ -179,9 +179,11 @@ class TigerSystem:
                 tg.state = "stalk"
                 tg.state_t = t + self.rng.uniform(B["tiger.stalk_min"], B["tiger.stalk_max"])
                 tg.circle_dir = self.rng.choice((-1, 1))
-                target.out.append({"k": "growl", "m": "가까운 풀숲에서 낮은 숨소리가 들린다... 뭔가 지켜보고 있다.",
-                                   "snd": "growl", "x": tg.x, "y": tg.y})
-                self.broadcast("어둠 속에서 짐승 숨소리가 들린다.", "growl", tg.x, tg.y, 40, snd="growl")
+                if t - getattr(tg, "growl_t", -1e9) > B["tiger.growl_gap"]:   # 재미 시험 10: 불가에서 다가섰다 물러서기를 되풀이하며 2초에 서른 번 울렸다
+                    tg.growl_t = t
+                    target.out.append({"k": "growl", "m": "가까운 풀숲에서 낮은 숨소리가 들린다... 뭔가 지켜보고 있다.",
+                                       "snd": "growl", "x": tg.x, "y": tg.y})
+                    self.broadcast("어둠 속에서 짐승 숨소리가 들린다.", "growl", tg.x, tg.y, 40, snd="growl")
                 for o in self.people.values():
                     if o.bot and dist(o.x, o.y, tg.x, tg.y) < 45:
                         o.bot.on_tiger(tg)

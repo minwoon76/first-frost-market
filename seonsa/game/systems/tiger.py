@@ -205,7 +205,9 @@ class TigerSystem:
             want = B["tiger.circle_dist"]
             self._tiger_move(tg, target.x + math.cos(ang) * want, target.y + math.sin(ang) * want,
                              B["tiger.stalk_speed"], dt)
-            if t >= tg.state_t:
+            if t >= tg.state_t and any(o is not tg and o.state == "charge" and o.target == tg.target for o in self.tigers.values()):
+                tg.state_t = t + self.rng.uniform(2, 4)   # 재미 시험 48: 불이 꺼진 새벽 호랑이 셋이 한꺼번에 덮쳐 한 숨에 쓰러졌다 → 한 사람은 한 마리씩만 덮친다
+            elif t >= tg.state_t:
                 tg.state = "charge"
                 tg.state_t = t + B["tiger.charge_time"]
                 target.out.append({"k": "danger", "m": "호랑이가 덮쳐 온다! 불빛으로 뛰거나 맞서라!", "snd": "roar"})

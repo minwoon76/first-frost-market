@@ -8686,6 +8686,38 @@ class FirstVillage(unittest.TestCase):
             n += sum(1 for e in p.out if e.get("k") == "growl")
         self.assertEqual(n, 1)
 
+    def test_tigers_take_turns_charging_one_person(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        tgs = []
+        for i in range(3):
+            tg = W.Tiger(w.nid(), p.x + 15, p.y + i)
+            tg.state, tg.target, tg.state_t, tg.circle_dir = "stalk", p.id, 0, 1
+            w.tigers[tg.id] = tg
+            tgs.append(tg)
+        w.t = W.CYCLE * 3 + W.DAY_LEN + 100
+        most = 0
+        for _ in range(20):
+            for tg in tgs:
+                w._step_tiger(tg, 0.05)
+            most = max(most, sum(1 for tg in tgs if tg.state == "charge"))
+        self.assertEqual(most, 1)
+
+    def test_bot_does_not_repeat_tiger_shout_all_night(self):
+        w = fresh_world()
+        p = arrive(w)
+        from bots import spawn_bots
+        spawn_bots(w)
+        b = next(o for o in w.people.values() if o.bot)
+        said = []
+        b.bot.line = lambda key, **kw: said.append(key)
+        tg = W.Tiger(w.nid(), b.x + 10, b.y)
+        for i in range(600):   # 60초 동안 0.1초마다 호랑이를 본다
+            w.t += 0.1
+            b.bot.on_tiger(tg)
+        self.assertEqual(said.count("tiger"), 1)
+
     def test_hwahae_sorry_return_stolen_and_freed(self):
         w = fresh_world()
         p = arrive(w)

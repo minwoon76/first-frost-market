@@ -243,7 +243,13 @@ class SurvivalSystem:
                 if d < 0.85:
                     if d < 0.01:
                         dx, dy, d = 0.0, 1.0, 1.0
-                    p.x, p.y = f.x + dx / d * 0.85, f.y + dy / d * 0.85
+                    ux, uy = dx / d, dy / d
+                    tx, ty = -uy, ux   # 재미 시험 16: 불 바로 건너 창고로 곧게 걷다 돌무더기에 막혀 굶주렸다 → 둘레를 따라 미끄러져 돈다
+                    tm = p.mx * tx + p.my * ty
+                    sgn = 1.0 if tm >= 0 else -1.0
+                    slide = sp * dt * max(0.5, min(1.0, abs(tm) + 0.5))
+                    a2 = math.atan2(uy, ux) + sgn * slide / 0.85
+                    p.x, p.y = f.x + math.cos(a2) * 0.85, f.y + math.sin(a2) * 0.85
             p.facing = math.atan2(p.my, p.mx)
             p.last_move = self.t
             if p.run:

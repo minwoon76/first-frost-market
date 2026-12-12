@@ -10955,6 +10955,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sokdam_sayings(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(505)
+        import bots as BOTS
+        from game.config import B
+        from game.systems import sokdam as SD
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 703.0, 300.0
+        p.hunger = 20
+        w._step_sokdam(5.0)
+        self.assertFalse(getattr(p, "sok_known", None))   # 모르는 이웃은 일러 주지 않는다
+        p.known.add(bp.id)
+        w._step_sokdam(5.0)
+        self.assertIn(0, p.sok_known)
+        n = len(p.sok_known)
+        w._step_sokdam(5.0)
+        self.assertEqual(len(p.sok_known), n)   # sok.gap 동안은 하나만
+        r = w.sok_ready(p)
+        self.assertIsNotNone(r)
+        self.assertEqual(r[2], bp.id)
+        self.assertTrue(w.command(p, {"t": "sok_say"}))
+        self.assertEqual(p.sok_says, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+        for _ in range(int(B["sok.daily"])):
+            w.command(p, {"t": "sok_say"})
+        self.assertIsNone(w.sok_ready(p))
+        self.assertIsNot(w.command(p, {"t": "sok_say"}), True)
+        p.hunger = 90
+        p.sok_day = None
+        self.assertIsNone(w.sok_ready(p)) if not any(w._sok_fits(p, SD.SAYINGS[i][1]) for i in p.sok_known) else None
+
     def test_guseul_marbles(self):
         w = fresh_world()
         w.rng = __import__("random").Random(504)

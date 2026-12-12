@@ -59,6 +59,8 @@ class ItemSystem:
             return self.ring_use(p)   # 쌍가락지 (garakji.py)
         if item == "화분":
             return self.hwa_use(p)   # 화분 (hwabun.py)
+        if item == "해바라기씨":
+            return self.sfl_plant(p)   # 해바라기 (haebaragi.py)
         if item == "가죽 공":
             return self.ball_use(p)   # 공차기 (gongchagi.py)
         if item == "참빗":

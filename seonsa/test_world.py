@@ -10706,6 +10706,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_haebaragi_plant_grow_take(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(62)
+        from unittest.mock import patch, PropertyMock
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        if w.cell(p.x, p.y) == "w":
+            self.skipTest("물")
+        p.inv["해바라기씨"] = 2
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="겨울"):
+            w._use(p, "해바라기씨")
+            self.assertEqual(p.inv.get("해바라기씨"), 2)
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="여름"):
+            self.assertTrue(w._use(p, "해바라기씨"))
+            w._use(p, "해바라기씨")   # 곁에 또 심기는 안 된다
+            self.assertEqual(len(w.suns), 1)
+            self.assertEqual(p.sfl_planted, 1)
+            sid = next(iter(w.suns))
+            self.assertIsNot(w.command(p, {"t": "sfl_take", "id": sid}), True)   # 덜 여묾
+            for _ in range(int(W.B["sfl.grow_days"] * W.DAY_LEN / 2.0) + 3):
+                w._step_haebaragi(2.0)
+            self.assertEqual(w.suns[sid]["st"], 1)
+            self.assertEqual(p.sfl_bloomed, 1)
+            self.assertEqual(p.sfl_views, 1)
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="가을"):
+            w._step_haebaragi(2.0)
+            self.assertEqual(w.suns[sid]["st"], 2)
+            self.assertEqual(w.sfl_view()[0][4], 2)
+            p.x += 0.5
+            self.assertTrue(w.command(p, {"t": "sfl_take", "id": sid}))
+            self.assertEqual(p.inv.get("해바라기씨"), 1 + int(W.B["sfl.yield"]))
+            self.assertEqual(w.suns, {})
+        r = type("R", (), {"kind": "grass"})()
+        p.inv.pop("해바라기씨")
+        w.rng.random = lambda: 0.0
+        with patch.object(type(w), "season", new_callable=PropertyMock, return_value="봄"):
+            self.assertTrue(w.sfl_find(p, r))
+        self.assertEqual(p.inv.get("해바라기씨"), 2)
+
     def test_kkotbat_plant_bee_admire(self):
         w = fresh_world()
         w.rng = __import__("random").Random(61)

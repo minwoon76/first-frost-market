@@ -377,6 +377,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "haebaragi", "name": "해바라기", "items": [
+      {"key": "sfl.find", "label": "풀 뜯다 해바라기씨 주울 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sfl.find_max", "label": "해바라기씨 줍는 횟수", "unit": "번", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.gap", "label": "해바라기 사이 거리", "unit": "m", "default": 1.0, "min": 0.3, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "sfl.max", "label": "한 사람 해바라기", "unit": "포기", "default": 8.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.grow_days", "label": "해바라기 다 자라는 날", "unit": "일", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sfl.ripe_days", "label": "핀 뒤 씨 여무는 날", "unit": "일", "default": 2.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sfl.yield", "label": "해바라기 한 송이 씨", "unit": "알", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.peck", "label": "참새가 씨 쪼을 확률(30초)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sfl.guard", "label": "참새를 쫓는 거리", "unit": "m", "default": 6.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.reach", "label": "해바라기 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sfl.r", "label": "핀 해바라기를 보는 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sfl.joy", "label": "해바라기 보는 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "kkotbat", "name": "꽃밭", "items": [
       {"key": "fb.reach", "label": "꽃밭 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "fb.max", "label": "꽃밭 하나에 심는 꽃", "unit": "송이", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

@@ -1818,6 +1818,7 @@ class FirstVillage(unittest.TestCase):
 
     def test_ondol_by_home_warms_the_room_and_counts_warm_nights(self):
         w = fresh_world()
+        w.rng = __import__("random").Random(1819)   # 공용 rng 에 따라 잠이 깨던 것 (시험 차례 탓)
         p = arrive(w)
         p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 10
         self.assertIsNotNone(w.ondol_check_place(p))           # 집이 없으면 못 놓는다
@@ -11048,6 +11049,32 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_haejin_wear_and_mend(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.inv["가죽옷"] = 1
+        k0 = w.weather_cold(p)
+        p.action = {"kind": "gather"}
+        w._hjn_acc = 0.0
+        p.hjn_wear = W.B["hjn.torn"] - 0.01
+        w._step_haejin(1.0)
+        self.assertGreaterEqual(p.hjn_wear, W.B["hjn.torn"])
+        self.assertEqual(p.hjn_torn_n, 1)
+        self.assertAlmostEqual(w.weather_cold(p), k0 * W.B["hjn.cold"])
+        p.action = None
+        self.assertEqual(w.hjn_view(p), [int(p.hjn_wear), 0])
+        w.command(p, {"t": "hjn_mend"})
+        self.assertFalse(getattr(p, "hjn_mends", 0))
+        p.inv.update({"뼈바늘": 1, "실": 1})
+        self.assertTrue(w.command(p, {"t": "hjn_mend"}))
+        self.assertLess(p.hjn_wear, W.B["hjn.torn"])
+        self.assertTrue(p.inv.get("뼈바늘"))
+        self.assertFalse(p.inv.get("실"))
+        p.hjn_wear = 100.0
+        p.inv["가죽"] = 1
+        self.assertTrue(w.command(p, {"t": "hjn_mend"}))
+        self.assertEqual(p.hjn_wear, 0.0)
 
     def test_chosang_portrait(self):
         w = fresh_world()

@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "haejin", "name": "해진 옷", "items": [
+      {"key": "hjn.work", "label": "힘든 일 하는 초마다 닳음", "unit": "", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "hjn.torn", "label": "해지는 닳음", "unit": "", "default": 60.0, "min": 1, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "hjn.cold", "label": "해진 옷 추위 배율", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hjn.rag", "label": "너덜너덜한 옷 추위 배율", "unit": "배", "default": 1.35, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hjn.thread", "label": "실로 꿰매면 덜어지는 닳음", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "hjn.joy", "label": "기워 입는 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "chosang", "name": "초상화", "items": [
       {"key": "prt.r", "label": "마주 앉는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "prt.start", "label": "처음 그림 솜씨", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

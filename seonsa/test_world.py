@@ -11050,6 +11050,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gilannae_tell(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 3, p.y
+        w.t = 5 * W.CYCLE + 600.0   # 낮
+        w.places = {"1": {"x": p.x, "y": p.y - 200.0, "name": "큰바위골"}}   # 북쪽 200m
+        w.structs.clear()
+        old = W.B["gil.chance"]
+        W.B["gil.chance"] = 1.0
+        try:
+            w._gil_t = 10.0
+            p.gil = None
+            p.gil_day = None
+            w._step_gilannae(0.1)
+            g = p.gil
+            self.assertIsNotNone(g)
+            g.update({"name": "큰바위골", "x": p.x, "y": p.y - 200.0})
+            self.assertEqual(w.gil_view(p)[2], "큰바위골")
+            self.assertTrue(w.command(p, {"t": "gil_tell", "d": 6}))   # 북쪽
+            self.assertEqual(p.gil_right, 1)
+            self.assertEqual(b.bot.helped.get(p.id), 2)
+            # 틀린 길: 나중에 앙금
+            p.gil = {"bot": b.id, "bname": b.name, "name": "큰바위골", "x": p.x, "y": p.y - 200.0, "until": w.t + 100}
+            w.command(p, {"t": "gil_tell", "d": 2})   # 남쪽
+            self.assertEqual(p.gil_wrong, 1)
+            self.assertFalse(b.bot.memory_bad.get(p.id))
+            w.t += W.B["gil.late"] + 1
+            w._gil_t = 10.0
+            w._step_gilannae(0.1)
+            self.assertEqual(b.bot.memory_bad.get(p.id), 1)
+            # 모르면 아무 일 없음
+            p.gil = {"bot": b.id, "bname": b.name, "name": "큰바위골", "x": p.x, "y": p.y - 200.0, "until": w.t + 100}
+            w.command(p, {"t": "gil_tell", "d": -1})
+            self.assertIsNone(p.gil)
+            self.assertEqual(p.gil_wrong, 1)
+        finally:
+            W.B["gil.chance"] = old
+
     def test_seumugogae_play(self):
         w = fresh_world()
         import bots as BOTS

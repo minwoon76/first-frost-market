@@ -11049,6 +11049,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_billyeo_lend_borrow(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(521)
+        import bots as BOTS
+        from game.terrain import CYCLE
+        p = arrive(w, "가")
+        role = next(r for r in BOTS.JOB_OF if r != "thief")
+        bp = BOTS.Bot(w, role).person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        p.known.add(bp.id)
+        p.inv["돌도끼"] = 1
+        self.assertEqual(w.brw_near(p), bp.id)
+        self.assertIn("돌도끼", w.brw_lendable(p))
+        self.assertTrue(w.command(p, {"t": "brw_lend", "id": bp.id, "item": "돌도끼"}))
+        self.assertFalse(p.inv.get("돌도끼"))
+        self.assertIsNot(w.command(p, {"t": "brw_lend", "id": bp.id, "item": "돌도끼"}), True)
+        w.t = CYCLE * (w.day_no) + 100.0   # 이튿날 아침
+        wood = p.inv.get("장작", 0)
+        w._step_billyeo(10.0)
+        self.assertEqual(p.inv.get("돌도끼"), 1)
+        self.assertGreater(p.inv.get("장작", 0), wood)
+        self.assertEqual(p.brw_back_n, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 2)
+        # 빌리기 → 늦으면 서운
+        self.assertIn("낚싯대", w.brw_askable(p))
+        self.assertTrue(w.command(p, {"t": "brw_ask", "id": bp.id, "item": "낚싯대"}))
+        self.assertEqual(p.inv.get("낚싯대"), 1)
+        w.t += CYCLE * 2
+        w._step_billyeo(10.0)
+        self.assertEqual(p.brw_owe["late"], 1)
+        self.assertGreaterEqual(bp.bot.memory_bad.get(p.id, 0), 1)
+        self.assertTrue(w.command(p, {"t": "brw_return"}))
+        self.assertIsNone(p.brw_owe)
+        self.assertFalse(p.inv.get("낚싯대"))
+
     def test_somun_spread(self):
         w = fresh_world()
         w.rng = __import__("random").Random(520)

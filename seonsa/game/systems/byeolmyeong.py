@@ -32,6 +32,7 @@ NICKS = (
     ("books_written", 1, "글쟁이", False, "책을 썼다며? 대단하네."),
     ("baby_born_n", 1, "아기 키우는", False, "아기는 잘 크지?"),
     ("jtg_cross", 3, "줄광대", False, "줄 위에서 춤추는 걸 봤어."),
+    ("ang_wins", 5, "앵두씨 대포", False, "입술이 무슨 새총이야?"),
     ("akc_wins", 5, "손 읽는", False, "가위바위보로 당신을 어떻게 이겨?"),
     ("mdl_wishes", 5, "소원쟁이", False, "홀씨만 보면 눈 감고 뭘 그리 빌어?"),
     ("tkp_clovers", 3, "행운아", False, "당신 발밑엔 늘 네잎클로버가 있더라."),

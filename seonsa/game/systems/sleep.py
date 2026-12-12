@@ -102,6 +102,7 @@ class SleepSystem:
             rest *= self.ipchun_rest(p, sh)   # 입춘첩 (ipchun.py)
             rest *= self.mosi_rest(p)   # 죽부인 (mosi.py)
             rest *= self.org_rest(p)   # 오르골 (orgol.py)
+            rest *= self.lull_rest(p)   # 자장가 (jajangga.py)
             rest *= self.lice_rest(p)   # 이가 들끓으면 잠을 설친다 (chambit.py)
             rest *= self.lonely_rest(p)   # 외로우면 잠이 얕다 (oeroum.py)
             self.gwaro_sleep(p, rest, dt)   # 자면 고단함이 풀린다 (gwaro.py)

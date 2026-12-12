@@ -10807,6 +10807,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jajangga_lull(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(88)
+        from unittest.mock import patch, PropertyMock
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        q.x, q.y = 703.0, 300.0
+        with patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.9):
+            self.assertEqual(w.lull_ready(p), 0)   # 아무도 자지 않는다
+            self.assertIsNot(w.command(p, {"t": "lull_sing"}), True)
+            q.action = {"kind": "sleep", "end": w.t + 9999}
+            self.assertEqual(w.lull_ready(p), 1)
+            self.assertTrue(w.command(p, {"t": "lull_sing"}))
+            self.assertEqual(p.lull_sung, 1)
+            self.assertGreater(w.lull_rest(q), 1.0)
+            self.assertEqual(w.lull_rest(p), 1.0)
+            self.assertEqual(w.lull_ready(p), 0)   # 목이 쉬었다
+            self.assertIsNot(w.command(p, {"t": "lull_sing"}), True)
+        with patch.object(type(w), "dark", new_callable=PropertyMock, return_value=0.0):
+            self.assertIsNot(w.command(p, {"t": "lull_sing"}), True)   # 낮
+        q.action = None
+        q.out.clear() if hasattr(q.out, "clear") else None
+        w._step_jajangga(3.0)
+        self.assertIsNone(q.lull_by)
+        self.assertTrue(any("자장가" in (m.get("m") or "") for m in q.out))
+
     def test_gildongmu_walk(self):
         w = fresh_world()
         w.rng = __import__("random").Random(87)

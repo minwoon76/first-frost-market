@@ -72,6 +72,7 @@ class SleepSystem:
                 p.say("아침 햇살에 눈을 떴다. 몸이 한결 가볍다.", "good")
                 self.jb_wake(p)   # 짚방석 (jipbang.py)
                 self.bag_wake(p)   # 침낭 (chimnang.py)
+                self.kgl_wake(p)   # 코골이 (kogol.py)
                 continue
             if not self._sleep_place_ok(p):   # 불이 꺼졌다: 자는 사이 위험해지면 깬다
                 p.action = None
@@ -105,6 +106,7 @@ class SleepSystem:
             rest *= self.lull_rest(p)   # 자장가 (jajangga.py)
             rest *= self.lice_rest(p)   # 이가 들끓으면 잠을 설친다 (chambit.py)
             rest *= self.lonely_rest(p)   # 외로우면 잠이 얕다 (oeroum.py)
+            rest *= self.kgl_rest(p)   # 코골이 (kogol.py)
             self.gwaro_sleep(p, rest, dt)   # 자면 고단함이 풀린다 (gwaro.py)
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])

@@ -11050,6 +11050,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kogol_snore_tease_side(self):
+        w = fresh_world()
+        import bots as BOTS
+        from game.core import CYCLE
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        b.x, b.y = p.x + 3, p.y
+        q.x, q.y = p.x + 2, p.y
+        w.t = 5 * CYCLE - 200.0   # 밤
+        p.action = {"kind": "sleep"}
+        q.action = {"kind": "sleep"}
+        q.kgl_key, q.kgl_on = w._kgl_key(), 0
+        w.rng.random = lambda: 0.0
+        self.assertAlmostEqual(w.kgl_rest(p), W.B["kgl.self"])
+        self.assertAlmostEqual(w.kgl_rest(q), W.B["kgl.other"])
+        self.assertIn(b.id, p.kgl_heard)
+        del w.rng.random
+        w.t = 5 * CYCLE + 100.0   # 아침 (같은 밤 열쇠)
+        w.kgl_wake(p)
+        self.assertEqual(p.kgl_n, 1)
+        self.assertEqual(p.kgl_teased, 1)
+        self.assertEqual(w.kgl_view(p)[0], 1)
+        odds = w.kgl_odds(p)
+        self.assertTrue(w.command(p, {"t": "kgl_side"}))
+        self.assertEqual(p.kgl_side, 1)
+        self.assertAlmostEqual(w.kgl_odds(p), odds * W.B["kgl.side"])
+        w.t = 6 * CYCLE - 200.0
+        w.rng.random = lambda: 0.999
+        self.assertEqual(w.kgl_rest(p), 1.0)
+        del w.rng.random
+        w.t = 6 * CYCLE + 100.0
+        w.kgl_wake(p)
+        self.assertEqual(p.kgl_quiet, 1)
+        self.assertEqual(p.kgl_n, 1)
+
     def test_achimchejo_morning(self):
         w = fresh_world()
         import bots as BOTS

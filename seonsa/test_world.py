@@ -10788,6 +10788,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gildongmu_walk(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(87)
+        import bots as BOTS
+        from game.terrain import CYCLE, DAY_LEN
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        for o in w.people.values():
+            if o is not p and o is not bp:
+                o.x, o.y = 50.0, 50.0
+        w.t = w.day_no * CYCLE + DAY_LEN * 0.3
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertIsNone(w.gd_can(p))   # 모르는 사이
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        self.assertEqual(w.gd_can(p), bp.id)
+        b.helped[p.id] = 1
+        self.assertIsNotNone(w.gd_can(p))
+        self.assertTrue(w.command(p, {"t": "gd_ask", "id": bp.id}))
+        self.assertTrue(p.gd)
+        self.assertEqual(b.listen_to, p.id)
+        self.assertEqual(w.gd_guard(p), 1)
+        if not (w.fire_at(p.x, p.y) or w.in_shelter(p.x, p.y)) and p.torch <= 0:
+            self.assertEqual(w.is_safe(p), "group")   # 둘이라도 무리
+        self.assertIsNot(w.command(p, {"t": "gd_ask", "id": bp.id}), True)   # 벌써 있다
+        for i in range(10):
+            p.x += 10.0
+            bp.x += 10.0
+            w._step_gildongmu(2.0)
+        self.assertGreater(p.gd["walk"], 60)
+        w.t = p.gd["until"] + 1
+        w._step_gildongmu(2.0)
+        self.assertIsNone(p.gd)
+        self.assertEqual(p.gd_trips, 1)
+        self.assertEqual(b.helped[p.id], 2)
+        self.assertIsNone(b.listen_to)
+        self.assertIsNone(w.gd_can(p))   # 같은 주민은 하루 한 번
+
     def test_yaksok_keep_break(self):
         w = fresh_world()
         w.rng = __import__("random").Random(86)

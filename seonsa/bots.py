@@ -265,6 +265,19 @@ class Bot:
             self.cmd(t="gather", id=r.id, mode=mode)
         return True
 
+    def gather_food(self, radius):
+        """열매 따기: 가장 가까운 것보다 열매가 많이 달린 덤불을 고른다 (한 알 남은 덤불만 돌다 굶던 것)."""
+        if self.busy():
+            return True
+        p = self.p
+        found = [(d, r) for d, r in self.w.res_near(p.x, p.y, radius, "bush") if self.w.cell(r.x, r.y) != CLIFF]
+        if not found:
+            return False
+        r = max(found, key=lambda e: min(e[1].amt, 3) / (e[0] + 25.0))[1]
+        if self.go(r.x, r.y, near=1.8):
+            self.cmd(t="gather", id=r.id)
+        return True
+
     def my_fire(self, radius=60):
         best, bd = None, radius
         for f in self.w.fires.values():
@@ -373,7 +386,12 @@ class Bot:
                 if self.p.has(item):
                     self.cmd(t="use", item=item)
                     return True
-            if hu < 20 and not self.w.is_night and self.gather("bush", 200):
+            if hu < 35 and not self.w.is_night and self.gather_food(200):
+                return True
+        # 해 지기 전에 밤에 먹을 열매를 챙긴다: 빈손으로 밤을 맞아 새벽마다 굶어 쓰러지던 것 (재미 시험 34)
+        if hu < 80 and not self.w.is_night and self.dusk_soon(B["bot.night_food_before"]) and not self.busy():
+            stock = sum(self.p.inv.get(k, 0) for k in ("쌀밥", "된장국", "떡", "고기 국", "콩조밥", "조 죽", "구운 고기", "구운 물고기", "육포", "열매", "초코바"))
+            if stock < B["bot.night_food"] and self.gather_food(120):
                 return True
         return False
 
@@ -690,6 +708,10 @@ class Bot:
         if self.warm_up_maybe():
             return
         if self.relight_nearby():
+            return
+        if self.busy() and p.action.get("kind") in ("gather", "craft"):
+            # 하던 채집·만들기는 끝낸다: 아래 버섯 따기 같은 갈래가 열매 따기를 매번 끊어 (걸으면 행동이 풀린다)
+            # 덤불과 버섯 사이를 오가다 밤마다 굶어 쓰러지던 것 (재미 시험 35)
             return
         if w.t < getattr(p, "lull_until", 0.0) and w.dark > 0.3:   # 자장가를 들으면 꾸벅꾸벅, 밤길에 나서지 않는다 (488장)
             self.go(p.x, p.y, near=1.0)

@@ -517,6 +517,8 @@ class WorldCore:
         if self.beacon_safe(p.x, p.y) or self.torchpost_at(p.x, p.y) or self.daljip_at(p.x, p.y) or self.deung_at(p.x, p.y):   # 타는 달집 (daljip.py), 켜진 연등 (yeondeung.py)
             return "fire"
         group = sum(1 for o in self.people.values() if o is not p and o.active and dist(o.x, o.y, p.x, p.y) < 6)
+        if hasattr(self, "gd_guard"):
+            group += self.gd_guard(p)   # 길동무는 혼자라도 무리로 친다 (487장)
         if group >= B["tiger.group_size"]:
             return "group"
         return None

@@ -5689,9 +5689,12 @@ function springPrep(me) {
   const st = mine.find((x) => storeRoom(x) > 0) || null;   // 꽉 찬 창고엔 더 못 넣는다 (run25: 뼈·씨앗으로 찬 창고 앞에서 열매만 따다 먹기를 되풀이)
   const at = h ? { x: h[2], y: h[3] } : S.pos;
   let f = null, bd = 60; for (const q of S.fires) { const d = dist(q[1], q[2], at.x, at.y); if (d < bd) { bd = d; f = q; } }
-  if (mine.length && !st && stockDays() < foodGoal && !GUIDE.craftName) GUIDE.craftName = "창고";   // 새 창고 지을 가지는 장작더미에 넣지 않게 (unloadTarget·bagSurplus가 본다)
+  const woodStore = !st && f && mine.find((x) => (x[5] || {})["장작"] || (x[5] || {})["나뭇가지"]);   // 재미 시험 64: r34 85일째 창고 100칸에 장작 16·가지 5가 차 있는데 장작더미는 비고, 창고를 하나 더 지으러 마른풀만 뜯었다 → 창고 땔감을 장작더미로 옮겨 자리를 낸다
+  if (mine.length && !st && !woodStore && stockDays() < foodGoal && !GUIDE.craftName) GUIDE.craftName = "창고";   // 새 창고 지을 가지는 장작더미에 넣지 않게 (unloadTarget·bagSurplus가 본다)
   const food = stockDays(), wood = f ? (f[5]["장작"] || 0) + (f[5]["나뭇가지"] || 0) : 0;
   const pileCarry = f && wood < woodGoal && (me.inv["장작"] ? "장작" : me.inv["나뭇가지"] >= 3 ? "나뭇가지" : null);   // 재미 시험 63: r34 83일째 장작 4를 패면 가방이 차서 창고에 넣고 또 패기를 하루 내내, 장작더미는 4/24 그대로 → 땔감은 장작더미로
+  if (pileCarry && (me.inv[pileCarry] >= 6 || (woodStore && me.inv[pileCarry] >= 1))) return { target: { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + pileCarry }, how: `땔감은 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
+  if (woodStore && !bagFull(me) && wood < woodGoal) { const it = woodStore[5]["장작"] ? "장작" : "나뭇가지"; GUIDE.fetch = [it, Math.min(woodStore[5][it], 8, woodGoal - wood)]; return { target: { x: woodStore[2], y: woodStore[3], kind: "struct", want: "만들 재료" }, how: `창고가 꽉 찼다. 창고의 ${it}을 장작더미로 옮겨 자리를 내자`, prog: `${wood}/${woodGoal}` }; }
   if (bagFull(me) && pileCarry) return { target: { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + pileCarry }, how: `가방이 꽉 찼다. 땔감은 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
   if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자" }; }
   if (mine.length && !st && food < foodGoal) return { craft: "창고", how: `창고가 꽉 찼다. 먹을거리 둘 창고를 하나 더 짓자 (${food}일치 / ${foodGoal}일치)`, prog: `${food}/${foodGoal}일` };

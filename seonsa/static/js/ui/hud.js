@@ -1233,6 +1233,7 @@ function contextActions() {
   if (me.arm) { const W_ = (S.balance || {})["arm.win"] ?? 10, k = Math.round((me.arm[2] + W_) / (2 * W_) * 10); A(`힘 주기! ${"■".repeat(Math.max(0, k))}${"□".repeat(Math.max(0, 10 - k))} (${me.arm[1]}, ${me.arm[3]}초)`, () => send({ t: "arm_push" }), null, null, "join"); }   // 491장
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan); if (q) A(`${q[5]}에게 팔씨름 청하기`, () => send({ t: "arm_open", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.hdiReady === 1) A("해돋이 보기", () => send({ t: "hdi_watch" }), null, null, "none");   // 519장
   if (me.angPit) ["살살", "보통", "힘껏"].forEach((w, m) => A(`앵두씨 뱉기: ${w}`, () => send({ t: "ang_spit", m }), null, null, "join"));   // 518장
   else if (me.inv && me.inv["앵두"]) A(`앵두 먹기 (${me.inv["앵두"]})`, () => send({ t: "use", item: "앵두" }), null, null, "none");
   if (me.akc) { const g = me.akc, h = ["가위", "바위", "보"]; A(`잎 떼기: 내 잎 ${"🌿".repeat(Math.max(0, g[2]))} · ${g[1]} ${"🌿".repeat(Math.max(0, g[3]))}${g[4] >= 0 ? ` (지난번 ${g[1]}: ${h[g[4]]})` : ""}`, null, null, null, "none"); h.forEach((w, m) => A(`가위바위보: ${w}`, () => send({ t: "akc_rps", m }), null, null, "join")); }   // 517장

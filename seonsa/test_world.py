@@ -11049,6 +11049,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_haedoji_watch(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(519)
+        import bots as BOTS
+        from game.terrain import CYCLE
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 703.0, 300.0
+        w.weather = "clear"
+        w.t = CYCLE * 10 + 1000.0
+        self.assertEqual(w.hdi_ready(p), 0)
+        self.assertIsNot(w.command(p, {"t": "hdi_watch"}), True)
+        w.t = CYCLE * 10 + 30.0
+        self.assertIn(w.hdi_ready(p), (1, 2))
+        if w.in_shelter(p.x, p.y):
+            return
+        p.stamina = 50.0
+        self.assertTrue(w.command(p, {"t": "hdi_watch"}))
+        self.assertEqual(p.hdi_count, 1)
+        self.assertGreater(p.stamina, 50.0)
+        self.assertIn(bp.id, p.known)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+        self.assertEqual(w.hdi_ready(p), 0)
+        self.assertIsNot(w.command(p, {"t": "hdi_watch"}), True)
+        w.t = CYCLE * 11 + 30.0
+        w.weather = "rain"
+        self.assertEqual(w.hdi_ready(p), 0)
+
     def test_aengdu_spit(self):
         w = fresh_world()
         w.rng = __import__("random").Random(518)

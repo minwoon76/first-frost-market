@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "haedoji", "name": "해돋이", "items": [
+      {"key": "hdi.after", "label": "동튼 뒤 해돋이 때", "unit": "초", "default": 180.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "hdi.joy", "label": "해돋이 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "hdi.stam", "label": "해돋이 기운", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hdi.lonely", "label": "덜어지는 외로움", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hdi.river", "label": "강가 기쁨 배율", "unit": "배", "default": 1.5, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "hdi.forest", "label": "숲속 기쁨 배율", "unit": "배", "default": 0.6, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "hdi.r", "label": "함께 보는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "aengdu", "name": "앵두", "items": [
       {"key": "ang.find", "label": "덤불에서 앵두 찾을 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "ang.pit", "label": "입안 씨 남는 시간", "unit": "초", "default": 120.0, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},

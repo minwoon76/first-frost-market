@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "simbureum", "name": "심부름", "items": [
+      {"key": "sbr.r", "label": "묻고 건네는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sbr.min", "label": "보따리 받을 이가 떨어진 거리 (넘게)", "unit": "m", "default": 40.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "sbr.pay", "label": "심부름 삯", "unit": "조가비", "default": 2.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sbr.far", "label": "100m마다 더 주는 삯", "unit": "조가비", "default": 1.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sbr.quick", "label": "그날 전하면 더", "unit": "조가비", "default": 1.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sbr.days", "label": "전해야 하는 날", "unit": "일", "default": 2.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "oesang", "name": "외상", "items": [
       {"key": "oes.base", "label": "처음 외상 한도", "unit": "조가비", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "oes.grow", "label": "제때 갚을 때마다 늘어나는 한도", "unit": "조가비", "default": 6.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

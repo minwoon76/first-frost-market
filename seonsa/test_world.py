@@ -10872,6 +10872,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sangdam_worry(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(97)
+        import bots as BOTS
+        from game.config import B
+        from game.systems import sangdam as SD
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        b.wr, b.wr_day, b.wr_roll, b.wr_heard_by = 1, w.day_no, w.day_no, []   # 밭 고민 (조언)
+        self.assertEqual(w.wr_near(p), [bp.id])
+        self.assertTrue(w.command(p, {"t": "wr_listen", "id": bp.id}))
+        self.assertEqual(w.wr_view(p)[3], -1)
+        self.assertTrue(w.command(p, {"t": "wr_reply", "r": 0}))   # 틀림
+        self.assertEqual(b.helped.get(p.id), 1)
+        self.assertEqual(b.wr, 1)   # 고민은 남는다
+        self.assertEqual(w.wr_near(p), [])   # 이미 들어 줌
+        b.wr_heard_by = []
+        self.assertTrue(w.command(p, {"t": "wr_listen", "id": bp.id}))
+        self.assertTrue(w.command(p, {"t": "wr_reply", "r": SD.WORRIES[1][2]}))
+        self.assertIsNone(b.wr)
+        self.assertEqual(p.wr_solved, 1)
+        self.assertIn("밭", p.wr_known)
+        self.assertEqual(b.helped.get(p.id), 1 + int(B["wr.bond"]))
+        n0 = sum(p.inv.values())
+        from game.core import CYCLE
+        w.t += CYCLE
+        w.t -= w.t % CYCLE   # 이튿날 아침
+        w.t += CYCLE * 0.2
+        w._wr_acc = 10.0
+        w._step_sangdam(0.0)
+        self.assertGreater(sum(p.inv.values()), n0)   # 이튿날 답례
+        self.assertEqual(p.wr_gifts, 1)
+
     def test_usan_share(self):
         w = fresh_world()
         w.rng = __import__("random").Random(96)

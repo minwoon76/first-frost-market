@@ -391,6 +391,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "manitto", "name": "마니또", "items": [
+      {"key": "mnt.days", "label": "마니또 기간", "unit": "일", "default": 3.0, "min": 1, "max": 14, "step": 1, "live": true, "desc": ""},
+      {"key": "mnt.rest", "label": "다음 마니또까지 쉬는 날", "unit": "일", "default": 2.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mnt.reach", "label": "몰래 놓는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mnt.seen", "label": "들킬 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mnt.crowd", "label": "둘레 사람 하나마다 더 들킬 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mnt.prize", "label": "들키지 않고 끝낸 조가비", "unit": "개", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mnt.bond", "label": "들키지 않고 끝낸 정", "unit": "", "default": 3.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mnt.joy", "label": "밝힐 때 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "siltteugi", "name": "실뜨기", "items": [
       {"key": "sil.reach", "label": "실뜨기 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "sil.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

@@ -1871,7 +1871,7 @@ function guideUpdate(m) {
       if (uf2 && !uf2[4]) { GUIDE.ufGo.t = Date.now(); GUIDE.target = fireTarget(uf2, me); return `<div class="gt" title="몸이 얼어 간다. 꺼진 불까지 곧장 가서 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
       GUIDE.ufGo = null;
     }
-    if (GUIDE.coldFireT && Date.now() - GUIDE.coldFireT < 15000 && me.safe !== "fire" && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40) { GUIDE.coldFireT = Date.now(); GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="집 안이 얼어 간다. 곁에 피울 수 없으니 가까운 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }   // 불가로 가는 길에 집으로 되돌아가지 않게
+    if (GUIDE.coldFireT && Date.now() - GUIDE.coldFireT < 15000 && me.safe !== "fire" && dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40 && !(tigerLurkDark(me) && me.warmth > 8 && me.safe === "shelter")) { GUIDE.coldFireT = Date.now(); GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; return `<div class="gt" title="집 안이 얼어 간다. 곁에 피울 수 없으니 가까운 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }   // 불가로 가는 길에 집으로 되돌아가지 않게
     const fw = me.inv["장작"] ? "장작" : me.inv["나뭇가지"] ? "나뭇가지" : null, pl = litFire[5] || {};
     const nightFuel = litFire[3] + (pl["장작"] || 0) * 240 + (pl["나뭇가지"] || 0) * 60;
     if (fw && me.safe === "fire" && (m.night || (m.dark || 0) > 0.45) && nightFuel < 2600) {   // 밤새 불이 버티게 (잠든 사이 꺼지면 호랑이가 온다). 밤 1200초 × 밤바람 1.3 × 비 1.6 = 2500초쯤 (run34 196일째: 1500으로 잠들었다가 새벽에 꺼져 호랑이)
@@ -1905,7 +1905,8 @@ function guideUpdate(m) {
       if (ut && ut.kind === "fire" && dist(ut.x, ut.y, S.pos.x, S.pos.y) <= 8) { GUIDE.target = ut; return `<div class="gt" title="집 안이 식어 간다. 코앞의 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
       if (canLight(me) && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="집 안이 식어 간다. 어둠을 건너지 말고 곁에 모닥불 자리를 만들어 불을 피우자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
       if (canLight(me)) { const cm = coldFireMat(me, m); if (cm) return cm; }   // run34 229일째: 돌 하나가 모자라 움막 안에서 체온 50→17
-      if (dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40 && (me.warmth < 25 || (me.torch || 0) > 0 || !(m.night || (m.dark || 0) > 0.6))) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; GUIDE.coldFireT = Date.now(); return `<div class="gt" title="집 안이 얼어 간다. 곁에 피울 수 없으니 가까운 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }   // run34 231일째: 가방이 차서 재료를 못 줍고 26m 타는 불을 두고 움막에서 체온 2
+      // 재미 시험 56: 봄밤 풀 천막에서 체온 25에 호랑이 숨소리가 나는데 31m 불가로 나섰다 물림 → 맴돌면 체온 8까지는 안에서
+      if (dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40 && (me.warmth < 25 || (me.torch || 0) > 0 || !(m.night || (m.dark || 0) > 0.6)) && !(tigerLurkDark(me) && me.warmth > 8 && !((me.torch || 0) > 0))) { GUIDE.target = { x: litFire[1], y: litFire[2], kind: "fire" }; GUIDE.coldFireT = Date.now(); return `<div class="gt" title="집 안이 얼어 간다. 곁에 피울 수 없으니 가까운 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }   // run34 231일째: 가방이 차서 재료를 못 줍고 26m 타는 불을 두고 움막에서 체온 2
       if (dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40) { const nt = nightTorch(me); if (nt) return nt; }
       if (ut && ut.kind === "fire") { const nt = nightTorch(me); if (nt) return nt; if (me.warmth < 25) { GUIDE.target = ut; GUIDE.ufGo = { x: ut.x, y: ut.y, t: Date.now() }; return `<div class="gt" title="몸이 얼어 간다. 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; } }
     }

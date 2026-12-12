@@ -5722,7 +5722,7 @@ function guideUpdate(m) {
   else if (nightWait) how = "밤이다. 불빛 밖 일은 날이 밝으면 하고, 지금은 눈을 붙여 두자 (꿈에서 발명이 떠오른다)";
   else if (duskHold) how = "곧 해가 진다. 멀리 가는 일은 내일 하고, 집 곁에 있자";
   else if (bagHow) how = bagHow;
-  else if (miss.length && bagFull(me)) { how = "가방이 꽉 찼다. 창고에 덜어 두거나 남는 것을 내려놓자"; if (!GUIDE.target || Object.values(ITEM_RES).includes(GUIDE.target.kind)) GUIDE.target = unloadTarget(me); }
+  else if (miss.length && bagFull(me)) { how = "가방이 꽉 찼다. 창고에 덜어 두거나 남는 것을 내려놓자"; if (!GUIDE.target || Object.values(ITEM_RES).includes(GUIDE.target.kind) || GUIDE.target.kind === "grave") GUIDE.target = unloadTarget(me); }   // 재미 시험 72: 가방이 꽉 찬 채 떨어진 물건(grave) 줍기로 가서 "더 들 수 없다" 60번
   else if (miss.length && aheadName) how = `지금은 ${miss.map(([it]) => it).join("·")} 구할 길이 없다. 그동안 ${aheadName} 재료부터 모으자`;
   else if (miss.length) how = "재료 모으기: " + miss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
   const dots = chSteps.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");

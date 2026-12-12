@@ -10723,6 +10723,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dogam_record_read_show(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(65)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        p.inv.update({"열매": 2, "물고기": 1})
+        w._step_dogam(3.0)
+        self.assertEqual(getattr(p, "dgm", []), [])   # 도감 없으면 안 그린다
+        p.inv["도감"] = 1
+        w.dgm_made_hook(p, "도감")
+        w._step_dogam(3.0)
+        self.assertEqual(sorted(p.dgm), ["물고기", "열매"])
+        self.assertTrue(w._use(p, "도감"))
+        self.assertEqual(p.dgm_reads, 1)
+        import game.systems.dogam as D
+        for n in D.ALL[:8]:
+            p.inv[n] = 1
+        w._step_dogam(3.0)
+        self.assertGreaterEqual(len(p.dgm), 8)
+        self.assertEqual(w.dgm_view(p)[1], len(D.ALL))
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 701.0, 300.0
+        w._step_dogam(3.0)
+        w._step_dogam(3.0)
+        self.assertEqual(p.dgm_shown, 1)
+        self.assertEqual(b.helped.get(p.id), 1)
+        for n in D.ALL:
+            p.inv[n] = 1
+        w._step_dogam(3.0)
+        self.assertEqual(p.dgm_done, 1)
+        self.assertEqual(w.dgm_missing(p), [])
+
     def test_saejip_move_eggs_fledge(self):
         w = fresh_world()
         w.rng = __import__("random").Random(64)

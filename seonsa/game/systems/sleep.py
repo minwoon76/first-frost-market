@@ -107,6 +107,7 @@ class SleepSystem:
             rest *= self.lice_rest(p)   # 이가 들끓으면 잠을 설친다 (chambit.py)
             rest *= self.lonely_rest(p)   # 외로우면 잠이 얕다 (oeroum.py)
             rest *= self.kgl_rest(p)   # 코골이 (kogol.py)
+            rest *= self.gtr_rest(p)   # 머리맡 귀뚜라미 (gwitturami.py)
             self.gwaro_sleep(p, rest, dt)   # 자면 고단함이 풀린다 (gwaro.py)
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])

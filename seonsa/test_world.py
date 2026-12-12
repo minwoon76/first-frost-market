@@ -11051,6 +11051,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gwitturami_catch_count_sleep(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 1 * int(W.B["time.season_days"]) * W.CYCLE + W.DAY_LEN + 300   # 가을 첫 밤
+        self.assertEqual(w.season, "가을")
+        type(w).dark = property(lambda self: 0.9)
+        try:
+            w.res_near = lambda x, y, r, kind=None, need_amt=True: [(1.0, object())]
+            w.rng.random = lambda: 0.0
+            self.assertEqual(w.gtr_view(p), [1, 0, 1])
+            self.assertTrue(w.command(p, {"t": "gtr_catch"}))
+            self.assertEqual(p.gtr, w.day_no)
+            self.assertEqual(w.gtr_view(p)[:2], [0, 1])
+            w.command(p, {"t": "gtr_count"})
+            self.assertEqual(p.gtr_counts, 1)
+            w.command(p, {"t": "gtr_count"})   # 밤마다 한 번
+            self.assertEqual(p.gtr_counts, 1)
+            p.hyang = 50.0
+            self.assertEqual(w.gtr_rest(p), W.B["gtr.rest"])
+            self.assertEqual(p.gtr_nights, 1)
+            self.assertLess(p.hyang, 50.0)
+            w.gtr_rest(p)
+            self.assertEqual(p.gtr_nights, 1)
+            del w.rng.random
+            del w.res_near
+            w.t = 2 * int(W.B["time.season_days"]) * W.CYCLE + 600   # 겨울: 놓아준다
+            self.assertEqual(w.gtr_rest(p), 1.0)
+            self.assertIsNone(w.gtr_view(p))
+            self.assertIsNone(p.gtr)
+        finally:
+            del type(w).dark
+
     def test_beolle_catch_feed_fight(self):
         w = fresh_world()
         import bots as BOTS

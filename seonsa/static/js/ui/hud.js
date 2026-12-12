@@ -2689,7 +2689,7 @@ function contextActions() {
   // 가방이 꽉 차서 안내가 바라는 재료를 못 들 때: 남는 것을 내려놓기
   if ((GUIDE.craftName || (GUIDE.target && GUIDE.target.want === "내려놓기")) && bagFull(me)) {   // 창고가 꽉 차 배고픈데 짐 둘 곳이 없을 때도
     const sp = bagSurplus(me);
-    if (sp) A(`가방이 꽉 찼다: ${sp[0]} ${sp[1]}개 내려놓기`, () => send({ t: "drop", item: sp[0], n: sp[1] }), null, null, "store");
+    if (sp) A(`가방이 꽉 찼다: ${sp[0]} ${sp[1]}개 내려놓기`, () => { send({ t: "drop", item: sp[0], n: sp[1] }); (GUIDE.dropped = GUIDE.dropped || {})[sp[0]] = Date.now() + 180000; }, null, null, "store");
   }
   // 청동 거울: 해 있는 낮에 비추면 이웃이 기뻐하고 호랑이가 달아난다
   if (inv["청동 거울"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.3 && !(S.wx && ["rain", "storm", "snow"].includes(S.wx.w))) {

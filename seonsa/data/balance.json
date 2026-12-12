@@ -391,6 +391,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "guseul", "name": "구슬치기", "items": [
+      {"key": "mbl.reach", "label": "구슬치기 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mbl.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 2.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "mbl.rounds", "label": "한 판 오감 수", "unit": "번", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mbl.max", "label": "한 번에 쥐는 구슬", "unit": "알", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mbl.start", "label": "주민 구슬 주머니", "unit": "알", "default": 12.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mbl.refill", "label": "주민 주머니 하루 채움", "unit": "알", "default": 4.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "mbl.read", "label": "한쪽만 쥐면 읽힐 확률", "unit": "", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mbl.big", "label": "돌려줄 만큼 딴 구슬", "unit": "알", "default": 4.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "mbl.bond", "label": "돌려주면 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mbl.joy", "label": "구슬 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "muljip", "name": "물집과 굳은살", "items": [
       {"key": "blis.work", "label": "일할 때 쓸림(초마다)", "unit": "", "default": 0.12, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""},
       {"key": "blis.glove", "label": "털장갑 낀 쓸림 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

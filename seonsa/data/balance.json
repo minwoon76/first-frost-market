@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yetiyagi", "name": "지난 이야기", "items": [
+      {"key": "yet.reach", "label": "이야기 듣는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yet.bond1", "label": "첫 토막 정", "unit": "", "default": 0.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "yet.bond2", "label": "둘째 토막 정", "unit": "", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "yet.bond3", "label": "셋째 토막 정", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "yet.bond4", "label": "넷째 토막 정", "unit": "", "default": 10.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "yet.lonely", "label": "외로움 덜기", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "yet.joy", "label": "마지막 토막 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "geurimja", "name": "손그림자", "items": [
       {"key": "sw.dark", "label": "그림자 놀이 어둠", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "sw.r", "label": "구경꾼 거리(불에서)", "unit": "m", "default": 7.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

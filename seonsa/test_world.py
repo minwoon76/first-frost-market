@@ -10872,6 +10872,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yetiyagi_story(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(99)
+        import bots as BOTS
+        from game.config import B
+        from game.core import CYCLE
+        from game.systems import yetiyagi as Y
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, "timid")
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertIsNone(w.yet_can(p))
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        self.assertEqual(w.yet_can(p), [bp.id, 0, 1])
+        self.assertTrue(w.command(p, {"t": "yet_ask", "id": bp.id}))
+        self.assertEqual(p.yet_heard["timid"], 1)
+        self.assertIsNot(w.command(p, {"t": "yet_ask", "id": bp.id}), True)   # 하루 한 번
+        w.t += CYCLE
+        self.assertEqual(w.yet_can(p)[2], 0)   # 정이 모자라다
+        self.assertIsNot(w.command(p, {"t": "yet_ask", "id": bp.id}), True)   # 머뭇거린다
+        self.assertEqual(p.yet_heard["timid"], 1)
+        b.helped[p.id] = 100
+        for i in range(3):
+            w.t += CYCLE
+            self.assertTrue(w.command(p, {"t": "yet_ask", "id": bp.id}))
+        self.assertEqual(p.yet_heard["timid"], 4)
+        self.assertIsNone(w.yet_can(p))
+        self.assertFalse(getattr(p, "yet_truth", 0))
+        p.yet_heard = {r: 4 for r in Y.STORIES}
+        p.yet_heard["keeper"] = 3
+        k = BOTS.Bot(w, "keeper")
+        kp = k.person
+        kp.waiting_train = False
+        w.people[kp.id] = kp
+        kp.x, kp.y = 701.0, 301.0
+        p.known.add(kp.id) if isinstance(p.known, set) else p.known.append(kp.id)
+        k.helped[p.id] = 100
+        self.assertTrue(w.command(p, {"t": "yet_ask", "id": kp.id}))
+        self.assertEqual(p.yet_truth, 1)
+
     def test_geurimja_shadow(self):
         w = fresh_world()
         w.rng = __import__("random").Random(98)

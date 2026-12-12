@@ -10872,6 +10872,60 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sugeon_game(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(101)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        p.x, p.y = 700.0, 300.0
+        bs = []
+        for role in ("keeper", "explorer", "timid"):
+            b = BOTS.Bot(w, role)
+            bp = b.person
+            bp.waiting_train = False
+            w.people[bp.id] = bp
+            bp.x, bp.y = 702.0, 301.0
+            bs.append(b)
+        self.assertEqual(w.sgd_can(p), 0)   # 모르는 사이
+        for b in bs:
+            p.known.add(b.person.id) if isinstance(p.known, set) else p.known.append(b.person.id)
+        self.assertGreaterEqual(w.sgd_can(p), 2)
+        self.assertTrue(w.command(p, {"t": "sgd_open"}))
+        g = w.sgd
+        self.assertEqual(g["ring"][0], p.id)
+        # 괜히 돌아보기
+        g["since"] = w.t
+        self.assertTrue(w.command(p, {"t": "sgd_look"}))
+        self.assertEqual(g["score"].get(str(p.id), 0), 0)
+        # 내 등 뒤
+        g["phase"], g["until"] = "drop", w.t + 5
+        self.assertEqual(w.sgd_view(p)[3], "walk")   # 숨긴다
+        self.assertTrue(w.command(p, {"t": "sgd_look"}))
+        self.assertEqual(g["score"][str(p.id)], 1)
+        # 늦으면 술래
+        g["phase"], g["until"] = "drop", w.t - 1
+        w._step_sugeon(0.1)
+        self.assertEqual(g["phase"], "me_it")
+        tgt = w.sgd_view(p)[6][0][0]
+        w.rng.random = lambda: 0.99   # 못 알아챈다
+        self.assertTrue(w.command(p, {"t": "sgd_drop", "id": tgt}))
+        self.assertEqual(g["score"][str(p.id)], 2)
+        self.assertEqual(g["it"], tgt)
+        for i in range(4000):
+            if not w.sgd:
+                break
+            w.t += 0.25
+            w._step_sugeon(0.25)
+            if w.sgd and w.sgd["phase"] == "me_it":
+                w.command(p, {"t": "sgd_drop", "id": w.sgd_view(p)[6][0][0]})
+            if w.sgd and w.sgd["phase"] == "drop":
+                w.command(p, {"t": "sgd_look"})
+        self.assertIsNone(w.sgd)
+        self.assertEqual(p.sgd_plays, 1)
+        self.assertGreaterEqual(p.sgd_points, 2)
+        self.assertIsNot(w.command(p, {"t": "sgd_open"}), True)   # 하루 한 판
+
     def test_yeondaegi_chronicle(self):
         w = fresh_world()
         w.rng = __import__("random").Random(100)

@@ -391,6 +391,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sugeon", "name": "수건돌리기", "items": [
+      {"key": "sgd.gather", "label": "모일 주민 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "sgd.max", "label": "같이 앉는 주민 수", "unit": "명", "default": 4.0, "min": 2, "max": 8, "step": 1, "live": true, "desc": ""},
+      {"key": "sgd.rounds", "label": "한 판 바퀴", "unit": "번", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sgd.r", "label": "둘레 반지름", "unit": "m", "default": 3.0, "min": 1.5, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sgd.speed", "label": "술래 도는 빠르기", "unit": "rad/초", "default": 0.5, "min": 0.1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgd.min_walk", "label": "수건 놓기 전 최소 걷기", "unit": "초", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sgd.drop", "label": "수건 놓을 확률(초마다)", "unit": "", "default": 0.25, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgd.react", "label": "돌아볼 틈", "unit": "초", "default": 4.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sgd.notice", "label": "주민이 눈치챌 확률", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgd.false_rest", "label": "괜히 돌아본 뒤 쉬기", "unit": "초", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sgd.joy", "label": "다 논 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "sgd.lonely", "label": "외로움 덜기", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "yeondaegi", "name": "마을 연대기", "items": [
       {"key": "chr.reach", "label": "연대기 읽는 거리(깃발)", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
       {"key": "chr.show", "label": "보이는 줄 수", "unit": "줄", "default": 10.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},

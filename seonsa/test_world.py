@@ -10706,6 +10706,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_susukkekki_riddle_ask_answer(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(5)
+        import bots as BOTS
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = p.x + 1, p.y
+        q.x, q.y = p.x, p.y + 1
+        w.command(p, {"t": "rdl_ask", "id": bp.id})
+        v = w.rdl_view(p)
+        self.assertIsNotNone(v)
+        self.assertEqual(v[0], bp.id)
+        self.assertEqual(len(v[2]), 3)
+        self.assertIn(bp.id, w.snapshot(p, [], None)["me"]["rdlToday"])
+        i = p.riddle["order"].index(0)
+        w.command(p, {"t": "rdl_answer", "i": i})
+        self.assertEqual(p.rdl_right, 1)
+        self.assertIsNone(w.rdl_view(p))
+        self.assertEqual(b.helped.get(p.id), 1)
+        # 같은 주민은 하루 한 번
+        w.command(p, {"t": "rdl_ask", "id": bp.id})
+        self.assertIsNone(w.rdl_view(p))
+        # 사람끼리: 가가 나에게 낸다, 나가 틀린다
+        w.command(p, {"t": "rdl_ask", "id": q.id})
+        self.assertIsNotNone(w.rdl_view(q))
+        wrong = [k for k in range(3) if q.riddle["order"][k] != 0][0]
+        w.command(q, {"t": "rdl_answer", "i": wrong})
+        self.assertEqual(getattr(q, "rdl_wrong", 0), 1)
+        self.assertEqual(getattr(q, "rdl_right", 0), 0)
+        # 다음 날 다시 내 준다
+        w.t += W.CYCLE
+        w.command(p, {"t": "rdl_ask", "id": bp.id})
+        self.assertIsNotNone(w.rdl_view(p))
+        self.assertNotEqual(p.riddle["q"], p.rdl_known[0])   # 이미 안 문제는 안 낸다
+
     def test_gomin_fright_nightmare_teddy(self):
         w = fresh_world()
         w.rng = __import__("random").Random(7)   # 공용 난수를 덮어쓰지 않게 (fresh_world 는 얕은 복사)

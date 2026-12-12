@@ -10841,6 +10841,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_palssireum_arm(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(91)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 701.5, 300.0
+        self.assertIsNone(w.arm_can(p))
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        self.assertEqual(w.arm_can(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "arm_open", "id": bp.id}))
+        p.stamina = 100.0
+        for i in range(12):   # 마구 누른다
+            w.t += 0.2
+            w.command(p, {"t": "arm_push"})
+        self.assertIsNone(p.arm)
+        self.assertEqual(p.arm_wins, 1)
+        self.assertEqual(p.inv.get("조가비"), 1)
+        self.assertTrue(w.command(p, {"t": "arm_open", "id": bp.id}))
+        for i in range(40):   # 가만히 있으면 진다
+            w.t += 0.5
+            w._step_palssireum(0.5)
+        self.assertIsNone(p.arm)
+        self.assertEqual(p.arm_wins, 1)
+        self.assertEqual(p.arm_streak, 0)
+        self.assertTrue(w.command(p, {"t": "arm_open", "id": bp.id}))
+        w.t += 0.5
+        self.assertTrue(w.command(p, {"t": "arm_push"}))
+        w.t += 0.01
+        self.assertIsNot(w.command(p, {"t": "arm_push"}), True)   # 너무 빠르면 헛힘
+        w.t += 100
+        w._step_palssireum(0.1)
+        self.assertIsNone(p.arm)   # 비김
+        self.assertIsNone(w.arm_can(p))   # 하루 세 판
+
     def test_sullae_tag(self):
         w = fresh_world()
         w.rng = __import__("random").Random(90)

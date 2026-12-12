@@ -10872,6 +10872,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_geurimja_shadow(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(98)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        for q in list(w.people.values()):
+            if q is not p and q is not bp:
+                q.x, q.y = 0.0, 0.0
+        self.assertEqual(w.sw_ready(p), 0)
+        self.assertIsNot(w.command(p, {"t": "sw_play", "i": 0}), True)
+        w.fire_at = lambda x, y, extra=0.0: type("F", (), {"x": 700.0, "y": 301.0})()
+        type(w).dark = property(lambda self: 0.9)
+        try:
+            self.assertEqual(w.sw_ready(p), 1)
+            w.rng.random = lambda: 0.0   # 잘 된다
+            self.assertTrue(w.command(p, {"t": "sw_play", "i": 4}))
+            self.assertEqual(p.sw_hits, 1)
+            self.assertEqual(b.helped.get(p.id), 1)
+            self.assertEqual(w.sw_ready(p), 0)   # 쉬는 중
+            w.t += B["sw.rest"] + 1
+            w.rng.random = lambda: 0.99   # 꼬인다
+            s0 = p.sw_skill
+            self.assertTrue(w.command(p, {"t": "sw_play", "i": 1}))
+            self.assertGreater(p.sw_skill, s0)
+            self.assertEqual(b.helped.get(p.id), 1)
+        finally:
+            del type(w).dark
+
     def test_sangdam_worry(self):
         w = fresh_world()
         w.rng = __import__("random").Random(97)

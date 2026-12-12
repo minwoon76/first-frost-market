@@ -65,6 +65,8 @@ class ItemSystem:
             return self.dgm_read(p)   # 도감 (dogam.py)
         if item == "가죽 공":
             return self.ball_use(p)   # 공차기 (gongchagi.py)
+        if item == "네잎클로버":
+            return self.tkp_use(p)   # 토끼풀 (tokkipul.py)
         if item == "참빗":
             return self.lice_use(p)   # 참빗 (chambit.py)
         if item == "종이배":

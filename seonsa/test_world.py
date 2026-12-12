@@ -11049,6 +11049,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_tokkipul_clover(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(515)
+        import bots as BOTS
+        from game.config import B
+        p = arrive(w, "가")
+        gr = next(r for r in w.res.values() if r.kind == "grass")
+        w.season_idx = -1
+        if w.season not in ("봄", "여름"):
+            return
+        w.rng.random = lambda: 0.0   # 찾고, 네잎이다
+        self.assertTrue(w.tkp_find(p, gr))
+        self.assertEqual(p.inv.get("네잎클로버"), 1)
+        self.assertTrue(w.tkp_use(p))
+        self.assertGreater(p.tkp_luck_until, w.t)
+        p.inv["돌"] = 0
+        w.tkp_lucky(p, "돌")
+        self.assertEqual(p.inv.get("돌"), 1)
+        w.rng = __import__("random").Random(2)
+        p.inv["꽃반지"] = 1
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = p.x + 1, p.y
+        self.assertIsNone(w.tkp_give_to(p))
+        p.known.add(bp.id)
+        self.assertEqual(w.tkp_give_to(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "tkp_give", "id": bp.id}))
+        self.assertEqual(p.tkp_rings_given, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), int(B["tkp.bond"]))
+        self.assertIsNone(w.tkp_give_to(p))
+
     def test_natjam_nap(self):
         w = fresh_world()
         w.rng = __import__("random").Random(514)

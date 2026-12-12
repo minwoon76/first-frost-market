@@ -32,6 +32,8 @@ NICKS = (
     ("books_written", 1, "글쟁이", False, "책을 썼다며? 대단하네."),
     ("baby_born_n", 1, "아기 키우는", False, "아기는 잘 크지?"),
     ("jtg_cross", 3, "줄광대", False, "줄 위에서 춤추는 걸 봤어."),
+    ("tkp_clovers", 3, "행운아", False, "당신 발밑엔 늘 네잎클로버가 있더라."),
+    ("tkp_rings_given", 3, "꽃반지", False, "손가락마다 당신이 준 꽃반지야."),
     ("nap_count", 5, "낮잠꾸러기", False, "그늘만 보면 눕더라, 당신."),
     ("nap_spread", 10, "하품 장이", False, "당신 하품은 온 마을에 옮아."),
     ("hwp_calls", 5, "휘파람쟁이", False, "휘익— 하면 다들 당신인 줄 알아."),

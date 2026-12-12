@@ -1232,6 +1232,8 @@ function contextActions() {
   if (me.arm) { const W_ = (S.balance || {})["arm.win"] ?? 10, k = Math.round((me.arm[2] + W_) / (2 * W_) * 10); A(`힘 주기! ${"■".repeat(Math.max(0, k))}${"□".repeat(Math.max(0, 10 - k))} (${me.arm[1]}, ${me.arm[3]}초)`, () => send({ t: "arm_push" }), null, null, "join"); }   // 491장
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan); if (q) A(`${q[5]}에게 팔씨름 청하기`, () => send({ t: "arm_open", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.tkpGive && S.pos) { const q = curPeople().find((q) => q[0] === me.tkpGive); if (q && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["tkp.r"] ?? 3) + 0.5) A(`${q[5]}에게 꽃반지 끼워 주기`, () => send({ t: "tkp_give", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "join"); }   // 515장
+  if (me.tkpLuck) A(`네잎클로버 행운 (${me.tkpLuck}초)`, null, null, null, "none");
   if (me.napOn) A(`쿨쿨… 낮잠 (${me.napOn}초)`, null, null, null, "none");   // 514장
   else if (me.napCan) A("그늘에서 낮잠 자기", () => send({ t: "nap_start" }), null, null, "none");
   if (me.hwpReady) A(`휘파람 불기 (솜씨 ${me.hwpSkill}%)`, () => send({ t: "hwp_blow" }), null, null, "none");   // 513장

@@ -49,6 +49,9 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     g.restore();
     g.translate(0, -u * 2.6);   // 가지 위
   }
+  const jtgG = gear.find((it) => typeof it === "string" && it.startsWith("jtg:"));   // 476장 줄타기: 줄 높이로 올라서 기운 쪽으로 몸이 쏠리고, 손에 편 부채
+  if (jtgG && !downed) { const sw = (+jtgG.slice(4) || 0) / 100; g.translate(0, -u * 1.65); g.rotate(sw * 0.45);
+    g.save(); g.translate(-sw * u * 0.1 + u * 0.55, -u * 1.25); g.rotate(-0.6 - sw * 0.8); g.fillStyle = "#c0392b"; g.strokeStyle = "#5a1f17"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, u * 0.45, -Math.PI * 0.85, -Math.PI * 0.15); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = "rgba(255,240,200,0.7)"; g.lineWidth = lw * 0.4; for (let k = 1; k < 5; k++) { const a = -Math.PI * 0.85 + k * Math.PI * 0.7 / 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * u * 0.43, Math.sin(a) * u * 0.43); g.stroke(); } g.restore(); }
   if (has("stilts") && !downed) {   // 427장 죽마: 긴 대나무 두 대 위에 올라섰다. 걸을 때 번갈아 들린다
     const st = moving ? Math.sin(now / 160 + id) : 0;
     g.strokeStyle = "#7f9a48"; g.lineWidth = lw * 1.2; g.lineCap = "round"; g.beginPath();

@@ -1805,6 +1805,21 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawJultagi(st, x, y, u, lw, g, now) {   // 476장 줄타기 줄: 동서 두 기둥(버팀줄), 팽팽한 줄, 기둥 끝 오색 천
+  const L = (S.balance || {})["jtg.len"] ?? 8, h = L / 2, top = u * 2.0;
+  for (const s of [-1, 1]) {
+    const px = x + s * h * u;
+    groundShadow(g, px, y + u * 0.05, u * 0.5, u * 0.16);
+    g.strokeStyle = "#5a3b20"; g.lineWidth = lw * 2.4; g.lineCap = "round"; g.beginPath(); g.moveTo(px, y); g.lineTo(px, y - top - u * 0.3); g.stroke();   // 기둥
+    g.strokeStyle = "#6b4a2a"; g.lineWidth = lw * 1.4; g.beginPath(); g.moveTo(px - s * u * 0.7, y); g.lineTo(px, y - top * 0.7); g.stroke();   // 버팀목
+    g.strokeStyle = "rgba(120,100,70,0.8)"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(px, y - top); g.lineTo(px + s * u * 1.3, y + u * 0.1); g.stroke();   // 버팀줄
+    const cols = ["#c0392b", "#f1c40f", "#2e86c1", "#27ae60", "#ecf0f1"];
+    for (let i = 0; i < 5; i++) { const fl = Math.sin(now / 260 + i + st[0]) * u * 0.12; g.strokeStyle = cols[i]; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(px, y - top - u * 0.3); g.quadraticCurveTo(px + s * u * 0.25, y - top - u * 0.1 + fl, px + s * u * (0.2 + i * 0.06), y - top + u * (0.2 + i * 0.08) + fl); g.stroke(); }   // 오색 천
+  }
+  g.strokeStyle = "#3b2a1e"; g.lineWidth = lw * 1.5; g.beginPath(); g.moveTo(x - h * u, y - top); g.quadraticCurveTo(x, y - top + u * 0.12, x + h * u, y - top); g.stroke();   // 줄 그림자 테
+  g.strokeStyle = "#e3cfa3"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(x - h * u, y - top); g.quadraticCurveTo(x, y - top + u * 0.12, x + h * u, y - top); g.stroke();   // 줄
+  g.fillStyle = "rgba(40,30,20,0.12)"; g.beginPath(); g.ellipse(x, y + u * 0.1, h * u, u * 0.18, 0, 0, TAU); g.fill();   // 줄 그림자
+}
 function drawButak(st, x, y, u, lw, g, now) {   // 472장 부탁판: 기둥 둘, 널빤지, 작은 지붕, 붙은 쪽지가 바람에 팔랑
   const n = (((S.wx && S.wx.bt) || []).find((b) => b[0] === st[0]) || [0, 0])[1];
   groundShadow(g, x, y + u * 0.05, u * 1.3, u * 0.25);
@@ -3408,6 +3423,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "줄타기 줄") {
+    drawJultagi(st, x, y, u, lw, g, now);
   } else if (kind === "부탁판") {
     drawButak(st, x, y, u, lw, g, now);
   } else if (kind === "비둘기장") {

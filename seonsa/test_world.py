@@ -10706,6 +10706,54 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jultagi_cross_fall(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(59)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        w.t = W.CYCLE * 5 + 300
+        s = W.Struct(w.nid(), "줄타기 줄", 700.0, 300.0, p.id)
+        w.structs[s.id] = s
+        L = W.B["jtg.len"]
+        p.x, p.y = 690.0, 300.0
+        w.command(p, {"t": "jtg_on", "id": s.id})
+        self.assertFalse(w.jtg_on(p))   # 기둥에서 멀다
+        p.x, p.y = 700.0 - L / 2 + 0.5, 300.0
+        w.command(p, {"t": "jtg_on", "id": s.id})
+        self.assertTrue(w.jtg_on(p))
+        self.assertTrue(w.jtg_gear(p).startswith("jtg:"))
+        bp.x, bp.y = 702.0, 304.0   # 구경꾼
+        # 기울면 반대로 부채를 기울이며 건넌다
+        for i in range(int(L / W.B["jtg.speed"] / 0.05) + 40):
+            if not w.jtg_on(p):
+                break
+            sw = p.jtg["sway"]
+            if abs(sw) > 0.1:
+                w.t += 0.4
+                w.command(p, {"t": "jtg_lean", "d": -1 if sw > 0 else 1})
+            w._step_jultagi(0.05)
+        self.assertFalse(w.jtg_on(p))
+        self.assertEqual(p.jtg_cross, 1)
+        self.assertGreaterEqual(p.inv.get("조가비", 0), int(W.B["jtg.tip"]))
+        self.assertIn(bp.id, p.known)
+        # 가만히 있으면 떨어진다
+        p.x, p.y = 700.0 - L / 2, 300.0
+        hp0 = p.hp = 80.0
+        w.command(p, {"t": "jtg_on", "id": s.id})
+        p.jtg["sway"] = 0.5
+        for i in range(400):
+            if not w.jtg_on(p):
+                break
+            w._step_jultagi(0.05)
+        self.assertEqual(p.jtg_fall, 1)
+        self.assertLess(p.hp, hp0)
+
     def test_gongchagi_kick_pass(self):
         w = fresh_world()
         w.rng = __import__("random").Random(53)

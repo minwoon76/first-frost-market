@@ -1408,6 +1408,16 @@ function homeFenced() {
   const h = homeStruct(), r = ((S.balance || {})["village.fence_radius"] ?? 5.5) - 0.5;
   return !!(h && S.structs.some((st) => recipes[st[1]] && recipes[st[1]].place === "fence" && dist(st[2], st[3], h[2], h[3]) < r));
 }
+function fenceSpot() {   // 집(없으면 지금 자리) 곁에서 다른 울타리와 반지름 둘 넘게 떨어진 맨땅 (서버는 울타리에 4m 규칙을 안 쓴다)
+  const h = homeStruct(), cx = h ? h[2] : S.pos.x, cy = h ? h[3] : S.pos.y, fr = (S.balance || {})["village.fence_radius"] ?? 5.5;
+  for (const r of [0, 4.5, 6, 8, 10, 13, 16]) for (let k = 0; k < (r ? 12 : 1); k++) {
+    const a = k / 12 * TAU, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, c = cellAt(x, y);
+    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y)) continue;
+    if (S.structs.some((st) => recipes[st[1]] && recipes[st[1]].place === "fence" && dist(st[2], st[3], x, y) < fr * 2 + 0.5)) continue;
+    return { x, y, kind: "spot", strict: true };
+  }
+  return null;
+}
 function openSpot(cx, cy) {   // 깃발 곁 빈 마당: 다른 것과 6m 넘게 떨어진 맨땅 (지을 때 2m 앞에 놓이므로 넉넉히)
   for (const r of [7, 10, 13, 17, 22]) for (let k = 0; k < 12; k++) {
     const a = k / 12 * TAU, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, c = cellAt(x, y);
@@ -5555,6 +5565,7 @@ function guideUpdate(m) {
   else if (blockedHere && recipes[craftName].upgrade_from && myStructs().some((st) => st[1] === recipes[craftName].upgrade_from)) {   // 고쳐 짓기는 빈 땅이 아니라 그 집 곁에서
     const h = myStructs().find((st) => st[1] === recipes[craftName].upgrade_from); GUIDE.target = { x: h[2], y: h[3], kind: "struct", strict: true };
   }
+  else if (blockedHere && recipes[craftName].place === "fence") GUIDE.target = fenceSpot();   // 재미 시험 71: r34 100~101일째 남의 울타리 3m 곁에서 "가까이에 이미 울타리가 있다"만 여덟 번 → 다른 울타리와 11m 넘게 떨어진 집 곁으로
   else if (blockedHere && recipes[craftName].place === "net") GUIDE.target = netSpot();
   else if (blockedHere && recipes[craftName].place === "mill") GUIDE.target = millSpot();
   else if (blockedHere && recipes[craftName].place === "bridge") GUIDE.target = bridgeSpot(craftName === "징검다리");

@@ -329,6 +329,7 @@ function renderItemMenu() {
   if (item === "산삼") btns.push(["먹기", () => send({ t: "use", item })]);
   if (item === "반창고") btns.push(["붙이기", () => send({ t: "use", item })]);
   if (item === "휴대폰") btns.push([me.phoneOn ? "손전등 끄기" : `손전등 켜기 (${me.phone}초)`, () => send({ t: "use", item })]);
+  if (item === "민들레 홀씨") btns.push(["후— 불기", () => send({ t: "use", item })]);   // 516장
   if (item === "진주") btns.push(["곁 사람에게 선물하기", () => send({ t: "use", item })]);   // 410장
   if (item === "방독면") btns.push([(me.maskLeft || 0) < ((S.balance || {})["mask.filter"] ?? 900) * 0.5 && inv["숯"] ? "숯 통 갈아 끼우기" : `숯 통 ${Math.round((me.maskLeft || 0) * 100 / ((S.balance || {})["mask.filter"] ?? 900))}% 남음`, () => send({ t: "use", item })]);   // 406장
   if (item === "텐트") btns.push(["앞에 펴기", () => send({ t: "use", item })]);   // 342장
@@ -1232,6 +1233,7 @@ function contextActions() {
   if (me.arm) { const W_ = (S.balance || {})["arm.win"] ?? 10, k = Math.round((me.arm[2] + W_) / (2 * W_) * 10); A(`힘 주기! ${"■".repeat(Math.max(0, k))}${"□".repeat(Math.max(0, 10 - k))} (${me.arm[1]}, ${me.arm[3]}초)`, () => send({ t: "arm_push" }), null, null, "join"); }   // 491장
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan); if (q) A(`${q[5]}에게 팔씨름 청하기`, () => send({ t: "arm_open", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.inv && me.inv["민들레 홀씨"]) A(`민들레 홀씨 불기 (${me.inv["민들레 홀씨"]})`, () => send({ t: "use", item: "민들레 홀씨" }), null, null, "none");   // 516장
   if (me.tkpGive && S.pos) { const q = curPeople().find((q) => q[0] === me.tkpGive); if (q && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["tkp.r"] ?? 3) + 0.5) A(`${q[5]}에게 꽃반지 끼워 주기`, () => send({ t: "tkp_give", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "join"); }   // 515장
   if (me.tkpLuck) A(`네잎클로버 행운 (${me.tkpLuck}초)`, null, null, null, "none");
   if (me.napOn) A(`쿨쿨… 낮잠 (${me.napOn}초)`, null, null, null, "none");   // 514장

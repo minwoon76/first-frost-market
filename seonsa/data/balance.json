@@ -391,6 +391,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mindeulle", "name": "민들레", "items": [
+      {"key": "mdl.find", "label": "풀 뜯다 민들레 찾을 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mdl.cure", "label": "민들레로 줄어드는 배탈 몫", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mdl.r", "label": "홀씨 닿는 이웃 거리", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mdl.joy", "label": "소원 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "tokkipul", "name": "토끼풀과 네잎클로버", "items": [
       {"key": "tkp.find", "label": "풀 뜯다 토끼풀 찾을 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "tkp.lucky", "label": "토끼풀 중 네잎클로버 확률", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

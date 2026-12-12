@@ -65,6 +65,8 @@ class ItemSystem:
             return self.dgm_read(p)   # 도감 (dogam.py)
         if item == "가죽 공":
             return self.ball_use(p)   # 공차기 (gongchagi.py)
+        if item == "민들레 홀씨":
+            return self.mdl_blow(p)   # 민들레 (mindeulle.py)
         if item == "네잎클로버":
             return self.tkp_use(p)   # 토끼풀 (tokkipul.py)
         if item == "참빗":
@@ -168,6 +170,7 @@ class ItemSystem:
         gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)) * self.teeth_chew(p, item) * self.mat_food_mult(p)   # 돗자리 위 소풍밥 (dotjari.py). 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
         p.hunger = min(100.0, p.hunger + gain)
         self.hic_ate(p, hunger_before)   # 딸꾹질 (ttalkkuk.py)
+        self.mdl_ate(p, item)   # 민들레 (mindeulle.py)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):

@@ -11049,6 +11049,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mindeulle_wish(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(516)
+        import bots as BOTS
+        p = arrive(w, "가")
+        gr = next(r for r in w.res.values() if r.kind == "grass")
+        if w.season not in ("봄", "여름"):
+            return
+        w.rng.random = lambda: 0.0
+        self.assertTrue(w.mdl_find(p, gr))
+        w.rng = __import__("random").Random(516)
+        p.inv["민들레 홀씨"] = 1
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = p.x + 1, p.y
+        p.known.add(bp.id)
+        self.assertTrue(w.mdl_blow(p))
+        self.assertEqual(p.mdl_wishes, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0), 1)
+        self.assertIsNot(w.mdl_blow(p), True)
+        w.fall_ill(p, "배탈", 600)
+        t0 = p.ill_t
+        w.mdl_ate(p, "민들레")
+        self.assertLess(p.ill_t, t0)
+        self.assertEqual(p.mdl_cured, 1)
+
     def test_tokkipul_clover(self):
         w = fresh_world()
         w.rng = __import__("random").Random(515)

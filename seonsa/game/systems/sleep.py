@@ -80,6 +80,7 @@ class SleepSystem:
             rest *= self.ipchun_rest(p, sh)   # 입춘첩 (ipchun.py)
             rest *= self.mosi_rest(p)   # 죽부인 (mosi.py)
             rest *= self.org_rest(p)   # 오르골 (orgol.py)
+            rest *= self.lice_rest(p)   # 이가 들끓으면 잠을 설친다 (chambit.py)
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])
             if p.hunger > 30 and p.warmth > 30:

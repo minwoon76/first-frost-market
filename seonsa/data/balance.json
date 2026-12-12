@@ -377,6 +377,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chambit", "name": "참빗과 이", "items": [
+      {"key": "lice.base", "label": "씻지 않고 자면 이가 붙는 확률", "unit": "/밤", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "lice.spread", "label": "이 있는 사람 곁에서 옮는 확률", "unit": "/밤", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "lice.r", "label": "이가 옮는·빗겨 주는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "lice.start", "label": "처음 붙은 이", "unit": "", "default": 10.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lice.grow", "label": "잘 때 이가 불어나는 빠르기", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "lice.itch", "label": "가려워 잠을 설치는 이", "unit": "", "default": 30.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lice.rest", "label": "가려울 때 잠 회복", "unit": "배", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "lice.wash", "label": "씻은 몸에서 이가 줄어드는 빠르기", "unit": "/초", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "lice.cut", "label": "참빗 한 번에 잡는 이", "unit": "", "default": 40.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lice.gap", "label": "참빗 다시 쓰기까지", "unit": "초", "default": 20.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "lice.joy", "label": "빗겨 준 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "jongibae", "name": "종이배", "items": [
       {"key": "pb.speed", "label": "종이배 흘러가는 빠르기", "unit": "m/초", "default": 0.6, "min": 0.05, "max": 5, "step": 0.05, "live": true, "desc": ""},
       {"key": "pb.life", "label": "종이배가 가라앉기까지", "unit": "초", "default": 900.0, "min": 30, "max": 6000, "step": 30, "live": true, "desc": ""},

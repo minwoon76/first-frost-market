@@ -10706,6 +10706,57 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chambit_lice_sleep_comb(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(3)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 700.0
+        q.x, q.y = 701.0, 700.0
+        w.night_index = 5
+        w.rng.random = lambda: 0.0   # 이가 붙는다
+        w._set_action(p, "sleep", 1e9, {})
+        w._step_chambit(1.0)
+        w.rng = __import__("random").Random(3)
+        self.assertEqual(p.lice, W.B["lice.start"])
+        self.assertEqual(p.lice_got, 1)
+        p.lice = W.B["lice.itch"] + 5
+        self.assertTrue(w.lice_itchy(p))
+        self.assertEqual(w.lice_rest(p), W.B["lice.rest"])
+        l0 = p.lice
+        w._step_chambit(10.0)
+        self.assertGreater(p.lice, l0)   # 자는 동안 불어난다
+        # 곁에서 자는 사람에게 옮는다
+        w.night_index = 6
+        w.rng = __import__("random").Random(3)
+        w.rng.random = lambda: 0.3   # base 0.12 보다 크고 spread 0.4 보다 작다
+        w._set_action(q, "sleep", 1e9, {})
+        w._step_chambit(1.0)
+        w.rng = __import__("random").Random(3)
+        self.assertEqual(q.lice, W.B["lice.start"])
+        # 참빗으로 빗는다
+        p.action = None
+        p.inv["참빗"] = 1
+        l1 = p.lice
+        w._use(p, "참빗")
+        self.assertAlmostEqual(p.lice, max(0.0, l1 - W.B["lice.cut"]))
+        self.assertEqual(p.lice_combs, 1)
+        w._use(p, "참빗")   # 곧바로 또는 못 한다
+        self.assertEqual(p.lice_combs, 1)
+        w.t += W.B["lice.gap"] + 1
+        q.action = None
+        w.command(p, {"t": "lice_comb", "id": q.id})
+        self.assertEqual(q.lice, 0.0)
+        self.assertEqual(p.lice_others, 1)
+        self.assertIn(q.id, p.known)
+        # 씻은 몸이면 줄어든다
+        p.lice = 20.0
+        p.clean_until = w.t + 100
+        w._step_chambit(10.0)
+        self.assertLess(p.lice, 20.0)
+
     def test_jongibae_launch_drift_catch(self):
         w = fresh_world()
         w.rng = __import__("random").Random(13)

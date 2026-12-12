@@ -32,6 +32,8 @@ NICKS = (
     ("books_written", 1, "글쟁이", False, "책을 썼다며? 대단하네."),
     ("baby_born_n", 1, "아기 키우는", False, "아기는 잘 크지?"),
     ("jtg_cross", 3, "줄광대", False, "줄 위에서 춤추는 걸 봤어."),
+    ("yak_kept", 3, "약속 지키는", False, "약속 하나는 칼같이 지키더군."),
+    ("yak_broken", 2, "약속 어기는", True, "또 바람맞힐 거지?"),
     ("lice_got", 5, "이투성이", True, "좀 떨어져 서. 이가 옮을라."),
     ("bone_breaks", 2, "덜렁이", True, "또 다쳤어? 조심 좀 해."),
     ("rope_caught", 1, "손버릇 나쁜", True, "내 물건 근처엔 오지 마."),

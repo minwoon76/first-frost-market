@@ -32,6 +32,7 @@ NICKS = (
     ("books_written", 1, "글쟁이", False, "책을 썼다며? 대단하네."),
     ("baby_born_n", 1, "아기 키우는", False, "아기는 잘 크지?"),
     ("jtg_cross", 3, "줄광대", False, "줄 위에서 춤추는 걸 봤어."),
+    ("stl_greets", 7, "팔도 말쟁이", False, "고향 말로 인사해 주니 눈물 나게 반갑더라."),
     ("nol_hearts", 1, "노을 같은", False, "그 사람이랑 노을 보는 거, 다 봤어~"),
     ("agj_found", 5, "신기루 쫓는", False, "또 아지랑이 따라 저 멀리 갔다 왔어?"),
     ("hyang_cures", 7, "정 붙인", False, "이제 완전히 이 동네 사람이네."),

@@ -391,6 +391,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "saturi", "name": "사투리", "items": [
+      {"key": "stl.r", "label": "이야기 나누는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "stl.bond", "label": "고향 말 인사 정", "unit": "", "default": 1.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "stl.joy", "label": "고장 말 다 배운 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "noeul", "name": "노을", "items": [
       {"key": "nol.before", "label": "해질녘 앞 노을 시간", "unit": "초", "default": 120.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
       {"key": "nol.joy", "label": "노을 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},

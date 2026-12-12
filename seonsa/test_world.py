@@ -11050,6 +11050,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_cheotnun_promise(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(539)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        p.x, p.y = 700.0, 500.0
+        b.x, b.y = 702.0, 500.0
+        sd = int(W.B["time.season_days"])
+        w.t = sd * W.CYCLE + W.CYCLE * 0.3   # 가을
+        self.assertEqual(w.season, "가을")
+        w.weather = "clear"
+        self.assertEqual(w.cns_view(p)[:2], [0, b.id])
+        w.command(p, {"t": "cns_promise", "id": b.id})   # 정이 모자람
+        self.assertIsNone(getattr(p, "cns", None))
+        b.bot.helped[p.id] = 1
+        self.assertTrue(w.command(p, {"t": "cns_promise", "id": b.id}))
+        self.assertEqual(p.cns["bot"], b.id)
+        w.t = 2 * sd * W.CYCLE + W.CYCLE * 0.3   # 겨울
+        w.weather = "rain"
+        b.x = 760.0
+        w._cns_t = 3.0
+        w._step_cheotnun(0.1)
+        self.assertEqual(p.cns["snow"], w.day_no)
+        self.assertEqual(b.bot.listen_to, p.id)
+        self.assertEqual(w.cns_view(p)[3], 1)
+        b.x = 702.0
+        h = b.bot.helped[p.id]
+        w._cns_t = 3.0
+        w._step_cheotnun(0.1)
+        self.assertEqual(p.cns_met, 1)
+        self.assertEqual(b.bot.helped[p.id] - h, W.B["cns.bond"])
+        self.assertIsNone(w.cns_view(p))
+
     def test_haejin_wear_and_mend(self):
         w = fresh_world()
         p = arrive(w, "가")

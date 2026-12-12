@@ -1823,6 +1823,7 @@ function hnTrip(me) {
 }
 function guideUpdate(m) {
   const me = m.me; guideLoad(); S.clockDay = m.dayNo; GUIDE.fetch = null; GUIDE.darkNow = m.night ? 1 : 0;   // 폭우 먹구름 어둠은 빼고 밤만 (interact 불어난 강 멈춤)
+  if (me && me.inv) { const rn = foods.reduce((a, k) => a + (["콩", "조", "생고기", "씨앗"].includes(k) ? 0 : (me.inv[k] || 0)), 0); GUIDE.eveKeep = !!(((m.dark || 0) > 0.25 || (m.tod || 0) > 1650 || m.night) && !(me.hunger >= 75 && rn >= 2)); }   // 재미 시험 80: 아래 배고픔 대목까지 못 가고 끝나는 차례엔 eveKeep 이 낮 값 그대로라, 저녁 밤참을 창고에 도로 넣었다
   let changed = false;
   for (let i = 0; i < GUIDE_STEPS.length; i++) {
     const st = GUIDE_STEPS[i]; if (GUIDE.done.has(st.id)) continue;
@@ -2254,7 +2255,8 @@ function guideUpdate(m) {
   }
   if (cur.stallTarget) { const st = myStructs().find((x) => x[1] === "가판"), keep = ["돌창", "돌도끼", "돌괭이", "라이터", "횃불", "휴대폰", "사원증", "활", "화살", "재"], sellable = st && Object.keys(me.inv).some((k) => me.inv[k] > 0 && !keep.includes(k) && stallSells(st, k)); if (st && (st[5]["조가비"] || (sellable && !Object.keys(st[5]).some((k) => k !== "조가비")))) GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; else GUIDE.target = nearestRes("shell", 1, 260); } // 올릴 것이 없으면 가판 앞에 서 있지 말고 강가 조가비부터 (재미 시험: 빈 가판 앞에서 반나절 멍하니). 팔리길 기다리는 동안 강가 조가비도 줍자
   if (cur.stock) { // 먹을 것이 있으면 창고로, 없으면 열매 덤불로
-    const st = myStructs().find((x) => x[1] === "창고"), has = [...foods, "생고기"].some((it) => me.inv[it]);
+    let ek = GUIDE.eveKeep ? 2 : 0; const spare = {}; for (const it of [...foods, "생고기"]) { const n = me.inv[it] || 0, k = it === "생고기" ? 0 : Math.min(ek, n); ek -= k; spare[it] = n - k; }   // 재미 시험 80: 저녁 밤참 둘은 넣지 않는다
+    const st = myStructs().find((x) => x[1] === "창고"), has = [...foods, "생고기"].some((it) => spare[it] > 0);
     GUIDE.target = has && st ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || animalTarget(["deer", "rabbit"]);
   }
   let springHow = null, springProg = "", springCraft = null;
@@ -5813,8 +5815,9 @@ function springPrep(me) {
   if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자" }; }
   if (mine.length && !st && food < foodGoal) return { craft: "창고", how: `창고가 꽉 찼다. 먹을거리 둘 창고를 하나 더 짓자 (${food}일치 / ${foodGoal}일치)`, prog: `${food}/${foodGoal}일` };
   if (st && food < foodGoal) {
-    const has = [...foods, "생고기"].find((it) => me.inv[it]);
-    const t = has && (me.inv[has] >= 3 || !nearestRes("bush", 1, 120)) ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || (has ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : animalTarget(["deer", "rabbit"]));
+    let ek = GUIDE.eveKeep ? 2 : 0; const spare = {}; for (const it of [...foods, "생고기"]) { const n = me.inv[it] || 0, k = it === "생고기" ? 0 : Math.min(ek, n); ek -= k; spare[it] = n - k; }   // 재미 시험 80: r34 125일째 저녁 "밤참 꺼내기"↔"겨울 먹을거리 넣기"를 두 시간 → 저녁엔 밤참 둘은 넣을 것으로 치지 않는다
+    const has = [...foods, "생고기"].find((it) => spare[it] > 0);
+    const t = has && (spare[has] >= 3 || !nearestRes("bush", 1, 120)) ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || (has ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : animalTarget(["deer", "rabbit"]));
     return { target: t, how: `겨울 먹을거리를 창고에 쌓자: ${food}일치 / ${foodGoal}일치 (구운 고기는 열매 세 개보다 배부르다)`, prog: `${food}/${foodGoal}일` };
   }
   if (f && wood < woodGoal) {

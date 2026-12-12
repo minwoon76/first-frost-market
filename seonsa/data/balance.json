@@ -391,6 +391,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ajirang", "name": "아지랑이", "items": [
+      {"key": "agj.chance", "label": "5초마다 아지랑이 일 확률", "unit": "", "default": 0.02, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "agj.from", "label": "한낮 시작(낮 비율)", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "agj.to", "label": "한낮 끝(낮 비율)", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "agj.min", "label": "아지랑이 가까운 거리", "unit": "m", "default": 50.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "agj.max", "label": "아지랑이 먼 거리", "unit": "m", "default": 140.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "agj.r", "label": "뒤지는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "agj.hyang", "label": "보면 고향 생각", "unit": "", "default": 5.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "agj.gas", "label": "주운 라이터 가스", "unit": "번", "default": 8.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "gohyang", "name": "고향 생각", "items": [
       {"key": "hyang.rise", "label": "고향 생각 쌓임 (초마다)", "unit": "", "default": 0.012, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
       {"key": "hyang.train", "label": "열차 쇳소리에 쌓임", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

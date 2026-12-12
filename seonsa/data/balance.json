@@ -391,6 +391,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yakjangsu", "name": "약장수", "items": [
+      {"key": "ykj.every", "label": "약장수가 오는 날 간격", "unit": "일", "default": 5.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "ykj.price", "label": "만병통치약 값", "unit": "조가비", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ykj.reach", "label": "약장수와 거래하는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ykj.hear", "label": "북소리 들리는 거리", "unit": "m", "default": 80.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "ykj.crowd", "label": "구경꾼 거리", "unit": "m", "default": 15.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ykj.fool", "label": "10초마다 주민이 속아 살 확률", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ykj.sick", "label": "산 주민이 배탈 날 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ykj.joy", "label": "밝혀낸 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "daraekki", "name": "다래끼", "items": [
       {"key": "drl.base", "label": "씻지 않은 날 다래끼 날 확률", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "drl.dirty", "label": "씻은 뒤 깨끗한 날 수", "unit": "일", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},

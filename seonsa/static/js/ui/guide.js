@@ -1628,7 +1628,7 @@ function prepAhead(cur) {
   return null;
 }
 function groundItem(item, r = 40) {
-  if (!S.pos) return null; let bd = r, t = null;
+  if (!S.pos || (GUIDE.dropped || {})[item] > Date.now()) return null; let bd = r, t = null;   // 재미 시험 32: 가방이 차서 내려놓은 돌을 곧바로 다시 줍고 또 내려놓기를 일곱 시간 → 내려놓은 것은 3분 동안 줍지 않는다
   for (const g of S.graves) { if (g[3] || !(g[7] || {})[item]) continue; const d = dist(g[1], g[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; t = { x: g[1], y: g[2], kind: "grave", item }; } }
   return t;
 }
@@ -1655,7 +1655,8 @@ function bagSurplus(me) {
   for (const [it, n] of Object.entries(me.inv)) {
     if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "가죽옷", "등잔", "수레", "호랑이 가죽", "곰가죽", "벼락부적", "매 장갑", "동아줄", "옥 귀걸이", "산삼"].includes(it)) continue;   // 이야깃거리·귀한 것은 버리지 않는다 (run22: 호랑이 가죽을 내려놓아 13장 이야기에서 막힘)
     const keep1 = it === "부싯돌" || it === "라이터" || it === "신호탄" || (it === "마른풀" && !me.inv["솔방울"] && !me.inv["낙엽"] && !me.inv["솔가리"]);   // 불쏘시개도 하나는 (run34 328일째: 마른풀을 다 내려놓고 "불쏘시개 챙기자"로 다시 줍기를 하루 내내 되풀이)   // 불씨는 하나는 꼭 남긴다 (run34 296일째: 하나뿐인 부싯돌을 내려놓고 굶다 쓰러짐). 빈 라이터 여럿은 버린다
-    const extra = n - Math.max(need[it] || 0, keep1 ? 1 : 0), score = extra + (used.has(it) || foods.includes(it) ? 0 : 100) - (foods.includes(it) || it === "장작" || it === "나뭇가지" ? 50 : 0);   // 먹을 것·땔감은 맨 나중에
+    const tool = !!recipes[it] && !foods.includes(it) && !used.has(it);   // 재미 시험 32: 만들어 쓰는 도구·옷(낚싯대·새끼 신·털신)은 재료로 안 쓴다고 '쓸모없는 것'으로 먼저 버렸다 → 하나는 지닌다
+    const extra = n - Math.max(need[it] || 0, keep1 || tool ? 1 : 0), score = extra + (used.has(it) || foods.includes(it) || tool ? 0 : 100) - (foods.includes(it) || it === "장작" || it === "나뭇가지" ? 50 : 0);   // 먹을 것·땔감은 맨 나중에
     if (extra > 0 && (!best || score > best[2])) best = [it, extra, score];
   }
   return best;
@@ -1761,7 +1762,7 @@ function guideUpdate(m) {
   // 재미 시험 22: 조가 자라는 동안 콩도 자라고 콩조밥은 둘 다 거둬야 지을 수 있어 또 기다렸다 → 덜 자란 밭에 매인 일(거두기와 그 장의 뒷일)은 모두 미루고, 여덟 장 앞까지의 다른 일(육포·뼈·낚싯대·강아지·잔치)을 먼저
   const growTied = new Set(); { const seen = new Set(); for (const s of GUIDE_STEPS) { if (GUIDE.done.has(s.id)) continue; const c = s.ch || 1; if (s.grow) seen.add(c); if (s.grow || seen.has(c)) growTied.add(s.id); } }
   const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 8 && inSeason(s2));
-  const growLater = (s) => (gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id)) || (s.crop && S.wx && S.wx.season === "겨울" && growTied.has(s.id));   // crop: 거둔 곡식으로 짓는 일. 겨울엔 밭이 얼어 봄까지 뒤로   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
+  const growLater = (s) => (gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id)) || (s.crop && S.wx && S.wx.season === "겨울" && (growTied.has(s.id) || (s.craft && recipes[s.craft] && Object.entries(recipeNeed(s.craft)).some(([k, n]) => (me.inv[k] || 0) + storeCount([k]) < n))));   // 거둔 곡식이 없으면 겨울엔 봄까지   // crop: 거둔 곡식으로 짓는 일. 겨울엔 밭이 얼어 봄까지 뒤로   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
   const trapNow = !GUIDE.done.has("slay") && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"])) ? GUIDE_STEPS.find((s) => s.id === "slay") : null;   // 재미 시험 28: 내 함정에 호랑이가 빠졌는데 안내는 봄 맞이(10장)라 그대로 잠들어 놓쳤다 → 무슨 단계든 잡으러
   const cur = trapNow || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && (GUIDE.defer.has(s.id) || (GUIDE.waitDefer || {})[s.id] > Date.now())) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;
@@ -1997,12 +1998,13 @@ function guideUpdate(m) {
     }
   }
   // 겨울 불가: 덜 녹은 채 나서면 오가다 다시 얼어 되돌아온다. 넉넉히 녹이고 간다 (run34 183일째: 체온 20 언저리로 불가와 먼 덤불을 오가다 굶어 죽음)
-  if (S.wx && S.wx.season === "겨울" && me.safe === "fire" && me.warmth < 55 && me.hunger >= 1 && !(cur && cur.night) && S.pos) {
+  const warmGoal = S.wx && S.wx.hanpa ? 75 : 55;   // 재미 시험 32: 한파 날 체온 61로 35m 밖 풀을 뜯다 18까지 식고 불은 꺼져 얼어 죽음 (마을 사람 아홉도)
+  if (S.wx && S.wx.season === "겨울" && me.safe === "fire" && me.warmth < warmGoal && me.hunger >= 1 && !(cur && cur.night) && S.pos) {
     setCraftHint(null); GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true };
-    return `<div class="gt" title="겨울엔 나서기 전에 불 곁에서 몸을 넉넉히 녹이자 (체온 ${Math.round(me.warmth)}/55)">${iconImg("__fire", "gic")}</div>`;
+    return `<div class="gt" title="겨울엔 나서기 전에 불 곁에서 몸을 넉넉히 녹이자 (체온 ${Math.round(me.warmth)}/${warmGoal})${S.wx && S.wx.hanpa ? " · 한파다" : ""}">${iconImg("__fire", "gic")}</div>`;
   }
   // 추위: 몸이 많이 식으면 불 곁에서 녹이기가 먼저 (겨울엔 낮에도 식는다)
-  if (me.warmth < 30 && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= (nightish ? 8 : 15) && (nightish || !nearFire(40, true))))   // 낮에 곁(40m)에 타는 불이 있으면 천막에 머물지 말고 불가로 (run34 303일째: 체온 19로 풀 천막에서 사냥을 나서다 빙판에 일곱 번 넘어짐)   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
+  if (me.warmth < (S.wx && S.wx.hanpa ? 45 : 30) && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= (nightish ? 8 : 15) && (nightish || !nearFire(40, true))))   // 낮에 곁(40m)에 타는 불이 있으면 천막에 머물지 말고 불가로 (run34 303일째: 체온 19로 풀 천막에서 사냥을 나서다 빙판에 일곱 번 넘어짐)   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
       && !(nightish && me.safe === "wreck" && !nearFire(20, true))) {   // 밤에 열차 칸에 있으면 먼 불가로 어둠을 건너지 않는다 (오가다 호랑이를 만난다)
     const wf = nearFire(400, true);
     const uf = !wf && nearFire(400, false);

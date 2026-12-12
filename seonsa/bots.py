@@ -319,9 +319,10 @@ class Bot:
     def warm_up_maybe(self):
         """몸이 식으면 불 곁(없으면 열차 칸)으로 가서 녹인다. 겨울 낮에도 식기 때문."""
         p = self.p
-        if p.warmth < B["bot.warm_seek"]:
+        hp = 20 if self.w.hanpa() else 0   # 한파 날엔 일찍 불가로 가서 더 오래 녹인다
+        if p.warmth < B["bot.warm_seek"] + hp:
             self.warming = True
-        elif p.warmth > B["bot.warm_enough"]:
+        elif p.warmth > min(95, B["bot.warm_enough"] + hp):
             self.warming = False
         if not getattr(self, "warming", False) or self.busy() or self.w.dark > 0.5 or self.w.fire_at(p.x, p.y):
             return False   # 밤엔 원래대로 불을 지키고, 이미 불 곁이면 하던 일을 한다
@@ -1306,7 +1307,7 @@ class Bot:
                     if self.go(f.x, f.y, near=2.0):
                         self.cmd(t="pile_take", id=f.id, item="나뭇가지", n=2)
                     return
-            if self.dusk_soon(420) or w.is_night:
+            if self.dusk_soon(420) or w.is_night or w.hanpa():   # 재미 시험 32: 한파 낮에 꺼진 불을 아무도 안 붙여 주민 아홉이 얼어 죽었다
                 if not p.has("마른풀") and p.lighter <= 0:
                     if self.gather("grass", 80, around=(f.x, f.y)):
                         return

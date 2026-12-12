@@ -1796,7 +1796,10 @@ function guideUpdate(m) {
   const backD = S.pos ? Math.min(backTo ? dist(backTo[2], backTo[3], S.pos.x, S.pos.y) : 1e9, backF ? dist(backF[1], backF[2], S.pos.x, S.pos.y) : 1e9) : 0;
   let duskSoon = !m.night && m.dusk != null && backD < 1e8 && backD > 12 && backD / 2.5 + 150 > m.dusk;
   if (duskSoon) GUIDE.duskDay = m.dayNo; else if (!m.night && GUIDE.duskDay === m.dayNo && backD > 4) duskSoon = true;   // 한 번 돌아가기 시작하면 해 질 때까지 (가까워졌다고 다시 사냥하러 나가지 않게)
-  const nightish = m.night || (m.dark || 0) > 0.6 || duskSoon;   // 해질녘 어스름부터는 불이 먼저
+  const ilsikNow = !!(S.wx && S.wx.ilsik > 0.05);   // 일식: 어둠이 얕은 처음·끝에도 깬 호랑이가 돌아다닌다 (run34 28일째 한낮: 일식 끝물에 잔칫상 놓으러 나섰다 호랑이)
+  if (ilsikNow) GUIDE.ilsikUntil = Date.now() + 60000;
+  const ilsikTail = !ilsikNow && GUIDE.ilsikUntil > Date.now() && S.pos && (S.tigers || []).some((t) => t[4] !== "trapped" && t[4] !== "flee" && dist(t[1], t[2], S.pos.x, S.pos.y) < 60);
+  const nightish = m.night || (m.dark || 0) > 0.6 || duskSoon || ilsikNow || ilsikTail;   // 해질녘 어스름부터는 불이 먼저
   const litFire = nightish && (nearFire(200, true) || nearFire(3000, true));   // 멀어도 타는 불이 있으면 그리로
   if (S.pos && me.inv["엽총"] && me.inv["탄약"] && !(me.gunWait > 0)) {   // 442장: 호랑이가 다가오면 엽총부터
     const gr = (S.balance || {})["gun.range"] ?? 25;

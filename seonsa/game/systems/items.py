@@ -59,6 +59,8 @@ class ItemSystem:
             return self.ring_use(p)   # 쌍가락지 (garakji.py)
         if item == "화분":
             return self.hwa_use(p)   # 화분 (hwabun.py)
+        if item == "종이배":
+            return self.pb_launch(p)   # 종이배 (jongibae.py)
         if item == "비눗물":
             return self.bub_blow(p)   # 비눗방울 (binutbang.py)
         if item == "풍경":

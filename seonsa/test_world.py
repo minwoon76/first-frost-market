@@ -10706,6 +10706,60 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jongibae_launch_drift_catch(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(13)
+        import bots as BOTS
+        from game.terrain import river_x
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        w.t = 30
+        self.assertEqual(w.season, "여름")
+        p.y = 300.0
+        p.x = river_x(300.0) + 14
+        q.x, q.y = 100.0, 100.0
+        p.inv["한지"] = 1
+        p.inv["종이배"] = 2
+        while not w.muk_water(p):
+            p.x -= 1.0
+        w._use(p, "종이배")
+        self.assertEqual(p.pb_launched, 1)
+        self.assertEqual(p.inv.get("종이배"), 1)
+        (k, v), = w.pboats.items()
+        y0 = v["y"]
+        w._step_jongibae(10.0)
+        self.assertAlmostEqual(v["y"], y0 + W.B["pb.speed"] * 10.0, places=3)
+        w.command(p, {"t": "pb_catch", "id": int(k)})   # 내 배는 못 건진다
+        self.assertIn(k, w.pboats)
+        q.x, q.y = v["x"] + 5, v["y"]
+        w.command(q, {"t": "pb_catch", "id": int(k)})
+        self.assertNotIn(k, w.pboats)
+        self.assertEqual(q.pb_caught, 1)
+        self.assertEqual(p.pb_read_by, 1)
+        self.assertIn(p.id, q.known)
+        # 주민이 건진다
+        w._use(p, "종이배")
+        (k2, v2), = w.pboats.items()
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = v2["x"] + 3, v2["y"]
+        w.rng = __import__("random").Random(1)
+        for _ in range(200):
+            w._step_jongibae(0.5)
+            bp.x, bp.y = v2["x"] + 3, v2["y"]
+            if k2 not in w.pboats:
+                break
+        self.assertNotIn(k2, w.pboats)
+        self.assertEqual(p.pb_read_by, 2)
+        # 오래되면 가라앉는다
+        p.inv["종이배"] = 1
+        w._use(p, "종이배")
+        w.t += W.B["pb.life"] + 1
+        w._step_jongibae(0.5)
+        self.assertEqual(w.pboats, {})
+
     def test_siso_ride_bounce_and_heavy(self):
         w = fresh_world()
         w.rng = __import__("random").Random(9)

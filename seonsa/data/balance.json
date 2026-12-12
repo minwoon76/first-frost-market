@@ -377,6 +377,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jongibae", "name": "종이배", "items": [
+      {"key": "pb.speed", "label": "종이배 흘러가는 빠르기", "unit": "m/초", "default": 0.6, "min": 0.05, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pb.life", "label": "종이배가 가라앉기까지", "unit": "초", "default": 900.0, "min": 30, "max": 6000, "step": 30, "live": true, "desc": ""},
+      {"key": "pb.reach", "label": "종이배 건질 거리", "unit": "m", "default": 9.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pb.joy", "label": "종이배 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "pb.bot_catch", "label": "주민이 건지는 확률", "unit": "/초", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""}
+    ]},
     {"id": "siso", "name": "시소", "items": [
       {"key": "ss.r", "label": "시소에 앉은 걸로 치는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 8, "step": 0.5, "live": true, "desc": ""},
       {"key": "ss.call", "label": "건너편에 앉으러 오는 주민 거리", "unit": "m", "default": 25.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},

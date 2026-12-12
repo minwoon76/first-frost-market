@@ -174,6 +174,7 @@ function draw(now, dt) {
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
   for (const o of (S.wx && S.wx.orgs) || []) add(1e9, () => drawOrgNotes(o, toX, toY, sc, now));   // 460장 오르골 가락
   for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
+  for (const b of (S.wx && S.wx.pboats) || []) add(b[2] - 0.5, () => drawPaperBoat(b, toX, toY, sc, now));   // 466장 종이배
   for (const mt of (S.me && S.me.mats) || []) add(-1e9, () => drawDotjari(mt, toX, toY, sc, now));   // 453장 돗자리 (땅에 깔린다)
   for (const rc of (S.me && S.me.races) || []) add(rc[2], () => drawRaceGoal(rc, toX, toY, sc, now));   // 434장 운동회: 결승 테이프
   if (S.me && S.me.bdtWarn) add(S.me.bdtWarn[1], () => drawBandit(S.me.bdtWarn, toX, toY, sc, now));   // 439장 산적
@@ -543,6 +544,15 @@ function drawOrgNotes(o, toX, toY, sc, now) {   // 460장 오르골: 품에 든 
     const nx = x + Math.sin(t * 6.3 + i) * sc * 0.6 + (i - 1.5) * sc * 0.25, ny = y - t * sc * 1.8;
     g.strokeText(i % 2 ? "♫" : "♪", nx, ny); g.fillText(i % 2 ? "♫" : "♪", nx, ny);
   }
+  g.restore();
+}
+function drawPaperBoat(b, toX, toY, sc, now) {   // 466장 종이배: 물결 위에 까딱이는 한지 배, 뒤로 잔물결
+  const g = ctx, u = sc * 0.7, x = toX(b[1]), y0 = toY(b[2]), bob = Math.sin(now / 420 + b[0]) * u * 0.12, y = y0 + bob, lw = Math.max(1, sc * 0.05), tilt = Math.sin(now / 610 + b[0]) * 0.12;
+  g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = lw; g.beginPath(); g.ellipse(x, y0 + u * 0.45, u * 1.3, u * 0.28, 0, 0, TAU); g.stroke();   // 잔물결
+  g.save(); g.translate(x, y); g.rotate(tilt);
+  inked(g, "#f1e7cf", lw, (c) => { c.moveTo(-u, 0); c.lineTo(u, 0); c.lineTo(u * 0.6, u * 0.45); c.lineTo(-u * 0.6, u * 0.45); c.closePath(); });   // 배 밑
+  inked(g, "#fbf6ea", lw, (c) => { c.moveTo(-u * 0.5, 0); c.lineTo(0, -u * 0.85); c.lineTo(u * 0.5, 0); c.closePath(); });   // 돛 접은 데
+  g.strokeStyle = "rgba(60,60,90,0.6)"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(-u * 0.2, -u * 0.25); g.lineTo(u * 0.15, -u * 0.3); g.moveTo(-u * 0.15, -u * 0.12); g.lineTo(u * 0.2, -u * 0.15); g.stroke();   // 적은 글씨
   g.restore();
 }
 function drawCoil(c, toX, toY, sc, now) {   // 457장 모기향: 쇠 받침 위 초록 똬리, 타 들어간 만큼 재로 바뀌고, 끝엔 불씨와 가는 연기

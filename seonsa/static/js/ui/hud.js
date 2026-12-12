@@ -130,11 +130,25 @@ function addLog(html) {
   d._fade = setTimeout(() => { d.style.opacity = "0.35"; }, 14000);
 }
 const TOAST_KINDS = new Set(["danger", "alarm", "attack", "scream"]);   // 글씨는 급할 때만
+// 재미 시험 10: 동틀 녘 알림 네댓 개가 한꺼번에 와 앞의 것(장마 소식)이 바로 밀려 사라졌다 → 줄 세워 하나씩, 같은 말은 한 번만
+const TOASTQ = [];
 function toast(m, kind = "info") {
   if (!TOAST_KINDS.has(kind)) return;
+  const now = Date.now(); toast.seen = toast.seen || new Map();
+  if (now - (toast.seen.get(m) || 0) < 6000) return; toast.seen.set(m, now);
+  if (toast.seen.size > 200) toast.seen.clear();
+  const urgent = kind === "danger" || kind === "alarm";
+  if (urgent) TOASTQ.unshift([m, kind]); else TOASTQ.push([m, kind]);
+  while (TOASTQ.length > 6) { const i = TOASTQ.findLastIndex((q) => q[1] !== "danger" && q[1] !== "alarm"); TOASTQ.splice(i < 0 ? TOASTQ.length - 1 : i, 1); }
+  toastPump();
+}
+function toastPump() {
+  if (toastPump.t || !TOASTQ.length) return;
+  const [m, kind] = TOASTQ.shift();
   const d = document.createElement("div"); d.className = "toast " + kind; d.textContent = m; $("toast").appendChild(d);
   while ($("toast").children.length > 3) $("toast").firstChild.remove();
   setTimeout(() => { d.style.opacity = "0"; setTimeout(() => d.remove(), 700); }, kind === "danger" || kind === "alarm" ? 5000 : 3200);
+  toastPump.t = setTimeout(() => { toastPump.t = null; toastPump(); }, 900);
 }
 function banner(title, sub) {
   const b = $("banner"); b.innerHTML = `<h2>${esc(title)}</h2><p>${esc(sub)}</p>`; b.classList.remove("hidden");

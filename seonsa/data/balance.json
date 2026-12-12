@@ -391,6 +391,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "geurimja", "name": "손그림자", "items": [
+      {"key": "sw.dark", "label": "그림자 놀이 어둠", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sw.r", "label": "구경꾼 거리(불에서)", "unit": "m", "default": 7.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sw.base", "label": "처음 솜씨(토끼)", "unit": "", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sw.learn", "label": "한 판마다 느는 솜씨", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sw.learn_k", "label": "솜씨 효과", "unit": "", "default": 0.5, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sw.rest", "label": "한 판 뒤 쉬기", "unit": "초", "default": 8.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "sw.joy", "label": "잘 된 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "sw.lonely", "label": "외로움 덜기", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sw.scare", "label": "호랑이 그림자에 놀랄 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sw.scare_r", "label": "놀라는 호랑이 거리", "unit": "m", "default": 45.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "sangdam", "name": "고민 상담", "items": [
       {"key": "wr.chance", "label": "주민에게 고민이 생길 확률(하루)", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "wr.reach", "label": "고민 들어 주는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

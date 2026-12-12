@@ -384,7 +384,7 @@ function draw(now, dt) {
   const ga = drawGuideArrow(toX, toY, sc, now);
   if (S.me && S.me.scoping) drawScopeView(meX, meY, toX, toY, ti);   // 망원경: 둥근 렌즈 테와 화면 밖 짐승
   // 화면 밖 모닥불 방향 (황사·눈보라엔 지남철이 있어야 보인다)
-  const hasCompass = S.me && S.me.inv && S.me.inv["지남철"], lost = S.wx && S.wx.white && !hasCompass;
+  const hasCompass = S.me && S.me.inv && S.me.inv["지남철"], lost = S.wx && S.wx.white && !hasCompass && !(S.me && S.me.nytDir);
   if (hasCompass) drawCompass(meX, meY, now);
   for (const f of S.fires) {
     if (!f[4] || lost) continue;

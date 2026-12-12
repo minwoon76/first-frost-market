@@ -10976,6 +10976,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_naite_rings(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(506)
+        from game.config import B
+        p = arrive(w, "가")
+        tr = next(r for r in w.res.values() if r.kind == "tree")
+        p.x, p.y = tr.x + 1, tr.y
+        tr.amt = 1
+        w.naite_felled(p, tr, "장작")
+        self.assertIsNotNone(w.nyt_stump_view(p))
+        self.assertTrue(w.command(p, {"t": "nyt_read"}))
+        self.assertEqual(p.nyt_count, 1)
+        self.assertTrue(p.nyt_known)
+        self.assertIsNone(w.nyt_stump_view(p))
+        self.assertIsNot(w.command(p, {"t": "nyt_read"}), True)
+        self.assertFalse(w.nyt_can_orient(p))   # 맑은 날
+        type(w).whiteout = lambda self: True
+        try:
+            w.weather = "clear"
+            self.assertTrue(w.nyt_can_orient(p))
+            self.assertEqual(w.compass_speed(p), B["compass.lost"]) if not w.in_shelter(p.x, p.y) else None
+            self.assertTrue(w.command(p, {"t": "nyt_orient"}))
+            self.assertEqual(w.compass_speed(p), 1.0)
+            self.assertFalse(w.nyt_can_orient(p))
+        finally:
+            del type(w).whiteout
+
     def test_sokdam_sayings(self):
         w = fresh_world()
         w.rng = __import__("random").Random(505)

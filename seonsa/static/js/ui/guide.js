@@ -5583,7 +5583,12 @@ function nearestRes(kind, min = 1, range = 80) {
   if (!S.pos) return null; let best = null, bd = range;
   const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0, k = Math.ceil(range / 20);
   for (let i = bx - k; i <= bx + k; i++) for (let j = by - k; j <= by + k; j++) for (const r of S.buckets.get(i + "," + j) || []) {
-    if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3) || (kind === "tree" && waspActive(r))) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }   // 말벌집 나무는 피한다 (204장)
+    if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3) || (kind === "tree" && waspActive(r)) || (GUIDE.resBad && GUIDE.resBad.get(r.id) > Date.now())) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }   // 말벌집 나무는 피한다 (204장)
+  }
+  if (best && bd < 1.8) {   // run34 359일째: 곁에 서서도 뜯기지 않는 풀(남의 움막 밑)을 7시간 바라보다 굶었다 → 15초 넘게 줄지 않으면 2분 동안 다른 데로
+    const now = Date.now(), ra = GUIDE.resAt;
+    if (!ra || ra.id !== best.id || ra.amt !== best.amt || (S.me && S.me.act)) GUIDE.resAt = { id: best.id, t: now, amt: best.amt };
+    else if (now - ra.t > 15000) { (GUIDE.resBad = GUIDE.resBad || new Map()).set(best.id, now + 120000); GUIDE.resAt = null; return nearestRes(kind, min, range); }
   }
   return best ? { x: best.x, y: best.y, kind, id: best.id } : null;
 }

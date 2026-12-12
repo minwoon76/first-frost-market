@@ -10788,6 +10788,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yaksok_keep_break(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(86)
+        import bots as BOTS
+        from game.terrain import CYCLE, DAY_LEN
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        w.t = (w.day_no) * CYCLE + DAY_LEN * 0.2   # 다음 날 아침
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        w.rng.random = lambda: 0.0
+        w._step_yaksok(3.0)
+        self.assertTrue(p.yak)
+        self.assertEqual(p.yak["day"], w.day_no + 1)
+        self.assertTrue(w.command(p, {"t": "yak_ok"}))
+        w._step_yaksok(3.0)
+        self.assertTrue(p.yak)   # 오늘은 아직
+        w.t += CYCLE - DAY_LEN * 0.2 + DAY_LEN * 0.5   # 이튿날 한낮
+        w._step_yaksok(3.0)
+        self.assertEqual(b.listen_to, p.id)   # 주민이 그 자리로 온다
+        self.assertEqual(p.yak_kept, 1)   # 둘 다 그 자리에 있다
+        self.assertEqual(p.inv.get("조가비"), 2)
+        self.assertIsNone(p.yak)
+        # 어긴 약속
+        w.t += CYCLE - DAY_LEN * 0.3
+        w._step_yaksok(3.0)
+        self.assertTrue(p.yak)
+        w.command(p, {"t": "yak_ok"})
+        p.x = 900.0
+        w.t += CYCLE + DAY_LEN * 0.5
+        w._step_yaksok(3.0)
+        self.assertEqual(getattr(p, "yak_broken", 0), 1)
+        self.assertIsNone(p.yak)
+        w.rng = __import__("random").Random(1)
+
     def test_byeolmyeong_nick(self):
         w = fresh_world()
         w.rng = __import__("random").Random(85)

@@ -384,6 +384,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yaksok", "name": "약속", "items": [
+      {"key": "yak.near", "label": "약속 청하는 주민 거리", "unit": "m", "default": 4.0, "min": 1, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yak.chance", "label": "하루 약속 청할 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yak.start", "label": "약속 때 시작 (낮 비율)", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yak.end", "label": "약속 때 끝 (낮 비율)", "unit": "", "default": 0.65, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yak.r", "label": "약속 자리 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yak.gift", "label": "약속 지킨 선물 조가비", "unit": "개", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "yak.joy", "label": "약속 지킨 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "yak.place", "label": "약속 자리로 고를 땅 이름 거리", "unit": "m", "default": 150.0, "min": 0, "max": 1000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "byeolmyeong", "name": "별명", "items": [
       {"key": "nick.r", "label": "별명 붙여 주는 주민 거리", "unit": "m", "default": 20.0, "min": 2, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "nick.bad_days", "label": "나쁜 별명 못 떼는 날", "unit": "일", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},

@@ -458,7 +458,7 @@ const GUIDE_STEPS = [
   { ch: 432, id: "lynx", late: true, when: () => !!(S.me && ((S.me.lynxSeen || 0) > 0 || S.me.inv["스라소니 가죽"])), icon: "스라소니 가죽", text: "스라소니 물리치기", how: "겨울 어스름 숲에서 혼자 나무 곁을 지나면 스라소니가 가지 위에서 노린다. 노란 눈이 보이면 물러서거나 횃불을 들자. 창을 들고 있으면 맞서 잡을 수도 있다 (가죽으로 털모자)", done: (me) => (me.lynxEscaped || 0) > 0 || !!me.inv["스라소니 가죽"] || !!me.inv["스라소니 털모자"] },
   { ch: 433, id: "washbuild", late: true, when: () => !!(S.me && S.me.inv["쇠"] && S.me.inv["구리"] && (S.me.inv["전지"] || (S.me.inv["물 토기"] || 0) >= 2)), icon: "세탁기", text: "세탁기 발명하기", craft: "세탁기", how: "쇠 2, 구리 1, 장작 4, 토기 2, 돌도끼. 나무 통에 쇠 날개와 구리 축. 집 곁(전봇대 곁이면 전지 없이)에 두자", done: (me) => (me.washBuilt || 0) > 0 || myStructs().some((st) => st[1] === "세탁기") },
   { ch: 433, id: "washrun", late: true, when: () => myStructs().some((st) => st[1] === "세탁기"), icon: "세탁기", text: "세탁기로 빨래하기", how: "물 토기로 물을 두 번 붓고 돌린다 (전봇대 곁이 아니면 전지 하나). 다 돌 때까지 곁에 있으면 옷이 뽀송하다. 강이 언 겨울에도 된다", done: (me) => (me.washRuns || 0) > 0 },
-  { ch: 485, id: "nickget", late: true, when: () => !!(S.me && S.me.nickReady && homeStruct() && curPeople().some((pp) => pp[0] !== S.me.id && !/^낯선 /.test(pp[5] || ""))), icon: "명함", text: "주민에게 별명 얻기", how: "이름난 일을 해내고 주민 곁에 가면 별명을 붙여 준다. 이레를 버티거나, 월척을 낚거나, 인심을 쓰거나", done: (me) => (me.nickN || 0) > 0 },
+  { ch: 485, id: "nickget", late: true, event: true, when: () => !!(S.me && S.me.nickReady && homeStruct() && curPeople().some((pp) => pp[0] !== S.me.id && !/^낯선 /.test(pp[5] || ""))), icon: "명함", text: "주민에게 별명 얻기", how: "이름난 일을 해내고 주민 곁에 가면 별명을 붙여 준다. 이레를 버티거나, 월척을 낚거나, 인심을 쓰거나", done: (me) => (me.nickN || 0) > 0 },
   { ch: 484, id: "plcname", late: true, when: () => !!(S.me && S.me.plcSug && homeStruct()), icon: "지도", text: "이 땅에 이름 짓기", how: "아무도 이름 붙이지 않은 땅에 이름을 지어 부르자. 모두의 지도와 땅 위 팻말에 남는다", done: (me) => (me.plcNamed || 0) > 0 },
   { ch: 483, id: "wcopen", late: true, when: () => !!(S.me && S.me.inv["낚싯대"] && (S.me.wcBest || 0) > 0 && !S.me.wcToday && !(S.wx && S.wx.season === "겨울")), icon: "물고기", text: "낚시 대회 열기", how: "낚은 물고기는 길이를 잰다. 30cm 넘으면 월척! 주민 곁 강가에서 낚시 대회를 열면 다 함께 겨룬다", done: (me) => (me.wcHeld || 0) > 0 && !(S.wx && S.wx.wcc) },
   { ch: 482, id: "bkmake", late: true, when: () => !!(S.me && (S.me.inv["나뭇가지"] || 0) >= 2 && S.me.inv["끈"]), icon: "바구니", text: "바구니 엮기", craft: "바구니", how: "나뭇가지 3, 마른풀 3, 끈 1. 들고 열매·약초·버섯을 따면 하나씩 더 담긴다", done: (me) => !!me.inv["바구니"] || (me.bkShares || 0) > 0 },
@@ -1535,7 +1535,7 @@ function nextStepFor(item, depth = 0) {
   const keepPlace = depth === 0 && GUIDE.craftName && (recipes[GUIDE.craftName] || {}).place;   // 땅에 짓는 것은 창고 재료를 셈에 넣는다
   if (!keepPlace && !bagFull(me)) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[item]); if (st) { GUIDE.fetch = [item, Math.max(1, Math.min(st[5][item], 4, (me.cap || 30) - Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0)))]; return { target: { x: st[2], y: st[3], kind: "struct", want: "만들 재료" } }; } }   // 재료의 재료가 창고에 있으면 꺼내 온다
   if (ITEM_RES[item] && bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u }; }   // 가방이 꽉 찼으면 따도 못 든다: 짐부터 덜자 (run34 301일째: 꽉 찬 가방으로 나무 앞에서 두 시간 반 가지를 꺾으려다 얼어 갔다)
-  if (ITEM_RES[item]) return { target: nearestRes(ITEM_RES[item]) || nearestRes(ITEM_RES[item], 1, 300) };   // 가까이 없으면 더 멀리 (진흙은 강가에만)
+  if (ITEM_RES[item]) return { target: nearestRes(ITEM_RES[item]) || nearestRes(ITEM_RES[item], 1, 300) || (item === "부싯돌" ? gravelSpot() : null) };   // run34 367일째: 라이터를 다 쓰고 300m 안에 부싯돌이 안 보여 하루 내내 멈췄다가 가을밤 천막에서 얼어 죽음 → 자갈밭(북쪽이 많다)으로 찾아 나선다   // 가까이 없으면 더 멀리 (진흙은 강가에만)
   if (item === "물고기") return me.inv["낚싯대"] ? { target: fishSpot(me) } : nextStepFor("낚싯대", depth + 1);
   if (item === "가죽" || item === "생고기" || item === "뼈") { // 짐승에게서: 창이 없으면 창부터
     if (!me.inv["돌창"] && !(me.inv["활"] && me.inv["화살"])) { if (canCraft("돌창")) return { craft: "돌창" }; const m = missingFor("돌창")[0]; return m ? nextStepFor(m[0], depth + 1) : {}; }
@@ -5279,7 +5279,7 @@ function guideUpdate(m) {
   const miss = craftName ? missingFor(craftName, !!cur.upgrade) : cur.id === "light" ? lightMissing(me) : [];
   let sub = learnSub; // 재료를 먼저 만들어야 하면 그것 (예: 끈)
   if (craftName && miss.length) { const ns = nextStepFor(miss[0][0]); if (ns.target) GUIDE.target = ns.target; sub = ns.craft || null; }
-  if (cur.id === "light" && miss.length) { const k = ITEM_RES[miss[0][0]]; GUIDE.target = k ? nearestRes(k) : null; }
+  if (cur.id === "light" && miss.length) { const k = ITEM_RES[miss[0][0]]; GUIDE.target = k ? (nearestRes(k) || (nextStepFor(miss[0][0]) || {}).target || null) : null; }   // 80m 밖이면 더 멀리·자갈밭까지 (run34 367일째: 부싯돌을 못 찾아 하루 내내 제자리)
   if (miss.length && !GUIDE.target && !bagFull(me)) {   // 모자란 재료가 내 창고에 있으면 꺼내 온다 (다시 캐러 다니지 않게)
     for (const [it, n, h] of miss) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[it]); if (st) { GUIDE.fetch = [it, Math.min(n - h, st[5][it])]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; break; } }
   }
@@ -5325,7 +5325,7 @@ function guideUpdate(m) {
       else { sub = "모닥불 자리"; fireHow = "여기에 불 자리를 만들자"; }
     }
     else if (!lm.length) { GUIDE.target = u ? fireTarget(u, me) : null; fireHow = u && GUIDE.target && GUIDE.target.kind !== "fire" ? "불 자리에 탈 것이 없다. 땔감부터 구해 오자" : "불이 꺼져 있다. 불 자리 옆에서 불을 붙이자"; }
-    else { const it = lm[0][0]; if (it === "활비비") sub = "활비비"; else GUIDE.target = nearestRes(ITEM_RES[it], 1, 300); fireHow = "불이 꺼졌는데 불 붙일 도구가 없다. " + lm.map(([x]) => x).join(" · ") + "부터 구하자"; }
+    else { const it = lm[0][0]; if (it === "활비비") sub = "활비비"; else GUIDE.target = nearestRes(ITEM_RES[it], 1, 300) || (it === "부싯돌" ? gravelSpot() : null); fireHow = "불이 꺼졌는데 불 붙일 도구가 없다. " + lm.map(([x]) => x).join(" · ") + "부터 구하자"; }
   }
   else if (blockedHere && recipes[craftName].upgrade_from && myStructs().some((st) => st[1] === recipes[craftName].upgrade_from)) {   // 고쳐 짓기는 빈 땅이 아니라 그 집 곁에서
     const h = myStructs().find((st) => st[1] === recipes[craftName].upgrade_from); GUIDE.target = { x: h[2], y: h[3], kind: "struct", strict: true };
@@ -5587,6 +5587,11 @@ function nearestOpen() {
   for (let r = 10; r <= 120; r += 10) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, x = S.pos.x + Math.cos(a) * r, y = S.pos.y + Math.sin(a) * r;
     if (!ok(x, y) || floodedAt(x, y, 3)) continue; let open = true; for (let q = 0; q < 4 && open; q++) { const b = q / 4 * Math.PI * 2; if (!ok(x + Math.cos(b) * 20, y + Math.sin(b) * 20)) open = false; }
     if (open && r < bd) { bd = r; best = { x, y, kind: "spot", strict: true }; } }
+  return best;
+}
+function gravelSpot() {   // 가장 가까운 자갈밭 (부싯돌이 나는 땅). 북쪽 상류를 조금 더 쳐 준다
+  if (!S.pos) return null; let best = null, bd = 1e9;
+  for (let r = 40; r <= 1200; r += 40) { for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU, x = S.pos.x + Math.cos(a) * r, y = S.pos.y + Math.sin(a) * r; if (cellAt(x, y) !== TERRAIN.g) continue; const d = r + (y > 760 ? 150 : 0); if (d < bd) { bd = d; best = { x, y, kind: "spot" }; } } if (best && bd < r) break; }
   return best;
 }
 function nearestRes(kind, min = 1, range = 80) {

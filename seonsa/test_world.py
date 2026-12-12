@@ -11049,6 +11049,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chehada_indigestion(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(527)
+        import bots as BOTS
+        p = arrive(w, "가")
+        bp = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 500.0
+        bp.x, bp.y = 702.0, 500.0
+        p.known.add(bp.id)
+        w.rng.random = lambda: 0.0
+        p.hunger = 30.0
+        w.che_ate(p, 30.0)   # 배고플 땐 안 체함
+        self.assertFalse(w.che_on(p))
+        w.che_ate(p, 90.0)
+        self.assertTrue(w.che_on(p))
+        p.inv["열매"] = 2
+        w._use(p, "열매")
+        self.assertEqual(p.inv.get("열매"), 2)   # 안 넘어간다
+        w.rng.random = lambda: 0.0
+        self.assertTrue(w.command(p, {"t": "che_pat", "id": bp.id}))
+        self.assertFalse(w.che_on(p))
+        self.assertEqual(p.che_cured, 1)
+        w.rng = __import__("random").Random(527)
+        p.che_until = w.t + 500
+        p.che_walk = 0.0
+        p._che_xy = (p.x, p.y)
+        for i in range(20):
+            p.x += 10.0
+            w._che_t = 0.0
+            w._step_chehada(1.0)
+        self.assertFalse(w.che_on(p))
+        p.che_until = w.t + 500
+        self.assertIsNot(w.command(p, {"t": "che_prick"}), True)
+        p.inv["뼈바늘"] = 1
+        self.assertTrue(w.command(p, {"t": "che_prick"}))
+        self.assertFalse(w.che_on(p))
+        self.assertEqual(p.che_cured, 3)
+
     def test_saturi_learn(self):
         w = fresh_world()
         w.rng = __import__("random").Random(526)
@@ -14970,6 +15010,7 @@ class FirstVillage(unittest.TestCase):
         w = fresh_world()
         p = arrive(w, "단것 좋아하는 이")
         p.waiting_train = False
+        w.che_ate = lambda *a: None   # 연달아 먹어도 체하지 않게 (527장)
         p.inv = {"엿": 8, "칫솔": 1, "소금": 1, "구운 고기": 1}
         for _ in range(6):
             w._use(p, "엿")

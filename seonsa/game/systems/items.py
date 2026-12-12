@@ -20,6 +20,8 @@ class ItemSystem:
         spec = ITEMS.get(item, {})
         food = spec.get("food")
         if food:
+            if self.che_block(p, item):   # 체했다 (chehada.py)
+                return
             return self._eat(p, item, food)
         if spec.get("dye"):
             return self.dye_with(p, item)
@@ -170,6 +172,7 @@ class ItemSystem:
         gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item)) * self.teeth_chew(p, item) * self.mat_food_mult(p)   # 돗자리 위 소풍밥 (dotjari.py). 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
         p.hunger = min(100.0, p.hunger + gain)
         self.hic_ate(p, hunger_before)   # 딸꾹질 (ttalkkuk.py)
+        self.che_ate(p, hunger_before)   # 체했다 (chehada.py)
         self.mdl_ate(p, item)   # 민들레 (mindeulle.py)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])

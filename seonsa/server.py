@@ -347,8 +347,9 @@ class Game:
         w = self.world
         nxt = time.perf_counter()
         scale = float(os.environ.get("SEONSA_SPEED", "1"))
+        fast = 1.0
         while True:
-            nxt += TICK / scale
+            nxt += TICK / (scale * fast)
             if self.started:
                 # 한 주민이나 한 규칙에서 탈이 나도 세계 시계는 멈추지 않는다 (기록만 남긴다)
                 for b in self.bots:
@@ -360,10 +361,15 @@ class Game:
                     w.step(TICK)
                 except Exception:
                     self._log_crash("step")
+                try:
+                    fast = w.sleep_skip()   # 모두 잠든 밤은 빨리 (sleep.py)
+                except Exception:
+                    fast = 1.0
+                    self._log_crash("sleep_skip")
             self.tick_n += 1
             if self.tick_n % 1200 == 0:
                 self.analytics.save()
-            if self.tick_n % SEND_EVERY == 0:
+            if self.tick_n % (SEND_EVERY * max(1, int(fast))) == 0:
                 try:
                     await self.broadcast()
                 except Exception:

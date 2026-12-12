@@ -81,8 +81,8 @@ class GatheringSystem:
         self.wasp_gather(p, r)
         self.so_pick(p, r, a["item"])   # 소쿠리 (sokuri.py)
         self.hanji_bark(p, r)
-        self.glass_sand(p, r)
         if self.finds_open(p):   # 처음 온 사람은 하루쯤 덤으로 줍는 것(뒤 장 물건) 없이: 가방과 E 단추가 잡동사니로 차지 않게
+            self.glass_sand(p, r)   # 강가 모래 (glass.py)
             self.gam_pick(p, r)
             self.baechu_seed(p, r)
             self.namul_find(p, r)

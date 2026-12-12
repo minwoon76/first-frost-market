@@ -40,6 +40,28 @@ class SleepSystem:
         else:
             p.say("눈을 감았다. 장작 타는 소리가 멀어진다...", "info")
 
+    def sleep_skip(self):
+        """밤에 접속한 사람이 모두 잠들었으면 세계 시계를 B["time.sleep_skip"]배로 (혼자 하는 사람이 20분 밤을 멍하니 보내지 않게).
+        한 사람이라도 깨어 있으면 1. 호랑이·불·배고픔은 그대로 흐른다 (빨리 감을 뿐)."""
+        mult = B["time.sleep_skip"]
+        if mult <= 1 or not self.is_night:
+            return 1.0
+        awake = asleep = 0
+        for p in self.people.values():
+            if p.bot is not None or not p.active:
+                continue
+            if p.action and p.action["kind"] == "sleep":
+                asleep += 1
+            else:
+                awake += 1
+                break
+        if awake or not asleep:
+            return 1.0
+        if getattr(self, "_skip_day", None) != self.day_no:
+            self._skip_day = self.day_no
+            self.broadcast("모두 잠들었다. 밤이 꿈결처럼 빨리 흐른다...", "info")
+        return float(mult)
+
     def _step_sleep(self, dt):
         for p in self.people.values():
             a = p.action

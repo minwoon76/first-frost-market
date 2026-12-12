@@ -919,7 +919,7 @@ function contextActions() {
     break;
   }
   // 비누: 불 곁 재 긁기, 물가에서 씻기
-  if (me.ashNear > 0) { const f = nearFireAt(S.pos.x, S.pos.y, (S.balance || {})["soap.reach"] ?? 3.5); A(`재 긁어 담기 (${me.ashNear})`, () => send({ t: "ash_take", id: f ? f[0] : undefined }), GUIDE.cur === "ash" || GUIDE.cur === "jangmadry" ? "E" : null, null, "gather"); }
+  if (me.ashNear > 0 && (GUIDE.done.has("ash") || GUIDE.cur === "ash" || GUIDE.cur === "jangmadry" || (inv["재"] || 0) > 0)) { const f = nearFireAt(S.pos.x, S.pos.y, (S.balance || {})["soap.reach"] ?? 3.5); A(`재 긁어 담기 (${me.ashNear})`, () => send({ t: "ash_take", id: f ? f[0] : undefined }), GUIDE.cur === "ash" || GUIDE.cur === "jangmadry" ? "E" : null, null, "gather"); }   // 재는 137장부터 (재미 시험: 첫날 불가에서 재만 긁어 가방이 찼다)
   if (inv["비누"] && me.washWater && !(me.clean > 60)) A("비누로 씻기 (배탈·돌림병이 덜 든다)", () => send({ t: "soap_wash" }), GUIDE.cur === "wash" ? "E" : null, null, "gather");
   // 불볕더위: 물 토기 마시기
   if ((me.heat || 0) >= 30 && inv["물 토기"]) A("물 토기 마시기 (더위 식히기)", () => send({ t: "use", item: "물 토기" }), "E", null, "gather");

@@ -11049,6 +11049,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_noeul_watch(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(525)
+        import bots as BOTS
+        from game.terrain import CYCLE, DAY_LEN
+        p = arrive(w, "가")
+        bp = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 500.0
+        bp.x, bp.y = 702.0, 500.0
+        if w.in_shelter(p.x, p.y):
+            return
+        w.weather = "clear"
+        w.t = CYCLE * 10 + 500.0
+        self.assertEqual(w.nol_ready(p), 0)
+        self.assertIsNot(w.command(p, {"t": "nol_watch"}), True)
+        p.known.add(bp.id)
+        h0 = bp.bot.helped.get(p.id, 0)
+        for d in range(3):
+            w.t = CYCLE * (10 + d) + DAY_LEN - 60
+            self.assertEqual(w.nol_ready(p), 1)
+            self.assertTrue(w.command(p, {"t": "nol_watch"}))
+            self.assertEqual(w.nol_ready(p), 0)
+        self.assertEqual(p.nol_count, 3)
+        self.assertEqual(p.nol_hearts, 1)
+        self.assertGreaterEqual(bp.bot.helped.get(p.id, 0) - h0, 6)
+
     def test_ajirang_relic(self):
         w = fresh_world()
         w.rng = __import__("random").Random(524)

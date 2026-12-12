@@ -359,6 +359,7 @@ class SurvivalSystem:
         self.graves_changed = True
         lived = g.lived
         self.record_life(p, cause)
+        self.chr_death(p, cause, lived)   # 마을 연대기 (yeondaegi.py)
         if self.on_life_end and not p.bot:
             self.on_life_end(p, cause)
         p.out.append({"k": "dead", "m": cause, "lived": lived, "name": p.name, "job": p.job, "nights": p.nights,

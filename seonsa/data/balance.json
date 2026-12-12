@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "tokkipul", "name": "토끼풀과 네잎클로버", "items": [
+      {"key": "tkp.find", "label": "풀 뜯다 토끼풀 찾을 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "tkp.lucky", "label": "토끼풀 중 네잎클로버 확률", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "tkp.luck_secs", "label": "네잎클로버 행운 동안", "unit": "초", "default": 600.0, "min": 10, "max": 6000, "step": 10, "live": true, "desc": ""},
+      {"key": "tkp.luck_extra", "label": "행운으로 하나 더 얻을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tkp.r", "label": "꽃반지 끼워 줄 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "tkp.bond", "label": "꽃반지 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "tkp.joy", "label": "토끼풀 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "natjam", "name": "하품과 낮잠", "items": [
       {"key": "nap.need", "label": "낮잠 잘 수 있는 기운", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "nap.secs", "label": "낮잠 길이", "unit": "초", "default": 60.0, "min": 10, "max": 600, "step": 5, "live": true, "desc": ""},

@@ -1942,8 +1942,10 @@ function guideUpdate(m) {
     if (S.pos && (S.tigers || []).some((t) => t[4] !== "trapped" && t[4] !== "flee" && dist(t[1], t[2], S.pos.x, S.pos.y) < 45) && !(u && !lightMissing(me).length && dist(u[1], u[2], S.pos.x, S.pos.y) < 6)) {   // run34 385일째 새벽: 땔감 없이 꺼진 불가에서 이웃이 떠나자 8m 집으로 걸어가다 맴돌던 호랑이에게. 호랑이가 맴돌면 가까운 쪽(집·이웃)으로 뛴다
       const nt = nightTorch(me); if (nt) return nt;
       const nb = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0], nbd = nb ? dist(nb[1], nb[2], S.pos.x, S.pos.y) : 1e9, hd = home ? dist(home[2], home[3], S.pos.x, S.pos.y) : 1e9;
+      const wd = S.wreck ? dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) : 1e9;   // run34 395일째 새벽: 23m 열차 칸으로 걸어가다 호랑이 → 열차 칸도 뛰어서
+      if (S.wreck && wd < hd && wd <= nbd && wd < 60) { GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true, run: true }; return `<div class="gt" title="호랑이가 맴돈다! 코앞 열차 칸으로 뛰자">${iconImg("__moon", "gic")}</div>`; }
       if (home && hd <= nbd) { GUIDE.target = { x: home[2], y: home[3], kind: "struct", run: true }; return `<div class="gt" title="호랑이가 맴돈다! 집 안으로 뛰자">${iconImg("__moon", "gic")}${iconImg(home[1], "gic")}</div>`; }
-      if (nb && nbd < 40) { GUIDE.target = { x: nb[1], y: nb[2], kind: "spot", strict: true, run: nbd > 2.5 }; return `<div class="gt" title="호랑이가 맴돈다! 혼자 남지 말고 이웃 곁으로 뛰자">${iconImg("__moon", "gic")}</div>`; }
+      if (nb && nbd < 60) { GUIDE.target = { x: nb[1], y: nb[2], kind: "spot", strict: true, run: nbd > 2.5 }; return `<div class="gt" title="호랑이가 맴돈다! 혼자 남지 말고 이웃 곁으로 뛰자">${iconImg("__moon", "gic")}</div>`; }
     }
     const ut = u && fireTarget(u, me);   // 밤엔 땔감 찾아 어둠 속 나무로 가지 않는다: 탈 것이 없으면 집으로
     if (u && !lightMissing(me).length && dist(u[1], u[2], S.pos.x, S.pos.y) > 80 && !((me.torch || 0) > 0)) { const ph = pitHere(me); if (ph) return ph; }   // 먼 꺼진 불까지 어둠을 건너기보다 곁에 새로 피운다 (run34 311일째 밤)

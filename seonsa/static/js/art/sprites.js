@@ -1805,6 +1805,30 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawEohang(st, x, y, u, lw, g, now) {   // 479장 어항: 토기 받침 위 둥근 유리, 물 높이·흐림, 헤엄치는 주황 물고기, 먹인 날엔 먹이 부스러기, 반짝이는 유리
+  const a = ((S.wx && S.wx.aqs) || []).find((b) => b[0] === st[0]) || [0, 0, 0, 0], n = a[1], wl = Math.min(1, a[2]), R0 = u * 0.78, cx = x, cy = y - u * 1.12;
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y, u * 0.6, u * 0.16, 0, 0, TAU); g.fill();
+  inked(g, "#9a6a40", lw, (c) => { c.moveTo(x - u * 0.42, y); c.lineTo(x - u * 0.3, y - u * 0.38); c.lineTo(x + u * 0.3, y - u * 0.38); c.lineTo(x + u * 0.42, y); c.closePath(); });   // 받침
+  g.strokeStyle = "#7a4e2a"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(x - u * 0.36, y - u * 0.15); g.lineTo(x + u * 0.36, y - u * 0.15); g.stroke();
+  g.save(); g.beginPath(); g.arc(cx, cy, R0, 0, TAU); g.clip();
+  g.fillStyle = "rgba(210,235,245,0.35)"; g.fillRect(cx - R0, cy - R0, R0 * 2, R0 * 2);   // 빈 유리
+  if (wl > 0) { const top = cy + R0 - R0 * 1.7 * Math.max(0.15, wl), murk = Math.max(0, 1 - a[2] * 1.4);
+    g.fillStyle = `rgba(${Math.round(90 + 60 * murk)},${Math.round(170 - 30 * murk)},${Math.round(215 - 90 * murk)},0.62)`; g.fillRect(cx - R0, top, R0 * 2, R0 * 2);
+    g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(cx - R0, top); for (let i = 0; i <= 8; i++) g.lineTo(cx - R0 + i * R0 / 4, top + Math.sin(now / 400 + i) * u * 0.015); g.stroke();
+    g.fillStyle = "#6f8a4a"; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(cx + i * u * 0.12, cy + R0 * 0.95); g.quadraticCurveTo(cx + i * u * 0.12 + Math.sin(now / 600 + i) * u * 0.08, cy + R0 * 0.55, cx + i * u * 0.12 + u * 0.03, cy + R0 * (0.3 + 0.1 * (i & 1))); g.lineTo(cx + i * u * 0.12 + u * 0.05, cy + R0 * 0.95); g.fill(); }   // 물풀
+    g.fillStyle = "#c9b48a"; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(cx - R0 * 0.6 + i * R0 * 0.2, cy + R0 * 0.93, u * 0.04, 0, TAU); g.fill(); }   // 자갈
+    for (let k = 0; k < n; k++) { const t = now / 1000 * (0.5 + k * 0.17) + k * 2.1 + st[0], fx = cx + Math.sin(t) * R0 * 0.55, fy = Math.max(top + u * 0.12, cy + Math.sin(t * 1.7 + k) * R0 * 0.35), dir = Math.cos(t) >= 0 ? 1 : -1, fl = Math.sin(now / 110 + k) * 0.35;
+      g.fillStyle = k % 3 === 1 ? "#f3f0e6" : k % 3 === 2 ? "#e8442a" : "#f07a2a"; g.beginPath(); g.ellipse(fx, fy, u * 0.14, u * 0.075, 0, 0, TAU); g.fill();
+      g.beginPath(); g.moveTo(fx - dir * u * 0.1, fy); g.lineTo(fx - dir * u * 0.24, fy - u * (0.08 + fl * 0.05)); g.lineTo(fx - dir * u * 0.24, fy + u * (0.08 - fl * 0.05)); g.closePath(); g.fill();
+      g.fillStyle = "#1e1a16"; g.beginPath(); g.arc(fx + dir * u * 0.07, fy - u * 0.015, u * 0.018, 0, TAU); g.fill(); }
+    if (a[3] && n) { g.fillStyle = "#b08a4a"; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(cx - u * 0.2 + i * u * 0.13, top + u * 0.03 + ((now / 30 + i * 17) % 20) / 20 * u * 0.05, u * 0.018, 0, TAU); g.fill(); } }
+    if (n) for (let i = 0; i < 2; i++) { const bt = ((now / 1600 + i * 0.5) % 1), bx = cx + R0 * (0.25 - i * 0.4), by = cy + R0 * 0.8 - bt * (cy + R0 * 0.8 - top); g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(bx, by, u * 0.03, 0, TAU); g.stroke(); }   // 물방울
+  }
+  g.restore();
+  g.strokeStyle = "rgba(60,90,105,0.9)"; g.lineWidth = lw; g.beginPath(); g.arc(cx, cy, R0, -0.62 * Math.PI, -0.38 * Math.PI, true); g.stroke();   // 유리 테 (윗입은 열림)
+  g.strokeStyle = "rgba(40,70,85,0.8)"; g.beginPath(); g.ellipse(cx, cy - R0 * 0.93, R0 * 0.37, R0 * 0.08, 0, 0, TAU); g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.ellipse(cx - R0 * 0.5, cy - R0 * 0.35, R0 * 0.1, R0 * 0.32, 0.5, 0, TAU); g.fill();
+}
 function drawKkotbat(st, x, y, u, lw, g, now) {   // 477장 꽃밭: 둥근 돌 두렁, 고른 흙, 심은 꽃(진달래 분홍·봉숭아 빨강·국화 노랑), 핀 철엔 나비가 팔랑
   const fi = st[5] || {}, bl = (((S.wx && S.wx.fbeds) || []).find((b) => b[0] === st[0]) || [0, 0, 0, 0, 1])[4], winter = S.wx && S.wx.season === "겨울";
   inked(g, "#6b4f33", lw, (c) => { c.ellipse(x, y, u * 1.25, u * 0.62, 0, 0, TAU); });   // 흙
@@ -3444,6 +3468,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "어항") {
+    drawEohang(st, x, y, u, lw, g, now);
   } else if (kind === "꽃밭") {
     drawKkotbat(st, x, y, u, lw, g, now);
   } else if (kind === "줄타기 줄") {

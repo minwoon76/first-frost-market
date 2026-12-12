@@ -10706,6 +10706,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eohang_fill_put_feed_die(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(63)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = 300.0, 300.0
+        s = W.Struct(w.nid(), "어항", 701.0, 300.0, p.id)
+        w.structs[s.id] = s
+        w.aq_built(p, "어항")
+        p.inv.update({"물고기": 4, "물 토기": 1, "지렁이": 2})
+        self.assertIsNot(w.command(p, {"t": "aq_put", "id": s.id}), None)   # 물부터
+        self.assertEqual(s.inv["물"], W.B["aq.water"])
+        self.assertEqual(p.inv.get("토기"), 1)
+        for _ in range(5):
+            w.command(p, {"t": "aq_put", "id": s.id})
+        self.assertEqual(s.inv["물고기"], int(W.B["aq.max"]))
+        self.assertEqual(p.aq_put_n, int(W.B["aq.max"]))
+        self.assertTrue(w.command(p, {"t": "aq_feed", "id": s.id}))
+        self.assertIsNot(w.command(p, {"t": "aq_feed", "id": s.id}), True)   # 하루 한 번
+        self.assertEqual(w.aq_view()[0][1:], [3, 1.0, 1])
+        w._step_eohang(2.0)
+        self.assertEqual(p.aq_views, 1)
+        bp.x, bp.y = 702.0, 300.0
+        w._step_eohang(2.0)
+        self.assertEqual(p.aq_admired, 1)
+        # 며칠 굶기고 물을 안 갈면 한 마리씩 죽는다
+        base = w.day_no
+        from unittest.mock import patch, PropertyMock
+        for d in range(1, 5):
+            with patch.object(type(w), "day_no", new_callable=PropertyMock, return_value=base + d):
+                w._step_eohang(2.0)
+        self.assertLess(s.inv.get("물고기", 0), 3)
+        self.assertGreater(p.aq_lost, 0)
+
     def test_haebaragi_plant_grow_take(self):
         w = fresh_world()
         w.rng = __import__("random").Random(62)

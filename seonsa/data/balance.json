@@ -391,6 +391,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "geurimjabalgi", "name": "그림자밟기", "items": [
+      {"key": "gsb.min", "label": "한낮 그림자 길이", "unit": "m", "default": 1.0, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gsb.max", "label": "아침저녁 그림자 길이", "unit": "m", "default": 6.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gsb.touch", "label": "그림자 밟는 거리", "unit": "m", "default": 1.5, "min": 0.3, "max": 5, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "dakssaum", "name": "닭싸움", "items": [
       {"key": "dks.reach", "label": "닭싸움 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
       {"key": "dks.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

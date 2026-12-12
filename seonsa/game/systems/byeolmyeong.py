@@ -32,6 +32,7 @@ NICKS = (
     ("books_written", 1, "글쟁이", False, "책을 썼다며? 대단하네."),
     ("baby_born_n", 1, "아기 키우는", False, "아기는 잘 크지?"),
     ("jtg_cross", 3, "줄광대", False, "줄 위에서 춤추는 걸 봤어."),
+    ("gsb_steps", 5, "그림자 사냥꾼", False, "당신이 쫓아오면 해부터 쳐다보게 돼."),
     ("dks_wins", 5, "싸움닭", False, "당신 무릎은 바위 같아."),
     ("hic_scares", 3, "깜짝 놀래는", False, "뒤에 서 있으면 괜히 등골이 서늘해."),
     ("yks_gives", 3, "약손", False, "배가 아프면 당신부터 찾게 돼."),

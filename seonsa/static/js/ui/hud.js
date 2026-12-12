@@ -1231,7 +1231,9 @@ function contextActions() {
   else if (me.gonuCan && S.pos) { const q = curPeople().find((q) => q[0] === me.gonuCan && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["gonu.reach"] ?? 3)); if (q) A(`${q[5]}와 고누 두기`, () => send({ t: "gonu_open", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.arm) { const W_ = (S.balance || {})["arm.win"] ?? 10, k = Math.round((me.arm[2] + W_) / (2 * W_) * 10); A(`힘 주기! ${"■".repeat(Math.max(0, k))}${"□".repeat(Math.max(0, 10 - k))} (${me.arm[1]}, ${me.arm[3]}초)`, () => send({ t: "arm_push" }), null, null, "join"); }   // 491장
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan); if (q) A(`${q[5]}에게 팔씨름 청하기`, () => send({ t: "arm_open", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
-  if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");   // 490장
+  if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.gsbCan) A("그림자밟기 하자 (곁의 이웃과)", () => send({ t: "tag_open", mode: "shadow" }), null, null, "none");   // 510장
+  if (S.wx && S.wx.tag && S.wx.tag[4]) { const sv = S.wx.tag[4], ln = Math.hypot(sv[0], sv[1]); A(`그림자밟기: 그림자는 ${sv[0] > 0.5 ? "동쪽" : sv[0] < -0.5 ? "서쪽" : "북쪽"}으로 ${ln.toFixed(1)}m`, null, null, null, "none"); }   // 490장
   if (me.kkumCan && S.pos) { const R_ = (S.balance || {})["kkum.reach"] ?? 4, q = curPeople().filter((q) => q[0] !== me.id && !/^낯선 /.test(q[5] || "") && dist(q[1], q[2], S.pos.x, S.pos.y) <= R_).sort((a, b) => (b[0] === me.kkumCan) - (a[0] === me.kkumCan) || dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; if (q) A(`${q[5]}에게 꿈 이야기 하기 (해몽)`, () => send({ t: "kkum_ask", id: q[0] }), null, { x: q[1], y: q[2], kind: "person" }, "greet"); }   // 489장
   if (me.lullN > 0) A(`자장가 불러 주기 (잠든 이 ${me.lullN})`, () => send({ t: "lull_sing" }), null, null, "none");   // 488장
   if (me.gd) A(`${me.gd[1]}와 헤어지기 (길동무 ${Math.ceil(me.gd[2] / 60)}분)`, () => send({ t: "gd_bye" }), null, null, "none");

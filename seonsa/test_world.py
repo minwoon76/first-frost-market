@@ -11051,6 +11051,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dalpaengi_find_and_race(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + 600   # 여름
+        w.weather = "rain"
+        w.res_near = lambda x, y, r, kind=None, need_amt=True: [(1.0, object())]
+        w.rng.random = lambda: 0.0
+        self.assertTrue(w.command(p, {"t": "snl_find"}))
+        self.assertEqual(p.snl[0], 1)
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 2, p.y
+        self.assertEqual(w.snl_view(p)["rival"][0], b.id)
+        w.rng.random = lambda: 0.5
+        self.assertTrue(w.command(p, {"t": "snl_race", "id": b.id}))
+        w.snl_races[p.id]["bsp"] = 1
+        w.snl_races[p.id]["sp"] = 5
+        w.command(p, {"t": "snl_dew"})
+        self.assertEqual(w.snl_races[p.id]["dews"], int(W.B["snl.dews"]) - 1)
+        for _ in range(200):
+            w._step_dalpaengi(0.5)
+            if p.id not in w.snl_races:
+                break
+        self.assertNotIn(p.id, w.snl_races)
+        self.assertEqual(p.snl_wins, 1)
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        w.command(p, {"t": "snl_race", "id": b.id})   # 하루 한 번
+        self.assertEqual(p.snl_races_n, 1)
+        del w.rng.random
+        del w.res_near
+        w.t = 2 * int(W.B["time.season_days"]) * W.CYCLE + 600   # 겨울: 놓아준다
+        self.assertIsNone(w.snl_view(p))
+        self.assertIsNone(p.snl)
+
     def test_yeotdeut_listen_and_caught(self):
         w = fresh_world()
         import bots as BOTS

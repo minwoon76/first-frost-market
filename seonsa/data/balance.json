@@ -391,6 +391,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dalpaengi", "name": "달팽이", "items": [
+      {"key": "snl.after", "label": "비 그친 뒤 달팽이 나오는 시간", "unit": "초", "default": 1800.0, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "snl.res_r", "label": "찾을 풀숲 거리", "unit": "m", "default": 4.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snl.tries", "label": "하루 찾기 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "snl.find", "label": "찾을 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "snl.r", "label": "경주할 이웃 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snl.len", "label": "경주 칸", "unit": "칸", "default": 30.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "snl.base", "label": "기본 빠르기", "unit": "칸/초", "default": 0.6, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "snl.per", "label": "빠르기 한 단마다", "unit": "칸/초", "default": 0.3, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "snl.nap", "label": "초마다 멈춰 쉴 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "snl.dews", "label": "경주마다 이슬", "unit": "번", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "snl.dew_secs", "label": "이슬 효과", "unit": "초", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snl.boost", "label": "이슬 빠르기 배율", "unit": "배", "default": 1.8, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "snl.joy", "label": "이긴 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "yeotdeut", "name": "엿듣기", "items": [
       {"key": "eav.pair", "label": "수다 떠는 둘 사이 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "eav.r", "label": "엿들을 수 있는 거리", "unit": "m", "default": 14.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},

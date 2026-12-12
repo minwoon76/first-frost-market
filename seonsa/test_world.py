@@ -11049,6 +11049,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chosang_portrait(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(537)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        p.x, p.y = 700.0, 500.0
+        b.x, b.y = 702.0, 500.0
+        self.assertIsNone(w.prt_view(p))
+        p.inv.update({"한지": 2, "숯": 2})
+        self.assertEqual(w.prt_view(p)[0], b.id)
+        w.rng.random = lambda: 0.0   # 운 나쁨 → 서툰 그림
+        self.assertTrue(w.command(p, {"t": "prt_draw", "id": b.id}))
+        self.assertEqual(b.bot.helped.get(p.id, 0), 0)
+        self.assertGreater(p.prt_skill, W.B["prt.start"])
+        self.assertEqual(p.inv["한지"], 1)
+        w.command(p, {"t": "prt_draw", "id": b.id})   # 하루 한 번
+        self.assertEqual(p.prt_n, 1)
+        p.prt_day = {}
+        p.prt_skill = 0.9
+        w.rng.random = lambda: 0.99
+        self.assertTrue(w.command(p, {"t": "prt_draw", "id": b.id}))
+        self.assertEqual(b.bot.helped.get(p.id), W.B["prt.best"])
+        self.assertEqual(p.prt_hung, [b.id])
+        self.assertIsNone(w.prt_view(p))
+
     def test_ssiat_share_seeds(self):
         w = fresh_world()
         w.rng = __import__("random").Random(536)

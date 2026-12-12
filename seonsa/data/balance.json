@@ -391,6 +391,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chosang", "name": "초상화", "items": [
+      {"key": "prt.r", "label": "마주 앉는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "prt.start", "label": "처음 그림 솜씨", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "prt.learn", "label": "그릴 때마다 느는 솜씨 (남은 만큼에)", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "prt.luck", "label": "운이 흔드는 폭", "unit": "", "default": 0.4, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "prt.brush", "label": "붓이 더하는 솜씨 (황모붓 곱절)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "prt.ok", "label": "그럴듯한 그림 문턱", "unit": "", "default": 0.35, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "prt.good", "label": "꼭 닮은 그림 문턱", "unit": "", "default": 0.65, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "prt.best", "label": "꼭 닮은 그림의 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "prt.joy", "label": "그리며 웃는 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "ssiat", "name": "씨앗 나눔", "items": [
       {"key": "snm.r", "label": "건네고 받는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "snm.days", "label": "나눈 씨앗이 다 자라는 날", "unit": "일", "default": 5.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},

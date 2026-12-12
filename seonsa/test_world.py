@@ -11050,6 +11050,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_seumugogae_play(self):
+        w = fresh_world()
+        import bots as BOTS
+        from game.systems import seumugogae as SG
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 2, p.y
+        self.assertEqual(w.sgg_can(p), b.id)
+        self.assertTrue(w.command(p, {"t": "sgg_open", "id": b.id}))
+        p.sgg["thing"] = "꿩"
+        w.command(p, {"t": "sgg_ask", "q": "fly"})
+        w.command(p, {"t": "sgg_ask", "q": "eat"})
+        v = w.sgg_view(p)
+        self.assertEqual(sorted(v[5]), sorted(n for n, s in SG.THINGS.items() if {"fly", "eat"} <= s))
+        w.command(p, {"t": "sgg_ask", "q": "fly"})   # 같은 물음은 안 된다
+        self.assertEqual(p.sgg["n"], 2)
+        w.command(p, {"t": "sgg_guess", "name": "메뚜기"})
+        self.assertEqual(p.sgg["n"], 3)
+        self.assertNotIn("메뚜기", w.sgg_view(p)[5])
+        w.command(p, {"t": "sgg_guess", "name": "꿩"})
+        self.assertIsNone(p.sgg)
+        self.assertEqual(p.sgg_wins, 1)
+        self.assertEqual(p.sgg_best, 4)
+        self.assertEqual(b.bot.helped.get(p.id), 2)
+        self.assertEqual(p.inv.get("조가비", 0), int(W.B["sgg.prize"]))
+        # 스무 고개 넘기면 진다
+        w.command(p, {"t": "sgg_open", "id": b.id})
+        p.sgg["thing"] = "돌"
+        p.sgg["n"] = int(W.B["sgg.max"]) - 1
+        w.command(p, {"t": "sgg_guess", "name": "토끼"})
+        self.assertIsNone(p.sgg)
+        self.assertEqual(p.sgg_wins, 1)
+
     def test_heopung_brag(self):
         w = fresh_world()
         import bots as BOTS

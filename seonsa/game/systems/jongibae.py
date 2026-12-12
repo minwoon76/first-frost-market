@@ -63,6 +63,7 @@ class JongibaeSystem:
         o.joy = max(getattr(o, "joy", 0.0), B["pb.joy"])
         if not o.bot:
             o.pb_caught = getattr(o, "pb_caught", 0) + 1
+            self.lonely_ease(o, B["lonely.letter"] * 0.5)   # 외로움 (oeroum.py)
             o.say(f"떠내려온 종이배를 건졌다. {v['name']}의 글씨: \"{v['wish']}\"", "good")
         else:
             o.bot.chat_maybe("pboat", 30)

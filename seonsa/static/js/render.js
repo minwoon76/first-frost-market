@@ -174,6 +174,7 @@ function draw(now, dt) {
   for (const hw of (S.me && S.me.hwm) || []) { const st = S.structs.find((q) => q[0] === hw[0]); if (st) { add(-1e9, () => drawHwmParty(st, hw, toX, toY, sc, now)); add(1e9, () => drawHwmParty(st, hw, toX, toY, sc, now, true)); } }   // 437장 집들이
   for (const o of (S.wx && S.wx.orgs) || []) add(1e9, () => drawOrgNotes(o, toX, toY, sc, now));   // 460장 오르골 가락
   for (const c of (S.wx && S.wx.coils) || []) add(c[2], () => drawCoil(c, toX, toY, sc, now));   // 457장 모기향
+  if (S.wx && S.wx.whirl) { const wh = S.wx.whirl; add(wh[1], () => drawWhirl(wh, toX, toY, sc, now)); }   // 470장 회오리바람
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   if (S.wx && S.wx.mia) { const mm = S.wx.mia; add(mm[1], () => drawMia(mm, toX, toY, sc, now)); }   // 468장 길 잃은 아이
   for (const b of (S.wx && S.wx.pboats) || []) add(b[2] - 0.5, () => drawPaperBoat(b, toX, toY, sc, now));   // 466장 종이배
@@ -547,6 +548,19 @@ function drawOrgNotes(o, toX, toY, sc, now) {   // 460장 오르골: 품에 든 
     g.strokeText(i % 2 ? "♫" : "♪", nx, ny); g.fillText(i % 2 ? "♫" : "♪", nx, ny);
   }
   g.restore();
+}
+function drawWhirl(wh, toX, toY, sc, now) {   // 470장 회오리바람: 아래는 좁고 위로 넓어지는 흙먼지 깔때기, 빙빙 도는 줄무늬와 풀잎·흙 부스러기
+  const g = ctx, x = toX(wh[0]), y = toY(wh[1]), Hh = sc * 5.5, t = now / 1000;
+  g.fillStyle = "rgba(120,95,60,0.22)"; g.beginPath(); g.ellipse(x, y, sc * 1.8, sc * 0.55, 0, 0, TAU); g.fill();   // 바닥 흙먼지
+  { const sw = Math.sin(t * 2.2 + 3) * sc * 0.35; g.fillStyle = "rgba(185,155,110,0.28)"; g.beginPath(); g.moveTo(x - sc * 0.35, y); g.quadraticCurveTo(x - sc * 0.6, y - Hh * 0.5, x - sc * 2.1 + sw, y - Hh); g.lineTo(x + sc * 2.1 + sw, y - Hh); g.quadraticCurveTo(x + sc * 0.6, y - Hh * 0.5, x + sc * 0.35, y); g.closePath(); g.fill(); }   // 흙먼지 깔때기 몸
+  for (let i = 0; i < 14; i++) {   // 깔때기: 높이별 타원 고리
+    const h = i / 13, r = sc * (0.35 + h * 1.8), cy = y - h * Hh, sway = Math.sin(t * 2.2 + h * 3) * sc * 0.35 * h;
+    g.strokeStyle = `rgba(150,120,80,${0.8 - h * 0.4})`; g.lineWidth = Math.max(1.5, sc * (0.18 - h * 0.07));
+    g.beginPath(); g.ellipse(x + sway, cy, r, r * 0.28, 0, Math.PI * (0.1 + ((t * 3 + i) % 2) * 0.05), Math.PI * (1.9 + ((t * 3 + i) % 2) * 0.05)); g.stroke();
+  }
+  g.strokeStyle = "rgba(110,85,55,0.7)"; g.lineWidth = Math.max(1.2, sc * 0.07);
+  for (let k = 0; k < 4; k++) { g.beginPath(); for (let s = 0; s <= 20; s++) { const h = s / 20, ang = t * 6 + k * 1.57 + h * 9, r = sc * (0.3 + h * 1.7); const px = x + Math.cos(ang) * r + Math.sin(t * 2.2 + h * 3) * sc * 0.35 * h, py = y - h * Hh + Math.sin(ang) * r * 0.28; s ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }   // 도는 줄무늬
+  for (let k = 0; k < 8; k++) { const h = ((t * 0.35 + k / 8) % 1), ang = t * 7 + k * 2.3, r = sc * (0.4 + h * 1.9); const px = x + Math.cos(ang) * r, py = y - h * Hh + Math.sin(ang) * r * 0.28; g.fillStyle = k % 2 ? "#c9b26a" : "#7a5a36"; g.save(); g.translate(px, py); g.rotate(ang * 2); g.fillRect(-sc * 0.12, -sc * 0.03, sc * 0.24, sc * 0.06); g.restore(); }   // 풀잎·흙 부스러기
 }
 function drawMia(m, toX, toY, sc, now) {   // 468장 길 잃은 아이: 작은 몸, 노란 저고리, 길을 잃었으면 눈물 뚝뚝·"엄마아", 손잡으면 방긋
   const g = ctx, u = sc * 0.8, x = toX(m[0]), y = toY(m[1]), lw = Math.max(1, sc * 0.04), lost = !m[2], hop = lost ? 0 : Math.abs(Math.sin(now / 160)) * u * 0.15;

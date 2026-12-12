@@ -10706,6 +10706,80 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_oeroum_lonely_rise_fall_greet(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(31)
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        q.x, q.y = 400.0, 300.0
+        p.lonely = 0.0
+        p.joy = 50.0
+        for _ in range(10):
+            w._step_oeroum(1.0)
+        self.assertGreater(p.lonely, 0.0)
+        # 외로움이 선을 넘으면 혼잣말·기쁨 식음·얕은 잠
+        p.lonely = W.B["lonely.sad"] + 1
+        w._step_oeroum(1.0)
+        self.assertTrue(p.lonely_was_sad)
+        self.assertEqual(p.lonely_sads, 1)
+        self.assertLess(p.joy, 50.0)
+        self.assertAlmostEqual(w.lonely_rest(p), W.B["lonely.rest"])
+        w._step_oeroum(1.0)
+        self.assertEqual(p.lonely_sads, 1)   # 한 번만 센다
+        # 곁에 사람이 오면 풀린다
+        q.x, q.y = p.x + 2.0, p.y
+        l0 = p.lonely
+        w._step_oeroum(1.0)
+        self.assertLess(p.lonely, l0)
+        # 인사 한마디에 단번에 풀리고, 선 아래로 내려가면 마음이 놓인다
+        p.lonely = W.B["lonely.ok"] + W.B["lonely.talk"] - 1
+        w.command(p, {"t": "greet", "id": q.id})
+        self.assertLess(p.lonely, W.B["lonely.ok"])
+        self.assertEqual(p.lonely_cured, 1)
+        self.assertFalse(p.lonely_was_sad)
+        self.assertEqual(w.lonely_rest(p), 1.0)
+
+    def test_hoeori_whirl_push_toss(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(29)
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        w.t = W.CYCLE * 5 + 30
+        w.weather = "clear"
+        w.weather_until = w.t + 3000
+        m = w.whirl_spawn(p)
+        self.assertIsNotNone(m)
+        # 사람 곁으로 옮겨 휘말리게
+        p.inv["마른풀"] = 3
+        m["x"], m["y"], m["a"] = p.x - 1.0, p.y, 0.0
+        g = W.Grave.bundle(w.nid(), p.x + 0.5, p.y, {"돌": 2})
+        w.graves[g.id] = g
+        gx = g.x
+        st0 = p.stamina = 80.0
+        x0 = p.x
+        w.cell = lambda x, y: "m"
+        w._step_hoeori(0.5)
+        self.assertEqual(p.whirl_seen, 1)
+        self.assertEqual(p.whirl_hit, 1)
+        self.assertEqual(p.inv["마른풀"], 2)
+        self.assertEqual(p.whirl_lost, 1)
+        self.assertLess(p.stamina, st0)
+        self.assertNotAlmostEqual(p.x, x0)
+        self.assertNotAlmostEqual(g.x, gx)
+        self.assertTrue(any(v.inv.get("마른풀") for v in w.graves.values() if v.name is None))
+        w._step_hoeori(0.5)
+        self.assertEqual(p.whirl_hit, 1)   # 한 회오리에 한 번만 짐을 잃는다
+        # 시간이 지나면 흩어진다
+        w.t = m["until"] + 1
+        w._step_hoeori(0.5)
+        self.assertIsNone(w.whirl)
+        del w.cell
+
     def test_bidulgi_tame_send_reply(self):
         w = fresh_world()
         w.rng = __import__("random").Random(17)

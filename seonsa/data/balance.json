@@ -377,6 +377,28 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "oeroum", "name": "외로움", "items": [
+      {"key": "lonely.r", "label": "곁에 누가 있는 걸로 치는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.rise", "label": "혼자일 때 쌓이는 외로움", "unit": "/초", "default": 0.012, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
+      {"key": "lonely.fall", "label": "곁에 사람이 있을 때 풀리는 외로움", "unit": "/초", "default": 0.08, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "lonely.pet", "label": "반려동물 곁 외로움 배", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "lonely.talk", "label": "인사·말 한마디에 풀리는 외로움", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.letter", "label": "편지·소식에 풀리는 외로움", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.sad", "label": "외로워 마음이 가라앉는 선", "unit": "", "default": 60.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.ok", "label": "외로움이 풀렸다고 치는 선", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "lonely.rest", "label": "외로울 때 잠 회복", "unit": "배", "default": 0.85, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "lonely.joy_drain", "label": "외로울 때 기쁨이 식는 빠르기", "unit": "/초", "default": 2.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""}
+    ]},
+    {"id": "hoeori", "name": "회오리바람", "items": [
+      {"key": "whirl.chance", "label": "회오리바람이 이는 확률", "unit": "/일", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "whirl.life", "label": "회오리바람이 떠도는 시간", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "whirl.speed", "label": "회오리바람 빠르기", "unit": "m/초", "default": 2.5, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "whirl.r", "label": "휘말리는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "whirl.see", "label": "회오리바람이 보이는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "whirl.stamina", "label": "휘말리면 닳는 기력", "unit": "/초", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "whirl.toss", "label": "짐이 날아가는 거리", "unit": "m", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "whirl.fuel", "label": "불씨가 날려 주는 땔감", "unit": "/초", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bidulgi", "name": "비둘기", "items": [
       {"key": "dove.reach", "label": "비둘기장 곁 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "dove.feeds", "label": "비둘기가 깃드는 모이 수", "unit": "번", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

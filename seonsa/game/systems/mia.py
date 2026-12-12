@@ -91,9 +91,11 @@ class MiaSystem:
         if not m:
             if self.dark > 0.2 or getattr(self, "_mia_day", -1) == self.day_no:
                 return
+            if not any(not o.bot and o.active for o in self.people.values()):
+                return
             self._mia_day = self.day_no
             bots = [o for o in self.people.values() if o.bot and o.alive and o.present and not o.downed and o.bot.role != "thief"]
-            if bots and any(not o.bot and o.active for o in self.people.values()) and self.rng.random() < B["mia.chance"]:
+            if bots and self.rng.random() < B["mia.chance"]:
                 self.mia_spawn(bots[int(self.rng.random() * len(bots)) % len(bots)])
             return
         par = self._mia_parent(m)

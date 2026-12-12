@@ -113,6 +113,7 @@ class BidulgiSystem:
             v["gift"] = GIFTS[int(self.rng.random() * len(GIFTS)) % len(GIFTS)]
         else:
             o.dove_got = getattr(o, "dove_got", 0) + 1
+            self.lonely_ease(o, B["lonely.letter"])   # 외로움 (oeroum.py)
             o.say(f"구구구, 비둘기 한 마리가 어깨에 내려앉았다. 발목의 쪽지: \"{name}가 안부 전해요. 잘 지내죠?\"", "good")
         v["back"] = True
 

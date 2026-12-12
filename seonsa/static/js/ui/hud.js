@@ -1978,6 +1978,8 @@ function contextActions() {
       let eve = GUIDE.eveKeep ? 2 : 0; const eveK = {}; for (const it of foods) if (eve > 0 && inv[it] && it !== "생고기") { eveK[it] = Math.min(eve, inv[it]); eve -= eveK[it]; }   // 저녁에 꺼낸 밤참은 남긴다
       const keepOf = (it) => Math.max(needK[it] || 0, eveK[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0);
       const put = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      { const all = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0);   // 재미 시험 82: r34 수레 하나에 사흘 — 가방이 차면 한 가지만 넣고 다시 나갔다가 또 차서 돌아오기를 되풀이 → 가방이 차면 남는 것을 한 번에
+        if (bagFull(me) && all.length > 1) A(`창고에 남는 것 모두 넣기 (${all.length}가지)`, () => { for (const [it] of all) { const k = ((S.me && S.me.inv[it]) || 0) - keepOf(it); if (k > 0) send({ t: "store_put", id: sid, item: it, n: k }); } }, null, at, "store"); }
       for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => { const k = Math.min(n, ((S.me && S.me.inv[it]) || 0) - keepOf(it)); if (k > 0) send({ t: "store_put", id: sid, item: it, n: k }); }, null, at, "store");   // run34 245일째: 같은 단추를 두 번 눌러 남겨 둘 나뭇가지까지 넣고, 다시 꺼내 가방이 차기를 되풀이했다
       if (!put.length) A("창고에 넣을 것이 없다", null, null, at, "none");
     }

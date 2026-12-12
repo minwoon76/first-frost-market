@@ -1611,7 +1611,7 @@ function prepAhead(cur) {
 }
 function groundItem(item, r = 40) {
   if (!S.pos) return null; let bd = r, t = null;
-  for (const g of S.graves) { if (g[3] || !(g[7] || {})[item]) continue; const d = dist(g[1], g[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; t = { x: g[1], y: g[2], kind: "grave" }; } }
+  for (const g of S.graves) { if (g[3] || !(g[7] || {})[item]) continue; const d = dist(g[1], g[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; t = { x: g[1], y: g[2], kind: "grave", item }; } }
   return t;
 }
 function animalTarget(kinds) {

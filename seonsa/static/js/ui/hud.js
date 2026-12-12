@@ -2632,12 +2632,13 @@ function contextActions() {
   const gRef = GUIDE.target && GUIDE.target.kind === "grave" ? GUIDE.target : S.pos;
   for (const g of S.graves.filter((g) => dist(g[1], g[2], S.pos.x, S.pos.y) <= 2.8).sort((a, b) => dist(a[1], a[2], gRef.x, gRef.y) - dist(b[1], b[2], gRef.x, gRef.y))) {
     const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n));
+    const want = GUIDE.target && GUIDE.target.kind === "grave" && GUIDE.target.item && g[7][GUIDE.target.item] && dist(GUIDE.target.x, GUIDE.target.y, g[1], g[2]) < 0.5 ? GUIDE.target.item : null;   // 재미 시험 11: 가방이 거의 차서 빗나간 화살 줍기 단추가 숨어 화살 곁에 8시간 서 있었다
     if (!g[3] && hasInv && bagFull(me) && !Object.keys(g[7]).every((k) => k === "조가비")) continue;   // 가방이 꽉 차면 떨어진 짐은 못 줍는다 (run31: 밤새 줍기만 되풀이)
-    if (!g[3] && hasInv && Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) + Object.entries(g[7]).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) > (me.cap || 30) - 2 && !Object.keys(g[7]).some((k) => k === "조가비" || (GUIDE.craftName && recipes[GUIDE.craftName] && (recipes[GUIDE.craftName].need || {})[k]))) continue;   // run34 337일째: 가방이 거의 찬 채 진흙을 캐러 가며 내려놓기와 곁 짐 줍기를 반나절 되풀이. 걸어가는 길엔 지금 쓸 것만 줍는다
+    if (!g[3] && hasInv && Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) + Object.entries(g[7]).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) > (me.cap || 30) - 2 && !want && !Object.keys(g[7]).some((k) => k === "조가비" || (GUIDE.craftName && recipes[GUIDE.craftName] && (recipes[GUIDE.craftName].need || {})[k]))) continue;   // run34 337일째: 가방이 거의 찬 채 진흙을 캐러 가며 내려놓기와 곁 짐 줍기를 반나절 되풀이. 걸어가는 길엔 지금 쓸 것만 줍는다
     if (hasInv && g[11] && g[11] !== me.id) { A(`${g[3]}의 무덤 · 유언장에 다른 이에게 남긴 짐`, null, null, { x: g[1], y: g[2], kind: "grave" }, "none"); break; }   // 유언장 (384장)
     if (hasInv || unread) {
       const label = !g[3] ? "떨어진 물건 줍기" : hasInv && g[11] === me.id ? `${g[3]}이(가) 유언장에 남긴 짐 챙기기` : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;
-      A(label, () => send({ t: "loot", id: g[0] }), null, { x: g[1], y: g[2], kind: "grave" }, "loot");
+      A(label, () => send({ t: "loot", id: g[0], first: want || undefined }), null, { x: g[1], y: g[2], kind: "grave" }, "loot");
       break;
     }
   }

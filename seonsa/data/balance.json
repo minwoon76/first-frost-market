@@ -4002,6 +4002,7 @@
       {"key": "boar.charge_range", "label": "멧돼지가 사람을 보고 들이받으러 오는 거리", "unit": "m", "default": 3.0, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": "다치게 하면 거리와 상관없이 성이 난다."},
       {"key": "boar.hit", "label": "멧돼지에게 받히면 잃는 체력", "unit": "", "default": 14.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "boar.hit_gap", "label": "다시 들이받기까지", "unit": "초", "default": 2.5, "min": 0.2, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "boar.back_off", "label": "들이받은 뒤 물러서 있는 시간", "unit": "초", "default": 5.0, "min": 0.2, "max": 60, "step": 0.1, "live": true, "desc": "그 사이 불가로 달아날 틈"},
       {"key": "boar.angry_time", "label": "다친 멧돼지가 성나 있는 시간", "unit": "초", "default": 30.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
       {"key": "boar.flee_hp", "label": "이 체력 아래면 달아난다", "unit": "", "default": 1.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "멧돼지 체력 6."},
       {"key": "boar.share_window", "label": "잡은 뒤 고기를 나누면 세는 시간", "unit": "초", "default": 3600.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": ""}

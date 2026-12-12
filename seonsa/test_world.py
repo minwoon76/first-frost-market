@@ -1952,6 +1952,21 @@ class FirstVillage(unittest.TestCase):
             w._step_rabbitry(1.0)
         self.assertEqual(h.inv["토끼"], 1)
 
+    def test_boar_snorts_first_and_backs_off_after_a_hit(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.fires.clear()
+        b = [a for a in w.animals.values() if a.kind == "boar"][0]
+        p.x, p.y, p.hp = b.x + 2.0, b.y, 100.0
+        p.out.clear()
+        hits = 0
+        for _ in range(int(W.B["boar.back_off"] * 10)):
+            w._step_animals(0.1)
+            p.x, p.y = b.x + 1.0, b.y   # 서서 버텨도
+        self.assertTrue(any("씩씩" in (m.get("m") or "") for m in p.out))   # 받기 전에 먼저 경고
+        hits = sum(1 for m in p.out if "들이받았다" in (m.get("m") or ""))
+        self.assertLessEqual(hits, 2)                            # 물러설 틈이 있어 몰아 받히지 않는다
+
     def test_boar_charges_when_hurt_and_drops_tusk(self):
         w = fresh_world()
         p = arrive(w)
@@ -3629,6 +3644,8 @@ class FirstVillage(unittest.TestCase):
     def test_book_spreads_recipe_without_teacher(self):
         w = fresh_world()
         p = arrive(w)
+        self.addCleanup(W.B.__setitem__, "whirl.chance", W.B["whirl.chance"])
+        W.B["whirl.chance"], w.whirl = 0.0, None   # 회오리바람이 한지를 날려 버리면 못 쓴다 (앞 시험이 난수를 더 쓰면 그렇게 됐다)
         q = arrive(w, "둘째")
         p.x, p.y = W.CAMP[0] + 40, W.CAMP[1] + 30
         sh = W.Struct(w.nid(), "책꽂이", p.x + 2, p.y, p.id)

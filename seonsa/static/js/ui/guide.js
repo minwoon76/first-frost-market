@@ -65,7 +65,7 @@ const GUIDE_STEPS = [
   { ch: 8, id: "bap", icon: "콩조밥", text: "콩조밥 짓기", item: "콩조밥", n: 1, craft: "콩조밥", how: "불 곁에서 토기에 조 2와 콩 2. 가장 든든한 밥이다" },
   // 아홉째 장: 가을걷이 (육포, 곡식 창고, 씨앗 갈무리, 첫서리 전에 거두기, 두 번째 겨울 채비)
   { ch: 9, id: "jerky", icon: "육포", text: "육포 말리기", item: "육포", n: 2, craft: "육포", how: "불 곁에서 생고기 2와 마른풀 1. 생고기는 금방 상하지만 육포는 겨우내 간다" },
-  { ch: 9, id: "grain", icon: "__grain", text: "창고에 곡식 쌓기", how: "조와 콩은 상하지 않는다. 밭에서 거둬 창고에 모으자", done: () => storeCount(["조", "콩"]) >= 10 },
+  { ch: 9, id: "grain", grow: true, icon: "__grain", text: "창고에 곡식 쌓기", how: "조와 콩은 상하지 않는다. 밭에서 거둬 창고에 모으자", done: () => storeCount(["조", "콩"]) >= 10 },
   { ch: 9, id: "seedkeep", icon: "씨앗", text: "내년 씨앗 갈무리", how: "씨앗 6과 콩 3은 먹지 말고 창고에. 다 먹으면 봄에 뿌릴 게 없다", done: () => storeCount(["씨앗"]) >= 6 && storeCount(["콩"]) >= 3 },
   { ch: 9, id: "frost", icon: "__frost", text: "첫서리 전에 가을걷이", how: "겨울이 오면 덜 여문 밭은 얼어 죽는다. 가을에 여문 밭을 거두자", done: (me) => (me.fallHarv || 0) > 0 || (S.wx && S.wx.season === "겨울") },
   { ch: 9, id: "prep9", icon: "창고", text: "두 번째 겨울 채비", how: "창고엔 먹을거리, 집 곁 장작더미엔 땔감. 곡식과 육포는 상하지 않는다", done: () => springPrep(S.me).ready },
@@ -1739,7 +1739,8 @@ function guideUpdate(m) {
   // 재미 시험 12: 싹·콩이 자라기를 기다리는 동안 할 일이 없어 마른풀만 뜯고 잠자리 날씨 읽기를 29번 눌렀다 → 토끼가 밭 곁에 없으면 다음 일(물 긷기·콩 찾기·육포)을 먼저
   const rabbitNearField = () => myStructs().some((st) => st[1] === "밭" && (S.animals || []).some((a) => a[1] === "rabbit" && dist(a[2], a[3], st[2], st[3]) < 30));
   const gw = GUIDE_STEPS.find((s) => s.grow && !GUIDE.done.has(s.id) && inSeason(s)), gwi = gw ? GUIDE_STEPS.indexOf(gw) : -1;
-  const gwDefer = gw && daytime && !rabbitNearField() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !s2.grow && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) === (gw.ch || 1) + 1 && inSeason(s2));
+  const fieldsWaiting = () => { const fs = myStructs().filter((st) => st[1] === "밭"); return fs.length > 0 && fs.every((st) => { const fd = st[5] || {}; return !!fieldCrop(fd) && (fd["자람"] || 0) < 100 && fieldWater(fd) >= 40; }); };   // 다 심었고 덜 자랐고 목마르지 않다: 정말 기다릴 때만
+  const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !s2.grow && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) === (gw.ch || 1) + 1 && inSeason(s2));
   const growLater = (s) => gwDefer && (s.ch || 1) === (gw.ch || 1) && GUIDE_STEPS.indexOf(s) >= gwi;   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
   const cur = GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && GUIDE.defer.has(s.id)) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;

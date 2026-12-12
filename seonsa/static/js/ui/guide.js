@@ -1240,6 +1240,7 @@ function bmLamps() { const src = bmSrc(), r = (S.balance || {})["bm.r"] ?? 25; r
 // 낚시 자리: 겨울엔 가까운 얼음 구멍(없으면 얼음 위에 구멍 뚫을 곳), 아니면 강가. 물고기가 바닥난 곳은 비켜 간다 (GUIDE.fishShift)
 function fishSpot(me) {
   if (!S.pos) return null;
+  if (me && bagFull(me)) { const u = unloadTarget(me); if (u) return u; }   // 재미 시험 84: r34 136일째 가방이 꽉 찬 채 낚시해 "낚았지만 가방이 꽉 찼다. 놓아주었다" → 낚기 전에 짐부터 덜자
   const h = homeStruct(), OFF = [0, 30, -30, 60, -60, 90, -90];   // 물고기가 바닥나면 집 앞 강에서 위아래로 번갈아 옮긴다 (내 자리 기준이면 걸을수록 끝없이 멀어진다)
   const y = (h ? h[3] : S.pos.y) + OFF[Math.round((GUIDE.fishShift || 0) / 30) % OFF.length];
   if (S.wx && S.wx.season === "겨울") {

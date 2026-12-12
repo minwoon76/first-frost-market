@@ -5602,7 +5602,7 @@ function coldFireMat(me, m) {
   const ns = nextStepFor(mf[0]), t = ns && ns.target; if (!t || t.x == null) return null;
   const d = dist(t.x, t.y, S.pos.x, S.pos.y), dark = m.night || (m.dark || 0) > 0.6;
   if (d > 15) return null;
-  if (dark && d > 8 && !((me.torch || 0) > 0)) { const nt = nightTorch(me); if (nt) { GUIDE.coldMatT = Date.now(); return nt; } if (d > 10) return null; }
+  if (dark && d > 2.5 && !((me.torch || 0) > 0)) { const nt = nightTorch(me); if (nt) { GUIDE.coldMatT = Date.now(); return nt; } if (d > 10 || (me.warmth > 25 && (S.tigers || []).some((tg) => tg[4] !== "trapped" && tg[4] !== "flee" && dist(tg[1], tg[2], S.pos.x, S.pos.y) < 45))) return null; }   // run34 389일째 새벽: 횃불 2개를 든 채 맨손으로 5m 창고에 나섰다 호랑이에게 한 번에 (8m → 2.5m)
   GUIDE.target = t; setCraftHint(null); GUIDE.coldMatT = Date.now();
   return `<div class="gt" title="집 안이 식어 간다. 곁에서 모닥불 자리 재료 ${mf[0]}부터 채우자">${iconImg("__moon", "gic")}${iconImg(mf[0], "gic")}</div>`;
 }

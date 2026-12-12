@@ -87,7 +87,7 @@ class GwaroSystem:
             if kind in BATH or self._mom_sauna(p):
                 f -= B["mom.bath"] * step
             elif kind in WORK:
-                f += B["mom.work"] * step
+                f += B["mom.work"] * step * self.chj_fat_k(p)   # 아침 체조로 몸이 가벼우면 덜 (achimchejo.py)
             elif not kind and not p.run:
                 f -= B["mom.idle"] * step * (2.0 if self.is_safe(p) in ("fire", "shelter") else 1.0)   # 집이나 불가에서 쉬면 더 잘 풀린다
             if p.run and p.stamina > 1:

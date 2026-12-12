@@ -11050,6 +11050,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_achimchejo_morning(self):
+        w = fresh_world()
+        import bots as BOTS
+        from game.core import CYCLE
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 3, p.y
+        w.t = 4 * CYCLE + 30.0   # 동틀 녘
+        p.fatigue = 50.0
+        self.assertEqual(w.chj_view(p)[0], 1)
+        self.assertTrue(w.command(p, {"t": "chj_do"}))
+        self.assertLess(p.fatigue, 50.0)
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        self.assertEqual(w.chj_view(p)[0], 0)
+        w.command(p, {"t": "chj_do"})
+        self.assertEqual(p.chj_n, 1)
+        for d in range(1, int(W.B["chj.week"])):
+            w.t = (4 + d) * CYCLE + 30.0
+            self.assertTrue(w.command(p, {"t": "chj_do"}))
+        self.assertEqual(p.chj_streak, W.B["chj.week"])
+        self.assertEqual(p.chj_fit, 1)
+        self.assertAlmostEqual(w.chj_fat_k(p), W.B["chj.fit"])
+        w.t = (6 + int(W.B["chj.week"])) * CYCLE + 30.0   # 하루 거름
+        w.command(p, {"t": "chj_do"})
+        self.assertEqual(p.chj_streak, 1)
+
     def test_darijwi_cramp(self):
         w = fresh_world()
         w.rng = __import__("random").Random(540)

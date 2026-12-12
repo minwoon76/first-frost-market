@@ -1805,6 +1805,26 @@ function drawJjimjil(st, x, y, u, lw, g, now) {   // 413장 찜질방: 진흙을
     for (let k = 0; k < 4; k++) { const t = ((now / 1600 + k / 4 + st[0] * 0.13) % 1); g.fillStyle = `rgba(245,245,245,${0.55 * (1 - t)})`; g.beginPath(); g.arc(x + u * 1.46 + Math.sin(t * 6 + k) * u * 0.25, y - u * 3.1 - t * u * 1.8, u * (0.18 + t * 0.35), 0, TAU); g.fill(); }   // 김
   }
 }
+function drawSaejip(st, x, y, u, lw, g, now) {   // 480장 새집: 장대 위 나무 상자·뾰족 지붕·동그란 구멍. 새가 살면 구멍에서 박새가 고개를 내밀고, 새끼가 있으면 노란 부리, 어미가 들락날락
+  const b = ((S.wx && S.wx.bhs) || []).find((v) => v[0] === st[0]) || [0, 0, 0, 0, 0], live = b[1], eggs = b[2], kids = b[3], H = u * 2.1, bw = u * 0.62, bh = u * 0.62, bx = x, by = y - H;
+  g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y, u * 0.35, u * 0.1, 0, 0, TAU); g.fill();
+  inked(g, "#7a5634", lw, (c) => { c.rect(x - u * 0.06, by + bh * 0.4, u * 0.12, H - bh * 0.4); });   // 장대
+  inked(g, "#b9854f", lw, (c) => { c.rect(bx - bw / 2, by - bh / 2, bw, bh); });   // 상자
+  g.strokeStyle = "rgba(90,55,25,0.5)"; g.lineWidth = lw * 0.6; for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(bx - bw / 2, by - bh / 2 + i * bh / 3); g.lineTo(bx + bw / 2, by - bh / 2 + i * bh / 3); g.stroke(); }
+  inked(g, "#8a5a32", lw, (c) => { c.moveTo(bx - bw * 0.72, by - bh * 0.42); c.lineTo(bx, by - bh * 1.12); c.lineTo(bx + bw * 0.72, by - bh * 0.42); c.closePath(); });   // 지붕
+  g.fillStyle = "#24170e"; g.beginPath(); g.arc(bx, by - bh * 0.05, bw * 0.17, 0, TAU); g.fill();   // 구멍
+  inked(g, "#7a5634", lw * 0.8, (c) => { c.rect(bx - u * 0.025, by + bh * 0.18, u * 0.05, u * 0.16); });   // 횃대
+  if (!live) return;
+  const peek = (Math.sin(now / 1300 + st[0]) + 1) / 2;
+  if (kids) { for (let k = 0; k < Math.min(3, kids); k++) { const ox = (k - 1) * bw * 0.09, op = Math.abs(Math.sin(now / 140 + k * 1.7)); g.fillStyle = "#f5d33a"; g.beginPath(); g.moveTo(bx + ox - u * 0.035, by - bh * 0.05); g.lineTo(bx + ox, by - bh * 0.05 - u * 0.05 * (0.4 + op)); g.lineTo(bx + ox + u * 0.035, by - bh * 0.05); g.closePath(); g.fill(); } }
+  else if (peek > 0.5 || eggs) { const hy = by - bh * 0.05; g.fillStyle = "#1e1e22"; g.beginPath(); g.arc(bx, hy, bw * 0.13, Math.PI, 0); g.fill(); g.fillStyle = "#f4f1ea"; g.beginPath(); g.arc(bx + bw * 0.05, hy + bw * 0.02, bw * 0.06, 0, TAU); g.fill(); g.fillStyle = "#111"; g.beginPath(); g.arc(bx + bw * 0.08, hy - bw * 0.03, bw * 0.025, 0, TAU); g.fill(); }
+  const t = ((now / 1000 + st[0] * 0.37) % 9);   // 어미가 먹이를 물고 날아든다
+  if (t < 3) { const f = t / 3, fx = bx + (1 - f) * u * 2.2 * (st[0] % 2 ? 1 : -1), fy = by - bh * 0.05 - Math.sin(f * Math.PI) * u * 0.9 + (1 - f) * u * 0.4, dir = st[0] % 2 ? -1 : 1, wing = Math.sin(now / 50) * u * 0.1;
+    g.fillStyle = "#e9e2c8"; g.beginPath(); g.ellipse(fx, fy, u * 0.11, u * 0.08, 0, 0, TAU); g.fill();   // 배
+    g.fillStyle = "#5a7a6a"; g.beginPath(); g.moveTo(fx - dir * u * 0.02, fy - u * 0.03); g.lineTo(fx - dir * u * 0.16, fy - u * 0.05 - wing); g.lineTo(fx - dir * u * 0.12, fy + u * 0.03); g.closePath(); g.fill();   // 날개
+    g.fillStyle = "#1e1e22"; g.beginPath(); g.arc(fx + dir * u * 0.08, fy - u * 0.05, u * 0.06, 0, TAU); g.fill(); g.fillStyle = "#f4f1ea"; g.beginPath(); g.arc(fx + dir * u * 0.09, fy - u * 0.04, u * 0.03, 0, TAU); g.fill();
+    g.strokeStyle = "#1e1e22"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(fx - dir * u * 0.1, fy); g.lineTo(fx - dir * u * 0.2, fy + u * 0.02); g.stroke(); }
+}
 function drawEohang(st, x, y, u, lw, g, now) {   // 479장 어항: 토기 받침 위 둥근 유리, 물 높이·흐림, 헤엄치는 주황 물고기, 먹인 날엔 먹이 부스러기, 반짝이는 유리
   const a = ((S.wx && S.wx.aqs) || []).find((b) => b[0] === st[0]) || [0, 0, 0, 0], n = a[1], wl = Math.min(1, a[2]), R0 = u * 0.78, cx = x, cy = y - u * 1.12;
   g.fillStyle = "rgba(40,30,20,0.2)"; g.beginPath(); g.ellipse(x, y, u * 0.6, u * 0.16, 0, 0, TAU); g.fill();
@@ -3468,6 +3488,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawBapsot(st, x, y, u, lw, g, now);
   } else if (kind === "찜질방") {
     drawJjimjil(st, x, y, u, lw, g, now);
+  } else if (kind === "새집") {
+    drawSaejip(st, x, y, u, lw, g, now);
   } else if (kind === "어항") {
     drawEohang(st, x, y, u, lw, g, now);
   } else if (kind === "꽃밭") {

@@ -10723,6 +10723,50 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_saejip_move_eggs_fledge(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(64)
+        from unittest.mock import patch, PropertyMock
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        p.x, p.y = 700.0, 300.0
+        s = W.Struct(w.nid(), "새집", 702.0, 300.0, p.id)
+        w.structs[s.id] = s
+        w.bh_built(p, "새집")
+        w.rng.random = lambda: 0.0
+        base = w.day_no
+        def day(d, tod=10.0):
+            with patch.object(type(w), "day_no", new_callable=PropertyMock, return_value=base + d), \
+                 patch.object(type(w), "season", new_callable=PropertyMock, return_value="봄"), \
+                 patch.object(type(w), "tod", new_callable=PropertyMock, return_value=tod):
+                w._step_saejip(2.0)
+        day(0)
+        self.assertFalse(s.inv.get("새"))   # 처음 본 날은 세기만
+        day(1)
+        self.assertEqual(s.inv.get("새"), 1)
+        self.assertEqual(p.bh_moved, 1)
+        self.assertEqual(p.bh_songs, 1)
+        self.assertLess(w.bh_mosq(p), 1.0)
+        day(2)
+        self.assertEqual(s.inv.get("알"), int(W.B["bh.eggs"]))
+        day(2 + int(W.B["bh.hatch"]))
+        self.assertEqual(s.inv.get("새끼"), int(W.B["bh.eggs"]))
+        p.inv["지렁이"] = 2
+        with patch.object(type(w), "day_no", new_callable=PropertyMock, return_value=base + 4):
+            self.assertTrue(w.command(p, {"t": "bh_feed", "id": s.id}))
+            self.assertIsNot(w.command(p, {"t": "bh_feed", "id": s.id}), True)
+        self.assertEqual(w.bh_view()[0][3], int(W.B["bh.eggs"]))
+        day(4 + int(W.B["bh.fledge"]))
+        self.assertEqual(s.inv.get("새끼"), 0)
+        self.assertEqual(p.bh_fledged, int(W.B["bh.eggs"]) + int(W.B["bh.fed_bonus"]))
+        with patch.object(type(w), "day_no", new_callable=PropertyMock, return_value=base + 20), \
+             patch.object(type(w), "season", new_callable=PropertyMock, return_value="겨울"), \
+             patch.object(type(w), "tod", new_callable=PropertyMock, return_value=10.0):
+            w._step_saejip(2.0)
+        self.assertFalse(s.inv.get("새"))
+        self.assertEqual(w.bh_mosq(p), 1.0)
+
     def test_eohang_fill_put_feed_die(self):
         w = fresh_world()
         w.rng = __import__("random").Random(63)

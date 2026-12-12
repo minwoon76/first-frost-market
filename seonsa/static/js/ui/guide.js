@@ -1971,7 +1971,7 @@ function guideUpdate(m) {
       GUIDE.target = nearestRes("bush", 1, 30); setCraftHint(null);
       return `<div class="gt" title="곧 해가 진다. 밤에 먹을 것이 모자라다. 코앞 덤불에서 저녁거리를 따고 불가로 가자">${iconImg("__moon", "gic")}${iconImg("열매", "gic")}</div>`; }
     else { const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
-      const homeWarm = home && (S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], home[2], home[3]) < 12) || (recipes[home[1]].home || {}).tier >= 2 || (S.wx && S.wx.season !== "겨울" && me.warmth > 40 && (m.night || (m.dark || 0) > 0.6) && dist(home[2], home[3], S.pos.x, S.pos.y) < 25));   // 겨울이 아닌 한밤엔 곁의 내 풀 천막이 먼 불보다 낫다 (run34 129일째: 40m 어둠을 건너 불가로 가다 호랑이)   // 불 없는 풀 천막은 밤새 얼어붙는다: 불가가 낫다
+      const homeWarm = home && (S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], home[2], home[3]) < 12) || (recipes[home[1]].home || {}).tier >= 2 || (S.wx && S.wx.season !== "겨울" && me.warmth > 40 && (m.night || (m.dark || 0) > 0.6) && dist(home[2], home[3], S.pos.x, S.pos.y) < 25)) && !(me.warmth < 50 && !(S.wx && S.wx.season === "여름") && dist(litFire[1], litFire[2], home[2], home[3]) <= 25);   // 재미 시험 73: 집 안에선 "식어 간다, 곁(25m)의 불가로", 나오면 "불빛 안으로(집)" 를 밤새 오갔다 → 집 안 규칙과 같게   // 겨울이 아닌 한밤엔 곁의 내 풀 천막이 먼 불보다 낫다 (run34 129일째: 40m 어둠을 건너 불가로 가다 호랑이)   // 불 없는 풀 천막은 밤새 얼어붙는다: 불가가 낫다
       GUIDE.target = homeWarm && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
       if (floodedAt(GUIDE.target.x, GUIDE.target.y, 0.5)) { const dry = dryRefuge(200); if (dry) GUIDE.target = dry; }   // 물 찬 집·불로 끌려가지 않게
       if (GUIDE.roofGo && Date.now() - GUIDE.roofGo.t < 40000 && dist(GUIDE.roofGo.x, GUIDE.roofGo.y, S.pos.x, S.pos.y) < 40) { GUIDE.target = { x: GUIDE.roofGo.x, y: GUIDE.roofGo.y, kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="불이 꺼져 간다. 정한 대로 지붕 밑으로 곧장 가자">${iconImg("__moon", "gic")}</div>`; }   // run34 268일째 새벽: 사위는 불과 20m 열차 칸 사이를 오가다 호랑이 (불빛 밖이면 불로, 불빛 안이면 지붕으로)
@@ -2018,6 +2018,8 @@ function guideUpdate(m) {
     if (me.warmth < 55 && me.safe === "shelter" && !uc && !lightMissing(me).length && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="집 안도 식어 간다. 곁에 모닥불 자리를 만들어 불을 피우자 (run31: 불 없는 집에서 밤새 얼었다)">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
     if (me.warmth < 50 && me.safe === "shelter" && !(S.wx && S.wx.season === "여름") && S.pos && !(tigerLurkDark(me) && me.warmth > 12)) {   // 호랑이가 맴돌면 7m 창고로 마른풀 꺼내러 나섰다 "집 안으로 뛰자"를 오가다 물림 (재미 시험 40). run34 271일째 가을밤: 불 피울 것 하나 없이 풀 천막에서 버티다 얼어 죽음 (체온 56→0). 코앞에서 불 피울 것을 챙긴다
       const lm = lightMissing(me), ns = lm.length ? nextStepFor(lm[0][0]) : null;
+      // 재미 시험 73: 18m 곁에 타는 불이 있는데 어둠 속 25m 무덤으로 마른풀을 주우러 나섰다 → 곁(32m)의 타는 불이 먼저
+      { const lf = S.fires.filter((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) <= 32).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; if (lf) { GUIDE.target = { x: lf[1], y: lf[2], kind: "fire" }; return `<div class="gt" title="집 안이 식어 간다. 곁의 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; } }
       if (ns && ns.target && dist(ns.target.x, ns.target.y, S.pos.x, S.pos.y) < (me.warmth < 35 ? 80 : 30)) { GUIDE.target = ns.target; return `<div class="gt" title="천막 안도 밤새 얼어붙는다. 불 피울 ${lm[0][0]}부터 챙기자">${iconImg("__moon", "gic")}${iconImg(lm[0][0], "gic")}</div>`; }
       if (ns && ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); return `<div class="gt" title="천막 안도 밤새 얼어붙는다. 불 피울 ${ns.craft}부터 만들자">${iconImg("__moon", "gic")}${iconImg(ns.craft, "gic")}</div>`; }
     }
@@ -2042,6 +2044,8 @@ function guideUpdate(m) {
     if (home && S.wreck && !(S.wx && S.wx.season === "겨울") && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < Math.min(40, dist(home[2], home[3], S.pos.x, S.pos.y))) { GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="밤인데 불이 없다. 먼 집보다 코앞 열차 칸으로 들어가자">${iconImg("__moon", "gic")}</div>`; }   // run34 214일째 봄밤: 열차 칸 13m 앞에서 69m 집으로 어둠을 건너다 호랑이
     if (me.warmth < 50 && !(S.wx && S.wx.season === "여름")) {   // run34 271일째 가을밤: 불 피울 것 하나 없이 풀 천막에서 버티다 얼어 죽음 (체온 56→0). 코앞에서 불 피울 것을 챙긴다
       const lm = lightMissing(me), ns = lm.length ? nextStepFor(lm[0][0]) : null;
+      // 재미 시험 73: 18m 곁에 타는 불이 있는데 어둠 속 25m 무덤으로 마른풀을 주우러 나섰다 → 곁(32m)의 타는 불이 먼저
+      { const lf = S.fires.filter((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) <= 32).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; if (lf) { GUIDE.target = { x: lf[1], y: lf[2], kind: "fire" }; return `<div class="gt" title="집 안이 식어 간다. 곁의 불가로 가자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; } }
       if (ns && ns.target && dist(ns.target.x, ns.target.y, S.pos.x, S.pos.y) < (me.warmth < 35 ? 80 : 30)) { GUIDE.target = ns.target; return `<div class="gt" title="천막 안도 밤새 얼어붙는다. 불 피울 ${lm[0][0]}부터 챙기자">${iconImg("__moon", "gic")}${iconImg(lm[0][0], "gic")}</div>`; }
       if (ns && ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); return `<div class="gt" title="천막 안도 밤새 얼어붙는다. 불 피울 ${ns.craft}부터 만들자">${iconImg("__moon", "gic")}${iconImg(ns.craft, "gic")}</div>`; }
     }
@@ -5623,6 +5627,12 @@ function guideUpdate(m) {
       && !S.fires.some((fi) => fi[4] && fi[3] > 0 && dist(fi[1], fi[2], GUIDE.target.x, GUIDE.target.y) < (fi[6] || 4) - 2 && dist(fi[1], fi[2], S.pos.x, S.pos.y) < (fi[6] || 4) + 6)) {   // 밤에 집·열차 칸 안이면 어둠을 가로질러 나서지 않는다
     GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant() } : null; nightWait = true;
   }
+  // 재미 시험 73: r34 106일째 가을밤 울타리 안에서 자다 새벽 체온 37에 깨어 울타리 밖 풀(씨앗 재료)을 뜯으러 나섰다 호랑이 → 밤엔 울타리 밖 일도 날이 밝으면
+  if (!nightWait && nightish && GUIDE.target && GUIDE.target.kind !== "tiger" && me.safe === "fence" && S.pos && !(me.warmth < 8) && !(cur && cur.night)) {
+    const fr = (S.balance || {})["village.fence_radius"] ?? 5.5, fc = S.structs.find((st) => recipes[st[1]] && recipes[st[1]].place === "fence" && dist(st[2], st[3], S.pos.x, S.pos.y) < fr);
+    if (fc && dist(GUIDE.target.x, GUIDE.target.y, fc[2], fc[3]) > fr - 0.5 - (GUIDE.target.kind === "spot" ? 0 : INTERACT.reach)
+      && !S.fires.some((fi) => fi[4] && fi[3] > 0 && dist(fi[1], fi[2], GUIDE.target.x, GUIDE.target.y) < (fi[6] || 4) - 2 && dist(fi[1], fi[2], S.pos.x, S.pos.y) < (fi[6] || 4) + 6)) {
+      GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant() }; nightWait = true; } }
   if (nightish && me.safe === "shelter" && S.pos && !(cur && cur.id === "ring")) {   // 밤에 남의 지붕 없는 천막에서 자면 얼어 간다: 가까운 내 집이 더 나으면 들어가 잔다 (run34 52일째)
     const homeOf = (st) => recipes[st[1]] && recipes[st[1]].home, roof = (st) => ((st[5] || {})["지붕"] ?? 100);
     const here = S.structs.filter((st) => homeOf(st) && dist(st[2], st[3], S.pos.x, S.pos.y) < homeOf(st).radius).sort((a, b) => homeOf(b).tier - homeOf(a).tier)[0];

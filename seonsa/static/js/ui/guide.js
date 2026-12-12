@@ -2005,6 +2005,7 @@ function guideUpdate(m) {
     const ufFar = uf && nightish && S.pos && dist(uf[1], uf[2], S.pos.x, S.pos.y) > 80;   // run34 311일째 밤: 폭우에 풀 천막이 무너져 체온 20, 354m 밖 꺼진 불로 어둠을 건너다 호랑이 → 곁에서 모닥불 자리를 새로 만든다
     if (!wf && (!uf || ufFar) && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="몸이 덜덜 떨린다. 여기에 모닥불 자리를 만들어 불을 피우자">${iconImg("__fire", "gic")}</div>`; }
     if (!wf && ufFar && !lightMissing(me).length) { const ph = pitHere(me); if (ph) return ph; const ntf = nightTorch(me); if (ntf) return ntf; }
+    if (uf && nightish && me.warmth > 15 && tigerLurkDark(me) && (me.safe === "shelter" || me.safe === "wreck") && S.pos) { const t0 = fireTarget(uf, me); if (t0 && dist(t0.x, t0.y, S.pos.x, S.pos.y) > 2.5) { const nt = nightTorch(me); if (nt) return nt; GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="몸이 떨리지만 호랑이가 어둠 속을 맴돈다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`; } }   // run34 393일째 새벽: 체온 29에 땔감 하러 3m 나무로 나섰다 호랑이에게
     if (uf && !lightMissing(me).length) { setCraftHint(null); GUIDE.target = fireTarget(uf, me); GUIDE.fuelTripT = Date.now(); return `<div class="gt" title="몸이 덜덜 떨린다. 꺼진 불을 다시 붙이자">${iconImg("__fire", "gic")}</div>`; }
     if (wf && nightish && me.safe !== "fire") { const nt = nightTorch(me); if (nt) return nt; }   // run34 174일째: 체온 15에 풀 천막을 나서 37m 불가로 가다 호랑이
     if (wf) { setCraftHint(null); GUIDE.target = { x: wf[1], y: wf[2], kind: "fire" }; return `<div class="gt" title="몸이 덜덜 떨린다. 불 곁에서 녹이자${me.inv["가죽옷"] ? "" : " (가죽옷이 있으면 덜 춥다)"}">${iconImg("__fire", "gic")}</div>`; }
@@ -2058,7 +2059,7 @@ function guideUpdate(m) {
   const hl = me.hp < 50 ? 45 : 30;   // 다쳐 있으면 배를 40 넘게 채워야 체력이 돈다 (run34 300일째: 배 25~35에 체력 6으로 반나절)
   const food = me.hunger < (nightish ? 50 : hl) && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])) || (me.hunger < 1 && me.hp < 70 && me.inv["생고기"] && !nearFire(6, true) && "생고기"));   // 굶어 죽게 됐는데 구울 불이 없으면 날고기라도 (run34 171일째 밤)   // 씨로 쓸 콩·조는 정말 배고플 때만
   const starving = me.hunger < 1 && me.hp < 22;   // run34 215일째: 열차 칸에서 체력 40에 어둠 속 24m 덤불로 나섰다 호랑이 (새벽까지 버틸 만했다). 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다 (60이면 아침까지 버틸 수 있는데 어둠 속 덤불로 나섰다 호랑이, run34 171일째)
-  const outOfLight = (t) => nightish && !starving && t && !(nearPantry && t.kind === "struct" && dist(t.x, t.y, S.pos.x, S.pos.y) < 15) && !(litFire && me.safe === "fire" && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5 - (t.kind === "struct" ? INTERACT.reach : 0));   // 창고는 손 닿는 거리에 서니 그만큼 더 안쪽이어야   // 밤엔 불빛 안에 있을 때 불빛 안의 것만 (열차 칸·집에서 나서지 않는다)   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
+  const outOfLight = (t) => nightish && !starving && t && ((tigerLurkDark(me) && S.pos && dist(t.x, t.y, S.pos.x, S.pos.y) > 2.5) || !(nearPantry && t.kind === "struct" && dist(t.x, t.y, S.pos.x, S.pos.y) < 15) && !(litFire && me.safe === "fire" && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5 - (t.kind === "struct" ? INTERACT.reach : 0)));   // 창고는 손 닿는 거리에 서니 그만큼 더 안쪽이어야   // 밤엔 불빛 안에 있을 때 불빛 안의 것만 (열차 칸·집에서 나서지 않는다)   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
   const full = me.hunger < hl && !food && bagFull(me);
   let unload = full && unloadTarget(me);
   if (outOfLight(unload)) unload = null;   // 밤엔 창고까지 짐 풀러 나가지 않는다 (먹을 것도 아침에)
@@ -5634,6 +5635,10 @@ function pitHere(me) {
 }
 // 430장 일기장: 자기 전에 오늘 일기부터 (일기장과 먹이 있고 아직 안 썼으면)
 function sleepWant() { const me = S.me, dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0; return me && me.inv["일기장"] && me.inv["먹"] && !me.diaryToday && dk >= ((S.balance || {})["diary.dark"] ?? 0.3) ? "일기 쓰기" : "눈 붙이기"; }
+function tigerLurkDark(me) {   // 어두운데 불빛 없이, 호랑이가 곁을 맴돈다 (run34 393일째)
+  if (!S.pos || (me.torch || 0) > 0) return false;
+  return (S.tigers || []).some((t) => t[4] !== "trapped" && t[4] !== "flee" && dist(t[1], t[2], S.pos.x, S.pos.y) < 45);
+}
 function nightTorch(me) {
   if (!((me.torch || 0) > 0) && me.inv["손전등"] && ((me.flashLeft || 0) > 0 || me.inv["전지"]) && S.pos) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "손전등 켜기", strict: true }; return `<div class="gt" title="어둠 속으로 나서기 전에 손전등을 켜자 (호랑이가 불빛을 꺼린다)">${iconImg("손전등", "gic")}</div>`; }   // 손전등 (375장)
   if ((me.torch || 0) > 0 || !((me.inv["라이터"] && (me.lighter || 0) > 0) || me.inv["성냥"]) || !S.pos) return null;   // run34 247일째: 가스 빈 라이터로 횃불을 붙이려 어둠 속에 서 있다 호랑이

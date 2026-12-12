@@ -2077,7 +2077,8 @@ function guideUpdate(m) {
     return `<div class="gt" title="나뭇가지 위에서 노란 눈이 번뜩인다! 스라소니다. 나무에서 물러서자">${iconImg("스라소니 가죽", "gic")}</div>`;
   }
   if (S.pos && S.animals && me.safe !== "fire" && !(cur && cur.id === "bearhunt" && ((me.inv["화살"] || 0) + (me.inv["깃 화살"] || 0)) > 0)) {   // 깨어 있는 반달곰이 코앞이면 하던 일을 두고 물러선다 (run34 217일째: 곰에 한 대 맞고도 그 자리에서 풀 천막 재료를 모으다 쓰러짐)
-    const bw = S.animals.find((a) => a[1] === "bear" && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < ((S.balance || {})["bear.charge_range"] ?? 5) + 7);
+    const bw = S.animals.find((a) => a[1] === "bear" && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < ((S.balance || {})["bear.charge_range"] ?? 5) + (me.hp < 100 || GUIDE.bearT > Date.now() ? 20 : 7));   // 재미 시험 57: 맞고 물러선 곰이 12m 밖에 서면 그 자리에서 다시 풀을 뜯다 또 맞았다 → 다쳤으면 25m 까지 물러선다
+    if (bw) GUIDE.bearT = Date.now() + 20000;
     if (bw) { const ang = Math.atan2(S.pos.y - bw[3], S.pos.x - bw[2]); setCraftHint(null); GUIDE.target = { x: S.pos.x + Math.cos(ang) * 30, y: S.pos.y + Math.sin(ang) * 30, kind: "spot", strict: true }; return `<div class="gt" title="반달곰이 코앞이다! 하던 일을 두고 천천히 물러서자">${iconImg("곰가죽", "gic")}</div>`; }
   }
   if (S.pos && S.wx && S.wx.season === "가을" && (m.dark || 0) < ((S.balance || {})["wasp.dusk"] ?? 0.35) && !(cur && cur.id === "waspburn" && me.torch > 0)) {   // 말벌집 곁(204장): 서성이지 말고 물러선다. 어두우면 벌이 굼떠 안 쏘인다 (run34 178일째: 말벌집 곁 풀 천막을 밤새 들락날락하다 호랑이)
@@ -5766,7 +5767,7 @@ function gravelSpot() {   // 가장 가까운 자갈밭 (부싯돌이 나는 땅
 function nearestRes(kind, min = 1, range = 80) {
   if (!S.pos) return null; let best = null, bd = range;
   const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0, k = Math.ceil(range / 20);
-  const boars = (S.animals || []).filter((a) => a[1] === "boar" && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < range + 10), boarAt = (x, y) => boars.some((a) => dist(a[2], a[3], x, y) < 7);
+  const boars = (S.animals || []).filter((a) => (a[1] === "boar" || a[1] === "bear") && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < range + 20), boarAt = (x, y) => boars.some((a) => dist(a[2], a[3], x, y) < (a[1] === "bear" ? 15 : 7));   // 재미 시험 57: 깨어 있는 반달곰 곁 풀·나무도 고르지 않는다 (곰 곁에서 끈 재료를 뜯다 네 대 맞음)
   const iceSide = S.wx && S.wx.thinIce && !(S.me && S.me.inv["장대"]) ? S.pos.x > riverX(S.pos.y) : null, overIce = (x, y) => iceSide !== null && (x > riverX(y)) !== iceSide;   // 재미 시험 41: 겨울 첫날 살얼음 강 건너 나무로 땔감 하러 가다 네 번 빠져 체온 98→0   // 재미 시험 30: 사흘째 덤불 곁 멧돼지에게 연달아 받혀 체력 30 → 멧돼지 곁 자원은 피한다
   for (let i = bx - k; i <= bx + k; i++) for (let j = by - k; j <= by + k; j++) for (const r of S.buckets.get(i + "," + j) || []) {
     if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3) || (kind === "tree" && waspActive(r)) || boarAt(r.x, r.y) || overIce(r.x, r.y) || (GUIDE.resBad && GUIDE.resBad.get(r.id) > Date.now())) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }   // 말벌집 나무는 피한다 (204장)

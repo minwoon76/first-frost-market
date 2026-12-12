@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "olchaengi", "name": "올챙이", "items": [
+      {"key": "ol.bank", "label": "물가로 치는 거리", "unit": "m", "default": 3.0, "min": 0, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ol.min", "label": "뜨는 올챙이 적게", "unit": "마리", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ol.max", "label": "뜨는 올챙이 많게", "unit": "마리", "default": 6.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ol.days", "label": "새끼 개구리까지 걸리는 날", "unit": "일", "default": 3.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ol.neglect", "label": "안 들여다보면 탁해지는 날", "unit": "일", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ol.r", "label": "놓아줄 논을 찾는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ol.joy", "label": "들여다보는 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "buchimgae", "name": "부침개", "items": [
       {"key": "jeon.fire", "label": "불에서 부칠 수 있는 거리", "unit": "m", "default": 2.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "jeon.yield", "label": "한 번에 부치는 장 수", "unit": "장", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

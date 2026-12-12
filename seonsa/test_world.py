@@ -11049,6 +11049,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ajirang_relic(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(524)
+        from game.terrain import CYCLE, DAY_LEN
+        p = arrive(w, "가")
+        p.x, p.y = 700.0, 500.0
+        if w.in_shelter(p.x, p.y):
+            return
+        type(w).season = property(lambda self: "여름")
+        try:
+            w.weather = "clear"
+            w.t = CYCLE * 10 + DAY_LEN * 0.5
+            w.rng.random = lambda: 0.001
+            w._agj_t = 0.0
+            w._step_ajirang(6.0)
+            self.assertIsNotNone(p.agj)
+            self.assertEqual(p.agj_seen, 1)
+            g = p.agj
+            self.assertGreaterEqual(w.agj_view(p)[2], 40)
+            self.assertIsNot(w.command(p, {"t": "agj_dig"}), True)
+            p.x, p.y = g["x"], g["y"]
+            item = g["item"]
+            n0 = p.inv.get(item, 0)
+            self.assertTrue(w.command(p, {"t": "agj_dig"}))
+            self.assertEqual(p.inv.get(item, 0), n0 + 1)
+            self.assertIsNone(p.agj)
+            w._agj_t = 0.0
+            w._step_ajirang(6.0)   # 하루 한 번
+            self.assertIsNone(p.agj)
+        finally:
+            del type(w).season
+
     def test_gohyang_homesick(self):
         w = fresh_world()
         w.rng = __import__("random").Random(523)

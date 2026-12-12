@@ -1894,7 +1894,7 @@ function contextActions() {
     if (inv["가마니"] && (st[5]["가마니"] || 0) < ((S.balance || {})["gamani.max"] ?? 3)) A(`창고에 가마니 깔기 (칸 +${(S.balance || {})["gamani.room"] ?? 25}, ${st[5]["가마니"] || 0}장)`, () => send({ t: "gamani_lay", id: sid }), GUIDE.cur === "gamanilay" ? "E" : null, at, "store");
     if (!bagFull(me)) for (const it of Object.keys(st[5]).filter((k) => k !== "가마니").slice(0, 4)) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: 1 }), null, at, "store");
     if (["grain", "seedkeep"].includes(GUIDE.cur)) for (const it of ["조", "콩", "씨앗"]) if (inv[it]) A(`창고에 ${it === "씨앗" || GUIDE.cur === "seedkeep" ? "씨앗 갈무리로" : "곡식으로"} ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
-    if (["stock", "prep", "spring", "prep9", "icefish", "thaw"].includes(GUIDE.cur)) for (const it of [...foods, "생고기"]) if (inv[it]) A(`창고에 겨울 먹을거리로 ${it} ${inv[it]}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store");
+    if (["stock", "prep", "spring", "prep9", "icefish", "thaw"].includes(GUIDE.cur)) { let keep = GUIDE.eveKeep ? 2 : 0; for (const it of [...foods, "생고기"]) { if (!inv[it]) continue; const k = it === "생고기" ? 0 : Math.min(keep, inv[it]), n = inv[it] - k; keep -= k; if (n > 0) A(`창고에 겨울 먹을거리로 ${it} ${n}개 넣기`, () => send({ t: "store_put", id: sid, item: it, n }), null, at, "store"); } }   // 재미 시험 49: 해 질 녘 밤에 먹을 열매를 꺼내면 곧장 겨울 먹을거리로 도로 넣기를 쉰 번 → 저물면 둘은 가방에 남긴다
     if (S.selItem && inv[S.selItem]) { const it = S.selItem; A(`창고에 ${it} 모두 넣기`, () => send({ t: "store_put", id: sid, item: it, n: inv[it] }), null, at, "store"); }
     else { // 고르지 않았으면 많이 든 재료부터 바로 넣게 한다 (손에 드는 도구는 빼고)
       const KEEP = ["조가비", "말", "달구지", "지게", "곰가죽 옷", "북", "윷", "휴대폰", "사원증", "횃불", "돌창", "돌도끼", "활", "화살", "라이터", "호루라기", "씨앗", "돌괭이", "토기", "물 토기", "콩", "삼 줄기", "실", "구리", "구리 도끼", "쇠도끼", "쇠", "사철", "밧줄", "굴림목", "볍씨", "삼베", "삼베 자루", "삼베옷", "가죽옷", "털신", "나막신", "설피", "뼈바늘", "구리돌", "약탕", "부싯돌", "가루", "주석돌", "청동", "거푸집", "청동 검", "청동 거울", "메주", "된장", "소금", "소금 흙", "절인 고기", "자반", "짚신", "지도", "낚싯대", "흙피리"];
@@ -1903,7 +1903,8 @@ function contextActions() {
       const needK = Object.assign({}, need); if (kc && kc.need) for (const [it, n] of Object.entries(kc.need)) needK[it] = Math.max(needK[it] || 0, n);
       if (rc && rc.need) for (const [it, n] of Object.entries(rc.need)) if ((inv[it] || 0) < n && recipes[it] && recipes[it].need) for (const [s, k] of Object.entries(recipes[it].need)) needK[s] = Math.max(needK[s] || 0, k);   // run34 244일째: 모자란 재료(토기)를 만들 재료(진흙)를 꺼냈다 도로 넣기를 되풀이했다
       const KEEP_N = { "부싯돌": 1, "콩": ["jangbean", "meju"].includes(GUIDE.cur) ? 12 : 4, "휴대폰": 1, "사원증": 1, "돌창": 1, "씨앗": 6, "볍씨": 6 };   // 지니는 것이라도 이만큼 넘으면 창고로 (가방이 이것들로 꽉 차지 않게)
-      const keepOf = (it) => Math.max(needK[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0);
+      let eve = GUIDE.eveKeep ? 2 : 0; const eveK = {}; for (const it of foods) if (eve > 0 && inv[it] && it !== "생고기") { eveK[it] = Math.min(eve, inv[it]); eve -= eveK[it]; }   // 저녁에 꺼낸 밤참은 남긴다
+      const keepOf = (it) => Math.max(needK[it] || 0, eveK[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0);
       const put = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
       for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => { const k = Math.min(n, ((S.me && S.me.inv[it]) || 0) - keepOf(it)); if (k > 0) send({ t: "store_put", id: sid, item: it, n: k }); }, null, at, "store");   // run34 245일째: 같은 단추를 두 번 눌러 남겨 둘 나뭇가지까지 넣고, 다시 꺼내 가방이 차기를 되풀이했다
       if (!put.length) A("창고에 넣을 것이 없다", null, null, at, "none");

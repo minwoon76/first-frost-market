@@ -1797,7 +1797,8 @@ function contextActions() {
       if (!hole && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && GUIDE.cur === "icecut") A("도끼로 얼음을 깨 얼음덩이 떠내기", () => send({ t: "ice" }), "E", at, "gather");
       else if (!hole && tool && (inv["낚싯대"] || GUIDE.cur === "icefish")) A(`${tool}(으)로 얼음 깨서 구멍 뚫기`, () => send({ t: "ice" }), inv["낚싯대"] ? "E" : null, at, "gather");
       else if (!hole && inv["낚싯대"]) A("얼음을 깰 돌이나 도끼가 없다", null, null, at, "none");
-    } else if (inv["낚싯대"]) A(inv["집어등"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.5 ? "집어등 켜고 강에 낚싯줄 드리우기" : "강에 낚싯줄 드리우기", () => send({ t: "fish" }), null, at, "gather");   // 집어등 (357장)
+    } else if (inv["낚싯대"] && !(S.wx && S.wx.wcc) && !me.wcToday && curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < ((S.balance || {})["wc.call"] ?? 40))) { A("낚시 대회 열기 (가장 큰 놈이 이긴다)", () => send({ t: "wc_open" }), null, at, "join"); A("강에 낚싯줄 드리우기", () => send({ t: "fish" }), null, at, "gather"); }   // 483장
+    else if (inv["낚싯대"]) A(inv["집어등"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.5 ? "집어등 켜고 강에 낚싯줄 드리우기" : "강에 낚싯줄 드리우기", () => send({ t: "fish" }), null, at, "gather");   // 집어등 (357장)
   }
   // 터: 모자란 재료를 보탠다 (누구든)
   for (const st of S.structs) {

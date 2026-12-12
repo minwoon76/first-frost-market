@@ -379,6 +379,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "wolcheok", "name": "월척과 낚시 대회", "items": [
+      {"key": "wc.mean", "label": "물고기 길이 가운데", "unit": "cm", "default": 22.0, "min": 5, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "wc.sd", "label": "물고기 길이 들쭉날쭉", "unit": "cm", "default": 6.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "wc.worm", "label": "지렁이 미끼 더 큰 길이", "unit": "cm", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "wc.big", "label": "월척 길이", "unit": "cm", "default": 30.0, "min": 10, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "wc.joy", "label": "월척 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 30, "live": true, "desc": ""},
+      {"key": "wc.call", "label": "낚시 대회 부르는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "wc.max", "label": "낚시 대회 주민", "unit": "명", "default": 3.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "wc.dur", "label": "낚시 대회 시간", "unit": "초", "default": 240.0, "min": 30, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "wc.bot_every", "label": "주민이 낚는 틈", "unit": "초", "default": 30.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "wc.r", "label": "대회 자리 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "wc.prize", "label": "낚시 대회 1등 조가비", "unit": "개", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bagu", "name": "바구니", "items": [
       {"key": "bk.bonus", "label": "바구니 들고 하나 더 담길 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "bk.reach", "label": "바구니 건네는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},

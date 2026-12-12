@@ -122,6 +122,7 @@ class FishingSystem:
         self.maemi_bait_used(p)
         self.otter_fish(p, otter)
         self.jip_caught(p)   # 집어등 (jibeo.py)
+        self.wc_catch(p, bool(worm))   # 월척 (wolcheok.py)
         if self.yeoneo_fish(p):   # 연어 (yeoneo.py)
             return
         if self.megi_fish(p):   # 메기 (megi.py)

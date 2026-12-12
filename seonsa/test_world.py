@@ -10723,6 +10723,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_wolcheok_size_contest(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(67)
+        import bots as BOTS
+        p = arrive(w, "가")
+        for o in w.people.values():
+            o.x, o.y = 100.0, 100.0
+        y = 300.0
+        p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 1, y
+        cms = [w.wc_catch(p) for _ in range(40)]
+        self.assertEqual(p.wc_best, max(cms))
+        self.assertTrue(all(c >= 8 for c in cms))
+        self.assertEqual(p.wc_big, sum(1 for c in cms if c >= W.B["wc.big"]))
+        self.assertIsNot(w.command(p, {"t": "wc_open"}), True)   # 낚싯대 없음
+        p.inv["낚싯대"] = 1
+        self.assertIsNot(w.command(p, {"t": "wc_open"}), True)   # 겨룰 사람 없음
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        bp.x, bp.y = p.x + 3, p.y
+        from unittest.mock import patch, PropertyMock
+        with patch.object(type(w), "river_frozen", new_callable=PropertyMock, return_value=False):
+            self.assertTrue(w.command(p, {"t": "wc_open"}))
+            self.assertIsNot(w.command(p, {"t": "wc_open"}), True)   # 한창
+        self.assertEqual(b.listen_to, p.id)
+        self.assertIsNotNone(w.wc_view())
+        w.wc_catch(p)
+        w.t += W.B["wc.bot_every"] + 1
+        w._step_wolcheok(1.0)
+        self.assertGreater(w.wc_contest["ents"][bp.id], 0)
+        shells = p.inv.get("조가비", 0)
+        w.t = w.wc_contest["end"] + 1
+        w._step_wolcheok(1.0)
+        self.assertIsNone(w.wc_contest)
+        self.assertEqual(p.wc_held, 1)
+        self.assertEqual((p.wc_wins if hasattr(p, "wc_wins") else 0) + (bp.wc_wins if hasattr(bp, "wc_wins") else 0), 1)
+        if getattr(p, "wc_wins", 0):
+            self.assertEqual(p.inv.get("조가비", 0), shells + int(W.B["wc.prize"]))
+
     def test_bagu_extra_share(self):
         w = fresh_world()
         w.rng = __import__("random").Random(66)

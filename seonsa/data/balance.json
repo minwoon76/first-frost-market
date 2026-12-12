@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "heopung", "name": "허풍", "items": [
+      {"key": "hpg.r", "label": "자랑 들려줄 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hpg.big", "label": "허풍 배수", "unit": "배", "default": 5.0, "min": 2, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "hpg.b1", "label": "조금 부풀린 말 넘어갈 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hpg.b2", "label": "허풍 넘어갈 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hpg.naive", "label": "주민 됨됨이로 오르내리는 확률", "unit": "", "default": 0.15, "min": 0, "max": 0.5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hpg.joy", "label": "자랑 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "kogol", "name": "코골이", "items": [
       {"key": "kgl.base", "label": "밤마다 코 골 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "kgl.tired", "label": "고단함 100일 때 더하는 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

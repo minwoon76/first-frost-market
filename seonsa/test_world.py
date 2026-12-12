@@ -11050,6 +11050,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_heopung_brag(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 2, p.y
+        self.assertIsNone(w.hpg_view(p))   # 자랑거리 없음
+        p.wc_best = 30
+        v = w.hpg_view(p)
+        self.assertEqual(v[0], b.id)
+        self.assertEqual(v[3][0], 100)
+        self.assertTrue(w.command(p, {"t": "hpg_brag", "id": b.id, "k": "wc_best", "size": 0}))
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        self.assertIsNone(w.hpg_view(p))   # 오늘은 그만
+        w.t += W.CYCLE
+        w.rng.random = lambda: 0.999   # 들킨다
+        w.command(p, {"t": "hpg_brag", "id": b.id, "k": "wc_best", "size": 2})
+        del w.rng.random
+        self.assertEqual(p.hpg_caught, 1)
+        self.assertEqual(b.bot.memory_bad.get(p.id), 1)
+        w.t += W.CYCLE
+        self.assertEqual(w.hpg_view(p)[3][1], 0)   # 다시는 안 믿는다
+        w.command(p, {"t": "hpg_brag", "id": b.id, "k": "kills", "size": 0})
+        self.assertEqual(p.hpg_n, 2)   # 안 해 본 일은 자랑 못 함
+
     def test_kogol_snore_tease_side(self):
         w = fresh_world()
         import bots as BOTS

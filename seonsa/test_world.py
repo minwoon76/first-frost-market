@@ -11049,6 +11049,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sagwa_apologize(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(532)
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        p.x, p.y = 700.0, 500.0
+        b.x, b.y = 702.0, 500.0
+        self.assertIsNone(w.sgw_view(p))
+        b.bot.memory_bad[p.id] = 3
+        b.bot.role = "keeper"
+        v = w.sgw_view(p)
+        self.assertEqual(v[0], b.id)
+        self.assertIsNone(v[4])
+        like, hate, best = w.cwi_taste(b.id)
+        p.cwi_known = {str(b.id): [1, 0, 1]}
+        p.inv[best] = 1
+        self.assertEqual(w.sgw_gift(p, b), best)
+        self.assertGreater(w.sgw_odds(p, b, best), w.sgw_odds(p, b, None))
+        w.rng.random = lambda: 0.99
+        self.assertTrue(w.command(p, {"t": "sgw_say", "id": b.id}))
+        self.assertEqual(b.bot.memory_bad[p.id], 3)
+        self.assertEqual(p.sgw_tries[str(b.id)], 1)
+        w.command(p, {"t": "sgw_say", "id": b.id})
+        self.assertEqual(p.sgw_says, 1)   # 하루 한 번
+        p.sgw_day = {}
+        w.rng.random = lambda: 0.0
+        self.assertTrue(w.command(p, {"t": "sgw_say", "id": b.id, "item": best}))
+        self.assertEqual(b.bot.memory_bad[p.id], 1)
+        self.assertFalse(p.inv.get(best))
+        p.sgw_day = {}
+        self.assertTrue(w.command(p, {"t": "sgw_say", "id": b.id}))
+        self.assertNotIn(p.id, b.bot.memory_bad)
+        self.assertEqual(p.sgw_forgiven, 2)
+        self.assertIsNone(w.sgw_view(p))
+
     def test_jjille_find_prick_and_ease(self):
         w = fresh_world()
         w.rng = __import__("random").Random(531)

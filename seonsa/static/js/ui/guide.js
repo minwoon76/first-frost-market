@@ -1967,6 +1967,11 @@ function guideUpdate(m) {
   if (litFire && !trapHunt && !duskPantry && (!cur || !cur.night) && !(me.hunger < 1 && me.hp < 22) && !hnTrip(me)) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
     setCraftHint(null);
     if (coldMatOn() && me.warmth < 50 && canLight(me) && !canCraft("모닥불 자리")) { const cm = coldFireMat(me, m); if (cm) return cm; }   // 모닥불 자리 재료 주우러 나선 길
+    if (GUIDE.eveWood && Date.now() - GUIDE.eveWood.t < 25000 && !bagFull(me) && !m.night && (m.dark || 0) < 0.6 && !["fire", "shelter"].includes(me.safe)) {   // 재미 시험 80: 해 질 녘 "땔감 챙기자"(집 안) ↔ "불가로 돌아가자"(집 밖)를 오가다 21m 나무에 못 닿고 밤을 맞음 → 나선 나무까지는 곧장
+      const ew = S.res.get(GUIDE.eveWood.id);
+      if (ew && ew.amt >= 1 && dist(ew.x, ew.y, S.pos.x, S.pos.y) < 30) { GUIDE.target = { x: ew.x, y: ew.y, kind: ew.kind, id: ew.id }; return `<div class="gt" title="밤새 땔 것이 모자라다. 어두워지기 전에 땔감을 챙기자 (불이 꺼지면 호랑이가 온다)">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
+      GUIDE.eveWood = null;
+    }
     if (GUIDE.ufGo && Date.now() - GUIDE.ufGo.t < 20000 && me.safe !== "fire" && dist(GUIDE.ufGo.x, GUIDE.ufGo.y, S.pos.x, S.pos.y) <= 45) {   // 얼어 가다 꺼진 불로 나섰으면 집과 불 사이를 오가지 말고 곧장 (run34 307일째 밤: 움막과 28m 꺼진 불 사이를 오가다 호랑이)
       const uf2 = S.fires.find((f) => dist(f[1], f[2], GUIDE.ufGo.x, GUIDE.ufGo.y) < 1.5);
       if (uf2 && !uf2[4]) { GUIDE.ufGo.t = Date.now(); GUIDE.target = fireTarget(uf2, me); return `<div class="gt" title="몸이 얼어 간다. 꺼진 불까지 곧장 가서 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
@@ -2136,11 +2141,19 @@ function guideUpdate(m) {
     }
   }
   const eveFire = !m.night && (m.dark || 0) > 0.2 && (m.dark || 0) < 0.6 && (!cur || !cur.night) && nearFire(30, true), evePl = (eveFire && eveFire[5]) || {};
+  if (eveFire) {   // 재미 시험 80: 해 질 녘 가지를 한 짐 해 놓고 가방이 차 나무 곁에 서 있다 불이 꺼졌다 → 든 땔감은 어두워지기 전에 장작더미로
+    const pileF = eveFire[3] + (evePl["장작"] || 0) * 240 + (evePl["나뭇가지"] || 0) * 60, inF = (me.inv["장작"] || 0) * 240 + (me.inv["나뭇가지"] || 0) * 60, goal = S.wx && S.wx.hanpa ? 3000 : 1500;
+    if (pileF < goal && inF > 0 && (bagFull(me) || pileF + inF >= goal)) {
+      GUIDE.eveWood = null; GUIDE.target = { x: eveFire[1], y: eveFire[2], kind: "fire", want: "장작더미에 " + (me.inv["장작"] ? "장작" : "나뭇가지") };
+      return `<div class="gt" title="해가 진다. 해 온 땔감을 장작더미에 쌓아 두자 (불이 꺼지면 호랑이가 온다)">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`;
+    }
+  }
   if (eveFire && eveFire[3] + (evePl["장작"] || 0) * 240 + (evePl["나뭇가지"] || 0) * 60 + (me.inv["장작"] || 0) * 240 + (me.inv["나뭇가지"] || 0) * 60 < (S.wx && S.wx.hanpa ? 3000 : 1500) && !bagFull(me)) {   // 한파 전날·한파엔 곱절 (431장)   // 해 질 녘인데 밤새 땔 것이 모자라다: 어두워지기 전에 가까운 나무에서 땔감부터
     const stW = myStructs().find((st) => st[1] === "창고" && ((st[5] || {})["장작"] || (st[5] || {})["나뭇가지"]) && dist(st[2], st[3], eveFire[1], eveFire[2]) < 30);
     const tr = !stW && nearestRes("tree", 1, 30);
     if (stW || tr) {
       GUIDE.target = stW ? { x: stW[2], y: stW[3], kind: "struct", want: (stW[5]["장작"] ? "장작" : "나뭇가지") + " 꺼내" } : tr;
+      if (tr && (!GUIDE.eveWood || GUIDE.eveWood.id !== tr.id)) GUIDE.eveWood = { id: tr.id, t: Date.now() };
       return `<div class="gt" title="밤새 땔 것이 모자라다. 어두워지기 전에 땔감을 챙기자 (불이 꺼지면 호랑이가 온다)">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`;
     }
   }

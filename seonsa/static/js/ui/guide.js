@@ -5184,6 +5184,7 @@ function guideUpdate(m) {
     const goFish = (pre) => {   // 낚싯대가 없으면 만들고, 겨울엔 얼음 깰 것부터
       if (!me.inv["낚싯대"]) { craftName = "낚싯대"; GUIDE.target = null; farmHow = null; return; }
       const sp = fishSpot(me);
+      if (winter && S.wx && S.wx.thinIce && !me.inv["장대"] && S.pos && sp && (sp.want === "얼음" || sp.kind === "struct")) { GUIDE.target = null; farmHow = "겨울 첫날·마지막 날 강 얼음은 살얼음이다. 오늘은 강에 들지 말고 내일 낚자"; if ((m.dark || 0) < 0.45) GUIDE.defer.add(cur.id); return; }   // 재미 시험 13: 겨울 첫날 안내를 따라 살얼음에 올라 2초 사이 네 번 빠져 체온 83→6
       if (winter && sp.want === "얼음" && !tool) { GUIDE.target = nearestRes("stone", 1, 300); farmHow = "얼음을 깰 돌이 없다. 돌을 주워 오자"; return; }
       GUIDE.target = sp; farmHow = pre + (sp.want === "얼음" ? "언 강 위로 가서 얼음에 구멍을 뚫자" : winter ? "얼음 구멍에 낚싯줄을 드리우자" : "강가에서 낚싯줄을 드리우자");
     };

@@ -128,9 +128,15 @@ class WeatherSystem:
         """폭우에 허술한 집(풀 천막 등)이 무너진다."""
         for s in list(self.structs.values()):
             if self.rng.random() < home_of(s.kind)["storm_break"] and s.kind in RECIPES and RECIPES[s.kind].get("home"):
+                inside = [p for p in self.people.values() if p.active and self.in_shelter(p.x, p.y) is s]
                 del self.structs[s.id]
                 self.structs_changed = True
                 self.broadcast(f"폭우에 {s.kind}이(가) 무너졌다.", "danger", s.x, s.y, 60)
+                for p in inside:   # 재미 시험 10: 자던 집이 무너지자마자 호랑이에게 받혔다 → 빠져나와 불가로 갈 틈
+                    p.grace_until = max(getattr(p, "grace_until", 0.0), self.t + B["weather.collapse_grace"])
+                    if p.action and p.action.get("kind") == "sleep":
+                        p.action = None
+                    p.say(f"우지끈! 머리 위로 {s.kind}이(가) 내려앉았다. 빗속으로 기어 나왔다. 어서 불가로!", "danger")
 
     def weather_cold(self, p):
         """날씨·계절·옷·움막에 따른 추위 배율"""

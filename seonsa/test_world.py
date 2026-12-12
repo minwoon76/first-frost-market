@@ -258,10 +258,16 @@ class Rules(unittest.TestCase):
         q = arrive(w, "이웃"); q.x, q.y = tent.x + 30, tent.y
         q.inv = {"나뭇가지": 5, "마른풀": 5, "끈": 1}
         w._finish_craft(q, {"r": "풀 천막"})
+        qt = next(s for s in w.structs.values() if s.kind == "풀 천막")
+        q.x, q.y = qt.x, qt.y
+        q.action = {"kind": "sleep", "end": 1e9}
         for _ in range(20):
             w._storm_breaks()
         self.assertIn(tent.id, w.structs)
         self.assertFalse(any(s.kind == "풀 천막" for s in w.structs.values()))
+        self.assertIsNone(q.action)   # 안에서 자던 이웃은 깨어 빠져나오고, 잠깐 맹수가 노리지 않는다
+        self.assertGreater(q.grace_until, w.t)
+        self.assertNotEqual(w._tiger_pick(type("T", (), {"x": q.x, "y": q.y})()), q)
 
     def test_building_uses_nearby_woodpile_and_store(self):
         w = fresh_world()
@@ -16962,10 +16968,17 @@ class FirstVillage(unittest.TestCase):
         for i in range(40):
             p.knows.discard("가죽옷")
             p.out.clear()
+            p.nights = i   # 밤마다 하나
             w.rng.seed(i)
             w._dream(p)
             hits += "가죽옷" in p.knows
         self.assertGreater(hits, 8)   # 꿈 확률 × 바라던 것 확률
+        p.knows.discard("가죽옷")
+        n0 = len(p.knows)
+        for i in range(30):   # 같은 밤엔 발명 하나만
+            w.rng.seed(100 + i)
+            w._dream(p)
+        self.assertLessEqual(len(p.knows) - n0, 1)
 
     def test_bot_who_doesnt_know_points_to_someone_who_does(self):
         w = fresh_world()

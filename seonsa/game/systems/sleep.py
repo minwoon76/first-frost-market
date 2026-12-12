@@ -129,7 +129,11 @@ class SleepSystem:
         unknown = [n for n, r in RECIPES.items() if r.get("invent") and n not in p.knows]
         want = getattr(p, "dream_want", None)   # 애타게 배우려던 것이 꿈에 잘 나온다
         near = [n for n in unknown if n == want or self._dream_near(p, n)]   # 지금 손에 닿는 것만 (재미 시험: 사흘째 밤에 라디오·전기 오븐이 떠올랐다)
-        if near and self.rng.random() < B["sleep.invent_chance"]:
+        night = getattr(p, "nights", 0)   # 재미 시험 10: 첫날 밤 한 번 자며 도르래·수레·찜질방·움막이 줄줄이 떠올라 하나하나가 시시했다
+        spent = getattr(p, "dream_inv", (None, 0))
+        left = spent[1] < B["sleep.invent_per_night"] if spent[0] == night else True
+        if near and left and self.rng.random() < B["sleep.invent_chance"]:
+            p.dream_inv = (night, (spent[1] if spent[0] == night else 0) + 1)
             name = want if want in near and self.rng.random() < B["sleep.dream_want_chance"] else self.rng.choice(near)
             p.knows.add(name)
             if not hasattr(p, "dreamed"):

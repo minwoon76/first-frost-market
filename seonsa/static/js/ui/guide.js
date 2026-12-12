@@ -1664,6 +1664,7 @@ function bagSurplus(me) {
   const used = new Set(Object.values(recipes).flatMap((r) => Object.keys(r.need || {})));   // 아무 데도 안 쓰는 것(교통카드 같은)부터 내려놓는다
   let best = null;
   for (const [it, n] of Object.entries(me.inv)) {
+    if (["돌창", "돌도끼", "돌괭이", "활"].includes(it) && n > 1 && !need[it]) { const sc = n - 1 + 20; if (!best || sc > best[2]) best = [it, n - 1, sc]; continue; }   // 재미 시험 44: 돌도끼 둘·돌창 둘을 들고 가방이 차서 지을 재료를 버렸다 → 같은 연장 남는 것은 내려놓는다
     if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "가죽옷", "등잔", "수레", "호랑이 가죽", "곰가죽", "벼락부적", "매 장갑", "동아줄", "옥 귀걸이", "산삼"].includes(it)) continue;   // 이야깃거리·귀한 것은 버리지 않는다 (run22: 호랑이 가죽을 내려놓아 13장 이야기에서 막힘)
     const keep1 = it === "부싯돌" || it === "라이터" || it === "신호탄" || (it === "마른풀" && !me.inv["솔방울"] && !me.inv["낙엽"] && !me.inv["솔가리"]);   // 불쏘시개도 하나는 (run34 328일째: 마른풀을 다 내려놓고 "불쏘시개 챙기자"로 다시 줍기를 하루 내내 되풀이)   // 불씨는 하나는 꼭 남긴다 (run34 296일째: 하나뿐인 부싯돌을 내려놓고 굶다 쓰러짐). 빈 라이터 여럿은 버린다
     const tool = !!recipes[it] && !foods.includes(it) && !used.has(it);   // 재미 시험 32: 만들어 쓰는 도구·옷(낚싯대·새끼 신·털신)은 재료로 안 쓴다고 '쓸모없는 것'으로 먼저 버렸다 → 하나는 지닌다
@@ -5438,13 +5439,14 @@ function guideUpdate(m) {
   const yjSt = bagFull(me) && me.yj && me.yj.left > 0 && Object.keys(me.yj.take).length && S.structs.find((s) => s[0] === me.yj.id);   // 295장: 가방이 찼는데 엿장수가 왔으면 고물부터 덜자
   if (yjSt && dist(yjSt[2], yjSt[3], S.pos.x, S.pos.y) < 120) { GUIDE.target = { x: yjSt[2], y: yjSt[3], kind: "struct", want: "엿 바꾸기" }; sub = null; bagHow = "가방이 꽉 찼다. 엿장수에게 고물을 엿으로 바꾸자"; }
   else if (bagFull(me) && !me.inv["망태기"] && !me.inv["지게"] && !me.inv["삼베 자루"] && canCraft("망태기")) { sub = "망태기"; GUIDE.target = null; bagHow = "가방이 꽉 찼다. 끈과 마른풀로 망태기를 엮어 메면 더 든다"; }   // 293장: 새 사람은 무덤 짐으로 가방이 금방 찬다 (run34)
-  if (craftName && miss.length && bagFull(me) && recipes[craftName] && recipes[craftName].place && recipes[craftName].place !== "fire") {
+  const subNow = !!(sub && recipes[sub] && canCraft(sub));   // 재미 시험 44: 끈을 꼴 마른풀이 다 있는데 가방이 찼다고 그 마른풀을 내려놓고 다시 뜯기를 반나절 → 지금 만들 수 있는 중간 재료는 만들고 본다 (만들면 짐이 준다)
+  if (craftName && miss.length && bagFull(me) && !subNow && recipes[craftName] && recipes[craftName].place && recipes[craftName].place !== "fire") {
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두면 곁에서 지을 때 꺼내 쓴다"; }
   }
-  else if (GUIDE.learn && learnMiss && bagFull(me) && !(GUIDE.target && GUIDE.target.kind === "person")) {   // 배울 때를 기다리며 재료를 모으는데 가방이 꽉 찼다
+  else if (GUIDE.learn && learnMiss && bagFull(me) && !subNow && !(GUIDE.target && GUIDE.target.kind === "person")) {   // 배울 때를 기다리며 재료를 모으는데 가방이 꽉 찼다
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 장작은 장작더미에, 나머지는 창고에 쌓아 두자. 집·울타리를 지을 때 곁에서 꺼내 쓴다"; }
   }
-  if (!bagHow && bagFull(me) && GUIDE.target && Object.values(ITEM_RES).includes(GUIDE.target.kind)) {   // 주우러 가는데 가방이 꽉 찼다: 먼저 비우자 (안 그러면 주워도 안 들어간다)
+  if (!bagHow && bagFull(me) && !subNow && GUIDE.target && Object.values(ITEM_RES).includes(GUIDE.target.kind)) {   // 주우러 가는데 가방이 꽉 찼다: 먼저 비우자 (안 그러면 주워도 안 들어간다)
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 창고나 장작더미에 덜어 두고 오자"; }
     else bagHow = "가방이 꽉 찼다. 가방에서 덜 쓰는 것을 골라 내려놓자";
   }

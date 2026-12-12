@@ -1847,7 +1847,8 @@ function contextActions() {
   // 강가: 빈 토기에 물 긷기
   if (inv["숫돌"] && ["쇠도끼", "구리 도끼", "돌도끼", "청동 낫", "돌날"].some((b) => inv[b]) && (me.sutLeft || 0) < ((S.balance || {})["sut.again"] ?? 120) && (nearRiver(S.pos.x, S.pos.y) || inv["물 토기"])) A(`숫돌에 날 갈기${nearRiver(S.pos.x, S.pos.y) ? "" : " (물 토기)"}`, () => send({ t: "sut_sharpen" }), GUIDE.cur === "sutsharpen" ? "E" : null, null, "craft");   // 245장
   if (me.hmOpen && !me.hmDone && inv["돌괭이"] && nearRiver(S.pos.x, S.pos.y)) A("호미 씻어 걸기 (호미씻이)", () => send({ t: "hm_wash" }), GUIDE.cur === "hmwash" ? "E" : null, { x: S.pos.x, y: S.pos.y, kind: "river" }, "gather");   // 242장
-  if (inv["토기"] && nearRiver(S.pos.x, S.pos.y)) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A(inv["물지게"] && inv["토기"] >= 2 ? `물지게로 강물 긷기 (토기 ${Math.min(inv["토기"], (S.balance || {})["mulji.n"] ?? 2)}개)` : "토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
+  const potForCraft = !!(GUIDE.craftName && recipes[GUIDE.craftName] && ((recipes[GUIDE.craftName].need || {})["토기"] || (recipes[GUIDE.craftName].upgrade_need || {})["토기"]) && !(GUIDE.target && GUIDE.target.kind === "river"));   // 재미 시험 46: 나무집에 쓸 토기를 들고 강가 진흙이 다 떨어진 뒤 E → 강물을 길어 토기를 또 구웠다
+  if (inv["토기"] && nearRiver(S.pos.x, S.pos.y) && !potForCraft) { const at = { x: S.pos.x, y: S.pos.y, kind: "river" }; A(inv["물지게"] && inv["토기"] >= 2 ? `물지게로 강물 긷기 (토기 ${Math.min(inv["토기"], (S.balance || {})["mulji.n"] ?? 2)}개)` : "토기에 강물 긷기", () => send({ t: "draw" }), "E", at, "gather"); }
   if (S.wx && S.wx.otter && me.otterPickOpen) { const o = S.wx.otter, bx = o[0] + o[2] * 3.0; if (dist(bx, o[1], S.pos.x, S.pos.y) <= ((S.balance || {})["otter.reach"] ?? 4) - 0.3) A("수달이 늘어놓은 물고기 하나 줍기 (달제어)", () => send({ t: "otter_pick" }), GUIDE.cur === "otterpick" ? "E" : null, { x: bx, y: o[1], kind: "river" }, "gather"); }   // 257장
   // 낚시: 여름·가을엔 강가에서, 겨울엔 언 강에 구멍을 뚫고
   if (nearRiver(S.pos.x, S.pos.y, 3)) {
@@ -2718,7 +2719,7 @@ function contextActions() {
   // 우선순위대로 (같으면 넣은 순서)
   const want = GUIDE.target && GUIDE.target.want;   // 안내가 바라는 일(예: 장작 패기)을 같은 대상의 다른 일보다 앞에
   // 풀·나무·덤불·돌 곁의 곁다리 일은 안내가 바라지 않으면 그냥 줍기 뒤로 (재미 시험: 마른풀을 뜯으려 E 를 누르면 도라지만 캐서 첫날 가방이 찼다)
-  const pri = (a) => a[4] - (want && a[1] && a[0].includes(want) ? 0.5 : 0) + (!a.basic && a[3] && RES_ITEM[a[3].kind] && !(want && a[0].includes(want)) ? 0.25 : 0);
+  const pri = (a) => a[4] - (want && a[1] && a[0].includes(want) ? 0.5 : 0) + (!a.basic && a[3] && RES_ITEM[a[3].kind] && !(want && a[0].includes(want)) ? 0.25 : 0) + (a[3] && a[3].kind === "river" && !(GUIDE.target && GUIDE.target.kind === "river") ? 0.3 : 0);   // 재미 시험 46: 강가 진흙을 캐려고 E 를 눌렀는데 나무집에 쓸 토기에 강물을 길어 버려 토기를 또 구웠다
   return acts.map((a, i) => [a, i]).sort((x, y) => pri(x[0]) - pri(y[0]) || x[1] - y[1]).map((e) => e[0]);
 }
 let ctxActs = [];

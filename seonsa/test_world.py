@@ -10841,6 +10841,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gonu_game(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(92)
+        import bots as BOTS
+        from game.systems import gonu as G
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF)))
+        bp = b.person
+        bp.waiting_train = False
+        w.people[bp.id] = bp
+        p.x, p.y = 700.0, 300.0
+        bp.x, bp.y = 702.0, 300.0
+        self.assertIsNone(w.gonu_can(p))
+        p.known.add(bp.id) if isinstance(p.known, set) else p.known.append(bp.id)
+        self.assertEqual(w.gonu_can(p), bp.id)
+        self.assertTrue(w.command(p, {"t": "gonu_open", "id": bp.id}))
+        self.assertEqual(sorted(w.gonu_view(p)[3]), [2, 3])
+        self.assertIsNot(w.command(p, {"t": "gonu_move", "f": 0}), True)   # 남의 말
+        self.assertTrue(w.command(p, {"t": "gonu_move", "f": 2}))
+        self.assertEqual(p.gonu["n"], 2)   # 주민도 한 수
+        self.assertEqual(sum(1 for v in p.gonu["board"] if v == 1), 2)
+        # 끝까지 두어 본다 (첫 말부터)
+        for i in range(40):
+            if not p.gonu:
+                break
+            w.command(p, {"t": "gonu_move", "f": w.gonu_view(p)[3][0]})
+        self.assertIsNone(p.gonu)
+        self.assertEqual(p.gonu_plays, 1)
+        # 가두기 판정
+        self.assertEqual(G._moves([1, 1, 2, 2, 0], 2), [(2, 4), (3, 4)])
+        self.assertEqual(G._moves([2, 1, 0, 1, 2], 2), [(0, 2), (4, 2)])
+        self.assertEqual(G._moves([1, 2, 1, 2, 0][:4] + [0], 2), [(1, 4), (3, 4)])
+
     def test_palssireum_arm(self):
         w = fresh_world()
         w.rng = __import__("random").Random(91)

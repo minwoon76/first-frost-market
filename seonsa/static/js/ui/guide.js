@@ -1991,6 +1991,16 @@ function guideUpdate(m) {
     if (ns && ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); return `<div class="gt" title="불 피울 것이 없다. ${ns.craft}부터 만들어 두자">${iconImg("__fire", "gic")}${iconImg(ns.craft, "gic")}</div>`; }
   }
   const nightSafe = !!(litFire && (!cur || !cur.night));
+  {   // 재미 시험 33: 한파 날 오후 내내 180m 밖에서 사슴을 쫓다 해 질 녘에 돌아오니 땔감이 없어 밤새 불이 꺼지고 얼어 쓰러져 호랑이 → 겨울엔 해 지기 10분 전 집 불 땔감부터
+    const hh = homeStruct(), hf = hh && S.fires.filter((f) => f[4] && dist(f[1], f[2], hh[2], hh[3]) < 30).sort((a, b) => dist(a[1], a[2], hh[2], hh[3]) - dist(b[1], b[2], hh[2], hh[3]))[0], hfp = (hf && hf[5]) || {};
+    if (hf && S.pos && S.wx && S.wx.season === "겨울" && !m.night && (m.dark || 0) <= 0.2 && m.dusk != null && m.dusk < 600 && (!cur || !cur.night) && !bagFull(me)
+      && hf[3] + (hfp["장작"] || 0) * 240 + (hfp["나뭇가지"] || 0) * 60 + (me.inv["장작"] || 0) * 240 + (me.inv["나뭇가지"] || 0) * 60 < (S.wx.hanpa ? 3000 : 1500)) {
+      const tr = nearestRes("tree", 1, 200);
+      if (tr && dist(hf[1], hf[2], S.pos.x, S.pos.y) > 60 && dist(tr.x, tr.y, hf[1], hf[2]) > 60) GUIDE.target = { x: hf[1], y: hf[2], kind: "fire" };
+      else if (tr) GUIDE.target = tr;
+      if (GUIDE.target) { setCraftHint(null); return `<div class="gt" title="겨울 해가 짧다. 해 지기 전에 집 불가에 밤새 땔 나무부터 해 두자${S.wx.hanpa ? " (한파라 곱절로)" : ""}">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
+    }
+  }
   const eveFire = !m.night && (m.dark || 0) > 0.2 && (m.dark || 0) < 0.6 && (!cur || !cur.night) && nearFire(30, true), evePl = (eveFire && eveFire[5]) || {};
   if (eveFire && eveFire[3] + (evePl["장작"] || 0) * 240 + (evePl["나뭇가지"] || 0) * 60 + (me.inv["장작"] || 0) * 240 + (me.inv["나뭇가지"] || 0) * 60 < (S.wx && S.wx.hanpa ? 3000 : 1500) && !bagFull(me)) {   // 한파 전날·한파엔 곱절 (431장)   // 해 질 녘인데 밤새 땔 것이 모자라다: 어두워지기 전에 가까운 나무에서 땔감부터
     const stW = myStructs().find((st) => st[1] === "창고" && ((st[5] || {})["장작"] || (st[5] || {})["나뭇가지"]) && dist(st[2], st[3], eveFire[1], eveFire[2]) < 30);

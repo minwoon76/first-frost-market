@@ -627,6 +627,8 @@ class FirstVillage(unittest.TestCase):
         W.B["finds.newbie_days"], W.B["finds.ramp_days"] = 0.0, 0.0
         p.born = w.t
         self.assertTrue(w.finds_open(p))
+        p.inv["돌"] = int(p.inv_cap() * W.B["finds.bag_full"]) + 1   # 가방이 거의 차면 덤은 그만, 본 재료 자리를 남긴다
+        self.assertFalse(w.finds_open(p))
 
     def test_invention_prototype_fails_then_records_inventor(self):
         w = fresh_world()

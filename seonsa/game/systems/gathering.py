@@ -155,6 +155,8 @@ class GatheringSystem:
         """덤으로 줍는 것(씨앗·약초·허물…)이 나오나. 새로 온 사람은 finds.newbie_days 동안 없고, 그 뒤 finds.ramp_days 동안 차츰 는다."""
         if p.bot:
             return True
+        if p.count() >= p.inv_cap() * B["finds.bag_full"]:   # 재미 시험 11: 덤(꿩 알·매미 허물·자철석·무씨…)이 가방을 메워 이틀째부터 "가방이 꽉 찼다"가 87번
+            return False
         day = B["time.day_len"] + B["time.night_len"]
         lived = (self.t - p.born) / max(day, 1.0) - B["finds.newbie_days"]
         if lived < 0:

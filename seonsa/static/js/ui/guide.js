@@ -2115,7 +2115,11 @@ function guideUpdate(m) {
   // 가리킬 곳
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = fireTarget(f, me); }   // 탈 것이 없는 불 자리면 가지부터
   else if (cur.res && !(cur.fire === "lit" && (me.inv["나뭇가지"] || 0) >= 4)) GUIDE.target = nearestRes(cur.res) || (!m.night && (m.dark || 0) < 0.3 ? nearestRes(cur.res, 1, 400) : null);   // 재미 시험 9: 80m 밖 강가 진흙을 못 찾아 하루 내내 마른풀만 뜯었다
-  else if (cur.fire === "lit") { const f = nearFire(60, true); if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }
+  else if (cur.fire === "lit") {   // 재미 시험 43: 가지 13개를 들고 60m 안에 타는 불이 없어 반나절을 "야호"만 외쳤다 → 낮엔 더 먼 타는 불, 없으면 꺼진 불을 다시 붙이러
+    const f = nearFire(60, true) || (!m.night && (m.dark || 0) < 0.3 ? nearFire(400, true) : null);
+    if (f) GUIDE.target = { x: f[1], y: f[2], kind: "fire" };
+    else { const u = nearFire(200, false); if (u) GUIDE.target = fireTarget(u, me); }
+  }
   const flimsy = cur.id === "dream" && (() => { const h = homeStruct(); return !!(h && recipes[h[1]] && recipes[h[1]].home && recipes[h[1]].home.storm_break > 0); })();   // 재미 시험 10: 첫날 밤 불 없는 풀 천막에서 자다 폭우에 무너져 호랑이에게 받혔다
   if (cur.id === "dream" && (!["fire", "shelter", "wreck", "fence"].includes(me.safe) || (flimsy && me.safe === "shelter" && !me.act && (m.dark || 0) < 0.6))) { const f = nearFire(3000, true), h = homeStruct(), dF = f ? dist(f[1], f[2], S.pos.x, S.pos.y) : 1e9, dH = h ? dist(h[2], h[3], S.pos.x, S.pos.y) : 1e9; if (f && (dF <= dH || (flimsy && dF < dH + 120))) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; else if (h) GUIDE.target = { x: h[2], y: h[3], kind: "spot", want: sleepWant(), strict: true }; }   // 낮에 집·가판 일로 멀리 나갔어도 해 질 녘엔 불가로 (재미 시험: 125m 밖에서 해가 져 첫날 밤 호랑이)
   else if (cur.id === "dream" && (m.dark || 0) > 0.45) GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant() };   // 불 곁이면 바로 눈 붙이기 (E가 불 넣기로 가지 않게)
@@ -5658,7 +5662,7 @@ function coldFireMat(me, m) {
   const ns = nextStepFor(mf[0]), t = ns && ns.target; if (!t || t.x == null) return null;
   const d = dist(t.x, t.y, S.pos.x, S.pos.y), dark = m.night || (m.dark || 0) > 0.6;
   if (d > 15) return null;
-  if (dark && d > 2.5 && !((me.torch || 0) > 0)) { const nt = nightTorch(me); if (nt) { GUIDE.coldMatT = Date.now(); return nt; } if (d > 10 || (me.warmth > 25 && (S.tigers || []).some((tg) => tg[4] !== "trapped" && tg[4] !== "flee" && dist(tg[1], tg[2], S.pos.x, S.pos.y) < 45))) return null; }   // run34 389일째 새벽: 횃불 2개를 든 채 맨손으로 5m 창고에 나섰다 호랑이에게 한 번에 (8m → 2.5m)
+  if (dark && d > 2.5 && !((me.torch || 0) > 0)) { const nt = nightTorch(me); if (nt) { GUIDE.coldMatT = Date.now(); return nt; } if (d > 10 || (me.warmth > 8 && (S.tigers || []).some((tg) => tg[4] !== "trapped" && tg[4] !== "flee" && dist(tg[1], tg[2], S.pos.x, S.pos.y) < 45))) return null; }   // run34 389일째 새벽: 횃불 2개를 든 채 맨손으로 5m 창고에 나섰다 호랑이에게 한 번에 (8m → 2.5m). 재미 시험 43: 체온 25에 6m 무덤으로 가지 주우러 나섰다 맴돌던 호랑이에게 (체온 25→8: 체온 0에서도 체력이 다 닳기까지 버틸 틈이 있다)
   GUIDE.target = t; setCraftHint(null); GUIDE.coldMatT = Date.now();
   return `<div class="gt" title="집 안이 식어 간다. 곁에서 모닥불 자리 재료 ${mf[0]}부터 채우자">${iconImg("__moon", "gic")}${iconImg(mf[0], "gic")}</div>`;
 }

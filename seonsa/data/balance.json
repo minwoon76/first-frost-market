@@ -391,6 +391,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "darijwi", "name": "다리에 쥐", "items": [
+      {"key": "jwr.base", "label": "헤엄칠 때 초마다 쥐 날 확률", "unit": "", "default": 0.004, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
+      {"key": "jwr.long", "label": "오래 헤엄치면 곱절 (넘게)", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "jwr.tired", "label": "기력이 이 아래면 곱절", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "jwr.cold", "label": "봄·가을 찬물 배율", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jwr.warm", "label": "준비 운동하면 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jwr.warm_secs", "label": "준비 운동이 가는 시간", "unit": "초", "default": 600.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "jwr.secs", "label": "쥐가 풀리지 않는 시간", "unit": "초", "default": 20.0, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "jwr.slow", "label": "쥐 난 걸음 배율", "unit": "배", "default": 0.1, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jwr.hurt", "label": "물속 초마다 빠지는 체력", "unit": "", "default": 1.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jwr.stretch", "label": "엄지발가락 당겨 풀릴 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jwr.r", "label": "건져 줄 수 있는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jwr.bot_secs", "label": "주민이 뛰어드는 데 걸리는 시간", "unit": "초", "default": 4.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "cheotnun", "name": "첫눈 약속", "items": [
       {"key": "cns.r", "label": "약속하고 만나는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "cns.trust", "label": "약속을 받아 주는 정", "unit": "", "default": 1.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

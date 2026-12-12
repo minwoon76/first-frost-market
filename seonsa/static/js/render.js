@@ -124,6 +124,7 @@ function draw(now, dt) {
   if (S.wx.seori === 2) drawFrost(left, top, vw, vh, toX, toY, sc, now);   // 서리 내린 아침: 하얀 서리꽃 (196장)
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
+  if (S.me && S.me.srg) for (const b of S.me.srg.bogs) drawBog(b, toX(b[1]), toY(b[2]), sc, now, S.me.srg.wet);   // 수렁 (549장)
   if (S.me && S.me.agj) drawAgj(S.me.agj, toX(S.me.agj[0]), toY(S.me.agj[1]), sc, now);   // 아지랑이 (524장)
   if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)
   else if (S.wx.mud) drawMud(left, top, vw, vh, toX, toY, sc);   // 비 온 뒤 진창 (226장)
@@ -568,6 +569,22 @@ function drawWhirl(wh, toX, toY, sc, now) {   // 470장 회오리바람: 아래�
   for (let k = 0; k < 8; k++) { const h = ((t * 0.35 + k / 8) % 1), ang = t * 7 + k * 2.3, r = sc * (0.4 + h * 1.9); const px = x + Math.cos(ang) * r, py = y - h * Hh + Math.sin(ang) * r * 0.28; g.fillStyle = k % 2 ? "#c9b26a" : "#7a5a36"; g.save(); g.translate(px, py); g.rotate(ang * 2); g.fillRect(-sc * 0.12, -sc * 0.03, sc * 0.24, sc * 0.06); g.restore(); }   // 풀잎·흙 부스러기
 }
 const _ballSpin = new Map();
+function drawBog(b, x, y, sc, now, wet) {   // 549장 수렁: 젖은 진흙 웅덩이 (아는 수렁은 짙고 "수렁" 말뚝), 뽀글뽀글 거품
+  const r = b[3] * sc, known = b[4], t = now / 1000, a = known ? 0.5 : (wet ? 0.28 : 0.16);
+  ctx.save();
+  ctx.fillStyle = `rgba(74,60,38,${a})`; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.62, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = `rgba(52,44,28,${a * 0.9})`; ctx.beginPath(); ctx.ellipse(x + r * 0.12, y + r * 0.05, r * 0.62, r * 0.38, 0.2, 0, TAU); ctx.fill();
+  ctx.strokeStyle = `rgba(140,150,110,${a * 0.6})`; ctx.lineWidth = Math.max(1, sc * 0.04); ctx.beginPath(); ctx.ellipse(x - r * 0.2, y - r * 0.1, r * 0.4, r * 0.16, 0, 0.3, 2.6); ctx.stroke();   // 물비늘
+  for (let k = 0; k < 3; k++) { const ph = (t * 0.6 + k * 0.37 + b[0] * 0.13) % 1, bx = x + Math.sin(k * 2.3 + b[0]) * r * 0.45, by = y + Math.cos(k * 1.7) * r * 0.25; if (ph < 0.5) { ctx.strokeStyle = `rgba(200,190,160,${(0.5 - ph) * a * 1.6})`; ctx.beginPath(); ctx.arc(bx, by, sc * (0.05 + ph * 0.25), 0, TAU); ctx.stroke(); } }
+  if (known) {   // 말뚝과 팻말
+    const px = x + r * 0.85, py = y - r * 0.35;
+    ctx.strokeStyle = "#6a4a2a"; ctx.lineWidth = Math.max(1.5, sc * 0.09); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - sc * 1.3); ctx.stroke();
+    inked(ctx, "#e8d8b0", Math.max(1, sc * 0.04), (c) => c.rect(px - sc * 0.5, py - sc * 1.45, sc * 1.0, sc * 0.4));
+    ctx.fillStyle = "#7a2a1a"; ctx.font = `bold ${Math.max(9, Math.round(sc * 0.3))}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("수렁", px, py - sc * 1.15);
+  }
+  ctx.restore();
+}
+
 function drawAgj(g, x, y, sc, now) {   // 524장 아지랑이: 일렁이는 열기 너머 희미한 빌딩 숲, 그 아래 반짝이는 옛 물건
   const t = now / 1000;
   ctx.save();

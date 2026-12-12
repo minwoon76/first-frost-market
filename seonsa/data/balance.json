@@ -391,6 +391,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "surung", "name": "수렁", "items": [
+      {"key": "srg.gap", "label": "강 따라 수렁 사이", "unit": "m", "default": 110.0, "min": 30, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "srg.safe", "label": "열차 칸·불 자리에서 떨어진 거리", "unit": "m", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "srg.sink", "label": "초마다 빠지는 깊이", "unit": "", "default": 4.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "srg.thrash", "label": "허우적대면 더 빠지는 깊이", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "srg.wet", "label": "비 온 뒤 배율", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "srg.lie_rise", "label": "몸 눕히면 초마다 줄어드는 깊이", "unit": "", "default": 5.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "srg.crawl", "label": "기어 나가는 걸음 배율", "unit": "배", "default": 0.35, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "srg.help_r", "label": "끌어내 줄 이웃 거리", "unit": "m", "default": 25.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "srg.help_at", "label": "이웃이 돕는 깊이", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "srg.bot_secs", "label": "이웃이 끌어내는 때", "unit": "초", "default": 8.0, "min": 0, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "srg.self_secs", "label": "혼자 버둥대다 나오는 때", "unit": "초", "default": 150.0, "min": 10, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "srg.tired", "label": "혼자 나오면 고단함", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "banggwi", "name": "방귀", "items": [
       {"key": "bgw.food", "label": "가스 차는 음식 하나에", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "bgw.fade", "label": "초마다 저절로 빠지는 가스", "unit": "", "default": 0.02, "min": 0, "max": 5, "step": 0.01, "live": true, "desc": ""},

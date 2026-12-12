@@ -11050,6 +11050,57 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_surung_sink_and_escape(self):
+        w = fresh_world()
+        import bots as BOTS
+        from game.terrain import WRECK
+        p = arrive(w, "가")
+        bogs = w._srg_bogs()
+        self.assertTrue(bogs)
+        for x, y, r in bogs:
+            self.assertGreater(((x - WRECK[0]) ** 2 + (y - WRECK[1]) ** 2) ** 0.5, W.B["srg.safe"])
+        x, y, r = bogs[0]
+        p.x, p.y = x, y
+        w.weather = "clear"
+        w.last_rain = -1e9
+        for _ in range(4):
+            w._srg_t = 0.5
+            w._step_surung(0.5)
+        self.assertGreater(p.srg, 0)
+        self.assertEqual(p.srg_known, [0])
+        self.assertLess(w.srg_speed(p), 1.0)
+        p.srg = 100.0
+        w._srg_t = 0.5
+        w._step_surung(0.5)
+        self.assertEqual(w.srg_speed(p), 0.0)
+        self.assertEqual(p.srg_stuck, 1)
+        self.assertTrue(w.command(p, {"t": "srg_lie"}))
+        self.assertAlmostEqual(w.srg_speed(p), W.B["srg.crawl"])
+        d = p.srg
+        w._srg_t = 0.5
+        w._step_surung(0.5)
+        self.assertLess(p.srg, d)
+        p.x += r + 2   # 기어 나왔다
+        w._srg_t = 0.5
+        w._step_surung(0.5)
+        self.assertEqual(p.srg, 0.0)
+        self.assertEqual(p.srg_out, 1)
+        # 이웃이 끌어낸다
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.x, p.y = x, y
+        b.x, b.y = x + r + 3, y
+        p.srg = 0.0
+        w._srg_t = 0.5
+        w._step_surung(0.5)
+        p.srg = W.B["srg.help_at"] + 1
+        for _ in range(int(W.B["srg.bot_secs"] / 0.5) + 2):
+            w._srg_t = 0.5
+            w._step_surung(0.5)
+        self.assertEqual(p.srg_saved, 1)
+        self.assertEqual(p.srg, 0.0)
+
     def test_banggwi_let_and_blame(self):
         w = fresh_world()
         import bots as BOTS

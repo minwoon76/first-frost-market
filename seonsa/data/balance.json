@@ -391,6 +391,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "usan", "name": "지우산", "items": [
+      {"key": "us.dry", "label": "우산 쓴 젖음 배율", "unit": "배", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "us.storm_dry", "label": "폭풍 때 젖음 배율", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "us.flip", "label": "폭풍에 뒤집힐 확률(분마다)", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "us.life", "label": "우산 수명", "unit": "분", "default": 600.0, "min": 10, "max": 5000, "step": 10, "live": true, "desc": ""},
+      {"key": "us.wear", "label": "비 맞을 때 닳음(분마다)", "unit": "", "default": 1.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "us.share", "label": "같이 쓰는 거리", "unit": "m", "default": 1.6, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "us.time", "label": "같이 걷는 시간", "unit": "초", "default": 120.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "us.bond_secs", "label": "정 드는 시간", "unit": "초", "default": 25.0, "min": 2, "max": 600, "step": 1, "live": true, "desc": ""},
+      {"key": "us.joy", "label": "같이 쓴 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "us.lonely", "label": "같이 쓴 외로움 덜기", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "manitto", "name": "마니또", "items": [
       {"key": "mnt.days", "label": "마니또 기간", "unit": "일", "default": 3.0, "min": 1, "max": 14, "step": 1, "live": true, "desc": ""},
       {"key": "mnt.rest", "label": "다음 마니또까지 쉬는 날", "unit": "일", "default": 2.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},

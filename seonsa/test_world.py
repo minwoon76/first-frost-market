@@ -3884,6 +3884,7 @@ class FirstVillage(unittest.TestCase):
         run(w, W.B["soap.ash_secs"] * 2 + 6)
         self.assertGreaterEqual(getattr(f, "ash", 0), 2)
         p.inv = {"물 토기": 1, "생고기": 1, "토기": 1}
+        p.x, p.y = f.x, f.y - 1   # 그새 바람·짐승에 떠밀렸어도 불 곁에서 긁는다 (전체 시험에서 흔들렸다)
         w.command(p, {"t": "ash_take", "id": f.id})
         self.assertGreaterEqual(p.inv.get("재", 0), 2)
         w.command(p, {"t": "craft", "r": "잿물"})
@@ -11049,6 +11050,46 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_bunsil_return_and_keep(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 3, p.y
+        w.t = 5 * W.CYCLE + 600.0
+        w.rng.random = lambda: 0.0
+        w._lst_t = 30.0
+        w._step_bunsil(0.1)
+        del w.rng.random
+        g = w.lst
+        self.assertEqual(g["owner"], b.id)
+        self.assertIn("at", w.lst_view(p))
+        p.x, p.y = g["x"], g["y"]
+        self.assertTrue(w.command(p, {"t": "lst_take"}))
+        self.assertEqual(p.inv.get("주머니"), 1)
+        self.assertIsNone(w.lst)
+        b.x, b.y = p.x + 2, p.y
+        self.assertTrue(w.command(p, {"t": "lst_return", "id": b.id}))
+        self.assertNotIn("주머니", p.inv)
+        self.assertEqual(p.lst_returned, 1)
+        self.assertEqual(b.bot.helped.get(p.id), int(W.B["lst.bond"]))
+        # 슬쩍하다 들킨다
+        c = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        c.waiting_train = False
+        w.people[c.id] = c
+        c.x, c.y = p.x + 4, p.y
+        p.inv["주머니"] = 1
+        p.lst_has = {"owner": b.id, "oname": b.name, "coins": 4, "at": w.t}
+        before = p.inv.get("조가비", 0)
+        w.command(p, {"t": "lst_keep"})
+        self.assertEqual(p.inv.get("조가비", 0), before + 4)
+        self.assertEqual(p.lst_caught, 1)
+        self.assertEqual(c.bot.memory_bad.get(p.id), 1)
+        self.assertEqual(b.bot.memory_bad.get(p.id), 1)
 
     def test_deunggeuk_scratch(self):
         w = fresh_world()

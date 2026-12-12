@@ -65,7 +65,7 @@ const GUIDE_STEPS = [
   { ch: 8, id: "bap", icon: "콩조밥", text: "콩조밥 짓기", item: "콩조밥", n: 1, craft: "콩조밥", how: "불 곁에서 토기에 조 2와 콩 2. 가장 든든한 밥이다" },
   // 아홉째 장: 가을걷이 (육포, 곡식 창고, 씨앗 갈무리, 첫서리 전에 거두기, 두 번째 겨울 채비)
   { ch: 9, id: "jerky", icon: "육포", text: "육포 말리기", item: "육포", n: 2, craft: "육포", how: "불 곁에서 생고기 2와 마른풀 1. 생고기는 금방 상하지만 육포는 겨우내 간다" },
-  { ch: 9, id: "grain", grow: true, icon: "__grain", text: "창고에 곡식 쌓기", how: "조와 콩은 상하지 않는다. 밭에서 거둬 창고에 모으자", done: () => storeCount(["조", "콩"]) >= 10 },
+  { ch: 9, id: "grain", grow: true, season: ["봄", "여름", "가을"], icon: "__grain", text: "창고에 곡식 쌓기", how: "조와 콩은 상하지 않는다. 밭에서 거둬 창고에 모으자", done: () => storeCount(["조", "콩"]) >= 10 },
   { ch: 9, id: "seedkeep", icon: "씨앗", text: "내년 씨앗 갈무리", how: "씨앗 6과 콩 3은 먹지 말고 창고에. 다 먹으면 봄에 뿌릴 게 없다", done: () => storeCount(["씨앗"]) >= 6 && storeCount(["콩"]) >= 3 },
   { ch: 9, id: "frost", icon: "__frost", text: "첫서리 전에 가을걷이", how: "겨울이 오면 덜 여문 밭은 얼어 죽는다. 가을에 여문 밭을 거두자", done: (me) => (me.fallHarv || 0) > 0 || (S.wx && S.wx.season === "겨울") },
   { ch: 9, id: "prep9", icon: "창고", text: "두 번째 겨울 채비", how: "창고엔 먹을거리, 집 곁 장작더미엔 땔감. 곡식과 육포는 상하지 않는다", done: () => springPrep(S.me).ready },

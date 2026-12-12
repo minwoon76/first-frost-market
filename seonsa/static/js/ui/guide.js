@@ -1507,6 +1507,7 @@ function ksField() {   // 콩서리 (282장): 가까운 남의 콩밭 (꼬투리
   if (!S.me || !S.pos) return null; const ripe = (S.balance || {})["ks.ripe"] ?? 60;
   return S.structs.filter((st) => st[1] === "밭" && st[4] !== S.me.id && st[4] !== S.me.spouse && ((st[5] || {})["콩"] || 0) > 1 && ((st[5] || {})["자람"] || 0) >= ripe && dist(st[2], st[3], S.pos.x, S.pos.y) < 300).sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0] || null;
 }
+function nearShelter(range = 80) { if (!S.pos) return null; let best = null, bd = range; for (const st of S.structs) if (recipes[st[1]] && recipes[st[1]].home) { const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = st; } } return best; }   // 가장 가까운 집 (누구 것이든 들어가 있으면 호랑이가 못 덤빈다)
 function myStructs() { return S.me ? S.structs.filter((st) => st[4] === S.me.id) : []; }
 // 재료 → 그 재료가 나는 자원
 const ITEM_RES = { "투구꽃": "herb", "마른풀": "grass", "나뭇가지": "tree", "돌": "stone", "부싯돌": "flint", "열매": "bush", "진흙": "clay", "조가비": "shell", "구리돌": "copper", "약초": "herb", "삼 줄기": "hemp", "주석돌": "tin", "소금 흙": "salt", "꿀": "hive", "도토리": "acorn", "버섯": "mushroom", "쪽 잎": "indigo", "산삼": "ginseng" };
@@ -1917,7 +1918,7 @@ function guideUpdate(m) {
     if (fuelHere) { GUIDE.target = ut0; return `<div class="gt" title="불이 꺼졌다! 코앞 땔감을 집어 바로 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`; }
     if (lurk && !(ut0 && ut0.kind === "fire" && dist(ut0.x, ut0.y, S.pos.x, S.pos.y) <= 4)) {
       { const nt = nightTorch(me); if (nt) return nt; }
-      if (me.warmth < 60) { const hm = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home); if (hm && dist(hm[2], hm[3], S.pos.x, S.pos.y) < 25) { GUIDE.target = { x: hm[2], y: hm[3], kind: "struct", run: true }; return `<div class="gt" title="불 꺼진 밤에 몸이 식는다. 호랑이가 맴도니 이웃 곁에서 얼기 전에 코앞 집 안으로 뛰자">${iconImg("__moon", "gic")}${iconImg(hm[1], "gic")}</div>`; } }   // run34 397일째 새벽: 꺼진 불가 이웃 곁에서 체온 20까지 버티다 나무로 땔감 하러 나서 호랑이. 9m 풀 천막이 있었다
+      if (me.warmth < 60) { const hm = nearShelter(25); if (hm && dist(hm[2], hm[3], S.pos.x, S.pos.y) < 25) { GUIDE.target = { x: hm[2], y: hm[3], kind: "struct", run: true }; return `<div class="gt" title="불 꺼진 밤에 몸이 식는다. 호랑이가 맴도니 이웃 곁에서 얼기 전에 코앞 집 안으로 뛰자">${iconImg("__moon", "gic")}${iconImg(hm[1], "gic")}</div>`; } }   // run34 397일째 새벽: 꺼진 불가 이웃 곁에서 체온 20까지 버티다 나무로 땔감 하러 나서 호랑이. 9m 풀 천막이 있었다
       // run34 323일째 새벽: 횃불·라이터를 든 채 꺼진 불가 이웃 곁에 서 있다가 이웃이 떠나자 호랑이. 횃불을 들면 혼자여도 덤비지 않는다
       const nb0 = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
       if (nb0 && dist(nb0[1], nb0[2], S.pos.x, S.pos.y) > 2.5) { GUIDE.target = { x: nb0[1], y: nb0[2], kind: "spot", strict: true }; return `<div class="gt" title="호랑이가 어둠 속을 맴돈다. 이웃이 움직이면 떨어지지 말고 바싹 따라붙자">${iconImg("__moon", "gic")}</div>`; }   // run34 293일째 새벽: 꺼진 불가에 붙박여 있다 이웃이 떠나자 홀로 남아 호랑이
@@ -1946,9 +1947,10 @@ function guideUpdate(m) {
       if (ns && ns.craft) { GUIDE.craft = ns.craft; setCraftHint(ns.craft); return `<div class="gt" title="천막 안도 밤새 얼어붙는다. 불 피울 ${ns.craft}부터 만들자">${iconImg("__moon", "gic")}${iconImg(ns.craft, "gic")}</div>`; }
     }
     if (me.safe === "shelter" || me.safe === "wreck") { GUIDE.target = S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true } : null; return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`; }   // 가리킬 곳이 없으면 곁의 다른 일(강강술래 열기)로 칸 밖에 나섰다가 흩어진 뒤 호랑이 (run34 172일째)
-    const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home), u = nearFire(300, false);
+    let home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home); const u = nearFire(300, false);
     if (S.pos && (S.tigers || []).some((t) => t[4] !== "trapped" && t[4] !== "flee" && dist(t[1], t[2], S.pos.x, S.pos.y) < 45) && !(u && !lightMissing(me).length && dist(u[1], u[2], S.pos.x, S.pos.y) < 6)) {   // run34 385일째 새벽: 땔감 없이 꺼진 불가에서 이웃이 떠나자 8m 집으로 걸어가다 맴돌던 호랑이에게. 호랑이가 맴돌면 가까운 쪽(집·이웃)으로 뛴다
       const nt = nightTorch(me); if (nt) return nt;
+      { const hs = nearShelter(60); if (hs && (!home || dist(hs[2], hs[3], S.pos.x, S.pos.y) < dist(home[2], home[3], S.pos.x, S.pos.y))) home = hs; }   // run34 401일째 새벽: 55m 내 천막으로 가다 이웃 천막 가장자리를 들락날락하다 호랑이 → 가까운 남의 집 한가운데로
       const nb = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0], nbd = nb ? dist(nb[1], nb[2], S.pos.x, S.pos.y) : 1e9, hd = home ? dist(home[2], home[3], S.pos.x, S.pos.y) : 1e9;
       const wd = S.wreck ? dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) : 1e9;   // run34 395일째 새벽: 23m 열차 칸으로 걸어가다 호랑이 → 열차 칸도 뛰어서
       if (S.wreck && wd < hd && wd <= nbd && wd < 60) { GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true, run: true }; return `<div class="gt" title="호랑이가 맴돈다! 코앞 열차 칸으로 뛰자">${iconImg("__moon", "gic")}</div>`; }

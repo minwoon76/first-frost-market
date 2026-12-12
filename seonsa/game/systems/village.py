@@ -63,6 +63,25 @@ class VillageSystem:
             o.bot.on_ask_join(p, v)
         return True
 
+    def village_alive(self, v):
+        """마을에 아직 산 사람이 있나 (접속을 끊은 사람도 산 사람)."""
+        return any((o := self.people.get(m)) is not None and o.alive for m in v["members"])
+
+    def _village_adopt(self, p, s, x, y):
+        """재미 시험 18: 앞서 살다 죽은 사람(옛 나)의 빈 마을 곁에서 깃발을 꽂으면 그 마을을 물려받는다.
+        (전엔 빈 마을이 가로막아 들어갈 수도, 새로 세울 수도 없어 하루를 두 곳 사이에서 오갔다)"""
+        v = next((v for v in self.villages.values() if dist(v["x"], v["y"], x, y) < B["village.min_gap"] and not self.village_alive(v)), None)
+        if v is None or p.id in v["banned"]:
+            return False
+        v["members"] = {p.id}
+        v["founder"], v["founder_name"] = p.id, p.name
+        v["chief"] = v["chief_name"] = None
+        s.village = v["id"]
+        s.name = v["name"]
+        p.village = v["id"]
+        self.broadcast(f"{p.name}이(가) 비어 있던 '{v['name']}'에 새 깃발을 꽂았다. 마을이 다시 살아난다.", "legend")
+        return True
+
     def _cmd_kick(self, p, msg):
         return self._village_kick(p, msg.get("id"))
 
@@ -89,7 +108,9 @@ class VillageSystem:
             st = (JOBS.get(p.job) or {}).get("stall", {})
             s.name = f"{p.name}네 {st.get('name', '가판')}"
             s.job = p.job
-        if struct_role(kind) == "flag":
+        if struct_role(kind) == "flag" and self._village_adopt(p, s, x, y):
+            pass
+        elif struct_role(kind) == "flag":
             v = {"id": s.id, "name": (name or f"{p.name}네 마을")[:12], "founder": p.id, "founder_name": p.name,
                  "members": {p.id}, "banned": set(), "x": x, "y": y, "day": self.day_no}
             self.villages[s.id] = v
@@ -168,7 +189,7 @@ class VillageSystem:
             return self.snare_check_place(p)
         if struct_role(name) == "flag":
             for v in self.villages.values():
-                if dist(v["x"], v["y"], p.x, p.y) < B["village.min_gap"]:
+                if dist(v["x"], v["y"], p.x, p.y) < B["village.min_gap"] and self.village_alive(v):   # 산 사람이 없는 마을 곁엔 새로 세운다 (그 마을을 물려받는다)
                     return f"가까이에 이미 '{v['name']}'이(가) 있다. 그 마을에 들어가거나 더 멀리 가자."
             if getattr(p, "village", None):
                 return "이미 마을 사람이다."

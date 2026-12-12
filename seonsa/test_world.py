@@ -990,6 +990,28 @@ class FirstVillage(unittest.TestCase):
         w._step_animals(0.05)
         self.assertLessEqual(a.flee_until, w.t)
 
+    def test_empty_village_of_the_dead_is_taken_over(self):
+        """산 사람이 없는 마을(죽은 옛 나의 마을) 곁에선 깃발을 꽂아 그 마을을 물려받는다."""
+        w = fresh_world()
+        old = arrive(w, "옛나", "간호사")
+        old.x, old.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        old.inv.update({"나뭇가지": 20, "끈": 6, "가죽": 1})
+        old.facing = new_facing = 0
+        w.command(old, {"t": "craft", "r": "마을 깃발", "name": "옛 마을"})
+        run(w, 4.2)
+        v = next(iter(w.villages.values()))
+        new = arrive(w, "새나", "회사원")
+        new.x, new.y = old.x + 12, old.y
+        new.inv.update({"나뭇가지": 20, "끈": 6, "가죽": 1})
+        self.assertIsNotNone(w.check_place(new, "마을 깃발"))   # 산 사람이 있으면 막힌다
+        old.alive = False
+        self.assertFalse(any(x[0] == v["id"] for x in w.villages_list()))
+        w.command(new, {"t": "craft", "r": "마을 깃발"})
+        run(w, 4.2)
+        self.assertEqual(new.village, v["id"])
+        self.assertEqual(len(w.villages), 1)
+        self.assertEqual(v["founder"], new.id)
+
     def test_shelter_village_storage_lock_and_kick(self):
         w = fresh_world()
         chief = arrive(w, "촌장", "간호사")

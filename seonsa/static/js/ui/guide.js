@@ -1693,6 +1693,7 @@ function bagSurplus(me) {
   let best = null;
   for (const [it, n] of Object.entries(me.inv)) {
     if (["돌창", "돌도끼", "돌괭이", "활"].includes(it) && n > 1 && !need[it]) { const sc = n - 1 + 20; if (!best || sc > best[2]) best = [it, n - 1, sc]; continue; }   // 재미 시험 44: 돌도끼 둘·돌창 둘을 들고 가방이 차서 지을 재료를 버렸다 → 같은 연장 남는 것은 내려놓는다
+    if (it === "씨앗" && !need[it] && n > 3) { const sc = n - 3; if (!best || sc > best[2]) best = [it, n - 3, sc]; continue; }   // 재미 시험 69: r34 98일째 새 사람이 씨앗 8을 지닌 채 가방이 차서(24칸) 창고 지을 가지를 둘씩 모아 남의 장작더미에 넣기를 하루 내내 → 씨앗은 셋만 남기고 내려놓는다 (마른풀로 다시 만든다)
     if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "가죽옷", "등잔", "수레", "호랑이 가죽", "곰가죽", "벼락부적", "매 장갑", "동아줄", "옥 귀걸이", "산삼"].includes(it)) continue;   // 이야깃거리·귀한 것은 버리지 않는다 (run22: 호랑이 가죽을 내려놓아 13장 이야기에서 막힘)
     const keep1 = it === "부싯돌" || it === "라이터" || it === "신호탄" || (it === "마른풀" && !me.inv["솔방울"] && !me.inv["낙엽"] && !me.inv["솔가리"]);   // 불쏘시개도 하나는 (run34 328일째: 마른풀을 다 내려놓고 "불쏘시개 챙기자"로 다시 줍기를 하루 내내 되풀이)   // 불씨는 하나는 꼭 남긴다 (run34 296일째: 하나뿐인 부싯돌을 내려놓고 굶다 쓰러짐). 빈 라이터 여럿은 버린다
     const tool = !!recipes[it] && !foods.includes(it) && !used.has(it);   // 재미 시험 32: 만들어 쓰는 도구·옷(낚싯대·새끼 신·털신)은 재료로 안 쓴다고 '쓸모없는 것'으로 먼저 버렸다 → 하나는 지닌다
@@ -1719,7 +1720,7 @@ function unloadTarget(me) {
   // 창고가 없는데 짓는 데 쓸 가지를 장작더미에 두면 다시 모으기만 되풀이한다: 덜 쓰는 것을 내려놓자
   const sp = bagSurplus(me);
   if (sp && S.pos) return { x: S.pos.x, y: S.pos.y, kind: "spot", want: "내려놓기" };
-  if (f && me.inv[wood]) return { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + wood };
+  if (f && me.inv[wood] && !(need[wood] && place && !(h && dist(f[1], f[2], h[2], h[3]) <= ((S.balance || {})["craft.build_supply_range"] ?? 10)))) return { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + wood };   // 지을 가지를 집 곁(지을 자리)도 아닌 먼 장작더미에 두면 셈에 안 들어 또 모은다
   return null;
 }
 function isGorosoe(r) { return r.kind === "tree" && Math.floor(hash(r.id, 29) * 6) === 2 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 고로쇠나무 (198장, gorosoe.py is_gorosoe)

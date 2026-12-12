@@ -391,6 +391,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gonu", "name": "우물고누", "items": [
+      {"key": "gonu.reach", "label": "고누 두는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gonu.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gonu.max", "label": "비기는 수", "unit": "수", "default": 30.0, "min": 6, "max": 200, "step": 2, "live": true, "desc": ""},
+      {"key": "gonu.depth", "label": "주민이 내다보는 수", "unit": "수", "default": 4.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gonu.blunder", "label": "주민이 실수할 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gonu.prize", "label": "이긴 조가비", "unit": "개", "default": 1.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gonu.joy", "label": "이긴 기쁨", "unit": "초", "default": 180.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "palssireum", "name": "팔씨름", "items": [
       {"key": "arm.reach", "label": "팔씨름 청하는 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "arm.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

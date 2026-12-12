@@ -11049,6 +11049,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_datum_mediate(self):
+        w = fresh_world()
+        w.rng = __import__("random").Random(528)
+        import bots as BOTS
+        p = arrive(w, "가")
+        jobs = iter(BOTS.JOB_OF)
+        a = BOTS.Bot(w, next(jobs)).person
+        b = BOTS.Bot(w, next(jobs)).person
+        for o in (a, b):
+            o.waiting_train = False
+            w.people[o.id] = o
+        p.x, p.y = 700.0, 500.0
+        a.x, a.y = 702.0, 500.0
+        b.x, b.y = 700.0, 502.0
+        w.dtm = None
+        w.t = 3600 * 10 + 300.0   # 낮
+        w.rng.random = lambda: 0.0
+        w._dtm_t = 0.0
+        w._step_datum(31.0)
+        self.assertIsNotNone(w.dtm)
+        v = w.dtm_view(p)
+        ids = {v[0], v[2]}
+        first = v[4][0]
+        self.assertEqual(v[4][1], 0)
+        self.assertIsNot(w.command(p, {"t": "dtm_tell", "id": first}), True)
+        for i in ids:
+            self.assertTrue(w.command(p, {"t": "dtm_listen", "id": i}))
+        self.assertEqual(w.dtm_view(p)[4][1], 1)
+        h = {i: w.people[i].bot.helped.get(p.id, 0) for i in ids}
+        for i in ids:
+            self.assertTrue(w.command(p, {"t": "dtm_tell", "id": i}))
+        self.assertIsNone(w.dtm)
+        self.assertEqual(p.dtm_made, 1)
+        for i in ids:
+            self.assertGreaterEqual(w.people[i].bot.helped.get(p.id, 0) - h[i], 2)
+
     def test_chehada_indigestion(self):
         w = fresh_world()
         w.rng = __import__("random").Random(527)

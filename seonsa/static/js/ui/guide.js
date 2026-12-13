@@ -1985,7 +1985,7 @@ function guideUpdate(m) {
     return `<div class="gt" title="${(me.ache || 0) > 0 ? "이가 욱신거린다. 칫솔로 닦자" : "이에 단것이 끼었다. 치통이 오기 전에 칫솔로 닦자"}${me.inv["소금"] ? " (소금을 찍어)" : ""}">${iconImg("칫솔", "gic")}</div>`;
   }
   {   // 가방에 바로 먹을 것이 있으면 무엇보다 먼저 먹는다: 제자리에서 먹으니 밤에도 위험하지 않다 (run34 306일째: 배 13·체력 27로 열매 2개를 든 채 불가와 나무를 오갔다)
-    const hlE = me.hp < 50 ? 45 : 30, bite = me.hunger < hlE && !(me.act && me.act[0] === "sleep") && foods.find((it) => !["생고기", "콩", "조", "씨앗"].includes(it) && me.inv[it]);
+    const hlE = me.hp < 50 ? 45 : 30, bite = me.hunger < hlE && !(me.act && me.act[0] === "sleep") && foods.find((it) => !["생고기", "콩", "조", "씨앗"].includes(it) && !riskyBite(it, me) && me.inv[it]);
     if (bite) { setCraftHint(null); return `<div class="gt" title="${esc(`배가 고프다. ${bite} 먹기 (행동 단추)`)}">${iconImg("__eat", "gic")}${iconImg(bite, "gic")}</div>`; }
   }
   // 재미 시험 77: 밤 안내(불빛·울타리 안에서 자기)가 폭우 나무 피하기보다 먼저라, 울타리 안 나무 2m 곁에서 자다 벼락 두 번에 죽었다 → 밤 폭우엔 나무 곁 한데서 자지 않는다
@@ -2300,7 +2300,7 @@ function guideUpdate(m) {
   }
   // 배고픔: 할 일보다 먹는 게 먼저 (먹을 게 있으면 먹으라고, 없으면 열매 덤불로)
   const hl = me.hp < 50 ? 45 : 30;   // 다쳐 있으면 배를 40 넘게 채워야 체력이 돈다 (run34 300일째: 배 25~35에 체력 6으로 반나절)
-  const food = me.hunger < (nightish ? 50 : hl) && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && me.inv[it])) || (me.hunger < 1 && me.hp < 70 && me.inv["생고기"] && !nearFire(6, true) && "생고기"));   // 굶어 죽게 됐는데 구울 불이 없으면 날고기라도 (run34 171일째 밤)   // 씨로 쓸 콩·조는 정말 배고플 때만
+  const food = me.hunger < (nightish ? 50 : hl) && (foods.find((it) => !["생고기", "콩", "조"].includes(it) && !riskyBite(it, me) && me.inv[it]) || (me.hunger < 15 && foods.find((it) => it !== "생고기" && !riskyBite(it, me) && me.inv[it])) || (me.hunger < 1 && me.hp < 70 && me.inv["생고기"] && !nearFire(6, true) && "생고기"));   // 굶어 죽게 됐는데 구울 불이 없으면 날고기라도 (run34 171일째 밤)   // 씨로 쓸 콩·조는 정말 배고플 때만
   const starving = me.hunger < 1 && me.hp < 22;   // run34 215일째: 열차 칸에서 체력 40에 어둠 속 24m 덤불로 나섰다 호랑이 (새벽까지 버틸 만했다). 이대로면 굶어 죽는다: 밤이라도 먹을 것을 찾아 나선다 (60이면 아침까지 버틸 수 있는데 어둠 속 덤불로 나섰다 호랑이, run34 171일째)
   const outOfLight = (t) => nightish && !starving && t && ((tigerLurkDark(me) && S.pos && dist(t.x, t.y, S.pos.x, S.pos.y) > 2.5) || !(nearPantry && t.kind === "struct" && dist(t.x, t.y, S.pos.x, S.pos.y) < 15) && !(litFire && me.safe === "fire" && dist(t.x, t.y, litFire[1], litFire[2]) <= (litFire[6] || 8) - 2.5 - (t.kind === "struct" ? INTERACT.reach : 0)));   // 창고는 손 닿는 거리에 서니 그만큼 더 안쪽이어야   // 밤엔 불빛 안에 있을 때 불빛 안의 것만 (열차 칸·집에서 나서지 않는다)   // 불빛 가장자리는 위험하다 (손 닿는 거리만큼 안쪽)
   const full = me.hunger < hl && !food && bagFull(me);

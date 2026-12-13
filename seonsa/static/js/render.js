@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.sgj && S.me.sgj[4]) { const q = S.me.sgj; add(q[1] - 0.5, () => drawWaterStriders(q, sc, now, toX, toY)); }   // 소금쟁이 (647장)
   if (S.me && S.me.gts && S.me.gts[2]) { const n = S.me.gts; add(n[1] + 0.8, () => drawWren(n, sc, now, toX, toY)); }   // 굴뚝새 (646장)
   if (S.me && S.me.jlg) for (const c of S.me.jlg) add(c[1] - 2, () => drawPlantain(c, sc, now, toX, toY));   // 질경이 (645장)
   if (S.me && S.me.gjc) { const n = S.me.gjc; add(n[1] - 1, () => drawGujeolcho(n, sc, now, toX, toY)); }   // 구절초 (643장)
@@ -968,6 +969,27 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawWaterStriders(q, u, now, toX, toY) {   // 647장 소금쟁이: 고인 물낯 위로 긴 다리 소금쟁이들이 미끄러지고, 톡톡 치면 물결 따라 몰려온다
+  const cx = toX(q[0]), cy = toY(q[1]); if (!onScreen(cx, cy, u * 6)) return;
+  u = u * 1.5;
+  const g = ctx, lw = lineW(u), rx = u * 1.9, ry = u * 0.95, tap = q[7], t = now / 1000;
+  g.save();
+  g.fillStyle = "rgba(52,92,104,0.55)"; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill();   // 고인 물
+  g.strokeStyle = "rgba(230,240,235,0.35)"; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(cx - rx * 0.25, cy - ry * 0.35, rx * 0.4, ry * 0.12, 0, 0, TAU); g.stroke();   // 하늘 비침
+  g.strokeStyle = "rgba(90,120,60,0.8)"; g.lineWidth = lw * 0.5;
+  for (let k = 0; k < 7; k++) { const a = -2.6 + k * 0.28, bx = cx + Math.cos(a) * rx * 1.02, by = cy + Math.sin(a) * ry * 1.02; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + Math.sin(k * 1.7) * u * 0.12, by - u * (0.35 + (k % 3) * 0.12)); g.stroke(); }   // 물가 풀
+  if (tap) for (let k = 0; k < 3; k++) { const ph = ((t * 0.9 + k / 3) % 1); g.strokeStyle = `rgba(235,245,240,${0.7 * (1 - ph)})`; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(cx + u * 0.3, cy, rx * 0.15 + ph * rx * 0.6, ry * 0.15 + ph * ry * 0.6, 0, 0, TAU); g.stroke(); }   // 톡톡 물결
+  for (let i = 0; i < 6; i++) {
+    const s = i * 2.39, wx = Math.sin(t * 0.35 + s) * 0.62 + Math.sin(t * 0.9 + s * 2) * 0.12, wy = Math.cos(t * 0.27 + s * 1.3) * 0.55;
+    const k = tap ? 0.5 : 1, x = cx + u * 0.3 * (tap ? 1 : 0) + wx * rx * k, y = cy + wy * ry * k, h = Math.atan2(Math.cos(t * 0.35 + s) * 0.35, -Math.sin(t * 0.27 + s * 1.3) * 0.3), c = Math.cos(h), sn = Math.sin(h), L = u * 0.5;
+    g.fillStyle = "rgba(255,255,255,0.35)";
+    for (const [fx, fy] of [[0.9, 0.55], [0.9, -0.55], [-0.75, 0.7], [-0.75, -0.7]]) { const px = x + (fx * c - fy * sn) * L, py = y + (fx * sn + fy * c) * L * 0.6; g.beginPath(); g.ellipse(px, py, u * 0.06, u * 0.03, 0, 0, TAU); g.fill(); }   // 발 밑 오목한 물낯
+    g.strokeStyle = "#2b2418"; g.lineWidth = lw * 0.4;
+    for (const [fx, fy] of [[0.9, 0.55], [0.9, -0.55], [-0.75, 0.7], [-0.75, -0.7]]) { const kx = x + (fx * 0.45 * c - fy * 0.6 * sn) * L, ky = y + (fx * 0.45 * sn + fy * 0.6 * c) * L * 0.6 - u * 0.05; g.beginPath(); g.moveTo(x, y - u * 0.04); g.lineTo(kx, ky); g.lineTo(x + (fx * c - fy * sn) * L, y + (fx * sn + fy * c) * L * 0.6); g.stroke(); }   // 긴 다리
+    g.fillStyle = "#3a3020"; g.beginPath(); g.ellipse(x, y - u * 0.04, u * 0.2, u * 0.055, h, 0, TAU); g.fill();   // 가는 몸
+  }
+  g.restore();
 }
 function drawWren(n, u, now, toX, toY) {   // 646장 굴뚝새: 집 처마 끝에 앉은 손가락만 한 갈색 새, 꼬리를 바짝 세우고 고개를 까딱
   const x = toX(n[0]) + u * 2.0, y = toY(n[1]) - u * 1.45; if (!onScreen(x, y, u * 3)) return;

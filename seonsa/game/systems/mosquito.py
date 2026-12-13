@@ -51,7 +51,7 @@ class MosquitoSystem:
                     p.mosq_safe_nights = getattr(p, "mosq_safe_nights", 0) + 1
                     p.out.append({"k": "good", "m": "앵앵거리던 모기가 " + ("매캐한 쑥 연기에 다가오지 못한다." if g == "쑥" else "뱅글뱅글 모기향 연기에 다가오지 못한다." if g == "모기향" else "모기장 밖에서 맴돌 뿐이다.")})
                 continue
-            k = wet * self.frog_mosq(p) * self.changpo_mosq(p) * self.toad_mosq(p) * self.bung_mosq(p) * self.bh_mosq(p) * self.bat_mosq(p)   # 논 개구리가 장구벌레를 먹는다 (gaeguri.py)
+            k = wet * self.frog_mosq(p) * self.changpo_mosq(p) * self.toad_mosq(p) * self.bung_mosq(p) * self.bh_mosq(p) * self.bat_mosq(p) * self.sgj_mosq(p)   # 논 개구리가 장구벌레를 먹는다 (gaeguri.py)
             bites = B["mosq.bite"] * mins * k
             p.mosq_bites = getattr(p, "mosq_bites", 0.0) + bites
             if getattr(p, "mosq_told", -1) != night:

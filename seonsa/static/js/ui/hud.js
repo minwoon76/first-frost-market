@@ -1870,6 +1870,13 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  // 담비 (607장): 내 벌통을 밧줄로 높이 매달아 담비를 막는다
+  for (const st of S.structs) {
+    if (st[1] !== "벌통" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
+    const fi = st[5] || {};
+    if (!fi["매달림"] && (me.inv["밧줄"] || 0) > 0 && fi["벌"]) A(fi["담비"] != null ? "벌통 매달기 (밧줄) · 담비가 또 온다!" : "벌통 매달기 (밧줄) · 담비 막기", () => send({ t: "dmb_hang", id: st[0] }), null, { x: st[2], y: st[3], kind: "struct" }, "build");
+    break;
+  }
   // 벌통: 벌이 들기를 기다리고, 고인 꿀을 연기를 쐬며 뜬다
   for (const st of S.structs) {
     if (st[1] !== "벌통" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

@@ -1343,6 +1343,14 @@ function drawSwing(st, x, y, u, lw, g, now) {   // 그네: 머리 위 굵은 가
   inked(g, "#9c6a3a", lw * 0.8, (c) => rrect(c, sx - u * 0.5, sy - u * 0.06, u * 1.0, u * 0.14, u * 0.04));   // 널빤지
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel("그네", x, top - u * 0.4, u, "#f3ead8");
 }
+function drawDambiMarks(st, x, y, u, g) {   // 607장 담비: 매단 벌통은 위로 밧줄, 털린 벌통 둘레엔 작은 발자국과 뜯긴 밀랍
+  const fi = st[5] || {};
+  if (fi["매달림"]) { g.strokeStyle = "#a88a55"; g.lineWidth = Math.max(1, u * 0.06); g.beginPath(); g.moveTo(x - u * 0.15, y - u * 3.7); g.lineTo(x - u * 0.25, y - u * 5.0); g.moveTo(x + u * 0.15, y - u * 3.7); g.lineTo(x + u * 0.25, y - u * 5.0); g.stroke(); g.strokeStyle = "#5e4329"; g.lineWidth = Math.max(1.5, u * 0.16); g.beginPath(); g.moveTo(x - u * 1.6, y - u * 4.8); g.quadraticCurveTo(x, y - u * 5.2, x + u * 1.7, y - u * 5.05); g.stroke(); g.lineWidth = Math.max(1, u * 0.08); g.beginPath(); g.moveTo(x + u * 0.9, y - u * 5.1); g.lineTo(x + u * 1.2, y - u * 5.6); g.stroke(); }
+  if (fi["담비"] != null && (S.clockDay || 0) - fi["담비"] <= 1) {
+    g.fillStyle = "rgba(70,50,30,0.55)"; for (let k = 0; k < 7; k++) { const px = x + (k - 3) * u * 0.32, py = y + u * (0.35 + (k % 2) * 0.22); g.beginPath(); g.ellipse(px, py, u * 0.06, u * 0.08, 0, 0, TAU); g.fill(); for (let t = -1; t <= 1; t++) { g.beginPath(); g.arc(px + t * u * 0.05, py - u * 0.1, u * 0.022, 0, TAU); g.fill(); } }
+    g.fillStyle = "#e3c46a"; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x + Math.cos(k * 2.3) * u * 0.7, y + u * 0.1 + Math.sin(k * 1.7) * u * 0.2, u * 0.07, u * 0.045, k, 0, TAU); g.fill(); }
+  }
+}
 function drawBeebox(st, x, y, u, lw, g, now) {   // 벌통: 돌 받침 위에 세운 속 파낸 통나무, 마른풀 고깔 지붕, 아래쪽 작은 드나드는 구멍. 벌이 들면 주위를 벌이 맴돈다
   const fi = st[5] || {};
   const frame = cachedSprite("beebox", 2.0, 2.8, 1.0, 2.5, (c, uu) => {
@@ -3659,7 +3667,10 @@ function drawStruct(st, x, y, sc, now, behind) {
   } else if (kind === "그네") {
     drawSwing(st, x, y, u, lw, g, now);
   } else if (kind === "벌통") {
-    drawBeebox(st, x, y, u, lw, g, now);
+    const hung = (st[5] || {})["매달림"] ? u * 1.4 : 0;   // 담비 (607장): 매단 벌통은 들려 있다
+    if (hung) { g.fillStyle = "rgba(0,0,0,0.15)"; g.beginPath(); g.ellipse(x, y, u * 0.5, u * 0.15, 0, 0, TAU); g.fill(); }
+    drawBeebox(st, x, y - hung, u, lw, g, now);
+    drawDambiMarks(st, x, y, u, g);
   } else if (kind === "가마솥") {
     drawSot(st, x, y, u, lw, g, now);
   } else if (kind === "장승") {

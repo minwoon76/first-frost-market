@@ -11190,6 +11190,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dambi_raid_hang(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 4 * W.CYCLE + W.DAY_LEN + W.NIGHT_LEN * 0.5   # 여름 깊은 밤
+        self.assertEqual(w.season, "여름")
+        s = W.Struct(w.nid(), "벌통", p.x + 3, p.y, p.id)
+        s.inv.update({"벌": 1, "꿀": 5})
+        w.structs[s.id] = s
+        self.assertIsNone(w.dmb_guarded(s))
+        self.assertEqual(w.dmb_raid(s), int(W.B["dmb.take"]))
+        self.assertEqual(s.inv["꿀"], 5 - int(W.B["dmb.take"]))
+        self.assertEqual(p.dmb_raids, 1)
+        old = W.B["dmb.chance"]
+        W.B["dmb.chance"] = 1.0
+        try:
+            s.inv["꿀"] = 5
+            w._step_dambi(6.0)   # 밤에 한 번 굴림
+            self.assertEqual(s.inv["꿀"], 5 - int(W.B["dmb.take"]))
+            p.x, p.y = s.x, s.y + 1
+            p.add("밧줄")
+            self.assertTrue(w.command(p, {"t": "dmb_hang", "id": s.id}))
+            self.assertEqual(w.dmb_guarded(s), "매달림")
+            s.inv["꿀"] = 5
+            w.dmb_night = None
+            w._step_dambi(6.0)
+            self.assertEqual(s.inv["꿀"], 5)   # 매단 벌통은 못 턴다
+        finally:
+            W.B["dmb.chance"] = old
+        self.assertEqual(p.dmb_hung, 1)
+
     def test_kkoekkori_find(self):
         import bots as BOTS
         w = fresh_world()

@@ -11190,6 +11190,52 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_nabi_first_butterfly(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.4   # 봄 첫날 낮
+        w.weather, w.weather_until = "clear", 1e9
+        w.fog_until = 0
+        self.assertEqual(w.season, "봄")
+        self.assertTrue(w.nab_on())
+        m = w.dew_near(p.x, p.y)
+        p.x, p.y = m
+        v = w.nab_view(p)
+        self.assertEqual(v["c"], -1)
+        self.assertIsNotNone(v["near"])
+        w._nab_acc = 2.0
+        w._step_nabi(0.01)
+        self.assertEqual(p.nab_seen, 1)
+        c = p.nab_color
+        self.assertEqual(w.nab_view(p)["c"], c)
+        w._nab_acc = 2.0
+        w._step_nabi(0.01)
+        self.assertEqual(p.nab_seen, 1)   # 해마다 한 번
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        o.x, o.y = p.x + 1, p.y
+        p.nab_worry = w._nab_year()
+        p.lonely = 50.0
+        self.assertTrue(w.nab_view(p)["tell"])
+        w.command(p, {"t": "nab_tell", "id": o.id})
+        self.assertEqual(p.nab_tells, 1)
+        self.assertGreaterEqual(o.bot.helped.get(p.id, 0), 1)
+        self.assertIsNone(p.nab_worry)
+        self.assertLess(p.lonely, 50.0)
+        w.command(p, {"t": "nab_tell", "id": o.id})
+        self.assertEqual(p.nab_tells, 1)   # 이웃마다 해마다 한 번
+        # 꽃밭 곁 밭은 잘 자란다
+        bed = W.Struct(w.nid(), "꽃밭", p.x, p.y, p.id)
+        bed.inv = {"진달래": 1, "봉숭아꽃": 1}
+        w.structs[bed.id] = bed
+        field = W.Struct(w.nid(), "밭", p.x + 10, p.y, p.id)
+        self.assertEqual(w.nab_grow(field), W.B["nab.grow"])
+        field.x += 200
+        self.assertEqual(w.nab_grow(field), 1.0)
+
     def test_iseul_dew(self):
         from game.terrain import MEADOW
         w = fresh_world()

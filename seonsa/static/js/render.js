@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.nab && S.me.nab.on && S.pos) { if (S.me.nab.m) add(S.pos.y + 0.5, () => drawButterflies(S.pos.x, S.pos.y, 3, 7, sc, now, toX, toY)); S.me.nab.beds.forEach((b) => add(b[1] + 0.5, () => drawButterflies(b[0], b[1], 2, 2.2, sc, now, toX, toY))); }   // 나비 (611장)
   if (S.me && S.me.dew && S.pos) add(S.pos.y - 30, () => drawDewSparkles(sc, now, toX, toY));   // 이슬 (610장)
   if (S.me && S.me.jat) S.me.jat.forEach((t, i) => add(t[2] + 0.7, () => drawPineNutCones(t, i, sc * 1.4, now, toX, toY)));   // 잣 (609장)
   if (S.me && S.me.ngr) { const n = S.me.ngr; add(n[1] + 0.2, () => drawRaccoonDog(n, sc * 1.3, now, toX, toY)); }   // 너구리 (608장)
@@ -617,6 +618,25 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawButterflies(cx, cy, n, R, u, now, toX, toY) {   // 611장 나비: 노랑·흰·호랑나비가 팔랑팔랑 맴돈다 (날개 접었다 폈다)
+  const COLS = [["#f5d33b", "#b8901a"], ["#f8f6ee", "#9a978c"], ["#f2a93b", "#2b2620"]];
+  for (let k = 0; k < n; k++) {
+    const seed = (Math.floor(cx * 7 + cy * 13) + k * 31) % 97, sp = 0.00025 + (seed % 7) * 0.00004, a = now * sp * (k % 2 ? 1 : -1) + seed;
+    const wx = cx + Math.cos(a) * R * (0.5 + 0.5 * Math.sin(a * 1.7)), wy = cy + Math.sin(a * 1.3) * R * 0.6;
+    const x = toX(wx), y = toY(wy) - u * (1.1 + 0.3 * Math.sin(now / 300 + k)); if (!onScreen(x, y, u)) continue;
+    const [fill, edge] = COLS[(seed + k) % 3], flap = 0.25 + 0.75 * Math.abs(Math.sin(now / 90 + k * 1.3)), s = u * 0.42;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(a * 2) * 0.4);
+    for (const side of [-1, 1]) {
+      ctx.save(); ctx.scale(side * flap, 1);
+      inked(ctx, fill, lineW(u) * 0.18, (c) => { c.moveTo(0, 0); c.bezierCurveTo(s * 0.9, -s * 1.3, s * 1.6, -s * 0.5, s * 0.9, 0); c.bezierCurveTo(s * 1.3, s * 0.6, s * 0.5, s * 1.0, 0, s * 0.2); c.closePath(); });
+      ctx.fillStyle = edge; ctx.beginPath(); ctx.arc(s * 0.8, -s * 0.55, s * 0.18, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = "#2b2620"; ctx.beginPath(); ctx.ellipse(0, s * 0.05, s * 0.09, s * 0.4, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#2b2620"; ctx.lineWidth = Math.max(1, u * 0.015); ctx.beginPath(); ctx.moveTo(0, -s * 0.3); ctx.lineTo(-s * 0.25, -s * 0.75); ctx.moveTo(0, -s * 0.3); ctx.lineTo(s * 0.25, -s * 0.75); ctx.stroke();
+    ctx.restore();
+  }
 }
 function drawDewSparkles(u, now, toX, toY) {   // 610장 이슬: 내 둘레 풀밭 풀잎 끝마다 맺힌 물방울이 반짝, 젖었으면 발치에 물방울이 떨어진다
   const d = S.me.dew, px = S.pos.x, py = S.pos.y, R = 22;

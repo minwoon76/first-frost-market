@@ -2318,6 +2318,10 @@ function guideUpdate(m) {
     const mt = !me.inv["망태기"] && !bagFull(me) && !m.night && (m.dark || 0) < 0.45 && S.pos && myStructs().find((st) => st[1] === "창고" && (st[5] || {})["망태기"] && dist(st[2], st[3], S.pos.x, S.pos.y) < 80);
     if (mt) { setCraftHint(null); GUIDE.target = { x: mt[2], y: mt[3], kind: "struct", want: "망태기" }; return `<div class="gt" title="창고에 둔 망태기를 도로 메자. 가방에 더 들 수 있다">${iconImg("망태기", "gic")}</div>`; }
   }
+  {   // 재미 시험: r34 172일째 길든 개가 굶어 "낑낑댄다"만 18번 뜨고 먹이 주라는 안내가 없었다 (굶은 개는 호랑이에 안 짖고 이틀 뒤 떠난다) → 뼈·고기를 들었으면 주러 가자
+    const dg = myDog(), food = dg && (dg[6] & 2) && !(dg[6] & 8) && DOG_FOODS.find((it) => me.inv[it]), dd = dg && dist(dg[1], dg[2], S.pos.x, S.pos.y);
+    if (food && dd < (nightish ? 12 : 60)) { setCraftHint(null); GUIDE.target = { x: dg[1], y: dg[2], kind: "dog", did: dg[0], want: "에게 " + food }; return `<div class="gt" title="${josa(`${dg[7] || "개"}이(가) 배고파 낑낑댄다. ${food}을(를) 주자 (굶기면 호랑이에게 안 짖고 떠난다)`)}">${iconImg("__dog", "gic")}</div>`; }
+  }
   if (!cur) { setCraftHint(null); return null; }
   // 가리킬 곳
   if (cur.fire === "unlit") { const f = nearFire(60, false); if (f) GUIDE.target = fireTarget(f, me); }   // 탈 것이 없는 불 자리면 가지부터

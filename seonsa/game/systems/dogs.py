@@ -269,7 +269,8 @@ class DogSystem:
                 g.saw_night = False
                 o.dog_nights = getattr(o, "dog_nights", 0) + 1
             if o is None or self.dog_hungry(g):
-                if o is not None and o.active and self.rng.random() < step * 0.01:
+                if o is not None and o.active and self.t >= getattr(o, "dog_whined", -1e9) + B["dog.say_gap"] * 3:   # 낑낑 알림은 3분에 한 번 (안내가 먹이를 주라고 한다)
+                    o.dog_whined = self.t
                     o.say(f"{self.dog_label(g)}이(가) 낑낑댄다. 배가 고픈가 보다.", "warn")
                 continue
             tg = min(self.tigers.values(), key=lambda tg: dist(tg.x, tg.y, g.x, g.y), default=None)

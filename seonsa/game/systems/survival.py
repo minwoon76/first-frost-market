@@ -58,6 +58,7 @@ class SurvivalSystem:
         dur *= self.dor_work(p, kind)   # 도르래 (doreurae.py)
         dur *= self.clk_work(p)   # 자명종에 일찍 깬 아침 (jamyeong.py)
         dur *= self.brn_work(p)   # 덴 손 (hwasang.py)
+        dur *= self.sbs_work(p)   # 샛별 보고 일어난 아침 (saetbyeol.py)
         p.action = {"kind": kind, "end": self.t + dur, "dur": dur, "x": p.x, "y": p.y, **data}
         p.mx = p.my = 0.0
 

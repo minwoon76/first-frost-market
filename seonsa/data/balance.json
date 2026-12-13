@@ -399,6 +399,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "saetbyeol", "name": "샛별", "items": [
+      {"key": "sbs.before", "label": "샛별 뜨는 때 (해 뜨기 전)", "unit": "초", "default": 300, "min": 30, "max": 1200, "step": 30, "live": true, "desc": ""},
+      {"key": "sbs.secs", "label": "부지런한 아침", "unit": "초", "default": 600, "min": 0, "max": 2400, "step": 30, "live": true, "desc": ""},
+      {"key": "sbs.work", "label": "부지런한 아침 일 시간 배수", "unit": "배", "default": 0.85, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sbs.stamina", "label": "샛별 보고 오르는 기력", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "gujeolcho", "name": "구절초", "items": [
       {"key": "gjc.near", "label": "구절초 풀밭 가까운 끝", "unit": "m", "default": 50, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
       {"key": "gjc.far", "label": "구절초 풀밭 먼 끝", "unit": "m", "default": 140, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""},

@@ -379,6 +379,7 @@ function draw(now, dt) {
   if (S.wx && S.wx.ilsik > 0) drawEclipse(S.wx.ilsik, now);   // 불개와 일식 (216장): 하늘의 해가 검게 이지러진다
   if (S.wx && S.wx.yb) drawFoxShower(now);   // 여우비 (582장)
   if (S.me && S.me.cld) drawCloudShape(S.me.cld[0], now);   // 구름 구경 (581장)
+  if (S.me && S.me.sbs && S.me.sbs[0]) drawMorningStar(now, darkness);   // 샛별 (644장)
   if (S.wx && S.wx.wsk > 0 && darkness > 0.4) drawBloodMoon(S.wx.wsk, now, darkness);   // 월식 (631장)
   if (S.me && S.me.hds && S.me.hds[4]) drawGlider(S.me.hds[4], sc, now, toX, toY);   // 하늘다람쥐 활강 (635장): 나뭇잎 위로 난다
   if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg, grp = m[0] === "맹" ? 0 : 1, puff = Math.sin(Math.min(1, (1 - m[1]) * 1.3) * Math.PI); if (puff > 0.2) mkgFrogs().forEach(([fx, fy], i) => { if (i % 2 === grp) { ctx.save(); ctx.globalAlpha = Math.min(1, puff * 1.4); worldLabel(m[0], toX(fx), toY(fy) - sc * 0.9, sc, i % 2 ? "#cfe8ff" : "#ffe7a8", true); ctx.restore(); } }); }   // 맹꽁이 소리 (633장): 어둠 위에 보인다
@@ -1480,6 +1481,18 @@ function drawCloudShape(k, now) {   // 581장 구름 구경: 하늘 위쪽에 �
   ctx.restore();
 }
 
+function drawMorningStar(now, darkness) {   // 644장 샛별: 동틀 녘 오른쪽(동쪽) 하늘 낮게 또렷한 별 하나, 십자 빛살이 반짝
+  const g = ctx, a = Math.max(0.35, Math.min(1, darkness * 1.6)), x = W * 0.84, y = H * 0.22, r = Math.min(W, H) * 0.012, tw = 0.85 + 0.15 * Math.sin(now / 420);
+  g.save();
+  const glow = g.createRadialGradient(x, y, 0, x, y, r * 4.5); glow.addColorStop(0, `rgba(255,250,225,${0.4 * a})`); glow.addColorStop(1, "rgba(255,250,225,0)");
+  g.fillStyle = glow; g.beginPath(); g.arc(x, y, r * 4.5, 0, TAU); g.fill();
+  const dawn = g.createRadialGradient(W, H * 0.2, 0, W, H * 0.2, W * 0.45); dawn.addColorStop(0, `rgba(130,160,215,${0.2 * a})`); dawn.addColorStop(1, "rgba(130,160,215,0)"); g.fillStyle = dawn; g.fillRect(W * 0.5, 0, W * 0.5, H * 0.7);   // 동녘이 희붐하다
+  g.strokeStyle = `rgba(255,252,235,${0.8 * a})`; g.lineWidth = Math.max(1, r * 0.25); g.lineCap = "round";
+  g.beginPath(); g.moveTo(x - r * 5 * tw, y); g.lineTo(x + r * 5 * tw, y); g.moveTo(x, y - r * 5 * tw); g.lineTo(x, y + r * 5 * tw); g.stroke();   // 빛살
+  g.fillStyle = `rgba(255,255,245,${a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.fillStyle = `rgba(255,245,215,${0.85 * a})`; g.font = `bold ${Math.round(Math.max(12, r * 2.4))}px sans-serif`; g.textAlign = "center"; g.fillText("샛별", x, y + r * 7.5);
+  g.restore();
+}
 function drawBloodMoon(depth, now, darkness) {   // 631장 월식: 하늘 왼쪽 위 보름달이 지구 그림자에 들어 구릿빛으로. 온 땅이 불그스름
   const g = ctx, a = Math.min(1, (darkness - 0.4) / 0.3), d = Math.max(0, Math.min(1, depth));
   if (a <= 0) return;

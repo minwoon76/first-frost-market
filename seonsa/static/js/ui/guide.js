@@ -2292,11 +2292,14 @@ function guideUpdate(m) {
   if (outOfLight(beg) && !(me.safe === "group" && dist(beg.x, beg.y, S.pos.x, S.pos.y) < 6) && !hnOk(beg)) beg = null;
   let bush = (me.hunger < hl || supper) && !food && !unload && !pantry && !bagFull(me) && !(nightish && !litFire && !starving && !hungryNight) && nearestRes("bush", 1, me.hunger < 15 ? 600 : me.hunger < 30 || (supper && me.hunger < 45) ? 160 : 60);   // 해 질 녘 배가 덜 찼으면 가까운 덤불에서 저녁거리를 (run34 100일째)   // 아주 배고프면 멀리까지
   if (outOfLight(bush) && !hnOk(bush)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
-  if ((food || pantry || bush || unload || share || beg) && !(me.act && me.act[0] === "sleep" && !(food && me.hunger < 12) && !(hungryNight && (pantry || beg || bush)))) {   // 자다가도 배가 아주 고프면 가방 것을 먹는다   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
+  let glean = !share && !food && !pantry && me.hunger < hl && !bagFull(me) && me.isk && me.isk[0] && dist(me.isk[0][1], me.isk[0][2], S.pos.x, S.pos.y) < 60 ? { x: me.isk[0][1], y: me.isk[0][2] + 2, kind: "spot", want: "이삭 줍기" } : null;   // 560장: 남의 밭 흘린 이삭이 가까우면 밥 청하기보다 먼저
+  if (outOfLight(glean) && !hnOk(glean)) glean = null;
+  if (glean) beg = null;
+  if ((food || pantry || bush || unload || share || beg || glean) && !(me.act && me.act[0] === "sleep" && !(food && me.hunger < 12) && !(hungryNight && (pantry || beg || bush)))) {   // 자다가도 배가 아주 고프면 가방 것을 먹는다   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
     setCraftHint(null);
-    if (!food) GUIDE.target = share || beg || unload || pantry || bush;
+    if (!food) GUIDE.target = share || glean || beg || unload || pantry || bush;
     if (!food && (m.night || (m.dark || 0) > 0.6) && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 8) { const keep = GUIDE.target, nt = nightTorch(me); if (nt) return nt; GUIDE.target = keep; }   // run34 264일째: 굶주려 밤에 18m 덤불로 나서며 횃불 2개·라이터를 두고 맨손으로 가다 호랑이
-    const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : share ? "배가 고프다. 누구든 열 수 있는 나눔 뒤주에서 한 끼 꺼내 먹자" : beg ? "배가 고프다. 곁의 이웃에게 밥 한 술 청하자" : unload ? "배가 고픈데 가방이 꽉 찼다. 짐을 장작더미나 창고에 두고 열매를 따자" : pantry ? josa(me.hunger < 30 ? `배가 고프다. 창고에 둔 ${pantry.item}을(를) 꺼내 먹자` : `해가 진다. 밤에 먹을 ${pantry.item}을(를) 창고에서 챙겨 두자`) : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
+    const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : share ? "배가 고프다. 누구든 열 수 있는 나눔 뒤주에서 한 끼 꺼내 먹자" : glean ? `배가 고프다. ${me.isk[0][5]}네 밭에 흘린 ${me.isk[0][4]} 이삭을 줍자` : beg ? "배가 고프다. 곁의 이웃에게 밥 한 술 청하자" : unload ? "배가 고픈데 가방이 꽉 찼다. 짐을 장작더미나 창고에 두고 열매를 따자" : pantry ? josa(me.hunger < 30 ? `배가 고프다. 창고에 둔 ${pantry.item}을(를) 꺼내 먹자` : `해가 진다. 밤에 먹을 ${pantry.item}을(를) 창고에서 챙겨 두자`) : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
     return `<div class="gt" title="${esc(tip)}">${iconImg("__eat", "gic")}${iconImg(food || (pantry && pantry.item) || "열매", "gic")}</div>`;
   }
   {   // 재미 시험 81: 망태기(가방 +칸)를 창고에 넣어 둔 채 가방이 차기만 했다 → 낮에 곁(80m) 내 창고에 있으면 도로 멘다

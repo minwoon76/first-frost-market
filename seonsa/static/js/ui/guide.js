@@ -2235,7 +2235,7 @@ function guideUpdate(m) {
     return `<div class="gt" title="겨울엔 나서기 전에 불 곁에서 몸을 넉넉히 녹이자 (체온 ${Math.round(me.warmth)}/${warmGoal})${S.wx && S.wx.hanpa ? " · 한파다" : ""}">${iconImg("__fire", "gic")}</div>`;
   }
   // 추위: 몸이 많이 식으면 불 곁에서 녹이기가 먼저 (겨울엔 낮에도 식는다)
-  if (me.warmth < (S.wx && S.wx.hanpa ? 45 : 30) && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= (nightish ? 8 : 15) && (nightish || !nearFire(40, true))))   // 낮에 곁(40m)에 타는 불이 있으면 천막에 머물지 말고 불가로 (run34 303일째: 체온 19로 풀 천막에서 사냥을 나서다 빙판에 일곱 번 넘어짐)   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
+  if (me.warmth < (S.wx && S.wx.hanpa ? 45 : 30) && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= (nightish ? 8 : 15) && (nightish || (!nearFire(40, true) && !(nearFire(20, false) && !lightMissing(me).length)))))   // 낮에 곁(40m)에 타는 불이 있으면 천막에 머물지 말고 불가로 (run34 303일째: 체온 19로 풀 천막에서 사냥을 나서다 빙판에 일곱 번 넘어짐)   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
       && !(nightish && me.safe === "wreck" && !nearFire(20, true))) {   // 밤에 열차 칸에 있으면 먼 불가로 어둠을 건너지 않는다 (오가다 호랑이를 만난다)
     const wf = nearFire(400, true);
     const uf = !wf && nearFire(400, false);

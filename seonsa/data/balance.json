@@ -396,6 +396,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jajak", "name": "자작나무 숲", "items": [
+      {"key": "bch.near", "label": "자작나무 숲 가까운 끝", "unit": "m", "default": 150.0, "min": 20, "max": 3000, "step": 5, "live": true, "desc": ""},
+      {"key": "bch.far", "label": "자작나무 숲 먼 끝", "unit": "m", "default": 300.0, "min": 40, "max": 4000, "step": 5, "live": true, "desc": ""},
+      {"key": "bch.see", "label": "숲 알아보는 거리", "unit": "m", "default": 35.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "bch.r", "label": "숲 넓이", "unit": "m", "default": 12.0, "min": 3, "max": 80, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bch.show", "label": "숲 보이는 거리", "unit": "m", "default": 90.0, "min": 10, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "bch.n", "label": "하루 벗기는 껍질", "unit": "장", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bch.light", "label": "껍질 불쏘시개 불붙기", "unit": "배", "default": 1.4, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bch.wet", "label": "빗속 눅은 마른풀 불붙기", "unit": "배", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "songgi", "name": "송기떡", "items": [
       {"key": "sgi.n", "label": "한 그루 송기", "unit": "줌", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "sgi.per_day", "label": "하루 벗길 그루", "unit": "그루", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

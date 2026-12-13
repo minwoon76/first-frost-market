@@ -11142,6 +11142,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jajak_bark_wet_fire(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y = w.bch_spot()
+        self.assertEqual(w.cell(x, y), W.FOREST)
+        p.x, p.y = x, y
+        w._step_jajak(6.0)
+        self.assertTrue(p.bch_seen)
+        p.inv["돌날"] = 1
+        self.assertEqual(w.bch_view(p)[4], 1)
+        self.assertTrue(w.command(p, {"t": "bch_peel"}))
+        self.assertEqual(p.inv.get("자작나무 껍질"), int(W.B["bch.n"]))
+        w.weather, w.weather_until = "rain", w.t + 9999
+        self.assertTrue(w.bch_wet(p))
+        self.assertAlmostEqual(w.pine_chance(p, 0.4), min(0.95, 0.4 * W.B["bch.light"]))
+        bark = p.inv["자작나무 껍질"]
+        p.inv["마른풀"] = 2
+        w.pine_use(p)
+        self.assertEqual(p.inv.get("자작나무 껍질"), bark - 1)
+        self.assertEqual(p.inv.get("마른풀"), 2)
+        self.assertEqual(p.bch_wet_lit, 1)
+        p.inv.pop("자작나무 껍질")
+        self.assertAlmostEqual(w.pine_chance(p, 0.4), 0.4 * W.B["bch.wet"])   # 빗속 마른풀은 눅는다
+
     def test_songgi_peel_cake(self):
         from game.systems.solbang import is_pine
         w = fresh_world()

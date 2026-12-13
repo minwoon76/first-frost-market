@@ -151,7 +151,11 @@ class FireSystem:
     def _ignite(self, p, f, how):
         f.lit = True
         p.say(f"{how}(으)로 불을 붙였다! 불길이 살아난다.", "good")
-        self.broadcast("어딘가에서 불빛이 피어오른다.", "fire", f.x, f.y, 200, x2=f.x, y2=f.y)
+        for o in self.people.values():   # 재미 시험: 겨울 마을에선 주민들이 번갈아 불을 붙여 하루 열다섯 번 떴다 → 사람마다 fire.glow_gap 에 한 번, 붙인 사람은 빼고
+            if o is p or o.bot or not o.alive or o.waiting_train or dist(o.x, o.y, f.x, f.y) > 200 or self.t - getattr(o, "_glow_told", -1e9) < B["fire.glow_gap"]:
+                continue
+            o._glow_told = self.t
+            o.out.append({"k": "fire", "m": "어딘가에서 불빛이 피어오른다.", "x2": f.x, "y2": f.y})
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 모닥불을 피웠다.", f.x, f.y)
         self._bots_thank_fire(p, f, 60, big=True)
 

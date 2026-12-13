@@ -24,13 +24,13 @@ class BoarSystem:
         if tgt is None or not tgt.active:
             tgt = None
             for p in self.people.values():
-                if p.active and dist(p.x, p.y, a.x, a.y) < B["boar.charge_range"] and not self.fire_at(p.x, p.y) and not self.torchpost_at(p.x, p.y):
+                if p.active and dist(p.x, p.y, a.x, a.y) < B["boar.charge_range"] and not self.fire_at(p.x, p.y) and not self.torchpost_at(p.x, p.y) and not self.is_safe(p):
                     tgt = p
                     a.angry_at, a.angry_until = p.id, t + B["boar.angry_time"] * 0.5
                     if not p.bot:   # 재미 시험 30: 아무 말 없이 연달아 받혔다 → 먼저 씩씩거린다
                         p.out.append({"k": "danger", "m": "멧돼지가 씩씩거리며 앞발로 땅을 긁는다! 불가로 물러서거나 창을 들자.", "snd": "hit", "x": a.x, "y": a.y})
                     break
-        if tgt is None or self.fire_at(tgt.x, tgt.y) or self.torchpost_at(tgt.x, tgt.y):   # 불빛 안으론 오지 않는다
+        if tgt is None or self.fire_at(tgt.x, tgt.y) or self.torchpost_at(tgt.x, tgt.y) or self.is_safe(tgt):   # 불빛·집 안으론 오지 않는다
             return False
         d = dist(a.x, a.y, tgt.x, tgt.y)
         if d > 40:

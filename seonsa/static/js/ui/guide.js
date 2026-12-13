@@ -1736,7 +1736,7 @@ function groundItem(item, r = 40) {
 function animalTarget(kinds) {
   if (!S.pos) return null; let bd = 200, t = null;
   const now = performance.now(), fl = (S.wx && S.wx.flood) || 0, mySide = S.pos.x < riverX(S.pos.y);
-  const wet = (x, y) => fl > 0.5 && (floodedAt(x, y, 3) || (x < riverX(y)) !== mySide);   // 재미 시험 78: 큰물엔 물가·강 건너 짐승은 빼고 고른다 (r34 122일째 물가 사슴 하나만 가리켜 "물 빠질 때까지 기다리자"로 세 시간)
+  const wet = (x, y) => (fl > 0.5 && (floodedAt(x, y, 3) || (x < riverX(y)) !== mySide)) || stormTreeAt(x, y);   // 재미 시험 78: 큰물엔 물가·강 건너 짐승은 빼고 고른다 (r34 122일째 물가 사슴 하나만 가리켜 "물 빠질 때까지 기다리자"로 세 시간)
   const boat = S.me && S.me.inv && (S.me.inv["뗏목"] || S.me.inv["통나무배"]), icy = S.wx && S.wx.season === "겨울" && !S.wx.thinIce;
   const far = (x, y) => (!boat && !icy && (x < riverX(y)) !== mySide) ? 1e9 : 0;   // 재미 시험: r34 166일째 봄 육포 생고기를 찾아 강 건너 짐승으로 헤엄쳐 체온 100→29, 되돌아 나왔다 또 건너기 → 언 강·배 없으면 강 건너 짐승은 노리지 않는다 (없으면 "구할 길이 없다"로 다른 일)
   for (const a of S.animals) { if (!kinds.includes(a[1]) || (S.wary && S.wary[a[0]] > now) || wet(a[2], a[3])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) * (a[1] === "rabbit" ? 0.7 : 1) + far(a[2], a[3]); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 토끼가 잡기 쉽다
@@ -5842,7 +5842,8 @@ function guideUpdate(m) {
   if (S.pos && S.wx && S.wx.w === "storm" && me.safe !== "shelter") {   // 벼락: 폭우엔 큰 나무 곁에 서 있지 않는다 (run30: 밭 곁 나무 밑에서 일하다 벼락 세 번 맞아 죽음)
     const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 1.5;
     const treeAt = (x, y) => { let best = null, bd = R; const bx = x / 20 | 0, by = y / 20 | 0; for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) { if (r.kind !== "tree") continue; const d = dist(r.x, r.y, x, y); if (d < bd) { bd = d; best = r; } } return best; };
-    const h = homeStruct(), tHere = treeAt(S.pos.x, S.pos.y), tGo = GUIDE.target && treeAt(GUIDE.target.x, GUIDE.target.y);
+    const pathTree = (t) => { const L = dist(t.x, t.y, S.pos.x, S.pos.y); if (L < R + 3) return null; for (let k = 3; k < L; k += 2) { const tr = stormTreeAt(S.pos.x + (t.x - S.pos.x) * k / L, S.pos.y + (t.y - S.pos.y) * k / L); if (tr) return true; } return null; };   // 재미 시험: r34 169일째 뇌우에 사냥감까지 곧은 길이 큰 나무 곁을 지나 "나무에서 떨어지자"와 1초마다 오감 → 길이 나무 곁을 지나도 기다린다
+    const h = homeStruct(), tHere = treeAt(S.pos.x, S.pos.y), tGo = GUIDE.target && (treeAt(GUIDE.target.x, GUIDE.target.y) || pathTree(GUIDE.target));
     if (tHere || tGo) {
       if (h && dist(h[2], h[3], S.pos.x, S.pos.y) < 40) { GUIDE.target = { x: h[2], y: h[3], kind: "spot", strict: true }; farmHow = "천둥이 운다! 나무 곁을 떠나 집 안으로"; }
       else if (tHere) { const d = Math.max(dist(tHere.x, tHere.y, S.pos.x, S.pos.y), 0.3); GUIDE.target = { x: tHere.x + (S.pos.x - tHere.x) / d * (R + 2), y: tHere.y + (S.pos.y - tHere.y) / d * (R + 2), kind: "spot", strict: true }; farmHow = "천둥이 운다! 큰 나무에서 떨어지자"; }
@@ -6071,13 +6072,20 @@ function gravelSpot() {   // 가장 가까운 자갈밭 (부싯돌이 나는 땅
   for (let r = 40; r <= 1200; r += 40) { for (let k = 0; k < 24; k++) { const a = (k / 24) * TAU, x = S.pos.x + Math.cos(a) * r, y = S.pos.y + Math.sin(a) * r; if (cellAt(x, y) !== TERRAIN.g) continue; const d = r + (y > 760 ? 150 : 0); if (d < bd) { bd = d; best = { x, y, kind: "spot" }; } } if (best && bd < r) break; }
   return best;
 }
+// 재미 시험: r34 169일째 뇌우에 "나무에서 떨어지자"와 나무 곁 덤불·짐승("열매 따 먹자"·사냥)을 1~2초마다 오감 → 뇌우엔 큰 나무 곁 자원·짐승은 고르지 않는다
+function stormTreeAt(x, y) {
+  if (!(S.wx && S.wx.w === "storm")) return false;
+  const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 2, bx = x / 20 | 0, by = y / 20 | 0;
+  for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) if (r.kind === "tree" && dist(r.x, r.y, x, y) < R) return true;
+  return false;
+}
 function nearestRes(kind, min = 1, range = 80) {
   if (!S.pos) return null; let best = null, bd = range;
   const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0, k = Math.ceil(range / 20);
   const boars = (S.animals || []).filter((a) => (a[1] === "boar" || a[1] === "bear") && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < range + 20), boarAt = (x, y) => boars.some((a) => dist(a[2], a[3], x, y) < (a[1] === "bear" ? 15 : 7));   // 재미 시험 57: 깨어 있는 반달곰 곁 풀·나무도 고르지 않는다 (곰 곁에서 끈 재료를 뜯다 네 대 맞음)
   const iceSide = S.wx && S.wx.thinIce && !(S.me && S.me.inv["장대"]) ? S.pos.x > riverX(S.pos.y) : null, overIce = (x, y) => iceSide !== null && (x > riverX(y)) !== iceSide;   // 재미 시험 41: 겨울 첫날 살얼음 강 건너 나무로 땔감 하러 가다 네 번 빠져 체온 98→0   // 재미 시험 30: 사흘째 덤불 곁 멧돼지에게 연달아 받혀 체력 30 → 멧돼지 곁 자원은 피한다
   for (let i = bx - k; i <= bx + k; i++) for (let j = by - k; j <= by + k; j++) for (const r of S.buckets.get(i + "," + j) || []) {
-    if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3) || (kind === "tree" && waspActive(r)) || boarAt(r.x, r.y) || overIce(r.x, r.y) || (GUIDE.resBad && GUIDE.resBad.get(r.id) > Date.now())) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }   // 말벌집 나무는 피한다 (204장)
+    if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3) || (kind === "tree" && waspActive(r)) || boarAt(r.x, r.y) || overIce(r.x, r.y) || (kind !== "tree" && stormTreeAt(r.x, r.y)) || (GUIDE.resBad && GUIDE.resBad.get(r.id) > Date.now())) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }   // 말벌집 나무는 피한다 (204장)
   }
   if (best && bd < 1.8) {   // run34 359일째: 곁에 서서도 뜯기지 않는 풀(남의 움막 밑)을 7시간 바라보다 굶었다 → 15초 넘게 줄지 않으면 2분 동안 다른 데로
     const now = Date.now(), ra = GUIDE.resAt;

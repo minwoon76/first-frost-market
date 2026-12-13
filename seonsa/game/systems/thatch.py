@@ -63,7 +63,7 @@ class ThatchSystem:
             if not o or o.bot:
                 continue
             before = self.roof_of(s)
-            s.inv[ROOF] = round(max(0.0, before - loss * self.neowa_decay(s)), 2)   # 너와 지붕 (neowa.py)
+            s.inv[ROOF] = round(max(0.0, before - loss * self.neowa_decay(s) * self.eok_decay(s)), 2)   # 너와 지붕 (neowa.py)
             if before >= B["thatch.leak"] > s.inv[ROOF] and o.active:
                 o.out.append({"k": "warn", "m": f"{s.kind} 지붕이 삭아 새기 시작했다. 이엉(마른풀 6, 끈 1)을 엮어 얹자."})
             if int(before) != int(s.inv[ROOF]):
@@ -77,9 +77,10 @@ class ThatchSystem:
             return p.say("남의 집이다.")
         if self.roof_of(s) >= B["thatch.full"]:
             return p.say(f"지붕이 아직 튼튼하다 ({int(self.roof_of(s))}).")
-        if not p.has(IEONG):
+        item = self.eok_thatch_item(p)   # 억새 이엉 (eoksae.py)
+        if not p.has(item):
             return p.say("이엉이 없다. 마른풀 6과 끈 1로 엮자.")
-        p.take(IEONG)
+        p.take(item)
         helpers = {o.id: o for o in self.pumasi_helpers(p) if dist(o.x, o.y, s.x, s.y) < 15}
         for o in self.people.values():
             if o.bot and o.active and o is not p and dist(o.x, o.y, s.x, s.y) < B["thatch.near"]:   # 도둑도 지붕 일은 거든다
@@ -87,6 +88,7 @@ class ThatchSystem:
         hs = list(helpers.values())[: int(B["thatch.max_help"])]
         add = B["thatch.add"] + B["thatch.help"] * len(hs)
         s.inv[ROOF] = round(min(100.0, self.roof_of(s) + add), 1)
+        self.eok_thatched(p, s, item)   # 억새 지붕 (eoksae.py)
         self.structs_changed = True
         p.thatches = getattr(p, "thatches", 0) + 1
         p.thatch_best = max(getattr(p, "thatch_best", 0), int(s.inv[ROOF]))

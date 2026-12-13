@@ -399,6 +399,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "pulgaksi", "name": "풀각시", "items": [
+      {"key": "pgs.r", "label": "풀각시 놀이 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pgs.trust", "label": "소꿉놀이 정", "unit": "", "default": 1, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "pgs.ease", "label": "소꿉놀이 외로움 덜기", "unit": "", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "pgs.joy", "label": "소꿉놀이 기쁨", "unit": "초", "default": 120, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "pgs.uses", "label": "풀각시 바스러지는 놀이 수", "unit": "번", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "pgs.gift", "label": "풀각시 건넨 정", "unit": "", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "pgs.show", "label": "소꿉놀이 이웃 찾는 거리", "unit": "m", "default": 80, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "jongdari", "name": "종다리", "items": [
       {"key": "jdr.from", "label": "종다리 우는 때 시작 (낮 몫)", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "jdr.to", "label": "종다리 우는 때 끝 (낮 몫)", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

@@ -2337,7 +2337,7 @@ function guideUpdate(m) {
       const gi = groundItem("생고기", 40);   // 잡아 둔 고기부터 줍는다
       if (gi) { setCraftHint(null); GUIDE.target = gi; return `<div class="gt" title="배고프다. 잡은 짐승의 생고기를 줍자">${iconImg("생고기", "gic")}</div>`; }
       const at = animalTarget(["deer", "rabbit"]);
-      if (at && at.aid && S.pos && dist(at.x, at.y, S.pos.x, S.pos.y) < 120) { setCraftHint(null); GUIDE.target = at; return `<div class="gt" title="${esc(`배가 고프다. 곁에 열매가 없으니 ${weapon}로 짐승을 잡아 구워 먹자`)}">${iconImg("__eat", "gic")}${iconImg(weapon, "gic")}</div>`; }
+      if (at && at.aid && S.pos && dist(at.x, at.y, S.pos.x, S.pos.y) < 120) { setCraftHint(null); GUIDE.target = at; return `<div class="gt" title="${esc(`배가 고프다. 곁에 열매가 없으니 ${weapon === "활" ? "활로" : "돌창으로"} 짐승을 잡아 구워 먹자`)}">${iconImg("__eat", "gic")}${iconImg(weapon, "gic")}</div>`; }
     }
   }
   let share = me.hunger < Math.min(30, (S.balance || {})["dj.hungry"] ?? 50) && !food && !pantry && (() => { let best = null, bd = 150; for (const st of S.structs) { if (st[1] !== "나눔 뒤주" || !foods.some((k) => (st[5] || {})[k])) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = { x: st[2], y: st[3], kind: "struct", want: "뒤주에서" }; } } return best; })();   // 나눔 뒤주 (323장): 가방이 차도 그 자리에서 먹는다
@@ -2368,7 +2368,7 @@ function guideUpdate(m) {
       const gi = groundItem("생고기", 40) || groundItem("뼈", 40);   // 잡아 둔 고기부터 줍는다
       if (gi) { setCraftHint(null); GUIDE.target = gi; return `<div class="gt" title="${esc(josa(`${dg[7] || "개"}이(가) 배고파 낑낑댄다. 잡은 짐승의 ${gi.item}를 줍자`))}">${iconImg(gi.item, "gic")}</div>`; }
       const at = animalTarget(["deer", "rabbit"]);
-      if (at && at.aid && dist(at.x, at.y, S.pos.x, S.pos.y) < 120) { setCraftHint(null); GUIDE.target = at; return `<div class="gt" title="${esc(josa(`${dg[7] || "개"}이(가) 배고파 낑낑댄다. ${dWeapon}로 짐승을 잡아 고기를 주자`))}">${iconImg("생고기", "gic")}</div>`; }
+      if (at && at.aid && dist(at.x, at.y, S.pos.x, S.pos.y) < 120) { setCraftHint(null); GUIDE.target = at; return `<div class="gt" title="${esc(josa(`${dg[7] || "개"}이(가) 배고파 낑낑댄다. ${dWeapon === "활" ? "활로" : "돌창으로"} 짐승을 잡아 고기를 주자`))}">${iconImg("생고기", "gic")}</div>`; }
     }
   }
   if (!cur) { setCraftHint(null); return null; }

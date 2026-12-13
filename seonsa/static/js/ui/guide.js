@@ -1742,7 +1742,8 @@ function bagFull(me) { return Object.entries(me.inv).reduce((a, [k, b]) => a + (
 function roofKeep(me) {
   const h = homeStruct(), roof = h ? ((h[5] || {})["지붕"] ?? 100) : 100;
   if (!h || me.inv["이엉"] || roof >= ((S.balance || {})["thatch.leak"] ?? 40)) return {};
-  return { "마른풀": 6 + (me.inv["끈"] ? 0 : 3), "끈": 1 };
+  const inStore = (it) => myStructs().filter((x) => x[1] === "창고").reduce((a, x) => a + ((x[5] || {})[it] || 0), 0);   // 창고에 넉넉하면 거기서 꺼내면 된다
+  return { "마른풀": Math.max(0, 6 + (me.inv["끈"] || inStore("끈") ? 0 : 3) - inStore("마른풀")), "끈": inStore("끈") ? 0 : 1 };
 }
 function bagSurplus(me) {
   const top = (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {}, need = Object.assign({}, top);
@@ -1757,7 +1758,7 @@ function bagSurplus(me) {
     if (["돌창", "돌도끼", "돌괭이", "활"].includes(it) && n > 1 && !need[it]) { const sc = n - 1 + 20; if (!best || sc > best[2]) best = [it, n - 1, sc]; continue; }   // 재미 시험 44: 돌도끼 둘·돌창 둘을 들고 가방이 차서 지을 재료를 버렸다 → 같은 연장 남는 것은 내려놓는다
     if (it === "씨앗" && !need[it] && n > 3) { const sc = n - 3; if (!best || sc > best[2]) best = [it, n - 3, sc]; continue; }   // 재미 시험 69: r34 98일째 새 사람이 씨앗 8을 지닌 채 가방이 차서(24칸) 창고 지을 가지를 둘씩 모아 남의 장작더미에 넣기를 하루 내내 → 씨앗은 셋만 남기고 내려놓는다 (마른풀로 다시 만든다)
     if (["조가비", "휴대폰", "돌창", "돌도끼", "활", "횃불", "화살", "씨앗", "돌괭이", "토기", "가죽옷", "등잔", "수레", "호랑이 가죽", "곰가죽", "벼락부적", "매 장갑", "동아줄", "옥 귀걸이", "산삼"].includes(it)) continue;   // 이야깃거리·귀한 것은 버리지 않는다 (run22: 호랑이 가죽을 내려놓아 13장 이야기에서 막힘)
-    const keep1 = it === "부싯돌" || it === "라이터" || it === "신호탄" || (it === "마른풀" && !me.inv["솔방울"] && !me.inv["낙엽"] && !me.inv["솔가리"]);   // 불쏘시개도 하나는 (run34 328일째: 마른풀을 다 내려놓고 "불쏘시개 챙기자"로 다시 줍기를 하루 내내 되풀이)   // 불씨는 하나는 꼭 남긴다 (run34 296일째: 하나뿐인 부싯돌을 내려놓고 굶다 쓰러짐). 빈 라이터 여럿은 버린다
+    const keep1 = it === "부싯돌" || it === "라이터" || it === "신호탄" || (it === "돌" && me.inv["부싯돌"] && !me.inv["돌날"] && !me.inv["돌도끼"]) || (it === "마른풀" && !me.inv["솔방울"] && !me.inv["낙엽"] && !me.inv["솔가리"]);   // 불쏘시개도 하나는 (run34 328일째: 마른풀을 다 내려놓고 "불쏘시개 챙기자"로 다시 줍기를 하루 내내 되풀이)   // 불씨는 하나는 꼭 남긴다 (run34 296일째: 하나뿐인 부싯돌을 내려놓고 굶다 쓰러짐). 빈 라이터 여럿은 버린다
     const tool = !!recipes[it] && !foods.includes(it) && !used.has(it);   // 재미 시험 32: 만들어 쓰는 도구·옷(낚싯대·새끼 신·털신)은 재료로 안 쓴다고 '쓸모없는 것'으로 먼저 버렸다 → 하나는 지닌다
     const extra = n - Math.max(need[it] || 0, keep1 || tool ? 1 : 0), score = extra + (used.has(it) || foods.includes(it) || tool ? 0 : 100) - (foods.includes(it) || it === "장작" || it === "나뭇가지" ? 50 : 0);   // 먹을 것·땔감은 맨 나중에
     if (extra > 0 && (!best || score > best[2])) best = [it, extra, score];
@@ -5841,8 +5842,10 @@ function guideUpdate(m) {
       if (me.inv["이엉"]) { GUIDE.target = { x: h[2], y: h[3], kind: "struct", want: "이엉" }; farmHow = `지붕이 샌다 (${Math.round(roof)}). 이엉을 잇자`; craftName = null; sub = null; }
       else if (canCraft("이엉")) { sub = "이엉"; farmHow = `지붕이 샌다 (${Math.round(roof)}). 이엉을 엮자`; }
       else if (roof < 20 && !bagFull(me)) {   // 지붕이 다 삭았는데 재료가 없다: 마른풀·끈부터 (run33: 지붕 0인 나무집에서 겨울밤 얼어 죽을 뻔)
-        const gr = (me.inv["마른풀"] || 0) < 6 && nearestRes("grass", 1, 150);
-        if (gr) { GUIDE.target = gr; craftName = null; sub = null; farmHow = `지붕이 다 삭았다 (${Math.round(roof)}). 이엉 엮을 마른풀을 뜯자 (${me.inv["마른풀"] || 0}/6)`; }
+        const stHas = (it) => myStructs().some((x) => x[1] === "창고" && ((x[5] || {})[it] || 0) > 0 && dist(x[2], x[3], h[2], h[3]) < 80);   // 재미 시험 91: 창고에 마른풀 31·끈 6을 두고 들판에서 뜯었다 → 창고 것부터 꺼낸다
+        const gs = (me.inv["마른풀"] || 0) < 6 && (stHas("마른풀") ? nextStepFor("마른풀") : null), gr = (gs && gs.target) || ((me.inv["마른풀"] || 0) < 6 && nearestRes("grass", 1, 150));
+        if (gr) { GUIDE.target = gr; craftName = null; sub = null; farmHow = `지붕이 다 삭았다 (${Math.round(roof)}). 이엉 엮을 마른풀을 ${gr.kind === "struct" ? "창고에서 꺼내자" : "뜯자"} (${me.inv["마른풀"] || 0}/6)`; }
+        else if (!me.inv["끈"] && stHas("끈") && (nextStepFor("끈").target || {}).kind === "struct") { GUIDE.target = nextStepFor("끈").target; craftName = null; sub = null; farmHow = "이엉을 묶을 끈을 창고에서 꺼내자"; }
         else if (!me.inv["끈"] && canCraft("끈")) { sub = "끈"; farmHow = "이엉을 묶을 끈부터 꼬자"; }
       }
     }

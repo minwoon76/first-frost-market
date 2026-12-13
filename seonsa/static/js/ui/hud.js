@@ -370,7 +370,7 @@ function upgradeTarget(name) {
 }
 function recipeNeed(name) {
   const r = recipes[name];
-  return r.upgrade_need && upgradeTarget(name) ? r.upgrade_need : r.need;
+  return r.upgrade_need && (upgradeTarget(name) || (S.me && S.structs.some((st) => st[1] === r.upgrade_from && st[4] === S.me.id))) ? r.upgrade_need : r.need;   // 재미 시험 114: 집에서 멀리 나와 있으면 새로 짓는 재료(가지 8·풀 6·끈 2)를 모으다 가방이 차 마른풀을 내려놓고 줍기를 되풀이 → 내 집이 있으면 고쳐 짓는 재료로 센다
 }
 // 가판: 직업마다 파는 물건과 값
 function stallGoods(st) { const j = jobs[st[8]]; return (j && j.stall && j.stall.goods) || ["*"]; }

@@ -5725,7 +5725,11 @@ function guideUpdate(m) {
       else if (pup && (pup[6] & 8)) { GUIDE.target = dist(pup[1], pup[2], S.pos.x, S.pos.y) > 6 ? { x: pup[1], y: pup[2], kind: "dog", did: pup[0], strict: true } : null; farmHow = `강아지가 배불러 한다 (믿음 ${pup[5]}%). 곁에서 조금 기다렸다 다시 주자`; }
       else if (pup) { GUIDE.target = { x: pup[1], y: pup[2], kind: "dog", did: pup[0], want: "강아지에게" }; farmHow = cur.id === "pup" ? "강아지다! 천천히 다가가 먹이를 건네자" : josa(`${food}을(를) 들고 천천히 다가가 건네자 (믿음 ${pup[5]}%)`); }
       else if (S.dogTrail) { GUIDE.target = { x: S.dogTrail[0], y: S.dogTrail[1], kind: "spot" }; farmHow = "숲 쪽에서 강아지 낑낑대는 소리가 난다. 가 보자"; }
-      else farmHow = "강아지가 보이지 않는다. 숲 가장자리를 걸어 보자";
+      else {   // 재미 시험: 대상 없이 "숲 가장자리를 걸어 보자"만 띄워 집 앞에서 열매 따기 113번 → 집 둘레 숲 쪽을 돌아본다
+        const h = homeStruct(), cx = h ? h[2] : S.pos.x, cy = h ? h[3] : S.pos.y, wd = GUIDE.dogWander;
+        if (!wd || Date.now() > wd.until || dist(wd.x, wd.y, S.pos.x, S.pos.y) < 4) { const a = Math.random() * TAU, r = 60 + Math.random() * 60, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, c = cellAt(x, y); GUIDE.dogWander = c === TERRAIN.w || c === TERRAIN.c || (x > riverX(y)) !== (cx > riverX(cy)) ? null : { x, y, until: Date.now() + 45000 }; }
+        GUIDE.target = GUIDE.dogWander ? { x: GUIDE.dogWander.x, y: GUIDE.dogWander.y, kind: "spot" } : null; farmHow = "강아지가 보이지 않는다. 숲 가장자리를 걸어 보자";
+      }
     } else if (cur.id === "dfeed") {
       if (!dog) { GUIDE.done.delete("tame"); guideSave(); }
       else if (!food) getFood("개 밥 · ");

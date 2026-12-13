@@ -11088,6 +11088,27 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_heundeul_push_wish(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y = w.hdb_spot()
+        self.assertNotIn(w.cell(x, y), (W.WATER, W.CLIFF))
+        p.x, p.y = x + 1.5, y
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 600
+        w._step_heundeul(6.0)
+        self.assertTrue(p.hdb_seen)
+        self.assertEqual(w.hdb_view(p)[2], 1)
+        self.assertTrue(w.command(p, {"t": "hdb_push"}))
+        self.assertEqual(p.hdb_pushes, 1)
+        self.assertTrue(any(e.get("k") == "hdbrock" for e in p.out))
+        w.command(p, {"t": "hdb_push"})
+        self.assertEqual(p.hdb_pushes, 1)   # 하루 한 번
+        for _ in range(int(W.B["hdb.legend"]) - 1):
+            p.hdb_day = None
+            w.command(p, {"t": "hdb_push"})
+        self.assertTrue(p.hdb_wished)
+        self.assertEqual(w.hdb_view(p)[4], 1)
+
     def test_moraeseom_cross(self):
         w = fresh_world()
         p = arrive(w, "가")

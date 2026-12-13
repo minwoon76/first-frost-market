@@ -91,14 +91,19 @@ class DumbeongSystem:
 
     def _cmd_dbg_scoop(self, p, msg):
         s = self.structs.get(msg.get("id"))
-        if not s or s.kind != POND or dist(s.x, s.y, p.x, p.y) > B["dbg.reach"]:
+        if not s or s.kind not in (POND, "연못") or dist(s.x, s.y, p.x, p.y) > B["dbg.reach"]:
             return p.say("둠벙 곁으로 가자.") or True
         if s.owner != p.id:
             return p.say("남의 둠벙이다. 함부로 건지면 안 된다.") or True
-        if not self.dbg_alive(s):
+        eel = s.inv.get("장어", 0) > 0   # 뱀장어 (baemjangeo.py)
+        if not self.dbg_alive(s) and not eel:
             return p.say("아직 둠벙에 아무것도 안 산다. 물이 고여 며칠 지나야 한다.") or True
-        if s.inv.get("건진 날") == self.day_no:
+        if s.inv.get("건진 날") == self.day_no and not eel:
             return p.say("오늘은 건졌다. 둠벙 식구를 다 건지면 개구리도 떠난다.") or True
+        if eel:
+            self.bje_scoop(p, s)
+        if not self.dbg_alive(s) or s.inv.get("건진 날") == self.day_no:
+            return True
         n = int(B["dbg.fish"])
         got = p.add("미꾸라지", n)
         if got <= 0:

@@ -4828,7 +4828,11 @@ function drawDumbeong(st, x, y, u, lw, g, now) {   // 624장 둠벙: 돌을 두�
     g.fillStyle = "#fff"; for (const dx of [-0.08, 0.08]) { g.beginPath(); g.arc(fx + dx * u, fy - u * 0.12, u * 0.05, 0, TAU); g.fill(); g.stroke(); }
     g.fillStyle = THEME.ink; for (const dx of [-0.08, 0.08]) { g.beginPath(); g.arc(fx + dx * u, fy - u * 0.12, u * 0.022, 0, TAU); g.fill(); }
   }
-  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(`둠벙 ${Math.round(w * 100)}%${alive ? " · 개구리" : ""}`, x, y - u * 1.6, u, "#f3ead8");
+  for (let k = 0; k < Math.min(3, fi["장어"] || 0); k++) {   // 뱀장어 (626장): 물속 검은 그림자가 꿈틀
+    const cx = x + (k - 1) * u * 0.8, cy = y + u * 0.15 + (k % 2) * u * 0.25; g.strokeStyle = "rgba(30,40,30,0.75)"; g.lineWidth = u * 0.13; g.lineCap = "round";
+    g.beginPath(); for (let i = 0; i <= 8; i++) { const f = i / 8, px = cx - u * 0.5 + f * u, py = cy + Math.sin(f * 6 + now / 220 + k * 2) * u * 0.1; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(`둠벙 ${Math.round(w * 100)}%${fi["장어"] ? " · 장어!" : alive ? " · 개구리" : ""}`, x, y - u * 1.6, u, "#f3ead8");
 }
 function drawStoneWall(st, x, y, u, lw, g) {   // 618장 돌담: 둥근 돌을 얼기설기 쌓은 담. 쌓은 돌 수만큼 줄이 올라간다 (한 줄 10개, 넷째 줄까지)
   u = u * 1.7; const n = Math.max(6, (st[5] || {})["쌓은"] || 6), C = ["#8f8a80", "#a39d91", "#7b766d", "#98938a"];

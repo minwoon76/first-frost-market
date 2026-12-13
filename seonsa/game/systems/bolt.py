@@ -66,8 +66,16 @@ class BoltSystem:
 
     def bolt_strike(self, r):
         self.bolt_trees[r.id] = self.t
-        self.broadcast("", "fx", r.x, r.y, 150, fx="bolt", x=r.x, y=r.y)
-        self.broadcast("번쩍! 쾅! 가까운 나무에 벼락이 떨어졌다!", "danger", r.x, r.y, 150, snd="thunder")
+        self.broadcast("", "fx", r.x, r.y, 150, fx="bolt", x=r.x, y=r.y, snd="thunder")
+        # 재미 시험: 뇌우 내내 집 안에서도 30초마다 위험 알림 (300개 중 34개) → 밖에서 곁(bolt.watch)이면 위험, 아니면 한동안 한 번 가볍게 (천둥소리·번쩍임은 그대로)
+        for o in self.people.values():
+            if not o.alive or o.waiting_train or o.bot or dist(o.x, o.y, r.x, r.y) > 150:
+                continue
+            if not self.in_shelter(o.x, o.y) and dist(o.x, o.y, r.x, r.y) <= B["bolt.watch"]:
+                o.out.append({"k": "danger", "m": "번쩍! 쾅! 가까운 나무에 벼락이 떨어졌다!"})
+            elif self.t - getattr(o, "_bolt_told", -1e9) >= B["bolt.tell_gap"]:
+                o._bolt_told = self.t
+                o.out.append({"k": "info", "m": "번쩍, 우르릉! 어딘가 나무에 벼락이 떨어졌다."})
         for o in self.people.values():
             if not o.alive or not o.present:
                 continue

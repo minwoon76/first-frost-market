@@ -4512,6 +4512,7 @@
       {"key": "bolt.splash", "label": "벼락 맞은 나무에서 다치는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 15, "step": 0.5, "live": true, "desc": ""},
       {"key": "bolt.dmg", "label": "벼락에 깎이는 체력", "unit": "", "default": 45, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "bolt.watch", "label": "무사히 지켜본 것으로 치는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 150, "step": 1, "live": true, "desc": ""},
+      {"key": "bolt.tell_gap", "label": "먼 벼락·집 안 벼락 알림 간격", "unit": "초", "default": 180.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": "밖에서 곁에 친 벼락은 늘 알린다. 집 안이거나 멀면 이 간격에 한 번만."},
       {"key": "bolt.reach", "label": "부적 깎는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "bolt.wood", "label": "벼락 맞은 나무에서 얻는 장작", "unit": "개", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "bolt.invent", "label": "벼락부적의 발명 도움", "unit": "", "default": 0.1, "min": 0, "max": 0.5, "step": 0.01, "live": true, "desc": ""}

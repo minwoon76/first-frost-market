@@ -873,7 +873,7 @@ function contextActions() {
   // 밭: 씨 뿌리기, 물 주기, 자라는 모습, 거두기
   for (const st of S.structs) {
     if (st[1] !== "밭" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
-    const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" }, fd = st[5] || {}, mine = st[4] === S.me.id;
+    const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" }, fd = st[5] || {}, mine = st[4] === S.me.id, use = mine || (me.spouse && me.spouse[0] != null && me.spouse[0] === st[4]) || (st[6] ? st[6] === me.village : true);   // 서버 may_use 와 같게 (재미 시험 116: 남의 마을 밭에 "조 씨 뿌리기"가 떠 "남의 밭이다" 8번)
     const crop = fieldCrop(fd), wet = fieldWater(fd), soil = fieldSoil(fd);
     const soilTxt = soil < 60 ? ` · 땅심 ${Math.round(soil)} (지친 땅)` : "";
     if (mine && crop && !me.gosureDone) { const gf = ["떡", "쌀밥", "보리밥", "콩조밥", "조 죽", "열매", "도토리묵", "쑥떡", "약과", "개암"].find((k) => inv[k]); if (gf) A(`고수레 (${gf} 한 술 던지기) · 까마귀가 씨를 안 쫀다`, () => send({ t: "gosure", id: sid }), GUIDE.cur === "gosure" ? "E" : null, at, "give"); }   // 232장
@@ -884,7 +884,7 @@ function contextActions() {
     if (inv["거름"] && soil < 100 && mine) A(`밭에 거름 뿌리기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["compost.soil"] ?? 25)))})`, () => send({ t: "manure", id: sid }), soil < 60 ? "E" : null, at, "gather");
     if (!crop && inv["경운기"] && (inv["전지"] || (me.tillLeft || 0) > 0) && !fd["갈이"] && mine) A(`경운기로 밭 갈기 (곁 빈 밭까지 · 땅심 +${(S.balance || {})["plow.soil"] ?? 10})`, () => send({ t: "plow", id: sid }), "E", at, "gather");   // 경운기 (359장)
     else if (!crop && inv["쟁기"] && inv["말"] && !fd["갈이"] && mine) A(`말 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");
-    if (!crop) {
+    if (!crop && use) {
       const tired = soil < 60 && inv["콩"];
       if (inv["콩"]) A(`밭에 콩 심기 (콩 ${Math.min(inv["콩"], 6)})${tired ? " · 땅을 살린다" : ""}`, () => send({ t: "sow", id: sid, crop: "콩" }), tired || !inv["씨앗"] ? "E" : null, at, "gather");
       if (inv["씨앗"]) A(`밭에 조 씨 뿌리기 (씨앗 ${Math.min(inv["씨앗"], 6)})${soilTxt}`, () => send({ t: "sow", id: sid, crop: "씨앗" }), tired ? null : "E", at, "gather");
@@ -900,7 +900,8 @@ function contextActions() {
       if (inv["고구마"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 고구마 묻기 (고구마 ${Math.min(inv["고구마"], 6)})`, () => send({ t: "sow", id: sid, crop: "고구마" }), GUIDE.cur === "ggsow" ? "E" : null, at, "gather");   // 고구마 (276장)
       if (inv["들깨"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 들깨 뿌리기 (들깨 ${Math.min(inv["들깨"], 6)})`, () => send({ t: "sow", id: sid, crop: "들깨" }), GUIDE.cur === "deulsow" ? "E" : null, at, "gather");   // 들깨 (215장)
       if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"] && !inv["목화씨"] && !inv["참외씨"] && !inv["호박씨"] && !inv["메밀"] && !inv["보리"] && !inv["옥수수씨"] && !inv["감자"] && !inv["들깨"] && !inv["무씨"] && !inv["고구마"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");
-    } else if (fd["자람"] >= 100) A(`${crop[0]} 거두기 (${crop[1]}포기)`, () => send({ t: "harvest", id: sid }), "E", at, "loot");
+    } else if (!crop) { /* 남의 빈 밭: 할 것이 없다 */ }
+    else if (fd["자람"] >= 100 && use) A(`${crop[0]} 거두기 (${crop[1]}포기)`, () => send({ t: "harvest", id: sid }), "E", at, "loot");
     else A(`${mine ? "내 " : ""}${crop[0]} 밭: ${S.wx && S.wx.season === "겨울" ? "언 땅, 봄을 기다린다" : `${Math.floor(fd["자람"] || 0)}% 자람`} · ${crop[1]}포기 · ${wet <= 0 ? "바싹 말랐다!" : wet < 25 ? "목마르다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;
   }

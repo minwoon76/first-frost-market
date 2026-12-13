@@ -1847,6 +1847,7 @@ function roofKeep(me) {
 // 안내 단계가 손에 모으는 것 (만들기 아닌 단계: 고인돌 받침돌·진흙) — 가방이 차도 내려놓거나 창고에 넣지 않는다
 function stepKeep() {
   const B_ = S.balance || {};
+  if (GUIDE.cur === "beaconbuild") return recipeNeed("봉화대");   // 바위 언덕까지 지고 갈 재료
   if (GUIDE.cur === "raise") return { "돌": B_["dolmen.stones"] ?? 6, "진흙": B_["dolmen.clay"] ?? 4 };   // 재미 시험: r34 열여섯째 돌 6개를 모으면 가방이 차서 진흙 길에 돌을 내려놓고 다시 줍기를 되풀이
   return {};
 }
@@ -5531,7 +5532,10 @@ function guideUpdate(m) {
   if (S.pos && (cur.ch || 1) === 24) {   // 봉화를 올리다
     const bc = myStructs().find((st) => st[1] === "봉화대"), wood = (S.balance || {})["beacon.wood"] ?? 4, dark = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
     const spark = me.inv["라이터"] || me.inv["부싯돌"] || me.inv["횃불"], store = myStructs().find((st) => st[1] === "창고");
-    if (cur.id === "beaconbuild" && canCraft("봉화대")) { const sp = beaconSpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5 && placeBlocked("봉화대")) { GUIDE.target = sp; farmHow = `바위 언덕으로 가서 쌓자 (${Math.round(dist(sp.x, sp.y, S.pos.x, S.pos.y))}m)`; } }
+    const bLack = cur.id === "beaconbuild" && Object.entries(recipeNeed("봉화대")).find(([k, n]) => (me.inv[k] || 0) < n), bSt = bLack && myStructs().find((x) => x[1] === "창고" && (x[5] || {})[bLack[0]]);
+    if (bSt && bagFull(me)) { GUIDE.target = unloadTarget(me); craftName = null; farmHow = josa(`가방이 꽉 찼다. 봉화대에 쓸 ${bLack[0]}을(를) 챙길 자리를 내자`); }
+    else if (bSt) { GUIDE.fetch = [bLack[0], Math.min(bSt[5][bLack[0]], bLack[1] - (me.inv[bLack[0]] || 0))]; GUIDE.target = { x: bSt[2], y: bSt[3], kind: "struct", want: "만들 재료" }; craftName = null; farmHow = josa(`봉화대에 쓸 ${bLack[0]}을(를) 창고에서 챙기자 (바위 언덕은 창고에서 멀다)`); }   // 재미 시험: r34 열여섯째 돌이 창고에 있어 집 곁에선 '재료가 모였다'·바위 언덕(110m)에선 모자라 1초마다 오감
+    else if (cur.id === "beaconbuild" && canCraft("봉화대")) { const sp = beaconSpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5 && placeBlocked("봉화대")) { GUIDE.target = sp; farmHow = `바위 언덕으로 가서 쌓자 (${Math.round(dist(sp.x, sp.y, S.pos.x, S.pos.y))}m)`; } }
     else if (cur.id === "beaconfuel") {
       if (!spark) { if (store && (store[5] || {})["부싯돌"]) { GUIDE.fetch = ["부싯돌", 1]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = "창고에서 불씨(부싯돌)를 챙기자"; } else { GUIDE.target = nearestRes("flint", 1, 300); farmHow = "불씨로 쓸 부싯돌을 줍자"; } }
       else if ((me.inv["장작"] || 0) < wood) {

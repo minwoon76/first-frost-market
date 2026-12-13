@@ -3269,6 +3269,19 @@ class FirstVillage(unittest.TestCase):
             self.assertFalse([e for e in q.out if e["k"] == "danger"])   # 집 안에선 위험 알림 대신
             self.assertEqual(sum("우르릉" in e["m"] for e in q.out), 1)   # 한동안 한 번만
 
+    def test_thunder_wakes_sleeper_under_tree(self):
+        w = fresh_world()
+        p = arrive(w)
+        tr = next(r for r in w.res.values() if r.kind == "tree" and r.amt > 0 and not w.in_shelter(r.x, r.y))
+        p.x, p.y = tr.x + 1.0, tr.y
+        w._set_action(p, "sleep", 1e9, {})
+        w.weather, w.weather_until = "storm", w.t + 3000
+        w._step_bolt(W.TICK)
+        self.assertIsNone(p.action)   # 폭우가 오면 나무 곁에서 자던 사람은 깬다
+        w._set_action(p, "sleep", 1e9, {})
+        w.bolt_strike(tr)
+        self.assertIsNone(p.action)   # 곁에 벼락이 떨어져도 깬다
+
     def test_juldarigi_bumper_harvest(self):
         w = fresh_world()
         p = arrive(w)

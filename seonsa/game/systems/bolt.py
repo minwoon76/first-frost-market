@@ -48,6 +48,8 @@ class BoltSystem:
             for p in self.people.values():
                 if p.alive and p.present and not p.bot:
                     p.say("우르릉 쾅! 천둥이 운다. 큰 나무 밑은 벼락이 떨어진다. 집 안이나 빈 들로!", "danger")
+                    if self._bolt_outdoor(p) and self.res_near(p.x, p.y, B["bolt.near"], kind="tree"):
+                        self._bolt_wake(p)
         self._bolt_acc += dt
         if self._bolt_acc < B["bolt.every"]:
             return
@@ -64,6 +66,12 @@ class BoltSystem:
         r = trees[0] if self.rng.random() < B["bolt.nearest"] else self.rng.choice(trees)
         self.bolt_strike(r)
 
+    def _bolt_wake(self, p):
+        """밖에서 자던 사람은 천둥·곁 벼락에 깬다 (재미 시험: r34 열넷째가 불가에서 자다 나무 곁 벼락 두 번에 깨지도 못하고 죽음)."""
+        if p.action and p.action.get("kind") == "sleep":
+            p.action = None
+            p.say("천둥소리에 화들짝 잠이 깼다!", "warn")
+
     def bolt_strike(self, r):
         self.bolt_trees[r.id] = self.t
         self.broadcast("", "fx", r.x, r.y, 150, fx="bolt", x=r.x, y=r.y, snd="thunder")
@@ -73,6 +81,7 @@ class BoltSystem:
                 continue
             if not self.in_shelter(o.x, o.y) and dist(o.x, o.y, r.x, r.y) <= B["bolt.watch"]:
                 o.out.append({"k": "danger", "m": "번쩍! 쾅! 가까운 나무에 벼락이 떨어졌다!"})
+                self._bolt_wake(o)
             elif self.t - getattr(o, "_bolt_told", -1e9) >= B["bolt.tell_gap"]:
                 o._bolt_told = self.t
                 o.out.append({"k": "info", "m": "번쩍, 우르릉! 어딘가 나무에 벼락이 떨어졌다."})

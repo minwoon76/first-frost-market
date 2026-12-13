@@ -5565,7 +5565,12 @@ function guideUpdate(m) {
       else if ((fi["익음"] || 0) > 0) { GUIDE.target = null; farmHow = `장이 익는 중 · ${Math.floor(fi["익음"])}%. 그동안 다른 일을 하자`; }
       else { GUIDE.done.delete("steep"); guideSave(); }
     }
-    else if (cur.id === "soup" && !me.inv["조"] && !me.inv["된장국"]) { craftName = null; if (!fetch("조", 1, "된장국에 넣을 조를 창고에서 꺼내자")) { const f = myStructs().find((st) => st[1] === "밭" && fieldCrop(st[5] || {})); GUIDE.target = f ? { x: f[2], y: f[3], kind: "struct" } : null; farmHow = "된장국에 넣을 조가 없다. 밭에서 거두자"; } }
+    else if (cur.id === "soup" && !me.inv["조"] && !me.inv["된장국"]) { craftName = null; if (!fetch("조", 1, "된장국에 넣을 조를 창고에서 꺼내자")) { const f = myStructs().find((st) => st[1] === "밭" && fieldCrop(st[5] || {})); GUIDE.target = f ? { x: f[2], y: f[3], kind: "struct" } : null; farmHow = "된장국에 넣을 조가 없다. 밭에서 거두자";
+      const ef = !f && myStructs().find((st) => st[1] === "밭" && !fieldCrop(st[5] || {}));   // 재미 시험: r34 열여섯째 밭이 다 비어 대상 없이 "밭에서 거두자"로 서 있다 자동 걸음으로 160m 헤매며 체력 54 → 빈 밭에 씨앗부터
+      if (ef && S.wx && S.wx.season === "겨울") farmHow = "된장국에 넣을 조가 없다. 봄에 밭에 씨앗을 뿌리자. 그동안 다른 일을 하자";
+      else if (ef && me.inv["씨앗"]) { GUIDE.target = { x: ef[2], y: ef[3], kind: "struct", want: "씨" }; farmHow = "된장국에 넣을 조가 없다. 빈 밭에 씨앗부터 뿌리자"; }
+      else if (ef) { craftName = canCraft("씨앗") ? "씨앗" : null; if (!craftName) { const ns = nextStepFor("마른풀") || {}; GUIDE.target = ns.target || null; } farmHow = "된장국에 넣을 조가 없다. 빈 밭에 뿌릴 씨앗부터 (마른풀 둘)"; }
+      else if (f) { const fc = farmCare(f, me); if (!((f[5] || {})["자람"] >= 100)) { GUIDE.target = fc.target; farmHow = "된장국에 넣을 조가 자라는 중 · " + fc.how; } } } }
     else if (cur.id === "jangshare") {
       if (!me.inv["된장"]) { if (!fetch("된장", 1, "나눌 된장을 창고에서 꺼내자") && crock) { GUIDE.target = { x: crock[2], y: crock[3], kind: "struct", want: "된장", strict: true }; farmHow = "나눌 된장을 장독에서 푸자"; } }
       else { const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];

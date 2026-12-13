@@ -2426,9 +2426,9 @@ function guideUpdate(m) {
       else if (f && (me.inv["장작"] || me.inv["나뭇가지"])) { GUIDE.target = { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + (me.inv["장작"] ? "장작" : "나뭇가지") }; stockFullHow = "창고가 꽉 찼다. 꺼낸 땔감은 장작더미에 쌓자"; }
     }
   }
-  let springHow = null, springProg = "", springCraft = null;
+  let springHow = null, springProg = "", springCraft = null, springKeep = null;
   if ((cur.id === "spring" || cur.id === "prep" || cur.id === "prep9" || cur.id === "thaw" || (cur.id === "icefish" && !(S.wx && S.wx.season === "겨울"))) && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
-    const sp = springPrep(me); GUIDE.target = sp.target || null; springHow = sp.how; springProg = sp.prog || ""; springCraft = sp.craft || null;
+    const sp = springPrep(me); GUIDE.target = sp.target || null; springHow = sp.how; springProg = sp.prog || ""; springCraft = sp.craft || null; springKeep = sp.keep || null;
     if (cur.id === "spring" && sp.ready && me.inv["활"] && (m.dark || 0) < 0.45) {   // 채비가 끝나도 겨울은 길다: 낮엔 활 사냥 (화살 줍기 먼저)
       const lying = groundItem("화살", 60) || groundItem("생고기", 40) || groundItem("가죽", 40);
       if (lying) { GUIDE.target = lying; springHow = "잡은 짐승과 화살을 챙기자"; }
@@ -5795,7 +5795,7 @@ function guideUpdate(m) {
       if (!GUIDE.target && !learnSub) { learnIdle = true; const f = nearFire(3000, true) || nearFire(3000); if (f && dist(f[1], f[2], S.pos.x, S.pos.y) > 8) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }   // 할 일이 없으면 불가에서 밤을 기다린다
     }
   }
-  GUIDE.craftName = craftName || null;
+  GUIDE.craftName = craftName || springKeep || null;   // 재미 시험 130: 새 창고 지을 돌을 주워 가방이 차면 짐 덜기(bagSurplus)가 그 돌을 내려놓아 줍기↔내려놓기로 집에서 80m 멀어졌다
   if (craftName && !(recipes[craftName] || {}).place) GUIDE.keepCraft = [cur.id, craftName];   // 해 질 녘 등으로 craftName이 비어도 창고에 넣지 않게 (run34 78일째: 모은 가죽 3을 창고에 넣고 다시 사냥)
   const miss = craftName ? missingFor(craftName, !!cur.upgrade) : cur.id === "light" ? lightMissing(me) : [];
   let sub = learnSub; // 재료를 먼저 만들어야 하면 그것 (예: 끈)
@@ -6075,7 +6075,7 @@ function springPrep(me) {
   if (pileCarry && (me.inv[pileCarry] >= 6 || (woodStore && me.inv[pileCarry] >= 1))) return { target: { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + pileCarry }, how: `땔감은 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
   if (woodStore && !bagFull(me) && wood < woodGoal) { const it = woodStore[5]["장작"] ? "장작" : "나뭇가지"; GUIDE.fetch = [it, Math.min(woodStore[5][it], 8, woodGoal - wood)]; return { target: { x: woodStore[2], y: woodStore[3], kind: "struct", want: "만들 재료" }, how: `창고가 꽉 찼다. 창고의 ${it}을 장작더미로 옮겨 자리를 내자`, prog: `${wood}/${woodGoal}` }; }
   if (bagFull(me) && pileCarry) return { target: { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + pileCarry }, how: `가방이 꽉 찼다. 땔감은 장작더미에 쌓자 (${wood}/${woodGoal})`, prog: `${wood}/${woodGoal}` };
-  if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자" }; }
+  if (bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u, how: "가방이 꽉 찼다. 창고와 장작더미에 쌓아 두자", keep: storeBuild ? "창고" : null }; }
   if (mine.length && !st && food < foodGoal) return { craft: "창고", how: `창고가 꽉 찼다. 먹을거리 둘 창고를 하나 더 짓자 (${food}일치 / ${foodGoal}일치)`, prog: `${food}/${foodGoal}일` };
   if (st && food < foodGoal) {
     let ek = GUIDE.eveKeep ? 2 : 0; const spare = {}; for (const it of [...foods, "생고기"]) { const n = me.inv[it] || 0, k = it === "생고기" ? 0 : Math.min(ek, n); ek -= k; spare[it] = n - k; }   // 재미 시험 80: r34 125일째 저녁 "밤참 꺼내기"↔"겨울 먹을거리 넣기"를 두 시간 → 저녁엔 밤참 둘은 넣을 것으로 치지 않는다

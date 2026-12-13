@@ -156,5 +156,13 @@ class SleepSystem:
             hint = RECIPES[name].get("hint", "")
             p.out.append({"k": "dream", "m": f"꿈을 꿨다. {hint} 눈을 뜨니 '{name}' 만드는 법이 또렷하다.", "item": name})
         else:
-            lines = WORLD.get("dreams") or ["회사 꿈을 꿨다. 결재 서류가 끝도 없이 쌓였다."]
-            p.out.append({"k": "dream", "m": "꿈을 꿨다. " + self.rng.choice(lines)})
+            # 재미 시험: 한 밤에 '편의점 호랑이' 꿈만 네 번 → 그냥 꿈은 밤에 한 번, 최근 꾼 꿈은 다시 안 꾼다
+            if getattr(p, "dream_plain_night", None) == night:
+                return
+            lines = WORLD.get("dreams") or ["회사였다. 결재 서류가 끝도 없이 쌓였다."]
+            seen = getattr(p, "dream_seen", [])
+            fresh = [ln for ln in lines if ln not in seen] or lines
+            line = self.rng.choice(fresh)
+            p.dream_plain_night = night
+            p.dream_seen = (seen + [line])[-max(1, len(lines) // 2):]
+            p.out.append({"k": "dream", "m": "꿈을 꿨다. " + line})

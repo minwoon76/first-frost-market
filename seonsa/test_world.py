@@ -11124,6 +11124,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mulchongsae_watch_fish(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 5 * W.CYCLE + W.CYCLE * 0.3   # 여름 낮
+        w.weather, w.weather_until = "clear", w.t + 9999
+        self.assertTrue(w.ksf_here())
+        x, y, side = w.ksf_spot()
+        p.x, p.y = W.river_x(y + 7) + side * (W.river_w(y + 7) / 2 + 2), y + 7
+        w._step_mulchongsae(3.0)
+        self.assertTrue(p.ksf_seen)
+        self.assertEqual(w.ksf_view(p)[3], 1)
+        self.assertEqual(w.ksf_bite(p), 1.0)
+        self.assertTrue(w.command(p, {"t": "ksf_watch"}))
+        self.assertEqual(p.ksf_watches, 1)
+        self.assertEqual(w.ksf_bite(p), W.B["ksf.bite"])
+        w.ksf_fish(p)
+        self.assertEqual(p.ksf_fish, 1)
+        p.x, p.y = x, y   # 너무 다가가면 날아간다
+        w._step_mulchongsae(3.0)
+        self.assertIsNone(getattr(w, "ksf_gone", None))   # 오늘 이미 본 사람은 놀래지 않음
+        p.ksf_day = None
+        w._step_mulchongsae(3.0)
+        self.assertEqual(w.ksf_gone, w.day_no)
+        self.assertFalse(w.ksf_here())
+
     def test_osori_smoke_catch_oil(self):
         w = fresh_world()
         p = arrive(w, "가")

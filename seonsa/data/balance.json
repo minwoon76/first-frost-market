@@ -396,6 +396,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mulchongsae", "name": "물총새", "items": [
+      {"key": "ksf.span", "label": "물총새 앉는 강 구간 (불에서 위아래)", "unit": "m", "default": 200, "min": 20, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "ksf.see", "label": "물총새 알아보는 거리", "unit": "m", "default": 30.0, "min": 3, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "ksf.shy", "label": "이보다 다가가면 날아감", "unit": "m", "default": 5.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ksf.r", "label": "지켜볼 수 있는 거리", "unit": "m", "default": 16.0, "min": 2, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ksf.zone", "label": "물총새 여울 넓이", "unit": "m", "default": 20.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ksf.bite", "label": "물총새 여울 입질", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "osori", "name": "오소리", "items": [
       {"key": "osr.near", "label": "굴 가까운 끝", "unit": "m", "default": 100.0, "min": 20, "max": 1000, "step": 5, "live": true, "desc": ""},
       {"key": "osr.far", "label": "굴 먼 끝", "unit": "m", "default": 220.0, "min": 40, "max": 2000, "step": 5, "live": true, "desc": ""},

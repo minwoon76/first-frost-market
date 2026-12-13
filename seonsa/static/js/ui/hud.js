@@ -42,6 +42,7 @@ function onEvent(e) {
       for (const ln of lines) addLog(`<span class="sys">그동안: ${esc(josa(ln))}</span>`);
       break;
     }
+    case "chg": S.chgShow = { s: e.s, nm: e.nm, ok: e.ok, t: performance.now() }; break;   // 칠교 (612장)
     case "bjr": S.bjrShow = { i: e.i, nm: e.nm, seed: e.seed || 0, t: performance.now() }; Snd.play("dawn", 0.35); break;   // 별자리 (583장)
     case "hdbrock": S.hdbRock = performance.now(); Snd.play("pick_stone", 0.7); break;   // 흔들바위 (580장)
     case "treetop": {   // 나무 타기 (599장): 우듬지에서 본 둘레가 지도에 그려진다
@@ -1870,6 +1871,7 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.chg && S.pos && me.chg[0] && me.chg[3] > 0) A(`칠교 놀이: ${me.chg[0]} (${me.chg[4]}%${me.chg[5] ? " · 빗소리" : ""})`, () => send({ t: "chg_play" }), null, null, "none");   // 612장
   if (me.nab && S.pos && me.nab.tell) for (const [id, nm] of me.nab.tell) A(`첫 나비 이야기: ${nm}`, () => send({ t: "nab_tell", id }), null, null, "none");   // 611장
   if (me.dew && S.pos && me.dew[1] && !me.dew[2]) A((me.inv || {})["토기"] ? "이슬 모으기 (토기)" : "이슬 모으기: 빈 토기가 있어야", (me.inv || {})["토기"] ? () => send({ t: "dew_gather" }) : null, null, null, "none");   // 610장
   if (S.pos && (me.inv || {})["이슬물"]) A(`이슬물 마시기 (${me.inv["이슬물"]})`, () => send({ t: "use", item: "이슬물" }), null, null, "none");

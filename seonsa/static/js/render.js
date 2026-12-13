@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.syg && S.me.syg[2]) { const g = S.me.syg; add(g[1] + 0.5, () => drawGoral(g, sc * 1.6, now, toX, toY)); }   // 산양 (605장)
   if (S.me && S.me.her && S.me.her[2]) { const h = S.me.her; (h[6] || []).forEach((t, i) => add(t[1] + 0.6, () => drawHeronNest(i, t[0], t[1], sc * 1.4, now, toX, toY))); add(h[1] + 40, () => drawHeronNest(6, h[0], h[1], sc * 1.4, now, toX, toY)); }   // 왜가리 (604장)
   if (S.me && S.me.bat && S.me.bat[1]) { for (const c of S.me.bat[0]) if (c[2]) add(c[1] + 30, () => drawBatSwarm(c, sc, now, toX, toY)); if (S.pos && S.me.bat[0].some((c) => c[2] && c[3])) add(S.pos.y + 40, () => drawBatSwarm([S.pos.x + 3, S.pos.y + 12], sc * 0.9, now + 3100, toX, toY)); }   // 박쥐 (603장): 굴 어귀, 그리고 마을 하늘
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
@@ -612,6 +613,28 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawGoral(g, u, now, toX, toY) {   // 605장 산양: 벼랑 바위턱 위 잿빛 산양. 짧고 검은 뿔, 하얀 목, 가끔 고개를 돌려 내려다본다
+  const x = toX(g[0]), y = toY(g[1]); if (!onScreen(x, y, u * 4)) return;
+  ctx.save();
+  for (const [ox, oy, rx, ry, col] of [[-0.9, 0.35, 0.7, 0.45, "#7d756a"], [0.8, 0.4, 0.75, 0.5, "#857d71"], [0, 0.05, 1.2, 0.42, "#9a9184"]]) blob(ctx, x + ox * u, y + oy * u, rx * u, ry * u, col, Math.max(1, lineW(u) * 0.45));   // 바위턱
+  ctx.strokeStyle = "rgba(60,52,44,0.5)"; ctx.lineWidth = Math.max(1, u * 0.04); ctx.beginPath(); ctx.moveTo(x - u * 0.5, y + u * 0.05); ctx.lineTo(x - u * 0.2, y + u * 0.3); ctx.moveTo(x + u * 0.4, y - u * 0.05); ctx.lineTo(x + u * 0.6, y + u * 0.25); ctx.stroke();   // 금
+  ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(x, y - u * 0.15, u * 0.7, u * 0.12, 0, 0, TAU); ctx.fill();
+  const look = Math.sin(now / 2300) > 0.4 ? 1 : 0, f = -1;
+  ctx.translate(x, y - u * 0.2); ctx.scale(f, 1);
+  ctx.strokeStyle = "#3a332b"; ctx.lineWidth = Math.max(1, u * 0.09); ctx.lineCap = "round";
+  for (const lx of [-0.42, -0.25, 0.25, 0.4]) { ctx.beginPath(); ctx.moveTo(u * lx, -u * 0.55); ctx.lineTo(u * lx * 1.05, 0); ctx.stroke(); }   // 다리
+  inked(ctx, "#6d655b", lineW(u) * 0.4, (c) => c.ellipse(0, -u * 0.75, u * 0.6, u * 0.32, 0, 0, TAU));   // 몸
+  ctx.fillStyle = "#5a5249"; ctx.beginPath(); ctx.ellipse(-u * 0.05, -u * 0.95, u * 0.45, u * 0.1, 0, 0, TAU); ctx.fill();   // 등줄기 짙은 털
+  ctx.save(); ctx.translate(u * 0.5, -u * 0.95); ctx.rotate(look ? 0.5 : -0.2);
+  inked(ctx, "#6d655b", lineW(u) * 0.35, (c) => c.ellipse(u * 0.12, -u * 0.18, u * 0.17, u * 0.25, 0.4, 0, TAU));   // 목
+  ctx.fillStyle = "#eeeae2"; ctx.beginPath(); ctx.ellipse(u * 0.18, -u * 0.05, u * 0.09, u * 0.14, 0.4, 0, TAU); ctx.fill();   // 하얀 멱
+  inked(ctx, "#6d655b", lineW(u) * 0.35, (c) => c.ellipse(u * 0.3, -u * 0.42, u * 0.22, u * 0.13, 0.3, 0, TAU));   // 머리
+  ctx.strokeStyle = "#1e1a16"; ctx.lineWidth = Math.max(1, u * 0.06); for (const hx of [0.18, 0.26]) { ctx.beginPath(); ctx.moveTo(u * hx, -u * 0.52); ctx.quadraticCurveTo(u * (hx - 0.05), -u * 0.72, u * (hx - 0.12), -u * 0.74); ctx.stroke(); }   // 짧은 뿔
+  ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(u * 0.36, -u * 0.46, u * 0.03, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "#4a433b"; ctx.beginPath(); ctx.ellipse(-u * 0.6, -u * 0.8, u * 0.08, u * 0.06, 0, 0, TAU); ctx.fill();   // 꼬리
+  ctx.restore();
 }
 function drawHeronNest(i, wx, wy, u, now, toX, toY) {   // 604장 왜가리: 숲 우듬지 위 나뭇가지 둥지에 잿빛 왜가리. 몇은 긴 목을 접고 서 있고, 하나는 큰 날개로 강 쪽을 돈다
   const x = toX(wx), y = toY(wy) - u * 3.7; if (!onScreen(x, y, u * 6)) return;

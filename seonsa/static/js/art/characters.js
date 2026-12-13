@@ -702,6 +702,10 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
     inked(g, "#d9682a", lw * 0.7, (c) => c.ellipse(0, bodyTop + u * 0.04, u * (w - 0.02), u * 0.13, 0, 0, TAU));
     if (d !== "back") { inked(g, "#d9682a", lw * 0.6, (c) => { c.moveTo(u * 0.06, bodyTop + u * 0.08); c.quadraticCurveTo(u * 0.2, bodyTop + u * 0.3, u * 0.12, bodyTop + u * 0.5); c.quadraticCurveTo(u * 0.0, bodyTop + u * 0.3, -u * 0.02, bodyTop + u * 0.1); c.closePath(); }); g.fillStyle = "#f6efe2"; g.beginPath(); g.ellipse(u * 0.12, bodyTop + u * 0.47, u * 0.045, u * 0.05, 0, 0, TAU); g.fill(); }
   }
+  if (has("털목도리")) {   // 털목도리 (605장): 잿빛 산양 털을 엮은 목도리, 앞으로 늘어진 술
+    inked(g, "#8f877c", lw * 0.7, (c) => c.ellipse(0, bodyTop + u * 0.04, u * (w - 0.02), u * 0.13, 0, 0, TAU));
+    if (d !== "back") { inked(g, "#8f877c", lw * 0.6, (c) => { c.moveTo(u * 0.04, bodyTop + u * 0.08); c.lineTo(u * 0.16, bodyTop + u * 0.48); c.lineTo(u * 0.04, bodyTop + u * 0.5); c.lineTo(-u * 0.02, bodyTop + u * 0.1); c.closePath(); }); g.strokeStyle = "#c9c1b4"; g.lineWidth = Math.max(1, lw * 0.5); for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(u * (0.04 + k * 0.03), bodyTop + u * (0.24 + k * 0.12)); g.lineTo(u * (0.13 + k * 0.03), bodyTop + u * (0.22 + k * 0.12)); g.stroke(); } }
+  }
   if (has("넥타이") && look.acc !== "tie" && d === "front") inked(g, "#c8443a", lw * 0.6, (c) => { c.moveTo(0, bodyTop + u * 0.1); c.lineTo(u * 0.06, bodyTop + u * 0.4); c.lineTo(0, bodyTop + u * 0.5); c.lineTo(-u * 0.06, bodyTop + u * 0.4); c.closePath(); });
   // 허리띠에 찬 것
   const beltX = d === "side" ? u * 0.05 : -u * 0.26, beltY = bodyBot - u * 0.12;

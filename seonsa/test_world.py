@@ -11098,6 +11098,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_byeoljari_look_name(self):
+        w = fresh_world()
+        import bots as BOTS
+        from game.systems.byeoljari import ORDER
+        p = arrive(w, "가")
+        p.x, p.y = 560.0, 900.0
+        w.weather = "clear"
+        w.t = (w.t // W.CYCLE) * W.CYCLE + W.DAY_LEN + 300
+        self.assertTrue(w.bjr_sky(p))
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        o.x, o.y = p.x + 2, p.y
+        p.known.add(o.id)
+        for k in range(3):
+            self.assertEqual(w.bjr_view(p)["look"], 1)
+            self.assertTrue(w.command(p, {"t": "bjr_look"}))
+            w.command(p, {"t": "bjr_look"})   # 밤마다 한 번
+            self.assertEqual(len(p.bjr), k + 1)
+            w.t += W.CYCLE
+        self.assertEqual(p.bjr[:2], list(ORDER[:2]))
+        self.assertTrue(any(e.get("k") == "bjr" for e in p.out))
+        v = w.bjr_view(p)
+        self.assertEqual(v["name"][0], o.id)
+        h0 = o.bot.helped.get(p.id, 0)
+        self.assertTrue(w.command(p, {"t": "bjr_name", "id": o.id}))
+        self.assertEqual(o.bot.helped.get(p.id, 0), h0 + int(W.B["bjr.bond"]))
+        self.assertIn(str(o.id), p.bjr_named)
+        w.t += W.CYCLE
+        self.assertIsNone(w.bjr_view(p)["name"])   # 주민마다 한 번
+        w.weather = "cloudy"
+        self.assertIsNone(w.bjr_view(p))
+
     def test_yeoubi_watch(self):
         w = fresh_world()
         p = arrive(w, "가")

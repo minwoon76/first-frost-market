@@ -11235,6 +11235,77 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_maehwa_look(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        tid, x, y = w.mae_tree()
+        self.assertTrue(tid)
+        self.assertTrue(W.B["mae.near"] - 1 <= ((x - W.CAMP[0]) ** 2 + (y - W.CAMP[1]) ** 2) ** 0.5 <= W.B["mae.far"] + 1)
+        w.t = 12 * W.CYCLE + W.DAY_LEN * 0.3   # 겨울 첫날: 아직
+        self.assertFalse(w.mae_bloom())
+        w.t = 16 * W.CYCLE + W.DAY_LEN * 0.3   # 겨울 넷째 날
+        self.assertTrue(w.mae_bloom())
+        p.x, p.y = x, y + 2
+        p.hyang = 50.0
+        w.command(p, {"t": "mae_look"})
+        self.assertEqual(p.mae_looks, 1)
+        self.assertEqual(p.mae_snow, 1)
+        self.assertLess(p.hyang, 50.0)
+        w.command(p, {"t": "mae_look"})   # 해마다 한 번
+        self.assertEqual(p.mae_looks, 1)
+        w.command(p, {"t": "mae_branch"})
+        self.assertFalse(p.has("매화 가지"))   # 날붙이 없음
+        p.add("돌날")
+        w.command(p, {"t": "mae_branch"})
+        self.assertTrue(p.has("매화 가지"))
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        o.x, o.y = p.x + 1, p.y
+        self.assertEqual(w.mae_view(p)[8][0][0], o.id)
+        w.command(p, {"t": "mae_give", "id": o.id})
+        self.assertFalse(p.has("매화 가지"))
+        self.assertEqual(o.bot.helped.get(p.id, 0), W.B["mae.bond"])
+        w.t = 20 * W.CYCLE + W.DAY_LEN * 0.3   # 봄 둘째 날: 졌다
+        self.assertFalse(w.mae_bloom())
+
+    def test_durup_pick(self):
+        import bots as BOTS
+        from game.systems.durup import is_durup
+        w = fresh_world()
+        p = arrive(w, "가")
+        trees = [r for r in w.res.values() if is_durup(r)]
+        self.assertGreater(len(trees), 4)
+        r1, r2 = trees[0], trees[1]
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.3   # 봄 첫날 (19일째)
+        self.assertEqual(w.season, "봄")
+        p.x, p.y = r1.x, r1.y + 1
+        hp = p.hp
+        w.command(p, {"t": "drp_pick", "id": r1.id})
+        self.assertEqual(p.inv.get("두릅", 0), int(W.B["drp.n"]) + 1)   # 첫물
+        self.assertLess(p.hp, hp)   # 맨손 가시
+        w.command(p, {"t": "drp_pick", "id": r1.id})   # 같은 나무 한 해 한 번
+        self.assertEqual(p.inv.get("두릅", 0), int(W.B["drp.n"]) + 1)
+        self.assertEqual(w.drp_view(p) is None or any(q[0] == r1.id and q[3] for q in w.drp_view(p)), True)
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        p.x, p.y = r2.x, r2.y + 1
+        o.x, o.y = p.x + 1, p.y
+        p.add("털장갑")
+        hp = p.hp
+        w.command(p, {"t": "drp_pick", "id": r2.id})
+        self.assertEqual(p.hp, hp)   # 장갑
+        self.assertEqual(p.drp_shared, 1)
+        self.assertEqual(o.bot.helped.get(p.id, 0), W.B["drp.bond"])
+        p.fatigue = 50.0
+        p.add("두릅 숙회")
+        w.command(p, {"t": "use", "item": "두릅 숙회"})
+        self.assertAlmostEqual(p.fatigue, 50.0 - W.B["drp.rest"], delta=1.0)
+
     def test_minari_cut(self):
         import bots as BOTS
         w = fresh_world()

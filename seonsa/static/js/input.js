@@ -18,8 +18,11 @@ window.addEventListener("keydown", (e) => {
   if (k === "enter") { openChat(); e.preventDefault(); return; }
   keys.add(e.code);
   if (e.repeat) return;
+  const menu = $("ctxMenu");
+  if (menu && /^[1-9]$/.test(k)) { if (menu.ctxPick(+k - 1)) return; }
+  if (menu && k === "escape") { ctxMenuClose(); return; }
   if (k === "e") { const a = ctxActs[0]; if (a && a[1]) a[1](); }
-  else if (/^[1-9]$/.test(k)) { const a = ctxActs[+k - 1]; if (a && a[1]) a[1](); }
+  else if (/^[1-9]$/.test(k)) { const v = ctxVis[+k - 1]; if (v && v[1]) { if (v.more) { const b = $("context").children[[...$("context").children].findIndex((c) => c.querySelector(".k") && c.querySelector(".k").textContent === k)] || $("context"); ctxMenuOpen(v, b); } else v[1](); } }
   else if (k === "c") toggleDrawer("craft");
   else if (k === "b" || k === "tab") { toggleBag(); e.preventDefault(); }
   else if (k === "m") toggleDrawer("memory");

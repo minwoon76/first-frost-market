@@ -3239,6 +3239,11 @@ class FirstVillage(unittest.TestCase):
             w.bolt_strike(tr)
             self.assertEqual(getattr(q, "bolt_hits", 0), 0)
             self.assertEqual(q.bolt_safe, 1)
+            q.out, q._bolt_told = [], -1e9
+            for _ in range(3):
+                w.bolt_strike(tr)
+            self.assertFalse([e for e in q.out if e["k"] == "danger"])   # 집 안에선 위험 알림 대신
+            self.assertEqual(sum("우르릉" in e["m"] for e in q.out), 1)   # 한동안 한 번만
 
     def test_juldarigi_bumper_harvest(self):
         w = fresh_world()

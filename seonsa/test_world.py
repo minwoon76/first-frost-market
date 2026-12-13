@@ -11051,6 +11051,27 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_meowi_find_eat_cure(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 600   # 여름
+        r = next(r for r in w.res.values() if r.kind == "grass" and abs(r.x - W.river_x(r.y)) < 40)
+        w.rng.random = lambda: 0.0
+        self.assertTrue(w.mwi_find(p, r))
+        self.assertEqual(p.inv.get("머위"), 1)
+        p.che_until = w.t + 100   # 체했다
+        p.hunger = 50.0
+        w.command(p, {"t": "use", "item": "머위"})
+        self.assertEqual(p.mwi_cured, 1)
+        self.assertFalse(w.che_on(p))
+        p.inv["열매"] = 1
+        h = p.hunger
+        w.che_ate = lambda *a: None
+        w.command(p, {"t": "use", "item": "열매"})
+        self.assertEqual(p.mwi_sides, 1)
+        self.assertGreater(p.hunger - h, W.B["mwi.side"])
+        del w.rng.random
+
     def test_anma_ask_give_owe(self):
         w = fresh_world()
         import bots as BOTS

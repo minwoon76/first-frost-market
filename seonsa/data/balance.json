@@ -392,6 +392,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "meowi", "name": "머위", "items": [
+      {"key": "mwi.bank", "label": "머위 나는 강가 거리", "unit": "m", "default": 40.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "mwi.find", "label": "머위 찾을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mwi.secs", "label": "입맛 도는 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "mwi.side", "label": "입맛 돌 때 더 차는 배", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "anma", "name": "어깨 주무르기", "items": [
       {"key": "anm.need", "label": "어깨 맡길 만한 고단함", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
       {"key": "anm.trust", "label": "어깨 맡길 만한 정", "unit": "", "default": 2.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},

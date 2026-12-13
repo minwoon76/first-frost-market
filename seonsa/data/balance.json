@@ -398,6 +398,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kkoekkori", "name": "꾀꼬리", "items": [
+      {"key": "kko.near", "label": "꾀꼬리 숲 가장 가까이 (불에서)", "unit": "m", "default": 40.0, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "kko.far", "label": "꾀꼬리 숲 가장 멀리", "unit": "m", "default": 120.0, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "kko.morning", "label": "꾀꼬리가 우는 아침 (낮 앞)", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kko.hear", "label": "꾀꼬리 소리 들리는 거리", "unit": "m", "default": 130.0, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "kko.find", "label": "꾀꼬리 찾는 거리 (앉은 나무에서)", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kko.show", "label": "꾀꼬리가 보이는 거리", "unit": "m", "default": 14.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "kko.hop", "label": "다른 나무로 옮겨 앉는 사이", "unit": "초", "default": 150.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "kko.hop_r", "label": "옮겨 앉는 거리", "unit": "m", "default": 25.0, "min": 5, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "kko.joy", "label": "꾀꼬리 찾으면 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "kko.hyang", "label": "찾으면 고향 생각 덜기", "unit": "", "default": 4.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "kko.with", "label": "같이 찾는 이웃 거리", "unit": "m", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sanyang", "name": "산양", "items": [
       {"key": "syg.up", "label": "산양 바위턱 (산마루 돌계단에서 북쪽, 서버 다시 켤 때)", "unit": "m", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
       {"key": "syg.morning", "label": "산양이 나오는 아침 (낮 앞)", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

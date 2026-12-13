@@ -11190,6 +11190,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kkoekkori_find(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 4 * W.CYCLE + 30.0   # 여름 아침
+        w.weather = "clear"
+        self.assertEqual(w.season, "여름")
+        self.assertTrue(w.kko_on())
+        x, y = w.kko_spot()
+        p.x, p.y = x + 40, y
+        h = w.kko_hear(p)
+        self.assertEqual(h[0], "서")
+        self.assertLess(h[1], 2)
+        w.command(p, {"t": "kko_find"})
+        self.assertEqual(getattr(p, "kko_finds", 0), 0)   # 멀면 못 찾는다
+        p.x, p.y = x + 2, y
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 2, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        self.assertTrue(w.command(p, {"t": "kko_find"}))
+        self.assertEqual(p.kko_finds, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        w.command(p, {"t": "kko_find"})
+        self.assertEqual(p.kko_finds, 1)   # 하루 한 번
+        w.t += W.B["kko.hop"] * 3   # 옮겨 앉는다 (곁 나무)
+        x2, y2 = w.kko_spot()
+        self.assertLessEqual(W.dist(x, y, x2, y2), W.B["kko.hop_r"] * 3 + 0.1)
+        w.t = 4 * W.CYCLE + W.DAY_LEN * 0.8   # 오후엔 안 운다
+        self.assertIsNone(w.kko_hear(p))
+
     def test_sanyang_watch_fur(self):
         w = fresh_world()
         p = arrive(w, "가")

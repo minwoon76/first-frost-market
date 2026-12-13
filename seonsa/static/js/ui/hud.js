@@ -1871,6 +1871,8 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.knm && S.pos) { if (me.knm[5]) A("콩나물 거두기 (시루)", () => send({ t: "knm_take" }), null, null, "none"); else if (me.knm[6]) A(`콩나물 물 주기 (${me.knm[2]}/${me.knm[3]})`, () => send({ t: "knm_water" }), null, null, "none"); }   // 619장
+  else if (S.pos && (me.inv || {})["시루"] && ((me.inv || {})["콩"] || 0) >= ((S.balance || {})["knm.beans"] ?? 3)) A("시루에 콩나물 앉히기", () => send({ t: "knm_start" }), null, null, "none");
   if (me.dam && S.pos && (me.inv || {})["돌"]) for (const d of me.dam) if (d[3] < d[4]) { A(`돌담에 돌 얹기 (${d[3]}/${d[4]})`, () => send({ t: "dam_stack", id: d[0] }), null, null, "none"); break; }   // 618장
   if (me.goo && S.pos) { const g0 = me.goo; if (g0.nest && g0.nest[2] && dist(g0.nest[0], g0.nest[1], S.pos.x, S.pos.y) <= 3.6) A("개리 알 꺼내기 (어미가 쫀다)", () => send({ t: "goo_take" }), null, null, "none"); for (const c of g0.coops || []) { if (g0.egg && c[2] < 0 && c[1] < 2 && c[4] > 0) A("닭장 암탉에게 개리 알 품게 하기", () => send({ t: "goo_set", id: c[0] }), null, null, "none"); if (c[3] > 0) A(`거위알 꺼내기 (${c[3]})`, () => send({ t: "goo_eggs", id: c[0] }), null, null, "none"); } }   // 617장
   if (me.pil && S.pos && me.pil[2]) A("베개 속 갈기 (메밀)", () => send({ t: "pil_fill" }), null, null, "none");   // 616장

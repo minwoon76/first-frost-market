@@ -11227,6 +11227,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kongnamul_sprout(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.add("시루")
+        p.add("콩", 3)
+        p.add("물 토기", 6)
+        w.t = 13 * W.CYCLE + W.DAY_LEN * 0.1   # 겨울에도 된다
+        w.command(p, {"t": "knm_start"})
+        self.assertTrue(p.knm)
+        self.assertEqual(p.inv.get("콩", 0), 0)
+        d0 = w.day_no
+        for day in range(3):
+            w.t = (d0 - 1 + day) * W.CYCLE + W.DAY_LEN * 0.1
+            w.command(p, {"t": "knm_water"})
+            w.command(p, {"t": "knm_water"})   # 너무 일찍: 안 준다
+            w.t += W.B["knm.gap"] + 1
+            w.command(p, {"t": "knm_water"})
+            self.assertEqual(p.knm["w"], 2, day)
+            w.t = (d0 + day) * W.CYCLE + 10
+            w._knm_acc = 10.0
+            w._step_kongnamul(0.01)
+        self.assertEqual(p.knm["g"], 3)
+        self.assertEqual(w.knm_view(p)[5], 1)
+        self.assertEqual(p.inv.get("토기", 0), 6)
+        w.command(p, {"t": "knm_take"})
+        self.assertEqual(p.inv.get("콩나물", 0), 9)
+        self.assertIsNone(p.knm)
+        self.assertEqual(p.knm_grown, 1)
+        # 물을 안 주면 마른다
+        p.add("콩", 3)
+        w.command(p, {"t": "knm_start"})
+        w.t += 3 * W.CYCLE
+        w._knm_acc = 10.0
+        w._step_kongnamul(0.01)
+        self.assertIsNone(p.knm)
+        self.assertEqual(p.knm_lost, 1)
+        # 콩나물국: 해장
+        p.tipsy_until = w.t + 500
+        p.add("콩나물국")
+        w.command(p, {"t": "use", "item": "콩나물국"})
+        self.assertLessEqual(p.tipsy_until, w.t)
+        self.assertEqual(p.knm_soups, 1)
+
     def test_doldam_wall(self):
         import bots as BOTS
         w = fresh_world()

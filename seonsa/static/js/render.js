@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gjb && S.me.gjb[1] > 0.6 && S.me.gjb[5] != null) { const b = S.me.gjb; add(b[6] + 0.2, () => { const x = toX(b[5]) + sc * 0.7, y = toY(b[6]) - sc * 3.3; if (onScreen(x, y, sc * 2)) drawVariedTit(x, y, sc * 1.6, now, -1); }); }   // 나무에서 엿보는 곤줄박이 (650장)
   if (S.me && S.me.hms) { const h = S.me.hms; add(h[1] + 1.5, () => drawWagtail(h, sc, now, toX, toY)); }   // 할미새 (649장)
   if (S.me && S.me.ekg) { const e = S.me.ekg; add(e[1], () => drawThistles(e, sc, now, toX, toY)); }   // 엉겅퀴 (648장)
   if (S.me && S.me.sgj && S.me.sgj[4]) { const q = S.me.sgj; add(q[1] - 0.5, () => drawWaterStriders(q, sc, now, toX, toY)); }   // 소금쟁이 (647장)
@@ -268,6 +269,7 @@ function draw(now, dt) {
     if ((S.kk || []).includes(p[0]) && darkness < 0.5) add(pp[2] + 0.4, () => drawKkachi(pp, toX, toY, sc, now, mv));   // 단골 까치: 곁을 깡충거리거나 머리 위를 난다
     add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => {
       drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv);
+      if (isMe && S.me && S.me.gjb && (S.me.gjb[1] >= 0 || S.me.gjb[4])) drawTitHand(S.me.gjb, toX(pp[1]), toY(pp[2]), sc, now);   // 곤줄박이 (650장)
       if (isMe && S.me && S.me.dbn && S.me.dbn[0] > 0) drawBurrs(S.me.dbn[0], toX(pp[1]), toY(pp[2]), sc);   // 도깨비바늘 (629장)
       if ((S.jg || []).includes(pp[0])) drawJegi(pp, toX, toY, sc, now);
       if ((S.mk || []).includes(pp[0])) drawMukgam(pp, toX, toY, sc, now);   // 멱감기: 물보라와 물결 (160장)   // 제기차기: 발 위로 오르내리는 제기 (사람 앞에)
@@ -971,6 +973,33 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawVariedTit(x, y, s, now, dir) {   // 650장 곤줄박이: 검은 머리·흰 뺨·주황 배·청회색 날개, 고개를 갸웃
+  const g = ctx, lw = lineW(s), tilt = Math.sin(now / 420) > 0.4 ? 0.25 : 0;
+  g.save(); g.translate(x, y); g.scale(dir, 1);
+  g.fillStyle = "#6f7f8c"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35;
+  g.beginPath(); g.moveTo(-s * 0.22, -s * 0.02); g.lineTo(-s * 0.46, s * 0.1); g.lineTo(-s * 0.42, s * 0.16); g.lineTo(-s * 0.18, s * 0.06); g.closePath(); g.fill(); g.stroke();   // 꽁지
+  g.fillStyle = "#d9823b"; g.beginPath(); g.ellipse(0, 0, s * 0.25, s * 0.19, 0, 0, TAU); g.fill(); g.stroke();   // 주황 몸
+  g.fillStyle = "#6f7f8c"; g.beginPath(); g.ellipse(-s * 0.06, -s * 0.04, s * 0.17, s * 0.11, -0.2, 0, TAU); g.fill(); g.stroke();   // 청회색 날개
+  g.save(); g.translate(s * 0.2, -s * 0.16); g.rotate(tilt);
+  g.fillStyle = "#1c1a18"; g.beginPath(); g.arc(0, 0, s * 0.14, 0, TAU); g.fill(); g.stroke();   // 검은 머리
+  g.fillStyle = "#f5ecd6"; g.beginPath(); g.ellipse(s * 0.02, s * 0.02, s * 0.08, s * 0.07, 0, 0, TAU); g.fill();   // 크림 뺨
+  g.fillStyle = "#e8c48a"; g.beginPath(); g.ellipse(0, -s * 0.09, s * 0.05, s * 0.025, 0, 0, TAU); g.fill();   // 이마 무늬
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(s * 0.06, -s * 0.03, s * 0.025, 0, TAU); g.fill(); g.fillStyle = "#000"; g.beginPath(); g.arc(s * 0.065, -s * 0.03, s * 0.014, 0, TAU); g.fill();
+  g.fillStyle = "#2a2622"; g.beginPath(); g.moveTo(s * 0.13, -s * 0.02); g.lineTo(s * 0.22, 0); g.lineTo(s * 0.13, s * 0.03); g.fill();   // 부리
+  g.restore();
+  g.strokeStyle = "#5a4a3a"; g.lineWidth = lw * 0.3; g.beginPath(); g.moveTo(-s * 0.03, s * 0.17); g.lineTo(-s * 0.05, s * 0.27); g.moveTo(s * 0.06, s * 0.17); g.lineTo(s * 0.07, s * 0.27); g.stroke();
+  g.restore();
+}
+function drawTitHand(b, x, y, u, now) {   // 650장: 내민 손바닥에 모이 한 알, 앉으면 곤줄박이가 손가락에
+  const g = ctx, lw = lineW(u), hx = x + u * 0.6, hy = y - u * 0.95;
+  g.save();
+  g.fillStyle = "#f0c9a0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4;
+  g.beginPath(); g.ellipse(hx, hy, u * 0.2, u * 0.09, 0, 0, TAU); g.fill(); g.stroke();   // 손바닥
+  if (b[1] >= 0) { g.fillStyle = "#8a5a2b"; g.beginPath(); g.ellipse(hx, hy - u * 0.05, u * 0.05, u * 0.035, 0, 0, TAU); g.fill(); }   // 모이 한 알
+  g.restore();
+  if (b[4]) drawVariedTit(hx + u * 0.05, hy - u * 0.42, u * 1.4, now, 1);
+  else if (b[1] >= 0) { g.fillStyle = "rgba(60,50,40,0.75)"; g.font = `${Math.round(u * 0.4)}px sans-serif`; g.textAlign = "center"; g.fillText("쉿…", hx, hy - u * 0.35); }
 }
 function drawWagtail(h, u, now, toX, toY) {   // 649장 할미새: 강가 돌 위 흑백 새가 꽁지를 n번 까딱하고 쉰다 (판마다 n)
   const friend = h[7], bx = friend ? h[2] - 0.9 : h[0], by = friend ? h[3] + 0.4 : h[1];

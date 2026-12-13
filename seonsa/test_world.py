@@ -11267,6 +11267,50 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gonjul_tit(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 8 * W.CYCLE + W.DAY_LEN * 0.3   # 가을 낮
+        self.assertTrue(w.gjb_season())
+        tr = w.res_near(p.x, p.y, 200, kind="tree")[0][1]
+        p.x, p.y = tr.x, tr.y + 2
+        p.add("잣", 10)
+        w._cmd_gjb_hold(p, {})
+        self.assertTrue(p.gjb)
+        p.x += 1.0   # 움직이면 날아간다
+        w._step_gonjul(1.0)
+        self.assertIsNone(p.gjb)
+        self.assertEqual(p.inv.get("잣"), 10)
+        p.x -= 1.0
+        w._cmd_gjb_hold(p, {})
+        w.t += W.B["gjb.wait"]
+        w._step_gonjul(1.0)
+        self.assertEqual(p.gjb_lands, 1)
+        self.assertEqual(p.inv.get("잣"), 9)
+        self.assertEqual(w.gjb_view(p)[4], 1)
+        # 하루 per_day 번
+        for _ in range(5):
+            w._cmd_gjb_hold(p, {})
+            w.t += W.B["gjb.wait"]
+            w._step_gonjul(1.0)
+        self.assertEqual(p.gjb_lands, int(W.B["gjb.per_day"]))
+        # 여러 날 지나 나를 안다
+        while not getattr(p, "gjb_known", 0):
+            w.t += W.CYCLE
+            w.t -= w.t % W.CYCLE
+            w.t += W.DAY_LEN * 0.3
+            if w.season not in ("가을", "겨울"):
+                w.t += 6 * W.CYCLE
+            w._cmd_gjb_hold(p, {})
+            w.t += W.B["gjb.wait"]
+            w._step_gonjul(1.0)
+        self.assertEqual(w._gjb_wait(p), W.B["gjb.wait_known"])
+        # 호랑이 알림
+        tg = W.Tiger(w.nid(), p.x + 20, p.y)
+        w.tigers[tg.id] = tg
+        w._step_gonjul(1.0)
+        self.assertEqual(getattr(p, "gjb_warns", 0), 1)
+
     def test_halmisae_wagtail(self):
         w = fresh_world()
         p = arrive(w, "가")

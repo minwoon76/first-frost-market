@@ -8934,6 +8934,13 @@ class FirstVillage(unittest.TestCase):
         self.assertFalse(w.wanted(p))
         self.assertNotIn("끈", p.stolen_goods)
         self.assertEqual(b.inv.get("끈", 0) >= 1, True)
+        b.bot.memory_bad[p.id] = 4                         # 주민 짐이 꽉 차도 사과는 받는다
+        b.inv = {"돌": b.inv_cap()}
+        p.inv["열매"], p.hw_until = 1, 0.0
+        n0 = p.hw_sorry
+        w.command(p, {"t": "hw_sorry", "id": b.id, "item": "열매"})
+        self.assertEqual(p.hw_sorry, n0 + 1)
+        self.assertFalse(p.inv.get("열매"))
         b.bot.memory_bad[p.id] = 3                         # 앙금은 저장된다
         b.bot.helped[p.id] = 2
         d = json.loads(json.dumps(w.to_dict()))

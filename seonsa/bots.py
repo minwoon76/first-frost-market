@@ -767,7 +767,7 @@ class Bot:
             return
         if self.relight_nearby():
             return
-        if self.busy() and p.action.get("kind") in ("gather", "craft"):
+        if self.busy() and p.action.get("kind") in ("gather", "craft", "light"):   # 불 붙이기도: 재미 시험 — r34 258일째 밤 주민 셋이 꺼진 불 곁에서 부싯돌을 쳤다가 자기 갈래(15m 불가로 걷기)에 번번이 끊겨 얼어 죽음
             # 하던 채집·만들기는 끝낸다: 아래 버섯 따기 같은 갈래가 열매 따기를 매번 끊어 (걸으면 행동이 풀린다)
             # 덤불과 버섯 사이를 오가다 밤마다 굶어 쓰러지던 것 (재미 시험 35)
             return

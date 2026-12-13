@@ -2841,6 +2841,7 @@ function contextActions() {
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
     A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : ""), () => send({ t: "gather", id: r.id }), null, at, "gather");
     acts[acts.length - 1].basic = true;   // 그냥 줍기: 같은 자리의 곁다리 일(도라지 캐기 등)보다 E 가 먼저
+    if (r.kind === "tree" && me.sgi && me.sgi[0] > 0 && typeof isPineTree === "function" && isPineTree(r) && !me.sgi.includes(r.id) && (inv["돌날"] || inv["돌도끼"])) A("송기 벗기기", () => send({ t: "sgi_peel", id: r.id }), null, at, "gather");   // 594장
     if (r.kind === "tree" && typeof isPineTree === "function" && isPineTree(r) && !(me.sgDone || []).includes(r.id) && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("솔가리 긁기 (불쏘시개)", () => send({ t: "sg_rake", id: r.id }), null, at, "gather");   // 296장
     if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["전기톱"] && ((me.sawLeft || 0) > 0 || inv["전지"]) ? "전기톱" : inv["쇠도끼"] ? "쇠도끼" : inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
   }

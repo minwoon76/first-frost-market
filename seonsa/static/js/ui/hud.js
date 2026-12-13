@@ -448,6 +448,12 @@ function ovenNear() {   // 전기 오븐 (365장): 곁에 달궈진 오븐
   const bl = S.balance || {};
   return S.structs.find((st) => st[1] === "전기 오븐" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["oven.reach"] ?? 3) && (((st[5] || {})["전기"] || 0) >= (bl["oven.cost"] ?? 300) || gridNearC(st[2], st[3]))) || null;
 }
+// 큰물(폭우) 때 잠기는 강가인가: 서버 weather.flooded 와 같은 폭 + 넉넉히 1.5m, 둑 뒤는 괜찮다 (재미 시험 107: r34 열째 사람 흙집·창고·울타리를 강가 9m 에 지었다가 폭우 한 번에 다 쓸려 감)
+function floodRisk(x, y) {
+  const B_ = S.balance || {}, rx = riverX(y);
+  if (Math.abs(x - rx) - riverW(y) / 2 >= (B_["weather.flood_max"] ?? 11) + 1.5) return false;
+  return !S.structs.some((st) => st[1] === "둑" && Math.abs(y - st[3]) <= (B_["levee.shield"] ?? 14) && (x > rx) === (st[2] > riverX(st[3])) && Math.abs(x - rx) < Math.abs(st[2] - riverX(st[3])) - 1);
+}
 function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 ""
   const r = recipes[name];
   if (r && r.oven && S.pos && !ovenNear()) return "달궈진 전기 오븐 곁에서만 굽는다";
@@ -530,6 +536,7 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     if (S.structs.some((st) => st[1] === "돌길" && dist(st[2], st[3], S.pos.x, S.pos.y) < ((S.balance || {})["road.gap"] ?? 1.8))) return "바로 곁에 돌길이 있다. 한 걸음 더 가서 잇자";
     return S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], S.pos.x, S.pos.y) < 1.2) ? "지은 것 바로 위에는 길을 깔 수 없다" : "";
   }
+  if ((r.home || name === "창고") && floodRisk(S.pos.x, S.pos.y)) return "여긴 큰비에 강물이 넘쳐 들어오는 강가다. 강에서 조금 더 떨어져 짓자";
   return S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], S.pos.x, S.pos.y) < 4) ? `가까이 지은 것이 있어 여기엔 못 짓는다${r.upgrade_from ? `. ${r.upgrade_from} 곁에서 고쳐 짓자` : ""}` : "";
 }
 // 막혔으면 가까운 빈 땅 (4m 안에 아무것도 없는 곳)
@@ -541,7 +548,7 @@ function freeSpotNear(fire, cx, cy, ok) {
     const a = (k / 12) * TAU, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
     const c = S.grid ? S.grid[(y / S.cell | 0) * S.GN + (x / S.cell | 0)] : 1;
     if (fire && (c === TERRAIN.g || S.fires.some((f) => dist(f[1], f[2], x, y) < 8))) continue;
-    if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => dist(st[2], st[3], x, y) < 5) && !inWreck(x, y) && (!ok || ok(x, y))) return { x, y, kind: "spot" };
+    if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => dist(st[2], st[3], x, y) < 5) && !inWreck(x, y) && !floodRisk(x, y) && (!ok || ok(x, y))) return { x, y, kind: "spot" };
   }
   return null;
 }

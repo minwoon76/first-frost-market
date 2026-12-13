@@ -26,6 +26,7 @@ function frame(now) {
   }
   if (S.playing) { sendInput(now); predict(dt); renderContext(); if (typeof mapTick === "function") mapTick(now); }
   draw(now, dt);
+  if (S.bjrShow && now - S.bjrShow.t < 8000) drawStarChart(S.bjrShow, now);   // 별자리 (583장): 모든 그림 위에
   // 바탕 소리
   ambT -= dt;
   const snap = S.snaps[S.snaps.length - 1];
@@ -626,6 +627,39 @@ function drawSandbar(m, x, y, sc, now) {   // 579장 모래섬: 강 한가운데
   ctx.restore();
 }
 
+const BJR = [   // 583장 별자리 (byeoljari.ORDER 차례): s 별 자리(0~1), l 이은 줄, b 밝은 별, r 붉은 별
+  { s: [[0.08, 0.3], [0.22, 0.27], [0.35, 0.33], [0.48, 0.42], [0.68, 0.36], [0.74, 0.62], [0.52, 0.66]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]] },
+  { s: [[0.1, 0.35], [0.3, 0.62], [0.5, 0.4], [0.7, 0.65], [0.9, 0.38]], l: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+  { s: [[0.25, 0.25], [0.17, 0.38], [0.22, 0.52], [0.32, 0.6], [0.45, 0.55], [0.75, 0.5], [0.85, 0.7], [0.5, 0.72]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 4]], b: [3] },
+  { s: [[0.5, 0.85], [0.4, 0.6], [0.42, 0.3], [0.55, 0.15], [0.65, 0.32], [0.6, 0.6]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]], b: [0], r: [0] },
+  { s: [[0.25, 0.3], [0.78, 0.65], [0.72, 0.55], [0.85, 0.74]], l: [[2, 1], [1, 3]], b: [0, 1], milky: 1 },
+  { s: [[0.2, 0.2], [0.28, 0.3], [0.35, 0.42], [0.42, 0.55], [0.5, 0.68], [0.62, 0.78], [0.75, 0.76], [0.82, 0.66], [0.78, 0.57]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]], b: [2], r: [2] },
+  { s: [[0.25, 0.3], [0.7, 0.28], [0.72, 0.7], [0.28, 0.72], [0.1, 0.88]], l: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4]] },
+  { s: [[0.15, 0.75], [0.35, 0.6], [0.55, 0.5], [0.78, 0.42], [0.45, 0.35]], l: [[0, 1], [1, 2], [2, 3], [1, 4]], smudge: [0.6, 0.22] },
+  { s: [[0.42, 0.48], [0.5, 0.5], [0.58, 0.52], [0.3, 0.16], [0.7, 0.2], [0.32, 0.86], [0.72, 0.82]], l: [[0, 1], [1, 2], [3, 0], [4, 2], [0, 5], [2, 6]], b: [0, 1, 2, 3], r: [3] },
+  { s: [[0.45, 0.4], [0.52, 0.35], [0.59, 0.41], [0.5, 0.5], [0.6, 0.52], [0.42, 0.53], [0.55, 0.6]], l: [[0, 1], [1, 2], [2, 4], [4, 6], [6, 3], [3, 0]] },
+];
+function drawStarChart(sh, now) {   // 583장: 찾은 별자리가 화면 위쪽 밤하늘 창에 별 하나씩 켜지고 줄이 이어진다 (8초)
+  let c = BJR[sh.i];
+  if (!c) { let s = sh.seed || 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280; const st = Array.from({ length: 5 }, () => [0.15 + rnd() * 0.7, 0.15 + rnd() * 0.7]); st.sort((a, b) => a[0] - b[0]); c = { s: st, l: [[0, 1], [1, 2], [2, 3], [3, 4]], b: [2] }; }
+  const el = (now - sh.t) / 1000, fade = el < 0.6 ? el / 0.6 : el > 7 ? Math.max(0, 8 - el) : 1;
+  const bw = Math.min(W * 0.5, 360), bh = bw * 0.6, bx = (W - bw) / 2, by = H * 0.08;
+  ctx.save(); ctx.globalAlpha = fade;
+  ctx.fillStyle = "#0e142c"; ctx.strokeStyle = "rgba(220,200,150,0.8)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 14) : ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,0.35)"; for (let k = 0; k < 40; k++) { ctx.beginPath(); ctx.arc(bx + ((k * 73) % 100) / 100 * bw, by + ((k * 37) % 100) / 100 * bh, 0.8, 0, TAU); ctx.fill(); }   // 잔별
+  if (c.milky) { const gr = ctx.createLinearGradient(bx + bw * 0.3, by, bx + bw * 0.6, by + bh); gr.addColorStop(0, "rgba(200,210,255,0)"); gr.addColorStop(0.5, "rgba(200,210,255,0.22)"); gr.addColorStop(1, "rgba(200,210,255,0)"); ctx.fillStyle = gr; ctx.fillRect(bx, by, bw, bh); }   // 은하수
+  if (c.smudge) { ctx.fillStyle = "rgba(220,220,255,0.3)"; ctx.beginPath(); ctx.ellipse(bx + c.smudge[0] * bw, by + c.smudge[1] * bh, 9, 4, -0.5, 0, TAU); ctx.fill(); }
+  const P = (k) => [bx + bw * 0.08 + c.s[k][0] * bw * 0.84, by + bh * 0.06 + c.s[k][1] * bh * 0.72], shown = Math.min(c.s.length, Math.floor(el / 0.35) + 1);
+  ctx.strokeStyle = "rgba(170,200,255,0.55)"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+  for (const [a, b] of c.l) if (a < shown && b < shown) { const [x1, y1] = P(a), [x2, y2] = P(b); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  ctx.setLineDash([]);
+  for (let k = 0; k < shown; k++) { const [x, y] = P(k), big = (c.b || []).includes(k), red = (c.r || []).includes(k), tw = 0.75 + 0.25 * Math.sin(now / 300 + k * 2), r = (big ? 3.6 : 2.4) * tw;
+    ctx.fillStyle = red ? "rgba(255,150,110,0.35)" : "rgba(255,245,200,0.3)"; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = red ? "#ffb08a" : "#fff8dc"; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = "#f3e6c4"; ctx.font = `bold ${Math.round(bw * 0.055)}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(sh.nm || "", bx + bw / 2, by + bh - bh * 0.07);
+  ctx.restore();
+}
 function drawFoxBride(wx, wy, face, i, u, now, toX, toY) {   // 582장 여우 혼례: 다섯 마리가 줄지어, 셋째는 붉은 너울 쓴 새색시, 첫째는 초롱을 문다
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 3)) return;
   const g = ctx, step = Math.sin(now / 140 + i) * u * 0.06;

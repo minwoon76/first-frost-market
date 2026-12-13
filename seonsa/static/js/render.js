@@ -26,6 +26,7 @@ function frame(now) {
   }
   if (S.playing) { sendInput(now); predict(dt); renderContext(); if (typeof mapTick === "function") mapTick(now); }
   draw(now, dt);
+  if (S.chgShow && now - S.chgShow.t < 5000) drawTangram(S.chgShow, now);   // 칠교 (612장): 모든 그림 위에
   if (S.bjrShow && now - S.bjrShow.t < 8000) drawStarChart(S.bjrShow, now);   // 별자리 (583장): 모든 그림 위에
   // 바탕 소리
   ambT -= dt;
@@ -999,6 +1000,29 @@ const BJR = [   // 583장 별자리 (byeoljari.ORDER 차례): s 별 자리(0~1),
   { s: [[0.42, 0.48], [0.5, 0.5], [0.58, 0.52], [0.3, 0.16], [0.7, 0.2], [0.32, 0.86], [0.72, 0.82]], l: [[0, 1], [1, 2], [3, 0], [4, 2], [0, 5], [2, 6]], b: [0, 1, 2, 3], r: [3] },
   { s: [[0.45, 0.4], [0.52, 0.35], [0.59, 0.41], [0.5, 0.5], [0.6, 0.52], [0.42, 0.53], [0.55, 0.6]], l: [[0, 1], [1, 2], [2, 4], [4, 6], [6, 3], [3, 0]] },
 ];
+const TANGRAM = [[[0,0],[4,0],[2,2]],[[0,0],[2,2],[0,4]],[[4,2],[4,4],[2,4]],[[4,0],[4,2],[3,1]],[[3,1],[4,2],[3,3],[2,2]],[[2,2],[3,3],[1,3]],[[0,4],[1,3],[3,3],[2,4]]];
+function drawTangram(sh, now) {   // 612장: 흩어진 일곱 조각이 빙글 돌며 모여 네모 칠교판이 된다 (맞추면 반짝, 못 맞추면 한 조각이 삐져나온다)
+  const el = (now - sh.t) / 1000, fade = el < 0.4 ? el / 0.4 : el > 4.2 ? Math.max(0, 5 - el) / 0.8 : 1;
+  const bw = Math.min(W * 0.42, 300), bh = bw * 0.9, bx = (W - bw) / 2, by = H * 0.08, cell = bw * 0.13, ox = bx + bw / 2 - 2 * cell, oy = by + bh * 0.12;
+  const C = ["#d9534f", "#f0ad4e", "#5bc0de", "#5cb85c", "#f7e17a", "#9b7fd1", "#e07fae"];
+  ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, fade));
+  ctx.fillStyle = "#f3e6c8"; ctx.strokeStyle = "#7a5a32"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 14) : ctx.rect(bx, by, bw, bh); ctx.fill(); ctx.stroke();
+  const k = Math.min(1, el / 1.8), ease = 1 - Math.pow(1 - k, 3);
+  TANGRAM.forEach((pl, i) => {
+    const cx = pl.reduce((a, p) => a + p[0], 0) / pl.length, cy = pl.reduce((a, p) => a + p[1], 0) / pl.length;
+    const sx = Math.cos(i * 2.4 + (sh.s || 0)) * 3.2, sy = Math.sin(i * 2.4 + (sh.s || 0)) * 1.6, rot0 = (i % 2 ? 1 : -1) * (1.2 + i * 0.3);
+    let e = ease; if (!sh.ok && i === 6) e = Math.min(ease, 0.75);
+    const dx = (1 - e) * sx, dy = (1 - e) * sy, rot = (1 - e) * rot0 + (!sh.ok && i === 6 && k >= 1 ? Math.sin(now / 120) * 0.08 : 0);
+    ctx.save(); ctx.translate(ox + (cx + dx) * cell, oy + (cy + dy) * cell); ctx.rotate(rot);
+    inked(ctx, C[i], 2, (c) => { pl.forEach(([x, y], j) => { const X = (x - cx) * cell, Y = (y - cy) * cell; j ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.closePath(); });
+    ctx.restore();
+  });
+  if (k >= 1 && sh.ok) { ctx.strokeStyle = `rgba(255,240,150,${0.5 + 0.5 * Math.sin(now / 150)})`; ctx.lineWidth = 4; ctx.strokeRect(ox - 4, oy - 4, 4 * cell + 8, 4 * cell + 8); }
+  ctx.fillStyle = "#4a3418"; ctx.font = `bold ${Math.round(bw * 0.07)}px sans-serif`; ctx.textAlign = "center";
+  ctx.fillText(k < 1 ? `${sh.nm} 맞추는 중…` : sh.ok ? `${sh.nm} 완성!` : "한 조각이 남는다… 아깝다", bx + bw / 2, by + bh * 0.93);
+  ctx.restore();
+}
 function drawStarChart(sh, now) {   // 583장: 찾은 별자리가 화면 위쪽 밤하늘 창에 별 하나씩 켜지고 줄이 이어진다 (8초)
   let c = BJR[sh.i];
   if (!c) { let s = sh.seed || 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280; const st = Array.from({ length: 5 }, () => [0.15 + rnd() * 0.7, 0.15 + rnd() * 0.7]); st.sort((a, b) => a[0] - b[0]); c = { s: st, l: [[0, 1], [1, 2], [2, 3], [3, 4]], b: [2] }; }

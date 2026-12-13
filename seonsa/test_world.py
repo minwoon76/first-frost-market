@@ -11202,6 +11202,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chilgyo_play(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.command(p, {"t": "chg_play"})
+        self.assertFalse(getattr(p, "chg_plays", 0))   # 칠교판 없으면 못 한다
+        p.add("칠교판")
+        self.assertIsNotNone(w.chg_view(p))
+        base = w.chg_chance(p)
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        o.x, o.y = p.x + 1, p.y
+        self.assertGreater(w.chg_chance(p), base)   # 이웃이 거든다
+        for _ in range(int(W.B["chg.tries"])):
+            w.command(p, {"t": "chg_play"})
+        self.assertEqual(p.chg_plays, int(W.B["chg.tries"]))
+        self.assertEqual(o.bot.helped.get(p.id, 0), 1)   # 정은 하루 한 번
+        w.command(p, {"t": "chg_play"})
+        self.assertEqual(p.chg_plays, int(W.B["chg.tries"]))   # 하루 횟수
+        self.assertEqual(p.chg_skill, int(W.B["chg.tries"]))
+        w.chg_chance = lambda q: 1.0   # 굴림 고정
+        n0 = getattr(p, "chg_n", 0)
+        w.t += W.CYCLE
+        w.command(p, {"t": "chg_play"})
+        self.assertEqual(p.chg_n, n0 + 1)
+        tgt_left = w.chg_target(p)
+        self.assertNotIn(tgt_left, p.chg_shapes)
+
     def test_nabi_first_butterfly(self):
         w = fresh_world()
         p = arrive(w, "가")

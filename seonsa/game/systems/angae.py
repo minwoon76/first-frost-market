@@ -73,6 +73,8 @@ class AngaeSystem:
             for p in self.people.values():
                 if p.alive and p.present and not p.bot:
                     p.say("세찬 바람에 안개가 흩어졌다.", "good")
+        if self._fog_day is None and self.t > 3600:   # 재미 시험: 서버를 다시 켜면(배포마다) 그날 한낮에도 안개가 새로 끼었다 → 켠 날은 굴리지 않는다
+            self._fog_day = self.day_no
         if self._fog_day != self.day_no:   # 날이 바뀌는 새벽 한 번 (황사와 같은 때)
             self._fog_day = self.day_no
             if self.season in ("봄", "가을") and not self.foggy() and self.weather not in ("rain", "storm") \

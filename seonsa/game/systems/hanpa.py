@@ -59,6 +59,8 @@ class HanpaSystem:
                 if p.alive and p.present and not p.bot:
                     p.hanpa_survived = getattr(p, "hanpa_survived", 0) + 1
                     p.say("매섭던 북풍이 잦아들었다. 한파를 버텼다!", "good")
+        if self._hanpa_day is None and self.t > 3600:   # 서버를 다시 켠 날(배포마다)은 굴리지 않는다 — 한낮에 새로 시작하거나 끝난 것이 다시 오지 않게 (angae 와 같음)
+            self._hanpa_day = self.day_no
         if self._hanpa_day != self.day_no:
             self._hanpa_day = self.day_no
             if self.season == "겨울" and not self.hanpa() and self.omen_roll("hanpa", B["hanpa.chance"]):

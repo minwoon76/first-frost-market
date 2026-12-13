@@ -35,6 +35,8 @@ class HwangsaSystem:
                 p.hwangsa_seen = getattr(p, "hwangsa_seen", 0) + 1
 
     def _step_hwangsa(self, dt):
+        if self._hwangsa_day is None and self.t > 3600:   # 서버를 다시 켠 날(배포마다)은 굴리지 않는다 — 한낮에 새로 시작하거나 끝난 것이 다시 오지 않게 (angae 와 같음)
+            self._hwangsa_day = self.day_no
         if self._hwangsa_day != self.day_no:
             self._hwangsa_day = self.day_no
             if self.season == "봄" and not self.dusty() and self.omen_roll("hwangsa", B["hwangsa.chance"]):   # 첨성대에서 미리 읽을 수 있게 (cheomseong.py)

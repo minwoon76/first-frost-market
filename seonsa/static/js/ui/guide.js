@@ -5833,8 +5833,9 @@ function guideUpdate(m) {
     const h = S.structs.find((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) < (recipes[st[1]].home.radius || 3) + 1), sp = h ? openSpot(h[2], h[3]) : null;
     if (sp) { GUIDE.target = Object.assign({}, sp, { strict: true }); nightWait = false; }
   }
-  if (S.pos && S.wx && S.wx.fog && me.fogLost && !(cur && ["fogfish", "fogbell"].includes(cur.id)) && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 10) {   // 안개에 길을 잃었다: 먼 일은 미루고 집 쪽으로
-    const h = homeStruct(); if (h) { GUIDE.target = { x: h[2], y: h[3] + 2, kind: "spot", strict: true }; nightWait = false; }
+  const fogR = (S.balance || {})["fog.lost"] ?? 25, fogFar = (t) => !me.inv["지남철"] && !S.fires.some((f) => dist(f[1], f[2], t.x, t.y) < fogR) && !S.structs.some((st) => (st[4] === me.id || st[1] === "마을 종") && dist(st[2], st[3], t.x, t.y) < fogR);   // 재미 시험: r34 175일째 안개에 집 25m 밖 구리돌 → 길 잃음 → 집 쪽 → 안 잃음 → 다시 구리돌을 1초마다 → 대상이 헤맬 곳이어도 미룬다
+  if (S.pos && S.wx && S.wx.fog && (me.fogLost || (GUIDE.target && fogFar(GUIDE.target))) && !(cur && ["fogfish", "fogbell"].includes(cur.id)) && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 10) {   // 안개에 길을 잃었다: 먼 일은 미루고 집 쪽으로
+    const h = homeStruct(); if (h) { GUIDE.target = { x: h[2], y: h[3] + 2, kind: "spot", strict: true }; nightWait = false; farmHow = "안개가 짙다. 집·불에서 멀리 가면 길을 잃는다. 안개가 걷힐 때까지 집 곁에서 기다리자"; craftName = null; sub = null; }
   }
   if (S.pos && S.wx && S.wx.heat === 2 && ((me.heat || 0) > 50 || (GUIDE.heatRest && (me.heat || 0) > 10))) {   // 불볕더위: 더위가 쌓이면 나무 그늘에서 식히고 물을 마신다
     GUIDE.heatRest = true;
@@ -5921,7 +5922,8 @@ function guideUpdate(m) {
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");
   else if (cur.id === "prep" || cur.id === "prep9" || (cur.id === "icefish" && springHow)) how = springHow || cur.how;
-  else if (farmHow) { how = farmHow; if (daytime && !GUIDE.target && !craftName && !trapNow && /(다른|하던) 일을? 하자|다른 일을 하며|물꼬를 지키며 다른 일/.test(farmHow) && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = Date.now() + 90000; }   // 재미 시험 29: "그동안 다른 일을 하자"인데 할 일을 안 알려 줘 그물 곁에서 다섯 시간 → 낮엔 다음 일을 먼저
+  else if (farmHow) { how = farmHow; const noBeast = daytime && !GUIDE.target && !craftName && /짐승|사냥|생고기|사슴|토끼/.test(farmHow) && !animalTarget(["deer", "rabbit"]); if (noBeast) how = farmHow + " · 이쪽 강가엔 짐승이 안 보인다. 짐승이 돌아올 때까지 다른 일을 하자";   // 재미 시험: r34 174일째 "미끼로 쓸 생고기가 없다. 짐승을 잡자"에 대상이 없어 불가에 멍하니 (방아깨비만 27번)
+    if (daytime && !GUIDE.target && !craftName && !trapNow && (noBeast || /(다른|하던) 일을? 하자|다른 일을 하며|물꼬를 지키며 다른 일/.test(farmHow)) && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = Date.now() + 90000; }   // 재미 시험 29: "그동안 다른 일을 하자"인데 할 일을 안 알려 줘 그물 곁에서 다섯 시간 → 낮엔 다음 일을 먼저
   else if (cur.id === "spring" || cur.id === "thaw") how = springHow ? `${springHow} · ${seasonGoal(m, true)}` : seasonGoal(m);
   else if (nightWait) how = "밤이다. 불빛 밖 일은 날이 밝으면 하고, 지금은 눈을 붙여 두자 (꿈에서 발명이 떠오른다)";
   else if (duskHold) how = "곧 해가 진다. 멀리 가는 일은 내일 하고, 집 곁에 있자";
@@ -5932,6 +5934,14 @@ function guideUpdate(m) {
   if (miss.length && !GUIDE.target && !sub && !aheadName && daytime && !trapNow && miss.some(([it]) => it === "생고기" || it === "가죽" || it === "뼈") && !animalTarget(["deer", "rabbit"])) {   // 재미 시험: 강 건너 짐승을 안 노리게 하자 "생고기 0/2"만 띄우고 불가에 멍하니 → 이쪽에 짐승이 없다고 알리고 낮엔 다음 일 먼저
     how = `이쪽 강가엔 짐승이 안 보인다 (헤엄쳐 건너면 몸이 언다). 짐승이 돌아올 때까지 다른 일을 하자 · ` + miss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
     if (GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = Date.now() + 90000;
+  }
+  {   // 재미 시험: r34 174일째 "호랑이 가죽을 잃었다… 다음 덫을 놓자"처럼 갈 곳도 만들 것도 없는 안내에 낮 내내 불가에 멍하니 → 낮에 90초 넘게 그대로면 3분 미루고 다음 일 먼저
+    const idle = daytime && !GUIDE.target && !GUIDE.fetch && !(craftName && canCraft(craftName)) && !sub && !trapNow && !cur.event && !/기다리|지키|자라|익|마르|눈을 붙|잠|밤|비가|그치|불어/.test(how);
+    const sm = GUIDE.stall = GUIDE.stall || {}, now = Date.now(), st = sm[cur.id];   // 단계마다 따로 센다 (같은 장 다른 단계와 번갈아 떠도 끊기지 않게)
+    if (!idle) delete sm[cur.id];
+    else if (me.act) {}   // 하던 짓(줍기·먹기)은 멈춤 셈을 끊지 않는다
+    else if (!st || now - st.last > 150000) sm[cur.id] = { t: now, last: now };
+    else { st.last = now; if (now - st.t > 90000 && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > now) && !s.event && !s.night && !s.late && inSeason(s))) { (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = now + 180000; delete sm[cur.id]; } }
   }
   const dots = chSteps.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");
   const gic = ((cur.id === "invent" || cur.id === "upgrade") && craftName) || cur.icon || cur.item || cur.craft || (cur.fire ? "__fire" : RES_ITEM[cur.res]) || "__hand";

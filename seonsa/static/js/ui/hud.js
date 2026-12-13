@@ -2876,7 +2876,7 @@ function contextActions() {
   // 무덤·짐 (안내가 가리키는 무덤·짐부터: 무덤 곁에 떨어진 짐이 무덤 단추에 가려 못 줍던 것, run34 201일째)
   const gRef = GUIDE.target && GUIDE.target.kind === "grave" ? GUIDE.target : S.pos;
   for (const g of S.graves.filter((g) => dist(g[1], g[2], S.pos.x, S.pos.y) <= 2.8).sort((a, b) => dist(a[1], a[2], gRef.x, gRef.y) - dist(b[1], b[2], gRef.x, gRef.y))) {
-    const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n));
+    const hasInv = Object.keys(g[7]).length, unread = g[3] && (g[8] || []).some((n) => !S.memories.includes(n) && !(me.knows || []).includes(n));   // 재미 시험: 읽은 뒤에도 S.memories(들어올 때만 받음)엔 없어 "무덤 곁 그림 살피기"가 남아 38번
     const want = GUIDE.target && GUIDE.target.kind === "grave" && GUIDE.target.item && g[7][GUIDE.target.item] && dist(GUIDE.target.x, GUIDE.target.y, g[1], g[2]) < 0.5 ? GUIDE.target.item : null;   // 재미 시험 11: 가방이 거의 차서 빗나간 화살 줍기 단추가 숨어 화살 곁에 8시간 서 있었다
     if (!g[3] && hasInv && bagFull(me) && !Object.keys(g[7]).every((k) => k === "조가비")) continue;   // 가방이 꽉 차면 떨어진 짐은 못 줍는다 (run31: 밤새 줍기만 되풀이)
     if (!g[3] && hasInv && Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) + Object.entries(g[7]).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) > (me.cap || 30) - 2 && !want && !Object.keys(g[7]).some((k) => k === "조가비" || (GUIDE.craftName && recipes[GUIDE.craftName] && (recipes[GUIDE.craftName].need || {})[k]))) continue;   // run34 337일째: 가방이 거의 찬 채 진흙을 캐러 가며 내려놓기와 곁 짐 줍기를 반나절 되풀이. 걸어가는 길엔 지금 쓸 것만 줍는다

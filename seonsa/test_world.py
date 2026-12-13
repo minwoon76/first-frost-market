@@ -11185,6 +11185,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jjokji_notes(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        p.seo_lessons = {str(o.id): int(W.B["seo.need"])}
+        w.t = 4 * W.CYCLE + W.CYCLE * 0.2
+        old = W.B["ssk.chance"]
+        W.B["ssk.chance"] = 1.0
+        try:
+            w._step_jjokji(11.0)
+        finally:
+            W.B["ssk.chance"] = old
+        self.assertEqual(p.inv.get("쪽지"), 1)
+        self.assertEqual(p.ssk_q[0][0], o.name)
+        w._step_jjokji(11.0)
+        self.assertEqual(p.inv.get("쪽지"), 1)   # 하루 한 번
+        w.command(p, {"t": "use", "item": "쪽지"})
+        self.assertEqual(p.ssk_read, 1)
+        self.assertFalse(p.inv.get("쪽지"))
+        self.assertEqual(p.ssk_q, [])
+
     def test_geulbang_teach(self):
         import bots as BOTS
         w = fresh_world()

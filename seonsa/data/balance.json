@@ -398,6 +398,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jjokji", "name": "쪽지", "items": [
+      {"key": "ssk.chance", "label": "글 깨친 이웃이 아침에 쪽지 남길 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ssk.max", "label": "쌓이는 쪽지", "unit": "장", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "ssk.ease", "label": "쪽지 읽으면 외로움 덜기", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "geulbang", "name": "글방", "items": [
       {"key": "seo.trust", "label": "글 배울 만큼 친한 정", "unit": "", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "seo.r", "label": "가르칠 거리", "unit": "m", "default": 3.5, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},

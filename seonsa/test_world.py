@@ -11242,6 +11242,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_haneul_glide(self):
+        from game.systems.haneul import is_hds
+        w = fresh_world()
+        p = arrive(w, "가")
+        t = next(r for r in w.res.values() if is_hds(r) and r.amt > 0)
+        w.weather = "clear"
+        w.weather_until = 1e12
+        w.t = 2 * W.CYCLE + W.DAY_LEN - 60   # 해 질 녘
+        self.assertTrue(w.hds_time())
+        p.x, p.y = t.x, t.y + 2
+        w._step_haneul(2.0)
+        v = w.hds_view(p)
+        self.assertAlmostEqual(v[0], round(t.x, 1))
+        p.x += 3   # 움직이면 처음부터
+        w._step_haneul(2.0)
+        self.assertEqual(p.hds_still, 0.0)
+        for k in range(int(W.B["hds.wait"] // 2) + 2):
+            w.t += 2.0
+            w._step_haneul(2.0)
+        self.assertEqual(p.hds_seen, 1)
+        self.assertIsNotNone(w.hds_view(p)[4])
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.4   # 한낮엔 안 나온다
+        self.assertFalse(w.hds_time())
+
     def test_noru_fawn(self):
         from game.terrain import MEADOW
         w = fresh_world()

@@ -124,6 +124,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && isPeach(r) && r.amt > 0) drawPeachTree(r, x, y, sc);   // 복숭아나무 (615장)
   if (!behind && S.wx && S.wx.season === "가을" && isGamTree(r)) drawPersimmons(r, x, y, sc);   // 감나무 (625장)
   if (!behind && S.wx && S.wx.season !== "겨울" && r.amt > 0 && isEureum(r)) drawAkebia(r, x, y, sc);   // 으름 (627장)
+  if (!behind && r.amt > 0 && isHds(r)) drawSquirrelHole(r, x, y, sc);   // 하늘다람쥐 구멍 (635장)
   if (v === 3 && !behind && S.wx && S.wx.xmasTrees && S.wx.xmasTrees.length) { const t = S.wx.xmasTrees.find((q) => q[0] === r.id); if (t) drawXmasTree(r, x, y, sc, t[3]); }   // 성탄 트리 (448장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
@@ -4756,6 +4757,17 @@ function drawPeachTree(r, x, y, u) {   // 615장 복숭아나무: 봄엔 잎을 
       g.fillStyle = "#f6a088"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(cx, cy, u * 0.2, 0, TAU); g.fill(); g.stroke();
       g.fillStyle = "rgba(225,70,85,0.55)"; g.beginPath(); g.arc(cx + u * 0.06, cy + u * 0.02, u * 0.12, 0, TAU); g.fill(); }
   }
+}
+function drawSquirrelHole(r, x, y, u) {   // 635장 하늘다람쥐: 줄기의 동그란 구멍. 해 질 녘 기다리는 사람이 있으면 구멍에서 큰 눈이 빼꼼
+  const g = ctx, lw = lineW(u), hx = x + u * 0.05, hy = y - u * 1.55, h = S.me && S.me.hds, peek = h && !h[4] && !h[5] && Math.abs(h[0] - r.x) < 0.2 && Math.abs(h[1] - r.y) < 0.2 && h[2] >= h[3] * 0.5;
+  g.save();
+  g.fillStyle = "#5a3a20"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(hx, hy, u * 0.2, u * 0.24, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#1a100a"; g.beginPath(); g.ellipse(hx, hy + u * 0.02, u * 0.13, u * 0.17, 0, 0, TAU); g.fill();
+  if (peek) {   // 빼꼼
+    g.fillStyle = "#b9a58a"; g.beginPath(); g.ellipse(hx, hy + u * 0.02, u * 0.12, u * 0.11, 0, 0, TAU); g.fill();
+    for (const sd of [-1, 1]) { g.fillStyle = "#0e0905"; g.beginPath(); g.arc(hx + sd * u * 0.055, hy, u * 0.045, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(hx + sd * u * 0.05, hy - u * 0.015, u * 0.013, 0, TAU); g.fill(); }
+  }
+  g.restore();
 }
 function drawAkebia(r, x, y, u) {   // 627장 으름: 줄기를 휘감아 오른 덩굴이 잎 덮개 가장자리로 늘어진다. 가을엔 보랏빛 열매 송이, 벌면 하얀 속살과 까만 씨
   const g = ctx, lw = lineW(u), q = S.me && S.me.eur && S.me.eur.find((e) => e[0] === r.id), picked = q && q[3], cut = q && q[4], fall = S.wx.season === "가을", open = S.me && S.me.eurOpen;

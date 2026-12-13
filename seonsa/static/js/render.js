@@ -373,6 +373,7 @@ function draw(now, dt) {
   if (S.wx && S.wx.yb) drawFoxShower(now);   // 여우비 (582장)
   if (S.me && S.me.cld) drawCloudShape(S.me.cld[0], now);   // 구름 구경 (581장)
   if (S.wx && S.wx.wsk > 0 && darkness > 0.4) drawBloodMoon(S.wx.wsk, now, darkness);   // 월식 (631장)
+  if (S.me && S.me.hds && S.me.hds[4]) drawGlider(S.me.hds[4], sc, now, toX, toY);   // 하늘다람쥐 활강 (635장): 나뭇잎 위로 난다
   if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg, grp = m[0] === "맹" ? 0 : 1, puff = Math.sin(Math.min(1, (1 - m[1]) * 1.3) * Math.PI); if (puff > 0.2) mkgFrogs().forEach(([fx, fy], i) => { if (i % 2 === grp) { ctx.save(); ctx.globalAlpha = Math.min(1, puff * 1.4); worldLabel(m[0], toX(fx), toY(fy) - sc * 0.9, sc, i % 2 ? "#cfe8ff" : "#ffe7a8", true); ctx.restore(); } }); }   // 맹꽁이 소리 (633장): 어둠 위에 보인다
   if (S.wx && S.wx.cmt && darkness > 0.45) drawComet(now, darkness);   // 살별 (578장)
   if (S.wx && S.wx.byeol && darkness > 0.5) drawMeteors(now, darkness);   // 별똥별 (279장)
@@ -957,6 +958,23 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawGlider(gl, u, now, toX, toY) {   // 635장 하늘다람쥐 활강: 구멍 나무 위에서 저 나무로 보자기처럼 펼쳐 휘익 (2.5초, 땅엔 그림자)
+  const k = Math.min(1, Math.max(0, (gl[4] - 0.3) / 2.5)); if (k <= 0 || k >= 1) return;
+  const wx = gl[0] + (gl[2] - gl[0]) * k, wy = gl[1] + (gl[3] - gl[1]) * k, x = toX(wx), y = toY(wy), alt = u * (3.6 - 2.2 * k + Math.sin(k * Math.PI) * 0.6);
+  const g = ctx, lw = lineW(u), a = Math.atan2(toY(gl[3]) - toY(gl[1]), toX(gl[2]) - toX(gl[0])), s = u * 0.95;
+  g.save();
+  g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(x, y, s * 0.8, s * 0.3, 0, 0, TAU); g.fill();   // 땅 그림자
+  g.translate(x, y - alt); g.rotate(a + Math.PI / 2);
+  const P = [[-0.85, -0.45], [0.85, -0.45], [0.75, 0.45], [-0.75, 0.45]];   // 네 발끝
+  g.fillStyle = "#b8a383"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+  g.beginPath(); g.moveTo(P[0][0] * s, P[0][1] * s); g.quadraticCurveTo(0, -s * 0.2, P[1][0] * s, P[1][1] * s); g.quadraticCurveTo(s * 0.5, 0, P[2][0] * s, P[2][1] * s); g.quadraticCurveTo(0, s * 0.25, P[3][0] * s, P[3][1] * s); g.quadraticCurveTo(-s * 0.5, 0, P[0][0] * s, P[0][1] * s); g.closePath(); g.fill(); g.stroke();   // 보자기처럼 펼친 막
+  g.fillStyle = "#e9dcc2"; g.beginPath(); g.ellipse(0, s * 0.02, s * 0.26, s * 0.4, 0, 0, TAU); g.fill();   // 흰 배
+  g.fillStyle = "#6e5a40"; for (const [px, py] of P) { g.beginPath(); g.arc(px * s, py * s, s * 0.07, 0, TAU); g.fill(); }   // 발
+  g.fillStyle = "#9c8566"; g.beginPath(); g.ellipse(0, s * 0.72, s * 0.17, s * 0.32, 0, 0, TAU); g.fill(); g.stroke();   // 납작 넓은 꼬리
+  g.fillStyle = "#b8a383"; g.beginPath(); g.arc(0, -s * 0.5, s * 0.22, 0, TAU); g.fill(); g.stroke();   // 머리
+  for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * s * 0.14, -s * 0.7, s * 0.06, s * 0.09, sd * 0.4, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#0e0905"; g.beginPath(); g.arc(sd * s * 0.09, -s * 0.52, s * 0.075, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(sd * s * 0.08, -s * 0.55, s * 0.025, 0, TAU); g.fill(); g.fillStyle = "#b8a383"; }   // 귀·왕눈
+  g.restore();
 }
 function drawFawn(n, u, now, toX, toY) {   // 634장 노루 새끼: 풀숲에 동그랗게 웅크린 얼룩 새끼. 큰 귀를 쫑긋, 가끔 눈만 끔벅
   const x = toX(n[0]), y = toY(n[1]); if (!onScreen(x, y, u * 2)) return;

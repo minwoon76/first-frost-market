@@ -40,8 +40,19 @@ class SnowloadSystem:
             return
         step, self._snow_acc = self._snow_acc, 0.0
         snowing = self.season == "겨울" and getattr(self, "weather", None) in ("rain", "storm")
-        for s, o in self._snow_houses():
-            before = s.inv.get(SNOW, 0.0)
+        owned = {s.id for s, _ in self._snow_houses()}
+        for s in list(self.structs.values()):
+            before = s.inv.get(SNOW, 0.0) if s.inv else 0.0
+            if struct_role(s.kind) != "shelter":
+                continue
+            if s.id not in owned:   # 임자 없는 집(죽은 사람 집)에도 쌓인 눈은 녹는다 (재미 시험: 여름에도 '이웃 지붕 눈 쓸기 (눈 62)')
+                if before > 0 and not snowing:
+                    s.inv[SNOW] = round(max(0.0, before - B["snow.melt"] * step * (1.0 if self.season == "겨울" else 4.0)), 2)
+                    if s.inv[SNOW] <= 0:
+                        s.inv.pop(SNOW, None)
+                        self.structs_changed = True
+                continue
+            o = self.people[s.owner]
             if snowing:
                 now = before + B["snow.rate"] * step * (B["snow.tiled"] if s.kind in TILED else 1.0)
             elif before > 0:

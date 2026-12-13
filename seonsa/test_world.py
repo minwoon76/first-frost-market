@@ -3527,6 +3527,14 @@ class FirstVillage(unittest.TestCase):
         w._finish_snowsweep(p, p.action["data"] if "data" in p.action else {"sid": h.id})
         self.assertEqual(h.inv.get("눈", 0), 0)
         self.assertEqual(p.snow_sweeps, 1)
+        # 임자 없는 집(떠난 사람 집)에 쌓인 눈도 그치면 녹는다
+        g = W.Struct(w.nid(), "흙집", p.x + 20, p.y, 999999)
+        g.inv["눈"] = 10.0
+        w.structs[g.id] = g
+        w.weather = "clear"
+        for _ in range(int(10.0 / (W.B["snow.melt"] * 2.0)) + 2):
+            w._step_snowload(2.0)
+        self.assertEqual(g.inv.get("눈", 0), 0)
 
     def test_onsen_found_and_bath_cures(self):
         w = fresh_world()

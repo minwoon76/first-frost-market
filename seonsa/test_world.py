@@ -11242,6 +11242,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_maengkkong_duet(self):
+        from game.terrain import river_x
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + W.DAY_LEN + 200   # 여름밤
+        w.weather = "rain"
+        w.weather_until = 1e12
+        p.x, p.y = river_x(650) + 25, 650
+        self.assertGreaterEqual(w.dark, W.B["mkg.dark"])
+        self.assertTrue(w.mkg_on(p))
+        w._step_maengkkong(5.0)
+        self.assertEqual(p.mkg_heard, 1)
+        bl = W.B["mkg.beat"]
+        w.t = (int(w.t / bl) + 1) * bl + 0.1   # 박 처음
+        w.command(p, {"t": "mkg_call", "s": "꽁" if w.mkg_expect() == "맹" else "맹"})   # 틀림
+        self.assertEqual(p.mkg_streak, 0)
+        for k in range(int(W.B["mkg.need"])):
+            w.t += bl
+            w.command(p, {"t": "mkg_call", "s": w.mkg_expect()})
+            w.command(p, {"t": "mkg_call", "s": w.mkg_expect()})   # 한 박에 한 번만
+        self.assertEqual(p.mkg_streak, int(W.B["mkg.need"]))
+        self.assertEqual(p.mkg_duets, 1)
+        self.assertEqual(w.mkg_view(p)[4], 1)
+        w.weather = "clear"
+        if hasattr(w, "jangma_on") and w.jangma_on():
+            return
+        self.assertIsNone(w.mkg_view(p))   # 비 그치면 안 운다
+
     def test_misutgaru_drink(self):
         w = fresh_world()
         p = arrive(w, "가")

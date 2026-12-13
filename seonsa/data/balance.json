@@ -399,6 +399,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "maengkkong", "name": "맹꽁이", "items": [
+      {"key": "mkg.dark", "label": "맹꽁이 우는 어둠", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mkg.river", "label": "강에서 맹꽁이 들리는 거리", "unit": "m", "default": 30, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "mkg.pond", "label": "논·연못·둠벙에서 들리는 거리", "unit": "m", "default": 20, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "mkg.beat", "label": "맹·꽁 한 박자", "unit": "초", "default": 1.5, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mkg.need", "label": "이어 맞혀야 할 박", "unit": "번", "default": 6, "min": 2, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "mkg.joy", "label": "맹꽁이 대답 기쁨", "unit": "초", "default": 120, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "mkg.ease", "label": "맹꽁이 대답 덜 외로움", "unit": "", "default": 12, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mkg.r", "label": "같이 웃는 이웃 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "misutgaru", "name": "미숫가루", "items": [
       {"key": "mso.drink", "label": "미숫가루 물이 식히는 더위", "unit": "", "default": 35, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "mso.secs", "label": "미숫가루 시원함 가는 시간", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},

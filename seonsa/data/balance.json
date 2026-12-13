@@ -393,6 +393,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gosum", "name": "고슴도치", "items": [
+      {"key": "gsd.bush", "label": "고슴도치 뒤질 덤불 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gsd.tries", "label": "밤마다 뒤지는 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gsd.find", "label": "한 번에 찾을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gsd.reach", "label": "밭 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gsd.eat", "label": "분마다 잡아먹는 메뚜기", "unit": "마리", "default": 4.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gsd.visit", "label": "밤에 밭 찾아가는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gsd.ease", "label": "밤 밭 나들이 외로움 풀림", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gsd.hay", "label": "잠자리 마른풀", "unit": "단", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "pulpiri", "name": "풀피리", "items": [
       {"key": "pul.grass", "label": "풀잎 뜯을 풀숲 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "pul.cool", "label": "다시 불기까지", "unit": "초", "default": 20.0, "min": 0, "max": 600, "step": 1, "live": true, "desc": ""},

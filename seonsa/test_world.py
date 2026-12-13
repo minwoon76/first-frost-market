@@ -11051,6 +11051,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gosum_find_free_winter(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        f = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        w.structs[f.id] = f
+        w.res_near = lambda x, y, r, kind=None, need_amt=True: [(1.0, None)]
+        type(w).dark = property(lambda self: 0.9)
+        orig = W.B["gsd.find"]
+        try:
+            W.B["gsd.find"] = 1.0
+            self.assertEqual(w.gsd_view(p)["find"], 1)
+            self.assertTrue(w.command(p, {"t": "gsd_find"}))
+            self.assertEqual(p.inv.get("고슴도치"), 1)
+            self.assertTrue(w.command(p, {"t": "gsd_free", "id": f.id}))
+            self.assertEqual(f.inv.get("고슴도치"), 1)
+            self.assertEqual(w.gsd_locust(f), W.B["gsd.eat"])
+            w._step_gosum(11)   # 밤에 밭 곁: 킁킁
+            self.assertEqual(p.gsd_visit_day, w.day_no)
+            # 잠자리 없이 겨울이 오면 떠난다
+            w.t = (2 * W.B["time.season_days"]) * W.CYCLE + 10
+            w._step_gosum(11)
+            self.assertNotIn("고슴도치", f.inv)
+            # 가을에 잠자리를 깔면 겨울잠 → 봄에 깬다
+            f.inv["고슴도치"] = 1
+            w.t = (1 * W.B["time.season_days"]) * W.CYCLE + 10
+            w._step_gosum(11)
+            p.inv["마른풀"] = 3
+            self.assertIsNotNone(w.gsd_view(p)["bed"])
+            self.assertTrue(w.command(p, {"t": "gsd_bed", "id": f.id}))
+            w.t = (2 * W.B["time.season_days"]) * W.CYCLE + 10
+            w._step_gosum(11)
+            self.assertEqual(f.inv.get("고슴도치"), 2)
+            self.assertEqual(w.gsd_locust(f), 0.0)
+            w.t = (3 * W.B["time.season_days"]) * W.CYCLE + 10
+            w._step_gosum(11)
+            self.assertEqual(f.inv.get("고슴도치"), 1)
+            self.assertEqual(p.gsd_wintered, 1)
+        finally:
+            W.B["gsd.find"] = orig
+            del type(w).dark
+            del w.res_near
+
     def test_pulpiri_blow_answer(self):
         w = fresh_world()
         import bots as BOTS

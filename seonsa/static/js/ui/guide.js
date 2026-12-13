@@ -2334,10 +2334,16 @@ function guideUpdate(m) {
     let bd = 150; for (const st of S.structs) { if (st[1] !== "터" || st[4] === me.id) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; } }
   }
   if (cur.stallTarget) { const st = myStructs().find((x) => x[1] === "가판"), keep = ["돌창", "돌도끼", "돌괭이", "라이터", "횃불", "휴대폰", "사원증", "활", "화살", "재"], sellable = st && Object.keys(me.inv).some((k) => me.inv[k] > 0 && !keep.includes(k) && stallSells(st, k)); if (st && (st[5]["조가비"] || (sellable && !Object.keys(st[5]).some((k) => k !== "조가비")))) GUIDE.target = { x: st[2], y: st[3], kind: "struct" }; else GUIDE.target = nearestRes("shell", 1, 260); } // 올릴 것이 없으면 가판 앞에 서 있지 말고 강가 조가비부터 (재미 시험: 빈 가판 앞에서 반나절 멍하니). 팔리길 기다리는 동안 강가 조가비도 줍자
+  let stockFullHow = null;
   if (cur.stock) { // 먹을 것이 있으면 창고로, 없으면 열매 덤불로
     let ek = GUIDE.eveKeep ? 2 : 0; const spare = {}; for (const it of [...foods, "생고기"]) { const n = me.inv[it] || 0, k = it === "생고기" ? 0 : Math.min(ek, n); ek -= k; spare[it] = n - k; }   // 재미 시험 80: 저녁 밤참 둘은 넣지 않는다
-    const st = myStructs().find((x) => x[1] === "창고"), has = [...foods, "생고기"].some((it) => spare[it] > 0);
+    const mine = myStructs().filter((x) => x[1] === "창고"), st = mine.find((x) => storeRoom(x) > 0) || mine[0], has = [...foods, "생고기"].some((it) => spare[it] > 0);
     GUIDE.target = has && st ? { x: st[2], y: st[3], kind: "struct", want: "먹을거리" } : nearestRes("bush", 1, 300) || animalTarget(["deer", "rabbit"]);
+    if (has && st && storeRoom(st) <= 0) {   // 재미 시험 93: r34 156일째 창고 100칸이 차 "창고가 가득 찼다"만 185번 → 창고 땔감을 장작더미로 옮겨 자리를 낸다
+      const ws = mine.find((x) => (x[5] || {})["장작"] || (x[5] || {})["나뭇가지"]), f = nearFire(80);
+      if (ws && f && !bagFull(me)) { const it = ws[5]["장작"] ? "장작" : "나뭇가지"; GUIDE.fetch = [it, Math.min(ws[5][it], 8)]; GUIDE.target = { x: ws[2], y: ws[3], kind: "struct", want: "만들 재료" }; stockFullHow = `창고가 꽉 찼다. 창고의 ${it}을 꺼내 장작더미로 옮겨 자리를 내자`; }
+      else if (f && (me.inv["장작"] || me.inv["나뭇가지"])) { GUIDE.target = { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + (me.inv["장작"] ? "장작" : "나뭇가지") }; stockFullHow = "창고가 꽉 찼다. 꺼낸 땔감은 장작더미에 쌓자"; }
+    }
   }
   let springHow = null, springProg = "", springCraft = null;
   if ((cur.id === "spring" || cur.id === "prep" || cur.id === "prep9" || cur.id === "thaw" || (cur.id === "icefish" && !(S.wx && S.wx.season === "겨울"))) && S.pos) { // 봄을 기다리며: 겨울 먹을거리와 땔감을 채운다 (다 채우면 불을 지키며 기다린다)
@@ -2387,7 +2393,7 @@ function guideUpdate(m) {
     else if (!me.inv["화살"]) { craftName = "화살"; GUIDE.target = null; }
   }
   if (GUIDE.target && GUIDE.target.kind === "grave" && !GUIDE.target.want && bagFull(me)) { const u = unloadTarget(me); if (u) GUIDE.target = u; }   // 가방이 꽉 차면 떨어진 것을 못 줍는다: 짐부터 창고에 (run34 60일째 화살 곁에서 이틀 멈춤)
-  let farmHow = null;
+  let farmHow = stockFullHow;
   if (cur.site && S.pos && GUIDE.target && GUIDE.target.kind === "struct") {   // 재미 시험 17: 남의 터 곁에 섰지만 보탤 재료가 없어 하루 종일 서 있었다 → 모자란 것을 구해 오자
     const st = S.structs.find((x) => x[1] === "터" && x[2] === GUIDE.target.x && x[3] === GUIDE.target.y), r = st && recipes[st[7]];
     if (r) {

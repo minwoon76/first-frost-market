@@ -270,6 +270,8 @@
       {"key": "dog.hungry_secs", "label": "길든 개가 배고파지는 시간", "unit": "초", "default": 3000.0, "min": 60, "max": 20000, "step": 60, "live": true, "desc": "이만큼 굶으면 낑낑대며 짖지도 사냥하지도 않는다. 두 배면 숲으로 떠난다."},
       {"key": "dog.run_speed", "label": "개 달리기 빠르기", "unit": "m/초", "default": 7.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "dog.bark_range", "label": "호랑이를 맡고 짖는 거리", "unit": "m", "default": 28.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dog.wake_gap", "label": "짖어서 자는 주인을 깨우는 간격", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": "호랑이가 둘레를 맴돌 때. 주인을 노려 다가오면 간격과 상관없이 깨운다."},
+      {"key": "dog.say_gap", "label": "개 짖는 알림 간격", "unit": "초", "default": 60.0, "min": 0, "max": 3600, "step": 5, "live": true, "desc": "깨어 있는 주인·곁 사람에게 짖는다고 알리는 간격."},
       {"key": "dog.scare_rate", "label": "호랑이에게 달려들어 쫓는 빠르기", "unit": "/초", "default": 0.25, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "주인을 노리는 호랑이를 1초에 물러나게 할 확률."},
       {"key": "dog.hunt_chance", "label": "토끼를 보고 쫓아갈 빠르기", "unit": "/초", "default": 0.15, "min": 0, "max": 5, "step": 0.05, "live": true, "desc": "낮에 주인 곁 12m 안의 토끼."}
     ]},

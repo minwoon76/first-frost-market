@@ -278,12 +278,20 @@ class DogSystem:
                     g.bark_cool = self.t + 8
                     g.bark_until = self.t + 2.5
                     o.dog_barks = getattr(o, "dog_barks", 0) + 1
-                    if o.action and o.action.get("kind") == "sleep" and dist(o.x, o.y, g.x, g.y) < 30:
+                    hunted = tg.target == o.id and tg.state not in ("prowl",)
+                    # 재미 시험: r34 171일째 밤, 호랑이가 집 둘레를 맴도는 내내 8초마다 짖어 주인이 깼다 눕기를 밤새 되풀이 (알림 도배)
+                    # → 깨우기는 dog.wake_gap 에 한 번, 호랑이가 주인을 노려 다가오면 언제든
+                    wake = hunted or self.t >= getattr(o, "dog_woke", -1e9) + B["dog.wake_gap"]
+                    if o.action and o.action.get("kind") == "sleep" and dist(o.x, o.y, g.x, g.y) < 30 and wake:
                         o.action = None
+                        o.dog_woke = self.t
                         o.out.append({"k": "danger", "m": f"멍! 멍멍! {self.dog_label(g)}이(가) 어둠을 향해 짖는 소리에 잠이 깼다. 호랑이다!", "snd": "bark", "x": g.x, "y": g.y})
-                    elif o.active:
+                    elif o.active and not (o.action and o.action.get("kind") == "sleep") and self.t >= getattr(o, "dog_warned", -1e9) + B["dog.say_gap"]:
+                        o.dog_warned = self.t
                         o.out.append({"k": "warn", "m": f"{self.dog_label(g)}이(가) 털을 세우고 어둠을 향해 짖는다. 뭔가 온다!", "snd": "bark", "x": g.x, "y": g.y})
-                    self.broadcast("어디선가 개가 사납게 짖는다.", "bark", g.x, g.y, 45, snd="bark")
+                    if self.t >= getattr(g, "bark_said", -1e9) + B["dog.say_gap"]:   # 곁 사람들에게 "개가 짖는다"도 dog.say_gap 에 한 번 (소리는 위 알림이 낸다)
+                        g.bark_said = self.t
+                        self.broadcast("어디선가 개가 사납게 짖는다.", "bark", g.x, g.y, 45, snd="bark")
                 continue
             if night or g.stay or g.chase is not None or not o.active or dist(g.x, g.y, o.x, o.y) > 20:
                 continue

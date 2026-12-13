@@ -101,6 +101,7 @@ class WildfireSystem:
                     p.wf_warn_at = self.t
                     p.wildfire_burns = getattr(p, "wildfire_burns", 0) + 1
                     p.say("뜨겁다! 불길에 데었다. 물러서거나 물을 끼얹자.", "danger")
+                    self.brn_burn(p, "wild")   # 화상 (hwasang.py)
                 if p.hp <= 0:
                     self._down(p, "산불")
         for s in list(self.structs.values()):

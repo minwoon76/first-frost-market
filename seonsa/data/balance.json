@@ -396,6 +396,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hwasang", "name": "화상", "items": [
+      {"key": "brn.spark", "label": "헛불에 델 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "brn.secs", "label": "데인 뒤 쓰라린 시간", "unit": "초", "default": 600.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},
+      {"key": "brn.slow", "label": "데인 손 일 느려짐", "unit": "배", "default": 1.25, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "brn.window", "label": "바로 식히는 때", "unit": "초", "default": 60.0, "min": 1, "max": 600, "step": 1, "live": true, "desc": ""},
+      {"key": "brn.cool", "label": "찬물에 식히면 남은 시간", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "brn.water", "label": "강가에서 식힐 거리", "unit": "m", "default": 3.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "hyungnae", "name": "흉내", "items": [
       {"key": "hmn.r", "label": "보는 사람 거리", "unit": "m", "default": 6.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "hmn.know", "label": "똑같이 흉내 낼 만큼 쌓인 정", "unit": "", "default": 6.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},

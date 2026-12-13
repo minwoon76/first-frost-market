@@ -5968,8 +5968,9 @@ function guideUpdate(m) {
     if (me.inv["지팡이"] && sn[1] < 12) GUIDE.target = { x: sn[0][1], y: sn[0][2], kind: "spot", want: "독사 잡기" };
     else if (sn[1] < 4 || tq) { const q = sn[1] < 4 ? sn[0] : tq, d = Math.max(dist(q[1], q[2], S.pos.x, S.pos.y), 0.01); GUIDE.target = { x: S.pos.x + (S.pos.x - q[1]) / d * 4, y: S.pos.y + (S.pos.y - q[2]) / d * 4, kind: "spot", strict: true }; }
   }
+  if (cur.id === "dream" && me.safe === "fire" && !m.night && m.dusk != null && m.dusk < 600 && GUIDE.target && S.pos && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 20) GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true };   // 재미 시험 127: r34 열두째 219일째 꿈 단계에 이웃 모인 불가에 있다가 "집 곁에 있자"로 60m 불 없는 풀 천막에 가서 자 체온 97→33 → 해 질 녘 꿈 단계는 불가에 머문다
   let duskHold = false;   // 해 지기 전에 다녀올 수 없는 먼 곳이면 내일로 (멀리 사냥 갔다 길에서 밤을 맞지 않게)
-  if (!nightWait && !m.night && m.dusk != null && GUIDE.target && S.pos && (backTo || backF)) {
+  if (!nightWait && !m.night && m.dusk != null && GUIDE.target && S.pos && (backTo || backF) && !(cur.id === "dream" && me.safe === "fire")) {
     const bt = backTo && !coldTent, bx = bt ? backTo[2] : backF[1], by = bt ? backTo[3] : backF[2], far = dist(GUIDE.target.x, GUIDE.target.y, bx, by);
     if (far > 20 && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) { GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
   }

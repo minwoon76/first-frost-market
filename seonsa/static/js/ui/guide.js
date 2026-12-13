@@ -1736,12 +1736,14 @@ function animalTarget(kinds) {
   if (!S.pos) return null; let bd = 200, t = null;
   const now = performance.now(), fl = (S.wx && S.wx.flood) || 0, mySide = S.pos.x < riverX(S.pos.y);
   const wet = (x, y) => fl > 0.5 && (floodedAt(x, y, 3) || (x < riverX(y)) !== mySide);   // 재미 시험 78: 큰물엔 물가·강 건너 짐승은 빼고 고른다 (r34 122일째 물가 사슴 하나만 가리켜 "물 빠질 때까지 기다리자"로 세 시간)
-  for (const a of S.animals) { if (!kinds.includes(a[1]) || (S.wary && S.wary[a[0]] > now) || wet(a[2], a[3])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) * (a[1] === "rabbit" ? 0.7 : 1); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 토끼가 잡기 쉽다
-  if (!t) for (const a of S.animals) { if (!kinds.includes(a[1]) || wet(a[2], a[3])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd + 300) { bd = d - 300; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 가까이 없으면 놀란 짐승이라도, 더 멀리라도 찾아간다
+  const boat = S.me && S.me.inv && (S.me.inv["뗏목"] || S.me.inv["통나무배"]), icy = S.wx && S.wx.season === "겨울" && !S.wx.thinIce;
+  const far = (x, y) => (!boat && !icy && (x < riverX(y)) !== mySide) ? 1e9 : 0;   // 재미 시험: r34 166일째 봄 육포 생고기를 찾아 강 건너 짐승으로 헤엄쳐 체온 100→29, 되돌아 나왔다 또 건너기 → 언 강·배 없으면 강 건너 짐승은 노리지 않는다 (없으면 "구할 길이 없다"로 다른 일)
+  for (const a of S.animals) { if (!kinds.includes(a[1]) || (S.wary && S.wary[a[0]] > now) || wet(a[2], a[3])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) * (a[1] === "rabbit" ? 0.7 : 1) + far(a[2], a[3]); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 토끼가 잡기 쉽다
+  if (!t) for (const a of S.animals) { if (!kinds.includes(a[1]) || wet(a[2], a[3])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) + far(a[2], a[3]); if (d < bd + 300) { bd = d - 300; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 가까이 없으면 놀란 짐승이라도, 더 멀리라도 찾아간다
   if (!t && kinds.includes("pheasant") && S.trailP) return { x: S.trailP[0], y: S.trailP[1], kind: "animal" };   // 꿩 우는 쪽으로
   if (!t && kinds.includes("horse")) return S.trailH ? { x: S.trailH[0], y: S.trailH[1], kind: "animal" } : null;   // 말발굽 자국을 따라
   if (!t && kinds.includes("bear")) return S.trailB ? { x: S.trailB[0], y: S.trailB[1], kind: "animal" } : null;   // 곰 발자국을 따라
-  return t || (S.trail ? { x: S.trail[0], y: S.trail[1], kind: "animal" } : null);
+  return t || (S.trail && !far(S.trail[0], S.trail[1]) ? { x: S.trail[0], y: S.trail[1], kind: "animal" } : null);   // 강 건너 발자국도 따라가지 않는다
 }
 function bagFull(me) { return Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) >= (me.cap || 30); }
 // 가방이 꽉 찼을 때 내려놓을 것: 지금 만들려는 것에 드는 만큼은 남기고 가장 많이 남는 것
@@ -5912,6 +5914,10 @@ function guideUpdate(m) {
   else if (miss.length && bagFull(me)) { how = "가방이 꽉 찼다. 창고에 덜어 두거나 남는 것을 내려놓자"; if (!GUIDE.target || Object.values(ITEM_RES).includes(GUIDE.target.kind) || GUIDE.target.kind === "grave") GUIDE.target = unloadTarget(me); }   // 재미 시험 72: 가방이 꽉 찬 채 떨어진 물건(grave) 줍기로 가서 "더 들 수 없다" 60번
   else if (miss.length && aheadName) how = `지금은 ${miss.map(([it]) => it).join("·")} 구할 길이 없다. 그동안 ${aheadName} 재료부터 모으자`;
   else if (miss.length) how = "재료 모으기: " + miss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
+  if (miss.length && !GUIDE.target && !sub && !aheadName && daytime && !trapNow && miss.some(([it]) => it === "생고기" || it === "가죽" || it === "뼈") && !animalTarget(["deer", "rabbit"])) {   // 재미 시험: 강 건너 짐승을 안 노리게 하자 "생고기 0/2"만 띄우고 불가에 멍하니 → 이쪽에 짐승이 없다고 알리고 낮엔 다음 일 먼저
+    how = `이쪽 강가엔 짐승이 안 보인다 (헤엄쳐 건너면 몸이 언다). 짐승이 돌아올 때까지 다른 일을 하자 · ` + miss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
+    if (GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = Date.now() + 90000;
+  }
   const dots = chSteps.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");
   const gic = ((cur.id === "invent" || cur.id === "upgrade") && craftName) || cur.icon || cur.item || cur.craft || (cur.fire ? "__fire" : RES_ITEM[cur.res]) || "__hand";
   const missI = miss.map(([it]) => iconImg(it, "gmi")).join("");

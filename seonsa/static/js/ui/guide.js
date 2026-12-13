@@ -1439,7 +1439,7 @@ function bridgeSpot(jing) {   // 다리(징검다리) 놓을 자리: 집에서 �
   for (let dy = -span; dy <= span; dy += 6) {
     const y = y0 + dy; if (riverW(y) > maxW || S.structs.some((st) => (st[1] === "다리" || st[1] === "징검다리") && Math.abs(st[3] - y) < gap)) continue;
     const ref = h ? h[2] : S.pos.x, side = ref > riverX(y) ? 1 : -1, x = riverX(y) + side * (riverW(y) / 2 + 1.0), c = cellAt(x, y);
-    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y)) continue;
+    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y) || S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < 4.2)) continue;   // 재미 시험: r34 열여섯째 물레방아 2m 곁 둑을 골라 "가까이 지은 것이 있어"로 반나절 서 있었다
     const score = Math.abs(dy) + riverW(y) * 2; if (!best || score < best.score) best = { x, y, kind: "spot", strict: true, score };
   }
   return best;

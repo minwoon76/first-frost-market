@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.jlg) for (const c of S.me.jlg) add(c[1] - 2, () => drawPlantain(c, sc, now, toX, toY));   // 질경이 (645장)
   if (S.me && S.me.gjc) { const n = S.me.gjc; add(n[1] - 1, () => drawGujeolcho(n, sc, now, toX, toY)); }   // 구절초 (643장)
   if (S.me && S.me.tkc) { const n = S.me.tkc; add(n[1] + 0.4, () => drawShrikeLarder(n, sc, now, toX, toY)); }   // 때까치 (642장)
   if (S.me && S.me.wng) { const n = S.me.wng; add(n[1] - 0.5, () => drawMandarinDucks(n, sc, now, toX, toY)); }   // 원앙 (641장)
@@ -966,6 +967,20 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawPlantain(c, u, now, toX, toY) {   // 645장 질경이: 발길 잦은 4m 칸에 납작 엎드린 로제트 잎(무성할수록 여럿·크게), 여름이면 이삭 대
+  const cx = toX(c[0]), cy = toY(c[1]); if (!onScreen(cx, cy, u * 3)) return;
+  const g = ctx, n = 1 + c[2] * 2, summer = S.wx && S.wx.season === "여름";
+  g.save();
+  g.fillStyle = `rgba(140,112,72,${0.1 + 0.07 * c[2]})`; g.beginPath(); g.ellipse(cx, cy, u * 2.3, u * 1.5, 0, 0, TAU); g.fill();   // 밟혀 반들반들한 길바닥
+  for (let i = 0; i < n; i++) {
+    const hx = hash(Math.round(c[0] * 10) + i * 7, Math.round(c[1] * 10)), hy = hash(Math.round(c[1] * 10) + i * 13, Math.round(c[0] * 10) + 3);
+    const x = cx + (hx - 0.5) * u * 3.2, y = cy + (hy - 0.5) * u * 2.4, s = u * (0.28 + c[2] * 0.08 + hx * 0.1), rot = hx * TAU;
+    for (let k = 0; k < 6; k++) { const a = rot + k * TAU / 6; g.fillStyle = k % 2 ? "#5b8a36" : "#6c9c42"; g.beginPath(); g.ellipse(x + Math.cos(a) * s * 0.7, y + Math.sin(a) * s * 0.42, s * 0.72, s * 0.42, a, 0, TAU); g.fill(); }   // 넓적한 잎
+    g.strokeStyle = "rgba(225,235,190,0.55)"; g.lineWidth = Math.max(0.6, u * 0.025); for (let k = 0; k < 6; k++) { const a = rot + k * TAU / 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * s * 1.3, y + Math.sin(a) * s * 0.8); g.stroke(); }   // 잎맥
+    if (summer && c[2] >= 2 && i % 2 === 0) { g.strokeStyle = "#7a6c3c"; g.lineWidth = Math.max(1, u * 0.05); const sw = Math.sin(now / 1100 + i) * u * 0.06; g.beginPath(); g.moveTo(x, y); g.lineTo(x + sw, y - u * 0.9); g.stroke(); g.lineWidth = Math.max(1.5, u * 0.09); g.beginPath(); g.moveTo(x + sw, y - u * 0.55); g.lineTo(x + sw, y - u * 0.9); g.stroke(); }   // 이삭 대
+  }
+  g.restore();
 }
 function drawGujeolcho(n, u, now, toX, toY) {   // 643장 구절초: 풀밭 한 무리. 가을이면 흰 꽃잎 끝 연분홍 들국화가 바람에 살랑, 아니면 깃 모양 잎만
   const cx = toX(n[0]), cy = toY(n[1]); if (!onScreen(cx, cy, u * 6)) return;

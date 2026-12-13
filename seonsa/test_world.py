@@ -11245,6 +11245,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jilgyeong_path(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.4   # 여름
+        x0, y0 = p.x, p.y
+        self.assertIsNone(w.jlg_view(p))
+        # 같은 길을 오가며 밟는다
+        for k in range(int(W.B["jlg.need"]) * 2 + 2):
+            p.x = x0 + (1.5 if k % 2 else 0.0)
+            w._step_jilgyeong(5.0)
+        self.assertEqual(getattr(p, "jlg_seen", 0), 1)
+        v = w.jlg_view(p)
+        self.assertTrue(v)
+        w._cmd_jlg_pick(p, {})
+        self.assertEqual(p.jlg_picks, 1)
+        self.assertGreaterEqual(p.inv.get("질경이", 0), int(W.B["jlg.n"]))
+        w._cmd_jlg_pick(p, {})
+        self.assertEqual(p.jlg_picks, 1)
+        # 저장했다 불러도 길은 남는다
+        import tempfile, os
+        path = os.path.join(tempfile.mkdtemp(), "s.json")
+        w.save(path)
+        w2 = fresh_world()
+        w2.load(path)
+        self.assertEqual(w2.jlg_walk, {k: n for k, n in w.jlg_walk.items() if n >= 3})
+        w.t += 12 * W.CYCLE   # 겨울
+        self.assertIsNone(w.jlg_view(p))
+
     def test_saetbyeol_morning(self):
         w = fresh_world()
         p = arrive(w, "가")

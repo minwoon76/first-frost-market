@@ -117,7 +117,8 @@ class SocialSystem:
             self._eat(o, item, food)
             p.food_gifts = getattr(p, "food_gifts", 0) + 1
             o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) 건넨 {item}을(를) 그 자리에서 받아 먹었다."})
-            return p.say(f"짐이 꽉 찬 이웃이 {item}을(를) 그 자리에서 받아 먹었다. 고맙다며 웃는다.", "good")
+            p.say(f"짐이 꽉 찬 이웃이 {item}을(를) 그 자리에서 받아 먹었다. 고맙다며 웃는다.", "good")
+            return self._gift_hooks(p, o, item)   # 재미 시험: r34 열여섯째 된장을 받아 먹은 이웃은 나눔으로 안 쳐서(jang_gifts) 장을 다시 담그러 감
         p.take(item)
         if item == "휴대폰":
             p.phone_on = False
@@ -127,6 +128,10 @@ class SocialSystem:
             p.food_gifts = getattr(p, "food_gifts", 0) + 1
         o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) {item}을(를) 건넸다."})
         p.out.append({"k": "info", "m": f"{item}을(를) 건넸다."})
+        self._gift_hooks(p, o, item)
+
+    def _gift_hooks(self, p, o, item):
+        """건넨 뒤 각 장의 나눔 기록·답례 (받아 먹었어도 나눔이다)"""
         self.witness(p, lambda w: f"{self.label_for(w, p)}이(가) {self.label_for(w, o)}에게 {item}을(를) 나눠 줬다.",
                      p.x, p.y, exclude=(o.id,))
         self.cloth_gift(p, o, item)

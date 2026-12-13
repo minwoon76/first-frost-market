@@ -1270,6 +1270,9 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.food_gifts, 2)
         self.assertFalse(p.has("육포"))
         self.assertGreater(o.hunger, 30.0)
+        o.hunger, p.inv["된장"] = 30.0, 1   # 받아 먹어도 나눔은 나눔 (된장 나누기 장)
+        w.command(p, {"t": "give", "id": o.id, "item": "된장"})
+        self.assertEqual(getattr(p, "jang_gifts", 0), 1)
 
     def test_walking_into_campfire_slides_around_it(self):
         """불 돌무더기 너머로 곧게 걸어도 둘레를 돌아 건너편에 닿는다 (막혀 서 있지 않게)."""

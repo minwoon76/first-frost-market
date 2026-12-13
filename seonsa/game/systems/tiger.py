@@ -106,7 +106,9 @@ class TigerSystem:
         if tg.state == "waking":
             if t >= tg.state_t:
                 tg.state = "prowl"
-                self.broadcast("멀리 숲에서 낮게 우는 소리가 들린다.", "growl_far", snd="growl_far")
+                if getattr(self, "_growl_far_night", None) != self.night_index:   # 재미 시험: 호랑이 여섯이 차례로 깨며 해 질 녘마다 같은 말 여섯 번 → 밤에 한 번
+                    self._growl_far_night = self.night_index
+                    self.broadcast("멀리 숲에서 낮게 우는 소리가 들린다.", "growl_far", snd="growl_far")
             return
         if tg.state == "home":
             # 새벽에 굴로 돌아간다. 불빛·열차에 막혀 낮까지 남는 일이 없도록 장애물을 무시하고,

@@ -394,6 +394,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "isaengil", "name": "이웃 생일", "items": [
+      {"key": "nbd.r", "label": "이웃 곁 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nbd.wish", "label": "축하만 해도 정", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "nbd.gift", "label": "선물 정", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "nbd.best", "label": "좋아하는 선물 덤 정", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "nbd.party_r", "label": "잔치 모임 거리", "unit": "m", "default": 10.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "nbd.party_n", "label": "잔치에 모일 이웃", "unit": "명", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "nbd.joy", "label": "축하 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "kijaegi", "name": "키 재기", "items": [
       {"key": "kjg.r", "label": "집 기둥 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "kjg.start", "label": "처음 키", "unit": "cm", "default": 78.0, "min": 40, "max": 120, "step": 1, "live": true, "desc": ""},

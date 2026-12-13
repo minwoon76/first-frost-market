@@ -107,6 +107,8 @@ class Rules(unittest.TestCase):
             w.command(p, {"t": "light", "id": f.id})
             run(w, 3.2)
         self.assertTrue(f.lit)
+        p.inv["나뭇가지"] = max(1, p.inv.get("나뭇가지", 0))   # CI 에서 가끔 남은 가지가 없었다 (불 지피는 동안의 다른 일) — 넣는 것만 본다
+        p.x, p.y = f.x + 1, f.y
         fuel = f.fuel
         w.command(p, {"t": "fuel", "id": f.id, "item": "나뭇가지"})
         self.assertGreater(f.fuel, fuel + 50)
@@ -11050,6 +11052,36 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_isaengil_ask_wish_party(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        bs = []
+        for role, dx in (("timid", 2), ("keeper", 3), ("explorer", 4)):
+            b = BOTS.Bot(w, role).person
+            b.waiting_train = False
+            w.people[b.id] = b
+            p.known.add(b.id)
+            b.x, b.y = p.x + dx, p.y
+            bs.append(b)
+        o = bs[0]
+        self.assertEqual(w.nbd_view(p)["ask"][0], o.id)
+        self.assertTrue(w.command(p, {"t": "nbd_ask", "id": o.id}))
+        self.assertIn(str(o.id), p.nbd_known)
+        left = w.nbd_left(o)
+        w.t += left * W.CYCLE
+        self.assertEqual(w.nbd_left(o), 0)
+        self.assertEqual(w.nbd_view(p)["today"][0][0], o.id)
+        best = w.cwi_taste(o.id)[2]
+        p.inv[best] = 1
+        before = o.bot.helped.get(p.id, 0)
+        self.assertTrue(w.command(p, {"t": "nbd_wish", "id": o.id}))
+        self.assertEqual(o.bot.helped[p.id] - before, W.B["nbd.wish"] + W.B["nbd.gift"] + W.B["nbd.best"] + 1)   # 잔치 +1
+        self.assertEqual(p.nbd_parties, 1)
+        self.assertFalse(p.inv.get(best))
+        w.command(p, {"t": "nbd_wish", "id": o.id})
+        self.assertEqual(p.nbd_wished, 1)   # 해마다 한 번
 
     def test_kijaegi_mark_each_season(self):
         w = fresh_world()

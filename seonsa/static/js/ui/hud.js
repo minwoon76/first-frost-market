@@ -405,8 +405,8 @@ function buildSupply(name, plan) {
   const B_ = S.balance || {}, rng = B_["craft.build_supply_range"] ?? 10, rs = Math.max(rng, B_["craft.store_supply_range"] ?? 80), add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
   const home = (r.upgrade_from && S.structs.find((st) => st[4] === S.me.id && st[1] === r.upgrade_from)) || (plan && homeStruct());   // 고쳐 짓기는 집 자리에서 하니 집 둘레로 센다
   const cx = home ? home[2] : S.pos.x, cy = home ? home[3] : S.pos.y;
-  for (const f of S.fires) if (dist(f[1], f[2], cx, cy) <= rng) add(f[5]);
-  for (const st of S.structs) if (st[1] === "창고" && st[4] === S.me.id && dist(st[2], st[3], cx, cy) <= rs) add(st[5]);
+  if (r.place !== "trap") for (const f of S.fires) if (dist(f[1], f[2], cx, cy) <= rng) add(f[5]);   // 함정은 불에서 떨어져 파니 불 곁 장작더미가 안 닿는다 (재미 시험: 집 장작더미를 셈에 넣어 집↔함정 자리를 반나절 오감)
+  for (const st of S.structs) if (st[1] === "창고" && st[4] === S.me.id && dist(st[2], st[3], r.place === "trap" ? S.pos.x : cx, r.place === "trap" ? S.pos.y : cy) <= rs) add(st[5]);
   return out;
 }
 function leveeShields(x, y) {   // 서버 levee_shields 와 같은 규칙
@@ -1527,7 +1527,7 @@ function contextActions() {
     break;
   } }
   // 제비와 박씨 (148장): 떨어진 새끼 다리 묶기, 박씨 심기, 지붕 박 따기
-  for (const c of (S.jb || [])) if (dist(c[1], c[2], S.pos.x, S.pos.y) < 3) { A(`떨어진 제비 새끼 다리 묶어 주기${inv["끈"] ? " (끈 1)" : " · 끈이 없다"}`, () => send({ t: "jebi_mend", id: c[0] }), inv["끈"] ? "E" : null, null, "story"); break; }
+  for (const c of (S.jb || [])) if (dist(c[1], c[2], S.pos.x, S.pos.y) < 3) { A(`떨어진 제비 새끼 다리 묶어 주기${inv["끈"] ? " (끈 1)" : " · 끈이 없다"}`, inv["끈"] ? () => send({ t: "jebi_mend", id: c[0] }) : null, inv["끈"] ? "E" : null, null, inv["끈"] ? "story" : "none"); break; }   // 끈 없으면 누를 수 없게 (헛누르기 8번)
   { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) < 3.5) {
     const fd = h[5] || {}, at = { x: h[2], y: h[3], kind: "struct" };
     if (inv["박씨"] && !("박넝쿨" in fd) && S.wx && S.wx.season !== "겨울") A("처마 밑에 박씨 심기", () => send({ t: "bak_plant", id: h[0] }), GUIDE.cur === "bakplant" ? "E" : null, at, "gather");
@@ -1610,7 +1610,7 @@ function contextActions() {
     const n = Math.floor((st[5] || {})["고드름"] || 0), B_ = S.balance || {}, rc = recipes[st[1]] || {};
     if (n < 1 || rc.place !== "shelter" || dist(st[2], st[3], S.pos.x, S.pos.y) > ((rc.home || {}).radius ?? 4) + (B_["godrum.reach"] ?? 2.5) - 0.3) continue;
     const stick = inv["나뭇가지"] || inv["장작"] || inv["지팡이"];
-    A(`${st[4] === me.id ? "" : "이웃 "}처마 고드름 따기 (${n}개)${stick ? "" : " · 작대기가 없다"}`, () => send({ t: "godrum_knock", id: st[0] }), stick && (GUIDE.cur === "godrumknock" || n >= 4) ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "gather");
+    A(`${st[4] === me.id ? "" : "이웃 "}처마 고드름 따기 (${n}개)${stick ? "" : " · 작대기가 없다"}`, stick ? () => send({ t: "godrum_knock", id: st[0] }) : null, stick && (GUIDE.cur === "godrumknock" || n >= 4) ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, stick ? "gather" : "none");
     break;
   }
   // 폭설: 지붕 눈 쓸기 (남의 집도)

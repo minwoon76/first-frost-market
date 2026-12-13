@@ -396,6 +396,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "osori", "name": "오소리", "items": [
+      {"key": "osr.near", "label": "굴 가까운 끝", "unit": "m", "default": 100.0, "min": 20, "max": 1000, "step": 5, "live": true, "desc": ""},
+      {"key": "osr.far", "label": "굴 먼 끝", "unit": "m", "default": 220.0, "min": 40, "max": 2000, "step": 5, "live": true, "desc": ""},
+      {"key": "osr.see", "label": "굴 알아보는 거리", "unit": "m", "default": 25.0, "min": 3, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "osr.r", "label": "굴 어귀 거리", "unit": "m", "default": 4.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "osr.grass", "label": "연기 피울 마른풀", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "osr.window", "label": "뛰쳐나온 오소리 잡을 틈", "unit": "초", "default": 8.0, "min": 1, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "osr.spear", "label": "돌창으로 잡을 확률", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "osr.bow", "label": "활로 잡을 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "osr.meat", "label": "오소리 고기", "unit": "개", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "osr.heal", "label": "오소리 기름 체력", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "osr.days", "label": "연기 피운 굴 비는 날", "unit": "날", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "hwasang", "name": "화상", "items": [
       {"key": "brn.spark", "label": "헛불에 델 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "brn.secs", "label": "데인 뒤 쓰라린 시간", "unit": "초", "default": 600.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},

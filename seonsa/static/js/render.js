@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.osr) { const o = S.me.osr; for (const d of o.dens) add(d[1] + 0.2, () => drawBadgerDen(d, o.near === d[3] ? o.out : null, sc, now, toX, toY)); }   // 오소리 굴 (591장)
   if (S.me && S.me.mch) { const m = S.me.mch; add(m[1] + 0.1, () => drawQuailNest(m, sc, toX, toY)); }   // 메추라기 둥지 (587장)
   if (S.me && S.me.dru && S.me.dru[2]) { const d = S.me.dru; for (let i = 0; i < 7; i++) { const ox = ((i * 37) % 11) - 5, oy = ((i * 53) % 7) - 3; add(d[1] + oy + 0.5, () => drawCrane(d, i, d[0] + ox, d[1] + oy, sc, now, toX, toY)); } }   // 두루미 (586장)
   if (S.me && S.me.sdg) { const s = S.me.sdg; add(s[1] + 0.2, () => drawDungBeetle(s, sc, now, toX, toY)); }   // 쇠똥구리 (585장)
@@ -595,6 +596,23 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawBadgerDen(d, out, u, now, toX, toY) {   // 591장 오소리 굴: 파헤친 흙 둔덕에 검은 굴 어귀. 오소리가 있으면 어둠 속 두 눈, 연기 피우면 연기와 뛰쳐나온 오소리
+  const x = toX(d[0]), y = toY(d[1]); if (!onScreen(x, y, u * 3)) return;
+  ctx.save();
+  inked(ctx, "#8b6a44", lineW(u) * 0.45, (c) => c.ellipse(x, y, u * 1.1, u * 0.5, 0, 0, TAU));
+  ctx.fillStyle = "#a5835a"; for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.arc(x + Math.cos(k * 1.9) * u * 0.8, y + u * 0.15 + Math.sin(k * 1.3) * u * 0.25, u * (0.06 + (k % 3) * 0.03), 0, TAU); ctx.fill(); }
+  ctx.fillStyle = "#1c140c"; ctx.beginPath(); ctx.ellipse(x, y - u * 0.08, u * 0.42, u * 0.26, 0, Math.PI, 0); ctx.lineTo(x + u * 0.42, y + u * 0.04); ctx.lineTo(x - u * 0.42, y + u * 0.04); ctx.fill();
+  if (d[2] && out == null && Math.sin(now / 900 + d[3]) > -0.3) { ctx.fillStyle = "#f0d27a"; ctx.beginPath(); ctx.arc(x - u * 0.1, y - u * 0.12, u * 0.035, 0, TAU); ctx.arc(x + u * 0.1, y - u * 0.12, u * 0.035, 0, TAU); ctx.fill(); }
+  if (out != null) {
+    for (let k = 0; k < 5; k++) { const ph = ((now / 1400 + k / 5) % 1); ctx.fillStyle = `rgba(150,150,150,${0.45 * (1 - ph)})`; ctx.beginPath(); ctx.arc(x + Math.sin(ph * 6 + k) * u * 0.3, y - u * 0.2 - ph * u * 2.2, u * (0.2 + ph * 0.5), 0, TAU); ctx.fill(); }
+    const bx = x + u * (0.9 + Math.sin(now / 160) * 0.08), by = y + u * 0.35;
+    inked(ctx, "#5a5550", lineW(u) * 0.4, (c) => c.ellipse(bx, by, u * 0.55, u * 0.28, 0, 0, TAU));
+    ctx.fillStyle = "#f2efe6"; ctx.beginPath(); ctx.ellipse(bx + u * 0.5, by - u * 0.05, u * 0.22, u * 0.15, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#1a1714"; ctx.lineWidth = u * 0.07; ctx.beginPath(); ctx.moveTo(bx + u * 0.34, by - u * 0.12); ctx.lineTo(bx + u * 0.7, by - u * 0.04); ctx.stroke();
+    ctx.fillStyle = "#1a1714"; for (const fx of [-0.35, -0.1, 0.15, 0.35]) { ctx.fillRect(bx + fx * u, by + u * 0.2, u * 0.08, u * (0.12 + Math.abs(Math.sin(now / 90 + fx * 9)) * 0.08)); }
+  }
+  ctx.restore();
+}
 function drawQuailNest(m, u, toX, toY) {   // 587장 메추라기 둥지: 마른풀을 오목하게 깐 둥지에 얼룩 알
   const x = toX(m[0]), y = toY(m[1]); if (!onScreen(x, y, u * 2)) return;
   ctx.save();

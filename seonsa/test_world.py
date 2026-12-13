@@ -11124,6 +11124,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_osori_smoke_catch_oil(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        dens = w.osr_dens()
+        self.assertEqual(len(dens), 3)
+        x, y = dens[0]
+        p.x, p.y = x + 1, y
+        w._step_osori(6.0)
+        self.assertTrue(p.osr_seen)
+        w.t = W.B["time.season_days"] * W.CYCLE + 10   # 가을
+        self.assertEqual(w.season, "가을")
+        p.inv["마른풀"] = 2
+        p.inv["부싯돌"] = 1
+        p.inv["돌창"] = 1
+        self.assertEqual(w.osr_view(p)["can"], 1)
+        self.assertTrue(w.command(p, {"t": "osr_smoke"}))
+        self.assertEqual(p.inv.get("마른풀", 0), 0)
+        self.assertFalse(w._osr_home(0))
+        self.assertIsNotNone(w.osr_view(p)["out"])
+        old = W.B["osr.spear"]
+        W.B["osr.spear"] = 1.0
+        try:
+            self.assertTrue(w.command(p, {"t": "osr_catch"}))
+        finally:
+            W.B["osr.spear"] = old
+        self.assertEqual(p.osr_catches, 1)
+        self.assertEqual(p.inv.get("오소리 기름"), 1)
+        w.brn_burn(p, "wild")
+        p.hp = 50
+        w.command(p, {"t": "use", "item": "오소리 기름"})
+        self.assertFalse(w.brn_on(p))
+        self.assertEqual(p.hp, 50 + W.B["osr.heal"])
+
     def test_hwasang_burn_cool_honey(self):
         w = fresh_world()
         p = arrive(w, "가")

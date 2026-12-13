@@ -1777,7 +1777,7 @@ function roofKeep(me) {
   return { "마른풀": roof < 20 ? g : Math.max(0, g - inStore("마른풀")), "끈": inStore("끈") ? 0 : 1 };   // run34 476~486일째: 다 삭은 지붕(2)에 창고 마른풀을 꺼냈다가 가방이 차면 그 마른풀을 도로 넣기를 열흘 → 다 삭았으면 꺼낸 것은 지닌다
 }
 function bagSurplus(me) {
-  const top = (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {}, need = Object.assign({}, top);
+  const nm = GUIDE.craftName || GUIDE.learn, top = (nm && recipes[nm] && recipeNeed(nm)) || {}, need = Object.assign({}, top);   // 재미 시험 114: 배우는 중(GUIDE.learn)에도 모으는 재료는 남긴다 (끈 꼴 마른풀을 뜯자마자 내려놓기를 서쪽으로 300m)
   for (const [k, v] of Object.entries(roofKeep(me))) need[k] = Math.max(need[k] || 0, v);
   for (const [it, n] of Object.entries(top)) {   // 모자란 중간 재료(예: 끈)를 만들 재료(마른풀)도 남긴다
     const r = recipes[it], short = n - (me.inv[it] || 0);
@@ -5740,7 +5740,7 @@ function guideUpdate(m) {
     if (GUIDE.wantSent !== GUIDE.learn) { GUIDE.wantSent = GUIDE.learn; send({ t: "dream_want", r: GUIDE.learn }); }   // 꿈에 잘 나오게 서버에 알린다
     GUIDE.target = learnTarget(GUIDE.learn, m, me);
     if (!GUIDE.target && (m.dark || 0) <= 0.45) {   // 낮인데 물을 사람이 곁에 없다: 기다리지 말고 재료부터 모아 두자
-      const lm = missingFor(GUIDE.learn);
+      const lm = missingFor(GUIDE.learn, !!(cur.upgrade || (recipes[GUIDE.learn].upgrade_from && myStructs().some((st) => st[1] === recipes[GUIDE.learn].upgrade_from))));   // 재미 시험 114: 고쳐 지을 집이 있으면 고쳐 짓는 재료만 (새로 짓는 가지 8·풀 6·끈 2 를 모으다 가방이 차 마른풀 버리기↔줍기)
       if (lm.length) { const ns = nextStepFor(lm[0][0]); GUIDE.target = ns.target || null; learnSub = ns.craft || null; learnMiss = lm; }
       else { const pa = prepAhead(cur); if (pa) { GUIDE.target = pa.target || null; learnSub = pa.craft || null; learnMiss = pa.miss; learnAhead = pa.name; } }
       if (!GUIDE.target && !learnSub && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id))) GUIDE.defer.add(cur.id);   // 다음 갱신부터 뒤 단계를 먼저

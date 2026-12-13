@@ -399,6 +399,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "begae", "name": "메밀 베개", "items": [
+      {"key": "pil.rest", "label": "메밀 베개 잠 깊이", "unit": "배", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pil.summer", "label": "여름밤 메밀 베개 더", "unit": "배", "default": 1.1, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pil.life", "label": "메밀 베개 폭신한 밤", "unit": "밤", "default": 24, "min": 2, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "pil.refill", "label": "베개 속 가는 메밀", "unit": "줌", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "boksunga", "name": "복숭아나무", "items": [
       {"key": "pch.reach", "label": "복숭아나무 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "pch.joy", "label": "복사꽃 구경 기쁨", "unit": "", "default": 120.0, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""},

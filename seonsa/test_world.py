@@ -11227,6 +11227,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_begae_pillow(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        self.assertEqual(w.pil_rest(p), 1.0)
+        p.add("메밀 베개")
+        w._pil_acc = 5.0
+        w._step_begae(0.01)
+        self.assertEqual(p.pil_made, 1)
+        w.t = 7 * W.CYCLE + W.DAY_LEN * 0.95   # 가을 밤
+        self.assertEqual(w.pil_rest(p), W.B["pil.rest"])
+        self.assertEqual(p.pil_used, 1)
+        w.pil_rest(p)
+        self.assertEqual(p.pil_used, 1)   # 하룻밤 한 번
+        p.pil_used = int(W.B["pil.life"]) - 1
+        w.t += W.CYCLE
+        w.pil_rest(p)
+        self.assertTrue(w.pil_flat(p))
+        self.assertEqual(w.pil_rest(p), 1.0)
+        w.command(p, {"t": "pil_fill"})
+        self.assertTrue(w.pil_flat(p))   # 메밀이 있어야
+        p.add("메밀", int(W.B["pil.refill"]))
+        w.command(p, {"t": "pil_fill"})
+        self.assertFalse(w.pil_flat(p))
+        self.assertEqual(p.pil_fills, 1)
+
     def test_boksunga_peach(self):
         from game.systems.boksunga import is_peach
         w = fresh_world()

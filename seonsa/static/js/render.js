@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.nru) { const n = S.me.nru; add(n[1], () => drawFawn(n, sc, now, toX, toY)); }   // 노루 새끼 (634장)
   if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg; mkgFrogs().forEach(([fx, fy], i) => add(fy, () => drawMaengkkong(i, fx, fy, m, sc, now, toX, toY))); }   // 맹꽁이 (633장)
   if (S.me && S.me.agw) for (const q of S.me.agw) add(q[3] === 2 ? q[2] + 0.5 : q[2] - 0.6, () => drawAntlionPit(q, sc, now, toX, toY));   // 개미귀신 (630장)
   if (S.me && S.me.hlm) { const e = S.me.hlm; for (let i = 0; i < 38; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 38) * 5.5, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawPasqueFlower(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 할미꽃 (628장)
@@ -956,6 +957,23 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawFawn(n, u, now, toX, toY) {   // 634장 노루 새끼: 풀숲에 동그랗게 웅크린 얼룩 새끼. 큰 귀를 쫑긋, 가끔 눈만 끔벅
+  const x = toX(n[0]), y = toY(n[1]); if (!onScreen(x, y, u * 2)) return;
+  const g = ctx, lw = lineW(u), s = u * 0.78, blink = Math.sin(now / 900 + n[0]) > 0.96;
+  g.save();
+  g.fillStyle = "rgba(60,90,40,0.3)"; g.beginPath(); g.ellipse(x, y, s * 1.6, s * 0.6, 0, 0, TAU); g.fill();
+  g.fillStyle = "#a8743e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6;
+  g.beginPath(); g.ellipse(x, y - s * 0.45, s * 1.15, s * 0.6, 0, 0, TAU); g.fill(); g.stroke();   // 웅크린 몸
+  g.fillStyle = "#f3e6cc"; for (let k = 0; k < 9; k++) { const a = -2.6 + k * 0.32, r = s * (0.55 + (k % 2) * 0.2); g.beginPath(); g.arc(x + Math.cos(a) * r, y - s * 0.5 + Math.sin(a) * r * 0.45, s * 0.07, 0, TAU); g.fill(); }   // 흰 점무늬
+  const hx = x + s * 0.95, hy = y - s * 0.75;
+  g.fillStyle = "#a8743e"; g.beginPath(); g.ellipse(hx, hy, s * 0.36, s * 0.3, 0.3, 0, TAU); g.fill(); g.stroke();   // 머리
+  for (const [dx, a] of [[-0.12, -0.6], [0.15, -0.2]]) { g.beginPath(); g.ellipse(hx + dx * s, hy - s * 0.35, s * 0.11, s * 0.24, a, 0, TAU); g.fill(); g.stroke(); }   // 큰 귀
+  g.fillStyle = "#2a1c10"; g.beginPath(); g.arc(hx + s * 0.32, hy + s * 0.05, s * 0.06, 0, TAU); g.fill();   // 코
+  if (blink) { g.strokeStyle = "#2a1c10"; g.beginPath(); g.moveTo(hx + s * 0.02, hy - s * 0.05); g.lineTo(hx + s * 0.16, hy - s * 0.05); g.stroke(); }
+  else { g.fillStyle = "#1a120a"; g.beginPath(); g.arc(hx + s * 0.09, hy - s * 0.05, s * 0.08, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(hx + s * 0.07, hy - s * 0.08, s * 0.025, 0, TAU); g.fill(); }
+  g.strokeStyle = "#5c8a34"; g.lineWidth = lw * 0.7; for (let k = 0; k < 7; k++) { const gx = x + (k - 3) * s * 0.35; g.beginPath(); g.moveTo(gx, y); g.quadraticCurveTo(gx + s * 0.1, y - s * 0.5, gx + s * 0.2 * ((k % 2) ? 1 : -1), y - s * (0.6 + (k % 3) * 0.15)); g.stroke(); }   // 앞을 가린 풀
+  g.restore();
 }
 function mkgFrogs() {   // 633장 맹꽁이 여덟 마리 자리: 사람 곁 불빛 안 (10m 칸에 붙어 걸어도 덜 흔들린다)
   const gx = Math.round(S.pos.x / 3) * 3, gy = Math.round(S.pos.y / 3) * 3, out = [];

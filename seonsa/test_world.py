@@ -11185,6 +11185,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_waegari_grove(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 18 * W.CYCLE + W.CYCLE * 0.2   # 봄 낮
+        self.assertEqual(w.season, "봄")
+        x, y, ids = w.her_spot()
+        self.assertGreater(len(ids), 3)
+        self.assertTrue(w.her_here())
+        p.x, p.y = x, y + 15
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 2, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        self.assertTrue(w.command(p, {"t": "her_watch"}))
+        self.assertEqual(p.her_watches, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        w.command(p, {"t": "her_watch"})
+        self.assertEqual(p.her_watches, 1)   # 하루 한 번
+
+        class S: pass
+        s = S(); s.x, s.y = x, y
+        self.assertEqual(w.her_grow(s), W.B["her.farm"])
+        for i in ids:   # 숲을 베면 떠난다
+            was = w.her_here()
+            r = w.res[i]
+            r.amt = 0
+            w.her_chop(p, r, was)
+        self.assertFalse(w.her_here())
+        self.assertEqual(p.her_cut, 1)
+        self.assertEqual(w.her_grow(s), 1.0)
+
     def test_bakjwi_watch_mosq(self):
         import bots as BOTS
         w = fresh_world()

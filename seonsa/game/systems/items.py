@@ -194,6 +194,7 @@ class ItemSystem:
         self.pch_ate(p, item)   # 복숭아 (boksunga.py)
         self.knm_ate(p, item)   # 콩나물국 (kongnamul.py)
         self.mnr_ate(p, item)   # 미나리 (minari.py)
+        self.drp_ate(p, item)   # 두릅 숙회 (durup.py)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):

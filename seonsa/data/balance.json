@@ -399,6 +399,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "durup", "name": "두릅", "items": [
+      {"key": "drp.reach", "label": "두릅 딸 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "drp.n", "label": "두릅 나무마다", "unit": "개", "default": 2, "min": 1, "max": 8, "step": 1, "live": true, "desc": ""},
+      {"key": "drp.early", "label": "첫물 두릅 (봄 첫 며칠)", "unit": "일", "default": 3, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "drp.prick", "label": "가시에 찔림", "unit": "", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "drp.rest", "label": "두릅 숙회 피로 덜기", "unit": "", "default": 20, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "drp.bond", "label": "두릅 나누면 정", "unit": "", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "drp.show", "label": "두릅나무 보이는 거리", "unit": "m", "default": 70, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "minari", "name": "미나리꽝", "items": [
       {"key": "mnr.down", "label": "미나리꽝 자리 (불에서 남쪽)", "unit": "m", "default": 35, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
       {"key": "mnr.r", "label": "미나리 벨 거리", "unit": "m", "default": 4.5, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},

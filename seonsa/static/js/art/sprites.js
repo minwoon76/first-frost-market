@@ -150,6 +150,24 @@ function drawRes(r, x, y, sc, now) {
       for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + i; g.beginPath(); g.ellipse(fx + Math.cos(a) * fs, fy + Math.sin(a) * fs * 0.8, fs * 0.75, fs * 0.55, a, 0, TAU); g.fill(); g.stroke(); }
       g.fillStyle = "#b8336f"; g.beginPath(); g.arc(fx, fy, fs * 0.35, 0, TAU); g.fill();
     }
+    if (isDurup(r)) {   // 두릅나무 (621장): 가시 돋친 회갈색 줄기가 덤불 위로 삐죽. 봄엔 가지 끝마다 붓끝 같은 새순
+      const picked = S.me && S.me.drp && S.me.drp.some((q) => q[0] === r.id && q[3]), spring = S.wx && S.wx.season === "봄";
+      for (let i = 0; i < 5; i++) {
+        const bx = x + (i - 2) * u * 0.38 + (hash(r.id, 300 + i) - 0.5) * u * 0.15, top = y - u * (1.35 + hash(r.id, 310 + i) * 0.5), lean = (i - 2) * u * 0.12;
+        g.strokeStyle = THEME.ink; g.lineWidth = lw * 1.9; g.lineCap = "round"; g.beginPath(); g.moveTo(bx, y - u * 0.5); g.lineTo(bx + lean, top); g.stroke();
+        g.strokeStyle = "#8a7766"; g.lineWidth = lw * 1.1; g.stroke();
+        g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+        for (let k = 1; k < 4; k++) { const f = k / 4, sx = bx + lean * f, sy = y - u * 0.5 + (top - y + u * 0.5) * f, sd = k % 2 ? 1 : -1; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + sd * u * 0.1, sy - u * 0.04); g.stroke(); }   // 가시
+        if (spring && !picked) {
+          const tx = bx + lean, ty = top, q = u * 1.7, sw = Math.sin(performance.now() / 1100 + i) * q * 0.02;
+          g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6;
+          g.fillStyle = "#a0523e"; g.beginPath(); g.ellipse(tx, ty + q * 0.02, q * 0.08, q * 0.1, 0, 0, TAU); g.fill(); g.stroke();   // 불그스름한 턱잎
+          g.fillStyle = i % 2 ? "#79b33a" : "#8cc447"; g.beginPath(); g.moveTo(tx - q * 0.12, ty); g.quadraticCurveTo(tx - q * 0.11 + sw, ty - q * 0.3, tx + sw, ty - q * 0.42); g.quadraticCurveTo(tx + q * 0.11 + sw, ty - q * 0.3, tx + q * 0.12, ty); g.closePath(); g.fill(); g.stroke();
+          g.strokeStyle = "#5a8a2a"; g.lineWidth = lw * 0.5; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(tx, ty - q * 0.05); g.quadraticCurveTo(tx + sd * q * 0.07, ty - q * 0.2, tx + sw + sd * q * 0.02, ty - q * 0.36); g.stroke(); }   // 겹친 잎 결
+          g.strokeStyle = "rgba(255,255,230,0.6)"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(tx - q * 0.03, ty - q * 0.08); g.lineTo(tx - q * 0.02 + sw, ty - q * 0.3); g.stroke();
+        } else if (spring && picked) { g.fillStyle = "#c9b48a"; g.beginPath(); g.arc(bx + lean, top, u * 0.05, 0, TAU); g.fill(); }   // 딴 자리
+      }
+    }
     if (S.wx && S.wx.season === "가을" && isGaeam(r) && !empty) for (let i = 0; i < 7; i++) {   // 개암나무 (231장): 가을이면 잎자루에 싸인 동그란 갈색 개암
       const fx = x + (hash(r.id, 210 + i) - 0.5) * u * 1.7, fy = y - u * (0.35 + hash(r.id, 230 + i) * 0.9), fs = u * 0.1;
       g.fillStyle = "#8fa04a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(fx - fs * 1.2, fy - fs * 0.3); g.quadraticCurveTo(fx, fy - fs * 2.2, fx + fs * 1.2, fy - fs * 0.3); g.closePath(); g.fill(); g.stroke();

@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.jdr) { const n = S.me.jdr; add(n[1] + 40, () => drawSkylark(n, sc, now, toX, toY)); }   // 종다리 (637장)
   if (S.me && S.me.nsg) { const n = S.me.nsg; add(n[1] - 0.3, () => drawBaskTurtle(n, sc, now, toX, toY)); }   // 남생이 (636장)
   if (S.me && S.me.nru) { const n = S.me.nru; add(n[1], () => drawFawn(n, sc, now, toX, toY)); }   // 노루 새끼 (634장)
   if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg; mkgFrogs().forEach(([fx, fy], i) => add(fy, () => drawMaengkkong(i, fx, fy, m, sc, now, toX, toY))); }   // 맹꽁이 (633장)
@@ -959,6 +960,40 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawSkylark(n, u, now, toX, toY) {   // 637장 종다리: 하늘 높이 떠 지지배배(날갯짓·음표) → 툭 내려앉아 풀끝만 살랑살랑 → 둥지(알 넷, 찾은 날만)
+  const g = ctx, lw = lineW(u);
+  g.save();
+  if (n[2] === 0 && !n[9]) {
+    const x = toX(n[0]), y = toY(n[1]) - u * (3.6 + Math.sin(now / 900) * 0.5) - u * 1.2 * Math.min(1, n[3] * 4), s = u * 1.05, f = Math.sin(now / 60);
+    if (onScreen(x, y, u * 4)) {
+      g.fillStyle = "rgba(0,0,0,0.12)"; g.beginPath(); g.ellipse(toX(n[0]), toY(n[1]), s * 0.5, s * 0.18, 0, 0, TAU); g.fill();   // 땅 그림자
+      g.fillStyle = "#9b7f5c"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + sd * s * 0.6, y - s * (0.2 + f * 0.5), x + sd * s * 1.1, y - s * f * 0.4); g.quadraticCurveTo(x + sd * s * 0.6, y + s * 0.15, x, y + s * 0.1); g.fill(); g.stroke(); }   // 파닥이는 날개
+      g.beginPath(); g.ellipse(x, y, s * 0.22, s * 0.38, 0, 0, TAU); g.fill(); g.stroke();   // 몸
+      g.beginPath(); g.moveTo(x - s * 0.08, y - s * 0.45); g.lineTo(x, y - s * 0.72); g.lineTo(x + s * 0.08, y - s * 0.45); g.fill(); g.stroke();   // 머리깃
+      g.fillStyle = "#5c4630"; g.beginPath(); g.moveTo(x - s * 0.12, y + s * 0.3); g.lineTo(x, y + s * 0.62); g.lineTo(x + s * 0.12, y + s * 0.3); g.fill();   // 꼬리
+      g.fillStyle = "rgba(60,45,30,0.85)"; g.font = `bold ${Math.round(u * 0.75)}px sans-serif`; g.textAlign = "center";
+      for (let k = 0; k < 3; k++) { const t = ((now / 1300) + k / 3) % 1; g.globalAlpha = 1 - t; g.fillText(k % 2 ? "♪" : "♫", x + (k - 1) * u * 0.9 + Math.sin(t * 6) * u * 0.2, y - u * 0.6 - t * u * 1.6); }   // 지지배배
+      g.globalAlpha = 1;
+    }
+  } else if (n[2] === 1 && !n[9] && n[4] != null) {
+    const x = toX(n[4]), y = toY(n[5]);
+    if (onScreen(x, y, u * 2)) {
+      g.strokeStyle = "#3f6b1f"; g.lineWidth = lw * 1.3; g.lineCap = "round";
+      for (let k = -3; k <= 3; k++) { const sw = Math.sin(now / 110 + k) * u * 0.45; g.beginPath(); g.moveTo(x + k * u * 0.18, y); g.quadraticCurveTo(x + k * u * 0.2 + sw * 0.5, y - u * 0.7, x + k * u * 0.24 + sw, y - u * 1.3); g.stroke(); }   // 살랑이는 풀끝
+      g.fillStyle = "rgba(255,255,255,0.55)"; for (let k = 0; k < 2; k++) { const t = ((now / 700) + k / 2) % 1; g.globalAlpha = 1 - t; g.beginPath(); g.arc(x + (k ? 1 : -1) * u * 0.5, y - u * (0.9 + t * 0.4), u * 0.06, 0, TAU); g.fill(); }
+      g.globalAlpha = 1;
+    }
+  } else if (n[2] === 2 && n[8] && n[6] != null) {
+    const x = toX(n[6]), y = toY(n[7]), s = u * 0.7;
+    if (onScreen(x, y, u * 2)) {
+      g.fillStyle = "#a88a55"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(x, y, s * 0.6, s * 0.32, 0, 0, TAU); g.fill(); g.stroke();   // 오목한 풀 둥지
+      g.fillStyle = "#6e5838"; g.beginPath(); g.ellipse(x, y - s * 0.02, s * 0.42, s * 0.2, 0, 0, TAU); g.fill();
+      for (const [ex, ey] of [[-0.18, -0.04], [0.06, -0.08], [-0.04, 0.07], [0.2, 0.04]]) { g.fillStyle = "#d9cdb0"; g.beginPath(); g.ellipse(x + ex * s, y + ey * s, s * 0.11, s * 0.08, 0.3, 0, TAU); g.fill(); g.fillStyle = "#7a6648"; g.beginPath(); g.arc(x + ex * s + s * 0.03, y + ey * s, s * 0.022, 0, TAU); g.fill(); }   // 점박이 알 넷
+    }
+  }
+  g.restore();
 }
 function drawBaskTurtle(n, u, now, toX, toY) {   // 636장 남생이: 강가 납작 바위 위에서 목을 쭉 빼고 볕을 쬔다. 도망갔으면 물결만
   const x = toX(n[0]), y = toY(n[1]); if (!onScreen(x, y, u * 3)) return;

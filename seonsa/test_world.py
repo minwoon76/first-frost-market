@@ -11242,6 +11242,53 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jongdari_nest(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.weather = "clear"
+        w.weather_until = 1e12
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.2   # 봄 아침
+        self.assertEqual(w.season, "봄")
+        cyc = W.B["jdr.cycle"]
+        tod = w.t % W.CYCLE
+        w.t += cyc - (tod % cyc) + 1   # 새 바퀴 처음 (지저귐)
+        key, ph, k, a_pt, b_pt = w.jdr_now()
+        self.assertEqual(ph, 0)
+        self.assertEqual(w.cell(*a_pt), W.MEADOW)
+        # 내려앉은 자리만 뒤지면 둥지가 없다
+        w.t += W.B["jdr.sing"] + W.B["jdr.walk"]
+        p.x, p.y = a_pt
+        w._cmd_jdr_find(p, {})
+        self.assertEqual(getattr(p, "jdr_finds", 0), 0)
+        # 다음 바퀴: 멀찍이 가만히 흔들림을 지켜본다
+        w.t += cyc - ((w.t % W.CYCLE) % cyc) + 1
+        key, ph, k, a_pt, b_pt = w.jdr_now()
+        p.x, p.y = a_pt[0] + 20, a_pt[1]
+        w._step_jongdari(1.0)
+        w.t += W.B["jdr.sing"]
+        for s in range(int(W.B["jdr.walk"])):
+            w.t += 1.0
+            w._step_jongdari(1.0)
+        self.assertEqual(p.jdr_saw, key)
+        self.assertEqual(w.jdr_view(p)[6], b_pt[0])
+        w.t += 2
+        p.x, p.y = b_pt
+        w._cmd_jdr_find(p, {})
+        self.assertEqual(p.jdr_finds, 1)
+        self.assertEqual(w.jdr_view(p)[8], 1)
+        # 다음 날: 걸어가는 종다리에게 다가가면 날아간다
+        w.t += W.CYCLE
+        w.t += cyc - ((w.t % W.CYCLE) % cyc) + 1 + W.B["jdr.sing"] + 2
+        key, ph, k, a_pt, b_pt = w.jdr_now()
+        self.assertEqual(ph, 1)
+        rx, ry = w._jdr_rustle(a_pt, b_pt, k)
+        p.x, p.y = rx + 15, ry
+        w._step_jongdari(1.0)
+        p.x, p.y = rx + 2, ry
+        w._step_jongdari(1.0)
+        self.assertEqual(p.jdr_flushed, 1)
+        self.assertEqual(w.jdr_view(p)[9], 1)
+
     def test_namsaengi_sneak(self):
         w = fresh_world()
         p = arrive(w, "가")

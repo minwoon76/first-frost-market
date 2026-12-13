@@ -399,6 +399,24 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jongdari", "name": "종다리", "items": [
+      {"key": "jdr.from", "label": "종다리 우는 때 시작 (낮 몫)", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jdr.to", "label": "종다리 우는 때 끝 (낮 몫)", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jdr.near", "label": "종다리 풀밭 가까운 끝", "unit": "m", "default": 60, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "jdr.far", "label": "종다리 풀밭 먼 끝", "unit": "m", "default": 160, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "jdr.spread", "label": "내려앉는 자리 퍼짐", "unit": "m", "default": 20, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "jdr.cycle", "label": "한 바퀴 (지저귐·걸음·둥지)", "unit": "초", "default": 120, "min": 30, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "jdr.sing", "label": "하늘에서 지저귀는 시간", "unit": "초", "default": 45, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "jdr.walk", "label": "풀 속을 걷는 시간", "unit": "초", "default": 25, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
+      {"key": "jdr.run_min", "label": "내린 곳에서 둥지까지 최소", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jdr.run_max", "label": "내린 곳에서 둥지까지 최대", "unit": "m", "default": 10, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "jdr.shy", "label": "다가가면 날아가는 거리", "unit": "m", "default": 7, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jdr.see", "label": "흔들림 지켜볼 거리", "unit": "m", "default": 40, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
+      {"key": "jdr.r", "label": "둥지 살필 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jdr.ease", "label": "둥지 찾은 외로움 덜기", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jdr.joy", "label": "둥지 찾은 기쁨", "unit": "초", "default": 150, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "jdr.show", "label": "종다리 보이는 거리", "unit": "m", "default": 150, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "namsaengi", "name": "남생이", "items": [
       {"key": "nsg.from", "label": "남생이 볕 쬐는 때 시작 (낮 몫)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "nsg.to", "label": "남생이 볕 쬐는 때 끝 (낮 몫)", "unit": "", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

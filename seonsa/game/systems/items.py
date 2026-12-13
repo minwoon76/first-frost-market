@@ -192,6 +192,7 @@ class ItemSystem:
         self.ykj_ate(p, item)   # 약장수 (yakjangsu.py)
         self.bgw_ate(p, item)   # 방귀 (banggwi.py)
         self.pch_ate(p, item)   # 복숭아 (boksunga.py)
+        self.knm_ate(p, item)   # 콩나물국 (kongnamul.py)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):

@@ -399,6 +399,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kongnamul", "name": "콩나물", "items": [
+      {"key": "knm.beans", "label": "콩나물 앉힐 콩", "unit": "줌", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "knm.need", "label": "하루 물 주는 번", "unit": "번", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "knm.gap", "label": "물 주기 사이", "unit": "초", "default": 300, "min": 0, "max": 1200, "step": 30, "live": true, "desc": ""},
+      {"key": "knm.dry", "label": "말라 버리는 목마른 날", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "knm.days", "label": "콩나물 다 크는 날", "unit": "일", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "knm.yield", "label": "콩 한 줌에 콩나물", "unit": "줌", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "knm.cure", "label": "콩나물국 고뿔 낫는 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "doldam", "name": "돌담", "items": [
       {"key": "dam.reach", "label": "돌담 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "dam.per", "label": "한 번에 얹는 돌", "unit": "개", "default": 5, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},

@@ -1431,6 +1431,21 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.tiger_tales, 1)
         self.assertEqual(bots[0].village, 78)
 
+    def test_hunt_trail_stays_on_my_side_of_river(self):
+        """재미 시험 124: 강을 건널 수 없으면 사냥감 자취는 이쪽 강가 짐승을 가리킨다"""
+        from game.terrain import river_x
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = river_x(600) + 60, 600
+        w.animals = {}
+        a1 = W.Animal(w.nid(), "rabbit", river_x(600) - 150, 600)   # 강 건너, 더 가깝다
+        a2 = W.Animal(w.nid(), "rabbit", p.x + 250, 600)            # 이쪽, 더 멀다
+        w.animals[a1.id] = a1
+        w.animals[a2.id] = a2
+        tr = w.snapshot(p, [], None).get("tr")
+        self.assertIsNotNone(tr)
+        self.assertGreater(tr[0], river_x(600))
+
     def test_kiln_smelts_copper_axe_is_faster_and_bell_scares_tigers(self):
         w = fresh_world()
         p = arrive(w)

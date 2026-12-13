@@ -2319,6 +2319,19 @@ function guideUpdate(m) {
   let pantry = (me.hunger < hl || (supper && !bagFull(me))) && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();
   const hungryNight = me.hunger < 1 && me.hp < 70 && S.pos && !tigerLurkDark(me), hnOk = (t) => hungryNight && t && dist(t.x, t.y, S.pos.x, S.pos.y) < 25;   // 재미 시험 59: 여름밤 움막에서 배 0으로 체력이 시간마다 25씩 빠져 굶어 죽었다 (r34 72일째, 이웃·덤불이 10~20m). 체력 70 아래면 호랑이 기척 없을 때 25m 안 창고·덤불·이웃까지는 나선다
   if (outOfLight(pantry) && !hnOk(pantry)) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
+  {   // 재미 시험 112: r34 열째 사람 여름 이틀 내내 배 25~60 으로 이웃에게 밥을 청하고 빈 덤불을 돌았다 (활·생고기를 든 채) → 날것은 불에 구워 먹고, 낮엔 활·창으로 짐승을 잡자
+    const rawK = !food && !pantry && me.hunger < hl && !(me.act && me.act[0] === "sleep") && ["생고기", "물고기"].find((k) => me.inv[k]), cookR = rawK === "물고기" ? "구운 물고기" : "구운 고기";
+    if (rawK && recipes[cookR] && knowsRecipe(cookR)) {
+      if (canCraft(cookR) && !placeBlocked(cookR)) { GUIDE.craft = cookR; setCraftHint(cookR); return `<div class="gt" title="${esc(`배가 고프다. ${rawK}를 불에 구워 먹자 (만들기${isTouch ? "" : " C"}에서 ${cookR})`)}">${iconImg("__eat", "gic")}${iconImg(cookR, "gic")}</div>`; }
+      const lf = nearFire(daytime ? 80 : 30, true), lt = lf && { x: lf[1], y: lf[2], kind: "fire" };
+      if (lt && !outOfLight(lt)) { setCraftHint(null); GUIDE.target = lt; return `<div class="gt" title="${esc(`배가 고프다. 불가로 가서 ${rawK}를 구워 먹자`)}">${iconImg("__eat", "gic")}${iconImg(cookR, "gic")}</div>`; }
+    }
+    const weapon = me.inv["활"] && (me.inv["화살"] || 0) > 0 ? "활" : me.inv["돌창"] ? "돌창" : null;
+    if (daytime && !rawK && !food && !pantry && me.hunger < hl && weapon && !bagFull(me) && !(me.act && me.act[0] === "sleep") && !nearestRes("bush", 1, 40)) {
+      const at = animalTarget(["deer", "rabbit"]);
+      if (at && at.aid && S.pos && dist(at.x, at.y, S.pos.x, S.pos.y) < 120) { setCraftHint(null); GUIDE.target = at; return `<div class="gt" title="${esc(`배가 고프다. 곁에 열매가 없으니 ${weapon}로 짐승을 잡아 구워 먹자`)}">${iconImg("__eat", "gic")}${iconImg(weapon, "gic")}</div>`; }
+    }
+  }
   let share = me.hunger < Math.min(30, (S.balance || {})["dj.hungry"] ?? 50) && !food && !pantry && (() => { let best = null, bd = 150; for (const st of S.structs) { if (st[1] !== "나눔 뒤주" || !foods.some((k) => (st[5] || {})[k])) continue; const d = dist(st[2], st[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = { x: st[2], y: st[3], kind: "struct", want: "뒤주에서" }; } } return best; })();   // 나눔 뒤주 (323장): 가방이 차도 그 자리에서 먹는다
   if (outOfLight(share)) share = null;
   let beg = !share && me.hunger < 30 && !food && !pantry && (() => { const q = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && !(me.hsToday || []).includes(q[0])).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; return q && dist(q[1], q[2], S.pos.x, S.pos.y) < 40 ? { x: q[1], y: q[2], kind: "person", pid: q[0], want: "밥 한 술" } : null; })();   // run34 234일째: 겨울에 갓 온 사람이 이웃 곁에 붙어 있으면서 굶어 죽었다 → 밥 한 술 청하기 (287장)

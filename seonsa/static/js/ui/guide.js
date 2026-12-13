@@ -2427,6 +2427,7 @@ function guideUpdate(m) {
   }
   if (GUIDE.target && GUIDE.target.kind === "grave" && !GUIDE.target.want && bagFull(me)) { const u = unloadTarget(me); if (u) GUIDE.target = u; }   // 가방이 꽉 차면 떨어진 것을 못 줍는다: 짐부터 창고에 (run34 60일째 화살 곁에서 이틀 멈춤)
   let farmHow = stockFullHow;
+  if (cur.res === "clay" && !GUIDE.target && ((S.wx && S.wx.flood) || 0) > 0.5) farmHow = "강물이 불어 강가 진흙이 잠겼다. 물이 빠지면 캐고 다른 일을 하자";   // 재미 시험 110: r34 열째 사람 폭우에 진흙 단계가 대상 없이 "강가의 진흙을 누르거나" 만 띄워 꽉 찬 가방으로 마른풀 뜯기만 70번
   if (cur.site && S.pos && GUIDE.target && GUIDE.target.kind === "struct") {   // 재미 시험 17: 남의 터 곁에 섰지만 보탤 재료가 없어 하루 종일 서 있었다 → 모자란 것을 구해 오자
     const st = S.structs.find((x) => x[1] === "터" && x[2] === GUIDE.target.x && x[3] === GUIDE.target.y), r = st && recipes[st[7]];
     if (r) {

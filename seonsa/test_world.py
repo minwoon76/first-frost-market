@@ -22099,6 +22099,21 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "dolmen_rite", "id": st.id})   # 하루 한 번
         self.assertEqual(p.rites, 1)
 
+    def test_haul_stone_settles_when_crowded_short_of_home(self):
+        w = fresh_world()
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x + 28, p.y)
+        for dx, dy in ((-5, -4), (-5, 4), (-5, 0), (0, -6), (0, 6)):   # 집 쪽 길을 창고들이 막았다
+            o = W.Struct(w.nid(), "창고", st.x + dx, st.y + dy, None)
+            w.structs[o.id] = o
+        p.x, p.y = st.x + 2, st.y
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        w.command(p, {"t": "haul", "id": st.id})
+        w._finish_haul(p, p.action)
+        self.assertEqual(st.inv.get("닿음"), 1)            # 붐비는 마을 앞에서 멈추지 않고 그 자리에 세운다
+
     def test_villager_bot_hears_haul_and_helps_pull(self):
         w = fresh_world()
         bots = spawn_bots(w)

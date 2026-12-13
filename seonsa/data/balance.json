@@ -5332,6 +5332,7 @@
       {"key": "dolmen.lead_keep", "label": "앞잡이가 손을 놓았다고 보는 시간", "unit": "초", "default": 20.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": "이만큼 안 끌면 다른 사람이 새로 끌 수 있다."},
       {"key": "dolmen.call_range", "label": "영차 소리가 들리는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": "주민이 듣고 거들러 온다."},
       {"key": "dolmen.arrive", "label": "집 곁에 닿았다고 보는 거리", "unit": "m", "default": 9.0, "min": 3, "max": 40, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dolmen.arrive_crowd", "label": "앞이 막혔을 때 닿았다고 보는 거리", "unit": "m", "default": 32.0, "min": 9, "max": 60, "step": 1, "live": true, "desc": "집 둘레가 붐벼 돌이 더 못 나아가면 이 거리 안에서 세운다"},
       {"key": "dolmen.stones", "label": "고인돌 받침에 드는 돌", "unit": "개", "default": 6, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "dolmen.clay", "label": "고인돌 받침에 드는 진흙", "unit": "개", "default": 4, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "dolmen.rite_range", "label": "제사에 함께하는 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},

@@ -398,6 +398,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "neoguri", "name": "너구리", "items": [
+      {"key": "ngr.dark", "label": "너구리 나오는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ngr.chance", "label": "밤마다 너구리 만날 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ngr.spawn", "label": "너구리 나타나는 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ngr.close", "label": "죽은 척하는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ngr.speed", "label": "너구리 걸음", "unit": "m/초", "default": 0.8, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ngr.wait", "label": "죽은 척 버티는 시간", "unit": "초", "default": 12.0, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "ngr.still", "label": "기다리는 동안 움직여도 되는 거리", "unit": "m", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ngr.life", "label": "너구리가 머무는 시간", "unit": "초", "default": 120.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "ngr.joy", "label": "줄행랑 보면 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "ngr.bite", "label": "집어 들면 물리는 체력", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ngr.with", "label": "같이 웃는 이웃 거리", "unit": "m", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "dambi", "name": "담비", "items": [
       {"key": "dmb.min", "label": "담비가 노리는 꿀 (이 넘게 고이면)", "unit": "덩이", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "dmb.chance", "label": "밤마다 담비가 벌통을 털 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

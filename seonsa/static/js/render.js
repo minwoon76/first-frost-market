@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.ngr) { const n = S.me.ngr; add(n[1] + 0.2, () => drawRaccoonDog(n, sc * 1.3, now, toX, toY)); }   // 너구리 (608장)
   if (S.me && S.me.kko && S.pos) { const k = S.me.kko; add(S.pos.y + 30, () => drawSongNotes(k, sc, now, toX, toY)); if (k[3] != null) add(k[4] + 0.6, () => drawOriole(k, sc * 1.9, now, toX, toY)); }   // 꾀꼬리 (606장)
   if (S.me && S.me.syg && S.me.syg[2]) { const g = S.me.syg; add(g[1] + 0.5, () => drawGoral(g, sc * 1.6, now, toX, toY)); }   // 산양 (605장)
   if (S.me && S.me.her && S.me.her[2]) { const h = S.me.her; (h[6] || []).forEach((t, i) => add(t[1] + 0.6, () => drawHeronNest(i, t[0], t[1], sc * 1.4, now, toX, toY))); add(h[1] + 40, () => drawHeronNest(6, h[0], h[1], sc * 1.4, now, toX, toY)); }   // 왜가리 (604장)
@@ -614,6 +615,32 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawRaccoonDog(n, u, now, toX, toY) {   // 608장 너구리: 눈가 검은 가면, 통통한 잿빛 몸, 짧은 다리로 뒤뚱뒤뚱. 죽은 척하면 벌렁 뒤집혀 혀를 빼문다 (기다리면 한쪽 눈을 슬쩍)
+  const x = toX(n[0]), y = toY(n[1]); if (!onScreen(x, y, u * 3)) return;
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(0, 0, u * 0.55, u * 0.15, 0, 0, TAU); ctx.fill();
+  if (n[2] === 0) {
+    const w = Math.sin(now / 140) * 0.12; ctx.rotate(w * 0.3);
+    ctx.strokeStyle = "#2e2822"; ctx.lineWidth = Math.max(1, u * 0.1); ctx.lineCap = "round"; for (const lx of [-0.28, -0.12, 0.14, 0.3]) { ctx.beginPath(); ctx.moveTo(u * lx, -u * 0.25); ctx.lineTo(u * (lx + Math.sin(now / 140 + lx * 9) * 0.05), 0); ctx.stroke(); }
+    inked(ctx, "#8a7c68", lineW(u) * 0.35, (c) => c.ellipse(0, -u * 0.4, u * 0.45, u * 0.26, 0, 0, TAU));
+    inked(ctx, "#5a4f42", lineW(u) * 0.3, (c) => c.ellipse(-u * 0.5, -u * 0.42, u * 0.2, u * 0.1, 0.4, 0, TAU));   // 꼬리
+    inked(ctx, "#a89a84", lineW(u) * 0.3, (c) => c.ellipse(u * 0.42, -u * 0.5, u * 0.22, u * 0.18, 0, 0, TAU));   // 머리
+    ctx.fillStyle = "#2a241e"; ctx.beginPath(); ctx.ellipse(u * 0.46, -u * 0.5, u * 0.16, u * 0.07, 0, 0, TAU); ctx.fill();   // 눈가 가면
+    ctx.fillStyle = "#f2ead8"; ctx.beginPath(); ctx.arc(u * 0.42, -u * 0.51, u * 0.03, 0, TAU); ctx.arc(u * 0.52, -u * 0.51, u * 0.03, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#1a1612"; ctx.beginPath(); ctx.arc(u * 0.63, -u * 0.46, u * 0.04, 0, TAU); ctx.fill();   // 코
+    for (const ex of [0.32, 0.5]) { ctx.fillStyle = "#5a4f42"; ctx.beginPath(); ctx.moveTo(u * (ex - 0.06), -u * 0.64); ctx.lineTo(u * ex, -u * 0.76); ctx.lineTo(u * (ex + 0.06), -u * 0.64); ctx.fill(); }   // 귀
+  } else {   // 죽은 척: 벌렁
+    inked(ctx, "#cfc3ad", lineW(u) * 0.35, (c) => c.ellipse(0, -u * 0.22, u * 0.48, u * 0.24, 0, 0, TAU));   // 배
+    ctx.strokeStyle = "#2e2822"; ctx.lineWidth = Math.max(1, u * 0.1); ctx.lineCap = "round"; const tw = Math.sin(now / 900) > 0.92 ? 0.05 : 0; for (const lx of [-0.3, -0.12, 0.12, 0.3]) { ctx.beginPath(); ctx.moveTo(u * lx, -u * 0.38); ctx.lineTo(u * (lx * 1.2), -u * (0.7 + tw)); ctx.stroke(); }   // 하늘로 쳐든 다리
+    inked(ctx, "#5a4f42", lineW(u) * 0.3, (c) => c.ellipse(-u * 0.55, -u * 0.12, u * 0.2, u * 0.09, -0.2, 0, TAU));
+    inked(ctx, "#a89a84", lineW(u) * 0.3, (c) => c.ellipse(u * 0.52, -u * 0.16, u * 0.2, u * 0.17, 0, 0, TAU));
+    ctx.fillStyle = "#2a241e"; ctx.beginPath(); ctx.ellipse(u * 0.54, -u * 0.18, u * 0.15, u * 0.06, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = "#f2ead8"; ctx.lineWidth = Math.max(1, u * 0.03); for (const ex of [0.48, 0.6]) { ctx.beginPath(); ctx.moveTo(u * (ex - 0.03), -u * 0.2); ctx.lineTo(u * (ex + 0.03), -u * 0.16); ctx.moveTo(u * (ex + 0.03), -u * 0.2); ctx.lineTo(u * (ex - 0.03), -u * 0.16); ctx.stroke(); }   // X 눈
+    if (n[3] > 0.6) { ctx.fillStyle = "#f2ead8"; ctx.beginPath(); ctx.arc(u * 0.6, -u * 0.18, u * 0.035, 0, TAU); ctx.fill(); ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(u * 0.61, -u * 0.18, u * 0.018, 0, TAU); ctx.fill(); }   // 슬쩍 뜬 눈
+    ctx.fillStyle = "#e07a86"; ctx.beginPath(); ctx.ellipse(u * 0.7, -u * 0.08, u * 0.05, u * 0.08, 0.4, 0, TAU); ctx.fill();   // 빼문 혀
+  }
+  ctx.restore();
 }
 function drawSongNotes(k, u, now, toX, toY) {   // 606장 꾀꼬리 소리: 들리는 쪽에서 음표가 팔랑팔랑 날아온다 (가까울수록 진하고 많다)
   const v = { "동": [1, 0], "남동": [0.7, 0.7], "남": [0, 1], "남서": [-0.7, 0.7], "서": [-1, 0], "북서": [-0.7, -0.7], "북": [0, -1], "북동": [0.7, -0.7] }[k[0]] || [0, -1];

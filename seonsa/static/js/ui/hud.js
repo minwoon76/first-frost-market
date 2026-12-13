@@ -1870,6 +1870,12 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.ngr && S.pos && me.ngr[2] === 1 && me.ngr[4]) {   // 너구리 (608장): 죽은 척
+    if (me.ngr[3] > 0) A(`너구리: 숨죽이고 기다리는 중 (${Math.round(me.ngr[3] * 100)}%)`, null, null, null, "none");
+    else A("너구리: 가만히 기다리기", () => send({ t: "ngr_wait" }), null, null, "none");
+    A("너구리: 집어 들기", () => send({ t: "ngr_grab" }), null, null, "none");
+    if ((me.inv["돌창"] || me.inv["활"])) A("너구리: 잡기", () => send({ t: "ngr_hunt" }), null, null, "none");
+  }
   // 담비 (607장): 내 벌통을 밧줄로 높이 매달아 담비를 막는다
   for (const st of S.structs) {
     if (st[1] !== "벌통" || st[4] !== me.id || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;

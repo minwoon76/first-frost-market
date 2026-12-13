@@ -219,6 +219,7 @@ function draw(now, dt) {
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
   if (S.me && S.me.goo && S.me.goo.nest) { const n = S.me.goo.nest; add(n[1], () => drawGooseNest(n, sc, now, toX, toY)); }   // 개리 둥지 (617장)
   if (S.me && S.me.slk) S.me.slk.all.forEach((s) => add(s[1] - 0.3, () => drawSaltRock(s, sc, toX, toY)));   // 소금 바위 (614장)
+  if (S.me && S.me.mnr) { const m = S.me.mnr; add(m[1] - 1.2, () => drawWaterParsley(m, sc, now, toX, toY)); }   // 미나리꽝 (620장)
   if (S.me && S.me.eol) { const e = S.me.eol; add(e[1] - 1, () => drawIceValley(e, sc, now, toX, toY)); }   // 얼음골 (613장)
   if (S.me && S.me.nab && S.me.nab.on && S.pos) { if (S.me.nab.m) add(S.pos.y + 0.5, () => drawButterflies(S.pos.x, S.pos.y, 3, 7, sc, now, toX, toY)); S.me.nab.beds.forEach((b) => add(b[1] + 0.5, () => drawButterflies(b[0], b[1], 2, 2.2, sc, now, toX, toY))); }   // 나비 (611장)
   if (S.me && S.me.dew && S.pos) add(S.pos.y - 30, () => drawDewSparkles(sc, now, toX, toY));   // 이슬 (610장)
@@ -651,6 +652,27 @@ function drawSaltRock(s, u, toX, toY) {   // 614장 소금 바위: 납작한 너
   ctx.fillStyle = "#7d786f"; ctx.beginPath(); ctx.ellipse(x, y + u * 0.12, u * 0.9, u * 0.36, 0, 0, Math.PI); ctx.fill();
   inked(ctx, "#fbfbf7", lineW(u) * 0.2, (c) => { c.moveTo(x - u * 0.45, y); c.quadraticCurveTo(x, y - u * 0.5, x + u * 0.45, y); c.closePath(); });
   ctx.fillStyle = "#fff"; for (const [dx, dy] of [[-0.2, -0.12], [0.1, -0.2], [0.25, -0.05], [-0.05, -0.04]]) { ctx.fillRect(x + dx * u, y + dy * u, u * 0.06, u * 0.06); }
+  ctx.restore();
+}
+function drawWaterParsley(m, u, now, toX, toY) {   // 620장 미나리꽝: 물가 얕은 물에 미나리 포기가 빽빽. 봄엔 연둣빛, 여름엔 진초록에 흰 꽃우산, 가을·겨울엔 물에 잠긴 밑동만
+  const x = toX(m[0]), y = toY(m[1]); if (!onScreen(x, y, u * 6)) return;
+  ctx.save();
+  ctx.fillStyle = "rgba(90,130,120,0.35)"; ctx.beginPath(); ctx.ellipse(x, y + u * 0.3, u * 3.2, u * 1.3, 0, 0, TAU); ctx.fill();   // 얕은 물 그늘
+  const cut = m[5], season = m[4], N = 26;
+  for (let k = 0; k < N; k++) {
+    const a = k * 2.399, r = Math.sqrt((k + 0.5) / N), px = x + Math.cos(a) * r * u * 2.8, py = y + Math.sin(a) * r * u * 1.1;
+    const sway = Math.sin(now / 900 + k) * u * 0.06;
+    if (!season) { ctx.fillStyle = "#6b7a52"; ctx.beginPath(); ctx.ellipse(px, py, u * 0.12, u * 0.05, 0, 0, TAU); ctx.fill(); continue; }
+    const h = u * (cut && k % 3 ? 0.35 : 0.95 + (k % 4) * 0.15), leaf = season === 2 ? ["#8cc65a", "#78b84a"][k % 2] : ["#4f8a34", "#5c9a3c"][k % 2];
+    ctx.strokeStyle = season === 2 ? "#9cc46a" : "#6f9a48"; ctx.lineWidth = Math.max(1, u * 0.05);
+    for (const dx of [-0.12, 0, 0.12]) { ctx.beginPath(); ctx.moveTo(px + dx * u * 0.4, py); ctx.quadraticCurveTo(px + dx * u, py - h * 0.6, px + dx * u * 1.8 + sway, py - h); ctx.stroke(); }
+    for (const dx of [-0.12, 0, 0.12]) { const lx = px + dx * u * 1.8 + sway, ly = py - h, q = u * 1.6; inked(ctx, leaf, lineW(u) * 0.18, (c) => { c.moveTo(lx - q * 0.13, ly); c.lineTo(lx - q * 0.05, ly - q * 0.12); c.lineTo(lx, ly - q * 0.05); c.lineTo(lx + q * 0.06, ly - q * 0.13); c.lineTo(lx + q * 0.14, ly); c.lineTo(lx, ly + q * 0.07); c.closePath(); }); }   // 톱니 잎
+    if (season === 1 && !cut && k % 4 === 0) { ctx.fillStyle = "#f6f3e6"; for (let j = 0; j < 5; j++) { ctx.beginPath(); ctx.arc(px + sway + (j - 2) * u * 0.06, py - h - u * 0.2 - Math.abs(j - 2) * -u * 0.03, u * 0.04, 0, TAU); ctx.fill(); } }   // 꽃우산
+  }
+  ctx.strokeStyle = "rgba(220,240,245,0.55)"; ctx.lineWidth = Math.max(1, u * 0.04);
+  for (let k = 0; k < 3; k++) { const f = ((now / 2400) + k / 3) % 1; ctx.beginPath(); ctx.ellipse(x - u * 2.2 + k * u * 1.8, y + u * 0.9, u * (0.2 + f * 0.6), u * (0.07 + f * 0.2), 0, 0, TAU); ctx.globalAlpha = 1 - f; ctx.stroke(); }   // 물결
+  ctx.globalAlpha = 1;
+  if (S.pos && m[2]) worldLabel(season ? "미나리꽝" : "미나리꽝 (봄에 다시)", x, y - u * 1.8, u, "#f3ead8");
   ctx.restore();
 }
 function drawIceValley(e, u, now, toX, toY) {   // 613장 얼음골: 너덜 들머리 돌 틈. 여름엔 서늘한 김이 아래로 흘러나오고 돌에 성에, 겨울엔 훈김이 위로 피어오른다

@@ -2544,6 +2544,11 @@ function guideUpdate(m) {
       const st = bigStonePick();
       if (!h) farmHow = "끌어 갈 집이 없다. 집부터 짓자";
       else if (!st) farmHow = "큰 돌이 보이지 않는다. 들판과 바위 지대를 둘러보자";
+      else if ((st[5] || {})["앞잡이"] !== me.id && (!me.inv["밧줄"] || (me.inv["굴림목"] || 0) < (B_["dolmen.rollers"] ?? 4))) {   // run34 250일째: 밧줄 없이 큰 돌 곁에 사흘 서 있었다 → 모자란 것부터 챙긴다
+        const rl = B_["dolmen.rollers"] ?? 4, rope = !me.inv["밧줄"]; craftName = null;
+        if (rope && (me.inv["실"] || 0) < 3 && !canCraft("밧줄")) { const p = threadPlan(me, 3); GUIDE.target = p.target; farmHow = "큰 돌을 끌 밧줄이 없다. " + (p.how || "실부터 잣자"); if (p.craft) { craftName = p.craft; farmHow = null; } }
+        else { const ns = nextStepFor(rope ? "밧줄" : "굴림목"); GUIDE.target = ns.target || null; if (ns.craft) craftName = ns.craft; else farmHow = rope ? "큰 돌을 끌 밧줄이 없다. 밧줄부터 꼬자" : `돌 밑에 깔 굴림목 ${me.inv["굴림목"] || 0}/${rl}. 나뭇가지를 구리 도끼로 다듬자`; }
+      }
       else { const fi = st[5] || {}, d = Math.round(dist(st[2], st[3], h[2], h[3])); GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "끌", strict: true }; farmHow = fi["앞잡이"] === me.id ? `영차! 집까지 ${d}m 남았다. 이웃이 거들면 빨라진다` : `큰 돌 (집에서 ${d}m). 밧줄을 걸고 집으로 끌자`; }
     }
     else if (cur.id === "raise") {

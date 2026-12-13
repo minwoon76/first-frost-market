@@ -1737,8 +1737,15 @@ function animalTarget(kinds) {
 }
 function bagFull(me) { return Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0) >= (me.cap || 30); }
 // 가방이 꽉 찼을 때 내려놓을 것: 지금 만들려는 것에 드는 만큼은 남기고 가장 많이 남는 것
+// 재미 시험 90: 지붕이 삭아 이엉 마른풀을 5/6까지 뜯다 가방이 차자 짐 풀기가 그 마른풀까지 창고에 넣어 다시 1/6부터 → 지붕 고칠 재료는 남긴다
+function roofKeep(me) {
+  const h = homeStruct(), roof = h ? ((h[5] || {})["지붕"] ?? 100) : 100;
+  if (!h || me.inv["이엉"] || roof >= ((S.balance || {})["thatch.leak"] ?? 40)) return {};
+  return { "마른풀": 6 + (me.inv["끈"] ? 0 : 3), "끈": 1 };
+}
 function bagSurplus(me) {
   const top = (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {}, need = Object.assign({}, top);
+  for (const [k, v] of Object.entries(roofKeep(me))) need[k] = Math.max(need[k] || 0, v);
   for (const [it, n] of Object.entries(top)) {   // 모자란 중간 재료(예: 끈)를 만들 재료(마른풀)도 남긴다
     const r = recipes[it], short = n - (me.inv[it] || 0);
     if (r && short > 0) for (const [k, v] of Object.entries(r.need)) need[k] = (need[k] || 0) + v * short;

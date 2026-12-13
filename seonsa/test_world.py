@@ -11185,6 +11185,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bakjwi_watch_mosq(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 4 * W.CYCLE + W.DAY_LEN - 30   # 여름 해 질 녘
+        self.assertEqual(w.season, "여름")
+        self.assertTrue(w.bat_dusk())
+        x, y = w.caves[0]
+        p.x, p.y = x, y + 6
+        self.assertEqual(w.bat_mosq(p), W.B["bat.mosq"])
+        o = BOTS.Bot(w, "timid").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 2, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        self.assertTrue(w.bat_view(p)[1])
+        self.assertTrue(w.command(p, {"t": "bat_watch"}))
+        self.assertEqual(p.bat_watches, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        w.command(p, {"t": "bat_watch"})
+        self.assertEqual(p.bat_watches, 1)   # 하루 한 번
+        w.bat_disturb(p, 0)   # 굴을 뒤지면 박쥐가 떠난다
+        self.assertFalse(w.bat_home(0))
+        self.assertEqual(w.bat_mosq(p), 1.0)
+        w.t += int(W.B["bat.days"]) * W.CYCLE
+        self.assertTrue(w.bat_home(0))
+        w.t = 4 * W.CYCLE + W.CYCLE * 0.3   # 한낮엔 안 나온다
+        self.assertFalse(w.bat_dusk())
+
     def test_dorongnyong_eggs(self):
         import bots as BOTS
         w = fresh_world()

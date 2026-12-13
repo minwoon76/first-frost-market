@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.bat && S.me.bat[1]) { for (const c of S.me.bat[0]) if (c[2]) add(c[1] + 30, () => drawBatSwarm(c, sc, now, toX, toY)); if (S.pos && S.me.bat[0].some((c) => c[2] && c[3])) add(S.pos.y + 40, () => drawBatSwarm([S.pos.x + 3, S.pos.y + 12], sc * 0.9, now + 3100, toX, toY)); }   // 박쥐 (603장): 굴 어귀, 그리고 마을 하늘
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
@@ -610,6 +611,22 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawBatSwarm(c, u, now, toX, toY) {   // 603장 박쥐: 해 질 녘 굴 어귀에서 까맣게 쏟아져 나와 너울너울 강 쪽으로 흩어지는 박쥐 떼
+  const x = toX(c[0]), y = toY(c[1]) - u * 1.2; if (!onScreen(x, y, u * 40)) return;
+  ctx.save();
+  for (let i = 0; i < 46; i++) {
+    const life = 7 + (i % 5), ph = ((now / 1000 + i * 0.37) % life) / life, a = -Math.PI / 2 + Math.sin(i * 2.1) * 1.3;
+    const r = ph * u * (14 + (i % 7) * 3), wob = Math.sin(now / 260 + i * 1.7) * u * (0.4 + ph * 1.6);
+    const bx = x + Math.cos(a) * r + Math.cos(a + Math.PI / 2) * wob, by = y + Math.sin(a) * r * 0.75 + Math.sin(a + Math.PI / 2) * wob;
+    const s = u * (0.38 + ph * 0.22), fl = Math.sin(now / 55 + i * 3.1);
+    ctx.globalAlpha = Math.min(1, (1 - ph) * 2.2);
+    ctx.fillStyle = "#1e1a22"; ctx.beginPath(); ctx.ellipse(bx, by, s * 0.32, s * 0.42, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx - s * 0.13, by - s * 0.45, s * 0.1, 0, TAU); ctx.arc(bx + s * 0.13, by - s * 0.45, s * 0.1, 0, TAU); ctx.fill();   // 귀
+    for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(bx + sg * s * 0.25, by - s * 0.1); ctx.quadraticCurveTo(bx + sg * s * 1.0, by - s * (0.6 + fl * 0.6), bx + sg * s * 1.5, by - s * fl * 0.3);
+      ctx.lineTo(bx + sg * s * 1.15, by + s * 0.15); ctx.lineTo(bx + sg * s * 0.85, by + s * 0.0); ctx.lineTo(bx + sg * s * 0.55, by + s * 0.25); ctx.closePath(); ctx.fill(); }   // 톱니 날개
+  }
+  ctx.globalAlpha = 1; ctx.restore();
 }
 function drawSpringPool(d, u, now, toX, toY) {   // 602장 도롱뇽: 돌로 둘린 맑은 샘물 웅덩이. 봄엔 돌 밑 투명한 알 주머니, 여름엔 꼬물대는 새끼 도롱뇽
   const x = toX(d[0]), y = toY(d[1]); if (!onScreen(x, y, u * 4)) return;

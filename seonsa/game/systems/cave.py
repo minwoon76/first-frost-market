@@ -82,6 +82,7 @@ class CaveSystem:
         days[str(i)] = self.day_no
         p.cave_day = days
         p.cave_trips = getattr(p, "cave_trips", 0) + 1
+        self.bat_disturb(p, i)   # 박쥐가 달아난다 (bakjwi.py)
         if self.season == "겨울" and self.rng.random() < B["cave.bear"]:
             p.cave_bears = getattr(p, "cave_bears", 0) + 1
             hurt = self.beast_hit(p, B["cave.bear_dmg"])

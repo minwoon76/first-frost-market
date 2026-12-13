@@ -396,6 +396,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "eoksae", "name": "억새밭", "items": [
+      {"key": "eok.near", "label": "억새밭 가까운 끝", "unit": "m", "default": 120.0, "min": 20, "max": 2000, "step": 5, "live": true, "desc": ""},
+      {"key": "eok.far", "label": "억새밭 먼 끝", "unit": "m", "default": 260.0, "min": 40, "max": 3000, "step": 5, "live": true, "desc": ""},
+      {"key": "eok.see", "label": "억새밭 알아보는 거리", "unit": "m", "default": 40.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "eok.r", "label": "억새밭 넓이", "unit": "m", "default": 14.0, "min": 3, "max": 80, "step": 0.5, "live": true, "desc": ""},
+      {"key": "eok.show", "label": "억새밭 보이는 거리", "unit": "m", "default": 90.0, "min": 10, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "eok.ease", "label": "억새 구경 고향 생각 덜기", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "eok.with", "label": "함께 거니는 이웃 거리", "unit": "m", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "eok.lonely", "label": "함께 거닐면 외로움 덜기", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "eok.cut", "label": "하루 억새 베기", "unit": "단", "default": 4.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "eok.sickle", "label": "낫이면", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.5, "live": true, "desc": ""},
+      {"key": "eok.decay", "label": "억새 지붕 삭는 빠르기", "unit": "배", "default": 0.6, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "mulchongsae", "name": "물총새", "items": [
       {"key": "ksf.span", "label": "물총새 앉는 강 구간 (불에서 위아래)", "unit": "m", "default": 200, "min": 20, "max": 2000, "step": 10, "live": true, "desc": ""},
       {"key": "ksf.see", "label": "물총새 알아보는 거리", "unit": "m", "default": 30.0, "min": 3, "max": 200, "step": 1, "live": true, "desc": ""},

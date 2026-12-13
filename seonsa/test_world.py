@@ -11124,6 +11124,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eoksae_walk_cut_roof(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y = w.eok_spot()
+        self.assertEqual(w.cell(x, y), W.MEADOW)
+        w.t = W.B["time.season_days"] * W.CYCLE + W.CYCLE * 0.3   # 가을 낮
+        self.assertEqual(w.season, "가을")
+        self.assertIsNotNone(w.eok_view(p))   # 가을엔 멀리서도 보인다
+        p.x, p.y = x, y
+        w._step_eoksae(6.0)
+        self.assertTrue(p.eok_seen)
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = x + 3, y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        p.hyang = 50
+        self.assertEqual(w.eok_view(p)[4], 1)
+        self.assertTrue(w.command(p, {"t": "eok_walk"}))
+        self.assertEqual(p.eok_walks, 1)
+        self.assertLess(p.hyang, 50)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        p.inv["돌날"] = 1
+        self.assertTrue(w.command(p, {"t": "eok_cut"}))
+        self.assertEqual(p.inv.get("억새"), int(W.B["eok.cut"]))
+        s = W.Struct(w.nid(), "움막", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        s.inv["지붕"] = 30.0
+        p.inv["억새 이엉"] = 1
+        self.assertTrue(w.command(p, {"t": "thatch", "id": s.id}))
+        self.assertEqual(s.inv.get("억새"), 1)
+        self.assertEqual(w.eok_decay(s), W.B["eok.decay"])
+        self.assertEqual(p.eok_roofs, 1)
+
     def test_mulchongsae_watch_fish(self):
         w = fresh_world()
         p = arrive(w, "가")

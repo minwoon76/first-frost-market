@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.eok) { const e = S.me.eok; add(e[1] - 14, () => drawSilverGround(e, sc, toX, toY)); for (let i = 0; i < 140; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 140) * 14, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawSilverGrass(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 억새밭 (593장)
   if (S.me && S.me.ksf) { const k = S.me.ksf; add(k[1] + 0.3, () => drawKingfisher(k, sc, now, toX, toY)); }   // 물총새 (592장)
   if (S.me && S.me.osr) { const o = S.me.osr; for (const d of o.dens) add(d[1] + 0.2, () => drawBadgerDen(d, o.near === d[3] ? o.out : null, sc, now, toX, toY)); }   // 오소리 굴 (591장)
   if (S.me && S.me.mch) { const m = S.me.mch; add(m[1] + 0.1, () => drawQuailNest(m, sc, toX, toY)); }   // 메추라기 둥지 (587장)
@@ -597,6 +598,25 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawSilverGround(e, u, toX, toY) {   // 593장 억새밭 바닥: 철빛 깔개
+  const x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 18)) return;
+  ctx.save(); ctx.fillStyle = ["rgba(140,190,90,0.25)", "rgba(80,140,60,0.3)", "rgba(200,185,130,0.35)", "rgba(170,150,100,0.35)"][e[2]];
+  ctx.beginPath(); ctx.ellipse(x, y, u * 15, u * 12, 0, 0, TAU); ctx.fill(); ctx.restore();
+}
+function drawSilverGrass(e, i, wx, wy, u, now, toX, toY) {   // 593장 억새 한 포기: 가는 잎 여럿에 이삭. 봄 새순·여름 푸름·가을 은빛 이삭이 바람에 물결·겨울 누런 마른 대
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 3)) return;
+  const sea = e[2], h = u * (sea === 0 ? 0.8 : 2.1 + (i % 5) * 0.15), sway = Math.sin(now / 700 - wx * 0.35 + wy * 0.1) * u * (sea === 2 ? 0.3 : 0.12);
+  const leaf = ["#8fc463", "#5c9a3e", "#b9b27a", "#b8a070"][sea];
+  ctx.save(); ctx.lineCap = "round";
+  ctx.strokeStyle = leaf; ctx.lineWidth = Math.max(1.2, u * 0.08);
+  for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(x + k * u * 0.06, y); ctx.quadraticCurveTo(x + k * u * 0.22 + sway * 0.4, y - h * 0.5, x + k * u * 0.4 + sway * 0.8, y - h * (0.55 + (k & 1) * 0.15)); ctx.stroke(); }
+  if (sea >= 1) {
+    ctx.strokeStyle = sea === 3 ? "#9c8456" : "#a89c6a"; ctx.lineWidth = Math.max(1, u * 0.04);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + sway * 0.5, y - h * 0.6, x + sway, y - h); ctx.stroke();
+    if (sea >= 2) { const px = x + sway, py = y - h; ctx.fillStyle = sea === 2 ? "rgba(244,240,230,0.92)" : "rgba(214,198,160,0.85)"; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.ellipse(px + sway * 0.3 + (k - 2) * u * 0.07, py + k * u * 0.09, u * 0.1, u * 0.3, 0.5 + sway / u * 0.8 + (k - 2) * 0.15, 0, TAU); ctx.fill(); } }
+  }
+  ctx.restore();
+}
 function drawKingfisher(k, u, now, toX, toY) {   // 592장 물총새: 둑에서 물 위로 뻗은 마른 가지 끝에 쪽빛 등·주황 배·긴 부리. 9초마다 물에 꽂혔다 돌아온다. 오늘 본 여울엔 물살 무늬
   const x = toX(k[0]), y = toY(k[1]); if (!onScreen(x, y, u * 4)) return;
   ctx.save();

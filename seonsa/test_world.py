@@ -11051,6 +11051,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_pulpiri_blow_answer(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        w.res_near = lambda x, y, r, kind=None, need_amt=True: [(1.0, None)]
+        near = BOTS.Bot(w, "timid").person
+        far = BOTS.Bot(w, "keeper").person
+        for b, dx in ((near, 3), (far, 100)):
+            b.waiting_train = False
+            w.people[b.id] = b
+            p.known.add(b.id)
+            b.x, b.y = p.x + dx, p.y
+        p.pul_skill = 0.0
+        orig = W.B["pul.base"]
+        try:
+            W.B["pul.base"] = 0.0
+            self.assertTrue(w.command(p, {"t": "pul_blow"}))
+            self.assertEqual(getattr(p, "pul_good", 0), 0)   # 처음엔 바람 소리
+            self.assertGreater(p.pul_skill, 0)
+            self.assertEqual(w.pul_view(p)[0], 0)   # 쉬어야 한다
+            w.t += W.B["pul.cool"]
+            W.B["pul.base"] = 1.0
+            w.command(p, {"t": "pul_blow"})
+            self.assertEqual(p.pul_good, 1)
+            self.assertEqual(near.bot.helped.get(p.id), 1)
+            self.assertEqual(w.pul_echo_view(p)[0][0], far.id)   # 멀리서 답한다
+            w.t += W.B["pul.cool"]
+            w.command(p, {"t": "pul_blow"})
+            self.assertEqual(near.bot.helped.get(p.id), 1)   # 하루 한 번
+        finally:
+            W.B["pul.base"] = orig
+            del w.res_near
+
     def test_goedam_tell_levels(self):
         w = fresh_world()
         import bots as BOTS

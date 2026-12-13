@@ -71,6 +71,7 @@
     ]},
     {"id": "fire", "name": "불", "items": [
       {"key": "fire.start_fuel", "label": "새 모닥불 자리 땔감", "unit": "초", "default": 120.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "witness.repeat_gap", "label": "같은 일을 다시 알리는 간격", "unit": "초", "default": 180.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": "곁 사람이 한 같은 일(불에 가지 넣기 등)은 이 시간 안엔 '기억' 알림을 다시 띄우지 않는다."},
       {"key": "fire.max_fuel", "label": "최대 땔감", "unit": "초", "default": 900.0, "min": 60, "max": 7200, "step": 30, "live": true, "desc": ""},
       {"key": "fire.radius_min", "label": "불빛 최소 반지름", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": "호랑이가 못 들어오는 안전 거리."},
       {"key": "fire.radius_extra", "label": "땔감 많을 때 더 넓어지는 반지름", "unit": "m", "default": 10.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""},

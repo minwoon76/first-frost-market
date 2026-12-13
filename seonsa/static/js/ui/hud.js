@@ -1746,7 +1746,7 @@ function contextActions() {
         else A("강아지에게 줄 뼈나 고기가 없다", null, null, at, "none");
       } else {
         if (food && !full) A(`${nm}에게 ${food} 주기${dg[6] & 2 ? " · 배고파 낑낑댄다" : ""}`, () => send({ t: "dog_feed", id: dg[0], item: food }), dg[6] & 2 ? "E" : null, at, dg[6] & 2 ? "eat" : "store");
-        A(dg[6] & 4 ? `${nm}에게 "따라와!"` : `${nm}에게 "기다려" (이 자리를 지킨다)`, () => send({ t: "dog_stay", stay: !(dg[6] & 4) }), null, at, "village");
+        A(dg[6] & 4 ? `${nm}에게 "따라와!"` : `${nm}에게 "기다려" (이 자리를 지킨다)`, () => send({ t: "dog_stay", stay: !(dg[6] & 4) }), null, at, "setting");   // 켰다 껐다 하는 명령은 E 맨 뒤 (재미 시험: 기다리는 동안 E 가 개를 세웠다 불렀다)
       }
     }
   }

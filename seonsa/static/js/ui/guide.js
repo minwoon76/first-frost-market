@@ -1530,7 +1530,7 @@ function netSpot() {   // 그물 칠 자리: 집에서 가까운 강가, 다른 
   }
   return null;
 }
-function myTable() { return myStructs().find((st) => st[1] === "잔칫상"); }
+function myTable() { const h = homeStruct(), ts = myStructs().filter((st) => st[1] === "잔칫상"); if (h) ts.sort((a, b) => dist(a[2], a[3], h[2], h[3]) - dist(b[2], b[3], h[2], h[3])); return ts[0]; }   // 잔칫상이 여럿이면 집 곁 것 (물려받은 먼 상은 손님이 안 온다)
 function tableDishes(t) { return t ? Object.entries(t[5] || {}).filter(([k, n]) => k !== "잔치" && n > 0) : []; }
 function feastReady() { const t = myTable(), d = tableDishes(t); return !!t && d.length >= 2 && d.reduce((a, [, n]) => a + n, 0) >= ((S.balance || {})["feast.min_dishes"] || 4); }
 function villageSize(me) { const v = (S.villages || []).find((v) => v[0] === me.village); return v ? v[5].length : 0; }

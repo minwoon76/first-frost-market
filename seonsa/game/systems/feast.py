@@ -74,7 +74,9 @@ class FeastSystem:
         p.say("\"잔치요! 다들 와서 드세요!\" 잔칫상 곁으로 사람들이 모여든다.", "good")
         self.broadcast(f"{p.name}이(가) 잔치를 연다! 잔칫상에 음식이 가득하다.", "feast", s.x, s.y, B["feast.call_range"], snd="dawn")
         for o in self.people.values():
-            if o.bot and o.alive and o.id != p.id and dist(o.x, o.y, s.x, s.y) < B["feast.call_range"]:
+            d = dist(o.x, o.y, s.x, s.y)
+            kin = getattr(p, "village", None) is not None and getattr(o, "village", None) == p.village   # 재미 시험: 마을에서 400m 떨어진 잔칫상에 손님 0명 → 우리 마을 사람은 멀어도 소식을 듣고 온다
+            if o.bot and o.alive and o.id != p.id and (d < B["feast.call_range"] or (kin and d < B["feast.village_range"])):
                 o.bot.feast_at = s.id
         return True
 

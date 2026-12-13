@@ -1358,6 +1358,25 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(b.village, 77)
         self.assertIn(b.id, v["members"])
 
+    def test_feast_call_reaches_far_village_members(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 200
+        tb = W.Struct(w.nid(), "잔칫상", p.x + 1, p.y, p.id)
+        tb.inv.update({"구운 고기": 2, "콩조밥": 2})
+        w.structs[tb.id] = tb
+        w.villages[77] = {"id": 77, "name": "시험마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
+        p.village = 77
+        bots = [b.p for b in spawn_bots(w)][:2]
+        far = W.B["feast.call_range"] + 200
+        for b in bots:
+            b.x, b.y, b.waiting_train = tb.x + far, tb.y, False
+        bots[0].village, bots[1].village = 77, None
+        w.command(p, {"t": "feast_call", "id": tb.id})
+        self.assertTrue(w.feast_on(tb))
+        self.assertEqual(getattr(bots[0].bot, "feast_at", None), tb.id)   # 우리 마을 사람은 멀어도 온다
+        self.assertIsNone(getattr(bots[1].bot, "feast_at", None))
+
     def test_baited_trap_catches_tiger_which_cannot_flee_and_tale_grows_village(self):
         w = fresh_world()
         p = arrive(w)

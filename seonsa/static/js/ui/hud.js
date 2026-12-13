@@ -1871,6 +1871,7 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.eun && S.pos && me.eun[3]) A(me.eun[4] ? `놀림낚시 (씨은어) ${me.eun[5]}` : `은어 잡기 (맨손) ${me.eun[5]}`, () => send({ t: "eun_fish" }), null, null, "none");   // 623장
   if (me.mae && S.pos) { const m = me.mae; if (m[4] && !m[5]) A("매화 구경", () => send({ t: "mae_look" }), null, null, "none"); if (m[6]) A("매화 가지 꺾기", () => send({ t: "mae_branch" }), null, null, "none"); for (const [id, nm] of m[8] || []) { A(`매화 가지 건네기: ${nm}`, () => send({ t: "mae_give", id }), null, null, "none"); break; } }   // 622장
   if (me.drp && S.pos) { const t = me.drp.find((q) => !q[3] && dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); if (t) A("두릅 따기", () => send({ t: "drp_pick", id: t[0] }), null, null, "none"); }   // 621장
   if (me.mnr && S.pos && me.mnr[3]) A("미나리 베기 (물가)", () => send({ t: "mnr_cut" }), null, null, "none");   // 620장

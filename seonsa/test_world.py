@@ -11235,6 +11235,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_euneo_decoy(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y, side = w.eun_spot()
+        p.x, p.y = x, y
+        w.t = 1 * W.CYCLE + W.DAY_LEN * 0.3   # 여름 둘째 날
+        self.assertTrue(w.eun_on())
+        W.B["eun.bare"], ob = 1.0, W.B["eun.bare"]
+        W.B["eun.hit"], oh = 1.0, W.B["eun.hit"]
+        try:
+            w.command(p, {"t": "eun_fish"})
+            self.assertEqual(p.inv.get("씨은어", 0), 1)
+            for _ in range(int(W.B["eun.tries"]) + 2):
+                w.command(p, {"t": "eun_fish"})
+            self.assertEqual(p.inv.get("은어", 0), int(W.B["eun.tries"]) - 1)   # 하루 번 수
+            self.assertEqual(w.eun_view(p)[5], 0)
+            self.assertEqual(p.inv.get("씨은어", 0), 1)
+            w.t += W.CYCLE   # 이튿날: 씨은어는 죽는다
+            w.command(p, {"t": "eun_fish"})
+            self.assertEqual(p.inv.get("씨은어", 0), 1)   # 새로 잡음
+            self.assertEqual(p.inv.get("은어", 0), int(W.B["eun.tries"]))
+        finally:
+            W.B["eun.bare"], W.B["eun.hit"] = ob, oh
+        w.t = 7 * W.CYCLE + W.DAY_LEN * 0.3   # 가을
+        self.assertIsNone(w.eun_view(p))
+
     def test_maehwa_look(self):
         import bots as BOTS
         w = fresh_world()

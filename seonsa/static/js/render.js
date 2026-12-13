@@ -219,6 +219,7 @@ function draw(now, dt) {
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
   if (S.me && S.me.goo && S.me.goo.nest) { const n = S.me.goo.nest; add(n[1], () => drawGooseNest(n, sc, now, toX, toY)); }   // 개리 둥지 (617장)
   if (S.me && S.me.slk) S.me.slk.all.forEach((s) => add(s[1] - 0.3, () => drawSaltRock(s, sc, toX, toY)));   // 소금 바위 (614장)
+  if (S.me && S.me.eun) { const e = S.me.eun; add(e[1] - 3, () => drawRapids(e, sc, now, toX, toY)); }   // 은어 여울 (623장)
   if (S.me && S.me.mnr) { const m = S.me.mnr; add(m[1] - 1.2, () => drawWaterParsley(m, sc, now, toX, toY)); }   // 미나리꽝 (620장)
   if (S.me && S.me.eol) { const e = S.me.eol; add(e[1] - 1, () => drawIceValley(e, sc, now, toX, toY)); }   // 얼음골 (613장)
   if (S.me && S.me.nab && S.me.nab.on && S.pos) { if (S.me.nab.m) add(S.pos.y + 0.5, () => drawButterflies(S.pos.x, S.pos.y, 3, 7, sc, now, toX, toY)); S.me.nab.beds.forEach((b) => add(b[1] + 0.5, () => drawButterflies(b[0], b[1], 2, 2.2, sc, now, toX, toY))); }   // 나비 (611장)
@@ -652,6 +653,34 @@ function drawSaltRock(s, u, toX, toY) {   // 614장 소금 바위: 납작한 너
   ctx.fillStyle = "#7d786f"; ctx.beginPath(); ctx.ellipse(x, y + u * 0.12, u * 0.9, u * 0.36, 0, 0, Math.PI); ctx.fill();
   inked(ctx, "#fbfbf7", lineW(u) * 0.2, (c) => { c.moveTo(x - u * 0.45, y); c.quadraticCurveTo(x, y - u * 0.5, x + u * 0.45, y); c.closePath(); });
   ctx.fillStyle = "#fff"; for (const [dx, dy] of [[-0.2, -0.12], [0.1, -0.2], [0.25, -0.05], [-0.05, -0.04]]) { ctx.fillRect(x + dx * u, y + dy * u, u * 0.06, u * 0.06); }
+  ctx.restore();
+}
+function drawRapids(e, u, now, toX, toY) {   // 623장 은어 여울: 강 가운데로 자갈이 드러난 얕은 여울. 흰 물살이 돌을 타 넘고, 은어가 은빛으로 뛰어오른다
+  const side = e[0] > riverX(e[1]) ? 1 : -1, x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 12)) return;
+  ctx.save();
+  const stones = [[-2.5, -1.2, 0.55], [-4.2, 0.3, 0.7], [-6.1, -0.6, 0.5], [-3.3, 1.6, 0.45], [-7.6, 0.9, 0.6], [-5.2, 2.2, 0.4], [-8.9, -1.0, 0.45]];
+  for (let k = 0; k < stones.length; k++) {
+    const [sx, sy, r] = stones[k], px = x + sx * side * u, py = y + sy * u;
+    ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.beginPath(); ctx.ellipse(px, py + r * u * 0.5, r * u * 1.5, r * u * 0.45, 0, 0, TAU); ctx.fill();   // 돌 아래 흰 거품
+    inked(ctx, k % 2 ? "#9a948a" : "#ada69a", lineW(u) * 0.3, (c) => c.ellipse(px, py, r * u, r * u * 0.6, 0.2, 0, TAU));
+    ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.beginPath(); ctx.ellipse(px - r * u * 0.3, py - r * u * 0.2, r * u * 0.35, r * u * 0.15, -0.3, 0, TAU); ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = Math.max(1.5, u * 0.07); ctx.lineCap = "round";
+  for (let k = 0; k < 12; k++) {   // 흘러내리는 물살
+    const f = ((now / 1400) + k / 12) % 1, sx = x - side * u * (1.8 + (k * 0.77 % 1) * 7.6), sy = y - u * 2.2 + f * u * 4.6;
+    ctx.globalAlpha = Math.sin(f * Math.PI); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(sx + u * 0.15, sy + u * 0.3, sx, sy + u * 0.6); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  if (S.wx && S.wx.season === "여름") for (let k = 0; k < 2; k++) {   // 뛰어오르는 은어
+    const per = 2600 + k * 900, f = ((now + k * 1300) % per) / per; if (f > 0.35) continue;
+    const t = f / 0.35, fx = x - side * u * (3 + k * 2.5) + t * u * 1.2 * side, fy = y - u * 0.2 + k * u * 0.8 - Math.sin(t * Math.PI) * u * 1.1, a = Math.cos(t * Math.PI) * -0.8 * side;
+    ctx.save(); ctx.translate(fx, fy); ctx.rotate(a); ctx.scale(side, 1);
+    inked(ctx, "#d4e0e6", lineW(u) * 0.2, (c) => { c.moveTo(-u * 0.4, 0); c.quadraticCurveTo(0, -u * 0.17, u * 0.3, 0); c.lineTo(u * 0.45, -u * 0.14); c.lineTo(u * 0.43, u * 0.14); c.lineTo(u * 0.3, 0); c.quadraticCurveTo(0, u * 0.17, -u * 0.4, 0); c.closePath(); });
+    ctx.fillStyle = "#f0c840"; ctx.beginPath(); ctx.ellipse(-u * 0.12, u * 0.03, u * 0.07, u * 0.03, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+    if (t > 0.85) { ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = Math.max(1, u * 0.05); ctx.beginPath(); ctx.ellipse(fx, fy + u * 0.1, u * 0.4, u * 0.12, 0, 0, TAU); ctx.stroke(); }
+  }
+  if (S.pos && e[2]) worldLabel(e[4] ? "여울 · 씨은어 있음" : "은어 여울", x, y - u * 2.4, u, "#f3ead8");
   ctx.restore();
 }
 function drawWaterParsley(m, u, now, toX, toY) {   // 620장 미나리꽝: 물가 얕은 물에 미나리 포기가 빽빽. 봄엔 연둣빛, 여름엔 진초록에 흰 꽃우산, 가을·겨울엔 물에 잠긴 밑동만

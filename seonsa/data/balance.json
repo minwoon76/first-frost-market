@@ -399,6 +399,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "euneo", "name": "은어", "items": [
+      {"key": "eun.up", "label": "은어 여울 자리 (불에서 북쪽)", "unit": "m", "default": 80, "min": 20, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "eun.r", "label": "은어 낚을 거리", "unit": "m", "default": 4.0, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},
+      {"key": "eun.tries", "label": "하루 은어 낚기", "unit": "번", "default": 6, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "eun.bare", "label": "맨손으로 씨은어 잡을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "eun.hit", "label": "놀림낚시 걸릴 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "eun.show", "label": "여울 보이는 거리", "unit": "m", "default": 150, "min": 20, "max": 500, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "maehwa", "name": "매화", "items": [
       {"key": "mae.near", "label": "매화나무 가장 가까이 (불에서)", "unit": "m", "default": 120, "min": 30, "max": 400, "step": 10, "live": true, "desc": ""},
       {"key": "mae.far", "label": "매화나무 가장 멀리", "unit": "m", "default": 200, "min": 60, "max": 600, "step": 10, "live": true, "desc": ""},

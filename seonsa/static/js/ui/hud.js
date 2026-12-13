@@ -405,8 +405,8 @@ function buildSupply(name, plan) {
   const B_ = S.balance || {}, rng = B_["craft.build_supply_range"] ?? 10, rs = Math.max(rng, B_["craft.store_supply_range"] ?? 80), add = (inv) => { for (const [k, v] of Object.entries(inv || {})) out[k] = (out[k] || 0) + v; };
   const home = (r.upgrade_from && S.structs.find((st) => st[4] === S.me.id && st[1] === r.upgrade_from)) || (plan && homeStruct());   // 고쳐 짓기는 집 자리에서 하니 집 둘레로 센다
   const cx = home ? home[2] : S.pos.x, cy = home ? home[3] : S.pos.y;
-  for (const f of S.fires) if (dist(f[1], f[2], cx, cy) <= rng) add(f[5]);
-  for (const st of S.structs) if (st[1] === "창고" && st[4] === S.me.id && dist(st[2], st[3], cx, cy) <= rs) add(st[5]);
+  if (r.place !== "trap") for (const f of S.fires) if (dist(f[1], f[2], cx, cy) <= rng) add(f[5]);   // 함정은 불에서 떨어져 파니 불 곁 장작더미가 안 닿는다 (재미 시험: 집 장작더미를 셈에 넣어 집↔함정 자리를 반나절 오감)
+  for (const st of S.structs) if (st[1] === "창고" && st[4] === S.me.id && dist(st[2], st[3], r.place === "trap" ? S.pos.x : cx, r.place === "trap" ? S.pos.y : cy) <= rs) add(st[5]);
   return out;
 }
 function leveeShields(x, y) {   // 서버 levee_shields 와 같은 규칙

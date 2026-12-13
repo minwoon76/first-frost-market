@@ -11161,6 +11161,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gajae_lift_catch(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 4 * W.CYCLE + W.CYCLE * 0.3   # 여름 낮
+        self.assertEqual(w.season, "여름")
+        y = W.CAMP[1]
+        p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 1, y
+        self.assertEqual(w.gjj_view(p)[0], int(W.B["gjj.tries"]))
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 2, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        old = (W.B["gjj.find"], W.B["gjj.grab"])
+        W.B["gjj.find"], W.B["gjj.grab"] = 1.0, 1.0
+        try:
+            self.assertTrue(w.command(p, {"t": "gjj_lift"}))
+        finally:
+            W.B["gjj.find"], W.B["gjj.grab"] = old
+        self.assertEqual(p.inv.get("가재"), 1)
+        self.assertEqual(p.gjj_caught, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        for _ in range(20):
+            w.command(p, {"t": "gjj_lift"})
+        self.assertEqual(w.gjj_left(p), 0)
+        self.assertEqual(o.bot.helped.get(p.id), 1)   # 하루 한 번
+        p.x += 30
+        self.assertIsNone(w.gjj_view(p))
+
     def test_seokcheong_take_eat(self):
         w = fresh_world()
         p = arrive(w, "가")

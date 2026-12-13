@@ -397,6 +397,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gajae", "name": "가재잡기", "items": [
+      {"key": "gjj.reach", "label": "물에서 돌 들출 거리", "unit": "m", "default": 2.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gjj.tries", "label": "하루 돌 들추기", "unit": "번", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "gjj.find", "label": "돌 밑에 가재 있을 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gjj.grab", "label": "가재 잡을 확률", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gjj.skill", "label": "잡은 가재마다 더하기", "unit": "", "default": 0.03, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gjj.pinch", "label": "집게에 물릴 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gjj.hurt", "label": "물리면 체력", "unit": "", "default": 3.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gjj.with", "label": "같이 노는 이웃 거리", "unit": "m", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "seokcheong", "name": "석청", "items": [
       {"key": "sch.see", "label": "석청 알아보는 거리", "unit": "m", "default": 30.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": ""},
       {"key": "sch.r", "label": "벼랑 끝 거리", "unit": "m", "default": 4.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

@@ -11235,6 +11235,50 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_baemjangeo_eel(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        y = p.y
+        rx = W.river_x(y) if hasattr(W, "river_x") else None
+        from game.terrain import river_x, river_w
+        side = 1 if p.x > river_x(y) else -1
+        p.x = river_x(y) + side * (river_w(y) / 2 + 5)
+        s = W.Struct(w.nid(), "둠벙", p.x + side * 3, y, p.id)
+        s.inv.update({"물": 200.0, "산 지": 0, "날": 1})
+        w.structs[s.id] = s
+        w.t = 1 * W.CYCLE + W.DAY_LEN + 400   # 여름 밤
+        w.weather = "rain"
+        self.assertTrue(w.bje_night())
+        W.B["bje.chance"], oc = 1.0, W.B["bje.chance"]
+        W.B["bje.see"], osee = 1.0, W.B["bje.see"]
+        W.B["bje.slip"], osl = 1.0, W.B["bje.slip"]
+        try:
+            w._bje_acc = 2.0
+            w._step_baemjangeo(0.01)
+            self.assertEqual(s.inv.get("장어"), 1)
+            self.assertTrue(p.bje)
+            e = p.bje
+            p.x, p.y = e["x"], e["y"]
+            w.command(p, {"t": "bje_grab"})   # 맨손: 빠져나간다
+            self.assertEqual(p.bje_slips, 1)
+            self.assertIsNone(p.bje)
+            p.bje = {"x": p.x, "y": p.y, "t": w.t}
+            p.add("마른풀", 2)
+            w.command(p, {"t": "bje_grab"})
+            self.assertEqual(p.inv.get("뱀장어", 0), 1)
+            self.assertEqual(p.inv.get("마른풀", 0), 1)
+        finally:
+            W.B["bje.chance"], W.B["bje.see"], W.B["bje.slip"] = oc, osee, osl
+        p.x, p.y = s.x + 1, s.y   # 둠벙 건지기: 아직 개구리는 없어도 장어는 나온다
+        w.command(p, {"t": "dbg_scoop", "id": s.id})
+        self.assertEqual(p.inv.get("뱀장어", 0), 2)
+        self.assertEqual(s.inv.get("장어"), 0)
+        p.fatigue = 50.0
+        p.add("장어구이")
+        w.command(p, {"t": "use", "item": "장어구이"})
+        self.assertEqual(p.bje_eaten, 1)
+        self.assertLess(p.fatigue, 50.0)
+
     def test_gamnamu_pick(self):
         from game.systems.gamnamu import is_gamtree
         w = fresh_world()

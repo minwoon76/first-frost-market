@@ -398,6 +398,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dorongnyong", "name": "도롱뇽", "items": [
+      {"key": "drn.r", "label": "웅덩이 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "drn.show", "label": "웅덩이 보이는 거리", "unit": "m", "default": 120.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "drn.base", "label": "해마다 알 주머니 (기본)", "unit": "개", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "drn.per", "label": "알 주머니마다 새끼", "unit": "마리", "default": 6, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "drn.hyang", "label": "해마다 처음 보면 고향 생각 덜기", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "drn.with", "label": "같이 보는 이웃 거리", "unit": "m", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "drn.heal", "label": "도롱뇽 알 먹으면 체력", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "drn.joy", "label": "새끼 보면 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "drn.babies_story", "label": "마을 이야기에 남는 새끼 수", "unit": "마리", "default": 30, "min": 1, "max": 500, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jjokji", "name": "쪽지", "items": [
       {"key": "ssk.chance", "label": "글 깨친 이웃이 아침에 쪽지 남길 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "ssk.max", "label": "쌓이는 쪽지", "unit": "장", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

@@ -11267,6 +11267,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ppibi_pull(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.3   # 봄 첫날 낮
+        self.assertEqual(w.season, "봄")
+        self.assertEqual(w.ppb_stage(), 1)
+        x, y = w.ppb_spot()
+        self.assertEqual(w.cell(x, y), W.MEADOW)
+        for f in ("hlm_spot", "gjc_spot", "ekg_spot"):
+            v = getattr(w, f)()
+            self.assertGreater(((x - v[0]) ** 2 + (y - v[1]) ** 2) ** 0.5, 24)
+        p.x, p.y = x, y + 1
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        p.known.add(o.id)
+        w._cmd_ppb_pull(p, {})
+        self.assertEqual(p.ppb_pulls, 1)
+        self.assertEqual(p.ppb_shared, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        n = p.inv.get("삐비")
+        self.assertGreaterEqual(n, 1)
+        w._cmd_ppb_pull(p, {})
+        self.assertEqual(p.inv.get("삐비"), n)   # 하루 한 번
+        p.hyang = 50.0
+        w._use(p, "삐비")
+        self.assertLess(p.hyang, 50.0)
+        h = p.hyang
+        w._use(p, "삐비") if p.inv.get("삐비") else None
+        self.assertEqual(p.hyang, h)   # 봄마다 한 번
+        w.t = (18 + int(W.B["ppb.late"])) * W.CYCLE + W.DAY_LEN * 0.3
+        self.assertEqual(w.ppb_stage(), 2)
+        w._cmd_ppb_pull(p, {})
+        self.assertEqual(p.ppb_pulls, 1)
+
     def test_gonjul_tit(self):
         w = fresh_world()
         p = arrive(w, "가")

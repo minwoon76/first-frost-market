@@ -5845,7 +5845,20 @@ function guideUpdate(m) {
 
   if (S.pos && ((S.wx && S.wx.quake) || me.quakeWarn)) {   // 지진: 땅이 울면(지동의 구슬이 떨어지면) 무엇보다 먼저 집 밖 너른 데로
     const h = S.structs.find((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) < (recipes[st[1]].home.radius || 3) + 1), sp = h ? openSpot(h[2], h[3]) : null;
-    if (sp) { GUIDE.target = Object.assign({}, sp, { strict: true }); nightWait = false; }
+    // 재미 시험: r34 182일째 한밤 지진에 집 밖 17m 너른 데(불빛 밖)로 나가자마자 호랑이에 죽음 → 어두우면 타는 불빛 안, 집 반지름 밖 빈 자리
+    const lightSpot = h && ((m.dark || 0) > 0.45 || m.night) && (() => {
+      const homes = S.structs.filter((st) => recipes[st[1]] && recipes[st[1]].home);
+      for (const f of S.fires.filter((f) => f[4] && f[3] > 0 && dist(f[1], f[2], S.pos.x, S.pos.y) < 40).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))) {
+        for (let r = 1.5; r <= Math.max(1.5, (f[6] || 4) - 2); r += 1) for (let k = 0; k < 12; k++) {
+          const x = f[1] + Math.cos(k / 12 * TAU) * r, y = f[2] + Math.sin(k / 12 * TAU) * r, c = cellAt(x, y);
+          if (c === TERRAIN.w || homes.some((st) => dist(st[2], st[3], x, y) < (recipes[st[1]].home.radius || 3) + 1.5)) continue;
+          return { x, y, kind: "spot" };
+        }
+      }
+      return null;
+    })();
+    if (lightSpot) { GUIDE.target = Object.assign(lightSpot, { strict: true }); nightWait = false; }
+    else if (sp) { GUIDE.target = Object.assign({}, sp, { strict: true }); nightWait = false; }
   }
   const fogR = (S.balance || {})["fog.lost"] ?? 25, fogFar = (t) => !me.inv["지남철"] && !S.fires.some((f) => dist(f[1], f[2], t.x, t.y) < fogR) && !S.structs.some((st) => (st[4] === me.id || st[1] === "마을 종") && dist(st[2], st[3], t.x, t.y) < fogR);   // 재미 시험: r34 175일째 안개에 집 25m 밖 구리돌 → 길 잃음 → 집 쪽 → 안 잃음 → 다시 구리돌을 1초마다 → 대상이 헤맬 곳이어도 미룬다
   if (S.pos && S.wx && S.wx.fog && (me.fogLost || (GUIDE.target && fogFar(GUIDE.target))) && !(cur && ["fogfish", "fogbell"].includes(cur.id)) && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 10) {   // 안개에 길을 잃었다: 먼 일은 미루고 집 쪽으로

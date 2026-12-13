@@ -124,6 +124,7 @@
       {"key": "tiger.pick_rate", "label": "사냥감 고르는 빈도", "unit": "/초", "default": 0.8, "min": 0, "max": 20, "step": 0.1, "live": true, "desc": ""},
       {"key": "tiger.prowl_speed", "label": "배회 속도", "unit": "m/초", "default": 3.2, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
       {"key": "tiger.approach_speed", "label": "다가오는 속도", "unit": "m/초", "default": 4.0, "min": 0.5, "max": 20, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tiger.growl_other_gap", "label": "곁 사람 숨소리 알림 간격", "unit": "초", "default": 120.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "노림받는 사람이 아닌 곁(40m) 사람에게 '어둠 속 짐승 숨소리'를 이 시간에 한 번만."},
       {"key": "tiger.growl_gap", "label": "숨소리 알림 간격", "unit": "초", "default": 30.0, "min": 0, "max": 600, "step": 5, "live": true, "desc": "호랑이가 다가와 맴돌기 시작할 때 숨소리 알림을 이 시간에 한 번만 띄운다."},
       {"key": "tiger.stalk_range", "label": "숨소리 경고 거리", "unit": "m", "default": 26.0, "min": 3, "max": 100, "step": 1, "live": true, "desc": "이 거리에서 맴돌기 시작한다."},
       {"key": "tiger.stalk_min", "label": "맴도는 시간 (최소)", "unit": "초", "default": 4.5, "min": 0, "max": 60, "step": 0.5, "live": true, "desc": "덮치기 전 도망칠 시간."},

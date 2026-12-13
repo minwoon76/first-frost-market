@@ -5551,6 +5551,14 @@ function guideUpdate(m) {
   if (S.pos && (cur.ch || 1) === 23) {   // 장 담그는 날
     const h = homeStruct(), crock = myStructs().find((st) => st[1] === "장독"), store = myStructs().find((st) => st[1] === "창고");
     const fetch = (it, n, why) => { if (store && (store[5] || {})[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(store[5][it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; return true; } return false; };
+    const rebrew = (why) => {   // 재미 시험: r34 열여섯째 된장을 다 써(먹어) 빈 장독 앞에 하루 서 있었다 → 장을 다시 담근다
+      const fi = crock[5] || {}; craftName = null;
+      if ((fi["익음"] || 0) > 0) { GUIDE.target = null; farmHow = `${why} 된장이 익는 중 · ${Math.floor(fi["익음"])}%. 그동안 다른 일을 하자`; }
+      else if (me.inv["메주"] && me.inv["물 토기"]) { GUIDE.target = { x: crock[2], y: crock[3], kind: "struct", want: "장 담그기", strict: true }; farmHow = `${why} 된장이 떨어졌다. 장독에 메주를 넣고 물을 붓자`; }
+      else if (me.inv["메주"]) { const src = waterSource(me); if (src) { GUIDE.target = src; farmHow = "메주에 부을 물을 토기에 길어 오자"; } else if (!fetch("토기", 1, "물 길을 토기를 창고에서 꺼내자")) { craftName = "토기"; farmHow = "물 길을 토기부터 빚자"; } }
+      else if ((me.inv["콩"] || 0) >= 4) { craftName = "메주"; farmHow = `${why} 된장이 떨어졌다. 메주를 다시 쑤자`; }
+      else if (!fetch("콩", 4 - (me.inv["콩"] || 0), "메주 쑬 콩을 창고에서 꺼내자")) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `${why} 된장이 떨어졌다. 메주 쑬 콩 (${me.inv["콩"] || 0}/4) · 덤불 열매를 따면 섞여 나온다`; }
+    };
     if (cur.id === "jangbean") { const lack = 8 - (me.inv["콩"] || 0) - 4 * (me.inv["메주"] || 0); if (!fetch("콩", lack, "창고의 콩을 꺼내자")) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `덤불 열매를 따면 콩이 섞여 나온다 (콩 ${me.inv["콩"] || 0}/8)`; } }
     else if (cur.id === "meju" && (me.inv["콩"] || 0) < 4) { craftName = null; if (!fetch("콩", 4 - (me.inv["콩"] || 0), "메주 쑬 콩을 창고에서 꺼내자")) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `콩이 모자란다 (${me.inv["콩"] || 0}/4). 덤불 열매를 따자`; } }
     else if (cur.id === "crock" && canCraft("장독") && h && dist(h[2], h[3], S.pos.x, S.pos.y) > 10) { GUIDE.target = { x: h[2] + 5, y: h[3] - 4, kind: "spot", strict: true }; farmHow = "장독은 볕 드는 집 곁에 앉히자"; }
@@ -5567,6 +5575,7 @@ function guideUpdate(m) {
       else if ((fi["익음"] || 0) > 0) { GUIDE.target = null; farmHow = `장이 익는 중 · ${Math.floor(fi["익음"])}%. 그동안 다른 일을 하자`; }
       else { GUIDE.done.delete("steep"); guideSave(); }
     }
+    else if (cur.id === "soup" && !me.inv["된장"] && !me.inv["된장국"] && crock && !(store && (store[5] || {})["된장"])) { craftName = null; if ((crock[5] || {})["된장"]) { GUIDE.target = { x: crock[2], y: crock[3], kind: "struct", want: "된장", strict: true }; farmHow = "된장국에 넣을 된장을 장독에서 푸자"; } else rebrew("된장국에 넣을"); }
     else if (cur.id === "soup" && !me.inv["조"] && !me.inv["된장국"]) { craftName = null; if (!fetch("조", 1, "된장국에 넣을 조를 창고에서 꺼내자")) { const f = myStructs().find((st) => st[1] === "밭" && fieldCrop(st[5] || {})); GUIDE.target = f ? { x: f[2], y: f[3], kind: "struct" } : null; farmHow = "된장국에 넣을 조가 없다. 밭에서 거두자";
       const ef = !f && myStructs().find((st) => st[1] === "밭" && !fieldCrop(st[5] || {}));   // 재미 시험: r34 열여섯째 밭이 다 비어 대상 없이 "밭에서 거두자"로 서 있다 자동 걸음으로 160m 헤매며 체력 54 → 빈 밭에 씨앗부터
       if (ef && S.wx && S.wx.season === "겨울") farmHow = "된장국에 넣을 조가 없다. 봄에 밭에 씨앗을 뿌리자. 그동안 다른 일을 하자";
@@ -5574,7 +5583,7 @@ function guideUpdate(m) {
       else if (ef) { craftName = canCraft("씨앗") ? "씨앗" : null; if (!craftName) { const ns = nextStepFor("마른풀") || {}; GUIDE.target = ns.target || null; } farmHow = "된장국에 넣을 조가 없다. 빈 밭에 뿌릴 씨앗부터 (마른풀 둘)"; }
       else if (f) { const fc = farmCare(f, me); if (!((f[5] || {})["자람"] >= 100)) { GUIDE.target = fc.target; farmHow = "된장국에 넣을 조가 자라는 중 · " + fc.how; } } } }
     else if (cur.id === "jangshare") {
-      if (!me.inv["된장"]) { if (!fetch("된장", 1, "나눌 된장을 창고에서 꺼내자") && crock) { GUIDE.target = { x: crock[2], y: crock[3], kind: "struct", want: "된장", strict: true }; farmHow = "나눌 된장을 장독에서 푸자"; } }
+      if (!me.inv["된장"]) { if (!fetch("된장", 1, "나눌 된장을 창고에서 꺼내자") && crock) { if ((crock[5] || {})["된장"]) { GUIDE.target = { x: crock[2], y: crock[3], kind: "struct", want: "된장", strict: true }; farmHow = "나눌 된장을 장독에서 푸자"; } else rebrew("나눌"); } }
       else { const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
         if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "된장 나눠" }; farmHow = `${v[5]}에게 된장을 건네자`; }
         else { const vl = S.villages.find((x) => x[0] === me.village); GUIDE.target = vl ? { x: vl[2], y: vl[3], kind: "spot", strict: true } : null; farmHow = "이웃이 보이지 않는다. 마을로 가 보자"; } }

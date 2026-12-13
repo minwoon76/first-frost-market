@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.cgr) { const n = S.me.cgr; add(n[1] + 0.5, () => drawTreeFrog(n, sc, now, toX, toY)); }   // 청개구리 (639장)
   if (S.me && S.me.jdr) { const n = S.me.jdr; add(n[1] + 40, () => drawSkylark(n, sc, now, toX, toY)); }   // 종다리 (637장)
   if (S.me && S.me.nsg) { const n = S.me.nsg; add(n[1] - 0.3, () => drawBaskTurtle(n, sc, now, toX, toY)); }   // 남생이 (636장)
   if (S.me && S.me.nru) { const n = S.me.nru; add(n[1], () => drawFawn(n, sc, now, toX, toY)); }   // 노루 새끼 (634장)
@@ -960,6 +961,23 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawTreeFrog(n, u, now, toX, toY) {   // 639장 청개구리: 잎사귀 위 손톱만 한 연두 개구리가 울음주머니를 부풀려 개굴개굴. 들었으면 남은 분
+  const x = toX(n[0]), y = toY(n[1]) - u * 0.5; if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, lw = lineW(u), s = u * 1.25, puff = Math.max(0, Math.sin(now / 160)) * (Math.sin(now / 1700) > -0.2 ? 1 : 0);
+  g.save();
+  g.fillStyle = "#4f8f36"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+  g.beginPath(); g.ellipse(x, y + s * 0.35, s * 0.9, s * 0.32, -0.2, 0, TAU); g.fill(); g.stroke();   // 넓은 잎
+  g.strokeStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.moveTo(x - s * 0.8, y + s * 0.5); g.lineTo(x + s * 0.8, y + s * 0.2); g.stroke();
+  g.strokeStyle = THEME.ink; g.fillStyle = "#8fd14f";
+  for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(x + sd * s * 0.3, y + s * 0.22, s * 0.16, s * 0.08, sd * 0.5, 0, TAU); g.fill(); g.stroke(); }   // 뒷다리
+  g.beginPath(); g.ellipse(x, y, s * 0.32, s * 0.24, 0, 0, TAU); g.fill(); g.stroke();   // 몸
+  if (puff > 0.05) { g.fillStyle = "rgba(240,235,190,0.95)"; g.beginPath(); g.arc(x, y + s * 0.1, s * (0.08 + puff * 0.16), 0, TAU); g.fill(); g.stroke(); }   // 울음주머니
+  g.fillStyle = "#8fd14f"; for (const sd of [-1, 1]) { g.beginPath(); g.arc(x + sd * s * 0.15, y - s * 0.2, s * 0.09, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#1a1208"; g.beginPath(); g.arc(x + sd * s * 0.15, y - s * 0.2, s * 0.045, 0, TAU); g.fill(); g.fillStyle = "#8fd14f"; }   // 눈
+  g.fillStyle = "#3b2a1a"; g.beginPath(); g.moveTo(x - s * 0.28, y - s * 0.05); g.lineTo(x - s * 0.4, y + s * 0.05); g.lineTo(x - s * 0.18, y + s * 0.02); g.fill();   // 눈 뒤 갈색 줄
+  if (puff > 0.5) { g.fillStyle = "rgba(40,60,30,0.9)"; g.font = `bold ${Math.round(u * 0.7)}px sans-serif`; g.textAlign = "left"; g.fillText("개굴개굴", x + s * 0.55, y - s * 0.1); }
+  if (n[2] && n[3] != null) { g.fillStyle = "rgba(30,50,80,0.85)"; g.font = `bold ${Math.round(u * 0.5)}px sans-serif`; g.textAlign = "center"; g.fillText(`☔ ${Math.max(1, Math.round(n[3] / 60))}분`, x, y - s * 0.9); }
+  g.restore();
 }
 function drawSkylark(n, u, now, toX, toY) {   // 637장 종다리: 하늘 높이 떠 지지배배(날갯짓·음표) → 툭 내려앉아 풀끝만 살랑살랑 → 둥지(알 넷, 찾은 날만)
   const g = ctx, lw = lineW(u);

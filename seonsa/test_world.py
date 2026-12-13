@@ -11242,6 +11242,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_cheonggaeguri_rain(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.4   # 여름
+        w.weather = "clear"
+        self.assertIsNone(w.cgr_view(p))
+        w.weather, w.weather_until = "cloudy", w.t + 300
+        f = w.cgr_frog(p)
+        self.assertIsNotNone(f)
+        p.x, p.y = f[0] + 1, f[1]
+        w._step_cheonggaeguri(2.0)
+        w._cmd_cgr_listen(p, {})
+        self.assertEqual(p.cgr_heard, 1)
+        self.assertEqual(w.cgr_view(p)[2], 1)
+        w._cmd_cgr_listen(p, {})
+        self.assertEqual(p.cgr_heard, 1)
+        # 지붕 밑에서 비를 맞이한다
+        sh = W.Struct(w.nid(), "흙집", p.x + 0.5, p.y, p.id)
+        w.structs[sh.id] = sh
+        self.assertTrue(w.in_shelter(p.x, p.y))
+        w.weather, w.weather_until = "rain", w.t + 400
+        w._step_cheonggaeguri(2.0)
+        self.assertEqual(getattr(p, "cgr_dry", 0), 1)
+
     def test_pulgaksi_play(self):
         import bots as BOTS
         w = fresh_world()

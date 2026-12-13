@@ -5966,8 +5966,8 @@ function guideUpdate(m) {
     else if (sp) { GUIDE.target = Object.assign({}, sp, { strict: true }); nightWait = false; }
   }
   const fogR = (S.balance || {})["fog.lost"] ?? 25, fogFar = (t) => !me.inv["지남철"] && !S.fires.some((f) => dist(f[1], f[2], t.x, t.y) < fogR) && !S.structs.some((st) => (st[4] === me.id || st[1] === "마을 종") && dist(st[2], st[3], t.x, t.y) < fogR);   // 재미 시험: r34 175일째 안개에 집 25m 밖 구리돌 → 길 잃음 → 집 쪽 → 안 잃음 → 다시 구리돌을 1초마다 → 대상이 헤맬 곳이어도 미룬다
-  if (S.pos && S.wx && S.wx.fog && (me.fogLost || (GUIDE.target && fogFar(GUIDE.target))) && !(cur && ["fogfish", "fogbell"].includes(cur.id)) && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 10) {   // 안개에 길을 잃었다: 먼 일은 미루고 집 쪽으로
-    const h = homeStruct(); if (h) { GUIDE.target = { x: h[2], y: h[3] + 2, kind: "spot", strict: true }; nightWait = false; farmHow = "안개가 짙다. 집·불에서 멀리 가면 길을 잃는다. 안개가 걷힐 때까지 집 곁에서 기다리자"; craftName = null; sub = null; }
+  if (S.pos && S.wx && S.wx.fog && (me.fogLost || (GUIDE.target && fogFar(GUIDE.target))) && !(cur && ["fogfish", "fogbell"].includes(cur.id)) && GUIDE.target && (dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 10 || Date.now() - (GUIDE.fogHoldT || 0) < 30000)) {   // 안개에 길을 잃었다: 먼 일은 미루고 집 쪽으로   // 재미 시험 137: 10m 안 짐승이면 쫓고 멀어지면 집으로를 1~3초마다 번갈아 집에서 점점 멀어졌다 → 한 번 걸리면 30초는 집 쪽
+    const h = homeStruct(); if (h) { GUIDE.fogHoldT = GUIDE.fogHoldT && Date.now() - GUIDE.fogHoldT < 30000 ? GUIDE.fogHoldT : Date.now(); GUIDE.target = { x: h[2], y: h[3] + 2, kind: "spot", strict: true }; nightWait = false; farmHow = "안개가 짙다. 집·불에서 멀리 가면 길을 잃는다. 안개가 걷힐 때까지 집 곁에서 기다리자"; craftName = null; sub = null; }
   }
   if (S.pos && S.wx && S.wx.heat === 2 && ((me.heat || 0) > 50 || (GUIDE.heatRest && (me.heat || 0) > 10))) {   // 불볕더위: 더위가 쌓이면 나무 그늘에서 식히고 물을 마신다
     GUIDE.heatRest = true;

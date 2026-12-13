@@ -1871,6 +1871,7 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.goo && S.pos) { const g0 = me.goo; if (g0.nest && g0.nest[2] && dist(g0.nest[0], g0.nest[1], S.pos.x, S.pos.y) <= 3.6) A("개리 알 꺼내기 (어미가 쫀다)", () => send({ t: "goo_take" }), null, null, "none"); for (const c of g0.coops || []) { if (g0.egg && c[2] < 0 && c[1] < 2 && c[4] > 0) A("닭장 암탉에게 개리 알 품게 하기", () => send({ t: "goo_set", id: c[0] }), null, null, "none"); if (c[3] > 0) A(`거위알 꺼내기 (${c[3]})`, () => send({ t: "goo_eggs", id: c[0] }), null, null, "none"); } }   // 617장
   if (me.pil && S.pos && me.pil[2]) A("베개 속 갈기 (메밀)", () => send({ t: "pil_fill" }), null, null, "none");   // 616장
   if (me.pch && S.pos) { const t = me.pch[0]; if (dist(t[1], t[2], S.pos.x, S.pos.y) <= 3.2) { if (t[3] & 1) A("복사꽃 구경", () => send({ t: "pch_look", id: t[0] }), null, null, "none"); if (t[3] & 2) A("복숭아 따기", () => send({ t: "pch_pick", id: t[0] }), null, null, "none"); if (t[3] & 4) A("복숭아 가지 꺾기 (도깨비 막이)", () => send({ t: "pch_branch", id: t[0] }), null, null, "none"); } }   // 615장
   if (me.slk && S.pos && me.slk.can) A("소금 놓기 (사슴 꾀기)", () => send({ t: "slk_put" }), null, null, "none");   // 614장

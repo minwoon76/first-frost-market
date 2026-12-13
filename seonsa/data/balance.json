@@ -399,6 +399,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "geowi", "name": "거위", "items": [
+      {"key": "goo.span", "label": "개리 둥지 찾는 강 길이 (불 위아래)", "unit": "m", "default": 150, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "goo.r", "label": "개리 둥지 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "goo.show", "label": "개리 둥지 보이는 거리", "unit": "m", "default": 160.0, "min": 20, "max": 500, "step": 10, "live": true, "desc": ""},
+      {"key": "goo.peck", "label": "어미 개리가 쪼는 체력", "unit": "", "default": 4.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "goo.reach", "label": "닭장 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "goo.days", "label": "거위 알 깨는 날", "unit": "일", "default": 3, "min": 1, "max": 24, "step": 1, "live": true, "desc": ""},
+      {"key": "goo.max", "label": "닭장 하나에 거위", "unit": "마리", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "goo.lay", "label": "거위알 낳는 날 사이", "unit": "일", "default": 2, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "begae", "name": "메밀 베개", "items": [
       {"key": "pil.rest", "label": "메밀 베개 잠 깊이", "unit": "배", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},
       {"key": "pil.summer", "label": "여름밤 메밀 베개 더", "unit": "배", "default": 1.1, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},

@@ -217,6 +217,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.goo && S.me.goo.nest) { const n = S.me.goo.nest; add(n[1], () => drawGooseNest(n, sc, now, toX, toY)); }   // 개리 둥지 (617장)
   if (S.me && S.me.slk) S.me.slk.all.forEach((s) => add(s[1] - 0.3, () => drawSaltRock(s, sc, toX, toY)));   // 소금 바위 (614장)
   if (S.me && S.me.eol) { const e = S.me.eol; add(e[1] - 1, () => drawIceValley(e, sc, now, toX, toY)); }   // 얼음골 (613장)
   if (S.me && S.me.nab && S.me.nab.on && S.pos) { if (S.me.nab.m) add(S.pos.y + 0.5, () => drawButterflies(S.pos.x, S.pos.y, 3, 7, sc, now, toX, toY)); S.me.nab.beds.forEach((b) => add(b[1] + 0.5, () => drawButterflies(b[0], b[1], 2, 2.2, sc, now, toX, toY))); }   // 나비 (611장)
@@ -621,6 +622,27 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawGooseBody(x, y, u, f, now, k, wild) {   // 거위·개리 한 마리: 긴 목, 주황(개리는 검은) 부리, 흰(개리는 갈색) 몸
+  const bob = Math.sin(now / 500 + k) * u * 0.04;
+  ctx.save(); ctx.translate(x, y + bob); ctx.scale(f, 1);
+  inked(ctx, wild ? "#a08a6a" : "#f7f5ef", lineW(u) * 0.3, (c) => c.ellipse(0, 0, u * 0.42, u * 0.25, -0.1, 0, TAU));
+  inked(ctx, wild ? "#a08a6a" : "#f7f5ef", lineW(u) * 0.3, (c) => { c.moveTo(u * 0.25, -u * 0.08); c.quadraticCurveTo(u * 0.45, -u * 0.35, u * 0.36, -u * 0.62); c.lineTo(u * 0.48, -u * 0.62); c.quadraticCurveTo(u * 0.55, -u * 0.3, u * 0.38, u * 0.02); c.closePath(); });
+  if (wild) { ctx.fillStyle = "#5a4630"; ctx.fillRect(u * 0.37, -u * 0.6, u * 0.1, u * 0.36); }
+  ctx.fillStyle = wild ? "#2a2420" : "#f09a2a"; ctx.beginPath(); ctx.moveTo(u * 0.47, -u * 0.6); ctx.lineTo(u * 0.66, -u * 0.55); ctx.lineTo(u * 0.47, -u * 0.52); ctx.fill();
+  if (!wild) { ctx.beginPath(); ctx.arc(u * 0.48, -u * 0.62, u * 0.05, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(u * 0.42, -u * 0.6, u * 0.025, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawGooseNest(n, u, now, toX, toY) {   // 617장 개리 둥지: 갈대 둑 위 둥근 갈대 둥지에 큰 알, 곁에 목을 세운 개리 한 쌍
+  const x = toX(n[0]), y = toY(n[1]), s = u * 1.5; if (!onScreen(x, y, s * 3)) return;
+  ctx.save();
+  inked(ctx, "#b89a5a", lineW(u) * 0.3, (c) => c.ellipse(x, y, s * 0.55, s * 0.25, 0, 0, TAU));
+  ctx.strokeStyle = "#8a6e3a"; ctx.lineWidth = Math.max(1, u * 0.03); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * s * 0.3, y + Math.sin(a) * s * 0.12); ctx.lineTo(x + Math.cos(a + 0.5) * s * 0.55, y + Math.sin(a + 0.5) * s * 0.25); ctx.stroke(); }
+  for (let k = 0; k < (n[2] ? 4 : 3); k++) { ctx.fillStyle = "#efe6cf"; ctx.beginPath(); ctx.ellipse(x + (k - 1.5) * s * 0.14, y - s * 0.03, s * 0.08, s * 0.1, 0, 0, TAU); ctx.fill(); }
+  drawGooseBody(x - s * 0.9, y - s * 0.05, s, 1, now, 0, true);
+  drawGooseBody(x + s * 0.85, y + s * 0.05, s, -1, now, 2, true);
+  ctx.restore();
 }
 function drawSaltRock(s, u, toX, toY) {   // 614장 소금 바위: 납작한 너럭바위 위 하얀 소금 한 줌, 반짝이는 알갱이
   const x = toX(s[0]), y = toY(s[1]); if (!onScreen(x, y, u * 2)) return;

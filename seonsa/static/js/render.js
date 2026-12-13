@@ -335,6 +335,7 @@ function draw(now, dt) {
   if (darkness > 0.3) drawOwlEyes(toX, toY, sc, now, darkness);   // 부엉이 눈이 어둠 속에 빛난다 (206장)
   if (darkness > 0.3 && S.me && S.me.sjTree) drawSojjeok(S.me.sjTree, toX, toY, sc, now, darkness);   // 소쩍새 (224장)
   if (S.wx && S.wx.ilsik > 0) drawEclipse(S.wx.ilsik, now);   // 불개와 일식 (216장): 하늘의 해가 검게 이지러진다
+  if (S.wx && S.wx.cmt && darkness > 0.45) drawComet(now, darkness);   // 살별 (578장)
   if (S.wx && S.wx.byeol && darkness > 0.5) drawMeteors(now, darkness);   // 별똥별 (279장)
   if (S.jy && S.jy.length) drawEveningSmoke(S.jy, toX, toY, sc, now, darkness);   // 저녁연기 (286장)
   if (S.wx && S.wx.ojak && darkness > 0.3) drawOjakgyo(now, darkness);   // 칠석 밤 은하수와 오작교 (183장)   // 반딧불이: 어둠 위에서 깜박인다
@@ -582,6 +583,25 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   const r = sc * (0.1 + 0.08 * tw); ctx.fillStyle = `rgba(255,245,180,${0.5 + 0.5 * tw})`;
   ctx.beginPath(); ctx.moveTo(x + sc * 0.25, y - sc * 0.4 - r); ctx.lineTo(x + sc * 0.25 + r * 0.3, y - sc * 0.4); ctx.lineTo(x + sc * 0.25, y - sc * 0.4 + r); ctx.lineTo(x + sc * 0.25 - r * 0.3, y - sc * 0.4); ctx.closePath(); ctx.fill();
   ctx.restore();
+}
+
+function drawComet(now, darkness) {   // 578장 살별: 하늘 오른쪽 위, 빛나는 머리와 휘어 흩어지는 긴 꼬리 (화면에 고정)
+  const g = ctx, Wd = W, Hd = H;
+  const a = Math.min(1, (darkness - 0.45) / 0.3), t = now / 1000;
+  if (a <= 0) return;
+  const hx = Wd * 0.72, hy = Hd * 0.16, len = Math.min(Wd, Hd) * 0.5;
+  g.save(); g.globalCompositeOperation = "lighter";
+  for (let k = 0; k < 3; k++) {   // 꼬리 세 가닥 (먼지 꼬리는 넓고 누렇게, 이온 꼬리는 곧고 푸르게)
+    const bend = (k - 1) * 0.12, w = [0.16, 0.09, 0.05][k] * len, col = ["255,236,190", "200,225,255", "170,205,255"][k];
+    const ex = hx - len * (1.0 + k * 0.08), ey = hy - len * (0.42 - bend);
+    const grd = g.createLinearGradient(hx, hy, ex, ey); grd.addColorStop(0, `rgba(${col},${0.5 * a})`); grd.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = grd; g.beginPath(); g.moveTo(hx, hy - 3); g.quadraticCurveTo(hx - len * 0.5, hy - len * (0.15 - bend) - w * 0.4, ex, ey - w); g.lineTo(ex, ey + w * 0.6); g.quadraticCurveTo(hx - len * 0.5, hy - len * (0.15 - bend) + w * 0.3, hx, hy + 3); g.closePath(); g.fill();
+  }
+  for (let i = 0; i < 14; i++) { const ph = (t * 0.05 + i / 14) % 1, px = hx - len * ph * 0.95, py = hy - len * ph * 0.38 + Math.sin(i * 2.3) * len * 0.05 * ph; g.fillStyle = `rgba(255,250,230,${0.5 * a * (1 - ph)})`; g.beginPath(); g.arc(px, py, 1.2, 0, TAU); g.fill(); }   // 흩날리는 먼지
+  const r = 5 + Math.sin(t * 2.2) * 0.8, gl = g.createRadialGradient(hx, hy, 0, hx, hy, r * 5);
+  gl.addColorStop(0, `rgba(255,255,245,${a})`); gl.addColorStop(0.25, `rgba(220,240,255,${0.7 * a})`); gl.addColorStop(1, "rgba(180,210,255,0)");
+  g.fillStyle = gl; g.beginPath(); g.arc(hx, hy, r * 5, 0, TAU); g.fill();
+  g.restore();
 }
 
 function drawStoneSteps(m, x, y, sc, now) {   // 576장 산마루 바윗길: 벼랑으로 오르는 돌계단, 곁에 작은 돌무더기와 헝겊 표지

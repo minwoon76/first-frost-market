@@ -377,6 +377,12 @@ class Bot:
             self.warming = True
         elif p.warmth > min(95, B["bot.warm_enough"] + hp):
             self.warming = False
+        if (getattr(self, "warming", False) and self.w.dark > 0.5 and p.warmth < B["bot.night_freeze"] and not self.busy()
+                and not self.w.fire_at(p.x, p.y) and not self.nearest_lit(B["bot.night_freeze_r"])):
+            # 재미 시험 117: r34 204일째 한파 첫밤 주민 넷이 땔감 없는 꺼진 불 곁에 서서 줄줄이 얼어 죽었다 (밤엔 이 갈래를 건너뛰었다)
+            # → 밤이라도 몸이 얼어 가고 곁에 타는 불이 없으면 땔감을 해 와 다시 붙인다
+            if self.relight_for_warmth():
+                return True
         if not getattr(self, "warming", False) or self.busy() or self.w.dark > 0.5 or self.w.fire_at(p.x, p.y):
             return False   # 밤엔 원래대로 불을 지키고, 이미 불 곁이면 하던 일을 한다
         f = self.nearest_lit(400)

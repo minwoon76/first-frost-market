@@ -4915,6 +4915,8 @@
       {"key": "village.store_capacity", "label": "창고 칸", "unit": "개", "default": 100, "min": 1, "max": 1000, "step": 5, "live": true, "desc": "겨울 먹을거리 24·곡식 10·씨앗 9를 한 창고에 담을 만큼. 가득 차면 안내가 창고를 하나 더 짓게 한다."},
       {"key": "bot.night_food", "label": "주민이 밤을 앞두고 챙기는 먹을거리 수", "unit": "개", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": "해 지기 전(아래 초) 가방 먹을거리가 이보다 적으면 열매를 딴다."},
       {"key": "bot.night_food_before", "label": "밤 먹을거리 챙기기 시작", "unit": "초", "default": 400.0, "min": 0, "max": 2400, "step": 10, "live": true, "desc": "해 지기 이만큼 전부터."},
+      {"key": "bot.night_freeze", "label": "주민이 밤에도 땔감을 해 와 꺼진 불을 붙이는 체온", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": "곁에 타는 불이 없을 때"},
+      {"key": "bot.night_freeze_r", "label": "그때 곁에 타는 불로 치는 거리", "unit": "m", "default": 40.0, "min": 0, "max": 400, "step": 5, "live": true, "desc": ""},
       {"key": "bot.relight_range", "label": "추운 주민이 꺼진 불을 찾아 붙이러 가는 거리", "unit": "m", "default": 150.0, "min": 0, "max": 1000, "step": 10, "live": true, "desc": "타는 불이 400m 안에 없으면 이 안의 꺼진 불에 땔감을 넣고 붙인다 (못 붙이면 열차 칸으로)."},
       {"key": "bot.tiger_chat_gap", "label": "주민이 호랑이 외침을 되풀이하는 간격", "unit": "초", "default": 90.0, "min": 0, "max": 1200, "step": 5, "live": true, "desc": "한 주민이 \"호랑이다!\" 같은 말을 다시 하기까지 (밤새 맴돌 때 외침이 쏟아지지 않게)"},
       {"key": "bot.storm_seek", "label": "폭우 때 주민이 지붕 찾아가는 거리", "unit": "m", "default": 120.0, "min": 0, "max": 1000, "step": 5, "live": true, "desc": "폭우·우박이 오면 이 거리 안의 가장 가까운 집(누구 것이든)이나 열차 칸으로 비를 피한다. 0이면 안 피한다."},

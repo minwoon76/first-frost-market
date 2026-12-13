@@ -11242,6 +11242,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eureum_pick(self):
+        from game.systems.eureum import is_eureum
+        from game.systems.gamnamu import is_gamtree
+        w = fresh_world()
+        p = arrive(w, "가")
+        trees = [r for r in w.res.values() if is_eureum(r)]
+        self.assertGreater(len(trees), 3)
+        self.assertFalse(any(is_gamtree(r) for r in trees))
+        r1, r2, r3 = trees[:3]
+        w.t = 6 * W.CYCLE + W.DAY_LEN * 0.3   # 가을 첫날: 아직 안 벌었다
+        self.assertEqual(w.season, "가을")
+        self.assertFalse(w.eur_open())
+        p.x, p.y = r1.x, r1.y + 1
+        w.command(p, {"t": "eur_pick", "id": r1.id})
+        self.assertEqual(p.inv.get("으름", 0), 0)
+        w.t = (6 + int(W.B["eur.open"]) - 1) * W.CYCLE + W.DAY_LEN * 0.3
+        self.assertTrue(w.eur_open())
+        w.command(p, {"t": "eur_pick", "id": r1.id})
+        self.assertEqual(p.inv.get("으름", 0), int(W.B["eur.n"]))
+        w.command(p, {"t": "eur_pick", "id": r1.id})   # 한 해 한 번
+        self.assertEqual(p.inv.get("으름", 0), int(W.B["eur.n"]))
+        self.assertTrue(any(q[0] == r1.id and q[3] for q in w.eur_view(p)))
+        w.t = (6 + int(W.B["eur.open"]) + int(W.B["eur.late"]) - 1) * W.CYCLE + W.DAY_LEN * 0.3   # 늦음: 새가 파먹었다
+        p.x, p.y = r2.x, r2.y + 1
+        w.command(p, {"t": "eur_pick", "id": r2.id})
+        self.assertEqual(p.inv.get("으름", 0), int(W.B["eur.n"]) + int(W.B["eur.left"]))
+        # 덩굴: 날이 있어야
+        p.x, p.y = r3.x, r3.y + 1
+        w.command(p, {"t": "eur_vine", "id": r3.id})
+        self.assertEqual(p.inv.get("으름 덩굴", 0), 0)
+        p.add("돌날")
+        w.command(p, {"t": "eur_vine", "id": r3.id})
+        self.assertEqual(p.inv.get("으름 덩굴", 0), int(W.B["eur.vine"]))
+        w.command(p, {"t": "eur_vine", "id": r3.id})
+        self.assertEqual(p.inv.get("으름 덩굴", 0), int(W.B["eur.vine"]))
+        from game.config import SUBSTITUTES
+        self.assertIn("으름 덩굴", SUBSTITUTES.get("끈", []))   # 끈 대신 쓴다
+        w.t = 12 * W.CYCLE + W.DAY_LEN * 0.3   # 겨울엔 안 보인다
+        self.assertIsNone(w.eur_view(p))
+
     def test_baemjangeo_eel(self):
         w = fresh_world()
         p = arrive(w, "가")

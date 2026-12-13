@@ -399,6 +399,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "eureum", "name": "으름", "items": [
+      {"key": "eur.reach", "label": "으름 딸 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "eur.open", "label": "으름 벌어지는 날 (가을 며칠째)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "eur.late", "label": "벌어진 뒤 새가 파먹기까지", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "eur.n", "label": "제때 딴 으름", "unit": "개", "default": 4, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "eur.left", "label": "늦게 딴 으름", "unit": "개", "default": 1, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "eur.share", "label": "나눠 줄 이웃 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "eur.vine", "label": "끊은 덩굴", "unit": "줄", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "eur.show", "label": "으름 덩굴 보이는 거리", "unit": "m", "default": 160, "min": 20, "max": 500, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "baemjangeo", "name": "뱀장어", "items": [
       {"key": "bje.dark", "label": "장어 나오는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "bje.r", "label": "장어가 찾아가는 웅덩이 (강에서)", "unit": "m", "default": 150, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},

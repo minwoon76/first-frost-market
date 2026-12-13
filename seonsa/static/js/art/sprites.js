@@ -123,6 +123,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && isDaechu(r)) drawDaechu(r, x, y, sc);   // 대추나무 (237장)
   if (!behind && isPeach(r) && r.amt > 0) drawPeachTree(r, x, y, sc);   // 복숭아나무 (615장)
   if (!behind && S.wx && S.wx.season === "가을" && isGamTree(r)) drawPersimmons(r, x, y, sc);   // 감나무 (625장)
+  if (!behind && S.wx && S.wx.season !== "겨울" && r.amt > 0 && isEureum(r)) drawAkebia(r, x, y, sc);   // 으름 (627장)
   if (v === 3 && !behind && S.wx && S.wx.xmasTrees && S.wx.xmasTrees.length) { const t = S.wx.xmasTrees.find((q) => q[0] === r.id); if (t) drawXmasTree(r, x, y, sc, t[3]); }   // 성탄 트리 (448장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
@@ -4755,6 +4756,38 @@ function drawPeachTree(r, x, y, u) {   // 615장 복숭아나무: 봄엔 잎을 
       g.fillStyle = "#f6a088"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(cx, cy, u * 0.2, 0, TAU); g.fill(); g.stroke();
       g.fillStyle = "rgba(225,70,85,0.55)"; g.beginPath(); g.arc(cx + u * 0.06, cy + u * 0.02, u * 0.12, 0, TAU); g.fill(); }
   }
+}
+function drawAkebia(r, x, y, u) {   // 627장 으름: 줄기를 휘감아 오른 덩굴이 잎 덮개 가장자리로 늘어진다. 가을엔 보랏빛 열매 송이, 벌면 하얀 속살과 까만 씨
+  const g = ctx, lw = lineW(u), q = S.me && S.me.eur && S.me.eur.find((e) => e[0] === r.id), picked = q && q[3], cut = q && q[4], fall = S.wx.season === "가을", open = S.me && S.me.eurOpen;
+  const leafC = fall ? "#a7963c" : "#5f8f34";
+  const vine = (pts) => { for (const [c, w] of [[THEME.ink, 1.7], ["#6b5a2c", 0.9]]) { g.strokeStyle = c; g.lineWidth = lw * w; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke(); } };
+  const leaf5 = (lx, ly, k) => { for (let j = 0; j < 5; j++) { const a = j / 5 * TAU + k; g.fillStyle = leafC; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.ellipse(lx + Math.cos(a) * u * 0.16, ly + Math.sin(a) * u * 0.11, u * 0.15, u * 0.07, a, 0, TAU); g.fill(); g.stroke(); } };
+  g.lineCap = "round"; g.lineJoin = "round";
+  const n = cut ? 1 : 2, top = y - u * 2.3;
+  for (let k = 0; k < n; k++) { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push([x + Math.sin(t * 10 + k * 2.2) * u * 0.3, y - t * u * 2.3]); } vine(pts); }
+  if (cut) { g.strokeStyle = "#e3d3a2"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(x - u * 0.25, y - u * 0.9); g.lineTo(x + u * 0.2, y - u * 0.75); g.stroke(); }   // 끊은 자국
+  const drapes = [];
+  for (let i = 0; i < 4; i++) {   // 덮개 가장자리로 늘어진 덩굴 줄기
+    const side = i % 2 ? 1 : -1, ex = x + side * u * (0.9 + hash(r.id, 750 + i) * 0.8), ey = y - u * (2.1 + hash(r.id, 755 + i) * 0.5);
+    const pts = []; for (let j = 0; j <= 10; j++) { const t = j / 10; pts.push([x + (ex - x) * t, top - Math.sin(t * Math.PI) * u * 0.55 + (ey - top) * t]); }
+    vine(pts); drapes.push([ex, ey]);
+    leaf5(x + (ex - x) * 0.45, top - u * 0.5 + (ey - top) * 0.45, i);
+  }
+  for (let i = 0; i < 4; i++) { const t = 0.25 + i * 0.2; leaf5(x + Math.sin(t * 10 + i) * u * 0.3 + (i % 2 ? u * 0.28 : -u * 0.28), y - t * u * 2.3, i); }
+  if (!fall || picked) return;
+  drapes.forEach(([ex, ey], i) => {   // 열매 송이 (둘셋)
+    const m = 2 + (hash(r.id, 790 + i) > 0.5 ? 1 : 0);
+    for (let k = 0; k < m; k++) {
+      const s = u * 0.3, fx = ex + (k - (m - 1) / 2) * s * 1.05, fy = ey + s * 1.3 + (k % 2) * s * 0.25, a = (k - (m - 1) / 2) * 0.35;
+      g.strokeStyle = "#6b5a2c"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(ex, ey); g.lineTo(fx, fy - s * 0.9); g.stroke();
+      g.save(); g.translate(fx, fy); g.rotate(a);
+      g.fillStyle = "#7a4f9e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+      g.beginPath(); g.ellipse(0, 0, s * 0.55, s * 1.0, 0, 0, TAU); g.fill(); g.stroke();
+      if (open) { g.fillStyle = "#f6efe2"; g.beginPath(); g.ellipse(0, s * 0.08, s * 0.27, s * 0.75, 0, 0, TAU); g.fill(); g.fillStyle = "#222"; for (let j = 0; j < 4; j++) { g.beginPath(); g.arc((j % 2 ? 0.08 : -0.08) * s, (-0.4 + j * 0.27) * s, s * 0.07, 0, TAU); g.fill(); } }
+      else { g.fillStyle = "rgba(255,255,255,0.3)"; g.beginPath(); g.ellipse(-s * 0.22, -s * 0.35, s * 0.1, s * 0.3, 0, 0, TAU); g.fill(); }
+      g.restore();
+    }
+  });
 }
 function drawPersimmons(r, x, y, u) {   // 625장 감나무: 가을 가지마다 주황 감. 늦가을엔 붉은 홍시. 딴 나무엔 꼭대기 까치밥 하나와 쪼아 먹는 까치
   const g = ctx, lw = lineW(u), now = performance.now(), picked = S.me && S.me.gmt && S.me.gmt.some((q) => q[0] === r.id && q[3]), soft = S.me && S.me.gmtSoft;

@@ -396,6 +396,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hyungnae", "name": "흉내", "items": [
+      {"key": "hmn.r", "label": "보는 사람 거리", "unit": "m", "default": 6.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "hmn.know", "label": "똑같이 흉내 낼 만큼 쌓인 정", "unit": "", "default": 6.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "hmn.good", "label": "웃기는 닮음", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hmn.chat", "label": "웃음 외로움 풀림", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hmn.trust", "label": "당사자가 같이 웃는 정", "unit": "", "default": 4.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "songeum", "name": "손금", "items": [
       {"key": "plm.r", "label": "손금 봐 줄 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "plm.dark", "label": "손금 볼 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

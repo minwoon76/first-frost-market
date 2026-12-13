@@ -11162,6 +11162,26 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_namutagi_climb(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 4 * W.CYCLE + W.CYCLE * 0.3
+        w.weather, w.weather_until = "clear", w.t + 9999
+        r = next(r for r in w.res.values() if r.kind == "tree" and not is_pine(r) and r.amt >= W.B["ntr.big"])
+        p.x, p.y = r.x + 1, r.y
+        w.ntr_chance = lambda q: 1.01   # 굴림과 상관없이 오른다
+        self.assertTrue(w.command(p, {"t": "ntr_climb", "id": r.id}))
+        self.assertEqual(p.ntr_climbs, 1)
+        self.assertTrue(any(e.get("k") == "treetop" for e in p.out))
+        self.assertEqual(w.ntr_view(p)[0], 0)   # 하루 한 번
+        w.t += W.CYCLE
+        w.ntr_chance = lambda q: 0.0
+        hp = p.hp
+        w.command(p, {"t": "ntr_climb", "id": r.id})
+        self.assertEqual(p.ntr_falls, 1)
+        self.assertLess(p.hp, hp)
+
     def test_sanggodae_look_shake(self):
         import zlib
         import bots as BOTS

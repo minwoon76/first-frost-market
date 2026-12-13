@@ -171,6 +171,7 @@ class WeatherSystem:
         k *= self.ngr_hat(p)   # 너구리 털모자 (neoguri.py)
         k *= self.dew_cold(p)   # 이슬 젖은 바짓가랑이 (iseul.py)
         k *= self.eol_cold(p)   # 얼음골 훈김 (eolgol.py)
+        k *= self.dam_cold(p)   # 돌담 바람막이 (doldam.py)
         k *= self.ava_cold(p)   # 눈에 파묻힘 (nunsatae.py)
         k *= self.hwm_warm(p)   # 집들이한 집 (jipdeuri.py)
         k *= self.seori_cold(p)   # 서리 내린 아침 (seori.py)

@@ -399,6 +399,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "doldam", "name": "돌담", "items": [
+      {"key": "dam.reach", "label": "돌담 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dam.per", "label": "한 번에 얹는 돌", "unit": "개", "default": 5, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "dam.full", "label": "돌담 다 쌓는 돌", "unit": "개", "default": 40, "min": 6, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "dam.r", "label": "돌담 바람막이 거리", "unit": "m", "default": 12.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "dam.wind", "label": "다 쌓은 돌담 바람막이", "unit": "", "default": 0.2, "min": 0, "max": 0.8, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dam.bot", "label": "이웃이 돌 얹어 줄 확률 (하루)", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "geowi", "name": "거위", "items": [
       {"key": "goo.span", "label": "개리 둥지 찾는 강 길이 (불 위아래)", "unit": "m", "default": 150, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""},
       {"key": "goo.r", "label": "개리 둥지 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},

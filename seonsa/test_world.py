@@ -11190,6 +11190,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_neoguri_play_dead(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 9 * W.CYCLE + W.DAY_LEN + W.NIGHT_LEN * 0.5   # 가을 밤
+        self.assertEqual(w.season, "가을")
+        p.x, p.y = W.CAMP[0] + 60, W.CAMP[1] + 60
+        self.assertFalse(w.in_shelter(p.x, p.y))
+        old = W.B["ngr.chance"]
+        W.B["ngr.chance"] = 1.0
+        try:
+            w._step_neoguri(1.1)
+        finally:
+            W.B["ngr.chance"] = old
+        self.assertIsNotNone(p.ngr)
+        p.x, p.y = p.ngr["x"] + 1, p.ngr["y"]
+        w._step_neoguri(1.1)
+        self.assertEqual(p.ngr["s"], 1)   # 죽은 척
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 2, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        self.assertTrue(w.command(p, {"t": "ngr_wait"}))
+        w.t += W.B["ngr.wait"] + 1
+        w._step_neoguri(1.1)
+        self.assertIsNone(p.ngr)
+        self.assertEqual(p.ngr_fooled, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        p.ngr = {"x": p.x + 1, "y": p.y, "t": w.t, "s": 1}   # 집어 들면 문다
+        hp = p.hp
+        w.command(p, {"t": "ngr_grab"})
+        self.assertLess(p.hp, hp)
+        p.ngr = {"x": p.x + 1, "y": p.y, "t": w.t, "s": 1}
+        p.add("돌창")
+        w.command(p, {"t": "ngr_hunt"})
+        self.assertEqual(p.inv.get("너구리 가죽"), 1)
+        p.inv["너구리 털모자"] = 1
+        self.assertEqual(w.ngr_hat(p), W.B["lynx.hat"])
+
     def test_dambi_raid_hang(self):
         w = fresh_world()
         p = arrive(w, "가")

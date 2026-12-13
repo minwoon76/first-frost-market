@@ -399,6 +399,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dobaneul", "name": "도깨비바늘", "items": [
+      {"key": "dbn.move", "label": "풀밭에서 움직인 거리 (2초)", "unit": "m", "default": 1.0, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "dbn.stick", "label": "도깨비바늘 붙을 확률 (2초)", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "dbn.max", "label": "붙는 최대", "unit": "개", "default": 15, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "dbn.itch", "label": "따끔따끔해지는 수", "unit": "개", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "dbn.fat", "label": "따끔거려 쌓이는 고단함 (초)", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "dbn.self", "label": "혼자 한 번에 떼는 수", "unit": "개", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "dbn.back", "label": "등에 붙어 손 안 닿는 수", "unit": "개", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "dbn.r", "label": "떼 달라고 할 거리", "unit": "m", "default": 4, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dbn.trust", "label": "장난 받아 줄 정", "unit": "", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dbn.joy", "label": "장난 웃음 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "halmi", "name": "할미꽃", "items": [
       {"key": "hlm.near", "label": "할미꽃밭 가까운 끝", "unit": "m", "default": 40, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "hlm.far", "label": "할미꽃밭 먼 끝", "unit": "m", "default": 110, "min": 20, "max": 400, "step": 5, "live": true, "desc": ""},

@@ -11227,6 +11227,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_doldam_wall(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        s = W.Struct(w.nid(), "돌담", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        w.dam_built_note(p, "돌담")
+        self.assertEqual(s.inv.get("쌓은"), 6)
+        w.t = 13 * W.CYCLE + W.DAY_LEN * 0.4   # 겨울
+        self.assertEqual(w.season, "겨울")
+        low = w.dam_cold(p)
+        for _ in range(20):
+            p.add("돌", 5)
+            w.command(p, {"t": "dam_stack", "id": s.id})
+        self.assertEqual(s.inv["쌓은"], int(W.B["dam.full"]))
+        self.assertLess(w.dam_cold(p), low)
+        self.assertAlmostEqual(w.dam_cold(p), 1 - W.B["dam.wind"])
+        self.assertEqual(p.dam_stones, int(W.B["dam.full"]) - 6)
+        s.inv["쌓은"] = 10
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        o.x, o.y = s.x + 3, s.y
+        W.B["dam.bot"], old = 1.0, W.B["dam.bot"]
+        try:
+            w._dam_acc = 20.0
+            w.t = 13 * W.CYCLE + W.DAY_LEN * 0.3
+            w._step_doldam(0.01)
+            self.assertEqual(s.inv["쌓은"], 11)
+            w._dam_acc = 20.0
+            w._step_doldam(0.01)
+            self.assertEqual(s.inv["쌓은"], 11)   # 하루 한 번
+        finally:
+            W.B["dam.bot"] = old
+
     def test_geowi_goose(self):
         w = fresh_world()
         p = arrive(w, "가")

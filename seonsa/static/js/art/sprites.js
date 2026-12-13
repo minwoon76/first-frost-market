@@ -3532,6 +3532,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSaejip(st, x, y, u, lw, g, now);
   } else if (kind === "어항") {
     drawEohang(st, x, y, u, lw, g, now);
+  } else if (kind === "돌담") {
+    drawStoneWall(st, x, y, u, lw, g);
   } else if (kind === "꽃밭") {
     drawKkotbat(st, x, y, u, lw, g, now);
   } else if (kind === "줄타기 줄") {
@@ -4731,6 +4733,18 @@ function drawPeachTree(r, x, y, u) {   // 615장 복숭아나무: 봄엔 잎을 
       g.fillStyle = "#f6a088"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(cx, cy, u * 0.2, 0, TAU); g.fill(); g.stroke();
       g.fillStyle = "rgba(225,70,85,0.55)"; g.beginPath(); g.arc(cx + u * 0.06, cy + u * 0.02, u * 0.12, 0, TAU); g.fill(); }
   }
+}
+function drawStoneWall(st, x, y, u, lw, g) {   // 618장 돌담: 둥근 돌을 얼기설기 쌓은 담. 쌓은 돌 수만큼 줄이 올라간다 (한 줄 10개, 넷째 줄까지)
+  u = u * 1.7; const n = Math.max(6, (st[5] || {})["쌓은"] || 6), C = ["#8f8a80", "#a39d91", "#7b766d", "#98938a"];
+  g.fillStyle = "rgba(0,0,0,0.15)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 2.4, u * 0.3, 0, 0, TAU); g.fill();
+  let k = 0;
+  for (let row = 0; row < 4 && k < n; row++) for (let i = 0; i < 10 && k < n; i++, k++) {
+    const h = hash(st[0], 400 + k), sx = x - u * 2.1 + i * u * 0.46 + (row % 2) * u * 0.23, sy = y - row * u * 0.34 - u * 0.15;
+    g.fillStyle = C[Math.floor(h * 4)]; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6;
+    g.beginPath(); g.ellipse(sx, sy, u * (0.22 + h * 0.05), u * (0.17 + h * 0.04), h * 0.6 - 0.3, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,255,255,0.22)"; g.beginPath(); g.ellipse(sx - u * 0.06, sy - u * 0.06, u * 0.07, u * 0.04, -0.3, 0, TAU); g.fill();
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(`돌담 ${Math.min(n, (S.balance || {})["dam.full"] ?? 40)}/${(S.balance || {})["dam.full"] ?? 40}`, x, y - u * 1.8, u, "#f3ead8");
 }
 function drawDaechu(r, x, y, u) {   // 대추나무: 가을엔 잎 사이 반들반들 붉은 대추, 시집보낸 나무는 가지 틈에 돌이 끼어 있다
   const g = ctx, lw = lineW(u), season = S.wx && S.wx.season;

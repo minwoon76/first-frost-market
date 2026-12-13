@@ -2184,7 +2184,8 @@ function guideUpdate(m) {
       const nb = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0], nbd = nb ? dist(nb[1], nb[2], S.pos.x, S.pos.y) : 1e9, hd = home ? dist(home[2], home[3], S.pos.x, S.pos.y) : 1e9;
       const wd = S.wreck ? dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) : 1e9;   // run34 395일째 새벽: 23m 열차 칸으로 걸어가다 호랑이 → 열차 칸도 뛰어서
       if (S.wreck && wd < hd && wd <= nbd && wd < 60) { GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true, run: true }; return `<div class="gt" title="호랑이가 맴돈다! 코앞 열차 칸으로 뛰자">${iconImg("__moon", "gic")}</div>`; }
-      if (home && hd <= nbd) { GUIDE.target = { x: home[2], y: home[3], kind: "struct", run: true }; return `<div class="gt" title="호랑이가 맴돈다! 집 안으로 뛰자">${iconImg("__moon", "gic")}${iconImg(home[1], "gic")}</div>`; }
+      const nbGroup = nb ? curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], nb[1], nb[2]) < 5.5).length : 0;   // 재미 시험 126: r34 열한째 218일째 새벽 — 불 꺼진 불가에 이웃 하나만 남아(무리는 둘 넘게) 그 곁에 섰다가 호랑이. 27m 나무집이 나았다
+      if (home && (hd <= nbd || (nbGroup < ((S.balance || {})["tiger.group_size"] ?? 2) && hd < 60))) { GUIDE.target = { x: home[2], y: home[3], kind: "struct", run: true }; return `<div class="gt" title="호랑이가 맴돈다! 집 안으로 뛰자">${iconImg("__moon", "gic")}${iconImg(home[1], "gic")}</div>`; }
       if (nb && nbd < 60) { GUIDE.target = { x: nb[1], y: nb[2], kind: "spot", strict: true, run: nbd > 2.5 }; return `<div class="gt" title="호랑이가 맴돈다! 혼자 남지 말고 이웃 곁으로 뛰자">${iconImg("__moon", "gic")}</div>`; }
     }
     const ut = u && fireTarget(u, me);   // 밤엔 땔감 찾아 어둠 속 나무로 가지 않는다: 탈 것이 없으면 집으로

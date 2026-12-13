@@ -443,6 +443,7 @@ class FarmingSystem:
             grow *= self.aphid_grow(s)   # 진딧물 (mudang.py)
             grow *= self.kim_grow(s)   # 김 (kimmae.py)
             grow *= self.chuk_grow(s)   # 측우기 (chukugi.py)
+            grow *= self.her_grow(s)   # 왜가리 풍년 (waegari.py)
             if winter_all and s.inv.get("온실"):
                 grow *= B["onsil.winter_grow"]
             if wet:

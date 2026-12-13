@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.her && S.me.her[2]) { const h = S.me.her; (h[6] || []).forEach((t, i) => add(t[1] + 0.6, () => drawHeronNest(i, t[0], t[1], sc * 1.4, now, toX, toY))); add(h[1] + 40, () => drawHeronNest(6, h[0], h[1], sc * 1.4, now, toX, toY)); }   // 왜가리 (604장)
   if (S.me && S.me.bat && S.me.bat[1]) { for (const c of S.me.bat[0]) if (c[2]) add(c[1] + 30, () => drawBatSwarm(c, sc, now, toX, toY)); if (S.pos && S.me.bat[0].some((c) => c[2] && c[3])) add(S.pos.y + 40, () => drawBatSwarm([S.pos.x + 3, S.pos.y + 12], sc * 0.9, now + 3100, toX, toY)); }   // 박쥐 (603장): 굴 어귀, 그리고 마을 하늘
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
@@ -611,6 +612,33 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawHeronNest(i, wx, wy, u, now, toX, toY) {   // 604장 왜가리: 숲 우듬지 위 나뭇가지 둥지에 잿빛 왜가리. 몇은 긴 목을 접고 서 있고, 하나는 큰 날개로 강 쪽을 돈다
+  const x = toX(wx), y = toY(wy) - u * 3.7; if (!onScreen(x, y, u * 6)) return;
+  ctx.save();
+  if (i === 6) {   // 나는 왜가리
+    const t = now / 1000 * 0.35, fx = x + Math.cos(t) * u * 9, fy = y - u * 2 + Math.sin(t) * u * 4, dir = -Math.sin(t) >= 0 ? 1 : -1, fl = Math.sin(now / 260);
+    ctx.translate(fx, fy); ctx.scale(dir, 1);
+    ctx.fillStyle = "#7d8790"; for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-u * 0.35, 0); ctx.quadraticCurveTo(-u * 0.5, sg * u * (0.9 + fl * 0.3), -u * 0.1, sg * u * (1.3 + fl * 0.3)); ctx.quadraticCurveTo(u * 0.4, sg * u * (0.8 + fl * 0.3), u * 0.35, 0); ctx.fill(); }
+    inked(ctx, "#a9b2ba", lineW(u) * 0.3, (c) => c.ellipse(0, 0, u * 0.55, u * 0.2, 0, 0, TAU));
+    ctx.strokeStyle = "#a9b2ba"; ctx.lineWidth = u * 0.12; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(u * 0.45, -u * 0.05); ctx.quadraticCurveTo(u * 0.6, -u * 0.25, u * 0.8, -u * 0.1); ctx.stroke();   // S자로 접은 목
+    ctx.fillStyle = "#d9a441"; ctx.beginPath(); ctx.moveTo(u * 0.85, -u * 0.13); ctx.lineTo(u * 1.25, -u * 0.08); ctx.lineTo(u * 0.85, -u * 0.04); ctx.fill();
+    ctx.strokeStyle = "#5b5148"; ctx.lineWidth = u * 0.05; ctx.beginPath(); ctx.moveTo(-u * 0.5, 0); ctx.lineTo(-u * 1.1, u * 0.05); ctx.stroke();   // 뒤로 뻗은 다리
+    ctx.restore(); return;
+  }
+  inked(ctx, "#7b5d3c", lineW(u) * 0.35, (c) => c.ellipse(x, y, u * 0.75, u * 0.28, 0, 0, TAU));   // 둥지
+  ctx.strokeStyle = "#5e4329"; ctx.lineWidth = Math.max(1, u * 0.04); for (let k = 0; k < 7; k++) { const a = k * 0.9; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * u * 0.7, y + Math.sin(a) * u * 0.2); ctx.lineTo(x + Math.cos(a + 0.4) * u * 0.95, y + Math.sin(a + 0.4) * u * 0.32 - u * 0.05); ctx.stroke(); }
+  if (i % 3 === 2) { ctx.restore(); return; }   // 빈 둥지(새끼만 꼼지락)
+  const bob = Math.sin(now / 1300 + i * 2) * u * 0.05, f = i % 2 ? 1 : -1, s = u * 1.1;
+  ctx.translate(x, y - u * 0.15 + bob); ctx.scale(f, 1);
+  inked(ctx, "#a9b2ba", lineW(u) * 0.3, (c) => c.ellipse(0, -s * 0.35, s * 0.32, s * 0.4, -0.25, 0, TAU));   // 몸
+  ctx.fillStyle = "#6f7880"; ctx.beginPath(); ctx.ellipse(-s * 0.08, -s * 0.3, s * 0.22, s * 0.32, -0.3, 0, TAU); ctx.fill();   // 날개
+  ctx.strokeStyle = "#d8dde1"; ctx.lineWidth = s * 0.11; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(s * 0.1, -s * 0.7); ctx.quadraticCurveTo(s * 0.32, -s * 0.85, s * 0.18, -s * 1.05); ctx.stroke();   // 목
+  ctx.fillStyle = "#eef0f2"; ctx.beginPath(); ctx.arc(s * 0.2, -s * 1.1, s * 0.11, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "#1f1f22"; ctx.lineWidth = s * 0.04; ctx.beginPath(); ctx.moveTo(s * 0.17, -s * 1.15); ctx.lineTo(-s * 0.15, -s * 1.12); ctx.stroke();   // 검은 댕기
+  ctx.fillStyle = "#d9a441"; ctx.beginPath(); ctx.moveTo(s * 0.28, -s * 1.13); ctx.lineTo(s * 0.62, -s * 1.08); ctx.lineTo(s * 0.28, -s * 1.05); ctx.fill();   // 부리
+  ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(s * 0.22, -s * 1.12, s * 0.025, 0, TAU); ctx.fill();
+  ctx.restore();
 }
 function drawBatSwarm(c, u, now, toX, toY) {   // 603장 박쥐: 해 질 녘 굴 어귀에서 까맣게 쏟아져 나와 너울너울 강 쪽으로 흩어지는 박쥐 떼
   const x = toX(c[0]), y = toY(c[1]) - u * 1.2; if (!onScreen(x, y, u * 40)) return;

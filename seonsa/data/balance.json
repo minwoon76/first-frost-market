@@ -398,6 +398,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "waegari", "name": "왜가리", "items": [
+      {"key": "her.near", "label": "왜가리 숲 가장 가까이 (서버 다시 켤 때)", "unit": "m", "default": 80.0, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "her.far", "label": "왜가리 숲 가장 멀리 (서버 다시 켤 때)", "unit": "m", "default": 220.0, "min": 40, "max": 800, "step": 10, "live": true, "desc": ""},
+      {"key": "her.grove", "label": "왜가리 숲 반지름 (서버 다시 켤 때)", "unit": "m", "default": 15.0, "min": 5, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "her.need", "label": "왜가리가 깃드는 숲 나무 비율", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "her.farm", "label": "왜가리 깃든 해 밭 자람 배수", "unit": "", "default": 1.1, "min": 1, "max": 2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "her.farm_r", "label": "풍년 드는 밭 거리 (숲에서)", "unit": "m", "default": 400.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "her.r", "label": "왜가리 구경 거리", "unit": "m", "default": 35.0, "min": 5, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "her.show", "label": "왜가리 숲 보이는 거리", "unit": "m", "default": 300.0, "min": 20, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "her.joy", "label": "왜가리 보면 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "her.with", "label": "같이 보는 이웃 거리", "unit": "m", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bakjwi", "name": "박쥐", "items": [
       {"key": "bat.before", "label": "해 지기 몇 초 전부터 박쥐가 나오나", "unit": "초", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
       {"key": "bat.after", "label": "해 진 뒤 몇 초까지", "unit": "초", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},

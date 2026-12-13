@@ -1274,6 +1274,7 @@ function contextActions() {
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan), ar = (S.balance || {})["arm.reach"] ?? 2.5, qd = q ? dist(q[1], q[2], S.pos.x, S.pos.y) : 1e9;   // 재미 시험 89: 30m 밖 이웃에게도 단추가 떠 누르면 "팔씨름할 이웃이 곁에 없다"만 16번 → 곁(팔 닿는 데+3m)일 때만, 조금 멀면 다가가서
     if (q && qd <= ar + 3) A(`${q[5]}에게 팔씨름 청하기`, () => { if (dist(q[1], q[2], S.pos.x, S.pos.y) > ar - 0.3) startAuto({ x: q[1], y: q[2], kind: "person", pid: q[0], want: "팔씨름" }); else send({ t: "arm_open", id: q[0] }); }, null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.her && S.pos && me.her[2] && me.her[4] && !me.her[5]) A("왜가리 구경", () => send({ t: "her_watch" }), null, null, "none");   // 604장
   if (me.bat && S.pos && me.bat[1] && !me.bat[2] && me.bat[0].some((c) => c[2] && c[3])) A("박쥐 구경", () => send({ t: "bat_watch" }), null, null, "none");   // 603장
   if (me.drn && S.pos && me.drn[4] && !me.drn[5]) A("웅덩이 들여다보기 (도롱뇽)", () => send({ t: "drn_look" }), null, null, "none");   // 602장
   if (me.drn && S.pos && me.drn[4] && me.drn[2] === 0 && me.drn[3] > 0 && !me.drn[6]) A(`도롱뇽 알 가져가기 (남은 ${me.drn[3]})`, () => send({ t: "drn_take" }), null, null, "none");

@@ -74,10 +74,12 @@ class GatheringSystem:
             return self.hive_gather(p, r)
         if p.add(a["item"]) == 0:
             return p.say("더 들 수 없다.")
+        her_was = r.kind == "tree" and self.her_here()   # 왜가리 숲 (waegari.py)
         r.amt -= cost
         if r.regrow_at is None:
             r.regrow_at = self.t + self.regrow_secs(r.kind)
         self.res_changed.add(r.id)
+        self.her_chop(p, r, her_was)
         p.out.append({"k": "got", "m": f"+{a['item']}", "item": a["item"]})
         self.tkp_lucky(p, a["item"])   # 네잎클로버 행운 (tokkipul.py)
         self.silk_gather(p, r)

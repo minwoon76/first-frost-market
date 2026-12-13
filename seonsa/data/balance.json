@@ -399,6 +399,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "boksunga", "name": "복숭아나무", "items": [
+      {"key": "pch.reach", "label": "복숭아나무 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pch.joy", "label": "복사꽃 구경 기쁨", "unit": "", "default": 120.0, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "pch.hyang", "label": "복사꽃 구경 고향 생각 덜기", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "pch.n", "label": "나무마다 딸 복숭아", "unit": "개", "default": 3, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "pch.show", "label": "복숭아나무 보이는 거리", "unit": "m", "default": 120.0, "min": 20, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "pch.cool", "label": "여름 복숭아 더위 식힘", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sogeum", "name": "소금 바위", "items": [
       {"key": "slk.before", "label": "해 지기 전 사슴 오는 때", "unit": "초", "default": 400.0, "min": 0, "max": 1200, "step": 20, "live": true, "desc": ""},
       {"key": "slk.after", "label": "해 진 뒤 사슴 머무는 때", "unit": "초", "default": 400.0, "min": 0, "max": 1200, "step": 20, "live": true, "desc": ""},

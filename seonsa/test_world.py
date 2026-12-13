@@ -11214,6 +11214,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_boksunga_peach(self):
+        from game.systems.boksunga import is_peach
+        w = fresh_world()
+        p = arrive(w, "가")
+        r = next(q for q in w.res.values() if is_peach(q) and q.amt > 0)
+        p.x, p.y = r.x + 1, r.y
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.4   # 봄
+        self.assertEqual(w.season, "봄")
+        self.assertTrue(any(t[0] == r.id and t[3] & 1 for t in w.pch_view(p)))
+        w.command(p, {"t": "pch_look", "id": r.id})
+        self.assertEqual(p.pch_looks, 1)
+        w.command(p, {"t": "pch_look", "id": r.id})
+        self.assertEqual(p.pch_looks, 1)   # 하루 한 번
+        w.command(p, {"t": "pch_branch", "id": r.id})
+        self.assertFalse(p.inv.get("복숭아 가지"))   # 연장이 있어야
+        p.add("돌날")
+        w.command(p, {"t": "pch_branch", "id": r.id})
+        self.assertEqual(p.inv.get("복숭아 가지"), 1)
+        self.assertTrue(w.pch_ward(p))
+        w.t = 24 * W.CYCLE + W.DAY_LEN * 0.4   # 이듬해 여름
+        self.assertEqual(w.season, "여름")
+        w.command(p, {"t": "pch_pick", "id": r.id})
+        self.assertEqual(p.inv.get("복숭아"), int(W.B["pch.n"]))
+        w.command(p, {"t": "pch_pick", "id": r.id})
+        self.assertEqual(p.inv.get("복숭아"), int(W.B["pch.n"]))   # 해마다 한 번
+        p.heat = 50.0
+        w.command(p, {"t": "use", "item": "복숭아"})
+        self.assertLess(p.heat, 50.0)
+        self.assertEqual(p.pch_eaten, 1)
+
     def test_sogeum_deer_lick(self):
         w = fresh_world()
         p = arrive(w, "가")

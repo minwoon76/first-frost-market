@@ -2048,7 +2048,8 @@ function contextActions() {
       const roofTight = bagFull(me) && (roofKeep(me)["마른풀"] || 0) > (inv["마른풀"] || 0);   // run34 486일째: 지붕 고칠 마른풀 자리가 없으면 당장 안 쓰는 것은 창고로
       const KEEP_N = { "망태기": 1, "삼베 자루": 1, "지게": 1, "돌도끼": 1, "구리 도끼": 1, "쇠도끼": 1, "돌괭이": 1, "활": 1, "가죽옷": 1, "횃불": 2, "부싯돌": 1, "콩": ["jangbean", "meju"].includes(GUIDE.cur) ? 12 : 4, "휴대폰": 1, "사원증": 1, "돌창": 1, "씨앗": 6, "볍씨": 6, "화살": 5 };   // run34 460~463일째: 화살 10개를 다 지니려 해 가방(24칸)이 지니는 것으로 꽉 차 "창고에 넣기" 앞에서 나흘 맴돎 → 화살은 다섯만   // 지니는 것이라도 이만큼 넘으면 창고로 (가방이 이것들로 꽉 차지 않게)   // 재미 시험 81: r34 127일째 망태기(가방 +칸)를 창고에 넣어 가방이 24칸으로 줄고, 남은 것(돌도끼 둘·가죽옷 둘·횃불 등)은 모두 '지니는 것'이라 "넣을 것이 없다"로 창고 앞에서 세 시간 → 망태기는 지니고, 도구·옷은 하나만 지닌다
       let eve = GUIDE.eveKeep ? 2 : 0; const eveK = {}; for (const it of foods) if (eve > 0 && inv[it] && it !== "생고기") { eveK[it] = Math.min(eve, inv[it]); eve -= eveK[it]; }   // 저녁에 꺼낸 밤참은 남긴다
-      if (roofTight) for (const it of ["씨앗", "볍씨", "화살", "콩", "소금", "낚싯대", "뼈바늘", "삼 줄기", "실", "구리", "쇠", "사철", "밧줄", "굴림목", "구리돌", "주석돌", "가루"]) if (!needK[it]) KEEP_N[it] = 0;
+      const craftTight = bagFull(me) && rc && rc.need && Object.entries(rc.need).some(([it, n]) => (inv[it] || 0) < n);   // 재미 시험 128: r34 열두째 222일째 물독(진흙 8·마른풀 2)에 마른풀 한 칸이 모자라는데 지니는 것(콩 4·화살 4…)만으로 꽉 차 창고 앞에서 "넣을 것이 없다"로 멈춤
+      if (roofTight || craftTight) for (const it of ["씨앗", "볍씨", "화살", "콩", "소금", "낚싯대", "뼈바늘", "삼 줄기", "실", "구리", "쇠", "사철", "밧줄", "굴림목", "구리돌", "주석돌", "가루"]) if (!needK[it]) KEEP_N[it] = 0;
       const keepOf = (it) => Math.max(needK[it] || 0, eveK[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0);
       const put = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
       { const all = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0);   // 재미 시험 82: r34 수레 하나에 사흘 — 가방이 차면 한 가지만 넣고 다시 나갔다가 또 차서 돌아오기를 되풀이 → 가방이 차면 남는 것을 한 번에

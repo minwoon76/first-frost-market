@@ -5954,6 +5954,9 @@ function guideUpdate(m) {
   if (S.pos && S.wx && S.wx.w === "storm" && me.safe === "shelter" && GUIDE.target && (() => { const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 1.5, t = GUIDE.target; const bx = t.x / 20 | 0, by = t.y / 20 | 0; for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) if (r.kind === "tree" && dist(r.x, r.y, t.x, t.y) < R) return true; return false; })()) {   // 천둥 칠 땐 집 안에서 나무 곁 일로 나서지 않는다 (run34 228일째: 창고 자리를 찾아 집과 나무 곁을 오가다 벼락, 체력 100→55)
     GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "천둥이 운다. 나무 곁 일은 비가 그친 뒤에 하고 집 안에서 기다리자"; craftName = null; sub = null;
   }
+  if (S.pos && S.wx && S.wx.w === "storm" && me.safe === "shelter" && GUIDE.target && !GUIDE.craft && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 12 && (stormTreeAt(GUIDE.target.x, GUIDE.target.y) || (() => { const t = GUIDE.target, L = dist(t.x, t.y, S.pos.x, S.pos.y); for (let k = 3; k < L; k += 2) if (stormTreeAt(S.pos.x + (t.x - S.pos.x) * k / L, S.pos.y + (t.y - S.pos.y) * k / L)) return true; return false; })())) {   // 재미 시험 129: r34 열두째 223일째 뇌우에 집 문턱에서 "강아지 찾으러 가 보자"(나무 사이 240m)와 "나무 곁을 떠나 집 안으로"를 오감 → 집 안이면 비가 그칠 때까지 머문다
+    GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "천둥이 운다. 나무 사이로 나서지 말고 비가 그칠 때까지 집 안에서 기다리자"; craftName = null; sub = null;
+  }
   if (S.pos && S.wx && S.wx.w === "storm" && me.safe !== "shelter") {   // 벼락: 폭우엔 큰 나무 곁에 서 있지 않는다 (run30: 밭 곁 나무 밑에서 일하다 벼락 세 번 맞아 죽음)
     const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 1.5;
     const treeAt = (x, y) => { let best = null, bd = R; const bx = x / 20 | 0, by = y / 20 | 0; for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) { if (r.kind !== "tree") continue; const d = dist(r.x, r.y, x, y); if (d < bd) { bd = d; best = r; } } return best; };

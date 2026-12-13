@@ -11066,6 +11066,27 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sanmaru_climb(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y = w.smr_spot()
+        self.assertEqual(w.cell(x + 5, y), "c")
+        self.assertNotEqual(w.cell(x, y), "c")
+        p.x, p.y = x - 1, y
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 10
+        w.weather = "clear"
+        w._step_sanmaru(6.0)
+        self.assertTrue(p.smr_seen)
+        self.assertEqual(w.smr_view(p)[2], 1)
+        p.out.clear()
+        self.assertTrue(w.command(p, {"t": "smr_climb"}))
+        self.assertEqual(p.smr_climbs, 1)
+        self.assertEqual(p.smr_suns, 1)   # 동틀 녘
+        self.assertTrue(any(e.get("k") == "peak" for e in p.out))
+        w.command(p, {"t": "smr_climb"})
+        self.assertEqual(p.smr_climbs, 1)   # 하루 한 번
+        self.assertEqual(w.smr_view(p)[2], 0)
+
     def test_dangsan_rest_offer(self):
         w = fresh_world()
         import bots as BOTS

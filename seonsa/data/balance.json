@@ -396,6 +396,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "pokpo", "name": "폭포", "items": [
+      {"key": "pf.see", "label": "폭포 찾는 거리", "unit": "m", "default": 35.0, "min": 5, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "pf.r", "label": "폭포 곁 거리", "unit": "m", "default": 9.0, "min": 2, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pf.ease", "label": "수련으로 풀리는 고단함", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "pf.chill", "label": "찬물 체온 내림", "unit": "", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "pf.days", "label": "단련 가는 날", "unit": "일", "default": 2.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pf.tough", "label": "단련 밤 추위 배율", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pf.mile", "label": "이야기에 남을 수련 번", "unit": "번", "default": 10.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "pf.crystal", "label": "굴 수정 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pf.morning", "label": "무지개 아침 끝(낮 비율)", "unit": "", "default": 0.45, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pf.joy", "label": "무지개 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "pf.ease_lonely", "label": "무지개 외로움 풀림", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jamkkodae", "name": "잠꼬대", "items": [
       {"key": "jkd.dark", "label": "조는 어둠", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "jkd.fire", "label": "불가 거리 덤", "unit": "m", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},

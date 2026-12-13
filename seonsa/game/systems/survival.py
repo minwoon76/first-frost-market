@@ -300,6 +300,7 @@ class SurvivalSystem:
             loss *= self.tp_cold(p)   # 탕파 (tangpa.py)
             loss *= self.irn_cold(p)   # 다리미 (darimi.py)
             loss *= self.hcut_cold(p)   # 덥수룩한 머리 (meori.py)
+            loss *= self.pf_cold(p)   # 폭포 수련 (pokpo.py)
             p.warmth = max(0.0, p.warmth - loss * self.weather_cold(p) * dt)
         else:
             cold = self.weather_cold(p)

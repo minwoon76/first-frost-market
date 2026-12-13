@@ -11066,6 +11066,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_pokpo_train_cave_rainbow(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y, _ = w.pf_spot()
+        p.x, p.y = x + 5, y + 2
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 10
+        self.assertNotEqual(w.season, "겨울")
+        w.weather = "clear"
+        w._step_pokpo(6.0)
+        self.assertEqual(p.pf_found, w.day_no)
+        self.assertEqual(p.pf_rainbows, 1)
+        p.fatigue, before = 60.0, p.warmth
+        self.assertEqual(w.pf_view(p)[3], 1)
+        self.assertTrue(w.command(p, {"t": "pf_train"}))
+        self.assertEqual(p.pf_n, 1)
+        self.assertLess(p.fatigue, 60.0)
+        self.assertLess(p.warmth, before)
+        self.assertEqual(w.pf_cold(p), W.B["pf.tough"])
+        w.command(p, {"t": "pf_train"})
+        self.assertEqual(p.pf_n, 1)   # 하루 한 번
+        self.assertTrue(w.command(p, {"t": "pf_cave"}))
+        self.assertEqual(p.inv.get("수정"), 1)   # 처음엔 늘 수정
+        w.command(p, {"t": "pf_cave"})
+        self.assertEqual(p.pf_caves, 1)   # 철마다 한 번
+        w.t += W.B["pf.days"] * W.CYCLE + 1
+        self.assertEqual(w.pf_cold(p), 1.0)
+
     def test_jamkkodae_listen(self):
         w = fresh_world()
         import bots as BOTS

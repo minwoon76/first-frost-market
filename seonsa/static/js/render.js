@@ -125,6 +125,7 @@ function draw(now, dt) {
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
   if (S.me && S.me.lst && S.me.lst.at) drawLostPouch(toX(S.me.lst.at[0]), toY(S.me.lst.at[1]), sc, now);   // 분실물 (552장)
+  if (S.me && S.me.pf) drawWaterfall(S.me.pf, toX(S.me.pf[0]), toY(S.me.pf[1]), sc, now);   // 폭포 (574장)
   if (S.me && S.me.srg) for (const b of S.me.srg.bogs) drawBog(b, toX(b[1]), toY(b[2]), sc, now, S.me.srg.wet);   // 수렁 (549장)
   if (S.me && S.me.agj) drawAgj(S.me.agj, toX(S.me.agj[0]), toY(S.me.agj[1]), sc, now);   // 아지랑이 (524장)
   if (S.wx.jangma && S.wx.season !== "겨울") drawPuddles(left, top, vw, vh, toX, toY, sc, now);   // 장마: 땅에 고인 웅덩이 (149장)
@@ -578,6 +579,35 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.strokeStyle = "#e8c860"; ctx.lineWidth = Math.max(1, sc * 0.04); ctx.beginPath(); ctx.moveTo(x - sc * 0.1, y - sc * 0.22); ctx.lineTo(x + sc * 0.1, y - sc * 0.22); ctx.stroke();
   const r = sc * (0.1 + 0.08 * tw); ctx.fillStyle = `rgba(255,245,180,${0.5 + 0.5 * tw})`;
   ctx.beginPath(); ctx.moveTo(x + sc * 0.25, y - sc * 0.4 - r); ctx.lineTo(x + sc * 0.25 + r * 0.3, y - sc * 0.4); ctx.lineTo(x + sc * 0.25, y - sc * 0.4 + r); ctx.lineTo(x + sc * 0.25 - r * 0.3, y - sc * 0.4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawWaterfall(f, x, y, sc, now) {   // 574장 폭포: 강을 가로지른 바위 벼랑, 휘어 떨어지는 물줄기, 하얀 소용돌이 소·물보라·무지개 (겨울엔 고드름)
+  const t = now / 1000, hw = (f[2] / 2 + 0.6) * sc, drop = sc * 3.0, lip = y - drop, frozen = f[6], lw = Math.max(1.5, sc * 0.06);
+  ctx.save();
+  // 위쪽 벼랑 바위: 둥근 바위 여럿을 겹쳐 쌓은 턱
+  const rocks = [[-1.25, -0.2, 1.1], [-0.95, -0.55, 0.9], [-0.55, -0.75, 0.75], [-0.15, -0.85, 0.7], [0.25, -0.82, 0.72], [0.65, -0.7, 0.8], [1.0, -0.5, 0.95], [1.3, -0.15, 1.05]];
+  for (const [rx, ry, rs] of rocks) { const bx = x + rx * hw, by = lip + ry * sc, r = rs * sc * 1.25; inked(ctx, "#7d7568", lw, (c) => c.ellipse(bx, by, r * 1.15, r * 0.8, 0, 0, TAU)); ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.beginPath(); ctx.ellipse(bx - r * 0.3, by - r * 0.3, r * 0.5, r * 0.25, -0.3, 0, TAU); ctx.fill(); ctx.fillStyle = "rgba(96,130,70,0.55)"; ctx.beginPath(); ctx.ellipse(bx + r * 0.1, by - r * 0.6, r * 0.55, r * 0.18, 0.1, 0, TAU); ctx.fill(); }   // 이끼
+  // 벼랑 면 (물줄기 뒤 젖은 바위)
+  inked(ctx, "#5d5850", lw, (c) => { c.moveTo(x - hw, lip); c.lineTo(x + hw, lip); c.lineTo(x + hw * 1.05, y); c.lineTo(x - hw * 1.05, y); c.closePath(); });
+  // 아래쪽 양 옆 바위
+  for (const [rx, rs] of [[-1.25, 1.0], [1.25, 1.1], [-0.95, 0.55], [1.0, 0.6]]) { const bx = x + rx * hw, by = y + sc * 0.3, r = rs * sc; inked(ctx, "#8a8274", lw, (c) => c.ellipse(bx, by, r * 1.2, r * 0.75, 0, 0, TAU)); ctx.fillStyle = "rgba(255,255,255,0.15)"; ctx.beginPath(); ctx.ellipse(bx - r * 0.35, by - r * 0.3, r * 0.45, r * 0.2, -0.3, 0, TAU); ctx.fill(); }
+  if (frozen) {   // 빙폭: 고드름 기둥
+    for (let k = 0; k < 11; k++) { const cx = x - hw * 0.85 + (hw * 1.7 * k) / 10, len = drop * (0.55 + 0.45 * ((k * 37) % 10) / 10), w2 = sc * (0.18 + ((k * 13) % 5) * 0.04); inked(ctx, k % 2 ? "#d8ecf6" : "#c4e0ee", Math.max(1, sc * 0.04), (c) => { c.moveTo(cx - w2, lip); c.lineTo(cx + w2, lip); c.lineTo(cx, lip + len); c.closePath(); }); ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillRect(cx - w2 * 0.4, lip + sc * 0.1, w2 * 0.25, len * 0.5); }
+    inked(ctx, "#eef7fb", lw, (c) => c.ellipse(x, y + sc * 0.4, hw * 0.95, sc * 0.7, 0, 0, TAU));
+    ctx.restore(); return;
+  }
+  // 물줄기: 턱 위로 불룩 넘쳐 곧게 떨어진다
+  const g = ctx.createLinearGradient(0, lip - sc * 0.4, 0, y); g.addColorStop(0, "#6fb8dc"); g.addColorStop(0.4, "#a9daf0"); g.addColorStop(1, "#eef9fe");
+  inked(ctx, g, lw, (c) => { c.moveTo(x - hw * 0.82, lip - sc * 0.15); c.quadraticCurveTo(x, lip - sc * 0.75, x + hw * 0.82, lip - sc * 0.15); c.lineTo(x + hw * 0.9, y); c.lineTo(x - hw * 0.9, y); c.closePath(); });
+  ctx.lineCap = "round";
+  for (let k = 0; k < 18; k++) { const cx = x - hw * 0.8 + (hw * 1.6 * k) / 17, ph = (t * 1.4 + k * 0.23) % 1, y0 = lip + ph * drop * 0.8, l = drop * (0.18 + 0.12 * ((k * 7) % 3)); ctx.strokeStyle = k % 3 ? "rgba(50,110,160,0.55)" : "rgba(255,255,255,0.95)"; ctx.lineWidth = Math.max(1, sc * (k % 3 ? 0.06 : 0.1)); ctx.beginPath(); ctx.moveTo(cx, y0); ctx.lineTo(cx + sc * 0.02, Math.min(y, y0 + l)); ctx.stroke(); }
+  // 소: 하얗게 끓는 거품 테
+  ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.ellipse(x, y + sc * 0.2, hw * 0.98, sc * 0.75, 0, 0, TAU); ctx.fill();
+  for (let k = 0; k < 16; k++) { const ph = (t * 0.6 + k / 16) % 1, a = k * 2.4, fx = x + Math.cos(a) * hw * (0.4 + ph * 0.6), fy = y + sc * 0.2 + Math.sin(a) * sc * (0.3 + ph * 0.6); ctx.strokeStyle = `rgba(120,175,205,${0.6 * (1 - ph)})`; ctx.lineWidth = Math.max(1, sc * 0.05); ctx.beginPath(); ctx.ellipse(fx, fy, sc * (0.2 + ph * 0.3), sc * (0.08 + ph * 0.1), 0, 0, TAU); ctx.stroke(); }
+  // 물보라 안개
+  for (let k = 0; k < 12; k++) { const ph = (t * 0.45 + k / 12) % 1, fx = x + Math.sin(k * 2.1 + t * 0.5) * hw * 0.9, fr = sc * (0.35 + ph * 0.7); ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - ph)})`; ctx.beginPath(); ctx.arc(fx, y - ph * sc * 1.6, fr, 0, TAU); ctx.fill(); }
+  if (f[5]) { const cols = ["#ff6b6b", "#ffb05a", "#ffe66b", "#7ad97a", "#6bb7ff", "#9a7aff"]; ctx.lineWidth = Math.max(1.5, sc * 0.1); for (let i = 0; i < cols.length; i++) { ctx.strokeStyle = cols[i]; ctx.globalAlpha = 0.38 + 0.08 * Math.sin(t * 1.3); ctx.beginPath(); ctx.arc(x, y + sc * 0.8, hw * 1.05 - i * sc * 0.11, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); } ctx.globalAlpha = 1; }   // 무지개 (물보라 앞)
   ctx.restore();
 }
 

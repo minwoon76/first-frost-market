@@ -12,7 +12,7 @@ from ..terrain import W, H, WATER, CLIFF, CAMP, DEN, in_wreck, dist, clamp
 class TigerSystem:
     # ── 밤이 시작되고 끝날 때 ──
     def on_dusk(self):
-        n = B["tiger.base_count"] + self.night_index // B["tiger.extra_every"]
+        n = min(B["tiger.max"], B["tiger.base_count"] + self.night_index // B["tiger.extra_every"])   # 재미 시험 88: 151번째 밤엔 76마리가 1분 간격으로 깨어 "낮게 우는 소리"가 낮까지 이어졌고, 늦게 온 새 사람은 첫날 밤부터 수십 마리를 만났다 → 상한
         for i in range(n):
             tg = Tiger(self.nid(), DEN[0] + i * 15, DEN[1])
             tg.state_t = self.t + B["tiger.wake_delay"] + i * B["tiger.wake_stagger"]

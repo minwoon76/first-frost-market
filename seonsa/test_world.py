@@ -11245,6 +11245,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gulttuksae_wren(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 12 * W.CYCLE + W.DAY_LEN * 0.4   # 겨울
+        self.assertEqual(w.season, "겨울")
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        self.assertIs(w.in_shelter(p.x, p.y), h)
+        p.add("열매", 10)
+        w._cmd_gts_feed(p, {})
+        self.assertNotEqual(h.inv.get("굴뚝새"), w._gts_year())   # 굴뚝 없으면 바로는 안 깃든다
+        for d in range(int(W.B["gts.settle"]) - 1):
+            w.t += W.CYCLE
+            w._cmd_gts_feed(p, {})
+        self.assertEqual(h.inv.get("굴뚝새"), w._gts_year())
+        self.assertEqual(w.gts_view(p)[2], 1)
+        # 아침 노래
+        w.t += W.CYCLE - (w.t % W.CYCLE) + 10
+        w._cmd_gts_feed(p, {})
+        p.lonely = 50.0
+        w._step_gulttuksae(10.0)
+        self.assertEqual(p.gts_songs, 1)
+        self.assertLess(p.lonely, 50.0)
+        # 이듬해 겨울에 돌아온다
+        w.t += 24 * W.CYCLE
+        self.assertEqual(w.season, "겨울")
+        w._cmd_gts_feed(p, {})
+        self.assertEqual(getattr(p, "gts_back", 0), 1)
+        # 굶기면 떠난다
+        old = W.B["gts.hungry"]
+        W.B["gts.hungry"] = 1
+        try:
+            w.t += 2 * W.CYCLE
+            self.assertEqual(w.season, "겨울")
+            w._step_gulttuksae(10.0)
+            self.assertEqual(w.gts_view(p)[2], 0)
+        finally:
+            W.B["gts.hungry"] = old
+
     def test_jilgyeong_path(self):
         w = fresh_world()
         p = arrive(w, "가")

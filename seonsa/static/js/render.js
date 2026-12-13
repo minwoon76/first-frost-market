@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gts && S.me.gts[2]) { const n = S.me.gts; add(n[1] + 0.8, () => drawWren(n, sc, now, toX, toY)); }   // 굴뚝새 (646장)
   if (S.me && S.me.jlg) for (const c of S.me.jlg) add(c[1] - 2, () => drawPlantain(c, sc, now, toX, toY));   // 질경이 (645장)
   if (S.me && S.me.gjc) { const n = S.me.gjc; add(n[1] - 1, () => drawGujeolcho(n, sc, now, toX, toY)); }   // 구절초 (643장)
   if (S.me && S.me.tkc) { const n = S.me.tkc; add(n[1] + 0.4, () => drawShrikeLarder(n, sc, now, toX, toY)); }   // 때까치 (642장)
@@ -967,6 +968,21 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawWren(n, u, now, toX, toY) {   // 646장 굴뚝새: 집 처마 끝에 앉은 손가락만 한 갈색 새, 꼬리를 바짝 세우고 고개를 까딱
+  const x = toX(n[0]) + u * 2.0, y = toY(n[1]) - u * 1.45; if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, lw = lineW(u), s = u * 1.1, bob = Math.sin(now / 260) > 0.6 ? u * 0.06 : 0, sing = Math.sin(now / 1900) > 0.5;
+  g.save(); g.translate(0, bob);
+  g.fillStyle = "#7a5636"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45;
+  g.beginPath(); g.moveTo(x - s * 0.2, y - s * 0.05); g.lineTo(x - s * 0.42, y - s * 0.6); g.lineTo(x - s * 0.28, y - s * 0.62); g.lineTo(x - s * 0.08, y - s * 0.1); g.closePath(); g.fill(); g.stroke();   // 바짝 선 꼬리
+  g.beginPath(); g.ellipse(x, y, s * 0.3, s * 0.24, 0, 0, TAU); g.fill(); g.stroke();   // 동그란 몸
+  g.strokeStyle = "rgba(40,25,10,0.5)"; g.lineWidth = lw * 0.3; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(x + k * s * 0.1 - s * 0.05, y - s * 0.12); g.lineTo(x + k * s * 0.1 + s * 0.05, y - s * 0.02); g.stroke(); }   // 잔 줄무늬
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45; g.fillStyle = "#86603d"; g.beginPath(); g.arc(x + s * 0.26, y - s * 0.16, s * 0.14, 0, TAU); g.fill(); g.stroke();   // 머리
+  g.strokeStyle = "#e9dcc2"; g.lineWidth = lw * 0.35; g.beginPath(); g.moveTo(x + s * 0.18, y - s * 0.22); g.lineTo(x + s * 0.34, y - s * 0.22); g.stroke();   // 흰 눈썹
+  g.fillStyle = "#1a1208"; g.beginPath(); g.arc(x + s * 0.3, y - s * 0.17, s * 0.03, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(x + s * 0.39, y - s * 0.17); g.lineTo(x + s * 0.52, y - s * (sing ? 0.22 : 0.15)); g.lineTo(x + s * 0.39, y - s * 0.12); g.fill();   // 부리
+  if (sing) { g.fillStyle = "rgba(60,45,30,0.85)"; g.font = `bold ${Math.round(u * 0.55)}px sans-serif`; g.textAlign = "left"; g.fillText("찌르르", x + s * 0.6, y - s * 0.4); }
+  g.restore();
 }
 function drawPlantain(c, u, now, toX, toY) {   // 645장 질경이: 발길 잦은 4m 칸에 납작 엎드린 로제트 잎(무성할수록 여럿·크게), 여름이면 이삭 대
   const cx = toX(c[0]), cy = toY(c[1]); if (!onScreen(cx, cy, u * 3)) return;

@@ -11190,6 +11190,27 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jat_knock_open(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 6 * W.CYCLE + W.CYCLE * 0.2   # 가을 첫날 낮
+        self.assertEqual(w.season, "가을")
+        r = next(q for q in w.res.values() if q.kind == "tree" and is_pine(q) and q.amt > 0 and w.jat_left(q) >= 2)
+        n = w.jat_left(r)
+        p.x, p.y = r.x + 1, r.y
+        w.command(p, {"t": "jat_knock", "id": r.id})
+        self.assertEqual(getattr(p, "jat_cones", 0), 0)   # 장대 없으면 못 턴다
+        p.add("장대")
+        self.assertTrue(w.command(p, {"t": "jat_knock", "id": r.id}))
+        self.assertEqual(p.inv.get("잣송이"), 1)
+        self.assertEqual(w.jat_left(r), n - 1)
+        w.command(p, {"t": "use", "item": "잣송이"})
+        self.assertEqual(p.inv.get("잣"), int(W.B["jat.seeds"]))
+        w.t += 5 * W.CYCLE   # 가을 끝 무렵엔 청설모가 다 따 갔다
+        self.assertLessEqual(w.jat_left(r), max(0, n - 1 - int(5 * W.B["jat.squirrel"])))
+        self.assertIsNotNone(w.jat_view(p) if w.jat_left(r) else True)
+
     def test_neoguri_play_dead(self):
         import bots as BOTS
         w = fresh_world()

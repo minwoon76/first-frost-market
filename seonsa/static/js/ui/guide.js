@@ -1474,7 +1474,7 @@ function fenceSpot() {   // 집(없으면 지금 자리) 곁에서 다른 울타
 function openSpot(cx, cy, ok) {   // 깃발 곁 빈 마당: 다른 것과 6m 넘게 떨어진 맨땅 (지을 때 2m 앞에 놓이므로 넉넉히)
   for (const r of [7, 10, 13, 17, 22]) for (let k = 0; k < 12; k++) {
     const a = k / 12 * TAU, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, c = cellAt(x, y);
-    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y)) continue;
+    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y) || floodRisk(x, y)) continue;
     if (S.structs.some((st) => dist(st[2], st[3], x, y) < 6.5) || (ok && !ok(x, y))) continue;
     return { x, y, kind: "spot", strict: true };
   }

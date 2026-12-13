@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.kko && S.pos) { const k = S.me.kko; add(S.pos.y + 30, () => drawSongNotes(k, sc, now, toX, toY)); if (k[3] != null) add(k[4] + 0.6, () => drawOriole(k, sc * 1.9, now, toX, toY)); }   // 꾀꼬리 (606장)
   if (S.me && S.me.syg && S.me.syg[2]) { const g = S.me.syg; add(g[1] + 0.5, () => drawGoral(g, sc * 1.6, now, toX, toY)); }   // 산양 (605장)
   if (S.me && S.me.her && S.me.her[2]) { const h = S.me.her; (h[6] || []).forEach((t, i) => add(t[1] + 0.6, () => drawHeronNest(i, t[0], t[1], sc * 1.4, now, toX, toY))); add(h[1] + 40, () => drawHeronNest(6, h[0], h[1], sc * 1.4, now, toX, toY)); }   // 왜가리 (604장)
   if (S.me && S.me.bat && S.me.bat[1]) { for (const c of S.me.bat[0]) if (c[2]) add(c[1] + 30, () => drawBatSwarm(c, sc, now, toX, toY)); if (S.pos && S.me.bat[0].some((c) => c[2] && c[3])) add(S.pos.y + 40, () => drawBatSwarm([S.pos.x + 3, S.pos.y + 12], sc * 0.9, now + 3100, toX, toY)); }   // 박쥐 (603장): 굴 어귀, 그리고 마을 하늘
@@ -613,6 +614,27 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawSongNotes(k, u, now, toX, toY) {   // 606장 꾀꼬리 소리: 들리는 쪽에서 음표가 팔랑팔랑 날아온다 (가까울수록 진하고 많다)
+  const v = { "동": [1, 0], "남동": [0.7, 0.7], "남": [0, 1], "남서": [-0.7, 0.7], "서": [-1, 0], "북서": [-0.7, -0.7], "북": [0, -1], "북동": [0.7, -0.7] }[k[0]] || [0, -1];
+  const n = 2 + k[1] * 2, a0 = 0.35 + k[1] * 0.25; ctx.save(); ctx.font = `bold ${Math.round(u * 0.9)}px serif`; ctx.textAlign = "center";
+  for (let i = 0; i < n; i++) { const ph = ((now / 1600 + i / n) % 1), r = 7 - ph * 4.5, wx = S.pos.x + v[0] * r + Math.sin(now / 300 + i * 2) * 0.6, wy = S.pos.y + v[1] * r - 2.2 - ph * 1.2;
+    ctx.globalAlpha = a0 * Math.sin(ph * Math.PI); ctx.fillStyle = i % 2 ? "#d9a51c" : "#7a5c12"; ctx.fillText(i % 3 === 1 ? "♫" : "♪", toX(wx), toY(wy)); }
+  ctx.restore();
+}
+function drawOriole(k, u, now, toX, toY) {   // 606장 꾀꼬리: 잎 사이 샛노란 몸, 검은 눈띠·날개, 붉은 부리. 목청을 뽑을 때 고개를 젖힌다
+  const x = toX(k[3]), y = toY(k[4]) - u * 2.4; if (!onScreen(x, y, u * 3)) return;
+  const sing = Math.sin(now / 700) > 0.3, f = Math.sin(now / 5000) > 0 ? 1 : -1;
+  ctx.save(); ctx.translate(x, y); ctx.scale(f, 1);
+  ctx.strokeStyle = "#5e4329"; ctx.lineWidth = Math.max(1, u * 0.06); ctx.beginPath(); ctx.moveTo(-u * 0.6, u * 0.22); ctx.lineTo(u * 0.5, u * 0.18); ctx.stroke();   // 가지
+  inked(ctx, "#f2c514", lineW(u) * 0.3, (c) => c.ellipse(0, 0, u * 0.26, u * 0.17, -0.2, 0, TAU));   // 몸
+  ctx.fillStyle = "#1d1a14"; ctx.beginPath(); ctx.ellipse(-u * 0.05, -u * 0.02, u * 0.17, u * 0.08, -0.3, 0, TAU); ctx.fill();   // 검은 날개
+  ctx.fillStyle = "#f2c514"; ctx.beginPath(); ctx.moveTo(-u * 0.22, u * 0.04); ctx.lineTo(-u * 0.45, u * 0.12); ctx.lineTo(-u * 0.24, u * 0.12); ctx.fill();   // 꽁지
+  ctx.save(); ctx.translate(u * 0.22, -u * 0.12); ctx.rotate(sing ? -0.45 : 0);
+  inked(ctx, "#f2c514", lineW(u) * 0.3, (c) => c.arc(0, 0, u * 0.12, 0, TAU));
+  ctx.strokeStyle = "#1d1a14"; ctx.lineWidth = Math.max(1, u * 0.045); ctx.beginPath(); ctx.moveTo(-u * 0.1, -u * 0.02); ctx.lineTo(u * 0.08, -u * 0.01); ctx.stroke();   // 눈띠
+  ctx.fillStyle = "#c8463a"; ctx.beginPath(); ctx.moveTo(u * 0.1, -u * 0.03); ctx.lineTo(u * 0.27, sing ? -u * 0.03 : 0); ctx.lineTo(u * 0.1, u * 0.03); ctx.fill();   // 부리
+  ctx.restore(); ctx.restore();
 }
 function drawGoral(g, u, now, toX, toY) {   // 605장 산양: 벼랑 바위턱 위 잿빛 산양. 짧고 검은 뿔, 하얀 목, 가끔 고개를 돌려 내려다본다
   const x = toX(g[0]), y = toY(g[1]); if (!onScreen(x, y, u * 4)) return;

@@ -120,6 +120,7 @@ class GatheringSystem:
             self.ang_find(p, r)   # 앵두 (aengdu.py)
             self.jjr_find(p, r)   # 찔레 (jjille.py)
             self.mwi_find(p, r)   # 머위 (meowi.py)
+            self.buc_find(p, r)   # 부추 (buchu.py)
             self.lady_find(p, r)   # 무당벌레 (mudang.py)
             self.ot_find(p, r)
             self.gal_find(p, r)

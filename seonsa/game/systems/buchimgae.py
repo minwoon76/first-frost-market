@@ -13,7 +13,7 @@ from ..config import B
 from ..terrain import dist
 
 FLOURS = ("메밀가루", "도토리 가루")
-FILLS = ("김치", "배추", "감자", "호박", "버섯", "표고", "고사리", "쑥")
+FILLS = ("김치", "배추", "감자", "호박", "버섯", "표고", "고사리", "쑥", "부추")
 OILS = ("들기름", "기름")
 RAINS = ("rain", "storm")
 

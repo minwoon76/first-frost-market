@@ -57,6 +57,11 @@ class GireogiSystem:
                 return f
         return None
 
+    def gireogi_unseen(self, p):
+        """아직 올려다보지 않은 기러기 떼가 곁에 있나 (본 떼는 단추를 감춘다: 재미 시험 115, E 마다 같은 떼를 또 봄)"""
+        f = self.gireogi_near(p)
+        return f if f and f[0] not in getattr(p, "_gr_watched", ()) else None
+
     def _cmd_gireogi_watch(self, p, msg):
         f = self.gireogi_near(p)
         if not f:

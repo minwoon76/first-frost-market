@@ -526,6 +526,12 @@ body.panel-open #hud .howto { display: none; }
 .rcard.can:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink), inset 0 0 0 3px var(--ember); }
 .rcard.blocked { background: repeating-linear-gradient(135deg, #e8dcc0 0 8px, #e0d1b0 8px 16px); }
 .rcard .ric { width: 48px; height: 48px; }
+#craft .tearh { margin: 14px 0 6px; font-size: 14px; } #craft .tearh small { font-weight: 400; opacity: .7; margin-left: 4px; }
+#craft .tearl { display: flex; flex-wrap: wrap; gap: 6px; }
+#craft .tearbtn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 4px 4px; background: #f1e6cf; color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; font: inherit; cursor: pointer; box-shadow: 0 2px 0 var(--ink); }
+#craft .tearbtn .iic { width: 28px; height: 28px; } #craft .tearbtn b { font-size: 13px; } #craft .tearbtn small { font-size: 11px; opacity: .75; }
+#craft .tearbtn.arm { background: #f8d6cc; border-color: #a5321f; } #craft .tearbtn.arm small { color: #a5321f; opacity: 1; font-weight: 700; }
+#craft .tearbtn:disabled { opacity: .5; cursor: default; }
 .rcard b { font-size: 13px; line-height: 1.1; }
 .rcard .ings { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; margin-top: 2px; }
 .rcard .ing { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; }

@@ -11051,6 +11051,27 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_heolgi_tear_refund(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        st = W.Struct(w.nid(), "창고", p.x + 1, p.y, p.id)
+        hut = W.Struct(w.nid(), "움막", p.x - 1, p.y, p.id)
+        other = W.Struct(w.nid(), "움막", p.x, p.y + 1, 987654)
+        for s in (st, hut, other):
+            w.structs[s.id] = s
+        self.assertEqual(len(w.hrm_view(p)), 2)
+        w.command(p, {"t": "hrm_tear", "id": other.id})
+        self.assertIn(other.id, w.structs)   # 남의 것
+        st.inv["돌"] = 3
+        w.command(p, {"t": "hrm_tear", "id": st.id})
+        self.assertIn(st.id, w.structs)   # 비워야
+        st.inv.clear()
+        p.inv.clear()
+        self.assertTrue(w.command(p, {"t": "hrm_tear", "id": hut.id}))
+        self.assertNotIn(hut.id, w.structs)
+        self.assertEqual(p.inv.get("나뭇가지"), 4)
+        self.assertEqual(p.inv.get("마른풀"), 3)
+
     def test_cheotmal_teach_first_word(self):
         w = fresh_world()
         p = arrive(w, "가")

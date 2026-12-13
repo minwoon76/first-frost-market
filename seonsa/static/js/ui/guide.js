@@ -2910,7 +2910,7 @@ function guideUpdate(m) {
     craftName = null;
     if (!me.tkOpen) { GUIDE.target = null; farmHow = "눈이 푹푹 쌓인 겨울 낮을 기다리자"; }
     else { const q = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
-      if (q && dist(q[1], q[2], S.pos.x, S.pos.y) < 120) { GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "토끼몰이" }; farmHow = me.tkRest > 0 ? `숨 돌리고 다시 몰자 (${me.tkRest}초)` : `${q[5]}과 함께 눈밭을 몰자`; }
+      if (q && dist(q[1], q[2], S.pos.x, S.pos.y) < 120) { GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "토끼몰이" }; farmHow = me.tkRest > 0 ? `숨 돌리고 다시 몰자 (${me.tkRest}초)` : `${q[5]}와(과) 함께 눈밭을 몰자`; }
       else { GUIDE.target = null; farmHow = "함께 몰 이웃이 곁에 없다"; } }
   }
   if (S.pos && (cur.id === "sirhang" || (cur.id === "sirsoup" && !me.inv["시래깃국"] && (me.inv["시래기"] || 0) < 2))) {   // 시래기: 덕장에 걸고 마르면 거둔다
@@ -3714,10 +3714,10 @@ function guideUpdate(m) {
   if (S.pos && cur.id === "kglside") { craftName = null; GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "옆으로 누워 자기", strict: true }; farmHow = "오늘 밤부터 옆으로 돌아누워 자자"; }   // 542장
   if (S.pos && cur.id === "chjdo") { craftName = null; GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "아침 체조", strict: true }; farmHow = "국민체조 시~작! 몸을 풀자"; }   // 541장
   if (S.pos && cur.id === "jwrfix") { craftName = null; GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "엄지발가락 당기기", strict: true }; farmHow = "엄지발가락을 몸 쪽으로 꾹 당기자!"; }   // 540장
-  if (S.pos && cur.id === "cnsmeet") { craftName = null; const c = S.me.cns, pp = c ? curPeople().find((q) => q[0] === c[1]) : null; if (pp) { GUIDE.target = { x: pp[1], y: pp[2], kind: "person", pid: pp[0], want: c[0] ? "첫눈" : "첫눈 약속하기" }; farmHow = c[0] ? `첫눈이다! ${pp[5]}을 만나러 가자` : `${pp[5]}에게 첫눈 오는 날 만나자고 하자`; } }   // 539장
+  if (S.pos && cur.id === "cnsmeet") { craftName = null; const c = S.me.cns, pp = c ? curPeople().find((q) => q[0] === c[1]) : null; if (pp) { GUIDE.target = { x: pp[1], y: pp[2], kind: "person", pid: pp[0], want: c[0] ? "첫눈" : "첫눈 약속하기" }; farmHow = c[0] ? `첫눈이다! ${pp[5]}을(를) 만나러 가자` : `${pp[5]}에게 첫눈 오는 날 만나자고 하자`; } }   // 539장
   if (S.pos && cur.id === "hjnmend" && !S.me.hjn[1]) { craftName = "뼈바늘"; GUIDE.target = null; farmHow = "가죽옷을 기울 뼈바늘부터 깎자"; }
   else if (S.pos && cur.id === "hjnmend") { craftName = null; GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "가죽옷 기우기", strict: true }; farmHow = "그 자리에 앉아 해진 가죽옷을 기우자"; }   // 538장
-  if (S.pos && cur.id === "prtdraw") { craftName = null; const s = S.me.prt, pp = s ? curPeople().find((q) => q[0] === s[0]) : null; if (pp) { GUIDE.target = { x: pp[1], y: pp[2], kind: "person", pid: pp[0], want: "얼굴 그려 주기" }; farmHow = `${pp[5]}과 마주 앉아 얼굴을 그려 주자`; } }   // 537장
+  if (S.pos && cur.id === "prtdraw") { craftName = null; const s = S.me.prt, pp = s ? curPeople().find((q) => q[0] === s[0]) : null; if (pp) { GUIDE.target = { x: pp[1], y: pp[2], kind: "person", pid: pp[0], want: "얼굴 그려 주기" }; farmHow = `${pp[5]}와(과) 마주 앉아 얼굴을 그려 주자`; } }   // 537장
   if (S.pos && cur.id === "snmshare") { craftName = null; const s = S.me.snm, pp = s ? curPeople().find((q) => q[0] === s[1]) : null; if (pp) { GUIDE.target = { x: pp[1], y: pp[2], kind: "person", pid: pp[0], want: s[0] ? "나눔 거두기" : "나눠 주기" }; farmHow = s[0] ? `${pp[5]}에게 가서 다 자란 ${s[3]}을 나눠 받자` : `${pp[5]}에게 ${s[3]}을 나눠 주자`; } }   // 536장
   if (S.pos && cur.id === "sbrrun") { craftName = null; const s = S.me.sbr, pp = s ? curPeople().find((q) => q[0] === s[1]) : null; if (pp) { GUIDE.target = { x: pp[1], y: pp[2], kind: "person", pid: pp[0], want: s[0] ? "보따리 건네기" : "심부름 거리 묻기" }; farmHow = s[0] ? `${s[3]}이 맡긴 보따리를 ${pp[5]}에게 전하자` : `${pp[5]}에게 심부름 거리가 있는지 묻자`; } else if (s && s[0]) farmHow = `${s[2]}을 찾아 보따리를 전하자`; }   // 535장
   if (S.pos && cur.id === "oesbuy" && me.bobu) { const st = S.structs.find((s) => s[0] === me.bobu.id), w = oesPick(me); craftName = null; if (st && w) { GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: w === "pay" ? "외상값 갚기" : `${w} 외상 달기`, strict: true }; farmHow = w === "pay" ? "보부상에게 외상값을 갚자" : `조가비가 모자라니 ${w}을 외상으로 달아 두자`; } }   // 534장
@@ -4221,7 +4221,7 @@ function guideUpdate(m) {
     else if (cur.id === "yeotchigi") {
       craftName = null; const rest = me.yeotRest || {};
       const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && !rest[q[0]]).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
-      if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "엿치기" }; farmHow = `${v[5]}와 엿을 뚝 부러뜨려 보자`; }
+      if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "엿치기" }; farmHow = `${v[5]}와(과) 엿을 뚝 부러뜨려 보자`; }
       else farmHow = "같이 엿치기 할 이웃이 보이지 않는다. 마을로 가 보자";
     }
   }
@@ -4788,7 +4788,7 @@ function guideUpdate(m) {
       {
         const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && !(rest[q[0]] > 0) && dist(q[1], q[2], ring[2], ring[3]) < R - 1.5).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
         const tally = `오늘 ${me.ssireumStreak || 0}연승`;
-        if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "씨름 한 판" }; farmHow = `${v[5]}와 샅바를 잡자 (${tally})`; }
+        if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "씨름 한 판" }; farmHow = `${v[5]}와(과) 샅바를 잡자 (${tally})`; }
         else { GUIDE.target = { x: ring[2], y: ring[3] + 1, kind: "spot", strict: true }; farmHow = `씨름판에서 상대를 기다리자 (${tally})`; }
       }
     }
@@ -4966,7 +4966,7 @@ function guideUpdate(m) {
     if ((cur.id === "yutplay" || cur.id === "yutwin") && !me.inv["윷"]) { GUIDE.done.delete("yutmake"); guideSave(); }
     else if (cur.id === "yutplay" || cur.id === "yutwin") {
       const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
-      if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "윷놀이" }; farmHow = cur.id === "yutplay" ? `${v[5]}와 윷을 던져 보자` : `${v[5]}와 한 판 더! (${me.yutWins || 0}승 ${(me.yutPlays || 0) - (me.yutWins || 0)}패)`; }
+      if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "윷놀이" }; farmHow = cur.id === "yutplay" ? `${v[5]}와(과) 윷을 던져 보자` : `${v[5]}와(과) 한 판 더! (${me.yutWins || 0}승 ${(me.yutPlays || 0) - (me.yutWins || 0)}패)`; }
       else { GUIDE.target = null; farmHow = "같이 놀 이웃이 보이지 않는다. 마을로 가 보자"; }
     }
   }

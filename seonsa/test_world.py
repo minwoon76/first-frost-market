@@ -11051,6 +11051,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_anma_ask_give_owe(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 1, p.y
+        p.fatigue = 60.0
+        self.assertIsNone(w.anm_view(p)["ask"])   # 정이 모자라다
+        b.bot.helped[p.id] = 2
+        self.assertEqual(w.anm_view(p)["ask"][0], b.id)
+        self.assertTrue(w.command(p, {"t": "anm_ask", "id": b.id}))
+        self.assertEqual(p.fatigue, 25.0)
+        self.assertIn(str(b.id), p.anm_owe)
+        self.assertEqual(w.anm_view(p)["give"][3], 1)
+        w.command(p, {"t": "anm_give", "id": b.id})
+        self.assertEqual(p.anm_repaid, 1)
+        self.assertEqual(b.bot.helped[p.id], 3)
+        self.assertEqual(p.anm_owe, {})
+        w.t += W.CYCLE
+        p.fatigue = 60.0
+        w.command(p, {"t": "anm_ask", "id": b.id})
+        w.t += 5 * W.CYCLE
+        w._step_anma(11)
+        self.assertEqual(p.anm_late, 1)
+        self.assertEqual(b.bot.memory_bad.get(p.id), 1)
+
     def test_isak_glean_and_share(self):
         w = fresh_world()
         import bots as BOTS

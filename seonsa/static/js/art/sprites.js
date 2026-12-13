@@ -3551,6 +3551,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSaejip(st, x, y, u, lw, g, now);
   } else if (kind === "어항") {
     drawEohang(st, x, y, u, lw, g, now);
+  } else if (kind === "둠벙") {
+    drawDumbeong(st, x, y, u, lw, g, now);
   } else if (kind === "돌담") {
     drawStoneWall(st, x, y, u, lw, g);
   } else if (kind === "꽃밭") {
@@ -4780,6 +4782,32 @@ function drawPlumTree(r, x, y, u, snow) {   // 622장 매화: 잎 없는 늙은 
   for (let k = 0; k < 6; k++) { const f = ((now / 4200) + hash(r.id, 520 + k)) % 1, px = x + (hash(r.id, 530 + k) - 0.5) * u * 3.4 + Math.sin(f * 8 + k) * u * 0.4, py = y - u * 3.6 + f * u * 3.6;
     g.fillStyle = `rgba(253,240,242,${1 - f})`; g.beginPath(); g.ellipse(px, py, u * 0.09, u * 0.055, f * 6, 0, TAU); g.fill(); }   // 날리는 꽃잎
   if (S.pos && dist(r.x, r.y, S.pos.x, S.pos.y) < 8) worldLabel(snow ? "설중매" : "매화", x, y - u * 4.6, u, "#fbe3ea");
+}
+function drawDumbeong(st, x, y, u, lw, g, now) {   // 624장 둠벙: 돌을 두른 작은 웅덩이. 물 높이만큼 차오르고, 살아나면 개구리밥·부들·개구리
+  const fi = st[5] || {}, bl = S.balance || {}, cap = bl["dbg.cap"] ?? 300, w = Math.min(1, (fi["물"] || 0) / cap), alive = (fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60);
+  const winter = S.wx && S.wx.season === "겨울", R = u * 2.5, r = u * 1.4;
+  g.fillStyle = "#6e5a3e"; g.beginPath(); g.ellipse(x, y, R, r, 0, 0, TAU); g.fill();   // 파낸 흙 바닥
+  g.fillStyle = "#5a4630"; g.beginPath(); g.ellipse(x, y + u * 0.1, R * 0.9, r * 0.85, 0, 0, TAU); g.fill();
+  if (w > 0.02) {
+    const k = 0.45 + 0.5 * w;
+    g.fillStyle = winter ? "#cfe3ea" : "#4f8796"; g.beginPath(); g.ellipse(x, y + u * 0.08, R * 0.88 * k + R * 0.05, r * 0.82 * k + r * 0.05, 0, 0, TAU); g.fill();
+    g.fillStyle = winter ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.28)"; g.beginPath(); g.ellipse(x - R * 0.3 * k, y - r * 0.2 * k, R * 0.35 * k, r * 0.12 * k, -0.2, 0, TAU); g.fill();
+    if (!winter) { g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = lw * 0.5; for (let j = 0; j < 2; j++) { const f = ((now / 2600) + j / 2) % 1; g.globalAlpha = 1 - f; g.beginPath(); g.ellipse(x + (j ? u * 0.5 : -u * 0.4), y + u * 0.2, u * (0.1 + f * 0.5), u * (0.04 + f * 0.18), 0, 0, TAU); g.stroke(); } g.globalAlpha = 1; }
+  }
+  for (let k = 0; k < 14; k++) {   // 가장자리 돌
+    const a = k / 14 * TAU, sx = x + Math.cos(a) * R, sy = y + Math.sin(a) * r, h = hash(st[0], 600 + k);
+    g.fillStyle = ["#9a948a", "#ada69a", "#8d877d"][Math.floor(h * 3)]; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6;
+    g.beginPath(); g.ellipse(sx, sy, u * (0.26 + h * 0.08), u * (0.18 + h * 0.05), a, 0, TAU); g.fill(); g.stroke();
+  }
+  if (alive && !winter) {
+    g.fillStyle = "#7cba3e"; for (let k = 0; k < 9; k++) { const a = hash(st[0], 620 + k) * TAU, d = 0.2 + hash(st[0], 640 + k) * 0.5; g.beginPath(); g.ellipse(x + Math.cos(a) * R * d, y + u * 0.08 + Math.sin(a) * r * d, u * 0.09, u * 0.06, 0, 0, TAU); g.fill(); }   // 개구리밥
+    for (let k = 0; k < 4; k++) { const bx = x + R * (0.75 + k * 0.06), by = y - r * 0.2 + k * u * 0.15; g.strokeStyle = "#5f8a34"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + u * 0.05, by - u * 1.1); g.stroke(); g.fillStyle = "#6a4426"; g.beginPath(); g.ellipse(bx + u * 0.05, by - u * 1.0, u * 0.06, u * 0.18, 0, 0, TAU); g.fill(); }   // 부들
+    const hop = Math.max(0, Math.sin(now / 700)) ** 8, fx = x - R * 0.55, fy = y - r * 0.55 - hop * u * 0.5;
+    g.fillStyle = "#5c9a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(fx, fy, u * 0.2, u * 0.14, 0, 0, TAU); g.fill(); g.stroke();   // 개구리
+    g.fillStyle = "#fff"; for (const dx of [-0.08, 0.08]) { g.beginPath(); g.arc(fx + dx * u, fy - u * 0.12, u * 0.05, 0, TAU); g.fill(); g.stroke(); }
+    g.fillStyle = THEME.ink; for (const dx of [-0.08, 0.08]) { g.beginPath(); g.arc(fx + dx * u, fy - u * 0.12, u * 0.022, 0, TAU); g.fill(); }
+  }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(`둠벙 ${Math.round(w * 100)}%${alive ? " · 개구리" : ""}`, x, y - u * 1.6, u, "#f3ead8");
 }
 function drawStoneWall(st, x, y, u, lw, g) {   // 618장 돌담: 둥근 돌을 얼기설기 쌓은 담. 쌓은 돌 수만큼 줄이 올라간다 (한 줄 10개, 넷째 줄까지)
   u = u * 1.7; const n = Math.max(6, (st[5] || {})["쌓은"] || 6), C = ["#8f8a80", "#a39d91", "#7b766d", "#98938a"];

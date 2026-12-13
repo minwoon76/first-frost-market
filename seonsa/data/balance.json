@@ -399,6 +399,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dumbeong", "name": "둠벙", "items": [
+      {"key": "dbg.start", "label": "갓 판 둠벙 물", "unit": "", "default": 40, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "dbg.cap", "label": "둠벙 가득", "unit": "", "default": 300, "min": 50, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "dbg.rain", "label": "비 올 때 고이는 물 (분마다)", "unit": "", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dbg.seep", "label": "땅에서 스미는 물 (분마다)", "unit": "", "default": 0.15, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dbg.r", "label": "둠벙이 물 대는 거리", "unit": "m", "default": 14, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "dbg.life", "label": "살아나는 물 높이", "unit": "", "default": 60, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "dbg.days", "label": "살아나는 날", "unit": "일", "default": 3, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "dbg.grow", "label": "개구리 곁 밭 자람", "unit": "배", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dbg.fish", "label": "둠벙 건지기 미꾸라지", "unit": "마리", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "dbg.reach", "label": "둠벙 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "euneo", "name": "은어", "items": [
       {"key": "eun.up", "label": "은어 여울 자리 (불에서 북쪽)", "unit": "m", "default": 80, "min": 20, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "eun.r", "label": "은어 낚을 거리", "unit": "m", "default": 4.0, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},

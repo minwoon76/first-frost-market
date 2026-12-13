@@ -11242,6 +11242,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_noru_fawn(self):
+        from game.terrain import MEADOW
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 19 * W.CYCLE + W.DAY_LEN * 0.3   # 봄 2일째 낮
+        self.assertEqual(w.season, "봄")
+        cells = [(x, y) for x in range(450, 850, 5) for y in range(450, 850, 5) if w.cell(x, y) == MEADOW and not w.in_shelter(x, y)]
+        x0, y0 = cells[len(cells) // 2]
+        p.x, p.y = x0, y0
+        for k in range(3000):
+            w.t += 2.0
+            w._step_noru(2.0)
+            if getattr(p, "nru", None):
+                break
+        self.assertIsNotNone(p.nru)
+        n = dict(p.nru)
+        v = w.nru_view(p)
+        self.assertEqual(v[2], 0)
+        p.x, p.y = n["x"] + 30, n["y"]   # 안 만지고 떠난다
+        w._step_noru(2.0)
+        self.assertIsNone(p.nru)
+        self.assertEqual(p.nru_left, 1)
+        # 다음 날: 만지고 떠나면 마음이 무겁다
+        w.t += W.CYCLE
+        p.x, p.y = x0, y0
+        for k in range(3000):
+            w.t += 2.0
+            w._step_noru(2.0)
+            if getattr(p, "nru", None):
+                break
+        self.assertIsNotNone(p.nru)
+        p.x, p.y = p.nru["x"] + 1, p.nru["y"]
+        w.command(p, {"t": "nru_pat"})
+        self.assertTrue(p.nru["touched"])
+        lonely0 = w.lonely_of(p)
+        p.x += 30
+        w._step_noru(2.0)
+        self.assertEqual(p.nru_touched, 1)
+        self.assertGreater(w.lonely_of(p), lonely0)
+
     def test_maengkkong_duet(self):
         from game.terrain import river_x
         w = fresh_world()

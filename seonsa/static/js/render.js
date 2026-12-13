@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.mch) { const m = S.me.mch; add(m[1] + 0.1, () => drawQuailNest(m, sc, toX, toY)); }   // 메추라기 둥지 (587장)
   if (S.me && S.me.dru && S.me.dru[2]) { const d = S.me.dru; for (let i = 0; i < 7; i++) { const ox = ((i * 37) % 11) - 5, oy = ((i * 53) % 7) - 3; add(d[1] + oy + 0.5, () => drawCrane(d, i, d[0] + ox, d[1] + oy, sc, now, toX, toY)); } }   // 두루미 (586장)
   if (S.me && S.me.sdg) { const s = S.me.sdg; add(s[1] + 0.2, () => drawDungBeetle(s, sc, now, toX, toY)); }   // 쇠똥구리 (585장)
   if (S.me && S.me.onb) { const o = S.me.onb; add(o[2] - 1.5, () => drawLogBridge(o, sc, now, toX, toY)); }   // 외나무다리 (584장): 물 위라 앞쪽 것들보다 먼저
@@ -594,6 +595,15 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawQuailNest(m, u, toX, toY) {   // 587장 메추라기 둥지: 마른풀을 오목하게 깐 둥지에 얼룩 알
+  const x = toX(m[0]), y = toY(m[1]); if (!onScreen(x, y, u * 2)) return;
+  ctx.save();
+  inked(ctx, "#b89a5e", lineW(u) * 0.45, (c) => c.ellipse(x, y, u * 0.55, u * 0.3, 0, 0, TAU));
+  ctx.strokeStyle = "rgba(120,95,50,0.7)"; ctx.lineWidth = Math.max(1, u * 0.03); for (let k = 0; k < 8; k++) { const a = k * 0.8; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * u * 0.5, y + Math.sin(a) * u * 0.26); ctx.lineTo(x + Math.cos(a + 0.5) * u * 0.62, y + Math.sin(a + 0.5) * u * 0.34); ctx.stroke(); }
+  ctx.fillStyle = "#6e5734"; ctx.beginPath(); ctx.ellipse(x, y, u * 0.38, u * 0.18, 0, 0, TAU); ctx.fill();
+  for (let i = 0; i < Math.min(6, m[2]); i++) { const ex = x + ((i % 3) - 1) * u * 0.2, ey = y - u * 0.02 + Math.floor(i / 3) * u * 0.1 - u * 0.05; blob(ctx, ex, ey, u * 0.09, u * 0.11, "#eadfc4", Math.max(1, u * 0.02)); ctx.fillStyle = "#5a4632"; ctx.beginPath(); ctx.arc(ex + u * 0.02, ey - u * 0.02, u * 0.025, 0, TAU); ctx.arc(ex - u * 0.03, ey + u * 0.03, u * 0.02, 0, TAU); ctx.fill(); }
+  ctx.restore();
+}
 function drawCrane(d, i, wx, wy, u, now, toX, toY) {   // 586장 두루미: 흰 몸, 검은 목·꽁지깃, 붉은 정수리. 숨어 기다리면(d[4]) 가까운 둘이 날개 펴고 춤춘다
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 3)) return;
   const dance = i < 2 && (d[5] || d[4] >= 0.6), t = now / 1000 + i, face = i % 2 ? -1 : 1, s = u * 1.3;

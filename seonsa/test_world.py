@@ -11098,6 +11098,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mechu_nest_leave_some(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        while w.season != "여름":
+            w.t += W.CYCLE
+        g = next(r for r in w.res.values() if r.kind == "grass" and r.amt > 0 and not any(W.dist(s.x, s.y, r.x, r.y) < 40 for s in w.structs.values()))
+        p.x, p.y = g.x + 1, g.y
+        old = W.B["mch.find"]
+        W.B["mch.find"] = 1.0
+        try:
+            self.assertTrue(w.mch_find(p, g))
+        finally:
+            W.B["mch.find"] = old
+        self.assertFalse(w.mch_find(p, g))   # 하루 한 번
+        n = p.mch_nest["n"]
+        self.assertEqual(w.mch_view(p)[2], n)
+        p.inv.clear()
+        self.assertTrue(w.command(p, {"t": "mch_take", "leave": 1}))
+        self.assertEqual(p.inv.get("메추리알"), n - int(W.B["mch.leave"]))
+        self.assertEqual(p.mch_kind, 1)
+        self.assertIsNone(w.mch_view(p))
+        w.t += W.CYCLE
+        W.B["mch.find"] = 1.0
+        try:
+            self.assertTrue(w.mch_find(p, g))
+        finally:
+            W.B["mch.find"] = old
+        w.command(p, {"t": "mch_take", "leave": 0})
+        self.assertEqual(p.mch_kind, 0)
+        self.assertEqual(p.mch_takes, 2)
+
     def test_durumi_hide_watch_flee_dance(self):
         w = fresh_world()
         p = arrive(w, "가")

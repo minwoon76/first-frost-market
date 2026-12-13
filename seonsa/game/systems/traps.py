@@ -136,7 +136,7 @@ class TrapSystem:
 
     def tiger_tale(self, p, listeners):
         """호랑이 가죽을 가진 사람의 불가 이야기: 듣는 이들이 이름을 기억하고, 마을 없는 주민은 따라 살고 싶어 한다"""
-        if not p.has("호랑이 가죽"):
+        if not p.has("호랑이 가죽") and not getattr(p, "kills", 0):   # 가죽을 잃었어도 잡은 사람은 이야기할 수 있다
             return False
         p.tiger_tales = getattr(p, "tiger_tales", 0) + 1
         v = self.villages.get(getattr(p, "village", None))

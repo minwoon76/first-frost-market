@@ -4,7 +4,7 @@
 import math
 
 from ..config import B
-from ..entities import Tiger
+from ..entities import Tiger, Grave
 from .village import struct_role
 from ..terrain import W, H, WATER, CLIFF, CAMP, DEN, in_wreck, dist, clamp
 
@@ -44,8 +44,11 @@ class TigerSystem:
                 owner.out.append({"k": "good", "m": f"{self.label_for(owner, p)}이(가) 내 함정에 빠진 호랑이를 함께 잡고 가죽을 건네주었다!"})
         self.tigers.pop(tg.id, None)
         p.kills += 1
-        if not hide_to.add("호랑이 가죽"):
-            p.add("호랑이 가죽")
+        if not hide_to.add("호랑이 가죽") and not p.add("호랑이 가죽"):   # 재미 시험 120: 짐이 꽉 차 가죽이 소리 없이 사라져 13장 이야기가 막힘 → 땅에 둔다
+            g = Grave.bundle(self.nid(), tg.x, tg.y, {"호랑이 가죽": 1})
+            self.graves[g.id] = g
+            self.graves_changed = True
+            p.say("짐이 꽉 차 호랑이 가죽을 그 자리에 내려 두었다. 짐을 덜고 주워 가자.", "warn")
         self.broadcast(f"{p.name}이(가) 호랑이를 쓰러뜨렸다!", "legend")
         for o in self.people.values():
             o.known.add(p.id)

@@ -20039,6 +20039,13 @@ class FirstVillage(unittest.TestCase):
                 hp = p.hp
                 w._bear_step(a, spec, 0.1)
                 self.assertEqual(hp - p.hp, W.B["bear.hit"])
+                h = W.Struct(w.nid(), "나무집", p.x, p.y, p.id)
+                w.structs[h.id] = h
+                a.x, a.y, a.hit_at, a.flee_until = p.x + 1.0, p.y, 0, 0
+                hp = p.hp
+                w._bear_step(a, spec, 0.1)
+                self.assertEqual(p.hp, hp)   # run34 487일째: 집 안에서 자는 사람은 못 덮친다
+                del w.structs[h.id]
                 w._hit_animal(p, a, 100)
         self.assertNotIn(a.id, w.animals)
         self.assertEqual(p.bear_kills, 1)

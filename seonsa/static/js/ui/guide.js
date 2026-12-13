@@ -1860,7 +1860,13 @@ function duskTripNote(m, html) {
 // 재미 시험 85: r34 146일째 밤, 종 단계가 "밤엔 못 간다"며 대상을 비우자 집 안에서 E 가 팔씨름·토끼 살금살금을 눌러 집 밖으로 나가 호랑이에게 → 밤에 지붕 밑·불가인데 할 일이 없으면 그 자리 잠
 function nightIdle(m, html) {
   const me = S.me; if (!me || !S.pos || GUIDE.target || GUIDE.craft || (html && /행동 단추|만들기\(C\)|만들기 C/.test(html))) return;   // 재미 시험 87: "열매 먹기 (행동 단추)"를 잠 대상으로 덮어 열매 셋을 든 채 굶었다
-  if (!(m.night || (m.dark || 0) > 0.6) || !["shelter", "wreck", "fire", "fence"].includes(me.safe)) return;
+  if (!(m.night || (m.dark || 0) > 0.6)) return;
+  if (!["shelter", "wreck", "fire", "fence"].includes(me.safe)) {   // 재미 시험 123: r34 214일째 밤 "종이 불빛 밖이라 못 간다"에 대상이 없어 내 집 5m 앞 꺼진 불 곁(밖)에 두 시간 서 있다가 호랑이에 죽음 → 곁의 집·타는 불로 들어간다
+    const h = homeStruct(), f = nearFire(25, true), dh = h ? dist(h[2], h[3], S.pos.x, S.pos.y) : 1e9, df = f ? dist(f[1], f[2], S.pos.x, S.pos.y) : 1e9;
+    if (dh <= 25 && dh <= df) GUIDE.target = { x: h[2], y: h[3], kind: "struct", strict: true };
+    else if (df <= 25) GUIDE.target = { x: f[1], y: f[2], kind: "fire", strict: true };
+    return;
+  }
   GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true };
 }
 function fetchRoom() {

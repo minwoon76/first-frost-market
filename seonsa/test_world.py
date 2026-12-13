@@ -11162,6 +11162,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sanggodae_look_shake(self):
+        import zlib
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        winter0 = 2 * int(W.B["time.season_days"]) + 1
+        day = next(d for d in range(winter0, winter0 + 6) if zlib.crc32(f"rim:{d}".encode()) % int(W.B["rim.every"]) == 0)
+        w.t = (day - 1) * W.CYCLE + W.CYCLE * 0.05
+        w.weather, w.weather_until = "clear", w.t + 9999
+        self.assertEqual(w.season, "겨울")
+        self.assertTrue(w.rim_on())
+        tree = next(r for r in w.res.values() if r.kind == "tree")
+        p.x, p.y = tree.x + 2, tree.y
+        p.hyang = 50
+        self.assertEqual(w.rim_view(p), [1, 1, 1])
+        self.assertTrue(w.command(p, {"t": "rim_look"}))
+        self.assertEqual(p.rim_looks, 1)
+        self.assertLess(p.hyang, 50)
+        warm = p.warmth
+        self.assertTrue(w.command(p, {"t": "rim_shake"}))
+        self.assertLess(p.warmth, warm)   # 혼자 털면 목덜미로
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 2, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        p.rim_shake_day = None
+        self.assertTrue(w.command(p, {"t": "rim_shake"}))
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        w.t = (day - 1) * W.CYCLE + W.DAY_LEN * 0.6
+        self.assertFalse(w.rim_on())   # 해가 오르면 녹는다
+        self.assertIsNone(w.rim_view(p))
+
     def test_gajae_lift_catch(self):
         import bots as BOTS
         w = fresh_world()

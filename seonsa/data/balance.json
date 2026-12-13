@@ -397,6 +397,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sanggodae", "name": "상고대", "items": [
+      {"key": "rim.every", "label": "겨울 며칠에 한 번 상고대", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "rim.until", "label": "상고대 녹는 때 (낮 길이 비율)", "unit": "", "default": 0.35, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "rim.tree", "label": "나무 곁 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "rim.ease", "label": "상고대 구경 고향 생각 덜기", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "rim.with", "label": "함께 보는 이웃 거리", "unit": "m", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "rim.lonely", "label": "함께 보면 외로움 덜기", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "rim.cold", "label": "혼자 털면 체온", "unit": "", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "gajae", "name": "가재잡기", "items": [
       {"key": "gjj.reach", "label": "물에서 돌 들출 거리", "unit": "m", "default": 2.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "gjj.tries", "label": "하루 돌 들추기", "unit": "번", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

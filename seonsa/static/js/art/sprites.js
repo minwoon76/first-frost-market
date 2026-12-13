@@ -88,6 +88,19 @@ function drawGinkgoCarpet(r, x, y, u) {   // 은행나무 밑: 부채꼴 노란 
     inked(g, "#e0a93a", lineW(u) * 0.5, (c) => c.arc(fx, fy, u * 0.09, 0, TAU)); }
 }
 
+function drawRime(r, x, y, u, v) {   // 598장 상고대: 잎 덩어리 위로 하얀 얼음꽃이 소복이 (위쪽일수록 촘촘), 가는 바늘 결정과 반짝임
+  const R = 1.55 + v * 0.22, pine = v === 3, cy = y - u * (pine ? 3.4 : 2.4 + R * 0.75), rx = u * (pine ? 1.5 : R * 1.05), ry = u * (pine ? 2.0 : R * 0.85), now = performance.now();
+  ctx.save();
+  for (let i = 0; i < 170; i++) {
+    const a = hash(r.id, 400 + i) * TAU, d = Math.sqrt(hash(r.id, 520 + i)), px = x + Math.cos(a) * d * rx * (pine ? 1 - (Math.sin(a) * -0.5 + 0.5) * 0.45 : 1), py = cy + Math.sin(a) * d * ry;
+    const up = (cy + ry - py) / (2 * ry); if (hash(r.id, 640 + i) > 0.35 + up * 0.75) continue;
+    ctx.fillStyle = `rgba(250,253,255,${0.7 + hash(r.id, 760 + i) * 0.3})`; ctx.beginPath(); ctx.ellipse(px, py, u * (0.08 + hash(r.id, 880 + i) * 0.08), u * 0.06, 0, 0, TAU); ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = Math.max(1, u * 0.03); ctx.lineCap = "round";
+  for (let i = 0; i < 18; i++) { const a = hash(r.id, 1000 + i) * TAU, d = Math.sqrt(hash(r.id, 1030 + i)) * 0.95, px = x + Math.cos(a) * d * rx, py = cy + Math.sin(a) * d * ry, s = u * 0.1; ctx.beginPath(); ctx.moveTo(px - s, py); ctx.lineTo(px + s, py); ctx.moveTo(px, py - s); ctx.lineTo(px, py + s); ctx.moveTo(px - s * 0.7, py - s * 0.7); ctx.lineTo(px + s * 0.7, py + s * 0.7); ctx.stroke(); }
+  for (let i = 0; i < 6; i++) { const tw = Math.sin(now / 300 + i * 1.9 + r.id); if (tw < 0.6) continue; const a = hash(r.id, 460 + i) * TAU, d = hash(r.id, 470 + i) * 0.8, px = x + Math.cos(a) * d * rx, py = cy + Math.sin(a) * d * ry; ctx.fillStyle = `rgba(255,255,255,${(tw - 0.6) * 2.5})`; ctx.beginPath(); ctx.moveTo(px, py - u * 0.22); ctx.lineTo(px + u * 0.05, py); ctx.lineTo(px, py + u * 0.22); ctx.lineTo(px - u * 0.05, py); ctx.fill(); ctx.beginPath(); ctx.moveTo(px - u * 0.22, py); ctx.lineTo(px, py + u * 0.05); ctx.lineTo(px + u * 0.22, py); ctx.lineTo(px, py - u * 0.05); ctx.fill(); }
+  ctx.restore();
+}
 function drawTree(r, x, y, sc, behind) {
   if (!onScreen(x, y, 120)) return;
   const v = Math.floor(hash(r.id, 3) * 4);
@@ -96,6 +109,7 @@ function drawTree(r, x, y, sc, behind) {
   if (isDeadTree(r)) { drawDeadTree(r, x, y, sc, behind); return; }   // 고사목 (299장)
   blit(treeSprite(v, gold ? "g" : fall), x, y, behind ? 0.42 : 1);
   if (fall && !behind) drawFallingLeaves(r, x, y, sc, v);   // 단풍잎이 팔랑팔랑 (185장)
+  if (!behind && S.wx && S.wx.rime) drawRime(r, x, y, sc, v);   // 상고대 (598장)
   if (v === 3 && !behind && S.wx && (S.wx.season === "가을" || S.wx.season === "겨울") && r.amt > 0) drawPineCones(r, x, y, sc);   // 솔방울 (156장)
   if (v === 1 && !behind && S.wx && S.wx.season === "가을" && r.amt > 0) drawChestnutBurrs(r, x, y, sc);   // 밤송이 (163장)
   if (!behind && Math.floor(hash(r.id, 7) * 5) === 2) drawChikVine(r, x, y, sc, v);   // 칡넝쿨 (167장)

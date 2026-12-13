@@ -140,7 +140,7 @@ class DolmenSystem:
             moved = True
             break
         if not moved:
-            if d <= B["dolmen.arrive"] * 1.8:   # 집 곁인데 둘레가 붐빈다: 여기에 세운다
+            if d <= B["dolmen.arrive"] * 1.8 or d <= B["dolmen.arrive_crowd"]:   # 집 곁인데 둘레가 붐빈다: 여기에 세운다 (재미 시험: r34 붐비는 마을 28m 앞 창고·가판 사이에서 하루 반 꿈쩍 않음)
                 return self._stone_arrived(s, lead)
             return p.say("돌이 꿈쩍도 않는다. 앞이 막혔다 (강은 얼었을 때만 건넌다).", "warn")
         self.structs_changed = True

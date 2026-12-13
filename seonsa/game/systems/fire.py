@@ -137,6 +137,7 @@ class FireSystem:
         else:
             p.light_fails = fails + 1
             p.say("불똥이 튀었지만 붙지 않았다. 다시 해보자." + (" 손에 조금 익었다." if fails >= 1 else ""), "warn")
+            self.brn_burn(p, "spark")   # 화상 (hwasang.py)
             p.out.append({"k": "fx", "fx": "spark", "x": f.x, "y": f.y})
 
     def lighter_ok(self, p):

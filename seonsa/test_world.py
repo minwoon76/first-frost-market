@@ -11109,6 +11109,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hwasang_burn_cool_honey(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        self.assertTrue(w.brn_burn(p, "wild"))
+        self.assertTrue(w.brn_on(p))
+        self.assertEqual(w.brn_work(p), W.B["brn.slow"])
+        p.x, p.y = W.river_x(p.y) + W.river_w(p.y) / 2 + 1, p.y
+        self.assertEqual(w.brn_view(p)[1], 1)
+        left = p.brn_until - w.t
+        self.assertTrue(w.command(p, {"t": "brn_cool"}))
+        self.assertAlmostEqual(p.brn_until - w.t, left * W.B["brn.cool"], places=3)
+        w.t = p.brn_until + 1
+        w._step_hwasang(3.0)
+        self.assertEqual(getattr(p, "brn_scars", 0), 0)   # 식혔으면 흉 없음
+        w.brn_burn(p, "wild")
+        p.inv["꿀"] = 1
+        self.assertTrue(w.command(p, {"t": "brn_honey"}))
+        self.assertFalse(w.brn_on(p))
+        w.brn_burn(p, "wild")
+        w.t = p.brn_until + 1
+        w._step_hwasang(3.0)
+        self.assertEqual(p.brn_scars, 1)   # 그냥 두면 흉
+
     def test_hyungnae_impression(self):
         w = fresh_world()
         import bots as BOTS

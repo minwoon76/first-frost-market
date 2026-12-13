@@ -31,6 +31,8 @@ class MudangSystem:
             return
         if s.inv.get(LADY, -1) >= self.day_no:
             return
+        if s.inv.get("할미꽃", -1) >= self.day_no:   # 할미꽃 물 (halmi.py)
+            return
         crop, n = _planted(s)
         if not crop or n <= 0:
             return

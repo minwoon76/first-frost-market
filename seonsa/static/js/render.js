@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.hlm) { const e = S.me.hlm; for (let i = 0; i < 38; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 38) * 5.5, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawPasqueFlower(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 할미꽃 (628장)
   if (S.me && S.me.eok) { const e = S.me.eok; add(e[1] - 14, () => drawSilverGround(e, sc, toX, toY)); for (let i = 0; i < 140; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 140) * 14, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawSilverGrass(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 억새밭 (593장)
   if (S.me && S.me.ksf) { const k = S.me.ksf; add(k[1] + 0.3, () => drawKingfisher(k, sc, now, toX, toY)); }   // 물총새 (592장)
   if (S.me && S.me.osr) { const o = S.me.osr; for (const d of o.dens) add(d[1] + 0.2, () => drawBadgerDen(d, o.near === d[3] ? o.out : null, sc, now, toX, toY)); }   // 오소리 굴 (591장)
@@ -950,6 +951,29 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawPasqueFlower(e, i, wx, wy, u, now, toX, toY) {   // 628장 할미꽃 한 포기: 솜털 잎 위로 고개 숙인 자줏빛 종 꽃. 흰 씨앗 철엔 깃털 머리가 바람에 하늘하늘
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 2)) return;
+  const g = ctx, lw = lineW(u), white = e[2], sway = Math.sin(now / 800 + i * 1.7) * u * (white ? 0.12 : 0.05), h = u * (white ? 1.25 : 0.8) * (0.85 + (i % 4) * 0.08);
+  g.save(); g.lineCap = "round";
+  for (let k = -3; k <= 3; k++) { g.fillStyle = k & 1 ? "#7f9866" : "#93a97a"; g.beginPath(); g.ellipse(x + k * u * 0.12, y - u * 0.08 - Math.abs(k) * u * 0.01, u * 0.2, u * 0.07, k * 0.45, 0, TAU); g.fill(); }   // 솜털 잎
+  g.strokeStyle = "rgba(230,230,220,0.7)"; g.lineWidth = lw * 0.25; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * u * 0.13 - u * 0.1, y - u * 0.1); g.lineTo(x + k * u * 0.13 + u * 0.1, y - u * 0.12); g.stroke(); }
+  const tx = x + sway + (white ? 0 : u * 0.18), ty = y - h;
+  g.strokeStyle = "#7d8a5e"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(x, y - u * 0.05); g.quadraticCurveTo(x + sway * 0.5, y - h * 0.75, tx, ty); g.stroke();
+  g.strokeStyle = "rgba(240,240,232,0.8)"; g.lineWidth = lw * 1.6; g.globalAlpha = 0.35; g.stroke(); g.globalAlpha = 1;   // 줄기 솜털
+  if (white) {   // 흰 깃털 씨앗 머리: 헝클어진 흰머리처럼 부스스
+    g.fillStyle = "rgba(248,246,240,0.55)"; g.beginPath(); g.ellipse(tx, ty - u * 0.12, u * 0.34, u * 0.28, 0, 0, TAU); g.fill();
+    for (let k = 0; k < 18; k++) { const a = k / 18 * TAU + Math.sin(now / 1500 + i) * 0.15, l = u * (0.28 + ((k * 7) % 5) * 0.04), cx = tx + Math.cos(a) * l, cy = ty - u * 0.12 + Math.sin(a) * l * 0.8; g.strokeStyle = "rgba(255,255,252,0.95)"; g.lineWidth = lw * 0.45; g.beginPath(); g.moveTo(tx, ty - u * 0.05); g.bezierCurveTo(tx + Math.cos(a + 0.8) * l * 0.5, ty - u * 0.1 + Math.sin(a + 0.8) * l * 0.4, cx - Math.cos(a - 0.6) * l * 0.2 + sway, cy, cx + sway, cy); g.stroke(); }
+    g.fillStyle = "#d8d2c0"; g.beginPath(); g.arc(tx, ty - u * 0.05, u * 0.06, 0, TAU); g.fill();
+  } else {   // 고개 숙인 종 꽃
+    g.save(); g.translate(tx, ty); g.rotate(0.5 + sway / u * 0.3); g.scale(1.45, 1.45);
+    g.fillStyle = "#6e2a6a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+    g.beginPath(); g.moveTo(-u * 0.17, 0); g.quadraticCurveTo(-u * 0.22, u * 0.34, -u * 0.1, u * 0.42); g.lineTo(u * 0.1, u * 0.42); g.quadraticCurveTo(u * 0.22, u * 0.34, u * 0.17, 0); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,240,255,0.35)"; g.beginPath(); g.ellipse(-u * 0.08, u * 0.15, u * 0.04, u * 0.13, 0, 0, TAU); g.fill();   // 솜털 빛
+    g.fillStyle = "#e8c43a"; g.beginPath(); g.arc(0, u * 0.44, u * 0.05, 0, TAU); g.fill();   // 노란 꽃술
+    g.restore();
+  }
+  g.restore();
 }
 function drawSilverGround(e, u, toX, toY) {   // 593장 억새밭 바닥: 철빛 깔개
   const x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 18)) return;

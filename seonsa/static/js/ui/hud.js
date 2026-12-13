@@ -1874,6 +1874,7 @@ function contextActions() {
   if (me.gmt && S.pos) { const t = me.gmt.find((q) => !q[3] && dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); if (t) A(me.gmtSoft ? `홍시 따기${(me.inv || {})["망태기"] ? " (망태기)" : ""}` : `감 따기${(me.inv || {})["장대"] ? " (장대)" : ""}`, () => send({ t: "gmt_pick", id: t[0] }), null, null, "none"); }   // 625장
   if (S.pos) { const bl = S.balance || {}, pd = myStructs().find((st) => st[1] === "둠벙" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["dbg.reach"] ?? 4.5)); if (pd) { const fi = pd[5] || {}; if (fi["장어"] || ((fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60) && fi["건진 날"] !== S.clockDay)) A(fi["장어"] ? "둠벙 건지기 (장어!)" : "둠벙 건지기 (미꾸라지)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); } }   // 624장
   if (S.pos) { const pd = myStructs().find((st) => st[1] === "연못" && (st[5] || {})["장어"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["dbg.reach"] ?? 4.5)); if (pd) A("연못 건지기 (장어!)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); }   // 626장
+  if (me.hlm && S.pos && me.hlm[3]) { if (me.hlm[4]) A(me.hlm[2] ? "할미꽃 흰 씨앗 보기" : "할미꽃 들여다보기", () => send({ t: "hlm_look" }), null, null, "none"); if (me.hlm[5]) A("할미꽃 뿌리 캐기 (돌괭이)", () => send({ t: "hlm_dig" }), null, null, "none"); }   // 628장
   if (me.eur && S.pos) { const inv = me.inv || {}, near = me.eur.filter((q) => dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); const pk = near.find((q) => !q[3]); if (pk && me.eurOpen) A("으름 따기", () => send({ t: "eur_pick", id: pk[0] }), null, null, "none"); const ct = near.find((q) => !q[4]); if (ct && (inv["돌날"] || inv["돌도끼"])) A("으름 덩굴 끊기", () => send({ t: "eur_vine", id: ct[0] }), null, null, "none"); }   // 627장
   if (me.bje && S.pos && me.bje[2]) A(`장어 잡기${(me.inv || {})["마른풀"] ? " (마른풀 감고)" : " (맨손)"}`, () => send({ t: "bje_grab" }), null, null, "none");   // 626장
   if (me.eun && S.pos && me.eun[3]) A(me.eun[4] ? `놀림낚시 (씨은어) ${me.eun[5]}` : `은어 잡기 (맨손) ${me.eun[5]}`, () => send({ t: "eun_fish" }), null, null, "none");   // 623장
@@ -2785,6 +2786,7 @@ function contextActions() {
       break;
     }
   }
+  if ((me.inv || {})["할미꽃 물"]) { const B_ = S.balance || {}, f = S.structs.find((st) => st[1] === "밭" && (st[5] || {})["진딧물"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= (B_["aph.reach"] ?? 3.5) - 0.4); if (f) A("진딧물 낀 밭에 할미꽃 물 뿌리기", () => send({ t: "hlm_spray", id: f[0] }), "E", { x: f[2], y: f[3], kind: "struct" }, "revive"); }   // 할미꽃 물 (628장)
   // 진딧물: 재 뿌리기 / 무당벌레 놓기 (308장)
   for (const st of S.structs) {
     const B_ = S.balance || {};

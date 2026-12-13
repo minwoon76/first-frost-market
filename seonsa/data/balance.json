@@ -399,6 +399,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "halmi", "name": "할미꽃", "items": [
+      {"key": "hlm.near", "label": "할미꽃밭 가까운 끝", "unit": "m", "default": 40, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "hlm.far", "label": "할미꽃밭 먼 끝", "unit": "m", "default": 110, "min": 20, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "hlm.apart", "label": "억새밭과 떨어질 거리", "unit": "m", "default": 30, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "hlm.r", "label": "할미꽃밭 크기", "unit": "m", "default": 6, "min": 2, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hlm.white", "label": "흰 씨앗 되는 날 (봄 며칠째)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "hlm.ease", "label": "할미꽃 보면 덜 외로움", "unit": "", "default": 15, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "hlm.root", "label": "캐는 뿌리", "unit": "개", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "hlm.guard", "label": "할미꽃 물이 밭 지키는 날", "unit": "일", "default": 4, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "hlm.show", "label": "할미꽃밭 보이는 거리", "unit": "m", "default": 200, "min": 20, "max": 800, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "eureum", "name": "으름", "items": [
       {"key": "eur.reach", "label": "으름 딸 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "eur.open", "label": "으름 벌어지는 날 (가을 며칠째)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

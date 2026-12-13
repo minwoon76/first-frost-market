@@ -396,6 +396,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gureum", "name": "구름 구경", "items": [
+      {"key": "cld.r", "label": "함께 보는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "cld.see", "label": "주민이 진짜 모양 볼 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cld.bond", "label": "같이 본 주민 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "cld.chat", "label": "함께 볼 때 외로움 풀림", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "cld.hyang", "label": "혼자 볼 때 향수 풀림", "unit": "", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "cld.joy", "label": "기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "heundeul", "name": "흔들바위", "items": [
       {"key": "hdb.far", "label": "불에서 거리", "unit": "m", "default": 95.0, "min": 30, "max": 300, "step": 1, "live": true, "desc": ""},
       {"key": "hdb.see", "label": "알아보는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 150, "step": 1, "live": true, "desc": ""},

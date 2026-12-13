@@ -11088,6 +11088,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gureum_look_agree(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.x, p.y = 560.0, 900.0
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 600
+        w.weather = "clear"
+        v = w.cld_view(p)
+        self.assertIsNotNone(v)
+        self.assertIn(v[0], v[1])
+        self.assertEqual(len(set(v[1])), 3)
+        from game.systems.gureum import SHAPES
+        shape = SHAPES[v[0]]
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        o.x, o.y = p.x + 2, p.y
+        p.known.add(o.id)
+        old = W.B["cld.see"]
+        W.B["cld.see"] = 1.0
+        h0 = o.bot.helped.get(p.id, 0)
+        try:
+            self.assertTrue(w.command(p, {"t": "cld_look", "shape": shape}))
+        finally:
+            W.B["cld.see"] = old
+        self.assertEqual(p.cld_looks, 1)
+        self.assertEqual(p.cld_agree, 1)
+        self.assertGreater(o.bot.helped.get(p.id, 0), h0)
+        self.assertIsNone(w.cld_view(p))   # 하루 한 번
+        w.weather = "rain"
+        p.cld_day = None
+        self.assertIsNone(w.cld_view(p))
+
     def test_heundeul_push_wish(self):
         w = fresh_world()
         p = arrive(w, "가")

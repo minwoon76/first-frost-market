@@ -11066,6 +11066,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jamkkodae_listen(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, "keeper").person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        f = W.Fire(w.nid(), p.x + 3, p.y, p.id); f.lit = True; f.fuel = 999; w.fires[f.id] = f
+        b.x, b.y = f.x + 1, f.y
+        b.action = None
+        p.x, p.y = b.x + 1, b.y
+        w.t = (w.t // W.CYCLE) * W.CYCLE + W.CYCLE * 0.95
+        while w.dark < W.B["jkd.dark"]:
+            w.t += 30
+        for _ in range(200):
+            if w.jkd_dozing(b):
+                break
+            w.t += W.CYCLE
+        self.assertTrue(w.jkd_dozing(b))
+        self.assertEqual(w.jkd_view(p)[0][0], b.id)
+        W.B["jkd.wake"], old = 0.0, W.B["jkd.wake"]
+        try:
+            self.assertTrue(w.command(p, {"t": "jkd_listen", "id": b.id}))
+        finally:
+            W.B["jkd.wake"] = old
+        self.assertEqual(p.jkd_heard, 1)
+        k = w._jkd_kind(b)
+        if k == 0:
+            self.assertEqual(p.cwi_known[str(b.id)][2], 1)
+        elif k == 1:
+            self.assertIn(str(b.id), p.nbd_known)
+        self.assertIsNone(w.jkd_view(p))   # 한 밤에 한 번
+        w.command(p, {"t": "jkd_listen", "id": b.id})
+        self.assertEqual(p.jkd_heard, 1)
+
     def test_isaengil_ask_wish_party(self):
         w = fresh_world()
         import bots as BOTS

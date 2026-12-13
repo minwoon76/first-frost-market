@@ -44,6 +44,11 @@ function onEvent(e) {
     }
     case "bjr": S.bjrShow = { i: e.i, nm: e.nm, seed: e.seed || 0, t: performance.now() }; Snd.play("dawn", 0.35); break;   // 별자리 (583장)
     case "hdbrock": S.hdbRock = performance.now(); Snd.play("pick_stone", 0.7); break;   // 흔들바위 (580장)
+    case "treetop": {   // 나무 타기 (599장): 우듬지에서 본 둘레가 지도에 그려진다
+      if (typeof mapReveal === "function") mapReveal(e.x, e.y, e.r || 120);
+      banner("우듬지", "숲 지붕 너머가 보인다. 지도에 그려졌다.");
+      break;
+    }
     case "peak": {   // 산마루 (576장): 내려다본 골짜기가 지도에 그려진다
       if (typeof mapReveal === "function") mapReveal(e.x, e.y, e.r || 300);
       banner(e.sun ? "산마루의 해돋이" : "산마루", e.sun ? "산 너머로 해가 솟는다. 골짜기가 지도에 그려졌다." : "골짜기가 한눈에 보인다. 지도에 그려졌다.");
@@ -2845,6 +2850,7 @@ function contextActions() {
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
     A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : ""), () => send({ t: "gather", id: r.id }), null, at, "gather");
     acts[acts.length - 1].basic = true;   // 그냥 줍기: 같은 자리의 곁다리 일(도라지 캐기 등)보다 E 가 먼저
+    if (r.kind === "tree" && me.ntr && me.ntr[0] && r.amt >= ((S.balance || {})["ntr.big"] ?? 3) && !(typeof isPineTree === "function" && isPineTree(r))) A(`나무 타기 (${me.ntr[1]}%)`, () => send({ t: "ntr_climb", id: r.id }), null, at, "gather");   // 599장
     if (r.kind === "tree" && me.sgi && me.sgi[0] > 0 && typeof isPineTree === "function" && isPineTree(r) && !me.sgi.includes(r.id) && (inv["돌날"] || inv["돌도끼"])) A("송기 벗기기", () => send({ t: "sgi_peel", id: r.id }), null, at, "gather");   // 594장
     if (r.kind === "tree" && typeof isPineTree === "function" && isPineTree(r) && !(me.sgDone || []).includes(r.id) && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("솔가리 긁기 (불쏘시개)", () => send({ t: "sg_rake", id: r.id }), null, at, "gather");   // 296장
     if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["전기톱"] && ((me.sawLeft || 0) > 0 || inv["전지"]) ? "전기톱" : inv["쇠도끼"] ? "쇠도끼" : inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");

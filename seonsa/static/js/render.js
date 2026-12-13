@@ -370,6 +370,7 @@ function draw(now, dt) {
   if (S.wx && S.wx.ilsik > 0) drawEclipse(S.wx.ilsik, now);   // 불개와 일식 (216장): 하늘의 해가 검게 이지러진다
   if (S.wx && S.wx.yb) drawFoxShower(now);   // 여우비 (582장)
   if (S.me && S.me.cld) drawCloudShape(S.me.cld[0], now);   // 구름 구경 (581장)
+  if (S.wx && S.wx.wsk > 0 && darkness > 0.4) drawBloodMoon(S.wx.wsk, now, darkness);   // 월식 (631장)
   if (S.wx && S.wx.cmt && darkness > 0.45) drawComet(now, darkness);   // 살별 (578장)
   if (S.wx && S.wx.byeol && darkness > 0.5) drawMeteors(now, darkness);   // 별똥별 (279장)
   if (S.jy && S.jy.length) drawEveningSmoke(S.jy, toX, toY, sc, now, darkness);   // 저녁연기 (286장)
@@ -1266,6 +1267,24 @@ function drawCloudShape(k, now) {   // 581장 구름 구경: 하늘 위쪽에 �
   ctx.restore();
 }
 
+function drawBloodMoon(depth, now, darkness) {   // 631장 월식: 하늘 왼쪽 위 보름달이 지구 그림자에 들어 구릿빛으로. 온 땅이 불그스름
+  const g = ctx, a = Math.min(1, (darkness - 0.4) / 0.3), d = Math.max(0, Math.min(1, depth));
+  if (a <= 0) return;
+  g.save();
+  g.fillStyle = `rgba(110,30,15,${0.16 * d * a})`; g.fillRect(0, 0, W, H);   // 붉은 기운
+  const r = Math.min(W, H) * 0.055, mx = W * 0.2, my = H * 0.17;
+  const glow = g.createRadialGradient(mx, my, r * 0.6, mx, my, r * 3.2); glow.addColorStop(0, `rgba(200,80,40,${0.35 * a})`); glow.addColorStop(1, "rgba(200,80,40,0)");
+  g.fillStyle = glow; g.beginPath(); g.arc(mx, my, r * 3.2, 0, TAU); g.fill();
+  g.fillStyle = `rgba(255,243,200,${a})`; g.beginPath(); g.arc(mx, my, r, 0, TAU); g.fill();   // 보름달
+  g.save(); g.beginPath(); g.arc(mx, my, r, 0, TAU); g.clip();
+  const off = (1 - d) * r * 2.1;   // 그림자가 왼쪽에서 들어와 가운데를 지난다
+  const sh = g.createRadialGradient(mx - off, my, r * 0.2, mx - off, my, r * 1.35); sh.addColorStop(0, `rgba(150,40,20,${0.95 * a})`); sh.addColorStop(0.75, `rgba(185,70,35,${0.9 * a})`); sh.addColorStop(1, `rgba(120,40,30,${0.4 * a})`);
+  g.fillStyle = sh; g.beginPath(); g.arc(mx - off, my, r * 1.35, 0, TAU); g.fill();
+  g.fillStyle = `rgba(90,25,15,${0.35 * a})`; for (const [dx, dy, rr] of [[-0.3, -0.2, 0.22], [0.25, 0.15, 0.17], [-0.05, 0.35, 0.12]]) { g.beginPath(); g.arc(mx + dx * r, my + dy * r, rr * r, 0, TAU); g.fill(); }   // 바다 무늬
+  g.restore();
+  g.strokeStyle = `rgba(43,29,20,${0.8 * a})`; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, r, 0, TAU); g.stroke();
+  g.restore();
+}
 function drawComet(now, darkness) {   // 578장 살별: 하늘 오른쪽 위, 빛나는 머리와 휘어 흩어지는 긴 꼬리 (화면에 고정)
   const g = ctx, Wd = W, Hd = H;
   const a = Math.min(1, (darkness - 0.45) / 0.3), t = now / 1000;

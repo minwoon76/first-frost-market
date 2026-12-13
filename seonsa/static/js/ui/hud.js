@@ -1267,6 +1267,7 @@ function contextActions() {
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan), ar = (S.balance || {})["arm.reach"] ?? 2.5, qd = q ? dist(q[1], q[2], S.pos.x, S.pos.y) : 1e9;   // 재미 시험 89: 30m 밖 이웃에게도 단추가 떠 누르면 "팔씨름할 이웃이 곁에 없다"만 16번 → 곁(팔 닿는 데+3m)일 때만, 조금 멀면 다가가서
     if (q && qd <= ar + 3) A(`${q[5]}에게 팔씨름 청하기`, () => { if (dist(q[1], q[2], S.pos.x, S.pos.y) > ar - 0.3) startAuto({ x: q[1], y: q[2], kind: "person", pid: q[0], want: "팔씨름" }); else send({ t: "arm_open", id: q[0] }); }, null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.cld && S.pos) for (const i of me.cld[1]) A(`구름 구경: ${CLOUD_NAMES[i]}`, () => send({ t: "cld_look", shape: CLOUD_NAMES[i] }), null, null, "none");   // 581장
   if (me.hdb && S.pos && me.hdb[2]) A(`흔들바위 밀기 (${me.hdb[4] ? "소원 빎" : `${me.hdb[3]}/${me.hdb[5]}날`})`, () => send({ t: "hdb_push" }), null, null, "none");   // 580장
   if (me.mrs && S.pos && me.mrs[5]) A("모래섬 건너가기", () => send({ t: "mrs_cross" }), null, null, "none");   // 579장
   if (me.cmt && S.pos) { if (me.cmt.watch) A("살별 올려다보기", () => send({ t: "cmt_watch" }), null, null, "none"); const c = me.cmt.calm; if (c && c[4]) A(`살별 다독이기 · ${c[1]}`, () => send({ t: "cmt_calm", id: c[0] }), null, { x: c[2], y: c[3], kind: "person" }, "none"); }   // 578장
@@ -2028,8 +2029,10 @@ function contextActions() {
       const kc = GUIDE.keepCraft && GUIDE.keepCraft[0] === GUIDE.cur && recipes[GUIDE.keepCraft[1]];   // 지금 단계에서 만들려던 것의 재료도 남긴다
       const needK = Object.assign({}, need); for (const [k, v] of Object.entries(roofKeep(me))) needK[k] = Math.max(needK[k] || 0, v); if (inv["부싯돌"] && !inv["돌날"] && !inv["돌도끼"]) needK["돌"] = Math.max(needK["돌"] || 0, 1);   // 재미 시험 91: 불 칠 돌 하나를 넣었다 꺼냈다 되풀이 if (kc && kc.need) for (const [it, n] of Object.entries(kc.need)) needK[it] = Math.max(needK[it] || 0, n);
       if (rc && rc.need) for (const [it, n] of Object.entries(rc.need)) if ((inv[it] || 0) < n && recipes[it] && recipes[it].need) for (const [s, k] of Object.entries(recipes[it].need)) needK[s] = Math.max(needK[s] || 0, k);   // run34 244일째: 모자란 재료(토기)를 만들 재료(진흙)를 꺼냈다 도로 넣기를 되풀이했다
+      const roofTight = bagFull(me) && (roofKeep(me)["마른풀"] || 0) > (inv["마른풀"] || 0);   // run34 486일째: 지붕 고칠 마른풀 자리가 없으면 당장 안 쓰는 것은 창고로
       const KEEP_N = { "망태기": 1, "삼베 자루": 1, "지게": 1, "돌도끼": 1, "구리 도끼": 1, "쇠도끼": 1, "돌괭이": 1, "활": 1, "가죽옷": 1, "횃불": 2, "부싯돌": 1, "콩": ["jangbean", "meju"].includes(GUIDE.cur) ? 12 : 4, "휴대폰": 1, "사원증": 1, "돌창": 1, "씨앗": 6, "볍씨": 6, "화살": 5 };   // run34 460~463일째: 화살 10개를 다 지니려 해 가방(24칸)이 지니는 것으로 꽉 차 "창고에 넣기" 앞에서 나흘 맴돎 → 화살은 다섯만   // 지니는 것이라도 이만큼 넘으면 창고로 (가방이 이것들로 꽉 차지 않게)   // 재미 시험 81: r34 127일째 망태기(가방 +칸)를 창고에 넣어 가방이 24칸으로 줄고, 남은 것(돌도끼 둘·가죽옷 둘·횃불 등)은 모두 '지니는 것'이라 "넣을 것이 없다"로 창고 앞에서 세 시간 → 망태기는 지니고, 도구·옷은 하나만 지닌다
       let eve = GUIDE.eveKeep ? 2 : 0; const eveK = {}; for (const it of foods) if (eve > 0 && inv[it] && it !== "생고기") { eveK[it] = Math.min(eve, inv[it]); eve -= eveK[it]; }   // 저녁에 꺼낸 밤참은 남긴다
+      if (roofTight) for (const it of ["씨앗", "볍씨", "화살", "콩", "소금", "낚싯대", "뼈바늘", "삼 줄기", "실", "구리", "쇠", "사철", "밧줄", "굴림목", "구리돌", "주석돌", "가루"]) if (!needK[it]) KEEP_N[it] = 0;
       const keepOf = (it) => Math.max(needK[it] || 0, eveK[it] || 0, KEEP.includes(it) ? (KEEP_N[it] ?? Infinity) : 0);
       const put = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
       { const all = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0);   // 재미 시험 82: r34 수레 하나에 사흘 — 가방이 차면 한 가지만 넣고 다시 나갔다가 또 차서 돌아오기를 되풀이 → 가방이 차면 남는 것을 한 번에

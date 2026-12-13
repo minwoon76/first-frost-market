@@ -11098,6 +11098,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_songeum_reads_what_you_know(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        o.x, o.y = p.x + 1.5, p.y
+        w.fire_at = lambda fx, fy, extra=0.0: True
+        type(w).dark = property(lambda self: 0.8)
+        try:
+            self.assertEqual(w.plm_view(p)[0], o.id)
+            h0 = o.bot.helped.get(p.id, 0)
+            self.assertTrue(w.command(p, {"t": "plm_read", "id": o.id}))
+            self.assertEqual(o.bot.helped.get(p.id, 0), h0)   # 아는 게 없으면 "에이~"
+            self.assertIsNone(w.plm_view(p))   # 철마다 한 번
+            p.cwi_known = {str(o.id): [1, 0, 0]}
+            p.nbd_known = {str(o.id): 3}
+            w.t += W.CYCLE * W.B["time.season_days"]
+            h0 = o.bot.helped.get(p.id, 0)
+            self.assertTrue(w.command(p, {"t": "plm_read", "id": o.id}))
+            self.assertEqual(o.bot.helped.get(p.id, 0), h0 + int(W.B["plm.hit"]))
+            self.assertEqual(p.plm_hits, 1)
+        finally:
+            del type(w).dark
+
     def test_mechu_nest_leave_some(self):
         w = fresh_world()
         p = arrive(w, "가")

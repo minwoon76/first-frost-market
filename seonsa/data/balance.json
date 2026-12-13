@@ -396,6 +396,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "songeum", "name": "손금", "items": [
+      {"key": "plm.r", "label": "손금 봐 줄 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "plm.dark", "label": "손금 볼 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "plm.close", "label": "인연선 보이는 정", "unit": "", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "plm.hit", "label": "용하다 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "plm.famous", "label": "소문나는 맞힌 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "mechu", "name": "메추라기", "items": [
       {"key": "mch.find", "label": "풀숲마다 둥지 찾을 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "mch.away", "label": "집·건물에서 떨어질 거리", "unit": "m", "default": 25.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},

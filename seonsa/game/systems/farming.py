@@ -291,6 +291,7 @@ class FarmingSystem:
         note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
+        self.isk_left(p, s, item)   # 흘린 이삭 (isak.py)
         got = p.add(item, n)
         seed_item = crop if crop in ("배추씨", "목화씨", "참외씨", "호박씨", "옥수수씨", "무씨") else "볍씨"
         sb = p.add(seed_item, seed_back) if seed_back else 0

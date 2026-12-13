@@ -391,6 +391,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "isak", "name": "이삭줍기", "items": [
+      {"key": "isk.n", "label": "거둔 밭에 남는 이삭", "unit": "줌", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "isk.days", "label": "이삭 남는 날", "unit": "일", "default": 2.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "isk.see", "label": "주인이 보는 거리", "unit": "m", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "isk.hungry", "label": "배고파 보이는 배", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "isk.r", "label": "배고픈 이웃이 내 밭 이삭 줍는 거리", "unit": "m", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "isk.food", "label": "이웃이 이삭으로 채우는 배", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "meori", "name": "머리 깎기", "items": [
       {"key": "hcut.long", "label": "덥수룩해지는 날", "unit": "일", "default": 10.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "hcut.hot", "label": "덥수룩한 머리 여름 더위", "unit": "배", "default": 1.3, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},

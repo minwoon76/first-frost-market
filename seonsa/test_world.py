@@ -11051,6 +11051,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_isak_glean_and_share(self):
+        w = fresh_world()
+        import bots as BOTS
+        from game.entities import Struct
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        s = Struct(w.nid(), "밭", p.x + 1, p.y, b.id)
+        w.structs[s.id] = s
+        w.isk_left(b, s, "조")
+        w.isk_left(b, Struct(0, "밭", 0, 0, b.id), "참외")   # 곡식만
+        self.assertEqual(s.inv["이삭"], 3)
+        b.x, b.y = p.x + 3, p.y
+        p.hunger = 20.0
+        self.assertEqual(w.isk_view(p)[0][0], s.id)
+        n0 = p.inv.get("조", 0)
+        self.assertTrue(w.command(p, {"t": "isk_glean", "id": s.id}))
+        self.assertEqual(p.inv.get("조", 0) - n0, 2)   # 배고파 보여 한 줌 더
+        self.assertEqual(p.isk_given, 1)
+        self.assertEqual(s.inv["이삭"], 1)
+        mine = Struct(w.nid(), "밭", b.x, b.y, p.id)
+        w.structs[mine.id] = mine
+        w.isk_left(p, mine, "쌀")
+        b.hunger = 10.0
+        w._step_isak(11)
+        self.assertEqual(p.isk_shared, 1)
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        w.t += 3 * W.CYCLE
+        self.assertIsNone(w.isk_view(p))   # 이삭이 사라졌다
+
     def test_meori_grow_cut_give(self):
         w = fresh_world()
         import bots as BOTS

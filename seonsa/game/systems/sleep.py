@@ -91,8 +91,9 @@ class SleepSystem:
             if self.clk_sleep(p):   # 자명종: 불이 사그라들거나 동틀 녘 (jamyeong.py)
                 continue
             self.jm_night(p)   # 머리맡 주먹밥: 배가 꺼지면 깨기 전에 먹는다 (jumeok.py)
-            if p.hunger < B["sleep.wake_hunger"]:
+            if p.hunger < B["sleep.wake_hunger"] and self.t - getattr(p, "_hunger_woke", -1e9) > 300:   # 재미 시험 86: 먹을 것 없는 밤에 눕자마자 또 깨기를 열두 번 → 한 번 깨면 두 시간(300초)은 다시 누워 잘 수 있다
                 p.action = None
+                p._hunger_woke = self.t
                 p.say("배가 너무 고파 잠이 깼다. 뭘 좀 먹자.", "warn")
                 continue
             sh = self.in_shelter(p.x, p.y)

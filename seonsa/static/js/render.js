@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.akh) { const n = S.me.akh; add(n[7] + 0.6, () => drawPetroglyphs(n, sc, now, toX, toY)); }   // 암각화 (640장)
   if (S.me && S.me.cgr) { const n = S.me.cgr; add(n[1] + 0.5, () => drawTreeFrog(n, sc, now, toX, toY)); }   // 청개구리 (639장)
   if (S.me && S.me.jdr) { const n = S.me.jdr; add(n[1] + 40, () => drawSkylark(n, sc, now, toX, toY)); }   // 종다리 (637장)
   if (S.me && S.me.nsg) { const n = S.me.nsg; add(n[1] - 0.3, () => drawBaskTurtle(n, sc, now, toX, toY)); }   // 남생이 (636장)
@@ -961,6 +962,31 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawPetroglyphs(n, u, now, toX, toY) {   // 640장 암각화: 너른 바위 벽에 쪼아 새긴 그림들(사람·해·물고기·사슴·멧돼지·곰·집), 내 것은 갓 쪼아 밝게
+  const x = toX(n[6]), y = toY(n[7]); if (!onScreen(x, y, u * 6)) return;
+  const g = ctx, lw = lineW(u), W_ = u * 5.6, H_ = u * 3.2, top = y - H_ - u * 0.2;
+  g.save();
+  g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(x, y + u * 0.1, W_ * 0.55, u * 0.4, 0, 0, TAU); g.fill();
+  g.fillStyle = "#9a9184"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7;
+  g.beginPath(); g.moveTo(x - W_ / 2, y); g.lineTo(x - W_ / 2 + u * 0.2, top + u * 0.4); g.quadraticCurveTo(x - W_ * 0.2, top - u * 0.2, x + u * 0.3, top); g.quadraticCurveTo(x + W_ * 0.4, top - u * 0.1, x + W_ / 2, top + u * 0.5); g.lineTo(x + W_ / 2 - u * 0.1, y); g.closePath(); g.fill(); g.stroke();   // 바위 벽
+  g.fillStyle = "rgba(255,255,255,0.12)"; g.beginPath(); g.ellipse(x - W_ * 0.15, top + u * 0.5, W_ * 0.3, u * 0.25, -0.1, 0, TAU); g.fill();
+  g.strokeStyle = "rgba(60,50,40,0.35)"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(x + W_ * 0.25, top + u * 0.3); g.lineTo(x + W_ * 0.18, y - u * 0.6); g.stroke();   // 금
+  const wall = n[4] || [], cols = 5, cw = (W_ - u * 0.8) / cols, ch = (H_ - u * 0.6) / 3;
+  wall.slice(-15).forEach((w, i) => {
+    const cx = x - W_ / 2 + u * 0.4 + cw * (i % cols + 0.5), cy = top + u * 0.45 + ch * (Math.floor(i / cols) + 0.5), s = Math.min(cw, ch) * 0.5;
+    g.strokeStyle = w[2] ? "#f1e6cf" : "#5d554a"; g.fillStyle = g.strokeStyle; g.lineWidth = lw * (w[2] ? 0.75 : 0.6); g.lineCap = "round"; g.beginPath();
+    const p = w[0];
+    if (p === "사람") { g.arc(cx, cy - s * 0.6, s * 0.22, 0, TAU); g.moveTo(cx, cy - s * 0.38); g.lineTo(cx, cy + s * 0.3); g.moveTo(cx - s * 0.5, cy - s * 0.1); g.lineTo(cx + s * 0.5, cy - s * 0.2); g.moveTo(cx, cy + s * 0.3); g.lineTo(cx - s * 0.35, cy + s * 0.85); g.moveTo(cx, cy + s * 0.3); g.lineTo(cx + s * 0.35, cy + s * 0.85); }
+    else if (p === "해") { g.arc(cx, cy, s * 0.35, 0, TAU); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.moveTo(cx + Math.cos(a) * s * 0.5, cy + Math.sin(a) * s * 0.5); g.lineTo(cx + Math.cos(a) * s * 0.8, cy + Math.sin(a) * s * 0.8); } }
+    else if (p === "물고기") { g.moveTo(cx - s * 0.7, cy); g.quadraticCurveTo(cx, cy - s * 0.6, cx + s * 0.5, cy); g.quadraticCurveTo(cx, cy + s * 0.6, cx - s * 0.7, cy); g.moveTo(cx + s * 0.5, cy); g.lineTo(cx + s * 0.85, cy - s * 0.35); g.lineTo(cx + s * 0.85, cy + s * 0.35); g.closePath(); }
+    else if (p === "사슴") { g.moveTo(cx - s * 0.6, cy); g.lineTo(cx + s * 0.4, cy); g.moveTo(cx - s * 0.5, cy); g.lineTo(cx - s * 0.55, cy + s * 0.6); g.moveTo(cx + s * 0.3, cy); g.lineTo(cx + s * 0.35, cy + s * 0.6); g.moveTo(cx + s * 0.4, cy); g.lineTo(cx + s * 0.6, cy - s * 0.5); g.moveTo(cx + s * 0.6, cy - s * 0.5); g.lineTo(cx + s * 0.4, cy - s * 0.95); g.moveTo(cx + s * 0.6, cy - s * 0.5); g.lineTo(cx + s * 0.85, cy - s * 0.9); }
+    else if (p === "멧돼지") { g.ellipse(cx, cy, s * 0.6, s * 0.35, 0, 0, TAU); g.moveTo(cx + s * 0.6, cy); g.lineTo(cx + s * 0.85, cy - s * 0.15); g.moveTo(cx - s * 0.35, cy + s * 0.3); g.lineTo(cx - s * 0.35, cy + s * 0.65); g.moveTo(cx + s * 0.3, cy + s * 0.3); g.lineTo(cx + s * 0.3, cy + s * 0.65); }
+    else if (p === "곰") { g.ellipse(cx, cy + s * 0.1, s * 0.55, s * 0.45, 0, 0, TAU); g.moveTo(cx + s * 0.62, cy - s * 0.4); g.arc(cx + s * 0.4, cy - s * 0.4, s * 0.22, 0, TAU); }
+    else if (p === "집") { g.moveTo(cx - s * 0.7, cy + s * 0.6); g.lineTo(cx - s * 0.7, cy); g.lineTo(cx, cy - s * 0.7); g.lineTo(cx + s * 0.7, cy); g.lineTo(cx + s * 0.7, cy + s * 0.6); g.closePath(); g.moveTo(cx - s * 0.15, cy + s * 0.6); g.lineTo(cx - s * 0.15, cy + s * 0.15); g.lineTo(cx + s * 0.15, cy + s * 0.15); g.lineTo(cx + s * 0.15, cy + s * 0.6); }
+    g.stroke();
+  });
+  g.restore();
 }
 function drawTreeFrog(n, u, now, toX, toY) {   // 639장 청개구리: 잎사귀 위 손톱만 한 연두 개구리가 울음주머니를 부풀려 개굴개굴. 들었으면 남은 분
   const x = toX(n[0]), y = toY(n[1]) - u * 0.5; if (!onScreen(x, y, u * 3)) return;

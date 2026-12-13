@@ -11245,6 +11245,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_amgakhwa_carve(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.4
+        x, y = w.akh_spot()
+        rx, ry = w.akh_rock()
+        self.assertEqual(w.cell(rx, ry), W.ROCK)
+        p.x, p.y = x, y
+        w._cmd_akh_carve(p, {"pic": "사람"})
+        self.assertFalse(getattr(p, "akh_pics", None))   # 날붙이가 없다
+        p.add("돌날", 1)
+        w._cmd_akh_carve(p, {"pic": "물고기"})
+        self.assertFalse(getattr(p, "akh_pics", None))   # 겪은 게 없다
+        w._cmd_akh_carve(p, {"pic": "사람"})
+        self.assertEqual(p.akh_pics[0][0], "사람")
+        w._cmd_akh_carve(p, {"pic": "해"})
+        self.assertEqual(len(p.akh_pics), 1)   # 하루 한 번
+        self.assertEqual(w.akh_view(p)[2], 0)
+        # 다른 사람이 와서 본다
+        q.x, q.y = x, y
+        q.lonely = 50.0
+        w._step_amgakhwa(3.0)
+        self.assertLess(q.lonely, 50.0)
+        self.assertEqual(w.akh_view(q)[4][0][:2], ["사람", p.name])
+        # 날마다 하나씩 다 새긴다
+        p.fish_caught, p.hunts = 1, 1
+        for pic in ("해", "물고기", "사슴", "사람"):
+            w.t += W.CYCLE
+            w._cmd_akh_carve(p, {"pic": pic})
+        self.assertEqual(len(p.akh_pics), 4)
+        w.t += W.CYCLE
+        p.boar_kills = 1
+        w._cmd_akh_carve(p, {"pic": "멧돼지"})
+        self.assertEqual(getattr(p, "akh_done", 0), 1)
+
     def test_cheonggaeguri_rain(self):
         w = fresh_world()
         p = arrive(w, "가")

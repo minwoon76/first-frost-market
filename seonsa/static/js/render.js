@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
   if (S.me && S.me.eok) { const e = S.me.eok; add(e[1] - 14, () => drawSilverGround(e, sc, toX, toY)); for (let i = 0; i < 140; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 140) * 14, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawSilverGrass(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 억새밭 (593장)
   if (S.me && S.me.ksf) { const k = S.me.ksf; add(k[1] + 0.3, () => drawKingfisher(k, sc, now, toX, toY)); }   // 물총새 (592장)
@@ -599,6 +600,18 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawRockHoney(b, u, now, toX, toY) {   // 596장 석청: 벼랑 바위틈에 매달린 시커먼 벌집, 흘러내린 꿀 자국, 들락거리는 벌. 딴 철엔 빈 자리
+  const x = toX(b[0]), y = toY(b[1] + 6.5); if (!onScreen(x, y, u * 4)) return;
+  ctx.save();
+  inked(ctx, "#6f6a64", lineW(u) * 0.4, (c) => { c.moveTo(x - u * 1.4, y + u * 0.2); c.lineTo(x - u * 1.0, y - u * 0.9); c.lineTo(x + u * 0.9, y - u * 1.0); c.lineTo(x + u * 1.3, y + u * 0.2); c.closePath(); });
+  ctx.fillStyle = "#2b2622"; ctx.beginPath(); ctx.moveTo(x - u * 0.55, y - u * 0.75); ctx.lineTo(x + u * 0.5, y - u * 0.8); ctx.lineTo(x + u * 0.35, y - u * 0.55); ctx.lineTo(x - u * 0.45, y - u * 0.5); ctx.fill();
+  if (b[2]) {
+    inked(ctx, "#4a2510", lineW(u) * 0.35, (c) => { c.moveTo(x - u * 0.35, y - u * 0.62); c.lineTo(x + u * 0.3, y - u * 0.64); c.quadraticCurveTo(x + u * 0.35, y + u * 0.05, x, y + u * 0.15); c.quadraticCurveTo(x - u * 0.4, y + u * 0.05, x - u * 0.35, y - u * 0.62); });
+    ctx.fillStyle = "rgba(214,138,43,0.85)"; ctx.beginPath(); ctx.ellipse(x + u * 0.12, y + u * 0.32 + Math.sin(now / 900) * u * 0.03, u * 0.05, u * 0.12, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#1d1a16"; for (let k = 0; k < 7; k++) { const t = now / 600 + k * 1.3, bx = x + Math.cos(t) * u * (0.5 + (k % 3) * 0.2), by = y - u * 0.3 + Math.sin(t * 1.4) * u * 0.4; ctx.beginPath(); ctx.ellipse(bx, by, u * 0.05, u * 0.035, t, 0, TAU); ctx.fill(); }
+  }
+  ctx.restore();
+}
 function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: 가늘고 하얀 줄기에 검은 가로 무늬, 팔랑이는 껍질, 봄 연두·여름 초록·가을 노랑 잎, 겨울엔 빈 가지
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 6)) return;
   const h = u * (4.2 + (i % 4) * 0.5), w = u * (0.36 + (i % 3) * 0.05), lean = ((i * 7) % 5 - 2) * u * 0.08, sea = b[2];

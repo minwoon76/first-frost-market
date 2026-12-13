@@ -11242,6 +11242,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_halmi_flower(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y = w.hlm_spot()
+        from game.terrain import CAMP, dist as dd
+        self.assertTrue(W.B["hlm.near"] - 1 <= dd(x, y, CAMP[0], CAMP[1]) <= W.B["hlm.far"] + 1)
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.3   # 봄 첫날
+        self.assertEqual(w.season, "봄")
+        self.assertFalse(w.hlm_white())
+        p.x, p.y = x + 30, y
+        w.command(p, {"t": "hlm_look"})
+        self.assertEqual(getattr(p, "hlm_looks", 0), 0)   # 멀다
+        self.assertIsNotNone(w.hlm_view(p))   # 못 봤으면 멀리서도 보인다
+        p.x, p.y = x, y + 1
+        w.command(p, {"t": "hlm_look"})
+        self.assertEqual(p.hlm_looks, 1)
+        w.command(p, {"t": "hlm_look"})
+        self.assertEqual(p.hlm_looks, 1)   # 하루 한 번
+        w.command(p, {"t": "hlm_dig"})
+        self.assertEqual(p.inv.get("할미꽃 뿌리", 0), 0)   # 돌괭이 없음
+        p.add("돌괭이")
+        w.command(p, {"t": "hlm_dig"})
+        self.assertEqual(p.inv.get("할미꽃 뿌리", 0), int(W.B["hlm.root"]))
+        # 진딧물 밭에 할미꽃 물
+        f = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        w.structs[f.id] = f
+        f.inv["진딧물"] = 1
+        p.add("할미꽃 물")
+        w.command(p, {"t": "hlm_spray", "id": f.id})
+        self.assertNotIn("진딧물", f.inv)
+        self.assertTrue(w.hlm_guarded(f))
+        self.assertEqual(p.hlm_sprays, 1)
+        w.t = (18 + int(W.B["hlm.white"]) - 1) * W.CYCLE + W.DAY_LEN * 0.3
+        self.assertTrue(w.hlm_white())
+        self.assertEqual(w.hlm_view(p)[2], 1)
+        w.t = 24 * W.CYCLE + W.DAY_LEN * 0.3   # 여름: 없음
+        self.assertIsNone(w.hlm_view(p))
+
     def test_eureum_pick(self):
         from game.systems.eureum import is_eureum
         from game.systems.gamnamu import is_gamtree

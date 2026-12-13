@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.dew && S.pos) add(S.pos.y - 30, () => drawDewSparkles(sc, now, toX, toY));   // 이슬 (610장)
   if (S.me && S.me.jat) S.me.jat.forEach((t, i) => add(t[2] + 0.7, () => drawPineNutCones(t, i, sc * 1.4, now, toX, toY)));   // 잣 (609장)
   if (S.me && S.me.ngr) { const n = S.me.ngr; add(n[1] + 0.2, () => drawRaccoonDog(n, sc * 1.3, now, toX, toY)); }   // 너구리 (608장)
   if (S.me && S.me.kko && S.pos) { const k = S.me.kko; add(S.pos.y + 30, () => drawSongNotes(k, sc, now, toX, toY)); if (k[3] != null) add(k[4] + 0.6, () => drawOriole(k, sc * 1.9, now, toX, toY)); }   // 꾀꼬리 (606장)
@@ -616,6 +617,21 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawDewSparkles(u, now, toX, toY) {   // 610장 이슬: 내 둘레 풀밭 풀잎 끝마다 맺힌 물방울이 반짝, 젖었으면 발치에 물방울이 떨어진다
+  const d = S.me.dew, px = S.pos.x, py = S.pos.y, R = 22;
+  ctx.save();
+  for (let gx = Math.floor(px - R); gx <= px + R; gx += 1.3) for (let gy = Math.floor(py - R); gy <= py + R; gy += 1.3) {
+    const h = Math.abs(Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453) % 1; if (h > 0.55) continue;
+    const wx = gx + h * 1.1, wy = gy + ((h * 7.3) % 1) * 1.1; if (typeof cellAt === "function" && cellAt(wx, wy) !== 4) continue;
+    const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u)) continue;
+    ctx.strokeStyle = "rgba(70,120,50,0.55)"; ctx.lineWidth = Math.max(1, u * 0.03); ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + u * 0.08, y - u * 0.2, x + u * 0.16, y - u * 0.32); ctx.stroke();
+    const tw = 0.5 + 0.5 * Math.sin(now / 300 + h * 40), r = u * (0.07 + 0.045 * h);
+    ctx.fillStyle = `rgba(215,240,255,${0.65 + 0.3 * tw})`; ctx.beginPath(); ctx.arc(x + u * 0.16, y - u * 0.3, r, 0, TAU); ctx.fill();
+    if (tw > 0.93) { ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = Math.max(1, u * 0.02); const s = u * 0.14; ctx.beginPath(); ctx.moveTo(x + u * 0.16 - s, y - u * 0.3); ctx.lineTo(x + u * 0.16 + s, y - u * 0.3); ctx.moveTo(x + u * 0.16, y - u * 0.3 - s); ctx.lineTo(x + u * 0.16, y - u * 0.3 + s); ctx.stroke(); }
+  }
+  if (d[3]) { const x = toX(px), y = toY(py); for (let k = 0; k < 3; k++) { const f = ((now / 700 + k / 3) % 1); ctx.fillStyle = `rgba(150,200,235,${0.8 * (1 - f)})`; ctx.beginPath(); ctx.ellipse(x + (k - 1) * u * 0.18, y - u * 0.25 + f * u * 0.3, u * 0.03, u * 0.05, 0, 0, TAU); ctx.fill(); } }
+  ctx.restore();
 }
 function drawPineNutCones(t, i, u, now, toX, toY) {   // 609장 잣: 잣나무 우듬지에 달린 갈색 잣송이, 맨 가까운 나무엔 꼬리 북슬한 청설모가 송이를 노린다
   const x = toX(t[1]), y = toY(t[2]) - u * 2.6; if (!onScreen(x, y, u * 3)) return;

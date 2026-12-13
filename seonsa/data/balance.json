@@ -398,6 +398,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "iseul", "name": "이슬", "items": [
+      {"key": "dew.morning", "label": "이슬 맺히는 때 (하루 앞)", "unit": "", "default": 0.15, "min": 0.02, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "dew.soak", "label": "풀밭을 헤치면 젖는 데 걸리는 시간", "unit": "초", "default": 20.0, "min": 3, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "dew.dry", "label": "젖은 바짓가랑이 마르는 시간", "unit": "초", "default": 300.0, "min": 30, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "dew.cold", "label": "젖었을 때 추위", "unit": "배", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dew.joy", "label": "이슬물 마신 기쁨", "unit": "", "default": 60.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "dew.drl", "label": "이슬물로 줄어드는 다래끼", "unit": "일", "default": 1.0, "min": 0, "max": 5, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dew.look", "label": "가까운 풀밭 찾는 거리", "unit": "m", "default": 60.0, "min": 10, "max": 200, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "jat", "name": "잣", "items": [
       {"key": "jat.squirrel", "label": "청설모가 하루에 따 가는 송이 (나무마다)", "unit": "송이", "default": 0.5, "min": 0, "max": 4, "step": 0.1, "live": true, "desc": ""},
       {"key": "jat.r", "label": "잣송이 털 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

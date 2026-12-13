@@ -1870,6 +1870,8 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.dew && S.pos && me.dew[1] && !me.dew[2]) A((me.inv || {})["토기"] ? "이슬 모으기 (토기)" : "이슬 모으기: 빈 토기가 있어야", (me.inv || {})["토기"] ? () => send({ t: "dew_gather" }) : null, null, null, "none");   // 610장
+  if (S.pos && (me.inv || {})["이슬물"]) A(`이슬물 마시기 (${me.inv["이슬물"]})`, () => send({ t: "use", item: "이슬물" }), null, null, "none");
   if (me.jat && S.pos) { const t = me.jat[0]; if (dist(t[1], t[2], S.pos.x, S.pos.y) <= 3.2) A(me.inv["장대"] ? `잣송이 털기 (${t[3]}송이)` : "잣송이: 장대가 있어야 닿는다", me.inv["장대"] ? () => send({ t: "jat_knock", id: t[0] }) : null, null, null, "none"); }   // 609장
   if (S.pos && (me.inv || {})["잣송이"]) A(`잣송이 까기 (${me.inv["잣송이"]})`, () => send({ t: "use", item: "잣송이" }), null, null, "none");
   if (me.ngr && S.pos && me.ngr[2] === 1 && me.ngr[4]) {   // 너구리 (608장): 죽은 척

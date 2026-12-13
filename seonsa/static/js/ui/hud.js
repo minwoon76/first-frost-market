@@ -564,10 +564,16 @@ function renderCraft() {
   });
   cards.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   html += `<p class="rwhy" id="craftWhy"></p><div class="rgrid">${cards.map((c) => c[2]).join("")}</div>`;
+  if (me.hrm) html += `<h4 class="tearh">곁에 있는 내 것 헐기 <small>지을 때 든 재료 반을 거둔다 · 두 번 눌러 헌다</small></h4><div class="tearl">${me.hrm.map(([id, k, back, full]) => `<button class="tearbtn" data-tear="${id}"${full ? " disabled" : ""}>${iconImg(k, "iic")}<b>${esc(k)}</b><small>${full ? "안에 물건이 있다. 먼저 비우자" : back.map(([i, n]) => `${esc(i)} ${n}`).join(", ") || "건질 것 없음"}</small></button>`).join("")}</div>`;   // 헐기 (heolgi.py)
   const key = html;
   if ($("craft").dataset.key !== key && document.activeElement !== $("flagName")) {
     const why = $("craftWhy") ? $("craftWhy").innerHTML : "";
     $("craft").innerHTML = html; $("craft").dataset.key = key; $("craftWhy").innerHTML = why;
+    for (const b of $("craft").querySelectorAll("button[data-tear]")) b.onclick = () => {   // 헐기: 한 번 누르면 묻고, 또 누르면 헌다
+      if (b.dataset.arm) { send({ t: "hrm_tear", id: +b.dataset.tear }); return; }
+      b.dataset.arm = "1"; b.classList.add("arm"); const sm = b.querySelector("small"), was = sm.textContent; sm.textContent = "정말 헐까? 한 번 더 누르면 헐린다";
+      setTimeout(() => { delete b.dataset.arm; b.classList.remove("arm"); sm.textContent = was; }, 4000);
+    };
     for (const b of $("craft").querySelectorAll("button[data-r]")) b.onclick = () => {
       const name = b.dataset.r, r = recipes[name];
       if (b.dataset.ok !== "1") {

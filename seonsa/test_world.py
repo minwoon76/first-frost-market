@@ -11267,6 +11267,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dunggulle_dig(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.3   # 봄 낮
+        x, y = w.dgr_spot()
+        self.assertEqual(w.cell(x, y), W.FOREST)
+        self.assertNotEqual(w.cell(x, y + 6), W.FOREST)
+        p.x, p.y = x, y + 2.5
+        p.inv.pop("돌괭이", None)
+        w._cmd_dgr_dig(p, {})
+        self.assertFalse(p.inv.get("둥굴레 뿌리"))
+        p.add("돌괭이", 1)
+        w._cmd_dgr_dig(p, {})
+        self.assertEqual(p.inv.get("둥굴레 뿌리"), int(W.B["dgr.n"]))
+        w._cmd_dgr_dig(p, {})
+        self.assertEqual(p.inv.get("둥굴레 뿌리"), int(W.B["dgr.n"]))   # 하루 한 번
+        p.add("둥굴레 차", 1)
+        p.fatigue = 60.0
+        w._use(p, "둥굴레 차")
+        self.assertEqual(p.dgr_cups, 1)
+        self.assertLess(p.fatigue, 60.0 - W.B["dgr.ease"] + 0.01)
+        w.t = 8 * W.CYCLE + W.DAY_LEN * 0.3
+        self.assertIsNone(w.dgr_view(p))
+
     def test_ppibi_pull(self):
         w = fresh_world()
         p = arrive(w, "가")

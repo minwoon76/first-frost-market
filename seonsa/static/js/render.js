@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.dgr) { const e = S.me.dgr; add(e[1] + 1, () => drawSolomonSeal(e, sc, now, toX, toY)); }   // 둥굴레 (652장)
   if (S.me && S.me.ppb) { const e = S.me.ppb; add(e[1], () => drawCogonPatch(e, sc, now, toX, toY)); }   // 삐비 띠밭 (651장)
   if (S.me && S.me.gjb && S.me.gjb[1] > 0.6 && S.me.gjb[5] != null) { const b = S.me.gjb; add(b[6] + 0.2, () => { const x = toX(b[5]) + sc * 0.7, y = toY(b[6]) - sc * 3.3; if (onScreen(x, y, sc * 2)) drawVariedTit(x, y, sc * 1.6, now, -1); }); }   // 나무에서 엿보는 곤줄박이 (650장)
   if (S.me && S.me.hms) { const h = S.me.hms; add(h[1] + 1.5, () => drawWagtail(h, sc, now, toX, toY)); }   // 할미새 (649장)
@@ -974,6 +975,26 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawSolomonSeal(e, u, now, toX, toY) {   // 652장 둥굴레: 활처럼 휜 줄기에 어긋난 잎, 잎겨드랑이마다 하얀 종 꽃이 조롱조롱
+  const cx = toX(e[0]), cy = toY(e[1]) + u * 1.2; if (!onScreen(cx, cy, u * 8)) return;
+  u = u * 1.45;
+  const g = ctx, lw = lineW(u), t = now / 1000, spring = !!(S.wx && S.wx.season === "봄");
+  g.save();
+  g.fillStyle = "rgba(40,60,30,0.25)"; g.beginPath(); g.ellipse(cx, cy, u * 2.4, u * 0.9, 0, 0, TAU); g.fill();
+  const stems = [[-1.6, 0.1, -1], [-0.7, 0.3, 1], [0.2, 0, -1], [1.0, 0.35, 1], [1.8, 0.05, 1], [-0.2, 0.6, 1]];
+  for (const [ox, oy, sd] of stems) {
+    const x0 = cx + ox * u, y0 = cy + oy * u, sw = Math.sin(t * 1.1 + ox) * u * 0.05;
+    const pts = []; for (let k = 0; k <= 6; k++) { const f = k / 6; pts.push([x0 + sd * f * u * 1.1 + sw * f, y0 - Math.sin(f * Math.PI * 0.75) * u * 1.3]); }
+    g.strokeStyle = "#3a5e22"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const p of pts) g.lineTo(p[0], p[1]); g.stroke();   // 휜 줄기
+    for (let k = 1; k <= 5; k++) {
+      const [px, py] = pts[k], side = k % 2 ? 1 : -1;
+      g.fillStyle = k % 2 ? "#3f7a2a" : "#4e8a34"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.25;
+      g.beginPath(); g.ellipse(px + sd * u * 0.05, py + side * u * 0.12, u * 0.24, u * 0.1, sd * 0.25 + side * 0.4, 0, TAU); g.fill(); g.stroke();   // 잎
+      if (spring && k >= 2) { const bx = px, by = py + u * 0.28 + Math.sin(t * 2 + k) * u * 0.02; g.strokeStyle = "#4f7a2f"; g.lineWidth = lw * 0.2; g.beginPath(); g.moveTo(px, py); g.lineTo(bx, by - u * 0.06); g.stroke(); g.fillStyle = "#f4f6ea"; g.strokeStyle = "rgba(90,110,70,0.9)"; g.beginPath(); g.ellipse(bx, by, u * 0.055, u * 0.1, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#9cc47a"; g.beginPath(); g.arc(bx, by + u * 0.09, u * 0.025, 0, TAU); g.fill(); }   // 하얀 종 꽃 (끝이 연두)
+    }
+  }
+  g.restore();
 }
 function drawCogonPatch(e, u, now, toX, toY) {   // 651장 띠밭: 가는 띠 잎 무리, 이른 봄엔 잎집 속 볼록한 연둣빛 삐비, 쇠면 하얀 비단 띠꽃
   const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 9)) return;

@@ -1290,7 +1290,15 @@ function trapSpot() {   // 집(불)에서 굴 쪽으로 18m 넘게, 불에서 13
   return null;
 }
 function nearVillage() { const v = S.me && S.villages && S.villages.find((v) => v[0] === S.me.village); return !!v; }
-function bellFireSpot(b) { return { x: b[2] + 3.2, y: b[3] + 1.5, kind: "spot", strict: true }; }   // 불빛 밖 종 곁에 새로 피울 불 자리
+function bellFireSpot(b) {   // 불빛 밖 종 곁에 새로 피울 불 자리
+  // 재미 시험: r34 180일째 정한 자리(종 +3.2,+1.5)가 집 불 8m 안이라 "이미 모닥불 자리가 있다"와 1초마다 오감 → 불 8m 밖·종 5m 안 빈 자리를 찾는다
+  for (const r of [3.2, 4, 4.8, 2.6]) for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * TAU, x = b[2] + Math.cos(a) * r, y = b[3] + Math.sin(a) * r, c = cellAt(x, y);
+    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y) || S.fires.some((f) => dist(f[1], f[2], x, y) < 8.3) || S.structs.some((st) => st[0] !== b[0] && dist(st[2], st[3], x, y) < 2.5)) continue;
+    return { x, y, kind: "spot", strict: true };
+  }
+  return null;
+}
 function bellSpot() {   // 불가 곁 빈 자리 (불빛 안, 다른 지은 것과 4m 넘게)
   const h = homeStruct(), f = h ? S.fires.find((x) => dist(x[1], x[2], h[2], h[3]) < 15) : nearFire(60, false); if (!f) return null;
   for (const r of [4, 5, 6]) for (let k = 0; k < 12; k++) {
@@ -1843,6 +1851,7 @@ function nightIdle(m, html) {
 function fetchRoom() {
   const t = GUIDE.target;
   if (t && t.kind === "struct" && t.want === "만들 재료" && S.me && bagFull(S.me)) GUIDE.target = unloadTarget(S.me) || t;   // 창고도 꽉 찼으면 장작더미·내려놓기로
+  else if (t && S.me && bagFull(S.me) && (t.kind === "grave" || (t.kind !== "shell" && t.kind !== "bush" && Object.values(ITEM_RES).includes(t.kind)))) GUIDE.target = unloadTarget(S.me) || t;   // 재미 시험: r34 180일째 꽉 찬 가방으로 떨어진 가지 줍기(종 곁 불 피울 감)에 "더 들 수 없다" 42번 → 어느 갈래든 줍기 대상이면 짐부터
 }
 function duskTripKeep(m) {
   const k = GUIDE.duskTrip; if (!k || !S.pos || m.night || (m.dark || 0) >= 0.6 || Date.now() - k.t > 20000) return null;
@@ -5499,8 +5508,9 @@ function guideUpdate(m) {
       const bFire = b && S.fires.find((f) => dist(f[1], f[2], b[2], b[3]) < 7);
       if (!b) { GUIDE.done.delete("bell"); guideSave(); }
       else if (!bLit && (m.dark || 0) <= 0.45) {   // 낮이면 언제든 종 곁 불부터 (run34: 해 질 녘에야 나서면 땔감 구하다 밤이 왔다)
-        if (bFire) { GUIDE.target = fireTarget(bFire, me); farmHow = "종 곁 불이 꺼져 있다. 밤에 불빛 안에서 종을 치게 불을 지피자"; }
-        else { craftName = "모닥불 자리"; const sp = bellFireSpot(b); if (canCraft("모닥불 자리") && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5) GUIDE.target = sp; farmHow = "종이 불빛 밖이다. 종 곁에 모닥불을 피우자 (밤에 불빛 안에서 칠 수 있게)"; }
+        const sp = !bFire && bellFireSpot(b), nf = !bFire && !sp && S.fires.filter((f) => dist(f[1], f[2], b[2], b[3]) < 11).sort((x, y) => dist(x[1], x[2], b[2], b[3]) - dist(y[1], y[2], b[2], b[3]))[0];   // 새 불 자리가 없으면(곁 불 8m 안) 그 곁 불을 지피자
+        if (bFire || nf) { GUIDE.target = fireTarget(bFire || nf, me); farmHow = bFire ? "종 곁 불이 꺼져 있다. 밤에 불빛 안에서 종을 치게 불을 지피자" : "종 곁 불을 넉넉히 지피자. 땔감이 많으면 불빛이 넓어져 종까지 닿는다"; }
+        else if (sp) { craftName = "모닥불 자리"; if (canCraft("모닥불 자리") && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5) GUIDE.target = sp; farmHow = "종이 불빛 밖이다. 종 곁에 모닥불을 피우자 (밤에 불빛 안에서 칠 수 있게)"; }
       }
       else if (!bLit && (m.dark || 0) > 0.45) { farmHow = "종이 불빛 밖이라 밤엔 못 간다. 내일 해 지기 전에 종 곁에 불을 피우자"; if (S.pos && me.safe) GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true }; }
       else if (!bLit) farmHow = "해 지기 전에 종 곁에 불을 피워 두자 (밤에 불빛 안에서 종을 치게)";

@@ -1341,7 +1341,7 @@ function bellSpot() {   // 불가 곁 빈 자리 (불빛 안, 다른 지은 것�
 // 삼 베기·실 잣기 계획 ({target, how}): 15장과 16장(밧줄)이 함께 쓴다
 function hempPlan(me, n) {
   const r = nearestRes("hemp", 1, 700);
-  return r ? { target: r, how: `강가 둔치의 삼 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 줄기 ${me.inv["삼 줄기"] || 0}/${n}` } : { target: null, how: "삼이 보이지 않는다. 강을 따라 둔치를 찾아보자" };
+  return r ? { target: r, how: `강가 둔치의 삼 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 줄기 ${me.inv["삼 줄기"] || 0}/${n}` } : { target: null, how: (S.wx && (S.wx.w === "storm" || (S.wx.flood || 0) > 0.5)) ? "강물이 불어 둔치의 삼에 갈 수 없다. 물이 빠질 때까지 다른 일을 하자" : "삼이 보이지 않는다 (강가 둔치에 자란다). 그동안 다른 일을 하자" };   // 재미 시험 138: 폭우에 둔치 삼이 다 막혀 대상 없이 몇 시간 → "다른 일을 하자" 는 낮에 waitDefer 로 다음 일 먼저
 }
 function threadPlan(me, want) {   // 실이 want 타래가 될 때까지: 물레에서 감아 내기 → 돌면 기다리기 → 삼 줄기 걸기 → 삼 베기
   const sw = myStructs().find((st) => st[1] === "물레"), need = (S.balance || {})["spin.stalks"] ?? 3;

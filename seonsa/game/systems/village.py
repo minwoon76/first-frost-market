@@ -129,13 +129,13 @@ class VillageSystem:
         return None
 
     def check_place(self, p, name):
+        if self.upgrade_target(p, name):   # 제자리 고쳐 짓기는 선 자리가 아니라 있던 집 자리에 짓는다 (재미 시험: 열차 칸 곁 풀 천막을 칸 안에 서서 고치려다 하루 넘게 "열차 칸 안에는 지을 수 없다")
+            return None
         c = self.cell(p.x, p.y)
         if c in (WATER, CLIFF) or self.flooded(p.x, p.y):
             return "물가나 절벽에는 지을 수 없다."
         if in_wreck(p.x, p.y):
             return "열차 칸 안에는 지을 수 없다."
-        if self.upgrade_target(p, name):
-            return None
         if struct_role(name) == "fence":   # 울타리는 움막·불 둘레에 친다. 울타리끼리만 겹치지 않게.
             if self.in_fence(p.x, p.y, B["village.fence_radius"]):
                 return "가까이에 이미 울타리가 있다."

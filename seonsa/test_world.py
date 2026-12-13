@@ -3806,9 +3806,13 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "use", "item": "약탕"})
         self.assertEqual(p.ill, "")
         # 지팡이: 잡는다
+        p.inv.clear()   # 풀숲에서 딸려 온 것들로 가방이 차면 지팡이가 안 들어간다
         p.inv.update({"나뭇가지": 2, "돌날": 1})
         w.command(p, {"t": "craft", "r": "지팡이"})
-        run(w, 3.5)
+        for _ in range(8):
+            run(w, 1.0)
+            if p.has("지팡이"):
+                break
         self.assertTrue(p.has("지팡이"))
         w.snakes[99] = [p.x + 2.5, p.y, w.t + 30, p.id]
         w.command(p, {"t": "snake_catch", "i": 99})
@@ -11065,6 +11069,38 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_salbyeol_watch_calm(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        b = BOTS.Bot(w, "timid").person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 1, p.y
+        every, start = int(W.B["cmt.every"]), int(W.B["cmt.start"])
+        day0 = (w.t // W.CYCLE)
+        while (w.day_no - 1) % every != start:
+            w.t += W.CYCLE
+        w.weather = "clear"
+        w.t = (w.t // W.CYCLE) * W.CYCLE + W.DAY_LEN + 300
+        self.assertGreaterEqual(w.dark, W.B["cmt.dark"])
+        self.assertTrue(w.cmt_on())
+        w._step_salbyeol(11.0)
+        self.assertEqual(p.cmt_seen, 1)
+        self.assertTrue(w.command(p, {"t": "cmt_watch"}))
+        self.assertEqual(p.cmt_watches, 1)
+        w.command(p, {"t": "cmt_watch"})
+        self.assertEqual(p.cmt_watches, 1)   # 밤에 한 번
+        self.assertEqual(w.cmt_view(p)["calm"][0], b.id)
+        before = b.bot.helped.get(p.id, 0)
+        self.assertTrue(w.command(p, {"t": "cmt_calm", "id": b.id}))
+        self.assertEqual(b.bot.helped[p.id], before + W.B["cmt.calm"])
+        w.command(p, {"t": "cmt_calm", "id": b.id})
+        self.assertEqual(p.cmt_calms, 1)
+        w.t += W.CYCLE * every // 2
+        self.assertFalse(w.cmt_on())
 
     def test_hwaseok_dig_show(self):
         w = fresh_world()

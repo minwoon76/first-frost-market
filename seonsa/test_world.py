@@ -11066,6 +11066,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dangsan_rest_offer(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        x, y = w.dsn_spot()
+        self.assertNotIn(w.cell(x, y), ("w", "c", "r"))
+        p.x, p.y = x + 2, y + 1
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 10
+        while w.season != "봄":
+            w.t += W.CYCLE
+        b = BOTS.Bot(w, "keeper").person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = x + 3, y + 1
+        w._step_dangsan(6.0)
+        self.assertTrue(p.dsn_seen)
+        p.fatigue = 50.0
+        before = b.bot.helped.get(p.id, 0)
+        self.assertTrue(w.command(p, {"t": "dsn_rest"}))
+        self.assertEqual(p.dsn_rests, 1)
+        self.assertEqual(p.dsn_chats, 1)
+        self.assertLess(p.fatigue, 50.0)
+        self.assertEqual(b.bot.helped[p.id], before + 1)
+        w.command(p, {"t": "dsn_rest"})
+        self.assertEqual(p.dsn_rests, 1)   # 하루 한 번
+        self.assertEqual(w.dsn_view(p)[2], 0)
+        self.assertTrue(w.command(p, {"t": "dsn_offer"}))
+        self.assertFalse(p.dsn_offers if hasattr(p, "dsn_offers") else 0)   # 제물이 없다
+        p.inv["송편"] = 1
+        self.assertTrue(w.command(p, {"t": "dsn_offer"}))
+        self.assertEqual(p.dsn_offers, 1)
+        self.assertFalse(p.inv.get("송편"))
+        self.assertEqual(b.bot.helped[p.id], before + 1 + W.B["dsn.bond"])
+        self.assertEqual(w.dsn_view(p)[2], 1)   # 금줄
+
     def test_pokpo_train_cave_rainbow(self):
         w = fresh_world()
         p = arrive(w, "가")

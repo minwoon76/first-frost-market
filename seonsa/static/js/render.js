@@ -211,6 +211,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.dsn) { const d = S.me.dsn; add(wreckSortKey(d[0], d[1]), () => drawDangsan(d, toX(d[0]), toY(d[1]), sc, now, dist(d[0], d[1], meX, meY) < 7)); }   // 당산나무 (575장)
   for (const f of S.fires) add(wreckSortKey(f[1], f[2]), () => drawFire(f, toX(f[1]), toY(f[2]), sc, now));
   for (const p of ps) {
     const isMe = p[0] === myId;
@@ -579,6 +580,36 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.strokeStyle = "#e8c860"; ctx.lineWidth = Math.max(1, sc * 0.04); ctx.beginPath(); ctx.moveTo(x - sc * 0.1, y - sc * 0.22); ctx.lineTo(x + sc * 0.1, y - sc * 0.22); ctx.stroke();
   const r = sc * (0.1 + 0.08 * tw); ctx.fillStyle = `rgba(255,245,180,${0.5 + 0.5 * tw})`;
   ctx.beginPath(); ctx.moveTo(x + sc * 0.25, y - sc * 0.4 - r); ctx.lineTo(x + sc * 0.25 + r * 0.3, y - sc * 0.4); ctx.lineTo(x + sc * 0.25, y - sc * 0.4 + r); ctx.lineTo(x + sc * 0.25 - r * 0.3, y - sc * 0.4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawDangsan(d, x, y, sc, now, under) {   // 575장 당산나무: 아름드리 느티나무, 돌 제단, 금줄 (철 따라 잎 빛깔)
+  const t = now / 1000, u = sc, season = (S.wx && S.wx.season) || "봄", winter = d[3], lw = Math.max(1.5, u * 0.07);
+  ctx.save();
+  ctx.fillStyle = "rgba(30,40,20,0.22)"; ctx.beginPath(); ctx.ellipse(x + u * 0.6, y + u * 0.2, u * 6.2, u * 2.4, 0, 0, TAU); ctx.fill();   // 그늘
+  inked(ctx, "#a29a8a", lw, (c) => c.ellipse(x + u * 1.6, y + u * 0.35, u * 0.9, u * 0.42, 0, 0, TAU));   // 돌 제단
+  ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.beginPath(); ctx.ellipse(x + u * 1.4, y + u * 0.22, u * 0.45, u * 0.15, 0, 0, TAU); ctx.fill();
+  // 줄기: 굵고 울퉁불퉁, 밑동이 뿌리로 퍼진다
+  inked(ctx, "#6b4a30", lw, (c) => { c.moveTo(x - u * 1.3, y + u * 0.2); c.quadraticCurveTo(x - u * 0.7, y - u * 0.2, x - u * 0.75, y - u * 1.6); c.quadraticCurveTo(x - u * 0.9, y - u * 3.2, x - u * 1.9, y - u * 4.2); c.lineTo(x - u * 1.2, y - u * 4.5); c.quadraticCurveTo(x - u * 0.2, y - u * 3.6, x, y - u * 3.4); c.quadraticCurveTo(x + u * 0.4, y - u * 4.0, x + u * 1.5, y - u * 4.6); c.lineTo(x + u * 2.0, y - u * 4.2); c.quadraticCurveTo(x + u * 0.9, y - u * 3.2, x + u * 0.75, y - u * 1.6); c.quadraticCurveTo(x + u * 0.7, y - u * 0.2, x + u * 1.4, y + u * 0.2); c.quadraticCurveTo(x, y + u * 0.45, x - u * 1.3, y + u * 0.2); c.closePath(); });
+  ctx.strokeStyle = "rgba(40,25,15,0.45)"; ctx.lineWidth = Math.max(1, u * 0.05);
+  for (const [a, b2, c2] of [[-0.35, -0.3, -2.6], [0.2, -0.4, -2.2], [-0.05, -1.4, -3.1]]) { ctx.beginPath(); ctx.moveTo(x + a * u, y + b2 * u); ctx.quadraticCurveTo(x + (a + 0.15) * u, y + (b2 + c2) * 0.5 * u, x + (a - 0.1) * u, y + c2 * u); ctx.stroke(); }   // 껍질 결
+  ctx.fillStyle = "#3e2a1a"; ctx.beginPath(); ctx.ellipse(x + u * 0.15, y - u * 1.9, u * 0.22, u * 0.3, 0, 0, TAU); ctx.fill();   // 옹이 구멍
+  if (d[2]) {   // 금줄: 새끼줄에 흰 종이
+    ctx.strokeStyle = "#c9a96a"; ctx.lineWidth = Math.max(1.5, u * 0.1); ctx.beginPath(); ctx.moveTo(x - u * 0.82, y - u * 1.1); ctx.quadraticCurveTo(x, y - u * 0.85, x + u * 0.82, y - u * 1.1); ctx.stroke();
+    for (let k = 0; k < 5; k++) { const px = x - u * 0.6 + k * u * 0.3, py = y - u * 1.0 + Math.abs(k - 2) * -u * 0.04, sw = Math.sin(t * 2 + k) * u * 0.04; inked(ctx, "#fbf8ef", Math.max(1, u * 0.03), (c) => { c.moveTo(px, py); c.lineTo(px + u * 0.1 + sw, py + u * 0.18); c.lineTo(px - u * 0.04 + sw, py + u * 0.3); c.lineTo(px + u * 0.08 + sw, py + u * 0.46); }); }
+  }
+  // 가지·잎
+  if (winter) {
+    ctx.strokeStyle = "#5a3e28"; ctx.lineCap = "round";
+    for (const [bx, by, ex, ey] of [[-1.6, -4.3, -3.6, -5.6], [-1.6, -4.3, -1.2, -6.4], [1.8, -4.4, 3.8, -5.8], [1.8, -4.4, 1.4, -6.6], [0, -3.5, 0.2, -6.0]]) { ctx.lineWidth = Math.max(1, u * 0.12); ctx.beginPath(); ctx.moveTo(x + bx * u, y + by * u); ctx.lineTo(x + ex * u, y + ey * u); ctx.stroke(); ctx.lineWidth = Math.max(1, u * 0.05); ctx.beginPath(); ctx.moveTo(x + (bx + ex) / 2 * u, y + (by + ey) / 2 * u); ctx.lineTo(x + ((bx + ex) / 2 + 0.6) * u, y + ((by + ey) / 2 - 0.7) * u); ctx.stroke(); }
+    ctx.restore(); return;
+  }
+  const P = { 봄: ["#7fbf5a", "#9fd36e", "#5e9e44"], 여름: ["#3f8a3a", "#58a04a", "#2f6e2e"], 가을: ["#d98a2b", "#e8b13a", "#b8641f"] }[season] || ["#58a04a", "#7fbf5a", "#3f8a3a"];
+  if (under) ctx.globalAlpha = 0.5;   // 그늘 밑에 서 있으면 잎이 비친다
+  const blobs = [[-3.4, -5.0, 2.0], [-1.6, -6.2, 2.3], [0.6, -6.7, 2.4], [2.8, -6.0, 2.2], [3.9, -4.8, 1.7], [-3.9, -3.9, 1.5], [0.2, -4.9, 2.2], [-1.9, -4.4, 1.8], [2.2, -4.3, 1.8]];
+  for (let i = 0; i < blobs.length; i++) { const [bx, by, r] = blobs[i], sw = Math.sin(t * 0.8 + i) * u * 0.05; inked(ctx, P[i % 3 === 2 ? 2 : 0], lw, (c) => c.ellipse(x + bx * u + sw, y + by * u, r * u, r * u * 0.78, 0, 0, TAU)); }
+  for (let i = 0; i < blobs.length; i++) { const [bx, by, r] = blobs[i]; ctx.fillStyle = P[1]; ctx.beginPath(); ctx.ellipse(x + (bx - r * 0.25) * u, y + (by - r * 0.3) * u, r * u * 0.5, r * u * 0.32, -0.3, 0, TAU); ctx.fill(); }   // 햇빛 받은 쪽
+  if (season === "가을") for (let k = 0; k < 4; k++) { const ph = (t * 0.15 + k * 0.25) % 1, lx = x + Math.sin(k * 3.1 + t * 0.6) * u * 3, ly = y - u * 4 + ph * u * 4.3; ctx.globalAlpha = (under ? 0.5 : 1) * (1 - ph * 0.6); ctx.fillStyle = P[k % 3]; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.14, u * 0.08, t + k, 0, TAU); ctx.fill(); }   // 지는 잎
   ctx.restore();
 }
 

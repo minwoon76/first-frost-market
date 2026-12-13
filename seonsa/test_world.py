@@ -207,6 +207,24 @@ class Rules(unittest.TestCase):
         finally:
             W.B["sleep.invent_chance"] = old
 
+    def test_plain_dream_once_a_night_and_no_repeat(self):
+        w = fresh_world()
+        p = arrive(w)
+        old = W.B["sleep.invent_chance"]
+        W.B["sleep.invent_chance"] = 0.0
+        try:
+            got = []
+            for night in range(6):
+                p.nights = night
+                for _ in range(4):
+                    p.out = []
+                    w._dream(p)
+                    got += [e["m"] for e in p.out if e["k"] == "dream"]
+            self.assertEqual(len(got), 6)            # 밤마다 그냥 꿈은 한 번
+            self.assertEqual(len(set(got)), 6)       # 같은 꿈이 금세 되풀이되지 않는다
+        finally:
+            W.B["sleep.invent_chance"] = old
+
     def test_grave_keeps_inventions_for_the_next_person(self):
         w = fresh_world()
         a, b = arrive(w, "앞사람"), arrive(w, "뒷사람")

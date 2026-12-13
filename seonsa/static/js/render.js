@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.wng) { const n = S.me.wng; add(n[1] - 0.5, () => drawMandarinDucks(n, sc, now, toX, toY)); }   // 원앙 (641장)
   if (S.me && S.me.akh) { const n = S.me.akh; add(n[7] + 0.6, () => drawPetroglyphs(n, sc, now, toX, toY)); }   // 암각화 (640장)
   if (S.me && S.me.cgr) { const n = S.me.cgr; add(n[1] + 0.5, () => drawTreeFrog(n, sc, now, toX, toY)); }   // 청개구리 (639장)
   if (S.me && S.me.jdr) { const n = S.me.jdr; add(n[1] + 40, () => drawSkylark(n, sc, now, toX, toY)); }   // 종다리 (637장)
@@ -962,6 +963,26 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawMandarinDucks(n, u, now, toX, toY) {   // 641장 원앙: 물가에 꼭 붙어 떠 있는 한 쌍. 수컷은 주황 돛깃·흰 눈썹, 암컷은 잿빛 갈색에 흰 눈테
+  const cx = toX(n[0]), cy = toY(n[1]); if (!onScreen(cx, cy, u * 4)) return;
+  const g = ctx, lw = lineW(u), s = u * 1.6, drift = Math.sin(now / 2600) * u * 0.4;
+  g.save();
+  [[1, -0.55], [0, 0.55]].forEach(([male, off], i) => {
+    const x = cx + drift + off * s, y = cy + Math.sin(now / 700 + i * 1.7) * u * 0.06, dir = n[2] > n[0] ? 1 : -1;
+    g.strokeStyle = `rgba(235,245,255,${0.5 + 0.2 * Math.sin(now / 500 + i)})`; g.lineWidth = lw * 0.5;
+    g.beginPath(); g.ellipse(x, y + s * 0.12, s * 0.6, s * 0.16, 0, 0, TAU); g.stroke();   // 물결
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+    g.fillStyle = male ? "#b8743a" : "#8a7d6e"; g.beginPath(); g.ellipse(x, y, s * 0.48, s * 0.26, 0, 0, TAU); g.fill(); g.stroke();   // 몸
+    if (male) { g.fillStyle = "#f08a2a"; g.beginPath(); g.moveTo(x - dir * s * 0.05, y - s * 0.15); g.quadraticCurveTo(x - dir * s * 0.2, y - s * 0.6, x - dir * s * 0.38, y - s * 0.15); g.closePath(); g.fill(); g.stroke(); }   // 은행잎 돛깃
+    const hx = x + dir * s * 0.38, hy = y - s * 0.32;
+    g.fillStyle = male ? "#2f5d4a" : "#8a7d6e"; g.beginPath(); g.arc(hx, hy, s * 0.2, 0, TAU); g.fill(); g.stroke();   // 머리
+    if (male) { g.fillStyle = "#f1ece0"; g.beginPath(); g.ellipse(hx - dir * s * 0.06, hy - s * 0.02, s * 0.14, s * 0.05, dir * 0.4, 0, TAU); g.fill(); g.fillStyle = "#d9893a"; g.beginPath(); g.ellipse(hx + dir * s * 0.02, hy + s * 0.12, s * 0.12, s * 0.06, 0, 0, TAU); g.fill(); }   // 흰 눈썹·주황 뺨
+    else { g.strokeStyle = "#f1ece0"; g.lineWidth = lw * 0.4; g.beginPath(); g.arc(hx + dir * s * 0.05, hy - s * 0.03, s * 0.06, 0, TAU); g.moveTo(hx + dir * s * 0.05 - dir * s * 0.06, hy - s * 0.03); g.lineTo(hx - dir * s * 0.12, hy); g.stroke(); g.strokeStyle = THEME.ink; }   // 흰 눈테
+    g.fillStyle = "#1a1208"; g.beginPath(); g.arc(hx + dir * s * 0.05, hy - s * 0.03, s * 0.035, 0, TAU); g.fill();
+    g.fillStyle = male ? "#d23a2a" : "#6e6458"; g.beginPath(); g.moveTo(hx + dir * s * 0.17, hy); g.lineTo(hx + dir * s * 0.33, hy + s * 0.04); g.lineTo(hx + dir * s * 0.17, hy + s * 0.08); g.fill();   // 부리
+  });
+  g.restore();
 }
 function drawPetroglyphs(n, u, now, toX, toY) {   // 640장 암각화: 너른 바위 벽에 쪼아 새긴 그림들(사람·해·물고기·사슴·멧돼지·곰·집), 내 것은 갓 쪼아 밝게
   const x = toX(n[6]), y = toY(n[7]); if (!onScreen(x, y, u * 6)) return;

@@ -11245,6 +11245,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_wonang_pair(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 6 * W.CYCLE + W.DAY_LEN * 0.4   # 가을 낮
+        w.weather = "clear"
+        self.assertTrue(w.wng_here())
+        dx, dy, sx, sy = w.wng_spot()
+        self.assertEqual(w.cell(dx, dy), W.WATER)
+        self.assertNotEqual(w.cell(sx, sy), W.WATER)
+        p.x, p.y = sx, sy
+        w._cmd_wng_watch(p, {})   # 혼자
+        self.assertEqual(p.wng_watches, 1)
+        self.assertEqual(getattr(p, "wng_pairs", 0), 0)
+        self.assertEqual(w.wng_view(p)[4], 0)
+        w.t += W.CYCLE
+        dx, dy, sx, sy = w.wng_spot()
+        p.x, p.y = sx, sy
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        p.known.add(o.id) if isinstance(p.known, set) else p.known.append(o.id)
+        o.x, o.y = sx + 1, sy
+        self.assertEqual(w.wng_view(p)[5], o.name)
+        before = o.bot.helped.get(p.id, 0)
+        w._cmd_wng_watch(p, {})
+        self.assertEqual(p.wng_pairs, 1)
+        self.assertEqual(o.bot.helped.get(p.id, 0), before + int(W.B["wng.bond"]))
+
     def test_amgakhwa_carve(self):
         w = fresh_world()
         p = arrive(w, "가")

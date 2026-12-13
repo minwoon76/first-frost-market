@@ -399,6 +399,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "wonang", "name": "원앙", "items": [
+      {"key": "wng.from", "label": "원앙 자리 시작 (마을 아래)", "unit": "m", "default": 40, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "wng.to", "label": "원앙 자리 끝 (마을 아래)", "unit": "m", "default": 160, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "wng.r", "label": "원앙 구경 거리", "unit": "m", "default": 6, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "wng.pair_r", "label": "함께 볼 이웃 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "wng.bond", "label": "함께 본 정", "unit": "", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "wng.ease", "label": "함께 본 외로움 덜기", "unit": "", "default": 25, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "wng.joy", "label": "함께 본 기쁨", "unit": "초", "default": 200, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""},
+      {"key": "wng.show", "label": "원앙 보이는 거리", "unit": "m", "default": 120, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "amgakhwa", "name": "암각화", "items": [
       {"key": "akh.far", "label": "암각화 바위 찾는 거리", "unit": "m", "default": 400, "min": 50, "max": 1500, "step": 10, "live": true, "desc": ""},
       {"key": "akh.r", "label": "바위에 새길 거리", "unit": "m", "default": 4, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

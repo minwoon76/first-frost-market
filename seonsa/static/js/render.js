@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.ppb) { const e = S.me.ppb; add(e[1], () => drawCogonPatch(e, sc, now, toX, toY)); }   // 삐비 띠밭 (651장)
   if (S.me && S.me.gjb && S.me.gjb[1] > 0.6 && S.me.gjb[5] != null) { const b = S.me.gjb; add(b[6] + 0.2, () => { const x = toX(b[5]) + sc * 0.7, y = toY(b[6]) - sc * 3.3; if (onScreen(x, y, sc * 2)) drawVariedTit(x, y, sc * 1.6, now, -1); }); }   // 나무에서 엿보는 곤줄박이 (650장)
   if (S.me && S.me.hms) { const h = S.me.hms; add(h[1] + 1.5, () => drawWagtail(h, sc, now, toX, toY)); }   // 할미새 (649장)
   if (S.me && S.me.ekg) { const e = S.me.ekg; add(e[1], () => drawThistles(e, sc, now, toX, toY)); }   // 엉겅퀴 (648장)
@@ -973,6 +974,23 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawCogonPatch(e, u, now, toX, toY) {   // 651장 띠밭: 가는 띠 잎 무리, 이른 봄엔 잎집 속 볼록한 연둣빛 삐비, 쇠면 하얀 비단 띠꽃
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 9)) return;
+  u = u * 1.3;
+  const g = ctx, lw = lineW(u), t = now / 1000, late = e[2] === 2;
+  g.save();
+  g.fillStyle = "rgba(70,100,40,0.28)"; g.beginPath(); g.ellipse(cx, cy, u * 3.6, u * 1.7, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 34; i++) {
+    const a = i * 2.399, r = Math.sqrt((i + 0.5) / 34), x = cx + Math.cos(a) * r * u * 3.3, y = cy + Math.sin(a) * r * u * 1.5, sw = Math.sin(t * 1.4 + i) * u * 0.08, h = u * (0.8 + (i % 4) * 0.12);
+    g.strokeStyle = i % 3 ? "#3f6e25" : "#557f30"; g.lineWidth = lw * 0.6; g.lineCap = "round";
+    for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(x + k * u * 0.05, y); g.quadraticCurveTo(x + k * u * 0.15, y - h * 0.5, x + k * u * 0.25 + sw, y - h * (0.8 + (k === 0 ? 0.2 : 0))); g.stroke(); }   // 가는 띠 잎
+    if (i % 2) continue;
+    const tx = x + sw * 0.6, ty = y - h * 1.05;
+    if (!late) { g.fillStyle = "#a7c66a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.25; g.beginPath(); g.ellipse(tx, ty, u * 0.1, u * 0.3, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(245,240,225,0.9)"; g.beginPath(); g.ellipse(tx, ty - u * 0.18, u * 0.035, u * 0.07, 0, 0, TAU); g.fill(); }   // 볼록한 삐비
+    else { g.strokeStyle = "#7f8a4a"; g.lineWidth = lw * 0.3; g.beginPath(); g.moveTo(x, y - h * 0.8); g.lineTo(tx, ty); g.stroke(); g.fillStyle = "rgba(250,250,245,0.92)"; g.beginPath(); g.ellipse(tx + sw * 0.3, ty - u * 0.2, u * 0.13, u * 0.38, sw / u * 0.5, 0, TAU); g.fill(); }   // 하얀 띠꽃
+  }
+  g.restore();
 }
 function drawVariedTit(x, y, s, now, dir) {   // 650장 곤줄박이: 검은 머리·흰 뺨·주황 배·청회색 날개, 고개를 갸웃
   const g = ctx, lw = lineW(s), tilt = Math.sin(now / 420) > 0.4 ? 0.25 : 0;

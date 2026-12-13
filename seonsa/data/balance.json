@@ -399,6 +399,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ppibi", "name": "삐비", "items": [
+      {"key": "ppb.near", "label": "띠밭 가까운 끝", "unit": "m", "default": 40, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "ppb.far", "label": "띠밭 먼 끝", "unit": "m", "default": 110, "min": 20, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "ppb.r", "label": "띠밭 곁 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ppb.late", "label": "삐비가 쇠는 봄 날", "unit": "일", "default": 5, "min": 1, "max": 7, "step": 1, "live": true, "desc": ""},
+      {"key": "ppb.pair", "label": "삐비 나눌 이웃 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "ppb.ease", "label": "삐비 나눔 외로움 덜기", "unit": "", "default": 6, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ppb.hyang", "label": "봄 첫 삐비 고향 그리움 덜기", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ppb.show", "label": "띠밭 보이는 거리", "unit": "m", "default": 90, "min": 10, "max": 300, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "gonjul", "name": "곤줄박이", "items": [
       {"key": "gjb.tree", "label": "곤줄박이 부를 나무 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "gjb.wait", "label": "곤줄박이 기다리는 초", "unit": "초", "default": 8, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

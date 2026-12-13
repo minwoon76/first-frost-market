@@ -2818,7 +2818,46 @@ function contextActions() {
   return acts.map((a, i) => [a, i]).sort((x, y) => pri(x[0]) - pri(y[0]) || x[1] - y[1]).map((e) => e[0]);
 }
 let ctxActs = [];
+let ctxVis = [];   // 단추로 보이는 일 (같은 머리말 "그림자: …" 여럿은 하나로 묶음) — 숫자 키는 이것을 따른다
 let ctxKey = "";
+// 같은 머리말 일이 여럿이면 단추 하나로 묶고, 누르면 고르는 작은 목록을 띄운다 (재미 시험: 불가에 그림자 단추 넷이 똑같은 깃발 그림으로 일곱 칸 중 넷을 차지)
+function ctxGroupHead(label) { const m = /^([^:()]{1,10}): /.exec(label); return m ? m[1] : null; }
+function ctxGroup(acts) {
+  const out = [], seen = {};
+  for (const a of acts) {
+    const h = a[1] ? ctxGroupHead(a[0]) : null;
+    if (h && seen[h]) { seen[h].more.push(a); continue; }
+    const v = a.slice(); v.basic = a.basic; v.src = a;
+    if (h) { v.more = [a]; seen[h] = v; }
+    out.push(v);
+  }
+  for (const v of out) if (v.more && v.more.length < 2) v.more = null;
+  return out;
+}
+document.addEventListener("pointerdown", (e) => { const m = document.getElementById("ctxMenu"); if (m && !m.contains(e.target) && !(e.target.closest && e.target.closest(".grp"))) ctxMenuClose(); });
+function ctxMenuClose() { const m = $("ctxMenu"); if (m) m.remove(); }
+function ctxMenuOpen(v, btn) {
+  ctxMenuClose();
+  const m = document.createElement("div"); m.id = "ctxMenu"; m.className = "ctxmenu";
+  m.innerHTML = `<p>${esc(ctxGroupHead(v[0]))}</p>`;
+  v.more.forEach((a, i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="k">${i + 1}</span>${esc(a[0].slice(ctxGroupHead(a[0]).length + 2))}`;
+    b.onclick = (e) => { e.stopPropagation(); ctxMenuClose(); a[1](); };
+    m.appendChild(b);
+  });
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect();
+  m.style.right = Math.max(8, innerWidth - r.left + 8) + "px";
+  m.style.bottom = Math.max(8, innerHeight - r.bottom) + "px";
+  m.ctxPick = (n) => { const a = v.more[n]; if (a) { ctxMenuClose(); a[1](); return true; } return false; };
+}
+// 깃발(마을·함께하기) 그림만 덩그러니 붙는 일은 말로 짐작해 그림을 고른다
+const ACT_WORD_ICON = [[/노래|피리|장단|가락/, "__music"], [/이야기|속담|자랑|수수께끼|물어|묻기|말 걸|엿듣|흉내|고개/, "__chat"], [/사과|달래|위로|안아/, "__heart"], [/나눠|선물|건네|빌려|갚|대접/, "__give"], [/놀이|겨루|경주|내기|그림자|씨름|팔씨름|윷|술래/, "__joy"], [/주무르|긁|깎|쓰다듬|업어|손/, "__hand"], [/가르치|배우/, "__bulb"], [/찾아가|마실|따라가|데려/, "__walk"]];
+function actIcon(label, kind) {
+  if (kind === "join" || kind === "village" || !ACT_ICON[kind]) { for (const [re, ic] of ACT_WORD_ICON) if (re.test(label)) return ic; }
+  return ACT_ICON[kind] || "__hand";
+}
 // 행동 그림: 무엇을 하는지(손·불·냄비…) + 무엇에 하는지(물건 그림)
 const ACT_ICON = { revive: "__heart", light: "__fire", cook: "__pot", loot: "__bagopen", gather: "__hand", fuel: "__fire", store: "__box", shoot: "활", stab: "돌창", sneak: "가죽", join: "마을 깃발", eat: "__eat", greet: "__wave", teach: "__bulb", greetKnown: "__wave", story: "__chat", village: "마을 깃발", steal: "__grab", drink: "막걸리", none: "__hand" };
 const RES_ITEM = { tree: "나뭇가지", bush: "열매", grass: "마른풀", stone: "돌", flint: "부싯돌", clay: "진흙", shell: "조가비" };
@@ -2831,25 +2870,29 @@ function labelItem(label, tgt) {
 function renderContext() {
   const acts = contextActions();
   ctxActs = acts;
+  const vis = ctxGroup(acts);
+  ctxVis = vis;
   const key = acts.map((a) => a[0]).join("|") + (S.me && S.me.act ? "busy" : "");
   if (key === ctxKey) return;
   ctxKey = key;
+  ctxMenuClose();
   const el = $("context"); el.innerHTML = "";
   // 휴대폰 큰 E 버튼에 할 일을 적는다
   const first = acts.find((a) => a[1]);
   const fi = first && labelItem(first[0], first[3]);
-  $("mAct").innerHTML = first ? `${iconImg(ACT_ICON[first[5]] || "__hand", "aic")}${fi ? iconImg(fi, "tic") : ""}` : iconImg("__hand", "aic");
+  $("mAct").innerHTML = first ? `${iconImg(actIcon(first[0], first[5]), "aic")}${fi ? iconImg(fi, "tic") : ""}` : iconImg("__hand", "aic");
   if (S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
     const b = document.createElement("button"); b.className = "ib"; b.title = "하던 일 멈추기"; b.innerHTML = `${iconImg("__stop", "aic")}<span class="k">X</span>`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
   }
-  acts.slice(0, isTouch ? (innerHeight < 700 ? 3 : 4) : 7).forEach(([label, fn, hot, tgt, , pri], i) => {
+  vis.slice(0, isTouch ? (innerHeight < 700 ? 3 : 4) : 7).forEach((v, i) => {
+    const [label, fn, hot, tgt, , pri] = v;
     if (!fn) return;   // 할 수 없는 일은 글씨로 알리지 않는다
     const b = document.createElement("button");
-    b.className = "ib" + (i === 0 ? " primary" : "");
-    b.title = label;
+    b.className = "ib" + (i === 0 ? " primary" : "") + (v.more ? " grp" : "");
+    b.title = v.more ? `${ctxGroupHead(label)} (${v.more.length}가지 — 눌러서 고르기)` : label;
     const item = labelItem(label, tgt);
-    b.innerHTML = `${iconImg(ACT_ICON[pri] || "__hand", "aic")}${item ? iconImg(item, "tic") : ""}<span class="k">${i === 0 ? "E" : hot || i + 1}</span>`;
-    b.onclick = () => fn();
+    b.innerHTML = `${iconImg(actIcon(label, pri), "aic")}${item ? iconImg(item, "tic") : ""}<span class="k">${i === 0 ? "E" : hot || i + 1}</span>${v.more ? `<span class="more">${v.more.length}</span>` : ""}`;
+    b.onclick = v.more ? (e) => { e.stopPropagation(); if ($("ctxMenu")) ctxMenuClose(); else ctxMenuOpen(v, b); } : () => fn();
     el.appendChild(b);
   });
 }

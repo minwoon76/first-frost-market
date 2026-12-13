@@ -296,6 +296,11 @@ body.touch kbd { display: none; }
 #hud .context img.aic { position: absolute; left: 8px; top: 8px; width: 34px; height: 34px; }
 #hud .context button.primary img.aic { width: 42px; height: 42px; }
 #hud .context img.tic { position: absolute; right: 4px; bottom: 4px; width: 30px; height: 30px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; padding: 2px; }
+#hud .context button.ib .more { position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: var(--ember); color: var(--ink); border: 2px solid var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.ctxmenu { position: fixed; z-index: 60; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 6px 0 rgba(0,0,0,.25); min-width: 170px; }
+.ctxmenu p { margin: 0 0 2px; font-weight: 700; color: var(--ink); }
+.ctxmenu button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 15px; padding: 6px 10px 6px 6px; }
+.ctxmenu button .k { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--ink); color: var(--ember); font-size: 13px; flex: none; }
 #hud .context button.ib .k { position: absolute; left: -6px; top: -6px; width: 22px; height: 22px; font-size: 13px; border-radius: 7px; }
 /* 가방: 누르면 열린다 */
 #hud .bag-btn { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); width: 70px; height: 70px; border-radius: 50%; padding: 0; overflow: hidden; display: grid; place-items: center; }

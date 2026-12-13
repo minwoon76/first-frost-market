@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg; mkgFrogs().forEach(([fx, fy], i) => add(fy, () => drawMaengkkong(i, fx, fy, m, sc, now, toX, toY))); }   // 맹꽁이 (633장)
   if (S.me && S.me.agw) for (const q of S.me.agw) add(q[3] === 2 ? q[2] + 0.5 : q[2] - 0.6, () => drawAntlionPit(q, sc, now, toX, toY));   // 개미귀신 (630장)
   if (S.me && S.me.hlm) { const e = S.me.hlm; for (let i = 0; i < 38; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 38) * 5.5, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawPasqueFlower(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 할미꽃 (628장)
   if (S.me && S.me.eok) { const e = S.me.eok; add(e[1] - 14, () => drawSilverGround(e, sc, toX, toY)); for (let i = 0; i < 140; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 140) * 14, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawSilverGrass(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 억새밭 (593장)
@@ -371,6 +372,7 @@ function draw(now, dt) {
   if (S.wx && S.wx.yb) drawFoxShower(now);   // 여우비 (582장)
   if (S.me && S.me.cld) drawCloudShape(S.me.cld[0], now);   // 구름 구경 (581장)
   if (S.wx && S.wx.wsk > 0 && darkness > 0.4) drawBloodMoon(S.wx.wsk, now, darkness);   // 월식 (631장)
+  if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg, grp = m[0] === "맹" ? 0 : 1, puff = Math.sin(Math.min(1, (1 - m[1]) * 1.3) * Math.PI); if (puff > 0.2) mkgFrogs().forEach(([fx, fy], i) => { if (i % 2 === grp) { ctx.save(); ctx.globalAlpha = Math.min(1, puff * 1.4); worldLabel(m[0], toX(fx), toY(fy) - sc * 0.9, sc, i % 2 ? "#cfe8ff" : "#ffe7a8", true); ctx.restore(); } }); }   // 맹꽁이 소리 (633장): 어둠 위에 보인다
   if (S.wx && S.wx.cmt && darkness > 0.45) drawComet(now, darkness);   // 살별 (578장)
   if (S.wx && S.wx.byeol && darkness > 0.5) drawMeteors(now, darkness);   // 별똥별 (279장)
   if (S.jy && S.jy.length) drawEveningSmoke(S.jy, toX, toY, sc, now, darkness);   // 저녁연기 (286장)
@@ -954,6 +956,24 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function mkgFrogs() {   // 633장 맹꽁이 여덟 마리 자리: 사람 곁 불빛 안 (10m 칸에 붙어 걸어도 덜 흔들린다)
+  const gx = Math.round(S.pos.x / 3) * 3, gy = Math.round(S.pos.y / 3) * 3, out = [];
+  for (let i = 0; i < 8; i++) { const a = i * 2.399 + 0.5, r = 1.6 + (i % 3) * 0.7; out.push([gx + Math.cos(a) * r, gy + Math.sin(a) * r * 0.8]); }
+  return out;
+}
+function drawMaengkkong(i, wx, wy, m, u, now, toX, toY) {   // 633장 맹꽁이: 동글동글 누런 몸에 짧은 다리. 제 박이 오면 목 주머니를 부풀리며 "맹"/"꽁"
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 2)) return;
+  const g = ctx, lw = lineW(u), grp = i % 2, mine = (m[0] === "맹" ? 0 : 1) === grp, puff = mine ? Math.sin(Math.min(1, (1 - m[1]) * 1.3) * Math.PI) : 0, s = u * 0.38;
+  g.save();
+  g.fillStyle = "rgba(40,60,80,0.25)"; g.beginPath(); g.ellipse(x, y + s * 0.1, s * 1.5 + puff * s * 0.4, s * 0.5, 0, 0, TAU); g.fill();   // 물웅덩이 물결
+  g.fillStyle = "#8a7a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+  g.beginPath(); g.ellipse(x, y - s * 0.55, s * 0.95, s * 0.7, 0, 0, TAU); g.fill(); g.stroke();   // 동그란 몸
+  g.fillStyle = "#c9b866"; for (const [dx, dy] of [[-0.4, -0.7], [0.3, -0.85], [0.05, -0.45]]) { g.beginPath(); g.arc(x + dx * s, y + dy * s, s * 0.12, 0, TAU); g.fill(); }   // 노란 무늬
+  if (puff > 0.05) { g.fillStyle = "rgba(235,225,190,0.95)"; g.beginPath(); g.ellipse(x, y - s * 0.12, s * (0.35 + puff * 0.35), s * (0.25 + puff * 0.3), 0, 0, TAU); g.fill(); g.stroke(); }   // 목 주머니
+  g.strokeStyle = "rgba(60,50,20,0.6)"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(x - s * 0.5, y - s * 0.9); g.quadraticCurveTo(x, y - s * 1.15, x + s * 0.5, y - s * 0.9); g.stroke();   // 등 줄
+  for (const sd of [-1, 1]) { g.fillStyle = "#8a7a3a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(x + sd * s * 0.42, y - s * 1.1, s * 0.2, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#151515"; g.beginPath(); g.arc(x + sd * s * 0.42, y - s * 1.1, s * 0.11, 0, TAU); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x + sd * s * 0.39, y - s * 1.14, s * 0.04, 0, TAU); g.fill(); }   // 툭 튀어나온 눈
+  g.restore();
 }
 function drawAntlionPit(q, u, now, toX, toY) {   // 630장 개미귀신: 처마 밑 마른 흙의 깔때기 구멍. 가끔 개미가 미끄러져 모래가 튄다. 여름 끝엔 명주잠자리
   const x = toX(q[1]), y = toY(q[2]); if (!onScreen(x, y, u * 3)) return;

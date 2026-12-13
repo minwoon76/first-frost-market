@@ -86,7 +86,7 @@ const GUIDE_STEPS = [
   { ch: 11, id: "dhunt", icon: "가죽", text: "개와 함께 토끼 사냥", how: "낮에 개와 함께 토끼가 있는 풀밭을 걸으면 개가 쫓아가 물어 온다", done: (me) => (me.dogCatch || 0) > 0 },
   { ch: 11, id: "dguard", night: true, icon: "__moon", text: "개와 함께 밤 지키기", how: "배부른 개는 밤에 호랑이를 맡으면 짖어 알리고, 나를 노리는 호랑이에게 달려든다. 집 곁에서 \"기다려\" 하면 집을 지킨다", done: (me) => (me.dogNights || 0) > 0 || (me.dogBarks || 0) > 0 },
   // 열두째 장: 여름 잔치 (잔칫상, 음식 올리기, 잔치 알리기, 손님 대접, 잔치로 마을 키우기)
-  { ch: 12, id: "table", icon: "잔칫상", text: "잔칫상 차리기", craft: "잔칫상", how: "장작 4, 나뭇가지 4, 돌 2. 집 곁 넓은 곳에 놓자", done: () => myStructs().some((st) => st[1] === "잔칫상") },
+  { ch: 12, id: "table", icon: "잔칫상", text: "잔칫상 차리기", craft: "잔칫상", how: "장작 4, 나뭇가지 4, 돌 2. 집 곁 넓은 곳에 놓자", done: () => !!myTable() },
   { ch: 12, id: "dishes", icon: "콩조밥", text: "잔칫상에 음식 올리기", how: "익힌 음식 네 개, 두 가지 넘게. 창고의 곡식과 고기로 지어 오자", done: (me) => (me.feastCalls || 0) > 0 || feastReady() },
   { ch: 12, id: "call", icon: "__feast", text: "잔치 알리기", how: "낮에 잔칫상 곁에서. 주민들이 하던 일을 멈추고 모여든다", done: (me) => (me.feastCalls || 0) > 0 },
   { ch: 12, id: "guests", icon: "__share", text: "손님 셋 대접하기", how: "잔치에서 함께 먹은 사람들은 서로 이름을 알고 나를 오래 기억한다", done: (me) => (me.feastGuests || 0) >= 3 },
@@ -1530,7 +1530,12 @@ function netSpot() {   // 그물 칠 자리: 집에서 가까운 강가, 다른 
   }
   return null;
 }
-function myTable() { const h = homeStruct(), ts = myStructs().filter((st) => st[1] === "잔칫상"); if (h) ts.sort((a, b) => dist(a[2], a[3], h[2], h[3]) - dist(b[2], b[3], h[2], h[3])); return ts[0]; }   // 잔칫상이 여럿이면 집 곁 것 (물려받은 먼 상은 손님이 안 온다)
+function myTable() {   // 잔칫상이 여럿이면 집 곁 것. 집에서 잔치 소식 거리 절반 넘게 떨어진 상(앞사람에게 물려받은 먼 상)은 없는 셈 → 집 곁에 새로 차린다 (재미 시험 131: 400m 밖 상에서 잔치 넷에 손님 1명)
+  const h = homeStruct(), ts = myStructs().filter((st) => st[1] === "잔칫상");
+  if (!h) return ts[0];
+  ts.sort((a, b) => dist(a[2], a[3], h[2], h[3]) - dist(b[2], b[3], h[2], h[3]));
+  return ts.find((st) => dist(st[2], st[3], h[2], h[3]) <= ((S.balance || {})["feast.call_range"] ?? 160) / 2);
+}
 function tableDishes(t) { return t ? Object.entries(t[5] || {}).filter(([k, n]) => k !== "잔치" && n > 0) : []; }
 function feastReady() { const t = myTable(), d = tableDishes(t); return !!t && d.length >= 2 && d.reduce((a, [, n]) => a + n, 0) >= ((S.balance || {})["feast.min_dishes"] || 4); }
 function villageSize(me) { const v = (S.villages || []).find((v) => v[0] === me.village); return v ? v[5].length : 0; }

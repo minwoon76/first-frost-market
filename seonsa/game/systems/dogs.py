@@ -269,9 +269,10 @@ class DogSystem:
                 g.saw_night = False
                 o.dog_nights = getattr(o, "dog_nights", 0) + 1
             if o is None or self.dog_hungry(g):
-                if o is not None and o.active and self.t >= getattr(o, "dog_whined", -1e9) + B["dog.say_gap"] * 3:   # 낑낑 알림은 3분에 한 번 (안내가 먹이를 주라고 한다)
+                has_food = o is not None and any(o.inv.get(k) for k in DOG_FOOD)
+                if o is not None and o.active and self.t >= getattr(o, "dog_whined", -1e9) + B["dog.say_gap"] * (3 if has_food else 10):   # 낑낑 알림은 3분에 한 번 (안내가 먹이를 주라고 한다). 줄 것이 없으면 10분에 한 번 (재미 시험 118: 5분에 13번)
                     o.dog_whined = self.t
-                    o.say(f"{self.dog_label(g)}이(가) 낑낑댄다. 배가 고픈가 보다.", "warn")
+                    o.say(f"{self.dog_label(g)}이(가) 낑낑댄다. 배가 고픈가 보다." + ("" if has_food else " 뼈·고기·물고기를 구해 주자."), "warn")
                 continue
             tg = min(self.tigers.values(), key=lambda tg: dist(tg.x, tg.y, g.x, g.y), default=None)
             if tg is not None and tg.state not in ("home", "waking") and dist(tg.x, tg.y, g.x, g.y) < B["dog.bark_range"]:

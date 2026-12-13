@@ -394,6 +394,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "cheotmal", "name": "첫말", "items": [
+      {"key": "cmw.need", "label": "첫말까지 가르친 번", "unit": "번", "default": 4.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "cmw.chance", "label": "그 뒤 첫말 터질 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cmw.ease", "label": "아침 인사에 덜한 외로움", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "cmw.joy", "label": "가르친 기쁨", "unit": "초", "default": 40.0, "min": 0, "max": 3000, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "byeoruk", "name": "개벼룩", "items": [
       {"key": "fle.base", "label": "하루 벼룩 꾈 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "fle.weak", "label": "벼룩 꾄 개 제구실", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

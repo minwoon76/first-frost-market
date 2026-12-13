@@ -11051,6 +11051,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_cheotmal_teach_first_word(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.baby = {"name": "복동이", "born": w.day_no, "full": 100.0, "walked": 1}
+        self.assertEqual(w.cmw_view(p)[1], 1)
+        orig = dict(W.B)
+        try:
+            W.B["cmw.need"] = 2
+            W.B["cmw.chance"] = 1.0
+            self.assertTrue(w.command(p, {"t": "cmw_teach", "w": "맘마"}))
+            self.assertEqual(p.baby["teach"]["맘마"], 1)
+            w.command(p, {"t": "cmw_teach", "w": "맘마"})
+            self.assertEqual(p.baby["teach"]["맘마"], 1)   # 하루 한 번
+            w.t += W.CYCLE
+            w.command(p, {"t": "cmw_teach", "w": "맘마"})
+            self.assertEqual(p.baby["word"], "맘마")
+            self.assertEqual(p.cmw_heard, 1)
+            self.assertEqual(w.cmw_view(p)[1], 0)
+            w.t = (w.day_no) * W.CYCLE + 10   # 다음 날 아침
+            p.lonely = 50.0
+            w._step_cheotmal(20)
+            self.assertEqual(p.cmw_mornings, 1)
+            self.assertLess(p.lonely, 50.0)
+        finally:
+            W.B.clear(); W.B.update(orig)
+
     def test_byeoruk_flea_wash_ssuk(self):
         w = fresh_world()
         p = arrive(w, "가")

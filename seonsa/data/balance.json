@@ -398,6 +398,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "nabi", "name": "나비", "items": [
+      {"key": "nab.joy", "label": "노랑나비 기쁨", "unit": "", "default": 120.0, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "nab.hyang", "label": "노랑나비 고향 생각 덜기", "unit": "", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "nab.worry", "label": "흰나비 근심 (외로움)", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "nab.ease", "label": "근심 털어놓으면 외로움 덜기", "unit": "", "default": 25.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "nab.tiger", "label": "호랑나비 피로 덜기", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "nab.r", "label": "첫 나비 이야기 거리", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nab.need", "label": "나비 오는 꽃밭 꽃 수", "unit": "송이", "default": 2, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "nab.bed_r", "label": "꽃밭 곁 첫 나비 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "nab.grow_r", "label": "나비가 꽃가루 옮기는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
+      {"key": "nab.grow", "label": "꽃밭 곁 밭 자람", "unit": "배", "default": 1.1, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "iseul", "name": "이슬", "items": [
       {"key": "dew.morning", "label": "이슬 맺히는 때 (하루 앞)", "unit": "", "default": 0.15, "min": 0.02, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
       {"key": "dew.soak", "label": "풀밭을 헤치면 젖는 데 걸리는 시간", "unit": "초", "default": 20.0, "min": 3, "max": 120, "step": 1, "live": true, "desc": ""},

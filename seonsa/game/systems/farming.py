@@ -444,6 +444,7 @@ class FarmingSystem:
             grow *= self.kim_grow(s)   # 김 (kimmae.py)
             grow *= self.chuk_grow(s)   # 측우기 (chukugi.py)
             grow *= self.her_grow(s)   # 왜가리 풍년 (waegari.py)
+            grow *= self.nab_grow(s)   # 나비 꽃가루 (nabi.py)
             if winter_all and s.inv.get("온실"):
                 grow *= B["onsil.winter_grow"]
             if wet:

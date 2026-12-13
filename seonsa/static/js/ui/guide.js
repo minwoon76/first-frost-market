@@ -1865,7 +1865,11 @@ function nightIdle(m, html) {
 }
 function fetchRoom() {
   const t = GUIDE.target;
-  if (t && t.kind === "struct" && t.want === "만들 재료" && S.me && bagFull(S.me)) GUIDE.target = unloadTarget(S.me) || t;   // 창고도 꽉 찼으면 장작더미·내려놓기로
+  if (t && t.kind === "struct" && /꺼내/.test(t.want || "") && S.me && bagFull(S.me)) {   // 재미 시험 121: r34 213일째 종 곁 불 피울 "나뭇가지 꺼내"를 꽉 찬 가방으로 "가방이 꽉 찼다" 189번 — 창고에 넣으면 방금 꺼낸 불쏘시개까지 넣어 마른풀 꺼내기와 번갈아 돌았다 → 남는 짐을 내려놓고 꺼낸다
+    const sp = bagSurplus(S.me);
+    GUIDE.target = sp && S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "내려놓기" } : unloadTarget(S.me) || t;
+  }
+  else if (t && t.kind === "struct" && t.want === "만들 재료" && S.me && bagFull(S.me)) GUIDE.target = unloadTarget(S.me) || t;   // 창고도 꽉 찼으면 장작더미·내려놓기로
   else if (t && S.me && bagFull(S.me) && (t.kind === "grave" || (t.kind !== "shell" && t.kind !== "bush" && Object.values(ITEM_RES).includes(t.kind)))) GUIDE.target = unloadTarget(S.me) || t;   // 재미 시험: r34 180일째 꽉 찬 가방으로 떨어진 가지 줍기(종 곁 불 피울 감)에 "더 들 수 없다" 42번 → 어느 갈래든 줍기 대상이면 짐부터
 }
 function duskTripKeep(m) {

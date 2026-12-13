@@ -11109,6 +11109,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hyungnae_impression(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        a = BOTS.Bot(w, "timid").person
+        b = BOTS.Bot(w, "keeper").person
+        for o in (a, b):
+            o.waiting_train = False
+            w.people[o.id] = o
+            p.known.add(o.id)
+        a.x, a.y = p.x + 200, p.y   # 흉내 낼 사람은 멀리
+        b.x, b.y = p.x + 2, p.y      # 보는 사람
+        w.fire_at = lambda fx, fy, extra=0.0: True
+        a.bot.helped[p.id] = int(W.B["hmn.know"])
+        v = w.hmn_view(p)
+        self.assertEqual(v["who"][0][0], a.id)
+        h0 = b.bot.helped.get(p.id, 0)
+        self.assertTrue(w.command(p, {"t": "hmn_do", "id": a.id}))
+        self.assertEqual(b.bot.helped.get(p.id, 0), h0 + 1)
+        self.assertEqual(p.hmn_hits, 1)
+        self.assertIsNone(w.hmn_view(p))   # 하루 한 번
+        w.t += W.CYCLE
+        c = BOTS.Bot(w, "explorer").person
+        c.waiting_train = False
+        w.people[c.id] = c
+        p.known.add(c.id)
+        c.x, c.y = p.x + 1, p.y + 1   # 친하지 않은 당사자가 곁에 있다
+        w.command(p, {"t": "hmn_do", "id": c.id})
+        self.assertEqual(c.bot.memory_bad.get(p.id), 1)
+
     def test_songeum_reads_what_you_know(self):
         w = fresh_world()
         import bots as BOTS

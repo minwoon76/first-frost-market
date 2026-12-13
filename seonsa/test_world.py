@@ -16057,6 +16057,15 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(p.nyt_known)
         self.assertIsNone(w.nyt_stump_view(p))
         self.assertIsNot(w.command(p, {"t": "nyt_read"}), True)
+        p.nyt_count, p._nyt_said = 3, -1e9   # 여러 번 센 뒤엔 넘어가는 말이 짧고 드물다
+        p.out.clear()
+        w.naite_felled(p, tr, "장작")
+        w.naite_felled(p, tr, "장작")
+        said = [e for e in p.out if "우지끈" in str(e)]
+        self.assertEqual(len(said), 1)
+        self.assertNotIn("나이테", str(said[0]))
+        self.assertIsNotNone(w.nyt_stump_view(p))
+        p.nyt_stump = None
         self.assertFalse(w.nyt_can_orient(p))   # 맑은 날
         type(w).whiteout = lambda self: True
         try:

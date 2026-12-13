@@ -398,6 +398,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jat", "name": "잣", "items": [
+      {"key": "jat.squirrel", "label": "청설모가 하루에 따 가는 송이 (나무마다)", "unit": "송이", "default": 0.5, "min": 0, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jat.r", "label": "잣송이 털 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jat.per_day", "label": "하루 잣송이 털기", "unit": "번", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jat.seeds", "label": "잣송이 하나에 든 잣", "unit": "알", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jat.show", "label": "잣나무 보이는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "neoguri", "name": "너구리", "items": [
       {"key": "ngr.dark", "label": "너구리 나오는 어둠", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "ngr.chance", "label": "밤마다 너구리 만날 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

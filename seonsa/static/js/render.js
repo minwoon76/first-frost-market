@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.jat) S.me.jat.forEach((t, i) => add(t[2] + 0.7, () => drawPineNutCones(t, i, sc * 1.4, now, toX, toY)));   // 잣 (609장)
   if (S.me && S.me.ngr) { const n = S.me.ngr; add(n[1] + 0.2, () => drawRaccoonDog(n, sc * 1.3, now, toX, toY)); }   // 너구리 (608장)
   if (S.me && S.me.kko && S.pos) { const k = S.me.kko; add(S.pos.y + 30, () => drawSongNotes(k, sc, now, toX, toY)); if (k[3] != null) add(k[4] + 0.6, () => drawOriole(k, sc * 1.9, now, toX, toY)); }   // 꾀꼬리 (606장)
   if (S.me && S.me.syg && S.me.syg[2]) { const g = S.me.syg; add(g[1] + 0.5, () => drawGoral(g, sc * 1.6, now, toX, toY)); }   // 산양 (605장)
@@ -615,6 +616,22 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawPineNutCones(t, i, u, now, toX, toY) {   // 609장 잣: 잣나무 우듬지에 달린 갈색 잣송이, 맨 가까운 나무엔 꼬리 북슬한 청설모가 송이를 노린다
+  const x = toX(t[1]), y = toY(t[2]) - u * 2.6; if (!onScreen(x, y, u * 3)) return;
+  ctx.save();
+  for (let k = 0; k < Math.min(3, t[3]); k++) { const cx = x + (k - 1) * u * 0.45, cy = y + (k % 2) * u * 0.25; inked(ctx, "#7a5a32", lineW(u) * 0.3, (c) => c.ellipse(cx, cy, u * 0.17, u * 0.26, 0, 0, TAU)); ctx.strokeStyle = "#4a3418"; ctx.lineWidth = Math.max(1, u * 0.03); for (let r = -1; r <= 1; r++) { ctx.beginPath(); ctx.moveTo(cx - u * 0.15, cy + r * u * 0.09); ctx.lineTo(cx + u * 0.15, cy + r * u * 0.09 + u * 0.04); ctx.stroke(); } }
+  if (i === 0) {   // 청설모: 잿빛 몸, 귀 끝 털, 북슬한 꼬리
+    const sx = x + u * 0.95, sy = y - u * 0.35 + Math.sin(now / 400) * u * 0.05, f = -1, tw = Math.sin(now / 250) * 0.2;
+    ctx.translate(sx, sy); ctx.scale(f, 1);
+    inked(ctx, "#4b4540", lineW(u) * 0.3, (c) => { c.moveTo(-u * 0.1, u * 0.05); c.quadraticCurveTo(-u * 0.55, -u * (0.1 + tw), -u * 0.35, -u * 0.55); c.quadraticCurveTo(-u * 0.15, -u * 0.35, -u * 0.05, -u * 0.05); c.closePath(); });   // 꼬리
+    inked(ctx, "#5a534c", lineW(u) * 0.3, (c) => c.ellipse(0, 0, u * 0.14, u * 0.2, 0.2, 0, TAU));
+    ctx.fillStyle = "#e9e3d6"; ctx.beginPath(); ctx.ellipse(u * 0.05, u * 0.04, u * 0.06, u * 0.12, 0.2, 0, TAU); ctx.fill();
+    inked(ctx, "#5a534c", lineW(u) * 0.3, (c) => c.arc(u * 0.08, -u * 0.22, u * 0.1, 0, TAU));
+    ctx.fillStyle = "#2c2824"; for (const ex of [0.03, 0.13]) { ctx.beginPath(); ctx.moveTo(u * ex, -u * 0.3); ctx.lineTo(u * (ex + 0.02), -u * 0.42); ctx.lineTo(u * (ex + 0.05), -u * 0.3); ctx.fill(); }   // 귀 끝 털
+    ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(u * 0.13, -u * 0.23, u * 0.025, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
 }
 function drawRaccoonDog(n, u, now, toX, toY) {   // 608장 너구리: 눈가 검은 가면, 통통한 잿빛 몸, 짧은 다리로 뒤뚱뒤뚱. 죽은 척하면 벌렁 뒤집혀 혀를 빼문다 (기다리면 한쪽 눈을 슬쩍)
   const x = toX(n[0]), y = toY(n[1]); if (!onScreen(x, y, u * 3)) return;

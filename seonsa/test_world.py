@@ -11242,6 +11242,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_misutgaru_drink(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.4   # 여름
+        p.add("미숫가루", 3)
+        p.heat = 60.0
+        w.command(p, {"t": "use", "item": "미숫가루"})   # 물 없이: 목이 멘다
+        self.assertEqual(getattr(p, "mso_dry", 0), 1)
+        self.assertEqual(getattr(p, "mso_drinks", 0), 0)
+        p.add("물 토기", 2)
+        p.add("꿀", 1)
+        k0 = w.mso_heat(p)
+        w.command(p, {"t": "use", "item": "미숫가루"})
+        self.assertEqual(p.mso_drinks, 1)
+        self.assertLess(p.heat, 60.0)
+        self.assertEqual(p.inv.get("물 토기", 0), 1)
+        self.assertEqual(p.inv.get("꿀", 0), 0)
+        self.assertLess(w.mso_heat(p), k0)   # 한동안 시원하다
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.x, o.y = p.x + 1, p.y
+        p.known.add(o.id)
+        self.assertEqual(w.mso_view(p)[0][0], o.id)
+        w.command(p, {"t": "mso_share", "id": o.id})
+        self.assertEqual(p.mso_shared, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        self.assertEqual(p.inv.get("미숫가루", 0), 0)
+        w.command(p, {"t": "mso_share", "id": o.id})
+        self.assertEqual(p.mso_shared, 1)
+
     def test_wolsik_eclipse(self):
         import bots as BOTS
         w = fresh_world()
@@ -12755,13 +12785,12 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(p.onb_seen)
         self.assertEqual(w.onb_view(p)[3], 1)
         with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=False):
-            old = W.B["onb.base"]
-            W.B["onb.base"] = 1.0
+            w.onb_chance = lambda q: 1.0   # 굴림이 0.98 위로 나오거나 다른 시험이 남긴 어둠에 흔들리지 않게
             try:
                 self.assertTrue(w.command(p, {"t": "onb_cross"}))
             finally:
-                W.B["onb.base"] = old
-            self.assertEqual((p.x, p.y), b)
+                del w.onb_chance
+            self.assertEqual((p.x, p.y), b, f"dark={w.dark} weather={w.weather}")
             self.assertEqual(p.onb_crosses, 1)
             w.weather = "storm"
             type(w).dark = property(lambda self: 0.9)

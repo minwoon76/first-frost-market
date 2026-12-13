@@ -1614,7 +1614,7 @@ function farmCare(fl, me) {
   let rb = null, bd = 25; for (const a of S.animals) { if (a[1] !== "rabbit") continue; const d = dist(a[2], a[3], fl[2], fl[3]); if (d < bd) { bd = d; rb = a; } }
   if (rb && me.inv["활"] && me.inv["화살"]) return { target: { x: rb[2], y: rb[3], kind: "animal", aid: rb[0] }, how: "토끼가 밭에 다가온다! 활로 쫓자" };
   const c = fieldCrop(fd);
-  return { target: dist(fl[2], fl[3], S.pos.x, S.pos.y) > 7 ? at : null, how: `${Math.floor(fd["자람"] || 0)}% 자람 · 물기 ${Math.round(fieldWater(fd))}${c && c[0] === "콩" ? " · 콩은 땅을 살린다" : ""} · 곁에서 나무를 하거나 불을 지키며 기다리자` };
+  return { target: dist(fl[2], fl[3], S.pos.x, S.pos.y) > 7 ? at : null, how: `${Math.floor(fd["자람"] || 0)}% 자람 · 물기 ${Math.round(fieldWater(fd))}${c && c[0] === "콩" ? " · 콩은 땅을 살린다" : ""} · 그동안 다른 일을 하며 기다리자` };   // 재미 시험 136: "곁에서 나무를 하거나…"는 할 일을 안 알려 줘 조 여물 동안 마른풀 뜯기·방아깨비만 33번 → "다른 일을 하며" 는 낮에 waitDefer 로 다음 일을 먼저
 }
 // 물독 놓을 자리: 밭에서 5m쯤, 다른 지은 것과 4m 넘게 (곁의 밭에 물이 닿게)
 function penOf() { return myStructs().find((st) => (st[1] === "닭장" && ((st[5] || {})["닭"] || 0) > 0) || (st[1] === "토끼 우리" && ((st[5] || {})["토끼"] || 0) > 0)); }   // 늑대가 노리는 내 가축 우리

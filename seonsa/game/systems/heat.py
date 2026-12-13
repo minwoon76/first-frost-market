@@ -80,6 +80,8 @@ class HeatSystem:
         return True
 
     def _step_heat(self, dt):
+        if self._heat_day is None and self.t > 3600:   # 서버를 다시 켠 날(배포마다)은 굴리지 않는다 — 한낮에 새로 시작하거나 끝난 것이 다시 오지 않게 (angae 와 같음)
+            self._heat_day = self.day_no
         if self._heat_day != self.day_no:
             self._heat_day = self.day_no
             if self.season == "여름" and not self.heatwave() and self.weather not in ("rain", "storm") and self.omen_roll("heat", B["heat.chance"]):   # 첨성대에서 미리 읽을 수 있게 (cheomseong.py)

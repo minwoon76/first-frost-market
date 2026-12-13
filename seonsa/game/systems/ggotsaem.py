@@ -47,6 +47,8 @@ class GgotsaemSystem:
             p.ggot_covers = getattr(p, "ggot_covers", 0) + 1
 
     def _step_ggotsaem(self, dt):
+        if self._ggot_day is None and self.t > 3600:   # 서버를 다시 켠 날(배포마다)은 굴리지 않는다 — 한낮에 새로 시작하거나 끝난 것이 다시 오지 않게 (angae 와 같음)
+            self._ggot_day = self.day_no
         if self._ggot_day != self.day_no:
             self._ggot_day = self.day_no
             if self.season == "봄" and self.season_day()[0] <= B["ggot.days"] and not self.ggot() and self.omen_roll("ggot", B["ggot.chance"]):

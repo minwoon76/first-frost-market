@@ -32,6 +32,8 @@ class JokjebiSystem:
     def jjok_raid(self, s):
         """족제비 한 마리가 닭장에 든다. 결과: "dog" / "trap" / "egg" / "hen"."""
         o = self.people.get(s.owner)
+        if self.goo_honk(s, o, "족제비"):   # 거위 (geowi.py)
+            return "goose"
         r = B["jjok.dog_r"]
         for g in self.dogs.values():
             if g.owner is not None and not self.dog_hungry(g) and dist(g.x, g.y, s.x, s.y) <= r:

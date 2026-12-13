@@ -11227,6 +11227,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_geowi_goose(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.4   # 봄
+        self.assertEqual(w.season, "봄")
+        x, y = w.goo_spot()
+        p.x, p.y = x, y + 1
+        w.command(p, {"t": "goo_take"})
+        self.assertEqual(p.inv.get("개리 알"), 1)
+        w.command(p, {"t": "goo_take"})
+        self.assertEqual(p.inv.get("개리 알"), 1)   # 해마다 한 번
+        s = W.Struct(w.nid(), "닭장", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        w.command(p, {"t": "goo_set", "id": s.id})
+        self.assertEqual(p.inv.get("개리 알"), 1)   # 암탉이 있어야
+        s.inv["닭"] = 1
+        w.command(p, {"t": "goo_set", "id": s.id})
+        self.assertFalse(p.inv.get("개리 알"))
+        self.assertFalse(w.goo_honk(s, p, "여우"))
+        w.t += int(W.B["goo.days"]) * W.CYCLE
+        w._goo_acc = 5.0
+        w._step_geowi(0.01)
+        self.assertEqual(s.inv.get("거위"), 1)
+        self.assertEqual(p.goo_hatched, 1)
+        self.assertEqual(w.jjok_raid(s), "goose")
+        self.assertEqual(p.goo_honks, 1)
+        self.assertEqual(s.inv.get("닭"), 1)   # 닭은 무사하다
+
     def test_begae_pillow(self):
         w = fresh_world()
         p = arrive(w, "가")

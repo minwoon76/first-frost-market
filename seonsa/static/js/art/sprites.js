@@ -3665,6 +3665,7 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawHerbbed(st, x, y, u, lw, g, now);
   } else if (kind === "닭장") {
     drawCoop(st, x, y, u, lw, g, now);
+    const geese = (st[5] || {})["거위"] || 0; for (let k = 0; k < geese; k++) drawGooseBody(x + u * (1.2 + k * 0.9), y + u * (0.4 + k * 0.2), u * 1.4, k ? -1 : 1, now, k, false);   // 거위 (617장)
   } else if (kind === "그네") {
     drawSwing(st, x, y, u, lw, g, now);
   } else if (kind === "벌통") {

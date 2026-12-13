@@ -115,6 +115,9 @@ class YeouSystem:
                 r["res"] = 1
                 continue
             tell = (lambda m, k="info": o.out.append({"k": k, "m": m})) if o and o.active else (lambda m, k="info": None)
+            if self.goo_honk(s, o, "여우"):   # 거위 (geowi.py)
+                r["res"] = 1
+                continue
             if self.fox_dogged(s):
                 r["res"] = 1
                 if o:

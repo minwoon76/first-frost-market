@@ -1645,11 +1645,11 @@ function roadSpots(h) {
   }
   return null;
 }
-function jarSpot(fl) {
-  for (let k = 0; k < 16; k++) {
-    const a = (k / 16) * TAU, r = k < 8 ? 5 : 6, x = fl[2] + Math.cos(a) * r, y = fl[3] + Math.sin(a) * r;
+function jarSpot(fl) {   // 재미 시험: r34 263일째 붐비는 마을 밭 둘레 16자리가 다 막혀(4.6m) 대상 없이 '열매 따기'만 176번 → 서버 규칙(4m)에 맞춰 더 촘촘히
+  for (const r of [4.3, 4.8, 5.3, 5.8, 6.2]) for (let k = 0; k < 24; k++) {
+    const a = (k / 24) * TAU, x = fl[2] + Math.cos(a) * r, y = fl[3] + Math.sin(a) * r;
     const c = S.grid ? S.grid[(y / S.cell | 0) * S.GN + (x / S.cell | 0)] : 1;
-    if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < 4.6) && !inWreck(x, y)) return { x, y, kind: "spot" };
+    if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < 4.2) && !inWreck(x, y) && !(typeof floodRisk === "function" && floodRisk(x, y))) return { x, y, kind: "spot", strict: true };
   }
   return null;
 }
@@ -5924,6 +5924,7 @@ function guideUpdate(m) {
   else if (blockedHere && recipes[craftName].place === "levee") GUIDE.target = leveeSpot();
   else if (blockedHere && flagAway) GUIDE.target = flagAway;
   else if (blockedHere && recipes[craftName].place === "paddy") GUIDE.target = paddySpot();   // 그물은 빈 땅이 아니라 강가로
+  else if (blockedHere && craftName === "물독") { const fl = myStructs().filter((st) => st[1] === "밭").sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0], sp = fl && jarSpot(fl); GUIDE.target = sp || null; }   // 물독은 아무 빈 땅이 아니라 밭 곁 빈 자리로 (빈 땅은 밭에서 24m 떨어져 물이 안 닿았다)
   else if (blockedHere && !(craftName === "창고" && GUIDE.target && GUIDE.target.kind === "spot" && GUIDE.target.strict)) {   // 창고는 위에서 정한 집 곁 빈 마당을 그대로   // 재미 시험 70: r34 100일째 창고 지을 빈 땅을 지금 선 자리에서 찾아 걸을 때마다 바뀌고, 닿으면 집 곁 자리로 되돌아가 "가까이 지은 것이 있어"를 오갔다 → 집 곁에서 찾고 한동안 같은 자리를 지킨다
     const fz = recipes[craftName] && recipes[craftName].place === "fire", hm = homeStruct(), keep = GUIDE.freeSpot;
     if (keep && keep.c === craftName && keep.until > Date.now() && !S.structs.some((st) => dist(st[2], st[3], keep.x, keep.y) < 5)) GUIDE.target = { x: keep.x, y: keep.y, kind: "spot" };

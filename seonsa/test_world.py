@@ -154,6 +154,18 @@ class Rules(unittest.TestCase):
             w.command(p, {"t": "gather", "id": r.id})
         self.assertEqual(sum("남은 게 없다" in o["m"] for o in p.out), 1)
 
+    def test_far_growl_once_a_night(self):
+        w = fresh_world()
+        p = arrive(w)
+        for i in range(3):
+            tg = W.Tiger(w.nid(), p.x + 300 + i * 15, p.y)
+            tg.state, tg.state_t = "waking", w.t
+            w.tigers[tg.id] = tg
+        w.events.clear()
+        for tg in list(w.tigers.values()):
+            w._step_tiger(tg, 0.1)
+        self.assertEqual(sum("낮게 우는" in e["m"] for e in w.events), 1)
+
     def test_tiger_goes_home_at_dawn_even_if_blocked(self):
         w = fresh_world()
         p = arrive(w)

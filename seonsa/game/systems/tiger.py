@@ -183,7 +183,8 @@ class TigerSystem:
                     tg.growl_t = t
                     # 듣는 사람마다 간격: 호랑이 여럿이 맴돌면 2초에 일곱 번 "숨소리"가 쏟아졌다 (재미 시험 39)
                     for o in self.people.values():
-                        if not o.alive or o.waiting_train or (o is not target and dist(o.x, o.y, tg.x, tg.y) > 40) or t - getattr(o, "growl_heard", -1e9) < B["tiger.growl_gap"]:
+                        gap = B["tiger.growl_gap"] if o is target else B["tiger.growl_other_gap"]   # 재미 시험 96: 노림받지 않는 곁 사람에게 "어둠 속 숨소리"가 밤새 30초마다 (하루 30번) → 2분에 한 번
+                        if not o.alive or o.waiting_train or (o is not target and dist(o.x, o.y, tg.x, tg.y) > 40) or t - getattr(o, "growl_heard", -1e9) < gap:
                             continue
                         o.growl_heard = t
                         if o is target:

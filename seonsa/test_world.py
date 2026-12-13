@@ -11245,6 +11245,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eonggeongkwi_thistle(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.3   # 여름 낮
+        x, y = w.ekg_spot()
+        self.assertEqual(w.cell(x, y), W.MEADOW)
+        self.assertGreater(min(dist for dist in [((x - a) ** 2 + (y - b) ** 2) ** 0.5 for a, b in [w.gjc_spot(), w.hlm_spot()[:2]]]), 24)
+        p.x, p.y = x, y + 1
+        for k in list(p.inv):
+            if k in ("돌날", "털장갑", "매 장갑"):
+                del p.inv[k]
+        hp0 = p.hp
+        w._cmd_ekg_pick(p, {})
+        self.assertEqual(p.inv.get("엉겅퀴 잎"), int(W.B["ekg.n"]))
+        self.assertLess(p.hp, hp0)   # 맨손이면 찔린다
+        w._cmd_ekg_pick(p, {})
+        self.assertEqual(p.inv.get("엉겅퀴 잎"), int(W.B["ekg.n"]))   # 하루 한 번
+        p.hp = 50.0
+        w._use(p, "엉겅퀴 잎")
+        self.assertEqual(p.hp, 50.0 + W.B["ekg.hp"])
+        w._use(p, "엉겅퀴 잎")
+        self.assertEqual(p.hp, 50.0 + W.B["ekg.hp"])   # 쿨
+        self.assertEqual(p.ekg_heals, 1)
+        self.assertEqual(w.ekg_view(p)[2], 1)
+        # 가을 갓털 불기
+        w.t = 7 * W.CYCLE + W.DAY_LEN * 0.3
+        self.assertEqual(w.season, "가을")
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        p.known.add(o.id)
+        p.lonely = 50.0
+        w._cmd_ekg_blow(p, {})
+        self.assertEqual(p.ekg_blows, 1)
+        self.assertLess(p.lonely, 50.0)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        self.assertEqual(w.ekg_view(p)[6], 1)
+        w.t = 14 * W.CYCLE
+        self.assertIsNone(w.ekg_view(p))
+
     def test_sogeumjaengi_strider(self):
         w = fresh_world()
         p = arrive(w, "가")

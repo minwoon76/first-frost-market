@@ -31,6 +31,8 @@ class ItemSystem:
             return self.jat_open(p)   # 잣 (jat.py)
         if item == "쪽지":
             return self.ssk_read(p)   # 쪽지 (jjokji.py)
+        if item == "엉겅퀴 잎":
+            return self.ekg_use(p)   # 엉겅퀴 (eonggeongkwi.py)
         if item == "오소리 기름":
             return self.osr_oil_use(p)   # 오소리 (osori.py)
         if item == "효자손":

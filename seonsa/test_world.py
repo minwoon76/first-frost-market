@@ -11242,6 +11242,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_pulgaksi_play(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        p.known.add(o.id) if isinstance(p.known, set) else p.known.append(o.id)
+        o.x, o.y = p.x + 1, p.y
+        self.assertIsNone(w.pgs_view(p))
+        w._cmd_pgs_play(p, {"id": o.id})
+        self.assertEqual(getattr(p, "pgs_plays", 0), 0)
+        p.add("마른풀", 2)
+        p.add("나뭇가지", 1)
+        self.assertIn("풀각시", W.RECIPES if hasattr(W, "RECIPES") else w.recipes)
+        p.add("풀각시", 1)
+        p.add("토끼풀", 1)
+        self.assertEqual(w.pgs_view(p)[0][0], o.id)
+        before = o.bot.helped.get(p.id, 0)
+        p.lonely = 60.0
+        w._cmd_pgs_play(p, {"id": o.id})
+        self.assertEqual(p.pgs_plays, 1)
+        self.assertEqual(o.bot.helped.get(p.id, 0), before + 2)   # 꽃 덤
+        self.assertLess(p.lonely, 60.0)
+        w._cmd_pgs_play(p, {"id": o.id})   # 하루 한 번
+        self.assertEqual(p.pgs_plays, 1)
+        self.assertEqual(w.pgs_view(p)[0][2], 1)
+        # 며칠 놀면 바스러진다
+        for d in range(int(W.B["pgs.uses"])):
+            w.t += W.CYCLE
+            if p.has("풀각시"):
+                w._cmd_pgs_play(p, {"id": o.id})
+        self.assertFalse(p.has("풀각시"))
+        p.add("풀각시", 1)
+        o.lonely = 80.0
+        w._cmd_pgs_give(p, {"id": o.id})
+        self.assertEqual(p.pgs_gives, 1)
+        self.assertEqual(o.lonely, 0.0)
+        self.assertFalse(p.has("풀각시"))
+
     def test_jongdari_nest(self):
         w = fresh_world()
         p = arrive(w, "가")

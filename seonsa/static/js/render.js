@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.agw) for (const q of S.me.agw) add(q[3] === 2 ? q[2] + 0.5 : q[2] - 0.6, () => drawAntlionPit(q, sc, now, toX, toY));   // 개미귀신 (630장)
   if (S.me && S.me.hlm) { const e = S.me.hlm; for (let i = 0; i < 38; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 38) * 5.5, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawPasqueFlower(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 할미꽃 (628장)
   if (S.me && S.me.eok) { const e = S.me.eok; add(e[1] - 14, () => drawSilverGround(e, sc, toX, toY)); for (let i = 0; i < 140; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 140) * 14, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawSilverGrass(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 억새밭 (593장)
   if (S.me && S.me.ksf) { const k = S.me.ksf; add(k[1] + 0.3, () => drawKingfisher(k, sc, now, toX, toY)); }   // 물총새 (592장)
@@ -952,6 +953,26 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawAntlionPit(q, u, now, toX, toY) {   // 630장 개미귀신: 처마 밑 마른 흙의 깔때기 구멍. 가끔 개미가 미끄러져 모래가 튄다. 여름 끝엔 명주잠자리
+  const x = toX(q[1]), y = toY(q[2]); if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, lw = lineW(u), h = q[0].length * 7 + q[0].charCodeAt(q[0].length - 1);
+  g.save();
+  if (q[3] === 2) {   // 명주잠자리: 가는 몸에 투명한 긴 날개, 하늘하늘
+    const t = now / 1000 + h, fx = x + Math.sin(t * 0.7) * u * 0.9, fy = y - u * (1.6 + Math.sin(t * 1.3) * 0.3), fl = Math.abs(Math.sin(t * 9)) * 0.5 + 0.5;
+    g.fillStyle = "rgba(235,245,250,0.55)"; g.strokeStyle = "rgba(90,100,110,0.6)"; g.lineWidth = lw * 0.3;
+    for (const sd of [-1, 1]) for (const k of [0, 1]) { g.beginPath(); g.ellipse(fx + sd * u * 0.32, fy - u * 0.05 + k * u * 0.12, u * 0.34, u * 0.07 * fl, sd * (0.15 + k * 0.2), 0, TAU); g.fill(); g.stroke(); }
+    g.strokeStyle = "#4a3f30"; g.lineWidth = lw * 0.8; g.lineCap = "round"; g.beginPath(); g.moveTo(fx, fy - u * 0.15); g.lineTo(fx, fy + u * 0.45); g.stroke();
+    g.restore(); return;
+  }
+  g.fillStyle = "#dcc48e"; g.strokeStyle = "rgba(120,90,50,0.45)"; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(x, y, u * 0.9, u * 0.55, 0, 0, TAU); g.fill(); g.stroke();   // 마른 흙
+  for (let k = 3; k >= 1; k--) { g.fillStyle = `rgba(${170 - (3 - k) * 30},${135 - (3 - k) * 28},${85 - (3 - k) * 20},0.9)`; g.beginPath(); g.ellipse(x, y + u * 0.03 * (3 - k), u * 0.21 * k, u * 0.13 * k, 0, 0, TAU); g.fill(); }   // 깔때기
+  g.strokeStyle = "rgba(120,95,60,0.5)"; g.lineWidth = lw * 0.3; for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; g.beginPath(); g.moveTo(x + Math.cos(a) * u * 0.6, y + Math.sin(a) * u * 0.37); g.lineTo(x + Math.cos(a) * u * 0.15, y + Math.sin(a) * u * 0.09); g.stroke(); }
+  g.fillStyle = "#3a2c1c"; g.beginPath(); g.arc(x, y + u * 0.03, u * 0.04, 0, TAU); g.fill();
+  const c = ((now / 1000 + h * 0.37) % 6) / 6;   // 개미가 미끄러진다
+  if (c < 0.45) { const k = c / 0.45, a = h % 7, ax = x + Math.cos(a) * u * 0.62 * (1 - k), ay = y + Math.sin(a) * u * 0.38 * (1 - k); g.fillStyle = "#1c1410"; for (let j = 0; j < 3; j++) { g.beginPath(); g.arc(ax + Math.cos(a) * j * u * 0.05, ay + Math.sin(a) * j * u * 0.03, u * (j === 1 ? 0.025 : 0.03), 0, TAU); g.fill(); } if (k > 0.75) { g.fillStyle = "rgba(200,170,120,0.9)"; for (let j = 0; j < 5; j++) { g.beginPath(); g.arc(x + (j - 2) * u * 0.05, y - u * (0.05 + ((j * 13) % 5) * 0.03) * (k - 0.75) * 4, u * 0.02, 0, TAU); g.fill(); } } }
+  if (q[3] === 1) { g.strokeStyle = "#a8a060"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(x + u * 0.1, y); g.lineTo(x + u * 0.55, y - u * 0.4); g.stroke(); }   // 놀린 풀줄기가 꽂혀 있다
+  g.restore();
 }
 function drawBurrs(n, x, y, u) {   // 629장 도깨비바늘: 바지·저고리에 까만 바늘 씨앗이 비스듬히 꽂혀 있다 (끝에 갈고리 두 가닥)
   const g = ctx, lw = Math.max(1, lineW(u) * 0.6);

@@ -11245,6 +11245,27 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_saetbyeol_morning(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.weather = "clear"
+        w.weather_until = 1e12
+        w.t = 3 * W.CYCLE - 600
+        self.assertFalse(w.sbs_on())
+        self.assertIsNone(w.sbs_view(p))
+        w.t = 3 * W.CYCLE - W.B["sbs.before"] / 2
+        self.assertTrue(w.sbs_on())
+        p.stamina = 30.0
+        self.assertEqual(w.sbs_work(p), 1.0)
+        w._cmd_sbs_look(p, {})
+        self.assertEqual(p.sbs_looks, 1)
+        self.assertGreater(p.stamina, 30.0)
+        self.assertEqual(w.sbs_work(p), W.B["sbs.work"])
+        w._cmd_sbs_look(p, {})
+        self.assertEqual(p.sbs_looks, 1)
+        w.t = 3 * W.CYCLE + W.B["sbs.secs"] + 1
+        self.assertEqual(w.sbs_work(p), 1.0)
+
     def test_gujeolcho_tea(self):
         w = fresh_world()
         p = arrive(w, "가")

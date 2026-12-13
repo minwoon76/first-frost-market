@@ -107,6 +107,7 @@ function drawTree(r, x, y, sc, behind) {
   const fall = v !== 3 && S.wx && S.wx.season === "가을", gold = fall && isEunhaeng(r);
   if (gold && !behind) drawGinkgoCarpet(r, x, y, sc);   // 은행나무 (207장): 밑에 노란 잎 융단과 열매
   if (isDeadTree(r)) { drawDeadTree(r, x, y, sc, behind); return; }   // 고사목 (299장)
+  if (S.me && S.me.mae && S.me.mae[0] === r.id) { ctx.save(); if (behind) ctx.globalAlpha = 0.45; drawPlumTree(r, x, y, sc * 1.25, S.me.mae[7]); ctx.restore(); return; }   // 매화 (622장): 꽃 필 땐 늙은 매화나무로 그린다
   blit(treeSprite(v, gold ? "g" : fall), x, y, behind ? 0.42 : 1);
   if (fall && !behind) drawFallingLeaves(r, x, y, sc, v);   // 단풍잎이 팔랑팔랑 (185장)
   if (!behind && S.wx && S.wx.rime) drawRime(r, x, y, sc, v);   // 상고대 (598장)
@@ -4751,6 +4752,34 @@ function drawPeachTree(r, x, y, u) {   // 615장 복숭아나무: 봄엔 잎을 
       g.fillStyle = "#f6a088"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(cx, cy, u * 0.2, 0, TAU); g.fill(); g.stroke();
       g.fillStyle = "rgba(225,70,85,0.55)"; g.beginPath(); g.arc(cx + u * 0.06, cy + u * 0.02, u * 0.12, 0, TAU); g.fill(); }
   }
+}
+function drawPlumTree(r, x, y, u, snow) {   // 622장 매화: 잎 없는 늙은 매화나무. 구불구불한 검은 가지마다 하얀 꽃, 붉은 꽃받침. 겨울엔 가지에 눈이 얹혀 설중매
+  const g = ctx, lw = lineW(u), now = performance.now();
+  groundShadow(g, x, y, u * 1.6, u * 0.45);
+  g.lineCap = "round"; g.lineJoin = "round";
+  const trunk = (w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x - u * 0.1, y); g.bezierCurveTo(x + u * 0.5, y - u * 0.8, x - u * 0.6, y - u * 1.4, x + u * 0.05, y - u * 2.2); g.stroke(); };
+  trunk(lw * 2 + u * 0.55, THEME.ink); trunk(u * 0.5, "#3f2c22");
+  g.strokeStyle = "rgba(255,255,255,0.12)"; g.lineWidth = u * 0.1; g.beginPath(); g.moveTo(x + u * 0.05, y - u * 0.3); g.bezierCurveTo(x + u * 0.35, y - u * 0.9, x - u * 0.4, y - u * 1.4, x + u * 0.05, y - u * 2.0); g.stroke();
+  const tips = [];
+  for (let i = 0; i < 7; i++) {   // 구불구불한 늙은 가지
+    const a = -Math.PI / 2 + (i - 3) * 0.5, len = u * (1.5 + hash(r.id, 400 + i) * 0.9), bx = x + u * 0.05, by = y - u * 2.1;
+    const mx = bx + Math.cos(a) * len * 0.5 + (hash(r.id, 410 + i) - 0.5) * u * 0.6, my = by + Math.sin(a) * len * 0.5, ex = bx + Math.cos(a) * len, ey = by + Math.sin(a) * len;
+    for (const [w, col] of [[lw * 2 + u * 0.16, THEME.ink], [u * 0.16, "#3f2c22"]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(bx, by); g.lineTo(mx, my); g.lineTo(ex, ey); g.stroke(); }
+    const tx = ex + (hash(r.id, 450 + i) - 0.5) * u * 0.7, ty = ey - u * 0.35;
+    for (const [w, col] of [[lw * 1.4 + u * 0.06, THEME.ink], [u * 0.06, "#3f2c22"]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(mx, my); g.lineTo((mx + ex) / 2 + (tx - ex), (my + ey) / 2 - u * 0.2); g.moveTo(ex, ey); g.lineTo(tx, ty); g.stroke(); }
+    tips.push([mx, my], [ex, ey], [tx, ty], [(mx + ex) / 2 + (tx - ex), (my + ey) / 2 - u * 0.2]);
+    if (snow) { g.strokeStyle = "#fbfdff"; g.lineWidth = u * 0.1; g.beginPath(); g.moveTo(mx, my - u * 0.08); g.lineTo((mx + ex) / 2, (my + ey) / 2 - u * 0.08); g.stroke(); }
+  }
+  for (let i = 0; i < 46; i++) {
+    const [px, py] = tips[i % tips.length], cx = px + (hash(r.id, 420 + i) - 0.5) * u * 0.7, cy = py + (hash(r.id, 470 + i) - 0.5) * u * 0.45, fs = u * 0.1;
+    g.fillStyle = i % 5 ? "#fdf6f4" : "#f7d6de"; g.strokeStyle = "rgba(90,40,40,0.55)"; g.lineWidth = lw * 0.3;
+    for (let k = 0; k < 5; k++) { const b = k / 5 * TAU + i; g.beginPath(); g.arc(cx + Math.cos(b) * fs, cy + Math.sin(b) * fs, fs * 0.85, 0, TAU); g.fill(); g.stroke(); }
+    g.fillStyle = "#c2314f"; g.beginPath(); g.arc(cx, cy, fs * 0.4, 0, TAU); g.fill();
+    g.fillStyle = "#f2d04a"; for (let k = 0; k < 3; k++) { const b = k * 2.1 + i; g.beginPath(); g.arc(cx + Math.cos(b) * fs * 0.55, cy + Math.sin(b) * fs * 0.55, fs * 0.16, 0, TAU); g.fill(); }
+  }
+  for (let k = 0; k < 6; k++) { const f = ((now / 4200) + hash(r.id, 520 + k)) % 1, px = x + (hash(r.id, 530 + k) - 0.5) * u * 3.4 + Math.sin(f * 8 + k) * u * 0.4, py = y - u * 3.6 + f * u * 3.6;
+    g.fillStyle = `rgba(253,240,242,${1 - f})`; g.beginPath(); g.ellipse(px, py, u * 0.09, u * 0.055, f * 6, 0, TAU); g.fill(); }   // 날리는 꽃잎
+  if (S.pos && dist(r.x, r.y, S.pos.x, S.pos.y) < 8) worldLabel(snow ? "설중매" : "매화", x, y - u * 4.6, u, "#fbe3ea");
 }
 function drawStoneWall(st, x, y, u, lw, g) {   // 618장 돌담: 둥근 돌을 얼기설기 쌓은 담. 쌓은 돌 수만큼 줄이 올라간다 (한 줄 10개, 넷째 줄까지)
   u = u * 1.7; const n = Math.max(6, (st[5] || {})["쌓은"] || 6), C = ["#8f8a80", "#a39d91", "#7b766d", "#98938a"];

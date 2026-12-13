@@ -399,6 +399,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "maehwa", "name": "매화", "items": [
+      {"key": "mae.near", "label": "매화나무 가장 가까이 (불에서)", "unit": "m", "default": 120, "min": 30, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "mae.far", "label": "매화나무 가장 멀리", "unit": "m", "default": 200, "min": 60, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "mae.from", "label": "겨울 며칠째부터 꽃", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "mae.until", "label": "봄 며칠째까지 꽃", "unit": "일", "default": 1, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "mae.r", "label": "매화 구경 거리", "unit": "m", "default": 4.0, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mae.ease", "label": "매화 고향 생각·외로움 덜기", "unit": "", "default": 12, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "mae.snow", "label": "설중매 배율", "unit": "배", "default": 1.5, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mae.bond", "label": "매화 가지 건네면 정", "unit": "", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mae.give_r", "label": "매화 가지 건넬 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mae.show", "label": "매화 보이는 거리", "unit": "m", "default": 260, "min": 40, "max": 800, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "durup", "name": "두릅", "items": [
       {"key": "drp.reach", "label": "두릅 딸 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "drp.n", "label": "두릅 나무마다", "unit": "개", "default": 2, "min": 1, "max": 8, "step": 1, "live": true, "desc": ""},

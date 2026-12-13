@@ -11242,6 +11242,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_wolsik_eclipse(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        day = next(d for d in range(2, 400) if w.wsk_night(d))
+        w.weather = "clear"
+        w.weather_until = 1e12
+        w.t = (day - 1) * W.CYCLE + W.DAY_LEN + (W.CYCLE - W.DAY_LEN) * (W.B["wsk.start"] + W.B["wsk.len"] / 2)
+        self.assertEqual(w.day_no, day)
+        self.assertGreater(w.wsk_depth(), 0.9)
+        self.assertTrue(w.wsk_on())
+        w.command(p, {"t": "wsk_watch"})
+        self.assertEqual(p.wsk_watches, 1)
+        w.command(p, {"t": "wsk_watch"})
+        self.assertEqual(p.wsk_watches, 1)
+        o = BOTS.Bot(w, "timid").person
+        o2 = BOTS.Bot(w, "keeper").person
+        p.known.add(o.id)
+        o.x, o.y = p.x + 1, p.y
+        w.command(p, {"t": "wsk_show", "id": o.id})
+        self.assertEqual(getattr(p, "wsk_shows", 0), 0)   # 불이 없다
+        from game.entities import Fire
+        f = Fire(w.nid(), p.x, p.y + 1, p.id)
+        f.lit, f.fuel = True, 100
+        w.fires[f.id] = f
+        self.assertIsNotNone(w.fire_at(p.x, p.y))
+        self.assertEqual(w.wsk_view(p)[2][0], o.id)
+        w.command(p, {"t": "wsk_show", "id": o.id})
+        self.assertEqual(p.wsk_shows, 1)
+        self.assertIn(o.id, p.wsk_taught)
+        o2.x, o2.y = o.x + 2, o.y
+        o2.waiting_train = False
+        w._step_wolsik(10.0)
+        self.assertEqual(getattr(p, "wsk_spread", 0), 1)   # 배운 이웃이 일러 준다
+        w.t = (day - 1) * W.CYCLE + W.DAY_LEN * 0.5   # 낮
+        self.assertFalse(w.wsk_on())
+        self.assertIsNone(w.wsk_view(p))
+
     def test_gaemigwisin_tease(self):
         w = fresh_world()
         p = arrive(w, "가")

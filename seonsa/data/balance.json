@@ -397,6 +397,29 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gajae", "name": "가재잡기", "items": [
+      {"key": "gjj.reach", "label": "물에서 돌 들출 거리", "unit": "m", "default": 2.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gjj.tries", "label": "하루 돌 들추기", "unit": "번", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "gjj.find", "label": "돌 밑에 가재 있을 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gjj.grab", "label": "가재 잡을 확률", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gjj.skill", "label": "잡은 가재마다 더하기", "unit": "", "default": 0.03, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gjj.pinch", "label": "집게에 물릴 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gjj.hurt", "label": "물리면 체력", "unit": "", "default": 3.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gjj.with", "label": "같이 노는 이웃 거리", "unit": "m", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "seokcheong", "name": "석청", "items": [
+      {"key": "sch.see", "label": "석청 알아보는 거리", "unit": "m", "default": 30.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "sch.r", "label": "벼랑 끝 거리", "unit": "m", "default": 4.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sch.show", "label": "석청 보이는 거리", "unit": "m", "default": 90.0, "min": 10, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "sch.base", "label": "석청 따기 확률", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sch.smoke", "label": "횃불 연기 더하기", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sch.skill", "label": "해 본 번마다 더하기", "unit": "", "default": 0.05, "min": 0, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sch.rain", "label": "비 오면", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sch.n", "label": "석청 덩이", "unit": "덩이", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sch.sting", "label": "벌에 쏘이면 체력", "unit": "", "default": 15.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "sch.fall", "label": "미끄러지면 체력", "unit": "", "default": 20.0, "min": 0, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "sch.heal", "label": "석청 먹으면 체력", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jajak", "name": "자작나무 숲", "items": [
       {"key": "bch.near", "label": "자작나무 숲 가까운 끝", "unit": "m", "default": 150.0, "min": 20, "max": 3000, "step": 5, "live": true, "desc": ""},
       {"key": "bch.far", "label": "자작나무 숲 먼 끝", "unit": "m", "default": 300.0, "min": 40, "max": 4000, "step": 5, "live": true, "desc": ""},

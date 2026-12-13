@@ -106,8 +106,8 @@ class Rules(unittest.TestCase):
                 break
             p.x, p.y = f.x + 1, f.y   # 회오리바람 같은 일이 사람을 불 곁에서 밀어낼 수 있다: 매번 불 곁에서 붙인다
             w.command(p, {"t": "light", "id": f.id})
-            run(w, 3.2)
-        self.assertTrue(f.lit)
+            run(w, 4.5)   # 헛불에 데면(hwasang.py)·쥐가 나면 손이 느려 부싯돌질이 3.2초를 넘는다 — 다 끝나기 전에 다시 누르면 처음부터
+        self.assertTrue(f.lit, (p.inv, p.action, w.weather, getattr(p, "light_fails", 0), getattr(p, "brn_until", 0) - w.t))   # CI 에서만 가끔 실패: 원인 보기
         p.inv["나뭇가지"] = max(1, p.inv.get("나뭇가지", 0))   # CI 에서 가끔 남은 가지가 없었다 (불 지피는 동안의 다른 일) — 넣는 것만 본다
         p.x, p.y = f.x + 1, f.y
         fuel = f.fuel
@@ -11161,6 +11161,65 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_gajae_lift_catch(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 4 * W.CYCLE + W.CYCLE * 0.3   # 여름 낮
+        self.assertEqual(w.season, "여름")
+        y = W.CAMP[1]
+        p.x, p.y = W.river_x(y) + W.river_w(y) / 2 + 1, y
+        self.assertEqual(w.gjj_view(p)[0], int(W.B["gjj.tries"]))
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 2, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        old = (W.B["gjj.find"], W.B["gjj.grab"])
+        W.B["gjj.find"], W.B["gjj.grab"] = 1.0, 1.0
+        try:
+            self.assertTrue(w.command(p, {"t": "gjj_lift"}))
+        finally:
+            W.B["gjj.find"], W.B["gjj.grab"] = old
+        self.assertEqual(p.inv.get("가재"), 1)
+        self.assertEqual(p.gjj_caught, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        for _ in range(20):
+            w.command(p, {"t": "gjj_lift"})
+        self.assertEqual(w.gjj_left(p), 0)
+        self.assertEqual(o.bot.helped.get(p.id), 1)   # 하루 한 번
+        p.x += 30
+        self.assertIsNone(w.gjj_view(p))
+
+    def test_seokcheong_take_eat(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y = w.sch_spot()
+        self.assertEqual(w.cell(x, y + 5), W.CLIFF)
+        w.t = W.B["time.season_days"] * W.CYCLE + W.CYCLE * 0.3   # 가을 낮
+        w.weather, w.weather_until = "clear", w.t + 9999
+        p.x, p.y = x, y
+        w._step_seokcheong(6.0)
+        self.assertTrue(p.sch_seen)
+        self.assertEqual(w.sch_view(p)[4], 0)   # 밧줄 없음
+        p.inv["밧줄"] = 1
+        self.assertEqual(w.sch_view(p)[4], 1)
+        old = W.B["sch.base"]
+        W.B["sch.base"] = 1.0
+        try:
+            self.assertTrue(w.command(p, {"t": "sch_take"}))
+        finally:
+            W.B["sch.base"] = old
+        self.assertEqual(p.inv.get("석청"), int(W.B["sch.n"]))
+        self.assertFalse(w.sch_ripe())   # 이 철엔 다시 없다
+        p.hp = 50
+        w.command(p, {"t": "use", "item": "석청"})
+        self.assertEqual(p.hp, 50 + W.B["sch.heal"])
+        w.t += W.B["time.season_days"] * W.CYCLE   # 다음 철 (겨울) — 벌이 웅크려 없다
+        self.assertFalse(w.sch_ripe())
+        w.t += W.B["time.season_days"] * W.CYCLE   # 봄
+        self.assertTrue(w.sch_ripe())
 
     def test_jajak_bark_wet_fire(self):
         w = fresh_world()

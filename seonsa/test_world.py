@@ -1405,6 +1405,17 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("호랑이 가죽", 0), hides + 1)
         self.assertEqual(p.trap_kills, 2)
         self.assertFalse(nb.has("호랑이 가죽"))
+        # 짐이 꽉 차면 가죽은 땅에 남는다 (사라지지 않는다)
+        tg4 = W.Tiger(w.nid(), p.x + 3, p.y)
+        w.tigers[tg4.id] = tg4
+        inv0 = dict(p.inv)
+        p.add = lambda item, n=1: False
+        try:
+            w._kill_tiger(p, tg4)
+        finally:
+            del p.add
+        self.assertEqual(p.inv, inv0)
+        self.assertTrue(any(g.inv.get("호랑이 가죽") for g in w.graves.values()))
         # 호랑이 이야기
         v = {"id": 78, "name": "범마을", "x": p.x, "y": p.y, "founder": p.id, "founder_name": p.name, "members": {p.id}, "banned": set()}
         w.villages[78] = v

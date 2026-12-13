@@ -11174,6 +11174,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_geulbang_teach(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        w.fire_at = lambda x, y: True
+        self.assertTrue(w.command(p, {"t": "seo_teach", "id": o.id}))
+        self.assertEqual(w.seo_n(p, o), 0)   # 정이 모자라다
+        o.bot.helped[p.id] = int(W.B["seo.trust"])
+        self.assertEqual(w.seo_view(p)["can"][0][0], o.id)
+        p.inv["자작나무 껍질"] = 1
+        self.assertTrue(w.command(p, {"t": "seo_teach", "id": o.id}))
+        self.assertEqual(w.seo_n(p, o), 2)   # 껍질에 적어 주면 두 번 배운 셈
+        w.command(p, {"t": "seo_teach", "id": o.id})
+        self.assertEqual(w.seo_n(p, o), 2)   # 하루 한 번
+        for d in range(1, 4):
+            w.t += W.CYCLE
+            w.command(p, {"t": "seo_teach", "id": o.id})
+        self.assertEqual(w.seo_n(p, o), int(W.B["seo.need"]))
+        self.assertEqual(p.seo_students, 1)
+        self.assertEqual(len(w.seo_view(p)["lit"]), 1)   # 불가에서 글자를 끄적인다
+
     def test_namutagi_climb(self):
         from game.systems.solbang import is_pine
         w = fresh_world()

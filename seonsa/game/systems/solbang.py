@@ -44,15 +44,19 @@ class SolbangSystem:
 
     def pine_tinder(self, p):
         """불쏘시개가 있나 (마른풀 또는 솔방울)."""
-        return p.has("마른풀") or p.has(CONE) or p.has("낙엽") or p.has("솔가리")   # 낙엽 (danpung.py), 솔가리 (solgari.py)
+        return p.has("마른풀") or p.has(CONE) or p.has("낙엽") or p.has("솔가리") or p.has("자작나무 껍질")   # 낙엽 (danpung.py), 솔가리 (solgari.py)
 
     def pine_chance(self, p, chance):
+        if self.bch_first(p):   # 자작나무 껍질: 젖어도 탄다 (jajak.py)
+            return min(0.95, chance * B["bch.light"])
         if p.has(CONE):
             return min(0.95, chance * B["pine.light"])
-        return min(0.95, chance * B["sg.light"]) if p.has("솔가리") else chance
+        return min(0.95, chance * B["sg.light"]) if p.has("솔가리") else chance * (B["bch.wet"] if self.bch_wet(p) else 1.0)   # 빗속 눅은 마른풀 (jajak.py)
 
     def pine_use(self, p):
         """불이 붙었을 때 쓸 불쏘시개: 솔방울이 있으면 솔방울, 없으면 마른풀."""
+        if self.bch_first(p) and self.bch_use(p):   # 자작나무 껍질 (jajak.py)
+            return
         if p.take(CONE):
             p.pine_lit = getattr(p, "pine_lit", 0) + 1
             if p.pine_lit == 1:

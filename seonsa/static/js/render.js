@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
   if (S.me && S.me.eok) { const e = S.me.eok; add(e[1] - 14, () => drawSilverGround(e, sc, toX, toY)); for (let i = 0; i < 140; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 140) * 14, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawSilverGrass(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 억새밭 (593장)
   if (S.me && S.me.ksf) { const k = S.me.ksf; add(k[1] + 0.3, () => drawKingfisher(k, sc, now, toX, toY)); }   // 물총새 (592장)
   if (S.me && S.me.osr) { const o = S.me.osr; for (const d of o.dens) add(d[1] + 0.2, () => drawBadgerDen(d, o.near === d[3] ? o.out : null, sc, now, toX, toY)); }   // 오소리 굴 (591장)
@@ -598,6 +599,22 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: 가늘고 하얀 줄기에 검은 가로 무늬, 팔랑이는 껍질, 봄 연두·여름 초록·가을 노랑 잎, 겨울엔 빈 가지
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 6)) return;
+  const h = u * (4.2 + (i % 4) * 0.5), w = u * (0.36 + (i % 3) * 0.05), lean = ((i * 7) % 5 - 2) * u * 0.08, sea = b[2];
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(x + u * 0.3, y + u * 0.05, u * 0.6, u * 0.18, 0, 0, TAU); ctx.fill();
+  inked(ctx, "#f3f0e8", lineW(u) * 0.35, (c) => { c.moveTo(x - w / 2, y); c.lineTo(x - w / 2 + lean, y - h); c.lineTo(x + w / 2 + lean, y - h); c.lineTo(x + w / 2, y); c.closePath(); });
+  ctx.fillStyle = "#2a2420"; for (let k = 0; k < 7; k++) { const t = ((k * 37 + i * 13) % 90) / 100 + 0.05, mx = x + lean * t, my = y - h * t, mw = w * (0.4 + ((k + i) % 3) * 0.2); ctx.fillRect(mx - mw / 2 + ((k % 2) ? w * 0.15 : -w * 0.15), my, mw, Math.max(1, u * 0.05)); }
+  const flap = Math.sin(now / 400 + i) * u * 0.06; ctx.fillStyle = "#e9dcc6"; ctx.beginPath(); ctx.moveTo(x + w / 2 + lean * 0.4, y - h * 0.4); ctx.lineTo(x + w / 2 + lean * 0.4 + u * 0.22 + flap, y - h * 0.4 + u * 0.12); ctx.lineTo(x + w / 2 + lean * 0.4, y - h * 0.4 + u * 0.2); ctx.fill();
+  ctx.strokeStyle = "#5a4a3e"; ctx.lineWidth = Math.max(1, u * 0.04);
+  for (let k = 0; k < 4; k++) { const by = y - h * (0.62 + k * 0.1), s = (k % 2) ? 1 : -1; ctx.beginPath(); ctx.moveTo(x + lean * 0.8, by); ctx.lineTo(x + lean * 0.8 + s * u * (0.6 - k * 0.1), by - u * 0.4); ctx.stroke(); }
+  if (sea !== 3) {
+    const col = ["rgba(170,214,110,0.85)", "rgba(96,160,70,0.88)", "rgba(240,196,60,0.9)"][sea], sw = Math.sin(now / 900 + i * 0.7) * u * 0.08;
+    ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
+  }
+  ctx.restore();
+}
 function drawSilverGround(e, u, toX, toY) {   // 593장 억새밭 바닥: 철빛 깔개
   const x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 18)) return;
   ctx.save(); ctx.fillStyle = ["rgba(140,190,90,0.25)", "rgba(80,140,60,0.3)", "rgba(200,185,130,0.35)", "rgba(170,150,100,0.35)"][e[2]];

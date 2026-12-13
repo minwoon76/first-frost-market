@@ -217,6 +217,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.slk) S.me.slk.all.forEach((s) => add(s[1] - 0.3, () => drawSaltRock(s, sc, toX, toY)));   // 소금 바위 (614장)
   if (S.me && S.me.eol) { const e = S.me.eol; add(e[1] - 1, () => drawIceValley(e, sc, now, toX, toY)); }   // 얼음골 (613장)
   if (S.me && S.me.nab && S.me.nab.on && S.pos) { if (S.me.nab.m) add(S.pos.y + 0.5, () => drawButterflies(S.pos.x, S.pos.y, 3, 7, sc, now, toX, toY)); S.me.nab.beds.forEach((b) => add(b[1] + 0.5, () => drawButterflies(b[0], b[1], 2, 2.2, sc, now, toX, toY))); }   // 나비 (611장)
   if (S.me && S.me.dew && S.pos) add(S.pos.y - 30, () => drawDewSparkles(sc, now, toX, toY));   // 이슬 (610장)
@@ -620,6 +621,15 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawSaltRock(s, u, toX, toY) {   // 614장 소금 바위: 납작한 너럭바위 위 하얀 소금 한 줌, 반짝이는 알갱이
+  const x = toX(s[0]), y = toY(s[1]); if (!onScreen(x, y, u * 2)) return;
+  ctx.save();
+  inked(ctx, "#9a958b", lineW(u) * 0.3, (c) => c.ellipse(x, y, u * 0.9, u * 0.45, 0, 0, TAU));
+  ctx.fillStyle = "#7d786f"; ctx.beginPath(); ctx.ellipse(x, y + u * 0.12, u * 0.9, u * 0.36, 0, 0, Math.PI); ctx.fill();
+  inked(ctx, "#fbfbf7", lineW(u) * 0.2, (c) => { c.moveTo(x - u * 0.45, y); c.quadraticCurveTo(x, y - u * 0.5, x + u * 0.45, y); c.closePath(); });
+  ctx.fillStyle = "#fff"; for (const [dx, dy] of [[-0.2, -0.12], [0.1, -0.2], [0.25, -0.05], [-0.05, -0.04]]) { ctx.fillRect(x + dx * u, y + dy * u, u * 0.06, u * 0.06); }
+  ctx.restore();
 }
 function drawIceValley(e, u, now, toX, toY) {   // 613장 얼음골: 너덜 들머리 돌 틈. 여름엔 서늘한 김이 아래로 흘러나오고 돌에 성에, 겨울엔 훈김이 위로 피어오른다
   const x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 6)) return;

@@ -120,6 +120,22 @@ function drawHedgehog(g, x, y, s, lw, face, sleep) {
   g.restore();
 }
 
+// 방아깨비 (568장): 길쭉한 풀빛 몸, 뾰족한 원뿔 머리, 긴 뒷다리. bow 0~1 이면 몸을 숙인다
+function drawGrasshopper(g, x, y, s, lw, bow = 0) {
+  g.save(); g.translate(x, y); g.rotate(-0.35 + bow * 0.5); g.lineCap = "round"; g.lineJoin = "round";
+  g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(0, s * 0.28, s * 0.6, s * 0.07, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#2e4a1c"; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(-s * 0.05, s * 0.05); g.lineTo(-s * 0.32, -s * 0.22); g.lineTo(-s * 0.62, s * 0.22); g.stroke();   // 뒷다리
+  g.beginPath(); g.moveTo(s * 0.25, s * 0.06); g.lineTo(s * 0.2, s * 0.24); g.moveTo(s * 0.4, s * 0.05); g.lineTo(s * 0.45, s * 0.23); g.stroke();
+  g.fillStyle = "#7fb446"; g.beginPath(); g.moveTo(-s * 0.7, s * 0.02); g.quadraticCurveTo(-s * 0.1, -s * 0.12, s * 0.5, -s * 0.08);
+  g.lineTo(s * 0.82, -s * 0.02); g.lineTo(s * 0.5, s * 0.1); g.quadraticCurveTo(-s * 0.1, s * 0.12, -s * 0.7, s * 0.02); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#5d8f30"; g.beginPath(); g.moveTo(-s * 0.55, -s * 0.0); g.quadraticCurveTo(-s * 0.05, -s * 0.14, s * 0.35, -s * 0.07); g.quadraticCurveTo(-s * 0.05, -s * 0.03, -s * 0.55, s * 0.0); g.fill();   // 날개
+  g.fillStyle = "#e8f0c8"; g.beginPath(); g.ellipse(s * 0.6, -s * 0.05, s * 0.05, s * 0.035, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#1b1b1b"; g.beginPath(); g.arc(s * 0.61, -s * 0.05, s * 0.02, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#4b6a2a"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(s * 0.78, -s * 0.03); g.lineTo(s * 0.98, -s * 0.12); g.stroke();   // 더듬이
+  g.restore();
+}
+
 // 부추 한 포기 (567장): 가늘고 납작한 잎 다발, 끝이 살짝 휜다
 function drawChives(g, x, y, s, lw, grow, t = 0) {
   g.save(); g.lineCap = "round";

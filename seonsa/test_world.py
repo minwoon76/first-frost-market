@@ -11051,6 +11051,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_banga_catch_play_feed(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        w.res_near = lambda x, y, r, kind=None, need_amt=True: [(1.0, None)]
+        b = BOTS.Bot(w, "timid").person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 3, p.y
+        orig = dict(W.B)
+        try:
+            w.t = 0.3 * W.CYCLE   # 여름 낮
+            W.B["bng.find"] = 0.0
+            self.assertTrue(w.command(p, {"t": "bng_catch"}))
+            self.assertFalse(p.inv.get("방아깨비"))   # 놓쳤다
+            self.assertEqual(w.bng_view(p)[0], 0)   # 잠깐 기다려야
+            w.t += W.B["bng.cool"]
+            W.B["bng.find"] = 1.0
+            w.command(p, {"t": "bng_catch"})
+            self.assertEqual(p.inv.get("방아깨비"), 1)
+            self.assertEqual(w.bng_view(p)[2][0][0], b.id)
+            W.B["bng.flee"] = 0.0
+            self.assertTrue(w.command(p, {"t": "bng_play"}))
+            self.assertEqual(b.bot.helped.get(p.id), 1)
+            w.command(p, {"t": "bng_play"})
+            self.assertEqual(b.bot.helped.get(p.id), 1)   # 하루 한 번
+            self.assertEqual(p.bng_plays, 2)
+            W.B["bng.flee"] = 1.0
+            w.command(p, {"t": "bng_play"})
+            self.assertFalse(p.inv.get("방아깨비"))   # 달아났다
+            c = W.Struct(w.nid(), "닭장", p.x + 1, p.y, p.id)
+            w.structs[c.id] = c
+            p.inv["방아깨비"] = 1
+            w.command(p, {"t": "coop_feed", "id": c.id})
+            self.assertEqual(c.inv.get("모이"), W.B["bng.feed"])
+        finally:
+            W.B.clear(); W.B.update(orig)
+            del w.res_near
+
     def test_buchu_plant_cut_regrow(self):
         w = fresh_world()
         p = arrive(w, "가")

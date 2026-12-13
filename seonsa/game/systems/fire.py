@@ -128,12 +128,15 @@ class FireSystem:
         f = self.fires.get(a["id"])
         if not f or f.lit or not self.pine_tinder(p):
             return
-        if self.rng.random() < self.pine_chance(p, a["chance"]):
+        fails = getattr(p, "light_fails", 0)   # 재미 시험 92: 부싯돌(40%)로 아홉 번 연달아 헛불 → 헛불마다 손에 익어 조금씩 잘 붙는다
+        if self.rng.random() < min(0.95, self.pine_chance(p, a["chance"]) + B["fire.light_pity"] * fails):
+            p.light_fails = 0
             self.pine_use(p)   # 솔방울이 있으면 솔방울, 없으면 마른풀 (solbang.py)
             self._ignite(p, f, a["tool"])
             self.glass_lit(p, a["tool"])
         else:
-            p.say("불똥이 튀었지만 붙지 않았다. 다시 해보자.", "warn")
+            p.light_fails = fails + 1
+            p.say("불똥이 튀었지만 붙지 않았다. 다시 해보자." + (" 손에 조금 익었다." if fails >= 1 else ""), "warn")
             p.out.append({"k": "fx", "fx": "spark", "x": f.x, "y": f.y})
 
     def lighter_ok(self, p):

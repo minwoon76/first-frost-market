@@ -396,6 +396,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hwaseok", "name": "화석", "items": [
+      {"key": "hws.r", "label": "바위 곁 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hws.tries", "label": "하루 쪼갤 번", "unit": "번", "default": 4.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "hws.find", "label": "화석 나올 확률", "unit": "", "default": 0.22, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "hws.rain_days", "label": "비 온 뒤 드러나는 날", "unit": "일", "default": 2.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hws.rain_k", "label": "비 온 뒤 배율", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "hws.cost", "label": "쪼갤 때 고단함", "unit": "", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "hws.show_r", "label": "보여 줄 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hws.explorer", "label": "탐험가 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sanmaru", "name": "산마루", "items": [
       {"key": "smr.see", "label": "바윗길 알아보는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "smr.r", "label": "오르는 곳 거리", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
@@ -417,6 +427,9 @@
       {"key": "dsn.chat", "label": "수다 외로움 풀림", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "dsn.fest", "label": "당산제 모이는 거리", "unit": "m", "default": 25.0, "min": 5, "max": 80, "step": 1, "live": true, "desc": ""},
       {"key": "dsn.bond", "label": "당산제 정", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dsn.shade", "label": "한낮 그늘 오는 주민 몫", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dsn.noon0", "label": "그늘 모임 시작(낮 비율)", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dsn.noon1", "label": "그늘 모임 끝(낮 비율)", "unit": "", "default": 0.62, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "dsn.bless", "label": "제 지낸 해 쉼 배율", "unit": "배", "default": 1.5, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": ""}
     ]},
     {"id": "pokpo", "name": "폭포", "items": [

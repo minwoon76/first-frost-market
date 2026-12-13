@@ -789,6 +789,8 @@ class Bot:
             return
         if self.archery_watch_maybe():
             return
+        if self.dsn_shade_maybe():   # 여름 한낮엔 당산나무 그늘로 (575장)
+            return
         if self.kite_watch_maybe():
             return
         if self.carve_maybe():
@@ -1085,6 +1087,18 @@ class Bot:
             w.jade_feed(self.p, o)
             self.line("jade_come")
             self.jade_help = None
+        return True
+
+    def dsn_shade_maybe(self):
+        """여름 한낮, 그날 마음 내킨 주민은 당산나무 그늘에 와서 앉는다 (dangsan.py)."""
+        w, p = self.w, self.p
+        if not hasattr(w, "dsn_shade_time") or not w.dsn_shade_time(p) or p.hunger < 45 or self.busy():
+            return False
+        x, y = w.dsn_spot()
+        if dist(p.x, p.y, x, y) > 220:
+            return False
+        a = (p.id * 2.4) % 6.283
+        self.go(x + 3.0 * math.cos(a), y + 1.2 + 1.6 * math.sin(a), near=1.0)
         return True
 
     def kite_watch_maybe(self):

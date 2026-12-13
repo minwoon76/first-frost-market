@@ -11051,6 +11051,24 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kijaegi_mark_each_season(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        h = W.Struct(w.nid(), "흙집", p.x + 1, p.y, p.id)
+        w.structs[h.id] = h
+        p.baby = {"name": "복동이", "born": w.day_no, "full": 100.0, "walked": 1}
+        self.assertEqual(w.kjg_view(p)[3], 1)
+        self.assertTrue(w.command(p, {"t": "kjg_mark", "id": h.id}))
+        self.assertEqual(p.baby["cm"], W.B["kjg.start"])
+        self.assertEqual(h.inv["키눈금"], 1)
+        w.command(p, {"t": "kjg_mark", "id": h.id})
+        self.assertEqual(h.inv["키눈금"], 1)   # 같은 철엔 한 번
+        w.t += W.B["time.season_days"] * W.CYCLE
+        w.command(p, {"t": "kjg_mark", "id": h.id})
+        self.assertEqual(h.inv["키눈금"], 2)
+        self.assertGreater(p.baby["cm"], W.B["kjg.start"])
+        self.assertEqual(len(p.baby["marks"]), 2)
+
     def test_heolgi_tear_refund(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -3174,6 +3174,16 @@ function drawRoofNeowa(st, x, y, u, now) {   // 너와집 (305장): 초가 고�
   for (let i = 0; i < 5; i++) { const t = 0.35 + (i % 3) * 0.22, px = x + (i - 2) * w * 0.32, py = peak + (yb - peak) * t + u * 0.1 + Math.sin(seed + i) * u * 0.05; blob(g, px, py, u * 0.17, u * 0.12, i % 2 ? "#9a968c" : "#8a867d", lineW(u) * 0.6); }   // 누름돌
   g.restore();
 }
+function drawHeightMarks(st, x, y, u) {   // 571장 키 재기: 문설주 곁에 층층이 그은 키 금 (금 수만큼, 위로 갈수록 촘촘)
+  if (!onScreen(x, y, 140)) return;
+  const n = Math.min(12, st[5]["키눈금"] | 0), g = ctx, px = x - u * (st[1] === "움막" || st[1] === "풀 천막" ? 1.15 : 1.62);
+  g.save(); g.lineCap = "round";
+  g.strokeStyle = "rgba(110,80,50,0.55)"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath(); g.moveTo(px, y - u * 0.1); g.lineTo(px, y - u * 1.7); g.stroke();   // 기둥 결
+  for (let i = 0; i < n; i++) { const hy = y - u * (0.75 + i * 0.16);
+    g.strokeStyle = "#3a2a1c"; g.lineWidth = Math.max(1.2, u * 0.06); g.beginPath(); g.moveTo(px - u * 0.2, hy); g.lineTo(px + u * 0.2, hy); g.stroke();
+    g.strokeStyle = "rgba(255,235,200,0.6)"; g.lineWidth = Math.max(1, u * 0.025); g.beginPath(); g.moveTo(px - u * 0.14, hy + u * 0.03); g.lineTo(px + u * 0.14, hy + u * 0.03); g.stroke(); }
+  g.restore();
+}
 function drawRoofSnow(st, x, y, u, now) {   // 지붕 눈: 꼭대기부터 덮은 흰 고깔. 많이 쌓일수록 처마 쪽으로 내려오고, 무거우면 고드름과 삐걱 표시
   const sn = st[5]["눈"] || 0, k = Math.min(1, sn / 100), g = ctx, seed = st[0] * 7;
   if (!onScreen(x, y, 140) || sn < 3) return;

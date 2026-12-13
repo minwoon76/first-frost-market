@@ -431,7 +431,7 @@ function knowsRecipe(name) {
   const me = S.me, r = recipes[name];
   if (r.invent) return (me.knows || []).includes(name);
   if (r.after && r.upgrade_from && S.structs.some((st) => st[4] === me.id && st[1] === r.upgrade_from)) return true;   // 고쳐 지을 집이 있으면 안다
-  if (r.after) return (me.knows || []).includes(r.after) || !!me.inv[r.after];
+  if (r.after) return (me.knows || []).includes(r.after) || !!me.inv[r.after] || (me.held || []).includes(r.after);   // 쥐어 본 앞 재료 (crafting.note_held)
   return true;
 }
 // 만들기 창: 글씨 대신 그림 카드. 카드 = 만들 것 그림 + 이름 + 재료 그림과 개수.

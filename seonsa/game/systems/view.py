@@ -279,6 +279,7 @@ class ViewSystem:
                 "act": [a["kind"], round(1 - (a["end"] - self.t) / a["dur"], 2)] if a else None,
                 "safe": self.is_safe(viewer) if viewer.active else None,
                 "knows": sorted(getattr(viewer, "knows", ())),
+                "held": sorted(getattr(viewer, "held", ())),
                 "mastered": sorted(getattr(viewer, "mastered", ())),
                 "village": getattr(viewer, "village", None),
                 "shelter": bool(self.in_shelter(viewer.x, viewer.y)),

@@ -22333,6 +22333,16 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "dolmen_rite", "id": st.id})   # 하루 한 번
         self.assertEqual(p.rites, 1)
 
+    def test_after_recipe_remembered_once_held(self):
+        w = fresh_world()
+        p = arrive(w)
+        self.assertFalse(w.knows(p, "거푸집"))
+        p.inv["구리"] = 1
+        w._step_person(p, 0.1)
+        p.inv.pop("구리")                                   # 구리를 다 써도
+        self.assertTrue(w.knows(p, "거푸집"))               # 거푸집 만드는 법은 안다
+        self.assertIn("구리", [x for x in w.to_dict()["people"] if x["id"] == p.id][0]["held"])   # 저장에도 남는다
+
     def test_haul_stone_settles_when_crowded_short_of_home(self):
         w = fresh_world()
         p = arrive(w)

@@ -190,6 +190,7 @@ class SurvivalSystem:
     def _step_person(self, p, dt):
         if not p.present:
             return
+        self.note_held(p)
         if p.downed:
             p.downed_left -= self.deul_bleed(p, dt)   # 들것·진료소 (deulgeot.py)
             if not p.downed:

@@ -1807,8 +1807,8 @@ function duskTripNote(m, html) {
 }
 // 재미 시험 83: r34 144일째 가방이 꽉 찬 채 창고에서 호랑이 가죽을 꺼내려다 "더 들 수 없다"만 20번 → 창고 꺼내기 길에서 가방이 차 있으면 남는 것부터 넣는다
 // 재미 시험 85: r34 146일째 밤, 종 단계가 "밤엔 못 간다"며 대상을 비우자 집 안에서 E 가 팔씨름·토끼 살금살금을 눌러 집 밖으로 나가 호랑이에게 → 밤에 지붕 밑·불가인데 할 일이 없으면 그 자리 잠
-function nightIdle(m) {
-  const me = S.me; if (!me || !S.pos || GUIDE.target || GUIDE.craft) return;
+function nightIdle(m, html) {
+  const me = S.me; if (!me || !S.pos || GUIDE.target || GUIDE.craft || (html && /행동 단추|만들기\(C\)|만들기 C/.test(html))) return;   // 재미 시험 87: "열매 먹기 (행동 단추)"를 잠 대상으로 덮어 열매 셋을 든 채 굶었다
   if (!(m.night || (m.dark || 0) > 0.6) || !["shelter", "wreck", "fire", "fence"].includes(me.safe)) return;
   GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true };
 }

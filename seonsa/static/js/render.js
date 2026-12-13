@@ -125,6 +125,7 @@ function draw(now, dt) {
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
   if (S.me && S.me.lst && S.me.lst.at) drawLostPouch(toX(S.me.lst.at[0]), toY(S.me.lst.at[1]), sc, now);   // 분실물 (552장)
+  if (S.me && S.me.mrs) drawSandbar(S.me.mrs, toX(S.me.mrs[0]), toY(S.me.mrs[1]), sc, now);   // 모래섬 (579장)
   if (S.me && S.me.smr) drawStoneSteps(S.me.smr, toX(S.me.smr[0]), toY(S.me.smr[1]), sc, now);   // 산마루 바윗길 (576장)
   if (S.me && S.me.pf) drawWaterfall(S.me.pf, toX(S.me.pf[0]), toY(S.me.pf[1]), sc, now);   // 폭포 (574장)
   if (S.me && S.me.srg) for (const b of S.me.srg.bogs) drawBog(b, toX(b[1]), toY(b[2]), sc, now, S.me.srg.wet);   // 수렁 (549장)
@@ -582,6 +583,23 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.strokeStyle = "#e8c860"; ctx.lineWidth = Math.max(1, sc * 0.04); ctx.beginPath(); ctx.moveTo(x - sc * 0.1, y - sc * 0.22); ctx.lineTo(x + sc * 0.1, y - sc * 0.22); ctx.stroke();
   const r = sc * (0.1 + 0.08 * tw); ctx.fillStyle = `rgba(255,245,180,${0.5 + 0.5 * tw})`;
   ctx.beginPath(); ctx.moveTo(x + sc * 0.25, y - sc * 0.4 - r); ctx.lineTo(x + sc * 0.25 + r * 0.3, y - sc * 0.4); ctx.lineTo(x + sc * 0.25, y - sc * 0.4 + r); ctx.lineTo(x + sc * 0.25 - r * 0.3, y - sc * 0.4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawSandbar(m, x, y, sc, now) {   // 579장 모래섬: 강 한가운데 하얀 모래톱, 젖은 가장자리, 자갈·갈대, 여름엔 볕 쬐는 자라 (잠기면 물속 그림자, 겨울엔 눈)
+  const rx = m[2] * sc, ry = m[3] * sc, up = m[4], winter = m[6], t = now / 1000, lw = Math.max(1.2, sc * 0.05);
+  ctx.save();
+  if (!up && !winter) { ctx.fillStyle = "rgba(200,185,140,0.25)"; ctx.beginPath(); ctx.ellipse(x, y, rx * 0.9, ry * 0.8, 0.1, 0, TAU); ctx.fill(); ctx.restore(); return; }
+  ctx.fillStyle = "rgba(120,150,150,0.35)"; ctx.beginPath(); ctx.ellipse(x, y + ry * 0.15, rx * 1.12, ry * 1.2, 0.1, 0, TAU); ctx.fill();   // 젖은 가장자리
+  inked(ctx, winter ? "#eef3f6" : "#ead9b0", lw, (c) => { c.moveTo(x - rx, y); c.bezierCurveTo(x - rx * 0.8, y - ry * 1.1, x + rx * 0.5, y - ry * 1.05, x + rx, y - ry * 0.15); c.bezierCurveTo(x + rx * 0.9, y + ry * 0.9, x - rx * 0.4, y + ry * 1.0, x - rx, y); c.closePath(); });
+  ctx.fillStyle = winter ? "rgba(255,255,255,0.7)" : "rgba(255,248,225,0.55)"; ctx.beginPath(); ctx.ellipse(x - rx * 0.2, y - ry * 0.35, rx * 0.5, ry * 0.25, 0.1, 0, TAU); ctx.fill();
+  if (!winter) {
+    ctx.fillStyle = "rgba(150,120,80,0.35)"; for (let i = 0; i < 6; i++) { const a = i * 1.7, px = x + Math.cos(a) * rx * 0.55, py = y + Math.sin(a) * ry * 0.45; ctx.beginPath(); ctx.ellipse(px, py, sc * 0.12, sc * 0.07, a, 0, TAU); ctx.fill(); }   // 물결 자국
+    for (const [dx, dy, r] of [[0.55, 0.2, 0.18], [0.62, 0.32, 0.13], [-0.65, 0.15, 0.15]]) inked(ctx, "#a39c8d", Math.max(1, sc * 0.03), (c) => c.ellipse(x + dx * rx, y + dy * ry, r * sc, r * sc * 0.7, 0, 0, TAU));   // 자갈
+    ctx.strokeStyle = "#8a9a4a"; ctx.lineWidth = Math.max(1, sc * 0.05); ctx.lineCap = "round";
+    for (let i = 0; i < 7; i++) { const bx = x + rx * (0.35 + i * 0.07), by = y - ry * (0.25 - i * 0.03), sw = Math.sin(t * 1.5 + i) * sc * 0.08; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + sw, by - sc * 0.6, bx + sw * 2, by - sc * (1.0 + (i % 3) * 0.2)); ctx.stroke(); }   // 갈대
+    if (S.wx && S.wx.season === "여름") { const tx = x - rx * 0.3, ty = y + ry * 0.1; blob(ctx, tx, ty, sc * 0.45, sc * 0.32, "#6b7d4a", lw); ctx.fillStyle = "rgba(40,55,25,0.35)"; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(tx - sc * 0.15 + k * sc * 0.15, ty - sc * 0.05, sc * 0.06, 0, TAU); ctx.fill(); } blob(ctx, tx + sc * 0.5 + Math.sin(t) * sc * 0.03, ty - sc * 0.05, sc * 0.14, sc * 0.11, "#7d8f58", lw * 0.8); }   // 볕 쬐는 자라
+  }
   ctx.restore();
 }
 

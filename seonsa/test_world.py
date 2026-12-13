@@ -11088,6 +11088,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_moraeseom_cross(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y, _, _ = w.mrs_spot()
+        p.x, p.y = x + W.river_w(y) / 2 + 1.5, y
+        while w.season != "여름":
+            w.t += W.CYCLE
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 600
+        w.weather, w.flood = "clear", 0.0
+        w.last_rain = w.t - 5 * W.CYCLE
+        self.assertTrue(w.mrs_up())
+        self.assertEqual(w.mrs_view(p)[5], 1)
+        w._step_moraeseom(6.0)
+        self.assertTrue(p.mrs_seen)
+        old = W.B["mrs.egg"]
+        W.B["mrs.egg"] = 1.0
+        try:
+            self.assertTrue(w.command(p, {"t": "mrs_cross"}))
+        finally:
+            W.B["mrs.egg"] = old
+        self.assertEqual(p.mrs_crosses, 1)
+        self.assertGreaterEqual(p.inv.get("자라알", 0), W.B["mrs.eggs_lo"])
+        w.command(p, {"t": "mrs_cross"})
+        self.assertEqual(p.mrs_crosses, 1)   # 하루 한 번
+        w.last_rain = w.t
+        self.assertFalse(w.mrs_up())   # 비 오면 잠긴다
+
     def test_salbyeol_watch_calm(self):
         w = fresh_world()
         import bots as BOTS

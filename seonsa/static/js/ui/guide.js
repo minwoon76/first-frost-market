@@ -2332,6 +2332,8 @@ function guideUpdate(m) {
     }
     const weapon = me.inv["활"] && (me.inv["화살"] || 0) > 0 ? "활" : me.inv["돌창"] ? "돌창" : null;
     if (daytime && !rawK && !food && !pantry && me.hunger < hl && weapon && !bagFull(me) && !(me.act && me.act[0] === "sleep") && !nearestRes("bush", 1, 40)) {
+      const gi = groundItem("생고기", 40);   // 잡아 둔 고기부터 줍는다
+      if (gi) { setCraftHint(null); GUIDE.target = gi; return `<div class="gt" title="배고프다. 잡은 짐승의 생고기를 줍자">${iconImg("생고기", "gic")}</div>`; }
       const at = animalTarget(["deer", "rabbit"]);
       if (at && at.aid && S.pos && dist(at.x, at.y, S.pos.x, S.pos.y) < 120) { setCraftHint(null); GUIDE.target = at; return `<div class="gt" title="${esc(`배가 고프다. 곁에 열매가 없으니 ${weapon}로 짐승을 잡아 구워 먹자`)}">${iconImg("__eat", "gic")}${iconImg(weapon, "gic")}</div>`; }
     }
@@ -2359,6 +2361,13 @@ function guideUpdate(m) {
   {   // 재미 시험: r34 172일째 길든 개가 굶어 "낑낑댄다"만 18번 뜨고 먹이 주라는 안내가 없었다 (굶은 개는 호랑이에 안 짖고 이틀 뒤 떠난다) → 뼈·고기를 들었으면 주러 가자
     const dg = myDog(), food = dg && (dg[6] & 2) && !(dg[6] & 8) && DOG_FOODS.find((it) => me.inv[it]), dd = dg && dist(dg[1], dg[2], S.pos.x, S.pos.y);
     if (food && dd < (nightish ? 12 : 60)) { setCraftHint(null); GUIDE.target = { x: dg[1], y: dg[2], kind: "dog", did: dg[0], want: "에게 " + food }; return `<div class="gt" title="${josa(`${dg[7] || "개"}이(가) 배고파 낑낑댄다. ${food}을(를) 주자 (굶기면 호랑이에게 안 짖고 떠난다)`)}">${iconImg("__dog", "gic")}</div>`; }
+    const dWeapon = me.inv["활"] && (me.inv["화살"] || 0) > 0 ? "활" : me.inv["돌창"] ? "돌창" : null;
+    if (dg && (dg[6] & 2) && !(dg[6] & 8) && !food && daytime && dWeapon && !bagFull(me) && !(me.act && me.act[0] === "sleep")) {   // 재미 시험 118: 줄 먹이가 없으면 "낑낑댄다"만 5분에 13번 → 낮엔 짐승을 잡아 고기를 주자
+      const gi = groundItem("생고기", 40) || groundItem("뼈", 40);   // 잡아 둔 고기부터 줍는다
+      if (gi) { setCraftHint(null); GUIDE.target = gi; return `<div class="gt" title="${esc(josa(`${dg[7] || "개"}이(가) 배고파 낑낑댄다. 잡은 짐승의 ${gi.item}를 줍자`))}">${iconImg(gi.item, "gic")}</div>`; }
+      const at = animalTarget(["deer", "rabbit"]);
+      if (at && at.aid && dist(at.x, at.y, S.pos.x, S.pos.y) < 120) { setCraftHint(null); GUIDE.target = at; return `<div class="gt" title="${esc(josa(`${dg[7] || "개"}이(가) 배고파 낑낑댄다. ${dWeapon}로 짐승을 잡아 고기를 주자`))}">${iconImg("생고기", "gic")}</div>`; }
+    }
   }
   if (!cur) { setCraftHint(null); return null; }
   // 가리킬 곳

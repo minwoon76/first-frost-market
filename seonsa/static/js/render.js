@@ -213,6 +213,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.hdb) { const h = S.me.hdb; add(wreckSortKey(h[0], h[1]), () => drawRockingStone(h, toX(h[0]), toY(h[1]), sc, now)); }   // 흔들바위 (580장)
   if (S.me && S.me.dsn) { const d = S.me.dsn; add(wreckSortKey(d[0], d[1]), () => drawDangsan(d, toX(d[0]), toY(d[1]), sc, now, dist(d[0], d[1], meX, meY) < 7)); }   // 당산나무 (575장)
   for (const f of S.fires) add(wreckSortKey(f[1], f[2]), () => drawFire(f, toX(f[1]), toY(f[2]), sc, now));
   for (const p of ps) {
@@ -584,6 +585,25 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   const r = sc * (0.1 + 0.08 * tw); ctx.fillStyle = `rgba(255,245,180,${0.5 + 0.5 * tw})`;
   ctx.beginPath(); ctx.moveTo(x + sc * 0.25, y - sc * 0.4 - r); ctx.lineTo(x + sc * 0.25 + r * 0.3, y - sc * 0.4); ctx.lineTo(x + sc * 0.25, y - sc * 0.4 + r); ctx.lineTo(x + sc * 0.25 - r * 0.3, y - sc * 0.4); ctx.closePath(); ctx.fill();
   ctx.restore();
+}
+
+function drawRockingStone(h, x, y, sc, now) {   // 580장 흔들바위: 납작한 너럭바위 위 집채만 한 둥근 바위, 밀면 흔들흔들 (S.hdbRock 부터 잦아든다)
+  const lw = Math.max(1.4, sc * 0.06), since = S.hdbRock ? (now - S.hdbRock) / 1000 : 99;
+  const wob = since < 5 ? Math.sin(since * 6) * 0.09 * Math.exp(-since * 0.7) : Math.sin(now / 1700) * 0.006;
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(x + sc * 0.4, y + sc * 0.2, sc * 3.4, sc * 0.9, 0, 0, TAU); ctx.fill();
+  inked(ctx, "#8d8a80", lw, (c) => { c.moveTo(x - sc * 3.1, y + sc * 0.1); c.quadraticCurveTo(x - sc * 3.0, y - sc * 0.9, x - sc * 1.2, y - sc * 1.0); c.lineTo(x + sc * 1.6, y - sc * 0.95); c.quadraticCurveTo(x + sc * 3.2, y - sc * 0.8, x + sc * 3.0, y + sc * 0.2); c.quadraticCurveTo(x, y + sc * 0.6, x - sc * 3.1, y + sc * 0.1); c.closePath(); });   // 너럭바위
+  ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.fillRect(x - sc * 2.2, y - sc * 0.92, sc * 3.6, sc * 0.18);
+  ctx.strokeStyle = "rgba(60,58,50,0.45)"; ctx.lineWidth = Math.max(1, sc * 0.03); ctx.beginPath(); ctx.moveTo(x - sc * 2.4, y - sc * 0.3); ctx.lineTo(x - sc * 1.6, y - sc * 0.1); ctx.moveTo(x + sc * 2.0, y - sc * 0.5); ctx.lineTo(x + sc * 2.5, y - sc * 0.2); ctx.stroke();
+  ctx.translate(x, y - sc * 0.95); ctx.rotate(wob);   // 닿은 한 점을 축으로 흔들린다
+  inked(ctx, "#a29d90", lw, (c) => { c.moveTo(-sc * 0.5, 0); c.bezierCurveTo(-sc * 2.6, -sc * 0.2, -sc * 2.5, -sc * 3.5, -sc * 0.3, -sc * 3.7); c.bezierCurveTo(sc * 1.9, -sc * 3.8, sc * 2.6, -sc * 1.4, sc * 1.6, -sc * 0.4); c.quadraticCurveTo(sc * 0.6, sc * 0.15, -sc * 0.5, 0); c.closePath(); });
+  ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.beginPath(); ctx.ellipse(-sc * 0.8, -sc * 2.8, sc * 0.9, sc * 0.45, -0.4, 0, TAU); ctx.fill();
+  ctx.fillStyle = "rgba(50,45,40,0.22)"; ctx.beginPath(); ctx.ellipse(sc * 0.7, -sc * 0.9, sc * 1.1, sc * 0.6, 0.3, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#7f9a52"; for (const [mx, my, r] of [[-1.6, -1.2, 0.25], [-1.3, -0.8, 0.18], [1.2, -2.6, 0.2]]) { ctx.beginPath(); ctx.arc(mx * sc, my * sc, r * sc, 0, TAU); ctx.fill(); }   // 이끼
+  ctx.strokeStyle = "rgba(60,55,48,0.5)"; ctx.lineWidth = Math.max(1, sc * 0.035); ctx.beginPath(); ctx.moveTo(-sc * 0.2, -sc * 3.6); ctx.quadraticCurveTo(sc * 0.2, -sc * 2.9, -sc * 0.1, -sc * 2.3); ctx.stroke();   // 금
+  if (since < 2.5) { ctx.fillStyle = `rgba(90,80,60,${0.5 * (1 - since / 2.5)})`; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc((k - 2) * sc * 0.4 + Math.sin(k * 3) * sc * 0.2, sc * 0.1 - since * sc * 0.3, sc * 0.08, 0, TAU); ctx.fill(); } }   // 부스러기
+  ctx.restore();
+  if (h[4]) { ctx.strokeStyle = "#c33"; ctx.lineWidth = Math.max(1, sc * 0.05); ctx.beginPath(); ctx.moveTo(x - sc * 1.6, y - sc * 2.2); ctx.quadraticCurveTo(x, y - sc * 1.7, x + sc * 1.5, y - sc * 2.3); ctx.stroke(); }   // 소원 빈 뒤: 붉은 천 띠
 }
 
 function drawSandbar(m, x, y, sc, now) {   // 579장 모래섬: 강 한가운데 하얀 모래톱, 젖은 가장자리, 자갈·갈대, 여름엔 볕 쬐는 자라 (잠기면 물속 그림자, 겨울엔 눈)

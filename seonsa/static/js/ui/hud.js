@@ -1871,6 +1871,7 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.pch && S.pos) { const t = me.pch[0]; if (dist(t[1], t[2], S.pos.x, S.pos.y) <= 3.2) { if (t[3] & 1) A("복사꽃 구경", () => send({ t: "pch_look", id: t[0] }), null, null, "none"); if (t[3] & 2) A("복숭아 따기", () => send({ t: "pch_pick", id: t[0] }), null, null, "none"); if (t[3] & 4) A("복숭아 가지 꺾기 (도깨비 막이)", () => send({ t: "pch_branch", id: t[0] }), null, null, "none"); } }   // 615장
   if (me.slk && S.pos && me.slk.can) A("소금 놓기 (사슴 꾀기)", () => send({ t: "slk_put" }), null, null, "none");   // 614장
   if (me.eol && S.pos && me.eol[3]) { if (me.eol[4]) A("얼음골 얼음 떼기", () => send({ t: "eol_ice" }), null, null, "none"); if (me.eol[6]) A(me.eol[5] === 1 ? "얼음골 바람 쐬며 쉬기" : "얼음골 훈김에 쉬기", () => send({ t: "eol_rest" }), null, null, "none"); }   // 613장
   if (me.chg && S.pos && me.chg[0] && me.chg[3] > 0) A(`칠교 놀이: ${me.chg[0]} (${me.chg[4]}%${me.chg[5] ? " · 빗소리" : ""})`, () => send({ t: "chg_play" }), null, null, "none");   // 612장

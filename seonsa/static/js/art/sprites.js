@@ -120,6 +120,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && isOt(r)) drawOtScore(r, x, y, sc);   // 옻나무 칼금 (225장)
   if (!behind && isWillow(r)) drawWillow(r, x, y, sc);   // 물가 버드나무 (265장)
   if (!behind && isDaechu(r)) drawDaechu(r, x, y, sc);   // 대추나무 (237장)
+  if (!behind && isPeach(r) && r.amt > 0) drawPeachTree(r, x, y, sc);   // 복숭아나무 (615장)
   if (v === 3 && !behind && S.wx && S.wx.xmasTrees && S.wx.xmasTrees.length) { const t = S.wx.xmasTrees.find((q) => q[0] === r.id); if (t) drawXmasTree(r, x, y, sc, t[3]); }   // 성탄 트리 (448장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
@@ -4716,6 +4717,20 @@ function drawSwarms(sw, toX, toY, u, now) {
   }
 }
 
+function drawPeachTree(r, x, y, u) {   // 615장 복숭아나무: 봄엔 잎을 덮는 연분홍 복사꽃 송이와 날리는 꽃잎, 여름엔 발그레한 복숭아
+  const g = ctx, lw = lineW(u), season = S.wx && S.wx.season, now = performance.now();
+  if (season === "봄") {
+    for (let i = 0; i < 46; i++) { const a = hash(r.id, 200 + i) * TAU, rr = (0.2 + hash(r.id, 240 + i) * 1.6) * u, cx = x + Math.cos(a) * rr, cy = y - u * 3.8 + Math.sin(a) * rr * 0.6;
+      g.fillStyle = i % 4 ? "#f8c6d2" : "#fbe3ea"; for (let k = 0; k < 5; k++) { const b = k / 5 * TAU; g.beginPath(); g.arc(cx + Math.cos(b) * u * 0.1, cy + Math.sin(b) * u * 0.1, u * 0.09, 0, TAU); g.fill(); }
+      g.fillStyle = "#e0708a"; g.beginPath(); g.arc(cx, cy, u * 0.04, 0, TAU); g.fill(); }
+    for (let k = 0; k < 4; k++) { const f = ((now / 3800) + hash(r.id, 300 + k)) % 1, px = x + (hash(r.id, 310 + k) - 0.5) * u * 3 + Math.sin(f * 9 + k) * u * 0.4, py = y - u * 3 + f * u * 3;
+      g.fillStyle = `rgba(248,190,205,${1 - f})`; g.beginPath(); g.ellipse(px, py, u * 0.08, u * 0.05, f * 6, 0, TAU); g.fill(); }
+  } else if (season === "여름") {
+    for (let i = 0; i < 7; i++) { const a = hash(r.id, 260 + i) * TAU, rr = (0.4 + hash(r.id, 280 + i) * 1.3) * u, cx = x + Math.cos(a) * rr, cy = y - u * 3.6 + Math.sin(a) * rr * 0.6;
+      g.fillStyle = "#f6a088"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(cx, cy, u * 0.2, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "rgba(225,70,85,0.55)"; g.beginPath(); g.arc(cx + u * 0.06, cy + u * 0.02, u * 0.12, 0, TAU); g.fill(); }
+  }
+}
 function drawDaechu(r, x, y, u) {   // 대추나무: 가을엔 잎 사이 반들반들 붉은 대추, 시집보낸 나무는 가지 틈에 돌이 끼어 있다
   const g = ctx, lw = lineW(u), season = S.wx && S.wx.season;
   if ((S.me && (S.me.daechuWed || []).includes(r.id))) { const fx = x + u * 0.02, fy = y - u * 1.05;

@@ -21,6 +21,15 @@ class NaiteSystem:
             return
         age = 20 + zlib.crc32(f"nyt:{r.id}".encode()) % 230
         p.nyt_stump = [round(r.x, 1), round(r.y, 1), age, self.t, r.id]
+        # 재미 시험: 장작 패는 동안 나무마다 같은 긴 글이 떠 알림이 이것으로 도배됐다 (r34 308일째 300줄에 21번).
+        # 나이테를 몇 번 세어 본 뒤엔 짧게, 그것도 B["nyt.say_gap"]초에 한 번만
+        if getattr(p, "nyt_count", 0) >= 3:
+            if self.t - getattr(p, "_nyt_said", -1e9) < B["nyt.say_gap"]:
+                return
+            p._nyt_said = self.t
+            p.say("우지끈… 나무가 넘어갔다.", "info")
+            return
+        p._nyt_said = self.t
         p.say("우지끈… 나무가 넘어갔다. 그루터기에 동그란 나이테가 촘촘하다.", "info")
 
     def nyt_stump_view(self, p):

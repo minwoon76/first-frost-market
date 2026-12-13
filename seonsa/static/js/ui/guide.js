@@ -5832,7 +5832,7 @@ function guideUpdate(m) {
     } else if (cur.id === "dfeed") {
       if (!dog) { GUIDE.done.delete("tame"); guideSave(); }
       else if (!food) getFood("개 밥 · ");
-      else if (dog[6] & 8) { GUIDE.target = null; farmHow = josa(`${dog[7] || "개"}이(가) 아직 배부르다. 조금 있다 밥을 주자`); }
+      else if (dog[6] & 8) { GUIDE.target = null; farmHow = josa(`${dog[7] || "개"}이(가) 아직 배부르다. 배고파지면 밥을 주고, 그동안 다른 일을 하자`); }   // 재미 시험: r34 310일째 개가 배부르면 대상 없이 서서 깨금발·납작돌만 — "다른 일을 하자" 로 낮엔 waitDefer
       else { GUIDE.target = { x: dog[1], y: dog[2], kind: "dog", did: dog[0], want: "에게 " + food }; farmHow = josa(`${dog[7] || "개"}에게 ${food}을(를) 주자`); }
     } else if (cur.id === "dhunt") {
       if (!dog) { GUIDE.done.delete("tame"); guideSave(); }

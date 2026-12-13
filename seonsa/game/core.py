@@ -538,7 +538,15 @@ class WorldCore:
                 continue
             if dist(o.x, o.y, x, y) <= rng:
                 txt = text_fn(o)
-                o.out.append({"k": "memory", "m": txt, "who": actor.id})
+                seen = getattr(o, "_wit_seen", None)
+                if seen is None:
+                    seen = o._wit_seen = {}   # 재미 시험: 이웃이 장작더미 가지를 불에 넣을 때마다 "기억:" 알림 서른두 번 → 같은 사람의 같은 일은 한동안 한 번만 알린다 (주민 기억은 그대로)
+                if self.t - seen.get((actor.id, txt), -1e9) >= B["witness.repeat_gap"]:
+                    seen[(actor.id, txt)] = self.t
+                    if len(seen) > 200:
+                        for k in sorted(seen, key=seen.get)[:100]:
+                            del seen[k]
+                    o.out.append({"k": "memory", "m": txt, "who": actor.id})
                 if o.bot:
                     o.bot.on_witness(actor, txt)
 

@@ -558,6 +558,18 @@ class Rules(unittest.TestCase):
         self.assertNotIn("열매", victim.inv)
         self.assertTrue(any(e["k"] == "memory" and "훔쳤다" in e["m"] for e in seer.out))
 
+    def test_same_witnessed_deed_is_told_once_for_a_while(self):
+        w = fresh_world()
+        a, seer = arrive(w, "넣는이"), arrive(w, "보는이")
+        seer.x, seer.y = a.x + 3, a.y
+        seer.out = []
+        for _ in range(5):
+            w.witness(a, lambda o: "넣는이이(가) 불에 나뭇가지를(을) 넣었다.", a.x, a.y)
+        self.assertEqual(sum(e["k"] == "memory" for e in seer.out), 1)
+        w.t += W.B["witness.repeat_gap"] + 1
+        w.witness(a, lambda o: "넣는이이(가) 불에 나뭇가지를(을) 넣었다.", a.x, a.y)
+        self.assertEqual(sum(e["k"] == "memory" for e in seer.out), 2)
+
     def test_bots_survive_first_night_with_fire(self):
         w = fresh_world()
         w.t = W.DAY_LEN - W.B["time.dusk_in"]

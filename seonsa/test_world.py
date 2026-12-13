@@ -11242,6 +11242,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_namsaengi_sneak(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.weather = "clear"
+        w.weather_until = 1e12
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.5   # 여름 한낮
+        self.assertTrue(w.nsg_here())
+        x, y, side = w.nsg_spot()
+        self.assertNotEqual(w.cell(x, y), W.WATER)
+        p.x, p.y = x + side * 3, y
+        p.run = False
+        for k in range(int(W.B["nsg.watch"]) + 2):
+            w.t += 1.0
+            w._step_namsaengi(1.0)
+        self.assertEqual(p.nsg_seen, 1)
+        self.assertEqual(w.nsg_view(p)[6], 1)
+        # 다음 날: 뛰면 도망간다
+        w.t += W.CYCLE
+        x, y, side = w.nsg_spot()
+        p.x, p.y = x + side * 20, y
+        w._step_namsaengi(1.0)
+        p.run = True
+        p.x, p.y = x + side * 8, y
+        w._step_namsaengi(1.0)
+        self.assertEqual(getattr(p, "nsg_spooked", 0), 1)
+        self.assertFalse(w.nsg_here())
+        self.assertEqual(w.nsg_view(p)[3], 0)
+
     def test_haneul_glide(self):
         from game.systems.haneul import is_hds
         w = fresh_world()

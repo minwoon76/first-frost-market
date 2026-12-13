@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.nsg) { const n = S.me.nsg; add(n[1] - 0.3, () => drawBaskTurtle(n, sc, now, toX, toY)); }   // 남생이 (636장)
   if (S.me && S.me.nru) { const n = S.me.nru; add(n[1], () => drawFawn(n, sc, now, toX, toY)); }   // 노루 새끼 (634장)
   if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg; mkgFrogs().forEach(([fx, fy], i) => add(fy, () => drawMaengkkong(i, fx, fy, m, sc, now, toX, toY))); }   // 맹꽁이 (633장)
   if (S.me && S.me.agw) for (const q of S.me.agw) add(q[3] === 2 ? q[2] + 0.5 : q[2] - 0.6, () => drawAntlionPit(q, sc, now, toX, toY));   // 개미귀신 (630장)
@@ -958,6 +959,27 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawBaskTurtle(n, u, now, toX, toY) {   // 636장 남생이: 강가 납작 바위 위에서 목을 쭉 빼고 볕을 쬔다. 도망갔으면 물결만
+  const x = toX(n[0]), y = toY(n[1]); if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, lw = lineW(u), s = u * 1.15, d = n[2];
+  g.save();
+  g.fillStyle = "#8f8a80"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6;
+  g.beginPath(); g.ellipse(x - d * u * 0.4, y, u * 1.7, u * 0.7, 0, 0, TAU); g.fill(); g.stroke();   // 납작 바위
+  g.fillStyle = "rgba(255,255,255,0.18)"; g.beginPath(); g.ellipse(x - d * u * 0.6, y - u * 0.15, u * 0.9, u * 0.25, 0, 0, TAU); g.fill();
+  if (!n[3]) {   // 퐁당 물결
+    const t = (now / 1400) % 1; g.strokeStyle = `rgba(230,245,255,${0.7 * (1 - t)})`; g.lineWidth = lw * 0.6;
+    g.beginPath(); g.ellipse(x - d * u * 2.2, y + u * 0.2, u * (0.3 + t * 1.2), u * (0.12 + t * 0.45), 0, 0, TAU); g.stroke();
+    g.restore(); return;
+  }
+  const bx = x - d * u * 0.4, by = y - u * 0.35, neck = 0.25 + Math.max(0, Math.sin(now / 2600)) * 0.12;
+  g.fillStyle = "#4f5a3a"; for (const [lx, ly] of [[-0.55, 0.15], [0.55, 0.15], [-0.45, -0.25], [0.45, -0.25]]) { g.beginPath(); g.ellipse(bx + lx * s, by + ly * s, s * 0.16, s * 0.1, 0, 0, TAU); g.fill(); }   // 발
+  g.beginPath(); g.ellipse(bx - d * s * (0.75 + neck), by - s * 0.15, s * 0.22, s * 0.15, 0, 0, TAU); g.fill(); g.stroke();   // 쭉 뺀 머리 (물 쪽)
+  g.fillStyle = "#e8d05a"; g.beginPath(); g.arc(bx - d * s * (0.82 + neck), by - s * 0.2, s * 0.035, 0, TAU); g.fill();   // 노란 줄무늬 눈가
+  g.fillStyle = "#4a5a32"; g.beginPath(); g.ellipse(bx, by - s * 0.15, s * 0.62, s * 0.4, 0, Math.PI, 0); g.lineTo(bx + s * 0.62, by); g.closePath(); g.fill(); g.stroke();   // 등딱지
+  g.strokeStyle = "rgba(220,200,140,0.55)"; g.lineWidth = lw * 0.4; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(bx + k * s * 0.3, by - s * 0.05); g.lineTo(bx + k * s * 0.2, by - s * 0.45); g.stroke(); } g.beginPath(); g.moveTo(bx - s * 0.5, by - s * 0.25); g.lineTo(bx + s * 0.5, by - s * 0.25); g.stroke();   // 비늘판
+  g.fillStyle = "rgba(255,255,255,0.3)"; g.beginPath(); g.ellipse(bx - s * 0.15, by - s * 0.42, s * 0.18, s * 0.06, 0, 0, TAU); g.fill();   // 젖은 윤
+  g.restore();
 }
 function drawGlider(gl, u, now, toX, toY) {   // 635장 하늘다람쥐 활강: 구멍 나무 위에서 저 나무로 보자기처럼 펼쳐 휘익 (2.5초, 땅엔 그림자)
   const k = Math.min(1, Math.max(0, (gl[4] - 0.3) / 2.5)); if (k <= 0 || k >= 1) return;

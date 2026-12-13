@@ -143,8 +143,23 @@ function autoSteer() {
     if (!(S.floodStopT > performance.now()) && typeof toast === "function") toast("강물이 불었다. 물이 빠질 때까지 건너지 말자", "warn");
     S.floodStopT = performance.now() + 20000;
     const away = S.pos.x < riverX(S.pos.y) ? -1 : 1;   // 물이 아직 차오르면 물가에 붙어 서지 말고 몇 걸음 물러선다
-    if (floodedAt(S.pos.x - away * 6, S.pos.y, 0)) return { x: away, y: 0 };
+    if (floodedAt(S.pos.x - away * 6, S.pos.y, 0)) { a.stopAt = null; return { x: away, y: 0 }; }   // stopAt 이 있으면 서버가 그 점으로 곧게 몬다 → 비켜 걸을 땐 지운다
     S.auto = null; return null;
+  }
+  // 재미 시험 134: r34 234일째 겨울 첫날 들벼로 가는 곧은 길이 굽은 강 살얼음을 밟아 열 번 넘게 빠지고 쓰러졌다 → 장대 없으면 살얼음 위로는 들어서지 않고 강둑을 따라 돈다
+  if (S.wx && S.wx.thinIce && !(S.me && S.me.inv["장대"])) {
+    const onIce = (x, y) => Math.abs(x - riverX(y)) < riverW(y) / 2 + 0.5 && !S.structs.some((st) => st[1] === "다리" && dist(st[2], st[3], x, y) < 8);
+    const tSide = a.x < riverX(a.y) ? -1 : 1;
+    if (!onIce(a.x, a.y)) {
+      if (onIce(S.pos.x, S.pos.y)) { a.stopAt = null; return { x: S.pos.x < riverX(S.pos.y) ? -1 : 1, y: 0 }; }   // 이미 얼음 위면 가까운 뭍으로 곧장
+      if (onIce(S.pos.x + ux * 2.5, S.pos.y + uy * 2.5)) {
+        const side = S.pos.x < riverX(S.pos.y) ? -1 : 1;
+        if (side !== tSide) { if (typeof toast === "function") toast("강 얼음이 얇다. 장대 없이 건너지 말자", "warn"); S.auto = null; return null; }
+        const sy = Math.sign(uy) || 1;   // 강둑을 따라 위아래로 (물에서 한 걸음 떨어져)
+        a.stopAt = null;
+        return onIce(S.pos.x, S.pos.y + sy * 2.5) ? { x: side, y: sy * 0.5 } : { x: 0, y: sy };
+      }
+    }
   }
   return { x: ux, y: uy };
 }

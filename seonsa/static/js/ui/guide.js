@@ -5955,7 +5955,7 @@ function guideUpdate(m) {
     if (tHere || tGo) {
       if (h && dist(h[2], h[3], S.pos.x, S.pos.y) < 40) { GUIDE.target = { x: h[2], y: h[3], kind: "spot", strict: true }; farmHow = "천둥이 운다! 나무 곁을 떠나 집 안으로"; }
       else if (tHere) { const d = Math.max(dist(tHere.x, tHere.y, S.pos.x, S.pos.y), 0.3); GUIDE.target = { x: tHere.x + (S.pos.x - tHere.x) / d * (R + 2), y: tHere.y + (S.pos.y - tHere.y) / d * (R + 2), kind: "spot", strict: true }; farmHow = "천둥이 운다! 큰 나무에서 떨어지자"; }
-      else { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot" }; farmHow = "천둥이 운다. 나무 밑으로 가지 말고 비가 그치길 기다리자"; }
+      else { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "천둥이 운다. 나무 밑으로 가지 말고 비가 그치길 기다리자"; }   // 재미 시험 125: strict 없어 기다리는 동안 곁 줍기를 눌러 꽉 찬 가방에 "더 들 수 없다" 38번
       nightWait = false;
     }
   }

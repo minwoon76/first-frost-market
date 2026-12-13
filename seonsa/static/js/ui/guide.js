@@ -1874,6 +1874,7 @@ function nightIdle(m, html) {
     else if (df <= 25) GUIDE.target = { x: f[1], y: f[2], kind: "fire", strict: true };
     return;
   }
+  if (me.safe === "fence") { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) <= 20) { GUIDE.target = { x: h[2], y: h[3], kind: "struct", want: sleepWant(), strict: true }; return; } }   // 재미 시험 131: 울타리 안 한데서 자다 체온 66→35 (나무집이 4m 곁) → 곁에 내 집이 있으면 집 안에서
   GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true };
 }
 function fetchRoom() {

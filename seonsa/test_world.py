@@ -11098,6 +11098,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yeoubi_watch(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.weather = "clear"
+        for _ in range(200):
+            if w.yb_window():
+                break
+            w.t += W.CYCLE
+        win = w.yb_window()
+        self.assertIsNotNone(win)
+        w.t = (w.t // W.CYCLE) * W.CYCLE + (win[0] + win[1]) / 2
+        self.assertTrue(w.yb_on())
+        fx, fy, _ = w.yb_front()
+        p.x, p.y = fx + 3, fy
+        w._step_yeoubi(6.0)
+        self.assertEqual(p.yb_told, w.day_no)
+        self.assertEqual(w.yb_view(p)[3], 1)
+        self.assertTrue(w.command(p, {"t": "yb_watch"}))
+        self.assertEqual(p.yb_watches, 1)
+        w.command(p, {"t": "yb_watch"})
+        self.assertEqual(p.yb_watches, 1)   # 여우비마다 한 번
+        self.assertEqual(w.yb_view(p)[2], 0)
+        self.assertEqual(len(w.yb_wx()), 5)
+        w.weather = "rain"
+        self.assertFalse(w.yb_on())
+
     def test_gureum_look_agree(self):
         w = fresh_world()
         p = arrive(w, "가")

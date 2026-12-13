@@ -1836,9 +1836,15 @@ function roofKeep(me) {
   const g = 6 + (me.inv["끈"] || inStore("끈") ? 0 : 3);
   return { "마른풀": roof < 20 ? g : Math.max(0, g - inStore("마른풀")), "끈": inStore("끈") ? 0 : 1 };   // run34 476~486일째: 다 삭은 지붕(2)에 창고 마른풀을 꺼냈다가 가방이 차면 그 마른풀을 도로 넣기를 열흘 → 다 삭았으면 꺼낸 것은 지닌다
 }
+// 안내 단계가 손에 모으는 것 (만들기 아닌 단계: 고인돌 받침돌·진흙) — 가방이 차도 내려놓거나 창고에 넣지 않는다
+function stepKeep() {
+  const B_ = S.balance || {};
+  if (GUIDE.cur === "raise") return { "돌": B_["dolmen.stones"] ?? 6, "진흙": B_["dolmen.clay"] ?? 4 };   // 재미 시험: r34 열여섯째 돌 6개를 모으면 가방이 차서 진흙 길에 돌을 내려놓고 다시 줍기를 되풀이
+  return {};
+}
 function bagSurplus(me) {
   const nm = GUIDE.craftName || GUIDE.learn, top = (nm && recipes[nm] && recipeNeed(nm)) || {}, need = Object.assign({}, top);   // 재미 시험 114: 배우는 중(GUIDE.learn)에도 모으는 재료는 남긴다 (끈 꼴 마른풀을 뜯자마자 내려놓기를 서쪽으로 300m)
-  for (const [k, v] of Object.entries(roofKeep(me))) need[k] = Math.max(need[k] || 0, v);
+  for (const [k, v] of Object.entries(Object.assign(roofKeep(me), stepKeep()))) need[k] = Math.max(need[k] || 0, v);
   for (const [it, n] of Object.entries(top)) {   // 모자란 중간 재료(예: 끈)를 만들 재료(마른풀)도 남긴다
     const r = recipes[it], short = n - (me.inv[it] || 0);
     if (r && short > 0) for (const [k, v] of Object.entries(r.need)) need[k] = (need[k] || 0) + v * short;

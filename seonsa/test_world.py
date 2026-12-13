@@ -11235,6 +11235,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gamnamu_pick(self):
+        from game.systems.gamnamu import is_gamtree
+        w = fresh_world()
+        p = arrive(w, "가")
+        trees = [r for r in w.res.values() if is_gamtree(r)]
+        self.assertGreater(len(trees), 4)
+        r1, r2, r3 = trees[:3]
+        w.t = 6 * W.CYCLE + W.DAY_LEN * 0.3   # 가을 첫날
+        self.assertEqual(w.season, "가을")
+        self.assertFalse(w.gmt_soft())
+        p.x, p.y = r1.x, r1.y + 1
+        w.command(p, {"t": "gmt_pick", "id": r1.id})
+        self.assertEqual(p.inv.get("감", 0), int(W.B["gmt.low"]))   # 맨손
+        w.command(p, {"t": "gmt_pick", "id": r1.id})   # 한 해 한 번
+        self.assertEqual(p.inv.get("감", 0), int(W.B["gmt.low"]))
+        p.add("장대")
+        p.x, p.y = r2.x, r2.y + 1
+        w.command(p, {"t": "gmt_pick", "id": r2.id})
+        self.assertEqual(p.inv.get("감", 0), int(W.B["gmt.low"]) + int(W.B["gmt.n"]))
+        w.t = (6 + int(W.B["gmt.soft"]) - 1) * W.CYCLE + W.DAY_LEN * 0.3   # 홍시 철
+        self.assertTrue(w.gmt_soft())
+        p.add("망태기")
+        p.x, p.y = r3.x, r3.y + 1
+        w.command(p, {"t": "gmt_pick", "id": r3.id})
+        self.assertEqual(p.inv.get("홍시", 0), int(W.B["gmt.n"]))   # 망태기: 안 터짐
+        self.assertEqual(getattr(p, "gmt_splats", 0), 0)
+        self.assertEqual(w.gmt_view(p) is None or all(q[3] for q in w.gmt_view(p) if q[0] in (r1.id, r2.id, r3.id)), True)
+
     def test_dumbeong_pond(self):
         w = fresh_world()
         p = arrive(w, "가")

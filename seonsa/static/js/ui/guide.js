@@ -1848,6 +1848,7 @@ function roofKeep(me) {
 // 안내 단계가 손에 모으는 것 (만들기 아닌 단계: 고인돌 받침돌·진흙) — 가방이 차도 내려놓거나 창고에 넣지 않는다
 function stepKeep() {
   const B_ = S.balance || {};
+  if (S.me && S.me.hunger < 35) return {};   // 배고플 땐 먹을 자리가 먼저 (재미 시험: r34 열여섯째 봉화대 돌 10을 지닌 채 가방이 차서 창고 먹을거리를 못 꺼내고 밤새 굶어 죽음)
   if (GUIDE.cur === "beaconbuild") return recipeNeed("봉화대");   // 바위 언덕까지 지고 갈 재료
   if (GUIDE.cur === "raise") return { "돌": B_["dolmen.stones"] ?? 6, "진흙": B_["dolmen.clay"] ?? 4 };   // 재미 시험: r34 열여섯째 돌 6개를 모으면 가방이 차서 진흙 길에 돌을 내려놓고 다시 줍기를 되풀이
   return {};

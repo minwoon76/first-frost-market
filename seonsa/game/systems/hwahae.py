@@ -44,8 +44,9 @@ class HwahaeSystem:
         bad = o.bot.memory_bad.get(p.id, 0) if o.bot else None
         if o.bot and bad <= 0 and not returning:
             return p.say(f"{self.label_for(p, o)}은(는) 나를 탓할 게 없다고 웃는다.")
-        if o.add(item) <= 0:
+        if o.add(item) <= 0 and not o.bot:
             return p.say("상대가 더 들 수 없다.")
+        # 재미 시험: 주민 짐이 꽉 차 "상대가 더 들 수 없다" 로 사과를 19번 못 했다 → 주민은 그 자리에서 받아 먹는다 (마음만 받는다)
         p.take(item)
         p.hw_until = self.t + B["hw.rest"]
         p.hw_sorry = getattr(p, "hw_sorry", 0) + 1

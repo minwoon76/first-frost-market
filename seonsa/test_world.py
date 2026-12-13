@@ -11245,6 +11245,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gujeolcho_tea(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 6 * W.CYCLE + W.DAY_LEN * 0.4   # 가을 첫날
+        self.assertFalse(w.gjc_bloom())
+        w.t += W.CYCLE * (W.B["gjc.from"] - 1)
+        self.assertTrue(w.gjc_bloom())
+        x, y = w.gjc_spot()
+        self.assertEqual(w.cell(x, y), W.MEADOW)
+        p.x, p.y = x, y
+        w._cmd_gjc_pick(p, {})
+        self.assertEqual(p.inv.get("구절초"), int(W.B["gjc.n"]))
+        w._cmd_gjc_pick(p, {})
+        self.assertEqual(p.gjc_picks, 1)
+        self.assertEqual(w.gjc_rest(p), 1.0)
+        w.gjc_ate(p, "구절초 차")
+        self.assertEqual(w.gjc_rest(p), W.B["gjc.rest"])
+        w.gjc_rest(p)
+        self.assertEqual(p.gjc_sleeps, 1)
+        self.assertGreater(w.gjc_view(p)[4], 0)
+        w.t += W.B["gjc.secs"] + 1
+        self.assertEqual(w.gjc_rest(p), 1.0)
+
     def test_ttaekkachi_snow(self):
         w = fresh_world()
         p = arrive(w, "가")

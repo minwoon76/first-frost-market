@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gjc) { const n = S.me.gjc; add(n[1] - 1, () => drawGujeolcho(n, sc, now, toX, toY)); }   // 구절초 (643장)
   if (S.me && S.me.tkc) { const n = S.me.tkc; add(n[1] + 0.4, () => drawShrikeLarder(n, sc, now, toX, toY)); }   // 때까치 (642장)
   if (S.me && S.me.wng) { const n = S.me.wng; add(n[1] - 0.5, () => drawMandarinDucks(n, sc, now, toX, toY)); }   // 원앙 (641장)
   if (S.me && S.me.akh) { const n = S.me.akh; add(n[7] + 0.6, () => drawPetroglyphs(n, sc, now, toX, toY)); }   // 암각화 (640장)
@@ -964,6 +965,21 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawGujeolcho(n, u, now, toX, toY) {   // 643장 구절초: 풀밭 한 무리. 가을이면 흰 꽃잎 끝 연분홍 들국화가 바람에 살랑, 아니면 깃 모양 잎만
+  const cx = toX(n[0]), cy = toY(n[1]); if (!onScreen(cx, cy, u * 6)) return;
+  const g = ctx, lw = lineW(u);
+  g.save();
+  for (let i = 0; i < 34; i++) {
+    const h = hash(i * 31 + 7), a = h * TAU, r = Math.sqrt(hash(i * 17 + 3)) * u * 3.2, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.55, sw = Math.sin(now / 900 + i) * u * 0.08, st = u * (0.55 + hash(i * 5 + 1) * 0.4);
+    g.strokeStyle = "#5f8a3a"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + sw, y - st * 0.5, x + sw * 2, y - st); g.stroke();
+    g.fillStyle = "#6f9a44"; g.beginPath(); g.ellipse(x + sw * 0.6 + u * 0.1, y - st * 0.35, u * 0.12, u * 0.05, 0.5, 0, TAU); g.fill();   // 깃 잎
+    if (!n[2]) continue;
+    const fx = x + sw * 2, fy = y - st, s = u * (0.2 + hash(i * 13 + 9) * 0.08);
+    for (let k = 0; k < 10; k++) { const b = k * TAU / 10; g.fillStyle = k % 2 ? "#fbf6f4" : "#f6e2e8"; g.beginPath(); g.ellipse(fx + Math.cos(b) * s * 0.6, fy + Math.sin(b) * s * 0.42, s * 0.42, s * 0.13, b, 0, TAU); g.fill(); }
+    g.fillStyle = "#e8b83a"; g.beginPath(); g.arc(fx, fy, s * 0.28, 0, TAU); g.fill();
+  }
+  g.restore();
 }
 function drawShrikeLarder(n, u, now, toX, toY) {   // 642장 때까치: 가시 끝에 꿴 메뚜기 꼬치(높이 = 올겨울 눈), 곁 가지에 앉은 때까치가 꼬리를 빙빙
   const x = toX(n[0]) + u * 1.4, y = toY(n[1]) + u * 0.3; if (!onScreen(x, y, u * 5)) return;

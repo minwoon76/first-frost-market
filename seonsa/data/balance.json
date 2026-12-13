@@ -393,6 +393,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "banga", "name": "방아깨비", "items": [
+      {"key": "bng.grass", "label": "풀숲 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bng.cool", "label": "다시 잡기까지", "unit": "초", "default": 8.0, "min": 0, "max": 600, "step": 1, "live": true, "desc": ""},
+      {"key": "bng.find", "label": "처음 잡을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bng.learn", "label": "잡을 때마다 느는 손놀림", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bng.lo", "label": "절 적게", "unit": "번", "default": 2.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bng.hi", "label": "절 많이", "unit": "번", "default": 9.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "bng.r", "label": "같이 노는 이웃 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "bng.ease", "label": "같이 놀면 덜한 외로움", "unit": "", "default": 6.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bng.joy", "label": "놀이 기쁨", "unit": "초", "default": 45.0, "min": 0, "max": 3000, "step": 5, "live": true, "desc": ""},
+      {"key": "bng.flee", "label": "놀다 달아날 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bng.feed", "label": "닭장 모이 몫", "unit": "줌", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "buchu", "name": "부추", "items": [
       {"key": "buc.find", "label": "풀숲에서 부추 뿌리 캘 확률", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "buc.reach", "label": "밭 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

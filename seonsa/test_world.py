@@ -11242,6 +11242,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gaemigwisin_tease(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        h = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.3   # 여름 3일째
+        w.weather = "clear"
+        w.last_rain = w.t - 3 * W.CYCLE
+        self.assertTrue(w.agw_on())
+        v = w.agw_view(p)
+        self.assertEqual(len(v), 3)
+        k, x, y, st = v[0]
+        self.assertEqual(st, 0)
+        p.x, p.y = x + 10, y
+        w.command(p, {"t": "agw_tease", "i": k})
+        self.assertEqual(getattr(p, "agw_teases", 0), 0)   # 멀다
+        p.x, p.y = x, y + 0.5
+        w.command(p, {"t": "agw_tease", "i": k})
+        self.assertEqual(p.agw_teases, 1)
+        w.command(p, {"t": "agw_tease", "i": k})
+        self.assertEqual(p.agw_teases, 1)   # 구멍마다 하루 한 번
+        self.assertEqual(w.agw_view(p)[0][3], 1)
+        for q in w.agw_view(p)[1:]:
+            p.x, p.y = q[1], q[2]
+            w.command(p, {"t": "agw_tease", "i": q[0]})
+        self.assertEqual(p.agw_teases, 3)
+        w.last_rain = w.t   # 방금 비
+        self.assertIsNone(w.agw_view(p))
+        w.last_rain = w.t - 3 * W.CYCLE
+        w.t = (int(W.B["agw.fly"]) - 1) * W.CYCLE + W.DAY_LEN * 0.3   # 명주잠자리
+        self.assertEqual(w.agw_view(p)[0][3], 2)
+
     def test_dobaneul_burrs(self):
         from game.terrain import MEADOW
         w = fresh_world()

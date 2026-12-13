@@ -399,6 +399,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gaemigwisin", "name": "개미귀신", "items": [
+      {"key": "agw.dry", "label": "개미귀신 구멍 생기는 마른 날", "unit": "일", "default": 1, "min": 0, "max": 6, "step": 0.5, "live": true, "desc": ""},
+      {"key": "agw.fly", "label": "명주잠자리 되는 날 (여름 며칠째)", "unit": "일", "default": 6, "min": 1, "max": 7, "step": 1, "live": true, "desc": ""},
+      {"key": "agw.r", "label": "구멍 놀릴 거리", "unit": "m", "default": 2.5, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "agw.bite", "label": "개미귀신이 물 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "agw.joy", "label": "개미귀신 낚은 기쁨", "unit": "초", "default": 90, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "agw.rest", "label": "쭈그려 놀며 풀리는 고단함", "unit": "", "default": 4, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "agw.show", "label": "구멍 보이는 거리", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "dobaneul", "name": "도깨비바늘", "items": [
       {"key": "dbn.move", "label": "풀밭에서 움직인 거리 (2초)", "unit": "m", "default": 1.0, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""},
       {"key": "dbn.stick", "label": "도깨비바늘 붙을 확률 (2초)", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

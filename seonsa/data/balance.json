@@ -279,6 +279,7 @@
       {"key": "feast.min_dishes", "label": "잔치를 열 음식 수", "unit": "개", "default": 4, "min": 1, "max": 40, "step": 1, "live": true, "desc": "잔칫상에 이만큼, 두 가지 넘게 올라야 잔치를 알릴 수 있다."},
       {"key": "feast.time", "label": "잔치가 열리는 시간", "unit": "초", "default": 300.0, "min": 30, "max": 3600, "step": 30, "live": true, "desc": "음식이 다 떨어지거나 날이 저물면 일찍 끝난다."},
       {"key": "feast.call_range", "label": "잔치 소식이 닿는 거리", "unit": "m", "default": 160.0, "min": 10, "max": 1000, "step": 10, "live": true, "desc": "이 안의 주민이 잔칫상으로 모여든다."},
+      {"key": "feast.village_range", "label": "잔치 소식이 마을 사람에게 닿는 거리", "unit": "m", "default": 600.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": "잔치를 연 사람과 같은 마을 주민은 이 거리 안이면 멀어도 온다."},
       {"key": "feast.join_chance", "label": "손님 주민이 마을에 들어올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "잔치를 연 사람의 마을에, 마을 없는 손님이 잔치가 끝날 때."}
     ]},
     {"id": "trap", "name": "호랑이 함정", "items": [

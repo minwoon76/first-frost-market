@@ -1871,6 +1871,7 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.slk && S.pos && me.slk.can) A("소금 놓기 (사슴 꾀기)", () => send({ t: "slk_put" }), null, null, "none");   // 614장
   if (me.eol && S.pos && me.eol[3]) { if (me.eol[4]) A("얼음골 얼음 떼기", () => send({ t: "eol_ice" }), null, null, "none"); if (me.eol[6]) A(me.eol[5] === 1 ? "얼음골 바람 쐬며 쉬기" : "얼음골 훈김에 쉬기", () => send({ t: "eol_rest" }), null, null, "none"); }   // 613장
   if (me.chg && S.pos && me.chg[0] && me.chg[3] > 0) A(`칠교 놀이: ${me.chg[0]} (${me.chg[4]}%${me.chg[5] ? " · 빗소리" : ""})`, () => send({ t: "chg_play" }), null, null, "none");   // 612장
   if (me.nab && S.pos && me.nab.tell) for (const [id, nm] of me.nab.tell) A(`첫 나비 이야기: ${nm}`, () => send({ t: "nab_tell", id }), null, null, "none");   // 611장

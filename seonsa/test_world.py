@@ -11214,6 +11214,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sogeum_deer_lick(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.command(p, {"t": "slk_put"})
+        self.assertFalse(getattr(p, "slk_puts", 0))   # 소금이 있어야
+        p.add("소금")
+        p.x, p.y = 660.0, 690.0
+        w.command(p, {"t": "slk_put"})
+        self.assertEqual(p.slk_puts, 1)
+        s = w.slk_salts[p.id]
+        deer = [a for a in w.animals.values() if a.kind == "deer"]
+        for a in w.animals.values():
+            if a.kind != "deer":
+                a.x, a.y = 5.0, 5.0   # 다른 짐승은 멀리
+        a = deer[0]
+        a.x, a.y = s["x"] + 60, s["y"]
+        for o in deer[1:]:
+            o.x, o.y = 40.0, 40.0
+        w.t = 2 * W.CYCLE + W.DAY_LEN - 100   # 해 질 녘
+        self.assertTrue(w.slk_dusk())
+        p.x, p.y = s["x"] - 12, s["y"]
+        for _ in range(200):
+            w._slk_acc = 2.0
+            w._step_sogeum(0.01)
+            w._step_animals(0.5)
+        self.assertLessEqual(W.dist(a.x, a.y, s["x"], s["y"]), 2.0)
+        self.assertEqual(p.slk_deer, 1)
+        self.assertEqual(p.slk_watch, 1)
+        self.assertEqual(w.slk_notice(a, p), W.B["slk.calm"])
+        w.t = 2 * W.CYCLE + W.DAY_LEN + W.B["slk.after"] + 50   # 해 질 녘이 지났다
+        w._slk_acc = 2.0
+        w._step_sogeum(0.01)
+        self.assertNotIn(p.id, w.slk_salts)   # 다 핥아 먹었다
+
     def test_eolgol_valley(self):
         from game.terrain import ROCK
         w = fresh_world()

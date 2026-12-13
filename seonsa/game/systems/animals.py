@@ -75,6 +75,7 @@ class AnimalSystem:
                 if not running and math.hypot(p.mx, p.my) <= B["hunt.sneak_input"]:
                     r *= B["hunt.sneak_mul"]
                 r *= self.kkw_notice(a, p)   # 꿩피리로 꾀어 온 꿩 (kkwong.py)
+                r *= self.slk_notice(a, p)   # 소금 핥는 사슴 (sogeum.py)
                 if spec.get("calm") and p.has(spec["calm"]):
                     r *= B["horse.calm"]   # 들말은 콩을 쥔 사람을 덜 무서워한다 (horse.py)   # 살금살금(조이스틱 살짝·C 키)이나 가만히 있으면 잘 못 알아챈다
                 if d < r:
@@ -93,7 +94,7 @@ class AnimalSystem:
                 speed = spec["speed"]
                 ang = a.flee_dir
             else:
-                lw = self.kkw_wander(a)   # 꿩피리 소리 난 쪽으로 (kkwong.py)
+                lw = self.kkw_wander(a) or self.slk_wander(a)   # 꿩피리 소리 난 쪽으로 (kkwong.py), 소금 바위로 (sogeum.py)
                 if lw:
                     a.wander = lw
                     if dist(a.x, a.y, *lw) < 1.5:

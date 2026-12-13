@@ -399,6 +399,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sogeum", "name": "소금 바위", "items": [
+      {"key": "slk.before", "label": "해 지기 전 사슴 오는 때", "unit": "초", "default": 400.0, "min": 0, "max": 1200, "step": 20, "live": true, "desc": ""},
+      {"key": "slk.after", "label": "해 진 뒤 사슴 머무는 때", "unit": "초", "default": 400.0, "min": 0, "max": 1200, "step": 20, "live": true, "desc": ""},
+      {"key": "slk.pull", "label": "소금 냄새 닿는 거리", "unit": "m", "default": 450.0, "min": 50, "max": 1500, "step": 10, "live": true, "desc": ""},
+      {"key": "slk.n", "label": "소금 하나에 오는 사슴", "unit": "마리", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "slk.calm", "label": "소금 핥는 사슴이 알아채는 거리", "unit": "배", "default": 0.5, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "slk.see", "label": "사슴 구경 거리", "unit": "m", "default": 18.0, "min": 4, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "slk.joy", "label": "사슴 구경 기쁨", "unit": "", "default": 120.0, "min": 0, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "slk.hyang", "label": "사슴 구경 고향 생각 덜기", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "eolgol", "name": "얼음골", "items": [
       {"key": "eol.near", "label": "얼음골 찾는 가장 가까운 거리", "unit": "m", "default": 120.0, "min": 40, "max": 400, "step": 10, "live": true, "desc": ""},
       {"key": "eol.far", "label": "얼음골 찾는 가장 먼 거리", "unit": "m", "default": 400.0, "min": 100, "max": 800, "step": 10, "live": true, "desc": ""},

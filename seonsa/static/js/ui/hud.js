@@ -1871,6 +1871,7 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (S.pos) { const bl = S.balance || {}, pd = myStructs().find((st) => st[1] === "둠벙" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["dbg.reach"] ?? 3.5)); if (pd) { const fi = pd[5] || {}; if ((fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60) && fi["건진 날"] !== S.clockDay) A("둠벙 건지기 (미꾸라지)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); } }   // 624장
   if (me.eun && S.pos && me.eun[3]) A(me.eun[4] ? `놀림낚시 (씨은어) ${me.eun[5]}` : `은어 잡기 (맨손) ${me.eun[5]}`, () => send({ t: "eun_fish" }), null, null, "none");   // 623장
   if (me.mae && S.pos) { const m = me.mae; if (m[4] && !m[5]) A("매화 구경", () => send({ t: "mae_look" }), null, null, "none"); if (m[6]) A("매화 가지 꺾기", () => send({ t: "mae_branch" }), null, null, "none"); for (const [id, nm] of m[8] || []) { A(`매화 가지 건네기: ${nm}`, () => send({ t: "mae_give", id }), null, null, "none"); break; } }   // 622장
   if (me.drp && S.pos) { const t = me.drp.find((q) => !q[3] && dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); if (t) A("두릅 따기", () => send({ t: "drp_pick", id: t[0] }), null, null, "none"); }   // 621장

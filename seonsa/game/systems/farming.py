@@ -398,6 +398,7 @@ class FarmingSystem:
             if s.kind == "밭":
                 w = self.ditch_topup(s, w, winter)   # 도랑 물길이 닿은 밭 (ditch.py)
                 w = self.pump_topup(s, w, winter)   # 도는 양수기 곁 밭 (yangsu.py)
+                w = self.dbg_topup(s, w, winter)   # 둠벙 (dumbeong.py)
             if w < B["farm.jar_give_below"] and not winter:   # 곁의 물독이 마른 밭에 물을 댄다
                 for j in self.jars():
                     if j.inv.get("물", 0) >= 1 and dist(j.x, j.y, s.x, s.y) <= B["farm.jar_range"]:
@@ -445,6 +446,7 @@ class FarmingSystem:
             grow *= self.chuk_grow(s)   # 측우기 (chukugi.py)
             grow *= self.her_grow(s)   # 왜가리 풍년 (waegari.py)
             grow *= self.nab_grow(s)   # 나비 꽃가루 (nabi.py)
+            grow *= self.dbg_grow(s)   # 둠벙 개구리 (dumbeong.py)
             if winter_all and s.inv.get("온실"):
                 grow *= B["onsil.winter_grow"]
             if wet:

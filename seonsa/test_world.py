@@ -11235,6 +11235,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dumbeong_pond(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        f = W.Struct(w.nid(), "밭", p.x + 5, p.y, p.id)
+        w.structs[f.id] = f
+        s = W.Struct(w.nid(), "둠벙", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        w.dbg_built_note(p, "둠벙")
+        self.assertEqual(s.inv["물"], W.B["dbg.start"])
+        w.t = 1 * W.CYCLE + W.DAY_LEN * 0.3   # 여름
+        w.weather = "rain"
+        w._dbg_acc = 600.0
+        w._step_dumbeong(0.01)
+        self.assertGreater(s.inv["물"], W.B["dbg.start"])
+        # 가뭄: 마른 밭에 물을 댄다
+        w2 = w.dbg_topup(f, 5.0, False)
+        self.assertGreater(w2, 5.0)
+        self.assertGreater(p.dbg_saved, 0)
+        # 살아나기
+        s.inv["물"] = 200.0
+        w.weather = "clear"
+        for d in range(int(W.B["dbg.days"]) + 1):
+            w.t = (1 + d + 1) * W.CYCLE + W.DAY_LEN * 0.3
+            w._dbg_acc = 30.0
+            w._step_dumbeong(0.01)
+        self.assertTrue(w.dbg_alive(s))
+        self.assertEqual(w.dbg_grow(f), W.B["dbg.grow"])
+        p.x, p.y = s.x + 1, s.y
+        w.command(p, {"t": "dbg_scoop", "id": s.id})
+        self.assertEqual(p.inv.get("미꾸라지", 0), int(W.B["dbg.fish"]))
+        w.command(p, {"t": "dbg_scoop", "id": s.id})   # 하루 한 번
+        self.assertEqual(p.inv.get("미꾸라지", 0), int(W.B["dbg.fish"]))
+
     def test_euneo_decoy(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -624,6 +624,28 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(w.bots), 4)
 
 
+    def test_cold_bot_tops_up_out_fire_before_lighting(self):
+        # 재미 시험: 꺼진 불 땔감이 딱 60이면 든 가지를 안 넣고 붙였다가 금세 꺼져 얼어 죽던 것
+        w = fresh_world()
+        b = spawn_bots(w)[0]
+        p = b.p
+        f = W.Fire(w.next_id, p.x + 1, p.y, p.id)
+        w.next_id += 1
+        f.lit, f.fuel = False, 60.0
+        w.fires[f.id] = f
+        p.inv = {"부싯돌": 1, "돌날": 1, "나뭇가지": 2}
+        p.torch = p.lighter = 0
+        sent = []
+        b.cmd = lambda **m: sent.append(m)
+        self.assertTrue(b.relight_for_warmth())
+        self.assertEqual(sent[-1].get("t"), "fuel")
+        p.inv = {"부싯돌": 1, "돌날": 1}
+        f.pile = {"마른풀": 1}
+        sent.clear()
+        self.assertTrue(b.relight_for_warmth())
+        self.assertEqual((sent[-1].get("t"), sent[-1].get("item")), ("pile_take", "마른풀"))
+
+
 class PublicServerSafety(unittest.TestCase):
     def test_bad_input_and_full_hands(self):
         w = fresh_world()

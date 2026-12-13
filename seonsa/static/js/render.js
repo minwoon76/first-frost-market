@@ -217,6 +217,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.eol) { const e = S.me.eol; add(e[1] - 1, () => drawIceValley(e, sc, now, toX, toY)); }   // 얼음골 (613장)
   if (S.me && S.me.nab && S.me.nab.on && S.pos) { if (S.me.nab.m) add(S.pos.y + 0.5, () => drawButterflies(S.pos.x, S.pos.y, 3, 7, sc, now, toX, toY)); S.me.nab.beds.forEach((b) => add(b[1] + 0.5, () => drawButterflies(b[0], b[1], 2, 2.2, sc, now, toX, toY))); }   // 나비 (611장)
   if (S.me && S.me.dew && S.pos) add(S.pos.y - 30, () => drawDewSparkles(sc, now, toX, toY));   // 이슬 (610장)
   if (S.me && S.me.jat) S.me.jat.forEach((t, i) => add(t[2] + 0.7, () => drawPineNutCones(t, i, sc * 1.4, now, toX, toY)));   // 잣 (609장)
@@ -619,6 +620,28 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawIceValley(e, u, now, toX, toY) {   // 613장 얼음골: 너덜 들머리 돌 틈. 여름엔 서늘한 김이 아래로 흘러나오고 돌에 성에, 겨울엔 훈김이 위로 피어오른다
+  const x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 6)) return;
+  ctx.save();
+  const rocks = [[-1.6, 0.2, 1.1, 0.7], [1.5, 0.1, 1.2, 0.8], [0, -0.7, 1.5, 0.9], [-0.7, 0.9, 0.7, 0.45], [0.9, 0.95, 0.8, 0.5]];
+  for (const [rx, ry, rw, rh] of rocks) {
+    inked(ctx, "#8d8a83", lineW(u) * 0.35, (c) => c.ellipse(x + rx * u, y + ry * u, rw * u, rh * u, 0, 0, TAU));
+    ctx.fillStyle = "rgba(255,255,255,0.18)"; ctx.beginPath(); ctx.ellipse(x + rx * u - rw * u * 0.3, y + ry * u - rh * u * 0.35, rw * u * 0.4, rh * u * 0.25, -0.3, 0, TAU); ctx.fill();
+    if (e[5] === 1) { ctx.strokeStyle = "rgba(240,250,255,1)"; ctx.lineWidth = Math.max(2, u * 0.09); ctx.beginPath(); ctx.ellipse(x + rx * u, y + ry * u, rw * u * 0.92, rh * u * 0.88, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }   // 성에
+  }
+  ctx.fillStyle = "#2a2622"; ctx.beginPath(); ctx.ellipse(x, y + u * 0.15, u * 0.55, u * 0.3, 0, 0, TAU); ctx.fill();   // 돌 틈
+  if (e[5]) {
+    const cold = e[5] === 1;
+    for (let k = 0; k < 6; k++) {
+      const f = ((now / (cold ? 2600 : 2000)) + k / 6) % 1, sx = x + Math.sin(k * 2.1 + now / 900) * u * 0.5;
+      const sy = cold ? y + u * 0.2 + f * u * 1.6 : y - f * u * 2.4, r = u * (0.25 + f * 0.6);
+      ctx.fillStyle = cold ? `rgba(225,242,255,${0.75 * (1 - f)})` : `rgba(255,240,225,${0.4 * (1 - f)})`;
+      ctx.beginPath(); ctx.ellipse(sx + (cold ? f * u * 1.2 : 0), sy, r * (cold ? 1.6 : 1), r * 0.6, 0, 0, TAU); ctx.fill();
+    }
+    if (cold) { ctx.fillStyle = "#e8f6ff"; for (const [ix, iy] of [[-0.3, 0.05], [0.25, 0.1], [0.05, 0.3]]) { ctx.beginPath(); ctx.moveTo(x + ix * u, y + iy * u); ctx.lineTo(x + ix * u + u * 0.06, y + iy * u + u * 0.22); ctx.lineTo(x + ix * u + u * 0.12, y + iy * u); ctx.fill(); } }   // 고드름 (여름에!)
+  }
+  ctx.restore();
 }
 function drawButterflies(cx, cy, n, R, u, now, toX, toY) {   // 611장 나비: 노랑·흰·호랑나비가 팔랑팔랑 맴돈다 (날개 접었다 폈다)
   const COLS = [["#f5d33b", "#b8901a"], ["#f8f6ee", "#9a978c"], ["#f2a93b", "#2b2620"]];

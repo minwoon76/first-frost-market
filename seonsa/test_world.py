@@ -11214,6 +11214,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eolgol_valley(self):
+        from game.terrain import ROCK
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y = w.eol_spot()
+        self.assertEqual(w.cell(x, y), ROCK)
+        w.t = 1 * W.CYCLE + W.DAY_LEN * 0.4   # 여름 낮
+        self.assertEqual(w.season, "여름")
+        self.assertIsNone(w.eol_view(p) if w._eol_d(p) > W.B["eol.show"] else None)
+        out = w.heat_k(p) if hasattr(w, "heat_k") else 1.0
+        p.x, p.y = x, y + 0.5
+        w._eol_acc = 3.0
+        w._step_eolgol(0.01)
+        self.assertEqual(p.eol_found, 1)
+        self.assertLess(w.eol_heat(p), 1.0)
+        w.command(p, {"t": "eol_ice"})
+        self.assertFalse(p.inv.get("얼음덩이"))   # 연장이 있어야
+        p.add("돌날")
+        w.command(p, {"t": "eol_ice"})
+        self.assertEqual(p.inv.get("얼음덩이"), 1)
+        w.command(p, {"t": "eol_ice"})
+        self.assertEqual(p.inv.get("얼음덩이"), 1)   # 하루 한 번
+        p.fatigue = 50.0
+        w.command(p, {"t": "eol_rest"})
+        self.assertLess(p.fatigue, 50.0)
+        self.assertEqual(p.eol_rests, 1)
+        w.t = 13 * W.CYCLE + W.DAY_LEN * 0.4   # 겨울
+        self.assertEqual(w.season, "겨울")
+        self.assertLess(w.eol_cold(p), 1.0)
+        self.assertEqual(w.eol_heat(p), 1.0)
+        p.x += 50
+        self.assertEqual(w.eol_cold(p), 1.0)
+
     def test_chilgyo_play(self):
         import bots as BOTS
         w = fresh_world()

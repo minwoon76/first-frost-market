@@ -396,6 +396,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mechu", "name": "메추라기", "items": [
+      {"key": "mch.find", "label": "풀숲마다 둥지 찾을 확률", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mch.away", "label": "집·건물에서 떨어질 거리", "unit": "m", "default": 25.0, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "mch.lo", "label": "알 적게", "unit": "개", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mch.hi", "label": "알 많이", "unit": "개", "default": 6.0, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "mch.keep", "label": "둥지에서 멀어지면 잊는 거리", "unit": "m", "default": 15.0, "min": 2, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mch.leave", "label": "어미 몫으로 남길 알", "unit": "개", "default": 2.0, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "mch.kind_k", "label": "들판 인심마다 더", "unit": "", "default": 0.25, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mch.kind_max", "label": "들판 인심 많아야", "unit": "", "default": 4.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "durumi", "name": "두루미", "items": [
       {"key": "dru.see", "label": "알아보는 거리", "unit": "m", "default": 60.0, "min": 10, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "dru.flee", "label": "놀라 날아가는 거리", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},

@@ -11267,6 +11267,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_halmisae_wagtail(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.3   # 여름 낮
+        w.weather, w.weather_until = "clear", 1e9
+        self.assertTrue(w.hms_here())
+        bx, by, sx, sy = w.hms_spot()
+        self.assertNotEqual(w.cell(sx, sy), W.WATER)
+        p.x, p.y = sx, sy
+        v = w.hms_view(p)
+        self.assertTrue(2 <= v[4] <= 5)
+        w._cmd_hms_bob(p, {"n": v[4] + 1 if v[4] < 5 else 2})   # 틀림
+        self.assertEqual(w.hms_view(p)[6], 0)
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        p.known.add(o.id)
+        p.lonely = 50.0
+        for _ in range(int(W.B["hms.need"])):
+            w._cmd_hms_bob(p, {"n": w.hms_view(p)[4]})
+        self.assertEqual(p.hms_friends, 1)
+        self.assertEqual(w.hms_view(p)[7], 1)
+        self.assertLess(p.lonely, 50.0)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        w.t = 8 * W.CYCLE + W.DAY_LEN * 0.3   # 가을엔 없다
+        self.assertIsNone(w.hms_view(p))
+
     def test_eonggeongkwi_thistle(self):
         w = fresh_world()
         p = arrive(w, "가")

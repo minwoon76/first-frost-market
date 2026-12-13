@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.hms) { const h = S.me.hms; add(h[1] + 1.5, () => drawWagtail(h, sc, now, toX, toY)); }   // 할미새 (649장)
   if (S.me && S.me.ekg) { const e = S.me.ekg; add(e[1], () => drawThistles(e, sc, now, toX, toY)); }   // 엉겅퀴 (648장)
   if (S.me && S.me.sgj && S.me.sgj[4]) { const q = S.me.sgj; add(q[1] - 0.5, () => drawWaterStriders(q, sc, now, toX, toY)); }   // 소금쟁이 (647장)
   if (S.me && S.me.gts && S.me.gts[2]) { const n = S.me.gts; add(n[1] + 0.8, () => drawWren(n, sc, now, toX, toY)); }   // 굴뚝새 (646장)
@@ -970,6 +971,28 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawWagtail(h, u, now, toX, toY) {   // 649장 할미새: 강가 돌 위 흑백 새가 꽁지를 n번 까딱하고 쉰다 (판마다 n)
+  const friend = h[7], bx = friend ? h[2] - 0.9 : h[0], by = friend ? h[3] + 0.4 : h[1];
+  const x = toX(bx), y = toY(by); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), s = u * 1.7, n = h[4], beat = 320, cyc = n * beat + 1700, ph = (now + h[5] * 977) % cyc;
+  const k = ph < n * beat ? Math.floor(ph / beat) : -1, f = k >= 0 ? (ph % beat) / beat : 0, wag = k >= 0 ? Math.sin(f * Math.PI) : 0;
+  g.save();
+  g.fillStyle = "#8c877c"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(x, y + s * 0.18, s * 0.55, s * 0.22, 0, 0, TAU); g.fill(); g.stroke();   // 돌
+  g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x - s * 0.15, y + s * 0.1, s * 0.22, s * 0.07, 0, 0, TAU); g.fill();
+  const tx = x - s * 0.28, ty = y - s * 0.1;
+  g.strokeStyle = "#1c1a18"; g.lineWidth = lw * 0.9; g.lineCap = "round"; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx - s * 0.42, ty - s * (0.05 - wag * 0.32)); g.stroke();   // 긴 꽁지 (까딱)
+  g.strokeStyle = "#f4f2ec"; g.lineWidth = lw * 0.3; g.beginPath(); g.moveTo(tx - s * 0.05, ty + lw * 0.2); g.lineTo(tx - s * 0.4, ty - s * (0.05 - wag * 0.32) + lw * 0.2); g.stroke();   // 꽁지 흰 테
+  g.fillStyle = "#2a2724"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(x, y - s * 0.14, s * 0.3, s * 0.15, -0.15, 0, TAU); g.fill(); g.stroke();   // 검은 등
+  g.fillStyle = "#f3f1ea"; g.beginPath(); g.ellipse(x + s * 0.04, y - s * 0.07, s * 0.22, s * 0.08, -0.1, 0, Math.PI); g.fill();   // 흰 배
+  g.fillStyle = "#f3f1ea"; g.strokeStyle = THEME.ink; g.beginPath(); g.arc(x + s * 0.3, y - s * 0.3, s * 0.13, 0, TAU); g.fill(); g.stroke();   // 흰 얼굴
+  g.fillStyle = "#1c1a18"; g.beginPath(); g.arc(x + s * 0.3, y - s * 0.36, s * 0.13, Math.PI, TAU); g.fill();   // 검은 정수리
+  g.beginPath(); g.arc(x + s * 0.35, y - s * 0.3, s * 0.025, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(x + s * 0.42, y - s * 0.31); g.lineTo(x + s * 0.55, y - s * 0.29); g.lineTo(x + s * 0.42, y - s * 0.27); g.fill();   // 부리
+  g.strokeStyle = "#3a3530"; g.lineWidth = lw * 0.3; g.beginPath(); g.moveTo(x - s * 0.02, y); g.lineTo(x - s * 0.04, y + s * 0.12); g.moveTo(x + s * 0.08, y); g.lineTo(x + s * 0.1, y + s * 0.12); g.stroke();   // 다리
+  if (k >= 0 && !friend) { g.fillStyle = "rgba(40,35,30,0.85)"; g.font = `bold ${Math.round(u * 0.42)}px sans-serif`; g.textAlign = "center"; g.fillText("까딱", tx - s * 0.5, ty - s * 0.55); }
+  if (friend) { g.fillStyle = "#d9534f"; g.font = `${Math.round(u * 0.5)}px sans-serif`; g.textAlign = "center"; g.fillText("♥", x + s * 0.3, y - s * 0.65); }
+  g.restore();
 }
 function drawThistles(e, u, now, toX, toY) {   // 648장 엉겅퀴: 가시 돋친 잎 무리, 여름엔 보랏빛 꽃, 가을엔 하얀 갓털 (불면 날린다)
   const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 7)) return;

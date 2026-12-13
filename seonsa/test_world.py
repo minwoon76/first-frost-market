@@ -11066,6 +11066,69 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hwaseok_dig_show(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        spot = None
+        for gy in range(40, 560, 4):
+            for gx in range(40, 560, 4):
+                if w.cell(gx * 2.0, gy * 2.0) == "r":
+                    spot = (gx * 2.0, gy * 2.0)
+                    break
+            if spot:
+                break
+        p.x, p.y = spot
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 600
+        self.assertTrue(w.command(p, {"t": "hws_dig"}))
+        self.assertFalse(getattr(p, "hws_digs", 0))   # 연장이 없다
+        p.inv["돌괭이"] = 1
+        old = W.B["hws.find"]
+        W.B["hws.find"] = 1.0
+        try:
+            self.assertTrue(w.command(p, {"t": "hws_dig"}))
+        finally:
+            W.B["hws.find"] = old
+        self.assertEqual(p.inv.get("화석"), 1)
+        self.assertEqual(sum(p.hws.values()), 1)
+        for _ in range(5):
+            w.command(p, {"t": "hws_dig"})
+        self.assertEqual(p.hws_digs, int(W.B["hws.tries"]))   # 하루 몇 번만
+        b = BOTS.Bot(w, "explorer").person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 1, p.y
+        self.assertEqual(w.hws_view(p)["show"][0], b.id)
+        self.assertTrue(w.command(p, {"t": "hws_show", "id": b.id}))
+        self.assertEqual(b.bot.helped.get(p.id), W.B["hws.explorer"])
+        w.command(p, {"t": "hws_show", "id": b.id})
+        self.assertEqual(p.hws_shows, 1)
+
+    def test_dangsan_bots_gather_at_noon(self):
+        w = fresh_world()
+        import bots as BOTS
+        bot = BOTS.Bot(w, "keeper")
+        b = bot.person
+        b.waiting_train = False
+        w.people[b.id] = b
+        b.hunger = 90
+        while w.season != "여름":
+            w.t += W.CYCLE
+        base = (w.t // W.CYCLE) * W.CYCLE + W.DAY_LEN * 0.5
+        hit = None
+        for k in range(30):
+            w.t = base + k * W.CYCLE
+            if w.season == "여름" and w.dsn_shade_time(b):
+                hit = k
+                break
+        self.assertIsNotNone(hit)
+        x, y = w.dsn_spot()
+        b.x, b.y = x + 30, y
+        self.assertTrue(bot.dsn_shade_maybe())
+        w.t = base + hit * W.CYCLE - W.DAY_LEN * 0.3   # 아침엔 안 온다
+        self.assertFalse(w.dsn_shade_time(b))
+
     def test_sanmaru_climb(self):
         w = fresh_world()
         p = arrive(w, "가")

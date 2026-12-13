@@ -8,12 +8,15 @@
 - 당산제 (dsn_offer, 해마다 한 번, 봄에만): 떡·시루떡·송편·약과·막걸리 가운데 하나를 나무 밑 돌 제단에 올린다.
   곁(B["dsn.fest"]m)의 아는 주민 모두 정 +B["dsn.bond"], 마을 이야기에 남는다.
   그해 내내 나무에 금줄이 걸려 있고 (모두에게 보인다), 올린 사람은 그해 그늘 쉼이 B["dsn.bless"]배로 잘 풀린다.
+- 여름 한낮(낮 B["dsn.noon0"]~B["dsn.noon1"])엔 그날 마음 내킨 주민(B["dsn.shade"])이 그늘에 와서 앉는다 (bots.dsn_shade_maybe).
 - 기록: dsn_seen, dsn_rests, dsn_chats, dsn_offers, dsn_year.
 """
 import math
+import zlib
 
 from ..config import B
-from ..terrain import CAMP, CLIFF, ROCK, WATER, dist
+from ..core import CYCLE
+from ..terrain import CAMP, CLIFF, DAY_LEN, ROCK, WATER, dist
 
 OFFER = ("시루떡", "떡", "송편", "약과", "막걸리")
 
@@ -125,6 +128,15 @@ class DangsanSystem:
                 continue
             p.dsn_seen = self.day_no
             p.say("마을 들머리에 아름드리 느티나무가 서 있다. 몇백 년은 묵었을 듯하다. 여름엔 그늘에서 쉬고, 봄엔 당산제를 지내자.", "info")
+
+    def dsn_shade_time(self, o):
+        """bots.py: 여름 한낮(낮 B["dsn.noon0"]~B["dsn.noon1"]), 그날 B["dsn.shade"] 확률로 마음 내킨 주민."""
+        if not o.bot or self.season != "여름" or self.dark >= 0.3:
+            return False
+        tod = self.t % CYCLE
+        if not (DAY_LEN * B["dsn.noon0"] <= tod <= DAY_LEN * B["dsn.noon1"]):
+            return False
+        return zlib.crc32(f"dsh:{o.id}:{self.day_no}".encode()) % 1000 < B["dsn.shade"] * 1000
 
     def dsn_view(self, p):
         """모두에게: [x, y, 금줄, 겨울, 쉴 수 있나, 제 지낼 수 있나, 제물 있나]."""

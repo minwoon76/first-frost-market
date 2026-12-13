@@ -396,6 +396,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yeoubi", "name": "여우비", "items": [
+      {"key": "yb.every", "label": "며칠에 한 번꼴", "unit": "일", "default": 4.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "yb.len", "label": "낮 가운데 오는 동안", "unit": "", "default": 0.08, "min": 0.01, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "yb.far", "label": "불에서 행렬까지", "unit": "m", "default": 45.0, "min": 10, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "yb.r", "label": "구경할 거리", "unit": "m", "default": 10.0, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "yb.mate", "label": "함께 본 주민 거리", "unit": "m", "default": 15.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "yb.joy", "label": "기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "yb.hyang", "label": "향수 풀림", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "gureum", "name": "구름 구경", "items": [
       {"key": "cld.r", "label": "함께 보는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "cld.see", "label": "주민이 진짜 모양 볼 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

@@ -105,8 +105,8 @@ class Rules(unittest.TestCase):
             if f.lit:
                 break
             w.command(p, {"t": "light", "id": f.id})
-            run(w, 3.2)
-        self.assertTrue(f.lit)
+            run(w, 4.5)   # 헛불에 데면(hwasang.py)·쥐가 나면 손이 느려 부싯돌질이 3.2초를 넘는다 — 다 끝나기 전에 다시 누르면 처음부터
+        self.assertTrue(f.lit, (p.inv, p.action, w.weather, getattr(p, "light_fails", 0), getattr(p, "brn_until", 0) - w.t))   # CI 에서만 가끔 실패: 원인 보기
         p.inv["나뭇가지"] = max(1, p.inv.get("나뭇가지", 0))   # CI 에서 가끔 남은 가지가 없었다 (불 지피는 동안의 다른 일) — 넣는 것만 본다
         p.x, p.y = f.x + 1, f.y
         fuel = f.fuel

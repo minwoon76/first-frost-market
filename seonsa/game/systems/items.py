@@ -180,6 +180,7 @@ class ItemSystem:
         self.mdl_ate(p, item)   # 민들레 (mindeulle.py)
         self.jjr_ate(p, item)   # 찔레 (jjille.py)
         self.mwi_ate(p, item)   # 머위 (meowi.py)
+        self.sgi_ate(p, item)   # 송기떡 (songgi.py)
         self.ykj_ate(p, item)   # 약장수 (yakjangsu.py)
         self.bgw_ate(p, item)   # 방귀 (banggwi.py)
         if food.get("warmth"):

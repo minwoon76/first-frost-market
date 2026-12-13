@@ -11142,6 +11142,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_songgi_peel_cake(self):
+        from game.systems.solbang import is_pine
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 3 * W.B["time.season_days"] * W.CYCLE + W.CYCLE * 0.3   # 봄 낮
+        self.assertEqual(w.season, "봄")
+        pines = [r for r in w.res.values() if is_pine(r) and r.amt >= 3]
+        r = pines[0]
+        p.x, p.y = r.x + 1, r.y
+        p.inv["돌날"] = 1
+        amt = r.amt
+        self.assertTrue(w.command(p, {"t": "sgi_peel", "id": r.id}))
+        self.assertEqual(p.inv.get("송기"), int(W.B["sgi.n"]))
+        self.assertEqual(r.amt, amt - int(W.B["sgi.harm"]))
+        self.assertIn(r.id, w.sgi_view(p))
+        w.command(p, {"t": "sgi_peel", "id": r.id})   # 같은 나무는 한 해에 한 번
+        self.assertEqual(p.inv.get("송기"), int(W.B["sgi.n"]))
+        p.inv["송기떡"] = 1
+        w.command(p, {"t": "use", "item": "송기떡"})
+        self.assertEqual(p.sgi_cakes, 1)
+        self.assertEqual(w.sgi_hunger(p), W.B["sgi.slow"])
+        w.t += W.B["sgi.secs"] + 1
+        self.assertEqual(w.sgi_hunger(p), 1.0)
+
     def test_eoksae_walk_cut_roof(self):
         import bots as BOTS
         w = fresh_world()

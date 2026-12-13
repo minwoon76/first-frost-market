@@ -5592,6 +5592,12 @@ function guideUpdate(m) {
       }
     } else if (cur.id !== "trappit") {
       const freeT = tg && (m.night || (m.dark || 0) > 0.45) && !((me.torch || 0) > 0) && (S.tigers || []).find((t) => t[4] !== "trapped" && t[4] !== "flee" && (dist(t[1], t[2], tg[1], tg[2]) < 70 || dist(t[1], t[2], S.pos.x, S.pos.y) < 70));   // 재미 시험 68: r34 93일째 밤 함정 호랑이를 찌르러 지붕 밖으로 나서자 맴돌던 다른 호랑이가 덮쳐 죽음 → 밤에 다른 호랑이가 곁에 있으면 (횃불 없이는) 안에서 기다린다
+      if (freeT && armed) {   // 재미 시험 119: r34 209일째 함정 호랑이 10m 앞에서 돌아서 잠들어 13초 만에 함정을 부수고 달아남 → 횃불을 붙여 들고 나가자
+        const nt = nightTorch(me); if (nt) return nt;
+        const lf = nearFire(12, true);
+        if (lf && me.inv["횃불"]) { setCraftHint(null); GUIDE.target = { x: lf[1], y: lf[2], kind: "spot", want: "횃불에 불 옮기기", strict: true }; return `<div class="gt" title="구덩이에 호랑이가 빠졌다! 다른 호랑이가 맴도니 곁 불에서 횃불에 불을 옮겨 들고 나가자 (호랑이는 횃불을 꺼린다)">${iconImg("횃불", "gic")}</div>`; }
+        if (lf && !me.inv["횃불"] && canCraft("횃불")) { GUIDE.craft = "횃불"; setCraftHint("횃불"); return `<div class="gt" title="구덩이에 호랑이가 빠졌다! 다른 호랑이가 맴도니 횃불부터 만들어 불을 붙여 들고 나가자">${iconImg("횃불", "gic")}</div>`; }
+      }
       if (freeT && armed) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "구덩이에 호랑이가 빠졌지만 다른 호랑이가 어둠 속을 맴돈다. 지금 나서지 말고 안에서 기다리자"; }
       else if (tg && armed) { GUIDE.target = { x: tg[1], y: tg[2], kind: "tiger", tid: tg[0] }; farmHow = me.inv["돌창"] ? "구덩이에 호랑이가 빠졌다! 앞발이 안 닿게 창 끝 거리에서 찌르자" : "구덩이에 호랑이가 빠졌다! 멀찍이서 활을 쏘자"; }
       else if (tg) { craftName = "돌창"; farmHow = "구덩이에 호랑이가 빠졌는데 맨손이다! 돌창부터"; }

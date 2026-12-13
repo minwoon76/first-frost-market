@@ -23,6 +23,15 @@ function mapSave() {
     localStorage.setItem(MAPV.seenKey, btoa(s)); localStorage.setItem(MAPV.seenKey + ".st", JSON.stringify({ o: MAPV.opened, w: MAPV.walks }));
   } catch (e) { /* 꽉 찼으면 건너뛴다 */ }
 }
+function mapReveal(x, y, rad) {   // 산마루에서 내려다본 둘레를 한꺼번에 기억한다 (576장)
+  if (!mapLoad()) return;
+  const N = MAPV.N, cx = Math.floor(x / MAP_CELL), cy = Math.floor(y / MAP_CELL), r = Math.ceil(rad / MAP_CELL);
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const gx = cx + dx, gy = cy + dy; if (gx < 0 || gy < 0 || gx >= N || gy >= N || dx * dx + dy * dy > r * r) continue;
+    const i = gy * N + gx; if (!MAPV.seen[i]) { MAPV.seen[i] = 1; MAPV.n++; }
+  }
+  mapSave();
+}
 function mapTick(now) {   // 매 프레임: 0.5초마다 둘레를 기억한다
   if (!S.pos || !S.me || !S.me.alive || now - MAPV.lastMark < 500 || !mapLoad()) return;
   MAPV.lastMark = now;

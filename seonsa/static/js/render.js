@@ -125,6 +125,7 @@ function draw(now, dt) {
   if (S.wx.ice) drawIceSheen(left, top, vw, vh, toX, toY, sc, now);   // 빙판: 언 땅의 반들반들한 얼음막 (152장)
   if (S.me && S.me.ytnGrit) for (const [gx, gy] of S.me.ytnGrit) drawYtnGrit(gx, gy, toX(gx), toY(gy), sc);   // 연탄재 뿌린 길 (415장)
   if (S.me && S.me.lst && S.me.lst.at) drawLostPouch(toX(S.me.lst.at[0]), toY(S.me.lst.at[1]), sc, now);   // 분실물 (552장)
+  if (S.me && S.me.smr) drawStoneSteps(S.me.smr, toX(S.me.smr[0]), toY(S.me.smr[1]), sc, now);   // 산마루 바윗길 (576장)
   if (S.me && S.me.pf) drawWaterfall(S.me.pf, toX(S.me.pf[0]), toY(S.me.pf[1]), sc, now);   // 폭포 (574장)
   if (S.me && S.me.srg) for (const b of S.me.srg.bogs) drawBog(b, toX(b[1]), toY(b[2]), sc, now, S.me.srg.wet);   // 수렁 (549장)
   if (S.me && S.me.agj) drawAgj(S.me.agj, toX(S.me.agj[0]), toY(S.me.agj[1]), sc, now);   // 아지랑이 (524장)
@@ -580,6 +581,22 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.strokeStyle = "#e8c860"; ctx.lineWidth = Math.max(1, sc * 0.04); ctx.beginPath(); ctx.moveTo(x - sc * 0.1, y - sc * 0.22); ctx.lineTo(x + sc * 0.1, y - sc * 0.22); ctx.stroke();
   const r = sc * (0.1 + 0.08 * tw); ctx.fillStyle = `rgba(255,245,180,${0.5 + 0.5 * tw})`;
   ctx.beginPath(); ctx.moveTo(x + sc * 0.25, y - sc * 0.4 - r); ctx.lineTo(x + sc * 0.25 + r * 0.3, y - sc * 0.4); ctx.lineTo(x + sc * 0.25, y - sc * 0.4 + r); ctx.lineTo(x + sc * 0.25 - r * 0.3, y - sc * 0.4); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawStoneSteps(m, x, y, sc, now) {   // 576장 산마루 바윗길: 벼랑으로 오르는 돌계단, 곁에 작은 돌무더기와 헝겊 표지
+  const u = sc, lw = Math.max(1.2, u * 0.05);
+  ctx.save();
+  for (let k = 0; k < 8; k++) {   // 계단 돌: 벼랑 쪽(동쪽)으로 갈수록 높고 작게
+    const sx = x + k * u * 1.15, sy = y + (k % 2 ? -0.3 : 0.25) * u - k * u * 0.22, w = u * (1.7 - k * 0.09), h = u * (0.75 - k * 0.04);
+    inked(ctx, k % 2 ? "#a39b8b" : "#b4ac9b", lw, (c) => { c.moveTo(sx - w / 2, sy); c.lineTo(sx - w / 2 + u * 0.12, sy - h); c.lineTo(sx + w / 2 - u * 0.1, sy - h - u * 0.05); c.lineTo(sx + w / 2, sy); c.closePath(); });
+    ctx.fillStyle = "rgba(255,255,255,0.2)"; ctx.fillRect(sx - w / 2 + u * 0.15, sy - h + u * 0.05, w * 0.5, u * 0.07);
+  }
+  const cx = x - u * 1.3, cy = y + u * 0.4;   // 돌무더기 (누가 쌓았나)
+  for (const [dx, dy, r] of [[0, 0, 0.42], [0.45, 0.05, 0.34], [0.2, -0.38, 0.3], [0.25, -0.7, 0.2]]) inked(ctx, "#8e8778", lw, (c) => c.ellipse(cx + dx * u, cy + dy * u, r * u, r * u * 0.75, 0, 0, TAU));
+  ctx.strokeStyle = "#6a4a2a"; ctx.lineWidth = Math.max(1.2, u * 0.07); ctx.beginPath(); ctx.moveTo(cx + u * 0.25, cy - u * 0.85); ctx.lineTo(cx + u * 0.25, cy - u * 2.0); ctx.stroke();   // 막대
+  const t = now / 1000, sw = Math.sin(t * 3) * u * 0.08;
+  inked(ctx, m[4] ? "#d9534a" : "#e8d8b0", Math.max(1, u * 0.03), (c) => { c.moveTo(cx + u * 0.25, cy - u * 2.0); c.lineTo(cx + u * 0.85 + sw, cy - u * 1.85); c.lineTo(cx + u * 0.25, cy - u * 1.65); });   // 헝겊 (오른 뒤엔 붉은 헝겊)
   ctx.restore();
 }
 

@@ -11051,6 +11051,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jiltu_jealous_soothe(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        bs = []
+        for role in ("keeper", "explorer"):
+            b = BOTS.Bot(w, role).person
+            b.waiting_train = False
+            w.people[b.id] = b
+            p.known.add(b.id)
+            b.x, b.y = p.x + 2, p.y
+            bs.append(b)
+        c, o = bs
+        c.bot.helped[p.id] = 10
+        self.assertIs(w.jtu_close(p), c)
+        w._step_jiltu(16)   # 아침 사진
+        o.bot.helped[p.id] = o.bot.helped.get(p.id, 0) + 4
+        w._step_jiltu(16)
+        self.assertEqual(p.jtu[0], c.id)
+        self.assertEqual(w.jtu_view(p)[0], c.id)
+        best = w.cwi_taste(c.id)[2]
+        p.inv[best] = 1
+        self.assertTrue(w.command(p, {"t": "jtu_soothe", "id": c.id, "how": 0}))
+        if best in w.ITEMS_FOOD():
+            self.assertIsNone(p.jtu)   # 아주 좋아하는 것이면 꼭 풀린다
+            self.assertEqual(c.bot.helped[p.id], 10 + W.B["jtu.bond"])
+        # 못 달래고 하루 지나면 앙금
+        p.jtu = [c.id, w.day_no]
+        p.jtu_try_day = None
+        w.t += W.CYCLE
+        w._step_jiltu(16)
+        self.assertEqual(c.bot.memory_bad.get(p.id), 1)
+
     def test_gosum_find_free_winter(self):
         w = fresh_world()
         p = arrive(w, "가")

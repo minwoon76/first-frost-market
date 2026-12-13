@@ -393,6 +393,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jiltu", "name": "질투", "items": [
+      {"key": "jtu.close", "label": "가장 가까운 이웃 정 문턱", "unit": "", "default": 6.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jtu.see", "label": "샘내며 지켜보는 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "jtu.gap", "label": "하루에 더 쌓은 정 차이", "unit": "", "default": 3.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "jtu.r", "label": "달래는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jtu.gift", "label": "선물로 풀릴 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jtu.talk", "label": "말로 풀릴 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jtu.mate", "label": "짝이면 말 더함", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jtu.bond", "label": "풀리면 정", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jtu.days", "label": "저절로 풀리는 날", "unit": "일", "default": 3.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jtu.cost", "label": "저절로 풀릴 때 잃는 정", "unit": "", "default": 3.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "jtu.joy", "label": "달랜 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "gosum", "name": "고슴도치", "items": [
       {"key": "gsd.bush", "label": "고슴도치 뒤질 덤불 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "gsd.tries", "label": "밤마다 뒤지는 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

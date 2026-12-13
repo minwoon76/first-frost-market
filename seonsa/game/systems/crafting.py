@@ -10,6 +10,9 @@ from ..terrain import WATER, GRAVEL, CLIFF, in_wreck, dist
 from .village import struct_role
 
 
+AFTER_ITEMS = frozenset(r["after"] for r in RECIPES.values() if r.get("after") and not r.get("invent"))
+
+
 class CraftingSystem:
     COMMANDS = {
         "craft": ("_cmd_craft", True),
@@ -42,8 +45,16 @@ class CraftingSystem:
         if rec.get("after"):
             if rec.get("upgrade_from") and any(s.owner == p.id and s.kind == rec["upgrade_from"] for s in self.structs.values()):
                 return True   # 고쳐 지을 집이 있으면 그 집까지 온 길은 안다
-            return rec["after"] in p.knows or p.has(rec["after"])
+            return rec["after"] in p.knows or p.has(rec["after"]) or rec["after"] in getattr(p, "held", ())
         return True
+
+    def note_held(self, p):
+        """한 번이라도 손에 쥐어 본 '앞 재료'(after)는 다 써 버려도 그 다음 것을 안다 (재미 시험: r34 구리·실을 다 쓰고 거푸집·베틀을 잊음)"""
+        if not p.inv:
+            return
+        got = AFTER_ITEMS.intersection(p.inv)
+        if got and not got <= p.held:
+            p.held |= got
 
     # ── 재료 (넥타이는 끈 대신 쓸 수 있다: items.json 의 counts_as) ──
     def _have(self, p, item, sup=()):

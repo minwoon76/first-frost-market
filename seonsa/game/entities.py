@@ -91,6 +91,7 @@ class Person:
         self.downed_left = 0.0
         self.action = None
         self.known = set()
+        self.held = set()   # 쥐어 본 앞 재료 (crafting.note_held)
         self.born = born
         self.bot = None
         self.connected = False

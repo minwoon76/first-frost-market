@@ -36,6 +36,7 @@ class PersistenceSystem:
             d = {k: getattr(p, k, None) for k in self.PERSON_FIELDS}
             d["known"] = sorted(p.known)
             d["knows"] = sorted(getattr(p, "knows", ()))
+            d["held"] = sorted(getattr(p, "held", ()))
             d["mastered"] = sorted(getattr(p, "mastered", ()))
             d["dreamed"] = sorted(getattr(p, "dreamed", ()))
             d["fails"] = getattr(p, "fails", {})
@@ -122,6 +123,7 @@ class PersistenceSystem:
             p.known = set(pd["known"])
             p.knows, p.mastered, p.fails = set(pd["knows"]), set(pd["mastered"]), pd["fails"]
             p.dreamed = set(pd.get("dreamed", ()))
+            p.held = set(pd.get("held") or ())
             p.bot_role = pd.get("bot_role")
             p._bot_bad, p._bot_helped = pd.get("bot_bad") or {}, pd.get("bot_helped") or {}
             p.connected = False

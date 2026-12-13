@@ -1921,6 +1921,13 @@ function isGaeam(r) { return r.kind === "bush" && Math.floor(hash(r.id, 67) * 5)
 function isGukhwa(r) { return r.kind === "bush" && Math.floor(hash(r.id, 43) * 4) === 1; }   // 들국화 덤불 (208장, gukhwa.py is_gukhwa)
 function isDdalgi(r) { return r.kind === "bush" && Math.floor(hash(r.id, 31) * 4) === 3; }   // 산딸기 덤불 (199장, ddalgi.py is_ddalgi)
 function isMaemiTree(r) { return r.kind === "tree" && Math.floor(hash(r.id, 19) * 3) === 0 && Math.floor(hash(r.id, 7) * 5) !== 2 && !(Math.floor(hash(r.id, 13) * 7) === 3); }   // 매미 우는 나무 (180장, maemi.py is_maemi)
+// 살얼음(장대 없음)이라 건널 수 없는 강 건너편인가 (interact autoSteer 가 멈춰 세운다)
+function iceSplit(x, y) { return !!(S.pos && S.wx && S.wx.thinIce && !(S.me && S.me.inv && S.me.inv["장대"]) && (x < riverX(y)) !== (S.pos.x < riverX(S.pos.y))); }
+function nearFireSide(r, lit) {   // 살얼음 건너편 불은 빼고
+  if (!S.pos) return null; let best = null, bd = r;
+  for (const f of S.fires) { if ((lit !== undefined && !!f[4] !== lit) || iceSplit(f[1], f[2])) continue; const d = dist(f[1], f[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = f; } }
+  return best;
+}
 function nearFire(r, lit) {
   if (!S.pos) return null; let best = null, bd = r;
   for (const f of S.fires) { if (lit !== undefined && !!f[4] !== lit) continue; const d = dist(f[1], f[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = f; } }
@@ -2344,8 +2351,8 @@ function guideUpdate(m) {
   // 추위: 몸이 많이 식으면 불 곁에서 녹이기가 먼저 (겨울엔 낮에도 식는다)
   if (me.warmth < (S.wx && S.wx.hanpa ? 45 : 30) && (!cur || (cur.ch || 1) > 1 || me.warmth < 20) && !(me.safe === "fire" || (me.safe === "shelter" && me.warmth >= (nightish ? 8 : 15) && (nightish || (!nearFire(40, true) && !(nearFire(20, false) && !lightMissing(me).length)))))   // 낮에 곁(40m)에 타는 불이 있으면 천막에 머물지 말고 불가로 (run34 303일째: 체온 19로 풀 천막에서 사냥을 나서다 빙판에 일곱 번 넘어짐)   // 첫 장이어도 얼어 가면, 지붕 삭은 집 안이어도 체온 15 밑이면 타는 불로 (run34 63일째 얼어 죽음 두 번)
       && !(nightish && me.safe === "wreck" && !nearFire(20, true))) {   // 밤에 열차 칸에 있으면 먼 불가로 어둠을 건너지 않는다 (오가다 호랑이를 만난다)
-    const wf = nearFire(400, true);
-    const uf = !wf && nearFire(400, false);
+    const wf = nearFireSide(400, true);   // 재미 시험: r34 열일곱째 겨울 첫날 살얼음에 빠져 강 건너에 갇힌 채 건너편 불만 가리켜 "강 얼음이 얇다"로 서서 얼어 죽음 → 이쪽 불, 없으면 여기에 모닥불
+    const uf = !wf && nearFireSide(400, false);
     const ufFar = uf && nightish && S.pos && dist(uf[1], uf[2], S.pos.x, S.pos.y) > 80;   // run34 311일째 밤: 폭우에 풀 천막이 무너져 체온 20, 354m 밖 꺼진 불로 어둠을 건너다 호랑이 → 곁에서 모닥불 자리를 새로 만든다
     if (!wf && (!uf || ufFar) && canCraft("모닥불 자리")) { GUIDE.craft = "모닥불 자리"; setCraftHint("모닥불 자리"); return `<div class="gt" title="몸이 덜덜 떨린다. 여기에 모닥불 자리를 만들어 불을 피우자">${iconImg("__fire", "gic")}</div>`; }
     if (!wf && ufFar && !lightMissing(me).length) { const ph = pitHere(me); if (ph) return ph; const ntf = nightTorch(me); if (ntf) return ntf; }
@@ -2481,8 +2488,8 @@ function guideUpdate(m) {
     let bd = 120; for (const q of curPeople()) { if (q[0] === me.id || !/^낯선 /.test(q[5]) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: q[1], y: q[2], kind: "person", pid: q[0], want: "에게 인사하기" }; } }   // want: 곁 사람의 다른 단추(밥 한 술·숨바꼭질)를 먼저 누르며 세 시간 서 있던 일 (run34 287일째)
   }
   if (cur.animal && S.pos) { // 가장 가까운 짐승
-    let bd = 200; for (const a of S.animals) { if (!cur.animal.includes(a[1])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y); if (d < bd) { bd = d; GUIDE.target = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }
-    if (bd >= 200 && !GUIDE.craft && S.trail) GUIDE.target = { x: S.trail[0], y: S.trail[1], kind: "animal" }; // 안 보이면 자취를 따라간다
+    const at = animalTarget(cur.animal);   // 재미 시험: r34 열일곱째 겨울 첫날 활 사냥이 살얼음 건너 토끼를 골라 빠짐 → 강·큰물·벼락을 따지는 animalTarget 으로
+    if (at && (at.aid || !GUIDE.craft)) GUIDE.target = at; // 안 보이면 자취를 따라간다
   }
   if (cur.item && S.pos) { // 바라는 물건이 땅에 떨어져 있으면 (잡은 짐승의 가죽 등) 그것부터 줍자
     const lying = groundItem(cur.item); if (lying) GUIDE.target = lying;

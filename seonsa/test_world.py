@@ -280,6 +280,17 @@ class Rules(unittest.TestCase):
         self.assertFalse(p.downed)
         self.assertGreater(closest, W.B["village.fence_radius"])
 
+    def test_upgrade_tent_beside_wreck_while_standing_in_wreck(self):
+        w = fresh_world()
+        p = arrive(w, "칸곁")
+        p.x, p.y = W.WRECK
+        self.assertTrue(W.in_wreck(p.x, p.y))
+        tent = W.Struct(w.nid(), "풀 천막", p.x + 2.5, p.y, p.id)
+        w.structs[tent.id] = tent
+        p.knows.add("움막"); p.mastered.add("움막")
+        self.assertIsNone(w.check_place(p, "움막"))   # 고쳐 짓기는 있던 집 자리에 (선 자리가 칸 안이어도)
+        self.assertEqual(w.check_place(p, "풀 천막"), "열차 칸 안에는 지을 수 없다.")
+
     def test_house_upgrades_in_place_and_gets_warmer(self):
         w = fresh_world()
         p = arrive(w, "집주인")

@@ -1268,6 +1268,7 @@ function contextActions() {
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan), ar = (S.balance || {})["arm.reach"] ?? 2.5, qd = q ? dist(q[1], q[2], S.pos.x, S.pos.y) : 1e9;   // 재미 시험 89: 30m 밖 이웃에게도 단추가 떠 누르면 "팔씨름할 이웃이 곁에 없다"만 16번 → 곁(팔 닿는 데+3m)일 때만, 조금 멀면 다가가서
     if (q && qd <= ar + 3) A(`${q[5]}에게 팔씨름 청하기`, () => { if (dist(q[1], q[2], S.pos.x, S.pos.y) > ar - 0.3) startAuto({ x: q[1], y: q[2], kind: "person", pid: q[0], want: "팔씨름" }); else send({ t: "arm_open", id: q[0] }); }, null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.onb && S.pos && me.onb[3]) A(`외나무다리 건너기 (${me.onb[4]}%)`, () => send({ t: "onb_cross" }), null, null, "none");   // 584장
   if (me.bjr && S.pos) { if (me.bjr.look) A(`별자리 찾기 (${me.bjr.n}/${me.bjr.tot})`, () => send({ t: "bjr_look" }), null, null, "none"); if (me.bjr.name) A(`별에 이름 붙이기 · ${me.bjr.name[1]}자리`, () => send({ t: "bjr_name", id: me.bjr.name[0] }), null, null, "none"); }   // 583장
   if (me.yb && S.pos && me.yb[3]) A("여우 시집가는 것 구경하기", () => send({ t: "yb_watch" }), null, null, "none");   // 582장
   if (me.cld && S.pos) for (const i of me.cld[1]) A(`구름 구경: ${CLOUD_NAMES[i]}`, () => send({ t: "cld_look", shape: CLOUD_NAMES[i] }), null, null, "none");   // 581장

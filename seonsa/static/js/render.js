@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.onb) { const o = S.me.onb; add(o[2] - 1.5, () => drawLogBridge(o, sc, now, toX, toY)); }   // 외나무다리 (584장): 물 위라 앞쪽 것들보다 먼저
   if (S.me && S.me.hdb) { const h = S.me.hdb; add(wreckSortKey(h[0], h[1]), () => drawRockingStone(h, toX(h[0]), toY(h[1]), sc, now)); }   // 흔들바위 (580장)
   if (S.me && S.me.dsn) { const d = S.me.dsn; add(wreckSortKey(d[0], d[1]), () => drawDangsan(d, toX(d[0]), toY(d[1]), sc, now, dist(d[0], d[1], meX, meY) < 7)); }   // 당산나무 (575장)
   for (const f of S.fires) add(wreckSortKey(f[1], f[2]), () => drawFire(f, toX(f[1]), toY(f[2]), sc, now));
@@ -591,6 +592,24 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawLogBridge(o, u, now, toX, toY) {   // 584장 외나무다리: 둑에서 둑까지 걸친 껍질 거친 통나무, 끝은 나이테, 잔가지 그루터기·이끼, 밑으로 물살 흰 줄
+  const x0 = toX(o[0] - 2.2), x1 = toX(o[1] + 2.2), y = toY(o[2]), r = u * 0.6, lw = lineW(u) * 0.7, t = now / 1000;
+  if (!onScreen((x0 + x1) / 2, y, Math.abs(x1 - x0))) return;
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, y + r * 1.4, (x1 - x0) / 2, r * 0.5, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = Math.max(1, u * 0.05); ctx.lineCap = "round";
+  for (let k = 0; k < 6; k++) { const px = x0 + (x1 - x0) * (0.2 + k * 0.12), ph = (t * 1.6 + k * 0.7) % 1; ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.moveTo(px - u * 0.3, y + r * (1.2 + ph)); ctx.quadraticCurveTo(px, y + r * (1.5 + ph), px + u * 0.3, y + r * (1.2 + ph)); ctx.stroke(); }   // 물살
+  ctx.globalAlpha = 1;
+  inked(ctx, "#8a6440", lw, (c) => { c.moveTo(x0, y - r); c.quadraticCurveTo((x0 + x1) / 2, y - r * 1.25, x1, y - r * 0.9); c.lineTo(x1, y + r * 0.9); c.quadraticCurveTo((x0 + x1) / 2, y + r * 0.75, x0, y + r); c.closePath(); });
+  ctx.strokeStyle = "rgba(60,40,25,0.45)"; ctx.lineWidth = Math.max(1, u * 0.035);
+  for (let k = 0; k < 9; k++) { const px = x0 + (x1 - x0) * (0.06 + k * 0.11); ctx.beginPath(); ctx.moveTo(px, y - r * 0.7); ctx.quadraticCurveTo(px + u * 0.25, y, px + u * 0.05, y + r * 0.6); ctx.stroke(); }   // 껍질 결
+  ctx.fillStyle = "rgba(255,230,190,0.18)"; ctx.fillRect(x0 + r, y - r * 0.85, x1 - x0 - r * 2, r * 0.3);
+  for (const [ex, ey] of [[x0, y], [x1, y - r * 0.05]]) { inked(ctx, "#d9b07a", lw * 0.8, (c) => c.ellipse(ex, ey, r * 0.45, r * 0.95, 0, 0, TAU)); ctx.strokeStyle = "rgba(120,80,40,0.6)"; ctx.beginPath(); ctx.ellipse(ex, ey, r * 0.25, r * 0.55, 0, 0, TAU); ctx.stroke(); }   // 나이테
+  inked(ctx, "#7a5636", lw * 0.7, (c) => { const sx = x0 + (x1 - x0) * 0.62; c.moveTo(sx, y - r * 0.9); c.lineTo(sx + u * 0.15, y - r * 2.0); c.lineTo(sx + u * 0.32, y - r * 0.95); c.closePath(); });   // 잔가지 그루터기
+  ctx.fillStyle = "#7f9a52"; for (const f of [0.18, 0.4, 0.78]) { ctx.beginPath(); ctx.ellipse(x0 + (x1 - x0) * f, y - r * 0.75, u * 0.22, u * 0.09, 0, 0, TAU); ctx.fill(); }   // 이끼
+  if (S.wx && S.wx.season === "겨울") { ctx.fillStyle = "rgba(240,248,255,0.85)"; ctx.fillRect(x0 + r * 0.5, y - r * 1.05, x1 - x0 - r, r * 0.25); }
+  ctx.restore();
+}
 function drawRockingStone(h, x, y, sc, now) {   // 580장 흔들바위: 납작한 너럭바위 위 집채만 한 둥근 바위, 밀면 흔들흔들 (S.hdbRock 부터 잦아든다)
   const lw = Math.max(1.4, sc * 0.06), since = S.hdbRock ? (now - S.hdbRock) / 1000 : 99;
   const wob = since < 5 ? Math.sin(since * 6) * 0.09 * Math.exp(-since * 0.7) : Math.sin(now / 1700) * 0.006;

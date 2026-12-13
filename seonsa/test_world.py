@@ -166,6 +166,18 @@ class Rules(unittest.TestCase):
             w._step_tiger(tg, 0.1)
         self.assertEqual(sum("낮게 우는" in e["m"] for e in w.events), 1)
 
+    def test_far_fire_glow_told_once_a_while(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        q.x, q.y = p.x + 50, p.y
+        for i in range(3):
+            f = W.Fire(w.nid(), q.x + i * 9, q.y, q.id)
+            w.fires[f.id] = f
+            w._ignite(q, f, "라이터")
+        self.assertEqual(sum("불빛이 피어오른다" in o["m"] for o in p.out), 1)
+        self.assertFalse(any("불빛이 피어오른다" in o["m"] for o in q.out))
+
     def test_tiger_goes_home_at_dawn_even_if_blocked(self):
         w = fresh_world()
         p = arrive(w)

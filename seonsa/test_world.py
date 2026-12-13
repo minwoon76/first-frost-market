@@ -143,6 +143,16 @@ class Rules(unittest.TestCase):
         self.assertEqual(r.amt, 0)
         self.assertEqual(p.inv.get("나뭇가지"), r.max)
 
+    def test_empty_spot_says_once(self):
+        w = fresh_world()
+        p = arrive(w)
+        r = next(r for _, r in w.res_near(p.x, p.y, 300, "tree"))
+        p.x, p.y, r.amt = r.x, r.y, 0
+        p.out.clear()
+        for _ in range(3):
+            w.command(p, {"t": "gather", "id": r.id})
+        self.assertEqual(sum("남은 게 없다" in o["m"] for o in p.out), 1)
+
     def test_tiger_goes_home_at_dawn_even_if_blocked(self):
         w = fresh_world()
         p = arrive(w)

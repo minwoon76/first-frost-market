@@ -27,7 +27,11 @@ class GatheringSystem:
         r = self.res.get(rid)
         if not r or dist(p.x, p.y, r.x, r.y) > 2.8:
             return p.say("너무 멀다.")
-        if r.amt <= 0:
+        if r.amt <= 0:   # 재미 시험 111: 자동 걸음·E 가 갓 비운 덤불을 한 번 더 눌러 4분에 42번 같은 말 → 같은 것은 20초에 한 번만 말한다
+            last = getattr(p, "_empty_said", None)
+            if last and last[0] == rid and self.t - last[1] < 20:
+                return False
+            p._empty_said = (rid, self.t)
             return p.say("남은 게 없다. 시간이 지나면 다시 생긴다.")
         spec = RESOURCES[r.kind]
         item, dur = spec["item"], spec["time"]

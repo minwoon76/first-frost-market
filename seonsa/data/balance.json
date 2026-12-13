@@ -399,6 +399,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "amgakhwa", "name": "암각화", "items": [
+      {"key": "akh.far", "label": "암각화 바위 찾는 거리", "unit": "m", "default": 400, "min": 50, "max": 1500, "step": 10, "live": true, "desc": ""},
+      {"key": "akh.r", "label": "바위에 새길 거리", "unit": "m", "default": 4, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "akh.joy", "label": "새긴 기쁨", "unit": "초", "default": 150, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "akh.ease", "label": "남의 그림을 본 외로움 덜기", "unit": "", "default": 20, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "akh.full", "label": "다 새긴 그림 수", "unit": "가지", "default": 5, "min": 1, "max": 7, "step": 1, "live": true, "desc": ""},
+      {"key": "akh.show", "label": "바위 벽 보이는 거리", "unit": "m", "default": 60, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "akh.show_n", "label": "바위 벽에 보이는 그림 수", "unit": "개", "default": 24, "min": 4, "max": 80, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "cheonggaeguri", "name": "청개구리", "items": [
       {"key": "cgr.near", "label": "청개구리 우는 나무 거리", "unit": "m", "default": 15, "min": 3, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "cgr.r", "label": "청개구리 울음 들을 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

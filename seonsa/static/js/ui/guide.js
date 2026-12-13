@@ -5960,6 +5960,7 @@ function guideUpdate(m) {
   else if (blockedHere && recipes[craftName].place === "levee") GUIDE.target = leveeSpot();
   else if (blockedHere && flagAway) GUIDE.target = flagAway;
   else if (blockedHere && recipes[craftName].place === "paddy") GUIDE.target = paddySpot();   // 그물은 빈 땅이 아니라 강가로
+  else if (blockedHere && craftName === "마을 종" && bellSpot()) GUIDE.target = bellSpot();   // 종은 아무 빈 땅이 아니라 불가 곁 빈 자리로 (재미 시험: r34 280일째 걸어가는 길에 막힌 자리를 지날 때마다 빈 땅↔불가를 오가 하루 반)
   else if (blockedHere && recipes[craftName].place === "trap") GUIDE.target = trapSpot();   // 함정은 아무 빈 땅이 아니라 굴 쪽 길목으로 (재미 시험: 길목으로 가는 길에 막힌 자리를 지나면 빈 땅↔길목을 오갔다)
   else if (blockedHere && craftName === "물독") { const fl = myStructs().filter((st) => st[1] === "밭").sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0], sp = fl && jarSpot(fl); GUIDE.target = sp || null; }   // 물독은 아무 빈 땅이 아니라 밭 곁 빈 자리로 (빈 땅은 밭에서 24m 떨어져 물이 안 닿았다)
   else if (blockedHere && !(craftName === "창고" && GUIDE.target && GUIDE.target.kind === "spot" && GUIDE.target.strict)) {   // 창고는 위에서 정한 집 곁 빈 마당을 그대로   // 재미 시험 70: r34 100일째 창고 지을 빈 땅을 지금 선 자리에서 찾아 걸을 때마다 바뀌고, 닿으면 집 곁 자리로 되돌아가 "가까이 지은 것이 있어"를 오갔다 → 집 곁에서 찾고 한동안 같은 자리를 지킨다

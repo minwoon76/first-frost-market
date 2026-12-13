@@ -407,12 +407,14 @@ class Bot:
                  key=lambda f: dist(f.x, f.y, p.x, p.y), default=None)
         if not uf:
             return False
+        wood = next((i for i in ("장작", "나뭇가지") if p.has(i)), None)
+        if wood and uf.fuel < B["bot.relight_fuel"]:
+            # 재미 시험: r34 304일째 한파 밤 — 꺼진 불에 땔감이 딱 60(가지 하나) 남아 '< 60' 을 빗나가
+            # 든 가지를 넣지 않고 붙였다가 금세 꺼져 주민 열둘이 얼어 죽음. 밤을 날 만큼 넣고 붙인다
+            if self.go(uf.x, uf.y, near=2.0):
+                self.cmd(t="fuel", id=uf.id, item=wood)
+            return True
         if uf.fuel < 60:
-            wood = next((i for i in ("장작", "나뭇가지") if p.has(i)), None)
-            if wood:
-                if self.go(uf.x, uf.y, near=2.0):
-                    self.cmd(t="fuel", id=uf.id, item=wood)
-                return True
             pw = next((i for i in ("장작", "나뭇가지") if uf.pile.get(i)), None)
             if pw:
                 if self.go(uf.x, uf.y, near=2.0):
@@ -420,12 +422,34 @@ class Bot:
                 return True
             return self.gather("tree", 80, around=(uf.x, uf.y))
         if not self.can_light():
-            if p.torch <= 0 and p.lighter <= 0 and (p.has("활비비") or (p.has("부싯돌") and (p.has("돌날") or p.has("돌")))):
+            need = self.light_need()
+            if need == "grass":
+                if uf.pile.get("마른풀"):
+                    if self.go(uf.x, uf.y, near=2.0):
+                        self.cmd(t="pile_take", id=uf.id, item="마른풀", n=1)
+                    return True
                 return self.gather("grass", 80, around=(uf.x, uf.y))
+            if need == "stone":
+                return self.gather("stone", 80, around=(uf.x, uf.y))
             return False
         if self.go(uf.x, uf.y, near=2.0) and not self.busy():
             self.cmd(t="light", id=uf.id)
         return True
+
+    def night_kit_maybe(self):
+        """겨울·한파엔 해 지기 전 불쏘시개(마른풀)와 가지 몇 개를 챙긴다. 불이 꺼진 밤에 맨손이면
+        80m 밖으로 풀을 뜯으러 나섰다가 호랑이에 쫓겨 오가며 얼어 죽던 것 (재미 시험, r34 304일째)."""
+        w, p = self.w, self.p
+        if w.is_night or self.busy() or self.role == "thief" or not (w.season == "겨울" or w.hanpa()):
+            return False
+        if not self.dusk_soon(B["bot.night_food_before"]):
+            return False
+        need = self.light_need()
+        if need and self.gather(need, 120):
+            return True
+        if p.inv.get("나뭇가지", 0) + p.inv.get("장작", 0) < B["bot.night_wood"]:
+            return self.gather("tree", 120)
+        return False
 
     def eat_if_hungry(self):
         hu = self.p.hunger
@@ -458,6 +482,22 @@ class Bot:
         if p.torch > 0 or p.lighter > 0:
             return True
         return p.has("마른풀") and (p.has("활비비") or (p.has("부싯돌") and (p.has("돌날") or p.has("돌"))))
+
+    def light_need(self):
+        """불을 붙이려면 더 구할 것: None(붙일 수 있음/길 없음), "grass"(불쏘시개), "stone"(부싯돌 칠 돌).
+        재미 시험 r34 304일째: 불지기가 마른풀·부싯돌만 들고 칠 돌이 없어 한파 낮 내내 꺼진 불 앞에서
+        헛손질만 하다 장작더미도 못 쌓고 밤을 맞아 마을 넷이 얼어 죽었다."""
+        p = self.p
+        if self.can_light():
+            return None
+        striker = p.has("활비비") or (p.has("부싯돌") and (p.has("돌날") or p.has("돌")))
+        if striker:
+            return "grass"
+        if p.has("부싯돌") and p.has("마른풀"):
+            return "stone"
+        if p.has("부싯돌"):
+            return "grass" if p.has("돌날") or p.has("돌") else "stone"
+        return None
 
     def relight_nearby(self):
         """해 질 녘이나 밤에 꺼진 불이 가까이 있으면 누구든 붙인다 (도둑은 밤에만)"""
@@ -762,6 +802,8 @@ class Bot:
         if self.eat_if_hungry():
             return
         if self.storm_shelter_maybe():
+            return
+        if self.night_kit_maybe():
             return
         if self.warm_up_maybe():
             return
@@ -1419,7 +1461,7 @@ class Bot:
         near_fire = dist(p.x, p.y, f.x, f.y)
         # 불씨 관리
         if not f.lit:
-            if f.fuel < 60:
+            if f.fuel < 60 or (f.fuel < B["bot.relight_fuel"] and p.has("나뭇가지")):
                 if p.has("나뭇가지"):
                     if self.go(f.x, f.y, near=2.0):
                         self.cmd(t="fuel", id=f.id, item="나뭇가지")
@@ -1429,12 +1471,14 @@ class Bot:
                         self.cmd(t="pile_take", id=f.id, item="나뭇가지", n=2)
                     return
             if self.dusk_soon(420) or w.is_night or w.hanpa() or w.season == "겨울":   # 겨울엔 낮에도 식는다   # 재미 시험 32: 한파 낮에 꺼진 불을 아무도 안 붙여 주민 아홉이 얼어 죽었다
-                if not p.has("마른풀") and p.lighter <= 0:
-                    if self.gather("grass", 80, around=(f.x, f.y)):
-                        return
-                if self.go(f.x, f.y, near=2.0) and not self.busy():
-                    self.cmd(t="light", id=f.id)
-                return
+                need = self.light_need()
+                if need and self.gather(need, 80 if need == "grass" else 120, around=(f.x, f.y)):
+                    return
+                if self.can_light():
+                    if self.go(f.x, f.y, near=2.0) and not self.busy():
+                        self.cmd(t="light", id=f.id)
+                    return
+                # 붙일 길이 없으면 낮 일(장작더미 쌓기)을 이어 한다
         else:
             if f.fuel < 200:
                 for item in ("장작", "나뭇가지"):

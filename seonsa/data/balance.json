@@ -396,6 +396,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jamkkodae", "name": "잠꼬대", "items": [
+      {"key": "jkd.dark", "label": "조는 어둠", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jkd.fire", "label": "불가 거리 덤", "unit": "m", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jkd.doze", "label": "밤마다 졸 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jkd.r", "label": "엿들을 거리", "unit": "m", "default": 2.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jkd.tries", "label": "밤마다 엿들을 번", "unit": "번", "default": 3.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jkd.wake", "label": "깨울 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jkd.trust", "label": "웃고 넘길 정", "unit": "", "default": 3.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jkd.ease", "label": "회사 잠꼬대 외로움 풀림", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jkd.joy", "label": "웃음 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "isaengil", "name": "이웃 생일", "items": [
       {"key": "nbd.r", "label": "이웃 곁 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "nbd.wish", "label": "축하만 해도 정", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

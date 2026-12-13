@@ -122,6 +122,7 @@ function drawTree(r, x, y, sc, behind) {
   if (!behind && isWillow(r)) drawWillow(r, x, y, sc);   // 물가 버드나무 (265장)
   if (!behind && isDaechu(r)) drawDaechu(r, x, y, sc);   // 대추나무 (237장)
   if (!behind && isPeach(r) && r.amt > 0) drawPeachTree(r, x, y, sc);   // 복숭아나무 (615장)
+  if (!behind && S.wx && S.wx.season === "가을" && isGamTree(r)) drawPersimmons(r, x, y, sc);   // 감나무 (625장)
   if (v === 3 && !behind && S.wx && S.wx.xmasTrees && S.wx.xmasTrees.length) { const t = S.wx.xmasTrees.find((q) => q[0] === r.id); if (t) drawXmasTree(r, x, y, sc, t[3]); }   // 성탄 트리 (448장)
   if (dist(r.x, r.y, S.pos.x, S.pos.y) < 3 && r.amt > 0) { // 주울 수 있는 가지
     ctx.strokeStyle = THEME.ink; ctx.lineCap = "round";
@@ -4753,6 +4754,26 @@ function drawPeachTree(r, x, y, u) {   // 615장 복숭아나무: 봄엔 잎을 
     for (let i = 0; i < 7; i++) { const a = hash(r.id, 260 + i) * TAU, rr = (0.4 + hash(r.id, 280 + i) * 1.3) * u, cx = x + Math.cos(a) * rr, cy = y - u * 3.6 + Math.sin(a) * rr * 0.6;
       g.fillStyle = "#f6a088"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.arc(cx, cy, u * 0.2, 0, TAU); g.fill(); g.stroke();
       g.fillStyle = "rgba(225,70,85,0.55)"; g.beginPath(); g.arc(cx + u * 0.06, cy + u * 0.02, u * 0.12, 0, TAU); g.fill(); }
+  }
+}
+function drawPersimmons(r, x, y, u) {   // 625장 감나무: 가을 가지마다 주황 감. 늦가을엔 붉은 홍시. 딴 나무엔 꼭대기 까치밥 하나와 쪼아 먹는 까치
+  const g = ctx, lw = lineW(u), now = performance.now(), picked = S.me && S.me.gmt && S.me.gmt.some((q) => q[0] === r.id && q[3]), soft = S.me && S.me.gmtSoft;
+  const n = picked ? 1 : 14;
+  for (let i = 0; i < n; i++) {
+    const a = picked ? -Math.PI / 2 : hash(r.id, 700 + i) * TAU, rr = picked ? u * 1.55 : (0.35 + hash(r.id, 720 + i) * 1.4) * u, cx = x + Math.cos(a) * rr, cy = y - u * 3.8 + Math.sin(a) * rr * 0.62, s = u * 0.26;
+    g.fillStyle = soft ? "#d9481c" : "#f08a24"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+    g.beginPath(); g.ellipse(cx, cy, s, s * 0.88, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = soft ? "rgba(255,200,160,0.6)" : "rgba(255,230,170,0.6)"; g.beginPath(); g.ellipse(cx - s * 0.35, cy - s * 0.3, s * 0.3, s * 0.18, -0.4, 0, TAU); g.fill();
+    g.fillStyle = "#4e6a26"; g.beginPath(); g.ellipse(cx, cy - s * 0.8, s * 0.45, s * 0.18, 0, 0, TAU); g.fill();   // 꼭지
+  }
+  if (picked) {   // 까치가 까치밥을 쪼아 먹는다
+    const cx = x, cy = y - u * 3.8 - u * 1.55 * 0.62, peck = Math.max(0, Math.sin(now / 260)) * u * 0.08, bx = cx + u * 0.42, by = cy - u * 0.18 + peck;
+    g.fillStyle = "#1c1c22"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+    g.beginPath(); g.moveTo(bx + u * 0.15, by); g.lineTo(bx + u * 0.75, by - u * 0.12); g.lineTo(bx + u * 0.72, by + u * 0.05); g.closePath(); g.fill();   // 긴 꼬리
+    g.beginPath(); g.ellipse(bx, by, u * 0.24, u * 0.16, -0.2, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#f4f4f4"; g.beginPath(); g.ellipse(bx + u * 0.04, by + u * 0.05, u * 0.12, u * 0.07, -0.2, 0, TAU); g.fill();   // 흰 배
+    g.fillStyle = "#1c1c22"; g.beginPath(); g.arc(bx - u * 0.2, by - u * 0.1, u * 0.1, 0, TAU); g.fill();
+    g.fillStyle = "#3a3a3a"; g.beginPath(); g.moveTo(bx - u * 0.29, by - u * 0.1); g.lineTo(bx - u * 0.4, by - u * 0.06 + peck * 0.3); g.lineTo(bx - u * 0.29, by - u * 0.05); g.fill();
   }
 }
 function drawPlumTree(r, x, y, u, snow) {   // 622장 매화: 잎 없는 늙은 매화나무. 구불구불한 검은 가지마다 하얀 꽃, 붉은 꽃받침. 겨울엔 가지에 눈이 얹혀 설중매

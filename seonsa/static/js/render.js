@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.ksf) { const k = S.me.ksf; add(k[1] + 0.3, () => drawKingfisher(k, sc, now, toX, toY)); }   // 물총새 (592장)
   if (S.me && S.me.osr) { const o = S.me.osr; for (const d of o.dens) add(d[1] + 0.2, () => drawBadgerDen(d, o.near === d[3] ? o.out : null, sc, now, toX, toY)); }   // 오소리 굴 (591장)
   if (S.me && S.me.mch) { const m = S.me.mch; add(m[1] + 0.1, () => drawQuailNest(m, sc, toX, toY)); }   // 메추라기 둥지 (587장)
   if (S.me && S.me.dru && S.me.dru[2]) { const d = S.me.dru; for (let i = 0; i < 7; i++) { const ox = ((i * 37) % 11) - 5, oy = ((i * 53) % 7) - 3; add(d[1] + oy + 0.5, () => drawCrane(d, i, d[0] + ox, d[1] + oy, sc, now, toX, toY)); } }   // 두루미 (586장)
@@ -596,6 +597,30 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawKingfisher(k, u, now, toX, toY) {   // 592장 물총새: 둑에서 물 위로 뻗은 마른 가지 끝에 쪽빛 등·주황 배·긴 부리. 9초마다 물에 꽂혔다 돌아온다. 오늘 본 여울엔 물살 무늬
+  const x = toX(k[0]), y = toY(k[1]); if (!onScreen(x, y, u * 4)) return;
+  ctx.save();
+  if (k[4]) { for (let i = 0; i < 3; i++) { const ph = ((now / 1800 + i / 3) % 1); ctx.strokeStyle = `rgba(220,240,255,${0.55 * (1 - ph)})`; ctx.lineWidth = Math.max(1, u * 0.05); ctx.beginPath(); ctx.ellipse(x - k[2] * u * 2, y + u * 0.6, u * (0.6 + ph * 2.4), u * (0.25 + ph * 1), 0, 0, TAU); ctx.stroke(); } }
+  if (!k[6]) { ctx.restore(); return; }
+  const bx = x + k[2] * u * 1.6, by = y - u * 1.0;   // 둑 쪽 가지 뿌리
+  ctx.strokeStyle = "#5b4530"; ctx.lineWidth = Math.max(1.5, u * 0.12); ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(bx, by + u * 0.6); ctx.quadraticCurveTo(bx - k[2] * u * 0.6, by - u * 0.1, x, y - u * 0.55); ctx.stroke();
+  ctx.lineWidth = Math.max(1, u * 0.05); ctx.beginPath(); ctx.moveTo(x + k[2] * u * 0.4, y - u * 0.45); ctx.lineTo(x + k[2] * u * 0.55, y - u * 0.8); ctx.stroke();
+  const cyc = (now / 1000) % 9; let dy = 0, dive = false;
+  if (cyc > 7 && cyc < 7.6) { dy = (cyc - 7) / 0.6 * u * 1.4; dive = true; } else if (cyc >= 7.6 && cyc < 8.4) { dy = (1 - (cyc - 7.6) / 0.8) * u * 1.4; dive = true; }
+  if (cyc >= 7.5 && cyc < 8.3) { const ph = (cyc - 7.5) / 0.8; ctx.strokeStyle = `rgba(230,245,255,${0.8 * (1 - ph)})`; ctx.lineWidth = Math.max(1, u * 0.05); ctx.beginPath(); ctx.ellipse(x, y + u * 0.85, u * (0.2 + ph * 0.9), u * (0.08 + ph * 0.35), 0, 0, TAU); ctx.stroke(); }
+  const px = x, py = y - u * 0.62 + dy, f = -k[2];
+  ctx.translate(px, py); ctx.scale(2, 2); if (dive) ctx.rotate(f * 1.2);
+  inked(ctx, "#1f78b4", lineW(u) * 0.35, (c) => c.ellipse(0, 0, u * 0.2, u * 0.13, 0, 0, TAU));
+  ctx.fillStyle = "#e9813a"; ctx.beginPath(); ctx.ellipse(f * u * 0.02, u * 0.06, u * 0.13, u * 0.07, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#2aa6d6"; ctx.beginPath(); ctx.ellipse(-f * u * 0.05, -u * 0.04, u * 0.1, u * 0.05, 0, 0, TAU); ctx.fill();
+  inked(ctx, "#1f78b4", lineW(u) * 0.3, (c) => c.arc(f * u * 0.17, -u * 0.1, u * 0.09, 0, TAU));
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(f * u * 0.15, -u * 0.05, u * 0.03, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(f * u * 0.2, -u * 0.12, u * 0.022, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#222"; ctx.beginPath(); ctx.moveTo(f * u * 0.24, -u * 0.13); ctx.lineTo(f * u * 0.5, -u * 0.08); ctx.lineTo(f * u * 0.24, -u * 0.06); ctx.fill();
+  ctx.fillStyle = "#16598a"; ctx.beginPath(); ctx.moveTo(-f * u * 0.16, -u * 0.02); ctx.lineTo(-f * u * 0.32, u * 0.04); ctx.lineTo(-f * u * 0.16, u * 0.06); ctx.fill();
+  ctx.restore();
+}
 function drawBadgerDen(d, out, u, now, toX, toY) {   // 591장 오소리 굴: 파헤친 흙 둔덕에 검은 굴 어귀. 오소리가 있으면 어둠 속 두 눈, 연기 피우면 연기와 뛰쳐나온 오소리
   const x = toX(d[0]), y = toY(d[1]); if (!onScreen(x, y, u * 3)) return;
   ctx.save();

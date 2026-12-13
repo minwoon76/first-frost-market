@@ -1991,7 +1991,8 @@ function contextActions() {
   }
   // 창고: 곁에 둘이면 안내가 가리킨 것, 자리 남은 것, 가까운 것부터 (재미 시험 52: 붙어 선 꽉 찬 창고에 넣기를 눌러 아무것도 안 들어가고 하루를 서 있었다)
   const gtS = GUIDE.target && GUIDE.target.kind === "struct" ? GUIDE.target : null;
-  const storesNear = S.structs.filter((st) => st[1] === "창고" && dist(st[2], st[3], S.pos.x, S.pos.y) <= 3.2).map((st) => [st, (storeRoom(st) > 0 ? 0 : 2) + (gtS && dist(gtS.x, gtS.y, st[2], st[3]) < 0.5 ? 0 : 1) + dist(st[2], st[3], S.pos.x, S.pos.y) / 10]).sort((a, b) => a[1] - b[1]).map((e) => e[0]);
+  const storeOpen = (st) => st[4] === me.id || (st[6] && st[6] === me.village) || (me.spouse && me.spouse[0] != null && me.spouse[0] === st[4]);   // 재미 시험: r34 186일째 죽은 앞사람의 잠긴 창고에 "망태기 꺼내 메기"를 띄워 "잠겨 있다" 11번 (서버 may_use 와 같게)
+  const storesNear = S.structs.filter((st) => st[1] === "창고" && storeOpen(st) && dist(st[2], st[3], S.pos.x, S.pos.y) <= 3.2).map((st) => [st, (storeRoom(st) > 0 ? 0 : 2) + (gtS && dist(gtS.x, gtS.y, st[2], st[3]) < 0.5 ? 0 : 1) + dist(st[2], st[3], S.pos.x, S.pos.y) / 10]).sort((a, b) => a[1] - b[1]).map((e) => e[0]);
   for (const st of storesNear) {
     const sid = st[0], at = { x: st[2], y: st[3], kind: "struct" };
     if (["draw", "water", "beansow", "bap"].includes(GUIDE.cur)) for (const [it, k] of [["토기", 1], ["콩", 2], ["조", 2]]) if (st[5][it] && (inv[it] || 0) < k && !(it === "토기" && inv["물 토기"])) A(`창고에서 ${it} 꺼내기 (${st[5][it]})`, () => send({ t: "store_take", id: sid, item: it, n: Math.min(st[5][it], it === "토기" ? 1 : 6) }), null, at, "store");   // 한여름 밭에 쓸 것

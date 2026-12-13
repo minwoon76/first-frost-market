@@ -1269,6 +1269,7 @@ function contextActions() {
   else if (me.armCan && S.pos) { const q = curPeople().find((q) => q[0] === me.armCan), ar = (S.balance || {})["arm.reach"] ?? 2.5, qd = q ? dist(q[1], q[2], S.pos.x, S.pos.y) : 1e9;   // 재미 시험 89: 30m 밖 이웃에게도 단추가 떠 누르면 "팔씨름할 이웃이 곁에 없다"만 16번 → 곁(팔 닿는 데+3m)일 때만, 조금 멀면 다가가서
     if (q && qd <= ar + 3) A(`${q[5]}에게 팔씨름 청하기`, () => { if (dist(q[1], q[2], S.pos.x, S.pos.y) > ar - 0.3) startAuto({ x: q[1], y: q[2], kind: "person", pid: q[0], want: "팔씨름" }); else send({ t: "arm_open", id: q[0] }); }, null, { x: q[1], y: q[2], kind: "person" }, "greet"); }
   if (me.tagCan) A("술래잡기 하자 (곁의 이웃과)", () => send({ t: "tag_open" }), null, null, "none");
+  if (me.sch && S.pos && me.sch[4]) A(`석청 따기 (${me.sch[5]}%)`, () => send({ t: "sch_take" }), null, null, "none");   // 596장
   if (me.bch && S.pos && me.bch[4]) A("자작나무 껍질 벗기기", () => send({ t: "bch_peel" }), null, null, "none");   // 595장
   if (me.eok && S.pos) { if (me.eok[4]) A("억새밭 거닐기", () => send({ t: "eok_walk" }), null, null, "none"); if (me.eok[5]) A("억새 베기", () => send({ t: "eok_cut" }), null, null, "none"); }   // 593장
   if (me.ksf && S.pos && me.ksf[3]) A("물총새 지켜보기", () => send({ t: "ksf_watch" }), null, null, "none");   // 592장

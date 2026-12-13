@@ -11142,6 +11142,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_seokcheong_take_eat(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y = w.sch_spot()
+        self.assertEqual(w.cell(x, y + 5), W.CLIFF)
+        w.t = W.B["time.season_days"] * W.CYCLE + W.CYCLE * 0.3   # 가을 낮
+        w.weather, w.weather_until = "clear", w.t + 9999
+        p.x, p.y = x, y
+        w._step_seokcheong(6.0)
+        self.assertTrue(p.sch_seen)
+        self.assertEqual(w.sch_view(p)[4], 0)   # 밧줄 없음
+        p.inv["밧줄"] = 1
+        self.assertEqual(w.sch_view(p)[4], 1)
+        old = W.B["sch.base"]
+        W.B["sch.base"] = 1.0
+        try:
+            self.assertTrue(w.command(p, {"t": "sch_take"}))
+        finally:
+            W.B["sch.base"] = old
+        self.assertEqual(p.inv.get("석청"), int(W.B["sch.n"]))
+        self.assertFalse(w.sch_ripe())   # 이 철엔 다시 없다
+        p.hp = 50
+        w.command(p, {"t": "use", "item": "석청"})
+        self.assertEqual(p.hp, 50 + W.B["sch.heal"])
+        w.t += W.B["time.season_days"] * W.CYCLE   # 다음 철 (겨울) — 벌이 웅크려 없다
+        self.assertFalse(w.sch_ripe())
+        w.t += W.B["time.season_days"] * W.CYCLE   # 봄
+        self.assertTrue(w.sch_ripe())
+
     def test_jajak_bark_wet_fire(self):
         w = fresh_world()
         p = arrive(w, "가")

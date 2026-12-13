@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.dru && S.me.dru[2]) { const d = S.me.dru; for (let i = 0; i < 7; i++) { const ox = ((i * 37) % 11) - 5, oy = ((i * 53) % 7) - 3; add(d[1] + oy + 0.5, () => drawCrane(d, i, d[0] + ox, d[1] + oy, sc, now, toX, toY)); } }   // 두루미 (586장)
   if (S.me && S.me.sdg) { const s = S.me.sdg; add(s[1] + 0.2, () => drawDungBeetle(s, sc, now, toX, toY)); }   // 쇠똥구리 (585장)
   if (S.me && S.me.onb) { const o = S.me.onb; add(o[2] - 1.5, () => drawLogBridge(o, sc, now, toX, toY)); }   // 외나무다리 (584장): 물 위라 앞쪽 것들보다 먼저
   if (S.me && S.me.hdb) { const h = S.me.hdb; add(wreckSortKey(h[0], h[1]), () => drawRockingStone(h, toX(h[0]), toY(h[1]), sc, now)); }   // 흔들바위 (580장)
@@ -593,6 +594,24 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawCrane(d, i, wx, wy, u, now, toX, toY) {   // 586장 두루미: 흰 몸, 검은 목·꽁지깃, 붉은 정수리. 숨어 기다리면(d[4]) 가까운 둘이 날개 펴고 춤춘다
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 3)) return;
+  const dance = i < 2 && (d[5] || d[4] >= 0.6), t = now / 1000 + i, face = i % 2 ? -1 : 1, s = u * 1.3;
+  const hop = dance ? Math.abs(Math.sin(t * 3)) * s * 0.35 : 0, peck = !dance && Math.sin(t * 0.7 + i * 2) > 0.6;
+  ctx.save(); ctx.translate(x, y); ctx.scale(face, 1);
+  ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.5, s * 0.12, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = "#3a3330"; ctx.lineWidth = Math.max(1, s * 0.05); ctx.beginPath(); ctx.moveTo(-s * 0.08, -hop); ctx.lineTo(-s * 0.08, -s * 0.85 - hop); ctx.moveTo(s * 0.1, -hop); ctx.lineTo(s * 0.1, -s * 0.85 - hop); ctx.stroke();   // 다리
+  ctx.translate(0, -hop);
+  if (dance) { const fl = Math.sin(t * 6) * 0.4; for (const sg of [-1, 1]) inked(ctx, "#f7f5ef", lineW(u) * 0.4, (c) => { c.moveTo(0, -s * 1.05); c.quadraticCurveTo(sg * s * 0.9, -s * (1.9 + fl), sg * s * 1.1, -s * (1.2 + fl)); c.quadraticCurveTo(sg * s * 0.5, -s * 1.0, 0, -s * 0.95); c.closePath(); }); }   // 편 날개
+  inked(ctx, "#f7f5ef", lineW(u) * 0.45, (c) => c.ellipse(0, -s * 1.05, s * 0.42, s * 0.24, -0.1, 0, TAU));   // 몸
+  ctx.fillStyle = "#2a2522"; ctx.beginPath(); ctx.moveTo(-s * 0.3, -s * 1.1); ctx.quadraticCurveTo(-s * 0.6, -s * 1.0, -s * 0.5, -s * 0.85); ctx.quadraticCurveTo(-s * 0.3, -s * 0.9, -s * 0.2, -s * 0.95); ctx.fill();   // 검은 꽁지깃
+  const hx = peck ? s * 0.55 : s * 0.3, hy = peck ? -s * 0.75 : -s * 1.85;
+  ctx.strokeStyle = "#2a2522"; ctx.lineWidth = Math.max(1.4, s * 0.09); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(s * 0.25, -s * 1.15); ctx.quadraticCurveTo(s * 0.35, -s * 1.5, hx, hy); ctx.stroke();   // 목
+  ctx.fillStyle = "#2a2522"; ctx.beginPath(); ctx.arc(hx, hy, s * 0.08, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#d8323a"; ctx.beginPath(); ctx.arc(hx - s * 0.01, hy - s * 0.06, s * 0.04, 0, TAU); ctx.fill();   // 붉은 정수리
+  ctx.strokeStyle = "#8b8a6a"; ctx.lineWidth = Math.max(1, s * 0.04); ctx.beginPath(); ctx.moveTo(hx + s * 0.06, hy); ctx.lineTo(hx + s * 0.3, hy + (peck ? s * 0.12 : s * 0.02)); ctx.stroke();   // 부리
+  ctx.restore();
+}
 function drawDungBeetle(s, u, now, toX, toY) {   // 585장 쇠똥구리: 까맣게 반짝이는 딱정벌레가 물구나무서서 뒷발로 경단을 민다, 굴은 흙 둔덕에 구멍
   const hx = toX(s[2]), hy = toY(s[3]); ctx.save();
   inked(ctx, "#9a7650", lineW(u) * 0.5, (c) => c.ellipse(hx, hy, u * 0.55, u * 0.3, 0, 0, TAU)); ctx.fillStyle = "#2b1d12"; ctx.beginPath(); ctx.ellipse(hx, hy - u * 0.02, u * 0.2, u * 0.12, 0, 0, TAU); ctx.fill();   // 굴

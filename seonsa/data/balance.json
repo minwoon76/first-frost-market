@@ -396,6 +396,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "durumi", "name": "두루미", "items": [
+      {"key": "dru.see", "label": "알아보는 거리", "unit": "m", "default": 60.0, "min": 10, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "dru.flee", "label": "놀라 날아가는 거리", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "dru.far", "label": "엎드려 볼 수 있는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 150, "step": 1, "live": true, "desc": ""},
+      {"key": "dru.wait", "label": "꼼짝 않고 기다릴 시간", "unit": "초", "default": 25.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "dru.still", "label": "움직여도 되는 만큼", "unit": "m", "default": 0.8, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "dru.joy", "label": "기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "dru.hyang", "label": "향수 풀림", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "dru.learn", "label": "학춤 익히는 번", "unit": "번", "default": 3.0, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dru.r", "label": "학춤 볼 주민 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "dru.chat", "label": "학춤 외로움 풀림", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "soettong", "name": "쇠똥구리", "items": [
       {"key": "sdg.spawn", "label": "나타나는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "sdg.dist", "label": "굴까지 거리", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},

@@ -11098,6 +11098,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_durumi_hide_watch_flee_dance(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        while w.season != "겨울":
+            w.t += W.CYCLE
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 600
+        self.assertTrue(w.dru_here())
+        x, y = w.dru_spot()
+        p.x, p.y = x + 22, y
+        w._step_durumi(1.0)
+        self.assertTrue(p.dru_seen)
+        self.assertEqual(w.dru_view(p)[3], 1)
+        self.assertTrue(w.command(p, {"t": "dru_hide"}))
+        for _ in range(int(W.B["dru.wait"]) + 2):
+            w.t += 1.0
+            w._step_durumi(1.0)
+        self.assertEqual(p.dru_watches, 1)
+        self.assertEqual(w.dru_view(p)[5], 1)
+        p.dru_day = None
+        p.x, p.y = x + 5, y   # 숨지 않고 다가가면 날아간다
+        w._step_durumi(1.0)
+        self.assertFalse(w.dru_here())
+        p.dru_watches = int(W.B["dru.learn"]) - 1
+        w.t += W.CYCLE
+        p.x, p.y = x + 22, y
+        w.command(p, {"t": "dru_hide"})
+        for _ in range(int(W.B["dru.wait"]) + 2):
+            w.t += 1.0
+            w._step_durumi(1.0)
+        self.assertTrue(p.dru_dance)
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        o.x, o.y = p.x + 2, p.y
+        w.fire_at = lambda fx, fy, extra=0.0: True
+        h0 = o.bot.helped.get(p.id, 0)
+        self.assertTrue(w.dru_can_dance(p))
+        self.assertTrue(w.command(p, {"t": "dru_dance"}))
+        self.assertEqual(o.bot.helped.get(p.id, 0), h0 + 1)
+
     def test_soettong_follow_dig(self):
         w = fresh_world()
         p = arrive(w, "가")

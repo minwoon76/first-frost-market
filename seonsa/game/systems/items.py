@@ -25,6 +25,8 @@ class ItemSystem:
             return self._eat(p, item, food)
         if spec.get("dye"):
             return self.dye_with(p, item)
+        if item == "이슬물":
+            return self.dew_drink(p)   # 이슬 (iseul.py)
         if item == "잣송이":
             return self.jat_open(p)   # 잣 (jat.py)
         if item == "쪽지":

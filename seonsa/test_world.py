@@ -11190,6 +11190,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_iseul_dew(self):
+        from game.terrain import MEADOW
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 1 * W.CYCLE + W.DAY_LEN * 0.02   # 여름 둘째 날 동틀 녘
+        w.weather, w.weather_until = "clear", 1e9
+        w.fog_until = 0
+        self.assertTrue(w.dew_on())
+        m = w.dew_near(p.x, p.y)
+        self.assertIsNotNone(m)
+        p.x, p.y = m
+        self.assertEqual(w.cell(p.x, p.y), MEADOW)
+        p.inv.pop("토기", None)
+        w.command(p, {"t": "dew_gather"})
+        self.assertFalse(p.inv.get("이슬물"))   # 토기 없으면 못 모은다
+        p.add("토기")
+        w.command(p, {"t": "dew_gather"})
+        self.assertEqual(p.inv.get("이슬물"), 1)
+        self.assertFalse(p.inv.get("토기"))
+        w.command(p, {"t": "dew_gather"})
+        self.assertEqual(p.inv.get("이슬물"), 1)   # 하루 한 번
+        p.hic_until = w.t + 100
+        p.drl_until = w.t + 3 * W.CYCLE
+        w.command(p, {"t": "use", "item": "이슬물"})
+        self.assertFalse(p.inv.get("이슬물"))
+        self.assertEqual(p.inv.get("토기"), 1)
+        self.assertFalse(w.hic_on(p))
+        self.assertLess(p.drl_until, w.t + 3 * W.CYCLE)
+        # 풀밭을 헤치고 다니면 젖는다
+        p.dew_wet_until = 0.0
+        p._dew_pos = None
+        for i in range(int(W.B["dew.soak"]) + 3):
+            p.x = m[0] + (0.5 if i % 2 else -0.5) * 0.9
+            w._dew_acc = 1.0
+            w._step_iseul(0.01)
+        self.assertGreater(w.dew_cold(p), 1.0)
+        w.t += W.DAY_LEN * 0.3   # 해가 오르면 이슬은 없다
+        self.assertIsNone(w.dew_view(p))
+
     def test_jat_knock_open(self):
         from game.systems.solbang import is_pine
         w = fresh_world()

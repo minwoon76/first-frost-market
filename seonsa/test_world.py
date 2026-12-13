@@ -1242,6 +1242,19 @@ class FirstVillage(unittest.TestCase):
         w._step_dogs(0.0)
         self.assertIsNone(p.action)
         self.assertEqual(p.dog_barks, 1)
+        # 맴돌기만 하면 곧 다시 짖어도 깨우지 않는다 (dog.wake_gap), 주인을 노려 다가오면 깨운다
+        p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
+        w.t += 10; g.bark_cool = 0
+        w._dog_acc = 1.0
+        w._step_dogs(0.0)
+        self.assertIsNotNone(p.action)
+        self.assertEqual(p.dog_barks, 2)
+        tg.state, tg.target = "approach", p.id
+        w.t += 10; g.bark_cool = 0
+        w._dog_acc = 1.0
+        w._step_dogs(0.0)
+        self.assertIsNone(p.action)
+        tg.state, tg.target = "prowl", None
         # 주인을 노리는 호랑이를 쫓아낸다
         w.rng.random = lambda: 0.0
         try:

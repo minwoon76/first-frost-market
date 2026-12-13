@@ -87,6 +87,11 @@ class LocustSystem:
             smoke, hens = self._locust_guard(f)
             if hens:
                 l["n"] -= B["locust.hen"] * hens * mins
+            hog = self.gsd_locust(f) * mins   # 고슴도치 (gosum.py)
+            if hog:
+                l["n"] -= hog
+                if o:
+                    o.gsd_eaten = getattr(o, "gsd_eaten", 0) + hog
             d = dist(l["x"], l["y"], f.x, f.y)
             if smoke and d < B["locust.smoke"] + 6:   # 연기에 막혀 맴돌다 흩어진다
                 l["land"] = False

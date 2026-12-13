@@ -92,3 +92,30 @@ function lookFor(color) {
 }
 // 화면 안에 있는지
 function onScreen(x, y, m = 80) { return x > -m && y > -m && x < W + m && y < H + m * 2; }
+
+// 고슴도치 (565장): 둥근 가시 등, 뾰족한 주둥이, 까만 코. face 1 오른쪽 / -1 왼쪽 / 0 앞모습(그림), sleep 이면 동그랗게 말림
+function drawHedgehog(g, x, y, s, lw, face, sleep) {
+  const f = face || 1;
+  g.save(); g.translate(x, y);
+  if (face === -1) g.scale(-1, 1);
+  if (sleep) {
+    g.fillStyle = "#6b4f36"; g.strokeStyle = "#3a2a1c"; g.lineWidth = lw;
+    g.beginPath(); for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2, r = k % 2 ? s * 0.42 : s * 0.55; g.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.8); } g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,240,200,0.35)"; g.beginPath(); g.ellipse(-s * 0.15, -s * 0.18, s * 0.16, s * 0.08, -0.4, 0, Math.PI * 2); g.fill();
+    g.restore(); return;
+  }
+  g.fillStyle = "#e8cfa4"; g.strokeStyle = "#3a2a1c"; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(s * 0.2, s * 0.05); g.quadraticCurveTo(s * 0.62, s * 0.02, s * 0.72, s * 0.18); g.quadraticCurveTo(s * 0.5, s * 0.34, s * 0.12, s * 0.3); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#1b1b1b"; g.beginPath(); g.arc(s * 0.72, s * 0.17, s * 0.06, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(s * 0.42, s * 0.11, s * 0.04, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(0,0,0,0.22)"; g.beginPath(); g.ellipse(0, s * 0.34, s * 0.62, s * 0.1, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "#4b4038";
+  g.beginPath(); g.moveTo(s * 0.3, s * 0.3);
+  for (let k = 0; k <= 14; k++) { const a = Math.PI * (0.05 + 0.95 * k / 14), r = k % 2 ? s * 0.42 : s * 0.56; g.lineTo(-s * 0.08 + Math.cos(a) * r * 0.95, s * 0.28 - Math.sin(a) * r * 0.85); }
+  g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(245,235,215,0.8)"; g.lineWidth = lw * 0.7; g.beginPath();
+  for (let k = 0; k < 5; k++) { const a = Math.PI * (0.25 + k * 0.13); g.moveTo(-s * 0.08 + Math.cos(a) * s * 0.18, s * 0.26 - Math.sin(a) * s * 0.16); g.lineTo(-s * 0.08 + Math.cos(a) * s * 0.4, s * 0.26 - Math.sin(a) * s * 0.36); }
+  g.stroke();
+  g.fillStyle = "#3a2a1c"; for (const fx of [-0.25, 0.15]) { g.beginPath(); g.ellipse(fx * s, s * 0.33, s * 0.07, s * 0.04, 0, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}

@@ -396,6 +396,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "moraeseom", "name": "모래섬", "items": [
+      {"key": "mrs.dry", "label": "비 그치고 드러나는 날", "unit": "일", "default": 1.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mrs.flood", "label": "잠기는 물 불음", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mrs.see", "label": "알아보는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 150, "step": 1, "live": true, "desc": ""},
+      {"key": "mrs.bank", "label": "강둑에서 건널 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mrs.chill", "label": "건널 때 체온", "unit": "", "default": 10.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "mrs.cost", "label": "건널 때 고단함", "unit": "", "default": 10.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "mrs.egg", "label": "여름 자라알 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mrs.eggs_lo", "label": "자라알 적게", "unit": "개", "default": 2.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mrs.eggs_hi", "label": "자라알 많이", "unit": "개", "default": 4.0, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mrs.shells", "label": "조가비", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mrs.joy", "label": "섬 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "mrs.hyang", "label": "섬 향수 풀림", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "salbyeol", "name": "살별", "items": [
       {"key": "cmt.every", "label": "살별 오는 날 간격", "unit": "일", "default": 24.0, "min": 4, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "cmt.start", "label": "해 안에서 오는 날", "unit": "일", "default": 9.0, "min": 0, "max": 199, "step": 1, "live": true, "desc": ""},

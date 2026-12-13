@@ -104,6 +104,7 @@ class Rules(unittest.TestCase):
         for _ in range(20):
             if f.lit:
                 break
+            p.x, p.y = f.x + 1, f.y   # 회오리바람 같은 일이 사람을 불 곁에서 밀어낼 수 있다: 매번 불 곁에서 붙인다
             w.command(p, {"t": "light", "id": f.id})
             run(w, 3.2)
         self.assertTrue(f.lit)

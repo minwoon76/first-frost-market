@@ -288,7 +288,7 @@ class DogSystem:
             if night or g.stay or g.chase is not None or not o.active or dist(g.x, g.y, o.x, o.y) > 20:
                 continue
             rb = min((a for a in self.animals.values() if a.kind == "rabbit"), key=lambda a: dist(a.x, a.y, g.x, g.y), default=None)
-            if rb is not None and dist(rb.x, rb.y, g.x, g.y) < 12 and self.rng.random() < step * B["dog.hunt_chance"]:
+            if rb is not None and dist(rb.x, rb.y, g.x, g.y) < 12 and self.rng.random() < step * B["dog.hunt_chance"] * self.fle_k(g):
                 g.chase, g.chase_until = rb.id, self.t + 8
                 o.say(f"{self.dog_label(g)}이(가) 토끼를 보고 쏜살같이 달려간다!")
 
@@ -297,7 +297,7 @@ class DogSystem:
         g = self.dog_of(target)
         if not g or self.dog_hungry(g) or dist(g.x, g.y, target.x, target.y) > 8:
             return False
-        if self.rng.random() >= dt * B["dog.scare_rate"]:
+        if self.rng.random() >= dt * B["dog.scare_rate"] * self.fle_k(g):   # 벼룩 (byeoruk.py)
             return False
         g.bark_until = self.t + 3
         self._tiger_flee(tg, target, 10)

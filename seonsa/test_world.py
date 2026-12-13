@@ -11051,6 +11051,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_byeoruk_flea_wash_ssuk(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        from game.systems.dogs import Dog
+        g = Dog(w.nid(), p.x + 1, p.y)
+        g.owner, g.fed_at, g.name = p.id, w.t, "바둑이"
+        w.dogs[g.id] = g
+        orig = dict(W.B)
+        try:
+            w.t = 0.3 * W.CYCLE   # 여름 낮
+            W.B["fle.base"] = 1.0
+            w._step_byeoruk(20)
+            self.assertIsNotNone(p.fle)
+            self.assertEqual(w.fle_k(g), W.B["fle.weak"])
+            v = w.fle_view(p)
+            self.assertEqual(v[0], g.id)
+            self.assertEqual(v[5], 0)   # 쑥이 없다
+            p.inv["쑥"] = 1
+            self.assertEqual(w.fle_view(p)[5], 1)
+            self.assertTrue(w.command(p, {"t": "fle_ssuk"}))
+            self.assertIsNone(p.fle)
+            self.assertEqual(w.fle_k(g), 1.0)
+            w.t += W.CYCLE
+            w._step_byeoruk(20)
+            self.assertIsNone(p.fle)   # 쑥이 막아 준다
+            w.t += W.B["fle.guard"] * W.CYCLE
+            w._step_byeoruk(20)
+            self.assertIsNotNone(p.fle)
+            from game.terrain import river_x
+            g.x = p.x = river_x(p.y)
+            g.y = p.y
+            self.assertEqual(w.fle_view(p)[4], 1)
+            w.command(p, {"t": "fle_wash"})
+            self.assertIsNone(p.fle)
+            self.assertEqual(p.fle_washed, 1)
+            w.t += W.CYCLE
+            w._step_byeoruk(20)
+            w.t = (2 * W.B["time.season_days"]) * W.CYCLE + 10   # 겨울: 얼어 죽는다
+            w._step_byeoruk(20)
+            self.assertIsNone(p.fle)
+        finally:
+            W.B.clear(); W.B.update(orig)
+
     def test_banga_catch_play_feed(self):
         w = fresh_world()
         import bots as BOTS

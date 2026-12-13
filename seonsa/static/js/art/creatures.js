@@ -128,6 +128,12 @@ function drawDog(d, x, y, sc, now, moving) {
   if (barking) { g.fillStyle = "#c0392b"; g.beginPath(); g.ellipse(hx + u * 0.3, hy + u * 0.15, u * 0.08, u * 0.05, 0, 0, TAU); g.fill(); }
   if (owner) { g.strokeStyle = "#c0392b"; g.lineWidth = Math.max(1.5, u * 0.07); g.beginPath(); g.moveTo(hx - u * 0.25, hy + u * 0.08); g.quadraticCurveTo(hx - u * 0.1, hy + u * 0.28, hx + u * 0.05, hy + u * 0.22); g.stroke(); }
   g.restore();
+  if (st & 16) {   // 벼룩 (569장): 털 위로 까만 점이 톡톡 튀고, 가끔 벅벅 긁는다
+    g.save(); g.fillStyle = THEME.ink;
+    for (let k = 0; k < 4; k++) { const ph2 = (now / 260 + k * 1.7 + id) % 3; if (ph2 > 1) continue; const fx = x + (Math.sin(k * 2.3 + id) * 0.4) * sc, fy = y - sc * (0.8 + 0.25 * Math.sin(k)) - Math.sin(ph2 * Math.PI) * sc * 0.35; g.beginPath(); g.arc(fx, fy, Math.max(1, sc * 0.035), 0, TAU); g.fill(); }
+    if ((now / 1000 + id) % 4 < 1.2) { g.font = `bold ${Math.round(sc * 0.4)}px ${THEME.fontBold}`; g.textAlign = "center"; g.fillStyle = "#fff"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(2, sc * 0.06); const by = y - sc * 1.6 + Math.sin(now / 60) * sc * 0.04; g.strokeText("벅벅", x - sc * 0.4, by); g.fillText("벅벅", x - sc * 0.4, by); }
+    g.restore();
+  }
   if (barking) { g.save(); g.font = `bold ${Math.round(sc * 0.55)}px ${THEME.fontBold}`; g.textAlign = "center"; g.fillStyle = "#fff"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(2, sc * 0.08); const by = y - sc * 2.15 - Math.abs(Math.sin(now / 120)) * sc * 0.15; g.strokeText("멍!", x + sc * 0.3, by); g.fillText("멍!", x + sc * 0.3, by); g.restore(); }
   if (S.pos && dist(d[1], d[2], S.pos.x, S.pos.y) < 9) {
     if (owner && name) worldLabel(name, x, y - sc * 1.55, sc, "#ffe3b0");

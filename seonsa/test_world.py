@@ -11098,6 +11098,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_oenamu_cross_and_fall(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        a, b = w.onb_ends()
+        self.assertNotEqual(w.cell(a[0] - 1, a[1]), W.WATER)
+        p.x, p.y = a[0] - 1, a[1]
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 600
+        w.weather = "clear"
+        w._step_oenamu(6.0)
+        self.assertTrue(p.onb_seen)
+        self.assertEqual(w.onb_view(p)[3], 1)
+        with unittest.mock.patch.object(type(w), "river_frozen", new_callable=unittest.mock.PropertyMock, return_value=False):
+            old = W.B["onb.base"]
+            W.B["onb.base"] = 1.0
+            try:
+                self.assertTrue(w.command(p, {"t": "onb_cross"}))
+            finally:
+                W.B["onb.base"] = old
+            self.assertEqual((p.x, p.y), b)
+            self.assertEqual(p.onb_crosses, 1)
+            w.weather = "storm"
+            type(w).dark = property(lambda self: 0.9)
+            try:
+                c = w.onb_chance(p)
+                self.assertLess(c, W.B["onb.base"])
+                w.onb_chance = lambda q: 0.0
+                warm = p.warmth = 80.0
+                w.command(p, {"t": "onb_cross"})
+            finally:
+                del type(w).dark
+        self.assertEqual((p.x, p.y), b)   # 빠지면 떠난 둑으로
+        self.assertEqual(p.onb_falls, 1)
+        self.assertLess(p.warmth, warm)
+
     def test_byeoljari_look_name(self):
         w = fresh_world()
         import bots as BOTS

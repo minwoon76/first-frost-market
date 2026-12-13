@@ -396,6 +396,24 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "oenamu", "name": "외나무다리", "items": [
+      {"key": "onb.see", "label": "알아보는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 150, "step": 1, "live": true, "desc": ""},
+      {"key": "onb.r", "label": "다리 끝에서 건널 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "onb.base", "label": "건널 확률 바탕", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.skill", "label": "건넌 번마다 더", "unit": "", "default": 0.03, "min": 0, "max": 0.2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "onb.skill_max", "label": "익숙함 많아야", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.stick", "label": "지팡이", "unit": "", "default": 0.1, "min": 0, "max": 0.5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.heavy", "label": "짐이 무거운 가방 몫", "unit": "", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.load", "label": "짐이 무거우면 덜", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.wet", "label": "비·눈이면 덜", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.dark", "label": "어두우면 덜", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.ice", "label": "겨울이면 덜", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.chill", "label": "빠지면 체온", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "onb.hurt", "label": "빠지면 체력", "unit": "", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "onb.drop", "label": "빠지면 떠내려갈 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "onb.laugh", "label": "주민 웃음 외로움 풀림", "unit": "", "default": 8.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "onb.joy", "label": "건너면 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "byeoljari", "name": "별자리", "items": [
       {"key": "bjr.dark", "label": "별 보이는 어둠", "unit": "", "default": 0.75, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "bjr.r", "label": "함께 보는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

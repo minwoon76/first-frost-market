@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.ekg) { const e = S.me.ekg; add(e[1], () => drawThistles(e, sc, now, toX, toY)); }   // 엉겅퀴 (648장)
   if (S.me && S.me.sgj && S.me.sgj[4]) { const q = S.me.sgj; add(q[1] - 0.5, () => drawWaterStriders(q, sc, now, toX, toY)); }   // 소금쟁이 (647장)
   if (S.me && S.me.gts && S.me.gts[2]) { const n = S.me.gts; add(n[1] + 0.8, () => drawWren(n, sc, now, toX, toY)); }   // 굴뚝새 (646장)
   if (S.me && S.me.jlg) for (const c of S.me.jlg) add(c[1] - 2, () => drawPlantain(c, sc, now, toX, toY));   // 질경이 (645장)
@@ -969,6 +970,26 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawThistles(e, u, now, toX, toY) {   // 648장 엉겅퀴: 가시 돋친 잎 무리, 여름엔 보랏빛 꽃, 가을엔 하얀 갓털 (불면 날린다)
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 7)) return;
+  u = u * 1.25;
+  const g = ctx, lw = lineW(u), t = now / 1000, fluff = e[2] === 2;
+  const spots = [[0, 0], [-1.6, -0.6], [1.5, -0.4], [-0.8, 0.9], [0.9, 1.0], [-2.4, 0.5], [2.3, 0.6], [0.2, -1.3], [-1.3, -1.6]];
+  g.save();
+  for (const [ox, oy] of spots) {
+    const x = cx + ox * u, y = cy + oy * u * 0.7, sw = Math.sin(t * 1.3 + ox * 2) * u * 0.05, h = u * (1.1 + ((ox * 7 + oy * 3) % 3 + 3) % 3 * 0.18);
+    g.fillStyle = fluff ? "#7f8a4a" : "#557f36"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x, y); for (let k = 1; k <= 4; k++) g.lineTo(x + sd * k * u * 0.15, y - k * u * 0.06 + (k % 2 ? -u * 0.1 : u * 0.05)); g.lineTo(x + sd * u * 0.7, y - u * 0.08); g.lineTo(x + sd * u * 0.2, y + u * 0.06); g.closePath(); g.fill(); g.stroke(); }   // 바닥 가시 잎
+    g.strokeStyle = fluff ? "#6d6a3a" : "#4b6e2e"; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + sw * 0.5, y - h * 0.5, x + sw, y - h); g.stroke();   // 줄기
+    g.fillStyle = fluff ? "#7f8a4a" : "#5d8a3c"; g.beginPath(); g.moveTo(x + sw * 0.4, y - h * 0.45); g.lineTo(x + sw * 0.4 + u * 0.28, y - h * 0.6); g.lineTo(x + sw * 0.4 + u * 0.12, y - h * 0.5); g.closePath(); g.fill();   // 줄기 잎
+    const hx = x + sw, hy = y - h;
+    g.fillStyle = "#6f8f45"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.beginPath(); g.ellipse(hx, hy + u * 0.05, u * 0.17, u * 0.15, 0, 0, TAU); g.fill(); g.stroke();   // 꽃받침 공
+    if (!fluff) { g.fillStyle = "#9b4fa6"; for (let k = 0; k < 9; k++) { const a = -Math.PI * (0.1 + 0.8 * k / 8); g.beginPath(); g.ellipse(hx + Math.cos(a) * u * 0.14, hy - u * 0.04 + Math.sin(a) * u * 0.16, u * 0.05, u * 0.12, a + Math.PI / 2, 0, TAU); g.fill(); } g.fillStyle = "#c27acb"; g.beginPath(); g.ellipse(hx, hy - u * 0.1, u * 0.1, u * 0.06, 0, 0, TAU); g.fill(); }   // 보랏빛 꽃술
+    else { g.fillStyle = "rgba(250,250,245,0.92)"; g.beginPath(); g.arc(hx, hy - u * 0.14, u * 0.24, 0, TAU); g.fill(); g.strokeStyle = "rgba(200,200,190,0.8)"; g.lineWidth = lw * 0.2; for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.beginPath(); g.moveTo(hx, hy - u * 0.14); g.lineTo(hx + Math.cos(a) * u * 0.24, hy - u * 0.14 + Math.sin(a) * u * 0.24); g.stroke(); } }   // 하얀 갓털
+  }
+  if (fluff) { const n = e[6] ? 26 : 5; for (let i = 0; i < n; i++) { const s = i * 1.618, ph = (t * (e[6] ? 0.25 : 0.08) + s) % 1, fx = cx + (Math.sin(s * 3) * 2 + ph * 4) * u + Math.sin(t * 2 + s) * u * 0.2, fy = cy - u * 1.2 - ph * u * 4; g.fillStyle = `rgba(255,255,250,${0.9 * (1 - ph)})`; g.beginPath(); g.arc(fx, fy, u * 0.1, 0, TAU); g.fill(); g.strokeStyle = `rgba(255,255,250,${0.6 * (1 - ph)})`; g.lineWidth = lw * 0.2; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx, fy + u * 0.15); g.stroke(); } }   // 날리는 갓털
+  g.restore();
 }
 function drawWaterStriders(q, u, now, toX, toY) {   // 647장 소금쟁이: 고인 물낯 위로 긴 다리 소금쟁이들이 미끄러지고, 톡톡 치면 물결 따라 몰려온다
   const cx = toX(q[0]), cy = toY(q[1]); if (!onScreen(cx, cy, u * 6)) return;

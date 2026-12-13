@@ -119,3 +119,14 @@ function drawHedgehog(g, x, y, s, lw, face, sleep) {
   g.fillStyle = "#3a2a1c"; for (const fx of [-0.25, 0.15]) { g.beginPath(); g.ellipse(fx * s, s * 0.33, s * 0.07, s * 0.04, 0, 0, Math.PI * 2); g.fill(); }
   g.restore();
 }
+
+// 부추 한 포기 (567장): 가늘고 납작한 잎 다발, 끝이 살짝 휜다
+function drawChives(g, x, y, s, lw, grow, t = 0) {
+  g.save(); g.lineCap = "round";
+  for (let i = -3; i <= 3; i++) {
+    const sw = Math.sin(t * 1.3 + i) * 0.04 * s, tx = x + i * 0.09 * s + sw + i * 0.05 * s, ty = y - s * (0.75 + (3 - Math.abs(i)) * 0.06) * grow;
+    g.strokeStyle = "#2f5a22"; g.lineWidth = lw * 2.6; g.beginPath(); g.moveTo(x + i * 0.03 * s, y); g.quadraticCurveTo(x + i * 0.05 * s, (y + ty) / 2, tx, ty); g.stroke();
+    g.strokeStyle = i % 2 ? "#5f9a3c" : "#73ad46"; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(x + i * 0.03 * s, y); g.quadraticCurveTo(x + i * 0.05 * s, (y + ty) / 2, tx, ty); g.stroke();
+  }
+  g.restore();
+}

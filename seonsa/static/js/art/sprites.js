@@ -830,6 +830,7 @@ function drawField(st, x, y, u, lw, g, now) {
     if ((fd["무당벌레"] ?? -1) >= (S.clockDay || 0)) for (let k = 0; k < 3; k++) { const a = seed + k * 2.1 + t * 0.3, lx = x + Math.sin(a) * W2 * 0.6, ly = y + Math.cos(a * 1.2) * H2 * 0.5 - u * 0.25;
       g.fillStyle = "#d8352a"; g.beginPath(); g.ellipse(lx, ly, u * 0.07, u * 0.055, a, 0, TAU); g.fill(); g.fillStyle = "#1b1b1b"; g.beginPath(); g.arc(lx + Math.cos(a) * u * 0.06, ly + Math.sin(a) * u * 0.05, u * 0.03, 0, TAU); g.fill(); for (const o of [-1, 1]) { g.beginPath(); g.arc(lx + o * u * 0.025, ly + u * 0.01, u * 0.012, 0, TAU); g.fill(); } }
   }
+  if (fd["부추포기"]) for (let k = 0; k < fd["부추포기"]; k++) drawChives(g, x - W2 * 0.85 + k * u * 0.38, y - H2 * 0.55 + k * u * 0.05, u * 0.6, lw * 0.7, 1, now / 1000 + k);   // 밭가 부추 (567장)
   if (fd["고슴도치"] || fd["고슴도치집"]) {   // 고슴도치와 마른풀 잠자리 (565장)
     const hx = x + W2 * 0.72, hy = y + H2 * 0.55;
     if (fd["고슴도치집"]) { g.fillStyle = "#c9a85c"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(hx, hy, u * 0.6, u * 0.36, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = "rgba(120,90,40,0.7)"; g.lineWidth = lw * 0.4; g.beginPath(); for (let k = -3; k <= 3; k++) { g.moveTo(hx + k * u * 0.14, hy); g.lineTo(hx + k * u * 0.17, hy - u * 0.3 + Math.abs(k) * u * 0.05); } g.stroke(); }

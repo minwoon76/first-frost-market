@@ -11051,6 +11051,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_buchu_plant_cut_regrow(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        f = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        w.structs[f.id] = f
+        p.inv["부추 뿌리"] = 2
+        self.assertTrue(w.command(p, {"t": "buc_plant", "id": f.id}))
+        w.command(p, {"t": "buc_plant", "id": f.id})
+        self.assertEqual(f.inv["부추포기"], 2)
+        self.assertEqual(w.buc_view(p)[0][4], 0)   # 아직
+        w.t += W.B["buc.days"] * W.CYCLE
+        self.assertEqual(w.buc_view(p)[0][4], 1)
+        self.assertTrue(w.command(p, {"t": "buc_cut", "id": f.id}))
+        self.assertEqual(p.inv.get("부추"), 2 * W.B["buc.yield"])
+        self.assertEqual(w.buc_view(p)[0][4], 0)   # 또 자라야
+        w._clear_field(f)   # 밭을 거둬도 가장자리 부추는 남는다
+        self.assertEqual(f.inv["부추포기"], 2)
+        w.t = (2 * W.B["time.season_days"]) * W.CYCLE + 10   # 겨울엔 못 벤다
+        w._step_buchu(1)
+        self.assertFalse(w.buc_ready(f))
+        w.t = (3 * W.B["time.season_days"]) * W.CYCLE + 10   # 봄: 벤 날을 당긴다
+        w._step_buchu(1)
+        self.assertEqual(f.inv["부추벤날"], w.day_no)
+
     def test_jiltu_jealous_soothe(self):
         w = fresh_world()
         import bots as BOTS

@@ -23,7 +23,15 @@ class SleepSystem:
         return self.bag_sleep_place(p, self.is_safe(p) in ("fire", "shelter", "wreck", "fence"))   # 침낭이면 바깥도 (chimnang.py)
 
     def _cmd_sleep(self, p, msg):
-        if p.action and p.action["kind"] == "sleep":
+        # 재미 시험: E·단추를 두 번 누르면(응답 오기 전) 잠들자마자 깨어 "눈을 감았다"↔"눈을 떴다"가 밤새 (r34 185일째 23번)
+        # → 클라이언트가 on(자기 true / 깨기 false)을 보내면 그 뜻대로만 한다. 없으면 예전처럼 맞바꾸기
+        on = msg.get("on")
+        asleep = bool(p.action and p.action["kind"] == "sleep")
+        if on is True and asleep:
+            return
+        if on is False and not asleep:
+            return
+        if asleep:
             p.action = None
             return p.say("눈을 떴다.")
         if self.dark < B["sleep.min_dark"]:

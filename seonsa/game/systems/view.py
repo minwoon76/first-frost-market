@@ -24,6 +24,7 @@ class ViewSystem:
             "prices": {k: v.get("value", 1) for k, v in ITEMS.items()},
             "market": {"price_mult": B["market.price_mult"], "specialty_mult": B["market.specialty_mult"]},
             "food_val": {k: v["food"].get("hunger", 0) for k, v in ITEMS.items() if v.get("food")},
+            "food_risky": [k for k, v in ITEMS.items() if v.get("food") and v["food"].get("sick_chance", 0) >= 0.25],   # 날고사리·날생선처럼 탈 나기 쉬운 것 (안내가 배고플 때 고르지 않는다)
             # 화면의 안내가 쓰는 조정값 (관리자에서 바꾸면 content 로 다시 간다)
             "balance": {k: B[k] for k in CLIENT_BALANCE},
             "day_hunger": round(100 * (DAY_LEN + NIGHT_LEN * B["sleep.hunger_save"]) / max(1, B["person.hunger_drain_secs"])),

@@ -405,6 +405,8 @@ function leveeShields(x, y) {   // 서버 levee_shields 와 같은 규칙
   const sh = (S.balance || {})["levee.shield"] ?? 14;
   return S.structs.find((st) => st[1] === "둑" && Math.abs(y - st[3]) <= sh && (x > riverX(y)) === (st[2] > riverX(st[3])) && Math.abs(x - riverX(y)) >= Math.abs(st[2] - riverX(st[3])) - 1);
 }
+// 탈 나기 쉬운 날것(날고사리·날생선·토란…)은 먹기 안내·단추에서 뺀다. 아주 굶주렸을 때 배가 꽤 차는 것만 (재미 시험 108: r34 열째 사람이 배고플 때마다 날고사리(배 2, 배탈 반)를 먹어 배탈 세 번)
+function riskyBite(it, me) { return foodRisky.includes(it) && !(me.hunger < 15 && (foodVal[it] || 0) >= 6); }
 function homeStruct() { return S.me && S.structs.find((st) => st[4] === S.me.id && recipes[st[1]] && recipes[st[1]].home); }
 function canCraft(name) {
   const me = S.me; const r = recipes[name]; if (!me || !r) return false;
@@ -2841,7 +2843,7 @@ function contextActions() {
   // 앓으면 약탕부터
   if (me.ill && inv["약탕"]) A(`약탕 마시기 · ${me.ill}`, () => send({ t: "use", item: "약탕" }), null, null, "revive");
   // 먹기
-  if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기" && (me.hunger < 15 || !["조", "콩"].includes(it))) {
+  if (me.hunger < 60) for (const it of foods) if (inv[it] && it !== "생고기" && !riskyBite(it, me) && (me.hunger < 15 || !["조", "콩"].includes(it))) {
     const fv = (typeof foodVal !== "undefined" && foodVal[it]) || 0, fn = fv > 0 && fv < 30 ? Math.min(inv[it], Math.ceil((85 - me.hunger) / fv)) : 1;   // 재미 시험 66: r34 겨울 하루에 열매 하나씩 먹기를 열 번 넘게 눌렀다 → 작은 먹을거리는 한 번에 배불리
     if (fn >= 2) A(`${it} ${fn}개 배불리 먹기`, () => { for (let i = 0; i < fn; i++) send({ t: "use", item: it }); }, null, null, me.hunger < 30 ? "revive" : "eat");
     A(`${it} 먹기`, () => send({ t: "use", item: it }), null, null, me.hunger < 30 ? "revive" : "eat"); break; }

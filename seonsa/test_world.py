@@ -11190,6 +11190,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sanyang_watch_fur(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        day = next(d for d in range(19, 25) if __import__("zlib").crc32(f"syg:{d}".encode()) % int(W.B["syg.every"]) == 0)
+        w.t = (day - 1) * W.CYCLE + W.CYCLE * 0.05   # 봄 아침
+        w.weather = "clear"
+        self.assertEqual(w.season, "봄")
+        self.assertTrue(w.syg_here())
+        lx, ly, vx, vy = w.syg_spot()
+        p.x, p.y = vx, vy
+        self.assertTrue(w.command(p, {"t": "syg_watch"}))
+        self.assertEqual(p.syg_watches, 1)
+        w.command(p, {"t": "syg_watch"})
+        self.assertEqual(p.syg_watches, 1)   # 하루 한 번
+        self.assertTrue(w.command(p, {"t": "syg_fur"}))
+        self.assertGreaterEqual(p.inv.get("산양 털", 0), 1)
+        n = p.inv["산양 털"]
+        w.command(p, {"t": "syg_fur"})
+        self.assertEqual(p.inv["산양 털"], n)   # 하루 한 번
+        p.x, p.y = lx - 5, ly   # 너무 다가가면 달아난다
+        w._step_sanyang(3.0)
+        self.assertFalse(w.syg_here())
+        self.assertEqual(p.syg_scared, 1)
+        p.inv["털목도리"] = 1
+        self.assertEqual(w.fox_scarf(p), W.B["fox.scarf"])
+
     def test_waegari_grove(self):
         import bots as BOTS
         w = fresh_world()

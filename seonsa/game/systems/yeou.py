@@ -34,7 +34,7 @@ class YeouSystem:
         return self.season != "겨울"
 
     def fox_scarf(self, p):
-        return B["fox.scarf"] if p.has(SCARF) else 1.0
+        return B["fox.scarf"] if (p.has(SCARF) or p.has("털목도리")) else 1.0   # 털목도리 (sanyang.py)
 
     def fox_warn(self, p):
         return [[sid, round(r["x"], 1), round(r["y"], 1)] for sid, r in self.fox_raids.items() if r["owner"] == p.id and r["res"] == 0]

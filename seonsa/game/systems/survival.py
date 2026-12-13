@@ -299,6 +299,7 @@ class SurvivalSystem:
             loss *= self.bag_cold(p)   # 침낭 (chimnang.py)
             loss *= self.tp_cold(p)   # 탕파 (tangpa.py)
             loss *= self.irn_cold(p)   # 다리미 (darimi.py)
+            loss *= self.hcut_cold(p)   # 덥수룩한 머리 (meori.py)
             p.warmth = max(0.0, p.warmth - loss * self.weather_cold(p) * dt)
         else:
             cold = self.weather_cold(p)

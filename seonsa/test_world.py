@@ -11051,6 +11051,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_meori_grow_cut_give(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        p.hcut_t = w.t - 12 * W.CYCLE
+        self.assertTrue(w.hcut_long(p))
+        self.assertEqual(w.hcut_heat(p), W.B["hcut.hot"])
+        b = BOTS.Bot(w, next(iter(BOTS.JOB_OF))).person
+        b.waiting_train = False
+        w.people[b.id] = b
+        p.known.add(b.id)
+        b.x, b.y = p.x + 1, p.y
+        self.assertIsNone(w.hcut_view(p)[3])   # 정이 모자라 못 맡긴다
+        b.bot.helped[p.id] = 2
+        self.assertEqual(w.hcut_view(p)[3][0], b.id)
+        w.rng.random = lambda: 0.0
+        self.assertTrue(w.command(p, {"t": "hcut_ask", "id": b.id}))
+        self.assertEqual(p.hcut_n, 1)
+        self.assertFalse(w.hcut_long(p))
+        self.assertEqual(b.bot.helped[p.id], 3)
+        p.inv["돌날"] = 1
+        w.command(p, {"t": "hcut_give", "id": b.id})
+        self.assertEqual(p.hcut_gives, 1)
+        self.assertEqual(b.bot.helped[p.id], 4)
+        w.command(p, {"t": "hcut_give", "id": b.id})   # 며칠에 한 번
+        self.assertEqual(p.hcut_gives, 1)
+        w.t += W.CYCLE * 2
+        w.rng.random = lambda: 0.99
+        w.command(p, {"t": "hcut_self"})
+        self.assertGreater(p.hcut_bad_until, w.t)
+        w._step_meori(11)
+        self.assertEqual(p.hcut_teased_day, w.day_no)
+        del w.rng.random
+
     def test_ireum_carve_and_visit(self):
         w = fresh_world()
         import bots as BOTS

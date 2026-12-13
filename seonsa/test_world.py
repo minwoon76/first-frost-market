@@ -11245,6 +11245,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sogeumjaengi_strider(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.3   # 여름 낮
+        w.weather, w.weather_until = "clear", 1e9
+        self.assertTrue(w.sgj_here())
+        px, py, sx, sy = w.sgj_pool()
+        self.assertNotEqual(w.cell(sx, sy), W.WATER)
+        p.x, p.y = sx, sy
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = sx + 1, sy
+        p.known.add(o.id)
+        p.lonely = 50.0
+        self.assertEqual(w.sgj_mosq(p), 1.0)
+        w._cmd_sgj_tap(p, {})
+        self.assertEqual(p.sgj_taps, 1)
+        self.assertLess(p.lonely, 50.0)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        self.assertLess(w.sgj_mosq(p), 1.0)
+        self.assertEqual(w.sgj_view(p)[7], 1)
+        for _ in range(5):
+            w._cmd_sgj_tap(p, {})
+        self.assertEqual(p.sgj_taps, int(W.B["sgj.taps"]))
+        self.assertEqual(o.bot.helped.get(p.id), 1)   # 이웃 정은 하루 한 번
+        w.weather = "rain"
+        w.t += W.CYCLE
+        w._cmd_sgj_tap(p, {})
+        self.assertEqual(p.sgj_taps, int(W.B["sgj.taps"]))
+        p.x, p.y = sx + 200, sy
+        self.assertEqual(w.sgj_mosq(p), 1.0)
+
     def test_gulttuksae_wren(self):
         w = fresh_world()
         p = arrive(w, "가")

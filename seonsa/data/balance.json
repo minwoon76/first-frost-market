@@ -399,6 +399,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sogeumjaengi", "name": "소금쟁이", "items": [
+      {"key": "sgj.y", "label": "강가 웅덩이 자리 (마을에서 강 따라)", "unit": "m", "default": -30, "min": -300, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "sgj.r", "label": "물 톡톡 거리", "unit": "m", "default": 4.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sgj.taps", "label": "하루 물 톡톡 수", "unit": "번", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sgj.ease", "label": "소금쟁이 외로움 덜기", "unit": "", "default": 6, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sgj.joy", "label": "소금쟁이 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "sgj.pair", "label": "같이 놀 이웃 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sgj.zone", "label": "소금쟁이 물 모기 덜한 거리", "unit": "m", "default": 25, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "sgj.mosq", "label": "소금쟁이 물가 모기 배수", "unit": "", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sgj.show", "label": "소금쟁이 물 보이는 거리", "unit": "m", "default": 80, "min": 10, "max": 300, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "gulttuksae", "name": "굴뚝새", "items": [
       {"key": "gts.settle", "label": "굴뚝 없는 집에 깃드는 모이 수", "unit": "번", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "gts.hungry", "label": "모이 없이 버티는 날", "unit": "일", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

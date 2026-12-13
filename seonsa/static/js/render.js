@@ -216,6 +216,7 @@ function draw(now, dt) {
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
   if (S.me && S.me.seo && S.me.seo.lit.length) for (const w of S.me.seo.lit) add(w[1] - 0.5, () => drawGroundWord(w, sc, toX, toY));   // 글방 (600장): 글 깨친 이웃이 불가 땅바닥에 끄적인 글자
+  if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
   if (S.me && S.me.eok) { const e = S.me.eok; add(e[1] - 14, () => drawSilverGround(e, sc, toX, toY)); for (let i = 0; i < 140; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 140) * 14, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(e[1] + oy + 0.05, () => drawSilverGrass(e, i, e[0] + ox, e[1] + oy, sc, now, toX, toY)); } }   // 억새밭 (593장)
@@ -609,6 +610,26 @@ function drawGroundWord(w, u, toX, toY) {   // 600장 땅바닥 글씨: 나뭇�
   ctx.fillStyle = "rgba(62,40,22,0.92)"; ctx.fillText(w[2], 0, 0);
   ctx.restore();
   ctx.save(); ctx.strokeStyle = "#8a5f36"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + u * 0.9, y + u * 0.15); ctx.lineTo(x + u * 1.5, y - u * 0.05); ctx.stroke(); ctx.restore();
+}
+function drawSpringPool(d, u, now, toX, toY) {   // 602장 도롱뇽: 돌로 둘린 맑은 샘물 웅덩이. 봄엔 돌 밑 투명한 알 주머니, 여름엔 꼬물대는 새끼 도롱뇽
+  const x = toX(d[0]), y = toY(d[1]); if (!onScreen(x, y, u * 4)) return;
+  ctx.save();
+  inked(ctx, "#8fc7cf", lineW(u) * 0.45, (c) => c.ellipse(x, y, u * 1.9, u * 0.95, 0, 0, TAU));
+  ctx.fillStyle = "rgba(60,120,110,0.35)"; ctx.beginPath(); ctx.ellipse(x + u * 0.2, y + u * 0.15, u * 1.3, u * 0.6, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = "#b9b2a2"; for (let k = 0; k < 11; k++) { const a = k / 11 * TAU + 0.2; blob(ctx, x + Math.cos(a) * u * 2.0, y + Math.sin(a) * u * 1.02, u * (0.22 + (k % 3) * 0.06), u * (0.15 + (k % 2) * 0.04), k % 2 ? "#a8a090" : "#c2baa8", Math.max(1, u * 0.03)); }
+  for (let i = 0; i < 3; i++) { const ph = ((now / 2600 + i / 3) % 1); ctx.strokeStyle = `rgba(240,250,255,${0.5 * (1 - ph)})`; ctx.lineWidth = Math.max(1, u * 0.03); ctx.beginPath(); ctx.ellipse(x - u * 0.9, y - u * 0.3, u * (0.1 + ph * 0.6), u * (0.05 + ph * 0.28), 0, 0, TAU); ctx.stroke(); }   // 샘 솟는 물결
+  if (d[2] === 0 && d[3] > 0) {   // 봄: 알 주머니
+    for (let i = 0; i < Math.min(6, d[3]); i++) { const ex = x + (i - (d[3] - 1) / 2) * u * 0.5, ey = y + u * 0.25 + (i % 2) * u * 0.2; ctx.save(); ctx.translate(ex, ey); ctx.rotate(0.4 + i * 0.5);
+      ctx.fillStyle = "rgba(225,240,235,0.75)"; ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = Math.max(1, u * 0.025); ctx.beginPath(); ctx.ellipse(0, 0, u * 0.32, u * 0.1, 0, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#1b1b1b"; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc((k - 2) * u * 0.12, 0, u * 0.03, 0, TAU); ctx.fill(); } ctx.restore(); }
+  }
+  if (d[2] === 1 && d[3] > 0) {   // 여름: 새끼 도롱뇽
+    for (let i = 0; i < Math.min(8, d[3] * 2); i++) { const t = now / 1000 * (0.5 + (i % 3) * 0.15) + i * 1.7, sx = x + Math.cos(t) * u * (0.4 + (i % 4) * 0.25), sy = y + Math.sin(t * 1.3) * u * 0.4 + u * 0.1, a = t + Math.PI / 2;
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(a); ctx.strokeStyle = "#5f5440"; ctx.lineWidth = Math.max(1, u * 0.07); ctx.lineCap = "round"; const w = Math.sin(now / 150 + i) * u * 0.06;
+      ctx.beginPath(); ctx.moveTo(u * 0.18, 0); ctx.quadraticCurveTo(0, w, -u * 0.2, -w); ctx.stroke(); ctx.fillStyle = "#6b5f48"; ctx.beginPath(); ctx.ellipse(u * 0.17, 0, u * 0.07, u * 0.055, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(230,120,120,0.8)"; ctx.lineWidth = Math.max(1, u * 0.02); for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(u * 0.14, s * u * 0.05); ctx.lineTo(u * 0.1, s * u * 0.12); ctx.stroke(); } ctx.restore(); }
+  }
+  ctx.restore();
 }
 function drawRockHoney(b, u, now, toX, toY) {   // 596장 석청: 벼랑 바위틈에 매달린 시커먼 벌집, 흘러내린 꿀 자국, 들락거리는 벌. 딴 철엔 빈 자리
   const x = toX(b[0]), y = toY(b[1] + 6.5); if (!onScreen(x, y, u * 4)) return;

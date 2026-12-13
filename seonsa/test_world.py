@@ -11185,6 +11185,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dorongnyong_eggs(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 18 * W.CYCLE + W.CYCLE * 0.2   # 봄 낮
+        self.assertEqual(w.season, "봄")
+        x, y = w.drn_spot()
+        self.assertNotIn(w.cell(x, y), (W.WATER, W.CLIFF))
+        p.x, p.y = x + 1, y
+        n = w.drn_eggs()
+        self.assertGreaterEqual(n, int(W.B["drn.base"]))
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 2, p.y
+        w.people[o.id] = o
+        p.known.add(o.id)
+        self.assertTrue(w.command(p, {"t": "drn_look"}))
+        self.assertEqual(p.drn_looks, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        w.command(p, {"t": "drn_look"})
+        self.assertEqual(p.drn_looks, 1)   # 하루 한 번
+        self.assertTrue(w.command(p, {"t": "drn_take"}))
+        self.assertEqual(p.inv.get("도롱뇽 알"), 1)
+        self.assertEqual(w.drn_eggs(), n - 1)
+        w.command(p, {"t": "drn_take"})
+        self.assertEqual(p.inv.get("도롱뇽 알"), 1)   # 하루 한 번
+        p.hp = 50.0
+        w.command(p, {"t": "use", "item": "도롱뇽 알"})
+        self.assertGreater(p.hp, 50.0)
+        w.t = 24 * W.CYCLE + W.CYCLE * 0.2   # 그 여름(25일째)
+        self.assertEqual(w.season, "여름")
+        self.assertEqual(w.drn_eggs(), n - 1)   # 봄에 남긴 알이 그대로
+        w.command(p, {"t": "drn_look"})
+        self.assertEqual(p.drn_babies, (n - 1) * int(W.B["drn.per"]))
+        p.x += 200
+        self.assertIsNone(w.drn_view(p))
+
     def test_jjokji_notes(self):
         import bots as BOTS
         w = fresh_world()

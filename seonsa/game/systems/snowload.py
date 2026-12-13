@@ -54,7 +54,7 @@ class SnowloadSystem:
                 continue
             o = self.people[s.owner]
             if snowing:
-                now = before + B["snow.rate"] * step * (B["snow.tiled"] if s.kind in TILED else 1.0)
+                now = before + B["snow.rate"] * step * (B["snow.tiled"] if s.kind in TILED else 1.0) * self.tkc_snow()   # 올해 눈 (ttaekkachi.py)
             elif before > 0:
                 now = max(0.0, before - B["snow.melt"] * step * (1.0 if self.season == "겨울" else 4.0))
             else:

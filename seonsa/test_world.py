@@ -11245,6 +11245,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ttaekkachi_snow(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 7 * W.CYCLE + W.DAY_LEN * 0.4   # 가을
+        self.assertEqual(w.season, "가을")
+        x, y, fence = w.tkc_spot()
+        self.assertEqual(fence, 0)
+        f = W.Struct(w.nid(), "가시 울타리", W.CAMP[0] + 5, W.CAMP[1], p.id)
+        w.structs[f.id] = f
+        x, y, fence = w.tkc_spot()
+        self.assertEqual((x, y, fence), (round(f.x, 1), round(f.y, 1), 1))
+        p.x, p.y = x + 1, y
+        w._cmd_tkc_look(p, {})
+        self.assertEqual(p.tkc_looks, 1)
+        lv = w.tkc_level()
+        self.assertEqual(p.tkc_know, lv)
+        w._cmd_tkc_look(p, {})
+        self.assertEqual(p.tkc_looks, 1)
+        self.assertEqual(w.tkc_snow(), 1.0)   # 가을엔 그대로
+        w.t += 6 * W.CYCLE
+        self.assertEqual(w.season, "겨울")
+        self.assertEqual(w.tkc_snow(), W.B[f"tkc.snow{lv}"])
+        self.assertEqual(w.tkc_view(p)[5], lv)
+
     def test_wonang_pair(self):
         import bots as BOTS
         w = fresh_world()

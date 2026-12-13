@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.tkc) { const n = S.me.tkc; add(n[1] + 0.4, () => drawShrikeLarder(n, sc, now, toX, toY)); }   // 때까치 (642장)
   if (S.me && S.me.wng) { const n = S.me.wng; add(n[1] - 0.5, () => drawMandarinDucks(n, sc, now, toX, toY)); }   // 원앙 (641장)
   if (S.me && S.me.akh) { const n = S.me.akh; add(n[7] + 0.6, () => drawPetroglyphs(n, sc, now, toX, toY)); }   // 암각화 (640장)
   if (S.me && S.me.cgr) { const n = S.me.cgr; add(n[1] + 0.5, () => drawTreeFrog(n, sc, now, toX, toY)); }   // 청개구리 (639장)
@@ -963,6 +964,24 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawShrikeLarder(n, u, now, toX, toY) {   // 642장 때까치: 가시 끝에 꿴 메뚜기 꼬치(높이 = 올겨울 눈), 곁 가지에 앉은 때까치가 꼬리를 빙빙
+  const x = toX(n[0]) + u * 1.4, y = toY(n[1]) + u * 0.3; if (!onScreen(x, y, u * 5)) return;
+  const g = ctx, lw = lineW(u), hgt = [0.5, 1.2, 2.0][n[3] || 0];
+  g.save(); g.translate(x, y); g.scale(1.6, 1.6); g.translate(-x, -y); g.strokeStyle = "#5a4630"; g.lineWidth = lw * 1.1; g.lineCap = "round";
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x + u * 0.1, y - u * 2.4); g.stroke();   // 가시 줄기
+  g.lineWidth = lw * 0.6; for (let k = 0; k < 7; k++) { const yy = y - u * (0.3 + k * 0.32), sd = k % 2 ? 1 : -1; g.beginPath(); g.moveTo(x + u * 0.05, yy); g.lineTo(x + sd * u * 0.28, yy - u * 0.12); g.stroke(); }   // 가시
+  const py = y - u * hgt;   // 꼬치
+  g.fillStyle = "#b0903a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45; g.beginPath(); g.ellipse(x + u * 0.42, py, u * 0.36, u * 0.11, -0.4, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x + u * 0.3, py + u * 0.02); g.lineTo(x + u * 0.2, py + u * 0.25); g.moveTo(x + u * 0.45, py); g.lineTo(x + u * 0.55, py + u * 0.25); g.stroke();   // 메뚜기 다리
+  const bx = x - u * 0.45, by = y - u * 2.2, s = u * 0.75, wag = Math.sin(now / 300) * 0.5;   // 때까치
+  g.fillStyle = "#a8714a"; g.beginPath(); g.ellipse(bx, by, s * 0.28, s * 0.2, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#e9d8b8"; g.beginPath(); g.ellipse(bx + s * 0.04, by + s * 0.08, s * 0.18, s * 0.1, 0, 0, TAU); g.fill();
+  g.fillStyle = "#8a5a36"; g.beginPath(); g.arc(bx + s * 0.25, by - s * 0.15, s * 0.15, 0, TAU); g.fill(); g.stroke();   // 큰 머리
+  g.fillStyle = "#1a1208"; g.beginPath(); g.moveTo(bx + s * 0.13, by - s * 0.2); g.lineTo(bx + s * 0.38, by - s * 0.17); g.lineTo(bx + s * 0.36, by - s * 0.12); g.lineTo(bx + s * 0.13, by - s * 0.14); g.fill();   // 검은 눈선
+  g.beginPath(); g.moveTo(bx + s * 0.38, by - s * 0.15); g.lineTo(bx + s * 0.5, by - s * 0.1); g.lineTo(bx + s * 0.38, by - s * 0.08); g.fill();   // 갈고리 부리
+  g.strokeStyle = "#5d4630"; g.lineWidth = lw * 1.0; g.beginPath(); g.moveTo(bx - s * 0.25, by); g.lineTo(bx - s * 0.6, by + s * (0.1 + wag * 0.4)); g.stroke();   // 빙빙 도는 꼬리
+  g.restore();
 }
 function drawMandarinDucks(n, u, now, toX, toY) {   // 641장 원앙: 물가에 꼭 붙어 떠 있는 한 쌍. 수컷은 주황 돛깃·흰 눈썹, 암컷은 잿빛 갈색에 흰 눈테
   const cx = toX(n[0]), cy = toY(n[1]); if (!onScreen(cx, cy, u * 4)) return;

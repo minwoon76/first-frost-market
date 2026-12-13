@@ -11051,6 +11051,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_goedam_tell_levels(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        bs = []
+        for role in ("timid", "explorer"):
+            b = BOTS.Bot(w, role).person
+            b.waiting_train = False
+            w.people[b.id] = b
+            p.known.add(b.id)
+            b.x, b.y = p.x + 2, p.y
+            bs.append(b)
+        w.fire_at = lambda x, y, extra=0.0: True
+        type(w).dark = property(lambda self: 0.9)
+        try:
+            v = w.gwd_view(p)
+            self.assertEqual(v["best"], 0)
+            self.assertTrue(w.command(p, {"t": "gwd_tell", "lvl": 2}))
+            self.assertEqual(bs[0].bot.memory_bad.get(p.id), 1)   # 겁쟁이는 밤새 못 잔다
+            self.assertEqual(bs[1].bot.helped.get(p.id), 2)   # 담 센 이는 딱 좋다
+            self.assertEqual(p.gwd_hits, 1)
+            w.command(p, {"t": "gwd_tell", "lvl": 0})   # 밤마다 한 번
+            self.assertEqual(p.gwd_told, 1)
+            self.assertIsNone(w.gwd_view(p))
+            w.t += W.CYCLE
+            w.command(p, {"t": "gwd_tell", "lvl": 0})
+            self.assertEqual(bs[0].bot.helped.get(p.id), 2)
+            self.assertEqual(bs[1].bot.helped.get(p.id), 3)
+        finally:
+            del type(w).dark
+            del w.fire_at
+
     def test_meowi_find_eat_cure(self):
         w = fresh_world()
         p = arrive(w, "가")

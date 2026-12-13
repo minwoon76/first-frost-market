@@ -392,6 +392,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "goedam", "name": "무서운 이야기", "items": [
+      {"key": "gwd.r", "label": "이야기 들을 이웃 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gwd.joy", "label": "딱 좋게 무섭게 한 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "meowi", "name": "머위", "items": [
       {"key": "mwi.bank", "label": "머위 나는 강가 거리", "unit": "m", "default": 40.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "mwi.find", "label": "머위 찾을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

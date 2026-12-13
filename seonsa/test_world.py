@@ -11242,6 +11242,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dobaneul_burrs(self):
+        from game.terrain import MEADOW
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 6 * W.CYCLE + W.DAY_LEN * 0.3   # 가을
+        self.assertEqual(w.season, "가을")
+        cells = [(x, y) for x in range(400, 900, 7) for y in range(400, 900, 7) if w.cell(x, y) == MEADOW and not w.in_shelter(x, y)]
+        x0, y0 = cells[0]
+        for k in range(400):   # 풀밭을 왔다 갔다
+            p.x, p.y = (x0, y0) if k % 2 == 0 else (x0 + 1.5, y0) if w.cell(x0 + 1.5, y0) == MEADOW else (x0, y0 + 1.5)
+            w.t += 2.0
+            w._step_dobaneul(2.0)
+            if getattr(p, "dbn", 0) >= W.B["dbn.max"]:
+                break
+        n = getattr(p, "dbn", 0)
+        self.assertGreater(n, int(W.B["dbn.back"]))
+        f0 = w.fatigue_of(p)
+        w._step_dobaneul(2.0)
+        if n >= W.B["dbn.itch"]:
+            self.assertGreater(w.fatigue_of(p), f0)   # 따끔따끔
+        while p.dbn > w.dbn_back(p):
+            w.command(p, {"t": "dbn_pick"})
+        self.assertEqual(p.dbn, int(W.B["dbn.back"]))
+        w.command(p, {"t": "dbn_pick"})   # 등은 손이 안 닿는다
+        self.assertEqual(p.dbn, int(W.B["dbn.back"]))
+        self.assertGreater(p.inv.get("도깨비바늘", 0), 0)
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.x, o.y = p.x + 1, p.y
+        p.known.add(o.id)
+        v = w.dbn_view(p)
+        self.assertEqual(v[2][0], o.id)
+        w.command(p, {"t": "dbn_ask", "id": o.id})
+        self.assertEqual(p.dbn, 0)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        # 장난: 정 모자라면 투덜, 넉넉하면 웃음
+        w.command(p, {"t": "dbn_prank", "id": o.id})
+        self.assertEqual(o.bot.helped.get(p.id), 0)
+        o.bot.helped[p.id] = int(W.B["dbn.trust"])
+        w.t += W.CYCLE
+        w.command(p, {"t": "dbn_prank", "id": o.id})
+        self.assertEqual(getattr(p, "dbn_laughs", 0), 1)
+
     def test_halmi_flower(self):
         w = fresh_world()
         p = arrive(w, "가")

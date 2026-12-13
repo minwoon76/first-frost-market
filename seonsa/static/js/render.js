@@ -253,6 +253,7 @@ function draw(now, dt) {
     if ((S.kk || []).includes(p[0]) && darkness < 0.5) add(pp[2] + 0.4, () => drawKkachi(pp, toX, toY, sc, now, mv));   // 단골 까치: 곁을 깡충거리거나 머리 위를 난다
     add(isMe && meInWreck ? S.wreck[1] + 0.02 : wreckSortKey(pp[1], pp[2]), () => {
       drawPerson(pp, toX(pp[1]), toY(pp[2]), sc, now, isMe, mv);
+      if (isMe && S.me && S.me.dbn && S.me.dbn[0] > 0) drawBurrs(S.me.dbn[0], toX(pp[1]), toY(pp[2]), sc);   // 도깨비바늘 (629장)
       if ((S.jg || []).includes(pp[0])) drawJegi(pp, toX, toY, sc, now);
       if ((S.mk || []).includes(pp[0])) drawMukgam(pp, toX, toY, sc, now);   // 멱감기: 물보라와 물결 (160장)   // 제기차기: 발 위로 오르내리는 제기 (사람 앞에)
       if (pp[4] & 512) { const t = (now / 1400 + pp[0] * 0.37) % 1; if (t < 0.5) { const k = t / 0.5; ctx.fillStyle = `rgba(150,170,130,${0.55 * (1 - k)})`; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(toX(pp[1]) + sc * (0.35 + k * 0.6 + i * 0.12), toY(pp[2]) - sc * (1.55 + i * 0.1 - k * 0.1), sc * (0.08 + k * 0.12), 0, TAU); ctx.fill(); } } }   // 돌림병: 콜록 기침
@@ -951,6 +952,20 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawBurrs(n, x, y, u) {   // 629장 도깨비바늘: 바지·저고리에 까만 바늘 씨앗이 비스듬히 꽂혀 있다 (끝에 갈고리 두 가닥)
+  const g = ctx, lw = Math.max(1, lineW(u) * 0.6);
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < Math.min(n, 15); i++) {
+    const bx = x + (((i * 37) % 11) / 10 - 0.5) * u * 0.7, by = y - u * (0.2 + ((i * 53) % 13) / 12 * 1.0), a = (((i * 29) % 7) / 6 - 0.5) * 1.3, l = u * 0.34;
+    g.save(); g.translate(bx, by); g.rotate(a);
+    g.fillStyle = "#2a1d0e"; g.strokeStyle = "rgba(255,250,230,0.8)"; g.lineWidth = lw;
+    g.beginPath(); g.ellipse(0, 0, u * 0.055, l / 2, 0, 0, TAU); g.stroke(); g.fill();
+    g.strokeStyle = "#2a1d0e"; g.lineWidth = lw * 1.3;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, -l / 2); g.lineTo(sd * u * 0.1, -l / 2 - u * 0.12); g.stroke(); }
+    g.restore();
+  }
+  g.restore();
 }
 function drawPasqueFlower(e, i, wx, wy, u, now, toX, toY) {   // 628장 할미꽃 한 포기: 솜털 잎 위로 고개 숙인 자줏빛 종 꽃. 흰 씨앗 철엔 깃털 머리가 바람에 하늘하늘
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 2)) return;

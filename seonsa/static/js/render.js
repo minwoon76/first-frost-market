@@ -215,6 +215,7 @@ function draw(now, dt) {
   for (const g of S.graves) add(wreckSortKey(g[1], g[2]), () => drawGrave(g, toX(g[1]), toY(g[2]), sc));
   for (const a of S.animals) { const mv = isMoving("a" + a[0], a[2], a[3], now); add(wreckSortKey(a[2], a[3]), () => { drawAnimal(a, toX(a[2]), toY(a[3]), sc, now, mv); if ((S.dp || []).includes(a[0])) drawPoison(toX(a[2]), toY(a[3]), sc, now, a[0]); }); }
   for (const d of S.dogs || []) { const mv = isMoving("d" + d[0], d[1], d[2], now); add(wreckSortKey(d[1], d[2]), () => drawDog(d, toX(d[1]), toY(d[2]), sc, now, mv)); }
+  if (S.me && S.me.sdg) { const s = S.me.sdg; add(s[1] + 0.2, () => drawDungBeetle(s, sc, now, toX, toY)); }   // 쇠똥구리 (585장)
   if (S.me && S.me.onb) { const o = S.me.onb; add(o[2] - 1.5, () => drawLogBridge(o, sc, now, toX, toY)); }   // 외나무다리 (584장): 물 위라 앞쪽 것들보다 먼저
   if (S.me && S.me.hdb) { const h = S.me.hdb; add(wreckSortKey(h[0], h[1]), () => drawRockingStone(h, toX(h[0]), toY(h[1]), sc, now)); }   // 흔들바위 (580장)
   if (S.me && S.me.dsn) { const d = S.me.dsn; add(wreckSortKey(d[0], d[1]), () => drawDangsan(d, toX(d[0]), toY(d[1]), sc, now, dist(d[0], d[1], meX, meY) < 7)); }   // 당산나무 (575장)
@@ -592,6 +593,23 @@ function drawLostPouch(x, y, sc, now) {   // 552장 분실물: 풀숲의 작은 
   ctx.restore();
 }
 
+function drawDungBeetle(s, u, now, toX, toY) {   // 585장 쇠똥구리: 까맣게 반짝이는 딱정벌레가 물구나무서서 뒷발로 경단을 민다, 굴은 흙 둔덕에 구멍
+  const hx = toX(s[2]), hy = toY(s[3]); ctx.save();
+  inked(ctx, "#9a7650", lineW(u) * 0.5, (c) => c.ellipse(hx, hy, u * 0.55, u * 0.3, 0, 0, TAU)); ctx.fillStyle = "#2b1d12"; ctx.beginPath(); ctx.ellipse(hx, hy - u * 0.02, u * 0.2, u * 0.12, 0, 0, TAU); ctx.fill();   // 굴
+  if (!s[4]) {
+    const x = toX(s[0]), y = toY(s[1]), ang = Math.atan2(s[3] - s[1], s[2] - s[0]), roll = now / 300;
+    const bx = x + Math.cos(ang) * u * 0.32, by = y + Math.sin(ang) * u * 0.32 * 0.8;
+    ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.beginPath(); ctx.ellipse(bx, by + u * 0.05, u * 0.28, u * 0.08, 0, 0, TAU); ctx.fill();
+    inked(ctx, "#6b4a2b", lineW(u) * 0.45, (c) => c.arc(bx, by - u * 0.2, u * 0.24, 0, TAU));   // 똥 경단
+    ctx.strokeStyle = "rgba(40,25,10,0.55)"; ctx.lineWidth = Math.max(1, u * 0.03); for (let k = 0; k < 3; k++) { const a = roll + k * 2.1; ctx.beginPath(); ctx.arc(bx, by - u * 0.2, u * 0.15, a, a + 0.9); ctx.stroke(); }
+    ctx.translate(x, y - u * 0.08); ctx.rotate(ang + Math.PI);
+    inked(ctx, "#1e1a24", lineW(u) * 0.35, (c) => c.ellipse(0, 0, u * 0.17, u * 0.11, 0, 0, TAU));
+    ctx.fillStyle = "rgba(160,170,220,0.55)"; ctx.beginPath(); ctx.ellipse(-u * 0.03, -u * 0.04, u * 0.08, u * 0.03, 0, 0, TAU); ctx.fill();   // 등 광택
+    ctx.strokeStyle = "#1e1a24"; ctx.lineWidth = Math.max(1, u * 0.03); const st = Math.sin(now / 90) * u * 0.04;
+    for (const sy of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-u * 0.12, sy * u * 0.08); ctx.lineTo(-u * 0.26 + st, sy * u * 0.14); ctx.moveTo(u * 0.05, sy * u * 0.1); ctx.lineTo(u * 0.1 - st, sy * u * 0.2); ctx.stroke(); }
+  }
+  ctx.restore();
+}
 function drawLogBridge(o, u, now, toX, toY) {   // 584장 외나무다리: 둑에서 둑까지 걸친 껍질 거친 통나무, 끝은 나이테, 잔가지 그루터기·이끼, 밑으로 물살 흰 줄
   const x0 = toX(o[0] - 2.2), x1 = toX(o[1] + 2.2), y = toY(o[2]), r = u * 0.6, lw = lineW(u) * 0.7, t = now / 1000;
   if (!onScreen((x0 + x1) / 2, y, Math.abs(x1 - x0))) return;

@@ -11098,6 +11098,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_soettong_follow_dig(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        while w.season != "여름":
+            w.t += W.CYCLE
+        w.t = (w.t // W.CYCLE) * W.CYCLE + 600
+        w.weather = "clear"
+        g = min((r for r in w.res.values() if r.kind == "grass" and r.amt > 0), key=lambda r: W.dist(r.x, r.y, p.x, p.y))
+        if g:
+            p.x, p.y = g.x + 1, g.y
+        w._step_soettong(1.0)
+        self.assertIsNotNone(p.sdg)
+        for _ in range(200):
+            s = p.sdg
+            if s is None or s["home"]:
+                break
+            p.x, p.y = s["x"] + 1, s["y"]   # 졸졸 따라간다
+            w._step_soettong(1.0)
+        self.assertTrue(p.sdg["home"])
+        self.assertEqual(p.sdg_follows, 1)
+        p.inv.clear()
+        p.x, p.y = p.sdg["tx"] + 1, p.sdg["ty"]
+        self.assertEqual(w.sdg_view(p)[5], 1)
+        self.assertTrue(w.command(p, {"t": "sdg_dig"}))
+        self.assertEqual(p.inv.get("거름"), int(W.B["sdg.gain"]))
+        self.assertIsNone(p.sdg)
+        w._step_soettong(1.0)
+        self.assertIsNone(p.sdg)   # 하루 한 번
+
     def test_oenamu_cross_and_fall(self):
         w = fresh_world()
         p = arrive(w, "가")

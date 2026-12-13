@@ -396,6 +396,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "soettong", "name": "쇠똥구리", "items": [
+      {"key": "sdg.spawn", "label": "나타나는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sdg.dist", "label": "굴까지 거리", "unit": "m", "default": 12.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "sdg.speed", "label": "굴리는 빠르기", "unit": "m/초", "default": 0.35, "min": 0.05, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sdg.follow", "label": "따라갈 거리", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sdg.lose", "label": "멀어지면 사라지기까지", "unit": "초", "default": 6.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "sdg.r", "label": "굴 팔 거리", "unit": "m", "default": 4.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sdg.gain", "label": "거름", "unit": "개", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sdg.joy", "label": "기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "sdg.hyang", "label": "향수 풀림", "unit": "", "default": 4.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "oenamu", "name": "외나무다리", "items": [
       {"key": "onb.see", "label": "알아보는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 150, "step": 1, "live": true, "desc": ""},
       {"key": "onb.r", "label": "다리 끝에서 건널 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},

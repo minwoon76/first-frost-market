@@ -1871,6 +1871,7 @@ function contextActions() {
     A(`그네 타기${me.swingBest ? ` (최고 ${me.swingBest}m)` : ""}`, () => send({ t: "swing", id: st[0] }), GUIDE.cur && GUIDE.cur.startsWith("swing") ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "story");
     break;
   }
+  if (me.mnr && S.pos && me.mnr[3]) A("미나리 베기 (물가)", () => send({ t: "mnr_cut" }), null, null, "none");   // 620장
   if (me.knm && S.pos) { if (me.knm[5]) A("콩나물 거두기 (시루)", () => send({ t: "knm_take" }), null, null, "none"); else if (me.knm[6]) A(`콩나물 물 주기 (${me.knm[2]}/${me.knm[3]})`, () => send({ t: "knm_water" }), null, null, "none"); }   // 619장
   else if (S.pos && (me.inv || {})["시루"] && ((me.inv || {})["콩"] || 0) >= ((S.balance || {})["knm.beans"] ?? 3)) A("시루에 콩나물 앉히기", () => send({ t: "knm_start" }), null, null, "none");
   if (me.dam && S.pos && (me.inv || {})["돌"]) for (const d of me.dam) if (d[3] < d[4]) { A(`돌담에 돌 얹기 (${d[3]}/${d[4]})`, () => send({ t: "dam_stack", id: d[0] }), null, null, "none"); break; }   // 618장

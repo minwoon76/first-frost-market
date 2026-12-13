@@ -66,6 +66,7 @@ class HwangsaSystem:
                 continue
             mk = self.mask_dust(p)   # 방독면 (bangdok.py)
             dmg = B["hwangsa.dmg"] * (mk if mk is not None else B["hwangsa.mask"] if p.has(SUGEON) else 1.0)
+            dmg *= self.mnr_dust(p)   # 미나리 (minari.py)
             if dmg <= 0:
                 continue
             p.hp -= dmg

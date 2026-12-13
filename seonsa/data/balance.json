@@ -399,6 +399,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "minari", "name": "미나리꽝", "items": [
+      {"key": "mnr.down", "label": "미나리꽝 자리 (불에서 남쪽)", "unit": "m", "default": 35, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "mnr.r", "label": "미나리 벨 거리", "unit": "m", "default": 4.5, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mnr.spring", "label": "봄 미나리", "unit": "단", "default": 4, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "mnr.summer", "label": "여름 미나리", "unit": "단", "default": 2, "min": 0, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "mnr.leech", "label": "거머리 붙을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mnr.bite", "label": "거머리 체력", "unit": "", "default": 4, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mnr.chat", "label": "같이 베면 외로움 덜기", "unit": "", "default": 8, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "mnr.secs", "label": "미나리 먹은 뒤 개운함", "unit": "초", "default": 900, "min": 0, "max": 3600, "step": 60, "live": true, "desc": ""},
+      {"key": "mnr.dust", "label": "개운할 때 황사 기침", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mnr.show", "label": "미나리꽝 보이는 거리", "unit": "m", "default": 150, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "kongnamul", "name": "콩나물", "items": [
       {"key": "knm.beans", "label": "콩나물 앉힐 콩", "unit": "줌", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "knm.need", "label": "하루 물 주는 번", "unit": "번", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

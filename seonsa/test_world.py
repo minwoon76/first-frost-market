@@ -11227,6 +11227,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_minari_cut(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w, "가")
+        x, y, side = w.mnr_spot()
+        p.x, p.y = x + side * 2, y
+        w.t = 19 * W.CYCLE + W.DAY_LEN * 0.3   # 봄
+        self.assertEqual(w.season, "봄")
+        w.command(p, {"t": "mnr_cut"})
+        self.assertEqual(p.inv.get("미나리", 0), 0)   # 날붙이 없음
+        p.add("돌날")
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        w.people[o.id] = o
+        p.known.add(o.id)
+        o.x, o.y = p.x + 1, p.y
+        self.assertEqual(w.mnr_view(p)[3], 1)
+        w.command(p, {"t": "mnr_cut"})
+        self.assertEqual(p.inv.get("미나리", 0), int(W.B["mnr.spring"]))
+        self.assertEqual(o.bot.helped.get(p.id, 0), 1)
+        w.command(p, {"t": "mnr_cut"})   # 하루 한 번
+        self.assertEqual(p.inv.get("미나리", 0), int(W.B["mnr.spring"]))
+        self.assertEqual(w.mnr_view(p)[3], 0)
+        w.t = 13 * W.CYCLE + W.DAY_LEN * 0.3   # 겨울
+        self.assertEqual(w.mnr_season(), 0)
+        self.assertEqual(w.mnr_dust(p), 1.0)
+        w.command(p, {"t": "use", "item": "미나리"})
+        self.assertEqual(p.mnr_eaten, 1)
+        self.assertAlmostEqual(w.mnr_dust(p), W.B["mnr.dust"])
+
     def test_kongnamul_sprout(self):
         w = fresh_world()
         p = arrive(w, "가")

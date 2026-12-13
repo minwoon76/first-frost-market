@@ -1937,7 +1937,7 @@ function guideUpdate(m) {
   GUIDE.wading = false;
   GUIDE.target = null; GUIDE.craft = null; GUIDE.craftName = null; GUIDE.learn = null;
   if (me.act && me.act[0] === "sleep") {
-    if ((me.warmth < 15 || (me.warmth < 32 && me.safe === "shelter" && !(S.wx && S.wx.season === "여름") && lightMissing(me).length && !nearFire(40, true))) && me.safe !== "fire" && performance.now() - (GUIDE.wokeAt || 0) > 20000) { GUIDE.wokeAt = performance.now(); send({ t: "sleep" }); }   // 자다가 얼어 죽지 않게 깨운다 (불을 찾아 녹이자)
+    if ((me.warmth < 15 || (me.warmth < 32 && me.safe === "shelter" && !(S.wx && S.wx.season === "여름") && lightMissing(me).length && !nearFire(40, true))) && me.safe !== "fire" && performance.now() - (GUIDE.wokeAt || 0) > 20000) { GUIDE.wokeAt = performance.now(); send({ t: "sleep", on: false }); }   // 자다가 얼어 죽지 않게 깨운다 (불을 찾아 녹이자)
     setCraftHint(null); return null;
   }
   const inRiver = S.pos && !(S.wx && S.wx.season === "겨울") && (me.inRiver || Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2) && me.warmth < 50;   // 서버가 물속이라 하면 물속 (run34 116일째: 눈짐작 강폭이 좁아 물가와 부싯돌 사이를 오가다 얼어 죽음)   // 겨울엔 언 강 위라 젖지 않는다   // 물에 젖어 몸이 식는다

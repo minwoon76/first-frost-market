@@ -155,6 +155,24 @@ class Rules(unittest.TestCase):
         run(w, 40)
         self.assertNotIn(tg.id, w.tigers)
 
+    def test_sleep_on_flag_ignores_double_press(self):
+        w = fresh_world()
+        p = arrive(w)
+        f = W.Fire(w.nid(), p.x + 1, p.y, p.id)
+        f.lit, f.fuel = True, 5000
+        w.fires[f.id] = f
+        w.t = W.DAY_LEN + 60
+        w.was_night = True
+        run(w, 1)
+        w.command(p, {"t": "sleep", "on": True})
+        self.assertEqual(p.action["kind"], "sleep")
+        w.command(p, {"t": "sleep", "on": True})   # 두 번 눌러도 깨지 않는다
+        self.assertEqual(p.action["kind"], "sleep")
+        w.command(p, {"t": "sleep", "on": False})
+        self.assertIsNone(p.action)
+        w.command(p, {"t": "sleep", "on": False})   # 깬 사람에게 깨기는 아무 일 없음
+        self.assertIsNone(p.action)
+
     def test_sleep_by_fire_dreams_an_invention(self):
         w = fresh_world()
         p = arrive(w)

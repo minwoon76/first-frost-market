@@ -261,7 +261,7 @@ function updateHud(m) {
   // 목표 안내
   const gh = (() => { const g = guideUpdate(m); duskTripNote(m, g); fetchRoom(); nightIdle(m, g); return (g && floodHold(m)) || g; })();
   howtoUpdate();
-  const goalHtml = gh || esc(goalText(m));
+  const goalHtml = (gh && gh.includes("(") ? josa(gh) : gh) || esc(goalText(m));   // 안내 글의 을(를)·이(가)도 고른다
   if ($("goal").dataset.h !== goalHtml) { $("goal").dataset.h = goalHtml; $("goal").innerHTML = goalHtml; $("goal").classList.toggle("guide", !!gh); }
   // 가방
   const invKey = JSON.stringify(me.inv) + me.torch + (S.selItem || "") + me.phoneOn;
@@ -727,7 +727,7 @@ function contextActions() {
   const me = S.me; const acts = [];
   if (!me || !me.alive || me.downed || !S.pos) return acts;
   const inv = me.inv;
-  const A = (label, fn, hot, tgt, pri) => acts.push([label, fn, hot, tgt, ACT_PRI[pri] ?? 6, pri]);   // [5] = 종류 (그림을 고른다)
+  const A = (label, fn, hot, tgt, pri) => acts.push([label.includes("(") ? josa(label) : label, fn, hot, tgt, ACT_PRI[pri] ?? 6, pri]);   // "구운 고기을(를)" 같은 조사를 고른다   // [5] = 종류 (그림을 고른다)
   // 사람
   // 눌러서 찾아가는 사람(또는 안내가 가리키는 사람)이 곁에 있으면, 더 가까운 다른 사람보다 그 사람에게 한다
   const fpid = (S.auto && S.auto.kind === "person" && S.auto.pid) || (GUIDE.target && GUIDE.target.kind === "person" && GUIDE.target.pid);

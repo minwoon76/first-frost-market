@@ -399,6 +399,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sansuyu", "name": "산수유", "items": [
+      {"key": "sso.near", "label": "산수유나무 마을에서 가까운 끝", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "sso.far", "label": "산수유나무 마을에서 먼 끝", "unit": "m", "default": 80, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "sso.r", "label": "산수유나무 곁 거리", "unit": "m", "default": 4.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sso.show", "label": "산수유나무 보이는 거리", "unit": "m", "default": 90, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "sso.joy", "label": "산수유꽃 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "sso.hyang", "label": "산수유꽃 고향 그리움 덜기", "unit": "", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sso.first", "label": "그해 첫 꽃 배율", "unit": "배", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sso.n", "label": "하루 따는 산수유", "unit": "알", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sso.frost", "label": "서리 맞은 열매 덤", "unit": "알", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sso.sour", "label": "씨 빼다 이 시큰할 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sso.days", "label": "산수유 차 기운 가는 날", "unit": "일", "default": 2, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sso.guard", "label": "산수유 차 고뿔 확률 배율", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "goni", "name": "고니", "items": [
       {"key": "gni.y", "label": "고니 여울목 (마을에서 강 따라)", "unit": "m", "default": -70, "min": -400, "max": 400, "step": 5, "live": true, "desc": ""},
       {"key": "gni.r", "label": "고니 모이 주는 강가 거리", "unit": "m", "default": 8, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},

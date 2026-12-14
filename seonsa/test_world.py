@@ -11289,6 +11289,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sansuyu_bloom_berries_tea(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.sso_spot()
+        p.x, p.y = x, y + 1
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날: 노란 꽃
+        self.assertEqual(w.sso_stage(), 1)
+        w._cmd_sso_look(p, {})
+        w._cmd_sso_look(p, {})
+        self.assertEqual(p.sso_looks, 1)
+        w._cmd_sso_pick(p, {})
+        self.assertFalse(p.inv.get("산수유"))
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.3   # 가을 1일째: 아직 퍼렇다
+        w._cmd_sso_pick(p, {})
+        self.assertFalse(p.inv.get("산수유"))
+        w.t = W.CYCLE * 8 + W.DAY_LEN * 0.3   # 가을 3일째: 빨갛다
+        w._cmd_sso_pick(p, {})
+        w._cmd_sso_pick(p, {})   # 하루 한 번
+        self.assertEqual(p.inv.get("산수유"), 4)
+        w.t = W.CYCLE * 12 + W.DAY_LEN * 0.3   # 겨울 첫날: 서리 맞은 열매 덤
+        w._cmd_sso_pick(p, {})
+        self.assertEqual(p.inv.get("산수유"), 10)
+        self.assertEqual(w.sso_view(p)[5], 1)
+        w._cmd_sso_seed(p, {})
+        w._cmd_sso_seed(p, {})
+        self.assertEqual(p.inv.get("산수유 과육"), 2)
+        self.assertEqual(p.inv.get("산수유"), 4)
+        self.assertEqual(w.sso_guard(p), 1.0)
+        w.sso_ate(p, "산수유 차")
+        self.assertLess(w.sso_guard(p), 1.0)
+        w.t += W.CYCLE * 3
+        self.assertEqual(w.sso_guard(p), 1.0)
+        w.t = W.CYCLE * 15 + W.DAY_LEN * 0.3   # 겨울 4일째: 새들이 다 먹었다
+        self.assertEqual(w.sso_stage(), 0)
+
     def test_goni_swans_feed_and_farewell(self):
         w = fresh_world()
         p = arrive(w)

@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gcn && S.me.gcn[0] === 1) { const e = S.me.gcn; e[2].forEach((s2, i) => add(s2[1], () => drawTrainStation(s2, ["솔밭역", "냇가역", "바위역"][i], i === e[3], sc, now, toX, toY))); add(e[4][1], () => drawTrainStation([e[4][0], e[4][1], 0], "우리 마을역", e[3] === 3, sc, now, toX, toY)); e[1].forEach((c, i) => add(c[1], () => drawTrainCar(e, i, sc, now, toX, toY))); }   // 기차놀이 (692장)
   if (S.me && S.me.dmr && S.me.dmr[0]) { const m = S.me.dmr[0], k = S.me.dmr; add(m[1] + 0.02, () => drawLizard(m, k, sc, now, toX, toY)); }   // 도마뱀 (690장)
   if (S.me && S.me.dmr && S.me.dmr[3] > 0 && S.pos) { const k = S.me.dmr; add(S.pos.y + 0.3, () => drawLizardTail(k, sc, now, toX, toY)); }
   if (S.me && S.me.ujw && S.me.ujw[8] != null) { const e = S.me.ujw; add(e[9] - 2.5, () => drawUrijipLines(e, sc, now, toX, toY)); }   // 우리 집에 왜 왔니 (689장)
@@ -1067,6 +1068,25 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawTrainStation(s, name, next, u, now, toX, toY) {   // 692장 기차놀이 역: 나뭇가지로 꽂은 푯말, 다음 역은 반짝
+  const x = toX(s[0]), y = toY(s[1]); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  g.save(); g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+  if (next) { g.strokeStyle = `rgba(255,230,140,${0.5 + 0.3 * Math.sin(t * 4)})`; g.lineWidth = lw * 0.8; g.setLineDash([u * 0.2, u * 0.2]); g.beginPath(); g.ellipse(x, y, u * 2.2, u * 1.3, 0, 0, TAU); g.stroke(); g.setLineDash([]); g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; }
+  g.fillStyle = "#8a5a2a"; g.fillRect(x - u * 0.06, y - u * 1.3, u * 0.12, u * 1.3); g.strokeRect(x - u * 0.06, y - u * 1.3, u * 0.12, u * 1.3);
+  g.fillStyle = s[2] ? "#c8b890" : "#e8d8a8"; g.beginPath(); g.rect(x - u * 0.9, y - u * 1.75, u * 1.8, u * 0.55); g.fill(); g.stroke();
+  g.restore();
+  worldLabel(name, x, y - u * 1.47, u * 0.5, s[2] ? "#7a6a4a" : "#3a2a10");
+  if (s[2]) worldLabel("✓", x + u * 1.1, y - u * 1.6, u * 0.6, "#6aa04a");
+}
+function drawTrainCar(e, i, u, now, toX, toY) {   // 692장 기차놀이 객차 아이: 앞사람 어깨를 잡고 칙칙폭폭
+  const c = e[1][i], x = toX(c[0]), y = toY(c[1]); if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, s = u * 1.6, cols = ["#c86a4a", "#5a8ac8", "#6aa04a", "#d86a8a", "#a05ac8", "#c8a03a", "#4aa0a0"];
+  const f = i === 0 ? (S.pos ? [S.pos.x, S.pos.y] : c) : e[1][i - 1], fx = toX(f[0]), fy = toY(f[1]);
+  g.save(); g.strokeStyle = "#f1c9a0"; g.lineWidth = s * 0.09; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y - s * 0.6); g.lineTo(fx, fy - s * 0.65); g.stroke(); g.restore();   // 앞사람 어깨 잡은 팔
+  drawTailKid(g, x, y, s, lw, cols[i % cols.length], false, t + i * 0.4, i + 3);
+  if (i === e[1].length - 1 && Math.sin(t * 3) > 0) worldLabel("칙칙폭폭", x, y - s * 1.5, u * 0.5, "#ffe9a8");
 }
 function drawLizard(m, k, u, now, toX, toY) {   // 690장 도마뱀: 볕 바른 돌 위에 납작 엎드린 갈색 도마뱀, 알아채는 둘레(점선), 새로 자라는 꼬리는 짤막하고 빛깔이 다르다
   const x = toX(m[0]), y = toY(m[1]); if (!onScreen(x, y, u * 4)) return;

@@ -290,7 +290,8 @@ class FarmingSystem:
         n, ogn = self.ogok_yield(p, n)   # 대보름 오곡밥 (ogok.py)
         n, hwn = self.hwn_yield(p, s, n)   # 황새 둥지 (hwangsae.py)
         n, nrn = self.nrj_yield(p, s, crop, n)   # 노린재 (noringjae.py)
-        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + hwn + nrn + note + self.onsil_harvest(p, s)
+        n, mjn = self.mjg_yield(p, s, crop, n)   # 망종 (mangjong.py)
+        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + hwn + nrn + mjn + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
         self.isk_left(p, s, item)   # 흘린 이삭 (isak.py)
@@ -470,6 +471,7 @@ class FarmingSystem:
                 s.inv["자람"] = round(s.inv["자람"], 1)
                 self.structs_changed = True
                 if s.inv["자람"] >= 100:
+                    self.mjg_ripe(s, crop)   # 망종 (mangjong.py)
                     o = self.people.get(s.owner)
                     if o and o.active:
                         what = "콩 꼬투리가 통통하게 여물었다" if crop == "콩" else "보리 이삭이 누렇게 고개를 숙였다" if crop == "보리" else "논의 벼가 고개를 숙였다" if crop == "볍씨" else "조가 누렇게 여물었다"

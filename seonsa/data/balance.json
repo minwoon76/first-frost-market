@@ -400,6 +400,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mangjong", "name": "망종", "items": [
+      {"key": "mjg.day", "label": "망종 (여름 며칠째)", "unit": "일", "default": 1, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "mjg.ok", "label": "여문 보리 제때 벨 날", "unit": "일", "default": 2, "min": 0, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "mjg.bonus", "label": "제때 벤 보리 배율", "unit": "", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mjg.shed", "label": "넘긴 날마다 쏟아지는 몫", "unit": "", "default": 0.15, "min": 0, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mjg.floor", "label": "쏟아져도 남는 몫", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mjg.sprout", "label": "비 맞아 싹 튼 보리 배율", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "gogu", "name": "곡우", "items": [
       {"key": "gwu.day", "label": "곡우 (봄 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "gwu.r", "label": "볍씨 담그는 물독 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

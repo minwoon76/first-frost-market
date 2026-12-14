@@ -400,6 +400,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gamkkot", "name": "감꽃", "items": [
+      {"key": "gkt.days", "label": "감꽃 지는 날 (여름 며칠째까지)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "gkt.range", "label": "감꽃 감나무 찾는 범위", "unit": "m", "default": 250, "min": 50, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "gkt.show", "label": "감나무 길잡이 거리", "unit": "m", "default": 160, "min": 10, "max": 500, "step": 10, "live": true, "desc": ""},
+      {"key": "gkt.reach", "label": "감꽃 줍는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gkt.n", "label": "나무 아래 감꽃", "unit": "송이", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "gkt.beads", "label": "목걸이 감꽃", "unit": "송이", "default": 10, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "gkt.hunger", "label": "감꽃 한 송이 배", "unit": "", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "gkt.joy", "label": "감꽃 한 송이 기쁨", "unit": "초", "default": 40, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "gkt.dry", "label": "감꽃 마르기까지", "unit": "일", "default": 2, "min": 0, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "gkt.bonus", "label": "감꽃 줍던 나무 감 덤", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "maendeurami", "name": "맨드라미", "items": [
       {"key": "mdm.near", "label": "맨드라미 마을에서 거리", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
       {"key": "mdm.r", "label": "맨드라미 꺾는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

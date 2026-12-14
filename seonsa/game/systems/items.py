@@ -153,6 +153,8 @@ class ItemSystem:
             return self.gul_install(p)   # 굴뚝 (gulttuk.py)
         if item == "확성기":
             return self.mega_use(p)   # 확성기 (hwakseong.py)
+        if item == "감꽃 목걸이":
+            return self.gkt_bite(p)   # 감꽃 (gamkkot.py)
         if item == "뱀딸기 즙":
             return self.bmd_salve(p)   # 뱀딸기 (baemttalgi.py)
         if item == "전지":

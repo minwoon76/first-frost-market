@@ -57,7 +57,7 @@ class GamnamuSystem:
         if self.gmt_picked(r.id):
             return p.say("이 나무 감은 땄다. 꼭대기 하나는 까치밥이다.") or True
         pole = p.has(POLE)
-        n = int(B["gmt.n"] if pole else B["gmt.low"])
+        n = int(B["gmt.n"] if pole else B["gmt.low"]) + self.gkt_bonus(p, r.id)   # 감꽃 줍던 나무 (706장)
         soft = self.gmt_soft()
         if not hasattr(self, "gmt_picked_set"):
             self.gmt_picked_set = set()

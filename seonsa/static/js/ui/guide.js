@@ -6109,6 +6109,9 @@ function guideUpdate(m) {
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 창고나 장작더미에 덜어 두고 오자"; }
     else bagHow = "가방이 꽉 찼다. 가방에서 덜 쓰는 것을 골라 내려놓자";
   }
+  if (!bagHow && bagFull(me) && !subNow && !GUIDE.target && !(craftName && canCraft(craftName)) && !m.night && (m.dark || 0) < 0.3) {   // 재미 시험: r34 336일째 할 일이 대상 없이 기다리는 동안 꽉 찬 가방으로 열매 따기·땔감 줍기 헛손질 → 그 틈에 짐부터 던다
+    const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 기다리는 동안 창고나 장작더미에 덜어 두자"; }
+  }
   // 만들 수 있으면 만들기 버튼을 반짝인다
   const blockedHere = !sub && !fetchingFar && craftName && !(miss.length && recipes[craftName] && recipes[craftName].fire && !recipes[craftName].place) && !(miss.length && ["net", "paddy", "mill", "bridge", "beacon", "carving"].includes(recipes[craftName] && recipes[craftName].place)) && !(miss.length && GUIDE.target && (Object.values(ITEM_RES).includes(GUIDE.target.kind) || ["fire", "grave", "animal", "person"].includes(GUIDE.target.kind) || (GUIDE.target.kind === "struct" && GUIDE.target.want))) && placeBlocked(craftName);   // 재미 시험 47: 창고에서 토기·장작을 꺼내러 가면 창고 곁이 막혔다고 집으로 되돌려 집↔창고를 69번 오감   // 재료 모으러 가는 길이면 빈 땅으로 끌고 가지 않는다 (run26: 나무↔빈 땅 오가기. 재미 시험 38: 모자란 토기를 구우러 불가에 닿을 즈음 "흙집 곁에서 고쳐 짓자"로 되돌아가 하루 넘게 오감)   // 강가에 짓는 것은 재료를 다 모은 뒤에 강가로   // 불에서 만드는 것은 재료가 다 모인 뒤에 불가로
   let fireHow = null;

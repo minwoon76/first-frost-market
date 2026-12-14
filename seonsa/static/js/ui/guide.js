@@ -1867,7 +1867,11 @@ function stepKeep() {
   return {};
 }
 function bagSurplus(me) {
-  const nm = GUIDE.craftName || GUIDE.learn, top = (nm && recipes[nm] && recipeNeed(nm)) || {}, need = Object.assign({}, top);   // 재미 시험 114: 배우는 중(GUIDE.learn)에도 모으는 재료는 남긴다 (끈 꼴 마른풀을 뜯자마자 내려놓기를 서쪽으로 300m)
+  const nm = GUIDE.craftName || GUIDE.learn, top = Object.assign({}, (nm && recipes[nm] && recipeNeed(nm)) || {});
+  if (nm && recipes[nm] && recipes[nm].place && recipes[nm].place !== "fire") {   // 재미 시험: r34 311일째 가마(진흙10·돌6·장작2)를 짓다 창고도 가방도 꽉 차 장작을 못 들고 '더 들 수 없다' 158번 → 집 곁 창고·장작더미에 이미 있는 몫은 가방에 안 지녀도 된다
+    const sup = buildSupply(nm, true); for (const k of Object.keys(top)) if (sup[k]) top[k] = Math.max(0, top[k] - sup[k]);
+  }
+  const need = Object.assign({}, top);   // 재미 시험 114: 배우는 중(GUIDE.learn)에도 모으는 재료는 남긴다 (끈 꼴 마른풀을 뜯자마자 내려놓기를 서쪽으로 300m)
   for (const [k, v] of Object.entries(Object.assign(roofKeep(me), stepKeep()))) need[k] = Math.max(need[k] || 0, v);
   for (const [it, n] of Object.entries(top)) {   // 모자란 중간 재료(예: 끈)를 만들 재료(마른풀)도 남긴다
     const r = recipes[it], short = n - (me.inv[it] || 0);

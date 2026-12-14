@@ -11290,6 +11290,50 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kkokdu_puppet_show(self):
+        import bots as BOTS
+        from game.entities import Fire
+        w = fresh_world()
+        p = arrive(w)
+        f = Fire(w.nid(), p.x + 1.5, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        aud = []
+        for i in range(3):
+            o = BOTS.Bot(w, "keeper").person
+            o.waiting_train = False
+            o.x, o.y = f.x + 1 + i * 0.5, f.y + 1.5
+            aud.append(o)
+        type(w).dark = property(lambda self: 0.6)
+        try:
+            self.assertIsNone(w.kdg_view(p))
+            p.add("꼭두각시", 1)
+            self.assertEqual(w.kdg_view(p)[0], -2)
+            w.command(p, {"t": "kdg_start"})
+            self.assertTrue(p.kdg)
+            w.command(p, {"t": "kdg_act", "k": 0})
+            self.assertEqual(len(p.kdg["acts"]), 0)   # 아직 모이는 중
+            w.t = p.kdg["go"] + 0.1
+            w._step_kkokdu(0.1)
+            favs = [w.kdg_fav(o) for o in aud]
+            best = max(range(3), key=lambda k: favs.count(k))
+            second = max((k for k in range(3) if k != best), key=lambda k: favs.count(k))
+            for i in range(5):
+                w.t = (p.kdg or {"next": w.t})["next"] + 0.1
+                w.command(p, {"t": "kdg_act", "k": best if i % 2 == 0 else second})
+            self.assertIsNone(p.kdg)
+            self.assertEqual(p.kdg_plays, 1)
+            # 같은 마당만 하면 지루해 흥이 떨어진다
+            p.kdg_day = None
+            w.command(p, {"t": "kdg_start"})
+            w.t = p.kdg["go"] + 0.1
+            for i in range(3):
+                w.t = p.kdg["next"] + 0.1
+                w.command(p, {"t": "kdg_act", "k": best})
+            self.assertLess(p.kdg["mood"], W.B["kdg.start"] + 0.5)
+        finally:
+            del type(w).dark
+
     def test_songsari_shadow_scoop_bait(self):
         w = fresh_world()
         p = arrive(w)

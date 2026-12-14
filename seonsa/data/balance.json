@@ -399,6 +399,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "beotji", "name": "버찌", "items": [
+      {"key": "bcj.near", "label": "산벚나무 마을에서 가까운 끝", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "bcj.far", "label": "산벚나무 마을에서 먼 끝", "unit": "m", "default": 100, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "bcj.r", "label": "산벚나무 곁 거리", "unit": "m", "default": 4.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bcj.show", "label": "산벚나무 보이는 거리", "unit": "m", "default": 90, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "bcj.n", "label": "하루 따는 버찌", "unit": "알", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "bcj.joy", "label": "꽃비·씨 뱉기 이긴 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "bcj.ease", "label": "꽃비·씨 뱉기 외로움 덜기", "unit": "", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "bcj.pair", "label": "씨 뱉기 겨룰 봇 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "bcj.peak", "label": "숨 들이쉬고 뱉기 딱 좋은 때", "unit": "초", "default": 2.0, "min": 0.5, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bcj.width", "label": "좋은 때 너비", "unit": "초", "default": 1.0, "min": 0.2, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bcj.base", "label": "씨 뱉기 기본 거리", "unit": "m", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bcj.gain", "label": "숨 맞춘 만큼 더 가는 거리", "unit": "m", "default": 4.0, "min": 0, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bcj.luck", "label": "씨 뱉기 운", "unit": "m", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "omija", "name": "오미자", "items": [
       {"key": "omj.near", "label": "오미자 덩굴 마을에서 가까운 끝", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
       {"key": "omj.far", "label": "오미자 덩굴 마을에서 먼 끝", "unit": "m", "default": 110, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},

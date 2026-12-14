@@ -2038,7 +2038,7 @@ function fireTarget(u, me) {
     if (r) return r;
   }
   if ((u[3] || 0) > 0 || ["나뭇가지", "장작", "솔방울", "숯", "석탄", "연탄"].some((k) => me.inv[k])) return at;   // 가방의 솔방울·숯도 땔감 (run34 304일째 새벽: 솔방울을 들고 꺼진 불가에서 두 시간 떨다 어둠 속 나무로 나서 호랑이)
-  if (pileCount(u) > 0) return Object.assign(at, { want: "가져오기" });
+  if (pileCount(u) > 0) { if (bagFull(me)) { const ut = unloadTarget(me); if (ut) return ut; } return Object.assign(at, { want: "가져오기" }); }   // 재미 시험: r34 332일째 꽉 찬 가방으로 장작더미 가져오기만 눌러 "더 들 수 없다" 212번 → 짐부터 던다
   const st = myStructs().find((x) => x[1] === "창고" && ((x[5] || {})["장작"] || (x[5] || {})["나뭇가지"]));
   if (st) return { x: st[2], y: st[3], kind: "struct", want: bagFull(me) ? "넣기" : ((st[5] || {})["장작"] ? "장작" : "나뭇가지") + " 꺼내" };   // 가방이 꽉 찼으면 먼저 덜고 꺼낸다
   return nearestRes("tree", 1, 200) || at;

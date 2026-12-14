@@ -401,6 +401,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ipha", "name": "입하 이팝나무", "items": [
+      {"key": "ipb.near", "label": "이팝나무 불터에서 거리", "unit": "m", "default": 38, "min": 10, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "ipb.reach", "label": "물 주는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ipb.look", "label": "꽃 보는 거리", "unit": "m", "default": 10, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ipb.days", "label": "꽃 피는 날 (여름 며칠째까지)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "ipb.base", "label": "저절로 피는 꽃", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ipb.per", "label": "물 준 날마다 꽃", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ipb.rain", "label": "봄비 온 날마다 꽃", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ipb.full", "label": "풍년 꽃 소복함", "unit": "", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ipb.bonus", "label": "풍년 거두기 배수", "unit": "", "default": 1.2, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ipb.joy", "label": "소복한 꽃 기쁨", "unit": "초", "default": 200, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "borit", "name": "보릿고개", "items": [
       {"key": "bgg.from", "label": "보릿고개 시작 (봄 며칠째부터)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "bgg.n", "label": "날마다 굶는 이웃 수", "unit": "명", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},

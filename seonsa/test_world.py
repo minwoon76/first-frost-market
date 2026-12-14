@@ -11359,6 +11359,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ttaksae_alarm(self):
+        w = fresh_world()
+        p = arrive(w)
+        h = W.Struct(w.nid(), "움막", p.x + 2, p.y, p.id)
+        w.structs[h.id] = h
+        p.inv.clear()
+        w.command(p, {"t": "tks_hang", "id": h.id})
+        self.assertIsNone(h.inv.get("딱새터"))
+        p.add("바가지", 1)
+        self.assertEqual(w.tks_view(p)[0], h.id)
+        w.command(p, {"t": "tks_hang", "id": h.id})
+        self.assertEqual(h.inv.get("딱새터"), w.day_no)
+        w.t = W.CYCLE * 18 + 600   # 봄
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_ttaksae(3.0)
+        finally:
+            del w.rng.random
+        self.assertIsNotNone(h.inv.get("딱새"))
+        self.assertEqual(len(w.tks_view(p)[1]), 1)
+        a = next(a for a in w.animals.values() if a.kind == "boar")
+        a.x, a.y = h.x + 20, h.y
+        p.out.clear()
+        w._step_ttaksae(3.0)
+        self.assertEqual(p.tks_warns, 1)
+        self.assertTrue(any("멧돼지" in m.get("m", "") and "동쪽" in m.get("m", "") for m in p.out))
+        w._step_ttaksae(3.0)   # 쉬는 틈
+        self.assertEqual(p.tks_warns, 1)
+        w.t = W.CYCLE * 8 + 600   # 가을엔 떠난다
+        w._step_ttaksae(3.0)
+        self.assertIsNone(h.inv.get("딱새"))
+
     def test_sseore_harrow(self):
         w = fresh_world()
         p = arrive(w)

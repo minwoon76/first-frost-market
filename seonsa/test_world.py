@@ -11289,6 +11289,53 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_domabaem_warmth_tail_regrow(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = 640.0, 660.0
+        w.weather = "clear"
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.05   # 여름 아침: 굼뜨다
+        self.assertTrue(w.dmr_on())
+        cold = w.dmr_warm()
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.4
+        self.assertGreater(w.dmr_warm(), cold)
+        self.assertGreater(w.dmr_see(), W.B["dmr.see0"])
+        # 아침 덮치기는 잡힌다
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.04
+        p.dmr = [p.x + 1.0, p.y, w.t + 100, 0, 0.0]
+        w.command(p, {"t": "dmr_grab"})
+        self.assertEqual(getattr(p, "dmr_caught", 0), 1)
+        # 한낮엔 놓치고 꼬리 끊는다
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.5
+        old = (W.B["dmr.quick"], W.B["dmr.tail"])
+        W.B["dmr.quick"], W.B["dmr.tail"] = 1.0, 1.0
+        try:
+            p.dmr = [p.x + 1.0, p.y, w.t + 100, 0, 0.0]
+            w.command(p, {"t": "dmr_grab"})
+        finally:
+            W.B["dmr.quick"], W.B["dmr.tail"] = old
+        self.assertEqual(p.inv.get("도마뱀 꼬리", 0), 1)
+        self.assertTrue(p.dmr_cut)
+        self.assertIsNotNone(w.dmr_view(p))
+        # 날이 지나 그 자리에 다시 오면 꼬리 자란 도마뱀
+        p.dmr_cut[2] = w.day_no - W.B["dmr.regrow"] - 1
+        p.x, p.y = p.dmr_cut[0] + 2, p.dmr_cut[1]
+        w.weather = "clear"
+        w.t = W.CYCLE * 3 + W.DAY_LEN * 0.3
+        w.cell = lambda x, y: W.MEADOW
+        w.rng.random = lambda: 0.0
+        for _ in range(30):
+            w._step_domabaem(0.6)
+            if getattr(p, "dmr_regrow", 0):
+                break
+        self.assertEqual(p.dmr_regrow, 1)
+        self.assertEqual(p.dmr[3], 1)
+        # 성큼성큼 걸으면 달아난다
+        p.dmr = [p.x + 1.0, p.y, w.t + 100, 0, 0.0]
+        p.mx, p.my, p.run = 1.0, 0.0, True
+        w._step_domabaem(0.6)
+        self.assertIsNone(p.dmr)
+
     def test_urijip_call_and_rps(self):
         import bots as BOTS
         w = fresh_world()

@@ -1983,6 +1983,14 @@ function nightIdle(m, html) {
   if (me.safe === "fence") { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) <= 20) { GUIDE.target = { x: h[2], y: h[3], kind: "struct", want: sleepWant(), strict: true }; return; } }   // 재미 시험 131: 울타리 안 한데서 자다 체온 66→35 (나무집이 4m 곁) → 곁에 내 집이 있으면 집 안에서
   GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true };
 }
+function grainPlan(me, why) {   // 곡식(조)이 없을 때: 밭을 돌보거나 씨앗부터 (재미 시험: r34 322일째 19장 "찧을 곡식이 없다. 밭과 논에서 거두자"로 대상 없이 반나절 — 꽉 찬 가방으로 열매 따기만 48번)
+  const fs = myStructs().filter((st) => st[1] === "밭"), f = fs.find((st) => fieldCrop(st[5] || {})), ef = !f && fs.find((st) => !fieldCrop(st[5] || {}));
+  if (f) { if (((f[5] || {})["자람"] || 0) >= 100) return { target: { x: f[2], y: f[3], kind: "struct" }, how: `${why} 곡식이 여물었다. 밭에서 거두자` }; const fc = farmCare(f, me); return { target: fc.target, how: `${why} 조가 자라는 중 · ${fc.how}` }; }
+  if (ef && S.wx && S.wx.season === "겨울") return { target: null, how: `${why} 곡식이 없다. 봄에 밭에 씨앗을 뿌리자. 그동안 다른 일을 하자` };
+  if (ef && me.inv["씨앗"]) return { target: { x: ef[2], y: ef[3], kind: "struct", want: "씨" }, how: `${why} 곡식이 없다. 빈 밭에 씨앗부터 뿌리자` };
+  if (ef) { const c = canCraft("씨앗") ? "씨앗" : null, ns = c ? {} : nextStepFor("마른풀") || {}; return { target: ns.target || null, craft: c, how: `${why} 곡식이 없다. 빈 밭에 뿌릴 씨앗부터 (마른풀 둘)` }; }
+  return { target: null, how: `${why} 곡식(조·쌀)이 없다. 밭을 일구거나 이웃에게 얻자. 그동안 다른 일을 하자` };
+}
 function fetchRoom() {
   const t = GUIDE.target;
   if (t && t.kind === "struct" && /꺼내|^삼베$|건지기|거두기/.test(t.want || "") && S.me && bagFull(S.me)) {   // 베틀 삼베 끊어 내기·그물 건지기·벼 거두기도 (재미 시험: r34 319일째 꽉 찬 가방으로 베틀 앞 "가방이 꽉 찼다" 428번, 8시간)   // 재미 시험 121: r34 213일째 종 곁 불 피울 "나뭇가지 꺼내"를 꽉 찬 가방으로 "가방이 꽉 찼다" 189번 — 창고에 넣으면 방금 꺼낸 불쏘시개까지 넣어 마른풀 꺼내기와 번갈아 돌았다 → 남는 짐을 내려놓고 꺼낸다
@@ -5698,7 +5706,7 @@ function guideUpdate(m) {
       if (fi["가루"]) { GUIDE.target = { x: mill[2], y: mill[3], kind: "struct", want: "가루", strict: true }; farmHow = `물레방아가 다 찧었다. 가루를 퍼 담자 (가루 ${me.inv["가루"] || 0}/${want})`; }
       else if ((fi["곡식"] || 0) > 0) { GUIDE.target = dist(mill[2], mill[3], S.pos.x, S.pos.y) > 6 ? { x: mill[2], y: mill[3], kind: "struct", strict: true } : null; farmHow = S.wx && S.wx.season === "겨울" ? "강이 얼어 물레방아가 멈췄다. 봄을 기다리자" : `쿵덕쿵덕 찧는 중 (곡식 ${fi["곡식"]}되). 곁에서 기다리자`; }
       else if (g) { GUIDE.target = { x: mill[2], y: mill[3], kind: "struct", want: "찧기", strict: true }; farmHow = `물레방아에 ${g}을(를) 붓자`; }
-      else { const st = myStructs().find((x) => x[1] === "창고" && ((x[5] || {})["조"] || (x[5] || {})["쌀"])); if (st) { const it = (st[5] || {})["쌀"] ? "쌀" : "조"; GUIDE.fetch = [it, Math.min(st[5][it], 4)]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; farmHow = `창고에서 찧을 ${it}을(를) 꺼내자`; } else farmHow = "찧을 곡식(조·쌀)이 없다. 밭과 논에서 거두자"; }
+      else { const st = myStructs().find((x) => x[1] === "창고" && ((x[5] || {})["조"] || (x[5] || {})["쌀"])); if (st) { const it = (st[5] || {})["쌀"] ? "쌀" : "조"; GUIDE.fetch = [it, Math.min(st[5][it], 4)]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; farmHow = `창고에서 찧을 ${it}을(를) 꺼내자`; } else { const gp = grainPlan(me, "찧을"); GUIDE.target = gp.target || null; if (gp.craft) craftName = gp.craft; farmHow = gp.how; } }
     };
     if (cur.id === "millbuild" && !me.inv["밧줄"] && (me.inv["실"] || 0) < 3) { craftName = null; const p = threadPlan(me, 3); GUIDE.target = p.target; farmHow = `물레방아 밧줄을 꼴 실 · ${p.how}`; if (p.craft) craftName = p.craft; }
     else if (cur.id === "millbuild" && canCraft("물레방아")) { if (S.wx && S.wx.season === "겨울") { craftName = null; farmHow = "강이 얼었다. 물레방아는 봄에 세우자"; } else { const sp = millSpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.2) { GUIDE.target = sp; farmHow = "물레방아는 강물 가장자리에 세운다. 물가로 가자"; } } }

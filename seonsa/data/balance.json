@@ -399,6 +399,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "pulssaum", "name": "풀싸움", "items": [
+      {"key": "pss.n", "label": "하루 뽑는 질경이 꽃대", "unit": "개", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "pss.reach", "label": "풀싸움 이웃 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "pss.max", "label": "하루 풀싸움 판", "unit": "판", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "pss.tough", "label": "여문 꽃대 세기", "unit": "배", "default": 1.3, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pss.counter", "label": "버릇 맞수로 당긴 덤", "unit": "", "default": 0.45, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pss.luck", "label": "풀싸움 운", "unit": "", "default": 0.5, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "pss.joy", "label": "풀싸움 이긴 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "yeouya", "name": "여우야 여우야", "items": [
       {"key": "yuy.gather", "label": "여우 놀이 모일 이웃 거리", "unit": "m", "default": 12, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "yuy.need", "label": "여우 놀이 필요한 이웃", "unit": "명", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

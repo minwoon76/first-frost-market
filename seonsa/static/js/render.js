@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.pss && S.me.pss[6] != null) { const e = S.me.pss; add(e[7] + 0.1, () => drawGrassFight(e, sc, now, toX, toY)); }   // 풀싸움 (673장)
   if (S.me && S.me.yuy && S.me.yuy[0] != null) { const e = S.me.yuy; add(e[1], () => drawFoxKid(e, sc, now, toX, toY)); }   // 여우야 여우야 (672장)
   if (S.me && S.me.tjj) { const e = S.me.tjj; add(e[1], () => drawTrifoliate(e[0], e[1], sc, toX, toY, 1, e[2], 2.3)); for (const h of e[5]) { for (let k = 0; k < 18; k++) { const a = k / 18 * TAU, hx = h[0] + Math.cos(a) * 2.5, hy = h[1] + Math.sin(a) * 1.7; add(hy, () => drawTrifoliate(hx, hy, sc, toX, toY, h[2], h[3] && k % 3 === 0, 0.55)); } } }   // 탱자 (671장)
   if (S.me && S.me.ppk) { const e = S.me.ppk; add(e[1], () => drawBabsaeNest(e, sc, now, toX, toY)); }   // 뻐꾸기 (670장)
@@ -999,6 +1000,16 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawGrassFight(e, u, now, toX, toY) {   // 673장 풀싸움: 엇걸린 두 꽃대, 끊어진 쪽 끝이 툭 떨어진다
+  const x = toX(e[6]), y = toY(e[7]) - u * 1.6; if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, s = u * 2.0;
+  g.save(); g.lineCap = "round";
+  g.strokeStyle = "#5a8a34"; g.lineWidth = s * 0.07; g.beginPath(); g.moveTo(x - s, y + s * 0.3); g.quadraticCurveTo(x - s * 0.1, y - s * 0.3, x + s * 0.15, y); g.stroke();   // 내 꽃대
+  g.strokeStyle = "#8a7a40"; g.beginPath(); g.moveTo(x + s, y + s * 0.3); g.quadraticCurveTo(x + s * 0.1, y - s * 0.3, x - s * 0.15, y); g.stroke();   // 이웃 꽃대
+  const bx = e[8] ? x + s * 0.35 : x - s * 0.35; g.strokeStyle = e[8] ? "#8a7a40" : "#5a8a34"; g.beginPath(); g.moveTo(bx, y + s * 0.1); g.lineTo(bx + (e[8] ? 1 : -1) * s * 0.2, y + s * 0.6); g.stroke();   // 끊어진 끝
+  g.restore();
+  worldLabel(e[8] ? "이겼다!" : "뚝!", x, y - s * 0.8, u, e[8] ? "#ffe7a8" : "#cfe8ff");
 }
 function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀 머리띠·꼬리를 단 아이. 묻는 동안엔 쪼그려 앉고, 살았다면 벌떡 일어나 쫓는다
   const x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 4)) return;

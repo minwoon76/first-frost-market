@@ -11290,6 +11290,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_maendeurami_plant_and_jungyang(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9903, "움막", p.x + 3, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 4 + W.DAY_LEN * 0.4   # 여름 다섯째 날: 늦여름
+        self.assertTrue(w.mdm_bloom())
+        x, y = w.mdm_spot()
+        p.x, p.y = x, y + 1
+        w.command(p, {"t": "mdm_pick"})
+        self.assertEqual(p.inv.get("맨드라미꽃", 0), int(W.B["mdm.flowers"]))
+        self.assertEqual(p.inv.get("맨드라미 씨", 0), int(W.B["mdm.seeds"]))
+        p.x, p.y = h.x + 1, h.y
+        w.command(p, {"t": "mdm_plant"})
+        self.assertEqual(p.mdm_planted, 1)
+        self.assertIn("맨드라미", h.inv)
+        w.command(p, {"t": "mdm_plant"})   # 집 앞엔 한 번
+        self.assertEqual(p.mdm_planted, 1)
+        w.t = W.CYCLE * (6 + int(W.B["mdm.day"]) - 1) + W.DAY_LEN * 0.4   # 가을 중양절
+        self.assertTrue(w.mdm_is_jungyang())
+        w.command(p, {"t": "mdm_pick"})   # 집 앞 맨드라미가 피었다
+        self.assertEqual(p.mdm_picks, 2)
+        for i in range(int(W.B["mdm.party"])):
+            o = arrive(w)
+            o.x, o.y = p.x + 1 + i, p.y
+        w.mdm_made(p, "맨드라미 화전")
+        self.assertEqual(p.mdm_parties, 1)
+
     def test_ssukbujaengi_fortune_tells_truth(self):
         import bots as BOTS
         w = fresh_world()

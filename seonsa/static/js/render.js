@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.mdm && S.me.mdm[0] != null) { const k = S.me.mdm; add(k[1], () => drawCockscombPatch(ctx, toX(k[0]), toY(k[1]), sc * 1.4, now, k[2] ? 2 : 1, 9)); }   // 맨드라미 (705장)
   if (S.me && S.me.sbj) { const k = S.me.sbj; add(k[1], () => drawAsterPatch(k[0], k[1], k[2], k[3], sc, now, toX, toY)); }   // 쑥부쟁이 (704장)
   if (S.me && S.me.mbd) { const k = S.me.mbd; if (k[0] != null) add(k[1], () => drawTurtleDoves(k[0], k[1], k[2], sc, now, toX, toY)); if (k[5]) add(k[5][1], () => drawDoveNest(k[5][0], k[5][1], sc, now, toX, toY)); }   // 멧비둘기 (703장)
   if (S.me && S.me.gss && S.pos) { const g = S.me.gss; add(S.pos.y + 0.6, () => drawGoFight(g, sc, now, toX, toY)); }   // 고싸움 (702장)
@@ -1080,6 +1081,18 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawCockscombPatch(g, x, y, u, now, st, n) {   // 705장 맨드라미: 굵은 붉은 줄기, 닭 볏처럼 주름진 벨벳 꽃송이 (st 1 = 아직 잎만)
+  if (!onScreen(x, y, u * 4)) return;
+  const lw = lineW(u), t = now / 1000;
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < n; i++) { const a = i * 2.39, r = (0.15 + (i % 4) * 0.22) * u, bx = x + Math.cos(a) * r * 1.3, by = y + Math.sin(a) * r * 0.5, h = u * (0.7 + (i % 3) * 0.22), sw = Math.sin(t * 0.9 + i) * u * 0.03;
+    g.strokeStyle = "#8a2a3a"; g.lineWidth = u * 0.07; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + sw, by - h); g.stroke();
+    g.fillStyle = "#5a8a3a"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(bx + s * u * 0.14, by - h * 0.4, u * 0.16, u * 0.06, s * 0.5, 0, TAU); g.fill(); }
+    if (st === 2) { const fx = bx + sw, fy = by - h; g.fillStyle = i % 3 ? "#d8203a" : "#c8183a"; g.strokeStyle = "#6a0a1a"; g.lineWidth = lw * 0.3; g.beginPath(); g.moveTo(fx - u * 0.22, fy + u * 0.05);
+      for (let k = 0; k <= 6; k++) { const xx = fx - u * 0.22 + k * u * 0.073; g.quadraticCurveTo(xx - u * 0.03, fy - u * (0.18 + (k % 2) * 0.08), xx, fy - u * 0.1); }
+      g.quadraticCurveTo(fx + u * 0.05, fy + u * 0.12, fx - u * 0.22, fy + u * 0.05); g.fill(); g.stroke(); } }
+  g.restore();
 }
 function drawAsterPatch(wx, wy, st, picked, u, now, toX, toY) {   // 704장 쑥부쟁이: 가는 줄기 무리, 가을엔 노란 속 연보라 들국화, 봄엔 낮은 어린 순
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;

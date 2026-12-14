@@ -5376,6 +5376,7 @@
       {"key": "plow.yield", "label": "갈아 둔 밭에서 거두는 배수", "unit": "배", "default": 1.5, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""}
     ]},
     {"id": "pumasi", "name": "품앗이", "items": [
+      {"key": "pumasi.nope_gap", "label": "와 줄 이웃이 없을 때 품앗이 단추를 감추는 시간", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": "청했는데 와 줄 이웃이 없으면 이만큼 단추를 감춘다 (헛손질 되풀이 막기)."},
       {"key": "pumasi.range", "label": "품앗이를 청할 수 있는 거리", "unit": "m", "default": 60, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "pumasi.max", "label": "오는 일손 수", "unit": "명", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "pumasi.time", "label": "일손을 보태는 시간", "unit": "초", "default": 240, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},

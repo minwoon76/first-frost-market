@@ -1129,7 +1129,7 @@ function contextActions() {
   // 지도
   if (inv["지도"]) A("지도 펼쳐 보기 (N)", () => setPanel("map"), null, null, "none");
   // 흙피리 불기
-  if (me.village != null && !me.pumasiToday) { const near = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) < ((S.balance || {})["pumasi.range"] ?? 60)).length; if (near) A(`품앗이 청하기 (이웃 ${near}명 곁에)`, () => send({ t: "pumasi_call" }), null, null, "village"); }
+  if (me.village != null && !me.pumasiToday && !(me.pumasiNope > 0)) { const near = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && dist(q[1], q[2], S.pos.x, S.pos.y) < ((S.balance || {})["pumasi.range"] ?? 60)).length; if (near) A(`품앗이 청하기 (이웃 ${near}명 곁에)`, () => send({ t: "pumasi_call" }), null, null, "village"); }
   if (inv["막걸리"]) A(me.drunk ? "막걸리 · 이미 취했다" : `막걸리 한 사발 마시기${me.tipsy > 0 ? " · 얼큰하다" : ""}`, me.drunk ? null : () => send({ t: "use", item: "막걸리" }), null, null, me.drunk ? "none" : "drink");
   if (inv["북"]) A(me.drumRest > 0 ? `북 · 팔을 쉬는 중 (${me.drumRest}초)` : "북 치기 (곁 사람들 흥이 난다)", me.drumRest > 0 ? null : () => send({ t: "drum_beat" }), null, null, me.drumRest > 0 ? "none" : "story");
   if (inv["탈"] && !(me.dancing > 0)) A(me.talchumRest > 0 ? `탈춤: 숨 고르는 중 (${me.talchumRest}초)` : "탈 쓰고 춤판 벌이기 (구경꾼이 모인다)", me.talchumRest > 0 ? null : () => send({ t: "talchum" }), null, null, me.talchumRest > 0 ? "none" : "story");

@@ -127,7 +127,7 @@ function autoSteer() {
   if (a.kind === "dog" && a.did != null) { const dg = (S.dogs || []).find((d) => d[0] === a.did); if (dg) { a.x = dg[1]; a.y = dg[2]; a.sneak = !dg[4] && dist(dg[1], dg[2], S.pos.x, S.pos.y) < 10; } }   // 강아지는 움직인다: 가까우면 살금살금 (뛰면 달아난다)
   if (a.sneakR != null) a.sneak = dist(a.x, a.y, S.pos.x, S.pos.y) < a.sneakR;   // 여치(663장) 처럼 다가가면 달아나는 것은 가까이서 살금살금
   const d = dist(a.x, a.y, S.pos.x, S.pos.y);
-  if (d <= INTERACT.reach) {
+  if (d <= (a.kind === "spot" && a.strict && !a.want ? 0.7 : INTERACT.reach)) {   /* 재미 시험 121: 짓는 빈 자리(strict spot)에 1.9m 앞에서 멈춰 곁 지은 것 4m 안 → "여기엔 못 짓는다" (장독 자리↔빈 자리) */
     // 닿았다: 이 대상에 맞는 첫 행동을 한다
     // 돈이 드는 일(가판에서 사기)은 닿자마자 하지 않는다. 가서 고르게 한다
     const here = (c) => c[1] && c[3] && (dist(c[3].x, c[3].y, a.x, a.y) < 0.5 || (a.kind === "river" && c[3].kind === "river")) && !/ 사기 · /.test(c[0]);   // 강가는 어디서든 긷는다

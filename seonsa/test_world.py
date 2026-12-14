@@ -2503,6 +2503,10 @@ class FirstVillage(unittest.TestCase):
         w.villages[81] = v
         p.village = 81
         bots = [b.p for b in spawn_bots(w) if b.role != "thief"]
+        w.command(p, {"t": "pumasi_call"})   # 이웃이 멀다: 단추를 잠시 감춘다
+        self.assertEqual(getattr(p, "pumasi_nope_t", None), w.t)
+        self.assertEqual(getattr(p, "pumasi_calls", 0), 0)
+        p.pumasi_nope_t = -1e9
         for b in bots:
             b.x, b.y, b.waiting_train = p.x + 2, p.y + 1, False
             v["members"].add(b.id)

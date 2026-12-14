@@ -6025,6 +6025,7 @@
       {"key": "bear.hit_gap", "label": "다시 덮치기까지", "unit": "초", "default": 3.0, "min": 0.2, "max": 20, "step": 0.1, "live": true, "desc": ""},
       {"key": "bear.angry_time", "label": "다친 곰이 성나 있는 시간", "unit": "초", "default": 40, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
       {"key": "bear.flee_hp", "label": "이 체력 아래면 달아난다", "unit": "", "default": 1, "min": 0, "max": 14, "step": 0.5, "live": true, "desc": "곰 체력 10."},
+      {"key": "bear.honey_calm", "label": "꿀을 낚아챈 곰이 꿀 냄새를 안 쫓는 시간", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "0이면 꿀을 빼앗지 않고 바로 문다"},
       {"key": "bear.cold", "label": "곰가죽 옷 추위 배율", "unit": "배", "default": 0.4, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": "작을수록 따뜻하다"}
     ]},
     {"id": "sul", "name": "막걸리", "items": [

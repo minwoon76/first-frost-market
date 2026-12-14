@@ -18224,6 +18224,71 @@ class FirstVillage(unittest.TestCase):
         self.assertLess(p.ill_t, t1)
         self.assertEqual(p.yks_got, 1)
 
+    def test_bag_counts_stay_whole_with_float_caps(self):
+        # 재미 시험: mt.cap 6.0 (실수) 망태기를 메면 끝 칸에 든 콩이 2.0 → 밭에 콩 심기 range() TypeError 450번 (r34)
+        import json, tempfile, os
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.inv.clear()
+        p.inv["망태기"] = 1
+        cap = p.inv_cap()
+        self.assertIsInstance(cap, int)
+        p.inv["돌"] = cap - 3
+        p.add("콩", 5)
+        self.assertEqual(p.inv["콩"], 2)
+        self.assertIsInstance(p.inv["콩"], int)
+        fd, path = tempfile.mkstemp(suffix=".json")
+        os.close(fd)
+        try:
+            w.save(path)
+            d = json.load(open(path))
+            for pd in d["people"]:
+                if pd["id"] == p.id:
+                    pd["inv"]["콩"] = 2.0
+            json.dump(d, open(path, "w"))
+            w2 = W.World()
+            w2.load(path)
+            self.assertIsInstance(w2.people[p.id].inv["콩"], int)
+        finally:
+            os.unlink(path)
+
+    def test_spam_limits_teach_naite_samagwi(self):
+        # 재미 시험: 이웃이 이미 아는 것을 하나씩 눌러 "이미 아는 사람이다" 20번, 장작 팰 때 나이테 말 29번, 사마귀 말 23번
+        import math
+        w = fresh_world()
+        w.t = W.CYCLE * 4 + W.DAY_LEN * 0.3
+        p = arrive(w, "가")
+        o = arrive(w, "나")
+        o.x, o.y = p.x + 1, p.y
+        p.mastered |= {"돌창", "끈"}
+        o.knows |= {"끈"}
+        o.knows.discard("돌창")
+        w.command(p, {"t": "teach", "id": o.id, "r": "끈"})
+        self.assertEqual(p.action["kind"], "teach")
+        self.assertEqual(p.action["r"], "돌창")
+        o.knows.add("돌창")
+        p.action = None
+        p.out.clear()
+        w.command(p, {"t": "teach", "id": o.id, "r": "끈"})
+        self.assertIsNone(p.action)
+        self.assertIn("이미 다 안다", str(p.out))
+        tr = next(r for r in w.res.values() if r.kind == "tree")
+        tr.amt = 1
+        p.out.clear()
+        for _ in range(3):
+            w.naite_felled(p, tr, "장작")
+        self.assertEqual(sum("우지끈" in str(e) for e in p.out), 1)
+        p.out.clear()
+        from game.terrain import MEADOW
+        p.x, p.y = next((x, y) for x in range(400, 1600, 7) for y in range(400, 1600, 7)
+                        if all(w.cell(x + dx, y + dy) == MEADOW for dx in (-8, 0, 8) for dy in (-8, 0, 8)))
+        w.rng = __import__("random").Random(3)
+        for _ in range(300):
+            p.smg = None
+            w._step_samagwi(10.0)
+        self.assertGreaterEqual(p.smg_seen, 3)
+        self.assertEqual(sum("사마귀" in str(e) for e in p.out), 1)
+
     def test_naite_rings(self):
         w = fresh_world()
         w.rng = __import__("random").Random(506)

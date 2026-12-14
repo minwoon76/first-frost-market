@@ -63,6 +63,10 @@ class SamagwiSystem:
             face = math.atan2(p.y - y, p.x - x) + (self.rng.random() - 0.5) * 2.0   # 대충 내 쪽을 보고 있다
             p.smg = [x, y, face, self.t + B["smg.life"]]
             p.smg_seen = getattr(p, "smg_seen", 0) + 1
+            # 재미 시험: 풀 뜯는 동안 사마귀가 나올 때마다 같은 긴 글 (r34 스물한째 한 시간에 23번) → smg.say_gap 에 한 번
+            if self.t - getattr(p, "_smg_said", -1e9) < B["smg.say_gap"]:
+                continue
+            p._smg_said = self.t
             p.say("풀줄기 끝에 초록 사마귀가 앉아 앞다리를 모으고 있다. 세모난 머리가 이쪽을 본다… 뒤로 돌아가 잡아 볼까?", "info")
 
     def _smg_behind(self, m, p):

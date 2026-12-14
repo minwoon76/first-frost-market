@@ -722,6 +722,7 @@
       {"key": "smg.turn", "label": "사마귀 고개 돌리기", "unit": "rad/초", "default": 1.6, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
       {"key": "smg.reach", "label": "사마귀 잡는 거리", "unit": "m", "default": 1.8, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
       {"key": "smg.back", "label": "사마귀 등 뒤로 치는 각도", "unit": "도", "default": 100, "min": 30, "max": 180, "step": 5, "live": true, "desc": ""},
+      {"key": "smg.say_gap", "label": "사마귀 알림 간격", "unit": "초", "default": 600, "min": 0, "max": 7200, "step": 30, "live": true, "desc": "풀숲에서 사마귀가 다시 나와도 이 시간 안엔 말하지 않는다"},
       {"key": "smg.hurt", "label": "사마귀에게 물린 체력", "unit": "", "default": 1, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "smg.field", "label": "사마귀 풀어 줄 밭 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "smg.days", "label": "사마귀 밭 지키는 날", "unit": "일", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
@@ -2560,7 +2561,7 @@
       {"key": "yks.bond", "label": "문질러 준 정", "unit": "", "default": 2.0, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
     ]},
     {"id": "naite", "name": "나이테", "items": [
-      {"key": "nyt.say_gap", "label": "나이테 센 뒤 나무 넘어가는 말 간격", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": "나이테를 셋 넘게 세어 봤으면 '우지끈' 말은 짧게, 이 간격에 한 번."},
+      {"key": "nyt.say_gap", "label": "나무 넘어가는 말 간격", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": "'우지끈' 말은 이 간격에 한 번 (나이테를 셋 넘게 세어 봤으면 짧게)."},
       {"key": "nyt.secs", "label": "그루터기 나이테 볼 수 있는 동안", "unit": "초", "default": 600.0, "min": 30, "max": 6000, "step": 30, "live": true, "desc": ""},
       {"key": "nyt.reach", "label": "나이테 셀 거리", "unit": "m", "default": 5.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "nyt.old", "label": "오래된 나무 나이", "unit": "해", "default": 150.0, "min": 20, "max": 500, "step": 10, "live": true, "desc": ""},

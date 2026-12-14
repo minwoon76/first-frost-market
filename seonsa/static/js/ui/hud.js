@@ -414,7 +414,7 @@ function leveeShields(x, y) {   // 서버 levee_shields 와 같은 규칙
   return S.structs.find((st) => st[1] === "둑" && Math.abs(y - st[3]) <= sh && (x > riverX(y)) === (st[2] > riverX(st[3])) && Math.abs(x - riverX(y)) >= Math.abs(st[2] - riverX(st[3])) - 1);
 }
 // 탈 나기 쉬운 날것(날고사리·날생선·토란…)은 먹기 안내·단추에서 뺀다. 아주 굶주렸을 때 배가 꽤 차는 것만 (재미 시험 108: r34 열째 사람이 배고플 때마다 날고사리(배 2, 배탈 반)를 먹어 배탈 세 번)
-function riskyBite(it, me) { return (foodRisky.includes(it) && !(me.hunger < 15 && (foodVal[it] || 0) >= 6)) || (typeof GUIDE !== "undefined" && me.hunger >= 10 && ((it === "약탕" && GUIDE.cur === "tend") || (it === "된장" && (GUIDE.cur === "soup" || GUIDE.cur === "jangshare")))); }   // 재미 시험: r34 열여섯째 아픈 이웃에게 건넬 약탕을 배고프다며 먹어 버리고 다시 달였다
+function riskyBite(it, me) { return (foodRisky.includes(it) && !(me.hunger < 15 && (foodVal[it] || 0) >= 6)) || (typeof GUIDE !== "undefined" && me.hunger >= 10 && ((it === "약탕" && (GUIDE.cur === "tend" || GUIDE.cur === "medkit" || (me.inv["약탕"] || 0) <= 2)) || (it === "된장" && (GUIDE.cur === "soup" || GUIDE.cur === "jangshare")))); }   // 재미 시험: r34 열여섯째 아픈 이웃에게 건넬 약탕을 배고프다며 먹어 버리고 다시 달였다
 function homeStruct() { return S.me && S.structs.find((st) => st[4] === S.me.id && recipes[st[1]] && recipes[st[1]].home); }
 function canCraft(name) {
   const me = S.me; const r = recipes[name]; if (!me || !r) return false;

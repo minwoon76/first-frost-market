@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gym && S.me.gym[0] != null) { const k = S.me.gym; add(k[1], () => drawGoyomTree(ctx, toX(k[0]), toY(k[1]), sc * 1.3, k[2] ? (k[3] ? 1 : 2) : 0, now)); }   // 고욤 (708장)
   if (S.me && S.me.dld) { const d = S.me.dld; add(d[1], () => drawLiftStone(ctx, toX(d[0]), toY(d[1]), sc * 1.4, d[3], d[4])); }   // 들돌 (707장)
   if (S.me && S.me.gkt) for (const t of S.me.gkt) add(t[2] + 0.4, () => drawFallenGamFlowers(ctx, toX(t[1]), toY(t[2]), sc, t[0], t[3] ? 4 : 18));   // 감꽃 (706장)
   if (S.me && S.me.inv && S.me.inv["감꽃 목걸이"] && S.pos) add(S.pos.y + 0.05, () => drawGamNecklace(ctx, toX(S.pos.x), toY(S.pos.y), sc, now));
@@ -1084,6 +1085,35 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawGoyomTree(g, x, y, u, fruit, now) {   // 708장 고욤나무: 작달막한 감나무 꼴, 가을엔 잎 지고 까만 고욤이 다닥다닥 (fruit 2 = 가득, 1 = 주운 뒤 조금)
+  if (!onScreen(x, y, u * 5)) return;
+  const lw = lineW(u), ss = (S.wx && S.wx.season) || "";
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "rgba(0,0,0,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.6, u * 0.5, 0, 0, TAU); g.fill();
+  g.strokeStyle = "#3a2a1c"; g.lineWidth = lw * 1.1; g.fillStyle = "#5a4230"; g.beginPath(); g.moveTo(x - u * 0.22, y); g.quadraticCurveTo(x - u * 0.12, y - u * 1.4, x - u * 0.05, y - u * 2.2); g.lineTo(x + u * 0.1, y - u * 2.2); g.quadraticCurveTo(x + u * 0.12, y - u * 1.3, x + u * 0.24, y); g.closePath(); g.fill(); g.stroke();
+  const br = [[-1.3, -3.0], [1.2, -3.2], [-0.5, -3.7], [0.6, -3.9], [-1.6, -2.4], [1.5, -2.5], [-0.9, -3.5], [0.1, -4.1], [1.6, -3.0], [-1.8, -2.9]];
+  g.strokeStyle = "#4a3624"; for (const [bx, by] of br) { g.lineWidth = u * 0.12; g.beginPath(); g.moveTo(x, y - u * 2.1); g.quadraticCurveTo(x + bx * u * 0.4, y + by * u * 0.8, x + bx * u, y + by * u); g.stroke();
+    g.lineWidth = u * 0.05; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + bx * u * 0.75, y + by * u * 0.92); g.lineTo(x + bx * u * 0.75 + s * u * 0.35, y + by * u * 0.92 - u * 0.4); g.stroke(); } }
+  const bare = ss === "가을" || ss === "겨울";
+  if (!bare) { g.fillStyle = "#4a8a3a"; g.strokeStyle = "#2a5a24"; g.lineWidth = lw * 0.8; g.beginPath(); for (const [bx, by] of br) g.ellipse(x + bx * u, y + by * u, u * 0.75, u * 0.55, 0, 0, TAU); g.fill(); g.stroke(); }
+  else { g.fillStyle = "#c86a2a"; for (let i = 0; i < 9; i++) { const [bx, by] = br[i]; g.beginPath(); g.ellipse(x + bx * u * 0.9, y + by * u * 0.95 + u * 0.1, u * 0.14, u * 0.07, i, 0, TAU); g.fill(); } }   // 남은 단풍잎
+  if (fruit) { const n = fruit === 2 ? 34 : 8; for (let i = 0; i < n; i++) { const [bx, by] = br[i % br.length], ox = (hash(i, 708) - 0.5) * 1.1, oy = (hash(i, 709) - 0.5) * 0.8, fx = x + (bx * 0.85 + ox) * u, fy = y + (by + oy) * u;
+      g.fillStyle = "#2a1a2e"; g.strokeStyle = "#120a14"; g.lineWidth = lw * 0.4; g.beginPath(); g.arc(fx, fy, u * 0.16, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.arc(fx - u * 0.04, fy - u * 0.04, u * 0.04, 0, TAU); g.fill(); } }
+  g.restore();
+}
+function drawGraftTree(g, x, y, u, st, now) {   // 708장 집 곁 고욤나무: 1 어린 고욤나무, 3 접붙여 칡껍질 감은 묘목, 4 감 열린 어린 감나무
+  const lw = lineW(u), h = st === 1 ? 1.0 : st === 3 ? 1.5 : 2.4;
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "rgba(0,0,0,0.2)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * 0.6, u * 0.2, 0, 0, TAU); g.fill();
+  g.fillStyle = "#6a5030"; g.beginPath(); g.ellipse(x, y, u * 0.45, u * 0.15, 0, 0, TAU); g.fill();   // 돋운 흙
+  g.strokeStyle = "#5a4028"; g.lineWidth = u * (st === 4 ? 0.16 : 0.08); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - h * u); g.stroke();
+  if (st >= 3) { g.strokeStyle = "#a88a5a"; g.lineWidth = u * 0.07; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x - u * 0.1, y - u * (0.45 + i * 0.08)); g.lineTo(x + u * 0.1, y - u * (0.5 + i * 0.08)); g.stroke(); } }   // 접붙인 자리 칡껍질
+  const ss = (S.wx && S.wx.season) || "", leaf = ss !== "겨울";
+  if (leaf) { g.fillStyle = ss === "가을" ? "#c8782a" : "#5a9a3a"; g.strokeStyle = "#2a4a1c"; g.lineWidth = lw * 0.6; const n = st === 1 ? 3 : st === 3 ? 4 : 7;
+    for (let i = 0; i < n; i++) { const a = -1.2 + i / Math.max(1, n - 1) * 2.4, lx = x + Math.sin(a) * u * (st === 4 ? 0.8 : 0.35), ly = y - h * u * (0.7 + 0.3 * Math.cos(a)); g.beginPath(); g.ellipse(lx, ly, u * 0.22, u * 0.12, a, 0, TAU); g.fill(); g.stroke(); } }
+  if (st === 4) { g.fillStyle = "#f08a20"; g.strokeStyle = "#8a4a10"; g.lineWidth = lw * 0.6; for (const [dx, dy] of [[-0.5, -1.7], [0.45, -1.9], [0.1, -2.3], [-0.2, -2.0], [0.6, -1.5]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, u * 0.16, 0, TAU); g.fill(); g.stroke(); } }
+  g.restore();
 }
 function drawLiftStone(g, x, y, u, pow, done) {   // 707장 들돌: 손때 묻어 반들반들한 둥근 화강암, 둘레 흙은 발길에 다져짐
   if (!onScreen(x, y, u * 3)) return;

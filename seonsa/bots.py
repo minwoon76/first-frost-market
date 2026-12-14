@@ -14,6 +14,7 @@ from game.systems.village import struct_role, home_of
 
 # 주민이 가방이 차도 내려놓지 않는 것 (불·사냥·물 도구)
 BOT_KEEP = {"라이터", "횃불", "부싯돌", "활비비", "돌도끼", "돌창", "돌날", "활", "화살", "토기", "물 토기", "호루라기", "돌괭이", "가죽옷"}
+BOT_KEEP_N = {"화살": 10, "토기": 2, "부싯돌": 2, "횃불": 2}   # 지닐 것도 이만큼(없으면 하나) 넘는 몫은 꽉 찬 가방에서 내려놓는다
 
 LINES = {
     "keeper": {
@@ -288,6 +289,13 @@ class Bot:
             if junk:
                 k = max(junk, key=lambda k: p.inv[k])
                 self.cmd(t="drop", item=k, n=min(p.inv[k], 3))
+                return True
+            # 재미 시험: r34 370일째 66일 산 주민 권지훈이 부싯돌 6·돌날 4·토기 6·가죽옷 2 같은 '지닐 것'만으로
+            # 가방이 차 열매를 못 따고 굶어 죽었다 → 지닐 것도 남는 몫(BOT_KEEP_N 넘게)은 내려놓는다
+            extra = [(n - BOT_KEEP_N.get(k, 1), k) for k, n in p.inv.items() if k in BOT_KEEP and n > BOT_KEEP_N.get(k, 1)]
+            if extra:
+                n, k = max(extra)
+                self.cmd(t="drop", item=k, n=min(n, 3))
                 return True
         r = max(found, key=lambda e: min(e[1].amt, 3) / (e[0] + 25.0))[1]
         if self.go(r.x, r.y, near=1.8):

@@ -5555,6 +5555,20 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawGiantWaterBug(g, x, y, u, now, up) {   // 732장 물장군: 논물 위로 떠오른 넓적한 갈색 물벌레, 집게 앞발. 떠오르지 않았으면 물방울만
+  const t = now / 1000;
+  g.save(); g.lineCap = "round";
+  if (!up) { g.fillStyle = "rgba(220,235,255,0.7)"; for (let i = 0; i < 3; i++) { const r = ((t * 0.6 + i / 3) % 1); g.beginPath(); g.arc(x + (i - 1) * u * 0.15, y - r * u * 0.3, u * 0.04 * (1 - r), 0, TAU); g.fill(); } g.restore(); return; }
+  for (let i = 0; i < 2; i++) { const r = ((t * 0.7 + i * 0.5) % 1); g.strokeStyle = `rgba(255,230,160,${0.6 * (1 - r)})`; g.lineWidth = u * 0.04; g.beginPath(); g.ellipse(x, y, u * (0.4 + r), u * (0.15 + r * 0.4), 0, 0, TAU); g.stroke(); }
+  const wig = Math.sin(t * 5) * 0.15;
+  g.translate(x, y); g.rotate(-0.4);
+  g.strokeStyle = "#2a2010"; g.lineWidth = u * 0.07;
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * u * 0.1, -u * 0.3); g.quadraticCurveTo(s * u * (0.4 + wig), -u * 0.45, s * u * 0.25, -u * 0.65); g.stroke(); g.beginPath(); g.moveTo(s * u * 0.2, u * 0.1); g.lineTo(s * u * (0.5 + wig), u * 0.32); g.stroke(); }
+  g.fillStyle = "#6a5a3a"; g.lineWidth = lineW(u) * 0.35; g.beginPath(); g.ellipse(0, 0.05 * u, u * 0.28, u * 0.42, 0, 0, TAU); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(40,30,10,0.6)"; g.lineWidth = u * 0.025; g.beginPath(); g.moveTo(0, -u * 0.18); g.lineTo(0, u * 0.45); g.stroke();
+  g.fillStyle = "#2a2010"; g.beginPath(); g.arc(0, -u * 0.33, u * 0.1, 0, TAU); g.fill();
+  g.restore();
+}
 function drawPumpkinStrips(g, x, y, u, n, dry) {   // 731장 추분 호박고지: 마당 멍석 위 얇게 돌려 깎은 호박 띠, 마를수록 쪼그라들고 짙어진다
   g.save(); g.lineCap = "round";
   g.fillStyle = "#c8a868"; g.strokeStyle = "#6a5030"; g.lineWidth = lineW(u) * 0.3;

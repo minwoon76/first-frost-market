@@ -33,7 +33,7 @@ class MikkurajiSystem:
                     s.inv.pop(LOACH, None)
                     self.structs_changed = True
                 continue
-            if n < B["miku.max"] and s.inv.get("물", 0) >= B["farm.paddy_wet"] and self.rng.random() < B["miku.rate"]:
+            if n < B["miku.max"] and s.inv.get("물", 0) >= B["farm.paddy_wet"] and self.rng.random() < B["miku.rate"] * self.mjn_miku(s):   # 물장군 (muljanggun.py)
                 s.inv[LOACH] = n + 1
                 self.structs_changed = True
 

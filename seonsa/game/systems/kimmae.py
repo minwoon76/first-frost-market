@@ -109,6 +109,7 @@ class KimmaeSystem:
         if got:
             msg += f" 뽑은 김을 말려 마른풀 {got}을(를) 챙겼다."
         msg += self.sbm_pulled(p, s, pull)   # 쇠비름 (soebireum.py)
+        msg += self.mjn_bite(p, s)   # 물장군 (muljanggun.py)
         singers = self._kim_singers(p)
         if singers:
             p.kim_songs = getattr(p, "kim_songs", 0) + 1

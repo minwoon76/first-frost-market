@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.ujw && S.me.ujw[8] != null) { const e = S.me.ujw; add(e[9] - 2.5, () => drawUrijipLines(e, sc, now, toX, toY)); }   // 우리 집에 왜 왔니 (689장)
   if (S.me && S.me.smg && S.me.smg[0]) { const m = S.me.smg[0]; add(m[1] + 0.05, () => drawMantis(m, sc, now, toX, toY)); }   // 사마귀 (688장)
   if (S.me && S.me.sss && S.me.sss[1] != null) { const e = S.me.sss; add(e[2] + 0.1, () => drawClapPartner(e, sc, now, toX, toY)); }   // 쎄쎄쎄 (687장)
   if (S.me && S.me.tkg && S.me.tkg[1] != null) { const e = S.me.tkg; add(e[2] + 0.1, () => drawTaekkyeonFoe(e, sc, now, toX, toY)); }   // 택견 (685장)
@@ -1064,6 +1065,15 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawUrijipLines(e, u, now, toX, toY) {   // 689장 우리 집에 왜 왔니: 두 줄로 손잡고 마주 서서 앞으로 뒤로, 고른 아이는 앞으로 나와 가위바위보
+  const t = now / 1000, g = ctx, lw = lineW(u), s = u * 1.8, ph = e[1], sway = ph === 0 ? Math.sin(t * 3) * 0.6 : 0;
+  const row = (list, wy, cols, dir) => { const n = list.length; list.forEach(([id, nm], i) => { const wx = e[8] + (i - (n - 1) / 2) * 1.3 + (dir < 0 ? 0.6 : 0), out = e[4] === id ? 1.2 : 0, x = toX(wx), y = toY(wy + dir * (sway + out)); if (!onScreen(x, y, u * 4)) return; drawTailKid(g, x, y, s, lw, cols[i % cols.length], false, ph === 0 ? t : 0, i + (dir < 0 ? 5 : 0)); worldLabel(nm, x, y - s * 1.45, u * 0.55, "#f3ead8"); if (i < n - 1) { g.strokeStyle = "#f1c9a0"; g.lineWidth = s * 0.08; g.lineCap = "round"; g.beginPath(); g.moveTo(x + s * 0.25, y - s * 0.55); g.lineTo(toX(wx + 1.3) - s * 0.25, y - s * 0.55); g.stroke(); } }); };
+  if (e[0] === 1) { row(e[3], e[9] - 2.0, ["#c86a4a", "#a05ac8", "#4aa0a0", "#c8a03a"], 1); row(e[2], e[9] + 1.6, ["#5a8ac8", "#6aa04a", "#d86a8a"], -1); }
+  const x = toX(e[8]), y = toY(e[9] - 0.2);
+  if (e[0] === 1) worldLabel(ph === 0 ? "♪ 우리 집에 왜 왔니, 왜 왔니~" : ph === 1 ? "♪ 무슨 꽃을 찾으러 왔느냐~" : "가위바위보!", x, y - u * 0.4, u * 0.75, "#ffe9a8");
+  if (e[0] === 1 && e[5] && e[5][2] < 2.5) { const H = ["✌ 가위", "✊ 바위", "✋ 보"]; worldLabel(`${H[e[5][0]]} : ${H[e[5][1]]}`, x, y + u * 0.6, u * 0.7, "#f3ead8"); }
+  if (e[0] === 3) worldLabel(e[6] === 1 ? "우리가 이겼다!" : e[6] === 0 ? "끌려갔다!" : "비김", toX(e[8]), toY(e[9]) - u * 3, u * 0.9, "#f3ead8");
 }
 function drawMantis(m, u, now, toX, toY) {   // 688장 사마귀: 풀줄기 끝에 앉아 앞다리를 모은 초록 사마귀, 세모난 머리가 보는 쪽 (등 뒤면 초록 테, 앞이면 붉은 테)
   const x = toX(m[0]), y = toY(m[1]); if (!onScreen(x, y, u * 3)) return;

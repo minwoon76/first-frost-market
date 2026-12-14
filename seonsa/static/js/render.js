@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.chs) { const e = S.me.chs; add(e[1], () => drawPortulacaPatch(e[0], e[1], sc, toX, toY, now, e[2])); }   // 채송화 (677장)
   if (S.me && S.me.hwn) { const e = S.me.hwn; add(e[1] + 0.05, () => drawStorkNest(e, sc, now, toX, toY)); }   // 황새 (674장)
   if (S.me && S.me.pss && S.me.pss[6] != null) { const e = S.me.pss; add(e[7] + 0.1, () => drawGrassFight(e, sc, now, toX, toY)); }   // 풀싸움 (673장)
   if (S.me && S.me.yuy && S.me.yuy[0] != null) { const e = S.me.yuy; add(e[1], () => drawFoxKid(e, sc, now, toX, toY)); }   // 여우야 여우야 (672장)
@@ -1052,6 +1053,21 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawPortulacaPatch(wx, wy, u, toX, toY, now, seeds) {   // 677장 채송화 풀밭: 볕 바른 땅에 낮게 깔린 다육 잎과 알록달록 홑꽃
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;
+  const open = !(S.wx && (S.wx.w === "rain" || S.wx.w === "storm" || S.wx.w === "cloudy")) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.4;
+  for (let k = 0; k < 22; k++) { const a = hash(k, 677) * TAU, r = Math.sqrt(hash(k, 678)) * u * 2.4; drawPortulaca(ctx, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.55, u * 0.9, lineW(u), k, open, seeds && k % 4 === 0); }
+}
+function drawPortulaca(g, x, y, s, lw, k, open, pod) {   // 채송화 한 포기: 솔잎 같은 통통한 잎, 꽃은 해가 나면 활짝, 흐리면 오므림
+  const cols = ["#e8304a", "#f7c531", "#f27bb0", "#f08a2a", "#fbf5e6", "#c2306a"], c = cols[k % cols.length];
+  g.strokeStyle = "#5e8a2e"; g.lineWidth = s * 0.07; g.lineCap = "round";
+  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.55; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * s * 0.32, y + Math.sin(a) * s * 0.2); g.stroke(); }
+  g.strokeStyle = "#9a3a2a"; g.lineWidth = s * 0.04; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - s * 0.22); g.stroke();   // 붉은 줄기
+  const fy = y - s * 0.25;
+  if (open) { g.fillStyle = c; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + k; g.beginPath(); g.ellipse(x + Math.cos(a) * s * 0.09, fy + Math.sin(a) * s * 0.06, s * 0.08, s * 0.055, a, 0, TAU); g.fill(); g.stroke(); } g.fillStyle = "#f4d23a"; g.beginPath(); g.arc(x, fy, s * 0.04, 0, TAU); g.fill(); }
+  else { g.fillStyle = c; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.beginPath(); g.ellipse(x, fy, s * 0.04, s * 0.08, 0, 0, TAU); g.fill(); g.stroke(); }   // 오므린 꽃봉
+  if (pod) { g.fillStyle = "#b8c070"; g.beginPath(); g.arc(x + s * 0.12, y - s * 0.12, s * 0.04, 0, TAU); g.fill(); }
 }
 function drawTrifoliate(wx, wy, u, toX, toY, grow, fruit, sz) {   // 671장 탱자나무: 초록 가지에 길쭉한 가시, 세 쪽 잎, 가을엔 노란 탱자 (grow 0~1 = 울타리 자람)
   const cx = toX(wx), cy = toY(wy); if (!onScreen(cx, cy, u * 4)) return;

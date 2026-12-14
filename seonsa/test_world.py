@@ -11289,6 +11289,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chaesonghwa_plant_and_flies(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 3 + W.DAY_LEN * 0.3   # 여름 4일째
+        w.weather = "clear"
+        x, y = w.chs_spot()
+        p.x, p.y = x, y + 1
+        w._cmd_chs_pick(p, {})
+        w._cmd_chs_pick(p, {})
+        self.assertEqual(p.inv.get("채송화 씨"), 3)
+        a = W.Struct(w.nid(), "장독", p.x + 1, p.y, p.id)
+        b = W.Struct(w.nid(), "장독", p.x + 60, p.y, p.id)
+        for s in (a, b):
+            s.inv.update({"메주": 2, "익음": 50, "열림": 1})
+            w.structs[s.id] = s
+        self.assertEqual(w.chs_view(p)[5], a.id)
+        w._cmd_chs_plant(p, {"id": a.id})
+        self.assertEqual(a.inv.get("채송화"), w.day_no)
+        w.rng.random = lambda: 0.0
+        w._step_chaesonghwa(31)
+        self.assertEqual(b.inv["익음"], 42)   # 채송화 없는 장독엔 쉬파리
+        self.assertEqual(a.inv["익음"], 42)   # 아직 안 폈다
+        w.t += W.CYCLE * 2
+        w._step_chaesonghwa(31)
+        self.assertEqual(a.inv.get("채송화꽃"), 1)
+        self.assertEqual(a.inv["익음"], 42)   # 꽃이 핀 장독은 지킨다
+        self.assertEqual(b.inv["익음"], 34)
+        self.assertEqual(p.chs_maggots, 3)
+        w._cmd_chs_look(p, {})
+        self.assertEqual(p.chs_looks, 1)
+        w.t = W.CYCLE * 13 + W.DAY_LEN * 0.3   # 겨울: 진다
+        w._step_chaesonghwa(31)
+        self.assertNotIn("채송화꽃", a.inv)
+
     def test_kkureomi_break_and_give(self):
         import bots as BOTS
         w = fresh_world()

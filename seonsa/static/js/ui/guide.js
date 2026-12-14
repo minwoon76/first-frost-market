@@ -5552,7 +5552,7 @@ function guideUpdate(m) {
       const fi = hu[5] || {}, n = fi["토끼"] || 0;
       if (n < 2) { if (me.inv["산 토끼"]) { GUIDE.target = { x: hu[2], y: hu[3], kind: "struct", want: "산 토끼 넣", strict: true }; farmHow = "산 토끼를 우리에 넣자"; } else catchRabbit(); }
       else if ((fi["먹이"] || 0) < 300 * n) { if (me.inv["마른풀"] || me.inv["열매"]) { GUIDE.target = { x: hu[2], y: hu[3], kind: "struct", want: "먹이 주기", strict: true }; farmHow = "우리에 풀을 넣어 주자"; } else { GUIDE.target = nearestRes("grass", 1, 300); farmHow = "토끼에게 줄 마른풀을 뜯자"; } }
-      else if (cur.id === "breed") { GUIDE.target = null; farmHow = `먹이가 넉넉하다 (${Math.ceil((fi["먹이"] || 0) / n / 60)}분). 새끼를 기다리자`; }
+      else if (cur.id === "breed") { GUIDE.target = null; farmHow = `먹이가 넉넉하다 (${Math.ceil((fi["먹이"] || 0) / n / 60)}분). 새끼를 기다리며 그동안 다른 일을 하자`; }
     }
   }
   if (S.pos && (cur.ch || 1) === 30) {   // 흙피리 소리

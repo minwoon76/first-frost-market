@@ -6463,6 +6463,8 @@
     ]},
     {"id": "dolmen", "name": "큰 돌과 고인돌", "items": [
       {"key": "dolmen.world_stones", "label": "세계에 놓이는 큰 돌 수", "unit": "개", "default": 40, "min": 0, "max": 500, "step": 1, "live": false, "desc": "도착 지점 근처 5개는 따로. 세계에 큰 돌이 하나도 없을 때만 놓는다."},
+      {"key": "dolmen.near_keep", "label": "도착 지점 둘레에 남겨 두는 큰 돌", "unit": "개", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": "아무도 안 쓴 큰 돌이 이보다 적으면 하루 한 번 하나를 새로 놓는다 (앞 사람들이 다 끌어가도 새 사람이 끌 돌)."},
+      {"key": "dolmen.near_r", "label": "도착 지점 둘레 거리", "unit": "m", "default": 170.0, "min": 30, "max": 600, "step": 10, "live": true, "desc": ""},
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "dolmen.rollers_used", "label": "다 끌고 나면 닳는 굴림목", "unit": "개", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "dolmen.auto_pull", "label": "앞잡이가 저절로 이어 끌기", "unit": "", "default": 1, "min": 0, "max": 1, "step": 1, "live": true, "desc": "1이면 한 번 누르면 걷거나 멈출 때까지 돌을 따라가며 이어 끈다 (E 170번 지루함)."},

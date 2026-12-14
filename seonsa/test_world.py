@@ -25616,6 +25616,20 @@ class FirstVillage(unittest.TestCase):
         w._step_weaving(0)
         self.assertNotIn(net.id, w.structs)
 
+    def test_big_stones_refill_near_camp(self):
+        # 재미 시험: 앞 사람들이 도착 지점 둘레 큰 돌을 다 끌어가 새 사람에게 가장 가까운 돌이 274m
+        from game.terrain import CAMP
+        w = fresh_world()
+        w._step_dolmen(1.1)
+        near = lambda: [s for s in w.structs.values() if s.kind == "큰 돌" and s.owner is None and not s.inv and W.dist(s.x, s.y, *CAMP) < W.B["dolmen.near_r"]]
+        for s in near():
+            del w.structs[s.id]
+        w._step_dolmen(1.1)
+        self.assertEqual(len(near()), 0)   # 하루 한 번만
+        w._stone_day = -1
+        w._step_dolmen(1.1)
+        self.assertEqual(len(near()), 1)
+
     def test_haul_passes_small_things(self):
         # 재미 시험: r34 집 84m 앞 물독·올가미(5m) 사이에서 큰 돌이 "꿈쩍도 않는다" 140번
         w = fresh_world()

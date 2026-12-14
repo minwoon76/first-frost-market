@@ -63,6 +63,24 @@ class DolmenSystem:
                 n += 1
         self.structs_changed = True
 
+    def _stones_near_camp(self):
+        """재미 시험: r34 382일째 — 앞 사람들이 도착 지점 둘레 큰 돌을 다 끌어가 새 사람에게 가장 가까운 돌이 274m (혼자 끌면 하루 가까이).
+        도착 지점 둘레(dolmen.near_r)에 아무도 안 쓴 큰 돌이 dolmen.near_keep 개보다 적으면 하나를 새로 놓는다 (산사태로 굴러온 바위)."""
+        keep, rr = int(B["dolmen.near_keep"]), B["dolmen.near_r"]
+        free = sum(1 for s in self.structs.values() if s.kind == STONE and s.owner is None and not s.inv
+                   and dist(s.x, s.y, *CAMP) < rr)
+        if free >= keep:
+            return
+        rng = random.Random(self.seed * 31 + self.day_no)
+        for _try in range(80):
+            a, r = rng.random() * math.tau, rr * (0.4 + 0.55 * rng.random())
+            x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
+            if (0 < x < W and 0 < y < H and self.cell(x, y) not in (WATER, CLIFF) and not in_wreck(x, y)
+                    and all(dist(s.x, s.y, x, y) > 12 for s in self.structs.values())):
+                self._add_stone(x, y)
+                self.structs_changed = True
+                return
+
     def _add_stone(self, x, y):
         s = Struct(self.nid(), STONE, round(x, 1), round(y, 1), None)
         self.structs[s.id] = s
@@ -238,6 +256,9 @@ class DolmenSystem:
         if self._dolmen_acc < 1.0:
             return
         self._dolmen_acc = 0.0
+        if getattr(self, "_stone_day", None) != self.day_no:   # 하루 한 번: 도착 지점 둘레 큰 돌 채우기
+            self._stone_day = self.day_no
+            self._stones_near_camp()
         for tg in self.tigers.values():   # 제사 지낸 고인돌 둘레엔 호랑이가 들지 못한다
             if tg.state in ("approach", "stalk", "charge", "prowl"):
                 s = self.dolmen_ward(tg.x, tg.y)

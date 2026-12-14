@@ -5842,7 +5842,7 @@ function guideUpdate(m) {
       else { const p = threadPlan(me, tn); GUIDE.target = p.target; if (p.craft) craftName = p.craft; farmHow = `삼베를 짤 실 · ${p.how}`; }
     };
     if (cur.id === "loom" && !knowsRecipe("베틀")) { const p = threadPlan(me, 1); GUIDE.target = p.target; craftName = p.craft || null; farmHow = `베틀은 실을 손에 쥐어 봐야 떠오른다 · ${p.how}`; }   // 재미 시험: r34 열여섯째 실을 밧줄에 다 써서 베틀(after 실)을 몰라, 재료가 모였다며 만들기 창에 없는 베틀을 하루 가까이 눌렀다
-    else if (cur.id === "loom" && canCraft("베틀")) { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 10) { GUIDE.target = tightSpot(h[2], h[3], 9.5) || { x: h[2] - 5, y: h[3] - 4, kind: "spot", strict: true }; craftName = null; farmHow = "베틀은 집 곁에 세우자"; } }
+    else if (cur.id === "loom" && canCraft("베틀")) { const h = homeStruct(), sp = h && (tightSpot(h[2], h[3], 9.5) || tightSpot(h[2], h[3], 22)); if (h && sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5 && (dist(h[2], h[3], S.pos.x, S.pos.y) > 10 || placeBlocked("베틀"))) { GUIDE.target = sp; craftName = null; farmHow = "베틀은 집 곁에 세우자"; } }   /* 집 10m 안이 꽉 차면 22m 안 빈 자리 (r34 354일째 막힌 집 곁↔17m 빈 땅 22번) */
     else if (cur.id === "weave") cloth(2);
     else if (cur.id === "sack" && !me.inv["삼베"]) cloth(1);
     else if (cur.id === "shirt" && (me.inv["삼베"] || 0) < 2) cloth(2);
@@ -6191,7 +6191,7 @@ function guideUpdate(m) {
   else if (blockedHere && recipes[craftName].place === "levee") GUIDE.target = leveeSpot();
   else if (blockedHere && flagAway) GUIDE.target = flagAway;
   else if (blockedHere && recipes[craftName].place === "paddy") GUIDE.target = paddySpot();   // 그물은 빈 땅이 아니라 강가로
-  else if (blockedHere && craftName === "베틀" && homeStruct() && tightSpot(homeStruct()[2], homeStruct()[3], 9.5)) GUIDE.target = tightSpot(homeStruct()[2], homeStruct()[3], 9.5);   // 베틀도 집 10m 안 빈 자리로 (재미 시험: r34 열여섯째 정해 둔 집 곁 자리가 가판에 막혀 빈 땅(12m)↔집 곁을 오감)
+  else if (blockedHere && craftName === "베틀" && homeStruct() && (tightSpot(homeStruct()[2], homeStruct()[3], 9.5) || tightSpot(homeStruct()[2], homeStruct()[3], 22))) GUIDE.target = tightSpot(homeStruct()[2], homeStruct()[3], 9.5) || tightSpot(homeStruct()[2], homeStruct()[3], 22);   // 베틀도 집 10m 안 빈 자리로 (재미 시험: r34 열여섯째 정해 둔 집 곁 자리가 가판에 막혀 빈 땅(12m)↔집 곁을 오감)
   else if (blockedHere && craftName === "마을 종" && bellSpot()) GUIDE.target = bellSpot();   // 종은 아무 빈 땅이 아니라 불가 곁 빈 자리로 (재미 시험: r34 280일째 걸어가는 길에 막힌 자리를 지날 때마다 빈 땅↔불가를 오가 하루 반)
   else if (blockedHere && recipes[craftName].place === "trap") GUIDE.target = trapSpot();   // 함정은 아무 빈 땅이 아니라 굴 쪽 길목으로 (재미 시험: 길목으로 가는 길에 막힌 자리를 지나면 빈 땅↔길목을 오갔다)
   else if (blockedHere && craftName === "물독") { const fl = myStructs().filter((st) => st[1] === "밭").sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0], sp = fl && jarSpot(fl); GUIDE.target = sp || null; }   // 물독은 아무 빈 땅이 아니라 밭 곁 빈 자리로 (빈 땅은 밭에서 24m 떨어져 물이 안 닿았다)

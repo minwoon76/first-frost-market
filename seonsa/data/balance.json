@@ -1013,7 +1013,8 @@
       {"key": "jnk.dry", "label": "불 곁에서 마르는 빠르기", "unit": "/초", "default": 0.012, "min": 0, "max": 0.2, "step": 0.001, "live": true, "desc": ""},
       {"key": "jnk.wring", "label": "옷 짜기로 덜어 내는 젖음", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "jnk.wring_min", "label": "짤 수 있는 젖음", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
-      {"key": "jnk.wring_gap", "label": "옷 짜기 다시 할 때까지", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""}
+      {"key": "jnk.wring_gap", "label": "옷 짜기 다시 할 때까지", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "jnk.dry_say_gap", "label": "옷 다 말랐다 말 간격", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 30, "live": true, "desc": "진눈깨비 속 불가에서 젖었다 마르기를 되풀이할 때 말 도배 막기"}
     ]},
     {"id": "domabaem", "name": "도마뱀", "items": [
       {"key": "dmr.chance", "label": "도마뱀 눈에 띌 확률 (10초마다)", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

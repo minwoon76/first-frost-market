@@ -13293,6 +13293,23 @@ class FirstVillage(unittest.TestCase):
         w.weather = "rain"
         self.assertFalse(w.jnk_on())
 
+    def test_jinnun_dry_said_once_by_fire_in_sleet(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = 600.0, 700.0
+        w.t = W.CYCLE * 11 + 100
+        w.weather, w.weather_until = "rain", w.t + 9999
+        from game.entities import Fire
+        f = Fire(998, p.x + 1, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        said = []
+        p.say = lambda txt, *a, **k: said.append(txt)
+        for _ in range(120):
+            w._step_jinnun(1.0)
+            w.t += 1
+        self.assertLessEqual(sum("옷이 다 말랐다" in x for x in said), 1)
+
     def test_domabaem_warmth_tail_regrow(self):
         w = fresh_world()
         p = arrive(w)

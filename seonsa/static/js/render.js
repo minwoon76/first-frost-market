@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.ltt && S.me.ltt[1] != null) { const e = S.me.ltt; add(e[2], () => drawIceTagKid(e[1], e[2], sc, now, toX, toY, 0, e[0] === 1)); if (e[3] != null) add(e[4], () => drawIceTagKid(e[3], e[4], sc, now, toX, toY, e[5] ? 2 : 1, true)); if (e[0] === 1 && S.pos) add(S.pos.y + 0.3, () => worldLabel(e[6] > 0 ? `얼음! ${Math.ceil(e[6])}` : `${Math.ceil(e[8])}초 · 얼음 ${e[7]}`, toX(S.pos.x), toY(S.pos.y) - sc * 2.6, sc, e[6] > 0 ? "#cfe9ff" : "#f3ead8")); }   // 얼음땡 (678장)
   if (S.me && S.me.chs) { const e = S.me.chs; add(e[1], () => drawPortulacaPatch(e[0], e[1], sc, toX, toY, now, e[2])); }   // 채송화 (677장)
   if (S.me && S.me.hwn) { const e = S.me.hwn; add(e[1] + 0.05, () => drawStorkNest(e, sc, now, toX, toY)); }   // 황새 (674장)
   if (S.me && S.me.pss && S.me.pss[6] != null) { const e = S.me.pss; add(e[7] + 0.1, () => drawGrassFight(e, sc, now, toX, toY)); }   // 풀싸움 (673장)
@@ -1053,6 +1054,17 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawIceTagKid(wx, wy, u, now, toX, toY, kind, moving) {   // 678장 얼음땡 아이: 0 술래(빨간 머리띠), 1 같은 편, 2 얼어붙은 같은 편(파란 얼음 빛)
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, s = u * 2.1;
+  g.save();
+  if (kind === 2) { g.fillStyle = "rgba(170,215,255,0.45)"; g.strokeStyle = "rgba(120,180,240,0.9)"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(x, y - s * 0.6, s * 0.42, s * 0.75, 0, 0, TAU); g.fill(); g.stroke(); }
+  drawTailKid(g, x, y, s, lw, kind === 0 ? "#c8503a" : "#5a8ac8", false, moving && kind !== 2 ? t : 0, kind);
+  if (kind === 0) { g.strokeStyle = "#d62c24"; g.lineWidth = s * 0.06; g.beginPath(); g.arc(x, y - s * 1.12, s * 0.21, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); }   // 술래 머리띠
+  if (kind === 2) { g.strokeStyle = "#2a5a9a"; g.lineWidth = s * 0.05; g.lineCap = "round"; g.beginPath(); g.moveTo(x - s * 0.2, y - s * 0.75); g.lineTo(x + s * 0.2, y - s * 0.45); g.moveTo(x + s * 0.2, y - s * 0.75); g.lineTo(x - s * 0.2, y - s * 0.45); g.stroke(); }   // X 로 모은 팔
+  g.restore();
+  worldLabel(kind === 0 ? "술래" : kind === 2 ? "얼음!" : "우리 편", x, y - s * 1.55, u * 0.8, kind === 2 ? "#cfe9ff" : "#f3ead8");
 }
 function drawPortulacaPatch(wx, wy, u, toX, toY, now, seeds) {   // 677장 채송화 풀밭: 볕 바른 땅에 낮게 깔린 다육 잎과 알록달록 홑꽃
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;

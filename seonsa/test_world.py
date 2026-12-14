@@ -11289,6 +11289,59 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eoreumttaeng_ice_and_ttaeng(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        mates = []
+        for i in range(2):
+            o = BOTS.Bot(w, "keeper").person
+            o.waiting_train = False
+            o.x, o.y = p.x + 2 + i, p.y
+            p.known.add(o.id)
+            mates.append(o)
+        self.assertEqual(w.ltt_view(p)[0], -2)
+        w._cmd_ltt_start(p, {})
+        g = p.ltt
+        self.assertTrue(g)
+        sx = g["sx"]
+        w._step_eoreumttaeng(0.5)
+        self.assertEqual(g["sx"], sx)   # 열 세는 동안은 안 쫓는다
+        w.t = g["go"]
+        g["sx"], g["sy"] = p.x + 2, p.y
+        w._cmd_ltt_ice(p, {})
+        self.assertEqual(g["ices"], 2)
+        for _ in range(10):   # 얼음이면 술래는 같은 편 아이를 얼린다
+            w.t += 0.2
+            w._step_eoreumttaeng(0.2)
+        self.assertTrue(p.ltt)
+        g["fx"], g["fy"] = g["sx"], g["sy"]
+        w.t += 0.1
+        w._step_eoreumttaeng(0.1)
+        self.assertTrue(g["ff"])
+        w.t += 5   # 이웃이 땡
+        w._step_eoreumttaeng(0.01)
+        self.assertEqual(g["frozen"], 0.0)
+        g["sx"], g["sy"] = p.x + 20, p.y
+        p.x, p.y = g["fx"] + 1, g["fy"]
+        w._cmd_ltt_ttaeng(p, {})
+        self.assertFalse(g["ff"])
+        g["until"] = w.t
+        w._step_eoreumttaeng(0.01)
+        self.assertIsNone(p.ltt)
+        self.assertEqual(p.ltt_wins, 1)
+        self.assertEqual(p.ltt_saves, 1)
+        w._cmd_ltt_start(p, {})   # 둘째 판: 얼음인데 움직이면 반칙
+        p.x, p.y = mates[0].x - 1, mates[0].y
+        p.ltt["sx"], p.ltt["sy"] = p.x + 20, p.y
+        w._cmd_ltt_ice(p, {})
+        p.x += 1
+        w.t += 0.1
+        w._step_eoreumttaeng(0.1)
+        self.assertIsNone(p.ltt)
+        self.assertEqual(p.ltt_wins, 1)
+
     def test_chaesonghwa_plant_and_flies(self):
         w = fresh_world()
         p = arrive(w)

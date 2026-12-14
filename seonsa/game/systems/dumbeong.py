@@ -104,6 +104,8 @@ class DumbeongSystem:
             self.bje_scoop(p, s)
         if not self.dbg_alive(s) or s.inv.get("건진 날") == self.day_no:
             return True
+        if self.gmc_block(p, s):   # 가물치 (gamulchi.py)
+            return True
         n = int(B["dbg.fish"])
         got = p.add("미꾸라지", n)
         if got <= 0:

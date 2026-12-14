@@ -11333,6 +11333,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gamulchi_pond(self):
+        w = fresh_world()
+        p = arrive(w)
+        s = W.Struct(w.nid(), "둠벙", p.x + 1, p.y, p.id)
+        s.inv = {"물": 100.0, "산 지": 30, "날": 1}
+        w.structs[s.id] = s
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름
+        old = W.B["gmc.chance"]
+        W.B["gmc.chance"] = 1.0
+        try:
+            w._step_gamulchi(30.0)
+        finally:
+            W.B["gmc.chance"] = old
+        self.assertEqual(s.inv.get("가물치"), 1)
+        self.assertEqual(p.gmc_seen, 1)
+        p.inv.clear()
+        w.command(p, {"t": "dbg_scoop", "id": s.id})
+        self.assertFalse(p.inv.get("미꾸라지"))   # 가물치가 다 먹었다
+        while w.gmc_up(s):
+            w.t += 0.5
+        w.command(p, {"t": "gmc_catch", "id": s.id})   # 헛손질
+        self.assertEqual(p.gmc_miss, 1)
+        self.assertGreater(w.gmc_next(s), W.B["gmc.scare"] - W.B["gmc.cycle"])
+        w.t = s.inv["가물치놀람"] + 0.01
+        for _ in range(400):
+            if w.gmc_up(s):
+                break
+            w.t += 0.25
+        self.assertTrue(w.gmc_up(s))
+        self.assertEqual(w.gmc_view(p)[0][3], 1)
+        p.add("족대", 1)
+        w.command(p, {"t": "gmc_catch", "id": s.id})
+        self.assertEqual(p.gmc_caught, 1)
+        self.assertEqual(p.inv.get("가물치"), 1)
+        self.assertNotIn("가물치", s.inv)
+        self.assertIsNone(w.gmc_view(p))
+
     def test_ipchu_kimjang_seeds(self):
         w = fresh_world()
         p = arrive(w)

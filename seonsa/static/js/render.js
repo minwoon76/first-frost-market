@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.yuy && S.me.yuy[0] != null) { const e = S.me.yuy; add(e[1], () => drawFoxKid(e, sc, now, toX, toY)); }   // 여우야 여우야 (672장)
   if (S.me && S.me.tjj) { const e = S.me.tjj; add(e[1], () => drawTrifoliate(e[0], e[1], sc, toX, toY, 1, e[2], 2.3)); for (const h of e[5]) { for (let k = 0; k < 18; k++) { const a = k / 18 * TAU, hx = h[0] + Math.cos(a) * 2.5, hy = h[1] + Math.sin(a) * 1.7; add(hy, () => drawTrifoliate(hx, hy, sc, toX, toY, h[2], h[3] && k % 3 === 0, 0.55)); } } }   // 탱자 (671장)
   if (S.me && S.me.ppk) { const e = S.me.ppk; add(e[1], () => drawBabsaeNest(e, sc, now, toX, toY)); }   // 뻐꾸기 (670장)
   if (S.me && S.me.kkj && S.me.kkj[5] === -1 && S.pos) { const k = S.me.kkj; drawTailLineTrail(k); add(k[1] - 6.5, () => drawTailGame(k, sc, toX, toY)); add(S.pos.y + 0.3, () => worldLabel(`${Math.ceil(k[4])}초`, toX(S.pos.x), toY(S.pos.y) - sc * 3.0, sc, "#fff4d6")); tailKids(k).forEach((d) => add(d[1], () => drawTailKid(ctx, toX(d[0]), toY(d[1]), sc * 2.1, lineW(sc), d[2], d[3], now / 1000, d[4]))); }   // 꼬리잡기 (669장)
@@ -998,6 +999,21 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀 머리띠·꼬리를 단 아이. 묻는 동안엔 쪼그려 앉고, 살았다면 벌떡 일어나 쫓는다
+  const x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, st = e[2], crouch = st === 0 || st === 1, s = u * 2.1;
+  g.save();
+  if (crouch) { g.translate(x, y); g.scale(1, 0.72); g.translate(-x, -y); }
+  drawTailKid(g, x, y, s, lw, "#d8742a", false, st === 2 ? t : 0, 9);
+  const hy = y - s * 1.08;
+  g.fillStyle = "#d8742a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4;
+  for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x + sd * s * 0.08, hy - s * 0.15); g.lineTo(x + sd * s * 0.22, hy - s * 0.45); g.lineTo(x + sd * s * 0.26, hy - s * 0.1); g.closePath(); g.fill(); g.stroke(); }   // 여우 귀
+  g.fillStyle = "#d8742a"; g.beginPath(); g.moveTo(x + s * 0.2, y - s * 0.35); g.quadraticCurveTo(x + s * 0.75, y - s * 0.55 + Math.sin(t * 4) * s * 0.05, x + s * 0.7, y - s * 0.15); g.quadraticCurveTo(x + s * 0.45, y - s * 0.2, x + s * 0.2, y - s * 0.25); g.fill(); g.stroke();   // 꼬리
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(x + s * 0.7, y - s * 0.17, s * 0.07, 0, TAU); g.fill();
+  g.restore();
+  const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
+  worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
 }
 function drawTrifoliate(wx, wy, u, toX, toY, grow, fruit, sz) {   // 671장 탱자나무: 초록 가지에 길쭉한 가시, 세 쪽 잎, 가을엔 노란 탱자 (grow 0~1 = 울타리 자람)
   const cx = toX(wx), cy = toY(wy); if (!onScreen(cx, cy, u * 4)) return;

@@ -11290,6 +11290,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chopi_pick_and_season_fish(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.4   # 가을 첫날
+        x, y = w.chp_spot()
+        p.x, p.y = x, y + 1
+        hp0 = p.hp
+        w.command(p, {"t": "chp_pick"})
+        self.assertEqual(p.inv.get("초피", 0), int(W.B["chp.n"]))
+        self.assertEqual(p.chp_pricks, 1)
+        self.assertLess(p.hp, hp0)
+        w.command(p, {"t": "chp_pick"})   # 하루 한 번
+        self.assertEqual(p.chp_picks, 1)
+        w.t += W.CYCLE
+        p.add("털장갑", 1)
+        w.command(p, {"t": "chp_pick"})
+        self.assertEqual(p.chp_pricks, 1)   # 장갑이면 안 찔린다
+        w.chp_made(p, "초피 가루")
+        self.assertEqual(p.chp_made, 1)
+        p.add("초피 가루", 1)
+        p.add("구운 물고기", 2)
+        p.hunger = 20.0
+        w.command(p, {"t": "use", "item": "구운 물고기"})
+        with_p = p.hunger - 20.0
+        self.assertEqual(p.chp_pinch_n, 1)
+        p.take("초피 가루")
+        p.hunger = 20.0
+        w.command(p, {"t": "use", "item": "구운 물고기"})
+        self.assertAlmostEqual(with_p - (p.hunger - 20.0), W.B["chp.more"], places=3)
+        self.assertEqual(p.chp_pinch_n, 1)
+
     def test_jisin_stomp_neighbors(self):
         w = fresh_world()
         p = arrive(w)

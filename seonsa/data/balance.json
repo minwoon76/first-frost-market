@@ -400,6 +400,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chopi", "name": "초피", "items": [
+      {"key": "chp.from", "label": "초피 익는 날 (여름 며칠째부터)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "chp.reach", "label": "초피 따는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chp.show", "label": "초피나무 보이는 거리", "unit": "m", "default": 50, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "chp.n", "label": "초피 따기", "unit": "줌", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "chp.prick", "label": "가시 찔림 체력", "unit": "", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "chp.pinches", "label": "초피 가루 한 봉 꼬집", "unit": "번", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "chp.more", "label": "초피 뿌린 물고기 배 더", "unit": "", "default": 4, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "chp.joy", "label": "초피 뿌린 물고기 기쁨", "unit": "초", "default": 120, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "jisin", "name": "지신밟기", "items": [
       {"key": "jsb.days", "label": "지신밟기 정초 (봄 며칠째까지)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "jsb.r", "label": "지신 밟는 거리", "unit": "m", "default": 4, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},

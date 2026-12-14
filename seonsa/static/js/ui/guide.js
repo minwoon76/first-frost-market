@@ -5994,7 +5994,9 @@ function guideUpdate(m) {
       if (!b) { GUIDE.done.delete("bell"); guideSave(); }
       else if (!bLit && (m.dark || 0) <= 0.45) {   // 낮이면 언제든 종 곁 불부터 (run34: 해 질 녘에야 나서면 땔감 구하다 밤이 왔다)
         const sp = !bFire && bellFireSpot(b), nf = !bFire && !sp && S.fires.filter((f) => dist(f[1], f[2], b[2], b[3]) < 11).sort((x, y) => dist(x[1], x[2], b[2], b[3]) - dist(y[1], y[2], b[2], b[3]))[0];   // 새 불 자리가 없으면(곁 불 8m 안) 그 곁 불을 지피자
-        if (bFire || nf) { GUIDE.target = fireTarget(bFire || nf, me); farmHow = bFire ? "종 곁 불이 꺼져 있다. 밤에 불빛 안에서 종을 치게 불을 지피자" : "종 곁 불을 넉넉히 지피자. 땔감이 많으면 불빛이 넓어져 종까지 닿는다"; }
+        const woodN = (me.inv["장작"] || 0) + (me.inv["나뭇가지"] || 0), bf = bFire || nf, tr = bf && !bf[4] && (bf[3] || 0) + pileCount(bf) * 60 + woodN * 60 < 600 && woodN < 10 && !bagFull(me) && nearestRes("tree", 1, 120);
+        if (tr) { GUIDE.target = Object.assign({}, tr, me.inv["돌도끼"] || me.inv["구리 도끼"] || me.inv["쇠도끼"] ? { want: "장작" } : {}); farmHow = `종 곁 불이 밤새 타게, 붙이기 전에 땔감부터 모으자 (${woodN}/10)`; }   /* 재미 시험: r34 스물두째 종 곁 불을 가지 몇 개로 붙이고 땔감을 구하러 간 사이 꺼져 밤마다 "종이 불빛 밖" */
+        else if (bFire || nf) { GUIDE.target = fireTarget(bFire || nf, me); farmHow = bFire ? "종 곁 불이 꺼져 있다. 밤에 불빛 안에서 종을 치게 불을 지피자" : "종 곁 불을 넉넉히 지피자. 땔감이 많으면 불빛이 넓어져 종까지 닿는다"; }
         else if (sp) { craftName = "모닥불 자리"; if (canCraft("모닥불 자리") && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5) GUIDE.target = sp; farmHow = "종이 불빛 밖이다. 종 곁에 모닥불을 피우자 (밤에 불빛 안에서 칠 수 있게)"; }
       }
       else if (!bLit && (m.dark || 0) > 0.45) { farmHow = "종이 불빛 밖이라 밤엔 못 간다. 내일 해 지기 전에 종 곁에 불을 피우자"; if (S.pos && me.safe) GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true }; }
@@ -6416,7 +6418,7 @@ function guideUpdate(m) {
   let duskHold = false;   // 해 지기 전에 다녀올 수 없는 먼 곳이면 내일로 (멀리 사냥 갔다 길에서 밤을 맞지 않게)
   if (!nightWait && !m.night && m.dusk != null && GUIDE.target && S.pos && (backTo || backF) && !(cur.id === "dream" && me.safe === "fire")) {
     const bt = backTo && !coldTent, bx = bt ? backTo[2] : backF[1], by = bt ? backTo[3] : backF[2], far = dist(GUIDE.target.x, GUIDE.target.y, bx, by);
-    if (far > 20 && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) { GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
+    if (far > 20 && !(cur.night && far < 60) && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) {   /* 밤 단계(종 치기 등)의 해 질 녘 채비는 집 60m 안이면 붙잡지 않는다 (재미 시험: r34 스물두째 381·383일째 종 곁 불을 지피러 29m 가서 닿자마자 "집 곁에 있자"로 돌아와 밤마다 "종이 불빛 밖이라 못 간다") */ GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
   }
   { const h = homeStruct(), roof = h ? ((h[5] || {})["지붕"] ?? 100) : 100;   // 이엉: 어느 장에서든 지붕이 새면 낮에 손본다 (재료가 있을 때만)
     if (h && S.pos && !m.night && !nightWait && (cur.ch || 1) !== 85 && roof < ((S.balance || {})["thatch.leak"] ?? 40) && !duskHold) {

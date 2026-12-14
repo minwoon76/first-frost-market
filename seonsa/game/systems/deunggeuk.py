@@ -41,6 +41,7 @@ class DeunggeukSystem:
                 k *= B["dgk.sweat"]
             if self.lice_itchy(p):
                 k *= B["dgk.lice"]
+            k *= self.gml_itch(p)   # 갈옷 (galot.py)
             if self.rng.random() < k:
                 p.dgk_until = self.t + B["dgk.secs"]
                 p.dgk_n = getattr(p, "dgk_n", 0) + 1

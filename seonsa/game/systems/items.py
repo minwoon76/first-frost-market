@@ -207,6 +207,7 @@ class ItemSystem:
         self.kmj_ate(p, item)   # 까마중 (kamajung.py)
         self.ckk_ate(p, item)   # 칡꽃 차 (chikkot.py)
         self.sso_ate(p, item)   # 산수유 (sansuyu.py)
+        self.mgw_ate(p, item)   # 모과 (mogwa.py)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):

@@ -120,6 +120,7 @@ class SleepSystem:
             rest *= self.pil_rest(p)   # 메밀 베개 (begae.py)
             rest *= self.gjc_rest(p)   # 구절초 차 (gujeolcho.py)
             rest *= self.yci_rest(p)   # 여치집 (yeochi.py)
+            rest *= self.mgw_rest(p, sh)   # 머리맡 모과 (mogwa.py)
             self.gwaro_sleep(p, rest, dt)   # 자면 고단함이 풀린다 (gwaro.py)
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])

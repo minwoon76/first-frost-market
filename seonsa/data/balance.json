@@ -399,6 +399,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mogwa", "name": "모과", "items": [
+      {"key": "mgw.near", "label": "모과나무 마을에서 가까운 끝", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "mgw.far", "label": "모과나무 마을에서 먼 끝", "unit": "m", "default": 90, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "mgw.r", "label": "모과나무 곁 거리", "unit": "m", "default": 4.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mgw.show", "label": "모과나무 보이는 거리", "unit": "m", "default": 90, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "mgw.n", "label": "하루 줍는 모과", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mgw.days", "label": "머리맡 모과 향 가는 날", "unit": "일", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mgw.rest", "label": "모과 향 방 잠 배율", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mgw.ease", "label": "모과 향 밤 외로움 덜기", "unit": "", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sansuyu", "name": "산수유", "items": [
       {"key": "sso.near", "label": "산수유나무 마을에서 가까운 끝", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
       {"key": "sso.far", "label": "산수유나무 마을에서 먼 끝", "unit": "m", "default": 80, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},

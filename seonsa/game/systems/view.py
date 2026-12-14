@@ -212,7 +212,7 @@ class ViewSystem:
             # 보이는 짐승이 없으면 가장 가까운 사냥감 자취를 알려 준다 (안내 화살표용)
             near = min((a for a in self.animals.values() if a.kind in ("deer", "rabbit") and (side is None or side(a.x, a.y) == side(vx, vy))),
                        key=lambda a: dist(a.x, a.y, vx, vy), default=None)
-            if near is not None and dist(near.x, near.y, vx, vy) < 400:
+            if near is not None and dist(near.x, near.y, vx, vy) < B["hunt.trail_range"]:   # 재미 시험: r34 붐비는 마을 쪽 강가엔 사냥감이 470m 밖뿐이라 3장 사냥 안내가 대상 없이 서 있다 건너뜀 → 더 멀리까지 자취
                 s["tr"] = [round(near.x, 1), round(near.y, 1), near.kind]
         if viewer is not None and not any(a[1] == "pheasant" for a in s["an"]):   # 꿩 울음소리: 가장 가까운 꿩 자취 (꿩 장 안내용)
             near = min((a for a in self.animals.values() if a.kind == "pheasant"), key=lambda a: dist(a.x, a.y, vx, vy), default=None)

@@ -5555,6 +5555,20 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawChigyemiTray(g, x, y, u, now) {   // 728장 입동 치계미: 어른 앞에 놓인 둥근 소반, 김 나는 그릇과 붉은 떡
+  const t = now / 1000;
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(x, y + u * 0.32, u * 0.62, u * 0.18, 0, 0, TAU); g.fill();
+  g.strokeStyle = "#4a2c14"; g.lineWidth = u * 0.07; g.beginPath(); g.moveTo(x - u * 0.35, y + u * 0.05); g.lineTo(x - u * 0.42, y + u * 0.3); g.moveTo(x + u * 0.35, y + u * 0.05); g.lineTo(x + u * 0.42, y + u * 0.3); g.stroke();
+  g.fillStyle = "#9a5a2a"; g.strokeStyle = "#4a2c14"; g.lineWidth = lineW(u) * 0.35; g.beginPath(); g.ellipse(x, y, u * 0.6, u * 0.24, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#b8743a"; g.beginPath(); g.ellipse(x, y - u * 0.03, u * 0.5, u * 0.18, 0, 0, TAU); g.fill();
+  g.fillStyle = "#e8e0d0"; g.strokeStyle = "#7a6a50"; g.beginPath(); g.ellipse(x - u * 0.2, y - u * 0.1, u * 0.16, u * 0.07, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#a83a2a"; g.beginPath(); g.ellipse(x + u * 0.2, y - u * 0.08, u * 0.17, u * 0.08, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#f0e8d8"; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x + u * (0.12 + i * 0.08), y - u * 0.12, u * 0.03, 0, TAU); g.fill(); }
+  g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = u * 0.03;
+  for (let i = 0; i < 2; i++) { const ox = x - u * (0.26 - i * 0.12), oy = y - u * 0.2 - ((t * 0.5 + i * 0.5) % 1) * u * 0.4; g.beginPath(); g.moveTo(ox, oy); g.quadraticCurveTo(ox + u * 0.06, oy - u * 0.1, ox, oy - u * 0.2); g.stroke(); }
+  g.restore();
+}
 function drawYellowSnake(st, x, y, u, now, kept) {   // 727장 업구렁이: 창고 밑 돌 틈에 똬리 튼 누런 구렁이, 혀를 날름. 모시면 알 하나가 놓여 있다
   const g = ctx, t = now / 1000, cx = x - u * 0.9, cy = y + u * 0.15;
   g.save(); g.lineCap = "round"; g.lineJoin = "round";

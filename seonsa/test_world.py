@@ -11316,6 +11316,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ingeo_catch_and_free(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 3 + W.DAY_LEN * 0.05   # 여름 동틀 녘
+        self.assertTrue(w.iny_hour())
+        p.add("물고기", 1)
+        W.B["iny.chance"], old = 1.0, W.B["iny.chance"]
+        w.rng.random = lambda: 0.5
+        try:
+            self.assertTrue(w.iny_fish(p))
+        finally:
+            W.B["iny.chance"] = old
+            del w.rng.random
+        self.assertEqual(p.inv.get("잉어"), 1)
+        self.assertEqual(p.iny_caught, 1)
+        p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 20
+        self.assertEqual(w.iny_view(p), [1, 0])
+        w.command(p, {"t": "iny_free"})   # 강가 아님
+        self.assertEqual(p.inv.get("잉어"), 1)
+        p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 1
+        w.command(p, {"t": "iny_free"})
+        self.assertEqual(p.inv.get("잉어", 0), 0)
+        self.assertEqual(p.iny_freed, 1)
+        self.assertGreater(p.tkp_luck_until, w.t)
+        w.t = W.CYCLE * 3 + W.DAY_LEN * 0.5   # 한낮엔 안 문다
+        self.assertFalse(w.iny_hour())
+        self.assertIn("잉어곰", W.RECIPES)
+
     def test_idong_chigyemi(self):
         w = fresh_world()
         p = arrive(w)

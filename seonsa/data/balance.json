@@ -401,6 +401,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ingeo", "name": "잉어", "items": [
+      {"key": "iny.chance", "label": "동틀·해질 녘 낚시에 잉어 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "iny.edge", "label": "잉어 무는 때 (낮 처음·끝 비율)", "unit": "", "default": 0.15, "min": 0.02, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "iny.bank", "label": "잉어 놓아주는 물가 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "iny.luck", "label": "잉어 놓아준 운", "unit": "초", "default": 900, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "iny.splash", "label": "놓아준 잉어 물 치는 모습", "unit": "초", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "iny.joy", "label": "잉어 놓아준 기쁨", "unit": "초", "default": 200, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "idong", "name": "입동", "items": [
       {"key": "idg.days", "label": "입동 무렵 (겨울 며칠째까지)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "idg.hunger", "label": "치계미 음식 (배 채움 이상)", "unit": "", "default": 30, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},

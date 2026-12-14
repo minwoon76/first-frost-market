@@ -1035,6 +1035,7 @@ class FirstVillage(unittest.TestCase):
         bots = spawn_bots(w)
         b = next(b for b in bots if b.role == "keeper")
         p = b.p
+        __import__("random").seed(1)   # 모듈 random 도 앞 시험(부탁판)이 쓴 만큼 달라져 깨졌다: 함께 고정
         w.rng.seed(1)   # 공유 rng가 앞 시험에 따라 달라지면 열두 씨앗 중 하나(8)에서 주민이 물을 다 못 붓는다: 씨앗을 고정한다
         p.x, p.y = W.CAMP[0] + 20, W.CAMP[1]
         p.knows.add("돌괭이")
@@ -24330,6 +24331,24 @@ class FirstVillage(unittest.TestCase):
         p.mx = 1.0
         w._step_person(p, 0.1)
         self.assertIsNone(p.action)                        # 걸으면 멈춘다
+
+    def test_haul_stone_settles_after_stuck_in_village(self):
+        w = fresh_world()
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x + 50, p.y)
+        for dy in (-12, -6, 0, 6, 12):                     # 돌 앞을 창고 줄이 막는다
+            c = W.Struct(w.nid(), "창고", st.x - 5, st.y + dy, 0)
+            w.structs[c.id] = c
+        p.x, p.y = st.x + 2, st.y
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        for _ in range(3):
+            p.action = None
+            w.command(p, {"t": "haul", "id": st.id})
+            a = p.action; p.action = None
+            w._finish_haul(p, a)
+        self.assertEqual(st.inv.get("닿음"), 1)            # 세 번 막히면 그 자리(50m)에 세운다
 
     def test_haul_stone_settles_when_crowded_short_of_home(self):
         w = fresh_world()

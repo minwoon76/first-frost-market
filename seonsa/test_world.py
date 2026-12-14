@@ -11289,6 +11289,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ppeokkugi_nest_year(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.ppk_spot()
+        p.x, p.y = x, y + 1
+        w.t = W.CYCLE * 21 + W.DAY_LEN * 0.3   # 봄 4일째: 알
+        self.assertEqual(w.ppk_stage(), 2)
+        w._cmd_ppk_look(p, {})
+        w._cmd_ppk_look(p, {})
+        self.assertEqual(p.ppk_looks, 1)
+        self.assertEqual(w.ppk_view(p)[6], 1)
+        for d, st in ((23, 3), (24, 4), (26, 5)):   # 봄 6일째 깸, 여름 1일째 먹이, 여름 3일째 떠남
+            w.t = W.CYCLE * d + W.DAY_LEN * 0.3
+            self.assertEqual(w.ppk_stage(), st)
+            w._cmd_ppk_look(p, {})
+        self.assertEqual(p.ppk_fledges, 1)
+        self.assertEqual(w.ppk_view(p)[6], 4)
+        self.assertFalse(w.ppk_removed())
+        w._cmd_ppk_remove(p, {})   # 알 철이 아니다
+        self.assertFalse(getattr(p, "ppk_removes", 0))
+        w.t = W.CYCLE * (21 + 24) + W.DAY_LEN * 0.3   # 이듬해 봄 4일째
+        self.assertFalse(w.ppk_removed())
+        w._cmd_ppk_remove(p, {})
+        self.assertTrue(w.ppk_removed())
+        self.assertEqual(w.ppk_view(p)[5], 1)
+        w.t = W.CYCLE * (21 + 48) + W.DAY_LEN * 0.3   # 또 이듬해: 새로
+        self.assertFalse(w.ppk_removed())
+
     def test_kkorijapgi_catch_tail(self):
         import bots as BOTS
         w = fresh_world()

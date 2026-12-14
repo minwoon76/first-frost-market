@@ -399,6 +399,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ppeokkugi", "name": "뻐꾸기", "items": [
+      {"key": "ppk.near", "label": "뱁새 둥지 마을에서 가까운 끝", "unit": "m", "default": 25, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ppk.far", "label": "뱁새 둥지 마을에서 먼 끝", "unit": "m", "default": 90, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "ppk.r", "label": "뱁새 둥지 곁 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ppk.show", "label": "뱁새 둥지 보이는 거리", "unit": "m", "default": 60, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "ppk.joy", "label": "뱁새 새끼 떠나는 기쁨", "unit": "초", "default": 120, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "ppk.ease", "label": "뻐꾸기 떠나는 날 외로움 덜기", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "kkorijapgi", "name": "꼬리잡기", "items": [
       {"key": "kkj.gather", "label": "꼬리잡기 모일 이웃 거리", "unit": "m", "default": 12, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "kkj.need", "label": "꼬리잡기 필요한 이웃", "unit": "명", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

@@ -178,6 +178,23 @@ class Rules(unittest.TestCase):
         self.assertEqual(sum("불빛이 피어오른다" in o["m"] for o in p.out), 1)
         self.assertFalse(any("불빛이 피어오른다" in o["m"] for o in q.out))
 
+    def test_neighbour_fire_out_told_once_a_while(self):
+        # 재미 시험: 비 오는 밤 곁 남의 불이 붙었다 꺼지기를 되풀이해 "모닥불이 꺼졌다." 11번
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "이웃")
+        f = W.Fire(w.nid(), p.x + 3, p.y, q.id)
+        w.fires[f.id] = f
+        mine = W.Fire(w.nid(), p.x - 3, p.y, p.id)
+        w.fires[mine.id] = mine
+        for i in range(3):
+            for g in (f, mine):
+                g.lit, g.fuel = True, 1
+            w._step_fires(1.0)
+            w.t += 60
+        self.assertEqual(sum(o["m"] == "모닥불이 꺼졌다." for o in p.out), 1)
+        self.assertEqual(sum(o["m"] == "내 모닥불이 꺼졌다." for o in p.out), 3)
+
     def test_tiger_goes_home_at_dawn_even_if_blocked(self):
         w = fresh_world()
         p = arrive(w)

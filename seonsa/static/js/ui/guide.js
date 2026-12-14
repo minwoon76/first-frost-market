@@ -2279,7 +2279,7 @@ function guideUpdate(m) {
     return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
   }
   const nearWreck = S.wreck && S.pos && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < 16;
-  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && (me.safe === "shelter" || me.safe === "wreck" || nearWreck)) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다. 막 내렸으면 칸 안으로 되돌아간다)
+  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && !(me.safe === "shelter" && me.warmth < 55 && !(S.wx && S.wx.season === "여름")) && (me.safe === "shelter" || me.safe === "wreck" || nearWreck)) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다. 막 내렸으면 칸 안으로 되돌아간다)
     setCraftHint(null); GUIDE.target = !S.pos ? null : me.safe === "shelter" || me.safe === "wreck" ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true } : { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true };
     return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
@@ -2312,7 +2312,8 @@ function guideUpdate(m) {
     return `<div class="gt" title="곧 날이 밝는다. 호랑이가 굴로 돌아갈 때까지 지붕 밑에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
   const nearPantry = S.pos && me.hunger < 30 && !foods.some((k) => k !== "생고기" && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], S.pos.x, S.pos.y) < 15 && foods.some((k) => k !== "생고기" && (st[5] || {})[k]));   // 밤이라도 코앞 창고의 먹을 것은 꺼내 온다 (run31: 집에서 9m 창고를 두고 굶어 죽음)
-  if (nightish && !litFire && (!cur || !cur.night) && cur && ((cur.ch || 1) > 1 || !(me.safe === "shelter" || me.safe === "wreck" || nearWreck)) && !nearPantry && !(me.hunger < 1 && me.hp < 22)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게). 첫째 장도 칸 밖이면 (run34 180일째: 새로 온 사람이 한밤 땔감 줍기로 20m 어둠 속 나무에 갔다 호랑이)
+  const coldCh1 = me.safe === "shelter" && me.warmth < 55 && !(S.wx && S.wx.season === "여름");   /* 재미 시험: 첫째 장 새 사람이 봄밤 불 꺼진 천막에서 부싯돌·마른풀을 들고 체온 0까지 버티다 호랑이 (run34 336일째) */
+  if (nightish && !litFire && (!cur || !cur.night) && cur && ((cur.ch || 1) > 1 || coldCh1 || !(me.safe === "shelter" || me.safe === "wreck" || nearWreck)) && !nearPantry && !(me.hunger < 1 && me.hp < 22)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게). 첫째 장도 칸 밖이면 (run34 180일째: 새로 온 사람이 한밤 땔감 줍기로 20m 어둠 속 나무에 갔다 호랑이)
     setCraftHint(null);
     const uc = me.warmth < 55 && (me.safe === "shelter" || me.safe === "wreck") && !lightMissing(me).length && nearFire(40, false), uct = uc && fireTarget(uc, me);   // 집 안도 불 없이는 밤새 식는다: 곁의 꺼진 불을 다시 붙인다
     const nearUct = uct && uct.kind === "fire" && dist(uct.x, uct.y, S.pos.x, S.pos.y) <= 8, fireHere = me.warmth < 55 && me.safe === "shelter" && !nearUct && !lightMissing(me).length && canCraft("모닥불 자리");   // 코앞에 다시 붙일 불이 없으면 집 안 곁에 새로 피운다 (run34 222일째: 나뭇가지 6·돌 4를 들고 지붕 없는 움막에서 체온 0, 체력 8까지 버텼다)

@@ -11289,6 +11289,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kkorijapgi_catch_tail(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 3 + W.DAY_LEN * 0.3
+        w._cmd_kkj_start(p, {})
+        self.assertIsNone(getattr(p, "kkj", None))   # 이웃이 없다
+        mates = []
+        for i in range(2):
+            b = BOTS.Bot(w, "keeper").person
+            b.x, b.y = p.x + 2 + i, p.y
+            b.waiting_train = False
+            p.known.add(b.id)
+            mates.append(b)
+        self.assertEqual(w.kkj_view(p)[5], -2)
+        w._cmd_kkj_start(p, {})
+        self.assertIsNotNone(p.kkj)
+        self.assertEqual(p.kkj_games, 1)
+        for _ in range(20):   # 꼬리는 둘레를 돈다
+            w._step_kkori(0.1)
+        tx, ty = w.kkj_tail(p.kkj)
+        self.assertAlmostEqual(math.hypot(tx - p.x, ty - p.y), 6.0, places=3)
+        p.x, p.y = tx, ty   # 길목에서 덥석
+        w._step_kkori(0.0)
+        self.assertIsNone(p.kkj)
+        self.assertEqual(p.kkj_wins, 1)
+        self.assertEqual(w.kkj_view(p)[5], 1)
+        w._cmd_kkj_start(p, {})   # 둘째 판: 뛰면 줄이 끊어진다
+        p.run, p.mx, p.my = True, 1.0, 0.0
+        w._step_kkori(0.1)
+        self.assertIsNone(p.kkj)
+        self.assertEqual(p.kkj_wins, 1)
+        p.run, p.mx = False, 0.0
+        w._cmd_kkj_start(p, {})   # 셋째 판: 시간이 다 간다
+        w.t += 61
+        w._step_kkori(0.1)
+        self.assertIsNone(p.kkj)
+        self.assertEqual(w.kkj_view(p)[7], 0)
+        w._cmd_kkj_start(p, {})   # 하루 세 판
+        self.assertIsNone(p.kkj)
+
     def test_beotji_blossom_pick_and_spit(self):
         w = fresh_world()
         p = arrive(w)

@@ -5555,6 +5555,14 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawHairWashSplash(g, x, y, u, now) {   // 719장 유두: 머리 감는 이 둘레로 튀는 물방울과 물결
+  const t = now / 1000;
+  g.save();
+  for (let i = 0; i < 3; i++) { const k = (t * 0.6 + i / 3) % 1; g.strokeStyle = `rgba(120,180,230,${(0.9 * (1 - k)).toFixed(2)})`; g.lineWidth = lineW(u) * 1.1; g.beginPath(); g.ellipse(x, y + u * 0.1, u * (0.4 + k * 1.2), u * (0.15 + k * 0.45), 0, 0, TAU); g.stroke(); }
+  for (let i = 0; i < 14; i++) { const ph = (t * 1.4 + i * 0.13) % 1, a = i * 0.8 + 0.3, dx = Math.cos(a) * u * (0.3 + ph * 0.8), dy = -Math.sin(ph * Math.PI) * u * 1.2;
+    g.fillStyle = `rgba(90,160,225,${(0.95 * (1 - ph * 0.6)).toFixed(2)})`; g.beginPath(); g.ellipse(x + dx, y - u * 1.2 + dy, u * 0.08, u * 0.12, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(255,255,255,0.8)"; g.lineWidth = lineW(u) * 0.25; g.stroke(); }
+  g.restore();
+}
 function drawLonghornBeetle(g, x, y, u, now, flying) {   // 718장 하늘소: 흰 점 박힌 새까만 등, 제 몸보다 긴 마디 더듬이, 가끔 더듬이를 휘젓는다
   const t = now / 1000, w = Math.sin(t * 2.3) * 0.25;
   g.save(); g.translate(x, y - (flying ? u * 0.6 + Math.sin(t * 9) * u * 0.05 : 0));

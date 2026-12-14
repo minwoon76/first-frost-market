@@ -11290,6 +11290,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chamnari_bulbil_plant_bloom_dig(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.cnr_spot()
+        w.t = W.CYCLE * 3 + W.DAY_LEN * 0.3   # 여름 넷째 날: 구슬눈
+        self.assertEqual(w.cnr_stage(), 2)
+        p.x, p.y = x, y + 1
+        w.command(p, {"t": "cnr_pick"})
+        self.assertEqual(p.inv.get("참나리 주아", 0), int(W.B["cnr.bulbils"]))
+        w.command(p, {"t": "cnr_plant"})   # 무더기에 너무 붙음
+        self.assertEqual(getattr(p, "cnr_planted", 0), 0)
+        hx, hy = w.cnr_plant_hint()
+        p.x, p.y = hx, hy
+        w.command(p, {"t": "cnr_plant"})
+        self.assertEqual(p.cnr_planted, 1)
+        self.assertEqual(len(w.cnr_beds), 1)
+        w.command(p, {"t": "cnr_plant"})   # 바로 곁엔 못 묻음
+        self.assertEqual(p.cnr_planted, 1)
+        y0 = w.seol_year()
+        w.t = W.CYCLE * 7 + W.DAY_LEN * 0.3   # 같은 해 가을: 아직 못 캠
+        self.assertEqual(w.cnr_stage(), 3)
+        if w.seol_year() == y0:
+            w.command(p, {"t": "cnr_dig"})
+            self.assertEqual(p.inv.get("나리 뿌리", 0), 0)
+        w.t = W.CYCLE * 24 + W.CYCLE * 1 + W.DAY_LEN * 0.3   # 이듬해 여름
+        self.assertGreater(w.seol_year(), y0)
+        q = arrive(w)
+        q.x, q.y = hx + 1, hy
+        w._step_chamnari(2.5)
+        self.assertEqual(getattr(p, "cnr_admired", 0), 1)
+        w.t = W.CYCLE * 24 + W.CYCLE * 7 + W.DAY_LEN * 0.3   # 이듬해 가을
+        w.command(q, {"t": "cnr_dig"})   # 남의 꽃
+        self.assertEqual(q.inv.get("나리 뿌리", 0), 0)
+        w.command(p, {"t": "cnr_dig"})
+        self.assertEqual(p.inv.get("나리 뿌리", 0), int(W.B["cnr.roots"]))
+        w.command(p, {"t": "cnr_dig"})   # 해마다 한 번
+        self.assertEqual(p.inv.get("나리 뿌리", 0), int(W.B["cnr.roots"]))
+
     def test_baemttalgi_tap_pick_salve(self):
         w = fresh_world()
         p = arrive(w)

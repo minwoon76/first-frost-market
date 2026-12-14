@@ -234,6 +234,8 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.cnr) { const k = S.me.cnr; add(k[1], () => drawTigerLily(k[0], k[1], 3, k[2], sc, now, toX, toY)); }   // 참나리 (698장)
+  if (S.me && S.me.cnrB) for (const b of S.me.cnrB) add(b[1], () => drawTigerLily(b[0], b[1], b[2] ? 1 : 0, S.me.cnr ? S.me.cnr[2] : (S.season === "가을" ? 3 : S.season === "봄" ? 4 : 1), sc, now, toX, toY, b[3]));
   if (S.me && S.me.bmd) { const k = S.me.bmd; add(k[1], () => drawMockStrawberry(k, sc, now, toX, toY)); }   // 뱀딸기 (697장)
   if (S.me && S.me.wcr) { const k = S.me.wcr; add(k[1], () => drawDaylily(k, sc, now, toX, toY)); }   // 원추리 (696장)
   if (S.me && S.me.ttb) { const k = S.me.ttb; if (k[1]) add(k[1][1] - 0.1, () => drawGroundWasps(k[1][0], k[1][1], k[1][2], false, sc, now, toX, toY)); for (const m of k[3]) if (!k[1] || Math.hypot(m[0] - k[1][0], m[1] - k[1][1]) > 0.1) add(m[1] - 0.1, () => drawGroundWasps(m[0], m[1], 1, false, sc, now, toX, toY)); if (S.pos && (k[2] || k[0] > 0)) add(S.pos.y + 0.4, () => drawGroundWasps(S.pos.x, S.pos.y, 0, true, sc, now, toX, toY, k)); }   // 땅벌 (695장)
@@ -1073,6 +1075,29 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawTigerLily(wx, wy, n, st, u, now, toX, toY, mine) {   // 698장 참나리: n 포기(0=막 묻은 자리), 여름 주황 꽃 뒤로 말린 꽃잎·까만 점, 끝물엔 잎겨드랑이 까만 구슬눈, 가을 시든 줄기, 봄 새싹
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;
+  u *= 1.3;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  g.save(); g.lineCap = "round";
+  if (n === 0) { g.fillStyle = "#6a5030"; g.beginPath(); g.ellipse(x, y, u * 0.25, u * 0.1, 0, 0, TAU); g.fill(); g.strokeStyle = "#a0d070"; g.lineWidth = u * 0.05; g.beginPath(); g.moveTo(x, y); g.lineTo(x + u * 0.05, y - u * 0.18); g.stroke(); if (mine) { g.fillStyle = "#f08a2a"; g.beginPath(); g.arc(x + u * 0.3, y - u * 0.05, u * 0.04, 0, TAU); g.fill(); } g.restore(); return; }
+  const stems = n === 3 ? [[-0.45, 1.9, -0.06], [0.05, 2.3, 0.03], [0.5, 1.7, 0.08]] : [[0, 2.0, 0.02]];
+  for (const [dx, h0, lean] of stems) {
+    const h = st === 4 ? h0 * 0.3 : st === 3 ? h0 * 0.85 : h0, sw = st === 3 ? 0 : Math.sin(t * 0.9 + dx * 5) * 0.04, bx = x + dx * u, tx = bx + (lean + sw) * u * h, ty = y - u * h;
+    g.strokeStyle = st === 3 ? "#8a7048" : "#3e7a2a"; g.lineWidth = u * 0.07; g.beginPath(); g.moveTo(bx, y); g.quadraticCurveTo(bx, y - u * h * 0.5, tx, ty); g.stroke();
+    const leaves = Math.round(h / 0.18);
+    for (let i = 1; i < leaves; i++) { const f = i / leaves, lx = bx + (tx - bx) * f * f, ly = y + (ty - y) * f, s = i % 2 ? 1 : -1;   // 잎은 줄기를 따라 촘촘히
+      g.strokeStyle = st === 3 ? "#9a8050" : "#4e8a32"; g.lineWidth = u * 0.045; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + s * u * 0.32, ly + u * 0.04); g.stroke();
+      if (st === 2 && i > 1) { g.fillStyle = "#1e1a18"; g.beginPath(); g.arc(lx + s * u * 0.05, ly + u * 0.02, u * 0.055, 0, TAU); g.fill(); } }   // 구슬눈
+    if (st === 1 || st === 2) { for (let j = 0; j < (n === 3 ? 2 : 1); j++) { const fx = tx + (j ? -0.25 : 0.15) * u, fy = ty + (j ? 0.25 : 0.05) * u;   // 고개 숙인 꽃
+        g.strokeStyle = "#3e7a2a"; g.lineWidth = u * 0.03; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(fx, fy - u * 0.25, fx, fy); g.stroke();
+        for (let k = 0; k < 6; k++) { const a = Math.PI / 2 + (k - 2.5) * 0.55; g.fillStyle = k % 2 ? "#f07a1e" : "#f48c2a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3;
+          const px = fx + Math.cos(a) * u * 0.32, py = fy + Math.sin(a) * u * 0.12; g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(px, py + u * 0.15, px + Math.cos(a) * u * 0.05, py - u * 0.2); g.quadraticCurveTo(fx + Math.cos(a) * u * 0.1, fy, fx, fy); g.fill(); g.stroke();
+          g.fillStyle = "#3a1a10"; g.beginPath(); g.arc(fx + Math.cos(a) * u * 0.17, fy + Math.sin(a) * u * 0.06 + u * 0.03, u * 0.025, 0, TAU); g.fill(); }
+        g.strokeStyle = "#7a3a1a"; g.lineWidth = lw * 0.25; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + (k - 2) * u * 0.06, fy + u * 0.35); g.stroke(); } } }
+  }
+  g.restore();
 }
 function drawMockStrawberry(k, u, now, toX, toY) {   // 697장 뱀딸기: 땅을 기는 세 쪽 잎 덤불, 봄엔 노란 꽃, 여름엔 빨간 열매. 숨은 뱀이 있으면 풀이 살랑
   const x = toX(k[0]), y = toY(k[1]); if (!onScreen(x, y, u * 4)) return;

@@ -11290,6 +11290,66 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gossaum_beats_and_win(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날 낮
+        self.assertTrue(w.gss_season())
+        w.command(p, {"t": "gss_start"})   # 이웃 없음
+        self.assertIsNone(getattr(p, "gss", None))
+        bots = []
+        for i in range(3):
+            b = BOTS.Bot(w, "keeper").person
+            b.waiting_train = False
+            b.x, b.y = p.x + 1 + i, p.y
+            p.known.add(b.id) if hasattr(p.known, "add") else p.known.append(b.id)
+            bots.append(b)
+        self.assertGreaterEqual(w.gss_can(p), 3)
+        w.command(p, {"t": "gss_start"})
+        self.assertIsNotNone(p.gss)
+        rng0 = w.rng.random
+        try:
+            w.rng.random = lambda: 1.0   # 서부는 박마다 가장 세게
+            for _ in range(200):
+                if not getattr(p, "gss", None):
+                    break
+                g = p.gss
+                w.t = g[4] - 0.1   # 북 바로 앞에서 외친다
+                w.command(p, {"t": "gss_push"})
+                w.command(p, {"t": "gss_push"})   # 같은 북에 두 번은 안 된다
+                w.t = g[4] + 0.01
+                w._step_gossaum(0.05)
+                w.command(p, {"t": "gss_push"})   # 북 바로 뒤에도 같은 북
+        finally:
+            del w.rng.random
+        self.assertIsNone(p.gss)
+        self.assertEqual(p.gss_wins, 1)
+        self.assertEqual(p.gss_year, w.seol_year())
+        self.assertGreaterEqual(p.gss_hits, 16)
+
+    def test_gossaum_offbeat_loses(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3
+        for i in range(3):
+            b = BOTS.Bot(w, "keeper").person
+            b.waiting_train = False
+            b.x, b.y = p.x + 1 + i, p.y
+            p.known.add(b.id) if hasattr(p.known, "add") else p.known.append(b.id)
+        w.command(p, {"t": "gss_start"})
+        for _ in range(200):
+            if not getattr(p, "gss", None):
+                break
+            g = p.gss
+            w.t = g[4] - W.B["gss.beat"] / 2   # 박 사이에 외친다
+            w.command(p, {"t": "gss_push"})
+            w.t = g[4] + 0.01
+            w._step_gossaum(0.05)
+        self.assertEqual(getattr(p, "gss_wins", 0), 0)
+        self.assertEqual(getattr(p, "gss_hits", 0), 0)
+
     def test_mirunamu_cloud_fog_shade(self):
         w = fresh_world()
         p = arrive(w)

@@ -400,6 +400,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "multtesae", "name": "물떼새", "items": [
+      {"key": "mtd.from", "label": "물떼새 품기 시작 (봄 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "mtd.to", "label": "물떼새 품기 끝 (여름 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "mtd.alarm", "label": "어미가 일어나는 거리", "unit": "m", "default": 10, "min": 3, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mtd.lead", "label": "어미가 꾀어내는 거리", "unit": "m", "default": 25, "min": 5, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "mtd.keep", "label": "어미가 앞서 가는 거리", "unit": "m", "default": 4, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mtd.speed", "label": "어미 비틀걸음 빠르기", "unit": "m/초", "default": 2.6, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mtd.back", "label": "속인 뒤 둥지로 돌아오는 초", "unit": "초", "default": 60, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "mtd.find_r", "label": "둥지 살피는 거리", "unit": "m", "default": 2.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "mtd.eggs", "label": "물떼새 알 수", "unit": "", "default": 4, "min": 1, "max": 8, "step": 1, "live": true, "desc": ""},
+      {"key": "mtd.watch", "label": "지켜보는 거리 (밖)", "unit": "m", "default": 10, "min": 3, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mtd.still", "label": "꼼짝 않고 지켜보는 초", "unit": "초", "default": 15, "min": 3, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "mtd.joy", "label": "지켜본 기쁨 (초)", "unit": "초", "default": 180, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "mtd.show", "label": "물떼새 자갈밭 보이는 거리", "unit": "m", "default": 40, "min": 10, "max": 200, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "mangjong", "name": "망종", "items": [
       {"key": "mjg.day", "label": "망종 (여름 며칠째)", "unit": "일", "default": 1, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "mjg.ok", "label": "여문 보리 제때 벨 날", "unit": "일", "default": 2, "min": 0, "max": 12, "step": 1, "live": true, "desc": ""},

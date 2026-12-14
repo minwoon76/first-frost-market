@@ -11359,6 +11359,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_godeulppaegi_soak(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 18 + 600   # 봄
+        jar = W.Struct(w.nid(), "물독", p.x + 1.5, p.y, p.id)
+        jar.inv = {"물": 80}
+        w.structs[jar.id] = jar
+        p.inv.clear()
+        r = next(r for r in w.res.values() if r.kind == "grass")
+        w.rng.random = lambda: 0.0
+        try:
+            for _ in range(int(W.B["gdb.day"]) + 2):
+                w.gdb_find(p, r)
+        finally:
+            del w.rng.random
+        self.assertEqual(p.inv.get("고들빼기", 0), int(W.B["gdb.day"]))
+        w.command(p, {"t": "gdb_soak"})
+        self.assertEqual(jar.inv.get("우리는 고들빼기"), int(W.B["gdb.day"]))
+        self.assertEqual(w.gdb_view(p)[1], 1)
+        w.command(p, {"t": "gdb_take"})   # 아직 쓰다
+        self.assertEqual(p.inv.get("우린 고들빼기", 0), 0)
+        w.t += W.CYCLE * int(W.B["gdb.days"])
+        self.assertEqual(w.gdb_view(p)[1], 2)
+        w.command(p, {"t": "gdb_take"})
+        self.assertEqual(p.inv.get("우린 고들빼기", 0), int(W.B["gdb.day"]))
+        self.assertEqual(w.gdb_hunger(p), 1.0)
+        w.gdb_ate(p, "고들빼기 김치")
+        self.assertEqual(w.gdb_hunger(p), W.B["gdb.hunger"])
+
     def test_ttaksae_alarm(self):
         w = fresh_world()
         p = arrive(w)

@@ -130,6 +130,7 @@ class GatheringSystem:
             self.mch_find(p, r)   # 메추라기 (mechu.py)
             self.buc_find(p, r)   # 부추 (buchu.py)
             self.lady_find(p, r)   # 무당벌레 (mudang.py)
+            self.gdb_find(p, r)   # 고들빼기 (godeulppaegi.py)
             self.ot_find(p, r)
             self.gal_find(p, r)
             self.gaeam_find(p, r)

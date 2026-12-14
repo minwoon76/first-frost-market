@@ -11289,6 +11289,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ssessesse_clap_memory(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        p.known.add(o.id)
+        self.assertEqual(w.sss_view(p)[0], -2)
+        w._cmd_sss_start(p, {})
+        g = p.sss
+        self.assertTrue(g)
+        def show():
+            w.t = g["t0"] + len(g["seq"]) * W.B["sss.beat"] + 0.01
+            w._step_ssessesse(0.1)
+            self.assertEqual(g["phase"], 1)
+        while p.sss:
+            show()
+            for k in list(g["seq"]):
+                w.t += 0.4
+                w._cmd_sss_hit(p, {"k": k})
+        self.assertEqual(p.sss_wins, 1)
+        self.assertEqual(p.sss_best, int(W.B["sss.goal"]))
+        w._cmd_sss_start(p, {})   # 둘째 판: 틀리면 진다
+        g = p.sss
+        show()
+        w._cmd_sss_hit(p, {"k": (g["seq"][0] + 1) % 3})
+        self.assertIsNone(p.sss)
+        w._cmd_sss_start(p, {})   # 셋째 판: 머뭇대면 진다
+        g = p.sss
+        show()
+        w.t += W.B["sss.wait"] + 0.1
+        w._step_ssessesse(0.1)
+        self.assertIsNone(p.sss)
+        self.assertEqual(p.sss_wins, 1)
+
     def test_galot_sun_dye(self):
         w = fresh_world()
         p = arrive(w)

@@ -400,6 +400,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ssessesse", "name": "쎄쎄쎄", "items": [
+      {"key": "sss.reach", "label": "쎄쎄쎄 마주 앉을 이웃 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sss.max", "label": "하루 쎄쎄쎄 판", "unit": "판", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sss.beat", "label": "손뼉 한 박", "unit": "초", "default": 0.8, "min": 0.2, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sss.gap", "label": "장단 보여 주기 전 쉼", "unit": "초", "default": 1.0, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "sss.wait", "label": "내 차례 머뭇댈 수 있는 시간", "unit": "초", "default": 3, "min": 0.5, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sss.start", "label": "처음 장단 박 수", "unit": "박", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sss.goal", "label": "이기는 장단 박 수", "unit": "박", "default": 7, "min": 2, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sss.away", "label": "쎄쎄쎄 자리 떠나는 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sss.joy", "label": "쎄쎄쎄 이긴 기쁨", "unit": "초", "default": 90, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "sss.ease", "label": "쎄쎄쎄 외로움 덜기", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "galot", "name": "갈옷", "items": [
       {"key": "gml.pick", "label": "하루 땡감 따는 수", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "gml.reach", "label": "감나무·널은 옷 닿는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

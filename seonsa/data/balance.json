@@ -403,6 +403,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ttaksae", "name": "딱새", "items": [
+      {"key": "tks.reach", "label": "집 곁 거리", "unit": "m", "default": 4, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "tks.come", "label": "봄 딱새가 들 확률 (하루마다)", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tks.r", "label": "딱새가 알아채는 거리", "unit": "m", "default": 35, "min": 5, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "tks.hear", "label": "딱새 소리 들리는 거리", "unit": "m", "default": 70, "min": 10, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "tks.cool", "label": "딱새 경고 간격", "unit": "초", "default": 180, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "sseore", "name": "써레", "items": [
       {"key": "srr.early", "label": "써레질 철 (여름 며칠째까지)", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "srr.reach", "label": "논 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},

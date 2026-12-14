@@ -5556,6 +5556,20 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawRedstart(g, x, y, u, now, seed) {   // 747장 딱새: 집 벽 바가지 둥지 곁, 주황 배·검은 얼굴·날개 흰 점, 꽁지를 까딱까딱
+  const t = now / 1000, hop = Math.floor(t / 2.3 + seed) % 3, bx = x + (hop - 1) * u * 0.35, by = y, tail = Math.sin(t * 9) > 0.3 ? -0.18 : 0.05;
+  g.save();
+  g.fillStyle = "#c8a060"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025); g.beginPath(); g.ellipse(x + u * 0.55, y + u * 0.1, u * 0.22, u * 0.16, 0, 0, Math.PI); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "#7a5a30"; g.lineWidth = Math.max(0.7, u * 0.04); g.beginPath(); g.moveTo(bx - u * 0.12, by + u * 0.09); g.lineTo(bx + u * 0.12, by + u * 0.09); g.stroke();
+  g.fillStyle = "#d86a2a"; g.beginPath(); g.moveTo(bx - u * 0.1, by); g.lineTo(bx - u * 0.3, by + tail * u); g.lineTo(bx - u * 0.26, by + (tail + 0.08) * u); g.closePath(); g.fill();
+  g.fillStyle = "#d8782e"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, u * 0.02); g.beginPath(); g.ellipse(bx, by - u * 0.04, u * 0.13, u * 0.1, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#3a3a3a"; g.beginPath(); g.ellipse(bx - u * 0.02, by - u * 0.09, u * 0.1, u * 0.05, 0, Math.PI, TAU); g.fill();
+  g.fillStyle = "#2a2a2a"; g.beginPath(); g.arc(bx + u * 0.09, by - u * 0.12, u * 0.065, 0, TAU); g.fill();
+  g.fillStyle = "#c8c8c8"; g.beginPath(); g.arc(bx + u * 0.08, by - u * 0.17, u * 0.035, Math.PI, TAU); g.fill();
+  g.fillStyle = "#ffffff"; g.beginPath(); g.arc(bx - u * 0.02, by - u * 0.05, u * 0.025, 0, TAU); g.fill();
+  g.fillStyle = "#e8c040"; g.beginPath(); g.moveTo(bx + u * 0.14, by - u * 0.12); g.lineTo(bx + u * 0.2, by - u * 0.11); g.lineTo(bx + u * 0.14, by - u * 0.1); g.fill();
+  g.restore();
+}
 function drawHarrowLines(g, x, y, u, now) {   // 746장 써레질한 논: 판판한 물낯에 써레 이빨 자국이 나란히, 거울처럼 하늘이 비친다
   g.save();
   g.beginPath(); g.rect(x - u * 1.7, y - u * 1.0, u * 3.4, u * 2.0); g.clip();

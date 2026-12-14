@@ -11290,6 +11290,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ttangbeol_sting_mark_dig(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.3   # 가을 첫날
+        self.assertEqual(w.season, "가을")
+        nests = w._ttb_nests()
+        self.assertTrue(nests)
+        n = nests[0]
+        p.x, p.y = n[0] + 6, n[1]
+        w._step_ttangbeol(0.6)
+        v = w.ttb_view(p)
+        self.assertGreater(v[0], 0)
+        self.assertIsNone(v[1])
+        hp0 = p.hp
+        p.x = n[0] + 1.0
+        w._step_ttangbeol(0.6)
+        self.assertLess(p.hp, hp0)
+        self.assertTrue(p.ttb_chase)
+        p.x = n[0] + 20
+        w._step_ttangbeol(0.6)
+        self.assertIsNone(p.ttb_chase)
+        p.x = n[0] + 3
+        p.add("나뭇가지", 1)
+        w.command(p, {"t": "ttb_mark"})
+        self.assertEqual(n[3], 1)
+        self.assertEqual(p.ttb_marked, 1)
+        type(w).dark = property(lambda self: 0.7)
+        try:
+            p.torch = 100
+            w.command(p, {"t": "ttb_dig"})
+        finally:
+            del type(w).dark
+        self.assertEqual(n[2], 0)
+        self.assertGreater(p.inv.get("벌 애벌레", 0), 0)
+        self.assertEqual(p.inv.get("땅벌집", 0), 1)
+        d = w.to_dict() if hasattr(w, "to_dict") else None
+        self.assertIsNotNone(w.ttb_nests)
+
     def test_kkokdu_puppet_show(self):
         import bots as BOTS
         from game.entities import Fire

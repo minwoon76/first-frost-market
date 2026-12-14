@@ -400,6 +400,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ttangbeol", "name": "땅벌", "items": [
+      {"key": "ttb.n", "label": "가을 땅벌집 수", "unit": "군데", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ttb.r0", "label": "마을에서 가장 가까이", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ttb.r1", "label": "마을에서 가장 멀리", "unit": "m", "default": 90, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "ttb.hear", "label": "윙윙 들리는 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ttb.see", "label": "구멍 보이는 거리", "unit": "m", "default": 4, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ttb.sting", "label": "밟으면 솟구치는 거리", "unit": "m", "default": 1.6, "min": 0.2, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ttb.dmg", "label": "벌 떼 첫 쏘임", "unit": "체력", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ttb.chase_dmg", "label": "쫓기며 쏘임", "unit": "체력", "default": 3, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ttb.chase_gap", "label": "쫓기며 쏘이는 틈", "unit": "초", "default": 1.5, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ttb.escape", "label": "벌 떼 떨치는 거리", "unit": "m", "default": 12, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ttb.dusk", "label": "벌이 다 들어가는 어둠", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ttb.larva", "label": "땅벌집 애벌레", "unit": "마리", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ttb.show", "label": "표시한 구멍 보이는 거리", "unit": "m", "default": 30, "min": 5, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "kkokdu", "name": "꼭두각시", "items": [
       {"key": "kdg.dark", "label": "놀음판 벌일 어둠", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "kdg.fire", "label": "불 곁 거리", "unit": "m", "default": 4, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

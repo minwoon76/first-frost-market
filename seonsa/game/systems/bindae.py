@@ -31,6 +31,8 @@ class BindaeSystem:
         self._bdd_day = self.day_no
         warm = self.season in ("여름", "가을")
         for s in self._bdd_houses():
+            if self.gch_guard(s):   # 경칩 흙벽 (gyeongchip.py)
+                continue
             lv = int(s.inv.get(KEY, 0) or 0)
             if lv > 0:
                 since = int(s.inv.get("빈대날", self.day_no))

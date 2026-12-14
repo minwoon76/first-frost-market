@@ -6110,7 +6110,7 @@ function guideUpdate(m) {
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 창고나 장작더미에 덜어 두고 오자"; }
     else bagHow = "가방이 꽉 찼다. 가방에서 덜 쓰는 것을 골라 내려놓자";
   }
-  if (!bagHow && bagFull(me) && !subNow && !GUIDE.target && !(craftName && canCraft(craftName)) && !m.night && (m.dark || 0) < 0.3) {   // 재미 시험: r34 336일째 할 일이 대상 없이 기다리는 동안 꽉 찬 가방으로 열매 따기·땔감 줍기 헛손질 → 그 틈에 짐부터 던다
+  if (!bagHow && bagFull(me) && !subNow && !GUIDE.target && !(craftName && canCraft(craftName)) && !m.night && (m.dark || 0) < 0.3 && !(cur && (cur.night || cur.id === "dream"))) {   /* 밤 단계는 잠자리↔장작더미 오가기 (r34 337일째) */   // 재미 시험: r34 336일째 할 일이 대상 없이 기다리는 동안 꽉 찬 가방으로 열매 따기·땔감 줍기 헛손질 → 그 틈에 짐부터 던다
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 기다리는 동안 창고나 장작더미에 덜어 두자"; }
   }
   // 만들 수 있으면 만들기 버튼을 반짝인다

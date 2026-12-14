@@ -25150,6 +25150,30 @@ class FirstVillage(unittest.TestCase):
         w._step_weaving(0)
         self.assertNotIn(net.id, w.structs)
 
+    def test_haul_passes_small_things(self):
+        # 재미 시험: r34 집 84m 앞 물독·올가미(5m) 사이에서 큰 돌이 "꿈쩍도 않는다" 140번
+        w = fresh_world()
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x + 40, p.y)
+        for kind, dy in (("물독", 4.6), ("올가미", -4.6)):
+            o = W.Struct(w.nid(), kind, st.x - 3, st.y + dy, p.id)
+            w.structs[o.id] = o
+        p.x, p.y = st.x + 2, st.y
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        x0 = st.x
+        for _ in range(12):
+            p.x, p.y = st.x + 1.5, st.y
+            p.action = None
+            w.command(p, {"t": "haul", "id": st.id})
+            a, p.action = p.action, None
+            if a:
+                w._finish_haul(p, a)
+        self.assertLess(st.x, x0 - 5)
+        self.assertNotIn("꿈쩍도", str(p.out))
+
     def test_haul_auto_pull_stops_after_dark(self):
         # 재미 시험: r34 저녁에 260m 밖 돌을 끌기 시작해 한밤 숲에서도 저절로 끌려 다녔다
         w = fresh_world()

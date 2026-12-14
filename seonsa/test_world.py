@@ -11316,6 +11316,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hobakgoji_dry(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9931, "움막", p.x + 2, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 9 + W.DAY_LEN * 0.2   # 가을 넷째 날 (추분)
+        w.weather, w.weather_until = "clear", w.t + 9000
+        w._step_hobakgoji(1.0)
+        self.assertEqual(p.hgj_heard, 1)
+        p.add("호박", 2)
+        w.command(p, {"t": "hgj_lay"})   # 돌날 없음
+        self.assertNotIn("고지수", h.inv)
+        p.add("돌날", 1)
+        w.command(p, {"t": "hgj_lay"})
+        self.assertEqual(h.inv.get("고지수"), 1)
+        for _ in range(20):   # 작은 틱도 쌓인다
+            w._step_hobakgoji(W.TICK)
+        self.assertAlmostEqual(h.inv["고지마름"], 20 * W.TICK)
+        w._step_hobakgoji(600.0 - 20 * W.TICK)
+        self.assertAlmostEqual(h.inv["고지마름"], 600.0)
+        w.weather = "rain"
+        w._step_hobakgoji(1.0)
+        self.assertAlmostEqual(h.inv["고지마름"], 600.0 * W.B["hgj.rain"])
+        self.assertEqual(p.hgj_wet, 1)
+        w.command(p, {"t": "hgj_take"})   # 덜 마름
+        self.assertEqual(p.inv.get("호박고지", 0), 0)
+        w.weather = "clear"
+        w._step_hobakgoji(W.B["hgj.dry"])
+        w.command(p, {"t": "hgj_take"})
+        self.assertEqual(p.inv.get("호박고지"), int(W.B["hgj.per"]))
+        self.assertNotIn("고지수", h.inv)
+        self.assertIn("호박고지 나물", W.RECIPES)
+
     def test_meoseumnal_feed_and_pumasi(self):
         w = fresh_world()
         p = arrive(w)

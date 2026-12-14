@@ -5555,6 +5555,16 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawPumpkinStrips(g, x, y, u, n, dry) {   // 731장 추분 호박고지: 마당 멍석 위 얇게 돌려 깎은 호박 띠, 마를수록 쪼그라들고 짙어진다
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "#c8a868"; g.strokeStyle = "#6a5030"; g.lineWidth = lineW(u) * 0.3;
+  g.beginPath(); g.moveTo(x - u * 1.0, y); g.lineTo(x + u * 0.4, y - u * 0.35); g.lineTo(x + u * 1.2, y + u * 0.2); g.lineTo(x - u * 0.2, y + u * 0.55); g.closePath(); g.fill(); g.stroke();
+  const col = dry > 0.95 ? "#b8781c" : dry > 0.5 ? "#d8962a" : "#f0b840", w = u * (0.1 - dry * 0.04);
+  for (let i = 0; i < n * 4; i++) { const a = i / (n * 4), cx = x - u * 0.7 + a * u * 1.6 + Math.sin(i * 2.3) * u * 0.1, cy = y - u * 0.05 + Math.sin(i * 1.7) * u * 0.15 + (a - 0.5) * u * 0.2;
+    g.strokeStyle = "#7a4a10"; g.lineWidth = w + u * 0.03; g.beginPath(); g.arc(cx, cy, u * 0.16, 0.3 + i, 4.6 + i); g.stroke();
+    g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, u * 0.16, 0.3 + i, 4.6 + i); g.stroke(); }
+  g.restore();
+}
 function drawRiceCakeBubble(g, x, y, u, now) {   // 730장 머슴날: 나이떡 얻어먹은 이웃 머리 위 말풍선에 떡 세 개, 오물오물
   const t = now / 1000, by = y - u * 2.55 + Math.sin(t * 2) * u * 0.06;
   g.save();

@@ -133,6 +133,8 @@ class FishingSystem:
         self.hrs_caught(p)   # 하루살이 떼 (harusari.py)
         self.ksf_fish(p)   # 물총새 여울 (mulchongsae.py)
         self.wc_catch(p, bool(worm))   # 월척 (wolcheok.py)
+        if self.iny_fish(p):   # 잉어 (ingeo.py)
+            return
         if self.yeoneo_fish(p):   # 연어 (yeoneo.py)
             return
         if self.megi_fish(p):   # 메기 (megi.py)

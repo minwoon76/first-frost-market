@@ -5555,6 +5555,20 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawCarpLeap(g, x, y, u, k) {   // 729장 놓아준 잉어: 물 위로 황금빛 잉어가 펄쩍 — 꼬리로 물을 세 번 치고 사라진다. 물결 동그라미
+  const s = k[2], hop = Math.floor(s / 1.2), ph = (s % 1.2) / 1.2;
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < 3; i++) { const r = (ph + i * 0.33) % 1; g.strokeStyle = `rgba(230,245,255,${0.7 * (1 - r)})`; g.lineWidth = u * 0.05; g.beginPath(); g.ellipse(x, y, u * (0.3 + r * 1.4), u * (0.12 + r * 0.5), 0, 0, TAU); g.stroke(); }
+  if (hop < 3) { const h = Math.sin(ph * Math.PI) * u * 1.1, fx = x + (ph - 0.5) * u * 0.9, fy = y - h, a = (ph - 0.5) * 1.6;
+    g.translate(fx, fy); g.rotate(a);
+    g.fillStyle = "#e8a830"; g.strokeStyle = "#6a3a0a"; g.lineWidth = lineW(u) * 0.4;
+    g.beginPath(); g.ellipse(0, 0, u * 0.5, u * 0.2, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#c04a20"; g.beginPath(); g.moveTo(-u * 0.45, 0); g.lineTo(-u * 0.78, -u * 0.24); g.lineTo(-u * 0.74, u * 0.24); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(120,60,10,0.6)"; g.lineWidth = u * 0.025; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-u * 0.2 + i * u * 0.16, 0, u * 0.1, -1.1, 1.1); g.stroke(); }
+    g.fillStyle = "#1a1a1a"; g.beginPath(); g.arc(u * 0.32, -u * 0.05, u * 0.035, 0, TAU); g.fill(); }
+  g.restore();
+  if (hop < 3 && ph > 0.8) worldLabel(["탁!", "탁!!", "탁!!!"][hop], x, y - u * 1.6, u * 0.8, "#e8f6ff");
+}
 function drawChigyemiTray(g, x, y, u, now) {   // 728장 입동 치계미: 어른 앞에 놓인 둥근 소반, 김 나는 그릇과 붉은 떡
   const t = now / 1000;
   g.save(); g.lineCap = "round";

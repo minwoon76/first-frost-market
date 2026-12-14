@@ -5542,6 +5542,15 @@ function drawMat(st, x, y, u, lw, g, now) {   // 멍석 (246장): 마당에 편 
   if (spread) { g.fillStyle = "#e8c84a"; for (let i = 0; i < 40; i++) { const px = x + (hash(st[0], 200 + i) - 0.5) * u * 2.4, py = y + (hash(st[0], 300 + i) - 0.5) * u * 0.95; g.beginPath(); g.arc(px, py, u * 0.035, 0, TAU); g.fill(); } }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(spread ? "멍석 · 곡식 말리는 중" : "멍석", x, y - u * 0.9, u, "#f3ead8");
 }
+function drawStinkBugs(st, x, y, u, now) {   // 714장 노린재: 콩대에 붙은 방패꼴 초록갈색 벌레 (단계만큼)
+  const lv = (st[5] || {})["노린재"] || 0, g = ctx, t = now / 1000;
+  g.save();
+  for (let i = 0; i < lv * 4; i++) { const h = hash(st[0] * 7 + i, i * 13), bx = x + (h - 0.5) * u * 2.6, by = y - u * 0.9 + (hash(i, st[0]) - 0.5) * u * 1.2 + Math.sin(t * 0.8 + i) * u * 0.03, a = h * 6;
+    g.translate(bx, by); g.rotate(a); g.scale(2.6, 2.6); g.fillStyle = i % 3 ? "#4a3018" : "#5a2a14"; g.strokeStyle = "#f0e0a0"; g.lineWidth = lineW(u) * 0.15;
+    g.beginPath(); g.moveTo(0, -u * 0.13); g.lineTo(u * 0.11, -u * 0.04); g.lineTo(u * 0.06, u * 0.12); g.lineTo(-u * 0.06, u * 0.12); g.lineTo(-u * 0.11, -u * 0.04); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#e8c850"; g.beginPath(); g.arc(0, u * 0.01, u * 0.025, 0, TAU); g.fill(); g.strokeStyle = "#2a1a08";
+    g.beginPath(); g.moveTo(-u * 0.05, -u * 0.12); g.lineTo(-u * 0.1, -u * 0.2); g.moveTo(u * 0.05, -u * 0.12); g.lineTo(u * 0.1, -u * 0.2); g.stroke(); g.setTransform(1, 0, 0, 1, 0, 0); }
+  g.restore();
+}
 function drawBedbugs(st, x, y, u, now) {   // 713장 빈대: 문지방·벽 틈을 기는 납작한 적갈색 벌레 (단계만큼), 빈대막이 날엔 쑥 연기 한 가닥
   const inv = st[5] || {}, lv = inv["빈대"] || 0, g = ctx, t = now / 1000;
   g.save();

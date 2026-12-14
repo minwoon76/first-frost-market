@@ -874,6 +874,7 @@ function drawField(st, x, y, u, lw, g, now) {
     if (fd["고슴도치"] === 1) { const t = now / 1000, a = seed + t * 0.12; drawHedgehog(g, x + Math.sin(a) * W2 * 0.55, y + Math.cos(a * 1.3) * H2 * 0.45, u * 0.7, lw * 0.9, Math.cos(a) > 0 ? 1 : -1, false); }
     else if (fd["고슴도치"] === 2) drawHedgehog(g, hx, hy - u * 0.12, u * 0.45, lw * 0.8, 1, true);
   }
+  if (fd["땅강아지길"]) drawMoleCricketTrail(x, y, u, lw, g, now, W2, H2, seed);   // 땅강아지 길 (656장)
   if (fd["두더지"] || fd["바람개비"]) drawMoleField(fd, x, y, u, lw, g, now, W2, H2, seed);   // 두더지 흙더미·바람개비 (162장)
   if (bor && fd["들뜸"]) {   // 들뜬 보리밭: 얼어 부푼 흙덩이 (197장)
     g.fillStyle = "#8a6a48"; g.strokeStyle = "rgba(60,40,20,0.6)"; g.lineWidth = lw * 0.5;
@@ -4526,6 +4527,28 @@ function drawMukgam(pp, toX, toY, u, now) {   // 멱감기: 허리까지 물에 
   g.restore();
 }
 
+// 땅강아지 (656장): 비 그친 밭에 흙이 실처럼 들떠 구불구불 난 굴 자국 둘, 끝에서 가끔 땅강아지가 삽 같은 앞다리로 흙을 헤치며 빼꼼
+function drawMoleCricketTrail(x, y, u, lw, g, now, W2, H2, seed) {
+  g.save();
+  const t = now / 1000;
+  for (let k = 0; k < 2; k++) {
+    const x0 = x + (k ? 0.1 : -0.7) * W2, y0 = y + (k ? -0.45 : 0.25) * H2, len = W2 * (k ? 0.75 : 0.9), pts = [];
+    for (let i = 0; i <= 14; i++) { const f = i / 14; pts.push([x0 + f * len, y0 + Math.sin(f * 7 + seed + k * 2) * u * 0.22]); }
+    g.strokeStyle = "#5a3a1c"; g.lineWidth = Math.max(2, u * 0.13); g.lineCap = "round"; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();   // 들뜬 흙 그림자
+    g.strokeStyle = "#a57a4c"; g.lineWidth = Math.max(1.4, u * 0.08); g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py - u * 0.04) : g.moveTo(px, py - u * 0.04)); g.stroke();   // 부푼 흙 등성이
+    g.fillStyle = "#c49a66"; for (let i = 1; i < 14; i += 2) { const [px, py] = pts[i]; g.beginPath(); g.arc(px + Math.sin(i * 3.1) * u * 0.06, py - u * 0.09, Math.max(0.8, u * 0.035), 0, TAU); g.fill(); }   // 갈라진 흙알
+    const [ex, ey] = pts[14], peek = Math.max(0, Math.sin(t * 1.4 + k * 2.5));
+    g.fillStyle = "#6a4223"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(ex, ey - u * 0.03, u * 0.18, u * 0.1, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke();   // 끝 흙더미
+    if (peek > 0.35) {
+      const hx = ex + u * 0.05, hy = ey - u * 0.06 - peek * u * 0.12, dig = Math.sin(t * 14) * u * 0.04;
+      g.fillStyle = "#7a5430"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(hx, hy, u * 0.12, u * 0.09, -0.3, 0, TAU); g.fill(); g.stroke();   // 머리·가슴
+      g.strokeStyle = "#3e2810"; g.lineWidth = Math.max(1, u * 0.035);
+      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(hx + s * u * 0.08, hy + u * 0.02); g.lineTo(hx + s * (u * 0.2 + dig), hy - u * 0.04); g.lineTo(hx + s * (u * 0.24 + dig), hy + u * 0.03); g.stroke(); }   // 삽 같은 앞다리
+      g.fillStyle = "#1b1208"; g.beginPath(); g.arc(hx - u * 0.04, hy - u * 0.03, Math.max(0.7, u * 0.018), 0, TAU); g.arc(hx + u * 0.04, hy - u * 0.03, Math.max(0.7, u * 0.018), 0, TAU); g.fill();
+    }
+  }
+  g.restore();
+}
 // 두더지 (162장): 밭 두둑에 봉긋 솟은 흙더미 셋과 그 사이 들뜬 굴 자국, 가끔 흙이 들썩이며 코끝이 빼꼼. 바람개비는 막대 끝에서 팔랑팔랑 돈다
 function drawMoleField(fd, x, y, u, lw, g, now, W2, H2, seed) {
   g.save();

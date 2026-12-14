@@ -234,6 +234,10 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.slg) { const e = S.me.slg; add(e[2] + 40, () => drawKite(e, sc, now, toX, toY)); }   // 솔개 (658장)
+  if (S.me && S.me.kwr && S.me.kwr[2]) { const e = S.me.kwr; add(e[1], () => drawGroundCherry(e, sc, now, toX, toY)); }   // 꽈리 덤불 (657장)
+  if (S.me && S.me.kwr && S.me.kwr[7] && S.pos) { add(S.pos.y + 0.5, () => drawKwrPop(toX, toY, sc, now)); }
+  if (S.me && S.me.hrs && S.me.hrs[1] && S.pos) { add(S.pos.y + 4, () => drawMayflies(toX, toY, sc, now)); }   // 하루살이 떼 (655장)
   if (S.me && S.me.sdu && S.me.sdu[0] != null && S.me.sdu[2]) { const e = S.me.sdu; add(e[1], () => drawHorsetail(e, sc, now, toX, toY)); }   // 쇠뜨기 (654장)
   if (S.me && S.me.mdb && S.me.mdb[3] && S.pos) { const m = S.me.mdb; add(S.pos.y + 3, () => drawMalttukPop(m, toX(S.pos.x), toY(S.pos.y), sc, now)); }   // 말뚝박기 (653장)
   if (S.me && S.me.dgr) { const e = S.me.dgr; add(e[1] + 1, () => drawSolomonSeal(e, sc, now, toX, toY)); }   // 둥굴레 (652장)
@@ -977,6 +981,71 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawKite(e, u, now, toX, toY) {   // 658장 솔개: 닭장 위를 빙빙 도는 갈색 맹금(갈라진 꽁지)과 땅 위 그림자. 쫓기면 높이 멀어지고, 채 가면 깃털이 흩날린다
+  const cx = toX(e[1]), cy = toY(e[2]), t = now / 1000, g = ctx, lw = lineW(u);
+  if (!onScreen(cx, cy, u * 12)) return;
+  let a = t * 0.9, R = u * 2.6, hgt = u * 6.5, s = u * 1.6;
+  if (e[5] === 1) { const k = (t % 6) / 6; R = u * (2.6 + k * 10); hgt = u * (6.5 + k * 6); s = u * 1.6 * (1 - k * 0.6); a = t * 0.5; }
+  const bx = cx + Math.cos(a) * R, by = cy + Math.sin(a) * R * 0.45;
+  g.save();
+  if (e[5] !== 1) { g.fillStyle = "rgba(20,20,20,0.22)"; g.beginPath(); g.ellipse(bx, by, s * 0.9, s * 0.3, a + Math.PI / 2, 0, TAU); g.fill(); }   // 땅 그림자
+  const x = bx, y = by - hgt, dir = a + Math.PI / 2, flap = Math.sin(t * (e[5] === 1 ? 9 : 2.2)) * 0.25;
+  g.translate(x, y); g.rotate(dir);
+  g.fillStyle = "#7a4f2a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6;
+  for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, -s * 0.1); g.quadraticCurveTo(sd * s * 0.6, -s * (0.35 + flap), sd * s * 1.15, -s * (0.05 + flap * 0.6)); g.lineTo(sd * s * 0.95, s * 0.12); g.quadraticCurveTo(sd * s * 0.5, s * 0.15, 0, s * 0.12); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "#3a2410"; g.lineWidth = lw * 0.4; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(sd * s * (0.95 - k * 0.08), s * 0.1); g.lineTo(sd * s * (1.05 - k * 0.1), s * 0.22); g.stroke(); } g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; }   // 날개·날개 끝 깃
+  g.fillStyle = "#8a5a30"; g.beginPath(); g.ellipse(0, s * 0.02, s * 0.14, s * 0.38, 0, 0, TAU); g.fill(); g.stroke();   // 몸
+  g.beginPath(); g.moveTo(-s * 0.1, s * 0.32); g.lineTo(-s * 0.2, s * 0.7); g.lineTo(0, s * 0.58); g.lineTo(s * 0.2, s * 0.7); g.lineTo(s * 0.1, s * 0.32); g.closePath(); g.fill(); g.stroke();   // 갈라진 꽁지
+  g.fillStyle = "#c9a878"; g.beginPath(); g.arc(0, -s * 0.36, s * 0.11, 0, TAU); g.fill(); g.stroke();   // 머리
+  g.fillStyle = "#e0b030"; g.beginPath(); g.moveTo(-s * 0.04, -s * 0.45); g.lineTo(0, -s * 0.55); g.lineTo(s * 0.04, -s * 0.45); g.fill();   // 부리
+  g.restore();
+  if (e[5] === 2) { g.save(); for (let k = 0; k < 6; k++) { const ph = (t * 0.4 + k / 6) % 1, fx = cx + Math.sin(k * 2.3 + ph * 4) * u * 0.8, fy = cy - u * 2 + ph * u * 2.2; g.globalAlpha = 1 - ph; g.fillStyle = k % 2 ? "#f4ead8" : "#c98a3a"; g.beginPath(); g.ellipse(fx, fy, u * 0.12, u * 0.05, ph * 6 + k, 0, TAU); g.fill(); } g.restore(); }   // 흩날리는 깃털
+}
+function drawGroundCherry(e, u, now, toX, toY) {   // 657장 꽈리: 세모난 잎 사이로 등불 같은 꽃받침이 주렁주렁 (여름 초록, 가을 빨강)
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 6)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, red = e[2] === 2; u = u * 1.35;
+  g.save();
+  g.fillStyle = "rgba(50,80,40,0.25)"; g.beginPath(); g.ellipse(cx, cy, u * 1.9, u * 0.75, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 18; i++) {   // 잎 (뒤에서 앞으로 소복이)
+    const f = i / 17, a = i * 2.4, x = cx + Math.cos(a) * u * (0.25 + (i % 4) * 0.33), y = cy - u * (1.25 - f * 1.0) + Math.sin(a) * u * 0.12;
+    g.fillStyle = i % 2 ? "#4f7f34" : "#5f9440"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+    g.beginPath(); g.moveTo(x, y + u * 0.32); g.quadraticCurveTo(x - u * 0.38, y, x, y - u * 0.3); g.quadraticCurveTo(x + u * 0.38, y, x, y + u * 0.32); g.fill(); g.stroke();
+  }
+  for (let i = 0; i < 7; i++) {   // 등불 꽃받침
+    const sw = Math.sin(t * 1.1 + i) * u * 0.04, x = cx + (i - 3) * u * 0.36 + Math.sin(i * 5.3) * u * 0.1 + sw, y = cy - u * (0.35 + ((i * 3) % 4) * 0.27);
+    g.strokeStyle = "#4a6a2a"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(x, y - u * 0.3); g.lineTo(x - sw, y - u * 0.42); g.stroke();
+    g.fillStyle = red ? (i % 2 ? "#e2532c" : "#f06a3a") : (i % 2 ? "#8fbf5a" : "#a6cf6c"); g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.55;
+    g.beginPath(); g.moveTo(x, y - u * 0.3); g.bezierCurveTo(x - u * 0.3, y - u * 0.2, x - u * 0.26, y + u * 0.16, x, y + u * 0.22); g.bezierCurveTo(x + u * 0.26, y + u * 0.16, x + u * 0.3, y - u * 0.2, x, y - u * 0.3); g.fill(); g.stroke();
+    g.strokeStyle = red ? "rgba(140,40,15,0.6)" : "rgba(60,100,40,0.6)"; g.lineWidth = lw * 0.3; g.beginPath(); g.moveTo(x, y - u * 0.28); g.lineTo(x, y + u * 0.2); g.stroke();
+    if (red) { g.fillStyle = "rgba(255,230,210,0.55)"; g.beginPath(); g.arc(x - u * 0.09, y - u * 0.06, u * 0.05, 0, TAU); g.fill(); }
+  }
+  g.restore();
+}
+function drawKwrPop(toX, toY, u, now) {   // 657장 꽈리 불기: 입가에 빨간 꽈리, 꽈르륵 소리 물결
+  const g = ctx, t = now / 1000, x = toX(S.pos.x) + u * 0.22, y = toY(S.pos.y) - u * 1.55, p = 0.5 + 0.5 * Math.sin(t * 14);
+  g.save();
+  g.fillStyle = "#e2532c"; g.strokeStyle = THEME.ink; g.lineWidth = lineW(u) * 0.5; g.beginPath(); g.arc(x, y, u * (0.09 + 0.03 * p), 0, TAU); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(226,83,44,0.7)"; g.lineWidth = u * 0.04;
+  for (let k = 0; k < 3; k++) { const r = u * (0.25 + ((t * 2 + k / 3) % 1) * 0.6); g.globalAlpha = 1 - ((t * 2 + k / 3) % 1); g.beginPath(); g.arc(x, y, r, -0.8, 0.8); g.stroke(); }
+  g.restore();
+}
+function drawMayflies(toX, toY, u, now) {   // 655장 하루살이: 노을빛 강 위로 오르락내리락 춤추는 떼, 물고기가 튀어 오른 물결
+  const g = ctx, t = now / 1000, y0 = S.pos.y, rx = riverX(y0), side = S.pos.x > rx ? 1 : -1, cx = toX(rx + side * (riverW(y0) / 2 - 2)), cy = toY(y0);
+  if (!onScreen(cx, cy, u * 10)) return;
+  g.save();
+  const gl = g.createRadialGradient(cx, cy - u * 2.4, u * 0.3, cx, cy - u * 2.4, u * 4.2); gl.addColorStop(0, "rgba(255,214,150,0.38)"); gl.addColorStop(1, "rgba(255,214,150,0)");
+  g.fillStyle = gl; g.beginPath(); g.ellipse(cx, cy - u * 2.4, u * 4.2, u * 3.2, 0, 0, TAU); g.fill();   // 노을빛 아지랑이
+  for (let i = 0; i < 60; i++) {
+    const s = i * 1.618, col = (i % 3) - 1, ph = t * (0.8 + (i % 5) * 0.12) + s;
+    const x = cx + col * u * 1.4 + Math.sin(ph * 1.3 + s) * u * 0.8, y = cy - u * 1.0 - (Math.sin(ph) * 0.5 + 0.5) * u * 3.0 - (i % 4) * u * 0.25, up = Math.cos(ph) > 0;
+    g.fillStyle = `rgba(255,248,225,${0.65 + 0.3 * Math.sin(ph * 2) ** 2})`;
+    g.beginPath(); g.ellipse(x - u * 0.09, y - u * 0.07, u * 0.12, u * (up ? 0.05 : 0.08), -0.5, 0, TAU); g.ellipse(x + u * 0.09, y - u * 0.07, u * 0.12, u * (up ? 0.05 : 0.08), 0.5, 0, TAU); g.fill();   // 날개
+    g.strokeStyle = "#5a3e24"; g.lineWidth = u * 0.05; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y - u * 0.05); g.lineTo(x, y + u * 0.12); g.stroke();   // 몸
+    g.strokeStyle = "rgba(90,62,36,0.6)"; g.lineWidth = u * 0.015; g.beginPath(); g.moveTo(x, y + u * 0.12); g.lineTo(x - u * 0.06, y + u * 0.34); g.moveTo(x, y + u * 0.12); g.lineTo(x + u * 0.06, y + u * 0.34); g.stroke();   // 꼬리털 둘
+  }
+  for (let k = 0; k < 3; k++) { const ph = (t * 0.45 + k * 0.37) % 1, fx = cx + (k - 1) * u * 2.2 + Math.sin(k * 7.1) * u, fy = cy + u * (0.4 + k * 0.5); g.strokeStyle = `rgba(230,245,255,${0.8 * (1 - ph)})`; g.lineWidth = u * 0.05; g.beginPath(); g.ellipse(fx, fy, u * (0.15 + ph * 0.9), u * (0.07 + ph * 0.4), 0, 0, TAU); g.stroke(); if (ph < 0.12) { g.fillStyle = "#9fb8c4"; g.beginPath(); g.ellipse(fx, fy - u * 0.3 * (1 - ph / 0.12), u * 0.18, u * 0.07, -0.6, 0, TAU); g.fill(); } }   // 물고기가 튀어 오른 물결
+  g.restore();
 }
 function drawHorsetail(e, u, now, toX, toY) {   // 654장 쇠뜨기: 마디마디 푸른 줄기에 바늘 잎이 돌려나고, 이른 봄엔 갈색 붓 같은 뱀밥
   const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 8)) return;

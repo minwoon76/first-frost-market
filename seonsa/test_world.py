@@ -11271,6 +11271,129 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_solgae_kite_over_coop(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.weather, w.weather_until = "clear", 1e9
+        w.t = W.CYCLE * 4 + W.DAY_LEN * 0.8   # 여름 5일째 늦은 낮
+        s = W.Struct(w.nid(), "닭장", p.x + 30, p.y, p.id)
+        s.inv = {"닭": 2}
+        w.structs[s.id] = s
+        W.B["slg.chance"], old = 100, W.B["slg.chance"]
+        try:
+            w._step_solgae(1.0)
+            r = w.slg_raids.get(s.id)
+            self.assertIsNotNone(r)
+            self.assertEqual(w.slg_view(p)[0], s.id)
+            w._cmd_slg_shoo(p, {"id": s.id})   # 멀면 못 쫓는다
+            self.assertEqual(r["res"], 0)
+            p.x = s.x + 2
+            w._cmd_slg_shoo(p, {"id": s.id})
+            self.assertEqual(r["res"], 1)
+            self.assertEqual(p.slg_saves, 1)
+            self.assertEqual(s.inv["닭"], 2)
+            w.t += W.CYCLE   # 이튿날: 안 쫓으면 닭 한 마리를 채 간다
+            w.slg_raids.clear()
+            w._step_solgae(1.0)
+            self.assertIn(s.id, w.slg_raids)
+            w.t += W.B["slg.circle"] + 1
+            w._step_solgae(1.0)
+            self.assertEqual(s.inv["닭"], 1)
+            self.assertEqual(p.slg_losses, 1)
+        finally:
+            W.B["slg.chance"] = old
+
+    def test_kkwari_knead_and_blow(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 7   # 가을 (8일째)
+        x, y = w.kwr_spot()
+        self.assertEqual(w.cell(x, y), W.MEADOW)
+        p.x, p.y = x + 1, y
+        w._cmd_kwr_pick(p, {})
+        self.assertEqual(p.inv.get("꽈리"), W.B["kwr.n"])
+        w._cmd_kwr_pick(p, {})   # 하루 한 번
+        self.assertEqual(p.inv.get("꽈리"), W.B["kwr.n"])
+        w._cmd_kwr_knead(p, {})   # 덜 물렀는데 빼면 터진다
+        w._cmd_kwr_seed(p, {})
+        self.assertEqual(p.kwr_torn, 1)
+        self.assertEqual(p.inv.get("꽈리"), W.B["kwr.n"] - 1)
+        for _ in range(20):   # 말랑해질 때까지 주무르고 뺀다
+            w._cmd_kwr_knead(p, {})
+            if w.kwr_view(p)[6] == 2:
+                break
+        w._cmd_kwr_seed(p, {})
+        self.assertEqual(p.kwr_made, 1)
+        self.assertEqual(p.inv.get("빈 꽈리"), 1)
+        for _ in range(20):   # 물렀는데 또 주무르면 터진다
+            w._cmd_kwr_knead(p, {})
+            if w.kwr_view(p)[6] == 2:
+                break
+        w._cmd_kwr_knead(p, {})
+        w._cmd_kwr_knead(p, {})
+        self.assertEqual(p.kwr_torn, 2)
+        w._cmd_kwr_blow(p, {})
+        self.assertEqual(p.kwr_blows, 1)
+        self.assertEqual(w.kwr_view(p)[7], 1)
+        for _ in range(int(W.B["kwr.blows"])):
+            w._cmd_kwr_blow(p, {})
+        self.assertIsNone(p.inv.get("빈 꽈리"))
+
+    def test_ttanggangaji_field(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 4   # 여름
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        s.inv = {"씨앗": 4, "자람": 20.0, "땅심": 50.0, "물": 80.0}
+        w.structs[s.id] = s
+        w.weather, w.last_rain = "clear", w.t - W.CYCLE * 3
+        W.B["tgj.chance"], old = 1000.0, W.B["tgj.chance"]
+        try:
+            w.tgj_roll(s, 5.0)   # 마른 날엔 안 든다
+            self.assertIsNone(s.inv.get("땅강아지길"))
+            w.last_rain = w.t - 100
+            w.tgj_roll(s, 5.0)
+        finally:
+            W.B["tgj.chance"] = old
+        self.assertEqual(s.inv.get("땅강아지길"), 1)
+        self.assertLess(w.tgj_grow(s), 1.0)
+        self.assertGreater(w.tgj_mole(s), 1.0)
+        self.assertEqual(w.tgj_view(p)[0], s.id)
+        W.B["tgj.catch"], old = 1.0, W.B["tgj.catch"]
+        try:
+            w._cmd_tgj_catch(p, {"id": s.id})
+        finally:
+            W.B["tgj.catch"] = old
+        self.assertIsNone(s.inv.get("땅강아지길"))
+        self.assertEqual(p.inv.get("땅강아지"), 1)
+        self.assertEqual(p.tgj_caught, 1)
+        self.assertIsNone(w.tgj_view(p))
+        w._cmd_tgj_ask(p, {})
+        self.assertIsNone(p.inv.get("땅강아지"))
+        self.assertEqual(p.tgj_asks, 1)
+        self.assertGreaterEqual(p.tgj_most, 1)
+
+    def test_harusari_mayfly(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.weather, w.weather_until = "clear", 1e9
+        import zlib
+        d = next(d for d in range(1, 7) if zlib.crc32(f"hrs:{d}".encode()) % int(W.B["hrs.every"]) == 0)
+        w.t = (d - 1) * W.CYCLE + W.DAY_LEN - 100
+        self.assertTrue(w.hrs_on())
+        p.x, p.y = W.river_x(p.y) + W.river_w(p.y) / 2 + 3, p.y
+        self.assertEqual(w.hrs_bite(p), W.B["hrs.bite"])
+        p.hyang = 50.0
+        w._cmd_hrs_watch(p, {})
+        self.assertEqual(p.hrs_watches, 1)
+        self.assertLess(p.hyang, 50.0)
+        w._cmd_hrs_watch(p, {})
+        self.assertEqual(p.hrs_watches, 1)
+        p.x += 80
+        self.assertEqual(w.hrs_bite(p), 1.0)
+        w.t = (d - 1) * W.CYCLE + W.DAY_LEN * 0.4   # 한낮엔 없다
+        self.assertIsNone(w.hrs_view(p))
+
     def test_soetteugi_scrub(self):
         w = fresh_world()
         p = arrive(w, "가")

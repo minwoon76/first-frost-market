@@ -2612,7 +2612,7 @@ function guideUpdate(m) {
     const pd = myStructs().find((st) => st[1] === "논"), fd = pd ? pd[5] || {} : {}, at = pd && { x: pd[2], y: pd[3], kind: "struct", strict: true };
     if (cur.id === "riceseed") { const r = nearestRes("wildrice", 1, 900); if (r) { GUIDE.target = r; farmHow = `강가 습지의 들벼 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 볍씨 ${me.inv["볍씨"] || 0}/6`; } else farmHow = "들벼가 보이지 않는다. 강을 따라 멀리 내려가 보자"; }
     else if (cur.id === "paddy" && canCraft("논")) { const sp = paddySpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.2) { GUIDE.target = sp; farmHow = "논은 강물을 끌어 댈 수 있는 강가에 일구자"; } }
-    else if (pd && ["sluice", "ricesow", "riceharv"].includes(cur.id)) {
+    else if (pd && (["sluice", "ricesow", "riceharv"].includes(cur.id) || (cur.id === "ricebap" && (me.inv["쌀"] || 0) < 3 && !myStructs().some((x) => x[1] === "창고" && (x[5] || {})["쌀"])))) {   // 쌀밥 지을 쌀이 모자라면 논 돌보기 그대로 (재미 시험: r34 318일째 "논에서 더 거두자"로 자라는 논 곁에 4시간 넘게 서 있었다)
       const storm = S.wx && S.wx.w === "storm";
       if (storm && fd["물꼬"]) { GUIDE.target = Object.assign({}, at, { want: "물꼬 막기" }); farmHow = "폭우다! 논의 물꼬를 막자. 트여 있으면 벼가 쓸려 간다"; }
       else if (fd["볍씨"] && fd["자람"] >= 100) { GUIDE.target = Object.assign({}, at, { want: "벼 거두기" }); farmHow = "벼가 고개를 숙였다. 거두자!"; }

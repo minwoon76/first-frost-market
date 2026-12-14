@@ -11289,6 +11289,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_parangsae_watch_and_shy(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름 낮
+        x, y = w.prs_spot()
+        self.assertTrue(w.res_near(x, y, 0.5, "tree", need_amt=False))
+        p.x, p.y = x, y + 5
+        w._cmd_prs_watch(p, {})
+        self.assertTrue(p.prs_watching)
+        p.x += 1   # 움직이면 놓친다
+        w._step_parangsae(0.6)
+        self.assertFalse(p.prs_watching)
+        w._cmd_prs_watch(p, {})
+        w.t += 5
+        w._step_parangsae(0.6)
+        self.assertEqual(p.prs_seen, 1)
+        self.assertGreater(p.tkp_luck_until, w.t + 500)
+        w._cmd_prs_watch(p, {})
+        self.assertFalse(p.prs_watching)   # 하루 한 번
+        p.run, p.mx, p.stamina = True, 1.0, 100.0   # 뛰면 날아간다
+        w._step_parangsae(0.6)
+        self.assertFalse(w.prs_here())
+        self.assertEqual(p.prs_scared, 1)
+        w.t += 100
+        self.assertTrue(w.prs_here())
+
     def test_yeonssaum_fight(self):
         import bots as BOTS
         w = fresh_world()

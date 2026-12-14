@@ -3289,6 +3289,7 @@ function drawStruct(st, x, y, sc, now, behind) {
   if (kind === "터") return drawSite(st, x, y, sc, now);
   if (!onScreen(x, y, 140)) return;
   const u = sc, lw = lineW(sc), g = ctx;
+  if ((inv || {})["맨드라미"] != null) { const d0 = inv["맨드라미"], ss = (S.wx && S.wx.season) || "", bloom = (S.clockDay || 0) - d0 >= ((S.balance || {})["mdm.grow"] ?? 4) && (ss === "가을" || (ss === "여름" && (((S.clockDay || 1) - 1) % 6) >= 3)); drawCockscombPatch(g, x + u * 2.9, y + u * 0.5, u * 0.9, now, bloom ? 2 : 1, 6); }   // 집 앞 맨드라미 (705장)
   if ((inv || {})["화로"]) drawHwaro(inv, x, y, u, lw, g, now, id);   // 화로 (193장)
   if ((inv || {})["전기 풀무"]) drawPulmu(inv, x, y, u, lw, g, now, id);   // 전기 풀무 (354장)
   if ((inv || {})["건조기"]) drawGeonjo(inv, x, y, u, lw, g, now, id);   // 전기 건조기 (356장)

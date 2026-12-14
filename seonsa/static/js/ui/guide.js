@@ -3053,7 +3053,7 @@ function guideUpdate(m) {
   if (S.pos && cur.id === "sirsoup" && me.inv["시래깃국"]) { craftName = null; GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "시래깃국 먹기", strict: true }; farmHow = "뜨끈한 시래깃국을 먹자"; }
   if (S.pos && cur.id === "jokscoop" && me.inv["족대"]) {   // 천렵: 강가로 (이웃이 강가에 있으면 그 곁)
     craftName = null;
-    if (S.wx && (S.wx.flood || 0) >= ((S.balance || {})["muk.flood"] ?? 0.5)) { GUIDE.target = null; farmHow = "강물이 불었다. 물이 빠지면 족대질하자"; }
+    if (S.wx && (S.wx.flood || 0) >= ((S.balance || {})["muk.flood"] ?? 0.5)) { GUIDE.target = null; farmHow = "강물이 불었다. 물이 빠지면 족대질하고 그동안 다른 일을 하자"; }
     else { GUIDE.target = Object.assign(riverSpot(S.pos.y), { kind: "spot", want: "족대" }); farmHow = "강가 물풀 밑을 족대로 훑어 뜨자"; }
   }
   if (S.pos && cur.id === "halolook") {   // 달무리: 지붕 밖 코앞에서 올려다본다 (불빛 안)
@@ -5697,7 +5697,7 @@ function guideUpdate(m) {
   if (S.pos && (cur.ch || 1) === 21) {   // 강을 건너는 다리
     const br = S.structs.find((st) => st[1] === "다리" && st[4] === me.id) || S.structs.filter((st) => st[1] === "다리").sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0];
     if (cur.id === "lashing" && !canCraft("밧줄") && (me.inv["실"] || 0) < 3) { craftName = null; const p = threadPlan(me, 3); GUIDE.target = p.target; farmHow = `밧줄을 꼴 실 · ${p.how}`; if (p.craft) craftName = p.craft; }
-    else if (cur.id === "bridgebuild" && canCraft("다리")) { if (S.wx && S.wx.flood > 0.5) { craftName = null; farmHow = "강물이 불었다. 물이 빠지면 다리를 놓자"; } else { const sp = bridgeSpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.2) { GUIDE.target = sp; farmHow = "강폭이 좁은 물가에서 다리를 놓자"; } } }
+    else if (cur.id === "bridgebuild" && canCraft("다리")) { if (S.wx && S.wx.flood > 0.5) { craftName = null; GUIDE.target = null; farmHow = "강물이 불었다. 물이 빠지면 다리를 놓고 그동안 다른 일을 하자"; } else { const sp = bridgeSpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.2) { GUIDE.target = sp; farmHow = "강폭이 좁은 물가에서 다리를 놓자"; } } }
     else if (cur.id === "cross" && br) {   // 다리 건너편 둑까지 갔다가 돌아오기
       GUIDE.target = bridgeCrossTarget(br);   // 다리 머리로 가서 다리를 따라 (강물로 걸어 들어가지 않게)
       farmHow = `다리로 강 건너편까지 (건넌 번 ${me.crossings || 0}/2)`;

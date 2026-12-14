@@ -234,6 +234,9 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.kkj && S.me.kkj[5] === -1 && S.pos) { const k = S.me.kkj; drawTailLineTrail(k); add(k[1] - 6.5, () => drawTailGame(k, sc, toX, toY)); add(S.pos.y + 0.3, () => worldLabel(`${Math.ceil(k[4])}초`, toX(S.pos.x), toY(S.pos.y) - sc * 3.0, sc, "#fff4d6")); tailKids(k).forEach((d) => add(d[1], () => drawTailKid(ctx, toX(d[0]), toY(d[1]), sc * 2.1, lineW(sc), d[2], d[3], now / 1000, d[4]))); }   // 꼬리잡기 (669장)
+  else if (S._kkjTrail) S._kkjTrail = null;
+  if (S.me && S.me.kkj && S.me.kkj[5] >= 0 && S.pos) { const r = S.me.kkj[5]; add(S.pos.y + 0.2, () => worldLabel(r ? "잡았다!" : "놓쳤다…", toX(S.pos.x), toY(S.pos.y) - sc * 3.2, sc, r ? "#ffe7a8" : "#cfe8ff")); }
   if (S.me && S.me.bcj) { const e = S.me.bcj; add(e[1] - 0.05, () => drawWildCherry(e, sc, now, toX, toY)); if (e[8] != null) add(e[9], () => drawCherryPit(e, sc, toX, toY)); }   // 버찌 (668장)
   if (S.me && S.me.omj) { const e = S.me.omj; add(e[1] - 0.05, () => drawOmijaVine(e, sc, now, toX, toY)); }   // 오미자 (667장)
   if (S.me && S.me.mgw) { const e = S.me.mgw; add(e[1] - 0.05, () => drawQuinceTree(e, sc, now, toX, toY)); if (e[7] > 0 && e[5] != null) add(e[6] + 0.3, () => drawQuinceScent(e, sc, now, toX, toY)); }   // 모과 (666장)
@@ -993,6 +996,32 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawTailKid(g, x, y, u, lw, body, cloth, t, k) {   // 꼬리잡기 아이 한 명 (작은 사람)
+  const b = Math.abs(Math.sin(t * 9 + k)) * u * 0.08;
+  g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(x, y, u * 0.35, u * 0.12, 0, 0, TAU); g.fill();
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45;
+  g.fillStyle = body; g.beginPath(); g.ellipse(x, y - u * 0.55 - b, u * 0.28, u * 0.38, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#f1c9a0"; g.beginPath(); g.arc(x, y - u * 1.08 - b, u * 0.22, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#2a1c12"; g.beginPath(); g.arc(x, y - u * 1.15 - b, u * 0.2, Math.PI, TAU); g.fill();
+  if (cloth) { g.fillStyle = "#d62c24"; g.beginPath(); g.moveTo(x - u * 0.1, y - u * 0.4 - b); g.quadraticCurveTo(x - u * 0.45, y - u * 0.25 + Math.sin(t * 12) * u * 0.08, x - u * 0.55, y - u * 0.05); g.lineTo(x - u * 0.35, y - u * 0.05); g.quadraticCurveTo(x - u * 0.3, y - u * 0.25, x + u * 0.05, y - u * 0.35 - b); g.fill(); g.stroke(); }
+}
+function drawTailLineTrail(k) {   // 669장 내 줄: 지나온 자리를 따라 이웃들이 허리를 잡고 온다 (화면만)
+  const tr = S._kkjTrail || (S._kkjTrail = []), last = tr[tr.length - 1];
+  if (!last || Math.hypot(last.x - S.pos.x, last.y - S.pos.y) > 0.25) { tr.push({ x: S.pos.x, y: S.pos.y }); if (tr.length > 40) tr.shift(); }
+}
+function tailKids(k) {   // 669장 [x, y, 옷색, 꼬리 수건, 번호]: 맞은편 줄 넷(0 이 꼬리) + 내 뒤 허리 잡은 이웃
+  const r = (S.balance || {})["kkj.r"] ?? 6, out = [], cols = ["#5a8ac8", "#c8a040", "#6aa858", "#a86ac0"];
+  for (let i = 0; i < 4; i++) { const a = k[2] + k[3] * i * 0.2; out.push([k[0] + Math.cos(a) * r, k[1] + Math.sin(a) * r, cols[i], i === 0, i]); }
+  const tr = S._kkjTrail || [];
+  for (let j = 1; j <= Math.min(k[6], 3); j++) { const p = tr[Math.max(0, tr.length - 1 - j * 4)]; if (p && Math.hypot(p.x - S.pos.x, p.y - S.pos.y) > 0.8 * j) out.push([p.x, p.y, ["#b86a4a", "#7a9a5a", "#8a7ab8"][j - 1], false, j + 4]); }
+  return out;
+}
+function drawTailGame(k, u, toX, toY) {   // 669장 꼬리잡기: 맞은편 줄이 도는 둘레와 남은 초
+  const g = ctx, r = (S.balance || {})["kkj.r"] ?? 6;
+  g.save();
+  g.strokeStyle = "rgba(255,255,255,0.35)"; g.setLineDash([u * 0.3, u * 0.3]); g.lineWidth = u * 0.06; g.beginPath(); g.ellipse(toX(k[0]), toY(k[1]), Math.abs(toX(k[0] + r) - toX(k[0])), Math.abs(toY(k[1] + r) - toY(k[1])), 0, 0, TAU); g.stroke(); g.setLineDash([]);   // 도는 길
+  g.restore();
 }
 function drawWildCherry(e, u, now, toX, toY) {   // 668장 산벚나무: 가로줄 진 붉은 껍질, 늦봄엔 연분홍 꽃과 흩날리는 꽃잎, 초여름엔 까만 버찌
   const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 10)) return;

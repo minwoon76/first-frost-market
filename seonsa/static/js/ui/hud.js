@@ -821,7 +821,7 @@ function contextActions() {
       const dk_ = (S.snaps[S.snaps.length - 1] || {}).dark || 0, wx_ = S.wx || {};
       const sunny = inv["돋보기"] && inv["마른풀"] && dk_ < ((S.balance || {})["glass.sun_dark"] ?? 0.2) && !["rain", "storm", "snow"].includes(wx_.w) && !wx_.dust && !wx_.white;
       const how = me.torch > 0 && !me.flashOn ? "횃불로" : sunny ? "돋보기로 볕을 모아" : me.lighter > 0 ? "라이터로" : inv["성냥"] ? "성냥으로" : inv["활비비"] ? "활비비로" : inv["부싯돌"] && (inv["돌날"] || inv["돌"] || inv["돌도끼"]) ? "부싯돌로" : null;
-      const tinder = (me.torch > 0 && !me.flashOn) || me.lighter > 0 || inv["성냥"] || inv["마른풀"] || inv["솔방울"];
+      const tinder = (me.torch > 0 && !me.flashOn) || me.lighter > 0 || inv["성냥"] || inv["마른풀"] || inv["솔방울"] || inv["낙엽"] || inv["솔가리"] || inv["자작나무 껍질"];   // 서버 pine_tinder 와 같게 (run34 541~544일째: 낙엽만 든 채 "불쏘시개가 없다"에 막혀 종 곁 불을 못 붙였다)
       if (how && !tinder) A("불 붙이기 (불쏘시개 마른풀이 없다)", null, null, at, "none");
       else if (how) A(`${how} 불 붙이기${!(me.torch > 0 || me.lighter > 0 || sunny) && inv["솔방울"] ? " · 솔방울 불쏘시개" : ""}`, () => send({ t: "light", id: fid }), null, at, "light");
       else A("불 붙이기 (도구가 없다)", () => send({ t: "light", id: fid }), null, at, "none");
@@ -1874,6 +1874,7 @@ function contextActions() {
   if (me.gmt && S.pos) { const t = me.gmt.find((q) => !q[3] && dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); if (t) A(me.gmtSoft ? `홍시 따기${(me.inv || {})["망태기"] ? " (망태기)" : ""}` : `감 따기${(me.inv || {})["장대"] ? " (장대)" : ""}`, () => send({ t: "gmt_pick", id: t[0] }), null, null, "none"); }   // 625장
   if (S.pos) { const bl = S.balance || {}, pd = myStructs().find((st) => st[1] === "둠벙" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["dbg.reach"] ?? 4.5)); if (pd) { const fi = pd[5] || {}; if (fi["장어"] || ((fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60) && fi["건진 날"] !== S.clockDay)) A(fi["장어"] ? "둠벙 건지기 (장어!)" : "둠벙 건지기 (미꾸라지)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); } }   // 624장
   if (S.pos) { const pd = myStructs().find((st) => st[1] === "연못" && (st[5] || {})["장어"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["dbg.reach"] ?? 4.5)); if (pd) A("연못 건지기 (장어!)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); }   // 626장
+  if (me.ckk && me.ckk[2] && me.ckk[3] && !me.ckk[4]) A("칡꽃 따기", () => send({ t: "ckk_pick" }), null, null, "none");   // 661장
   if (me.kmj && me.kmj[3] && !me.kmj[4]) { if (me.kmj[2] === 2) A(`까마중 따기 (까맣게 익은 것 ${me.kmj[5]}%)`, () => send({ t: "kmj_pick" }), null, null, "none"); else A("까마중이 아직 꽃·풋열매뿐이다", null, null, null, "none"); }   // 660장
   if (me.gub && me.gub[3] && me.gub[5] && !me.gub[4]) A("두엄 헤집어 굼벵이 찾기", () => send({ t: "gub_dig", id: me.gub[0] }), null, null, "none");   // 659장
   if (me.slg && me.slg[5] === 0) { if (me.slg[4]) A("훠이! 솔개 쫓기", () => send({ t: "slg_shoo", id: me.slg[0] }), null, null, "none"); else A(`솔개가 닭장 위를 돈다! ${me.slg[3]}초 안에 닭장으로`, null, null, null, "none"); }   // 658장

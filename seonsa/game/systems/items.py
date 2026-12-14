@@ -205,6 +205,7 @@ class ItemSystem:
         self.ppb_ate(p, item)   # 삐비 (ppibi.py)
         self.dgr_ate(p, item)   # 둥굴레 차 (dunggulle.py)
         self.kmj_ate(p, item)   # 까마중 (kamajung.py)
+        self.ckk_ate(p, item)   # 칡꽃 차 (chikkot.py)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):

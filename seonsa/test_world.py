@@ -11271,6 +11271,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chikkot_kudzu_flowers(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.ckk_spot()
+        self.assertEqual(w.cell(x, y), W.MEADOW)
+        p.x, p.y = x + 1, y
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 0   # 여름 1일째: 아직
+        w._cmd_ckk_pick(p, {})
+        self.assertIsNone(p.inv.get("칡꽃"))
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 4   # 여름 5일째: 핀다
+        self.assertTrue(w.ckk_bloom())
+        w._cmd_ckk_pick(p, {})
+        self.assertEqual(p.inv.get("칡꽃"), W.B["ckk.n"])
+        w._cmd_ckk_pick(p, {})
+        self.assertEqual(p.inv.get("칡꽃"), W.B["ckk.n"])
+        box = W.Struct(w.nid(), "벌통", x + 3, y, p.id)
+        box.inv = {"벌": 1}
+        self.assertEqual(w.ckk_bee(box), W.B["ckk.bee"])
+        box.x += 500
+        self.assertEqual(w.ckk_bee(box), 1.0)
+        p.tipsy_until = w.t + 600
+        w.ckk_ate(p, "칡꽃 차")
+        self.assertLessEqual(p.tipsy_until, w.t)
+        self.assertEqual(p.ckk_sober, 1)
+
     def test_kamajung_ripe_and_green(self):
         w = fresh_world()
         p = arrive(w)

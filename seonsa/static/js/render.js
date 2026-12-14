@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.ckk) { const e = S.me.ckk; add(e[1], () => drawKudzu(e, sc, now, toX, toY)); }   // 칡꽃 (661장)
   if (S.me && S.me.kmj) { const e = S.me.kmj; add(e[1], () => drawNightshade(e, sc, now, toX, toY)); }   // 까마중 (660장)
   if (S.me && S.me.kmj && S.me.kmj[6] && S.pos) { add(S.pos.y + 0.5, () => drawPurpleTongue(toX, toY, sc, now)); }
   if (S.me && S.me.gub && S.me.gub[5]) { const e = S.me.gub; add(e[2] + 0.6, () => drawGrubs(e, sc, now, toX, toY)); }   // 굼벵이 (659장)
@@ -984,6 +985,26 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawKudzu(e, u, now, toX, toY) {   // 661장 칡: 둔덕을 뒤덮은 넝쿨에 세 갈래 큰 잎, 늦여름엔 보랏빛 꽃송이가 곧추서고 벌이 윙윙
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 7)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000; u = u * 1.3;
+  g.save();
+  g.fillStyle = "#3d6a2a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(cx, cy - u * 0.35, u * 2.4, u * 1.05, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke();   // 넝쿨 둔덕
+  g.strokeStyle = "#6a4a2a"; g.lineWidth = lw * 0.5; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(cx - u * 2.2 + k * u * 1.2, cy - u * 0.3); g.bezierCurveTo(cx - u * 1.6 + k * u * 1.1, cy - u * 1.6, cx - u * 0.8 + k * u, cy - u * 0.2, cx - u * 0.4 + k * u * 0.9, cy - u * 1.1); g.stroke(); }   // 넝쿨 줄기
+  for (let i = 0; i < 13; i++) {   // 세 갈래 잎
+    const a = i * 2.4, x = cx + Math.cos(a) * u * (0.4 + (i % 4) * 0.45), y = cy - u * (0.45 + ((i * 3) % 5) * 0.17), r = u * 0.24;
+    g.fillStyle = i % 2 ? "#4f8a34" : "#5d9a3e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45;
+    for (const d of [-0.9, 0, 0.9]) { g.beginPath(); g.ellipse(x + Math.sin(d) * r * 0.9, y - Math.cos(d) * r * 0.7, r * 0.6, r * 0.42, d, 0, TAU); g.fill(); g.stroke(); }
+  }
+  if (e[2]) {
+    for (let i = 0; i < 6; i++) {   // 곧추선 보랏빛 꽃송이
+      const x = cx + (i - 2.5) * u * 0.7 + Math.sin(i * 3.7) * u * 0.15, y = cy - u * (1.0 + (i % 2) * 0.25), sw = Math.sin(t * 1.3 + i) * u * 0.04;
+      for (let k = 0; k < 6; k++) { const yy = y - k * u * 0.13, w = u * (0.13 - k * 0.012); g.fillStyle = k % 2 ? "#8a4ab8" : "#a865d4"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + sw * k / 5 + s * w * 0.6, yy, w * 0.55, u * 0.06, s * 0.4, 0, TAU); g.fill(); g.stroke(); } }
+    }
+    for (let k = 0; k < 2; k++) { const a = t * 1.8 + k * 3, bx = cx + Math.cos(a) * u * 1.6, by = cy - u * 1.6 + Math.sin(a * 1.7) * u * 0.4; g.fillStyle = "#f2c230"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.ellipse(bx, by, u * 0.1, u * 0.07, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.75)"; g.beginPath(); g.ellipse(bx, by - u * 0.08, u * 0.07, u * 0.04, Math.sin(t * 30) * 0.5, 0, TAU); g.fill(); }   // 벌
+  }
+  g.restore();
 }
 function drawNightshade(e, u, now, toX, toY) {   // 660장 까마중: 짙은 초록 덤불에 하얀 별꽃, 송이송이 까만(덜 익으면 초록) 열매
   const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 6)) return;

@@ -54,6 +54,7 @@ class HeatSystem:
         k *= self.mosi_heat(p)   # 모시옷 (mosi.py)
         k *= self.dw_heat(p)   # 더위팔기 (deowi.py)
         k *= self.mso_heat(p)   # 미숫가루 (misutgaru.py)
+        k *= self.omj_heat(p)   # 오미자 화채 (omija.py)
         k *= self.odi_cool(p)   # 오디청 (odi.py)
         k *= self.dm_heat(p)   # 등목 (deungmok.py)
         k *= self.changpo_heat(p)   # 창포물 (changpo.py)

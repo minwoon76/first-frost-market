@@ -918,7 +918,7 @@ function contextActions() {
     const storm = S.wx && S.wx.w === "storm";
     if (crop && fd["자람"] >= 100) A(`벼 거두기 (${crop[1]}포기)`, () => send({ t: "harvest", id: sid }), "E", at, "loot");
     if (open && storm) A("폭우다! 물꼬 막기 (벼가 쓸려 간다)", () => send({ t: "sluice", id: sid }), "E", at, "revive");   // 맑을 땐 막기 단추를 감춘다 (E를 누르다 물꼬를 막지 않게)
-    else A(`물꼬 트기 (강물 대기 · 물기 ${Math.round(wet)})`, () => send({ t: "sluice", id: sid }), !storm && (!crop || wet < 60) ? "E" : null, at, "gather");
+    else if (!open) A(`물꼬 트기 (강물 대기 · 물기 ${Math.round(wet)})`, () => send({ t: "sluice", id: sid }), !storm && (!crop || wet < 60) ? "E" : null, at, "gather");
     if (!crop) { if (inv["볍씨"]) A(`논에 볍씨 뿌리기 (볍씨 ${Math.min(inv["볍씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "볍씨" }), open || wet >= 60 ? "E" : null, at, "gather"); else A("빈 논: 강 하류 습지의 들벼에서 볍씨를 훑어 오자", null, null, at, "none"); }
     else if (fd["자람"] < 100) A(`논: 벼 ${Math.floor(fd["자람"] || 0)}% 자람 · ${crop[1]}포기 · ${open ? "물이 찰랑인다" : wet < 60 ? "물이 모자라다" : "물기 " + Math.round(wet)}`, null, null, at, "none");
     break;

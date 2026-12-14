@@ -2132,7 +2132,8 @@ function guideUpdate(m) {
   const gwDefer = gw && daytime && !rabbitNearField() && fieldsWaiting() && GUIDE_STEPS.some((s2) => !GUIDE.done.has(s2.id) && !growTied.has(s2.id) && !s2.night && !s2.late && !s2.event && !s2.wait && (s2.ch || 1) > (gw.ch || 1) && (s2.ch || 1) <= (gw.ch || 1) + 8 && inSeason(s2));
   const growLater = (s) => (gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id)) || (s.crop && S.wx && S.wx.season === "겨울" && (growTied.has(s.id) || (s.craft && recipes[s.craft] && Object.entries(recipeNeed(s.craft)).some(([k, n]) => (me.inv[k] || 0) + storeCount([k]) < n))));   // 거둔 곡식이 없으면 겨울엔 봄까지   // crop: 거둔 곡식으로 짓는 일. 겨울엔 밭이 얼어 봄까지 뒤로   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
   const trapNow = !GUIDE.done.has("slay") && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"])) ? GUIDE_STEPS.find((s) => s.id === "slay") : null;   // 재미 시험 28: 내 함정에 호랑이가 빠졌는데 안내는 봄 맞이(10장)라 그대로 잠들어 놓쳤다 → 무슨 단계든 잡으러
-  const cur = trapNow || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && (GUIDE.defer.has(s.id) || (GUIDE.waitDefer || {})[s.id] > Date.now())) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
+  const cheNow = !trapNow && me.che && S.pos && (daytime || me.che[3]) ? GUIDE_STEPS.find((s) => s.id === "chefix") : null;   /* 재미 시험 120: 체한 것을 한 번 내린 뒤로는 chefix 단계가 끝나 다시 체해도 안내가 "찔레순 먹기"만 56번 (r34 360일째) */
+  const cur = trapNow || cheNow || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && (GUIDE.defer.has(s.id) || (GUIDE.waitDefer || {})[s.id] > Date.now())) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;
   if (GUIDE.target && !GUIDE.wading) GUIDE.lastGoal = GUIDE.target;   // 물에 들어가기 전 가던 곳 (젖으면 그쪽 물가로 나간다)
   GUIDE.wading = false;
@@ -2517,7 +2518,7 @@ function guideUpdate(m) {
   const hungryNight = me.hunger < 1 && me.hp < 70 && S.pos && !tigerLurkDark(me), hnOk = (t) => hungryNight && t && dist(t.x, t.y, S.pos.x, S.pos.y) < 25;   // 재미 시험 59: 여름밤 움막에서 배 0으로 체력이 시간마다 25씩 빠져 굶어 죽었다 (r34 72일째, 이웃·덤불이 10~20m). 체력 70 아래면 호랑이 기척 없을 때 25m 안 창고·덤불·이웃까지는 나선다
   if (outOfLight(pantry) && !hnOk(pantry)) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
   {   // 재미 시험 112: r34 열째 사람 여름 이틀 내내 배 25~60 으로 이웃에게 밥을 청하고 빈 덤불을 돌았다 (활·생고기를 든 채) → 날것은 불에 구워 먹고, 낮엔 활·창으로 짐승을 잡자
-    const rawK = !food && !pantry && me.hunger < hl && !(me.act && me.act[0] === "sleep") && ["생고기", "물고기"].find((k) => me.inv[k]), cookR = rawK === "물고기" ? "구운 물고기" : "구운 고기";
+    const rawK = !me.che && !food && !pantry && me.hunger < hl && !(me.act && me.act[0] === "sleep") && ["생고기", "물고기"].find((k) => me.inv[k]), cookR = rawK === "물고기" ? "구운 물고기" : "구운 고기";
     if (rawK && recipes[cookR] && knowsRecipe(cookR)) {
       if (canCraft(cookR) && !placeBlocked(cookR)) { GUIDE.craft = cookR; setCraftHint(cookR); return `<div class="gt" title="${esc(`배가 고프다. ${rawK}를 불에 구워 먹자 (만들기${isTouch ? "" : " C"}에서 ${cookR})`)}">${iconImg("__eat", "gic")}${iconImg(cookR, "gic")}</div>`; }
       const lf = nearFire(daytime ? 80 : 30, true), lt = lf && { x: lf[1], y: lf[2], kind: "fire" };
@@ -2540,7 +2541,7 @@ function guideUpdate(m) {
   let glean = !share && !food && !pantry && me.hunger < hl && !bagFull(me) && me.isk && me.isk[0] && dist(me.isk[0][1], me.isk[0][2], S.pos.x, S.pos.y) < 60 ? { x: me.isk[0][1], y: me.isk[0][2] + 2, kind: "spot", want: "이삭 줍기" } : null;   // 560장: 남의 밭 흘린 이삭이 가까우면 밥 청하기보다 먼저
   if (outOfLight(glean) && !hnOk(glean)) glean = null;
   if (glean) beg = null;
-  if ((food || pantry || bush || unload || share || beg || glean) && !(me.act && me.act[0] === "sleep" && !(food && me.hunger < 12) && !(hungryNight && (pantry || beg || bush)))) {   // 자다가도 배가 아주 고프면 가방 것을 먹는다   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
+  if (!me.che && (food || pantry || bush || unload || share || beg || glean) && !(me.act && me.act[0] === "sleep" && !(food && me.hunger < 12) && !(hungryNight && (pantry || beg || bush)))) {   // 자다가도 배가 아주 고프면 가방 것을 먹는다   // 근처에 먹을 게 없으면 하던 안내를 그대로 (멈추지 않게)
     setCraftHint(null);
     if (!food) GUIDE.target = share || glean || beg || unload || pantry || bush;
     if (!food && (m.night || (m.dark || 0) > 0.6) && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 8) { const keep = GUIDE.target, nt = nightTorch(me); if (nt) return nt; GUIDE.target = keep; }   // run34 264일째: 굶주려 밤에 18m 덤불로 나서며 횃불 2개·라이터를 두고 맨손으로 가다 호랑이

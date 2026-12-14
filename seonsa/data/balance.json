@@ -401,6 +401,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "eopgureongi", "name": "업구렁이", "items": [
+      {"key": "gry.chance", "label": "창고에 구렁이 드는 확률 (하루)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gry.stay", "label": "안 모시면 머무는 날", "unit": "일", "default": 4, "min": 1, "max": 24, "step": 1, "live": true, "desc": ""},
+      {"key": "gry.r", "label": "구렁이 모시는 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gry.mice", "label": "구렁이 든 창고 쥐 배율", "unit": "", "default": 0.6, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gry.mice_eop", "label": "모신 업 창고 쥐 배율", "unit": "", "default": 0.3, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gry.mice_bad", "label": "업 나간 창고 쥐 배율", "unit": "", "default": 1.5, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gry.span", "label": "업 나간 뒤 날", "unit": "일", "default": 12, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "noraegi", "name": "노래기", "items": [
       {"key": "nrg.chance", "label": "비 온 뒤 노래기 드는 확률 (집마다 하루)", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "nrg.k", "label": "노래기 한 단계 잠 깎임", "unit": "", "default": 0.1, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": ""},

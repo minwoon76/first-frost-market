@@ -5555,6 +5555,22 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawYellowSnake(st, x, y, u, now, kept) {   // 727장 업구렁이: 창고 밑 돌 틈에 똬리 튼 누런 구렁이, 혀를 날름. 모시면 알 하나가 놓여 있다
+  const g = ctx, t = now / 1000, cx = x - u * 0.9, cy = y + u * 0.15;
+  g.save(); g.lineCap = "round"; g.lineJoin = "round";
+  g.fillStyle = "#8a8478"; g.strokeStyle = "#4a463e"; g.lineWidth = lineW(u) * 0.3;
+  [[-0.55, 0.05, 0.28], [0.5, 0.0, 0.24], [0.0, -0.22, 0.22]].forEach(([dx, dy, r]) => { g.beginPath(); g.ellipse(cx + dx * u, cy + dy * u, r * u, r * u * 0.7, 0, 0, TAU); g.fill(); g.stroke(); });
+  g.strokeStyle = "#5a4418"; g.lineWidth = u * 0.17; g.beginPath();
+  for (let a = 0; a <= TAU * 2.2; a += 0.15) { const r = u * (0.08 + a * 0.045), px = cx + Math.cos(a) * r, py = cy + u * 0.1 + Math.sin(a) * r * 0.55; a ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+  g.strokeStyle = "#c8a040"; g.lineWidth = u * 0.12; g.stroke();
+  g.strokeStyle = "rgba(90,60,20,0.6)"; g.lineWidth = u * 0.02; g.setLineDash([u * 0.05, u * 0.07]); g.stroke(); g.setLineDash([]);
+  const a = TAU * 2.2, hr = u * (0.08 + a * 0.045), hx = cx + Math.cos(a) * hr, hy = cy + u * 0.1 + Math.sin(a) * hr * 0.55 - u * 0.12 + Math.sin(t * 1.3) * u * 0.03;
+  g.fillStyle = "#c8a040"; g.strokeStyle = "#5a4418"; g.lineWidth = lineW(u) * 0.3; g.beginPath(); g.ellipse(hx, hy, u * 0.13, u * 0.09, -0.3, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#1a1408"; g.beginPath(); g.arc(hx + u * 0.04, hy - u * 0.03, u * 0.02, 0, TAU); g.fill();
+  if ((t % 2) < 0.5) { g.strokeStyle = "#d02020"; g.lineWidth = u * 0.02; g.beginPath(); g.moveTo(hx + u * 0.12, hy); g.lineTo(hx + u * 0.24, hy + u * 0.01); g.lineTo(hx + u * 0.28, hy - u * 0.03); g.moveTo(hx + u * 0.24, hy + u * 0.01); g.lineTo(hx + u * 0.28, hy + u * 0.05); g.stroke(); }
+  if (kept) { g.fillStyle = "#f6efe0"; g.strokeStyle = "#8a7a60"; g.lineWidth = lineW(u) * 0.2; g.beginPath(); g.ellipse(cx + u * 0.6, cy + u * 0.4, u * 0.09, u * 0.12, 0, 0, TAU); g.fill(); g.stroke(); }
+  g.restore();
+}
 function drawMillipedes(st, x, y, u, now, lv) {   // 726장 노래기: 집 벽 밑을 기어가는 검붉은 마디 벌레, 단계만큼. 노린내 김
   const g = ctx, t = now / 1000, n = 1 + lv * 2;
   g.save(); g.lineCap = "round";

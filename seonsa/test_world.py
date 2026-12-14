@@ -11316,6 +11316,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eopgureongi_offer_and_kill(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        s = Struct(9927, "창고", p.x + 2, p.y, p.id)
+        s.inv["조"] = 10
+        w.structs[s.id] = s
+        W.B["gry.chance"], old = 1.0, W.B["gry.chance"]
+        try:
+            w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름
+            w._step_eopgureongi(1.0)
+        finally:
+            W.B["gry.chance"] = old
+        self.assertEqual(s.inv.get("업구렁이"), w.day_no)
+        self.assertEqual(p.gry_seen, 1)
+        self.assertAlmostEqual(w.gry_mice(s), W.B["gry.mice"])
+        self.assertIsNotNone(w.gry_view(p))
+        w.command(p, {"t": "gry_offer"})   # 알 없음
+        self.assertNotIn("업모심", s.inv)
+        p.add("알", 1)
+        w.command(p, {"t": "gry_offer"})
+        self.assertEqual(s.inv.get("업모심"), 1)
+        self.assertAlmostEqual(w.gry_mice(s), W.B["gry.mice_eop"])
+        w.t += W.CYCLE * 6   # 머물 날이 지나도 모신 업은 안 간다
+        w._step_eopgureongi(1.0)
+        self.assertIn("업구렁이", s.inv)
+        p.add("돌창", 1)
+        w.command(p, {"t": "gry_kill"})
+        self.assertNotIn("업구렁이", s.inv)
+        self.assertEqual(p.inv.get("뱀"), 1)
+        self.assertAlmostEqual(w.gry_mice(s), W.B["gry.mice_bad"])
+
     def test_noraegi_ash_and_charm(self):
         w = fresh_world()
         p = arrive(w)

@@ -75,7 +75,7 @@ class GrainJarSystem:
         if self.day_no < B["mice.from_day"]:   # 쥐는 마을이 자리 잡은 뒤에 꼬인다
             return
         for s in list(self.structs.values()):
-            if s.kind != "창고" or sum(s.inv.get(k, 0) for k in MICE_FOOD) < B["mice.min"] or self.rng.random() >= B["mice.chance"] * self.jwibul_mice(self.people.get(s.owner)) * self.cat_mice(s) * self.gamani_mice(s) * self.owl_mice(s) * self.gosa_mice(s):
+            if s.kind != "창고" or sum(s.inv.get(k, 0) for k in MICE_FOOD) < B["mice.min"] or self.rng.random() >= B["mice.chance"] * self.jwibul_mice(self.people.get(s.owner)) * self.cat_mice(s) * self.gamani_mice(s) * self.owl_mice(s) * self.gosa_mice(s) * self.gry_mice(s):
                 continue
             if self.jt_catch(s):   # 쥐덫 (jwideot.py)
                 continue

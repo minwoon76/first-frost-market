@@ -11290,6 +11290,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gyeongchip_plaster_stops_bedbugs(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9914, "움막", p.x + 2, p.y, p.id)
+        h.inv["빈대"] = 2
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날 (경칩)
+        self.assertTrue(w.gch_window())
+        w._step_gyeongchip(1.0)
+        self.assertEqual(p.gch_frogs, 1)
+        w.command(p, {"t": "gch_plaster"})   # 진흙 없음
+        self.assertNotIn("경칩흙", h.inv)
+        p.add("진흙", 3)
+        w.command(p, {"t": "gch_plaster"})
+        self.assertEqual(h.inv.get("경칩흙"), w.day_no)
+        self.assertNotIn("빈대", h.inv)
+        self.assertEqual(p.inv.get("진흙"), 1)
+        self.assertAlmostEqual(w.gch_rest(p, h), W.B["gch.rest"])
+        w.t = W.CYCLE * 25 + W.DAY_LEN * 0.3   # 이듬해 여름
+        W.B["bdd.chance"], old = 1.0, W.B["bdd.chance"]
+        try:
+            w._bdd_day = None
+            w._step_bindae(1.0)
+        finally:
+            W.B["bdd.chance"] = old
+        self.assertNotIn("빈대", h.inv)
+
     def test_yudu_wash_and_cool(self):
         w = fresh_world()
         p = arrive(w)

@@ -5555,6 +5555,14 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawFreshPlaster(st, x, y, u) {   // 720장 경칩 흙벽: 벽 아랫도리에 새로 메운 진흙 자국 (손바닥 결)
+  const g = ctx;
+  g.save();
+  for (let i = 0; i < 7; i++) { const h1 = hash(st[0] + i, 9.1), px = x - u * 1.1 + i * u * 0.36 + (h1 - 0.5) * u * 0.1, py = y - u * (1.0 + hash(i, st[0]) * 0.9);
+    g.fillStyle = i % 2 ? "#6a4428" : "#7a5032"; g.strokeStyle = "#5a4028"; g.lineWidth = lineW(u) * 0.25; g.beginPath(); g.ellipse(px, py, u * 0.28, u * 0.17, (h1 - 0.5) * 0.6, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,240,210,0.35)"; g.beginPath(); g.ellipse(px - u * 0.08, py - u * 0.06, u * 0.1, u * 0.04, -0.3, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(60,40,20,0.5)"; g.beginPath(); for (let k = -1; k <= 1; k++) { g.moveTo(px - u * 0.12, py + k * u * 0.035); g.quadraticCurveTo(px, py + k * u * 0.035 - u * 0.03, px + u * 0.12, py + k * u * 0.035); } g.stroke(); }
+  g.restore();
+}
 function drawHairWashSplash(g, x, y, u, now) {   // 719장 유두: 머리 감는 이 둘레로 튀는 물방울과 물결
   const t = now / 1000;
   g.save();

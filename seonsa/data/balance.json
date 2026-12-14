@@ -400,6 +400,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gyeongchip", "name": "경칩", "items": [
+      {"key": "gch.days", "label": "경칩 무렵 (봄 며칠째까지)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "gch.r", "label": "흙벽 바르는 집 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gch.clay", "label": "흙벽 바르는 진흙", "unit": "", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gch.span", "label": "흙벽 빈대막이·웃풍막이 날", "unit": "일", "default": 18, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "gch.rest", "label": "흙벽 바른 집 잠 배율", "unit": "", "default": 1.1, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "yudu", "name": "유두", "items": [
       {"key": "ydu.day", "label": "유두날 (여름 며칠째)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "ydu.bank", "label": "머리 감는 강둑 거리", "unit": "m", "default": 3, "min": 0, "max": 15, "step": 0.5, "live": true, "desc": ""},

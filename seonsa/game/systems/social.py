@@ -111,7 +111,12 @@ class SocialSystem:
         if o.add(item) <= 0:
             food = (ITEMS.get(item) or {}).get("food")
             if not food or o.hunger >= 85:
-                return p.say("상대가 더 들 수 없다.")
+                if not o.bot:
+                    return p.say("상대가 더 들 수 없다.")
+                # 재미 시험: r34 320일째 짐 꽉 찬 주민에게 삼베옷을 건네다 "상대가 더 들 수 없다" 81번 →
+                # 주민은 고맙게 받아 들고(가방이 넘쳐도) 나중에 남는 짐을 내려놓는다 (bots.gather_food)
+                o.inv[item] = o.inv.get(item, 0) + 1
+                return self._give_done(p, o, item)
             p.take(item)   # 재미 시험 31: 짐이 꽉 찬 배고픈 이웃에게 육포를 70번 내밀다 반나절 → 그 자리에서 받아 먹는다
             o.inv[item] = o.inv.get(item, 0) + 1
             self._eat(o, item, food)
@@ -119,6 +124,9 @@ class SocialSystem:
             o.out.append({"k": "good", "m": f"{self.label_for(o, p)}이(가) 건넨 {item}을(를) 그 자리에서 받아 먹었다."})
             p.say(f"짐이 꽉 찬 이웃이 {item}을(를) 그 자리에서 받아 먹었다. 고맙다며 웃는다.", "good")
             return self._gift_hooks(p, o, item)   # 재미 시험: r34 열여섯째 된장을 받아 먹은 이웃은 나눔으로 안 쳐서(jang_gifts) 장을 다시 담그러 감
+        return self._give_done(p, o, item)
+
+    def _give_done(self, p, o, item):
         p.take(item)
         if item == "휴대폰":
             p.phone_on = False

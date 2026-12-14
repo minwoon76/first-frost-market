@@ -1875,6 +1875,10 @@ function contextActions() {
   if (me.gmt && S.pos) { const t = me.gmt.find((q) => !q[3] && dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); if (t) A(me.gmtSoft ? `홍시 따기${(me.inv || {})["망태기"] ? " (망태기)" : ""}` : `감 따기${(me.inv || {})["장대"] ? " (장대)" : ""}`, () => send({ t: "gmt_pick", id: t[0] }), null, null, "none"); }   // 625장
   if (S.pos) { const bl = S.balance || {}, pd = myStructs().find((st) => st[1] === "둠벙" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["dbg.reach"] ?? 4.5)); if (pd) { const fi = pd[5] || {}; if (fi["장어"] || ((fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60) && fi["건진 날"] !== S.clockDay)) A(fi["장어"] ? "둠벙 건지기 (장어!)" : "둠벙 건지기 (미꾸라지)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); } }   // 624장
   if (S.pos) { const pd = myStructs().find((st) => st[1] === "연못" && (st[5] || {})["장어"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["dbg.reach"] ?? 4.5)); if (pd) A("연못 건지기 (장어!)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); }   // 626장
+  if (me.mbg && me.mbg[0] === 1 && !me.mbg[4]) A("물방개 잡기", () => send({ t: "mbg_catch" }), null, null, "none");   // 684장
+  if (me.mbg && me.mbg[3]) ["북", "동", "남", "서"].forEach((s, k) => A(`${s}쪽 칸에 걸기`, () => send({ t: "mbg_play", k }), null, null, "none"));
+  if (me.mbg && me.mbg[4] && me.mbg[4][3] > 0 && me.mbg[4][4] < 0) A(`톡 두드리기 (${me.mbg[4][3]})`, () => send({ t: "mbg_tap" }), "E", null, "none");
+  if (me.mbg && me.mbg[2] && me.mbg[6] && !me.mbg[4] && !me.mbg[3]) A("물방개 놓아주기", () => send({ t: "mbg_free" }), null, null, "none");
   if (me.dmn && me.dmn[0] === -2 && me.dmn[9] > 0) A(`동대문 놀이 하자 (이웃 ${me.dmn[8]}명)`, () => send({ t: "dmn_start" }), null, null, "none");   // 683장
   if (me.htt && me.htt[1]) A("후투티 멀찍이 지켜보기", () => send({ t: "htt_look" }), null, null, "none");   // 682장
   if (me.sdk && me.sdk[3] && me.sdk[4] && !me.sdk[5]) A("쏙독새 들여다보기", () => send({ t: "sdk_look" }), null, null, "none");   // 681장

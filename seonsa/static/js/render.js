@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.mbg && S.pos && (S.me.mbg[4] || S.me.mbg[5] || S.me.mbg[0] === 2)) { const m = S.me.mbg; add(S.pos.y + 0.8, () => drawBeetleBowl(m, toX(S.pos.x + 1.6), toY(S.pos.y + 0.9), sc, now)); }   // 물방개 (684장)
   if (S.me && S.me.dmn && S.me.dmn[1] != null) { const e = S.me.dmn; add(e[2] + 0.2, () => drawGateKids(e, sc, now, toX, toY)); }   // 동대문 놀이 (683장)
   if (S.me && S.me.htt) for (const f of S.me.htt[0]) add(f[1] + 0.9, () => drawHoopoe(f, sc, now, toX, toY));   // 후투티 (682장)
   if (S.me && S.me.sdk) { const e = S.me.sdk; add(e[1], () => drawNightjarNest(e, sc, now, toX, toY)); }   // 쏙독새 (681장)
@@ -1060,6 +1061,39 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawBeetle(g, x, y, s, a, t) {   // 물방개 한 마리 (위에서 본 모습, a 쪽으로 헤엄)
+  g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2);
+  const row = Math.sin(t * 16) * 0.5;
+  g.strokeStyle = "#1a1a10"; g.lineWidth = s * 0.08; g.lineCap = "round";
+  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * s * 0.25, s * 0.2); g.lineTo(k * s * (0.7 + row * 0.15), s * (0.55 - row * 0.25)); g.stroke(); }   // 노 젓는 뒷다리
+  g.fillStyle = "#c9a83a"; g.beginPath(); g.ellipse(0, 0, s * 0.34, s * 0.5, 0, 0, TAU); g.fill();
+  g.fillStyle = "#2e3a22"; g.beginPath(); g.ellipse(0, s * 0.02, s * 0.27, s * 0.43, 0, 0, TAU); g.fill();
+  g.fillStyle = "rgba(255,255,255,0.45)"; g.beginPath(); g.ellipse(-s * 0.1, -s * 0.08, s * 0.05, s * 0.16, 0.3, 0, TAU); g.fill();
+  g.restore();
+}
+function drawBeetleBowl(m, x, y, u, now) {   // 684장 물방개 놀이: 물 담은 토기, 가장자리 네 칸(북·동·남·서), 헤엄치는 물방개 / 잡을 땐 물낯 동그라미
+  if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  if (!m[4] && !m[5]) { g.strokeStyle = "rgba(220,240,255,0.7)"; g.lineWidth = lw * 0.4; for (let k = 0; k < 3; k++) { const r = ((t * 0.6 + k / 3) % 1) * u * 1.2; g.globalAlpha = 1 - r / (u * 1.2); g.beginPath(); g.ellipse(x - u * 0.6, y - u * 0.2, r, r * 0.45, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1; return; }
+  const R = u * 1.6, ry = 0.62, names = ["북", "동", "남", "서"];
+  g.save();
+  g.fillStyle = "rgba(0,0,0,0.2)"; g.beginPath(); g.ellipse(x, y + R * ry * 0.35, R * 1.15, R * ry * 1.05, 0, 0, TAU); g.fill();
+  g.fillStyle = "#a0603a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(x, y + R * 0.12, R * 1.12, R * ry * 1.12, 0, 0, Math.PI); g.lineTo(x - R * 1.12, y); g.ellipse(x, y, R * 1.12, R * ry * 1.12, 0, Math.PI, TAU); g.fill(); g.stroke();   // 토기 몸
+  g.fillStyle = "#5e8fa8"; g.beginPath(); g.ellipse(x, y, R, R * ry, 0, 0, TAU); g.fill(); g.stroke();   // 물
+  const my = m[4] ? m[4][0] : m[5][2], got = m[4] ? m[4][4] : m[5][1];
+  for (let k = 0; k < 4; k++) {   // 칸 나눔 (대각선 막대) + 칸 이름
+    const a = -Math.PI / 4 + k * Math.PI / 2; g.strokeStyle = "#e8d8b0"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.72, y + Math.sin(a) * R * ry * 0.72); g.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R * ry); g.stroke();
+    const c = -Math.PI / 2 + k * Math.PI / 2, cx = x + Math.cos(c) * R * 0.86, cy = y + Math.sin(c) * R * ry * 0.86;
+    if (k === my) { g.fillStyle = "rgba(255,220,90,0.45)"; g.beginPath(); g.ellipse(cx, cy, R * 0.2, R * ry * 0.2, 0, 0, TAU); g.fill(); }
+    if (k === got) { g.strokeStyle = k === my ? "#ffe066" : "#ff8a6a"; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(cx, cy, R * 0.24, R * ry * 0.24, 0, 0, TAU); g.stroke(); }
+  }
+  g.restore();
+  const bx = m[4] ? m[4][1] : Math.cos(-Math.PI / 2 + m[5][1] * Math.PI / 2), by = m[4] ? m[4][2] : Math.sin(-Math.PI / 2 + m[5][1] * Math.PI / 2);
+  const B0 = S._mbgPrev || (S._mbgPrev = { x: bx, y: by, a: 0 }); if (Math.hypot(bx - B0.x, by - B0.y) > 0.002) { B0.a = Math.atan2((by - B0.y) * ry, bx - B0.x); B0.x = bx; B0.y = by; }
+  drawBeetle(ctx, x + bx * R * 0.82, y + by * R * ry * 0.82, u * 0.45, B0.a, m[4] ? t : 0);
+  for (let k = 0; k < 4; k++) { const c = -Math.PI / 2 + k * Math.PI / 2; worldLabel(names[k], x + Math.cos(c) * R * 1.35, y + Math.sin(c) * R * ry * 1.5 + u * 0.15, u * 0.55, k === my ? "#ffe066" : "#f3ead8"); }
+  if (m[5]) worldLabel(m[5][0] ? "맞혔다!" : "아깝다!", x, y - R * 1.1, u * 0.85, m[5][0] ? "#ffe066" : "#f3ead8");
 }
 function drawGateKids(e, u, now, toX, toY) {   // 683장 동대문 놀이: 나란히 마주 선 두 아이가 손을 높이 맞잡은 문(∩), 노래 끝에 팔이 툭
   const x = toX(e[1]), y = toY(e[2]); if (!onScreen(x, y, u * 5)) return;

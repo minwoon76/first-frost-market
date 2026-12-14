@@ -11359,6 +11359,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_baksae_box(self):
+        w = fresh_world()
+        p = arrive(w)
+        tr = min((r for r in w.res.values() if r.kind == "tree"), key=lambda r: math.hypot(r.x - p.x, r.y - p.y))
+        p.x, p.y = tr.x + 1.0, tr.y
+        p.inv.clear()
+        w.command(p, {"t": "bks_hang"})
+        self.assertFalse(getattr(w, "bks_boxes", None))
+        p.add("박새 둥지상자", 2)
+        w.command(p, {"t": "bks_hang"})
+        self.assertEqual(len(w.bks_boxes), 1)
+        w.command(p, {"t": "bks_hang"})   # 한 나무에 하나
+        self.assertEqual(len(w.bks_boxes), 1)
+        fl = W.Struct(w.nid(), "밭", tr.x + 5, tr.y, p.id)
+        w.structs[fl.id] = fl
+        self.assertEqual(w.bks_aphid(fl), 1.0)
+        w.t = W.CYCLE * 18 + 600   # 봄
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_baksae(6.0)
+        finally:
+            del w.rng.random
+        self.assertTrue(w.bks_boxes[0]["in"])
+        self.assertEqual(w.bks_aphid(fl), W.B["bks.aphid"])
+        self.assertEqual(w.bks_view(p)[0][0][2], 1)
+        w.t = W.CYCLE * 12 + 600   # 겨울엔 빈다
+        w._step_baksae(6.0)
+        self.assertFalse(w.bks_boxes[0]["in"])
+
     def test_kkeokji_nest(self):
         w = fresh_world()
         p = arrive(w)

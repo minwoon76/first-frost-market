@@ -36,7 +36,7 @@ class MudangSystem:
         crop, n = _planted(s)
         if not crop or n <= 0:
             return
-        if self.rng.random() < B["aph.chance"] * step / 60.0:
+        if self.rng.random() < B["aph.chance"] * step / 60.0 * self.bks_aphid(s):   # 박새 둥지상자 (baksae.py)
             s.inv[APHID] = 1
             self.structs_changed = True
             o = self.people.get(s.owner)

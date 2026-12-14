@@ -5556,6 +5556,28 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawNestBox(g, x, y, u, now, live, seed) {   // 745장 박새 둥지상자: 나무 줄기에 매단 나무 상자, 박새가 구멍을 들락날락
+  const t = now / 1000, bx = x + u * 0.05, by = y - u * 0.75;
+  g.save();
+  g.strokeStyle = "#c8b080"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(bx - u * 0.2, by - u * 0.05); g.lineTo(bx + u * 0.2, by - u * 0.05); g.stroke();
+  g.fillStyle = "#b08850"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.7, u * 0.03);
+  g.beginPath(); g.moveTo(bx - u * 0.2, by - u * 0.12); g.lineTo(bx, by - u * 0.3); g.lineTo(bx + u * 0.2, by - u * 0.12); g.lineTo(bx + u * 0.2, by + u * 0.28); g.lineTo(bx - u * 0.2, by + u * 0.28); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#7a5a30"; g.fillRect(bx - u * 0.25, by - u * 0.16, u * 0.5, u * 0.05);
+  g.fillStyle = "#2a1a0a"; g.beginPath(); g.arc(bx, by + u * 0.03, u * 0.055, 0, TAU); g.fill();
+  if (live) {   // 박새: 까만 머리, 흰 뺨, 배에 까만 넥타이 줄
+    const ph = (t * 0.25 + (seed % 7) * 0.13) % 1, out = ph < 0.55, k = out ? Math.sin(ph / 0.55 * Math.PI) : 0;
+    const px = bx + (out ? u * (0.15 + k * 0.9) : u * 0.05), py = by + u * 0.04 - (out ? k * u * 0.5 : 0);
+    if (out || ph < 0.7) {
+      g.fillStyle = "#8aa060"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, u * 0.02); g.beginPath(); g.ellipse(px, py, u * 0.1, u * 0.07, 0, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#f2efe6"; g.beginPath(); g.ellipse(px + u * 0.01, py + u * 0.025, u * 0.06, u * 0.04, 0, 0, TAU); g.fill();
+      g.strokeStyle = "#1a1a1a"; g.lineWidth = Math.max(0.6, u * 0.02); g.beginPath(); g.moveTo(px + u * 0.01, py - u * 0.01); g.lineTo(px + u * 0.01, py + u * 0.06); g.stroke();
+      g.fillStyle = "#1a1a1a"; g.beginPath(); g.arc(px + u * 0.08, py - u * 0.04, u * 0.05, 0, TAU); g.fill();
+      g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px + u * 0.085, py - u * 0.03, u * 0.022, 0, TAU); g.fill();
+      if (out) { g.strokeStyle = "#5a4a30"; g.lineWidth = Math.max(0.6, u * 0.02); const fl = Math.sin(t * 30) * u * 0.06; g.beginPath(); g.moveTo(px - u * 0.04, py - u * 0.02); g.lineTo(px - u * 0.08, py - u * 0.1 - fl); g.stroke(); }
+    }
+  }
+  g.restore();
+}
 function drawLiftedStoneNest(g, x, y, u, now) {   // 744장 꺽지: 들춘 돌 밑 노란 알과 지느러미 세운 아빠 꺽지
   const t = now / 1000;
   g.save();

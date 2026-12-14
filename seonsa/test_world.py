@@ -11289,6 +11289,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_songsari_shadow_scoop_bait(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.weather, w.weather_until = "clear", 1e9
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.1   # 여름 아침: 해는 동쪽, 그림자는 서쪽으로 길게
+        self.assertTrue(w.sgs_on())
+        sh = w.sgs_shadow()
+        self.assertLess(sh[0], -2.0)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.5
+        self.assertLess(abs(w.sgs_shadow()[0]), 0.2)
+        self.assertLess(w.sgs_shadow()[1], 0)   # 한낮: 북쪽으로 짧게
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.1
+        # 떼 동쪽(해 쪽)에 서면 그림자가 떼로 → 흩어짐
+        p.x, p.y = 700.0, 600.0
+        p.sgs = [p.x - 2.0, p.y, 0.0, w.t + 200, 0, 0.0]
+        w._step_songsari(0.6)
+        self.assertGreater(p.sgs[2], w.t)
+        self.assertEqual(p.sgs_scared, 1)
+        # 떼 서쪽(그림자 쪽)에 서면 괜찮고 뜰 수 있다
+        p.sgs = [p.x + 2.0, p.y, 0.0, w.t + 200, 0, 0.0]
+        w._step_songsari(0.6)
+        self.assertEqual(p.sgs_scared, 1)
+        p.add("소쿠리", 1)
+        w.command(p, {"t": "sgs_scoop"})
+        self.assertGreaterEqual(p.inv.get("송사리", 0), 3)
+        self.assertGreater(w.sgs_bite(p), 1.0)
+        n = p.inv["송사리"]
+        w.sgs_bait_used(p, w.sgs_bite(p))
+        self.assertEqual(p.inv["송사리"], n - 1)
+        # 오래 두면 죽는다
+        p.sgs_t = w.t - W.B["sgs.live"] - 1
+        w._step_songsari(0.6)
+        self.assertEqual(p.inv.get("송사리", 0), 0)
+        self.assertGreater(p.sgs_died, 0)
+
     def test_gichanori_stations_and_crash(self):
         import bots as BOTS
         w = fresh_world()

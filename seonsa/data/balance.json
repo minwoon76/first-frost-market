@@ -400,6 +400,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bindae", "name": "빈대", "items": [
+      {"key": "bdd.chance", "label": "빈대 드는 확률 (날마다, 집마다)", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bdd.grow", "label": "빈대 한 단계 느는 날", "unit": "일", "default": 3, "min": 1, "max": 24, "step": 1, "live": true, "desc": ""},
+      {"key": "bdd.guard", "label": "빈대막이 날", "unit": "일", "default": 6, "min": 0, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "bdd.k", "label": "빈대 단계마다 잠 덜 깊음", "unit": "", "default": 0.12, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "bdd.r", "label": "빈대 잡는 집 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bdd.show", "label": "빈대 집 보이는 거리", "unit": "m", "default": 80, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "bdd.fire", "label": "횃불로 지지다 지붕에 불 옮을 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bdd.roof", "label": "지붕 타는 몫", "unit": "", "default": 45, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "eomnamu", "name": "엄나무", "items": [
       {"key": "umn.reach", "label": "엄나무 가지 치는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "umn.show", "label": "엄나무 보이는 거리", "unit": "m", "default": 50, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},

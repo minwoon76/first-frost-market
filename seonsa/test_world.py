@@ -11290,6 +11290,55 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bindae_infest_and_clear(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9908, "움막", p.x + 3, p.y, p.id)
+        h.inv["지붕"] = 100.0
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 1 + W.DAY_LEN * 0.4   # 여름
+        W.B["bdd.chance"], old = 1.0, W.B["bdd.chance"]
+        try:
+            w._bdd_day = None
+            w._step_bindae(1.0)
+        finally:
+            W.B["bdd.chance"] = old
+        self.assertEqual(h.inv.get("빈대"), 1)
+        w.t += W.CYCLE * int(W.B["bdd.grow"])
+        w._step_bindae(1.0)
+        self.assertEqual(h.inv.get("빈대"), 2)
+        self.assertAlmostEqual(w.bdd_rest(p, h), 1.0 - W.B["bdd.k"] * 2)
+        self.assertEqual(p.bdd_bitten, 1)
+        p.x, p.y = h.x + 1, h.y
+        w.weather = "clear"
+        w.command(p, {"t": "bdd_sun"})
+        self.assertEqual(h.inv.get("빈대"), 1)
+        w.command(p, {"t": "bdd_sun"})   # 하루 한 번
+        self.assertEqual(h.inv.get("빈대"), 1)
+        p.add("쑥 다발", 1)
+        p.lighter = 2
+        w.command(p, {"t": "bdd_smoke"})
+        self.assertNotIn("빈대", h.inv)
+        self.assertEqual(p.bdd_cleared, 1)
+        W.B["bdd.chance"], old = 1.0, W.B["bdd.chance"]
+        try:
+            w.t += W.CYCLE
+            w._step_bindae(1.0)   # 빈대막이 날엔 안 든다
+        finally:
+            W.B["bdd.chance"] = old
+        self.assertNotIn("빈대", h.inv)
+        h.inv["빈대"] = 3
+        p.torch = 100.0
+        W.B["bdd.fire"], old = 1.0, W.B["bdd.fire"]
+        try:
+            w.command(p, {"t": "bdd_burn"})
+        finally:
+            W.B["bdd.fire"] = old
+        self.assertNotIn("빈대", h.inv)
+        self.assertEqual(p.bdd_roofs, 1)
+        self.assertLess(h.inv["지붕"], 100.0)
+
     def test_eomnamu_branch_over_door(self):
         w = fresh_world()
         p = arrive(w)

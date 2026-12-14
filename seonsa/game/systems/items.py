@@ -199,6 +199,7 @@ class ItemSystem:
         self.sgi_ate(p, item)   # 송기떡 (songgi.py)
         self.sch_ate(p, item)   # 석청 (seokcheong.py)
         self.jcp_ate(p, item)   # 재첩국 (jaecheop.py)
+        self.gdb_ate(p, item)   # 고들빼기 (godeulppaegi.py)
         self.drn_ate(p, item)   # 도롱뇽 알 (dorongnyong.py)
         self.ykj_ate(p, item)   # 약장수 (yakjangsu.py)
         self.bgw_ate(p, item)   # 방귀 (banggwi.py)

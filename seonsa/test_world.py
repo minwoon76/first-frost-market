@@ -11267,6 +11267,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_malttuk_leapfrog(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 2 * W.CYCLE + W.DAY_LEN * 0.3
+        import bots as BOTS
+        os_ = []
+        for k in range(2):
+            o = BOTS.Bot(w, "keeper").person
+            o.waiting_train = False
+            o.x, o.y = p.x + 1 + k, p.y
+            p.known.add(o.id)
+            os_.append(o)
+        self.assertIsNotNone(w.mdb_view(p))
+        p.lonely = 50.0
+        holds = falls = 0
+        w.mdb_chance = lambda q: 1.0
+        w._cmd_mdb_jump(p, {})
+        self.assertEqual(p.mdb_holds, 1)
+        self.assertEqual(p.mdb_skill, 1)
+        self.assertEqual(w.mdb_view(p)[3], 1)
+        w.mdb_chance = lambda q: 0.0
+        w._cmd_mdb_jump(p, {})
+        self.assertEqual(p.mdb_falls, 1)
+        self.assertEqual(os_[0].bot.helped.get(p.id), 1)
+        w._cmd_mdb_jump(p, {})
+        self.assertEqual(os_[0].bot.helped.get(p.id), 1)   # 정은 하루 한 번
+        w._cmd_mdb_jump(p, {})
+        self.assertEqual(p.mdb_jumps, int(W.B["mdb.jumps"]))
+        self.assertLess(p.lonely, 50.0)
+        os_[1].x += 50
+        self.assertIsNone(w.mdb_view(p))   # 둘은 있어야
+
     def test_dunggulle_dig(self):
         w = fresh_world()
         p = arrive(w, "가")

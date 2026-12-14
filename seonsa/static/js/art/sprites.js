@@ -633,6 +633,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
     g.globalAlpha = 1;
   }
   g.restore();
+  if (!winter && (fd["개구리밥"] || 0) > 0) drawDuckweed(st, fd["개구리밥"], x, y, u, g, W2, H2);   // 개구리밥 (742장)
   if (fd["개구리"]) drawFrogs(st, fd["개구리"], x, y, u, lw, g, now, W2, H2);   // 개구리 (169장)
   if (fd["미꾸라지"] && S.wx && S.wx.season === "가을" && !fieldCrop(fd)) for (let i = 0; i < Math.min(5, fd["미꾸라지"]); i++) {   // 미꾸라지 (203장): 빈 논 진흙에 꿈틀대는 몸
     const a = st[0] * 3.1 + i * 2.3, mx = x + Math.sin(a) * W2 * 0.65, my = y + Math.cos(a * 1.3) * H2 * 0.55, ph = now / 260 + i * 1.7, L2 = u * 0.42;
@@ -5553,6 +5554,21 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     g.fillStyle = lush ? (i % 3 ? "#6aa83a" : "#9ad058") : "#7a8a40"; g.strokeStyle = "#3a5a1a"; g.lineWidth = lineW(u) * 0.2;
     for (let k = 0; k < 5; k++) { const a = k * 1.2566 + h1 * 3; g.beginPath(); g.ellipse(px + Math.cos(a) * u * 0.13 + sw, py + Math.sin(a) * u * 0.08, u * 0.12, u * 0.065, a, 0, TAU); g.fill(); g.stroke(); }
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
+  g.restore();
+}
+function drawDuckweed(st, c, x, y, u, g, W2, H2) {   // 742장 개구리밥: 논물에 동글동글 뜬 연두 잎 — 덮인 몫만큼 무리가 번진다
+  const k = Math.min(100, c) / 100, dark = c >= 80, n = Math.round(20 + k * 110);
+  g.save();
+  g.beginPath(); g.rect(x - W2 * 0.86, y - H2 * 0.8, W2 * 1.72, H2 * 1.6); g.clip();
+  for (let cl = 0; cl < 4; cl++) {   // 무리 바탕: 덮인 몫만큼 넓어지는 연두 얼룩
+    const cx = x + (hash(st[0], 700 + cl) - 0.5) * W2 * 1.1, cy = y + (hash(st[0], 710 + cl) - 0.5) * H2 * 0.9, r = (0.25 + k * 0.85) * W2 * 0.55;
+    g.fillStyle = dark ? "rgba(84,138,40,0.75)" : "rgba(124,186,62,0.6)"; g.beginPath(); g.ellipse(cx, cy, r, r * 0.62, 0, 0, TAU); g.fill(); }
+  for (let i = 0; i < n; i++) { const a = hash(st[0], 900 + i), b = hash(st[0], 1900 + i), cl = Math.floor(hash(st[0], 2900 + i) * 4);
+    const cx = x + (hash(st[0], 700 + cl) - 0.5) * W2 * 1.1, cy = y + (hash(st[0], 710 + cl) - 0.5) * H2 * 0.9, r = (0.3 + k * 0.9) * W2 * 0.55;
+    const ang = a * TAU, d = Math.sqrt(b), px = cx + Math.cos(ang) * r * d, py = cy + Math.sin(ang) * r * 0.62 * d;
+    g.fillStyle = dark ? (i % 3 ? "#6aa834" : "#4d8424") : (i % 3 ? "#9ad456" : "#7cba3e"); g.strokeStyle = "rgba(40,70,20,0.55)"; g.lineWidth = Math.max(0.5, u * 0.012);
+    g.beginPath(); g.ellipse(px, py, u * 0.11, u * 0.085, a * 3, 0, TAU); g.fill(); g.stroke();
+    if (i % 3 === 0) { g.fillStyle = "rgba(255,255,220,0.55)"; g.beginPath(); g.arc(px - u * 0.03, py - u * 0.025, u * 0.028, 0, TAU); g.fill(); } }
   g.restore();
 }
 function drawShrimpEyes(g, pts, toX, toY, u, now) {   // 741장 새뱅이: 횃불에 비친 물풀 사이 새우 눈 — 빨간 점 두 개씩 깜빡

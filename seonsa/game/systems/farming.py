@@ -448,6 +448,7 @@ class FarmingSystem:
             grow *= self.mole_grow(s)   # 두더지 (dudeoji.py)
             grow *= self.aphid_grow(s)   # 진딧물 (mudang.py)
             grow *= self.kim_grow(s)   # 김 (kimmae.py)
+            grow *= self.gkb_grow(s)   # 개구리밥 (gaeguribap.py)
             grow *= self.chuk_grow(s)   # 측우기 (chukugi.py)
             grow *= self.her_grow(s)   # 왜가리 풍년 (waegari.py)
             grow *= self.nab_grow(s)   # 나비 꽃가루 (nabi.py)
@@ -485,6 +486,7 @@ class FarmingSystem:
                 self.tgj_roll(s, step)   # 땅강아지 (ttanggangaji.py)
             if planted(s)[0]:
                 self.kim_roll(s, step)
+                self.gkb_roll(s, step)   # 개구리밥 (gaeguribap.py)
 
     def first_frost(self):
         """겨울이 오면 첫서리: 덜 여문 밭은 얼어 죽는다 (다 여문 것은 남는다). 가을걷이를 서두르게."""

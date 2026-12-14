@@ -11359,6 +11359,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gaeguribap_paddy(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + 60   # 여름 낮
+        p.inv.clear()
+        p.add("소쿠리", 1)
+        s = W.Struct(w.nid(), "논", p.x + 1.5, p.y, p.id)
+        w.structs[s.id] = s
+        s.inv.update({"볍씨": 5, "자람": 10, "물": 100})
+        w.rng.random = lambda: 0.0
+        try:
+            w.gkb_roll(s, 60)
+        finally:
+            del w.rng.random
+        self.assertGreater(s.inv.get("개구리밥", 0), 0)
+        s.inv["개구리밥"] = 50
+        self.assertEqual(w.gkb_kim(s), W.B["gkb.kim"])
+        self.assertEqual(w.gkb_grow(s), 1.0)
+        s.inv["개구리밥"] = 90
+        self.assertEqual(w.gkb_grow(s), W.B["gkb.choke"])
+        for _ in range(4):
+            w.command(p, {"t": "gkb_scoop", "id": s.id})
+        self.assertGreaterEqual(s.inv["개구리밥"], W.B["gkb.keep"])
+        self.assertGreaterEqual(p.inv.get("개구리밥", 0), 3)
+        f = W.Struct(w.nid(), "밭", p.x - 1.5, p.y, p.id)
+        w.structs[f.id] = f
+        f.inv["땅심"] = 50.0
+        w.command(p, {"t": "gkb_spread", "id": f.id})
+        self.assertEqual(f.inv["땅심"], 50.0 + W.B["gkb.soil"])
+        self.assertEqual(p.gkb_spreads, 1)
+        w.command(p, {"t": "gkb_spread", "id": f.id})   # 하루 한 번
+        self.assertEqual(p.gkb_spreads, 1)
+
     def test_saebaengi_night(self):
         w = fresh_world()
         p = arrive(w)

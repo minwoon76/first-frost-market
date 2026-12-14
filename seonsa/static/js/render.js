@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.tog && S.me.tog[2]) { const k = S.me.tog; add(k[1], () => drawCrestedIbis(k[0], k[1], sc, now, toX, toY)); }   // 따오기 (700장)
   if (S.me && S.me.cnr) { const k = S.me.cnr; add(k[1], () => drawTigerLily(k[0], k[1], 3, k[2], sc, now, toX, toY)); }   // 참나리 (698장)
   if (S.me && S.me.cnrB) for (const b of S.me.cnrB) add(b[1], () => drawTigerLily(b[0], b[1], b[2] ? 1 : 0, S.me.cnr ? S.me.cnr[2] : (S.season === "가을" ? 3 : S.season === "봄" ? 4 : 1), sc, now, toX, toY, b[3]));
   if (S.me && S.me.bmd) { const k = S.me.bmd; add(k[1], () => drawMockStrawberry(k, sc, now, toX, toY)); }   // 뱀딸기 (697장)
@@ -1075,6 +1076,27 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawCrestedIbis(wx, wy, u, now, toX, toY) {   // 700장 따오기: 흰 몸에 분홍빛 날개 안쪽, 붉은 얼굴, 뒤통수 깃, 아래로 휜 검은 부리로 여울을 뒤진다
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;
+  u *= 1.4;
+  const g = ctx, lw = lineW(u), t = now / 1000, peck = (Math.sin(t * 1.7) + 1) / 2, dip = peck > 0.75 ? (peck - 0.75) * 4 : 0;
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "rgba(160,200,220,0.35)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * 0.7, u * 0.16, 0, 0, TAU); g.fill();   // 물 그림자
+  g.strokeStyle = "#c04a3a"; g.lineWidth = u * 0.05; for (const dx of [-0.08, 0.1]) { g.beginPath(); g.moveTo(x + dx * u, y); g.lineTo(x + dx * u * 0.8, y - u * 0.45); g.stroke(); }   // 다리
+  const by = y - u * 0.7;
+  g.fillStyle = "#faf4f0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(x, by, u * 0.48, u * 0.26, -0.1, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "rgba(244,170,160,0.75)"; g.beginPath(); g.ellipse(x - u * 0.12, by + u * 0.04, u * 0.3, u * 0.14, -0.15, 0, TAU); g.fill();   // 날개 안쪽 분홍
+  const hx = x + u * 0.5, hy = by - u * 0.28 + dip * u * 0.5;
+  g.strokeStyle = "#faf4f0"; g.lineWidth = u * 0.14; g.beginPath(); g.moveTo(x + u * 0.32, by - u * 0.08); g.quadraticCurveTo(x + u * 0.48, by - u * 0.15, hx, hy); g.stroke();   // 목
+  g.fillStyle = "#faf4f0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.arc(hx, hy, u * 0.13, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#e0463a"; g.beginPath(); g.ellipse(hx + u * 0.06, hy + u * 0.02, u * 0.08, u * 0.07, 0, 0, TAU); g.fill();   // 붉은 얼굴
+  g.strokeStyle = "#f0e0dc"; g.lineWidth = u * 0.04; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(hx - u * 0.05, hy - u * 0.08); g.lineTo(hx - u * (0.2 + i * 0.04), hy - u * (0.12 - i * 0.05)); g.stroke(); }   // 뒤통수 깃
+  g.strokeStyle = "#2a2220"; g.lineWidth = u * 0.045; g.beginPath(); g.moveTo(hx + u * 0.12, hy + u * 0.02); g.quadraticCurveTo(hx + u * 0.38, hy + u * 0.05, hx + u * 0.42, hy + u * (0.3 + dip * 0.2)); g.stroke();   // 휜 부리
+  g.fillStyle = "#1a1a1a"; g.beginPath(); g.arc(hx + u * 0.04, hy - u * 0.02, u * 0.02, 0, TAU); g.fill();
+  g.strokeStyle = "#e8dcd8"; g.lineWidth = u * 0.05; g.beginPath(); g.moveTo(x - u * 0.42, by - u * 0.02); g.lineTo(x - u * 0.62, by + u * 0.08); g.stroke();   // 꽁지
+  if (dip > 0.2) { g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = lw * 0.3; g.beginPath(); g.ellipse(hx + u * 0.42, y - u * 0.05, u * 0.2 * dip, u * 0.06 * dip, 0, 0, TAU); g.stroke(); }   // 물결
+  g.restore();
 }
 function drawTigerLily(wx, wy, n, st, u, now, toX, toY, mine) {   // 698장 참나리: n 포기(0=막 묻은 자리), 여름 주황 꽃 뒤로 말린 꽃잎·까만 점, 끝물엔 잎겨드랑이 까만 구슬눈, 가을 시든 줄기, 봄 새싹
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;

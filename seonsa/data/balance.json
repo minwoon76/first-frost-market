@@ -400,6 +400,23 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "taekkyeon", "name": "택견", "items": [
+      {"key": "tkg.gather", "label": "택견 맞설 이웃 거리", "unit": "m", "default": 10, "min": 2, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "tkg.max", "label": "하루 택견 판", "unit": "판", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "tkg.idle_min", "label": "품 밟는 시간 가장 짧게", "unit": "초", "default": 1.6, "min": 0.3, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tkg.idle_max", "label": "품 밟는 시간 가장 길게", "unit": "초", "default": 3.2, "min": 0.3, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tkg.wind", "label": "발 드는 시간", "unit": "초", "default": 1.1, "min": 0.3, "max": 5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tkg.faster", "label": "점수마다 빨라짐", "unit": "", "default": 0.06, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "tkg.feint", "label": "속임 발 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tkg.window", "label": "피한 뒤 빈틈", "unit": "초", "default": 0.9, "min": 0.2, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tkg.points", "label": "이기는 점수", "unit": "점", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "tkg.away", "label": "택견판 떠나는 거리", "unit": "m", "default": 6, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "tkg.joy", "label": "택견 이긴 기쁨", "unit": "초", "default": 90, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "tkg.ease", "label": "택견 외로움 덜기", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "tkg.master", "label": "택견꾼 되는 이긴 수", "unit": "번", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "tkg.dodge", "label": "택견꾼 짐승 피할 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "tkg.stamina", "label": "택견꾼 피할 때 드는 기력", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "mulbanggae", "name": "물방개", "items": [
       {"key": "mbg.river", "label": "물방개 잡을 강가 거리", "unit": "m", "default": 4, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "mbg.pond", "label": "물방개 잡을 논·연못·둠벙 거리", "unit": "m", "default": 8, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},

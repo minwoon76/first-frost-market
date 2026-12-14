@@ -6477,7 +6477,7 @@ function guideUpdate(m) {
     if (far > 20 && !(cur.night && far < 60) && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) {   /* 밤 단계(종 치기 등)의 해 질 녘 채비는 집 60m 안이면 붙잡지 않는다 (재미 시험: r34 스물두째 381·383일째 종 곁 불을 지피러 29m 가서 닿자마자 "집 곁에 있자"로 돌아와 밤마다 "종이 불빛 밖이라 못 간다") */ GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
   }
   { const h = homeStruct(), roof = h ? ((h[5] || {})["지붕"] ?? 100) : 100;   // 이엉: 어느 장에서든 지붕이 새면 낮에 손본다 (재료가 있을 때만)
-    if (h && S.pos && !m.night && !nightWait && (cur.ch || 1) !== 85 && roof < ((S.balance || {})["thatch.leak"] ?? 40) && !duskHold) {
+    if (h && S.pos && !m.night && !nightWait && (cur.ch || 1) !== 85 && roof < ((S.balance || {})["thatch.leak"] ?? 40) && !duskHold && !((m.dusk ?? 9999) < 300 && !me.inv["이엉"] && !canCraft("이엉"))) {   /* 재미 시험: r34 392일째 해 질 녘 집 안(지붕 마른풀)↔밖(밤새 땔감) 규칙이 달라 2~3초마다 오갔다 → 해 지기 5분 전부터는 마른풀 뜯으러 나서지 않는다 */
       if (me.inv["이엉"]) { GUIDE.target = { x: h[2], y: h[3], kind: "struct", want: "이엉" }; farmHow = `지붕이 샌다 (${Math.round(roof)}). 이엉을 잇자`; craftName = null; sub = null; }
       else if (canCraft("이엉")) { sub = "이엉"; farmHow = `지붕이 샌다 (${Math.round(roof)}). 이엉을 엮자`; }
       else if (roof < 20 && !bagFull(me)) {   // 지붕이 다 삭았는데 재료가 없다: 마른풀·끈부터 (run33: 지붕 0인 나무집에서 겨울밤 얼어 죽을 뻔)

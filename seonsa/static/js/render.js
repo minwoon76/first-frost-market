@@ -236,6 +236,7 @@ function draw(now, dt) {
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
   if (S.me && S.me.umn && S.me.umn[0] != null) { const k = S.me.umn; add(k[1], () => drawKalopanax(ctx, toX(k[0]), toY(k[1]), sc * 1.3, now)); }   // 엄나무 (712장)
   if (S.me && S.me.nkh) for (const l of S.me.nkh) add(l[1] + 0.5, () => drawNakhwaLine(ctx, l, sc, now, toX, toY));   // 낙화놀이 (711장)
+  if (S.me && S.me.mjr) for (const k of S.me.mjr[2]) add(k[1] + 0.3, () => drawWaterBugDad(ctx, toX(k[0] + 1.0), toY(k[1] + 0.6), sc * 1.6, now));   // 물자라 (738장)
   if (S.me && S.me.gap) { const b = S.me.gap; add(b[1] + 0.1, () => drawTigerBeetle(ctx, toX(b[0]), toY(b[1]), sc * 1.8, now)); }   // 길앞잡이 (737장)
   if (S.me && S.me.gmc) for (const k of S.me.gmc) add(k[2] + 0.2, () => drawSnakehead(ctx, toX(k[1]), toY(k[2]), sc * 1.6, now, k[3], k[4]));   // 가물치 (736장)
   if (S.me && S.me.ipb) { const m = S.me.ipb; add(m[1], () => drawFringeTree(m[0], m[1], m[2], sc, now, toX, toY)); }   // 입하 이팝나무 (734장)

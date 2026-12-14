@@ -5555,6 +5555,19 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawWaterBugDad(g, x, y, u, now) {   // 738장 물자라: 논물 위를 헤엄치는 아빠 물자라, 등에 업은 노란 알, 둘레에 새끼들
+  const t = now / 1000;
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < 2; i++) { const r = (t * 0.5 + i * 0.5) % 1; g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - r)})`; g.lineWidth = u * 0.03; g.beginPath(); g.ellipse(x, y, u * (0.35 + r * 0.6), u * (0.15 + r * 0.25), 0, 0, TAU); g.stroke(); }
+  const sx = x + Math.sin(t * 0.4) * u * 0.3;
+  g.translate(sx, y); g.rotate(Math.sin(t * 0.4) * 0.4 + 1.3);
+  g.strokeStyle = "#2a1a08"; g.lineWidth = u * 0.045;
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * u * 0.12, -u * 0.18); g.lineTo(s * u * 0.25, -u * 0.32); g.stroke(); g.beginPath(); g.moveTo(s * u * 0.15, u * 0.08); g.lineTo(s * u * (0.4 + Math.sin(t * 6) * 0.05), u * 0.26); g.stroke(); }
+  g.fillStyle = "#7a6040"; g.lineWidth = lineW(u) * 0.3; g.beginPath(); g.ellipse(0, 0, u * 0.2, u * 0.3, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#f4e4a0"; g.strokeStyle = "#8a7040"; g.lineWidth = u * 0.012; for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { g.beginPath(); g.arc((c - 1) * u * 0.09, (r - 1.2) * u * 0.09, u * 0.042, 0, TAU); g.fill(); g.stroke(); }
+  g.restore();
+  g.save(); g.fillStyle = "#6a5030"; for (let i = 0; i < 5; i++) { const a = t * 0.7 + i * 1.26, r = u * (0.8 + (i % 2) * 0.25); g.beginPath(); g.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.45, u * 0.05, u * 0.08, a, 0, TAU); g.fill(); } g.restore();   // 새끼들
+}
 function drawTigerBeetle(g, x, y, u, now) {   // 737장 길앞잡이: 무지갯빛 초록 등에 흰 점, 긴 다리, 큰 턱. 반짝반짝, 가끔 고개를 돌린다
   const t = now / 1000, turn = Math.sin(t * 1.3) * 0.5;
   g.save(); g.translate(x, y - u * 0.05); g.rotate(turn); g.lineCap = "round";

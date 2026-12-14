@@ -11347,6 +11347,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_muljara_free(self):
+        w = fresh_world()
+        p = arrive(w)
+        s = W.Struct(w.nid(), "논", p.x + 1, p.y, p.id)
+        s.inv = {"김": 1}
+        w.structs[s.id] = s
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름
+        p.inv.clear()
+        w.rng.random = lambda: 0.01
+        try:
+            msg = w.mjr_find(p, s)
+        finally:
+            del w.rng.random
+        self.assertIn("물자라", msg)
+        self.assertEqual(p.inv.get("물자라"), 1)
+        self.assertEqual(w.mjr_view(p)[1], s.id)
+        self.assertEqual(w.mjr_mosq(p), 1.0)
+        w.command(p, {"t": "mjr_free"})
+        self.assertEqual(p.mjr_freed, 1)
+        self.assertFalse(p.inv.get("물자라"))
+        self.assertEqual(s.inv.get("물자라"), w.day_no)
+        self.assertEqual(w.mjr_mosq(p), W.B["mjr.mosq"])
+        w.t += W.CYCLE * (int(W.B["mjr.days"]) + 1)
+        self.assertEqual(w.mjr_mosq(p), 1.0)
+        p.add("물자라", 1)   # 놓아주지 않으면 알이 마른다
+        w._step_muljara(2.0)
+        w.t += W.B["mjr.live"] + 1
+        w._step_muljara(2.0)
+        self.assertEqual(p.mjr_dried, 1)
+        self.assertFalse(p.inv.get("물자라"))
+
     def test_gilapjabi_follow(self):
         w = fresh_world()
         p = arrive(w)

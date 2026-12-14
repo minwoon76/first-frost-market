@@ -11289,6 +11289,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kkureomi_break_and_give(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        p.add("알", 12)
+        p.run, p.mx, p.stamina = True, 1.0, 100.0
+        w.rng.random = lambda: 0.0
+        w._step_kkureomi(2.1)
+        self.assertEqual(p.inv.get("알"), 11)   # 꾸러미 없이 뛰면 깨진다
+        p.add("달걀 꾸러미")
+        w._step_kkureomi(2.1)
+        self.assertEqual(p.inv.get("알"), 10)   # 열 개 넘는 몫은 깨진다
+        w._step_kkureomi(2.1)
+        self.assertEqual(p.inv.get("알"), 10)   # 열 개까지는 안 깨진다
+        self.assertEqual(p.gkr_broken, 2)
+        p.run = False
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        p.known.add(o.id)
+        self.assertEqual(w.gkr_view(p)[0][0], o.id)
+        w._cmd_gkr_give(p, {"id": o.id})
+        self.assertEqual(p.inv.get("알", 0), 5)
+        self.assertEqual(o.inv.get("알", 0), 5)
+        self.assertFalse(p.has("달걀 꾸러미"))
+        self.assertEqual(p.gkr_gives, 1)
+        self.assertIsNone(w.gkr_view(p))
+
     def test_ttumbugi_listen_and_scare(self):
         w = fresh_world()
         p = arrive(w)

@@ -11316,6 +11316,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_cheoseo_sun_dry(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9925, "움막", p.x + 2, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.2   # 가을 첫날 (처서)
+        w.weather, w.weather_until = "clear", w.t + 5000
+        self.assertTrue(w.cso_window())
+        w._step_cheoseo(1.0)
+        self.assertEqual(p.cso_heard, 1)
+        w.command(p, {"t": "cso_lay"})
+        self.assertIn("포쇄널", h.inv)
+        w.command(p, {"t": "cso_take"})   # 아직 덜 마름
+        self.assertNotIn("포쇄날", h.inv)
+        w.weather = "rain"
+        w._step_cheoseo(1.0)
+        self.assertNotIn("포쇄널", h.inv)
+        self.assertEqual(p.cso_wet, 1)
+        w.weather = "clear"
+        w.command(p, {"t": "cso_lay"})
+        w.t += W.B["cso.dry"] + 1
+        w.command(p, {"t": "cso_take"})
+        self.assertEqual(h.inv.get("포쇄날"), w.day_no)
+        self.assertEqual(p.cso_dries, 1)
+        p.x, p.y = h.x, h.y
+        if w.in_shelter(p.x, p.y) is h:
+            self.assertAlmostEqual(w.cso_cold(p), W.B["cso.warm"])
+
     def test_hobansae_calls_rain(self):
         w = fresh_world()
         p = arrive(w)

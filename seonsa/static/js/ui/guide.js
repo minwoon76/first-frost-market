@@ -1807,7 +1807,7 @@ function nextStepFor(item, depth = 0) {
     if ((fi["굽는"] || 0) > 0) return { target: dist(k[2], k[3], S.pos.x, S.pos.y) > 3 ? { x: k[2], y: k[3], kind: "struct", strict: true } : null, wait: true };
     if (!me.inv["거푸집"]) { if (canCraft("거푸집")) return nextStepFor("거푸집", depth + 1); const m = missingFor("거푸집")[0]; return m ? nextStepFor(m[0], depth + 1) : {}; }
     if ((me.inv["구리"] || 0) < (B_["bronze.copper"] ?? 1)) return nextStepFor("구리", depth + 1);
-    if ((me.inv["주석돌"] || 0) < (B_["bronze.tin"] ?? 1)) return { target: nearestRes("tin", 1, 600) };
+    if ((me.inv["주석돌"] || 0) < (B_["bronze.tin"] ?? 1)) return { target: nearestRes("tin", 1, 1500) };   // 재미 시험: r34 331일째 가까운 주석돌을 다 캐고 600m 밖만 남아 대상 없이 서 있음 (tin 단계는 1500m)
     if ((me.inv["장작"] || 0) < (B_["kiln.wood"] ?? 3)) return nextStepFor("장작", depth + 1);
     return { target: { x: k[2], y: k[3], kind: "struct", want: "청동 붓기", strict: true } };
   }
@@ -6475,7 +6475,7 @@ function nearestRes(kind, min = 1, range = 80) {
   if (!S.pos) return null; let best = null, bd = range;
   const bx = S.pos.x / 20 | 0, by = S.pos.y / 20 | 0, k = Math.ceil(range / 20);
   const boars = (S.animals || []).filter((a) => (a[1] === "boar" || a[1] === "bear") && !a[5] && dist(a[2], a[3], S.pos.x, S.pos.y) < range + 20), boarAt = (x, y) => boars.some((a) => dist(a[2], a[3], x, y) < (a[1] === "bear" ? 15 : 7));   // 재미 시험 57: 깨어 있는 반달곰 곁 풀·나무도 고르지 않는다 (곰 곁에서 끈 재료를 뜯다 네 대 맞음)
-  const iceSide = S.wx && S.wx.thinIce && !(S.me && S.me.inv["장대"]) ? S.pos.x > riverX(S.pos.y) : null, overIce = (x, y) => iceSide !== null && (x > riverX(y)) !== iceSide;   // 재미 시험 41: 겨울 첫날 살얼음 강 건너 나무로 땔감 하러 가다 네 번 빠져 체온 98→0   // 재미 시험 30: 사흘째 덤불 곁 멧돼지에게 연달아 받혀 체력 30 → 멧돼지 곁 자원은 피한다
+  const iceSide = S.wx && S.wx.thinIce && !(S.me && S.me.inv["장대"]) ? S.pos.x > riverX(S.pos.y) : null, brs = kind === "tin" ? S.structs.filter((st) => st[1] === "다리") : [], overIce = (x, y) => iceSide !== null && (x > riverX(y)) !== iceSide && !brs.some((br) => Math.abs(br[3] - S.pos.y) + Math.abs(br[3] - y) <= 900);   /* 재미 시험: r34 330일째 살얼음 철엔 다리가 있어도 강 건너 주석돌을 빼서 대상 없이 서서 값 깎기만 11번 → 주석돌(건너편에만 있음)은 다리로 건넌다 (22장 viaBridge) */   // 재미 시험 41: 겨울 첫날 살얼음 강 건너 나무로 땔감 하러 가다 네 번 빠져 체온 98→0   // 재미 시험 30: 사흘째 덤불 곁 멧돼지에게 연달아 받혀 체력 30 → 멧돼지 곁 자원은 피한다
   for (let i = bx - k; i <= bx + k; i++) for (let j = by - k; j <= by + k; j++) for (const r of S.buckets.get(i + "," + j) || []) {
     if (r.kind !== kind || r.amt < min || underBuilt(r) || floodedAt(r.x, r.y, 3) || (kind === "tree" && waspActive(r)) || boarAt(r.x, r.y) || overIce(r.x, r.y) || (kind !== "tree" && stormTreeAt(r.x, r.y)) || (GUIDE.resBad && GUIDE.resBad.get(r.id) > Date.now())) continue; const d = dist(r.x, r.y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = r; }   // 말벌집 나무는 피한다 (204장)
   }

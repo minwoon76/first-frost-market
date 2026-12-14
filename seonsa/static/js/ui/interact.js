@@ -149,7 +149,7 @@ function autoSteer() {
   }
   // 재미 시험 134: r34 234일째 겨울 첫날 들벼로 가는 곧은 길이 굽은 강 살얼음을 밟아 열 번 넘게 빠지고 쓰러졌다 → 장대 없으면 살얼음 위로는 들어서지 않고 강둑을 따라 돈다
   if (S.wx && S.wx.thinIce && !(S.me && S.me.inv["장대"])) {
-    const onIce = (x, y) => Math.abs(x - riverX(y)) < riverW(y) / 2 + 0.5 && !S.structs.some((st) => st[1] === "다리" && dist(st[2], st[3], x, y) < 8);
+    const onIce = (x, y) => Math.abs(x - riverX(y)) < riverW(y) / 2 + 0.5 && !S.structs.some((st) => st[1] === "다리" && (dist(st[2], st[3], x, y) < 8 || (Math.abs(y - st[3]) < ((S.balance || {})["bridge.half"] ?? 1.6) + 1 && Math.abs(x - riverX(st[3])) < riverW(st[3]) / 2 + 5)));   /* 재미 시험: r34 330일째 다리 가운데 8m 밖(넓은 강)은 얼음으로 쳐서 다리 머리에서 "장대 없이 건너지 말자" 147번 → 다리 줄 위 전체 */
     const tSide = a.x < riverX(a.y) ? -1 : 1;
     if (!onIce(a.x, a.y)) {
       if (onIce(S.pos.x, S.pos.y)) { a.stopAt = null; return { x: S.pos.x < riverX(S.pos.y) ? -1 : 1, y: 0 }; }   // 이미 얼음 위면 가까운 뭍으로 곧장

@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.yci && S.me.yci[2] < 30) { const e = S.me.yci; add(e[1] + 0.3, () => drawKatydid(e, sc, now, toX, toY)); }   // 여치 (663장)
   if (S.me && S.me.csd && S.me.csd[0] != null) { const e = S.me.csd; add(e[1], () => drawSieveTrap(e, sc, now, toX, toY)); }   // 참새 덫 (662장)
   if (S.me && S.me.ckk) { const e = S.me.ckk; add(e[1], () => drawKudzu(e, sc, now, toX, toY)); }   // 칡꽃 (661장)
   if (S.me && S.me.kmj) { const e = S.me.kmj; add(e[1], () => drawNightshade(e, sc, now, toX, toY)); }   // 까마중 (660장)
@@ -986,6 +987,21 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawKatydid(e, u, now, toX, toY) {   // 663장 여치: 풀숲 줄기에 매달린 초록 여치, 날개를 비비며 찌르르 (소리 물결)
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 4)) return;
+  const g = ctx, lw = lineW(u) * 1.4, t = now / 1000, sing = Math.sin(t * 2.2) > -0.3; u = u * 1.6; const s = u * 0.9;
+  g.save();
+  g.fillStyle = "rgba(255,250,200,0.18)"; g.beginPath(); g.ellipse(cx + u * 0.1, cy - u * 0.6, u * 0.9, u * 0.55, 0, 0, TAU); g.fill();
+  g.strokeStyle = "#5a8a34"; g.lineWidth = lw * 0.6; for (const dx of [-0.25, 0.05, 0.3]) { g.beginPath(); g.moveTo(cx + dx * u, cy); g.quadraticCurveTo(cx + (dx + 0.1) * u, cy - u * 0.6, cx + (dx + 0.25) * u, cy - u * 1.1); g.stroke(); }   // 풀줄기
+  const bx = cx + u * 0.12, by = cy - u * 0.62;
+  g.fillStyle = "#4f8a2a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.55; g.beginPath(); g.ellipse(bx, by, s * 0.42, s * 0.14, -0.25, 0, TAU); g.fill(); g.stroke();   // 몸
+  g.fillStyle = "#6fae3e"; g.beginPath(); g.ellipse(bx + s * 0.05, by - s * 0.06, s * 0.36, s * 0.1, -0.25 + (sing ? Math.sin(t * 40) * 0.06 : 0), 0, TAU); g.fill(); g.stroke();   // 날개
+  g.fillStyle = "#5a9a34"; g.beginPath(); g.arc(bx - s * 0.42, by + s * 0.08, s * 0.12, 0, TAU); g.fill(); g.stroke();   // 머리
+  g.strokeStyle = "#3e6a22"; g.lineWidth = lw * 0.3; g.beginPath(); g.moveTo(bx - s * 0.48, by); g.quadraticCurveTo(bx - s * 0.2, by - s * 0.8, bx + s * 0.6, by - s * 0.85); g.moveTo(bx - s * 0.46, by - s * 0.02); g.quadraticCurveTo(bx, by - s * 0.6, bx + s * 0.7, by - s * 0.55); g.stroke();   // 긴 더듬이
+  g.lineWidth = lw * 0.45; g.beginPath(); g.moveTo(bx + s * 0.15, by + s * 0.05); g.lineTo(bx + s * 0.4, by - s * 0.3); g.lineTo(bx + s * 0.55, by + s * 0.3); g.stroke();   // 뒷다리
+  if (sing) { g.strokeStyle = "rgba(90,140,50,0.7)"; g.lineWidth = u * 0.04; for (let k = 0; k < 3; k++) { const ph = (t * 1.5 + k / 3) % 1, r = u * (0.4 + ph * 0.9); g.globalAlpha = 1 - ph; g.beginPath(); g.arc(bx, by, r, -1.2, -0.2); g.stroke(); } }
+  g.restore();
 }
 function drawSieveTrap(e, u, now, toX, toY) {   // 662장 참새 덫: 나뭇가지로 비스듬히 받친 소쿠리, 밑에 흩은 낟알, 드나드는 참새, 숨은 사람 손까지 이어진 끈
   const cx = toX(e[0]), cy = toY(e[1]), g = ctx, lw = lineW(u), t = now / 1000;

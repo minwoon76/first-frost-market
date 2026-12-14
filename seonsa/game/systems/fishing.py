@@ -104,6 +104,8 @@ class FishingSystem:
         bite *= self.maemi_bite(p)   # 매미 미끼 (maemi.py)
         worm = self.jiren_bite(p)   # 지렁이 미끼 (jireongi.py)
         bite *= worm
+        grub = self.gub_bite(p)   # 굼벵이 미끼 (gumbeongi.py)
+        bite *= grub
         bite *= self.yeoneo_bite()   # 연어 철 (yeoneo.py)
         bite *= self.jip_bite(p)   # 집어등 (jibeo.py)
         bite *= self.ksf_bite(p)   # 물총새 여울 (mulchongsae.py)
@@ -122,6 +124,7 @@ class FishingSystem:
         p.fish_caught = getattr(p, "fish_caught", 0) + 1
         self.jiren_bait_used(p, worm)
         self.maemi_bait_used(p)
+        self.gub_bait_used(p, grub)
         self.otter_fish(p, otter)
         self.jip_caught(p)   # 집어등 (jibeo.py)
         self.hrs_caught(p)   # 하루살이 떼 (harusari.py)

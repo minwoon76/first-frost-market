@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gub && S.me.gub[5]) { const e = S.me.gub; add(e[2] + 0.6, () => drawGrubs(e, sc, now, toX, toY)); }   // 굼벵이 (659장)
   if (S.me && S.me.slg) { const e = S.me.slg; add(e[2] + 40, () => drawKite(e, sc, now, toX, toY)); }   // 솔개 (658장)
   if (S.me && S.me.kwr && S.me.kwr[2]) { const e = S.me.kwr; add(e[1], () => drawGroundCherry(e, sc, now, toX, toY)); }   // 꽈리 덤불 (657장)
   if (S.me && S.me.kwr && S.me.kwr[7] && S.pos) { add(S.pos.y + 0.5, () => drawKwrPop(toX, toY, sc, now)); }
@@ -981,6 +982,21 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawGrubs(e, u, now, toX, toY) {   // 659장 굼벵이: 삭는 두엄에서 김이 모락모락, 헤집은 흙 틈으로 하얀 굼벵이가 꼼지락
+  const cx = toX(e[1]), cy = toY(e[2]); if (!onScreen(cx, cy, u * 4)) return;
+  const g = ctx, t = now / 1000, lw = lineW(u); u = u * 1.4;
+  g.save();
+  for (let k = 0; k < 3; k++) { const ph = (t * 0.25 + k / 3) % 1, x = cx + (k - 1) * u * 0.45 + Math.sin(t + k) * u * 0.12, y = cy - u * 0.9 - ph * u * 1.3; g.globalAlpha = 0.6 * (1 - ph); g.fillStyle = "#f4f1ea"; g.beginPath(); g.ellipse(x, y, u * (0.18 + ph * 0.25), u * (0.12 + ph * 0.15), 0, 0, TAU); g.fill(); }   // 김
+  g.globalAlpha = 1;
+  if (!e[4]) for (let k = 0; k < 3; k++) {
+    const x = cx + (k - 1) * u * 0.5 + u * 0.1, y = cy + u * 0.25 + (k % 2) * u * 0.12, wig = Math.sin(t * 3 + k * 2) * 0.35;
+    g.fillStyle = "#4a321a"; g.beginPath(); g.ellipse(x, y + u * 0.04, u * 0.22, u * 0.1, 0, 0, TAU); g.fill();   // 헤집힌 흙
+    g.strokeStyle = "#f2ead2"; g.lineWidth = u * 0.11; g.lineCap = "round"; g.beginPath(); g.arc(x, y, u * 0.1, -2.6 + wig, 1.5 + wig); g.stroke();
+    g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.beginPath(); g.arc(x, y, u * 0.155, -2.6 + wig, 1.5 + wig); g.stroke();
+    g.fillStyle = "#c98a3a"; g.beginPath(); g.arc(x + Math.cos(-2.6 + wig) * u * 0.1, y + Math.sin(-2.6 + wig) * u * 0.1, u * 0.055, 0, TAU); g.fill();   // 머리
+  }
+  g.restore();
 }
 function drawKite(e, u, now, toX, toY) {   // 658장 솔개: 닭장 위를 빙빙 도는 갈색 맹금(갈라진 꽁지)과 땅 위 그림자. 쫓기면 높이 멀어지고, 채 가면 깃털이 흩날린다
   const cx = toX(e[1]), cy = toY(e[2]), t = now / 1000, g = ctx, lw = lineW(u);

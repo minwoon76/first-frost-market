@@ -14,7 +14,7 @@ from ..terrain import dist
 COOP = "닭장"
 WILD_EGG = "꿩 알"
 EGG = "알"
-FEEDS = ("방아깨비", "조", "씨앗", "볍씨", "콩")   # 방아깨비 (banga.py, 568장)
+FEEDS = ("굼벵이", "방아깨비", "조", "씨앗", "볍씨", "콩")   # 방아깨비 (banga.py, 568장)
 
 
 class CoopSystem:
@@ -73,7 +73,7 @@ class CoopSystem:
         n = min(p.inv[item], int(B["coop.feed_max"]))
         for _ in range(n):
             p.take(item)
-        s.inv["모이"] = s.inv.get("모이", 0) + n * self.bng_feed_k(item)
+        s.inv["모이"] = s.inv.get("모이", 0) + n * (self.gub_feed_k(item) or self.bng_feed_k(item))   # 굼벵이 (gumbeongi.py)
         self.structs_changed = True
         p.coop_feeds = getattr(p, "coop_feeds", 0) + n
         p.say(f"닭장에 {item} {n}줌을 뿌렸다. 꼬꼬꼬, 쪼아 먹는다.", "good")

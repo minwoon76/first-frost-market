@@ -401,6 +401,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "meoseumnal", "name": "머슴날", "items": [
+      {"key": "msn.days", "label": "머슴날 (봄 며칠째까지)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "msn.reach", "label": "나이떡 건네는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "msn.show", "label": "나이떡 줄 이웃 찾는 거리", "unit": "m", "default": 60, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "msn.span", "label": "떡 먹인 이웃 품앗이 날", "unit": "일", "default": 24, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "msn.long", "label": "떡 먹인 이웃 일손 시간 배율", "unit": "", "default": 1.5, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "msn.joy", "label": "나이떡 기쁨", "unit": "초", "default": 150, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "ingeo", "name": "잉어", "items": [
       {"key": "iny.chance", "label": "동틀·해질 녘 낚시에 잉어 확률", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "iny.edge", "label": "잉어 무는 때 (낮 처음·끝 비율)", "unit": "", "default": 0.15, "min": 0.02, "max": 0.5, "step": 0.01, "live": true, "desc": ""},

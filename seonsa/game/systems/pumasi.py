@@ -29,7 +29,7 @@ class PumasiSystem:
         owe = getattr(p, "pumasi_owe", {}) or {}
         cands = [o for o in self.people.values() if o.bot and o is not p and o.alive and o.present and not o.downed
                  and o.bot.role != "thief" and dist(o.x, o.y, p.x, p.y) < B["pumasi.range"]
-                 and (o.id in v["members"] or o.id in p.known or not self.villages.get(getattr(o, "village", None))) and not owe.get(str(o.id))]
+                 and (o.id in v["members"] or o.id in p.known or not self.villages.get(getattr(o, "village", None))) and (not owe.get(str(o.id)) or self.msn_willing(p, o))]
         cands.sort(key=lambda o: dist(o.x, o.y, p.x, p.y))
         cands = cands[:int(B["pumasi.max"])]
         if not cands:
@@ -38,7 +38,7 @@ class PumasiSystem:
         p.pumasi_day = self.day_no
         p.pumasi_calls = getattr(p, "pumasi_calls", 0) + 1
         for o in cands:
-            o.pumasi_for, o.pumasi_until = p.id, self.t + B["pumasi.time"]
+            o.pumasi_for, o.pumasi_until = p.id, self.t + B["pumasi.time"] * self.msn_time(p, o)   # 머슴날 (meoseumnal.py)
             owe[str(o.id)] = 1
             o.bot.line("pumasi")
         p.pumasi_owe = owe

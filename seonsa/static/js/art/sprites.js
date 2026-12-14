@@ -5555,6 +5555,17 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawRiceCakeBubble(g, x, y, u, now) {   // 730장 머슴날: 나이떡 얻어먹은 이웃 머리 위 말풍선에 떡 세 개, 오물오물
+  const t = now / 1000, by = y - u * 2.55 + Math.sin(t * 2) * u * 0.06;
+  g.save();
+  g.fillStyle = "rgba(255,252,240,0.95)"; g.strokeStyle = "#7a6a50"; g.lineWidth = lineW(u) * 0.35;
+  g.beginPath(); g.ellipse(x, by, u * 0.62, u * 0.38, 0, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x - u * 0.12, by + u * 0.34); g.lineTo(x - u * 0.02, by + u * 0.6); g.lineTo(x + u * 0.1, by + u * 0.34); g.closePath(); g.fill(); g.stroke();
+  for (const [dx, dy, c] of [[-0.24, 0.06, "#f2ead6"], [0.24, 0.06, "#d8e8c0"], [0, -0.1, "#f0d8e0"]]) { g.fillStyle = c; g.strokeStyle = "#8a7a5a"; g.lineWidth = u * 0.025; const cx = x + dx * u, cy = by + dy * u;
+    g.beginPath(); g.moveTo(cx - u * 0.17, cy + u * 0.05); g.quadraticCurveTo(cx, cy - u * 0.2, cx + u * 0.17, cy + u * 0.05); g.quadraticCurveTo(cx, cy + u * 0.12, cx - u * 0.17, cy + u * 0.05); g.fill(); g.stroke(); }
+  g.restore();
+  if ((t % 1.6) < 0.8) worldLabel("오물오물", x + u * 0.9, by - u * 0.3, u * 0.7, "#fff2c8");
+}
 function drawCarpLeap(g, x, y, u, k) {   // 729장 놓아준 잉어: 물 위로 황금빛 잉어가 펄쩍 — 꼬리로 물을 세 번 치고 사라진다. 물결 동그라미
   const s = k[2], hop = Math.floor(s / 1.2), ph = (s % 1.2) / 1.2;
   g.save(); g.lineCap = "round";

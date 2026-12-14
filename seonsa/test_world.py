@@ -11316,6 +11316,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_meoseumnal_feed_and_pumasi(self):
+        w = fresh_world()
+        p = arrive(w)
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날
+        self.assertTrue(w.msn_window())
+        w._step_meoseumnal(1.0)
+        self.assertEqual(p.msn_heard, 1)
+        self.assertEqual(w.msn_view(p)[0], o.id)
+        w.command(p, {"t": "msn_feed", "id": o.id})   # 떡 없음
+        self.assertIsNone(getattr(p, "msn_fed", None))
+        p.add("나이떡", 2)
+        w.command(p, {"t": "msn_feed", "id": o.id})
+        self.assertEqual(p.msn_fed, 1)
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        self.assertTrue(w.msn_willing(p, o))
+        self.assertEqual(w.msn_time(p, o), W.B["msn.long"])
+        w.command(p, {"t": "msn_feed", "id": o.id})   # 두 번은 안 준다
+        self.assertEqual(p.inv.get("나이떡"), 1)
+        w.t += W.CYCLE * 30
+        self.assertFalse(w.msn_willing(p, o))
+        self.assertIn("나이떡", W.RECIPES)
+
     def test_ingeo_catch_and_free(self):
         w = fresh_world()
         p = arrive(w)

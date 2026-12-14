@@ -2263,7 +2263,8 @@ function contextActions() {
       const put = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 2);
       { const all = Object.entries(inv).map(([it, n]) => [it, n - keepOf(it)]).filter(([, n]) => n > 0);   // 재미 시험 82: r34 수레 하나에 사흘 — 가방이 차면 한 가지만 넣고 다시 나갔다가 또 차서 돌아오기를 되풀이 → 가방이 차면 남는 것을 한 번에
         if (bagFull(me) && all.length > 1 && storeRoom(st) > 0) A(`창고에 남는 것 모두 넣기 (${all.length}가지)`, () => { let room = storeRoom(st); for (const [it] of all) { const k = Math.min(room, ((S.me && S.me.inv[it]) || 0) - keepOf(it)); if (k > 0) { send({ t: "store_put", id: sid, item: it, n: k }); room -= k; } if (room <= 0) break; } }, null, at, "store"); }   // 창고 자리만큼만 (재미 시험: 자리 몇 칸에 열두 가지를 보내 "창고가 가득 찼다" 열두 번)
-      for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => { const k = Math.min(n, ((S.me && S.me.inv[it]) || 0) - keepOf(it)); if (k > 0) send({ t: "store_put", id: sid, item: it, n: k }); }, null, at, "store");   // run34 245일째: 같은 단추를 두 번 눌러 남겨 둘 나뭇가지까지 넣고, 다시 꺼내 가방이 차기를 되풀이했다
+      if (put.length && storeRoom(st) <= 0) A("창고가 가득 찼다 · 넣을 자리가 없다", null, null, at, "none");   /* 재미 시험: r34 스물두째 384일째 꽉 찬 창고에 "진흙 5개 넣기" 단추가 떠 25번 "창고가 가득 찼다" */
+      else for (const [it, n] of put) A(`창고에 ${it} ${n > 1 ? n + "개 " : ""}넣기`, () => { const k = Math.min(n, ((S.me && S.me.inv[it]) || 0) - keepOf(it)); if (k > 0) send({ t: "store_put", id: sid, item: it, n: k }); }, null, at, "store");   // run34 245일째: 같은 단추를 두 번 눌러 남겨 둘 나뭇가지까지 넣고, 다시 꺼내 가방이 차기를 되풀이했다
       if (!put.length) A("창고에 넣을 것이 없다", null, null, at, "none");
     }
     for (const fa of foodLater) fa();

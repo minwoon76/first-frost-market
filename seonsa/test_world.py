@@ -11271,6 +11271,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chamsaedeot_sieve_trap(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 12 + W.DAY_LEN * 0.3   # 겨울 13일째 낮
+        p.inv.update({"소쿠리": 1, "끈": 1, "나뭇가지": 2, "조": 2})
+        self.assertEqual(w.csd_view(p)[3], -1)
+        w._cmd_csd_set(p, {})
+        self.assertEqual(p.inv.get("조"), 1)
+        self.assertEqual(p.inv.get("나뭇가지"), 1)
+        x0 = p.x
+        self.assertEqual(w.csd_view(p)[3], 0)   # 덫 곁: 안 온다
+        w.t += 30
+        self.assertEqual(w.csd_birds(p), 0)
+        p.x = x0 + 9   # 숨는다
+        w.csd_birds(p)
+        best, n = 0, 0
+        for _ in range(45):
+            w.t += 2
+            n = w.csd_birds(p)
+            best = max(best, n)
+            if n >= 3:
+                break
+        self.assertGreaterEqual(best, 3)
+        w._cmd_csd_pull(p, {})
+        self.assertEqual(p.inv.get("참새"), n)
+        self.assertEqual(p.csd_caught, n)
+        self.assertIsNone(p.csd)
+        w._cmd_csd_set(p, {})   # 다시 놓고 너무 오래 두면 날아간다
+        w.t += W.B["csd.wait"] + W.B["csd.eat"] + 5
+        p.x = x0 + 9 + 9
+        w._cmd_csd_pull(p, {})
+        self.assertEqual(p.csd_miss, 1)
+        self.assertIsNone(p.csd)
+
     def test_chikkot_kudzu_flowers(self):
         w = fresh_world()
         p = arrive(w)

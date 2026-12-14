@@ -219,8 +219,15 @@ class FireSystem:
                 f.fuel = 0
                 f.lit = False
                 # 재미 시험: r34 327일째 마을 주민 불이 꺼질 때마다 60m 안 모두에게 알려 "모닥불이 꺼졌다." 18번 → 내 불이거나 곁(fire.out_near)에 있을 때만
+                # 재미 시험: r34 385일째 비 오는 밤 — 주민이 곁 불을 가지 하나로 붙였다 꺼지기를 되풀이해 자는 동안 "모닥불이 꺼졌다." 11번
+                # → 남의 불은 같은 불을 fire.out_gap 초에 한 번만 알린다
                 for o in self.people.values():
                     if o.alive and not o.bot and not o.waiting_train and (dist(o.x, o.y, f.x, f.y) <= B["fire.out_near"] or (f.builder == o.id and dist(o.x, o.y, f.x, f.y) <= 60)):
+                        if f.builder != o.id:
+                            seen = o.__dict__.setdefault("_fireout_seen", {})
+                            if self.t - seen.get(f.id, -1e9) < B["fire.out_gap"]:
+                                continue
+                            seen[f.id] = self.t
                         o.out.append({"k": "fireout", "m": "모닥불이 꺼졌다." if f.builder != o.id else "내 모닥불이 꺼졌다."})
 
     def fire_burn_rate(self, f):

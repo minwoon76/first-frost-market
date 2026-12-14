@@ -1478,6 +1478,9 @@ class Bot:
                     if self.go(f.x, f.y, near=2.0):
                         self.cmd(t="pile_take", id=f.id, item="나뭇가지", n=2)
                     return
+                # 재미 시험: r34 385일째 비 오는 밤 — 땔감이 0인 불에 가지 없이 '붙이기'만 매 틱 헛손질했다 → 곁 나무에서 가지부터
+                if f.fuel < 60 and self.gather("tree", 60 if w.is_night else 120, around=(f.x, f.y)):
+                    return
             if self.dusk_soon(420) or w.is_night or w.hanpa() or w.season == "겨울":   # 겨울엔 낮에도 식는다   # 재미 시험 32: 한파 낮에 꺼진 불을 아무도 안 붙여 주민 아홉이 얼어 죽었다
                 need = self.light_need()
                 if need and self.gather(need, 80 if need == "grass" else 120, around=(f.x, f.y)):

@@ -11290,6 +11290,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gogu_soak_sprout_bed(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        j = Struct(9915, "물독", p.x + 1.5, p.y, p.id)
+        j.inv["물"] = 10
+        w.structs[j.id] = j
+        bed = Struct(9916, "모판", p.x, p.y + 1.5, p.id)
+        w.structs[bed.id] = bed
+        w.t = W.CYCLE * 20 + W.DAY_LEN * 0.3   # 봄 사흘째 (곡우)
+        p.add("볍씨", 10)
+        w._step_gogu(1.0)
+        w.command(p, {"t": "gwu_soak"})
+        n = j.inv.get("불린볍씨")
+        self.assertEqual(n, min(10, int(W.B["mo.seeds"])))
+        w.command(p, {"t": "gwu_take"})   # 아직
+        self.assertIn("불린볍씨", j.inv)
+        w.t += W.CYCLE * int(W.B["gwu.days"])
+        self.assertEqual(w.gwu_state(j), 2)
+        w.command(p, {"t": "gwu_take"})
+        self.assertEqual(p.inv.get("싹 튼 볍씨"), n)
+        w.command(p, {"t": "mo_seed", "id": bed.id})
+        self.assertEqual(bed.inv.get("볍씨"), n)
+        self.assertEqual(bed.inv.get("싹틈"), 1)
+        self.assertEqual(p.gwu_beds, 1)
+        self.assertEqual(w.gwu_grow(bed), W.B["gwu.grow"])
+        self.assertEqual(w.gwu_more(bed, 8), int(round(8 * W.B["gwu.more"])))
+        w.command(p, {"t": "gwu_soak"})
+        w.t += W.CYCLE * (int(W.B["gwu.rot"]) + 1)
+        w.season_cache = None
+        if w.season == "봄":
+            w.command(p, {"t": "gwu_take"})
+
     def test_gyeongchip_plaster_stops_bedbugs(self):
         w = fresh_world()
         p = arrive(w)

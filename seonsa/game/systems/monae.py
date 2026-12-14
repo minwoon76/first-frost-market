@@ -49,6 +49,8 @@ class MonaeSystem:
             return p.say("모는 봄·여름에 길러 낸다. 날이 풀리면 뿌리자.")
         if s.inv.get(SEED) or s.inv.get(SPROUT):
             return p.say("모판에 이미 모가 자란다.")
+        if self.gwu_seed(p, s):   # 싹 튼 볍씨 (gogu.py)
+            return True
         n = min(p.inv.get(SEED, 0), int(B["mo.seeds"]))
         if n <= 0:
             return p.say("볍씨가 없다. 강 하류 습지 들벼에서 훑거나 지난 가을 거둔 볍씨를 꺼내 오자.")
@@ -135,9 +137,10 @@ class MonaeSystem:
         for s in self.structs.values():
             if s.kind != BED or not s.inv.get(SEED):
                 continue
-            gr = s.inv.get("모자람", 0) + 100.0 * step * k / max(1.0, B["mo.grow"])
+            gr = s.inv.get("모자람", 0) + 100.0 * step * k * self.gwu_grow(s) / max(1.0, B["mo.grow"])
             if gr >= 100:
                 n = int(s.inv.pop(SEED)) * int(B["mo.per_seed"])
+                n = self.gwu_more(s, n)   # 싹 튼 볍씨 (gogu.py)
                 s.inv.pop("모자람", None)
                 s.inv[SPROUT] = n
                 o = self.people.get(s.owner)
@@ -145,7 +148,7 @@ class MonaeSystem:
                     o.out.append({"k": "good", "m": f"모판의 모 {n}포기가 한 뼘 넘게 자랐다. 쪄서 논에 내자."})
             else:
                 s.inv["모자람"] = round(gr, 1)
-                if int(gr) // 10 != int(gr - 100.0 * step * k / max(1.0, B["mo.grow"])) // 10:
+                if int(gr) // 10 != int(gr - 100.0 * step * k * self.gwu_grow(s) / max(1.0, B["mo.grow"])) // 10:
                     self.structs_changed = True
                 continue
             self.structs_changed = True

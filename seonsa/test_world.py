@@ -11290,6 +11290,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gangnaengi_timing(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Fire
+        f = Fire(9912, p.x + 1, p.y, p.id)
+        f.lit = True
+        f.fuel = 500.0
+        w.fires[f.id] = f
+        p.add("옥수수", 3)
+        p.add("토기", 1)
+        w.command(p, {"t": "gnc_start"})
+        self.assertIsNotNone(p.gnc_pot)
+        self.assertEqual(w.gnc_view(p)[0], 0)
+        w.t += W.B["gnc.ready"] + 1
+        w.command(p, {"t": "gnc_take"})
+        self.assertEqual(p.inv.get("강냉이"), int(W.B["gnc.n"]))
+        self.assertEqual(p.gnc_good, 1)
+        w.command(p, {"t": "gnc_start"})
+        w.t += W.B["gnc.first"] + 1
+        w.command(p, {"t": "gnc_take"})   # 너무 일찍
+        self.assertLess(p.inv.get("강냉이"), 2 * int(W.B["gnc.n"]))
+        w.command(p, {"t": "gnc_start"})
+        w.t += W.B["gnc.burn"] + W.B["gnc.lost"] + 1
+        w._step_gangnaengi(1.0)   # 몽땅 탐
+        self.assertIsNone(p.gnc_pot)
+        self.assertEqual(p.gnc_burnt, 1)
+        self.assertEqual(p.inv.get("옥수수", 0), 0)
+
     def test_soebireum_reroots_in_rain(self):
         w = fresh_world()
         p = arrive(w)

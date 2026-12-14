@@ -5555,6 +5555,19 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawPopcornPot(g, x, y, u, k, now) {   // 717장 강냉이: 불 위 토기, 뚜껑이 들썩이고 하얀 강냉이가 튀어 오른다 (튀는 세기는 지난 초로)
+  const e = k[0], first = k[1], ready = k[2], burn = k[3], t = now / 1000;
+  const rate = e < first ? 0 : e < ready ? Math.sin(Math.PI * (e - first) / Math.max(1, ready - first)) * 0.9 + 0.1 : 0.04;
+  g.save();
+  g.fillStyle = "#8a5a32"; g.strokeStyle = "#3a2414"; g.lineWidth = lineW(u) * 0.6; g.beginPath(); g.moveTo(x - u * 0.55, y - u * 0.75); g.quadraticCurveTo(x - u * 0.62, y - u * 0.15, x, y - u * 0.12); g.quadraticCurveTo(x + u * 0.62, y - u * 0.15, x + u * 0.55, y - u * 0.75); g.closePath(); g.fill(); g.stroke();
+  const hop = rate > 0.3 ? Math.abs(Math.sin(t * 22)) * u * 0.08 * rate : 0;
+  g.fillStyle = "#9a6a3e"; g.beginPath(); g.ellipse(x, y - u * 0.78 - hop, u * 0.6, u * 0.16, Math.sin(t * 17) * 0.08 * rate, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#6a4024"; g.beginPath(); g.arc(x, y - u * 0.9 - hop, u * 0.08, 0, TAU); g.fill();
+  for (let i = 0; i < Math.round(rate * 9); i++) { const ph = (t * 1.6 + i * 0.37) % 1, sx = x + (hash(i, Math.floor(t * 1.6 + i * 0.37)) - 0.5) * u * 1.6, sy = y - u * 0.9 - Math.sin(ph * Math.PI) * u * 1.5;
+    g.fillStyle = "#fbf4dc"; g.strokeStyle = "#a88a4a"; g.lineWidth = lineW(u) * 0.2; g.beginPath(); g.arc(sx + (ph - 0.5) * u * 0.3, sy, u * 0.11, 0, TAU); g.fill(); g.stroke(); }
+  if (e > burn) { for (let i = 0; i < 4; i++) { const ph = (t * 0.4 + i / 4) % 1; g.fillStyle = `rgba(60,50,45,${(0.5 * (1 - ph)).toFixed(2)})`; g.beginPath(); g.arc(x + Math.sin(t + i) * u * 0.2, y - u * 1.1 - ph * u * 1.6, u * (0.2 + ph * 0.35), 0, TAU); g.fill(); } }
+  g.restore();
+}
 function drawPurslanePile(st, x, y, u, now) {   // 716장 쇠비름: 고랑에 뽑혀 나뒹구는 붉은 줄기·통통한 잎 무더기 (줌만큼)
   const n = (st[5] || {})["쇠비름"] || 0, g = ctx;
   g.save(); g.lineCap = "round";

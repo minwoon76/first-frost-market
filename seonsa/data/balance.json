@@ -400,6 +400,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gangnaengi", "name": "강냉이", "items": [
+      {"key": "gnc.fire", "label": "강냉이 튀기는 불 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gnc.first", "label": "옥수수 튀기 시작 (초)", "unit": "초", "default": 8, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gnc.ready", "label": "타닥 소리 잦아듦 (초)", "unit": "초", "default": 20, "min": 2, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "gnc.burn", "label": "타기 시작 (초)", "unit": "초", "default": 28, "min": 3, "max": 180, "step": 1, "live": true, "desc": ""},
+      {"key": "gnc.lost", "label": "몽땅 타기까지 더 (초)", "unit": "초", "default": 15, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "gnc.n", "label": "강냉이 줌", "unit": "", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gnc.joy", "label": "잘 튀긴 기쁨 (초)", "unit": "초", "default": 120, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "gnc.share_r", "label": "강냉이 나눠 먹는 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gnc.leave", "label": "솥 두고 떠나면 식는 거리", "unit": "m", "default": 8, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "gnc.show", "label": "강냉이 불 보이는 거리", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "soebireum", "name": "쇠비름", "items": [
       {"key": "sbm.max", "label": "고랑에 남는 쇠비름 최대 줌", "unit": "", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "sbm.dry", "label": "쇠비름 말라 죽는 날 (비 없이)", "unit": "일", "default": 3, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},

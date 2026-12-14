@@ -400,6 +400,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "metbidulgi", "name": "멧비둘기", "items": [
+      {"key": "mbd.near", "label": "멧비둘기 마을에서 거리", "unit": "m", "default": 25, "min": 5, "max": 150, "step": 5, "live": true, "desc": ""},
+      {"key": "mbd.r", "label": "모이 주는 거리", "unit": "m", "default": 4, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mbd.shot_r", "label": "멧비둘기 겨누는 거리", "unit": "m", "default": 12, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "mbd.show", "label": "멧비둘기 보이는 거리", "unit": "m", "default": 50, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "mbd.trust", "label": "둥지 틀 믿음", "unit": "번", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "mbd.home_r", "label": "아침 둥지 소리 거리", "unit": "m", "default": 15, "min": 3, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "mbd.dawn", "label": "아침 창 (낮 길이 비율)", "unit": "", "default": 0.25, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mbd.joy", "label": "아침 구구 기쁨", "unit": "초", "default": 90, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "mbd.hit", "label": "멧비둘기 맞히기", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mbd.mourn", "label": "짝 잃은 날 수", "unit": "일", "default": 6, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "mbd.guilt", "label": "잡은 사람 외로움 쌓임", "unit": "배", "default": 1.4, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "gossaum", "name": "고싸움", "items": [
       {"key": "gss.need", "label": "고 멜 이웃", "unit": "명", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "gss.gather", "label": "고 메러 모일 거리", "unit": "m", "default": 15, "min": 3, "max": 60, "step": 1, "live": true, "desc": ""},

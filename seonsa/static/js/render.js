@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.mbd) { const k = S.me.mbd; if (k[0] != null) add(k[1], () => drawTurtleDoves(k[0], k[1], k[2], sc, now, toX, toY)); if (k[5]) add(k[5][1], () => drawDoveNest(k[5][0], k[5][1], sc, now, toX, toY)); }   // 멧비둘기 (703장)
   if (S.me && S.me.gss && S.pos) { const g = S.me.gss; add(S.pos.y + 0.6, () => drawGoFight(g, sc, now, toX, toY)); }   // 고싸움 (702장)
   if (S.me && S.me.mru) { const m = S.me.mru; m[0].forEach((t, i) => add(t[1], () => drawPoplar(t[0], t[1], i, i === 0 ? m[1] : null, sc, now, toX, toY))); }   // 미루나무 (701장)
   if (S.me && S.me.tog && S.me.tog[2]) { const k = S.me.tog; add(k[1], () => drawCrestedIbis(k[0], k[1], sc, now, toX, toY)); }   // 따오기 (700장)
@@ -1078,6 +1079,35 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawDove(g, x, y, u, lw, dir, t, ph) {   // 703장 멧비둘기 한 마리: 잿빛 몸, 비늘 같은 갈색 날개 무늬, 목옆 푸른 줄무늬, 고개 까딱
+  const bob = Math.max(0, Math.sin(t * 3 + ph)) * u * 0.12;
+  g.fillStyle = "#a89888"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.ellipse(x, y - u * 0.3, u * 0.42, u * 0.24, dir * -0.15, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#8a6a50"; for (let k = 0; k < 5; k++) { g.beginPath(); g.ellipse(x - dir * u * (0.15 - k * 0.07), y - u * (0.36 - (k % 2) * 0.05), u * 0.07, u * 0.045, 0, 0, TAU); g.fill(); }   // 비늘 날개
+  g.fillStyle = "#6a6a6a"; g.beginPath(); g.moveTo(x - dir * u * 0.38, y - u * 0.35); g.lineTo(x - dir * u * 0.7, y - u * 0.3); g.lineTo(x - dir * u * 0.38, y - u * 0.22); g.fill();   // 꽁지
+  const hx = x + dir * u * 0.38, hy = y - u * 0.5 + bob;
+  g.fillStyle = "#b8a898"; g.beginPath(); g.arc(hx, hy, u * 0.15, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#3a5a7a"; g.fillRect(hx - dir * u * 0.12 - u * 0.04, hy + u * 0.08, u * 0.1, u * 0.05);   // 목 줄무늬
+  g.fillStyle = "#3a2a20"; g.beginPath(); g.moveTo(hx + dir * u * 0.13, hy); g.lineTo(hx + dir * u * 0.24, hy + u * 0.03); g.lineTo(hx + dir * u * 0.13, hy + u * 0.05); g.fill();
+  g.fillStyle = "#c04a2a"; g.beginPath(); g.arc(hx + dir * u * 0.05, hy - u * 0.03, u * 0.03, 0, TAU); g.fill();
+  g.strokeStyle = "#c06a5a"; g.lineWidth = u * 0.035; for (const dx of [-0.08, 0.08]) { g.beginPath(); g.moveTo(x + dx * u, y - u * 0.1); g.lineTo(x + dx * u, y); g.stroke(); }
+}
+function drawTurtleDoves(wx, wy, alone, u, now, toX, toY) {   // 703장 한 쌍이 나란히 (혼자면 한 마리가 고개 숙이고 운다)
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 3)) return;
+  u *= 1.6;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "#e8d090"; for (let k = 0; k < 7; k++) { g.beginPath(); g.arc(x + Math.cos(k * 2.3) * u * 0.6, y + Math.sin(k * 1.7) * u * 0.15, u * 0.04, 0, TAU); g.fill(); }   // 낟알
+  drawDove(g, x - u * 0.6, y, u, lw, 1, t, 0);
+  if (!alone) drawDove(g, x + u * 0.65, y + u * 0.1, u, lw, -1, t, 1.7);
+  else { g.fillStyle = "rgba(90,90,110,0.7)"; g.font = `${Math.round(u * 0.35)}px sans-serif`; g.fillText("구우…", x - u * 0.2, y - u * 1.0 - Math.sin(t) * u * 0.1); }
+  g.restore();
+}
+function drawDoveNest(wx, wy, u, now, toX, toY) {   // 703장 집 곁 나뭇가지 둥지 (엉성하게 얹은 가지 위 한 쌍)
+  const x = toX(wx), y = toY(wy) - u * 2.2; if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  g.save(); g.strokeStyle = "#6a4a2a"; g.lineWidth = u * 0.06; for (let k = 0; k < 9; k++) { const a = k * 0.7; g.beginPath(); g.moveTo(x - u * 0.5 + Math.cos(a) * u * 0.1, y + Math.sin(a) * u * 0.05); g.lineTo(x + u * 0.5 - Math.cos(a) * u * 0.1, y + u * 0.05 - Math.sin(a * 1.3) * u * 0.06); g.stroke(); }
+  drawDove(g, x - u * 0.2, y, u * 0.8, lw, 1, t, 0); drawDove(g, x + u * 0.25, y, u * 0.8, lw, -1, t, 2.1); g.restore();
 }
 function drawGoFight(gs, u, now, toX, toY) {   // 702장 고싸움: 내 발밑 동부 고(짚 고리 머리 + 꼬리 줄 + 메꾼 다리), 맞은편 서부 고가 기세 차이만큼 밀고 밀린다. 북 박에 둥 파문
   const px = toX(S.pos.x), py = toY(S.pos.y), g = ctx, lw = lineW(u), t = now / 1000;

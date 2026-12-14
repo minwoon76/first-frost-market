@@ -11290,6 +11290,53 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_metbidulgi_feed_nest_morning(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9902, "움막", p.x + 3, p.y, p.id)
+        w.structs[h.id] = h
+        self.assertIsNotNone(w._mbd_home(p))
+        p.add("조", 5)
+        for d in range(int(W.B["mbd.trust"])):
+            w.t = W.CYCLE * (7 + d) + W.DAY_LEN * 0.4   # 가을 낮
+            w.weather = "clear"
+            x, y = w.mbd_spot()
+            p.x, p.y = x, y + 1
+            w.command(p, {"t": "mbd_feed"})
+        self.assertEqual(p.mbd_feeds, int(W.B["mbd.trust"]))
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.1   # 봄 아침
+        w.weather = "clear"
+        w._step_metbidulgi(3.0)
+        self.assertEqual(w.mbd_nest, p.id)
+        p.x, p.y = h.x + 1, h.y
+        w._step_metbidulgi(3.0)
+        self.assertEqual(p.mbd_mornings, 1)
+
+    def test_metbidulgi_hunt_widow_guilt(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 8 + W.DAY_LEN * 0.4
+        w.weather = "clear"
+        x, y = w.mbd_spot()
+        p.x, p.y = x, y + 2
+        p.add("돌팔매", 1)
+        rng0 = w.rng.random
+        try:
+            w.rng.random = lambda: 0.0
+            w.command(p, {"t": "mbd_hunt"})
+        finally:
+            del w.rng.random
+        self.assertEqual(p.inv.get("멧비둘기", 0), 1)
+        self.assertTrue(w.mbd_alone())
+        self.assertGreater(w.mbd_lonely(p), 1.0)
+        self.assertEqual(w.mbd_view(p)[2], 1)
+        p.add("조", 1)
+        w.command(p, {"t": "mbd_feed"})   # 혼자 남은 새는 모이도 안 쫀다
+        self.assertEqual(getattr(p, "mbd_feeds", 0), 0)
+        w.t += W.CYCLE * (int(W.B["mbd.mourn"]) + 1)
+        self.assertFalse(w.mbd_alone())
+
     def test_gossaum_beats_and_win(self):
         import bots as BOTS
         w = fresh_world()

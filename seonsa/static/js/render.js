@@ -234,6 +234,8 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gni && !S.me.gni[6]) { const e = S.me.gni; add(e[1] - 0.5, () => drawSwans(e, sc, now, toX, toY)); }   // 고니 (664장)
+  if (S.me && S.me.gni && S.me.gni[6] && S.pos) { add(S.pos.y + 60, () => drawSwanFlyover(toX, toY, sc, now)); }
   if (S.me && S.me.yci && S.me.yci[2] < 30) { const e = S.me.yci; add(e[1] + 0.3, () => drawKatydid(e, sc, now, toX, toY)); }   // 여치 (663장)
   if (S.me && S.me.csd && S.me.csd[0] != null) { const e = S.me.csd; add(e[1], () => drawSieveTrap(e, sc, now, toX, toY)); }   // 참새 덫 (662장)
   if (S.me && S.me.ckk) { const e = S.me.ckk; add(e[1], () => drawKudzu(e, sc, now, toX, toY)); }   // 칡꽃 (661장)
@@ -987,6 +989,39 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawSwan(g, x, y, s, lw, t, k, fly) {   // 하얀 고니 한 마리: 떠 있으면 S자 목, 날면 크게 편 날개
+  g.fillStyle = "#fbfbf6"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+  if (fly) {
+    const f = Math.sin(t * 5 + k) * 0.35;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + sd * s * 0.6, y - s * (0.5 + f), x + sd * s * 1.3, y - s * (0.1 + f)); g.quadraticCurveTo(x + sd * s * 0.6, y + s * 0.05, x, y + s * 0.1); g.fill(); g.stroke(); }
+    g.beginPath(); g.ellipse(x, y, s * 0.16, s * 0.45, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#e8c23a"; g.beginPath(); g.ellipse(x, y - s * 0.55, s * 0.05, s * 0.09, 0, 0, TAU); g.fill();
+    return;
+  }
+  const bob = Math.sin(t * 1.2 + k) * s * 0.03;
+  g.fillStyle = "rgba(120,170,200,0.35)"; g.beginPath(); g.ellipse(x, y + s * 0.05, s * 0.6, s * 0.12, 0, 0, TAU); g.fill();   // 물결
+  g.fillStyle = "#fbfbf6"; g.beginPath(); g.moveTo(x - s * 0.5, y - s * 0.05 + bob); g.quadraticCurveTo(x - s * 0.45, y - s * 0.4 + bob, x + s * 0.1, y - s * 0.35 + bob); g.quadraticCurveTo(x + s * 0.5, y - s * 0.3 + bob, x + s * 0.45, y + bob); g.quadraticCurveTo(x, y + s * 0.12 + bob, x - s * 0.5, y - s * 0.05 + bob); g.fill(); g.stroke();   // 몸
+  g.lineWidth = s * 0.1; g.strokeStyle = THEME.ink; g.beginPath(); g.moveTo(x - s * 0.35, y - s * 0.25 + bob); g.bezierCurveTo(x - s * 0.55, y - s * 0.7 + bob, x - s * 0.2, y - s * 0.8 + bob, x - s * 0.35, y - s * 1.0 + bob); g.stroke();
+  g.lineWidth = s * 0.07; g.strokeStyle = "#fbfbf6"; g.stroke();   // 목 (테두리 안 흰색)
+  g.fillStyle = "#e8c23a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.moveTo(x - s * 0.36, y - s * 1.02 + bob); g.lineTo(x - s * 0.55, y - s * 0.97 + bob); g.lineTo(x - s * 0.38, y - s * 0.93 + bob); g.closePath(); g.fill(); g.stroke();   // 노란 부리
+  g.fillStyle = "#1b1208"; g.beginPath(); g.arc(x - s * 0.33, y - s * 1.0 + bob, Math.max(0.6, s * 0.025), 0, TAU); g.fill();
+}
+function drawSwans(e, u, now, toX, toY) {   // 664장 고니: 얼지 않는 여울목에 떠 있는 하얀 고니 떼, 얼음 사이 검푸른 물
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 8)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, s = u * 1.4;
+  g.save();
+  g.fillStyle = "rgba(40,80,110,0.55)"; g.beginPath(); g.ellipse(cx, cy, u * 4.2, u * 1.4, 0, 0, TAU); g.fill();   // 여울 물
+  g.strokeStyle = "rgba(230,245,255,0.6)"; g.lineWidth = u * 0.05; for (let k = 0; k < 4; k++) { const ph = (t * 0.3 + k / 4) % 1; g.beginPath(); g.moveTo(cx - u * 3 + ph * u * 6, cy - u * 0.6 + k * u * 0.35); g.lineTo(cx - u * 2.4 + ph * u * 6, cy - u * 0.6 + k * u * 0.35); g.stroke(); }   // 물살
+  const pos = [[-2.2, -0.3], [-0.9, 0.35], [0.4, -0.45], [1.6, 0.2], [2.6, -0.2]];
+  pos.forEach(([dx, dy], k) => drawSwan(g, cx + dx * u + Math.sin(t * 0.2 + k) * u * 0.3, cy + dy * u, s * (k % 2 ? 0.9 : 1), lw, t, k, false));
+  g.restore();
+}
+function drawSwanFlyover(toX, toY, u, now) {   // 664장 봄 작별: 머리 위를 V 자로 도는 고니 떼
+  const g = ctx, t = now / 1000, cx = toX(S.pos.x), cy = toY(S.pos.y) - u * 6, lw = lineW(u), a = t * 0.8;
+  g.save();
+  for (let k = 0; k < 5; k++) { const off = (k - 2), r = u * 4 + Math.abs(off) * u * 0.6, aa = a - Math.abs(off) * 0.12; drawSwan(g, cx + Math.cos(aa) * r, cy + Math.sin(aa) * r * 0.4, u * 1.2, lw, t, k, true); }
+  g.restore();
 }
 function drawKatydid(e, u, now, toX, toY) {   // 663장 여치: 풀숲 줄기에 매달린 초록 여치, 날개를 비비며 찌르르 (소리 물결)
   const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 4)) return;

@@ -11271,6 +11271,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_goni_swans_feed_and_farewell(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y, bx = w.gni_spot()
+        p.x, p.y = bx, y
+        p.inv["조"] = 5
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.3   # 가을 1일째: 아직 안 왔다
+        w._cmd_gni_feed(p, {})
+        self.assertEqual(p.inv.get("조"), 5)
+        for d in range(3):   # 겨울 13·14·15일째
+            w.t = W.CYCLE * (12 + d) + W.DAY_LEN * 0.3
+            w._cmd_gni_feed(p, {})
+            w._cmd_gni_feed(p, {})   # 하루 한 번
+        self.assertEqual(p.gni_trust, 3)
+        self.assertEqual(p.inv.get("조"), 2)
+        self.assertEqual(w.gni_view(p)[5], 3)
+        p.x += 200
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날: 떠난다
+        w._step_goni(2.0)
+        self.assertEqual(p.gni_byes, 1)
+        self.assertEqual(w.gni_view(p)[6], 1)
+        w._step_goni(2.0)
+        self.assertEqual(p.gni_byes, 1)
+
     def test_yeochi_sneak_and_cage(self):
         w = fresh_world()
         p = arrive(w)

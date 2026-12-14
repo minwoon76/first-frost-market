@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.tjj) { const e = S.me.tjj; add(e[1], () => drawTrifoliate(e[0], e[1], sc, toX, toY, 1, e[2], 2.3)); for (const h of e[5]) { for (let k = 0; k < 18; k++) { const a = k / 18 * TAU, hx = h[0] + Math.cos(a) * 2.5, hy = h[1] + Math.sin(a) * 1.7; add(hy, () => drawTrifoliate(hx, hy, sc, toX, toY, h[2], h[3] && k % 3 === 0, 0.55)); } } }   // 탱자 (671장)
   if (S.me && S.me.ppk) { const e = S.me.ppk; add(e[1], () => drawBabsaeNest(e, sc, now, toX, toY)); }   // 뻐꾸기 (670장)
   if (S.me && S.me.kkj && S.me.kkj[5] === -1 && S.pos) { const k = S.me.kkj; drawTailLineTrail(k); add(k[1] - 6.5, () => drawTailGame(k, sc, toX, toY)); add(S.pos.y + 0.3, () => worldLabel(`${Math.ceil(k[4])}초`, toX(S.pos.x), toY(S.pos.y) - sc * 3.0, sc, "#fff4d6")); tailKids(k).forEach((d) => add(d[1], () => drawTailKid(ctx, toX(d[0]), toY(d[1]), sc * 2.1, lineW(sc), d[2], d[3], now / 1000, d[4]))); }   // 꼬리잡기 (669장)
   else if (S._kkjTrail) S._kkjTrail = null;
@@ -997,6 +998,24 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawTrifoliate(wx, wy, u, toX, toY, grow, fruit, sz) {   // 671장 탱자나무: 초록 가지에 길쭉한 가시, 세 쪽 잎, 가을엔 노란 탱자 (grow 0~1 = 울타리 자람)
+  const cx = toX(wx), cy = toY(wy); if (!onScreen(cx, cy, u * 4)) return;
+  const g = ctx, lw = lineW(u), s = u * sz * (0.35 + 0.65 * grow);
+  g.save();
+  g.fillStyle = "rgba(40,60,30,0.2)"; g.beginPath(); g.ellipse(cx, cy, s * 1.1, s * 0.35, 0, 0, TAU); g.fill();
+  g.strokeStyle = "#3f7a2a"; g.lineWidth = Math.max(1, s * 0.09); g.lineCap = "round";
+  const br = [[-0.9, -1.4], [-0.4, -1.9], [0.2, -2.0], [0.8, -1.5], [0.05, -1.2]];
+  for (const [bx, by] of br) { g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx + bx * s * 0.3, cy + by * s * 0.6, cx + bx * s, cy + by * s); g.stroke(); }
+  g.strokeStyle = "#e8e4c8"; g.lineWidth = Math.max(0.8, s * 0.035);   // 가시
+  for (const [bx, by] of br) for (let k = 1; k <= 3; k++) { const f = k / 4, x = cx + bx * s * f, y = cy + by * s * f, sd = k % 2 ? 1 : -1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + sd * s * 0.22, y - s * 0.12); g.stroke(); }
+  if (grow > 0.3) for (let i = 0; i < 9; i++) { const [bx, by] = br[i % 5], f = 0.55 + (i % 3) * 0.2, x = cx + bx * s * f + (i % 2 ? 1 : -1) * s * 0.12, y = cy + by * s * f;   // 세 쪽 잎
+    g.fillStyle = i % 2 ? "#4c8a35" : "#5f9c40"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3;
+    for (let j = -1; j <= 1; j++) { g.beginPath(); g.ellipse(x + j * s * 0.1, y - Math.abs(j) * -s * 0.03, s * 0.09, s * 0.16, j * 0.7, 0, TAU); g.fill(); g.stroke(); } }
+  if (fruit) for (let i = 0; i < (sz > 1 ? 7 : 1); i++) { const [bx, by] = br[(i * 2) % 5], f = 0.7 + (i % 2) * 0.2, x = cx + bx * s * f, y = cy + by * s * f + s * 0.12;
+    g.fillStyle = "#f0c832"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.arc(x, y, Math.max(2, s * 0.17), 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "rgba(255,255,220,0.6)"; g.beginPath(); g.arc(x - s * 0.05, y - s * 0.05, Math.max(0.8, s * 0.05), 0, TAU); g.fill(); }
+  g.restore();
 }
 function drawTinyBird(g, x, y, s, lw, body, t, k, fly) {   // 작은 새 한 마리 (뱁새: 갈색 둥근 몸, 긴 꼬리 / 뻐꾸기: 회색, 배 가로줄)
   g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.fillStyle = body;

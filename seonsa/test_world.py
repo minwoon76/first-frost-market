@@ -11289,6 +11289,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_tangja_pick_and_hedge(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.tjj_spot()
+        p.x, p.y = x, y + 1
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.3   # 가을 1일째: 아직
+        w._cmd_tjj_pick(p, {})
+        self.assertFalse(p.inv.get("탱자"))
+        w.t = W.CYCLE * 8 + W.DAY_LEN * 0.3   # 가을 3일째
+        w._cmd_tjj_pick(p, {})
+        w._cmd_tjj_pick(p, {})
+        self.assertEqual(p.inv.get("탱자"), 3)
+        f = W.Struct(w.nid(), "밭", p.x + 40, p.y, p.id)
+        f.inv.update({"씨앗": 4, "자람": 30, "물": 80})
+        w.structs[f.id] = f
+        w._cmd_tjj_plant(p, {"id": f.id})   # 멀다
+        self.assertNotIn("탱자울", f.inv)
+        p.x, p.y = f.x + 2, f.y
+        self.assertEqual(w.tjj_view(p)[6], f.id)
+        w._cmd_tjj_plant(p, {"id": f.id})
+        self.assertEqual(f.inv["탱자울"], w.day_no)
+        self.assertEqual(p.inv.get("탱자"), 1)
+        self.assertFalse(w.tjj_hedge(f))
+        self.assertIsNone(w.tjj_view(p)[6])
+        w.t += W.CYCLE * 12
+        self.assertTrue(w.tjj_hedge(f))
+        self.assertEqual(w.tjj_view(p)[5][0][2], 1.0)
+
     def test_ppeokkugi_nest_year(self):
         w = fresh_world()
         p = arrive(w)

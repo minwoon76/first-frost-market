@@ -5679,10 +5679,13 @@ function guideUpdate(m) {
       else { GUIDE.target = null; farmHow = (S.wx && /rain|storm/.test(S.wx.w || "") ? "비가 와서 마르지 않는다. " : "") + `꾸덕꾸덕 마르는 중 (${Math.ceil((fi["말림"] || 0) / 60)}분). 그동안 다른 일을 하자`; }
     }
     else if (cur.id === "dryshare") {
-      if (!me.inv["말린 생선"]) { if (dry) { GUIDE.target = rk ? { x: rk[2], y: rk[3], kind: "struct", want: "마른 것 거두", strict: true } : null; farmHow = "덕장에서 마른 것을 거두자"; } else { GUIDE.done.delete("rackhang"); GUIDE.done.delete("rackdry"); guideSave(); } }
+      if (!me.inv["말린 생선"]) { if (dry) { GUIDE.target = rk ? { x: rk[2], y: rk[3], kind: "struct", want: "마른 것 거두", strict: true } : null; farmHow = "덕장에서 마른 것을 거두자"; } else if (rk && raw) { GUIDE.target = null; farmHow = `덕장에서 꾸덕꾸덕 마르는 중 (${Math.ceil((fi["말림"] || 0) / 60)}분). 그동안 다른 일을 하자`; }   /* 재미 시험: r34 393일째 거둔 말린 생선을 먹어 버리면 rackhang·rackdry 는 지난 횟수로 끝난 것이라 지워도 안 돌아와 목표가 비었다 → 다시 걸고 말리기 */
+        else if (rk && (me.inv["물고기"] || me.inv["생고기"])) { GUIDE.target = { x: rk[2], y: rk[3], kind: "struct", want: "덕장에 물고기", strict: true }; farmHow = "나눌 말린 생선이 없다. 덕장에 다시 걸어 말리자"; }
+        else if (rk && !me.inv["낚싯대"]) { craftName = "낚싯대"; farmHow = "나눌 말린 생선이 없다. 낚싯대를 만들어 물고기부터 잡자"; }
+        else if (rk) { GUIDE.target = fishSpot(me); farmHow = "나눌 말린 생선이 없다. 덕장에 걸 물고기를 잡자"; } }
       else { const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
         if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "말린 생선 나눠" }; farmHow = josa(`${v[5]}에게 말린 생선을 나누자`); }
-        else { GUIDE.target = null; farmHow = "이웃이 보이지 않는다. 마을로 가 보자"; } }
+        else { const vl = S.villages.find((x) => x[0] === me.village); GUIDE.target = vl ? { x: vl[2], y: vl[3], kind: "spot", strict: true } : null; farmHow = "이웃이 보이지 않는다. 마을로 가 보자"; } }
     }
   }
   if (S.pos && (cur.ch || 1) === 35) {   // 버섯 따기

@@ -25088,6 +25088,30 @@ class FirstVillage(unittest.TestCase):
         w._step_weaving(0)
         self.assertNotIn(net.id, w.structs)
 
+    def test_haul_auto_pull_stops_after_dark(self):
+        # 재미 시험: r34 저녁에 260m 밖 돌을 끌기 시작해 한밤 숲에서도 저절로 끌려 다녔다
+        w = fresh_world()
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x + 60, p.y)
+        p.x, p.y = st.x + 2, st.y
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        w.command(p, {"t": "haul", "id": st.id})
+        a, p.action = p.action, None
+        w._finish_haul(p, a)
+        self.assertEqual(p.action["kind"], "haul")        # 낮엔 저절로 이어 끈다
+        w.t = W.CYCLE * 2 + W.DAY_LEN + 200
+        for f in list(w.fires.values()):
+            f.fuel = 0
+        x0 = st.x
+        a, p.action = p.action, None
+        w._finish_haul(p, a)
+        self.assertLess(st.x, x0)                          # 누른 몫은 끌지만
+        self.assertIsNone(p.action)                        # 어두우면 저절로 이어 끌지 않는다
+        self.assertIn("해가 저물었다", str(p.out))
+
     def test_haul_big_stone_home_and_raise_dolmen_with_rite(self):
         w = fresh_world()
         p = arrive(w)

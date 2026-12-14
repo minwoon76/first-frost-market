@@ -11316,6 +11316,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_borit_share(self):
+        w = fresh_world()
+        p = arrive(w)
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        w.t = W.CYCLE * 21 + W.DAY_LEN * 0.3   # 봄 사흘째
+        self.assertTrue(w.bgg_window())
+        w._step_borit(1.0)
+        self.assertEqual(p.bgg_heard, 1)
+        self.assertEqual(o.bgg_day, w.day_no)
+        v = w.bgg_view(p)
+        self.assertEqual(v[0][0][0], o.id)
+        p.inv.clear()
+        w.command(p, {"t": "bgg_give", "id": o.id})   # 먹을 것 없음
+        self.assertIsNone(getattr(p, "bgg_gives", None))
+        p.add("시루떡", 1)
+        w.command(p, {"t": "bgg_give", "id": o.id})
+        self.assertEqual(p.bgg_gives, 1)
+        self.assertEqual(o.bot.helped.get(p.id), int(W.B["bgg.helped"]))
+        self.assertIsNone(w.bgg_view(p))
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.3   # 가을엔 없다
+        self.assertFalse(w.bgg_window())
+
     def test_muljanggun_bite_and_catch(self):
         w = fresh_world()
         p = arrive(w)

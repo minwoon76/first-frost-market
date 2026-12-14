@@ -5555,6 +5555,17 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawHungryBowl(g, x, y, u, now) {   // 733장 보릿고개: 굶는 이웃 머리 위 빈 그릇, "꼬르륵"
+  const t = now / 1000, by = y - u * 2.55 + Math.sin(t * 1.5) * u * 0.05;
+  g.save();
+  g.fillStyle = "rgba(255,252,240,0.92)"; g.strokeStyle = "#7a6a50"; g.lineWidth = lineW(u) * 0.35;
+  g.beginPath(); g.ellipse(x, by, u * 0.55, u * 0.36, 0, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x - u * 0.1, by + u * 0.32); g.lineTo(x, by + u * 0.55); g.lineTo(x + u * 0.1, by + u * 0.32); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#a8683a"; g.strokeStyle = "#4a2a14"; g.beginPath(); g.moveTo(x - u * 0.3, by - u * 0.05); g.quadraticCurveTo(x - u * 0.3, by + u * 0.22, x, by + u * 0.22); g.quadraticCurveTo(x + u * 0.3, by + u * 0.22, x + u * 0.3, by - u * 0.05); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#5a3a1e"; g.beginPath(); g.ellipse(x, by - u * 0.05, u * 0.3, u * 0.07, 0, 0, TAU); g.fill();
+  g.restore();
+  if ((t % 2.4) < 1.0) worldLabel("꼬르륵…", x + u * 0.9, by - u * 0.35, u * 0.7, "#ffe0c0");
+}
 function drawGiantWaterBug(g, x, y, u, now, up) {   // 732장 물장군: 논물 위로 떠오른 넓적한 갈색 물벌레, 집게 앞발. 떠오르지 않았으면 물방울만
   const t = now / 1000;
   g.save(); g.lineCap = "round";

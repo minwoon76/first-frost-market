@@ -401,6 +401,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "borit", "name": "보릿고개", "items": [
+      {"key": "bgg.from", "label": "보릿고개 시작 (봄 며칠째부터)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "bgg.n", "label": "날마다 굶는 이웃 수", "unit": "명", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bgg.reach", "label": "나눠 주는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bgg.hunger", "label": "나눌 음식 (배 채움 이상)", "unit": "", "default": 15, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bgg.helped", "label": "보릿고개 나눔 마음", "unit": "", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bgg.joy", "label": "나눔 기쁨", "unit": "초", "default": 200, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""},
+      {"key": "bgg.r", "label": "나눔 소문 거리", "unit": "m", "default": 12, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "bgg.show", "label": "굶는 이웃 보이는 거리", "unit": "m", "default": 80, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "muljanggun", "name": "물장군", "items": [
       {"key": "mjn.chance", "label": "여름 논에 물장군 드는 확률 (하루)", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "mjn.bite", "label": "김매다 물장군에게 찔릴 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

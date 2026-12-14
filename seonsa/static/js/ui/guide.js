@@ -2059,7 +2059,7 @@ function fetchRoom() {
     GUIDE.target = sp && S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "내려놓기" } : unloadTarget(S.me) || t;
   }
   else if (t && t.kind === "struct" && t.want === "만들 재료" && S.me && bagFull(S.me)) GUIDE.target = unloadTarget(S.me) || t;   // 창고도 꽉 찼으면 장작더미·내려놓기로
-  else if (t && S.me && bagFull(S.me) && (t.kind === "grave" || (t.kind !== "shell" && t.kind !== "bush" && Object.values(ITEM_RES).includes(t.kind)))) GUIDE.target = unloadTarget(S.me) || t;   // 재미 시험: r34 180일째 꽉 찬 가방으로 떨어진 가지 줍기(종 곁 불 피울 감)에 "더 들 수 없다" 42번 → 어느 갈래든 줍기 대상이면 짐부터
+  else if (t && S.me && bagFull(S.me) && (t.kind === "grave" || (t.kind !== "shell" && t.kind !== "bush" && (Object.values(ITEM_RES).includes(t.kind) || (t.id != null && S.res && S.res.get && S.res.get(t.id)))))) GUIDE.target = unloadTarget(S.me) || t;   /* 들벼·삼 같은 장별 자원도 (재미 시험: r34 371일째 볍씨 5/6 에서 꽉 찬 가방으로 "더 들 수 없다" 20번 뒤 278m 밖 들벼로) */   // 재미 시험: r34 180일째 꽉 찬 가방으로 떨어진 가지 줍기(종 곁 불 피울 감)에 "더 들 수 없다" 42번 → 어느 갈래든 줍기 대상이면 짐부터
 }
 function duskTripKeep(m) {
   const k = GUIDE.duskTrip; if (!k || !S.pos || m.night || (m.dark || 0) >= 0.6 || Date.now() - k.t > 20000) return null;

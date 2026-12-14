@@ -400,6 +400,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jisin", "name": "지신밟기", "items": [
+      {"key": "jsb.days", "label": "지신밟기 정초 (봄 며칠째까지)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "jsb.r", "label": "지신 밟는 거리", "unit": "m", "default": 4, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jsb.show", "label": "지신밟기 집 보이는 거리", "unit": "m", "default": 120, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},
+      {"key": "jsb.stomp", "label": "한 집 밟는 시간", "unit": "초", "default": 8, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "jsb.gift", "label": "주민이 내주는 곡식", "unit": "됫박", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jsb.joy", "label": "지신밟기 기쁨", "unit": "초", "default": 200, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "jsb.guard", "label": "복 받은 집 고뿔 배율", "unit": "", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jsb.crew", "label": "지신밟기 이야기 남는 집 수", "unit": "집", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "goyom", "name": "고욤", "items": [
       {"key": "gym.winter", "label": "고욤 달린 겨울 날", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "gym.reach", "label": "고욤 줍는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

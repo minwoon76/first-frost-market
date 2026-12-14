@@ -147,7 +147,7 @@ const GUIDE_STEPS = [
   { ch: 23, id: "ripen", icon: "된장", text: "된장이 익으면 푸기", how: "한낮엔 빨리, 밤과 겨울엔 천천히 익는다. 기다리는 동안 다른 일을 하자", done: (me) => (me.jangMade || 0) >= 1 },
   { ch: 23, id: "soup", icon: "된장국", text: "된장국 끓이기", craft: "된장국", how: "된장 1, 조 1을 토기에 넣고 불 곁에서 끓인다. 배가 오래 든든하고 속이 따뜻하다", done: (me) => !!me.inv["된장국"] || (me.jangGifts || 0) > 0 },
   { ch: 23, id: "jangshare", icon: "된장", text: "이웃에게 된장 나누기", how: "장맛은 집집마다 다르다. 이웃에게 한 덩이 건네자", done: (me) => (me.jangGifts || 0) > 0 },
-  { ch: 24, id: "beaconbuild", icon: "봉화대", text: "바위 언덕에 봉화대 쌓기", craft: "봉화대", how: "돌 10, 진흙 4, 나뭇가지 6. 멀리서 보이는 바위 언덕(회색 땅)에 돌 굴뚝을 쌓자", done: () => myStructs().some((st) => st[1] === "봉화대") },
+  { ch: 24, id: "beaconbuild", icon: "봉화대", text: "바위 언덕에 봉화대 쌓기", craft: "봉화대", how: "돌 10, 진흙 4, 나뭇가지 6. 멀리서 보이는 바위 언덕(회색 땅)에 돌 굴뚝을 쌓자", done: () => !!myBeacon() },
   { ch: 24, id: "beaconfuel", icon: "장작", text: "봉화에 넣을 장작 4·마른풀 챙기기", item: "장작", n: 4, how: "장작 4와 마른풀 1, 불씨(부싯돌이나 라이터)를 챙기자", done: (me) => ((me.inv["장작"] || 0) >= ((S.balance || {})["beacon.wood"] ?? 4) && me.inv["마른풀"]) || (me.beaconLights || 0) > 0 },
   { ch: 24, id: "beaconlight", icon: "봉화대", text: "낮에 봉화 올리기", how: "낮엔 흰 연기, 밤엔 불꽃이 멀리서 보인다. 이웃은 낮에만 달려온다", done: (me) => (me.beaconLights || 0) > 0 },
   { ch: 24, id: "beaconcall", icon: "__share", text: "봉화를 보고 이웃이 모이기", how: "봉화대 곁에서 기다리자. 마을 사람과 도와준 이웃은 꼭 온다. 꺼지면 다시 올리자", done: (me) => (me.beaconAnswers || 0) > 0 },
@@ -1529,6 +1529,15 @@ function rockSpot(kind, gap) {   // 바위 언덕(회색 땅) 자리: 집에서 
     if (ok(x, y) && ok(x + 1.5, y) && ok(x - 1.5, y) && ok(x, y + 1.5) && ok(x, y - 1.5)) { _rockSpots[kind] = { x, y, kind: "spot", strict: true, key }; break; }
   }
   return _rockSpots[kind];
+}
+function myBeacon() {   /* 내 봉화대, 없으면 (300m 안 바위 언덕이 앞 사람들 봉화대 150m 간격에 다 막혀 쌓을 자리가 없을 때) 가까운 봉화대를 함께 쓴다.
+  재미 시험: r34 390일째 죽은 이웃 봉화대 둘(93m·139m) 때문에 beaconSpot 이 없어 재료를 다 모으고 "바위 언덕에 쌓자" 앞에 대상 없이 멈춤 (서버는 아무 봉화대나 올린다) */
+  const own = myStructs().find((st) => st[1] === "봉화대"); if (own) return own;
+  if (!S.me || beaconSpot()) return null;
+  const h = homeStruct(), cx = h ? h[2] : S.pos.x, cy = h ? h[3] : S.pos.y;
+  let best = null, bd = 400;
+  for (const st of S.structs) { if (st[1] !== "봉화대") continue; const d = dist(st[2], st[3], cx, cy); if (d < bd) { bd = d; best = st; } }
+  return best;
 }
 function beaconSpot() { return rockSpot("봉화대", ((S.balance || {})["beacon.gap"] ?? 150) + 1); }   // 봉화대: 다른 봉화대와 떨어진 바위 언덕
 function carveSpot() { return rockSpot("새김 바위", 6); }
@@ -5835,7 +5844,7 @@ function guideUpdate(m) {
     else if (cur.id === "rockread") { GUIDE.target = null; farmHow = "이웃이 바위 그림을 읽으러 오길 기다리자. 그동안 다른 일을 하자"; }
   }
   if (S.pos && (cur.ch || 1) === 24) {   // 봉화를 올리다
-    const bc = myStructs().find((st) => st[1] === "봉화대"), wood = (S.balance || {})["beacon.wood"] ?? 4, dark = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
+    const bc = myBeacon(), wood = (S.balance || {})["beacon.wood"] ?? 4, dark = (S.snaps[S.snaps.length - 1] || {}).dark || 0;
     const spark = me.inv["라이터"] || me.inv["부싯돌"] || me.inv["횃불"], store = myStructs().find((st) => st[1] === "창고");
     const bLack = cur.id === "beaconbuild" && Object.entries(recipeNeed("봉화대")).find(([k, n]) => (me.inv[k] || 0) < n), bSt = bLack && myStructs().find((x) => x[1] === "창고" && (x[5] || {})[bLack[0]]);
     if (bSt && bagFull(me)) { GUIDE.target = unloadTarget(me); craftName = null; farmHow = josa(`가방이 꽉 찼다. 봉화대에 쓸 ${bLack[0]}을(를) 챙길 자리를 내자`); }

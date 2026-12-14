@@ -46,6 +46,9 @@ class BeaconSystem:
             return p.say("불씨가 없다. 부싯돌이나 횃불을 챙기자.")
         p.take("장작", wood)
         p.take("마른풀", 1)
+        owner = self.people.get(s.owner)
+        if s.owner != p.id and (not owner or not owner.alive):   # 주인 잃은 봉화대는 올린 사람이 물려받는다 (mill 과 같은 틀)
+            s.owner = p.id
         s.inv["타는"] = B["beacon.time"]
         s.lighter = p.id
         s.answered = []

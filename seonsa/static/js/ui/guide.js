@@ -1406,6 +1406,7 @@ function hempPlan(me, n) {
 }
 function threadPlan(me, want) {   // 실이 want 타래가 될 때까지: 물레에서 감아 내기 → 돌면 기다리기 → 삼 줄기 걸기 → 삼 베기
   const sw = myStructs().find((st) => st[1] === "물레"), need = (S.balance || {})["spin.stalks"] ?? 3;
+  GUIDE.threadKeep = { t: Date.now(), n: need, want };   // 재미 시험: r34 20장 밧줄 실을 잣다 가방이 차서 방금 벤 삼 줄기를 내려놓고 또 베기를 299번 → bagSurplus 가 삼 줄기·실을 남긴다
   if (!sw) return { target: null, craft: "물레", how: "실을 자을 물레부터 세우자" };
   const fi = sw[5] || {};
   if (fi["실"]) return { target: { x: sw[2], y: sw[3], kind: "struct", want: "실", strict: true }, how: "물레에 실이 감겼다. 감아 내자" };
@@ -1887,6 +1888,7 @@ function bagSurplus(me) {
   }
   const need = Object.assign({}, top);   // 재미 시험 114: 배우는 중(GUIDE.learn)에도 모으는 재료는 남긴다 (끈 꼴 마른풀을 뜯자마자 내려놓기를 서쪽으로 300m)
   for (const [k, v] of Object.entries(Object.assign(roofKeep(me), stepKeep()))) need[k] = Math.max(need[k] || 0, v);
+  { const tk = GUIDE.threadKeep; if (tk && Date.now() - tk.t < 15000) { need["삼 줄기"] = Math.max(need["삼 줄기"] || 0, tk.n); need["실"] = Math.max(need["실"] || 0, tk.want); } }
   for (const [it, n] of Object.entries(top)) {   // 모자란 중간 재료(예: 끈)를 만들 재료(마른풀)도 남긴다
     const r = recipes[it], short = n - (me.inv[it] || 0);
     if (r && short > 0) for (const [k, v] of Object.entries(r.need)) need[k] = (need[k] || 0) + v * short;

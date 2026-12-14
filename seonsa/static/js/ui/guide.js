@@ -2280,7 +2280,7 @@ function guideUpdate(m) {
     return `<div class="gt" title="${m.night || (m.dark || 0) > 0.6 ? "밤이다. 불빛 안으로 가자" : "곧 해가 진다. 어두워지기 전에 불가로 돌아가자"}">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; }
   }
   const nearWreck = S.wreck && S.pos && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < 16;
-  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && (me.safe === "shelter" || me.safe === "wreck" || nearWreck)) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다. 막 내렸으면 칸 안으로 되돌아간다)
+  if (nightish && !litFire && (!cur || !cur.night) && cur && (cur.ch || 1) === 1 && !(me.safe === "shelter" && me.warmth < 55 && !(S.wx && S.wx.season === "여름")) && (me.safe === "shelter" || me.safe === "wreck" || nearWreck)) {   // 첫날 밤: 불도 없으면 열차 칸 안에서 아침까지 (밖은 춥고 호랑이가 있다. 막 내렸으면 칸 안으로 되돌아간다)
     setCraftHint(null); GUIDE.target = !S.pos ? null : me.safe === "shelter" || me.safe === "wreck" ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant(), strict: true } : { x: S.wreck[0], y: S.wreck[1], kind: "spot", strict: true };
     return `<div class="gt" title="밤이다. 날이 밝을 때까지 안에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
@@ -2313,7 +2313,8 @@ function guideUpdate(m) {
     return `<div class="gt" title="곧 날이 밝는다. 호랑이가 굴로 돌아갈 때까지 지붕 밑에서 버티자">${iconImg("__moon", "gic")}</div>`;
   }
   const nearPantry = S.pos && me.hunger < 30 && !foods.some((k) => k !== "생고기" && me.inv[k]) && myStructs().some((st) => st[1] === "창고" && dist(st[2], st[3], S.pos.x, S.pos.y) < 15 && foods.some((k) => k !== "생고기" && (st[5] || {})[k]));   // 밤이라도 코앞 창고의 먹을 것은 꺼내 온다 (run31: 집에서 9m 창고를 두고 굶어 죽음)
-  if (nightish && !litFire && (!cur || !cur.night) && cur && ((cur.ch || 1) > 1 || !(me.safe === "shelter" || me.safe === "wreck" || nearWreck)) && !nearPantry && !(me.hunger < 1 && me.hp < 22)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게). 첫째 장도 칸 밖이면 (run34 180일째: 새로 온 사람이 한밤 땔감 줍기로 20m 어둠 속 나무에 갔다 호랑이)
+  const coldCh1 = me.safe === "shelter" && me.warmth < 55 && !(S.wx && S.wx.season === "여름");   /* 재미 시험: 첫째 장 새 사람이 봄밤 불 꺼진 천막에서 부싯돌·마른풀을 들고 체온 0까지 버티다 호랑이 (run34 336일째) */
+  if (nightish && !litFire && (!cur || !cur.night) && cur && ((cur.ch || 1) > 1 || coldCh1 || !(me.safe === "shelter" || me.safe === "wreck" || nearWreck)) && !nearPantry && !(me.hunger < 1 && me.hp < 22)) { // 밤인데 타는 불이 없다: 내 집 안이나 꺼진 불부터 (밖을 돌아다니지 않게). 첫째 장도 칸 밖이면 (run34 180일째: 새로 온 사람이 한밤 땔감 줍기로 20m 어둠 속 나무에 갔다 호랑이)
     setCraftHint(null);
     const uc = me.warmth < 55 && (me.safe === "shelter" || me.safe === "wreck") && !lightMissing(me).length && nearFire(40, false), uct = uc && fireTarget(uc, me);   // 집 안도 불 없이는 밤새 식는다: 곁의 꺼진 불을 다시 붙인다
     const nearUct = uct && uct.kind === "fire" && dist(uct.x, uct.y, S.pos.x, S.pos.y) <= 8, fireHere = me.warmth < 55 && me.safe === "shelter" && !nearUct && !lightMissing(me).length && canCraft("모닥불 자리");   // 코앞에 다시 붙일 불이 없으면 집 안 곁에 새로 피운다 (run34 222일째: 나뭇가지 6·돌 4를 들고 지붕 없는 움막에서 체온 0, 체력 8까지 버텼다)
@@ -2601,11 +2602,12 @@ function guideUpdate(m) {
   const gapV = (S.balance || {})["village.min_gap"] ?? 120, closeV = cur.id === "flag" && S.pos && (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gapV);
   const flagOwn = cur.id === "flag" && m.dayNo > GUIDE.flagDay + (closeV ? 3 : 0) && !nearVillage();
   if (flagOwn && closeV) GUIDE.flagSkip = true;   // run34 362~364일째: 마을이 빽빽한 데서 내 깃발 자리를 찾아 130m 밖을 이틀 헤맸다 → 사흘 들어가 보다가 안 되면 마을은 나중에 (다음 할 일로)   // 받아 주는 마을이 없으면 내 마을을 세운다 (가까운 마을이 있으면 사흘 더 들어가 보기)
+  let flagSnub = null;   /* farmHow 는 아래에서 선언된다 (여기서 쓰면 ReferenceError 로 안내가 멈춤) */
   if (cur.id === "flag" && S.pos && (S.villages || []).length && !flagOwn) { // 마을이 있으면 깃발 대신 마을 사람에게
     let bd = 150, who = null;
     let snub = 0; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2) || !S.villages.some((v) => v[5].includes(q[0]))) continue; const ja = (S.joinAsks || {})[q[0]]; if (ja && (ja.n >= 2 ? Date.now() - ja.t < 600000 : Date.now() - ja.t < 25000)) { snub++; continue; } const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; who = q; } }   /* 두 번 말해도 안 받아 준 주민은 10분 건너뜀 */
     if (who) { craftName = null; GUIDE.target = { x: who[1], y: who[2], kind: "person", pid: who[0], want: S.askHelp === who[0] ? "거들기" : "들어가고 싶다" }; }
-    else if (snub) { craftName = null; GUIDE.target = null; farmHow = "마을 사람들이 아직 지켜본다. 장작이나 먹을 것을 나눠 주고, 그동안 다른 일을 하자"; }
+    else if (snub) { craftName = null; GUIDE.target = null; flagSnub = "마을 사람들이 아직 지켜본다. 장작이나 먹을 것을 나눠 주고, 그동안 다른 일을 하자"; }
     else {   // 마을 사람이 안 보이면 가까운 마을 한가운데로 가 본다 (거기 모여 산다)
       const v = [...S.villages].sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0];
       if (v && dist(v[2], v[3], S.pos.x, S.pos.y) > 10) { craftName = null; GUIDE.target = { x: v[2], y: v[3], kind: "spot", strict: true }; }
@@ -2629,7 +2631,7 @@ function guideUpdate(m) {
     else if (!me.inv["화살"]) { craftName = "화살"; GUIDE.target = null; }
   }
   if (GUIDE.target && GUIDE.target.kind === "grave" && !GUIDE.target.want && bagFull(me)) { const u = unloadTarget(me); if (u) GUIDE.target = u; }   // 가방이 꽉 차면 떨어진 것을 못 줍는다: 짐부터 창고에 (run34 60일째 화살 곁에서 이틀 멈춤)
-  let farmHow = stockFullHow;
+  let farmHow = flagSnub || stockFullHow;
   if (cur.res === "clay" && !GUIDE.target && ((S.wx && S.wx.flood) || 0) > 0.5) farmHow = "강물이 불어 강가 진흙이 잠겼다. 물이 빠지면 캐고 다른 일을 하자";   // 재미 시험 110: r34 열째 사람 폭우에 진흙 단계가 대상 없이 "강가의 진흙을 누르거나" 만 띄워 꽉 찬 가방으로 마른풀 뜯기만 70번
   if (cur.site && S.pos && GUIDE.target && GUIDE.target.kind === "struct") {   // 재미 시험 17: 남의 터 곁에 섰지만 보탤 재료가 없어 하루 종일 서 있었다 → 모자란 것을 구해 오자
     const st = S.structs.find((x) => x[1] === "터" && x[2] === GUIDE.target.x && x[3] === GUIDE.target.y), r = st && recipes[st[7]];
@@ -6111,6 +6113,9 @@ function guideUpdate(m) {
     const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 창고나 장작더미에 덜어 두고 오자"; }
     else bagHow = "가방이 꽉 찼다. 가방에서 덜 쓰는 것을 골라 내려놓자";
   }
+  if (!bagHow && bagFull(me) && !subNow && !GUIDE.target && !(craftName && canCraft(craftName)) && !m.night && (m.dark || 0) < 0.3 && !(cur && (cur.night || cur.id === "dream"))) {   /* 밤 단계는 잠자리↔장작더미 오가기 (r34 337일째) */   // 재미 시험: r34 336일째 할 일이 대상 없이 기다리는 동안 꽉 찬 가방으로 열매 따기·땔감 줍기 헛손질 → 그 틈에 짐부터 던다
+    const u = unloadTarget(me); if (u) { GUIDE.target = u; sub = null; bagHow = "가방이 꽉 찼다. 기다리는 동안 창고나 장작더미에 덜어 두자"; }
+  }
   // 만들 수 있으면 만들기 버튼을 반짝인다
   const blockedHere = !sub && !fetchingFar && craftName && !(miss.length && recipes[craftName] && recipes[craftName].fire && !recipes[craftName].place) && !(miss.length && ["net", "paddy", "mill", "bridge", "beacon", "carving"].includes(recipes[craftName] && recipes[craftName].place)) && !(miss.length && GUIDE.target && (Object.values(ITEM_RES).includes(GUIDE.target.kind) || ["fire", "grave", "animal", "person"].includes(GUIDE.target.kind) || (GUIDE.target.kind === "struct" && GUIDE.target.want))) && placeBlocked(craftName);   // 재미 시험 47: 창고에서 토기·장작을 꺼내러 가면 창고 곁이 막혔다고 집으로 되돌려 집↔창고를 69번 오감   // 재료 모으러 가는 길이면 빈 땅으로 끌고 가지 않는다 (run26: 나무↔빈 땅 오가기. 재미 시험 38: 모자란 토기를 구우러 불가에 닿을 즈음 "흙집 곁에서 고쳐 짓자"로 되돌아가 하루 넘게 오감)   // 강가에 짓는 것은 재료를 다 모은 뒤에 강가로   // 불에서 만드는 것은 재료가 다 모인 뒤에 불가로
   let fireHow = null;
@@ -6306,6 +6311,7 @@ function guideUpdate(m) {
   if (springProg) prog = ` <span class="gp">${springProg}</span>`;
   if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? Math.max(pileCount(f), Math.floor(f[3] / 90)) : 0, 4)}/4</span>`; }
   let how = cur.how;
+  if (cur.id === "dream" && !GUIDE.target && ["fire", "shelter", "fence"].includes(me.safe) && (m.dark || 0) < ((S.balance || {})["sleep.min_dark"] ?? 0.45)) how = "아직 잠들 만큼 어둡지 않다. 해가 지면 여기서 눈 붙이자. 그동안 불가에서 놀거나 땔감을 쌓아 두자";   /* 재미 시험: r34 338일째 여름 저녁 불가에서 'E (눈 붙이기)'라는데 E 를 눌러도 잠들지 않음 */
   if (GUIDE.learn) how = `${GUIDE.learn} 만드는 법을 아직 모른다. 아는 사람 곁에서 "물어보기". 아무도 모르면 밤에 불 곁에서 잠들어 꿈에서 떠올리자`;
   if (GUIDE.learn && learnMiss) how = `${GUIDE.learn} 만드는 법은 아는 사람에게 묻거나 밤에 불 곁에서 꿈꾸자. 그동안 ${learnAhead ? learnAhead + " " : ""}재료 모으기: ` + learnMiss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
   if (GUIDE.learn && learnIdle) how = `미리 해 둘 일은 다 했다. 불가에서 밤을 기다리자. 밤에 불 곁에서 잠들면 ${GUIDE.learn} 만드는 법이 꿈에 떠오를 수 있다 (낮에 지나가는 사람에게 물어봐도 된다)`;

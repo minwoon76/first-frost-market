@@ -5555,6 +5555,21 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawTigerBeetle(g, x, y, u, now) {   // 737장 길앞잡이: 무지갯빛 초록 등에 흰 점, 긴 다리, 큰 턱. 반짝반짝, 가끔 고개를 돌린다
+  const t = now / 1000, turn = Math.sin(t * 1.3) * 0.5;
+  g.save(); g.translate(x, y - u * 0.05); g.rotate(turn); g.lineCap = "round";
+  g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(u * 0.04, u * 0.12, u * 0.32, u * 0.1, 0, 0, TAU); g.fill();
+  g.strokeStyle = "#2a3a20"; g.lineWidth = u * 0.03;
+  for (const s of [-1, 1]) for (const k of [-0.12, 0.02, 0.15]) { g.beginPath(); g.moveTo(k * u, s * u * 0.08); g.lineTo(k * u + u * 0.08, s * u * 0.22); g.lineTo(k * u + u * 0.14 * (k > 0 ? 1 : -1), s * u * 0.3); g.stroke(); }
+  const sh = (Math.sin(t * 3) + 1) / 2;
+  const grd = g.createLinearGradient(-u * 0.2, -u * 0.1, u * 0.2, u * 0.1); grd.addColorStop(0, "#1f8a5a"); grd.addColorStop(0.5 + sh * 0.3, "#6ad0a0"); grd.addColorStop(1, "#1a5a8a");
+  g.fillStyle = grd; g.strokeStyle = "#10301c"; g.lineWidth = u * 0.025; g.beginPath(); g.ellipse(-u * 0.04, 0, u * 0.2, u * 0.12, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#2a6a8a"; g.beginPath(); g.ellipse(u * 0.2, 0, u * 0.08, u * 0.08, 0, 0, TAU); g.fill(); g.stroke();   // 머리
+  g.strokeStyle = "#e8e0c0"; g.lineWidth = u * 0.025; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(u * 0.27, s * u * 0.03); g.quadraticCurveTo(u * 0.34, s * u * 0.06, u * 0.32, s * u * 0.0); g.stroke(); }   // 큰 턱
+  g.fillStyle = "#f8f4e0"; for (const [dx, dy] of [[-0.12, -0.06], [-0.12, 0.06], [0.0, -0.07], [0.0, 0.07], [-0.2, 0]]) { g.beginPath(); g.arc(dx * u, dy * u, u * 0.022, 0, TAU); g.fill(); }
+  g.restore();
+  g.fillStyle = `rgba(255,255,220,${0.5 + 0.5 * Math.sin(t * 6)})`; for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1; g.beginPath(); g.arc(x + Math.cos(a) * u * 0.45, y - u * 0.25 + Math.sin(a) * u * 0.2, u * 0.03, 0, TAU); g.fill(); }   // 반짝
+}
 function drawSnakehead(g, x, y, u, now, up, next) {   // 736장 가물치: 둠벙 물 위로 뱀 같은 머리를 내밀고 뻐끔. 가라앉았을 땐 물방울만 보글
   const t = now / 1000;
   g.save(); g.lineCap = "round";

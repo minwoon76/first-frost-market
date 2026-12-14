@@ -11347,6 +11347,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gilapjabi_follow(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름 낮
+        w.weather = "clear"
+        cell = w.cell
+        w.cell = lambda x, y: W.MEADOW
+        w.rng.random = lambda: 0.01
+        try:
+            p.x, p.y = W.CAMP[0] + 40, W.CAMP[1]
+            p.mx, p.my = 1.0, 0.0
+            for _ in range(int(W.B["gap.every"] / 0.5) + 2):
+                w._step_gilapjabi(0.5)
+            self.assertTrue(p.gap)
+            self.assertEqual(p.gap_seen, 1)
+            p.mx = 0.0
+            p.inv.clear()
+            for _ in range(200):
+                g = p.gap
+                if not g:
+                    break
+                p.x, p.y = g["x"] - 1.0, g["y"]
+                w._step_gilapjabi(0.5)
+            self.assertIsNone(p.gap)
+            self.assertEqual(p.gap_found, 1)
+            self.assertTrue(p.inv)
+            for _ in range(int(W.B["gap.every"] / 0.5) + 2):   # 하루 한 번
+                w._step_gilapjabi(0.5)
+            self.assertIsNone(p.gap)
+            w.t += W.CYCLE
+            for _ in range(int(W.B["gap.every"] / 0.5) + 2):
+                w._step_gilapjabi(0.5)
+            self.assertTrue(p.gap)
+            p.x += 100   # 멀어지면 놓친다
+            w._step_gilapjabi(0.5)
+            self.assertIsNone(p.gap)
+            self.assertEqual(p.gap_lost, 1)
+        finally:
+            w.cell = cell
+            del w.rng.random
+
     def test_gamulchi_pond(self):
         w = fresh_world()
         p = arrive(w)

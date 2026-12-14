@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.sbj) { const k = S.me.sbj; add(k[1], () => drawAsterPatch(k[0], k[1], k[2], k[3], sc, now, toX, toY)); }   // 쑥부쟁이 (704장)
   if (S.me && S.me.mbd) { const k = S.me.mbd; if (k[0] != null) add(k[1], () => drawTurtleDoves(k[0], k[1], k[2], sc, now, toX, toY)); if (k[5]) add(k[5][1], () => drawDoveNest(k[5][0], k[5][1], sc, now, toX, toY)); }   // 멧비둘기 (703장)
   if (S.me && S.me.gss && S.pos) { const g = S.me.gss; add(S.pos.y + 0.6, () => drawGoFight(g, sc, now, toX, toY)); }   // 고싸움 (702장)
   if (S.me && S.me.mru) { const m = S.me.mru; m[0].forEach((t, i) => add(t[1], () => drawPoplar(t[0], t[1], i, i === 0 ? m[1] : null, sc, now, toX, toY))); }   // 미루나무 (701장)
@@ -1079,6 +1080,20 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawAsterPatch(wx, wy, st, picked, u, now, toX, toY) {   // 704장 쑥부쟁이: 가는 줄기 무리, 가을엔 노란 속 연보라 들국화, 봄엔 낮은 어린 순
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;
+  u *= 1.5;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  g.save(); g.lineCap = "round";
+  const n = st === 1 ? 9 : 14;
+  for (let i = 0; i < n; i++) { const a = i * 2.39, r = (0.2 + (i % 5) * 0.22) * u, bx = x + Math.cos(a) * r * 1.4, by = y + Math.sin(a) * r * 0.5, h = st === 1 ? u * 0.3 : u * (0.9 + (i % 3) * 0.25), sw = Math.sin(t * 1.1 + i) * u * 0.06;
+    g.strokeStyle = "#4e7a32"; g.lineWidth = u * 0.04; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + sw * 0.5, by - h * 0.5, bx + sw, by - h); g.stroke();
+    g.fillStyle = "#5e8a3a"; g.beginPath(); g.ellipse(bx + u * 0.08, by - h * 0.4, u * 0.12, u * 0.035, -0.5, 0, TAU); g.fill();
+    if (st === 2 && !(picked && i % 3 === 0)) { const fx = bx + sw, fy = by - h;
+      for (let k = 0; k < 12; k++) { const b = k / 12 * TAU; g.strokeStyle = k % 2 ? "#a898d8" : "#bcaee6"; g.lineWidth = u * 0.045; g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + Math.cos(b) * u * 0.17, fy + Math.sin(b) * u * 0.12); g.stroke(); }
+      g.fillStyle = "#f0c830"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.2; g.beginPath(); g.arc(fx, fy, u * 0.06, 0, TAU); g.fill(); g.stroke(); } }
+  g.restore();
 }
 function drawDove(g, x, y, u, lw, dir, t, ph) {   // 703장 멧비둘기 한 마리: 잿빛 몸, 비늘 같은 갈색 날개 무늬, 목옆 푸른 줄무늬, 고개 까딱
   const bob = Math.max(0, Math.sin(t * 3 + ph)) * u * 0.12;

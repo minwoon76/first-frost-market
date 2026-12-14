@@ -11290,6 +11290,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ssukbujaengi_fortune_tells_truth(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 7 + W.DAY_LEN * 0.4   # 가을
+        x, y = w.sbj_spot()
+        p.x, p.y = x, y + 1
+        w.command(p, {"t": "sbj_pick"})
+        self.assertEqual(p.inv.get("쑥부쟁이꽃", 0), int(W.B["sbj.flowers"]))
+        a = BOTS.Bot(w, "keeper").person
+        a.waiting_train = False
+        a.x, a.y = p.x + 1, p.y
+        a.bot.helped[p.id] = int(W.B["sbj.like"]) + 2
+        w.command(p, {"t": "sbj_fortune", "id": a.id})
+        self.assertEqual(p.sbj_liked, 1)
+        w.command(p, {"t": "sbj_fortune", "id": a.id})   # 같은 사람 하루 한 번
+        self.assertEqual(p.sbj_fortunes, 1)
+        b = BOTS.Bot(w, "keeper").person
+        b.waiting_train = False
+        b.x, b.y = p.x - 1, p.y
+        b.bot.helped[p.id] = 0
+        w.command(p, {"t": "sbj_fortune", "id": b.id})
+        self.assertEqual(p.sbj_fortunes, 2)
+        self.assertEqual(p.sbj_liked, 1)   # 안 좋아한다
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.4   # 봄: 어린 순
+        w.command(p, {"t": "sbj_pick"})
+        self.assertEqual(p.inv.get("쑥부쟁이 순", 0), int(W.B["sbj.shoots"]))
+
     def test_metbidulgi_feed_nest_morning(self):
         w = fresh_world()
         p = arrive(w)

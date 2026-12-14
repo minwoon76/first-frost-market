@@ -11316,6 +11316,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_multtesae_lure_find_watch(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 21 + W.DAY_LEN * 0.3   # 봄 나흘째
+        self.assertTrue(w.mtd_season())
+        nx, ny = w.mtd_spot()
+        p.x, p.y = nx + 6, ny
+        w._step_multtesae(0.5)
+        self.assertIsNotNone(p.mtd_lure)
+        for _ in range(200):   # 어미를 따라간다
+            bx, by = p.mtd_lure[0], p.mtd_lure[1]
+            p.x, p.y = p.x + (bx - p.x) * 0.5, p.y + (by - p.y) * 0.5
+            w._step_multtesae(0.5)
+            if p.mtd_lure is None:
+                break
+        self.assertEqual(p.mtd_fooled, 1)
+        p.x, p.y = nx + 1, ny
+        w.command(p, {"t": "mtd_find"})
+        self.assertEqual(p.mtd_found, 1)
+        self.assertEqual(w.mtd_view(p)[3], 1)
+        p.x, p.y = nx + 12, ny
+        for _ in range(int(W.B["mtd.still"]) + 3):
+            w.t += 1.0
+            w._step_multtesae(1.0)
+        self.assertEqual(p.mtd_watched, 1)
+        p.x, p.y = nx + 1, ny
+        w.command(p, {"t": "mtd_take"})
+        self.assertEqual(p.inv.get("물떼새 알"), int(W.B["mtd.eggs"]))
+        self.assertIsNone(w.mtd_view(p))
+
     def test_mangjong_timely_and_late_barley(self):
         w = fresh_world()
         p = arrive(w)

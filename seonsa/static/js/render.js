@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.sss && S.me.sss[1] != null) { const e = S.me.sss; add(e[2] + 0.1, () => drawClapPartner(e, sc, now, toX, toY)); }   // 쎄쎄쎄 (687장)
   if (S.me && S.me.tkg && S.me.tkg[1] != null) { const e = S.me.tkg; add(e[2] + 0.1, () => drawTaekkyeonFoe(e, sc, now, toX, toY)); }   // 택견 (685장)
   if (S.me && S.me.mbg && S.pos && (S.me.mbg[4] || S.me.mbg[5] || S.me.mbg[0] === 2)) { const m = S.me.mbg; add(S.pos.y + 0.8, () => drawBeetleBowl(m, toX(S.pos.x + 1.6), toY(S.pos.y + 0.9), sc, now)); }   // 물방개 (684장)
   if (S.me && S.me.dmn && S.me.dmn[1] != null) { const e = S.me.dmn; add(e[2] + 0.2, () => drawGateKids(e, sc, now, toX, toY)); }   // 동대문 놀이 (683장)
@@ -1062,6 +1063,22 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawClapPartner(e, u, now, toX, toY) {   // 687장 쎄쎄쎄: 마주 앉은 이웃이 손뼉 장단을 보여 준다 (내 손 짝·마주 짝·무릎 탁), 내 손뼉엔 "짝!"
+  const x = toX(e[1]), y = toY(e[2]); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), s = u * 2.0, cur = e[4], LY = ["아침", "바람", "찬바람에", "울고", "가는", "저기러기", "우리", "선생", "계실", "적에", "엽서", "한장"];
+  drawTailKid(g, x, y, s, lw, "#d86a8a", false, 0, 4);
+  const hand = (hx, hy) => { g.fillStyle = "#f1c9a0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.arc(hx, hy, s * 0.1, 0, TAU); g.fill(); g.stroke(); };
+  const cy = y - s * 0.62;
+  if (cur === 0) { hand(x - s * 0.03, cy - s * 0.08); hand(x + s * 0.03, cy - s * 0.08); }   // 내 손 짝
+  else if (cur === 1) { hand(x - s * 0.5, cy - s * 0.18); hand(x - s * 0.5, cy + s * 0.08); }   // 마주 짝 (내 쪽으로 쭉)
+  else if (cur === 2) { hand(x - s * 0.18, y - s * 0.12); hand(x + s * 0.18, y - s * 0.12); }   // 무릎 탁
+  else { hand(x - s * 0.3, cy); hand(x + s * 0.3, cy); }
+  if (cur >= 0) worldLabel(["짝!", "마주 짝!", "탁!"][cur], x, y - s * 1.55, u * 0.8, ["#ffe066", "#ffb0c8", "#cfe9ff"][cur]);
+  if (e[0] === 1 && e[11] >= 0) worldLabel(`♪ ${LY[e[11]]}`, x, y - s * 1.95, u * 0.7, "#f3ead8");
+  if (e[0] === 1) worldLabel(e[3] === 0 ? `잘 봐! ${e[5]}박` : `내 차례 ${e[6]}/${e[5]}`, x, y + u * 0.9, u * 0.7, e[3] === 1 ? "#ffe066" : "#f3ead8");
+  if (e[0] === 1 && e[9] >= 0 && e[10] < 0.45 && S.pos) worldLabel(["짝!", "마주 짝!", "탁!"][e[9]], toX(S.pos.x), toY(S.pos.y) - u * 2.6, u * 0.8, "#ffe066");
+  if (e[0] === 3) worldLabel(e[7] === 1 ? `끝까지 불렀다! ${e[5]}박` : "꿀밤 콩!", x, y - s * 1.55, u * 0.85, "#f3ead8");
 }
 function drawTaekkyeonFoe(e, u, now, toX, toY) {   // 685장 택견 상대: 흰 바지저고리로 으쓱으쓱 품을 밟다 "이크!" 하고 발을 든다 (높은 발·낮은 발)
   const x = toX(e[1]), y = toY(e[2]); if (!onScreen(x, y, u * 5)) return;

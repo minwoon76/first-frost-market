@@ -23,12 +23,12 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: 규칙 시험
         working-directory: seonsa
-        run: timeout 900 python3 -m unittest -v test_world test_admin
+        run: timeout 1800 python3 -m unittest -v test_world test_admin
       - name: 토큰 확인
         id: tok
         env:

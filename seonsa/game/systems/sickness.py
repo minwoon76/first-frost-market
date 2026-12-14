@@ -80,7 +80,7 @@ class SicknessSystem:
             ill = getattr(p, "ill", "")
             if not ill:
                 if p.warmth < B["ill.cold_warmth"] and (wet or winter) and not self._resting(p) \
-                        and self.rng.random() < B["ill.cold_chance"] * mins * self.kimchi_guard(p):
+                        and self.rng.random() < B["ill.cold_chance"] * mins * self.kimchi_guard(p) * self.sso_guard(p):
                     self.fall_ill(p, "고뿔")
                 elif p.bot and self.rng.random() < B["ill.bot_chance"] * mins * self.dg_belly(p):   # 뒷간 (dwitgan.py)
                     self.fall_ill(p, "고뿔" if winter or self.rng.random() < 0.5 else "배탈")

@@ -60,6 +60,7 @@ class GaeguriSystem:
         s = self.structs.get(a.get("sid"))
         if not s or s.inv.get(FROG, 0) < 1:
             return p.say("개구리가 모두 물속으로 숨었다.")
+        self.tbg_scare(s, p)   # 첨벙첨벙: 뜸부기가 놀라 떠난다 (ttumbugi.py)
         night = self.dark > 0.6
         if self.rng.random() >= (B["frog.night"] if night else B["frog.day"]):
             p.frog_miss = getattr(p, "frog_miss", 0) + 1

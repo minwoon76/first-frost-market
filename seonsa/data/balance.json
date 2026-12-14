@@ -6318,6 +6318,7 @@
       {"key": "dolmen.rollers", "label": "끌기 시작에 필요한 굴림목", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "dolmen.rollers_used", "label": "다 끌고 나면 닳는 굴림목", "unit": "개", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
       {"key": "dolmen.auto_pull", "label": "앞잡이가 저절로 이어 끌기", "unit": "", "default": 1, "min": 0, "max": 1, "step": 1, "live": true, "desc": "1이면 한 번 누르면 걷거나 멈출 때까지 돌을 따라가며 이어 끈다 (E 170번 지루함)."},
+      {"key": "dolmen.small_gap", "label": "큰 돌이 비켜 가는 작은 것 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 6, "step": 0.5, "live": true, "desc": "집·창고가 아닌 것(물독·올가미 등)은 이만큼만 떨어지면 큰 돌을 끌고 지나갈 수 있다"},
       {"key": "dolmen.dusk_stop", "label": "어두우면 저절로 끌기 멈춤", "unit": "어둠", "default": 0.5, "min": 0, "max": 1.01, "step": 0.05, "live": true, "desc": "이만큼 어둡고 불빛 밖이면 앞잡이의 저절로 끌기를 멈춘다 (1.01 이면 안 멈춤)"},
       {"key": "dolmen.reach", "label": "큰 돌을 끌 수 있는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "dolmen.pull_time", "label": "한 번 당기는 시간", "unit": "초", "default": 2.5, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},

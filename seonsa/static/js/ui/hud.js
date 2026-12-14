@@ -807,7 +807,8 @@ function contextActions() {
       if (gift) A(`${nm}에게 ${gift} 건네며 거들기`, () => { send({ t: "give", id: pp[0], item: gift }); S.askHelp = null; if (S.ask && GUIDE.learn) delete S.ask[pp[0] + ":" + GUIDE.learn]; }, null, at, "join");
       else if (GUIDE.learn && !(S.ask && S.ask[pp[0] + ":" + GUIDE.learn] === "no")) A(`${nm}에게 ${GUIDE.learn} 만드는 법 물어보기`, () => send({ t: "ask_teach", id: pp[0], r: GUIDE.learn }), null, at, "join");
       const ov = !me.village && S.villages.find((v) => v[5].includes(pp[0]));
-      if (ov) A(`'${ov[1]}'에 들어가고 싶다고 말하기`, () => send({ t: "ask_join", id: pp[0] }), null, at, "join");
+      const ja = (S.joinAsks || {})[pp[0]];   /* 재미 시험: r34 335일째 받아 주지 않는 주민에게 2초마다 졸라 "방금 말했다" 345번 → 말한 뒤 25초는 단추 감춤 */
+      if (ov && !(ja && Date.now() - ja.t < 25000)) A(`'${ov[1]}'에 들어가고 싶다고 말하기`, () => { const o = (S.joinAsks = S.joinAsks || {})[pp[0]]; S.joinAsks[pp[0]] = { t: Date.now(), n: (o && Date.now() - o.t < 600000 ? o.n : 0) + 1 }; send({ t: "ask_join", id: pp[0] }); }, null, at, "join");
       if (v && v[4] === me.id && v[5].includes(pp[0])) A(josa(`${nm}을(를) 마을에서 쫓아내기`), () => send({ t: "kick", id: pp[0] }), null, at, "village");
       const taught = S.taught || (S.taught = {});   // 한 번 가르친(또는 이미 아는) 사람에게는 다시 내밀지 않는다
       for (const r of (me.mastered || []).filter((r) => !taught[pp[0] + ":" + r]).slice(0, 2)) A(`${nm}에게 ${r} 만드는 법 가르치기`, () => { taught[pp[0] + ":" + r] = 1; send({ t: "teach", id: pp[0], r }); }, null, at, "teach");
@@ -2969,8 +2970,8 @@ function contextActions() {
   for (const r of rs) {
     if (seen.has(r.kind)) continue; seen.add(r.kind);
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
-    A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : ""), () => send({ t: "gather", id: r.id }), null, at, "gather");
-    acts[acts.length - 1].basic = true;   // 그냥 줍기: 같은 자리의 곁다리 일(도라지 캐기 등)보다 E 가 먼저
+    A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : "") + (bagFull(me) ? " · 가방이 꽉 찼다" : ""), () => send({ t: "gather", id: r.id }), null, at, bagFull(me) ? "none" : "gather");   /* 재미 시험: r34 336일째 꽉 찬 가방으로 E 맨 앞 '열매 따기' 94번 ("더 들 수 없다") → 꽉 차면 E 뒤쪽 */
+    acts[acts.length - 1].basic = !bagFull(me);   // 그냥 줍기: 같은 자리의 곁다리 일(도라지 캐기 등)보다 E 가 먼저
     if (r.kind === "tree" && me.ntr && me.ntr[0] && r.amt >= ((S.balance || {})["ntr.big"] ?? 3) && !(typeof isPineTree === "function" && isPineTree(r))) A(`나무 타기 (${me.ntr[1]}%)`, () => send({ t: "ntr_climb", id: r.id }), null, at, "gather");   // 599장
     if (r.kind === "tree" && me.sgi && me.sgi[0] > 0 && typeof isPineTree === "function" && isPineTree(r) && !me.sgi.includes(r.id) && (inv["돌날"] || inv["돌도끼"])) A("송기 벗기기", () => send({ t: "sgi_peel", id: r.id }), null, at, "gather");   // 594장
     if (r.kind === "tree" && typeof isPineTree === "function" && isPineTree(r) && !(me.sgDone || []).includes(r.id) && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("솔가리 긁기 (불쏘시개)", () => send({ t: "sg_rake", id: r.id }), null, at, "gather");   // 296장

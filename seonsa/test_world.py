@@ -11289,6 +11289,49 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yeouya_freeze_and_run(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 3 + W.DAY_LEN * 0.3
+        for i in range(2):
+            b = BOTS.Bot(w, "keeper").person
+            b.x, b.y = p.x + 2 + i, p.y
+            b.waiting_train = False
+            p.known.add(b.id)
+        self.assertEqual(w.yuy_view(p)[2], -2)
+        won = lost = 0
+        home = (p.x, p.y)
+        for game in range(3):
+            p.x, p.y = home   # 이웃들 곁으로 돌아와서
+            w._cmd_yuy_start(p, {})
+            self.assertIsNotNone(p.yuy)
+            for _ in range(400):   # 0.1초씩 40초
+                g = p.yuy
+                if not g:
+                    break
+                if g["stage"] == 2 and game != 1:   # 살았다: 여우 반대쪽으로 뛴다
+                    dx, dy = p.x - g["fx"], p.y - g["fy"]
+                    d = math.hypot(dx, dy)
+                    p.x += dx / d * 0.6
+                    p.y += dy / d * 0.6
+                elif g["stage"] == 1 and game == 1:   # 둘째 판: 죽었다 해도 움직인다
+                    p.x += 0.5
+                elif g["stage"] == 2 and game == 1:
+                    pass   # 둘째 판 살았다: 가만히 서 있으면 잡힌다
+                w.t += 0.1
+                w._step_yeouya(0.1)
+            self.assertIsNone(p.yuy)
+            if getattr(p, "yuy_wins", 0) > won:
+                won += 1
+            else:
+                lost += 1
+        self.assertEqual(won, 2)
+        self.assertEqual(lost, 1)
+        self.assertEqual(w.yuy_view(p)[6], 0)
+        w._cmd_yuy_start(p, {})   # 하루 세 판
+        self.assertIsNone(p.yuy)
+
     def test_tangja_pick_and_hedge(self):
         w = fresh_world()
         p = arrive(w)

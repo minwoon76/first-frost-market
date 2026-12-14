@@ -718,7 +718,7 @@ const RES_NAME = { tree: ["나무", "나뭇가지 꺾기"], bush: ["덤불", "�
 
 // 행동 하나 = [글자, 실행, 단축키, 대상 위치 {x,y}, 우선순위(작을수록 먼저)]
 // E 키는 우선순위가 가장 높은 행동을 한다. 대상 위치는 화면에 테두리와 안내로 보인다.
-const ACT_PRI = { revive: 0, dig: 1, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, drink: 10, none: 11, setting: 12 };   // setting: 자세 바꾸기 같은 설정은 E 맨 뒤 (재미 시험 94)
+const ACT_PRI = { revive: 0, dig: 1, light: 1, cook: 2, loot: 3, gather: 4, fuel: 5, store: 5, shoot: 5, stab: 4, sneak: 6, join: 6, eat: 6, greet: 7, teach: 8, greetKnown: 9, story: 8, village: 9, steal: 10, sell: 10, drink: 10, none: 11, setting: 12 };   // setting: 자세 바꾸기 같은 설정은 E 맨 뒤 (재미 시험 94)
 // 밭 짐 읽기: 심은 것 ["조"|"콩", 포기], 물기, 땅심
 function fieldCrop(fd) { return fd["씨앗"] ? ["조", fd["씨앗"]] : fd["콩"] ? ["콩", fd["콩"]] : fd["볍씨"] ? ["벼", fd["볍씨"]] : fd["배추씨"] ? ["배추", fd["배추씨"]] : fd["참외씨"] ? ["참외", fd["참외씨"]] : fd["목화씨"] ? ["목화", fd["목화씨"]] : fd["호박씨"] ? ["호박", fd["호박씨"]] : fd["메밀"] ? ["메밀", fd["메밀"]] : fd["보리"] ? ["보리", fd["보리"]] : fd["옥수수씨"] ? ["옥수수", fd["옥수수씨"]] : fd["감자"] ? ["감자", fd["감자"]] : fd["들깨"] ? ["들깨", fd["들깨"]] : fd["무씨"] ? ["무", fd["무씨"]] : fd["고구마"] ? ["고구마", fd["고구마"]] : null; }
 function fieldWater(fd) { return fd["물"] ?? 70; }
@@ -1493,7 +1493,7 @@ function contextActions() {
   // 보부상 (256장): 장날 마을 어귀에 짐을 푼 장사꾼과 흥정
   if (me.bobu) { const st = S.structs.find((s) => s[0] === me.bobu.id);
     if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["bobu.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };
-      for (const [it, off] of Object.entries(me.bobu.buy)) A(`보부상에게 ${it} 팔기 · 조가비 ${off}${me.bobu.purse < off ? " (전대가 비었다)" : ""}`, me.bobu.purse >= off ? () => send({ t: "bobu_sell", id: st[0], item: it }) : null, GUIDE.cur === "bobusell" ? "E" : null, at, "store");
+      for (const [it, off] of Object.entries(me.bobu.buy)) A(`보부상에게 ${it} 팔기 · 조가비 ${off}${me.bobu.purse < off ? " (전대가 비었다)" : ""}`, me.bobu.purse >= off ? () => send({ t: "bobu_sell", id: st[0], item: it }) : null, GUIDE.cur === "bobusell" ? "E" : null, at, GUIDE.cur === "bobusell" ? "store" : "sell");   /* 재미 시험: r34 327일째 보부상 곁 E 한 번에 청동 거울을 팔아 22장 거울을 다시 만듦 → 팔기는 E 뒤쪽 */
       if (me.oes) { const [owe, lim, due] = me.oes, money = inv["조가비"] || 0;   // 534장 외상
         if (owe > 0) A(`외상값 갚기 · 남은 조가비 ${owe}${due != null ? ` (${due > 0 ? `${due}일 남음` : "오늘까지"})` : ""}`, money > 0 ? () => send({ t: "oes_pay", id: st[0] }) : null, null, at, "store");
         for (const [it, [pr, n]] of Object.entries(me.bobu.sell)) if (n > 0 && pr > money && owe + pr <= lim) A(`${it} 외상 달기 · 조가비 ${pr}`, () => send({ t: "oes_buy", id: st[0], item: it }), null, at, "store"); }

@@ -11271,6 +11271,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kamajung_ripe_and_green(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.kmj_spot()
+        self.assertEqual(w.cell(x, y), W.MEADOW)
+        p.x, p.y = x + 1, y
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 0   # 여름 1일째: 꽃뿐
+        w._cmd_kmj_pick(p, {})
+        self.assertIsNone(p.inv.get("까마중"))
+        self.assertEqual(w.kmj_view(p)[2], 1)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 2   # 여름 3일째: 거의 풋것
+        w._cmd_kmj_pick(p, {})
+        n = int(W.B["kmj.n"])
+        ripe = int(round(n * 0.2))
+        self.assertEqual(p.inv.get("까마중", 0), ripe)
+        self.assertEqual(p.inv.get("풋까마중", 0), n - ripe)
+        w._cmd_kmj_pick(p, {})   # 하루 한 번
+        self.assertEqual(p.inv.get("풋까마중", 0), n - ripe)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 6   # 가을 1일째: 다 까맣다
+        w._cmd_kmj_pick(p, {})
+        self.assertEqual(p.inv.get("까마중", 0), ripe + n)
+        self.assertEqual(p.inv.get("풋까마중", 0), n - ripe)
+        w.kmj_ate(p, "까마중")
+        self.assertEqual(p.kmj_eaten, 1)
+        self.assertEqual(w.kmj_view(p)[6], 1)
+
     def test_gumbeongi_grubs_in_compost(self):
         w = fresh_world()
         p = arrive(w)

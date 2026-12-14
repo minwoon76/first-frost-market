@@ -11290,6 +11290,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yudu_wash_and_cool(self):
+        w = fresh_world()
+        p = arrive(w)
+        d = int(W.B["ydu.day"])
+        w.t = W.CYCLE * (d - 1) + W.DAY_LEN * 0.3   # 여름 유두날 낮
+        self.assertTrue(w.ydu_today())
+        v = w.ydu_view(p)
+        p.x, p.y = v[1], v[2]
+        p.heat = 50.0
+        w.command(p, {"t": "ydu_wash"})
+        self.assertEqual(p.ydu_washes, 1)
+        self.assertEqual(p.heat, 0.0)
+        self.assertEqual(w.ydu_heat(p), W.B["ydu.cool"])
+        w.command(p, {"t": "ydu_wash"})   # 해마다 한 번
+        self.assertEqual(p.ydu_washes, 1)
+        import bots as BOTS
+        b = BOTS.Bot(w, "keeper").person
+        b.x, b.y = p.x + 2, p.y
+        w._step_yudu(1.0)
+        self.assertEqual(p.ydu_with, 1)
+        w.t = W.CYCLE * 7   # 가을
+        self.assertEqual(w.ydu_heat(p), 1.0)
+
     def test_haneulso_fire_catch_and_fly(self):
         w = fresh_world()
         p = arrive(w)

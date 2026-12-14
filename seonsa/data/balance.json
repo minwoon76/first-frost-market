@@ -400,6 +400,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yudu", "name": "유두", "items": [
+      {"key": "ydu.day", "label": "유두날 (여름 며칠째)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "ydu.bank", "label": "머리 감는 강둑 거리", "unit": "m", "default": 3, "min": 0, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ydu.cool", "label": "유두 뒤 여름 더위 배율", "unit": "", "default": 0.8, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ydu.joy", "label": "유두 기쁨 (초)", "unit": "초", "default": 180, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "ydu.call", "label": "유두에 모이는 이웃 거리", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ydu.len", "label": "함께 감는 시간", "unit": "초", "default": 90, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "ydu.with", "label": "함께 감는 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "ydu.lonely", "label": "함께 감아 외로움 가심", "unit": "", "default": 10, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "haneulso", "name": "하늘소", "items": [
       {"key": "hns.autumn", "label": "하늘소 나오는 가을 날", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "hns.dark", "label": "하늘소 나오는 어둠", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

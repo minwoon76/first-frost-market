@@ -2540,6 +2540,24 @@ function guideUpdate(m) {
     const tip = food ? `배가 고프다. ${food} 먹기 (행동 단추)` : share ? "배가 고프다. 누구든 열 수 있는 나눔 뒤주에서 한 끼 꺼내 먹자" : glean ? `배가 고프다. ${me.isk[0][5]}네 밭에 흘린 ${me.isk[0][4]} 이삭을 줍자` : beg ? "배가 고프다. 곁의 이웃에게 밥 한 술 청하자" : unload ? "배가 고픈데 가방이 꽉 찼다. 짐을 장작더미나 창고에 두고 열매를 따자" : pantry ? josa(me.hunger < 30 ? `배가 고프다. 창고에 둔 ${pantry.item}을(를) 꺼내 먹자` : `해가 진다. 밤에 먹을 ${pantry.item}을(를) 창고에서 챙겨 두자`) : "배가 고프다. 열매 덤불에서 열매를 따 먹자";
     return `<div class="gt" title="${esc(tip)}">${iconImg("__eat", "gic")}${iconImg(food || (pantry && pantry.item) || "열매", "gic")}</div>`;
   }
+  {   /* 재미 시험 115: r34 355일째 봄 논에서 독사에 물려 뱀독으로 체력이 100→65 로 빠지는데 안내는 벼 자라기만 기다리게 했다 (토기·약탕 길을 알면서). 앓으면 약탕부터 */
+    const sickK = me.ill && S.pos && !(me.act && me.act[0] === "sleep") ? me.ill : null;
+    if (sickK) {
+      const tipS = (t) => `<div class="gt" title="${esc(josa(`${sickK}을(를) 앓는다. ${t}`))}">${iconImg("약탕", "gic")}</div>`;
+      const lightOk = daytime && !m.night;
+      if (me.inv["약탕"]) { setCraftHint(null); return tipS("가방의 약탕을 마시자 (행동 단추)"); }
+      const sst = lightOk && !bagFull(me) && myStructs().find((st) => st[1] === "창고" && (st[5] || {})["약탕"] && dist(st[2], st[3], S.pos.x, S.pos.y) < 80);
+      if (sst) { setCraftHint(null); GUIDE.fetch = ["약탕", 1]; GUIDE.target = { x: sst[2], y: sst[3], kind: "struct", want: "만들 재료" }; return tipS("창고에 둔 약탕을 꺼내 마시자"); }
+      if (lightOk && recipes["약탕"] && me.inv["토기"]) {
+        if ((me.inv["약초"] || 0) >= 2 && knowsRecipe("약탕")) {
+          if (canCraft("약탕") && !placeBlocked("약탕")) { GUIDE.craft = "약탕"; setCraftHint("약탕"); return tipS(`불가에서 약초 2로 약탕을 달여 마시자 (만들기${isTouch ? "" : " C"}에서 약탕)`); }
+          const f = nearFire(150, true);
+          if (f) { setCraftHint(null); GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; return tipS("불가로 가서 약탕을 달이자"); }
+        } else if ((me.inv["약초"] || 0) < 2 && !bagFull(me)) { const h = nearestRes("herb", 1, 200); if (h) { setCraftHint(null); GUIDE.target = h; return tipS(knowsRecipe("약탕") ? "약탕 달일 약초를 캐자" : "독을 풀 약초를 캐자. 큰 나무 그늘의 톱니 잎, 쌉싸름한 풀이다"); } }
+      }
+      if (me.hp < 50 && !me.safe) { const hs = homeStruct && homeStruct(), f = nearFire(60, true), t = hs && dist(hs[2], hs[3], S.pos.x, S.pos.y) < 60 ? { x: hs[2], y: hs[3], kind: "spot" } : f ? { x: f[1] + 1.5, y: f[2] + 1.5, kind: "spot" } : null; if (t) { setCraftHint(null); GUIDE.target = t; return tipS("집이나 불가에서 쉬면 빨리 낫는다"); } }
+    }
+  }
   {   // 재미 시험 81: 망태기(가방 +칸)를 창고에 넣어 둔 채 가방이 차기만 했다 → 낮에 곁(80m) 내 창고에 있으면 도로 멘다
     const cartSt = !me.inv["수레"] && !bagFull(me) && !m.night && (m.dark || 0) < 0.45 && S.pos && myStructs().find((st) => st[1] === "창고" && (st[5] || {})["수레"] && dist(st[2], st[3], S.pos.x, S.pos.y) < 80);   // 수레(+20칸)도 같은 틀 (r34 326일째 봉화대 재료로 꽉 찬 가방)
     if (cartSt) { setCraftHint(null); GUIDE.target = { x: cartSt[2], y: cartSt[3], kind: "struct", want: "수레" }; return `<div class="gt" title="창고에 둔 수레를 도로 끌자. 가방에 더 들 수 있다">${iconImg("수레", "gic")}</div>`; }

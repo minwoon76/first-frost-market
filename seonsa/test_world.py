@@ -664,6 +664,28 @@ class Rules(unittest.TestCase):
         self.assertEqual((sent[-1].get("t"), sent[-1].get("item")), ("pile_take", "마른풀"))
 
 
+    def test_bot_with_bag_full_of_keep_tools_drops_surplus_to_eat(self):
+        # 재미 시험: 부싯돌·돌날·토기 같은 '지닐 것'만으로 가방이 차 열매를 못 따고 굶어 죽던 주민
+        w = fresh_world()
+        b = spawn_bots(w)[0]
+        p = b.p
+        p.action = None
+        cap = int(p.inv_cap())
+        p.inv = {"부싯돌": 6, "돌날": 4, "토기": 6, "가죽옷": 2}
+        p.inv["화살"] = max(0, cap - p.count())
+        self.assertGreaterEqual(p.count(), p.inv_cap())
+        sent = []
+        b.cmd = lambda **m: sent.append(m)
+        b.go = lambda *a, **k: True
+        self.assertTrue(b.gather_food(400))
+        self.assertEqual(sent[-1].get("t"), "drop")
+        self.assertIn(sent[-1].get("item"), ("부싯돌", "토기", "돌날", "가죽옷", "화살"))
+        p.inv = {"부싯돌": 2, "돌날": 1, "토기": 2, "가죽옷": 1}
+        p.inv["화살"] = 10
+        sent.clear()
+        b.gather_food(400)
+        self.assertNotIn("drop", [m.get("t") for m in sent])
+
 class PublicServerSafety(unittest.TestCase):
     def test_bad_input_and_full_hands(self):
         w = fresh_world()

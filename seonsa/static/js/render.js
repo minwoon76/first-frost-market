@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.ttb) { const k = S.me.ttb; if (k[1]) add(k[1][1] - 0.1, () => drawGroundWasps(k[1][0], k[1][1], k[1][2], false, sc, now, toX, toY)); for (const m of k[3]) if (!k[1] || Math.hypot(m[0] - k[1][0], m[1] - k[1][1]) > 0.1) add(m[1] - 0.1, () => drawGroundWasps(m[0], m[1], 1, false, sc, now, toX, toY)); if (S.pos && (k[2] || k[0] > 0)) add(S.pos.y + 0.4, () => drawGroundWasps(S.pos.x, S.pos.y, 0, true, sc, now, toX, toY, k)); }   // 땅벌 (695장)
   if (S.me && S.me.kdg && S.me.kdg[0] === 1 && S.me.kdg[8]) { const e = S.me.kdg; add(e[8][1] + 0.6, () => drawPuppetShow(e, sc, now, toX, toY)); }   // 꼭두각시 (694장)
   if (S.me && S.me.sgs && S.me.sgs[0]) { const k = S.me.sgs; add(k[0][1] - 0.5, () => drawMinnows(k, sc, now, toX, toY)); if (S.pos) add(S.pos.y - 0.05, () => drawMyShadow(k, sc, toX, toY)); }   // 송사리 (693장)
   if (S.me && S.me.gcn && S.me.gcn[0] === 1) { const e = S.me.gcn; e[2].forEach((s2, i) => add(s2[1], () => drawTrainStation(s2, ["솔밭역", "냇가역", "바위역"][i], i === e[3], sc, now, toX, toY))); add(e[4][1], () => drawTrainStation([e[4][0], e[4][1], 0], "우리 마을역", e[3] === 3, sc, now, toX, toY)); e[1].forEach((c, i) => add(c[1], () => drawTrainCar(e, i, sc, now, toX, toY))); }   // 기차놀이 (692장)
@@ -1070,6 +1071,17 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawGroundWasps(wx, wy, mark, me, u, now, toX, toY, k) {   // 695장 땅벌: 풀숲 구멍 둘레를 맴도는 벌, 표시 나뭇가지, 쫓길 땐 내 둘레에 벌 떼, 가까우면 "윙윙"
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  if (me) { if (k[2]) { g.fillStyle = "#2a2010"; for (let i = 0; i < 16; i++) { const a = t * 7 + i * 0.9, r = u * (0.5 + (i % 4) * 0.25); g.beginPath(); g.ellipse(x + Math.cos(a) * r, y - u * 1.1 + Math.sin(a * 1.3) * r * 0.7, u * 0.07, u * 0.05, a, 0, TAU); g.fill(); } } if (k[0] > 0) worldLabel(k[2] ? "윙윙윙!!" : "윙윙…", x + u * 0.9, y - u * 2.2, u * (0.4 + k[0] * 0.4), `rgba(255,230,140,${0.35 + k[0] * 0.6})`); return; }
+  g.save(); g.fillStyle = "#3a2a18"; g.beginPath(); g.ellipse(x, y, u * 0.4, u * 0.22, 0, 0, TAU); g.fill();   // 구멍
+  g.fillStyle = "#e0b030"; g.strokeStyle = "#1a1408"; g.lineWidth = lw * 0.2;
+  for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.6, bx = x + Math.cos(a) * u * 0.8, by = y - u * 0.4 + Math.sin(a * 1.7) * u * 0.3; g.beginPath(); g.ellipse(bx, by, u * 0.14, u * 0.09, a, 0, TAU); g.fill(); g.stroke(); }
+  if (mark) { g.strokeStyle = "#7a5a2a"; g.lineWidth = lw * 0.8; g.beginPath(); g.moveTo(x + u * 0.45, y); g.lineTo(x + u * 0.5, y - u * 1.4); g.stroke(); g.fillStyle = "#d8c070"; g.beginPath(); g.moveTo(x + u * 0.5, y - u * 1.4); g.lineTo(x + u * 0.95, y - u * 1.2); g.lineTo(x + u * 0.5, y - u * 1.05); g.closePath(); g.fill(); }
+  g.restore();
+  if (mark) worldLabel("땅벌!", x + u * 0.6, y - u * 1.75, u * 0.5, "#ffe0a0");
 }
 function drawPuppetShow(e, u, now, toX, toY) {   // 694장 꼭두각시 놀음: 불 앞 인형이 끈에 매달려 덩실덩실, 마당에 따라 얼굴이 바뀌고 흥 막대가 오르내린다
   const x = toX(e[8][0] - 1.9), y = toY(e[8][1] + 0.6); if (!onScreen(x, y, u * 4)) return;   // 불 서쪽 곁 (불·놀리는 사람에 안 가리게)

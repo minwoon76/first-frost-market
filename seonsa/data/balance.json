@@ -399,6 +399,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gumbeongi", "name": "굼벵이", "items": [
+      {"key": "gub.need", "label": "굼벵이 드는 두엄 쌓인 수", "unit": "개", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "gub.reach", "label": "두엄 헤집는 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gub.n", "label": "하루 찾는 굼벵이", "unit": "마리", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gub.joy", "label": "굼벵이 찾기 기쁨", "unit": "초", "default": 45, "min": 0, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "gub.feed", "label": "굼벵이 하나 닭 모이 줌", "unit": "줌", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gub.bite", "label": "굼벵이 미끼 입질 배수", "unit": "", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gub.show", "label": "두엄 더미 굼벵이 안내 거리", "unit": "m", "default": 60, "min": 10, "max": 300, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "solgae", "name": "솔개", "items": [
       {"key": "slg.chance", "label": "솔개 오는 날 (닭장마다, 백분율)", "unit": "%", "default": 30, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
       {"key": "slg.from", "label": "솔개 오는 때 이른 끝 (낮 길이 몫)", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

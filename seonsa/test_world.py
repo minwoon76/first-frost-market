@@ -11271,6 +11271,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gumbeongi_grubs_in_compost(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0.2 + W.CYCLE * 4   # 여름
+        s = W.Struct(w.nid(), "두엄 더미", p.x + 1, p.y, p.id)
+        s.inv = {"삭는": 1}
+        w.structs[s.id] = s
+        w._cmd_gub_dig(p, {"id": s.id})   # 덜 쌓이면 없다
+        self.assertIsNone(p.inv.get("굼벵이"))
+        s.inv["삭는"] = W.B["gub.need"]
+        self.assertEqual(w.gub_view(p)[5], 1)
+        w._cmd_gub_dig(p, {"id": s.id})
+        self.assertEqual(p.inv.get("굼벵이"), W.B["gub.n"])
+        w._cmd_gub_dig(p, {"id": s.id})   # 하루 한 번
+        self.assertEqual(p.inv.get("굼벵이"), W.B["gub.n"])
+        self.assertEqual(w.gub_view(p)[4], 1)
+        self.assertEqual(w.gub_bite(p), W.B["gub.bite"])
+        w.gub_bait_used(p, w.gub_bite(p))
+        self.assertEqual(p.inv.get("굼벵이"), W.B["gub.n"] - 1)
+        c = W.Struct(w.nid(), "닭장", p.x + 1, p.y + 1, p.id)
+        c.inv = {}
+        w.structs[c.id] = c
+        w._cmd_coop_feed(p, {"id": c.id, "item": "굼벵이"})
+        self.assertEqual(c.inv.get("모이"), W.B["gub.feed"] * (W.B["gub.n"] - 1))
+
     def test_solgae_kite_over_coop(self):
         w = fresh_world()
         p = arrive(w)

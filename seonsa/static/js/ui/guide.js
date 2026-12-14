@@ -5934,7 +5934,7 @@ function guideUpdate(m) {
     else if (cur.id === "tend") {
       let who = null, bd = 400; for (const q of curPeople()) { if (q[0] === me.id || !(q[4] & 128) || (q[4] & 2)) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; who = q; } }
       if (who) { GUIDE.target = { x: who[1], y: who[2], kind: "person", pid: who[0], want: "약탕 건네기" }; farmHow = josa(`${who[5]}이(가) 앓고 있다. 약탕을 건네자`); }
-      else { const f = nearFire(400, true); GUIDE.target = f && dist(f[1], f[2], S.pos.x, S.pos.y) > 6 ? { x: f[1], y: f[2], kind: "fire" } : null; farmHow = "지금은 앓는 이웃이 없다. 하던 일을 하며 불가에 모이는 이웃을 살피자"; }
+      else { GUIDE.target = null; craftName = null; farmHow = "지금은 앓는 이웃이 없다. 약탕을 지니고 그동안 다른 일을 하자"; }   /* 재미 시험: r34 스물두째 384일째 불가로 걸어가 서 있다가 다른 일로 못 넘어가 세 시간 (waitDefer 는 대상 없는 "다른 일을 하자" 에서만 걸린다) */
     }
   }
   if (S.pos && (cur.ch || 1) === 18) {   // 베틀과 삼베

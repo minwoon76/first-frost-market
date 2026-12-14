@@ -11290,6 +11290,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_deuldol_lift_over_days(self):
+        w = fresh_world()
+        p = arrive(w)
+        import bots as BOTS
+        x, y = w.dld_spot()
+        p.x, p.y = x, y + 1
+        cap0 = p.inv_cap()
+        need = int(W.B["dld.need"])
+        p.stamina, p.hunger = 20.0, 90.0   # 지쳐서 무리하면 삐끗
+        hp0 = p.hp
+        w.command(p, {"t": "dld_lift"})
+        self.assertEqual(p.dld_strains, 1)
+        self.assertLess(p.hp, hp0)
+        self.assertEqual(getattr(p, "dld_pow", 0), 0)
+        w.command(p, {"t": "dld_lift"})   # 하루 한 번
+        self.assertEqual(p.dld_strains, 1)
+        a = BOTS.Bot(w, "keeper").person
+        a.waiting_train = False
+        a.x, a.y = p.x + 3, p.y
+        for k in range(need):
+            w.t += W.CYCLE
+            p.stamina, p.hunger = 100.0, 90.0
+            w.command(p, {"t": "dld_lift"})
+        self.assertEqual(p.dld_pow, need)
+        self.assertTrue(p.dld_done)
+        self.assertEqual(p.inv_cap(), cap0 + int(W.B["dld.cap"]))
+        self.assertEqual(a.bot.helped.get(p.id), 1)
+        self.assertEqual(w.dld_view(p)[4], 1)
+
     def test_gamkkot_necklace_and_bonus(self):
         w = fresh_world()
         p = arrive(w)

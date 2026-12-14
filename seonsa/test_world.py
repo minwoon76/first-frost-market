@@ -11290,6 +11290,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_noringjae_shake_and_yield(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        f = Struct(9909, "밭", p.x + 2, p.y, p.id)
+        f.inv.update({"콩": 6, "자람": 80})
+        w.structs[f.id] = f
+        w.t = W.CYCLE * 4 + W.DAY_LEN * 0.1   # 여름 다섯째 날 아침
+        W.B["nrj.chance"], old = 1.0, W.B["nrj.chance"]
+        try:
+            w._nrj_day = None
+            w._step_noringjae(1.0)
+            w.t += W.CYCLE
+            w._step_noringjae(1.0)
+        finally:
+            W.B["nrj.chance"] = old
+        self.assertEqual(f.inv.get("노린재"), 2)
+        self.assertIsNotNone(w.nrj_view(p))
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.6   # 한낮: 맨손
+        w.command(p, {"t": "nrj_shake", "id": f.id})
+        self.assertEqual(f.inv.get("노린재"), 1)
+        self.assertEqual(p.nrj_stinks, 1)
+        self.assertGreater(p.nrj_stink_until, w.t)
+        n, note = w.nrj_yield(p, f, "콩", 10)
+        self.assertEqual(n, round(10 * (1 - W.B["nrj.k"])))
+        self.assertNotIn("노린재", f.inv)
+        f.inv["노린재"] = 3
+        p.add("바가지", 1)
+        w.t = W.CYCLE * 7 + W.DAY_LEN * 0.1   # 아침 이슬
+        w.command(p, {"t": "nrj_shake", "id": f.id})
+        self.assertNotIn("노린재", f.inv)
+        self.assertEqual(p.nrj_bowl, 1)
+
     def test_bindae_infest_and_clear(self):
         w = fresh_world()
         p = arrive(w)

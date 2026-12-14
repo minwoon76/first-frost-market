@@ -400,6 +400,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "noringjae", "name": "노린재", "items": [
+      {"key": "nrj.from", "label": "노린재 꾀기 시작 (여름 며칠째)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "nrj.grown", "label": "노린재 꾀는 콩 자람", "unit": "", "default": 40, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "nrj.chance", "label": "노린재 꾀는 확률 (날마다, 밭마다)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nrj.k", "label": "노린재 단계마다 콩 덜 거둠", "unit": "", "default": 0.15, "min": 0, "max": 0.33, "step": 0.01, "live": true, "desc": ""},
+      {"key": "nrj.r", "label": "노린재 털 밭 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nrj.morning", "label": "이슬 마르기 전 아침 (낮 비율)", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nrj.stink", "label": "손에 밴 노린내", "unit": "초", "default": 300, "min": 0, "max": 1800, "step": 30, "live": true, "desc": ""},
+      {"key": "nrj.show", "label": "노린재 밭 보이는 거리", "unit": "m", "default": 60, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "bindae", "name": "빈대", "items": [
       {"key": "bdd.chance", "label": "빈대 드는 확률 (날마다, 집마다)", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "bdd.grow", "label": "빈대 한 단계 느는 날", "unit": "일", "default": 3, "min": 1, "max": 24, "step": 1, "live": true, "desc": ""},

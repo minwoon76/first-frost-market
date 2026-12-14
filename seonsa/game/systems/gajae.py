@@ -42,6 +42,8 @@ class GajaeSystem:
         r1, r2, r3 = (h % 1000) / 1000.0, ((h >> 10) % 1000) / 1000.0, ((h >> 20) % 1000) / 1000.0
         p.out.append({"k": "fx", "fx": "bubble", "x": p.x, "y": p.y, "n": 6})
         self._gjj_cheer(p)
+        if self.kgj_lift(p):   # 꺽지 둥지 (kkeokji.py)
+            return True
         if r1 >= B["gjj.find"]:
             return p.say("돌을 살그머니 들췄다... 흙탕물만 피어오른다. 여긴 없다.") or True
         pinch = r3 < B["gjj.pinch"]

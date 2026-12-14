@@ -11359,6 +11359,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kkeokji_nest(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 0 + 600   # 여름 1일 낮
+        p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 0.5
+        p.hp = 100.0
+        self.addCleanup(W.B.__setitem__, "kgj.chance", W.B["kgj.chance"])
+        W.B["kgj.chance"] = 1.0
+        self.assertEqual(w.kgj_view(p), [-1])
+        w.command(p, {"t": "gjj_lift"})
+        self.assertGreaterEqual(w.kgj_view(p)[0], 0)
+        w.fish_stock[w._fish_seg(p.y)] = 1.0
+        w.command(p, {"t": "kgj_back"})
+        self.assertIsNone(w.kgj_view(p))
+        self.assertEqual(p.kgj_saved, 1)
+        self.assertNotIn(w._fish_seg(p.y), w.fish_stock)
+        w.command(p, {"t": "gjj_lift"})   # 하루 한 번
+        self.assertIsNone(w.kgj_view(p))
+        w.t += W.CYCLE
+        w.command(p, {"t": "gjj_lift"})
+        self.assertGreaterEqual(w.kgj_view(p)[0], 0)
+        w.command(p, {"t": "kgj_take"})
+        self.assertEqual(p.inv.get("꺽지알", 0), 1)
+        self.assertEqual(p.hp, 100.0 - W.B["kgj.bite"])
+        w.t += W.CYCLE
+        w.command(p, {"t": "gjj_lift"})
+        for _ in range(int(W.B["kgj.wait"]) + 2):
+            w._step_kkeokji(1.0)
+            w.t += 1.0
+        self.assertIsNone(w.kgj_view(p))
+        self.assertEqual(p.kgj_dropped, 1)
+        w.t = W.CYCLE * 7 + 600   # 가을엔 없다
+        w.command(p, {"t": "gjj_lift"})
+        self.assertIsNone(w.kgj_view(p))
+
     def test_dalmaji_dusk(self):
         w = fresh_world()
         p = arrive(w)

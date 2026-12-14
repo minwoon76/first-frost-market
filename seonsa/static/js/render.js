@@ -236,6 +236,7 @@ function draw(now, dt) {
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
   if (S.me && S.me.umn && S.me.umn[0] != null) { const k = S.me.umn; add(k[1], () => drawKalopanax(ctx, toX(k[0]), toY(k[1]), sc * 1.3, now)); }   // 엄나무 (712장)
   if (S.me && S.me.nkh) for (const l of S.me.nkh) add(l[1] + 0.5, () => drawNakhwaLine(ctx, l, sc, now, toX, toY));   // 낙화놀이 (711장)
+  if (S.me && S.me.msnE) for (const k of S.me.msnE) add(k[1] + 0.4, () => drawRiceCakeBubble(ctx, toX(k[0]), toY(k[1]), sc * 1.8, now));   // 머슴날 (730장)
   if (S.me && S.me.inyS) { const k = S.me.inyS; add(k[1] + 0.5, () => drawCarpLeap(ctx, toX(k[0]), toY(k[1]), sc * 1.6, k)); }   // 놓아준 잉어 (729장)
   if (S.me && S.me.idg) { const k = S.me.idg; if (k[3]) add(k[2] + 0.6, () => drawChigyemiTray(ctx, toX(k[1]), toY(k[2]) + sc * 0.8, sc * 1.4, now)); else add(k[2] + 0.3, () => worldLabel("마을 어른 · 치계미", toX(k[1]), toY(k[2]) - sc * 3.0, sc, "#ffe7a8")); }   // 입동 (728장)
   if (S.me && S.me.hbs) { const k = S.me.hbs; add(k[1] + 0.1, () => drawRuddyKingfisher(ctx, toX(k[0]), toY(k[1]), sc * 1.5, now)); }   // 호반새 (724장)

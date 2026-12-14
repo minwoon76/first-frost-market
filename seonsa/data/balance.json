@@ -403,6 +403,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kkeokji", "name": "꺽지", "items": [
+      {"key": "kgj.days", "label": "꺽지 알 낳는 때 (여름 며칠째까지)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "kgj.chance", "label": "돌 밑 꺽지 둥지 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kgj.wait", "label": "돌 들고 고를 시간", "unit": "초", "default": 25, "min": 5, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "kgj.joy", "label": "덮어 준 기쁨", "unit": "초", "default": 200, "min": 0, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "kgj.bite", "label": "알 털 때 물리는 체력", "unit": "", "default": 4, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "kgj.see", "label": "혀 차는 이웃 거리", "unit": "m", "default": 10, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "dalmaji", "name": "달맞이꽃", "items": [
       {"key": "dmj.near", "label": "마을에서 꽃 무리까지", "unit": "m", "default": 45, "min": 10, "max": 150, "step": 1, "live": true, "desc": ""},
       {"key": "dmj.r", "label": "지켜보는 거리", "unit": "m", "default": 6, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

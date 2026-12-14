@@ -5556,6 +5556,21 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawLiftedStoneNest(g, x, y, u, now) {   // 744장 꺽지: 들춘 돌 밑 노란 알과 지느러미 세운 아빠 꺽지
+  const t = now / 1000;
+  g.save();
+  g.fillStyle = "rgba(90,130,150,0.55)"; g.beginPath(); g.ellipse(x, y, u * 0.9, u * 0.45, 0, 0, TAU); g.fill();
+  g.fillStyle = "#f2d24a"; g.strokeStyle = "rgba(140,100,20,0.8)"; g.lineWidth = Math.max(0.5, u * 0.015);
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = (0.08 + (i % 6) * 0.07) * u; g.beginPath(); g.arc(x - u * 0.15 + Math.cos(a) * r, y + Math.sin(a) * r * 0.5, u * 0.05, 0, TAU); g.fill(); g.stroke(); }
+  const fx = x + u * 0.35 + Math.sin(t * 1.5) * u * 0.08, fy = y + u * 0.05;
+  g.fillStyle = "#6a6a3a"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025);
+  g.beginPath(); g.ellipse(fx, fy, u * 0.32, u * 0.11, -0.1, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(fx + u * 0.28, fy); g.lineTo(fx + u * 0.45, fy - u * 0.1); g.lineTo(fx + u * 0.45, fy + u * 0.1); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#4a4a28"; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(fx - u * 0.15 + k * u * 0.08, fy - u * 0.09); g.lineTo(fx - u * 0.12 + k * u * 0.08, fy - u * (0.24 + Math.sin(t * 6 + k) * 0.02)); g.lineTo(fx - u * 0.08 + k * u * 0.08, fy - u * 0.09); g.fill(); }
+  g.fillStyle = "#2a2a10"; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(fx - u * 0.15 + k * u * 0.11, fy + (k % 2 ? 0.02 : -0.03) * u, u * 0.03, 0, TAU); g.fill(); }
+  g.fillStyle = "#c02020"; g.beginPath(); g.arc(fx - u * 0.24, fy - u * 0.02, u * 0.025, 0, TAU); g.fill();
+  g.restore();
+}
 function drawEveningPrimrose(g, x, y, u, now, st, still, moth) {   // 743장 달맞이꽃: 키 큰 꽃대에 노란 꽃 — 낮엔 오므린 봉오리, 해 질 녘 지켜보면 톡톡 벌어진다. 박각시가 벌새처럼 떠서 꿀을 빤다
   const t = now / 1000, open = st === 2 ? 1 : st === 1 ? Math.min(1, still / 20) : 0;
   g.save();

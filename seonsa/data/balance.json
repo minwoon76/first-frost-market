@@ -400,6 +400,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gossaum", "name": "고싸움", "items": [
+      {"key": "gss.need", "label": "고 멜 이웃", "unit": "명", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gss.gather", "label": "고 메러 모일 거리", "unit": "m", "default": 15, "min": 3, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gss.max", "label": "하루 고싸움", "unit": "판", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gss.beat", "label": "북 간격", "unit": "초", "default": 1.6, "min": 0.6, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gss.win", "label": "박 맞는 창 (앞뒤)", "unit": "초", "default": 0.4, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gss.beats", "label": "한 판 북 수", "unit": "번", "default": 8, "min": 3, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gss.hit", "label": "박 맞춰 밀면 기세", "unit": "", "default": 1.0, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gss.miss", "label": "박 놓치면 깎임", "unit": "", "default": 0.5, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gss.opp_lo", "label": "서부 기세 낮게", "unit": "", "default": 0.45, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gss.opp_hi", "label": "서부 기세 높게", "unit": "", "default": 0.95, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gss.joy", "label": "고싸움 이긴 기쁨", "unit": "초", "default": 180, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "mirunamu", "name": "미루나무", "items": [
       {"key": "mru.n", "label": "미루나무 그루", "unit": "그루", "default": 3, "min": 1, "max": 8, "step": 1, "live": true, "desc": ""},
       {"key": "mru.near", "label": "미루나무 마을에서 거리", "unit": "m", "default": 32, "min": 10, "max": 150, "step": 1, "live": true, "desc": ""},

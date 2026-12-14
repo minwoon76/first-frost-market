@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gss && S.pos) { const g = S.me.gss; add(S.pos.y + 0.6, () => drawGoFight(g, sc, now, toX, toY)); }   // 고싸움 (702장)
   if (S.me && S.me.mru) { const m = S.me.mru; m[0].forEach((t, i) => add(t[1], () => drawPoplar(t[0], t[1], i, i === 0 ? m[1] : null, sc, now, toX, toY))); }   // 미루나무 (701장)
   if (S.me && S.me.tog && S.me.tog[2]) { const k = S.me.tog; add(k[1], () => drawCrestedIbis(k[0], k[1], sc, now, toX, toY)); }   // 따오기 (700장)
   if (S.me && S.me.cnr) { const k = S.me.cnr; add(k[1], () => drawTigerLily(k[0], k[1], 3, k[2], sc, now, toX, toY)); }   // 참나리 (698장)
@@ -1077,6 +1078,27 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawGoFight(gs, u, now, toX, toY) {   // 702장 고싸움: 내 발밑 동부 고(짚 고리 머리 + 꼬리 줄 + 메꾼 다리), 맞은편 서부 고가 기세 차이만큼 밀고 밀린다. 북 박에 둥 파문
+  const px = toX(S.pos.x), py = toY(S.pos.y), g = ctx, lw = lineW(u), t = now / 1000;
+  const lead = (gs[2] - gs[3]) * 0.35, gap = Math.max(0.6, 2.4 - gs[1] * 0.2) * u;   // 판이 갈수록 가까워진다
+  const beatOn = gs[4] <= gs[10] || gs[9] - gs[4] <= gs[10];
+  const drawGo = (cx, cy, dir, col, tilt) => {
+    g.save(); g.translate(cx, cy); g.rotate(tilt);
+    g.strokeStyle = "#7a5a2a"; g.lineWidth = u * 0.22; g.lineCap = "round"; g.beginPath(); g.moveTo(-dir * u * 0.4, u * 0.2); g.quadraticCurveTo(-dir * u * 1.8, u * 0.5, -dir * u * 3.2, u * 0.3); g.stroke();   // 꼬리 줄
+    g.strokeStyle = THEME.ink; g.lineWidth = u * 0.62; g.beginPath(); g.ellipse(0, -u * 1.1, u * 1.05, u * 1.35, 0, 0, TAU); g.stroke();
+    g.strokeStyle = col; g.lineWidth = u * 0.48; g.beginPath(); g.ellipse(0, -u * 1.1, u * 1.05, u * 1.35, 0, 0, TAU); g.stroke();   // 고 머리 (짚 고리)
+    g.strokeStyle = "rgba(90,60,20,0.75)"; g.lineWidth = lw * 0.5; for (let k = 0; k < 22; k++) { const a = k / 22 * TAU; g.beginPath(); g.moveTo(Math.cos(a) * u * 0.85, -u * 1.1 + Math.sin(a) * u * 1.13); g.lineTo(Math.cos(a + 0.18) * u * 1.27, -u * 1.1 + Math.sin(a + 0.18) * u * 1.6); g.stroke(); }   // 새끼 꼰 결
+    g.strokeStyle = "#5a3a1a"; g.lineWidth = u * 0.12; g.beginPath(); g.moveTo(-u * 0.9, u * 0.35); g.lineTo(u * 0.9, u * 0.35); g.stroke();   // 멜대
+    for (let k = 0; k < 6; k++) { const lx = -u * 0.8 + k * u * 0.32, ph = Math.sin(t * 7 + k * 1.1) * u * 0.06; g.strokeStyle = "#3a2a20"; g.lineWidth = u * 0.08; g.beginPath(); g.moveTo(lx, u * 0.35); g.lineTo(lx + ph, u * 0.95); g.stroke();
+      g.fillStyle = k % 2 ? "#e8e0d0" : "#c8b8a0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.beginPath(); g.arc(lx, u * 0.2, u * 0.14, 0, TAU); g.fill(); g.stroke(); }   // 메꾼 머리·다리
+    g.restore(); };
+  const ox = px + u * 0.2 + lead * u, oy = py;
+  drawGo(ox + gap + u * 0.6, oy - u * 0.2, -1, "#b89a5a", -0.08 - Math.max(0, lead) * 0.04);   // 서부 고
+  drawGo(px - u * 0.15, py + u * 0.25, 1, "#d8b870", 0.06 + Math.max(0, -lead) * 0.04);   // 동부 고 (내가 탄 고)
+  if (beatOn) { const k = 1 - Math.min(gs[4], gs[9] - gs[4]) / gs[10]; g.strokeStyle = `rgba(220,60,40,${0.5 * k})`; g.lineWidth = u * 0.1; g.beginPath(); g.arc(px, py - u * 1.2, u * (1.2 + (1 - k) * 1.5), 0, TAU); g.stroke(); }   // 둥!
+  g.save(); g.font = `bold ${Math.round(u * 0.6)}px sans-serif`; g.textAlign = "center"; g.fillStyle = "#fff"; g.strokeStyle = THEME.ink; g.lineWidth = lw;
+  const txt = `${gs[0]}판  동 ${gs[5]} : ${gs[6]} 서   기세 ${gs[2].toFixed(1)} / ${gs[3].toFixed(1)}`; g.strokeText(txt, px, py - u * 3.2); g.fillText(txt, px, py - u * 3.2); g.restore();
 }
 function drawPoplar(wx, wy, i, cloud, u, now, toX, toY) {   // 701장 미루나무: 곧게 솟은 희끗한 줄기, 길쭉한 빗자루 모양 우듬지, 바람에 짤랑이는 잎. 첫 나무 꼭대기에 조각구름
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y - u * 8, u * 12)) return;

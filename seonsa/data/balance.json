@@ -400,6 +400,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "soebireum", "name": "쇠비름", "items": [
+      {"key": "sbm.max", "label": "고랑에 남는 쇠비름 최대 줌", "unit": "", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sbm.dry", "label": "쇠비름 말라 죽는 날 (비 없이)", "unit": "일", "default": 3, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "sbm.r", "label": "쇠비름 걷는 밭 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sbm.show", "label": "쇠비름 밭 보이는 거리", "unit": "m", "default": 60, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "dolnamul", "name": "돌나물", "items": [
       {"key": "dnm.days", "label": "돌나물 연한 봄 날", "unit": "일", "default": 6, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "dnm.reach", "label": "돌나물 뜯는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

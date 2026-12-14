@@ -108,6 +108,7 @@ class KimmaeSystem:
         msg += " 작물이 숨을 돌린다." if left <= 0 else f" 아직 김이 남았다 ({left}단계). 더 매자." + ("" if hoe else " 돌괭이가 있으면 빨리 맨다.")
         if got:
             msg += f" 뽑은 김을 말려 마른풀 {got}을(를) 챙겼다."
+        msg += self.sbm_pulled(p, s, pull)   # 쇠비름 (soebireum.py)
         singers = self._kim_singers(p)
         if singers:
             p.kim_songs = getattr(p, "kim_songs", 0) + 1

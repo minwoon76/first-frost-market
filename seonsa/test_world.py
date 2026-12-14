@@ -11290,6 +11290,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_soebireum_reroots_in_rain(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        f = Struct(9911, "밭", p.x + 2, p.y, p.id)
+        f.inv.update({"콩": 6, "자람": 50, "김": 2})
+        w.structs[f.id] = f
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름
+        w.weather = "clear"
+        w.last_rain = -1e9
+        w._sbm_day = w.day_no
+        p.stamina = 100.0
+        w._finish_kim(p, {"sid": f.id})
+        n = f.inv.get("쇠비름", 0)
+        self.assertGreater(n, 0)
+        self.assertIsNotNone(w.sbm_view(p))
+        w.last_rain = w.t + 10
+        w.t += W.CYCLE
+        w._step_soebireum(1.0)
+        self.assertNotIn("쇠비름", f.inv)
+        self.assertGreaterEqual(f.inv.get("김", 0), n)
+        self.assertEqual(p.sbm_back, 1)
+        f.inv.pop("김", None)
+        f.inv["김"] = 1
+        w._finish_kim(p, {"sid": f.id})
+        self.assertTrue(f.inv.get("쇠비름"))
+        w.command(p, {"t": "sbm_gather", "id": f.id})
+        self.assertNotIn("쇠비름", f.inv)
+        self.assertGreater(p.inv.get("쇠비름", 0), 0)
+        self.assertGreater(p.sbm_gathered, 0)
+
     def test_dolnamul_pick_plant_home(self):
         w = fresh_world()
         p = arrive(w)

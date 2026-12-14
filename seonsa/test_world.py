@@ -11289,6 +11289,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ssokdoksae_nest(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 1 + W.DAY_LEN * 0.3   # 여름 둘째 날 낮
+        x, y = w.sdk_spot()
+        self.assertEqual(w.sdk_stage(), 1)
+        p.x, p.y = x, y + 4
+        w._cmd_sdk_look(p, {})
+        self.assertFalse(getattr(p, "sdk_looks", 0))   # 낮엔 안 운다
+        w.t = W.CYCLE * 1 + W.DAY_LEN * 1.05   # 밤
+        w._cmd_sdk_look(p, {})
+        self.assertEqual(p.sdk_looks, 1)
+        self.assertEqual(w.sdk_mosq(p), 0.7)
+        p.x, p.y = x + 1, y   # 걸어 지나면 어미가 날아오를 뿐
+        p.run, p.mx = False, 1.0
+        w._step_ssokdoksae(0.6)
+        self.assertTrue(w.sdk_alive())
+        p.run, p.stamina = True, 100.0   # 뛰면 알을 밟는다
+        w._step_ssokdoksae(0.6)
+        self.assertFalse(w.sdk_alive())
+        self.assertEqual(p.sdk_broke, 1)
+        self.assertEqual(w.sdk_mosq(p), 1.0)
+        self.assertIsNone(w.sdk_view(p))
+        w.t = W.CYCLE * 24 + W.DAY_LEN * 0.3   # 이듬해 여름: 다시 온다
+        self.assertTrue(w.sdk_alive())
+
     def test_parangsae_watch_and_shy(self):
         w = fresh_world()
         p = arrive(w)

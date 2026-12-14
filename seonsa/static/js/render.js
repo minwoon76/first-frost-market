@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.sdk) { const e = S.me.sdk; add(e[1], () => drawNightjarNest(e, sc, now, toX, toY)); }   // 쏙독새 (681장)
   if (S.me && S.me.yss && S.me.yss[0] === 1 && S.me.yss[2] != null && S.pos) { const e = S.me.yss; add(S.pos.y + 200, () => drawRivalKite(e, sc, now, toX, toY)); }   // 연싸움 (679장)
   if (S.me && S.me.ltt && S.me.ltt[1] != null) { const e = S.me.ltt; add(e[2], () => drawIceTagKid(e[1], e[2], sc, now, toX, toY, 0, e[0] === 1)); if (e[3] != null) add(e[4], () => drawIceTagKid(e[3], e[4], sc, now, toX, toY, e[5] ? 2 : 1, true)); if (e[0] === 1 && S.pos) add(S.pos.y + 0.3, () => worldLabel(e[6] > 0 ? `얼음! ${Math.ceil(e[6])}` : `${Math.ceil(e[8])}초 · 얼음 ${e[7]}`, toX(S.pos.x), toY(S.pos.y) - sc * 2.6, sc, e[6] > 0 ? "#cfe9ff" : "#f3ead8")); }   // 얼음땡 (678장)
   if (S.me && S.me.chs) { const e = S.me.chs; add(e[1], () => drawPortulacaPatch(e[0], e[1], sc, toX, toY, now, e[2])); }   // 채송화 (677장)
@@ -420,7 +421,8 @@ function draw(now, dt) {
   if (S.me && S.me.sbs && S.me.sbs[0]) drawMorningStar(now, darkness);   // 샛별 (644장)
   if (S.wx && S.wx.wsk > 0 && darkness > 0.4) drawBloodMoon(S.wx.wsk, now, darkness);   // 월식 (631장)
   if (S.me && S.me.hds && S.me.hds[4]) drawGlider(S.me.hds[4], sc, now, toX, toY);
-  if (S.me && S.me.prs && S.me.prs[2]) drawBlueRoller(S.me.prs, sc, now, toX, toY);   // 파랑새 (680장): 우듬지 위 하늘 층   // 하늘다람쥐 활강 (635장): 나뭇잎 위로 난다
+  if (S.me && S.me.prs && S.me.prs[2]) drawBlueRoller(S.me.prs, sc, now, toX, toY);
+  if (S.me && S.me.sdk && S.me.sdk[3]) drawNightjarEyes(S.me.sdk, sc, now, toX, toY);   // 쏙독새 밤 눈 (681장)   // 파랑새 (680장): 우듬지 위 하늘 층   // 하늘다람쥐 활강 (635장): 나뭇잎 위로 난다
   if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg, grp = m[0] === "맹" ? 0 : 1, puff = Math.sin(Math.min(1, (1 - m[1]) * 1.3) * Math.PI); if (puff > 0.2) mkgFrogs().forEach(([fx, fy], i) => { if (i % 2 === grp) { ctx.save(); ctx.globalAlpha = Math.min(1, puff * 1.4); worldLabel(m[0], toX(fx), toY(fy) - sc * 0.9, sc, i % 2 ? "#cfe8ff" : "#ffe7a8", true); ctx.restore(); } }); }   // 맹꽁이 소리 (633장): 어둠 위에 보인다
   if (S.wx && S.wx.cmt && darkness > 0.45) drawComet(now, darkness);   // 살별 (578장)
   if (S.wx && S.wx.byeol && darkness > 0.5) drawMeteors(now, darkness);   // 별똥별 (279장)
@@ -1056,6 +1058,26 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawNightjarNest(e, u, now, toX, toY) {   // 681장 쏙독새: 맨땅에 가랑잎 빛 어미가 납작 엎드려 알(새끼)을 품는다. 밤엔 불빛에 눈이 빨갛게
+  const x = toX(e[0]), y = toY(e[1]); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, s = u * 1.1, night = e[3];
+  g.save();
+  g.fillStyle = "rgba(120,96,60,0.35)"; g.beginPath(); g.ellipse(x, y, s * 0.9, s * 0.4, 0, 0, TAU); g.fill();   // 맨땅
+  for (let k = 0; k < 5; k++) { g.fillStyle = ["#8a7454", "#a08a64", "#6e5a3c"][k % 3]; g.beginPath(); g.ellipse(x + (hash(k, 681) - 0.5) * s * 1.4, y + (hash(k, 682) - 0.5) * s * 0.5, s * 0.12, s * 0.07, k, 0, TAU); g.fill(); }   // 마른 잎 부스러기
+  if (e[2] === 1) for (const dx of [-0.32, 0.3]) { g.fillStyle = "#e9e2cf"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.ellipse(x + dx * s, y + s * 0.15, s * 0.16, s * 0.11, 0.3, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#8a7a5c"; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x + dx * s + (k - 1.5) * s * 0.06, y + s * 0.13 + (k % 2) * s * 0.05, s * 0.022, 0, TAU); g.fill(); } }   // 얼룩 알 둘
+  else for (const dx of [-0.38, 0.38]) { const b = Math.sin(t * 3 + dx) * s * 0.02; g.fillStyle = "#c8b48a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.arc(x + dx * s, y + s * 0.12 - b, s * 0.14, 0, TAU); g.fill(); g.stroke(); }   // 솜털 새끼
+  g.fillStyle = "#7a6446"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45; g.beginPath(); g.ellipse(x, y - s * 0.1, s * 0.55, s * 0.24, 0, 0, TAU); g.fill(); g.stroke();   // 납작 엎드린 어미
+  g.strokeStyle = "#4a3a26"; g.lineWidth = s * 0.03; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(x - s * 0.4 + k * s * 0.15, y - s * 0.22); g.lineTo(x - s * 0.33 + k * s * 0.15, y - s * 0.02); g.stroke(); }   // 가랑잎 무늬
+  g.fillStyle = "#7a6446"; g.beginPath(); g.ellipse(x - s * 0.5, y - s * 0.2, s * 0.17, s * 0.14, 0, 0, TAU); g.fill(); g.stroke();   // 머리
+  g.fillStyle = "#1a140c"; g.beginPath(); g.arc(x - s * 0.56, y - s * 0.24, s * 0.03, 0, TAU); g.fill();
+  g.restore();
+}
+function drawNightjarEyes(e, u, now, toX, toY) {   // 681장 밤: 어둠 위에 빨갛게 빛나는 쏙독새 눈과 울음 (하늘 층)
+  const x = toX(e[0]), y = toY(e[1]), s = u * 1.1, t = now / 1000; if (!onScreen(x, y, u * 4)) return;
+  const g = ctx;
+  if (Math.sin(t * 0.9) > -0.95) { g.save(); g.fillStyle = "#ff3a2a"; g.shadowColor = "#ff5a3a"; g.shadowBlur = s * 0.5; g.beginPath(); g.arc(x - s * 0.56, y - s * 0.24, s * 0.06, 0, TAU); g.fill(); g.restore(); }
+  if (Math.floor(t / 2.2) % 3 !== 2) worldLabel("쏙독쏙독쏙독", x, y - s * 1.3, u * 0.8, "#f3ead8");
 }
 function drawBlueRoller(e, u, now, toX, toY) {   // 680장 파랑새: 우듬지에 앉은 청록빛 새(붉은 부리·발). 지켜보면 공중제비를 돌며 날벌레를 낚아챈다
   const tx = toX(e[0]) + u * 0.5, ty = toY(e[1]) - u * 5.6; if (!onScreen(tx, ty, u * 6)) return;

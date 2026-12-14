@@ -11316,6 +11316,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_noraegi_ash_and_charm(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9926, "움막", p.x + 2, p.y, p.id)
+        w.structs[h.id] = h
+        W.B["nrg.chance"], old = 1.0, W.B["nrg.chance"]
+        try:
+            w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름 사흘째
+            w.weather = "rain"
+            w._step_noraegi(1.0)
+        finally:
+            W.B["nrg.chance"] = old
+        self.assertEqual(h.inv.get("노래기"), 1)
+        self.assertLess(w.nrg_rest(p, h), 1.0)
+        self.assertEqual(p.nrg_stunk, 1)
+        self.assertIsNotNone(w.nrg_view(p))
+        w.command(p, {"t": "nrg_ash"})   # 재 없음
+        self.assertIn("노래기", h.inv)
+        p.add("재", 2)
+        w.command(p, {"t": "nrg_ash"})
+        self.assertNotIn("노래기", h.inv)
+        self.assertEqual(p.nrg_cleared, 1)
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날
+        self.assertTrue(w.nrg_window())
+        p.add("붓", 1); p.add("한지", 1); p.add("먹", 1)
+        w.command(p, {"t": "nrg_charm"})
+        self.assertEqual(h.inv.get("향랑각시"), w.day_no)
+        self.assertEqual(p.inv.get("한지", 0), 0)
+        W.B["nrg.chance"], old = 1.0, W.B["nrg.chance"]
+        try:
+            w.t = W.CYCLE * 24 + W.DAY_LEN * 0.3   # 이듬해 여름 첫날
+            w.weather = "rain"
+            w._nrg_day = None
+            w._step_noraegi(1.0)
+        finally:
+            W.B["nrg.chance"] = old
+        self.assertNotIn("노래기", h.inv)
+
     def test_cheoseo_sun_dry(self):
         w = fresh_world()
         p = arrive(w)

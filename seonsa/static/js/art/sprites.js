@@ -5555,6 +5555,25 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawMillipedes(st, x, y, u, now, lv) {   // 726장 노래기: 집 벽 밑을 기어가는 검붉은 마디 벌레, 단계만큼. 노린내 김
+  const g = ctx, t = now / 1000, n = 1 + lv * 2;
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < n; i++) { const h1 = hash(st[0] + i, 3.3), ph = (t * 0.08 + h1) % 1, bx = x - u * 1.2 + ph * u * 2.4, by = y + u * (0.1 + h1 * 0.35), dir = h1 > 0.5 ? 1 : -1;
+    for (let k = 0; k < 8; k++) { const sx = bx - dir * k * u * 0.1, sy = by + Math.sin(t * 6 + k * 0.9 + i) * u * 0.025;
+      g.fillStyle = k === 0 ? "#2a1408" : (k % 2 ? "#5a2410" : "#7a3418"); g.strokeStyle = "#f0d8a8"; g.lineWidth = u * 0.015; g.beginPath(); g.arc(sx, sy, u * 0.065, 0, TAU); g.fill(); g.stroke();
+      g.strokeStyle = "#c89060"; g.lineWidth = u * 0.008; g.beginPath(); g.moveTo(sx, sy + u * 0.03); g.lineTo(sx + Math.sin(t * 12 + k) * u * 0.02, sy + u * 0.07); g.stroke(); } }
+  g.strokeStyle = "rgba(150,170,90,0.45)"; g.lineWidth = u * 0.04;
+  for (let i = 0; i < lv; i++) { const ox = x - u * 0.6 + i * u * 0.6, oy = y - u * 0.2 - ((t * 0.4 + i * 0.3) % 1) * u * 0.6; g.beginPath(); g.moveTo(ox, oy); g.bezierCurveTo(ox + u * 0.1, oy - u * 0.1, ox - u * 0.1, oy - u * 0.2, ox, oy - u * 0.3); g.stroke(); }
+  g.restore();
+}
+function drawHyangnangCharm(st, x, y, u) {   // 726장 향랑각시 부적: 기둥에 거꾸로 붙인 한지, 먹 글씨 (뒤집힌 글자)
+  const g = ctx, px = x + u * 0.75, py = y - u * 1.5;
+  g.save(); g.translate(px, py); g.rotate(Math.PI + 0.04);
+  g.fillStyle = "#f4ecd6"; g.strokeStyle = "#8a7a5a"; g.lineWidth = lineW(u) * 0.25; g.fillRect(-u * 0.16, -u * 0.32, u * 0.32, u * 0.64); g.strokeRect(-u * 0.16, -u * 0.32, u * 0.32, u * 0.64);
+  g.fillStyle = "#1a1410"; g.font = `bold ${Math.round(u * 0.13)}px serif`; g.textAlign = "center";
+  ["香", "娘", "閣", "氏"].forEach((c, i) => g.fillText(c, 0, -u * 0.18 + i * u * 0.14));
+  g.restore();
+}
 function drawSunDrying(st, x, y, u, now) {   // 725장 처서 포쇄: 집 앞 장대 두 개 사이 빨랫줄에 옷가지·이불, 땅엔 멍석에 펼친 살림. 바람에 살랑
   const g = ctx, t = now / 1000, bx = x + u * 1.6, by = y + u * 0.6;
   g.save(); g.lineCap = "round";

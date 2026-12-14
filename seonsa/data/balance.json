@@ -401,6 +401,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "noraegi", "name": "노래기", "items": [
+      {"key": "nrg.chance", "label": "비 온 뒤 노래기 드는 확률 (집마다 하루)", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nrg.k", "label": "노래기 한 단계 잠 깎임", "unit": "", "default": 0.1, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "nrg.r", "label": "노래기 쫓는 집 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nrg.ash", "label": "노래기 쫓는 재", "unit": "줌", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "nrg.days", "label": "향랑각시 부적 붙이는 때 (봄 며칠째까지)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "nrg.span", "label": "부적 효험 날", "unit": "일", "default": 18, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "cheoseo", "name": "처서", "items": [
       {"key": "cso.days", "label": "처서 무렵 (가을 며칠째까지)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "cso.r", "label": "포쇄하는 집 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

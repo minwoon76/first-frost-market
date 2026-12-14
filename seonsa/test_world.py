@@ -1931,6 +1931,18 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "give", "id": nb.id, "item": "된장"})
         self.assertEqual(p.jang_gifts, 1)
 
+    def test_dead_owners_beacon_passes_to_lighter(self):
+        w = fresh_world()
+        old = arrive(w, "옛 사람")
+        p = arrive(w)
+        b = W.Struct(w.nid(), "봉화대", p.x + 1, p.y, old.id)
+        w.structs[b.id] = b
+        old.alive = False
+        p.inv.update({"장작": W.B["beacon.wood"], "마른풀": 1, "라이터": 1})
+        w.command(p, {"t": "beacon_light", "id": b.id})
+        self.assertTrue(w.beacon_lit(b))
+        self.assertEqual(b.owner, p.id)
+
     def test_beacon_on_rock_lights_calls_kin_bots_and_counts_answers(self):
         w = fresh_world()
         p = arrive(w)

@@ -11271,6 +11271,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yeochi_sneak_and_cage(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.weather, w.weather_until = "clear", 1e9
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.3   # 가을 7일째 낮
+        x, y = w.yci_spot()
+        p.x, p.y = x + 5, y
+        p.mx, p.my, p.run = 1.0, 0.0, False   # 그냥 걷는다: 달아난다
+        w._step_yeochi(1.0)
+        self.assertEqual(p.yci_spooked, 1)
+        x2, y2 = w.yci_spot(1)
+        self.assertNotEqual((x, y), (x2, y2))
+        p.x, p.y = x2 + 4, y2
+        p.mx, p.my = 0.3, 0.0   # 살금살금
+        w._step_yeochi(1.0)
+        self.assertEqual(p.yci_spooked, 1)
+        p.mx, p.my = 0.0, 0.0   # 숨죽인다
+        w._cmd_yci_catch(p, {})
+        self.assertIsNone(p.inv.get("여치"))
+        for _ in range(int(W.B["yci.still"]) + 1):
+            w._step_yeochi(1.0)
+        self.assertEqual(w.yci_view(p)[4], 1)
+        w._cmd_yci_catch(p, {})
+        self.assertEqual(p.inv.get("여치"), 1)
+        self.assertIsNone(w.yci_view(p))
+        p.inv["여치집"] = 1
+        w._cmd_yci_put(p, {})
+        self.assertEqual(p.inv.get("여치 든 여치집"), 1)
+        self.assertEqual(w.yci_rest(p), W.B["yci.rest"])
+        self.assertEqual(p.yci_nights, 1)
+        w.t = W.CYCLE * 12 + W.DAY_LEN * 0.3   # 겨울: 여치가 죽는다
+        w._step_yeochi(1.0)
+        self.assertIsNone(p.inv.get("여치 든 여치집"))
+        self.assertEqual(p.inv.get("여치집"), 1)
+
     def test_chamsaedeot_sieve_trap(self):
         w = fresh_world()
         p = arrive(w)

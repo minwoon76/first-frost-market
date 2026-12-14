@@ -125,6 +125,7 @@ function autoSteer() {
   }
   if (a.kind === "person" && a.pid != null) { const q = curPeople().find((q) => q[0] === a.pid); if (q) { a.x = q[1]; a.y = q[2]; } }   // 사람도 움직인다
   if (a.kind === "dog" && a.did != null) { const dg = (S.dogs || []).find((d) => d[0] === a.did); if (dg) { a.x = dg[1]; a.y = dg[2]; a.sneak = !dg[4] && dist(dg[1], dg[2], S.pos.x, S.pos.y) < 10; } }   // 강아지는 움직인다: 가까우면 살금살금 (뛰면 달아난다)
+  if (a.sneakR != null) a.sneak = dist(a.x, a.y, S.pos.x, S.pos.y) < a.sneakR;   // 여치(663장) 처럼 다가가면 달아나는 것은 가까이서 살금살금
   const d = dist(a.x, a.y, S.pos.x, S.pos.y);
   if (d <= INTERACT.reach) {
     // 닿았다: 이 대상에 맞는 첫 행동을 한다

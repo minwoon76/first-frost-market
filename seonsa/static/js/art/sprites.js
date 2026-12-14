@@ -5555,6 +5555,15 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawRockRapids(g, x, y, u, now, frozen) {   // 740장 쏘가리 여울: 강물 속 바위 너덧, 그 둘레로 하얗게 부서지는 물살
+  const t = now / 1000;
+  g.save(); g.lineCap = "round";
+  const rocks = [[-1.2, -0.3, 0.55], [0.1, 0.2, 0.7], [1.3, -0.1, 0.5], [-0.3, 1.0, 0.45], [0.9, 1.1, 0.4]];
+  if (!frozen) for (const [dx, dy, r] of rocks) for (let i = 0; i < 3; i++) { const ph = (t * 1.4 + i / 3 + dx) % 1; g.strokeStyle = `rgba(255,255,255,${0.75 * (1 - ph)})`; g.lineWidth = u * 0.06; g.beginPath(); g.arc(x + dx * u, y + dy * u + ph * u * 0.5, u * (r + ph * 0.5), Math.PI * 0.15, Math.PI * 0.85); g.stroke(); }
+  for (const [dx, dy, r] of rocks) { g.fillStyle = "#7a7468"; g.strokeStyle = THEME.ink; g.lineWidth = lineW(u) * 0.3; g.beginPath(); g.ellipse(x + dx * u, y + dy * u, u * r, u * r * 0.6, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.25)"; g.beginPath(); g.ellipse(x + dx * u - u * r * 0.25, y + dy * u - u * r * 0.2, u * r * 0.4, u * r * 0.2, 0, 0, TAU); g.fill(); }
+  if (!frozen) { g.fillStyle = "rgba(255,255,255,0.85)"; for (let i = 0; i < 10; i++) { const ph = (t * 0.9 + i * 0.1) % 1; g.beginPath(); g.arc(x + (i % 5 - 2) * u * 0.6 + Math.sin(i + t) * u * 0.1, y - u * 0.6 + ph * u * 2.2, u * 0.06 * (1 - ph), 0, TAU); g.fill(); } }
+  g.restore();
+}
 function drawSandSwirl(g, x, y, u, now, k) {   // 739장 재첩: 발로 모래를 비빌 때 발치에 뿌옇게 이는 모래 구름
   const t = now / 1000;
   g.save();

@@ -11347,6 +11347,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sogari_rapids(self):
+        w = fresh_world()
+        p = arrive(w)
+        sx, sy = w.sgr_spot()
+        self.assertGreater(abs(sy - w.eun_spot()[1]), 29)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름
+        p.x, p.y = sx + 3, sy
+        w._step_sogari(2.0)
+        self.assertEqual(p.sgr_seen, 1)
+        p.inv.clear()
+        p.add("물고기", 1)
+        hp = p.hp
+        w.rng.random = lambda: 0.01
+        try:
+            self.assertTrue(w.sgr_fish(p))
+            self.assertEqual(p.inv.get("쏘가리"), 1)
+            self.assertLess(p.hp, hp)
+            self.assertEqual(p.sgr_pricked, 1)
+            p.add("매 장갑", 1)
+            p.add("물고기", 1)
+            hp = p.hp
+            self.assertTrue(w.sgr_fish(p))
+            self.assertEqual(p.hp, hp)   # 장갑 덕에 안 찔림
+            p.add("물고기", 1)
+            p.x += 50   # 여울 밖
+            self.assertFalse(w.sgr_fish(p))
+        finally:
+            del w.rng.random
+        self.assertEqual(p.sgr_caught, 2)
+
     def test_jaecheop_rub(self):
         w = fresh_world()
         p = arrive(w)

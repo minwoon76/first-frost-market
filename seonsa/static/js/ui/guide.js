@@ -6022,7 +6022,12 @@ function guideUpdate(m) {
   // 만들 수 있으면 만들기 버튼을 반짝인다
   const blockedHere = !sub && !fetchingFar && craftName && !(miss.length && recipes[craftName] && recipes[craftName].fire && !recipes[craftName].place) && !(miss.length && ["net", "paddy", "mill", "bridge", "beacon", "carving"].includes(recipes[craftName] && recipes[craftName].place)) && !(miss.length && GUIDE.target && (Object.values(ITEM_RES).includes(GUIDE.target.kind) || ["fire", "grave", "animal", "person"].includes(GUIDE.target.kind) || (GUIDE.target.kind === "struct" && GUIDE.target.want))) && placeBlocked(craftName);   // 재미 시험 47: 창고에서 토기·장작을 꺼내러 가면 창고 곁이 막혔다고 집으로 되돌려 집↔창고를 69번 오감   // 재료 모으러 가는 길이면 빈 땅으로 끌고 가지 않는다 (run26: 나무↔빈 땅 오가기. 재미 시험 38: 모자란 토기를 구우러 불가에 닿을 즈음 "흙집 곁에서 고쳐 짓자"로 되돌아가 하루 넘게 오감)   // 강가에 짓는 것은 재료를 다 모은 뒤에 강가로   // 불에서 만드는 것은 재료가 다 모인 뒤에 불가로
   let fireHow = null;
-  if (blockedHere && recipes[craftName].fire && !recipes[craftName].place) {   // 불이 있어야 만드는 것 (토기 굽기 등)
+  // 재미 시험: r34 310일째 잔칫상 재료를 집 160m 밖에서 다 모으면 그 자리에 차렸고, 집에서 잔치 소식 거리 절반 밖 상은 myTable 이 없는 셈이라
+  // 재료 모으기↔차리기를 10시간 되풀이했다 → 잔칫상은 집 곁 빈 자리로 가서 차린다
+  const tH = cur && cur.id === "table" && craftName === "잔칫상" && !miss.length && !sub && homeStruct(), tR = ((S.balance || {})["feast.call_range"] ?? 160) / 2 - 10;
+  const tableHome = tH && dist(S.pos.x, S.pos.y, tH[2], tH[3]) > Math.min(25, tR) ? (GUIDE.tableSpot && dist(GUIDE.tableSpot.x, GUIDE.tableSpot.y, tH[2], tH[3]) < 30 && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], GUIDE.tableSpot.x, GUIDE.tableSpot.y) < 4.2) ? GUIDE.tableSpot : (GUIDE.tableSpot = openSpot(tH[2], tH[3]) || tightSpot(tH[2], tH[3], 25))) : null;
+  if (tableHome) GUIDE.target = tableHome;
+  else if (blockedHere && recipes[craftName].fire && !recipes[craftName].place) {   // 불이 있어야 만드는 것 (토기 굽기 등)
     const lit = nearFire(400, true), u = nearFire(400, false), lm = lightMissing(me);
     if (lit) GUIDE.target = { x: lit[1], y: lit[2], kind: "fire", strict: true };   // 불가에 가서 다른 일(고기 굽기 등)을 하지 않게: 닿으면 만들기 단추로
     else if (!u) {   // 400m 안에 불 자리가 없다 (먼 길): 더 먼 곳의 타는 불이나 집으로 돌아가서 만든다

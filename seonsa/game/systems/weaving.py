@@ -65,6 +65,8 @@ class WeavingSystem:
         if got:
             p.threads = getattr(p, "threads", 0) + got
             p.say(f"물레에서 질긴 삼실 {got}타래를 감아 냈다!", "good")
+        else:
+            p.say("가방이 꽉 찼다. 짐을 덜고 실을 감아 내자.")   # 재미 시험: 꽉 찬 가방이면 말없이 실패해 물레 앞에서 세 시간
         return got > 0
 
     # ── 그물 ──

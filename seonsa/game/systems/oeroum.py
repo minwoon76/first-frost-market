@@ -77,6 +77,7 @@ class OeroumSystem:
                 k = B["lonely.pet"] if self._lonely_pet(p) else 1.0
                 k *= self.wcr_lonely(p)   # 원추리꽃 본 날 (wonchuri.py)
                 k *= self.mbd_lonely(p)   # 짝 잃은 멧비둘기 울음 (metbidulgi.py)
+                k *= self.dmj_lonely(p)   # 박각시 본 날 (dalmaji.py)
                 p.lonely = min(100.0, before + B["lonely.rise"] * k * step)
             if self.lonely_sad(p):
                 if not getattr(p, "lonely_was_sad", False):

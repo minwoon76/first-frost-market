@@ -11290,6 +11290,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jangajji_put_ripen_take_side(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.add("진흙", 6); p.add("돌", 2)
+        s = W.Struct(9901, "장독", p.x + 1, p.y, p.id) if hasattr(W, "Struct") else None
+        if s is None:
+            from game.entities import Struct
+            s = Struct(9901, "장독", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        w.command(p, {"t": "jaj_put", "id": s.id})   # 채소 없음
+        self.assertEqual(getattr(p, "jaj_puts", 0), 0)
+        p.add("무", 4); p.add("도라지", 4)
+        w.command(p, {"t": "jaj_put", "id": s.id})   # 된장 없음
+        self.assertEqual(getattr(p, "jaj_puts", 0), 0)
+        p.add("된장", 1)
+        w.command(p, {"t": "jaj_put", "id": s.id})
+        self.assertEqual(p.jaj_puts, 1)
+        self.assertEqual(p.inv.get("된장", 0), 0)
+        self.assertEqual(s.inv.get("박이:무", 0) + s.inv.get("박이:도라지", 0), int(W.B["jaj.cap"]))
+        self.assertEqual(w.jaj_view(p)[3], int(W.B["jaj.cap"]))
+        w.command(p, {"t": "jaj_take", "id": s.id})   # 덜 삭음
+        self.assertEqual(getattr(p, "jaj_taken", 0), 0)
+        w.t += W.CYCLE * int(W.B["jaj.days"])
+        w.command(p, {"t": "jaj_take", "id": s.id})
+        self.assertEqual(p.jaj_taken, 1)
+        self.assertEqual(p.inv.get("무장아찌", 0), 4)
+        self.assertEqual(p.inv.get("도라지장아찌", 0), int(W.B["jaj.cap"]) - 4)
+        self.assertNotIn("박이일", s.inv)
+        p.add("쌀밥", 2)
+        p.hunger = 1.0
+        w.command(p, {"t": "use", "item": "쌀밥"})
+        h1 = p.hunger
+        self.assertEqual(p.jaj_rice, 1)
+        self.assertEqual(p.inv.get("무장아찌", 0), 3)
+        self.assertLess(w.jaj_hunger(p), 1.0)
+        w.t += W.B["jaj.full_secs"] * 2 + 1
+        self.assertEqual(w.jaj_hunger(p), 1.0)
+
     def test_chamnari_bulbil_plant_bloom_dig(self):
         w = fresh_world()
         p = arrive(w)

@@ -185,7 +185,7 @@ class ItemSystem:
     def _eat(self, p, item, food):
         p.take(item)
         hunger_before = p.hunger
-        gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item) + self.mwi_side(p, item)) * self.teeth_chew(p, item) * self.mat_food_mult(p)   # 돗자리 위 소풍밥 (dotjari.py). 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
+        gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item) + self.mwi_side(p, item) + self.jaj_side(p, item)) * self.teeth_chew(p, item) * self.mat_food_mult(p)   # 돗자리 위 소풍밥 (dotjari.py). 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
         p.hunger = min(100.0, p.hunger + gain)
         self.hic_ate(p, hunger_before)   # 딸꾹질 (ttalkkuk.py)
         self.che_ate(p, hunger_before)   # 체했다 (chehada.py)

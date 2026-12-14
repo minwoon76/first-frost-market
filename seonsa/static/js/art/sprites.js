@@ -2846,6 +2846,11 @@ function drawCrock(st, x, y, u, lw, g, now) {   // 장독: 배부른 갈색 독�
     g.strokeStyle = ripe ? "rgba(240,225,190,0.75)" : "rgba(240,235,220,0.4)"; g.lineWidth = Math.max(1, u * 0.05); g.lineCap = "round";
     for (let i = 0; i < (ripe ? 3 : 1); i++) { const t = (now / 1400 + i / 3) % 1, sx = x + (i - 1) * u * 0.25; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(sx, y - u * 1.9 - t * u * 0.9); g.quadraticCurveTo(sx + u * 0.15, y - u * 2.1 - t * u * 0.9, sx, y - u * 2.3 - t * u * 0.9); g.stroke(); } g.globalAlpha = 1;
   }
+  if (Object.keys(fi).some((key) => key.startsWith("박이:"))) {   // 699장: 장아찌 박은 장독 — 뚜껑 위 누름돌
+    const ly = y - u * (fi["열림"] ? 1.55 : 1.8);
+    inked(g, "#9a9a92", lw, (c) => c.ellipse(x + u * 0.08, ly - u * 0.06, u * 0.26, u * 0.15, -0.15, 0, TAU));
+    g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(x - u * 0.02, ly - u * 0.12, u * 0.09, u * 0.04, -0.15, 0, TAU); g.fill();
+  }
   if (fi["채송화"] != null) {   // 677장: 장독대 둘레 채송화 (싹 → 여름·가을 꽃)
     const open = !(S.wx && (S.wx.w === "rain" || S.wx.w === "storm" || S.wx.w === "cloudy")) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.4;
     for (let k = 0; k < 12; k++) { const a = Math.PI * (0.05 + 0.9 * k / 11), px = x + Math.cos(a) * u * 1.25, py = y + Math.sin(a) * u * 0.42 + u * 0.05; if (fi["채송화꽃"]) drawPortulaca(g, px, py, u * 1.1, lw, k + st[0], open, false); else { g.strokeStyle = "#6a9a3a"; g.lineWidth = u * 0.05; g.beginPath(); g.moveTo(px, py); g.lineTo(px - u * 0.05, py - u * 0.12); g.moveTo(px, py); g.lineTo(px + u * 0.05, py - u * 0.12); g.stroke(); } }

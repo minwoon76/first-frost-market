@@ -5542,6 +5542,16 @@ function drawMat(st, x, y, u, lw, g, now) {   // 멍석 (246장): 마당에 편 
   if (spread) { g.fillStyle = "#e8c84a"; for (let i = 0; i < 40; i++) { const px = x + (hash(st[0], 200 + i) - 0.5) * u * 2.4, py = y + (hash(st[0], 300 + i) - 0.5) * u * 0.95; g.beginPath(); g.arc(px, py, u * 0.035, 0, TAU); g.fill(); } }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(spread ? "멍석 · 곡식 말리는 중" : "멍석", x, y - u * 0.9, u, "#f3ead8");
 }
+function drawEomBranch(st, x, y, u) {   // 712장 문 위에 가로 건 엄나무 가지 (올해 것만): 굵은 가시 돋은 잿빛 가지, 양끝을 새끼로 묶음
+  const inv = st[5] || {}; if (inv["엄나무"] == null || inv["엄나무"] !== Math.floor(((S.clockDay || 1) - 1) / 24)) return;
+  const g = ctx, lw = lineW(u), cx = x - u * 0.5, yy = y - u * 1.85, x0 = cx - u * 1.0, x1 = cx + u * 1.0;
+  g.save(); g.lineCap = "round";
+  g.strokeStyle = THEME.ink; g.lineWidth = u * 0.24; g.beginPath(); g.moveTo(x0, yy + u * 0.06); g.lineTo(x1, yy - u * 0.06); g.stroke();
+  g.strokeStyle = "#8a7c68"; g.lineWidth = u * 0.15; g.stroke();
+  g.fillStyle = THEME.ink; for (let i = 0; i < 11; i++) { const px = x0 + u * 0.1 + i * u * 0.18, py = yy + u * 0.06 - (px - x0) / (x1 - x0) * u * 0.12, s = i % 2 ? 1 : -1; g.beginPath(); g.moveTo(px - u * 0.06, py); g.lineTo(px + u * 0.06, py); g.lineTo(px + u * 0.03, py + s * u * 0.26); g.closePath(); g.fill(); }
+  g.strokeStyle = "#d8bf7a"; g.lineWidth = lw * 0.9; for (const ex of [x0 + u * 0.08, x1 - u * 0.08]) { g.beginPath(); g.moveTo(ex, yy - u * 0.2); g.lineTo(ex, yy + u * 0.2); g.stroke(); }
+  g.restore();
+}
 function drawGeumjulRope(st, x, y, u, now) {   // 금줄 (236장): 집 앞을 가로지른 왼새끼, 사이사이 검은 숯과 푸른 솔가지가 대롱대롱
   const g = ctx, lw = lineW(u), x0 = x - u * 1.25, x1 = x + u * 1.25, y0 = y - u * 1.55, sag = u * 0.3, sw = Math.sin(now / 900 + st[0]) * u * 0.03;
   const at = (t) => [x0 + (x1 - x0) * t, y0 + sag * 4 * t * (1 - t)];

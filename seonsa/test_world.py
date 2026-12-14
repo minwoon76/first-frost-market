@@ -11290,6 +11290,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eomnamu_branch_over_door(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9907, "움막", p.x + 3, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.4   # 봄 첫날
+        x, y = w.umn_spot()
+        p.x, p.y = x, y + 1
+        w.command(p, {"t": "umn_cut"})   # 날붙이 없음
+        self.assertEqual(getattr(p, "umn_cuts", 0), 0)
+        p.add("돌날", 1)
+        hp0 = p.hp
+        w.command(p, {"t": "umn_cut"})
+        self.assertEqual(p.umn_cuts, 1)
+        self.assertTrue(p.has("엄나무 가지"))
+        self.assertEqual(p.inv.get("엄나무 순", 0), int(W.B["umn.shoots"]))
+        self.assertLess(p.hp, hp0)
+        self.assertEqual(w.umn_guard(p), 1.0)
+        p.x, p.y = h.x + 1, h.y
+        w.command(p, {"t": "umn_hang"})
+        self.assertEqual(p.umn_hangs, 1)
+        self.assertEqual(h.inv.get("엄나무"), w._umn_year())
+        self.assertEqual(w.umn_guard(p), W.B["umn.guard"])
+        w.t += W.CYCLE * 24   # 이듬해엔 새로 걸어야
+        self.assertEqual(w.umn_guard(p), 1.0)
+        self.assertEqual(w.umn_view(p)[4], 0)
+
     def test_nakhwa_line_lights_and_crowd(self):
         w = fresh_world()
         p = arrive(w)

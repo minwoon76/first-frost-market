@@ -400,6 +400,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ssokdoksae", "name": "쏙독새", "items": [
+      {"key": "sdk.near", "label": "쏙독새 둥지 마을에서 가까운 끝", "unit": "m", "default": 25, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "sdk.far", "label": "쏙독새 둥지 마을에서 먼 끝", "unit": "m", "default": 80, "min": 10, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "sdk.step", "label": "쏙독새 알 밟는 거리", "unit": "m", "default": 1.5, "min": 0.3, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "sdk.r", "label": "쏙독새 들여다보는 거리", "unit": "m", "default": 6, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sdk.joy", "label": "쏙독새 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "sdk.ease", "label": "쏙독새 외로움 덜기", "unit": "", "default": 10, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sdk.mosq", "label": "쏙독새 곁 모기 배율", "unit": "배", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sdk.mosq_r", "label": "쏙독새가 모기 잡는 거리", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "sdk.show", "label": "쏙독새 둥지 보이는 거리", "unit": "m", "default": 80, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "parangsae", "name": "파랑새", "items": [
       {"key": "prs.near", "label": "파랑새 나무 마을에서 가까운 끝", "unit": "m", "default": 40, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "prs.far", "label": "파랑새 나무 마을에서 먼 끝", "unit": "m", "default": 120, "min": 10, "max": 400, "step": 5, "live": true, "desc": ""},

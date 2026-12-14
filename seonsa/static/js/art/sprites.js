@@ -5555,6 +5555,17 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawSoakedSeeds(st, x, y, u, now) {   // 721장 곡우: 물독 아가리에 뜬 볍씨, 싹 트면 하얀 싹눈, 썩으면 거품
+  const inv = st[5] || {}, age = (S.clockDay || 0) - (inv["불린날"] ?? (S.clockDay || 0)), g = ctx, t = now / 1000, B2 = S.balance || {};
+  const sprout = age >= (B2["gwu.days"] ?? 2), rot = age > (B2["gwu.rot"] ?? 5);
+  g.save();
+  const cy = y - u * 1.6;
+  for (let i = 0; i < 12; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 12) * u * 0.42, px = x + Math.cos(a) * r, py = cy + Math.sin(a) * r * 0.3 + Math.sin(t * 1.5 + i) * u * 0.01;
+    g.fillStyle = rot ? "#8a7a40" : "#d8b860"; g.strokeStyle = "#6a4a18"; g.lineWidth = lineW(u) * 0.2; g.beginPath(); g.ellipse(px, py, u * 0.075, u * 0.04, a, 0, TAU); g.fill(); g.stroke();
+    if (sprout && !rot) { g.strokeStyle = "#fbf8ea"; g.lineWidth = u * 0.035; g.lineCap = "round"; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + u * 0.03, py - u * 0.09, px + u * 0.01, py - u * 0.15); g.stroke(); } }
+  if (rot) { for (let i = 0; i < 5; i++) { const ph = (t * 0.5 + i / 5) % 1; g.strokeStyle = `rgba(200,210,160,${(0.8 * (1 - ph)).toFixed(2)})`; g.lineWidth = lineW(u) * 0.3; g.beginPath(); g.arc(x + (i - 2) * u * 0.12, cy - ph * u * 0.12, u * (0.03 + ph * 0.03), 0, TAU); g.stroke(); } }
+  g.restore();
+}
 function drawFreshPlaster(st, x, y, u) {   // 720장 경칩 흙벽: 벽 아랫도리에 새로 메운 진흙 자국 (손바닥 결)
   const g = ctx;
   g.save();

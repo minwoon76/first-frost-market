@@ -6257,7 +6257,7 @@ function guideUpdate(m) {
   // 재미 시험: r34 310일째 잔칫상 재료를 집 160m 밖에서 다 모으면 그 자리에 차렸고, 집에서 잔치 소식 거리 절반 밖 상은 myTable 이 없는 셈이라
   // 재료 모으기↔차리기를 10시간 되풀이했다 → 잔칫상은 집 곁 빈 자리로 가서 차린다
   const tH = cur && cur.id === "table" && craftName === "잔칫상" && !miss.length && !sub && homeStruct(), tR = ((S.balance || {})["feast.call_range"] ?? 160) / 2 - 10;
-  const tableHome = tH && dist(S.pos.x, S.pos.y, tH[2], tH[3]) > Math.min(25, tR) ? (GUIDE.tableSpot && dist(GUIDE.tableSpot.x, GUIDE.tableSpot.y, tH[2], tH[3]) < 30 && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], GUIDE.tableSpot.x, GUIDE.tableSpot.y) < 4.2) ? GUIDE.tableSpot : (GUIDE.tableSpot = openSpot(tH[2], tH[3]) || tightSpot(tH[2], tH[3], 25))) : null;
+  const tableHome = tH && (dist(S.pos.x, S.pos.y, tH[2], tH[3]) > Math.min(25, tR) || blockedHere) ? (   /* 재미 시험: r34 스물두째 379일째 집 15m 창고 곁에서 "가까이 지은 것이 있어 여기엔 못 짓는다" 대상 없이 30분 → 집 곁에서도 막혔으면 빈 자리로 */ GUIDE.tableSpot && dist(GUIDE.tableSpot.x, GUIDE.tableSpot.y, tH[2], tH[3]) < 30 && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], GUIDE.tableSpot.x, GUIDE.tableSpot.y) < 4.2) ? GUIDE.tableSpot : (GUIDE.tableSpot = openSpot(tH[2], tH[3]) || tightSpot(tH[2], tH[3], 25))) : null;
   if (tableHome) GUIDE.target = tableHome;
   else if (blockedHere && recipes[craftName].fire && !recipes[craftName].place) {   // 불이 있어야 만드는 것 (토기 굽기 등)
     const lit = nearFire(400, true), u = nearFire(400, false), lm = lightMissing(me);

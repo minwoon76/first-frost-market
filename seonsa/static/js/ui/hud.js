@@ -807,7 +807,8 @@ function contextActions() {
       if (gift) A(`${nm}에게 ${gift} 건네며 거들기`, () => { send({ t: "give", id: pp[0], item: gift }); S.askHelp = null; if (S.ask && GUIDE.learn) delete S.ask[pp[0] + ":" + GUIDE.learn]; }, null, at, "join");
       else if (GUIDE.learn && !(S.ask && S.ask[pp[0] + ":" + GUIDE.learn] === "no")) A(`${nm}에게 ${GUIDE.learn} 만드는 법 물어보기`, () => send({ t: "ask_teach", id: pp[0], r: GUIDE.learn }), null, at, "join");
       const ov = !me.village && S.villages.find((v) => v[5].includes(pp[0]));
-      if (ov) A(`'${ov[1]}'에 들어가고 싶다고 말하기`, () => send({ t: "ask_join", id: pp[0] }), null, at, "join");
+      const ja = (S.joinAsks || {})[pp[0]];   /* 재미 시험: r34 335일째 받아 주지 않는 주민에게 2초마다 졸라 "방금 말했다" 345번 → 말한 뒤 25초는 단추 감춤 */
+      if (ov && !(ja && Date.now() - ja.t < 25000)) A(`'${ov[1]}'에 들어가고 싶다고 말하기`, () => { const o = (S.joinAsks = S.joinAsks || {})[pp[0]]; S.joinAsks[pp[0]] = { t: Date.now(), n: (o && Date.now() - o.t < 600000 ? o.n : 0) + 1 }; send({ t: "ask_join", id: pp[0] }); }, null, at, "join");
       if (v && v[4] === me.id && v[5].includes(pp[0])) A(josa(`${nm}을(를) 마을에서 쫓아내기`), () => send({ t: "kick", id: pp[0] }), null, at, "village");
       const taught = S.taught || (S.taught = {});   // 한 번 가르친(또는 이미 아는) 사람에게는 다시 내밀지 않는다
       for (const r of (me.mastered || []).filter((r) => !taught[pp[0] + ":" + r]).slice(0, 2)) A(`${nm}에게 ${r} 만드는 법 가르치기`, () => { taught[pp[0] + ":" + r] = 1; send({ t: "teach", id: pp[0], r }); }, null, at, "teach");

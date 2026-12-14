@@ -11289,6 +11289,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_samagwi_catch_from_behind(self):
+        import math
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 4 + W.DAY_LEN * 0.3   # 여름 5일째 낮
+        p.smg = [p.x + 3, p.y, math.pi, w.t + 100]   # 서쪽(나)을 보고 있다
+        p.x += 2   # 앞에서 손을 뻗으면 문다
+        hp = p.hp
+        w._cmd_smg_grab(p, {})
+        self.assertLess(p.hp, hp)
+        self.assertIsNone(p.smg)
+        p.x -= 2
+        p.smg = [p.x + 3, p.y, math.pi, w.t + 100]
+        p.mx, p.run = 1.0, False   # 성큼성큼 걸으면 돌아본다
+        p.smg[2] = 0.0
+        w._step_samagwi(0.6)
+        self.assertNotEqual(p.smg[2], 0.0)
+        p.smg[2] = math.pi
+        p.mx = 0.3   # 살금살금은 못 본다
+        w._step_samagwi(0.6)
+        self.assertEqual(p.smg[2], math.pi)
+        p.mx = 0.0
+        p.x, p.y = p.smg[0] + 1.0, p.smg[1]   # 등 뒤
+        w._cmd_smg_grab(p, {})
+        self.assertTrue(p.has("사마귀"))
+        f = W.Struct(w.nid(), "밭", p.x + 2, p.y, p.id)
+        w.structs[f.id] = f
+        w._cmd_smg_put(p, {})
+        self.assertFalse(p.has("사마귀"))
+        self.assertEqual(w.smg_locust(f), W.B["smg.locust"])
+
     def test_ssessesse_clap_memory(self):
         import bots as BOTS
         w = fresh_world()

@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.smg && S.me.smg[0]) { const m = S.me.smg[0]; add(m[1] + 0.05, () => drawMantis(m, sc, now, toX, toY)); }   // 사마귀 (688장)
   if (S.me && S.me.sss && S.me.sss[1] != null) { const e = S.me.sss; add(e[2] + 0.1, () => drawClapPartner(e, sc, now, toX, toY)); }   // 쎄쎄쎄 (687장)
   if (S.me && S.me.tkg && S.me.tkg[1] != null) { const e = S.me.tkg; add(e[2] + 0.1, () => drawTaekkyeonFoe(e, sc, now, toX, toY)); }   // 택견 (685장)
   if (S.me && S.me.mbg && S.pos && (S.me.mbg[4] || S.me.mbg[5] || S.me.mbg[0] === 2)) { const m = S.me.mbg; add(S.pos.y + 0.8, () => drawBeetleBowl(m, toX(S.pos.x + 1.6), toY(S.pos.y + 0.9), sc, now)); }   // 물방개 (684장)
@@ -1063,6 +1064,25 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawMantis(m, u, now, toX, toY) {   // 688장 사마귀: 풀줄기 끝에 앉아 앞다리를 모은 초록 사마귀, 세모난 머리가 보는 쪽 (등 뒤면 초록 테, 앞이면 붉은 테)
+  const x = toX(m[0]), y = toY(m[1]); if (!onScreen(x, y, u * 3)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, s = u * 0.9, a = m[2], sway = Math.sin(t * 1.3 + m[0]) * 0.06;
+  g.save();
+  g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = lw * 0.4; g.setLineDash([u * 0.15, u * 0.15]);
+  g.beginPath(); g.moveTo(x, y - s * 0.6); g.arc(x, y - s * 0.6, u * 1.6, a - 0.9, a + 0.9); g.closePath(); g.stroke(); g.setLineDash([]);   // 보는 쪽 (부채꼴)
+  g.strokeStyle = "#5e8a2e"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * 0.1, y - s * 0.4, x + s * sway, y - s * 0.55); g.stroke();   // 풀줄기
+  g.translate(x + s * sway, y - s * 0.6); g.rotate(a + Math.PI / 2);
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35;
+  g.fillStyle = "#7ab84a"; g.beginPath(); g.ellipse(0, s * 0.35, s * 0.12, s * 0.42, 0, 0, TAU); g.fill(); g.stroke();   // 배
+  g.fillStyle = "#8acb52"; g.beginPath(); g.ellipse(0, -s * 0.05, s * 0.06, s * 0.22, 0, 0, TAU); g.fill(); g.stroke();   // 가슴
+  g.strokeStyle = "#4a7a2a"; g.lineWidth = s * 0.07; g.lineCap = "round";
+  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * s * 0.04, -s * 0.1); g.lineTo(k * s * 0.18, -s * 0.32); g.lineTo(k * s * 0.08, -s * 0.42 + Math.sin(t * 3) * s * 0.02); g.stroke(); }   // 모은 앞다리 (낫)
+  for (const k of [-1, 1]) for (const yy of [0.15, 0.35]) { g.lineWidth = s * 0.04; g.beginPath(); g.moveTo(k * s * 0.08, yy * s); g.lineTo(k * s * 0.32, yy * s + s * 0.12); g.stroke(); }
+  g.fillStyle = "#8acb52"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.beginPath(); g.moveTo(-s * 0.16, -s * 0.3); g.lineTo(s * 0.16, -s * 0.3); g.lineTo(0, -s * 0.48); g.closePath(); g.fill(); g.stroke();   // 세모 머리
+  g.fillStyle = "#2a3a1a"; g.beginPath(); g.arc(-s * 0.11, -s * 0.33, s * 0.035, 0, TAU); g.arc(s * 0.11, -s * 0.33, s * 0.035, 0, TAU); g.fill();
+  g.restore();
+  if (S.pos && Math.hypot(S.pos.x - m[0], S.pos.y - m[1]) < 4) worldLabel(m[3] ? "등 뒤" : "앞이다!", x, y - u * 1.6, u * 0.6, m[3] ? "#b8f0a0" : "#ffb0a0");
 }
 function drawClapPartner(e, u, now, toX, toY) {   // 687장 쎄쎄쎄: 마주 앉은 이웃이 손뼉 장단을 보여 준다 (내 손 짝·마주 짝·무릎 탁), 내 손뼉엔 "짝!"
   const x = toX(e[1]), y = toY(e[2]); if (!onScreen(x, y, u * 4)) return;

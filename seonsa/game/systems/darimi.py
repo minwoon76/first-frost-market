@@ -15,7 +15,7 @@ from ..config import B
 from ..terrain import dist
 
 IRON = "다리미"
-CLOTHES = ("가죽옷", "삼베옷", "명주옷", "곰가죽 옷", "솜옷")
+CLOTHES = ("가죽옷", "삼베옷", "명주옷", "곰가죽 옷", "솜옷", "갈옷")
 
 
 class DarimiSystem:

@@ -64,6 +64,10 @@ class MillSystem:
         n = min(room, p.inv[item], max(1, int(msg.get("n") or p.inv[item])))
         owner = self.people.get(s.owner)
         fee = 0
+        if s.kind == MILL and s.owner != p.id and (not owner or not owner.alive):
+            # 재미 시험: r34 386일째 — 죽은 이웃들 물레방아가 집 곁 강가를 다 막아 새 사람은 세울 자리가 없었다 → 주인 없는 방아는 쓰는 사람이 물려받는다
+            s.owner, owner = p.id, None
+            p.say("주인 잃은 물레방아다. 이제 내가 돌보자.", "good")
         if owner and owner is not p:
             fee = min(int(B["mill.fee"]) * n, p.inv.get("조가비", 0))
             if fee:

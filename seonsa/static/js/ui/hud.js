@@ -2969,8 +2969,8 @@ function contextActions() {
   for (const r of rs) {
     if (seen.has(r.kind)) continue; seen.add(r.kind);
     const at = { x: r.x, y: r.y, kind: r.kind, id: r.id };
-    A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : ""), () => send({ t: "gather", id: r.id }), null, at, "gather");
-    acts[acts.length - 1].basic = true;   // 그냥 줍기: 같은 자리의 곁다리 일(도라지 캐기 등)보다 E 가 먼저
+    A((RES_NAME[r.kind] || [r.kind, r.kind + " 줍기"])[1] + (r.kind === "hive" && !(me.torch > 0) && !S.fires.some((f) => f[4] && dist(f[1], f[2], S.pos.x, S.pos.y) < 5) ? " (연기가 없으면 쏘인다!)" : "") + (bagFull(me) ? " · 가방이 꽉 찼다" : ""), () => send({ t: "gather", id: r.id }), null, at, bagFull(me) ? "none" : "gather");   /* 재미 시험: r34 336일째 꽉 찬 가방으로 E 맨 앞 '열매 따기' 94번 ("더 들 수 없다") → 꽉 차면 E 뒤쪽 */
+    acts[acts.length - 1].basic = !bagFull(me);   // 그냥 줍기: 같은 자리의 곁다리 일(도라지 캐기 등)보다 E 가 먼저
     if (r.kind === "tree" && me.ntr && me.ntr[0] && r.amt >= ((S.balance || {})["ntr.big"] ?? 3) && !(typeof isPineTree === "function" && isPineTree(r))) A(`나무 타기 (${me.ntr[1]}%)`, () => send({ t: "ntr_climb", id: r.id }), null, at, "gather");   // 599장
     if (r.kind === "tree" && me.sgi && me.sgi[0] > 0 && typeof isPineTree === "function" && isPineTree(r) && !me.sgi.includes(r.id) && (inv["돌날"] || inv["돌도끼"])) A("송기 벗기기", () => send({ t: "sgi_peel", id: r.id }), null, at, "gather");   // 594장
     if (r.kind === "tree" && typeof isPineTree === "function" && isPineTree(r) && !(me.sgDone || []).includes(r.id) && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("솔가리 긁기 (불쏘시개)", () => send({ t: "sg_rake", id: r.id }), null, at, "gather");   // 296장

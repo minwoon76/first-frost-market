@@ -234,6 +234,8 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.kmj) { const e = S.me.kmj; add(e[1], () => drawNightshade(e, sc, now, toX, toY)); }   // 까마중 (660장)
+  if (S.me && S.me.kmj && S.me.kmj[6] && S.pos) { add(S.pos.y + 0.5, () => drawPurpleTongue(toX, toY, sc, now)); }
   if (S.me && S.me.gub && S.me.gub[5]) { const e = S.me.gub; add(e[2] + 0.6, () => drawGrubs(e, sc, now, toX, toY)); }   // 굼벵이 (659장)
   if (S.me && S.me.slg) { const e = S.me.slg; add(e[2] + 40, () => drawKite(e, sc, now, toX, toY)); }   // 솔개 (658장)
   if (S.me && S.me.kwr && S.me.kwr[2]) { const e = S.me.kwr; add(e[1], () => drawGroundCherry(e, sc, now, toX, toY)); }   // 꽈리 덤불 (657장)
@@ -982,6 +984,33 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawNightshade(e, u, now, toX, toY) {   // 660장 까마중: 짙은 초록 덤불에 하얀 별꽃, 송이송이 까만(덜 익으면 초록) 열매
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 6)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, ripe = e[2] === 2 ? e[5] / 100 : 0; u = u * 1.35;
+  g.save();
+  g.fillStyle = "rgba(40,70,30,0.25)"; g.beginPath(); g.ellipse(cx, cy, u * 1.8, u * 0.7, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 16; i++) {   // 잎
+    const f = i / 15, a = i * 2.4, x = cx + Math.cos(a) * u * (0.2 + (i % 4) * 0.32), y = cy - u * (1.15 - f * 0.95) + Math.sin(a) * u * 0.1;
+    g.fillStyle = i % 2 ? "#3f6e2c" : "#4f8236"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+    g.beginPath(); g.ellipse(x, y, u * 0.3, u * 0.18, a, 0, TAU); g.fill(); g.stroke();
+  }
+  for (let i = 0; i < 6; i++) {   // 열매 송이
+    const sw = Math.sin(t * 1.2 + i) * u * 0.03, x = cx + (i - 2.5) * u * 0.42 + sw, y = cy - u * (0.35 + ((i * 5) % 4) * 0.22);
+    for (let k = 0; k < 4; k++) {
+      const bx = x + (k % 2 ? 1 : -1) * u * 0.08 * (1 + (k >> 1)), by = y + u * 0.08 * k, black = ((i * 4 + k) * 0.37) % 1 < ripe;
+      g.fillStyle = e[2] === 2 ? (black ? "#1e1a2a" : "#8fbf5a") : "#8fbf5a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35;
+      g.beginPath(); g.arc(bx, by, u * 0.075, 0, TAU); g.fill(); g.stroke();
+      if (black) { g.fillStyle = "rgba(210,200,255,0.6)"; g.beginPath(); g.arc(bx - u * 0.025, by - u * 0.025, u * 0.02, 0, TAU); g.fill(); }
+    }
+  }
+  for (let i = 0; i < 4; i++) { const x = cx + (i - 1.5) * u * 0.55 + u * 0.15, y = cy - u * (0.95 - (i % 2) * 0.3); g.fillStyle = "#fbfbf4"; for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + 0.3; g.beginPath(); g.ellipse(x + Math.cos(a) * u * 0.06, y + Math.sin(a) * u * 0.06, u * 0.05, u * 0.025, a, 0, TAU); g.fill(); } g.fillStyle = "#f2c230"; g.beginPath(); g.arc(x, y, u * 0.03, 0, TAU); g.fill(); }   // 하얀 별꽃
+  g.restore();
+}
+function drawPurpleTongue(toX, toY, u, now) {   // 660장 까마중 먹은 혀: 입가에 보랏빛 혀가 빼꼼
+  const g = ctx, x = toX(S.pos.x) + u * 0.12, y = toY(S.pos.y) - u * 1.42, w = Math.sin(now / 300) > 0.6 ? 1 : 0;
+  if (!w) return;
+  g.save(); g.fillStyle = "#6a3a8a"; g.strokeStyle = THEME.ink; g.lineWidth = lineW(u) * 0.4; g.beginPath(); g.ellipse(x, y, u * 0.07, u * 0.09, 0, 0, TAU); g.fill(); g.stroke(); g.restore();
 }
 function drawGrubs(e, u, now, toX, toY) {   // 659장 굼벵이: 삭는 두엄에서 김이 모락모락, 헤집은 흙 틈으로 하얀 굼벵이가 꼼지락
   const cx = toX(e[1]), cy = toY(e[2]); if (!onScreen(cx, cy, u * 4)) return;

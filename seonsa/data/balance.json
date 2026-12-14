@@ -399,6 +399,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kamajung", "name": "까마중", "items": [
+      {"key": "kmj.near", "label": "까마중 덤불 마을에서 가까운 끝", "unit": "m", "default": 25, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "kmj.far", "label": "까마중 덤불 마을에서 먼 끝", "unit": "m", "default": 70, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "kmj.r", "label": "까마중 덤불 곁 거리", "unit": "m", "default": 4.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kmj.n", "label": "하루 따는 까마중", "unit": "알", "default": 8, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "kmj.tongue", "label": "혀가 보랏빛인 초", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 60, "live": true, "desc": ""},
+      {"key": "kmj.pair", "label": "놀리며 웃는 이웃 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "kmj.ease", "label": "같이 웃으면 외로움 덜기", "unit": "", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "kmj.show", "label": "까마중 덤불 보이는 거리", "unit": "m", "default": 80, "min": 10, "max": 300, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "gumbeongi", "name": "굼벵이", "items": [
       {"key": "gub.need", "label": "굼벵이 드는 두엄 쌓인 수", "unit": "개", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "gub.reach", "label": "두엄 헤집는 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

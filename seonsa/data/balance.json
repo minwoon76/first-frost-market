@@ -403,6 +403,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jaecheop", "name": "재첩", "items": [
+      {"key": "jcp.gap", "label": "발 비비기 간격", "unit": "초", "default": 1.5, "min": 0.2, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jcp.stamina", "label": "발 비비기 기력", "unit": "", "default": 2, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jcp.find", "label": "재첩 걸릴 확률", "unit": "", "default": 0.45, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jcp.move", "label": "같은 자리로 치는 거리", "unit": "m", "default": 1.5, "min": 0.3, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jcp.fade", "label": "같은 자리 거듭 비빌 때 배수", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jcp.cold", "label": "봄·가을 찬물 체온", "unit": "", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "muljara", "name": "물자라", "items": [
       {"key": "mjr.chance", "label": "논 김매다 물자라 줍는 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "mjr.live", "label": "물 밖에서 알이 마르는 때", "unit": "초", "default": 300, "min": 30, "max": 3000, "step": 10, "live": true, "desc": ""},

@@ -2042,6 +2042,14 @@ function fireTarget(u, me) {
   if (st) return { x: st[2], y: st[3], kind: "struct", want: bagFull(me) ? "넣기" : ((st[5] || {})["장작"] ? "장작" : "나뭇가지") + " 꺼내" };   // 가방이 꽉 찼으면 먼저 덜고 꺼낸다
   return nearestRes("tree", 1, 200) || at;
 }
+// 구들 자리: 집 반지름+ondol.near 안, 다른 지은 것(집 말고) 2.5m 밖 (ondol.py check_place). 재미 시험: r34 333일째 우물·물레·장독이 붐비는 집 곁에서 "아궁이를 낼 수 없다" 7번
+function ondolSpot(h) {
+  const near = (S.balance || {})["ondol.near"] ?? 3, rad = (recipes[h[1]] && recipes[h[1]].home && recipes[h[1]].home.radius) || 2;
+  const free = (x, y) => !S.structs.some((st) => st !== h && !(recipes[st[1]] && recipes[st[1]].place === "shelter") && dist(st[2], st[3], x, y) < 2.9) && cellAt(x, y) !== TERRAIN.w;
+  let best = null, bd = 1e9;
+  for (const r of [rad + near * 0.4, rad + near * 0.75]) for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, x = h[2] + Math.cos(a) * r, y = h[3] + Math.sin(a) * r; if (!free(x, y)) continue; const d = dist(x, y, S.pos.x, S.pos.y); if (d < bd) { bd = d; best = { x, y, kind: "spot", strict: true }; } }
+  return best;
+}
 function pileCount(f) { return Object.values(f[5] || {}).reduce((a, b) => a + b, 0); }
 
 const GUIDE = { done: new Set(), cur: null, key: "", target: null, dreamt: false, defer: new Set() };
@@ -5579,8 +5587,8 @@ function guideUpdate(m) {
   }
   if (S.pos && (cur.ch || 1) === 28) {   // 구들을 놓다
     const h = homeStruct(), og = myStructs().find((st) => st[1] === "구들"), store = myStructs().find((st) => st[1] === "창고"), wood = (S.balance || {})["ondol.wood"] ?? 3;
-    const getWood = (why) => { const n = wood - (me.inv["장작"] || 0); if (store && ((store[5] || {})["장작"] || 0) >= n && !bagFull(me)) { GUIDE.fetch = ["장작", n]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; } else if (me.inv["나뭇가지"] >= 2 || me.inv["통나무"]) { craftName = "장작"; farmHow = why; } else { GUIDE.target = nearestRes("tree", 1, 200); farmHow = why + " (나무를 하자)"; } };
-    if (cur.id === "ondolbuild" && canCraft("구들") && h && placeBlocked("구들")) { GUIDE.target = { x: h[2] + 1, y: h[3] + 1, kind: "spot", strict: true }; farmHow = "내 집 곁으로 가서 놓자"; }
+    const getWood = (why) => { const n = wood - (me.inv["장작"] || 0); if (store && ((store[5] || {})["장작"] || 0) >= n && !bagFull(me)) { GUIDE.fetch = ["장작", n]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; } else { const t = nearestRes("tree", 1, 200); GUIDE.target = t && (me.inv["돌도끼"] || me.inv["구리 도끼"] || me.inv["쇠도끼"]) ? Object.assign({}, t, { want: "장작" }) : t; farmHow = why + " (도끼로 나무를 패자)"; } };   /* 재미 시험: r34 333일째 가지 둘이 있으면 '장작' 만들기로 보냈는데 장작은 레시피가 아니라 도끼로 패는 것 → 대상 없이 등 비비기·점치기 */
+    if (cur.id === "ondolbuild" && canCraft("구들") && h && placeBlocked("구들")) { GUIDE.target = ondolSpot(h) || { x: h[2] + 1, y: h[3] + 1, kind: "spot", strict: true }; farmHow = "내 집 곁 빈자리로 가서 놓자"; }
     else if (cur.id === "ondolfire" && og) { if ((me.inv["장작"] || 0) >= wood) { GUIDE.target = { x: og[2], y: og[3], kind: "struct", want: "구들 불 때", strict: true }; farmHow = "아궁이에 장작을 밀어 넣자"; } else getWood(`아궁이에 땔 장작 ${wood}개를 챙기자`); }
     else if (cur.id === "ondolnight" && og && h) {
       const left = (og[5] || {})["데움"] || 0, dark = (m.dark || 0) > 0.2 || m.night || duskSoon;
@@ -6112,6 +6120,7 @@ function guideUpdate(m) {
     const h = myStructs().find((st) => st[1] === recipes[craftName].upgrade_from); GUIDE.target = { x: h[2], y: h[3], kind: "struct", strict: true };
   }
   else if (blockedHere && recipes[craftName].place === "fence") GUIDE.target = fenceSpot();   // 재미 시험 71: r34 100~101일째 남의 울타리 3m 곁에서 "가까이에 이미 울타리가 있다"만 여덟 번 → 다른 울타리와 11m 넘게 떨어진 집 곁으로
+  else if (blockedHere && recipes[craftName].place === "ondol" && homeStruct()) GUIDE.target = ondolSpot(homeStruct()) || GUIDE.target;   // 구들은 내 집 곁 빈자리 (빈 땅 freeSpot 은 집에서 17m 밖을 골랐다)
   else if (blockedHere && recipes[craftName].place === "net") GUIDE.target = netSpot();
   else if (blockedHere && recipes[craftName].place === "mill") GUIDE.target = millSpot();
   else if (blockedHere && recipes[craftName].place === "bridge") GUIDE.target = bridgeSpot(craftName === "징검다리");

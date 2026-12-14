@@ -51,6 +51,7 @@ class HeatSystem:
         k *= self.melon_shade(p)   # 원두막 그늘 (chamoe.py)
         k *= self.gal_shade(p)   # 갈대발 그늘 (galdae.py)
         k *= self.sik_shade(p)   # 심은 나무 그늘 (sikmok.py)
+        k *= self.mru_shade(p)   # 미루나무 그늘 (mirunamu.py)
         k *= self.mosi_heat(p)   # 모시옷 (mosi.py)
         k *= self.dw_heat(p)   # 더위팔기 (deowi.py)
         k *= self.mso_heat(p)   # 미숫가루 (misutgaru.py)

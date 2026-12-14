@@ -11290,6 +11290,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mirunamu_cloud_fog_shade(self):
+        w = fresh_world()
+        p = arrive(w)
+        trees = w.mru_trees()
+        self.assertEqual(len(trees), int(W.B["mru.n"]))
+        x, y = trees[0]
+        p.x, p.y = x, y + 1
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.4   # 여름 낮
+        w.weather = "clear"
+        w.fog_until = 0.0
+        k = w.mru_cloud()
+        self.assertIsNotNone(k)
+        w.command(p, {"t": "mru_gaze"})
+        self.assertEqual(p.mru_gazes, 1)
+        self.assertEqual(p.mru_shapes, [k])
+        w.command(p, {"t": "mru_gaze"})   # 하루 한 번
+        self.assertEqual(p.mru_gazes, 1)
+        self.assertLess(w.mru_shade(p), 1.0)
+        w.fog_until = w.t + 600   # 안개: 미루나무가 보이면 길을 안 잃는다
+        self.assertFalse(w.fog_lost(p))
+        self.assertEqual(p.mru_fog, 1)
+        p.x, p.y = x + 300, y + 300
+        self.assertEqual(w.mru_shade(p), 1.0)
+        w.weather = "rain"
+        self.assertIsNone(w.mru_cloud())
+
     def _tog_morning(self, w):
         for d in range(6, 18):   # 가을·겨울 날 가운데 따오기 오는 날
             w.t = W.CYCLE * d + W.DAY_LEN * 0.1

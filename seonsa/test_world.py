@@ -11289,6 +11289,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mulbanggae_catch_and_bowl(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름 낮
+        pond = W.Struct(w.nid(), "연못", p.x + 3, p.y, p.id)
+        w.structs[pond.id] = pond
+        self.assertEqual(w.mbg_view(p)[0], 1)
+        w.rng.random = lambda: 0.0
+        w._cmd_mbg_catch(p, {})
+        w.t += 1
+        w._step_mulbanggae(1)
+        self.assertFalse(p.has("물방개"))
+        w.t += W.B["mbg.time"]
+        w._step_mulbanggae(0.1)
+        self.assertTrue(p.has("물방개"))
+        w._cmd_mbg_play(p, {"k": 1})
+        self.assertIsNone(getattr(p, "mbg", None))   # 토기가 없다
+        p.add("토기", 1)
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x - 2, p.y
+        p.known.add(o.id)
+        w.rng.random = lambda: 0.5
+        w._cmd_mbg_play(p, {"k": 1})   # 동쪽에 건다
+        self.assertTrue(p.mbg)
+        w._cmd_mbg_tap(p, {})
+        self.assertEqual(p.mbg["taps"], int(W.B["mbg.taps"]) - 1)
+        for _ in range(200):
+            w.t += 0.1
+            w._step_mulbanggae(0.1)
+            if not getattr(p, "mbg", None):
+                break
+        self.assertIsNone(p.mbg)
+        self.assertEqual(p.mbg_wins, 1)
+        self.assertTrue(p.has("엿"))
+        w._cmd_mbg_free(p, {})
+        self.assertFalse(p.has("물방개"))
+        self.assertEqual(p.mbg_freed, 1)
+
     def test_dongdaemun_gate(self):
         import bots as BOTS
         w = fresh_world()

@@ -5886,7 +5886,7 @@ function guideUpdate(m) {
       const hideG = !me.inv["호랑이 가죽"] && !hideSt && groundItem("호랑이 가죽", 300);
       if (hideSt) { GUIDE.fetch = ["호랑이 가죽", 1]; GUIDE.target = { x: hideSt[2], y: hideSt[3], kind: "struct", want: "만들 재료" }; farmHow = "창고에 둔 호랑이 가죽을 챙기자"; }
       else if (hideG) { GUIDE.target = hideG; farmHow = "내려놓은 호랑이 가죽을 다시 줍자"; }
-      else if (!me.inv["호랑이 가죽"] && !(me.tigerKills > 0)) farmHow = "호랑이 가죽을 잃었다. 이야기할 거리가 없다... 다음 덫을 놓자";   // 재미 시험 120: 잡은 사람은 가죽 없이도 이야기한다
+      else if (!me.inv["호랑이 가죽"] && !(me.tigerKills > 0)) farmHow = (me.trapKills || 0) > 0 ? "호랑이 가죽을 잃었다. 이야기할 거리가 없다... 다음 덫을 놓자" : "아직 호랑이를 잡지 못했다. 밤에 함정에 빠지기를 기다리고, 그동안 다른 일을 하자";   /* 잡기 전에 낮이라 caught·slay 가 미뤄져 이야기 단계가 먼저 떴다 (r34 346일째) */   // 재미 시험 120: 잡은 사람은 가죽 없이도 이야기한다
       else if ((m.dark || 0) <= 0.45) {   // 해 질 녘엔 미리 사람들이 모이는 불가로 (밤에 불빛 밖을 걷지 않게)
         const f = (m.dark || 0) > 0.15 && nearFire(150, true); if (f && dist(f[1], f[2], S.pos.x, S.pos.y) > 5) GUIDE.target = { x: f[1], y: f[2], kind: "fire", strict: true };
         farmHow = "밤이 되면 사람들이 모인 불가에서 호랑이 이야기를 하자" + (f ? ". 해가 지기 전에 불가로" : "");

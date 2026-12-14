@@ -218,7 +218,10 @@ class FireSystem:
             if f.fuel <= 0:
                 f.fuel = 0
                 f.lit = False
-                self.broadcast("모닥불이 꺼졌다.", "fireout", f.x, f.y, 60)
+                # 재미 시험: r34 327일째 마을 주민 불이 꺼질 때마다 60m 안 모두에게 알려 "모닥불이 꺼졌다." 18번 → 내 불이거나 곁(fire.out_near)에 있을 때만
+                for o in self.people.values():
+                    if o.alive and not o.bot and not o.waiting_train and (dist(o.x, o.y, f.x, f.y) <= B["fire.out_near"] or (f.builder == o.id and dist(o.x, o.y, f.x, f.y) <= 60)):
+                        o.out.append({"k": "fireout", "m": "모닥불이 꺼졌다." if f.builder != o.id else "내 모닥불이 꺼졌다."})
 
     def fire_burn_rate(self, f):
         k = B["fire.night_burn"] if self.is_night else 1.0

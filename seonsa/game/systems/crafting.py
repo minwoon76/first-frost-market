@@ -296,7 +296,12 @@ class CraftingSystem:
         if not o or name not in getattr(p, "mastered", set()):
             return p.say("내가 손에 익힌 것만 가르칠 수 있다.")
         if name in o.knows:
-            return p.say("이미 아는 사람이다.")
+            # 재미 시험: 이웃이 뭘 아는지 모르니 가르치기 단추를 하나씩 눌러 "이미 아는 사람이다" 20번 (r34 스물한째)
+            # → 이미 아는 것이면 아직 모르는 다른 손에 익은 것을 가르친다
+            left = sorted(r for r in p.mastered if r not in o.knows)
+            if not left:
+                return p.say(f"{self.label_for(p, o)}은(는) 내가 손에 익힌 것을 이미 다 안다.")
+            name = left[0]
         self._set_action(p, "teach", B["invent.teach_time"], {"id": pid, "r": name})
 
     def _finish_teach(self, p, a):

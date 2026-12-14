@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.nkh) for (const l of S.me.nkh) add(l[1] + 0.5, () => drawNakhwaLine(ctx, l, sc, now, toX, toY));   // 낙화놀이 (711장)
   if (S.me && S.me.chp) { const k = S.me.chp; add(k[1], () => drawChopiBush(ctx, toX(k[0]), toY(k[1]), sc * 1.7, k[2] ? (k[3] ? 1 : 2) : 0, now)); }   // 초피 (710장)
   if (S.me && S.me.jsb) { const k = S.me.jsb; for (const h of k[0]) if (h[3] || h[0] === k[1]) add(h[2] + 1.2, () => drawJisinMark(ctx, toX(h[1]), toY(h[2]), sc, now, h[3] ? 1 : k[2])); if (k[1] != null && S.pos) add(S.pos.y + 0.3, () => worldLabel(`쿵! 쿵! 지신아 눌러라 ${Math.round(k[2] * 100)}%`, toX(S.pos.x), toY(S.pos.y) - sc * 3.2, sc, "#ffe7a8")); }   // 지신밟기 (709장)
   if (S.me && S.me.gym && S.me.gym[0] != null) { const k = S.me.gym; add(k[1], () => drawGoyomTree(ctx, toX(k[0]), toY(k[1]), sc * 1.3, k[2] ? (k[3] ? 1 : 2) : 0, now)); }   // 고욤 (708장)
@@ -1087,6 +1088,23 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawNakhwaLine(g, l, u, now, toX, toY) {   // 711장 낙화놀이: 강가 말뚝 둘 사이 긴 줄에 매단 한지 주머니, 불 붙으면 숯불꽃이 꽃잎처럼 물로 떨어지고 물빛에 비친다
+  const [wx, wy, n, frac, , side] = l, x0 = toX(wx + side * 0.5), y0 = toY(wy), x1 = toX(wx - side * 7), y1 = toY(wy), t = now / 1000, lit = frac > 0;
+  if (!onScreen((x0 + x1) / 2, y0, u * 8)) return;
+  const lw = lineW(u), hgt = u * 2.6, ox = -side * u * 0.0;
+  g.save(); g.lineCap = "round";
+  for (const [px, py] of [[x0, y0], [x1, y1]]) { g.strokeStyle = "#4a3624"; g.lineWidth = u * 0.14; g.beginPath(); g.moveTo(px, py + u * 0.2); g.lineTo(px, py - hgt); g.stroke(); }
+  g.strokeStyle = "#8a7050"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(x0, y0 - hgt); g.quadraticCurveTo((x0 + x1) / 2, y0 - hgt + u * 1.2, x1, y1 - hgt); g.stroke();
+  for (let i = 0; i < n; i++) { const f = (i + 1) / (n + 1), px = x0 + (x1 - x0) * f, py = y0 - hgt + u * 0.6 * 4 * f * (1 - f), bob = Math.sin(t * 1.5 + i) * u * 0.04;
+    g.strokeStyle = "#7a6040"; g.lineWidth = lw * 0.4; g.beginPath(); g.moveTo(px, py); g.lineTo(px + bob, py + u * 0.35); g.stroke();
+    if (lit) { const fl = 0.7 + 0.3 * Math.sin(t * 13 + i * 2.1); g.fillStyle = `rgba(255,${150 + Math.round(60 * fl)},60,0.95)`; g.beginPath(); g.ellipse(px + bob, py + u * 0.5, u * 0.17, u * 0.28, 0, 0, TAU); g.fill();
+      const gl = g.createRadialGradient(px, py + u * 0.5, 0, px, py + u * 0.5, u * 0.9); gl.addColorStop(0, "rgba(255,180,80,0.45)"); gl.addColorStop(1, "rgba(255,140,40,0)"); g.fillStyle = gl; g.beginPath(); g.arc(px, py + u * 0.5, u * 0.9, 0, TAU); g.fill();
+      for (let k = 0; k < 7; k++) { const ph = (t * 0.9 + k / 7 + i * 0.37) % 1, sx = px + Math.sin(k * 2.3 + i) * u * 0.35 * ph, sy = py + u * 0.6 + ph * (hgt - u * 0.4);
+        g.fillStyle = `rgba(255,${200 - Math.round(80 * ph)},${90 - Math.round(60 * ph)},${(1 - ph * 0.8).toFixed(2)})`; g.beginPath(); g.arc(sx, sy, u * (0.09 - ph * 0.04), 0, TAU); g.fill(); }
+      g.fillStyle = `rgba(255,170,70,${(0.25 + 0.15 * Math.sin(t * 7 + i)).toFixed(2)})`; g.beginPath(); g.ellipse(px, y0 + u * 0.15, u * 0.45, u * 0.1, 0, 0, TAU); g.fill(); }   // 물빛
+    else { g.fillStyle = "#efe6d0"; g.strokeStyle = "#8a7a5a"; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(px + bob, py + u * 0.5, u * 0.15, u * 0.26, 0, 0, TAU); g.fill(); g.stroke(); } }
+  g.restore();
 }
 function drawChopiBush(g, x, y, u, ripe, now) {   // 710장 초피나무: 가시 돋은 가는 가지, 깃꼴 잔잎, 늦여름·가을엔 붉은 열매 송이 (ripe 2 = 가득, 1 = 딴 뒤)
   if (!onScreen(x, y, u * 4)) return;

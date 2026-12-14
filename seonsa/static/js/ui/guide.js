@@ -5655,8 +5655,8 @@ function guideUpdate(m) {
       else if ((me.inv["콩"] || 0) >= 4) { craftName = "메주"; farmHow = `${why} 된장이 떨어졌다. 메주를 다시 쑤자`; }
       else if (!fetch("콩", 4 - (me.inv["콩"] || 0), "메주 쑬 콩을 창고에서 꺼내자")) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `${why} 된장이 떨어졌다. 메주 쑬 콩 (${me.inv["콩"] || 0}/4) · 덤불 열매를 따면 섞여 나온다`; }
     };
-    if (cur.id === "jangbean") { const lack = 8 - (me.inv["콩"] || 0) - 4 * (me.inv["메주"] || 0); if (!fetch("콩", lack, "창고의 콩을 꺼내자")) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `덤불 열매를 따면 콩이 섞여 나온다 (콩 ${me.inv["콩"] || 0}/8)`; } }
-    else if (cur.id === "meju" && (me.inv["콩"] || 0) < 4) { craftName = null; if (!fetch("콩", 4 - (me.inv["콩"] || 0), "메주 쑬 콩을 창고에서 꺼내자")) { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `콩이 모자란다 (${me.inv["콩"] || 0}/4). 덤불 열매를 따자`; } }
+    if (cur.id === "jangbean") { const lack = 8 - (me.inv["콩"] || 0) - 4 * (me.inv["메주"] || 0); if (!fetch("콩", lack, "창고의 콩을 꺼내자")) { if (S.wx && S.wx.season === "겨울") { GUIDE.target = null; farmHow = `겨울 덤불엔 콩 꼬투리가 없다 (콩 ${me.inv["콩"] || 0}/8). 봄에 덤불·콩밭에서 모으고 그동안 다른 일을 하자`; } else { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `덤불 열매를 따면 콩이 섞여 나온다 (콩 ${me.inv["콩"] || 0}/8)`; } } }   // 재미 시험: r34 325일째 겨울(서버 gathering 은 겨울 덤불에 콩 없음)에 콩 찾아 덤불을 180m 밖까지 헤매며 체온 25
+    else if (cur.id === "meju" && (me.inv["콩"] || 0) < 4) { craftName = null; if (!fetch("콩", 4 - (me.inv["콩"] || 0), "메주 쑬 콩을 창고에서 꺼내자")) { if (S.wx && S.wx.season === "겨울") { GUIDE.target = null; farmHow = `콩이 모자란다 (${me.inv["콩"] || 0}/4). 겨울 덤불엔 콩이 없으니 봄까지 그동안 다른 일을 하자`; } else { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `콩이 모자란다 (${me.inv["콩"] || 0}/4). 덤불 열매를 따자`; } } }
     else if (cur.id === "crock" && canCraft("장독") && h && dist(h[2], h[3], S.pos.x, S.pos.y) > 10) { GUIDE.target = { x: h[2] + 5, y: h[3] - 4, kind: "spot", strict: true }; farmHow = "장독은 볕 드는 집 곁에 앉히자"; }
     else if (cur.id === "steep" && crock) {
       const fi = crock[5] || {};

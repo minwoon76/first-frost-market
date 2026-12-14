@@ -401,6 +401,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "idong", "name": "입동", "items": [
+      {"key": "idg.days", "label": "입동 무렵 (겨울 며칠째까지)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "idg.hunger", "label": "치계미 음식 (배 채움 이상)", "unit": "", "default": 30, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "idg.reach", "label": "어른께 올리는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "idg.helped", "label": "어른 마음", "unit": "", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "idg.warm", "label": "덕담 받은 겨울 추위 배율", "unit": "", "default": 0.93, "min": 0.3, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "idg.r", "label": "입동 잔치 거리", "unit": "m", "default": 6, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "idg.crowd", "label": "입동 잔치 이웃 수", "unit": "명", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "idg.joy", "label": "치계미 기쁨", "unit": "초", "default": 200, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "eopgureongi", "name": "업구렁이", "items": [
       {"key": "gry.chance", "label": "창고에 구렁이 드는 확률 (하루)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "gry.stay", "label": "안 모시면 머무는 날", "unit": "일", "default": 4, "min": 1, "max": 24, "step": 1, "live": true, "desc": ""},

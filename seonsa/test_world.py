@@ -11316,6 +11316,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_idong_chigyemi(self):
+        w = fresh_world()
+        p = arrive(w)
+        import bots as BOTS
+        e = BOTS.Bot(w, "keeper").person
+        e.waiting_train = False
+        e.x, e.y = p.x + 1, p.y
+        w.t = W.CYCLE * 12 + W.DAY_LEN * 0.3   # 겨울 첫날 (입동)
+        self.assertTrue(w.idg_window())
+        self.assertIs(w._idg_elder(), e)
+        w._step_idong(1.0)
+        self.assertEqual(p.idg_heard, 1)
+        v = w.idg_view(p)
+        self.assertEqual(v[0], e.id)
+        p.inv.clear()
+        w.command(p, {"t": "idg_offer"})   # 음식 없음
+        self.assertIsNone(getattr(p, "idg_offers", None))
+        p.add("시루떡", 1)
+        self.assertEqual(w.idg_view(p)[4], "시루떡")
+        w.command(p, {"t": "idg_offer"})
+        self.assertEqual(p.idg_offers, 1)
+        self.assertEqual(p.inv.get("시루떡", 0), 0)
+        self.assertEqual(e.bot.helped.get(p.id), int(W.B["idg.helped"]))
+        self.assertAlmostEqual(w.idg_cold(p), W.B["idg.warm"])
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄
+        self.assertEqual(w.idg_cold(p), 1.0)
+
     def test_eopgureongi_offer_and_kill(self):
         w = fresh_world()
         p = arrive(w)

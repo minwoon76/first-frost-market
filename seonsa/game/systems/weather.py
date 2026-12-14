@@ -182,6 +182,7 @@ class WeatherSystem:
         k *= self.hand_cold(p)   # 손난로 (sonnallo.py)
         k *= self.jnk_cold(p)   # 진눈깨비에 젖은 옷 (jinnunkkaebi.py)
         k *= self.cso_cold(p)   # 처서 포쇄한 집 (cheoseo.py)
+        k *= self.idg_cold(p)   # 입동 치계미 덕담 (idong.py)
         if self.kiln_warm(p.x, p.y):
             k *= B["kiln.warm"]
         s = self.in_shelter(p.x, p.y)

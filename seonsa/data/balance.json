@@ -400,6 +400,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "urijip", "name": "우리 집에 왜 왔니", "items": [
+      {"key": "ujw.gather", "label": "우리 집에 왜 왔니 모일 이웃 거리", "unit": "m", "default": 25, "min": 2, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ujw.need", "label": "우리 집에 왜 왔니 필요한 이웃", "unit": "명", "default": 3, "min": 2, "max": 8, "step": 1, "live": true, "desc": ""},
+      {"key": "ujw.side", "label": "저쪽 편 가장 많이", "unit": "명", "default": 3, "min": 1, "max": 8, "step": 1, "live": true, "desc": ""},
+      {"key": "ujw.max", "label": "하루 판", "unit": "판", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ujw.chant", "label": "노래 부르며 오가는 시간", "unit": "초", "default": 5, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ujw.habit", "label": "아이 손 버릇 지키는 확률", "unit": "", "default": 0.75, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ujw.rounds", "label": "비기는 판 수", "unit": "판", "default": 10, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ujw.away", "label": "놀이 자리 떠나는 거리", "unit": "m", "default": 18, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ujw.clear", "label": "두 줄 설 빈터 너비", "unit": "m", "default": 5, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ujw.joy", "label": "이긴 기쁨", "unit": "초", "default": 100, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "ujw.ease", "label": "외로움 덜기", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "ujw.hyang", "label": "고향 그리움 덜기", "unit": "", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "samagwi", "name": "사마귀", "items": [
       {"key": "smg.from", "label": "사마귀 나오는 여름 날", "unit": "일째", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "smg.chance", "label": "사마귀 눈에 띌 확률(10초마다)", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

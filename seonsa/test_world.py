@@ -11289,6 +11289,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_urijip_call_and_rps(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        for i in range(4):
+            o = BOTS.Bot(w, "keeper").person
+            o.waiting_train = False
+            o.x, o.y = p.x - 2 - i, p.y
+            p.known.add(o.id)
+        self.assertEqual(w.ujw_view(p)[0], -2)
+        w._cmd_ujw_start(p, {})
+        g = p.ujw
+        self.assertEqual((len(g["mine"]), len(g["other"])), (1, 3))
+        w.rng.random = lambda: 0.0   # 버릇대로: 첫 손은 버릇 2 면 바위, 아니면 0(가위)
+        w.t = g["until"]
+        w._step_urijip(0.1)
+        self.assertEqual(g["phase"], 1)
+        while p.ujw and g["other"]:
+            bid = g["other"][0]
+            w._cmd_ujw_call(p, {"id": bid})
+            b = w._ujw_bot_hand(g, bid)
+            w._cmd_ujw_hand(p, {"h": (b + 1) % 3})   # 이기는 손
+            if p.ujw:
+                w.t = g["until"]
+                w._step_urijip(0.1)
+        self.assertIsNone(p.ujw)
+        self.assertEqual(p.ujw_wins, 1)
+        w._cmd_ujw_start(p, {})   # 둘째 판: 지기만 하면 끌려간다
+        g = p.ujw
+        for _ in range(3):
+            w.t = g["until"]
+            w._step_urijip(0.1)
+            bid = g["other"][0]
+            w._cmd_ujw_call(p, {"id": bid})
+            b = w._ujw_bot_hand(g, bid)
+            w._cmd_ujw_hand(p, {"h": (b + 2) % 3})   # 지는 손
+            if not p.ujw:
+                break
+        self.assertIsNone(p.ujw)
+        self.assertEqual(p.ujw_wins, 1)
+
     def test_samagwi_catch_from_behind(self):
         import math
         w = fresh_world()

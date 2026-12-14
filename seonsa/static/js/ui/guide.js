@@ -5735,7 +5735,11 @@ function guideUpdate(m) {
     const sn = myStructs().find((st) => st[1] === "올가미"), hu = myStructs().find((st) => st[1] === "토끼 우리"), h = homeStruct();
     const bait = me.inv["열매"] || me.inv["콩"] || me.inv["조"];
     const catchRabbit = () => {   // 올가미: 걸렸으면 꺼내고, 미끼가 없으면 걸고, 걸었으면 멀찍이 물러나 기다린다
-      if (!sn) { GUIDE.done.delete("snareset"); guideSave(); return; }
+      if (!sn) {   /* 재미 시험: r34 392일째 올가미가 없어졌는데 snareset 은 잡은 적(rabbitsCaught)으로 끝난 셈이라 되살아나지 않아 "산 토끼를 우리에 넣자" 대상 없이 1시간 → 여기서 다시 엮어 놓기 */
+        if (canCraft("올가미")) { craftName = "올가미"; const sp = snareSpot(); GUIDE.target = sp && placeBlocked("올가미") ? sp : null; farmHow = "올가미가 없다. 새로 엮어 불에서 먼 풀밭에 놓자"; }
+        else { const m_ = missingFor("올가미")[0], ns = m_ ? nextStepFor(m_[0]) : {}; craftName = ns.craft || null; GUIDE.target = ns.target || null; farmHow = `올가미가 없다. 새로 엮을 ${m_ ? m_[0] : "재료"}부터`; }
+        return;
+      }
       const fi = sn[5] || {}, d = dist(sn[2], sn[3], S.pos.x, S.pos.y);
       if (fi["토끼"] && bagFull(me)) { const u = unloadTarget(me); GUIDE.target = u; farmHow = "올가미에 토끼가 걸렸다! 품에 안을 자리가 없다. 가방을 덜고 오자"; }
       else if (fi["토끼"]) { GUIDE.target = { x: sn[2], y: sn[3], kind: "struct", want: "산 토끼 꺼내", strict: true }; farmHow = "올가미에 토끼가 걸렸다! 꺼내자"; }

@@ -399,6 +399,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chamsaedeot", "name": "참새 덫", "items": [
+      {"key": "csd.hide", "label": "참새가 겁내는 거리 (덫에서)", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "csd.string", "label": "끈 길이", "unit": "m", "default": 14, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "csd.wait", "label": "숨은 뒤 참새 오기까지", "unit": "초", "default": 15, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "csd.grow", "label": "참새 한 마리 더 느는 초", "unit": "초", "default": 12, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "csd.eat", "label": "참새가 모이를 다 먹기까지", "unit": "초", "default": 120, "min": 10, "max": 900, "step": 10, "live": true, "desc": ""},
+      {"key": "csd.joy", "label": "참새 잡은 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "chikkot", "name": "칡꽃", "items": [
       {"key": "ckk.near", "label": "칡 둔덕 마을에서 가까운 끝", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
       {"key": "ckk.far", "label": "칡 둔덕 마을에서 먼 끝", "unit": "m", "default": 110, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},

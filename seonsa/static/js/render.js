@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.csd && S.me.csd[0] != null) { const e = S.me.csd; add(e[1], () => drawSieveTrap(e, sc, now, toX, toY)); }   // 참새 덫 (662장)
   if (S.me && S.me.ckk) { const e = S.me.ckk; add(e[1], () => drawKudzu(e, sc, now, toX, toY)); }   // 칡꽃 (661장)
   if (S.me && S.me.kmj) { const e = S.me.kmj; add(e[1], () => drawNightshade(e, sc, now, toX, toY)); }   // 까마중 (660장)
   if (S.me && S.me.kmj && S.me.kmj[6] && S.pos) { add(S.pos.y + 0.5, () => drawPurpleTongue(toX, toY, sc, now)); }
@@ -985,6 +986,31 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawSieveTrap(e, u, now, toX, toY) {   // 662장 참새 덫: 나뭇가지로 비스듬히 받친 소쿠리, 밑에 흩은 낟알, 드나드는 참새, 숨은 사람 손까지 이어진 끈
+  const cx = toX(e[0]), cy = toY(e[1]), g = ctx, lw = lineW(u), t = now / 1000;
+  if (!onScreen(cx, cy, u * 16)) return;
+  u = u * 1.7;
+  g.save();
+  if (e[3] !== 2 && S.pos) { g.strokeStyle = "rgba(200,170,120,0.9)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(cx - u * 0.35, cy - u * 0.1); g.quadraticCurveTo((cx + toX(S.pos.x)) / 2, (cy + toY(S.pos.y)) / 2 + u * 0.4, toX(S.pos.x), toY(S.pos.y) - u * 0.6); g.stroke(); }   // 끈
+  g.fillStyle = "#e9d9a8"; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(cx + Math.sin(k * 2.1) * u * 0.45, cy + Math.cos(k * 1.7) * u * 0.18, u * 0.035, 0, TAU); g.fill(); }   // 낟알
+  const n = e[2] || 0;
+  for (let k = 0; k < n; k++) {   // 참새
+    const hop = Math.abs(Math.sin(t * 6 + k * 1.9)) * u * 0.08, x = cx + (k - (n - 1) / 2) * u * 0.32, y = cy + Math.sin(k * 3.3) * u * 0.1 - hop, f = k % 2 ? 1 : -1;
+    g.fillStyle = "#9a6a3e"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.ellipse(x, y - u * 0.1, u * 0.12, u * 0.09, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#7a4f2a"; g.beginPath(); g.arc(x + f * u * 0.1, y - u * 0.18, u * 0.065, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#1b1208"; g.beginPath(); g.arc(x + f * u * 0.12, y - u * 0.19, Math.max(0.6, u * 0.015), 0, TAU); g.fill();
+    g.fillStyle = "#e0b030"; g.beginPath(); g.moveTo(x + f * u * 0.16, y - u * 0.2); g.lineTo(x + f * u * 0.22, y - u * 0.17); g.lineTo(x + f * u * 0.16, y - u * 0.15); g.fill();
+    g.fillStyle = "#6a4224"; g.beginPath(); g.moveTo(x - f * u * 0.1, y - u * 0.12); g.lineTo(x - f * u * 0.22, y - u * 0.2); g.lineTo(x - f * u * 0.2, y - u * 0.08); g.fill();
+  }
+  g.strokeStyle = "#6a4a2a"; g.lineWidth = Math.max(1.5, u * 0.06); g.beginPath(); g.moveTo(cx - u * 0.35, cy); g.lineTo(cx - u * 0.35, cy - u * 0.55); g.stroke();   // 받친 나뭇가지
+  g.save(); g.translate(cx + u * 0.05, cy - u * 0.3); g.rotate(-0.38);   // 비스듬한 소쿠리
+  g.fillStyle = "#c9a35a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.6; g.beginPath(); g.ellipse(0, 0, u * 0.75, u * 0.55, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(110,80,30,0.6)"; g.lineWidth = lw * 0.35; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(k * u * 0.21, 0); g.quadraticCurveTo(k * u * 0.17, -u * 0.42, k * u * 0.05, -u * 0.55); g.stroke(); }
+  for (const r of [0.2, 0.38]) { g.beginPath(); g.ellipse(0, -u * r, u * 0.75 * Math.sqrt(1 - (r / 0.55) ** 2), u * 0.08, 0, 0, Math.PI); g.stroke(); }
+  g.strokeStyle = "#8a6a30"; g.lineWidth = lw * 0.7; g.beginPath(); g.ellipse(0, 0, u * 0.75, u * 0.1, 0, 0, TAU); g.stroke();   // 테두리
+  g.restore();
+  g.restore();
 }
 function drawKudzu(e, u, now, toX, toY) {   // 661장 칡: 둔덕을 뒤덮은 넝쿨에 세 갈래 큰 잎, 늦여름엔 보랏빛 꽃송이가 곧추서고 벌이 윙윙
   const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 7)) return;

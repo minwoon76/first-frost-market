@@ -403,6 +403,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "saebaengi", "name": "새뱅이", "items": [
+      {"key": "sby.near", "label": "새뱅이 안내 거리 (강에서)", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "sby.dark", "label": "새뱅이 눈이 보이는 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sby.n", "label": "빛나는 눈 수", "unit": "개", "default": 7, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sby.gap", "label": "소쿠리질 간격", "unit": "초", "default": 2, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sby.hit", "label": "새뱅이 걸릴 확률", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sby.seg", "label": "한 자리 길이 (강 따라)", "unit": "m", "default": 8, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "sby.max", "label": "한 자리 하룻밤 뜨는 번", "unit": "번", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sogari", "name": "쏘가리", "items": [
       {"key": "sgr.r", "label": "여울 낚시 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "sgr.chance", "label": "여울에서 쏘가리 낚일 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

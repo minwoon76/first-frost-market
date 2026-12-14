@@ -5555,6 +5555,15 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawShrimpEyes(g, pts, toX, toY, u, now) {   // 741장 새뱅이: 횃불에 비친 물풀 사이 새우 눈 — 빨간 점 두 개씩 깜빡
+  const t = now / 1000;
+  g.save();
+  pts.forEach(([wx, wy], i) => { const x = toX(wx), y = toY(wy), a = 0.55 + 0.45 * Math.sin(t * 3 + i * 1.7); if (a < 0.2) return;
+    g.fillStyle = `rgba(255,60,40,${0.25 * a})`; g.beginPath(); g.arc(x, y, u * 0.18, 0, TAU); g.fill();
+    g.fillStyle = `rgba(255,70,50,${a})`; for (const dx of [-0.05, 0.05]) { g.beginPath(); g.arc(x + dx * u, y, u * 0.035, 0, TAU); g.fill(); }
+    g.strokeStyle = `rgba(200,230,220,${0.35 * a})`; g.lineWidth = u * 0.015; g.beginPath(); g.moveTo(x - u * 0.05, y); g.quadraticCurveTo(x - u * 0.2, y - u * 0.15, x - u * 0.3, y - u * 0.1); g.stroke(); });
+  g.restore();
+}
 function drawRockRapids(g, x, y, u, now, frozen) {   // 740장 쏘가리 여울: 강물 속 바위 너덧, 그 둘레로 하얗게 부서지는 물살
   const t = now / 1000;
   g.save(); g.lineCap = "round";

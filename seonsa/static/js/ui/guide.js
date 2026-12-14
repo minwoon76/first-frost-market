@@ -2736,7 +2736,7 @@ function guideUpdate(m) {
   }
   if (S.pos && (cur.ch || 1) === 17) {   // 물 대는 논
     const pd = myStructs().find((st) => st[1] === "논"), fd = pd ? pd[5] || {} : {}, at = pd && { x: pd[2], y: pd[3], kind: "struct", strict: true };
-    if (cur.id === "riceseed") { const r = nearestRes("wildrice", 1, 900); if (r) { GUIDE.target = r; farmHow = `강가 습지의 들벼 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 볍씨 ${me.inv["볍씨"] || 0}/6`; } else farmHow = "들벼가 보이지 않는다. 강을 따라 멀리 내려가 보자"; }
+    if (cur.id === "riceseed") { const r = nearestRes("wildrice", 1, 900); if (r) { GUIDE.target = r; farmHow = `강가 습지의 들벼 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 볍씨 ${me.inv["볍씨"] || 0}/6`; } else { craftName = null; farmHow = (S.wx && S.wx.flood > 0.5) ? "강물이 불어 강가 들벼에 못 간다. 물이 빠진 뒤에 훑고 그동안 다른 일을 하자" : "들벼가 보이지 않는다. 강을 따라 멀리 내려가 보자"; } }   /* 재미 시험: r34 스물두째 385일째 큰물에 들벼가 다 막혀 대상 없이 방아깨비만 */
     else if (cur.id === "paddy" && canCraft("논")) { const sp = paddySpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.2) { GUIDE.target = sp; farmHow = "논은 강물을 끌어 댈 수 있는 강가에 일구자"; } }
     else if (pd && (["sluice", "ricesow", "riceharv"].includes(cur.id) || (cur.id === "ricebap" && (me.inv["쌀"] || 0) < 3 && !myStructs().some((x) => x[1] === "창고" && (x[5] || {})["쌀"])))) {   // 쌀밥 지을 쌀이 모자라면 논 돌보기 그대로 (재미 시험: r34 318일째 "논에서 더 거두자"로 자라는 논 곁에 4시간 넘게 서 있었다)
       const storm = S.wx && S.wx.w === "storm"; if (cur.id === "ricebap") craftName = null;   /* 재미 시험 116: 쌀밥(craft)이 남아 "다른 일을 하자" 미루기가 안 걸려 논에서 개구리만 (r34 356일째) */
@@ -2745,7 +2745,7 @@ function guideUpdate(m) {
       else if (!fd["물꼬"] && !storm) { GUIDE.target = Object.assign({}, at, { want: "물꼬 트기" }); farmHow = "물꼬를 터서 강물을 대자"; }
       else if (!fd["볍씨"]) {
         if (me.inv["볍씨"]) { GUIDE.target = Object.assign({}, at, { want: "볍씨 뿌리기" }); farmHow = "물이 찬 논에 볍씨를 뿌리자"; }
-        else { const r = nearestRes("wildrice", 1, 900); GUIDE.target = r; farmHow = "볍씨가 없다. 들벼에서 훑어 오자"; }
+        else { const r = nearestRes("wildrice", 1, 900); GUIDE.target = r; farmHow = r ? "볍씨가 없다. 들벼에서 훑어 오자" : (craftName = null, "볍씨가 없는데 들벼에 갈 길이 없다 (큰물이면 물이 빠진 뒤에). 그동안 다른 일을 하자"); }
       } else { GUIDE.target = null; /* 자라는 논엔 할 일이 없다 — 멀리서 걸어와 서 있다가 미루기 (90초마다 40m 오가기) */ farmHow = `벼가 자란다 (${Math.floor(fd["자람"] || 0)}%). 물꼬를 지키며 다른 일을 하자${storm ? "" : " · 폭우가 오면 물꼬를 막자"}`; }
     }
     else if (cur.id === "ricebap" && (me.inv["쌀"] || 0) < 3) { craftName = null; const s = myStructs().find((x) => x[1] === "창고" && (x[5] || {})["쌀"]); GUIDE.target = s ? { x: s[2], y: s[3], kind: "struct", want: "쌀 꺼내" } : at; farmHow = s ? "창고에 둔 쌀을 꺼내 오자" : "쌀이 모자라다. 논에서 더 거두자"; }
@@ -6322,7 +6322,7 @@ function guideUpdate(m) {
   { const hs = homeStruct(), lim = craftName === "창고" ? 9 : (craftName === "장독" || craftName === "가마") ? 12 : 0;   // 창고·장독·가마는 집 곁에 짓는다: 재료가 모였는데 집에서 멀면 집 곁으로 (run34 222일째 집 10m 밖에서 창고를 못 짓고 엉뚱한 단추만 눌렀다)
     if (lim && hs && S.pos && !GUIDE.target && canCraft(craftName) && dist(hs[2], hs[3], S.pos.x, S.pos.y) > lim && !(GUIDE.freeSpot && GUIDE.freeSpot.c === craftName && GUIDE.freeSpot.until > Date.now() && dist(GUIDE.freeSpot.x, GUIDE.freeSpot.y, S.pos.x, S.pos.y) < 3)) {   /* 집 곁이 막혀 고른 빈 자리에 닿았으면 거기서 짓는다 (r34 342일째 집 곁 6m↔빈 땅 39m 31번) */ const d = Math.max(dist(hs[2], hs[3], S.pos.x, S.pos.y), 0.01); GUIDE.target = { x: hs[2] + (S.pos.x - hs[2]) / d * (lim - 3), y: hs[3] + (S.pos.y - hs[3]) / d * (lim - 3), kind: "spot" }; } }
   const farFromBell = craftName === "마을 종" && (() => { const sp = bellSpot(); return sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5; })();   // 종은 불가 곁에 (밤에 불빛 안에서 치게)
-  if (GUIDE.target && GUIDE.target.kind !== "spot" && floodedAt(GUIDE.target.x, GUIDE.target.y, 3)) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; craftName = null; farmHow = "강물이 불었다. 물이 빠질 때까지 강가에 가지 말자"; }   // 큰물 때 강가 일은 미룬다
+  if (GUIDE.target && GUIDE.target.kind !== "spot" && floodedAt(GUIDE.target.x, GUIDE.target.y, 3)) { GUIDE.target = null; craftName = null; farmHow = "강물이 불었다. 강가 일은 물이 빠진 뒤에 하고 그동안 다른 일을 하자"; }   /* 재미 시험: r34 스물두째 385일째 제자리 대상이라 다른 일로 못 넘어가고 벼 곁 집에서 몇 시간 (waitDefer 는 대상 null 일 때만) */   // 큰물 때 강가 일은 미룬다
   const farFromRiverSpot = (craftName === "논" || craftName === "그물" || craftName === "물레방아" || craftName === "다리" || craftName === "징검다리") && (() => { const sp = craftName === "논" ? paddySpot() : craftName === "물레방아" ? millSpot() : craftName === "다리" ? bridgeSpot() : craftName === "징검다리" ? bridgeSpot(true) : netSpot(); return sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5; })();   // 논·그물은 집 가까운 강가에 (먼 곳에서 바로 짓지 않게)
   // 재미 시험 58: 창고는 집 9m 안에서만 짓게 했는데 집 곁이 붐비면 빈 마당(openSpot)은 10~22m라, 닿으면 "집에서 멀다"·떠나면 "막혔다"로 자리를 1초마다 바꾸며 반나절 → 집 25m 안이면 짓는다 (창고 넣기 셈은 40m)
   if (S.pos && craftName && recipes[craftName] && recipes[craftName].after && !recipes[craftName].invent && !knowsRecipe(craftName)) {   // 앞 재료(after)를 다 써서 만드는 법이 안 떠오른다: 앞 재료부터 (재미 시험: r34 구리를 도끼에 다 써 거푸집이 만들기 창에 없는데 "재료가 모였다"로 하루)

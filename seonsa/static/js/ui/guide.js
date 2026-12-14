@@ -2068,7 +2068,8 @@ function guideUpdate(m) {
     setCraftHint(null); return null;
   }
   const inRiver = S.pos && !(S.wx && S.wx.season === "겨울") && (me.inRiver || Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2) && me.warmth < 50;   // 서버가 물속이라 하면 물속 (run34 116일째: 눈짐작 강폭이 좁아 물가와 부싯돌 사이를 오가다 얼어 죽음)   // 겨울엔 언 강 위라 젖지 않는다   // 물에 젖어 몸이 식는다
-  if (S.pos && (floodedAt(S.pos.x, S.pos.y, ["shelter", "fire", "wreck"].includes(me.safe) ? 0.3 : 2) || inRiver)) {   // 지붕·불 밑이면 물이 정말 닿을 때만 (run34 81일째: 물이 안 닿는 흙집에서 뛰쳐나가 호랑이)   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
+  const lg = GUIDE.lastGoal, quickWet = inRiver && me.warmth >= 25 && lg && lg.kind === "struct" && dist(lg.x, lg.y, S.pos.x, S.pos.y) <= 3.4 && !floodedAt(S.pos.x, S.pos.y, 2);   // 재미 시험: r34 314일째 강 속 그물 곁(2m)에 닿자마자 체온 49 → "물에서 나오자"(8m)↔"건지자"를 55번 오가 체온 30까지. 손닿는 곳의 짧은 일(건지기)은 마저 한다
+  if (S.pos && (floodedAt(S.pos.x, S.pos.y, ["shelter", "fire", "wreck"].includes(me.safe) ? 0.3 : 2) || (inRiver && !quickWet))) {   // 지붕·불 밑이면 물이 정말 닿을 때만 (run34 81일째: 물이 안 닿는 흙집에서 뛰쳐나가 호랑이)   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
     const g = GUIDE.lastGoal, f = (S.wx && S.wx.flood) || 0;
     let side = S.pos.x < riverX(S.pos.y) ? -1 : 1;
     if (!f && g && Math.abs(g.x - riverX(g.y)) > riverW(g.y) / 2) side = g.x < riverX(g.y) ? -1 : 1;   // 건너던 길이면 가던 쪽 물가로 (되돌아 나오면 다시 건너다 얼어 죽는다)

@@ -11267,6 +11267,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_soetteugi_scrub(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        w.t = 18 * W.CYCLE + W.DAY_LEN * 0.3   # 봄 첫날
+        self.assertEqual(w.sdu_stage(), 1)
+        x, y = w.sdu_spot()
+        self.assertEqual(w.cell(x, y), W.MEADOW)
+        p.x, p.y = x, y + 1
+        w._cmd_sdu_pick(p, {})
+        self.assertEqual(p.inv.get("뱀밥"), 3)
+        w._cmd_sdu_pick(p, {})
+        self.assertEqual(p.inv.get("뱀밥"), 3)   # 하루 한 번
+        w.t = (18 + int(W.B["sdu.green"])) * W.CYCLE + W.DAY_LEN * 0.3
+        self.assertEqual(w.sdu_stage(), 2)
+        w._cmd_sdu_pick(p, {})
+        self.assertEqual(p.inv.get("쇠뜨기"), int(W.B["sdu.n"]))
+        self.assertEqual(w.sdu_sick(p), 1.0)
+        p.inv.pop("토기", None)
+        w._use(p, "쇠뜨기")
+        self.assertEqual(w.sdu_sick(p), 1.0)   # 토기가 없으면 못 닦는다
+        p.add("토기", 1)
+        w._use(p, "쇠뜨기")
+        self.assertEqual(p.sdu_scrubs, 1)
+        self.assertEqual(p.inv.get("쇠뜨기"), int(W.B["sdu.n"]) - 1)
+        self.assertEqual(w.sdu_sick(p), W.B["sdu.sick"])
+        w.t += W.B["sdu.secs"] + 1
+        self.assertEqual(w.sdu_sick(p), 1.0)
+        w.t = 8 * W.CYCLE
+        self.assertEqual(w.sdu_stage(), 0)
+
     def test_malttuk_leapfrog(self):
         w = fresh_world()
         p = arrive(w, "가")

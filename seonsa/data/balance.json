@@ -400,6 +400,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chaesonghwa", "name": "채송화", "items": [
+      {"key": "chs.near", "label": "채송화 풀밭 마을에서 가까운 끝", "unit": "m", "default": 30, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "chs.far", "label": "채송화 풀밭 마을에서 먼 끝", "unit": "m", "default": 100, "min": 10, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "chs.r", "label": "채송화 씨 받는 거리", "unit": "m", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chs.n", "label": "채송화 씨 하루 몫", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "chs.reach", "label": "장독대 채송화 심고 보는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chs.grow", "label": "채송화 피기까지", "unit": "일", "default": 2, "min": 0, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "chs.fly", "label": "쉬파리 드는 확률(30초마다)", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "chs.maggot", "label": "구더기 슨 장 익음 줄기", "unit": "", "default": 8, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "chs.joy", "label": "채송화 보기 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "chs.hyang", "label": "채송화 고향 그리움 덜기", "unit": "", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "chs.show", "label": "채송화 풀밭 보이는 거리", "unit": "m", "default": 80, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "kkureomi", "name": "달걀 꾸러미", "items": [
       {"key": "gkr.break", "label": "뛸 때 알 깨질 확률(2초마다)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "gkr.cap", "label": "달걀 꾸러미에 드는 알", "unit": "개", "default": 10, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},

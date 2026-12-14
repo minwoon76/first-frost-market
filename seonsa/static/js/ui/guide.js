@@ -1911,7 +1911,8 @@ function roofKeep(me) {
 function stepKeep() {
   const B_ = S.balance || {};
   if (S.me && S.me.hunger < 35) return {};   // 배고플 땐 먹을 자리가 먼저 (재미 시험: r34 열여섯째 봉화대 돌 10을 지닌 채 가방이 차서 창고 먹을거리를 못 꺼내고 밤새 굶어 죽음)
-  if (GUIDE.cur === "beaconbuild") return recipeNeed("봉화대");   // 바위 언덕까지 지고 갈 재료
+  if (GUIDE.cur === "beaconbuild") return recipeNeed("봉화대");
+  if (GUIDE.cur === "millbuild") return recipeNeed("물레방아");   /* 강가 자리까지 지고 갈 재료 (재미 시험 117: 가지 챙기다 꽉 찬 가방에 모은 돌을 내려놓고 다시 줍기) */   // 바위 언덕까지 지고 갈 재료
   if (GUIDE.cur === "raise") return { "돌": B_["dolmen.stones"] ?? 6, "진흙": B_["dolmen.clay"] ?? 4 };   // 재미 시험: r34 열여섯째 돌 6개를 모으면 가방이 차서 진흙 길에 돌을 내려놓고 다시 줍기를 되풀이
   return {};
 }
@@ -1954,7 +1955,7 @@ function unloadTarget(me) {
   if (h) sts.sort((a, b) => dist(a[2], a[3], h[2], h[3]) - dist(b[2], b[3], h[2], h[3]));
   const rs = (S.balance || {})["craft.store_supply_range"] ?? 80, place = GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].place;
   const st = sts.find((x) => !(h && place && dist(x[2], x[3], h[2], h[3]) > rs)), f = nearFire(80);   // 지을 재료는 집 곁 창고에만 (먼 창고에 두면 셈에 안 들어 다시 모으게 된다)
-  const wood = me.inv["장작"] ? "장작" : "나뭇가지", need = (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {};
+  const wood = me.inv["장작"] ? "장작" : "나뭇가지", sk = stepKeep(), need = Object.assign({}, (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {}, sk);   /* 지고 갈 단계 재료(stepKeep)는 장작더미에 도로 넣지 않는다 (물레방아 가지) */
   const ws = GUIDE.wwShort && Date.now() - GUIDE.wwShort.t < 20000 && GUIDE.wwShort;   // 재미 시험 74: 겨울 저녁 밤새 땔 나무를 해서는 창고에 넣고 또 하러 갔다 (불 장작더미는 빈 채)
   if (ws && me.inv[wood] && (!need[wood] || wood === "장작" || (me.inv[wood] || 0) > (need[wood] || 0))) return { x: ws.x, y: ws.y, kind: "fire", want: "장작더미에 " + wood };
   if (st) return { x: st[2], y: st[3], kind: "struct", want: "넣기" };   // 창고가 먼저 (무엇이든 넣는다)
@@ -1966,7 +1967,7 @@ function unloadTarget(me) {
   // 창고가 없는데 짓는 데 쓸 가지를 장작더미에 두면 다시 모으기만 되풀이한다: 덜 쓰는 것을 내려놓자
   const sp = bagSurplus(me);
   if (sp && S.pos) return { x: S.pos.x, y: S.pos.y, kind: "spot", want: "내려놓기" };
-  if (f && me.inv[wood] && !(need[wood] && place && !(h && dist(f[1], f[2], h[2], h[3]) <= ((S.balance || {})["craft.build_supply_range"] ?? 10)))) return { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + wood };   // 지을 가지를 집 곁(지을 자리)도 아닌 먼 장작더미에 두면 셈에 안 들어 또 모은다
+  if (f && me.inv[wood] && !sk[wood] && !(need[wood] && place && !(h && dist(f[1], f[2], h[2], h[3]) <= ((S.balance || {})["craft.build_supply_range"] ?? 10)))) return { x: f[1], y: f[2], kind: "fire", want: "장작더미에 " + wood };   // 지을 가지를 집 곁(지을 자리)도 아닌 먼 장작더미에 두면 셈에 안 들어 또 모은다
   return null;
 }
 function isGorosoe(r) { return r.kind === "tree" && Math.floor(hash(r.id, 29) * 6) === 2 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 고로쇠나무 (198장, gorosoe.py is_gorosoe)
@@ -5834,7 +5835,9 @@ function guideUpdate(m) {
       else { const st = myStructs().find((x) => x[1] === "창고" && ((x[5] || {})["조"] || (x[5] || {})["쌀"])); if (st) { const it = (st[5] || {})["쌀"] ? "쌀" : "조"; GUIDE.fetch = [it, Math.min(st[5][it], 4)]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; farmHow = `창고에서 찧을 ${it}을(를) 꺼내자`; } else { const gp = grainPlan(me, "찧을"); GUIDE.target = gp.target || null; if (gp.craft) craftName = gp.craft; farmHow = gp.how; } }
     };
     if (cur.id === "millbuild" && !me.inv["밧줄"] && (me.inv["실"] || 0) < 3) { craftName = null; const p = threadPlan(me, 3); GUIDE.target = p.target; farmHow = `물레방아 밧줄을 꼴 실 · ${p.how}`; if (p.craft) craftName = p.craft; }
-    else if (cur.id === "millbuild" && canCraft("물레방아")) { if (S.wx && S.wx.season === "겨울") { craftName = null; farmHow = "강이 얼었다. 물레방아는 봄에 세우자"; } else { const sp = millSpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.2) { GUIDE.target = sp; farmHow = "물레방아는 강물 가장자리에 세운다. 물가로 가자"; } } }
+    else if (cur.id === "millbuild" && (canCraft("물레방아") || !missingFor("물레방아").length)) { if (S.wx && S.wx.season === "겨울") { craftName = null; farmHow = "강이 얼었다. 물레방아는 봄에 세우자"; } else { const sp = millSpot(); const spLack = sp && !canCraftAt("물레방아", sp.x, sp.y) && (() => { const keep = S.pos; S.pos = { x: sp.x, y: sp.y }; let sup; try { sup = buildSupply("물레방아"); } finally { S.pos = keep; } return Object.entries(recipeNeed("물레방아")).find(([it, n]) => (me.inv[it] || 0) + (sup[it] || 0) < n); })();   /* 재미 시험 117: 집 곁 장작더미 가지는 40m 강가 자리에서 안 닿아 자리↔집 92번 (r34 356일째) */
+      if (spLack) { const ns = nextStepFor(spLack[0]); craftName = ns.craft || null; GUIDE.target = ns.target || null; farmHow = josa(`물레방아 자리에선 집 곁 ${spLack[0]}이(가) 닿지 않는다. 가방에 ${spLack[1]}개 챙겨 가자 (${me.inv[spLack[0]] || 0}/${spLack[1]})`); }
+      else if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.2) { GUIDE.target = sp; farmHow = "물레방아는 강물 가장자리에 세운다. 물가로 가자"; } } }
     else if (cur.id === "grind") flourPlan(4);
     else if (cur.id === "tteok" && (me.inv["가루"] || 0) < 3) flourPlan(3);
     else if (cur.id === "tteokshare") {

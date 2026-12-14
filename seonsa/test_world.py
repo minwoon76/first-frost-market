@@ -11289,6 +11289,62 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dongdaemun_gate(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        for i in range(2):
+            o = BOTS.Bot(w, "keeper").person
+            o.waiting_train = False
+            o.x, o.y = p.x - 2 - i, p.y - 1
+            p.known.add(o.id)
+        self.assertEqual(w.dmn_view(p)[0], -2)
+        w._cmd_dmn_start(p, {})
+        g = p.dmn
+        self.assertTrue(g)
+        gy = g["gy"]
+        def go(y, x=None, t=0.1):
+            p.y = y
+            if x is not None:
+                p.x = x
+            w.t += t
+            w._step_dongdaemun(t)
+        go(gy - 1.5, t=1.1)
+        go(gy + 1.5)
+        self.assertEqual(g["passes"], 1)
+        go(gy - 1.5, g["gx"] + 3)   # 문 옆으로 돌아가면 안 센다
+        self.assertEqual(g["passes"], 1)
+        p.x = g["gx"]
+        p.run, p.my = True, 1.0   # 뛰어서 빠지면 반칙
+        go(gy)
+        go(gy + 1.5)
+        self.assertEqual(g["passes"], 1)
+        p.run, p.my = False, 0.0
+        go(gy - 1.5)
+        self.assertEqual(g["passes"], 2)
+        p.x = g["gx"]
+        w.t = g["t0"] + 3 * W.B["dmn.line"] + 0.05   # 아슬아슬할 때는 두 번
+        go(gy + 1.5)
+        self.assertEqual(g["passes"], 4)
+        go(gy + 0.2)   # 문 안에서 닫히면 갇힌다
+        w.t = g["close"]
+        w._step_dongdaemun(0.01)
+        self.assertIsNone(p.dmn)
+        self.assertEqual(p.dmn_caught, 1)
+        w._cmd_dmn_start(p, {})   # 둘째 판: 밖에 있으면 다음 노래
+        g = p.dmn
+        p.y = g["gy"] - 2
+        w.t = g["close"]
+        w._step_dongdaemun(0.01)
+        self.assertTrue(p.dmn)
+        self.assertEqual(g["rounds"], 1)
+        g["passes"] = int(W.B["dmn.goal"]) - 1
+        w.t = g["t0"] + 0.1
+        go(g["gy"] + 1.5, g["gx"])
+        self.assertIsNone(p.dmn)
+        self.assertEqual(p.dmn_wins, 1)
+
     def test_hututi_clears_mole_crickets(self):
         w = fresh_world()
         p = arrive(w)

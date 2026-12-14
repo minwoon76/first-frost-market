@@ -11359,6 +11359,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dalmaji_dusk(self):
+        w = fresh_world()
+        p = arrive(w)
+        sx, sy = w.dmj_spot()
+        self.assertGreater(math.hypot(sx - W.CAMP[0], sy - W.CAMP[1]), 20)
+        w.t = W.CYCLE * 2 + 600   # 여름 낮: 오므림
+        p.x, p.y = sx + 2, sy
+        self.assertEqual(w.dmj_view(p)[2], 0)
+        w.t = W.CYCLE * 2 + W.DAY_LEN - 100   # 해 질 녘
+        self.assertEqual(w.dmj_view(p)[2], 1)
+        w.rng.random = lambda: 0.0
+        try:
+            for _ in range(int(W.B["dmj.wait"]) + 3):
+                w._step_dalmaji(1.0)
+                w.t += 1.0
+        finally:
+            del w.rng.random
+        self.assertEqual(p.dmj_seen, 1)
+        self.assertEqual(p.dmj_moths, 1)
+        self.assertEqual(w.dmj_view(p)[2], 2)
+        self.assertEqual(w.dmj_lonely(p), W.B["dmj.lonely"])
+        for _ in range(30):   # 하루 한 번
+            w._step_dalmaji(1.0)
+            w.t += 1.0
+        self.assertEqual(p.dmj_seen, 1)
+
     def test_gaeguribap_paddy(self):
         w = fresh_world()
         p = arrive(w)

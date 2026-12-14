@@ -236,6 +236,7 @@ function draw(now, dt) {
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
   if (S.me && S.me.umn && S.me.umn[0] != null) { const k = S.me.umn; add(k[1], () => drawKalopanax(ctx, toX(k[0]), toY(k[1]), sc * 1.3, now)); }   // 엄나무 (712장)
   if (S.me && S.me.nkh) for (const l of S.me.nkh) add(l[1] + 0.5, () => drawNakhwaLine(ctx, l, sc, now, toX, toY));   // 낙화놀이 (711장)
+  if (S.me && S.me.dmj) { const d = S.me.dmj; add(d[1] + 0.2, () => drawEveningPrimrose(ctx, toX(d[0]), toY(d[1]), sc * 1.3, now, d[2], d[3], d[4])); }   // 달맞이꽃 (743장)
   if (S.me && S.me.sby && S.me.sby[0].length) { const pts = S.me.sby[0]; add(Math.min(...pts.map((q) => q[1])) - 0.5, () => drawShrimpEyes(ctx, pts, toX, toY, sc * 1.6, now)); }   // 새뱅이 (741장)
   if (S.me && S.me.sgr) { const m = S.me.sgr; add(m[1] - 1.5, () => drawRockRapids(ctx, toX(m[0]), toY(m[1]), sc * 1.7, now, m[2])); }   // 쏘가리 여울 (740장)
   if (S.me && S.me.jcp && S.me.jcp[2] < 1.6 && S.pos) { const k = 1 - S.me.jcp[2] / 1.6; add(S.pos.y + 0.05, () => drawSandSwirl(ctx, toX(S.pos.x), toY(S.pos.y), sc * 1.3, now, k)); }   // 재첩 (739장)

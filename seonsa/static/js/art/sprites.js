@@ -5556,6 +5556,31 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawEveningPrimrose(g, x, y, u, now, st, still, moth) {   // 743장 달맞이꽃: 키 큰 꽃대에 노란 꽃 — 낮엔 오므린 봉오리, 해 질 녘 지켜보면 톡톡 벌어진다. 박각시가 벌새처럼 떠서 꿀을 빤다
+  const t = now / 1000, open = st === 2 ? 1 : st === 1 ? Math.min(1, still / 20) : 0;
+  g.save();
+  g.fillStyle = "rgba(40,30,10,0.18)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.6, u * 0.45, 0, 0, TAU); g.fill();
+  const stems = [[-1.1, 0.1, 1.5], [-0.5, -0.15, 1.9], [0.1, 0.05, 1.6], [0.7, -0.1, 2.0], [1.2, 0.12, 1.4]];
+  stems.forEach(([dx, dy, h], i) => {
+    const bx = x + dx * u, by = y + dy * u, sw = Math.sin(t * 0.8 + i) * u * 0.05, tx = bx + sw, ty = by - h * u;
+    g.strokeStyle = "#3e6a24"; g.lineWidth = Math.max(1, u * 0.06); g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx - u * 0.05, by - h * u * 0.5, tx, ty); g.stroke();
+    g.fillStyle = "#5a8a32"; for (let k = 1; k <= 3; k++) { const ly = by - h * u * k / 4.2; g.beginPath(); g.ellipse(bx + (k % 2 ? u * 0.14 : -u * 0.14), ly, u * 0.16, u * 0.05, k % 2 ? 0.5 : -0.5, 0, TAU); g.fill(); }
+    const o = Math.max(0, Math.min(1, open * 1.6 - i * 0.15));
+    if (o < 0.15) { g.fillStyle = "#c8b860"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025); g.beginPath(); g.ellipse(tx, ty - u * 0.08, u * 0.07, u * 0.16, 0, 0, TAU); g.fill(); g.stroke(); return; }
+    const r = u * (0.12 + o * 0.16);
+    g.fillStyle = "#f6dc3a"; g.strokeStyle = "#8a6a10"; g.lineWidth = Math.max(0.6, u * 0.025);
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; g.beginPath(); g.ellipse(tx + Math.cos(a) * r * 0.55, ty - u * 0.05 + Math.sin(a) * r * 0.42, r * 0.55, r * 0.42, a, 0, TAU); g.fill(); g.stroke(); }
+    g.fillStyle = "#e8b820"; g.beginPath(); g.arc(tx, ty - u * 0.05, r * 0.2, 0, TAU); g.fill();
+  });
+  if (moth && st === 2) {   // 박각시: 회갈색 통통한 몸, 날개가 흐릿하게 떨린다
+    const mx = x + u * 0.95 + Math.sin(t * 1.3) * u * 0.2, my = y - u * 2.2 + Math.sin(t * 2.1) * u * 0.08, U = u * 2.2;
+    g.fillStyle = "rgba(150,130,110,0.35)"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(mx + s * U * 0.2, my - U * 0.05, U * 0.24, U * 0.1, s * (0.3 + Math.sin(t * 40) * 0.25), 0, TAU); g.fill(); }
+    g.fillStyle = "#7a6a58"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, U * 0.025); g.beginPath(); g.ellipse(mx, my, U * 0.08, U * 0.2, 0.2, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "#f2e8d0"; g.lineWidth = Math.max(0.5, U * 0.02); for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(mx - U * 0.07, my + U * (k * 0.07 - 0.02)); g.lineTo(mx + U * 0.07, my + U * (k * 0.07 - 0.04)); g.stroke(); }
+    g.strokeStyle = "#3a2a1a"; g.lineWidth = Math.max(0.5, U * 0.015); g.beginPath(); g.moveTo(mx - U * 0.02, my - U * 0.18); g.quadraticCurveTo(mx - U * 0.2, my - U * 0.1, mx - U * 0.3, my + U * 0.05); g.stroke();
+  }
+  g.restore();
+}
 function drawDuckweed(st, c, x, y, u, g, W2, H2) {   // 742장 개구리밥: 논물에 동글동글 뜬 연두 잎 — 덮인 몫만큼 무리가 번진다
   const k = Math.min(100, c) / 100, dark = c >= 80, n = Math.round(20 + k * 110);
   g.save();

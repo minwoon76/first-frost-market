@@ -403,6 +403,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dalmaji", "name": "달맞이꽃", "items": [
+      {"key": "dmj.near", "label": "마을에서 꽃 무리까지", "unit": "m", "default": 45, "min": 10, "max": 150, "step": 1, "live": true, "desc": ""},
+      {"key": "dmj.r", "label": "지켜보는 거리", "unit": "m", "default": 6, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dmj.before", "label": "해 지기 전 피기 시작", "unit": "초", "default": 300, "min": 0, "max": 1200, "step": 30, "live": true, "desc": ""},
+      {"key": "dmj.after", "label": "해 진 뒤까지", "unit": "초", "default": 300, "min": 0, "max": 1200, "step": 30, "live": true, "desc": ""},
+      {"key": "dmj.wait", "label": "꼼짝 않고 지켜볼 시간", "unit": "초", "default": 20, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "dmj.joy", "label": "꽃 피는 걸 본 기쁨", "unit": "초", "default": 240, "min": 0, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "dmj.moth", "label": "박각시가 날아올 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dmj.lonely", "label": "박각시 본 날 외로움 쌓임 배수", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "gaeguribap", "name": "개구리밥", "items": [
       {"key": "gkb.come", "label": "개구리밥이 묻어 올 확률 (분마다)", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "gkb.seed", "label": "처음 뜨는 몫", "unit": "%", "default": 4, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},

@@ -2397,7 +2397,7 @@ function guideUpdate(m) {
       return `<div class="gt" title="해가 진다. 해 온 땔감을 장작더미에 쌓아 두자 (불이 꺼지면 호랑이가 온다)">${iconImg("__moon", "gic")}${iconImg("나뭇가지", "gic")}</div>`;
     }
   }
-  if (eveFire && eveFire[3] + (evePl["장작"] || 0) * 240 + (evePl["나뭇가지"] || 0) * 60 + (me.inv["장작"] || 0) * 240 + (me.inv["나뭇가지"] || 0) * 60 < (S.wx && S.wx.hanpa ? 3000 : 1500) && !bagFull(me)) {   // 한파 전날·한파엔 곱절 (431장)   // 해 질 녘인데 밤새 땔 것이 모자라다: 어두워지기 전에 가까운 나무에서 땔감부터
+  if (eveFire && eveFire[3] + (evePl["장작"] || 0) * 240 + (evePl["나뭇가지"] || 0) * 60 + (me.inv["장작"] || 0) * 240 + (me.inv["나뭇가지"] || 0) * 60 < Math.max(S.wx && S.wx.hanpa ? 3000 : 0, ((S.balance || {})["time.night_len"] ?? 1200) * ((S.balance || {})["fire.night_burn"] ?? 1.3) * 1.25) && !bagFull(me)) {   /* 재미 시험: r34 334일째 1500초 땔감으로 잤다가 밤 배율(1.3)에 새벽 3시 불이 꺼져 호랑이에 죽음 → 밤 길이×밤 배율×1.25 (≈1950) */   // 한파 전날·한파엔 곱절 (431장)   // 해 질 녘인데 밤새 땔 것이 모자라다: 어두워지기 전에 가까운 나무에서 땔감부터
     const stW = myStructs().find((st) => st[1] === "창고" && ((st[5] || {})["장작"] || (st[5] || {})["나뭇가지"]) && dist(st[2], st[3], eveFire[1], eveFire[2]) < 30);
     const tr = !stW && nearestRes("tree", 1, 30);
     if (stW || tr) {

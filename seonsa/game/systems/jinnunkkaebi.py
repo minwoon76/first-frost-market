@@ -55,7 +55,10 @@ class JinnunSystem:
                     w = max(0.0, w - B["jnk.dry"] * step)
                     if w <= 0:
                         p.jnk_dried = getattr(p, "jnk_dried", 0) + 1
-                        p.say("불 곁에서 옷이 다 말랐다. 김이 모락모락 나더니 뽀송하다. 살 것 같다.", "good")
+                        # 재미 시험: 진눈깨비 속 불가에선 매초 젖었다 마르며 이 말이 628번 → 한동안 한 번
+                        if self.t - getattr(p, "_jnk_dry_said", -1e9) >= B["jnk.dry_say_gap"]:
+                            p._jnk_dry_said = self.t
+                            p.say("불 곁에서 옷이 다 말랐다. 김이 모락모락 나더니 뽀송하다. 살 것 같다.", "good")
                 elif self.weather == "clear" and not night:
                     w = max(0.0, w - B["jnk.air"] * step)
             if w > 0.5 and night and not getattr(p, "_jnk_night", False):

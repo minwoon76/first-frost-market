@@ -1596,6 +1596,10 @@ class FirstVillage(unittest.TestCase):
         tr = w.snapshot(p, [], None).get("tr")
         self.assertIsNotNone(tr)
         self.assertGreater(tr[0], river_x(600))
+        a2.x = p.x + 550   # 재미 시험: 붐비는 마을 쪽 강가엔 사냥감이 470m 밖뿐 → 그래도 자취는 알려 준다
+        tr = w.snapshot(p, [], None).get("tr")
+        self.assertIsNotNone(tr)
+        self.assertAlmostEqual(tr[0], a2.x, delta=0.2)
 
     def test_kiln_smelts_copper_axe_is_faster_and_bell_scares_tigers(self):
         w = fresh_world()

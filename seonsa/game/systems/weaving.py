@@ -5,7 +5,7 @@
   **실** B["spin.yield"]타래가 나온다 (물레 짐 inv: "잣는" = 남은 초, "실" = 꺼낼 실, spinner = 건 사람).
 - 실과 끈으로 **그물**(Struct "그물", place "net")을 떠서 강가에 친다. 강이 얼지 않았으면 그물엔
   그 토막의 물고기가 저절로 걸린다 (밤엔 더 잘 걸린다). 가득 차면(B["net.cap"]) 더 안 걸린다. 걸린 물고기는 살아 있어 상하지 않는다.
-  물고기를 건질 때마다 그물이 조금씩 닳고(inv "질김"), 큰물(홍수)에 잠기면 떠내려간다. 겨울엔 언 강에 갇혀 못 쓴다.
+  물고기를 건질 때마다 그물이 조금씩 닳고(inv "질김"), 큰물(홍수)에 잠기면 크게 닳고 걸린 물고기를 잃는다 (낡았으면 떠내려간다). 겨울엔 언 강에 갇혀 못 쓴다.
 """
 from ..config import B
 from ..terrain import dist, river_x, river_w
@@ -120,12 +120,23 @@ class WeavingSystem:
 
     def _step_net(self, s, step):
         if self.flood > 0.5 and self.flooded(s.x, s.y):
-            del self.structs[s.id]
+            # 재미 시험: r34 386일째 — 강가에만 치는 그물이 큰물마다 통째로 떠내려가 실 4·끈 2를 처음부터 다시 (물레·삼 베기 반나절)
+            # → 큰물 한 번에 질김 net.flood_wear 만 닳고 걸린 물고기는 빠져나간다. 낡은 그물만 떠내려간다
+            if s.__dict__.get("_flood_hit"):
+                return
+            s.__dict__["_flood_hit"] = True
+            s.inv.pop("물고기", None)
+            s.inv["질김"] = round(s.inv.get("질김", 100.0) - B["net.flood_wear"], 1)
             self.structs_changed = True
             o = self.people.get(s.owner)
-            if o and o.active:
-                o.out.append({"k": "warn", "m": "큰물에 그물이 떠내려갔다! 비가 그치면 새로 치자."})
+            if s.inv["질김"] <= 0:
+                del self.structs[s.id]
+                if o and o.active:
+                    o.out.append({"k": "warn", "m": "큰물에 낡은 그물이 떠내려갔다! 비가 그치면 새로 치자."})
+            elif o and o.active:
+                o.out.append({"k": "warn", "m": "큰물이 그물을 휘감았다. 걸린 물고기는 빠져나갔지만 그물은 말뚝에 남았다."})
             return
+        s.__dict__.pop("_flood_hit", None)
         if self.river_frozen:
             return
         have = s.inv.get("물고기", 0)

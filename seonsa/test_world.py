@@ -1755,6 +1755,20 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.ill_cures, 1)
         self.assertFalse(nb.has("약탕"))
 
+    def test_dead_owners_mill_passes_to_new_miller(self):
+        # 재미 시험: 죽은 이웃들 물레방아가 집 곁 강가를 다 막아 새 사람은 세울 자리가 없었다 → 쓰면 물려받는다
+        w = fresh_world()
+        old = arrive(w, "옛 사람")
+        p = arrive(w)
+        mill = W.Struct(w.nid(), "물레방아", p.x + 1, p.y, old.id)
+        w.structs[mill.id] = mill
+        old.alive = False
+        p.inv.update({"조": 2, "조가비": 5})
+        w.command(p, {"t": "mill_put", "id": mill.id})
+        self.assertEqual(mill.owner, p.id)
+        self.assertEqual(p.inv.get("조가비"), 5)
+        self.assertEqual(mill.inv.get("곡식"), 2)
+
     def test_water_mill_grinds_grain_charges_fee_and_tteok_cheers(self):
         w = fresh_world()
         p = arrive(w)
@@ -25838,7 +25852,23 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "net_take", "id": net.id})
         self.assertEqual(p.net_fish, W.B["net.cap"])
         self.assertLess(net.inv["질김"], 100)
-        w.flood = 5.0                                     # 큰물에 떠내려간다
+        net.inv["물고기"] = 2
+        w.flood = 5.0                                     # 큰물: 말뚝에 남아 닳고, 걸린 물고기는 빠져나간다
+        w._flood_damage()
+        w._weave_acc = 3
+        w._step_weaving(0)
+        self.assertIn(net.id, w.structs)
+        self.assertNotIn("물고기", net.inv)
+        left = net.inv["질김"]
+        self.assertLess(left, 100 - W.B["net.flood_wear"] + 1)
+        w._weave_acc = 3
+        w._step_weaving(0)                                # 같은 큰물엔 한 번만 닳는다
+        self.assertEqual(net.inv["질김"], left)
+        w.flood = 0
+        w._weave_acc = 3
+        w._step_weaving(0)
+        net.inv["질김"] = 10                              # 낡은 그물은 떠내려간다
+        w.flood = 5.0
         w._weave_acc = 3
         w._step_weaving(0)
         self.assertNotIn(net.id, w.structs)

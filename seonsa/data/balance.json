@@ -321,7 +321,8 @@
       {"key": "net.rate", "label": "그물에 물고기가 걸리는 빠르기", "unit": "마리/분", "default": 0.25, "min": 0, "max": 10, "step": 0.05, "live": true, "desc": "물고기가 가득한 토막에서, 낮에."},
       {"key": "net.night", "label": "밤에 더 잘 걸리는 배수", "unit": "배", "default": 2.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
       {"key": "net.cap", "label": "그물 한 채에 걸리는 최대 물고기", "unit": "마리", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
-      {"key": "net.wear", "label": "물고기 한 마리 건질 때 닳는 질김", "unit": "", "default": 4.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": "질김 100에서 시작해 0이면 찢어진다."}
+      {"key": "net.wear", "label": "물고기 한 마리 건질 때 닳는 질김", "unit": "", "default": 4.0, "min": 0, "max": 100, "step": 0.5, "live": true, "desc": "질김 100에서 시작해 0이면 찢어진다."},
+      {"key": "net.flood_wear", "label": "큰물 한 번에 그물이 닳는 질김", "unit": "", "default": 35.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": "큰물에 잠길 때마다 이만큼 닳고 걸린 물고기는 빠져나간다. 질김이 다 닳으면 떠내려간다."}
     ]},
     {"id": "loom", "name": "베틀과 삼베", "items": [
       {"key": "loom.threads", "label": "베틀에 한 번 거는 실", "unit": "타래", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

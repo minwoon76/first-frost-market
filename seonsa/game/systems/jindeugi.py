@@ -8,7 +8,7 @@
 """
 from ..config import B
 
-CLOTHES = ("삼베옷", "모시옷")
+CLOTHES = ("삼베옷", "모시옷", "갈옷")
 FEVER = "진드기열"
 
 

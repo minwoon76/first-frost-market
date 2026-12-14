@@ -688,8 +688,8 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
     g.strokeStyle = "rgba(250,230,190,0.7)"; g.lineWidth = lw * 0.5; g.setLineDash([u * 0.05, u * 0.05]); g.beginPath(); g.moveTo(-u * (w - 0.08), bodyTop + u * 0.2); g.lineTo(-u * (w - 0.06), bodyBot - u * 0.05); g.moveTo(u * (w - 0.08), bodyTop + u * 0.2); g.lineTo(u * (w - 0.06), bodyBot - u * 0.05); g.stroke(); g.setLineDash([]);
     g.strokeStyle = "#7a5228"; g.lineWidth = lw * 0.7; g.beginPath(); for (let i = -3; i <= 3; i++) { g.moveTo(i * u * 0.09, bodyBot + u * 0.02); g.lineTo(i * u * 0.09 + u * 0.01, bodyBot + u * 0.13); } g.stroke();
   }
-  if (has("삼베옷") && !has("가죽옷")) { // 삼베 저고리: 옅은 베 빛, 앞섶과 고름
-    inked(g, "#dccb9c", lw, (c) => { c.moveTo(-u * w, bodyBot + u * 0.02); c.lineTo(-u * (w - 0.02), bodyTop + u * 0.1); c.quadraticCurveTo(0, bodyTop - u * 0.04, u * (w - 0.02), bodyTop + u * 0.1); c.lineTo(u * w, bodyBot + u * 0.02); c.closePath(); });
+  if ((has("삼베옷") || has("갈옷")) && !has("가죽옷")) { // 삼베 저고리: 옅은 베 빛, 앞섶과 고름 (갈옷은 감물 든 흙빛, 686장)
+    inked(g, has("삼베옷") ? "#dccb9c" : "#8a5a32", lw, (c) => { c.moveTo(-u * w, bodyBot + u * 0.02); c.lineTo(-u * (w - 0.02), bodyTop + u * 0.1); c.quadraticCurveTo(0, bodyTop - u * 0.04, u * (w - 0.02), bodyTop + u * 0.1); c.lineTo(u * w, bodyBot + u * 0.02); c.closePath(); });
     g.strokeStyle = "rgba(120,100,60,0.35)"; g.lineWidth = Math.max(1, lw * 0.4); g.beginPath(); for (let i = 1; i < 5; i++) { const yy = bodyTop + (bodyBot - bodyTop) * i / 5; g.moveTo(-u * (w - 0.04), yy); g.lineTo(u * (w - 0.04), yy); } g.stroke();
     if (d === "front") { g.strokeStyle = "#8a6a3a"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(-u * 0.12, bodyTop + u * 0.06); g.lineTo(u * 0.08, bodyTop + u * 0.42); g.stroke(); g.beginPath(); g.moveTo(u * 0.08, bodyTop + u * 0.4); g.quadraticCurveTo(u * 0.2, bodyTop + u * 0.5, u * 0.16, bodyTop + u * 0.62); g.stroke(); }
   }

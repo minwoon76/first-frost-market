@@ -112,7 +112,7 @@ class LocustSystem:
                 continue
             l["land"] = True
             crop, n = planted(f)
-            l["bite"] = l.get("bite", 0.0) + B["locust.eat"] * mins * min(1.0, l["n"] / 60.0) * self.tbg_locust(f)
+            l["bite"] = l.get("bite", 0.0) + B["locust.eat"] * mins * min(1.0, l["n"] / 60.0) * self.tbg_locust(f) * self.smg_locust(f)
             if l["bite"] >= 1.0:
                 l["bite"] -= 1.0
                 f.inv[crop] = n - 1

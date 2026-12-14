@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.sgs && S.me.sgs[0]) { const k = S.me.sgs; add(k[0][1] - 0.5, () => drawMinnows(k, sc, now, toX, toY)); if (S.pos) add(S.pos.y - 0.05, () => drawMyShadow(k, sc, toX, toY)); }   // 송사리 (693장)
   if (S.me && S.me.gcn && S.me.gcn[0] === 1) { const e = S.me.gcn; e[2].forEach((s2, i) => add(s2[1], () => drawTrainStation(s2, ["솔밭역", "냇가역", "바위역"][i], i === e[3], sc, now, toX, toY))); add(e[4][1], () => drawTrainStation([e[4][0], e[4][1], 0], "우리 마을역", e[3] === 3, sc, now, toX, toY)); e[1].forEach((c, i) => add(c[1], () => drawTrainCar(e, i, sc, now, toX, toY))); }   // 기차놀이 (692장)
   if (S.me && S.me.dmr && S.me.dmr[0]) { const m = S.me.dmr[0], k = S.me.dmr; add(m[1] + 0.02, () => drawLizard(m, k, sc, now, toX, toY)); }   // 도마뱀 (690장)
   if (S.me && S.me.dmr && S.me.dmr[3] > 0 && S.pos) { const k = S.me.dmr; add(S.pos.y + 0.3, () => drawLizardTail(k, sc, now, toX, toY)); }
@@ -1068,6 +1069,22 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawMinnows(k, u, now, toX, toY) {   // 693장 송사리 떼: 얕은 물에 은빛 점들이 살랑, 흩어지면 사방으로 튄다
+  const m = k[0], x = toX(m[0]), y = toY(m[1]); if (!onScreen(x, y, u * 5)) return;
+  const g = ctx, t = now / 1000, sc2 = m[2] > 0 ? 2.8 : 1;
+  g.save();
+  g.fillStyle = "rgba(190,230,240,0.35)"; g.beginPath(); g.ellipse(x, y, u * 1.4 * sc2, u * 0.8 * sc2, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 14; i++) { const a = i * 2.39 + t * (m[2] > 0 ? 0 : 0.6), r = (0.25 + (i % 5) * 0.2) * u * sc2, fx = x + Math.cos(a) * r, fy = y + Math.sin(a) * r * 0.6, ang = a + Math.PI / 2;
+    if (m[2] > 0 && Math.sin(t * 5 + i) > 0.3) continue;
+    g.save(); g.translate(fx, fy); g.rotate(ang); g.fillStyle = Math.sin(t * 6 + i) > 0.6 ? "#f0faff" : "#4e6e78"; g.beginPath(); g.ellipse(0, 0, u * 0.16, u * 0.05, 0, 0, TAU); g.fill();
+    g.beginPath(); g.moveTo(-u * 0.15, 0); g.lineTo(-u * 0.24, -u * 0.05); g.lineTo(-u * 0.24, u * 0.05); g.closePath(); g.fill(); g.restore(); }
+  g.restore();
+}
+function drawMyShadow(k, u, toX, toY) {   // 693장 송사리 곁에선 해 반대쪽으로 드리운 내 그림자가 보인다 (그림자 끝이 떼에 닿으면 흩어진다)
+  const sh = k[1], x = toX(S.pos.x), y = toY(S.pos.y), ex = toX(S.pos.x + sh[0]), ey = toY(S.pos.y + sh[1]), g = ctx;
+  g.save(); g.strokeStyle = "rgba(20,30,40,0.28)"; g.lineWidth = u * 0.5; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke();
+  g.fillStyle = "rgba(20,30,40,0.28)"; g.beginPath(); g.arc(ex, ey, u * 0.32, 0, TAU); g.fill(); g.restore();
 }
 function drawTrainStation(s, name, next, u, now, toX, toY) {   // 692장 기차놀이 역: 나뭇가지로 꽂은 푯말, 다음 역은 반짝
   const x = toX(s[0]), y = toY(s[1]); if (!onScreen(x, y, u * 4)) return;

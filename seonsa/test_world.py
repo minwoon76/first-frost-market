@@ -24287,6 +24287,24 @@ class FirstVillage(unittest.TestCase):
         w._step_person(p, 0.1)
         self.assertIsNone(p.action)                        # 걸으면 멈춘다
 
+    def test_haul_stone_settles_after_stuck_in_village(self):
+        w = fresh_world()
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x + 50, p.y)
+        for dy in (-12, -6, 0, 6, 12):                     # 돌 앞을 창고 줄이 막는다
+            c = W.Struct(w.nid(), "창고", st.x - 5, st.y + dy, 0)
+            w.structs[c.id] = c
+        p.x, p.y = st.x + 2, st.y
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        for _ in range(3):
+            p.action = None
+            w.command(p, {"t": "haul", "id": st.id})
+            a = p.action; p.action = None
+            w._finish_haul(p, a)
+        self.assertEqual(st.inv.get("닿음"), 1)            # 세 번 막히면 그 자리(50m)에 세운다
+
     def test_haul_stone_settles_when_crowded_short_of_home(self):
         w = fresh_world()
         p = arrive(w)

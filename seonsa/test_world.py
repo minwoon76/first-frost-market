@@ -1035,6 +1035,7 @@ class FirstVillage(unittest.TestCase):
         bots = spawn_bots(w)
         b = next(b for b in bots if b.role == "keeper")
         p = b.p
+        __import__("random").seed(1)   # 모듈 random 도 앞 시험(부탁판)이 쓴 만큼 달라져 깨졌다: 함께 고정
         w.rng.seed(1)   # 공유 rng가 앞 시험에 따라 달라지면 열두 씨앗 중 하나(8)에서 주민이 물을 다 못 붓는다: 씨앗을 고정한다
         p.x, p.y = W.CAMP[0] + 20, W.CAMP[1]
         p.knows.add("돌괭이")

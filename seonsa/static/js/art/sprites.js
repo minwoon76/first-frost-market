@@ -5555,6 +5555,20 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawLonghornBeetle(g, x, y, u, now, flying) {   // 718장 하늘소: 흰 점 박힌 새까만 등, 제 몸보다 긴 마디 더듬이, 가끔 더듬이를 휘젓는다
+  const t = now / 1000, w = Math.sin(t * 2.3) * 0.25;
+  g.save(); g.translate(x, y - (flying ? u * 0.6 + Math.sin(t * 9) * u * 0.05 : 0));
+  if (!flying) { g.fillStyle = "rgba(0,0,0,0.22)"; g.beginPath(); g.ellipse(0, u * 0.05, u * 0.3, u * 0.1, 0, 0, TAU); g.fill(); }
+  g.strokeStyle = "#16161a"; g.lineWidth = u * 0.03; g.lineCap = "round";
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * u * 0.05, -u * 0.28); g.quadraticCurveTo(s * u * (0.35 + w * s), -u * 0.75, s * u * (0.75 + w * 0.3), -u * (0.35 - w * 0.2)); g.stroke();
+    for (let k = 1; k < 6; k++) { const f = k / 6; g.fillStyle = k % 2 ? "#e8e8ee" : "#16161a"; g.beginPath(); g.arc(s * u * (0.05 + 0.7 * f), -u * (0.28 + 0.35 * Math.sin(f * Math.PI)), u * 0.022, 0, TAU); g.fill(); }
+    for (const k of [-0.1, 0.02, 0.14]) { g.beginPath(); g.moveTo(s * u * 0.1, k * u); g.lineTo(s * u * 0.26, (k + 0.06) * u); g.lineTo(s * u * 0.3, (k + 0.14) * u); g.stroke(); } }
+  if (flying) { g.fillStyle = "rgba(220,220,230,0.4)"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * u * 0.25, -u * 0.05, u * 0.25, u * 0.1, s * (0.4 + Math.sin(t * 40) * 0.3), 0, TAU); g.fill(); } }
+  g.fillStyle = "#121216"; g.strokeStyle = "#000"; g.lineWidth = lineW(u) * 0.3; g.beginPath(); g.ellipse(0, 0, u * 0.13, u * 0.26, 0, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.arc(0, -u * 0.27, u * 0.08, 0, TAU); g.fill();
+  g.fillStyle = "#f4f4f8"; for (const [px, py] of [[-0.06, -0.12], [0.05, -0.05], [-0.05, 0.05], [0.06, 0.13], [-0.03, 0.18], [0.02, -0.17]]) { g.beginPath(); g.arc(px * u, py * u, u * 0.025, 0, TAU); g.fill(); }
+  g.restore();
+}
 function drawPopcornPot(g, x, y, u, k, now) {   // 717장 강냉이: 불 위 토기, 뚜껑이 들썩이고 하얀 강냉이가 튀어 오른다 (튀는 세기는 지난 초로)
   const e = k[0], first = k[1], ready = k[2], burn = k[3], t = now / 1000;
   const rate = e < first ? 0 : e < ready ? Math.sin(Math.PI * (e - first) / Math.max(1, ready - first)) * 0.9 + 0.1 : 0.04;

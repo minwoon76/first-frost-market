@@ -400,6 +400,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "haneulso", "name": "하늘소", "items": [
+      {"key": "hns.autumn", "label": "하늘소 나오는 가을 날", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "hns.dark", "label": "하늘소 나오는 어둠", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hns.fire", "label": "하늘소 부르는 불 거리", "unit": "m", "default": 4, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hns.wait", "label": "불 곁에서 하늘소 기다리는 초", "unit": "초", "default": 40, "min": 1, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "hns.stay", "label": "하늘소 머무는 초", "unit": "초", "default": 25, "min": 3, "max": 180, "step": 1, "live": true, "desc": ""},
+      {"key": "hns.reach", "label": "하늘소 잡는 거리", "unit": "m", "default": 2.2, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "hns.joy", "label": "하늘소 기쁨 (초)", "unit": "초", "default": 150, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "hns.kids", "label": "하늘소 줄 구경하는 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "hns.lonely", "label": "하늘소 줄 외로움 가심", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "gangnaengi", "name": "강냉이", "items": [
       {"key": "gnc.fire", "label": "강냉이 튀기는 불 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "gnc.first", "label": "옥수수 튀기 시작 (초)", "unit": "초", "default": 8, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

@@ -447,6 +447,7 @@ class FarmingSystem:
             grow *= self.her_grow(s)   # 왜가리 풍년 (waegari.py)
             grow *= self.nab_grow(s)   # 나비 꽃가루 (nabi.py)
             grow *= self.dbg_grow(s)   # 둠벙 개구리 (dumbeong.py)
+            grow *= self.tgj_grow(s)   # 땅강아지 (ttanggangaji.py)
             if winter_all and s.inv.get("온실"):
                 grow *= B["onsil.winter_grow"]
             if wet:
@@ -475,6 +476,7 @@ class FarmingSystem:
             if planted(s)[0]:
                 self.mole_roll(s, step)
                 self.aphid_roll(s, step)   # 진딧물 (mudang.py)
+                self.tgj_roll(s, step)   # 땅강아지 (ttanggangaji.py)
             if planted(s)[0]:
                 self.kim_roll(s, step)
 

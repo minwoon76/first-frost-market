@@ -1874,6 +1874,13 @@ function contextActions() {
   if (me.gmt && S.pos) { const t = me.gmt.find((q) => !q[3] && dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); if (t) A(me.gmtSoft ? `홍시 따기${(me.inv || {})["망태기"] ? " (망태기)" : ""}` : `감 따기${(me.inv || {})["장대"] ? " (장대)" : ""}`, () => send({ t: "gmt_pick", id: t[0] }), null, null, "none"); }   // 625장
   if (S.pos) { const bl = S.balance || {}, pd = myStructs().find((st) => st[1] === "둠벙" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["dbg.reach"] ?? 4.5)); if (pd) { const fi = pd[5] || {}; if (fi["장어"] || ((fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60) && fi["건진 날"] !== S.clockDay)) A(fi["장어"] ? "둠벙 건지기 (장어!)" : "둠벙 건지기 (미꾸라지)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); } }   // 624장
   if (S.pos) { const pd = myStructs().find((st) => st[1] === "연못" && (st[5] || {})["장어"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["dbg.reach"] ?? 4.5)); if (pd) A("연못 건지기 (장어!)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); }   // 626장
+  if (me.slg && me.slg[5] === 0) { if (me.slg[4]) A("훠이! 솔개 쫓기", () => send({ t: "slg_shoo", id: me.slg[0] }), null, null, "none"); else A(`솔개가 닭장 위를 돈다! ${me.slg[3]}초 안에 닭장으로`, null, null, null, "none"); }   // 658장
+  if (me.kwr && me.kwr[2] === 2 && me.kwr[3] && !me.kwr[4]) A("꽈리 따기", () => send({ t: "kwr_pick" }), null, null, "none");   // 657장
+  if ((me.inv || {})["꽈리"]) { const f = me.kwr ? me.kwr[6] : -1; A(f === 2 ? "꽈리 살살 주무르기 (말랑말랑, 더 하면 터진다)" : f === 1 ? "꽈리 살살 주무르기 (조금 말랑)" : f === 0 ? "꽈리 살살 주무르기 (아직 단단)" : "꽈리 살살 주무르기", () => send({ t: "kwr_knead" }), null, null, "none"); if (me.kwr && me.kwr[5] > 0) A("꽈리 씨 빼기", () => send({ t: "kwr_seed" }), null, null, "none"); }
+  if ((me.inv || {})["빈 꽈리"]) A("꽈리 불기", () => send({ t: "kwr_blow" }), null, null, "none");
+  if (me.tgj && me.tgj[3]) A("땅강아지 잡기", () => send({ t: "tgj_catch", id: me.tgj[0] }), null, null, "none");   // 656장
+  if ((me.inv || {})["땅강아지"]) A("땅강아지야, 너희 논 몇 마지기냐?", () => send({ t: "tgj_ask" }), null, null, "none");
+  if (me.hrs && me.hrs[1] && !me.hrs[2]) A("하루살이 떼 바라보기", () => send({ t: "hrs_watch" }), null, null, "none");   // 655장
   if (me.sdu && me.sdu[3] && me.sdu[2] && !me.sdu[4]) A("쇠뜨기 뜯기", () => send({ t: "sdu_pick" }), null, null, "none");   // 654장
   if ((me.inv || {})["쇠뜨기"] && (me.inv || {})["토기"] && !(me.sdu && me.sdu[5] > 1800)) A("쇠뜨기로 그릇 닦기", () => send({ t: "use", item: "쇠뜨기" }), null, null, "none");
   if (me.mdb && me.mdb[1] > 0) A(`말뚝박기 (${me.mdb[2]}%)`, () => send({ t: "mdb_jump" }), null, null, "none");   // 653장

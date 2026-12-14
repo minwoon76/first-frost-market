@@ -33,6 +33,7 @@ class PumasiSystem:
         cands.sort(key=lambda o: dist(o.x, o.y, p.x, p.y))
         cands = cands[:int(B["pumasi.max"])]
         if not cands:
+            p.pumasi_nope_t = self.t   # 재미 시험: 와 줄 이웃이 없는데 단추가 그대로 떠 33번 헛손질 → 잠시 단추를 감춘다 (view pumasiNope)
             return p.say("와 줄 이웃이 없다." + (" 지난번 품을 아직 안 갚았다. 먹을 것을 건네 갚자." if owe else " 이웃 곁에서 청하자."))
         p.pumasi_day = self.day_no
         p.pumasi_calls = getattr(p, "pumasi_calls", 0) + 1

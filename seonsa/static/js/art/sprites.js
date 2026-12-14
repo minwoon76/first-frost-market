@@ -5556,6 +5556,16 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawHarrowLines(g, x, y, u, now) {   // 746장 써레질한 논: 판판한 물낯에 써레 이빨 자국이 나란히, 거울처럼 하늘이 비친다
+  g.save();
+  g.beginPath(); g.rect(x - u * 1.7, y - u * 1.0, u * 3.4, u * 2.0); g.clip();
+  g.fillStyle = "rgba(220,235,245,0.18)"; g.fillRect(x - u * 1.7, y - u * 1.0, u * 3.4, u * 2.0);
+  g.strokeStyle = "rgba(70,50,30,0.35)"; g.lineWidth = Math.max(0.6, u * 0.025);
+  for (let i = -6; i <= 6; i++) { const yy = y + i * u * 0.15; g.beginPath(); g.moveTo(x - u * 1.65, yy); for (let k = 1; k <= 8; k++) g.lineTo(x - u * 1.65 + k * u * 0.41, yy + Math.sin(k * 1.7 + i) * u * 0.015); g.stroke(); }
+  g.strokeStyle = "rgba(255,255,255,0.35)"; g.lineWidth = Math.max(0.6, u * 0.02); const sh = (now / 3000) % 1;
+  g.beginPath(); g.moveTo(x - u * 1.5 + sh * u * 2.4, y - u * 0.7); g.lineTo(x - u * 1.1 + sh * u * 2.4, y + u * 0.7); g.stroke();
+  g.restore();
+}
 function drawNestBox(g, x, y, u, now, live, seed) {   // 745장 박새 둥지상자: 나무 줄기에 매단 나무 상자, 박새가 구멍을 들락날락
   const t = now / 1000, bx = x + u * 0.05, by = y - u * 0.75;
   g.save();

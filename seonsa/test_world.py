@@ -11359,6 +11359,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sseore_harrow(self):
+        w = fresh_world()
+        p = arrive(w)
+        s = W.Struct(w.nid(), "논", p.x + 1.5, p.y, p.id)
+        w.structs[s.id] = s
+        s.inv.update({"물": 100})
+        w.t = W.CYCLE * 18 + 600   # 봄
+        p.inv.clear()
+        p.stamina = 100.0
+        w.command(p, {"t": "srr_harrow", "id": s.id})
+        self.assertIsNone(p.action)   # 써레가 없다
+        p.add("써레", 1)
+        self.assertEqual(w.srr_view(p)[0], s.id)
+        w.command(p, {"t": "srr_harrow", "id": s.id})
+        self.assertEqual(p.action["kind"], "srr")
+        w._finish_srr(p, p.action)
+        p.action = None
+        self.assertEqual(p.srr_harrows, 1)
+        self.assertEqual(w.srr_grow(s), W.B["srr.grow"])
+        self.assertEqual(w.srr_kim(s), W.B["srr.kim"])
+        self.assertEqual(w.srr_view(p)[0], 0)   # 오늘은 다 했다
+        w.t += W.CYCLE * (int(W.B["srr.days"]) + 1)
+        self.assertEqual(w.srr_grow(s), 1.0)
+        w.t = W.CYCLE * 8 + 600   # 가을엔 안 한다
+        w.command(p, {"t": "srr_harrow", "id": s.id})
+        self.assertIsNone(p.action)
+
     def test_baksae_box(self):
         w = fresh_world()
         p = arrive(w)

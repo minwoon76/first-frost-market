@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.yss && S.me.yss[0] === 1 && S.me.yss[2] != null && S.pos) { const e = S.me.yss; add(S.pos.y + 200, () => drawRivalKite(e, sc, now, toX, toY)); }   // 연싸움 (679장)
   if (S.me && S.me.ltt && S.me.ltt[1] != null) { const e = S.me.ltt; add(e[2], () => drawIceTagKid(e[1], e[2], sc, now, toX, toY, 0, e[0] === 1)); if (e[3] != null) add(e[4], () => drawIceTagKid(e[3], e[4], sc, now, toX, toY, e[5] ? 2 : 1, true)); if (e[0] === 1 && S.pos) add(S.pos.y + 0.3, () => worldLabel(e[6] > 0 ? `얼음! ${Math.ceil(e[6])}` : `${Math.ceil(e[8])}초 · 얼음 ${e[7]}`, toX(S.pos.x), toY(S.pos.y) - sc * 2.6, sc, e[6] > 0 ? "#cfe9ff" : "#f3ead8")); }   // 얼음땡 (678장)
   if (S.me && S.me.chs) { const e = S.me.chs; add(e[1], () => drawPortulacaPatch(e[0], e[1], sc, toX, toY, now, e[2])); }   // 채송화 (677장)
   if (S.me && S.me.hwn) { const e = S.me.hwn; add(e[1] + 0.05, () => drawStorkNest(e, sc, now, toX, toY)); }   // 황새 (674장)
@@ -1054,6 +1055,25 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawRivalKite(e, u, now, toX, toY) {   // 679장 연싸움: 이웃 손에서 오른 방패연이 내 연줄에 걸려 맞선다. 내리꽂으면 아래로, 솟구치면 위로
+  const g = ctx, lw = lineW(u), t = now / 1000, h = e[10] || 12, px = toX(S.pos.x), py = toY(S.pos.y);
+  const mkx = px + u * (2 + h * 0.12), mky = py - u * (2.5 + h * 0.28);   // 내 연 (characters.js 와 같은 자리)
+  const cue = e[7], dy = cue === 1 ? u * 1.2 * Math.min(1, (3 - e[8]) * 2) : cue === 2 ? -u * 1.2 * Math.min(1, (3 - e[8]) * 2) : Math.sin(t * 1.3) * u * 0.3;
+  const kx = mkx + u * 1.3 + Math.sin(t * 2.1) * u * 0.2, ky = mky - u * 0.4 + dy, hx = toX(e[2]) - u * 0.3, hy = toY(e[3]) - u * 1.1;
+  g.save();
+  g.strokeStyle = "rgba(250,245,230,0.85)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo((hx + kx) / 2 - u * 0.8, (hy + ky) / 2 + u * 1.0, kx, ky); g.stroke();   // 이웃 연줄
+  const kw = u * 0.6, kh = u * 0.78;
+  inked(g, "#f4efe2", lw, (c) => c.rect(kx - kw, ky - kh, kw * 2, kh * 2));   // 방패연
+  g.fillStyle = "#3a62a8"; g.beginPath(); g.arc(kx, ky, u * 0.26, 0, TAU); g.fill();   // 방구멍 둘레 태극 빛
+  g.fillStyle = "#f4efe2"; g.beginPath(); g.arc(kx, ky, u * 0.14, 0, TAU); g.fill();
+  g.fillStyle = "#d8302a"; g.beginPath(); g.moveTo(kx - kw, ky - kh); g.lineTo(kx + kw, ky - kh); g.lineTo(kx + kw, ky - kh * 0.7); g.lineTo(kx - kw, ky - kh * 0.7); g.closePath(); g.fill();   // 머리 띠
+  g.strokeStyle = "rgba(90,60,30,0.6)"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(kx - kw, ky - kh); g.lineTo(kx + kw, ky + kh); g.moveTo(kx + kw, ky - kh); g.lineTo(kx - kw, ky + kh); g.stroke();
+  const mx = (mkx + kx) / 2, my = (mky + ky) / 2 + u * 0.6;   // 두 줄이 엇걸린 자리: 사각사각 불티
+  g.fillStyle = "rgba(255,240,180,0.9)"; for (let k = 0; k < 4; k++) { const a = t * 9 + k * 1.6; g.beginPath(); g.arc(mx + Math.cos(a) * u * 0.25, my + Math.sin(a) * u * 0.15, u * 0.05, 0, TAU); g.fill(); }
+  g.restore();
+  if (cue) worldLabel(cue === 1 ? "내리꽂는다! 감아라" : "솟구친다! 풀어라", kx, ky - kh - u * 0.6, u * 0.85, "#ffe7a8");
+  worldLabel(`연싸움 ${e[5]} : ${e[6]}`, px, py - u * 2.6, u, "#f3ead8");
 }
 function drawIceTagKid(wx, wy, u, now, toX, toY, kind, moving) {   // 678장 얼음땡 아이: 0 술래(빨간 머리띠), 1 같은 편, 2 얼어붙은 같은 편(파란 얼음 빛)
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;

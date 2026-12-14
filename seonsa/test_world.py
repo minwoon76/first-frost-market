@@ -11289,6 +11289,56 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yeonssaum_fight(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        w.weather = "cloudy"
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 5, p.y
+        p.known.add(o.id)
+        p.add("연")
+        self.assertEqual(w.yss_view(p)[0], -1)
+        w._cmd_kite_fly(p, {})
+        p.kite_h = 20.0
+        self.assertEqual(w.yss_view(p)[:1], [-2])
+        w._cmd_yss_start(p, {"id": o.id})
+        for _ in range(2):   # 맞게 다루면 이긴다
+            w.t = p.yss["next"]
+            w._step_yeonssaum(0.1)
+            w._cmd_yss_pull(p, {"how": "reel" if p.yss["cue"] == "dive" else "let"})
+        self.assertIsNone(p.yss)
+        self.assertEqual(p.yss_wins, 1)
+        w._cmd_yss_start(p, {"id": o.id})
+        self.assertIsNone(getattr(p, "yss", None))   # 하루 한 판
+        o2 = BOTS.Bot(w, "keeper").person
+        o2.waiting_train = False
+        o2.x, o2.y = p.x + 3, p.y
+        p.known.add(o2.id)
+        p.add("먹인 연줄")
+        w._cmd_yss_start(p, {"id": o2.id})
+        for _ in range(2):   # 늦으면 진다. 먹인 연줄이 버텨 연은 남는다
+            w.t = p.yss["next"]
+            w._step_yeonssaum(0.1)
+            w.t = p.yss["until"] + 0.1
+            w._step_yeonssaum(0.1)
+        self.assertIsNone(p.yss)
+        self.assertTrue(p.has("연"))
+        self.assertFalse(p.has("먹인 연줄"))
+        o3 = BOTS.Bot(w, "keeper").person
+        o3.waiting_train = False
+        o3.x, o3.y = p.x - 3, p.y
+        p.known.add(o3.id)
+        w._cmd_yss_start(p, {"id": o3.id})
+        for _ in range(2):   # 먹인 줄 없이 지면 연을 잃는다
+            w.t = p.yss["next"]
+            w._step_yeonssaum(0.1)
+            w._cmd_yss_pull(p, {"how": "let" if p.yss["cue"] == "dive" else "reel"})
+        self.assertFalse(p.has("연"))
+        self.assertEqual(p.yss_lost, 1)
+
     def test_eoreumttaeng_ice_and_ttaeng(self):
         import bots as BOTS
         w = fresh_world()

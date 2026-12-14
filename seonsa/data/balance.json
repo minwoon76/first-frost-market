@@ -400,6 +400,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "parangsae", "name": "파랑새", "items": [
+      {"key": "prs.near", "label": "파랑새 나무 마을에서 가까운 끝", "unit": "m", "default": 40, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "prs.far", "label": "파랑새 나무 마을에서 먼 끝", "unit": "m", "default": 120, "min": 10, "max": 400, "step": 5, "live": true, "desc": ""},
+      {"key": "prs.r", "label": "파랑새 지켜보는 거리", "unit": "m", "default": 10, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "prs.time", "label": "파랑새 가만히 지켜볼 시간", "unit": "초", "default": 4, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "prs.shy", "label": "파랑새 놀라는 거리", "unit": "m", "default": 14, "min": 2, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "prs.away", "label": "파랑새 날아가 있는 시간", "unit": "초", "default": 90, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "prs.luck", "label": "파랑새 행운 시간", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 60, "live": true, "desc": ""},
+      {"key": "prs.joy", "label": "파랑새 기쁨", "unit": "초", "default": 90, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "prs.hyang", "label": "파랑새 고향 그리움 덜기", "unit": "", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "prs.show", "label": "파랑새 알려 주는 거리", "unit": "m", "default": 150, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "yeonssaum", "name": "연싸움", "items": [
       {"key": "yss.h", "label": "연싸움 걸 연 높이", "unit": "m", "default": 12, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "yss.r", "label": "연싸움 걸 이웃 거리", "unit": "m", "default": 20, "min": 3, "max": 80, "step": 1, "live": true, "desc": ""},

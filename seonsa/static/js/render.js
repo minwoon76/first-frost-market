@@ -419,7 +419,8 @@ function draw(now, dt) {
   if (S.me && S.me.cld) drawCloudShape(S.me.cld[0], now);   // 구름 구경 (581장)
   if (S.me && S.me.sbs && S.me.sbs[0]) drawMorningStar(now, darkness);   // 샛별 (644장)
   if (S.wx && S.wx.wsk > 0 && darkness > 0.4) drawBloodMoon(S.wx.wsk, now, darkness);   // 월식 (631장)
-  if (S.me && S.me.hds && S.me.hds[4]) drawGlider(S.me.hds[4], sc, now, toX, toY);   // 하늘다람쥐 활강 (635장): 나뭇잎 위로 난다
+  if (S.me && S.me.hds && S.me.hds[4]) drawGlider(S.me.hds[4], sc, now, toX, toY);
+  if (S.me && S.me.prs && S.me.prs[2]) drawBlueRoller(S.me.prs, sc, now, toX, toY);   // 파랑새 (680장): 우듬지 위 하늘 층   // 하늘다람쥐 활강 (635장): 나뭇잎 위로 난다
   if (S.me && S.me.mkg && S.pos) { const m = S.me.mkg, grp = m[0] === "맹" ? 0 : 1, puff = Math.sin(Math.min(1, (1 - m[1]) * 1.3) * Math.PI); if (puff > 0.2) mkgFrogs().forEach(([fx, fy], i) => { if (i % 2 === grp) { ctx.save(); ctx.globalAlpha = Math.min(1, puff * 1.4); worldLabel(m[0], toX(fx), toY(fy) - sc * 0.9, sc, i % 2 ? "#cfe8ff" : "#ffe7a8", true); ctx.restore(); } }); }   // 맹꽁이 소리 (633장): 어둠 위에 보인다
   if (S.wx && S.wx.cmt && darkness > 0.45) drawComet(now, darkness);   // 살별 (578장)
   if (S.wx && S.wx.byeol && darkness > 0.5) drawMeteors(now, darkness);   // 별똥별 (279장)
@@ -1055,6 +1056,24 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawBlueRoller(e, u, now, toX, toY) {   // 680장 파랑새: 우듬지에 앉은 청록빛 새(붉은 부리·발). 지켜보면 공중제비를 돌며 날벌레를 낚아챈다
+  const tx = toX(e[0]) + u * 0.5, ty = toY(e[1]) - u * 5.6; if (!onScreen(tx, ty, u * 6)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, s = u * 0.95;
+  let x = tx, y = ty, fly = false;
+  const ph = e[5] ? (t * 0.6) % 1 : ((t * 0.08) % 1 > 0.85 ? ((t * 0.08) % 1 - 0.85) / 0.15 : -1);   // 지켜볼 땐 자주, 아니면 가끔 날아오른다
+  if (ph >= 0) { const a = ph * TAU; x = tx + Math.sin(a) * u * 1.8; y = ty - u * 1.2 - (1 - Math.cos(a)) * u * 1.4; fly = true; }
+  g.save(); g.translate(x, y);
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.45;
+  if (fly) { const f = Math.sin(t * 22) * 0.6; for (const sd of [-1, 1]) { g.fillStyle = "#2a6fb0"; g.beginPath(); g.moveTo(0, -s * 0.3); g.quadraticCurveTo(sd * s * 0.7, -s * (0.9 + f), sd * s * 1.2, -s * (0.4 + f)); g.lineTo(sd * s * 0.3, -s * 0.15); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#cfe6f6"; g.beginPath(); g.arc(sd * s * 0.75, -s * (0.55 + f * 0.8), s * 0.09, 0, TAU); g.fill(); } }   // 날개 흰 점
+  g.fillStyle = "#2c8a8a"; g.beginPath(); g.ellipse(0, -s * 0.3, s * 0.42, s * 0.28, -0.25, 0, TAU); g.fill(); g.stroke();   // 청록 몸
+  if (!fly) { g.fillStyle = "#1f5aa0"; g.beginPath(); g.ellipse(s * 0.12, -s * 0.28, s * 0.3, s * 0.16, -0.3, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#1f5aa0"; g.beginPath(); g.moveTo(s * 0.35, -s * 0.2); g.lineTo(s * 0.75, s * 0.05); g.lineTo(s * 0.6, s * 0.1); g.closePath(); g.fill(); g.stroke(); }   // 접은 날개·꽁지
+  g.fillStyle = "#3a3a44"; g.beginPath(); g.arc(-s * 0.38, -s * 0.52, s * 0.2, 0, TAU); g.fill(); g.stroke();   // 거무스름한 머리
+  g.fillStyle = "#e0402a"; g.beginPath(); g.moveTo(-s * 0.52, -s * 0.58); g.lineTo(-s * 0.8, -s * 0.5); g.lineTo(-s * 0.52, -s * 0.44); g.closePath(); g.fill(); g.stroke();   // 붉은 부리
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(-s * 0.42, -s * 0.56, s * 0.05, 0, TAU); g.fill(); g.fillStyle = "#111"; g.beginPath(); g.arc(-s * 0.43, -s * 0.56, s * 0.025, 0, TAU); g.fill();
+  if (!fly) { g.strokeStyle = "#e0402a"; g.lineWidth = s * 0.06; g.beginPath(); g.moveTo(-s * 0.05, -s * 0.05); g.lineTo(-s * 0.08, s * 0.1); g.moveTo(s * 0.08, -s * 0.05); g.lineTo(s * 0.06, s * 0.1); g.stroke(); }   // 붉은 발
+  g.restore();
+  if (e[5] && fly && ph > 0.4 && ph < 0.6) worldLabel("휙!", x, y - s * 1.4, u * 0.7, "#cfe6f6");
 }
 function drawRivalKite(e, u, now, toX, toY) {   // 679장 연싸움: 이웃 손에서 오른 방패연이 내 연줄에 걸려 맞선다. 내리꽂으면 아래로, 솟구치면 위로
   const g = ctx, lw = lineW(u), t = now / 1000, h = e[10] || 12, px = toX(S.pos.x), py = toY(S.pos.y);

@@ -7250,7 +7250,7 @@ class FirstVillage(unittest.TestCase):
         self.addCleanup(setattr, w, "t", w.t)
         p = arrive(w)
         p.waiting_train = False
-        w.t = 600.0   # 여름
+        w.t = W.CYCLE * 9 + 600.0   # 가을 넷째 날 (여름 초엔 짓무르고 입추엔 늘어난다 — 735장)
         w.weather, w.weather_until = "clear", w.t + 1e7
         self.addCleanup(setattr, w, "weather_until", w.t)
         grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
@@ -11315,6 +11315,43 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_ipchu_kimjang_seeds(self):
+        w = fresh_world()
+        p = arrive(w)
+        s = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        p.inv.clear()
+        p.add("배추씨", 8)
+        w.t = W.CYCLE * 1 + W.DAY_LEN * 0.3   # 여름 둘째 날: 한여름
+        self.assertTrue(w.ipc_early())
+        w.command(p, {"t": "sow", "id": s.id, "crop": "배추씨"})
+        self.assertEqual(s.inv.get("한여름씨"), 1)
+        self.assertIsNone(getattr(p, "ipc_sows", None))
+        s.inv["자람"] = 100
+        n0 = p.inv.get("배추", 0)
+        w.command(p, {"t": "harvest", "id": s.id})
+        bad = p.inv.get("배추", 0) - n0
+        self.assertGreater(getattr(p, "ipc_rotten", 0), 0)
+        self.assertNotIn("한여름씨", s.inv)
+        w.t = W.CYCLE * 4 + W.DAY_LEN * 0.3   # 여름 닷새째: 입추
+        self.assertTrue(w.ipc_window())
+        p.add("배추씨", 8)
+        w._step_ipchu(0.05)
+        self.assertEqual(p._ipc_note, w.day_no)
+        w.command(p, {"t": "sow", "id": s.id, "crop": "배추씨"})
+        self.assertEqual(s.inv.get("입추씨"), 1)
+        self.assertEqual(p.ipc_sows, 1)
+        self.assertEqual(w.ipc_view(p), [1, 0, 1])
+        s.inv["자람"] = 100
+        n0 = p.inv.get("배추", 0)
+        w.command(p, {"t": "harvest", "id": s.id})
+        good = p.inv.get("배추", 0) - n0
+        self.assertEqual(p.ipc_full, 1)
+        self.assertGreater(good, bad)
+        w.t = W.CYCLE * 9 + W.DAY_LEN * 0.3   # 가을 넷째 날: 지났다
+        self.assertFalse(w.ipc_window())
+        self.assertFalse(w.ipc_early())
 
     def test_ipha_fringe_tree(self):
         w = fresh_world()

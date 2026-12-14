@@ -895,7 +895,7 @@ function contextActions() {
       const tired = soil < 60 && inv["콩"];
       if (inv["콩"]) A(`밭에 콩 심기 (콩 ${Math.min(inv["콩"], 6)})${tired ? " · 땅을 살린다" : ""}`, () => send({ t: "sow", id: sid, crop: "콩" }), tired || !inv["씨앗"] ? "E" : null, at, "gather");
       if (inv["씨앗"]) A(`밭에 조 씨 뿌리기 (씨앗 ${Math.min(inv["씨앗"], 6)})${soilTxt}`, () => send({ t: "sow", id: sid, crop: "씨앗" }), tired ? null : "E", at, "gather");
-      if (inv["배추씨"]) A(`밭에 배추씨 뿌리기 (배추씨 ${Math.min(inv["배추씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "배추씨" }), GUIDE.cur === "baechusow" ? "E" : null, at, "gather");
+      if (inv["배추씨"]) A(`밭에 배추씨 뿌리기 (배추씨 ${Math.min(inv["배추씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "배추씨" }), (GUIDE.cur === "baechusow" || GUIDE.cur === "ipcsow") ? "E" : null, at, "gather");
       if (inv["목화씨"]) A(`밭에 목화씨 심기 (목화씨 ${Math.min(inv["목화씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "목화씨" }), GUIDE.cur === "cottonsow" ? "E" : null, at, "gather");   // 목화 (161장)
       if (inv["참외씨"]) A(`밭에 참외씨 심기 (참외씨 ${Math.min(inv["참외씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "참외씨" }), GUIDE.cur === "melonsow" ? "E" : null, at, "gather");   // 참외 (171장)
       if (inv["호박씨"]) A(`밭에 호박씨 심기 (호박씨 ${Math.min(inv["호박씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "호박씨" }), GUIDE.cur === "hobaksow" ? "E" : null, at, "gather");   // 호박 (182장)
@@ -903,7 +903,7 @@ function contextActions() {
       if (inv["보리"] && S.wx && ["가을", "겨울"].includes(S.wx.season)) A(`밭에 보리 뿌리기 (보리 ${Math.min(inv["보리"], 6)}) · 겨울을 난다`, () => send({ t: "sow", id: sid, crop: "보리" }), GUIDE.cur === "borisow" ? "E" : null, at, "gather");   // 보리 (197장)
       if (inv["옥수수씨"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 옥수수씨 심기 (옥수수씨 ${Math.min(inv["옥수수씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "옥수수씨" }), GUIDE.cur === "oksusow" ? "E" : null, at, "gather");   // 옥수수 (201장)
       if (inv["감자"] && S.wx && ["봄", "가을"].includes(S.wx.season)) A(`밭에 감자 묻기 (감자 ${Math.min(inv["감자"], 6)})`, () => send({ t: "sow", id: sid, crop: "감자" }), GUIDE.cur === "gamjasow" ? "E" : null, at, "gather");   // 감자 (210장)
-      if (inv["무씨"] && S.wx && ["여름", "가을"].includes(S.wx.season)) A(`밭에 무씨 뿌리기 (무씨 ${Math.min(inv["무씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "무씨" }), GUIDE.cur === "musow" ? "E" : null, at, "gather");   // 무 (244장)
+      if (inv["무씨"] && S.wx && ["여름", "가을"].includes(S.wx.season)) A(`밭에 무씨 뿌리기 (무씨 ${Math.min(inv["무씨"], 6)})`, () => send({ t: "sow", id: sid, crop: "무씨" }), (GUIDE.cur === "musow" || (GUIDE.cur === "ipcsow" && !inv["배추씨"])) ? "E" : null, at, "gather");   // 무 (244장)
       if (inv["고구마"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 고구마 묻기 (고구마 ${Math.min(inv["고구마"], 6)})`, () => send({ t: "sow", id: sid, crop: "고구마" }), GUIDE.cur === "ggsow" ? "E" : null, at, "gather");   // 고구마 (276장)
       if (inv["들깨"] && S.wx && ["봄", "여름"].includes(S.wx.season)) A(`밭에 들깨 뿌리기 (들깨 ${Math.min(inv["들깨"], 6)})`, () => send({ t: "sow", id: sid, crop: "들깨" }), GUIDE.cur === "deulsow" ? "E" : null, at, "gather");   // 들깨 (215장)
       if (!inv["콩"] && !inv["씨앗"] && !inv["배추씨"] && !inv["목화씨"] && !inv["참외씨"] && !inv["호박씨"] && !inv["메밀"] && !inv["보리"] && !inv["옥수수씨"] && !inv["감자"] && !inv["들깨"] && !inv["무씨"] && !inv["고구마"]) A(`빈 밭: 씨앗이나 콩을 구해 오자${soilTxt}`, null, null, at, "none");

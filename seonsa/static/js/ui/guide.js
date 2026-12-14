@@ -1440,8 +1440,9 @@ function threadPlan(me, want) {   // 실이 want 타래가 될 때까지: 물레
 function bigStonePick() {   // 끌 큰 돌: 내가 끌던 것, 아니면 집에서 가장 가까운 (남이 끌지 않는) 돌
   const h = homeStruct(), ref = h ? [h[2], h[3]] : [S.pos.x, S.pos.y];
   const mine = S.structs.find((st) => st[1] === "큰 돌" && ((st[5] || {})["앞잡이"] === S.me.id || ((st[5] || {})["닿음"] && st[4] === S.me.id)));
-  if (mine) return mine;
-  let best = null, bd = 260; for (const st of S.structs) { if (st[1] !== "큰 돌" || (st[5] || {})["앞잡이"] != null || (st[5] || {})["닿음"]) continue; const d = dist(st[2], st[3], ref[0], ref[1]); if (d < bd) { bd = d; best = st; } }
+  const across = (st) => !(S.wx && S.wx.season === "겨울") && (st[2] < riverX(st[3])) !== (ref[0] < riverX(ref[1]));   /* 언 강이 아니면 돌은 강을 못 건넌다 (r34 347일째 강 건너 돌을 59m 앞에서 "꿈쩍도 않는다" 42번) */
+  if (mine && ((mine[5] || {})["닿음"] || !across(mine))) return mine;
+  let best = null, bd = 260; for (const st of S.structs) { if (st[1] !== "큰 돌" || (st[5] || {})["앞잡이"] != null || (st[5] || {})["닿음"] || across(st)) continue; const d = dist(st[2], st[3], ref[0], ref[1]); if (d < bd) { bd = d; best = st; } }
   return best;
 }
 function paddySpot() {   // 논 자리: 집에서 가까운 강가 (강물 가장자리 3m), 다른 지은 것과 6m 넘게

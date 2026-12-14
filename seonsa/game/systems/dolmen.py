@@ -153,6 +153,9 @@ class DolmenSystem:
             o.joy = max(getattr(o, "joy", 0.0), 10.0 if n > 1 else 0.0)
         if dist(s.x, s.y, *dest) <= B["dolmen.arrive"]:
             self._stone_arrived(s, lead)
+        elif p is lead and p.bot is None and B["dolmen.auto_pull"] > 0 and self.dark >= B["dolmen.dusk_stop"] and not self.lit_by(p.x, p.y):
+            # 재미 시험: r34 스물한째 저녁에 260m 밖 돌을 끌기 시작해 한밤 숲에서도 저절로 끌려 다녔다 → 어두워지면 저절로 끌기는 멈춘다
+            p.say("해가 저물었다. 큰 돌은 여기 두고 불가로 가자. 날이 밝으면 이어 끌자.", "warn")
         elif p is lead and p.bot is None and B["dolmen.auto_pull"] > 0:   # 재미 시험: 120m 를 0.7m 씩 E 170번 → 앞잡이는 걷거나 멈출 때까지 저절로 이어 끈다 (돌을 따라 한 걸음씩)
             px, py = p.x + mdx, p.y + mdy
             if self.cell(px, py) not in (CLIFF, WATER) and not in_wreck(px, py):

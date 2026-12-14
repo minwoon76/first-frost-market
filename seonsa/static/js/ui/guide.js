@@ -6309,6 +6309,7 @@ function guideUpdate(m) {
   if (springProg) prog = ` <span class="gp">${springProg}</span>`;
   if (cur.id === "wood") { const f = nearFire(40, true); prog = ` <span class="gp">${Math.min(f ? Math.max(pileCount(f), Math.floor(f[3] / 90)) : 0, 4)}/4</span>`; }
   let how = cur.how;
+  if (cur.id === "dream" && !GUIDE.target && ["fire", "shelter", "fence"].includes(me.safe) && (m.dark || 0) < ((S.balance || {})["sleep.min_dark"] ?? 0.45)) how = "아직 잠들 만큼 어둡지 않다. 해가 지면 여기서 눈 붙이자. 그동안 불가에서 놀거나 땔감을 쌓아 두자";   /* 재미 시험: r34 338일째 여름 저녁 불가에서 'E (눈 붙이기)'라는데 E 를 눌러도 잠들지 않음 */
   if (GUIDE.learn) how = `${GUIDE.learn} 만드는 법을 아직 모른다. 아는 사람 곁에서 "물어보기". 아무도 모르면 밤에 불 곁에서 잠들어 꿈에서 떠올리자`;
   if (GUIDE.learn && learnMiss) how = `${GUIDE.learn} 만드는 법은 아는 사람에게 묻거나 밤에 불 곁에서 꿈꾸자. 그동안 ${learnAhead ? learnAhead + " " : ""}재료 모으기: ` + learnMiss.map(([it, n, h]) => `${it} ${h}/${n}`).join(" · ");
   if (GUIDE.learn && learnIdle) how = `미리 해 둘 일은 다 했다. 불가에서 밤을 기다리자. 밤에 불 곁에서 잠들면 ${GUIDE.learn} 만드는 법이 꿈에 떠오를 수 있다 (낮에 지나가는 사람에게 물어봐도 된다)`;

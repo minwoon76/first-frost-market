@@ -11289,6 +11289,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hwangsae_nest_and_harvest(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날
+        w._step_hwangsae(5.0)
+        self.assertIsNone(w.hwn_struct())   # 높은 것이 없다
+        s = W.Struct(w.nid(), "솟대", p.x + 5, p.y, p.id)
+        w.structs[s.id] = s
+        w._step_hwangsae(5.0)
+        self.assertIs(w.hwn_struct(), s)
+        p.x, p.y = s.x, s.y + 2
+        w._cmd_hwn_look(p, {})
+        w._cmd_hwn_look(p, {})
+        self.assertEqual(p.hwn_looks, 1)
+        self.assertEqual(w.hwn_view(p)[2], 1)
+        f = W.Struct(w.nid(), "밭", s.x + 10, s.y, p.id)
+        far = W.Struct(w.nid(), "밭", s.x + 200, s.y, p.id)
+        self.assertEqual(w.hwn_yield(p, f, 10)[0], 12)
+        self.assertEqual(w.hwn_yield(p, far, 10)[0], 10)
+        w.t = W.CYCLE * 9 + W.DAY_LEN * 0.3   # 가을 4일째: 떠났다
+        self.assertEqual(w.hwn_yield(p, f, 10)[0], 10)
+        self.assertIsNone(w.hwn_view(p))
+        w.t = W.CYCLE * 42 + W.DAY_LEN * 0.3   # 이듬해 봄: 같은 둥지로
+        w._step_hwangsae(5.0)
+        self.assertIs(w.hwn_struct(), s)
+        self.assertEqual(w.hwn_view(p)[5], "솟대")
+
     def test_pulssaum_pick_and_fight(self):
         import bots as BOTS
         w = fresh_world()
@@ -11390,6 +11417,8 @@ class FirstVillage(unittest.TestCase):
         w.t += W.CYCLE * 12
         self.assertTrue(w.tjj_hedge(f))
         self.assertEqual(w.tjj_view(p)[5][0][2], 1.0)
+        w._clear_field(f)   # 거둬도 울타리는 남는다
+        self.assertTrue(w.tjj_hedge(f))
 
     def test_ppeokkugi_nest_year(self):
         w = fresh_world()

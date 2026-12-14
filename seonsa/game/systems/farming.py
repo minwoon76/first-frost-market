@@ -95,7 +95,7 @@ class FarmingSystem:
 
     def _clear_field(self, s):
         """거둔 뒤나 다 먹힌 뒤: 심은 것만 지우고 물기·땅심은 남긴다."""
-        keep = {k: s.inv[k] for k in ("물", "땅심", "물꼬", "덮개", "온실", "바람개비", "우렁이", "오리", "알", "고슴도치", "고슴도치집", "부추포기", "부추벤날") if k in s.inv}
+        keep = {k: s.inv[k] for k in ("물", "땅심", "물꼬", "덮개", "온실", "바람개비", "우렁이", "오리", "알", "고슴도치", "고슴도치집", "부추포기", "부추벤날", "탱자울") if k in s.inv}   # 탱자울: 밭 둘레 탱자 울타리 (tangja.py)
         s.inv = keep
 
     # ── 씨 뿌리기 ──
@@ -288,7 +288,8 @@ class FarmingSystem:
         n, kin = self.kii_yield(p, crop, n)   # 키질 (kii.py)
         n, jrn = self.jori_yield(p, n)   # 복조리 (jori.py)
         n, ogn = self.ogok_yield(p, n)   # 대보름 오곡밥 (ogok.py)
-        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + note + self.onsil_harvest(p, s)
+        n, hwn = self.hwn_yield(p, s, n)   # 황새 둥지 (hwangsae.py)
+        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + hwn + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
         self.isk_left(p, s, item)   # 흘린 이삭 (isak.py)

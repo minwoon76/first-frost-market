@@ -11290,6 +11290,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_haneulso_fire_catch_and_fly(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Fire
+        f = Fire(9913, p.x + 1, p.y, p.id)
+        f.lit = True
+        f.fuel = 500.0
+        w.fires[f.id] = f
+        w.t = W.CYCLE * 2 + W.DAY_LEN + 300   # 여름 밤
+        self.assertGreaterEqual(w.dark, W.B["hns.dark"])
+        for _ in range(int(W.B["hns.wait"]) + 2):
+            w._step_haneulso(1.0)
+        self.assertIsNotNone(p.hns_bug)
+        p.x, p.y = p.hns_bug[0], p.hns_bug[1] + 0.5
+        w.command(p, {"t": "hns_catch"})
+        self.assertEqual(p.inv.get("하늘소"), 1)
+        self.assertEqual(p.hns_caught, 1)
+        for _ in range(int(W.B["hns.wait"]) + 2):
+            w._step_haneulso(1.0)
+        self.assertIsNone(getattr(p, "hns_bug", None))   # 밤마다 한 번
+        p.add("하늘소 줄", 1)
+        w.command(p, {"t": "use", "item": "하늘소 줄"})
+        self.assertEqual(p.hns_flies, 1)
+
     def test_gangnaengi_timing(self):
         w = fresh_world()
         p = arrive(w)

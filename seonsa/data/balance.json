@@ -403,6 +403,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sseore", "name": "써레", "items": [
+      {"key": "srr.early", "label": "써레질 철 (여름 며칠째까지)", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "srr.reach", "label": "논 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "srr.time", "label": "써레질 시간", "unit": "초", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "srr.stamina", "label": "써레질 기운", "unit": "", "default": 15, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "srr.days", "label": "써레질 효과 날수", "unit": "일", "default": 24, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "srr.grow", "label": "써레질한 논 벼 자람 배수", "unit": "배", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "srr.kim", "label": "써레질한 논 김 돋음 배수", "unit": "배", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "baksae", "name": "박새", "items": [
       {"key": "bks.reach", "label": "나무 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
       {"key": "bks.max", "label": "한 사람 둥지상자 수", "unit": "개", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

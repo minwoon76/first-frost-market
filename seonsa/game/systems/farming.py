@@ -449,6 +449,7 @@ class FarmingSystem:
             grow *= self.aphid_grow(s)   # 진딧물 (mudang.py)
             grow *= self.kim_grow(s)   # 김 (kimmae.py)
             grow *= self.gkb_grow(s)   # 개구리밥 (gaeguribap.py)
+            grow *= self.srr_grow(s)   # 써레질 (sseore.py)
             grow *= self.chuk_grow(s)   # 측우기 (chukugi.py)
             grow *= self.her_grow(s)   # 왜가리 풍년 (waegari.py)
             grow *= self.nab_grow(s)   # 나비 꽃가루 (nabi.py)

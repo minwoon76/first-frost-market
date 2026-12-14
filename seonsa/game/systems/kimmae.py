@@ -53,6 +53,7 @@ class KimmaeSystem:
             k *= self.duck_kim(s)   # 오리 논 (ori.py)
             k *= self.mo_kim(s)   # 줄 맞춰 모 낸 논 (monae.py)
             k *= self.gkb_kim(s)   # 개구리밥 (gaeguribap.py)
+            k *= self.srr_kim(s)   # 써레질 (sseore.py)
             k *= self.hm_kim(o)   # 호미씻이 (homissi.py)
             if self.rng.random() < B["kim.chance"] * mins * k:
                 s.inv[KIM] = lv + 1

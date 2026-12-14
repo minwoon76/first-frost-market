@@ -11289,6 +11289,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_pulssaum_pick_and_fight(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름
+        w._cmd_pss_pick(p, {})
+        self.assertFalse(p.inv.get("질경이 꽃대"))   # 질경이 칸이 없다
+        w._jlg()[(int(p.x // 4), int(p.y // 4))] = 130   # 무성한 질경이 칸
+        w._cmd_pss_pick(p, {})
+        self.assertGreaterEqual(p.inv.get("질경이 꽃대", 0), 3)
+        w._cmd_pss_pick(p, {})   # 하루 한 번
+        b = BOTS.Bot(w, "keeper").person
+        b.x, b.y = p.x + 1.5, p.y
+        b.waiting_train = False
+        p.known.add(b.id)
+        v = w.pss_view(p)
+        self.assertEqual(v[0], b.id)
+        self.assertEqual(v[2], -1)   # 버릇을 아직 모른다
+        st = w.pss_style(b)
+        p.inv["질경이 꽃대"] = 5
+        w._cmd_pss_fight(p, {"id": b.id, "how": st})   # 같은 버릇으로 한 판
+        self.assertEqual(w.pss_view(p)[2], st)   # 이제 안다
+        wins0 = getattr(p, "pss_wins", 0)
+        for _ in range(4):
+            w._cmd_pss_fight(p, {"id": b.id, "how": 1 - st})   # 맞수로
+        self.assertEqual(p.pss_fights, 5)
+        self.assertGreaterEqual(p.pss_wins - wins0, 2)
+        self.assertEqual(w.pss_view(p)[4], 0)
+        w._cmd_pss_fight(p, {"id": b.id, "how": 0})   # 하루 다섯 판
+        self.assertEqual(p.pss_fights, 5)
+
     def test_yeouya_freeze_and_run(self):
         import bots as BOTS
         w = fresh_world()

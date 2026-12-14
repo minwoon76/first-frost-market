@@ -236,6 +236,7 @@ function draw(now, dt) {
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
   if (S.me && S.me.umn && S.me.umn[0] != null) { const k = S.me.umn; add(k[1], () => drawKalopanax(ctx, toX(k[0]), toY(k[1]), sc * 1.3, now)); }   // 엄나무 (712장)
   if (S.me && S.me.nkh) for (const l of S.me.nkh) add(l[1] + 0.5, () => drawNakhwaLine(ctx, l, sc, now, toX, toY));   // 낙화놀이 (711장)
+  if (S.me && S.me.ipb) { const m = S.me.ipb; add(m[1], () => drawFringeTree(m[0], m[1], m[2], sc, now, toX, toY)); }   // 입하 이팝나무 (734장)
   if (S.me && S.me.bgg) for (const k of S.me.bgg[0]) { const o = ps.find((q) => q[0] === k[0]); const x = o ? o[1] : k[1], y = o ? o[2] : k[2]; add(y + 0.4, () => drawHungryBowl(ctx, toX(x), toY(y), sc * 1.8, now)); }   // 보릿고개 (733장)
   if (S.me && S.me.mjn) for (const k of S.me.mjn) add(k[2] + 0.5, () => drawGiantWaterBug(ctx, toX(k[1]) + sc * 0.6, toY(k[2]) + sc * 0.3, sc * 1.5, now, k[3]));   // 물장군 (732장)
   if (S.me && S.me.hgj && S.me.hgj[2] > 0) { const k = S.me.hgj; add(k[1] + 1.4, () => drawPumpkinStrips(ctx, toX(k[0]) + sc * 2.6, toY(k[1]) + sc * 1.4, sc * 1.6, k[2], k[3])); }   // 추분 호박고지 (731장)
@@ -1312,6 +1313,29 @@ function drawPoplar(wx, wy, i, cloud, u, now, toX, toY) {   // 701장 미루나�
   if (cloud != null) { const cx = x + Math.sin(t * 0.1) * u * 0.4, cy = y - H * 1.08; g.fillStyle = "rgba(255,255,255,0.92)"; g.strokeStyle = "rgba(150,170,190,0.6)"; g.lineWidth = lw * 0.4;
     for (const [dx, dy, r] of [[-0.9, 0.1, 0.55], [-0.2, -0.25, 0.75], [0.6, -0.05, 0.6], [1.2, 0.15, 0.4], [0.2, 0.25, 0.55]]) { g.beginPath(); g.arc(cx + dx * u, cy + dy * u, r * u, 0, TAU); g.fill(); g.stroke(); }
     g.fillStyle = "rgba(255,255,255,0.92)"; for (const [dx, dy, r] of [[-0.9, 0.1, 0.5], [-0.2, -0.25, 0.7], [0.6, -0.05, 0.55], [1.2, 0.15, 0.35], [0.2, 0.25, 0.5]]) { g.beginPath(); g.arc(cx + dx * u, cy + dy * u, r * u, 0, TAU); g.fill(); } }
+  g.restore();
+}
+function drawFringeTree(wx, wy, full, u, now, toX, toY) {   // 734장 이팝나무: 둥글고 너른 우듬지, 입하엔 가지마다 쌀밥 같은 흰 꽃이 소복
+  u *= 1.35;
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y - u * 5, u * 9)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, season = (S.wx && S.wx.season) || "여름", sw = Math.sin(t * 0.6) * u * 0.08;
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "rgba(40,50,30,0.18)"; g.beginPath(); g.ellipse(x + u * 0.8, y + u * 0.2, u * 3.2, u * 0.7, 0, 0, TAU); g.fill();
+  g.fillStyle = "#7a6248"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(x - u * 0.38, y); g.quadraticCurveTo(x - u * 0.1, y - u * 2, x - u * 0.25, y - u * 3.4); g.lineTo(x + u * 0.25, y - u * 3.4); g.quadraticCurveTo(x + u * 0.15, y - u * 2, x + u * 0.38, y); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "#6a5240"; g.lineWidth = u * 0.16; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x, y - u * 2.8); g.quadraticCurveTo(x + s * u * 1.1, y - u * 3.4, x + s * u * 1.8 + sw, y - u * 4.3); g.stroke(); }
+  if (season === "겨울") { g.lineWidth = u * 0.06; for (let k = 0; k < 10; k++) { const s = k % 2 ? 1 : -1; g.beginPath(); g.moveTo(x + s * u * (0.4 + k * 0.12), y - u * (3.4 + k * 0.12)); g.lineTo(x + s * u * (0.9 + k * 0.15) + sw, y - u * (4.4 + k * 0.1)); g.stroke(); } g.restore(); return; }
+  const col = season === "가을" ? ["#a89848", "#8a8038", "#c0a858"] : ["#4a8a3a", "#3e7a30", "#5c9a48"];
+  const blobs = [];
+  for (let k = 0; k < 34; k++) { const a = k * 2.399, r = Math.sqrt((k + 0.5) / 34); blobs.push([x + Math.cos(a) * r * u * 2.9 + sw, y - u * 5 + Math.sin(a) * r * u * 1.7]); }
+  blobs.sort((a, b) => a[1] - b[1]);
+  blobs.forEach(([bx, by], k) => { g.fillStyle = col[k % 3]; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.25; g.beginPath(); g.ellipse(bx, by, u * 0.78, u * 0.62, 0, 0, TAU); g.fill(); g.stroke(); });
+  if (full > 0) {   // 쌀밥 같은 꽃송이: 소복할수록 많다
+    const n = Math.round(10 + full * 60);
+    for (let k = 0; k < n; k++) { const a = k * 2.399 + 0.7, r = Math.sqrt((k + 0.5) / n), bx = x + Math.cos(a) * r * u * 3.0 + sw, by = y - u * 5.1 + Math.sin(a) * r * u * 1.8;
+      g.fillStyle = "#fdfdf6"; g.strokeStyle = "rgba(160,160,140,0.7)"; g.lineWidth = lw * 0.15;
+      for (let q = 0; q < 4; q++) { g.beginPath(); g.ellipse(bx + Math.cos(q * 1.57 + k) * u * 0.14, by + Math.sin(q * 1.57 + k) * u * 0.08, u * 0.16, u * 0.07, q * 1.57 + k, 0, TAU); g.fill(); g.stroke(); } }
+    g.fillStyle = "rgba(255,255,250,0.9)"; for (let k = 0; k < Math.round(full * 8); k++) { const ph = (t * 0.12 + k * 0.13) % 1; g.beginPath(); g.ellipse(x - u * 2 + k * u * 0.6 + ph * u * 1.5, y - u * 4 + ph * u * 4, u * 0.08, u * 0.04, ph * 6, 0, TAU); g.fill(); }   // 지는 꽃잎
+  }
   g.restore();
 }
 function drawCrestedIbis(wx, wy, u, now, toX, toY) {   // 700장 따오기: 흰 몸에 분홍빛 날개 안쪽, 붉은 얼굴, 뒤통수 깃, 아래로 휜 검은 부리로 여울을 뒤진다

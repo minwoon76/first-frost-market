@@ -291,7 +291,8 @@ class FarmingSystem:
         n, hwn = self.hwn_yield(p, s, n)   # 황새 둥지 (hwangsae.py)
         n, nrn = self.nrj_yield(p, s, crop, n)   # 노린재 (noringjae.py)
         n, mjn = self.mjg_yield(p, s, crop, n)   # 망종 (mangjong.py)
-        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + hwn + nrn + mjn + note + self.onsil_harvest(p, s)
+        n, ipn = self.ipb_yield(p, n)   # 입하 이팝꽃 (ipha.py)
+        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + hwn + nrn + mjn + ipn + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
         self.isk_left(p, s, item)   # 흘린 이삭 (isak.py)

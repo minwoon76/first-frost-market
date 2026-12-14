@@ -11316,6 +11316,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ipha_fringe_tree(self):
+        w = fresh_world()
+        p = arrive(w)
+        tx, ty = w.ipb_tree()
+        self.assertGreater(math.hypot(tx - W.CAMP[0], ty - W.CAMP[1]), 20)
+        w.t = W.CYCLE * 20 + W.DAY_LEN * 0.3   # 봄 둘째 날
+        p.x, p.y = tx + 1, ty
+        p.inv.clear()
+        w.command(p, {"t": "ipb_water"})   # 물 토기 없음
+        self.assertIsNone(getattr(p, "ipb_waters", None))
+        p.add("물 토기", 5)
+        w.command(p, {"t": "ipb_water"})
+        w.command(p, {"t": "ipb_water"})   # 하루 한 번
+        self.assertEqual(p.ipb_waters, 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        for d in (21, 22, 23):
+            w.t = W.CYCLE * d + W.DAY_LEN * 0.3
+            w.command(p, {"t": "ipb_water"})
+        self.assertEqual(p.ipb_waters, 4)
+        w.t = W.CYCLE * 24 + W.DAY_LEN * 0.3   # 이듬해 여름 첫날 = 입하
+        self.assertTrue(w.ipb_bloom_on())
+        self.assertAlmostEqual(w.ipb_full(), min(1.0, W.B["ipb.base"] + 4 * W.B["ipb.per"]), places=2)
+        self.assertEqual(w.ipb_view(p)[2], w.ipb_full())
+        n, _ = w.ipb_yield(p, 5)
+        self.assertEqual(n, 5)   # 아직 꽃을 안 봤다
+        w.command(p, {"t": "ipb_look"})
+        self.assertEqual(p.ipb_looks, 1)
+        self.assertEqual(w.ipb_good, w._ipb_year())
+        n, note = w.ipb_yield(p, 5)
+        self.assertEqual(n, 6)
+        w.t = W.CYCLE * 48 + W.DAY_LEN * 0.3   # 그다음 해엔 물을 안 줬다
+        self.assertAlmostEqual(w.ipb_full(), W.B["ipb.base"], places=2)
+        self.assertEqual(w.ipb_yield(p, 5)[0], 5)
+
     def test_borit_share(self):
         w = fresh_world()
         p = arrive(w)

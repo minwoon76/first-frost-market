@@ -99,6 +99,8 @@ class WeatherSystem:
                 self.paddy_flood(s)
             elif s.kind == "물레방아":   # 튼튼한 굴대: 큰물에도 남는다 (그동안은 멈춘다)
                 continue
+            elif s.kind == "그물":   # 말뚝에 묶여 남고 닳기만 한다 (weaving._step_net)
+                continue
             elif s.kind == "다리":
                 self.bridge_flood(s)
             elif s.kind == "징검다리":   # 돌은 잠겼다가 남거나 굴러간다 (jinggeom.py)

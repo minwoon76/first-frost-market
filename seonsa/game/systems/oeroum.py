@@ -75,6 +75,7 @@ class OeroumSystem:
                 self._lonely_check(p, before)
             elif not asleep:
                 k = B["lonely.pet"] if self._lonely_pet(p) else 1.0
+                k *= self.wcr_lonely(p)   # 원추리꽃 본 날 (wonchuri.py)
                 p.lonely = min(100.0, before + B["lonely.rise"] * k * step)
             if self.lonely_sad(p):
                 if not getattr(p, "lonely_was_sad", False):

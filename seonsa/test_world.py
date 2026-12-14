@@ -11290,6 +11290,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_wonchuri_shoots_and_dayflower(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.wcr_spot()
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날
+        self.assertEqual(w.season, "봄")
+        self.assertEqual(w.wcr_stage(), 1)
+        p.x, p.y = x, y + 1
+        self.assertIsNotNone(w.wcr_view(p))
+        w.command(p, {"t": "wcr_pick"})
+        self.assertEqual(p.inv.get("원추리 순", 0), int(W.B["wcr.n"]))
+        w.command(p, {"t": "wcr_pick"})   # 하루 한 번
+        self.assertEqual(p.wcr_picks, 1)
+        w.t = W.CYCLE * 21 + W.DAY_LEN * 0.3   # 봄 넷째 날: 억세짐
+        self.assertEqual(w.wcr_stage(), 2)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름 낮: 하루꽃
+        self.assertEqual(w.wcr_stage(), 3)
+        f1 = w.wcr_flower()
+        w.command(p, {"t": "wcr_look"})
+        self.assertEqual(p.wcr_looks, 1)
+        self.assertLess(w.wcr_lonely(p), 1.0)
+        w.t += W.CYCLE
+        self.assertNotEqual(w.wcr_flower(), f1)
+        w.t = W.CYCLE * 2 + W.DAY_LEN + 10   # 여름 밤: 꽃이 오므림
+        self.assertEqual(w.wcr_stage(), 4)
+
     def test_ttangbeol_sting_mark_dig(self):
         w = fresh_world()
         p = arrive(w)

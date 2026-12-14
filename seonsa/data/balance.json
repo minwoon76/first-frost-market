@@ -400,6 +400,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "wonchuri", "name": "원추리", "items": [
+      {"key": "wcr.near", "label": "원추리 자리 마을에서 가까이", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "wcr.far", "label": "원추리 자리 마을에서 멀리", "unit": "m", "default": 110, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "wcr.r", "label": "원추리 곁 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "wcr.show", "label": "원추리 보이는 거리", "unit": "m", "default": 60, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "wcr.n", "label": "새순 따기", "unit": "개", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "wcr.joy", "label": "꽃 본 기쁨", "unit": "초", "default": 90, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "wcr.ease", "label": "꽃 본 외로움 덜기", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "wcr.hyang", "label": "꽃 본 고향 그리움 덜기", "unit": "", "default": 4, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "wcr.forget", "label": "근심 잊는 시간", "unit": "초", "default": 2400, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "wcr.lonely", "label": "근심 잊은 날 외로움 쌓임", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "ttangbeol", "name": "땅벌", "items": [
       {"key": "ttb.n", "label": "가을 땅벌집 수", "unit": "군데", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "ttb.r0", "label": "마을에서 가장 가까이", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},

@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.wcr) { const k = S.me.wcr; add(k[1], () => drawDaylily(k, sc, now, toX, toY)); }   // 원추리 (696장)
   if (S.me && S.me.ttb) { const k = S.me.ttb; if (k[1]) add(k[1][1] - 0.1, () => drawGroundWasps(k[1][0], k[1][1], k[1][2], false, sc, now, toX, toY)); for (const m of k[3]) if (!k[1] || Math.hypot(m[0] - k[1][0], m[1] - k[1][1]) > 0.1) add(m[1] - 0.1, () => drawGroundWasps(m[0], m[1], 1, false, sc, now, toX, toY)); if (S.pos && (k[2] || k[0] > 0)) add(S.pos.y + 0.4, () => drawGroundWasps(S.pos.x, S.pos.y, 0, true, sc, now, toX, toY, k)); }   // 땅벌 (695장)
   if (S.me && S.me.kdg && S.me.kdg[0] === 1 && S.me.kdg[8]) { const e = S.me.kdg; add(e[8][1] + 0.6, () => drawPuppetShow(e, sc, now, toX, toY)); }   // 꼭두각시 (694장)
   if (S.me && S.me.sgs && S.me.sgs[0]) { const k = S.me.sgs; add(k[0][1] - 0.5, () => drawMinnows(k, sc, now, toX, toY)); if (S.pos) add(S.pos.y - 0.05, () => drawMyShadow(k, sc, toX, toY)); }   // 송사리 (693장)
@@ -1071,6 +1072,22 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawDaylily(k, u, now, toX, toY) {   // 696장 원추리: 길쭉한 잎 무더기, 봄엔 연둣빛 새순, 여름엔 꽃대 끝 주황 하루꽃 (밤엔 오므린다)
+  const x = toX(k[0]), y = toY(k[1]); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, st = k[2];
+  g.save(); g.lineCap = "round";
+  const n = st === 1 ? 7 : 15, len = st === 1 ? 0.6 : 1.9;
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.22, sw = Math.sin(t * 0.8 + i) * 0.05, bx = x + (i - (n - 1) / 2) * u * 0.08;
+    g.strokeStyle = st === 1 ? "#a8d870" : st === 2 ? "#5a8a3a" : "#4e8a32"; g.lineWidth = u * (st === 1 ? 0.12 : 0.1);
+    g.beginPath(); g.moveTo(bx, y); g.quadraticCurveTo(bx + Math.cos(a + sw) * u * len * 0.5, y + Math.sin(a) * u * len * 0.6, bx + Math.cos(a + sw + (a + Math.PI / 2) * 0.6) * u * len, y + Math.sin(a) * u * len * 0.7); g.stroke(); }
+  if (st === 3 || st === 4) { const f = k[5] || [k[0] + 0.5, k[1]]; const fx = toX(f[0]), fy = toY(f[1]) - u * 1.6;
+    for (const [dx, h] of [[-0.35, 1.3], [0.3, 1.45], [0.05, 1.2]]) { g.strokeStyle = "#5a8a3a"; g.lineWidth = u * 0.05; g.beginPath(); g.moveTo(x + dx * u, y); g.lineTo(x + dx * u * 1.2, y - u * h); g.stroke(); g.fillStyle = "#d8b060"; g.beginPath(); g.ellipse(x + dx * u * 1.2, y - u * h, u * 0.05, u * 0.12, 0.3, 0, TAU); g.fill(); }   // 봉오리
+    g.strokeStyle = "#5a8a3a"; g.lineWidth = u * 0.06; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (fx - x) * 0.3, y - u * 0.8, fx, fy); g.stroke();
+    if (st === 3) { g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + t * 0.05; g.fillStyle = i % 2 ? "#f08a2a" : "#f6a040"; g.beginPath(); g.ellipse(fx + Math.cos(a) * u * 0.3, fy + Math.sin(a) * u * 0.22, u * 0.32, u * 0.13, a, 0, TAU); g.fill(); g.stroke(); }
+      g.fillStyle = "#c8501a"; g.beginPath(); g.arc(fx, fy, u * 0.09, 0, TAU); g.fill(); g.strokeStyle = "#f8e070"; g.lineWidth = lw * 0.3; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + Math.cos(-1.2 + i * 0.3) * u * 0.3, fy - Math.abs(Math.sin(-1.2 + i * 0.3)) * u * 0.3); g.stroke(); } }
+    else { g.fillStyle = "#c8702a"; g.beginPath(); g.ellipse(fx, fy, u * 0.08, u * 0.2, 0.2, 0, TAU); g.fill(); } }   // 오므린 꽃
+  g.restore();
 }
 function drawGroundWasps(wx, wy, mark, me, u, now, toX, toY, k) {   // 695장 땅벌: 풀숲 구멍 둘레를 맴도는 벌, 표시 나뭇가지, 쫓길 땐 내 둘레에 벌 떼, 가까우면 "윙윙"
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;

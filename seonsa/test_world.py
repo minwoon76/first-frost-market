@@ -18188,6 +18188,34 @@ class FirstVillage(unittest.TestCase):
         self.assertLess(p.ill_t, t1)
         self.assertEqual(p.yks_got, 1)
 
+    def test_bag_counts_stay_whole_with_float_caps(self):
+        # 재미 시험: mt.cap 6.0 (실수) 망태기를 메면 끝 칸에 든 콩이 2.0 → 밭에 콩 심기 range() TypeError 450번 (r34)
+        import json, tempfile, os
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.inv.clear()
+        p.inv["망태기"] = 1
+        cap = p.inv_cap()
+        self.assertIsInstance(cap, int)
+        p.inv["돌"] = cap - 3
+        p.add("콩", 5)
+        self.assertEqual(p.inv["콩"], 2)
+        self.assertIsInstance(p.inv["콩"], int)
+        fd, path = tempfile.mkstemp(suffix=".json")
+        os.close(fd)
+        try:
+            w.save(path)
+            d = json.load(open(path))
+            for pd in d["people"]:
+                if pd["id"] == p.id:
+                    pd["inv"]["콩"] = 2.0
+            json.dump(d, open(path, "w"))
+            w2 = W.World()
+            w2.load(path)
+            self.assertIsInstance(w2.people[p.id].inv["콩"], int)
+        finally:
+            os.unlink(path)
+
     def test_spam_limits_teach_naite_samagwi(self):
         # 재미 시험: 이웃이 이미 아는 것을 하나씩 눌러 "이미 아는 사람이다" 20번, 장작 팰 때 나이테 말 29번, 사마귀 말 23번
         import math

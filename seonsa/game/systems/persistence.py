@@ -9,6 +9,11 @@ from ..entities import Fire, Grave, Person, Animal, Struct
 SAVE_VERSION = 2
 
 
+
+
+def _whole(v):
+    return int(v) if isinstance(v, float) and v.is_integer() else v
+
 class PersistenceSystem:
     PERSON_FIELDS = ("id", "name", "job", "token", "clothes", "color", "x", "y", "facing", "hp", "hunger", "warmth",
                      "stamina", "inv", "torch", "phone_batt", "lighter", "whistle", "alive", "downed", "downed_left",
@@ -120,6 +125,7 @@ class PersistenceSystem:
             for k in self.PERSON_FIELDS:
                 if pd.get(k) is not None and k != "job":
                     setattr(p, k, pd[k])
+            p.inv = {k: _whole(v) for k, v in p.inv.items()}   # 옛 저장의 2.0 같은 실수 짐 수 (inv_cap 이 실수이던 때)
             p.known = set(pd["known"])
             p.knows, p.mastered, p.fails = set(pd["knows"]), set(pd["mastered"]), pd["fails"]
             p.dreamed = set(pd.get("dreamed", ()))
@@ -143,7 +149,7 @@ class PersistenceSystem:
         for row in d["structs"]:
             sid, kind, x, y, owner, inv, village, name = row[:8]
             s = Struct(sid, kind, x, y, owner)
-            s.inv, s.village, s.name = inv, village, name
+            s.inv, s.village, s.name = {k: _whole(v) for k, v in inv.items()} if isinstance(inv, dict) else inv, village, name
             s.job = row[8] if len(row) > 8 else None
             self.structs[sid] = s
         self.villages = {}

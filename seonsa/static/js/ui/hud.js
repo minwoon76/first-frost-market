@@ -1499,7 +1499,7 @@ function contextActions() {
         for (const [it, [pr, n]] of Object.entries(me.bobu.sell)) if (n > 0 && pr > money && owe + pr <= lim) A(`${it} 외상 달기 · 조가비 ${pr}`, () => send({ t: "oes_buy", id: st[0], item: it }), null, at, "store"); }
       for (const [it, [pr, n]] of Object.entries(me.bobu.sell)) if (n > 0) { const h = (me.hgl || {})[it], money = inv["조가비"] || 0;   // 533장 흥정
         if (h && h[0]) A(`${it} 되부른 값 조가비 ${h[0]}에 사기`, money >= h[0] ? () => send({ t: "hgl_accept", id: st[0], item: it }) : null, null, at, "store");
-        if (!(h && h[1])) for (const pc of [70, 80]) { const v = Math.ceil(pr * pc / 100); if (v < pr && money >= v) A(`${it} ${pc / 10}할에 달라기 · 조가비 ${v}`, () => send({ t: "hgl_offer", id: st[0], item: it, pct: pc }), null, at, "store"); } }
+        if (!(h && h[1])) for (const pc of [70, 80]) { const v = Math.ceil(pr * pc / 100); if (v < pr && money >= v) A(`${it} ${pc / 10}할에 달라기 · 조가비 ${v}`, () => send({ t: "hgl_offer", id: st[0], item: it, pct: pc }), null, at, "sell"); } }
       for (const [it, [pr, n]] of Object.entries(me.bobu.sell)) if (n > 0) A(`보부상에게 ${it} 사기 · 조가비 ${pr} (${n}개 남음)`, (inv["조가비"] || 0) >= pr ? () => send({ t: "bobu_buy", id: st[0], item: it }) : null, null, at, "store");
     } }
   // 공기놀이 (255장): 앉은자리에서, 비 오는 날에도

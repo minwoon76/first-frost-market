@@ -9,9 +9,12 @@ on:
     branches: [main, claude/project-thread-57c9xj]
     paths: ["seonsa/**", ".github/workflows/seonsa-fly.yml"]
 
+# 돌고 있는 배포는 끝까지 둔다. 시험이 11분 넘게 걸리는데 새 장이 10분마다 합쳐져
+# cancel-in-progress 였을 땐 배포가 줄줄이 취소돼 한 시간 넘게 실서버가 그대로였다.
+# (기다리는 것은 하나만 남고 더 새 것이 오면 그것으로 바뀐다)
 concurrency:
   group: seonsa-deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   APP: seonsa-${{ github.repository_owner }}

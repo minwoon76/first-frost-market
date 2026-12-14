@@ -11289,6 +11289,90 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gichanori_stations_and_crash(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        for i in range(3):
+            o = BOTS.Bot(w, "keeper").person
+            o.waiting_train = False
+            o.x, o.y = p.x - 2 - i, p.y
+            p.known.add(o.id)
+        self.assertEqual(w.gcn_view(p)[0], -2)
+        w.command(p, {"t": "gcn_start"})
+        g = p.gcn
+        self.assertTrue(g)
+        cars0 = g["cars"]
+
+        def walk_to(x, y):
+            for _ in range(400):
+                d = math.hypot(x - p.x, y - p.y)
+                if d < 0.2 or not p.gcn:
+                    return
+                k = min(0.2, d) / d
+                p.x += (x - p.x) * k
+                p.y += (y - p.y) * k
+                w._step_gichanori(0.1)
+        hx, hy = g["hx"], g["hy"]
+        for sx, sy in [tuple(s) for s in g["st"]]:
+            walk_to(sx, sy)
+        self.assertEqual(p.gcn["next"], 3)
+        self.assertGreater(p.gcn["cars"], cars0)
+        walk_to(hx, hy)
+        self.assertIsNone(p.gcn)
+        self.assertEqual(p.gcn_wins, 1)
+        # 꼬리 들이받기
+        w.command(p, {"t": "gcn_start"})
+        x0, y0 = p.x, p.y
+        walk_to(x0 + 5, y0)
+        walk_to(x0 + 5, y0 + 0.3)
+        walk_to(x0 + 1, y0 + 0.3)
+        self.assertIsNone(p.gcn)
+        self.assertEqual(p.gcn_crash, 1)
+
+    def test_jinnun_soak_wring_dry(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = 600.0, 700.0
+        w.t = W.CYCLE * 11 + 100   # 가을 다섯째 날
+        self.assertEqual(w.season, "가을")
+        w.weather, w.weather_until = "rain", w.t + 9999
+        self.assertTrue(w.jnk_on())
+        base = w.weather_cold(p)
+        for _ in range(150):
+            w._step_jinnun(1.0)
+        self.assertGreater(p.jnk_wet, 0.4)
+        self.assertGreater(w.weather_cold(p), base)
+        v = w.jnk_view(p)
+        self.assertEqual(v[0], 1)
+        self.assertEqual(v[3], 1)
+        before = p.jnk_wet
+        w.command(p, {"t": "jnk_wring"})
+        self.assertLess(p.jnk_wet, before)
+        w.command(p, {"t": "jnk_wring"})   # 한 번뿐
+        self.assertEqual(p.jnk_wrung, 1)
+        # 그쳐도 젖어 있다
+        w.weather = "clear"
+        w._step_jinnun(1.0)
+        self.assertGreater(p.jnk_wet, 0.1)
+        # 불 곁에서 마른다
+        f = W.Fire(999, p.x + 1, p.y, p.id) if hasattr(W, "Fire") else None
+        if f is None:
+            from game.entities import Fire
+            f = Fire(999, p.x + 1, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        for _ in range(200):
+            w._step_jinnun(1.0)
+        self.assertEqual(p.jnk_wet, 0)
+        self.assertEqual(p.jnk_dried, 1)
+        self.assertAlmostEqual(w.jnk_cold(p), 1.0)
+        # 여름 비는 진눈깨비가 아니다
+        w.t = W.CYCLE * 2
+        w.weather = "rain"
+        self.assertFalse(w.jnk_on())
+
     def test_domabaem_warmth_tail_regrow(self):
         w = fresh_world()
         p = arrive(w)
@@ -11323,11 +11407,14 @@ class FirstVillage(unittest.TestCase):
         w.weather = "clear"
         w.t = W.CYCLE * 3 + W.DAY_LEN * 0.3
         w.cell = lambda x, y: W.MEADOW
-        w.rng.random = lambda: 0.0
-        for _ in range(30):
-            w._step_domabaem(0.6)
-            if getattr(p, "dmr_regrow", 0):
-                break
+        w.rng.random = lambda: 0.0   # rng 는 시험끼리 함께 쓴다: 꼭 되돌린다
+        try:
+            for _ in range(30):
+                w._step_domabaem(0.6)
+                if getattr(p, "dmr_regrow", 0):
+                    break
+        finally:
+            del w.rng.random
         self.assertEqual(p.dmr_regrow, 1)
         self.assertEqual(p.dmr[3], 1)
         # 성큼성큼 걸으면 달아난다

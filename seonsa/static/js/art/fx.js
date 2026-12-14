@@ -28,6 +28,14 @@ function drawWeather(dt) {
   }
   snow ? ctx.fill() : ctx.stroke();
   }
+  if (S.me && S.me.jnk && S.me.jnk[0] && !snow) {   // 691장 진눈깨비: 빗줄기 사이로 허연 눈송이가 비스듬히, 땅에 닿으면 질척하게 녹는다
+    if (!S.sleet) S.sleet = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random() * 0.7, r: 2.2 + Math.random() * 2.2 }));
+    ctx.fillStyle = "rgba(248,250,255,0.92)"; ctx.strokeStyle = "rgba(90,110,140,0.45)"; ctx.lineWidth = 0.8; ctx.beginPath();
+    for (const d of S.sleet) { d.y += 260 * d.v * dt; d.x -= 70 * dt + Math.sin(d.y / 40) * 0.4; ctx.moveTo(d.x + d.r, d.y); ctx.ellipse(d.x, d.y, d.r, d.r * 0.8, 0, 0, TAU); if (d.y > H) { d.y = -10; d.x = Math.random() * (W + 100); } }
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(190,200,220,0.14)"; ctx.fillRect(0, 0, W, H);
+  } else if (S.sleet) S.sleet = null;
+  if (S.me && S.me.jnk && S.me.jnk[1] > 0.15) { const a = Math.min(0.45, 0.1 + S.me.jnk[1] * 0.35); const g2 = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.7); g2.addColorStop(0, "rgba(120,150,190,0)"); g2.addColorStop(1, `rgba(120,150,190,${a})`); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H); }   // 젖은 옷: 화면 가장자리가 시리게 푸르다
   if (S.wx.typhoon === 2) {   // 태풍: 비가 거의 옆으로 날리고, 찢긴 잎사귀가 소용돌이치며 지나간다
     ctx.strokeStyle = "rgba(190,210,235,0.35)"; ctx.lineWidth = 1.2; ctx.beginPath();
     for (const d of S.rain) { d.x -= 700 * dt; if (d.x < -20) d.x = W + 20; ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + 26, d.y + 6); }

@@ -400,6 +400,36 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gichanori", "name": "기차놀이", "items": [
+      {"key": "gcn.gather", "label": "기차놀이 모일 이웃 거리", "unit": "m", "default": 25, "min": 2, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "gcn.need", "label": "기차놀이 필요한 이웃", "unit": "명", "default": 2, "min": 1, "max": 8, "step": 1, "live": true, "desc": ""},
+      {"key": "gcn.max", "label": "하루 판", "unit": "판", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gcn.cars", "label": "처음 객차 가장 많이", "unit": "칸", "default": 4, "min": 1, "max": 8, "step": 1, "live": true, "desc": ""},
+      {"key": "gcn.gap", "label": "칸 사이", "unit": "m", "default": 1.1, "min": 0.5, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gcn.ring", "label": "역까지 거리", "unit": "m", "default": 8, "min": 3, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gcn.reach", "label": "역에 닿는 거리", "unit": "m", "default": 2.2, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gcn.hit", "label": "꼬리에 부딪히는 거리", "unit": "m", "default": 0.6, "min": 0.1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gcn.len", "label": "판 시간", "unit": "초", "default": 120, "min": 20, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "gcn.run_drop", "label": "뛰면 한 칸 떨어지는 시간", "unit": "초", "default": 2, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gcn.away", "label": "판에서 벗어나는 거리", "unit": "m", "default": 25, "min": 5, "max": 80, "step": 1, "live": true, "desc": ""},
+      {"key": "gcn.clear", "label": "역 설 빈터 너비", "unit": "m", "default": 3.5, "min": 0, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gcn.joy", "label": "이긴 기쁨", "unit": "초", "default": 100, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "gcn.ease", "label": "외로움 덜기", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "gcn.hyang", "label": "고향 그리움 덜기", "unit": "", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "jinnun", "name": "진눈깨비", "items": [
+      {"key": "jnk.from", "label": "늦가을 진눈깨비 시작 (가을 며칠째)", "unit": "일", "default": 5, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "jnk.spring", "label": "이른 봄 진눈깨비 (봄 며칠째까지)", "unit": "일", "default": 1, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "jnk.soak", "label": "진눈깨비에 젖는 빠르기", "unit": "/초", "default": 0.004, "min": 0, "max": 0.1, "step": 0.001, "live": true, "desc": ""},
+      {"key": "jnk.cloth", "label": "갈옷·삼베옷 젖는 몫", "unit": "배", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jnk.cold", "label": "흠뻑 젖은 옷 추위 배율", "unit": "배", "default": 1.4, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jnk.air", "label": "맑은 낮 바깥에서 마르는 빠르기", "unit": "/초", "default": 0.0006, "min": 0, "max": 0.05, "step": 0.0001, "live": true, "desc": ""},
+      {"key": "jnk.fire", "label": "옷 말리는 불 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jnk.dry", "label": "불 곁에서 마르는 빠르기", "unit": "/초", "default": 0.012, "min": 0, "max": 0.2, "step": 0.001, "live": true, "desc": ""},
+      {"key": "jnk.wring", "label": "옷 짜기로 덜어 내는 젖음", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jnk.wring_min", "label": "짤 수 있는 젖음", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jnk.wring_gap", "label": "옷 짜기 다시 할 때까지", "unit": "초", "default": 600, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "domabaem", "name": "도마뱀", "items": [
       {"key": "dmr.chance", "label": "도마뱀 눈에 띌 확률 (10초마다)", "unit": "", "default": 0.12, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "dmr.from", "label": "도마뱀 나오는 때 (낮 비율)", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

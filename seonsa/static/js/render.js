@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.mdb && S.me.mdb[3] && S.pos) { const m = S.me.mdb; add(S.pos.y + 3, () => drawMalttukPop(m, toX(S.pos.x), toY(S.pos.y), sc, now)); }   // 말뚝박기 (653장)
   if (S.me && S.me.dgr) { const e = S.me.dgr; add(e[1] + 1, () => drawSolomonSeal(e, sc, now, toX, toY)); }   // 둥굴레 (652장)
   if (S.me && S.me.ppb) { const e = S.me.ppb; add(e[1], () => drawCogonPatch(e, sc, now, toX, toY)); }   // 삐비 띠밭 (651장)
   if (S.me && S.me.gjb && S.me.gjb[1] > 0.6 && S.me.gjb[5] != null) { const b = S.me.gjb; add(b[6] + 0.2, () => { const x = toX(b[5]) + sc * 0.7, y = toY(b[6]) - sc * 3.3; if (onScreen(x, y, sc * 2)) drawVariedTit(x, y, sc * 1.6, now, -1); }); }   // 나무에서 엿보는 곤줄박이 (650장)
@@ -975,6 +976,15 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawMalttukPop(m, x, y, u, now) {   // 653장 말뚝박기: 올라타면 "버텼다!", 무너지면 흙먼지 속 "와르르!"
+  const g = ctx, t = now / 1000, fall = m[3] === 2;
+  g.save();
+  if (fall) for (let i = 0; i < 9; i++) { const a = i * 0.7 + t * 0.6, r = u * (0.8 + (i % 3) * 0.35) + Math.sin(t * 3 + i) * u * 0.1; g.fillStyle = `rgba(190,170,130,${0.35 + (i % 2) * 0.15})`; g.beginPath(); g.arc(x + Math.cos(a) * r, y - u * 0.2 + Math.sin(a) * r * 0.4, u * (0.28 + (i % 3) * 0.08), 0, TAU); g.fill(); }   // 흙먼지
+  const wob = Math.sin(t * 9) * u * 0.06;
+  g.font = `bold ${Math.round(u * 0.8)}px sans-serif`; g.textAlign = "center"; g.lineWidth = lineW(u) * 1.2; g.strokeStyle = "rgba(255,255,255,0.9)";
+  const txt = fall ? "와르르!" : "버텼다!"; g.strokeText(txt, x + wob, y - u * 2.4); g.fillStyle = fall ? "#b0522c" : "#3a6a2a"; g.fillText(txt, x + wob, y - u * 2.4);
+  g.restore();
 }
 function drawSolomonSeal(e, u, now, toX, toY) {   // 652장 둥굴레: 활처럼 휜 줄기에 어긋난 잎, 잎겨드랑이마다 하얀 종 꽃이 조롱조롱
   const cx = toX(e[0]), cy = toY(e[1]) + u * 1.2; if (!onScreen(cx, cy, u * 8)) return;

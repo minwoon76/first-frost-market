@@ -399,6 +399,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "malttuk", "name": "말뚝박기", "items": [
+      {"key": "mdb.gather", "label": "말 될 이웃 모이는 거리", "unit": "m", "default": 6, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mdb.jumps", "label": "하루 말뚝박기 수", "unit": "번", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "mdb.base", "label": "말이 버틸 몫 (처음)", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mdb.skill", "label": "솜씨 하나에 버틸 몫", "unit": "", "default": 0.08, "min": 0, "max": 0.3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mdb.max_skill", "label": "말뚝박기 솜씨 끝", "unit": "", "default": 6, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "mdb.bag", "label": "무거운 가방 (물건 수)", "unit": "개", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "mdb.heavy", "label": "무거운 가방 버틸 몫 빼기", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mdb.ease", "label": "말뚝박기 외로움 덜기", "unit": "", "default": 8, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "mdb.joy", "label": "말뚝박기 기쁨", "unit": "초", "default": 120, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "dunggulle", "name": "둥굴레", "items": [
       {"key": "dgr.near", "label": "둥굴레 무리 가까운 끝", "unit": "m", "default": 40, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "dgr.far", "label": "둥굴레 무리 먼 끝", "unit": "m", "default": 120, "min": 20, "max": 400, "step": 5, "live": true, "desc": ""},

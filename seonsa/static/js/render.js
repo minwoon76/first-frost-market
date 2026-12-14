@@ -234,9 +234,10 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.mru) { const m = S.me.mru; m[0].forEach((t, i) => add(t[1], () => drawPoplar(t[0], t[1], i, i === 0 ? m[1] : null, sc, now, toX, toY))); }   // 미루나무 (701장)
   if (S.me && S.me.tog && S.me.tog[2]) { const k = S.me.tog; add(k[1], () => drawCrestedIbis(k[0], k[1], sc, now, toX, toY)); }   // 따오기 (700장)
   if (S.me && S.me.cnr) { const k = S.me.cnr; add(k[1], () => drawTigerLily(k[0], k[1], 3, k[2], sc, now, toX, toY)); }   // 참나리 (698장)
-  if (S.me && S.me.cnrB) for (const b of S.me.cnrB) add(b[1], () => drawTigerLily(b[0], b[1], b[2] ? 1 : 0, S.me.cnr ? S.me.cnr[2] : (S.season === "가을" ? 3 : S.season === "봄" ? 4 : 1), sc, now, toX, toY, b[3]));
+  if (S.me && S.me.cnrB) for (const b of S.me.cnrB) add(b[1], () => drawTigerLily(b[0], b[1], b[2] ? 1 : 0, S.me.cnr ? S.me.cnr[2] : ((S.wx && S.wx.season) === "가을" ? 3 : (S.wx && S.wx.season) === "봄" ? 4 : 1), sc, now, toX, toY, b[3]));
   if (S.me && S.me.bmd) { const k = S.me.bmd; add(k[1], () => drawMockStrawberry(k, sc, now, toX, toY)); }   // 뱀딸기 (697장)
   if (S.me && S.me.wcr) { const k = S.me.wcr; add(k[1], () => drawDaylily(k, sc, now, toX, toY)); }   // 원추리 (696장)
   if (S.me && S.me.ttb) { const k = S.me.ttb; if (k[1]) add(k[1][1] - 0.1, () => drawGroundWasps(k[1][0], k[1][1], k[1][2], false, sc, now, toX, toY)); for (const m of k[3]) if (!k[1] || Math.hypot(m[0] - k[1][0], m[1] - k[1][1]) > 0.1) add(m[1] - 0.1, () => drawGroundWasps(m[0], m[1], 1, false, sc, now, toX, toY)); if (S.pos && (k[2] || k[0] > 0)) add(S.pos.y + 0.4, () => drawGroundWasps(S.pos.x, S.pos.y, 0, true, sc, now, toX, toY, k)); }   // 땅벌 (695장)
@@ -1076,6 +1077,25 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawPoplar(wx, wy, i, cloud, u, now, toX, toY) {   // 701장 미루나무: 곧게 솟은 희끗한 줄기, 길쭉한 빗자루 모양 우듬지, 바람에 짤랑이는 잎. 첫 나무 꼭대기에 조각구름
+  const x = toX(wx), y = toY(wy); if (!onScreen(x, y - u * 8, u * 12)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, season = (S.wx && S.wx.season) || "여름", H = u * (9 + (i % 2) * 1.2), sw = Math.sin(t * 0.7 + i) * u * 0.12;
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "rgba(40,50,30,0.18)"; g.beginPath(); g.ellipse(x + u * 1.4, y + u * 0.15, u * 2.2, u * 0.45, 0.1, 0, TAU); g.fill();   // 그림자
+  g.fillStyle = "#c8c4b0"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.moveTo(x - u * 0.22, y); g.lineTo(x - u * 0.08, y - H * 0.85); g.lineTo(x + u * 0.08, y - H * 0.85); g.lineTo(x + u * 0.22, y); g.closePath(); g.fill(); g.stroke();   // 줄기
+  g.strokeStyle = "#6a6658"; g.lineWidth = lw * 0.3; for (let k = 1; k < 6; k++) { const yy = y - H * k * 0.13; g.beginPath(); g.moveTo(x - u * 0.12, yy); g.lineTo(x + u * 0.05, yy - u * 0.05); g.stroke(); }   // 껍질 눈
+  const bare = season === "겨울", col = season === "가을" ? ["#d8b84a", "#c8a03a", "#e8c860"] : season === "봄" ? ["#a8d070", "#8ac058", "#b8e080"] : ["#5a9a3a", "#4a8a30", "#6aaa48"];
+  if (bare) { g.strokeStyle = "#8a8474"; g.lineWidth = u * 0.06; for (let k = 0; k < 9; k++) { const yy = y - H * (0.35 + k * 0.07), s = k % 2 ? 1 : -1; g.beginPath(); g.moveTo(x, yy); g.lineTo(x + s * u * (0.6 - k * 0.04) + sw * 0.5, yy - u * 0.9); g.stroke(); } }
+  else for (let k = 0; k < 40; k++) {   // 빗자루 모양 우듬지: 잎 덩이를 위로 좁게 쌓는다
+    const f = k / 39, yy = y - H * (0.3 + f * 0.72), wdt = u * (1.45 - f * 1.1) * (0.55 + ((k * 37) % 10) / 22), ox = ((k * 53) % 11 - 5) / 5 * wdt + sw * f;
+    const flick = Math.sin(t * 5 + k * 1.3) > 0.97 ? 1 : 0;   // 짤랑: 잎 뒷면이 번쩍
+    g.fillStyle = flick ? "#c8d8b0" : col[k % 3]; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.25; g.beginPath(); g.ellipse(x + ox, yy, u * 0.6, u * 0.72, 0, 0, TAU); g.fill(); g.stroke(); }
+  if (season === "봄" && (((S.clockDay || 1) - 1) % 6) >= 3) { g.fillStyle = "rgba(255,255,255,0.85)"; for (let k = 0; k < 10; k++) { const ph = (t * 0.15 + k * 0.17 + i * 0.3) % 1, fx = x + Math.sin(k * 2.1 + t * 0.6) * u * 2 + ph * u * 3, fy = y - H * (0.9 - ph * 0.85); g.beginPath(); g.arc(fx, fy, u * 0.07, 0, TAU); g.fill(); } }   // 솜털
+  if (cloud != null) { const cx = x + Math.sin(t * 0.1) * u * 0.4, cy = y - H * 1.08; g.fillStyle = "rgba(255,255,255,0.92)"; g.strokeStyle = "rgba(150,170,190,0.6)"; g.lineWidth = lw * 0.4;
+    for (const [dx, dy, r] of [[-0.9, 0.1, 0.55], [-0.2, -0.25, 0.75], [0.6, -0.05, 0.6], [1.2, 0.15, 0.4], [0.2, 0.25, 0.55]]) { g.beginPath(); g.arc(cx + dx * u, cy + dy * u, r * u, 0, TAU); g.fill(); g.stroke(); }
+    g.fillStyle = "rgba(255,255,255,0.92)"; for (const [dx, dy, r] of [[-0.9, 0.1, 0.5], [-0.2, -0.25, 0.7], [0.6, -0.05, 0.55], [1.2, 0.15, 0.35], [0.2, 0.25, 0.5]]) { g.beginPath(); g.arc(cx + dx * u, cy + dy * u, r * u, 0, TAU); g.fill(); } }
+  g.restore();
 }
 function drawCrestedIbis(wx, wy, u, now, toX, toY) {   // 700장 따오기: 흰 몸에 분홍빛 날개 안쪽, 붉은 얼굴, 뒤통수 깃, 아래로 휜 검은 부리로 여울을 뒤진다
   const x = toX(wx), y = toY(wy); if (!onScreen(x, y, u * 4)) return;

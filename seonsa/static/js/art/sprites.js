@@ -5555,6 +5555,13 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawSandSwirl(g, x, y, u, now, k) {   // 739장 재첩: 발로 모래를 비빌 때 발치에 뿌옇게 이는 모래 구름
+  const t = now / 1000;
+  g.save();
+  for (let i = 0; i < 9; i++) { const a = t * 2.5 + i * 0.7, r = u * (0.25 + (i % 3) * 0.18) * (0.6 + k * 0.4); g.fillStyle = `rgba(200,180,140,${0.35 * k})`; g.beginPath(); g.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.4, u * 0.22, u * 0.1, a, 0, TAU); g.fill(); }
+  g.strokeStyle = `rgba(255,255,255,${0.6 * k})`; g.lineWidth = u * 0.03; g.beginPath(); g.ellipse(x, y, u * 0.7, u * 0.25, 0, 0, TAU); g.stroke();
+  g.restore();
+}
 function drawWaterBugDad(g, x, y, u, now) {   // 738장 물자라: 논물 위를 헤엄치는 아빠 물자라, 등에 업은 노란 알, 둘레에 새끼들
   const t = now / 1000;
   g.save(); g.lineCap = "round";

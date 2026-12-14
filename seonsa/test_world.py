@@ -11347,6 +11347,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jaecheop_rub(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름 낮
+        rx = W.river_x(p.y)
+        p.x = rx + W.river_w(p.y) / 2 + 0.5
+        self.assertTrue(w.muk_water(p))
+        p.inv.clear()
+        p.stamina = 100.0
+        w.rng.random = lambda: 0.1
+        try:
+            w.command(p, {"t": "jcp_rub"})
+            self.assertGreaterEqual(p.inv.get("재첩", 0), 1)
+            w.command(p, {"t": "jcp_rub"})   # 너무 빨리
+            self.assertEqual(p.jcp_rubs, 1)
+            for _ in range(3):
+                w.t += W.B["jcp.gap"] + 0.1
+                w.command(p, {"t": "jcp_rub"})
+            self.assertEqual(w.jcp_view(p)[1], 3)
+            n = p.inv.get("재첩", 0)
+            w.t += W.B["jcp.gap"] + 0.1
+            w.command(p, {"t": "jcp_rub"})   # 같은 자리: 0.45 × 0.4^4 < 0.1 → 안 나온다
+            self.assertEqual(p.inv.get("재첩", 0), n)
+            p.y += 3.0
+            p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 0.5
+            w.t += W.B["jcp.gap"] + 0.1
+            w.command(p, {"t": "jcp_rub"})
+            self.assertGreater(p.inv.get("재첩", 0), n)
+        finally:
+            del w.rng.random
+        p.tipsy_until = w.t + 100
+        w.jcp_ate(p, "재첩국")
+        self.assertLessEqual(p.tipsy_until, w.t)
+        self.assertEqual(p.jcp_sobered, 1)
+
     def test_muljara_free(self):
         w = fresh_world()
         p = arrive(w)

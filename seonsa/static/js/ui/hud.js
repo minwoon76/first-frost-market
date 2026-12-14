@@ -361,7 +361,7 @@ function renderItemMenu() {
   if (near) btns.push([`${near[5]}에게 건네기`, () => send({ t: "give", id: near[0], item })]);
   const f = myFire(3.5);
   if (f && ["나뭇가지", "장작", "마른풀", "숯", "솔방울", "석탄"].includes(item)) btns.push(["불에 넣기", () => send({ t: "fuel", id: f[0], item })]);
-  btns.push(["내려놓기", () => { send({ t: "drop", item }); S.selItem = null; }]);
+  btns.push(["내려놓기", () => { send({ t: "drop", item }); (GUIDE.dropped = GUIDE.dropped || {})[item] = Date.now() + 180000; S.selItem = null; }]);
   el.innerHTML = `<p title="${esc(itemInfo[item] || "")}">${iconImg(item, "ric")}${me.inv[item] > 1 ? `<b>×${me.inv[item]}</b>` : ""}</p><div class="row"></div>`;
   const row = el.querySelector(".row");
   const MI = { "먹기": "__eat", "붙이기": "반창고", "불에 넣기": "__fire", "내려놓기": "__drop" };
@@ -2960,7 +2960,8 @@ function contextActions() {
     if (hasInv && g[11] && g[11] !== me.id) { A(`${g[3]}의 무덤 · 유언장에 다른 이에게 남긴 짐`, null, null, { x: g[1], y: g[2], kind: "grave" }, "none"); break; }   // 유언장 (384장)
     if (hasInv || unread) {
       const label = !g[3] ? "떨어진 물건 줍기" : hasInv && g[11] === me.id ? `${g[3]}이(가) 유언장에 남긴 짐 챙기기` : hasInv ? `${g[3]}의 무덤에서 짐 챙기기` : `${g[3]}의 무덤 곁 그림 살피기`;
-      A(label, () => send({ t: "loot", id: g[0], first: want || undefined }), null, { x: g[1], y: g[2], kind: "grave" }, "loot");
+      const justDropped = !g[3] && !want && Object.keys(g[7]).every((k) => (GUIDE.dropped || {})[k] > Date.now());   /* 재미 시험: r34 336일째 방금 내려놓은 짐을 E 가 곧바로 도로 주움 → 3분은 E 맨 뒤 */
+      A(label, () => send({ t: "loot", id: g[0], first: want || undefined }), null, { x: g[1], y: g[2], kind: "grave" }, justDropped ? "setting" : "loot");
       break;
     }
   }

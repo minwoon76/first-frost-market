@@ -401,6 +401,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gamulchi", "name": "가물치", "items": [
+      {"key": "gmc.days", "label": "가물치 드는 둠벙 (산 지 며칠)", "unit": "일", "default": 10, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gmc.chance", "label": "가물치 드는 확률 (하루)", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gmc.cycle", "label": "가물치 숨 쉬러 오르는 간격", "unit": "초", "default": 18, "min": 4, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "gmc.up", "label": "물 위에 떠 있는 동안", "unit": "초", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gmc.reach", "label": "가물치 잡는 거리", "unit": "m", "default": 3, "min": 1, "max": 8, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gmc.hand", "label": "맨손으로 잡힐 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gmc.scare", "label": "헛손질에 놀라 숨는 동안", "unit": "초", "default": 40, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "ipchu", "name": "입추", "items": [
       {"key": "ipc.from", "label": "입추 (여름 며칠째)", "unit": "일", "default": 5, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "ipc.till", "label": "김장 씨 뿌릴 때 끝 (가을 며칠째까지)", "unit": "일", "default": 2, "min": 0, "max": 6, "step": 1, "live": true, "desc": ""},

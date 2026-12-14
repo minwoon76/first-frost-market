@@ -5555,6 +5555,26 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawSnakehead(g, x, y, u, now, up, next) {   // 736장 가물치: 둠벙 물 위로 뱀 같은 머리를 내밀고 뻐끔. 가라앉았을 땐 물방울만 보글
+  const t = now / 1000;
+  g.save(); g.lineCap = "round";
+  if (!up) {
+    g.fillStyle = "rgba(230,240,255,0.75)";
+    for (let i = 0; i < 4; i++) { const r = (t * 0.5 + i / 4) % 1; g.beginPath(); g.arc(x + Math.sin(i * 2.3) * u * 0.25, y - r * u * 0.25, u * 0.05 * (1 - r) + u * 0.01, 0, TAU); g.fill(); }
+    if (next < 3) { g.strokeStyle = "rgba(40,40,20,0.35)"; g.lineWidth = u * 0.04; g.beginPath(); g.ellipse(x, y, u * 0.5 * (1 - next / 3) + u * 0.1, u * 0.2 * (1 - next / 3) + u * 0.05, 0, 0, TAU); g.stroke(); }   // 곧 올라온다: 물낯이 둥글게 일렁
+    g.restore(); return;
+  }
+  for (let i = 0; i < 2; i++) { const r = (t * 0.9 + i * 0.5) % 1; g.strokeStyle = `rgba(255,255,255,${0.7 * (1 - r)})`; g.lineWidth = u * 0.04; g.beginPath(); g.ellipse(x, y, u * (0.5 + r * 0.9), u * (0.2 + r * 0.35), 0, 0, TAU); g.stroke(); }
+  g.fillStyle = "#34342a"; g.strokeStyle = "#141408"; g.lineWidth = lineW(u) * 0.35;
+  g.beginPath(); g.moveTo(x + u * 0.9, y + u * 0.02); g.quadraticCurveTo(x + u * 0.3, y - u * 0.28, x - u * 0.25, y - u * 0.2); g.quadraticCurveTo(x - u * 0.55, y - u * 0.15, x - u * 0.6, y); g.quadraticCurveTo(x - u * 0.1, y + u * 0.08, x + u * 0.9, y + u * 0.02); g.fill(); g.stroke();   // 등과 납작한 머리
+  g.fillStyle = "#5a5a40"; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(x + u * (0.1 + i * 0.22), y - u * 0.12, u * 0.07, u * 0.04, 0, 0, TAU); g.fill(); }   // 얼룩
+  g.fillStyle = "#f0e090"; g.beginPath(); g.arc(x - u * 0.35, y - u * 0.13, u * 0.045, 0, TAU); g.fill(); g.fillStyle = "#141408"; g.beginPath(); g.arc(x - u * 0.35, y - u * 0.13, u * 0.022, 0, TAU); g.fill();
+  const gulp = (Math.sin(t * 8) + 1) / 2;
+  g.strokeStyle = "#141408"; g.lineWidth = u * 0.03; g.beginPath(); g.ellipse(x - u * 0.6, y - u * 0.03, u * 0.05, u * 0.03 + gulp * u * 0.04, 0, 0, TAU); g.stroke();   // 뻐끔
+  g.fillStyle = "rgba(240,248,255,0.85)"; const b = (t * 1.2) % 1; g.beginPath(); g.arc(x - u * 0.7, y - u * (0.15 + b * 0.5), u * 0.05 * (1 - b * 0.5), 0, TAU); g.fill();
+  g.restore();
+  worldLabel("뻐끔!", x + u * 1.3, y - u * 0.35, u * 0.7, "#fff4c0");
+}
 function drawHungryBowl(g, x, y, u, now) {   // 733장 보릿고개: 굶는 이웃 머리 위 빈 그릇, "꼬르륵"
   const t = now / 1000, by = y - u * 2.55 + Math.sin(t * 1.5) * u * 0.05;
   g.save();

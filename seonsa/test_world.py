@@ -11290,6 +11290,58 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def _tog_morning(self, w):
+        for d in range(6, 18):   # 가을·겨울 날 가운데 따오기 오는 날
+            w.t = W.CYCLE * d + W.DAY_LEN * 0.1
+            w.weather = "clear"
+            if w.tog_window():
+                return True
+        return False
+
+    def test_ttaogi_lands_when_still(self):
+        w = fresh_world()
+        p = arrive(w)
+        if not self._tog_morning(w):
+            self.skipTest("따오기 오는 아침이 없음")
+        (sx, sy), (wx, wy) = w.tog_spot()
+        self.assertGreaterEqual(W.terrain.dist(sx, sy, wx, wy) if hasattr(W, "terrain") else 14, W.B["tog.shy"])
+        for o in list(w.people.values()):
+            if o is not p:
+                o.x, o.y = sx + 200, sy
+        p.x, p.y = wx, wy
+        w.command(p, {"t": "tog_watch"})
+        self.assertEqual(getattr(p, "tog_seen", 0), 0)
+        for _ in range(int(W.B["tog.still"]) + 3):
+            w.t += 1.0
+            w._step_ttaogi(1.0)
+        self.assertTrue(w.tog_landed())
+        self.assertEqual(w.tog_view(p)[2], 1)
+        w.command(p, {"t": "tog_watch"})
+        self.assertEqual(p.tog_seen, 1)
+        w.command(p, {"t": "tog_watch"})   # 하루 한 번
+        self.assertEqual(p.tog_seen, 1)
+
+    def test_ttaogi_flies_off_when_someone_moves_close(self):
+        w = fresh_world()
+        p = arrive(w)
+        if not self._tog_morning(w):
+            self.skipTest("따오기 오는 아침이 없음")
+        (sx, sy), (wx, wy) = w.tog_spot()
+        for o in list(w.people.values()):
+            if o is not p:
+                o.x, o.y = sx + 200, sy
+        p.x, p.y = wx, wy
+        for _ in range(int(W.B["tog.still"]) + 3):
+            w.t += 1.0
+            w._step_ttaogi(1.0)
+        self.assertTrue(w.tog_landed())
+        p.x, p.y = sx + (wx - sx) * 0.4, sy   # 성큼 다가감
+        w.t += 1.0
+        w._step_ttaogi(1.0)
+        self.assertFalse(w.tog_landed())
+        self.assertEqual(p.tog_scared, 1)
+        self.assertEqual(w.tog_view(p)[3], 1)
+
     def test_jangajji_put_ripen_take_side(self):
         w = fresh_world()
         p = arrive(w)

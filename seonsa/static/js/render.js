@@ -234,6 +234,8 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.gkt) for (const t of S.me.gkt) add(t[2] + 0.4, () => drawFallenGamFlowers(ctx, toX(t[1]), toY(t[2]), sc, t[0], t[3] ? 4 : 18));   // 감꽃 (706장)
+  if (S.me && S.me.inv && S.me.inv["감꽃 목걸이"] && S.pos) add(S.pos.y + 0.05, () => drawGamNecklace(ctx, toX(S.pos.x), toY(S.pos.y), sc, now));
   if (S.me && S.me.mdm && S.me.mdm[0] != null) { const k = S.me.mdm; add(k[1], () => drawCockscombPatch(ctx, toX(k[0]), toY(k[1]), sc * 1.4, now, k[2] ? 2 : 1, 9)); }   // 맨드라미 (705장)
   if (S.me && S.me.sbj) { const k = S.me.sbj; add(k[1], () => drawAsterPatch(k[0], k[1], k[2], k[3], sc, now, toX, toY)); }   // 쑥부쟁이 (704장)
   if (S.me && S.me.mbd) { const k = S.me.mbd; if (k[0] != null) add(k[1], () => drawTurtleDoves(k[0], k[1], k[2], sc, now, toX, toY)); if (k[5]) add(k[5][1], () => drawDoveNest(k[5][0], k[5][1], sc, now, toX, toY)); }   // 멧비둘기 (703장)
@@ -1081,6 +1083,22 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawGamFlower(g, x, y, r, a) {
+  g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = "#f6eaa8"; g.strokeStyle = "#a8903a"; g.lineWidth = Math.max(0.6, r * 0.12); g.beginPath();
+  for (let i = 0; i < 4; i++) { const b = i * Math.PI / 2; g.moveTo(0, 0); g.quadraticCurveTo(Math.cos(b - 0.55) * r * 1.1, Math.sin(b - 0.55) * r * 1.1, Math.cos(b) * r, Math.sin(b) * r); g.quadraticCurveTo(Math.cos(b + 0.55) * r * 1.1, Math.sin(b + 0.55) * r * 1.1, 0, 0); }
+  g.fill(); g.stroke(); g.fillStyle = "#86a83a"; g.beginPath(); g.arc(0, 0, r * 0.28, 0, TAU); g.fill(); g.restore();
+}
+function drawFallenGamFlowers(g, x, y, u, id, n) {   // 706장 감꽃: 감나무 밑동 둘레에 밤새 떨어진 연노란 별 꽃
+  if (!onScreen(x, y, u * 4)) return;
+  for (let i = 0; i < n; i++) { const h1 = hash(id * 7 + i, 41), h2 = hash(id * 7 + i, 43), a = h1 * TAU, r = (0.9 + h2 * 2.1) * u;
+    drawGamFlower(g, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.5 + u * 0.2, u * 0.26, h2 * 3); }
+}
+function drawGamNecklace(g, x, y, u, now) {   // 감꽃 목걸이: 가슴께에 걸린 꽃 고리
+  const cy = y - u * 0.95;
+  g.save(); g.strokeStyle = "#8a6a3a"; g.lineWidth = Math.max(0.6, u * 0.03); g.beginPath(); g.ellipse(x, cy, u * 0.36, u * 0.26, 0, 0.1, Math.PI - 0.1); g.stroke();
+  for (let i = 0; i < 7; i++) { const a = 0.25 + i / 6 * (Math.PI - 0.5); drawGamFlower(g, x + Math.cos(a) * u * 0.36, cy + Math.sin(a) * u * 0.26, u * 0.14, i); }
+  g.restore();
 }
 function drawCockscombPatch(g, x, y, u, now, st, n) {   // 705장 맨드라미: 굵은 붉은 줄기, 닭 볏처럼 주름진 벨벳 꽃송이 (st 1 = 아직 잎만)
   if (!onScreen(x, y, u * 4)) return;

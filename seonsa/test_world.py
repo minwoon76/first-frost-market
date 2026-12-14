@@ -11290,6 +11290,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gamkkot_necklace_and_bonus(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.systems.gamnamu import is_gamtree
+        w.t = W.DAY_LEN * 0.3   # 여름 첫날 아침
+        self.assertTrue(w.gkt_season())
+        rid, x, y = w._gkt_trees()[0]
+        p.x, p.y = x, y + 1.5
+        v = w.gkt_view(p)
+        self.assertTrue(v and v[0][0] == rid)
+        w.command(p, {"t": "gkt_gather", "id": rid})
+        self.assertEqual(p.inv.get("감꽃", 0), int(W.B["gkt.n"]))
+        w.command(p, {"t": "gkt_gather", "id": rid})   # 하루 한 번
+        self.assertEqual(p.inv.get("감꽃", 0), int(W.B["gkt.n"]))
+        self.assertEqual(w.gkt_view(p)[0][3], 1)
+        self.assertEqual(w.gkt_bonus(p, rid), int(W.B["gkt.bonus"]))
+        p.add("감꽃 목걸이", 1)
+        w.gkt_made(p, "감꽃 목걸이")
+        self.assertEqual(p.gkt_left, int(W.B["gkt.beads"]))
+        h0 = p.hunger = 50.0
+        w.command(p, {"t": "use", "item": "감꽃 목걸이"})
+        self.assertEqual(p.gkt_bites, 1)
+        self.assertGreater(p.hunger, h0)
+        self.assertEqual(p.gkt_left, int(W.B["gkt.beads"]) - 1)
+        import bots as BOTS
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x + 1, p.y
+        self.assertEqual(w.gkt_near(p), o.id)
+        w.command(p, {"t": "gkt_give", "id": o.id})
+        self.assertEqual(p.gkt_gifts, 1)
+        self.assertFalse(p.has("감꽃 목걸이"))
+        self.assertEqual(o.bot.helped.get(p.id), 1)
+        w.t = W.CYCLE * 7 + W.DAY_LEN * 0.3   # 가을 — 감꽃 다 졌다
+        self.assertIsNone(w.gkt_view(p))
+
     def test_maendeurami_plant_and_jungyang(self):
         w = fresh_world()
         p = arrive(w)

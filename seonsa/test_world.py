@@ -11289,6 +11289,28 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_omija_five_tastes_and_hwachae(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.omj_spot()
+        p.x, p.y = x, y + 1
+        w.t = W.CYCLE * 4 + W.DAY_LEN * 0.3   # 여름: 아직
+        w._cmd_omj_pick(p, {})
+        self.assertFalse(p.inv.get("오미자"))
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.3   # 가을 1일째
+        w._cmd_omj_pick(p, {})
+        w._cmd_omj_pick(p, {})
+        self.assertEqual(p.inv.get("오미자"), 5)
+        for _ in range(6):
+            w._cmd_omj_taste(p, {})
+        self.assertEqual(w.omj_found(p), 5)
+        self.assertEqual(p.inv.get("오미자", 0), 0)   # 다섯 알로 다섯 맛, 여섯째는 먹지 않는다
+        self.assertEqual(w.omj_heat(p), 1.0)
+        w.omj_ate(p, "오미자 화채")
+        self.assertLess(w.omj_heat(p), 1.0)
+        w.t += 2000
+        self.assertEqual(w.omj_heat(p), 1.0)
+
     def test_mogwa_pick_and_pillow_scent(self):
         w = fresh_world()
         p = arrive(w)

@@ -5542,6 +5542,19 @@ function drawMat(st, x, y, u, lw, g, now) {   // 멍석 (246장): 마당에 편 
   if (spread) { g.fillStyle = "#e8c84a"; for (let i = 0; i < 40; i++) { const px = x + (hash(st[0], 200 + i) - 0.5) * u * 2.4, py = y + (hash(st[0], 300 + i) - 0.5) * u * 0.95; g.beginPath(); g.arc(px, py, u * 0.035, 0, TAU); g.fill(); } }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(spread ? "멍석 · 곡식 말리는 중" : "멍석", x, y - u * 0.9, u, "#f3ead8");
 }
+function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 낀 둥근 돌 몇 개, 그 틈에 별꼴 통통한 잎이 기어 퍼진다 (lush 0 억셈·1 연함)
+  const t = now / 1000;
+  g.save();
+  const rocks = [[-0.9, 0.1, 0.55], [0.3, -0.15, 0.7], [1.1, 0.2, 0.45], [-0.2, 0.45, 0.4]];
+  for (const [rx, ry, r] of rocks) { g.fillStyle = "rgba(0,0,0,0.18)"; g.beginPath(); g.ellipse(x + rx * u, y + ry * u + r * u * 0.35, r * u, r * u * 0.35, 0, 0, TAU); g.fill();
+    g.fillStyle = "#9a958a"; g.strokeStyle = "#4a463e"; g.lineWidth = lineW(u) * 0.5; g.beginPath(); g.ellipse(x + rx * u, y + ry * u - r * u * 0.2, r * u, r * u * 0.75, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#b8b3a6"; g.beginPath(); g.ellipse(x + (rx - r * 0.25) * u, y + (ry - r * 0.25) * u, r * u * 0.45, r * u * 0.22, -0.3, 0, TAU); g.fill(); }
+  for (let i = 0; i < 34; i++) { const h1 = hash(i * 3.1, 7), h2 = hash(i, 11.7), px = x + (h1 - 0.5) * u * 2.8, py = y + (h2 - 0.4) * u * 1.0, sw = Math.sin(t * 0.7 + i) * u * 0.01;
+    g.fillStyle = lush ? (i % 3 ? "#6aa83a" : "#9ad058") : "#7a8a40"; g.strokeStyle = "#3a5a1a"; g.lineWidth = lineW(u) * 0.2;
+    for (let k = 0; k < 5; k++) { const a = k * 1.2566 + h1 * 3; g.beginPath(); g.ellipse(px + Math.cos(a) * u * 0.13 + sw, py + Math.sin(a) * u * 0.08, u * 0.12, u * 0.065, a, 0, TAU); g.fill(); g.stroke(); }
+    if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
+  g.restore();
+}
 function drawStinkBugs(st, x, y, u, now) {   // 714장 노린재: 콩대에 붙은 방패꼴 초록갈색 벌레 (단계만큼)
   const lv = (st[5] || {})["노린재"] || 0, g = ctx, t = now / 1000;
   g.save();

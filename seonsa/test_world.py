@@ -11290,6 +11290,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dolnamul_pick_plant_home(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.3   # 봄 첫날
+        x, y = w.dnm_spot()
+        p.x, p.y = x, y + 1
+        w.command(p, {"t": "dnm_pick"})
+        self.assertEqual(p.inv.get("돌나물"), int(W.B["dnm.n"]))
+        w.command(p, {"t": "dnm_pick"})   # 하루 한 번
+        self.assertEqual(p.inv.get("돌나물"), int(W.B["dnm.n"]))
+        h = Struct(9910, "움막", p.x + 2, p.y, p.id)
+        w.structs[h.id] = h
+        p.add("돌", 1)
+        w.command(p, {"t": "dnm_plant"})
+        self.assertEqual(h.inv.get("돌나물"), w.day_no)
+        self.assertEqual(w.dnm_view(p)[5], 1)
+        w.t += W.CYCLE * int(W.B["dnm.root"])
+        before = p.inv.get("돌나물", 0)
+        w.command(p, {"t": "dnm_home"})
+        self.assertEqual(p.inv.get("돌나물", 0), before + int(W.B["dnm.home_n"]))
+        self.assertEqual(p.dnm_home_picks, 1)
+        w.dnm_ate(p, "돌나물 물김치")
+        self.assertEqual(w.dnm_heat(p), W.B["dnm.cool"])
+        w.t += W.CYCLE * 10   # 여름: 억세짐
+        p.dnm_day = None
+        p.x, p.y = x, y + 1
+        n = p.inv.get("돌나물", 0)
+        w.command(p, {"t": "dnm_pick"})
+        self.assertEqual(p.inv.get("돌나물", 0), n)
+
     def test_noringjae_shake_and_yield(self):
         w = fresh_world()
         p = arrive(w)

@@ -5732,7 +5732,7 @@ function guideUpdate(m) {
     }
   }
   if (S.pos && (cur.ch || 1) === 19) {   // 약초와 아픔
-    const herbs = (n) => { craftName = null; const r = nearestRes("herb", 1, 600); if (r) { GUIDE.target = r; farmHow = `큰 나무 그늘의 약초 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · ${me.inv["약초"] || 0}/${n}`; } else farmHow = "약초가 보이지 않는다. 숲 속 큰 나무 밑을 찾아보자"; };
+    const herbs = (n) => { craftName = null; const r = nearestRes("herb", 1, 600); if (r) { GUIDE.target = r; farmHow = `큰 나무 그늘의 약초 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · ${me.inv["약초"] || 0}/${n}`; } else farmHow = "약초가 보이지 않는다. 큰 나무 밑에 다시 돋을 때까지 그동안 다른 일을 하자"; };
     if (cur.id === "herb") herbs(4);
     else if ((cur.id === "brew" || cur.id === "medkit" || (cur.id === "tend" && !me.inv["약탕"])) && (me.inv["약초"] || 0) < 2) herbs(2);
     else if (cur.id === "tend" && !me.inv["약탕"]) { craftName = "약탕"; farmHow = "건넬 약탕을 달이자"; }

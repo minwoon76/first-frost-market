@@ -5572,7 +5572,7 @@ function guideUpdate(m) {
     if (cur.id === "sledride") {
       const dg = myDog();
       if (!me.inv["썰매"]) { GUIDE.done.delete("sledmake"); guideSave(); }
-      else if (!dg) { GUIDE.target = null; farmHow = "길든 개가 없다. 숲의 늑대 강아지를 길들이자"; }
+      else if (!dg) { GUIDE.done.delete("pup"); GUIDE.done.delete("tame"); guideSave(); GUIDE.target = null; farmHow = "길든 개가 없다. 숲의 늑대 강아지를 길들이자"; }   /* 재미 시험: r34 394일째 개가 떠난 뒤 대상 없이 한 시간 — pup·tame 는 myDog 로 되살아나니 지우면 11장 안내로 돌아감 */
       else if (dg[6] & 4) { GUIDE.target = { x: dg[1], y: dg[2], kind: "dog", did: dg[0], want: "따라와" }; farmHow = "기다리는 개에게 가서 \"따라와!\" 하자"; }
       else if (!me.sledOn) { GUIDE.target = { x: dg[1], y: dg[2], kind: "spot", strict: true }; farmHow = "개 곁으로 가자. 썰매 끈을 맨다"; }
       else {

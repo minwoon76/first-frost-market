@@ -11316,6 +11316,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hobansae_calls_rain(self):
+        w = fresh_world()
+        p = arrive(w)
+        W.B["hbs.chance"], old = 1.0, W.B["hbs.chance"]
+        try:
+            w.t = W.CYCLE * 4 + W.DAY_LEN * 0.1   # 여름 아침
+            w.weather = "clear"
+            w.weather_until = w.t + 5000
+            w._hbs_day = None
+            w._step_hobansae(1.0)
+        finally:
+            W.B["hbs.chance"] = old
+        h = w._hbs_on()
+        self.assertIsNotNone(h)
+        self.assertEqual(w.halo_forced(), "rain")
+        self.assertLessEqual(w.weather_until, w.t + W.B["hbs.lead_max"])
+        p.x, p.y = h[1] + 8, h[2]
+        self.assertIsNotNone(w.hbs_view(p))
+        w.command(p, {"t": "hbs_look"})
+        self.assertEqual(p.hbs_seen, 1)
+        p.x, p.y = h[1] + 1, h[2]
+        w.command(p, {"t": "hbs_look"})
+        self.assertEqual(p.hbs_flushed, 1)
+        self.assertIsNone(w._hbs_on())
+
     def test_multtesae_lure_find_watch(self):
         w = fresh_world()
         p = arrive(w)

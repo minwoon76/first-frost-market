@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.mgw) { const e = S.me.mgw; add(e[1] - 0.05, () => drawQuinceTree(e, sc, now, toX, toY)); if (e[7] > 0 && e[5] != null) add(e[6] + 0.3, () => drawQuinceScent(e, sc, now, toX, toY)); }   // 모과 (666장)
   if (S.me && S.me.sso) { const e = S.me.sso; add(e[1] - 0.05, () => drawCornelTree(e, sc, now, toX, toY)); }   // 산수유 (665장)
   if (S.me && S.me.gni && !S.me.gni[6]) { const e = S.me.gni; add(e[1] - 0.5, () => drawSwans(e, sc, now, toX, toY)); }   // 고니 (664장)
   if (S.me && S.me.gni && S.me.gni[6] && S.pos) { add(S.pos.y + 60, () => drawSwanFlyover(toX, toY, sc, now)); }
@@ -990,6 +991,37 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawQuince(g, x, y, s, lw) {   // 울퉁불퉁 노란 모과 한 알
+  g.fillStyle = "#e8c63a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4;
+  g.beginPath(); g.moveTo(x, y - s * 0.5); g.bezierCurveTo(x + s * 0.5, y - s * 0.55, x + s * 0.45, y + s * 0.15, x + s * 0.3, y + s * 0.45); g.bezierCurveTo(x + s * 0.1, y + s * 0.6, x - s * 0.35, y + s * 0.55, x - s * 0.4, y + s * 0.2); g.bezierCurveTo(x - s * 0.5, y - s * 0.2, x - s * 0.35, y - s * 0.45, x, y - s * 0.5); g.fill(); g.stroke();
+  g.fillStyle = "rgba(255,250,200,0.6)"; g.beginPath(); g.ellipse(x - s * 0.15, y - s * 0.2, s * 0.1, s * 0.16, -0.4, 0, TAU); g.fill();
+  g.fillStyle = "rgba(130,100,30,0.5)"; g.beginPath(); g.arc(x + s * 0.15, y + s * 0.2, s * 0.05, 0, TAU); g.arc(x - s * 0.2, y + s * 0.3, s * 0.04, 0, TAU); g.fill();
+}
+function drawQuinceTree(e, u, now, toX, toY) {   // 666장 모과나무: 얼룩덜룩 매끈한 줄기, 가을엔 노란 모과가 달리고 아래에도 떨어져 있다
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 9)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, ripe = e[2]; u = u * 1.5;
+  g.save();
+  g.fillStyle = "rgba(40,60,30,0.22)"; g.beginPath(); g.ellipse(cx, cy, u * 2.2, u * 0.7, 0, 0, TAU); g.fill();
+  g.fillStyle = "#8a7258"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.7;
+  g.beginPath(); g.moveTo(cx - u * 0.3, cy); g.bezierCurveTo(cx - u * 0.05, cy - u * 0.8, cx - u * 0.35, cy - u * 1.4, cx - u * 0.1, cy - u * 2.1); g.lineTo(cx + u * 0.15, cy - u * 2.1); g.bezierCurveTo(cx + u * 0.05, cy - u * 1.3, cx + u * 0.35, cy - u * 0.8, cx + u * 0.3, cy); g.closePath(); g.fill(); g.stroke();
+  for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? "#b3a07a" : "#6d8a5a"; g.beginPath(); g.ellipse(cx + ((k * 7) % 5 - 2) * u * 0.06, cy - u * (0.3 + k * 0.3), u * 0.09, u * 0.06, 0.4, 0, TAU); g.fill(); }   // 얼룩 껍질
+  for (let i = 0; i < 52; i++) { const a = i * 2.39, r = 0.15 + (i % 7) * 0.24, x = cx + Math.cos(a) * u * r * 1.15, y = cy - u * 2.9 + Math.sin(a) * u * r * 0.6;
+    g.fillStyle = ripe ? (i % 3 ? "#9a8a3a" : "#b8823a") : (i % 2 ? "#4c7d35" : "#5f9440"); g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(x, y, u * 0.3, u * 0.17, a, 0, TAU); g.fill(); g.stroke(); }
+  if (ripe) {
+    for (let i = 0; i < 7; i++) { const a = i * 2.1 + 0.5, r = 0.5 + (i % 3) * 0.45; drawQuince(g, cx + Math.cos(a) * u * r * 1.1, cy - u * 2.6 + Math.sin(a) * u * r * 0.5 + Math.sin(t * 0.8 + i) * u * 0.02, u * 0.42, lw); }
+    if (!e[4]) for (const [dx, dy] of [[-1.1, 0.2], [0.9, 0.35], [0.3, 0.55]]) drawQuince(g, cx + dx * u, cy + dy * u, u * 0.38, lw);   // 떨어진 모과
+  }
+  g.restore();
+}
+function drawQuinceScent(e, u, now, toX, toY) {   // 666장 머리맡 모과: 집 곁에 모과 한 알과 피어오르는 향 줄기
+  const cx = toX(e[5]) + u * 1.9, cy = toY(e[6]) + u * 0.6; if (!onScreen(cx, cy, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000;
+  g.save(); drawQuince(g, cx, cy, u * 0.75, lw);
+  g.strokeStyle = "rgba(232,198,58,0.85)"; g.lineWidth = u * 0.09; g.lineCap = "round";
+  for (let k = 0; k < 3; k++) { const ph = (t * 0.35 + k / 3) % 1, x = cx + (k - 1) * u * 0.25, y = cy - u * 0.5 - ph * u * 2.4; g.globalAlpha = 1 - ph;
+    g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + u * 0.2, y - u * 0.15, x - u * 0.2, y - u * 0.3, x, y - u * 0.45); g.stroke(); }
+  g.restore();
 }
 function drawCornelTree(e, u, now, toX, toY) {   // 665장 산수유: 껍질 일어난 늙은 줄기, 봄엔 노란 좁쌀꽃 구름, 가을·겨울엔 빨간 열매
   const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 9)) return;

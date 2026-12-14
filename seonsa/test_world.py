@@ -11289,6 +11289,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mogwa_pick_and_pillow_scent(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.mgw_spot()
+        p.x, p.y = x, y + 1
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.3   # 가을 1일째: 아직
+        w._cmd_mgw_pick(p, {})
+        self.assertFalse(p.inv.get("모과"))
+        w.t = W.CYCLE * 8 + W.DAY_LEN * 0.3   # 가을 3일째
+        w._cmd_mgw_pick(p, {})
+        w._cmd_mgw_pick(p, {})   # 하루 한 번
+        self.assertEqual(p.inv.get("모과"), 2)
+        w._cmd_mgw_put(p, {})   # 집 밖
+        self.assertEqual(p.inv.get("모과"), 2)
+        sh = W.Struct(w.nid(), "움막", p.x + 30, p.y, p.id)
+        w.structs[sh.id] = sh
+        p.x, p.y = sh.x, sh.y
+        self.assertIs(w.in_shelter(p.x, p.y), sh)
+        self.assertEqual(w.mgw_rest(p, sh), 1.0)
+        w._cmd_mgw_put(p, {})
+        self.assertEqual(p.inv.get("모과"), 1)
+        self.assertGreater(w.mgw_rest(p, sh), 1.0)
+        self.assertEqual(p.mgw_nights, 1)
+        self.assertEqual(w.mgw_view(p)[7], 6)
+        w.t += W.CYCLE * 6
+        self.assertEqual(w.mgw_rest(p, sh), 1.0)
+
     def test_sansuyu_bloom_berries_tea(self):
         w = fresh_world()
         p = arrive(w)

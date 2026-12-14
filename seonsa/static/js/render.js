@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.sdu && S.me.sdu[0] != null && S.me.sdu[2]) { const e = S.me.sdu; add(e[1], () => drawHorsetail(e, sc, now, toX, toY)); }   // 쇠뜨기 (654장)
   if (S.me && S.me.mdb && S.me.mdb[3] && S.pos) { const m = S.me.mdb; add(S.pos.y + 3, () => drawMalttukPop(m, toX(S.pos.x), toY(S.pos.y), sc, now)); }   // 말뚝박기 (653장)
   if (S.me && S.me.dgr) { const e = S.me.dgr; add(e[1] + 1, () => drawSolomonSeal(e, sc, now, toX, toY)); }   // 둥굴레 (652장)
   if (S.me && S.me.ppb) { const e = S.me.ppb; add(e[1], () => drawCogonPatch(e, sc, now, toX, toY)); }   // 삐비 띠밭 (651장)
@@ -976,6 +977,24 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawHorsetail(e, u, now, toX, toY) {   // 654장 쇠뜨기: 마디마디 푸른 줄기에 바늘 잎이 돌려나고, 이른 봄엔 갈색 붓 같은 뱀밥
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 8)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, early = e[2] === 1; u = u * 1.3;
+  g.save();
+  g.fillStyle = "rgba(60,90,60,0.25)"; g.beginPath(); g.ellipse(cx, cy, u * 2.8, u * 1.2, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 26; i++) {
+    const a = i * 2.399, r = Math.sqrt((i + 0.5) / 26), x = cx + Math.cos(a) * r * u * 2.5, y = cy + Math.sin(a) * r * u * 1.0, h = u * (0.7 + (i % 4) * 0.15), sw = Math.sin(t * 1.3 + i) * u * 0.04;
+    if (early) {
+      g.strokeStyle = "#cdb88f"; g.lineWidth = lw * 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + sw, y - h * 0.8); g.stroke();
+      g.strokeStyle = "#5a3e22"; g.lineWidth = lw * 0.3; for (let k = 1; k < 3; k++) { const yy = y - h * 0.8 * k / 3; g.beginPath(); g.moveTo(x - u * 0.06, yy); g.lineTo(x + u * 0.06, yy); g.stroke(); }
+      g.fillStyle = "#8a6232"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.25; g.beginPath(); g.ellipse(x + sw, y - h * 0.8 - u * 0.15, u * 0.08, u * 0.17, 0, 0, TAU); g.fill(); g.stroke();   // 붓 같은 뱀밥
+    } else {
+      g.strokeStyle = "#3f7a2f"; g.lineWidth = lw * 0.75; g.beginPath(); g.moveTo(x, y); g.lineTo(x + sw, y - h * 1.2); g.stroke();
+      for (let k = 1; k <= 4; k++) { const f = k / 5, yy = y - h * 1.2 * f, xx = x + sw * f, w = u * 0.32 * (1 - f * 0.55); g.strokeStyle = "#2a4e1e"; g.lineWidth = lw * 0.25; g.beginPath(); g.moveTo(xx - u * 0.04, yy); g.lineTo(xx + u * 0.04, yy); g.stroke(); g.strokeStyle = "#4f8f38"; g.lineWidth = lw * 0.38; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(xx, yy); g.quadraticCurveTo(xx + s * w * 0.6, yy - u * 0.03, xx + s * w, yy + u * 0.1); g.stroke(); } }   // 마디·돌려난 바늘 잎
+    }
+  }
+  g.restore();
 }
 function drawMalttukPop(m, x, y, u, now) {   // 653장 말뚝박기: 올라타면 "버텼다!", 무너지면 흙먼지 속 "와르르!"
   const g = ctx, t = now / 1000, fall = m[3] === 2;

@@ -31,6 +31,8 @@ class ItemSystem:
             return self.jat_open(p)   # 잣 (jat.py)
         if item == "쪽지":
             return self.ssk_read(p)   # 쪽지 (jjokji.py)
+        if item == "쇠뜨기":
+            return self.sdu_scrub(p)   # 쇠뜨기 (soetteugi.py)
         if item == "엉겅퀴 잎":
             return self.ekg_use(p)   # 엉겅퀴 (eonggeongkwi.py)
         if item == "오소리 기름":
@@ -209,9 +211,12 @@ class ItemSystem:
         self.gwaro_eat(p, item, food)   # 따끈한 것·꿀은 고단함을 풀어 준다 (gwaro.py)
         if food.get("sick_chance"):
             roll = self.rng.random()
-            k = self.soap_sick(p) * self.germ_sick(p)   # 비누 (soap.py), 현미경으로 안 세균 (hyeonmi.py)
+            k0 = self.soap_sick(p) * self.germ_sick(p)   # 비누 (soap.py), 현미경으로 안 세균 (hyeonmi.py)
+            k = k0 * self.sdu_sick(p)   # 쇠뜨기로 닦은 그릇 (soetteugi.py)
             if food["sick_chance"] * k <= roll < food["sick_chance"]:
-                if food["sick_chance"] * self.soap_sick(p) <= roll:
+                if food["sick_chance"] * k0 <= roll:
+                    self.sdu_saved(p)
+                elif food["sick_chance"] * self.soap_sick(p) <= roll:
                     self.germ_saved(p)
                 else:
                     self.soap_saved(p)   # 비누로 씻은 손 (soap.py)

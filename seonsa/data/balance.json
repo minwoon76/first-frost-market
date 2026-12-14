@@ -400,6 +400,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "deuldol", "name": "들돌", "items": [
+      {"key": "dld.reach", "label": "들돌 드는 거리", "unit": "m", "default": 2.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dld.show", "label": "들돌 보이는 거리", "unit": "m", "default": 60, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "dld.need", "label": "들돌 어깨 넘기기까지", "unit": "번", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "dld.stam", "label": "들돌 들 기운", "unit": "", "default": 60, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "dld.hunger", "label": "들돌 들 배", "unit": "", "default": 40, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "dld.cost", "label": "들돌 드는 기운", "unit": "", "default": 30, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "dld.strain", "label": "삐끗 체력", "unit": "", "default": 8, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "dld.cap", "label": "들돌 든 뒤 짐 더", "unit": "칸", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "dld.crowd", "label": "들돌 구경 거리", "unit": "m", "default": 12, "min": 2, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "dld.joy", "label": "들돌 든 기쁨", "unit": "초", "default": 300, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "gamkkot", "name": "감꽃", "items": [
       {"key": "gkt.days", "label": "감꽃 지는 날 (여름 며칠째까지)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "gkt.range", "label": "감꽃 감나무 찾는 범위", "unit": "m", "default": 250, "min": 50, "max": 1000, "step": 10, "live": true, "desc": ""},

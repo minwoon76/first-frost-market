@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.dld) { const d = S.me.dld; add(d[1], () => drawLiftStone(ctx, toX(d[0]), toY(d[1]), sc * 1.4, d[3], d[4])); }   // 들돌 (707장)
   if (S.me && S.me.gkt) for (const t of S.me.gkt) add(t[2] + 0.4, () => drawFallenGamFlowers(ctx, toX(t[1]), toY(t[2]), sc, t[0], t[3] ? 4 : 18));   // 감꽃 (706장)
   if (S.me && S.me.inv && S.me.inv["감꽃 목걸이"] && S.pos) add(S.pos.y + 0.05, () => drawGamNecklace(ctx, toX(S.pos.x), toY(S.pos.y), sc, now));
   if (S.me && S.me.mdm && S.me.mdm[0] != null) { const k = S.me.mdm; add(k[1], () => drawCockscombPatch(ctx, toX(k[0]), toY(k[1]), sc * 1.4, now, k[2] ? 2 : 1, 9)); }   // 맨드라미 (705장)
@@ -1083,6 +1084,21 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawLiftStone(g, x, y, u, pow, done) {   // 707장 들돌: 손때 묻어 반들반들한 둥근 화강암, 둘레 흙은 발길에 다져짐
+  if (!onScreen(x, y, u * 3)) return;
+  const lw = lineW(u);
+  g.save();
+  g.fillStyle = "rgba(120,96,60,0.35)"; g.beginPath(); g.ellipse(x, y + u * 0.15, u * 1.5, u * 0.55, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.3; g.fillStyle = "rgba(90,70,40,0.35)"; g.beginPath(); g.ellipse(x + Math.cos(a) * u * 1.15, y + u * 0.15 + Math.sin(a) * u * 0.4, u * 0.13, u * 0.07, a, 0, TAU); g.fill(); }   // 발자국
+  g.fillStyle = "rgba(0,0,0,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.08, u * 0.62, u * 0.2, 0, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(x - u * 0.2, y - u * 0.6, u * 0.05, x, y - u * 0.35, u * 0.7);
+  gr.addColorStop(0, "#d8d4cc"); gr.addColorStop(0.6, "#a8a49a"); gr.addColorStop(1, "#77736a");
+  g.fillStyle = gr; g.strokeStyle = "#3a3832"; g.lineWidth = lw; g.beginPath(); g.ellipse(x, y - u * 0.35, u * 0.62, u * 0.48, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.ellipse(x - u * 0.22, y - u * 0.6, u * 0.16, u * 0.08, -0.4, 0, TAU); g.fill();   // 손때 윤기
+  g.fillStyle = "rgba(60,56,50,0.5)"; for (const [dx, dy] of [[0.2, -0.2], [-0.1, -0.15], [0.32, -0.45], [-0.35, -0.3], [0.05, -0.05]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, u * 0.03, 0, TAU); g.fill(); }   // 화강암 알갱이
+  if (done) { g.strokeStyle = "#c8a040"; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(x - u * 0.62, y - u * 0.35); g.quadraticCurveTo(x, y - u * 0.15, x + u * 0.62, y - u * 0.35); g.stroke(); }   // 든 사람 새끼줄
+  g.restore();
 }
 function drawGamFlower(g, x, y, r, a) {
   g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = "#f6eaa8"; g.strokeStyle = "#a8903a"; g.lineWidth = Math.max(0.6, r * 0.12); g.beginPath();

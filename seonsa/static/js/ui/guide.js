@@ -1806,7 +1806,7 @@ function nextStepFor(item, depth = 0) {
     if ((fi["굽는"] || 0) > 0) return { target: dist(k[2], k[3], S.pos.x, S.pos.y) > 3 ? { x: k[2], y: k[3], kind: "struct", strict: true } : null, wait: true };
     if (!me.inv["거푸집"]) { if (canCraft("거푸집")) return nextStepFor("거푸집", depth + 1); const m = missingFor("거푸집")[0]; return m ? nextStepFor(m[0], depth + 1) : {}; }
     if ((me.inv["구리"] || 0) < (B_["bronze.copper"] ?? 1)) return nextStepFor("구리", depth + 1);
-    if ((me.inv["주석돌"] || 0) < (B_["bronze.tin"] ?? 1)) return { target: nearestRes("tin", 1, 600) };
+    if ((me.inv["주석돌"] || 0) < (B_["bronze.tin"] ?? 1)) return { target: nearestRes("tin", 1, 1500) };   // 재미 시험: r34 331일째 가까운 주석돌을 다 캐고 600m 밖만 남아 대상 없이 서 있음 (tin 단계는 1500m)
     if ((me.inv["장작"] || 0) < (B_["kiln.wood"] ?? 3)) return nextStepFor("장작", depth + 1);
     return { target: { x: k[2], y: k[3], kind: "struct", want: "청동 붓기", strict: true } };
   }

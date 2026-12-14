@@ -25498,6 +25498,14 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(sp.inv.get("잣는", 0), 0)
         w._weave_acc = W.B["spin.time"] + 1
         w._step_weaving(0)
+        keep = dict(p.inv)
+        p.inv["돌"] = p.inv.get("돌", 0) + int(p.inv_cap() - p.count())   # 꽉 찬 가방: 실은 물레에 남고 까닭을 말한다
+        p.out.clear()
+        w.command(p, {"t": "spin_take", "id": sp.id})
+        self.assertFalse(p.inv.get("실"))
+        self.assertTrue(sp.inv.get("실"))
+        self.assertTrue(any("꽉 찼다" in (e.get("m") or "") for e in p.out))
+        p.inv = keep
         w.command(p, {"t": "spin_take", "id": sp.id})
         self.assertEqual(p.inv.get("실"), W.B["spin.yield"])
         # 그물: 강가에서만 친다

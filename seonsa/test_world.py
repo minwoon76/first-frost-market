@@ -24394,7 +24394,21 @@ class FirstVillage(unittest.TestCase):
                 a.x, a.y = p.x + 1.0, p.y
                 hp = p.hp
                 w._bear_step(a, spec, 0.1)
-                self.assertEqual(hp - p.hp, W.B["bear.hit"])
+                self.assertEqual(p.hp, hp)   # 재미 시험 122: 먼저 꿀을 낚아채 물러난다
+                self.assertNotIn("꿀", p.inv)
+                self.assertIsNone(a.angry_at)
+                p.inv["꿀"] = 1
+                a.flee_until, a.hit_at = 0, 0
+                a.x, a.y = p.x + 20, p.y
+                x0 = a.x
+                w._bear_step(a, spec, 1.0)
+                self.assertEqual(a.x, x0)   # 배부른 곰은 한동안 꿀 냄새를 안 쫓는다
+                a.angry_at, a.angry_until = p.id, w.t + 20
+                a.x, a.y = p.x + 1.0, p.y
+                w.bear_hurt(p, a)
+                a.x, a.y, a.hit_at, a.flee_until = p.x + 1.0, p.y, 0, 0
+                w._bear_step(a, spec, 0.1)
+                self.assertEqual(hp - p.hp, W.B["bear.hit"])   # 다친 곰은 꿀로 달랠 수 없다
                 h = W.Struct(w.nid(), "나무집", p.x, p.y, p.id)
                 w.structs[h.id] = h
                 a.x, a.y, a.hit_at, a.flee_until = p.x + 1.0, p.y, 0, 0

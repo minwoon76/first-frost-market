@@ -624,6 +624,24 @@ class Rules(unittest.TestCase):
         self.assertEqual(len(w.bots), 4)
 
 
+    def test_full_bag_bot_still_takes_gift(self):
+        # 재미 시험: 짐 꽉 찬 주민에게 삼베옷을 건네다 "상대가 더 들 수 없다" 81번
+        w = fresh_world()
+        p = arrive(w)
+        b = spawn_bots(w)[0].p
+        b.x, b.y, b.waiting_train = p.x + 1, p.y, False
+        b.inv = {"돌": W.B["person.inv_limit"]}
+        p.inv["삼베옷"] = 1
+        w.command(p, {"t": "give", "id": b.id, "item": "삼베옷"})
+        self.assertEqual(b.inv.get("삼베옷"), 1)
+        self.assertFalse(p.inv.get("삼베옷"))
+        o = arrive(w, "나")   # 사람끼리는 그대로
+        o.x, o.y = p.x - 1, p.y
+        o.inv = {"돌": W.B["person.inv_limit"]}
+        p.inv["삼베옷"] = 1
+        w.command(p, {"t": "give", "id": o.id, "item": "삼베옷"})
+        self.assertEqual(p.inv.get("삼베옷"), 1)
+
     def test_cold_bot_tops_up_out_fire_before_lighting(self):
         # 재미 시험: 꺼진 불 땔감이 딱 60이면 든 가지를 안 넣고 붙였다가 금세 꺼져 얼어 죽던 것
         w = fresh_world()

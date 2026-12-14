@@ -11359,6 +11359,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_saebaengi_night(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN + 60   # 여름 밤
+        self.assertGreaterEqual(w.dark, W.B["sby.dark"])
+        p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 0.5
+        p.inv.clear()
+        p.add("소쿠리", 1)
+        self.assertIsNone(w.sby_view(p))   # 불이 없다
+        p.torch = 900
+        self.assertTrue(w.sby_view(p))
+        w.rng.random = lambda: 0.1
+        try:
+            for _ in range(int(W.B["sby.max"]) + 1):
+                w.command(p, {"t": "sby_scoop"})
+                w.t += W.B["sby.gap"] + 0.1
+        finally:
+            del w.rng.random
+        self.assertEqual(p.sby_scoops, int(W.B["sby.max"]))
+        self.assertGreaterEqual(p.inv.get("새뱅이", 0), 2 * int(W.B["sby.max"]))
+        self.assertEqual(w.sby_view(p), [[], 1])   # 다 떴다
+        p.y += W.B["sby.seg"] * 1.5
+        p.x = W.river_x(p.y) + W.river_w(p.y) / 2 + 0.5
+        self.assertTrue(w.sby_view(p))
+
     def test_sogari_rapids(self):
         w = fresh_world()
         p = arrive(w)

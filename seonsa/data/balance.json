@@ -403,6 +403,22 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gaeguribap", "name": "개구리밥", "items": [
+      {"key": "gkb.come", "label": "개구리밥이 묻어 올 확률 (분마다)", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "gkb.seed", "label": "처음 뜨는 몫", "unit": "%", "default": 4, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "gkb.rate", "label": "불어나는 빠르기 (분마다, 덮인 몫 10당)", "unit": "%", "default": 0.15, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gkb.summer", "label": "여름 불어남 배수", "unit": "배", "default": 1.5, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gkb.lo", "label": "김을 막는 덮임", "unit": "%", "default": 30, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "gkb.kim", "label": "덮인 논 김 돋음 배수", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gkb.thick", "label": "빽빽한 덮임", "unit": "%", "default": 80, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "gkb.choke", "label": "빽빽한 논 벼 자람 배수", "unit": "배", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gkb.reach", "label": "논·밭 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gkb.take", "label": "소쿠리로 한 번 걷는 몫", "unit": "%", "default": 30, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gkb.per", "label": "가방 개구리밥 1줌 당 몫", "unit": "%", "default": 10, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "gkb.keep", "label": "걷지 않고 남기는 몫", "unit": "%", "default": 20, "min": 0, "max": 90, "step": 5, "live": true, "desc": ""},
+      {"key": "gkb.need", "label": "밭 거름 한 번에 드는 개구리밥", "unit": "줌", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gkb.soil", "label": "거름 한 번 땅심", "unit": "", "default": 6, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "saebaengi", "name": "새뱅이", "items": [
       {"key": "sby.near", "label": "새뱅이 안내 거리 (강에서)", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
       {"key": "sby.dark", "label": "새뱅이 눈이 보이는 어둠", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

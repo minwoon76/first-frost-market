@@ -2465,7 +2465,7 @@ function contextActions() {
   if (S.wx && S.wx.ilsik > 0 && (inv["북"] || inv["토기"])) A(`${inv["북"] ? "북" : "토기"} 두드려 불개 쫓기`, () => send({ t: "ilsik_bang" }), "E", null, "give");   // 불개와 일식 (216장)
   if (inv["고사리나물"] && (GUIDE.cur === "gosarinamul" || (me.stamina || 100) < 40)) A("고사리나물 먹기", () => send({ t: "use", item: "고사리나물" }), "E", null, "eat");   // 220장
   if (me.web && S.pos && dist(me.web[0], me.web[1], S.pos.x, S.pos.y) <= ((S.balance || {})["web.reach"] ?? 2.5) - 0.2) A(me.web[2] ? "이슬 거미줄 다시 살피기" : "이슬 거미줄 살피기 (맑음 징조)", () => send({ t: "web_look" }), me.web[2] ? null : "E", null, "gather");   // 302장 거미줄
-  if (me.ant && S.pos && dist(me.ant[0], me.ant[1], S.pos.x, S.pos.y) <= ((S.balance || {})["ant.reach"] ?? 2) - 0.2) A(me.ant[3] ? "개미 떼 다시 들여다보기" : "개미 떼 들여다보기 (비 징조)", () => send({ t: "ant_watch" }), me.ant[3] ? null : "E", null, "gather");   // 301장 개미 떼
+  if (me.ant && S.pos && dist(me.ant[0], me.ant[1], S.pos.x, S.pos.y) <= ((S.balance || {})["ant.reach"] ?? 2) - 0.2) A(me.ant[3] ? "개미 떼 다시 들여다보기" : "개미 떼 들여다보기 (비 징조)", () => send({ t: "ant_watch" }), me.ant[3] ? null : "E", null, me.ant[3] ? "setting" : "gather");   /* 재미 시험: r34 389일째 본 개미 떼 다시 보기가 E 앞에 와 같은 말 24번 → 본 뒤엔 맨 뒤로 */   // 301장 개미 떼
   if (me.yaksu && me.yaksu.length && S.pos && !me.yaksuDone) { const ys = me.yaksu.map((s) => [s, dist(s[0], s[1], S.pos.x, S.pos.y)]).sort((a, b) => a[1] - b[1])[0];   // 263장
     if (ys[1] <= ((S.balance || {})["yaksu.reach"] ?? 3) - 0.3) A("약수 마시기", () => send({ t: "yaksu_drink" }), "E", { x: ys[0][0], y: ys[0][1], kind: "struct" }, "eat"); }
   if (me.tickItch || (GUIDE.cur === "tickcheck" && S.wx && S.wx.season === "여름")) A("몸 살피기 (진드기 떼기)", () => send({ t: "tick_check" }), me.tickItch ? "E" : null, null, "revive");   // 262장

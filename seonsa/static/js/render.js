@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.ppk) { const e = S.me.ppk; add(e[1], () => drawBabsaeNest(e, sc, now, toX, toY)); }   // 뻐꾸기 (670장)
   if (S.me && S.me.kkj && S.me.kkj[5] === -1 && S.pos) { const k = S.me.kkj; drawTailLineTrail(k); add(k[1] - 6.5, () => drawTailGame(k, sc, toX, toY)); add(S.pos.y + 0.3, () => worldLabel(`${Math.ceil(k[4])}초`, toX(S.pos.x), toY(S.pos.y) - sc * 3.0, sc, "#fff4d6")); tailKids(k).forEach((d) => add(d[1], () => drawTailKid(ctx, toX(d[0]), toY(d[1]), sc * 2.1, lineW(sc), d[2], d[3], now / 1000, d[4]))); }   // 꼬리잡기 (669장)
   else if (S._kkjTrail) S._kkjTrail = null;
   if (S.me && S.me.kkj && S.me.kkj[5] >= 0 && S.pos) { const r = S.me.kkj[5]; add(S.pos.y + 0.2, () => worldLabel(r ? "잡았다!" : "놓쳤다…", toX(S.pos.x), toY(S.pos.y) - sc * 3.2, sc, r ? "#ffe7a8" : "#cfe8ff")); }
@@ -996,6 +997,43 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawTinyBird(g, x, y, s, lw, body, t, k, fly) {   // 작은 새 한 마리 (뱁새: 갈색 둥근 몸, 긴 꼬리 / 뻐꾸기: 회색, 배 가로줄)
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.fillStyle = body;
+  if (fly) { const f = Math.sin(t * 14 + k) * 0.5; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + sd * s * 0.5, y - s * (0.5 + f), x + sd * s, y - s * (0.1 + f)); g.lineTo(x, y + s * 0.1); g.fill(); g.stroke(); } }
+  g.beginPath(); g.ellipse(x, y, s * 0.42, s * 0.32, 0, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(x + s * 0.35, y - s * 0.05); g.lineTo(x + s * 0.95, y - s * 0.25); g.lineTo(x + s * 0.9, y + s * 0.05); g.closePath(); g.fill(); g.stroke();   // 꼬리
+  g.beginPath(); g.arc(x - s * 0.35, y - s * 0.25, s * 0.22, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#1b1208"; g.beginPath(); g.arc(x - s * 0.42, y - s * 0.3, Math.max(0.6, s * 0.05), 0, TAU); g.fill();
+  g.fillStyle = "#e8b030"; g.beginPath(); g.moveTo(x - s * 0.55, y - s * 0.27); g.lineTo(x - s * 0.72, y - s * 0.22); g.lineTo(x - s * 0.55, y - s * 0.17); g.fill();
+}
+function drawBabsaeNest(e, u, now, toX, toY) {   // 670장 뱁새 둥지: 덤불 속 밥그릇 둥지, 철마다 알·새끼·큰 뻐꾸기 새끼
+  const cx = toX(e[0]), cy = toY(e[1]); if (!onScreen(cx, cy, u * 6)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, st = e[2], rm = e[5]; u = u * 1.5;
+  g.save();
+  g.fillStyle = "rgba(40,60,30,0.25)"; g.beginPath(); g.ellipse(cx, cy, u * 1.6, u * 0.55, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 22; i++) { const a = i * 2.39, r = 0.2 + (i % 5) * 0.25, x = cx + Math.cos(a) * u * r * 1.1, y = cy - u * 0.75 + Math.sin(a) * u * r * 0.55;   // 덤불
+    if (Math.abs(x - cx) < u * 0.45 && y < cy - u * 0.7) continue;   // 둥지 자리는 비워 둔다
+    g.fillStyle = i % 2 ? "#3f6e2c" : "#55883a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(x, y, u * 0.28, u * 0.18, a, 0, TAU); g.fill(); g.stroke(); }
+  const nx = cx, ny = cy - u * 0.9;
+  g.fillStyle = "#a8865a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(nx, ny, u * 0.5, u * 0.26, 0, 0, Math.PI); g.lineTo(nx - u * 0.5, ny); g.fill(); g.stroke();   // 둥지 그릇
+  g.fillStyle = "#5a4430"; g.beginPath(); g.ellipse(nx, ny, u * 0.42, u * 0.13, 0, 0, TAU); g.fill();
+  g.strokeStyle = "#c8a878"; g.lineWidth = u * 0.025; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(nx - u * 0.5 + k * u * 0.18, ny + u * 0.02); g.lineTo(nx - u * 0.38 + k * u * 0.16, ny + u * 0.2); g.stroke(); }
+  if (st === 2) { for (let k = 0; k < 4; k++) { g.fillStyle = "#9cd0e8"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.beginPath(); g.ellipse(nx - u * 0.27 + k * u * 0.15, ny - u * 0.02, u * 0.065, u * 0.085, 0, 0, TAU); g.fill(); g.stroke(); }
+    if (!rm) { g.fillStyle = "#e8dcc8"; g.beginPath(); g.ellipse(nx + u * 0.3, ny - u * 0.06, u * 0.1, u * 0.13, 0.2, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#7a5a3a"; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(nx + u * (0.27 + (k % 3) * 0.03), ny - u * (0.13 - (k >> 1) * 0.05), u * 0.015, 0, TAU); g.fill(); }
+      drawTinyBird(g, cx - u * 1.2, cy - u * 1.7 + Math.sin(t) * u * 0.05, u * 0.55, lw, "#8a8e98", t, 0, false); } }   // 근처 가지의 뻐꾸기
+  if (st === 3 || st === 4) {
+    if (rm) { for (let k = 0; k < 4; k++) { const open = Math.sin(t * 6 + k) > 0.3; g.fillStyle = st === 3 ? "#e8a090" : "#8a6a4a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; const x = nx - u * 0.27 + k * u * 0.17, y = ny - u * 0.08; g.beginPath(); g.arc(x, y, u * 0.08, 0, TAU); g.fill(); g.stroke(); if (open) { g.fillStyle = "#f5d020"; g.beginPath(); g.moveTo(x - u * 0.05, y - u * 0.06); g.lineTo(x, y - u * 0.2); g.lineTo(x + u * 0.05, y - u * 0.06); g.fill(); } } }
+    else { const big = st === 3 ? 0.18 : 0.34; g.fillStyle = st === 3 ? "#e8a090" : "#7a7e88"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.ellipse(nx, ny - u * big * 0.6, u * big * 1.2, u * big, 0, 0, TAU); g.fill(); g.stroke();
+      if (st === 4) { g.strokeStyle = "rgba(60,55,50,0.6)"; g.lineWidth = u * 0.025; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(nx - u * 0.2 + k * u * 0.12, ny - u * 0.05); g.lineTo(nx - u * 0.15 + k * u * 0.12, ny - u * 0.3); g.stroke(); } }   // 깃 줄무늬
+      const hx = nx - u * big * 0.55, hy = ny - u * big * 1.1, gape = 0.12 + 0.1 * Math.max(0, Math.sin(t * 5));
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(hx, hy, u * 0.06, 0, TAU); g.fill(); g.fillStyle = "#1b1208"; g.beginPath(); g.arc(hx - u * 0.01, hy, u * 0.035, 0, TAU); g.fill();   // 눈
+      g.fillStyle = "#f08a20"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.35; g.beginPath(); g.moveTo(hx - u * 0.05, hy + u * 0.06); g.lineTo(hx - u * 0.32, hy + u * 0.02 - u * gape); g.lineTo(hx - u * 0.12, hy + u * 0.12); g.lineTo(hx - u * 0.32, hy + u * 0.2 + u * gape * 0.5); g.closePath(); g.fill(); g.stroke();   // 쩍 벌린 주황 입
+      if (st === 3) { g.fillStyle = "#9cd0e8"; g.beginPath(); g.ellipse(nx + u * 0.75, cy - u * 0.1, u * 0.065, u * 0.085, 0.8, 0, TAU); g.fill(); g.stroke(); }   // 밀려 떨어진 알
+      if (st === 4) drawTinyBird(g, nx + u * 0.55, ny - u * 0.5 + Math.sin(t * 3) * u * 0.05, u * 0.32, lw, "#a8724a", t, 1, false); }   // 작은 뱁새 어미가 먹이를
+  }
+  if (st === 5) { const n = rm ? 4 : 1; for (let k = 0; k < n; k++) { const ph = (t * 0.25 + k * 0.23) % 1; drawTinyBird(g, nx + ph * u * 4 - u * 0.5 + k * u * 0.3, ny - ph * u * 3 - k * u * 0.2, u * (rm ? 0.3 : 0.55), lw, rm ? "#a8724a" : "#8a8e98", t, k, true); } }
+  g.restore();
 }
 function drawTailKid(g, x, y, u, lw, body, cloth, t, k) {   // 꼬리잡기 아이 한 명 (작은 사람)
   const b = Math.abs(Math.sin(t * 9 + k)) * u * 0.08;

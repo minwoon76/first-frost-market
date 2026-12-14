@@ -11290,6 +11290,70 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_baemttalgi_tap_pick_salve(self):
+        w = fresh_world()
+        p = arrive(w)
+        pts = w.bmd_patches()
+        self.assertTrue(1 <= len(pts) <= int(W.B["bmd.n"]))
+        w.t = W.CYCLE * 1 + W.DAY_LEN * 0.3   # 여름 둘째 날
+        self.assertEqual(w.bmd_stage(), 2)
+        hid = [i for i in range(len(pts)) if w.bmd_hidden(i)]
+        free = [i for i in range(len(pts)) if not w.bmd_hidden(i)]
+        day = 1
+        while not hid or not free:   # 숨은 덤불·빈 덤불이 다 있는 날 찾기
+            day += 1
+            w.t = W.CYCLE * (day % 4) + W.CYCLE * 24 * (day // 4) + W.DAY_LEN * 0.3
+            if w.bmd_stage() != 2 or w.bmd_patches() != pts:
+                continue
+            hid = [i for i in range(len(pts)) if w.bmd_hidden(i)]
+            free = [i for i in range(len(pts)) if not w.bmd_hidden(i)]
+            if day > 400:
+                self.skipTest("덤불이 한 곳뿐")
+        x, y = pts[hid[0]]
+        p.x, p.y = x, y + 1
+        v = w.bmd_view(p)
+        self.assertEqual(v[5], 1)   # 살랑
+        n0 = len(w.snakes)
+        w.command(p, {"t": "bmd_pick"})   # 안 두드리고 손 넣음 → 독사
+        self.assertEqual(len(w.snakes), n0 + 1)
+        self.assertEqual(p.bmd_snake, 1)
+        self.assertEqual(p.inv.get("뱀딸기", 0), 0)
+        w.snakes.clear()
+        x, y = pts[free[0]]
+        p.x, p.y = x, y + 1
+        p.inv["나뭇가지"] = 1
+        w.command(p, {"t": "bmd_tap"})
+        w.command(p, {"t": "bmd_pick"})
+        self.assertEqual(p.inv.get("뱀딸기", 0), int(W.B["bmd.berries"]))
+        self.assertEqual(p.bmd_picks, 1)
+        w.command(p, {"t": "use", "item": "뱀딸기"})
+        self.assertEqual(p.bmd_ate, 1)
+        p.inv["뱀딸기 즙"] = 1
+        p.ill, p.ill_t = "뱀독", 300.0
+        w.command(p, {"t": "use", "item": "뱀딸기 즙"})
+        self.assertAlmostEqual(p.ill_t, 300.0 * W.B["bmd.salve"], places=3)
+        self.assertEqual(p.bmd_salved, 1)
+        self.assertEqual(p.inv.get("뱀딸기 즙", 0), 0)
+
+    def test_baemttalgi_tap_shoos_hidden_snake(self):
+        w = fresh_world()
+        p = arrive(w)
+        pts = w.bmd_patches()
+        for day in range(1, 400):
+            w.t = W.CYCLE * ((day % 4) + 24 * (day // 4)) + W.DAY_LEN * 0.3
+            if w.bmd_patches() == pts and w.bmd_hidden(0):
+                break
+        x, y = pts[0]
+        p.x, p.y = x, y + 1
+        p.inv["지팡이"] = 1
+        w.command(p, {"t": "bmd_tap"})
+        self.assertEqual(p.bmd_shoo, 1)
+        self.assertFalse(w.bmd_hidden(0))
+        n0 = len(w.snakes)
+        w.command(p, {"t": "bmd_pick"})
+        self.assertEqual(len(w.snakes), n0)
+        self.assertGreater(p.inv.get("뱀딸기", 0), 0)
+
     def test_wonchuri_shoots_and_dayflower(self):
         w = fresh_world()
         p = arrive(w)

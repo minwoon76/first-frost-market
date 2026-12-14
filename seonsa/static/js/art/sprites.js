@@ -663,6 +663,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
     }
     if (gr >= 70) blob(g, px + sway + u * 0.18, py - h + u * (ripe ? 0.2 : 0.05), u * 0.08, u * 0.22, ripe ? "#e2c25a" : "#b7c860", lw * 0.5, ripe ? 0.9 : 0.3);
   }
+  if (fd["뜸부기"] && n) drawRailBird(st, x, y, u, lw, g, now, W2, H2);   // 뜸부기 (675장)
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(n ? (gr >= 100 ? "논 · 벼가 여물었다" : `논 · 벼 ${Math.floor(gr)}%`) : open ? "논 · 물이 찼다" : "논", x, y - u * 2.2, u, "#f3ead8");
 }
 function drawField(st, x, y, u, lw, g, now) {
@@ -4633,6 +4634,25 @@ function drawChikVine(r, x, y, u, v) {
 }
 
 // 개구리 (169장): 논두렁 가장자리에 앉은 초록 개구리들. 밤이면 볼주머니가 부풀며 "개굴" 소리가 번갈아 오른다
+function drawRailBird(st, x, y, u, lw, g, now, W2, H2) {   // 675장 뜸부기: 벼 포기 사이로 잿빛 머리·붉은 이마가 언뜻, 우는 때엔 "뜸북"
+  const tb = S.me && S.me.tbg && S.me.tbg[0] === st[0] ? S.me.tbg : null, calling = tb && tb[3], t = now / 1000;
+  const cyc = (t * 0.35 + hash(st[0], 81)) % 1, peek = calling ? Math.max(0, Math.sin(cyc * TAU)) : Math.max(0, Math.sin(cyc * TAU) - 0.85) * 6;
+  const bx = x + (hash(st[0], 82) - 0.5) * W2 * 0.9, by = y + (hash(st[0], 83) - 0.3) * H2 * 0.5, s = u * 0.85, up = peek * s * 0.55;
+  g.save(); g.translate(bx, by);
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+  g.fillStyle = "#5a5a58"; g.beginPath(); g.ellipse(0, -s * 0.15, s * 0.55, s * 0.3, -0.15, 0, TAU); g.fill(); g.stroke();   // 등 (벼 속에 잠김)
+  for (const k of [-0.3, 0, 0.3]) { g.strokeStyle = "#3e3a32"; g.lineWidth = s * 0.05; g.beginPath(); g.moveTo(k * s - s * 0.15, -s * 0.3); g.lineTo(k * s + s * 0.1, -s * 0.05); g.stroke(); }   // 등 깃 무늬
+  g.strokeStyle = THEME.ink; g.lineWidth = s * 0.24; g.lineCap = "round"; g.beginPath(); g.moveTo(-s * 0.25, -s * 0.2); g.lineTo(-s * 0.35, -s * 0.45 - up); g.stroke();
+  g.strokeStyle = "#6b6a66"; g.lineWidth = s * 0.17; g.stroke(); g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;   // 목
+  g.fillStyle = "#6b6a66"; g.beginPath(); g.ellipse(-s * 0.35, -s * 0.45 - up, s * 0.24, s * 0.2, 0, 0, TAU); g.fill(); g.stroke();   // 머리
+  g.fillStyle = "#c8322a"; g.beginPath(); g.ellipse(-s * 0.42, -s * 0.6 - up, s * 0.12, s * 0.07, -0.3, 0, TAU); g.fill(); g.stroke();   // 붉은 이마판
+  g.fillStyle = "#e8c23a"; g.beginPath(); g.moveTo(-s * 0.52, -s * 0.47 - up); g.lineTo(-s * 0.78, -s * 0.42 - up + (calling && Math.sin(t * 8) > 0 ? s * 0.04 : 0)); g.lineTo(-s * 0.52, -s * 0.38 - up); g.closePath(); g.fill(); g.stroke();   // 노란 부리
+  g.fillStyle = "#111"; g.beginPath(); g.arc(-s * 0.38, -s * 0.48 - up, s * 0.04, 0, TAU); g.fill();
+  g.strokeStyle = "#5d9a3e"; g.lineWidth = u * 0.06; g.lineCap = "round";   // 앞을 가리는 벼 잎
+  for (const dx of [-0.6, -0.1, 0.35, 0.7]) { g.beginPath(); g.moveTo(dx * s, s * 0.15); g.quadraticCurveTo(dx * s - s * 0.1, -s * 0.4, dx * s + s * 0.15, -s * 0.75); g.stroke(); }
+  g.restore();
+  if (calling && Math.sin(t * 3) > -0.2) worldLabel("뜸북, 뜸북", bx, by - s * 2.3 - up, u * 0.8, "#f3ead8");
+}
 function drawFrogs(st, n, x, y, u, lw, g, now, W2, H2) {
   const dark = ((S.snaps[S.snaps.length - 1] || {}).dark || 0) > 0.5, m = Math.min(n, 5);
   for (let i = 0; i < m; i++) {

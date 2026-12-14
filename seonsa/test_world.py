@@ -11289,6 +11289,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ttumbugi_listen_and_scare(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 1 + W.DAY_LEN * 0.5   # 여름 둘째 날 한낮
+        s = W.Struct(w.nid(), "논", p.x + 4, p.y, p.id)
+        s.inv.update({"볍씨": 6, "자람": 40, "물": 100})
+        w.structs[s.id] = s
+        w.rng.random = lambda: 0.0
+        w._step_ttumbugi(11.0)
+        self.assertEqual(s.inv.get("뜸부기"), 1)
+        w._cmd_tbg_listen(p, {"id": s.id})
+        self.assertFalse(getattr(p, "tbg_listen", None))   # 한낮엔 안 운다
+        w.t = W.CYCLE * 1 + W.DAY_LEN * 0.02   # 해 뜰 녘
+        w._cmd_tbg_listen(p, {"id": s.id})
+        self.assertTrue(p.tbg_listen)
+        p.x += 2   # 움직이면 그친다
+        w._step_ttumbugi(1.0)
+        self.assertFalse(p.tbg_listen)
+        w._cmd_tbg_listen(p, {"id": s.id})
+        w.t += 6
+        w._step_ttumbugi(1.0)
+        self.assertEqual(p.tbg_heard, 1)
+        self.assertEqual(w.tbg_view(p)[4], 1)
+        self.assertEqual(w.tbg_locust(s), 0.5)
+        s.inv["개구리"] = 3
+        w._finish_frog(p, {"sid": s.id})
+        self.assertNotIn("뜸부기", s.inv)
+        self.assertEqual(p.tbg_scared, 1)
+        w._step_ttumbugi(11.0)
+        self.assertNotIn("뜸부기", s.inv)   # 그해엔 안 돌아온다
+        self.assertEqual(w.tbg_locust(s), 1.0)
+
     def test_hwangsae_nest_and_harvest(self):
         w = fresh_world()
         p = arrive(w)

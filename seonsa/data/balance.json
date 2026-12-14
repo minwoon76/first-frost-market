@@ -400,6 +400,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ttumbugi", "name": "뜸부기", "items": [
+      {"key": "tbg.rate", "label": "뜸부기 깃들 확률(10초마다)", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "tbg.grow", "label": "뜸부기 깃드는 벼 자람", "unit": "%", "default": 20, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "tbg.edge", "label": "뜸부기 우는 때(낮 앞뒤 몫)", "unit": "", "default": 0.12, "min": 0.02, "max": 0.5, "step": 0.01, "live": true, "desc": ""},
+      {"key": "tbg.reach", "label": "뜸부기 소리 듣는 거리", "unit": "m", "default": 8, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "tbg.time", "label": "뜸부기 소리 가만히 듣는 시간", "unit": "초", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "tbg.joy", "label": "뜸부기 소리 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "tbg.hyang", "label": "뜸부기 소리 고향 그리움 덜기", "unit": "", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "tbg.locust", "label": "뜸부기 논 메뚜기 갉음 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tbg.show", "label": "뜸부기 논 알려 주는 거리", "unit": "m", "default": 60, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "hwangsae", "name": "황새", "items": [
       {"key": "hwn.r", "label": "황새 둥지 올려다볼 거리", "unit": "m", "default": 8, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "hwn.show", "label": "황새 둥지 보이는 거리", "unit": "m", "default": 90, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""},

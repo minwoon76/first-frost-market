@@ -400,6 +400,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hututi", "name": "후투티", "items": [
+      {"key": "htt.rate", "label": "후투티 날아들 확률(10초마다)", "unit": "", "default": 0.08, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "htt.shy", "label": "후투티 놀라는 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "htt.far", "label": "후투티 지켜볼 수 있는 먼 끝", "unit": "m", "default": 16, "min": 3, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "htt.stay", "label": "후투티 땅강아지 잡는 시간", "unit": "초", "default": 90, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "htt.joy", "label": "후투티 기쁨", "unit": "초", "default": 60, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "htt.hyang", "label": "후투티 고향 그리움 덜기", "unit": "", "default": 2, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "htt.show", "label": "후투티 보이는 거리", "unit": "m", "default": 60, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "ssokdoksae", "name": "쏙독새", "items": [
       {"key": "sdk.near", "label": "쏙독새 둥지 마을에서 가까운 끝", "unit": "m", "default": 25, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "sdk.far", "label": "쏙독새 둥지 마을에서 먼 끝", "unit": "m", "default": 80, "min": 10, "max": 400, "step": 5, "live": true, "desc": ""},

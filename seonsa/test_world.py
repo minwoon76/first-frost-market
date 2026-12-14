@@ -11289,6 +11289,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hututi_clears_mole_crickets(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름 낮
+        f = W.Struct(w.nid(), "밭", p.x + 30, p.y, p.id)
+        f.inv.update({"땅강아지길": 1, "씨앗": 4, "자람": 30})
+        g = W.Struct(w.nid(), "밭", p.x + 60, p.y, p.id)
+        g.inv.update({"땅강아지길": 1, "씨앗": 4, "자람": 30})
+        w.structs[f.id] = f
+        w.structs[g.id] = g
+        w.rng.random = lambda: 0.0
+        w._step_hututi(10.5)
+        self.assertIsNotNone(f.inv.get("후투티"))
+        p.x, p.y = f.x - 10, f.y   # 멀찍이 지켜보기
+        self.assertEqual(w.htt_view(p)[1], 1)
+        w._cmd_htt_look(p, {})
+        self.assertEqual(p.htt_looks, 1)
+        p.x, p.y = g.x - 2, g.y   # 가까이 가면 날아간다
+        w._step_hututi(1.0)
+        self.assertNotIn("후투티", g.inv)
+        self.assertEqual(p.htt_scared, 1)
+        w._step_hututi(10.5)
+        self.assertNotIn("후투티", g.inv)   # 그날은 안 온다
+        p.x, p.y = f.x - 40, f.y
+        w.t += 100
+        w._step_hututi(1.0)
+        self.assertNotIn("땅강아지길", f.inv)
+        self.assertEqual(p.htt_cleared, 1)
+
     def test_ssokdoksae_nest(self):
         w = fresh_world()
         p = arrive(w)

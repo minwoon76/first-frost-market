@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.hwn) { const e = S.me.hwn; add(e[1] + 0.05, () => drawStorkNest(e, sc, now, toX, toY)); }   // 황새 (674장)
   if (S.me && S.me.pss && S.me.pss[6] != null) { const e = S.me.pss; add(e[7] + 0.1, () => drawGrassFight(e, sc, now, toX, toY)); }   // 풀싸움 (673장)
   if (S.me && S.me.yuy && S.me.yuy[0] != null) { const e = S.me.yuy; add(e[1], () => drawFoxKid(e, sc, now, toX, toY)); }   // 여우야 여우야 (672장)
   if (S.me && S.me.tjj) { const e = S.me.tjj; add(e[1], () => drawTrifoliate(e[0], e[1], sc, toX, toY, 1, e[2], 2.3)); for (const h of e[5]) { for (let k = 0; k < 18; k++) { const a = k / 18 * TAU, hx = h[0] + Math.cos(a) * 2.5, hy = h[1] + Math.sin(a) * 1.7; add(hy, () => drawTrifoliate(hx, hy, sc, toX, toY, h[2], h[3] && k % 3 === 0, 0.55)); } } }   // 탱자 (671장)
@@ -1000,6 +1001,32 @@ function drawBirch(b, i, wx, wy, u, now, toX, toY) {   // 595장 자작나무: �
     ctx.fillStyle = col; for (let k = 0; k < 26; k++) { const rr = ((k * 53 + i * 17) % 100) / 100, aa = k * 2.399 + i, lx = x + lean + Math.cos(aa) * u * 1.0 * rr + sw, ly = y - h * 0.78 + Math.sin(aa) * u * 0.9 * rr; ctx.beginPath(); ctx.ellipse(lx, ly, u * 0.16, u * 0.11, aa, 0, TAU); ctx.fill(); }
   }
   ctx.restore();
+}
+function drawStork(g, x, y, s, lw, t, k, fly) {   // 황새 한 마리: 하얀 몸, 검은 날개깃, 붉은 다리, 검은 부리
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4;
+  if (fly) { const f = Math.sin(t * 4 + k) * 0.4; for (const sd of [-1, 1]) { g.fillStyle = "#fbfbf6"; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + sd * s * 0.7, y - s * (0.6 + f), x + sd * s * 1.4, y - s * (0.2 + f)); g.lineTo(x + sd * s * 1.2, y - s * (0.05 + f * 0.5)); g.quadraticCurveTo(x + sd * s * 0.5, y + s * 0.05, x, y + s * 0.1); g.fill(); g.stroke(); g.fillStyle = "#1b1208"; g.beginPath(); g.moveTo(x + sd * s * 1.4, y - s * (0.2 + f)); g.lineTo(x + sd * s * 0.95, y - s * (0.35 + f * 0.8)); g.lineTo(x + sd * s * 1.05, y - s * (0.1 + f * 0.6)); g.fill(); } }
+  g.fillStyle = "#fbfbf6"; g.beginPath(); g.ellipse(x, y - s * 0.35, s * 0.42, s * 0.25, -0.2, 0, TAU); g.fill(); g.stroke();   // 몸
+  if (!fly) { g.fillStyle = "#1b1208"; g.beginPath(); g.ellipse(x + s * 0.22, y - s * 0.32, s * 0.25, s * 0.13, -0.3, 0, TAU); g.fill(); }   // 접은 검은 날개깃
+  g.strokeStyle = "#fbfbf6"; g.lineWidth = s * 0.12; g.beginPath(); g.moveTo(x - s * 0.3, y - s * 0.45); g.quadraticCurveTo(x - s * 0.45, y - s * 0.8, x - s * 0.35, y - s * 1.0); g.stroke();
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.stroke();
+  g.fillStyle = "#fbfbf6"; g.beginPath(); g.arc(x - s * 0.35, y - s * 1.02, s * 0.1, 0, TAU); g.fill(); g.stroke();
+  const clap = !fly && k === 0 && Math.sin(t * 9) > 0 ? s * 0.06 : 0;
+  g.strokeStyle = "#1b1208"; g.lineWidth = s * 0.05; g.beginPath(); g.moveTo(x - s * 0.42, y - s * 1.02); g.lineTo(x - s * 0.8, y - s * 0.98 - clap); g.moveTo(x - s * 0.42, y - s * 1.0); g.lineTo(x - s * 0.8, y - s * 0.96 + clap); g.stroke();   // 긴 부리 (딱딱)
+  g.fillStyle = "#d8302a"; g.beginPath(); g.arc(x - s * 0.31, y - s * 1.0, s * 0.035, 0, TAU); g.fill();   // 붉은 눈가
+  if (!fly) { g.strokeStyle = "#d8302a"; g.lineWidth = s * 0.05; g.beginPath(); g.moveTo(x - s * 0.05, y - s * 0.12); g.lineTo(x - s * 0.08, y + s * 0.05); g.moveTo(x + s * 0.08, y - s * 0.12); g.lineTo(x + s * 0.1, y + s * 0.05); g.stroke(); }
+}
+function drawStorkNest(e, u, now, toX, toY) {   // 674장 황새 둥지: 높은 구조물 꼭대기 나뭇가지 둥지, 철마다 짝·새끼
+  const H = { "솟대": 4.2, "망루": 5.2, "전봇대": 5.6, "풍차": 5.4, "시계탑": 6.4, "등대": 7.0 }[e[5]] || 5;
+  const cx = toX(e[0]), cy = toY(e[1]) - u * H; if (!onScreen(cx, cy, u * 5)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, st = e[2], s = u * 1.6;
+  g.save();
+  g.fillStyle = "#8a6a44"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5; g.beginPath(); g.ellipse(cx, cy, s * 1.1, s * 0.35, 0, 0, TAU); g.fill(); g.stroke();   // 둥지
+  g.strokeStyle = "#5a4430"; g.lineWidth = s * 0.05; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; g.beginPath(); g.moveTo(cx + Math.cos(a) * s * 0.7, cy + Math.sin(a) * s * 0.22); g.lineTo(cx + Math.cos(a + 0.4) * s * 1.25, cy + Math.sin(a + 0.4) * s * 0.42); g.stroke(); }
+  if (st === 2) for (let k = 0; k < 3; k++) { const x = cx - s * 0.1 + k * s * 0.3, y = cy - s * 0.42 - Math.abs(Math.sin(t * 2 + k)) * s * 0.12; g.fillStyle = "#e4e4da"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.beginPath(); g.arc(x, y, s * 0.17, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#1b1208"; g.beginPath(); g.moveTo(x - s * 0.1, y); g.lineTo(x - s * 0.3, y + s * 0.03); g.lineTo(x - s * 0.1, y + s * 0.05); g.fill(); }   // 솜털 새끼
+  drawStork(g, cx + s * 0.6, cy - s * 0.05, s, lw, t, 0, false);
+  if (st === 1) drawStork(g, cx - s * 0.55, cy - s * 0.05, s * 0.95, lw, t, 1, false);
+  if (st === 3) drawStork(g, cx - s * 0.6 + Math.sin(t * 0.5) * s * 0.2, cy - s * 1.6 - Math.abs(Math.sin(t * 1.3)) * s * 0.4, s * 0.85, lw, t, 2, true);   // 날갯짓 익히는 새끼
+  g.restore();
 }
 function drawGrassFight(e, u, now, toX, toY) {   // 673장 풀싸움: 엇걸린 두 꽃대, 끊어진 쪽 끝이 툭 떨어진다
   const x = toX(e[6]), y = toY(e[7]) - u * 1.6; if (!onScreen(x, y, u * 3)) return;

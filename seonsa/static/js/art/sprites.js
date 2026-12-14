@@ -5555,6 +5555,16 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawPurslanePile(st, x, y, u, now) {   // 716장 쇠비름: 고랑에 뽑혀 나뒹구는 붉은 줄기·통통한 잎 무더기 (줌만큼)
+  const n = (st[5] || {})["쇠비름"] || 0, g = ctx;
+  g.save(); g.lineCap = "round";
+  for (let i = 0; i < n * 2; i++) { const h1 = hash(st[0] + i * 5.3, 3.7), h2 = hash(i * 1.9, st[0]), px = x + (h1 - 0.5) * u * 2.4, py = y + (h2 - 0.3) * u * 0.9;
+    for (let k = 0; k < 4; k++) { const a = k * 1.57 + h1 * 4, ex = px + Math.cos(a) * u * 0.48, ey = py + Math.sin(a) * u * 0.24;
+      g.strokeStyle = "#a8423a"; g.lineWidth = u * 0.075; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo((px + ex) / 2, (py + ey) / 2 - u * 0.06, ex, ey); g.stroke();
+      g.fillStyle = k % 2 ? "#5a9a3a" : "#6aaa44"; g.strokeStyle = "#2a4a1a"; g.lineWidth = lineW(u) * 0.2; g.beginPath(); g.ellipse(ex, ey, u * 0.15, u * 0.09, a, 0, TAU); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse((px + ex) / 2, (py + ey) / 2 - u * 0.03, u * 0.11, u * 0.07, a, 0, TAU); g.fill(); } }
+  g.restore();
+}
 function drawStinkBugs(st, x, y, u, now) {   // 714장 노린재: 콩대에 붙은 방패꼴 초록갈색 벌레 (단계만큼)
   const lv = (st[5] || {})["노린재"] || 0, g = ctx, t = now / 1000;
   g.save();

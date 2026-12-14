@@ -11290,6 +11290,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jisin_stomp_neighbors(self):
+        w = fresh_world()
+        p = arrive(w)
+        import bots as BOTS
+        from game.entities import Struct
+        a = BOTS.Bot(w, "keeper").person
+        a.waiting_train = False
+        h = Struct(9905, "움막", p.x + 20, p.y, a.id)
+        w.structs[h.id] = h
+        mine = Struct(9906, "움막", p.x - 20, p.y, p.id)
+        w.structs[mine.id] = mine
+        w.t = W.CYCLE * 18 + W.DAY_LEN * 0.4   # 봄 첫날
+        self.assertTrue(w.jsb_season())
+        p.add("꽹과리", 1)
+        self.assertIsNone(w.jsb_view(p)[1])
+        p.nong_until = w.t + 600
+        p.x, p.y = h.x, h.y + 2
+        for _ in range(int(W.B["jsb.stomp"]) + 3):
+            w._step_jisin(1.0)
+        self.assertEqual(h.inv.get("지신"), w._jsb_year())
+        self.assertEqual(p.jsb_houses, 1)
+        self.assertEqual(a.bot.helped.get(p.id), 1)
+        self.assertGreater(p.inv.get("쌀", 0) + p.inv.get("조", 0), 0)
+        for _ in range(20):
+            w._step_jisin(1.0)
+        self.assertEqual(p.jsb_houses, 1)   # 한 해 한 번
+        self.assertEqual(w.jsb_guard(a), W.B["jsb.guard"])
+        self.assertEqual(w.jsb_guard(p), 1.0)
+        p.x, p.y = mine.x, mine.y + 2   # 내 집은 내가 못 밟는다
+        for _ in range(20):
+            w._step_jisin(1.0)
+        self.assertNotIn("지신", mine.inv)
+        w.t = W.CYCLE * 6 + W.DAY_LEN * 0.4   # 가을엔 안 한다
+        self.assertIsNone(w.jsb_view(p))
+
     def test_goyom_graft_three_seasons(self):
         w = fresh_world()
         p = arrive(w)

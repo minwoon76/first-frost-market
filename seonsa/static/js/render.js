@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.jsb) { const k = S.me.jsb; for (const h of k[0]) if (h[3] || h[0] === k[1]) add(h[2] + 1.2, () => drawJisinMark(ctx, toX(h[1]), toY(h[2]), sc, now, h[3] ? 1 : k[2])); if (k[1] != null && S.pos) add(S.pos.y + 0.3, () => worldLabel(`쿵! 쿵! 지신아 눌러라 ${Math.round(k[2] * 100)}%`, toX(S.pos.x), toY(S.pos.y) - sc * 3.2, sc, "#ffe7a8")); }   // 지신밟기 (709장)
   if (S.me && S.me.gym && S.me.gym[0] != null) { const k = S.me.gym; add(k[1], () => drawGoyomTree(ctx, toX(k[0]), toY(k[1]), sc * 1.3, k[2] ? (k[3] ? 1 : 2) : 0, now)); }   // 고욤 (708장)
   if (S.me && S.me.dld) { const d = S.me.dld; add(d[1], () => drawLiftStone(ctx, toX(d[0]), toY(d[1]), sc * 1.4, d[3], d[4])); }   // 들돌 (707장)
   if (S.me && S.me.gkt) for (const t of S.me.gkt) add(t[2] + 0.4, () => drawFallenGamFlowers(ctx, toX(t[1]), toY(t[2]), sc, t[0], t[3] ? 4 : 18));   // 감꽃 (706장)
@@ -1085,6 +1086,16 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawJisinMark(g, x, y, u, now, f) {   // 709장 지신밟기: 마당에 쿵쿵 밟은 발자국 고리와 흙먼지, 다 밟으면 대문에 짚 금줄 같은 복 표시
+  if (!onScreen(x, y, u * 4)) return;
+  const t = now / 1000, cy = y + u * 2.4, n = Math.max(1, Math.round(12 * f));
+  g.save();
+  for (let i = 0; i < n; i++) { const a = i / 12 * TAU + 0.3, fx = x + Math.cos(a) * u * 1.6, fy = cy + Math.sin(a) * u * 0.6; g.fillStyle = "rgba(70,46,22,0.62)"; g.beginPath(); g.ellipse(fx, fy, u * 0.2, u * 0.11, a + 1.57, 0, TAU); g.fill(); }
+  if (f < 1) { for (let i = 0; i < 4; i++) { const k = (t * 1.3 + i * 0.25) % 1; g.fillStyle = `rgba(200,170,120,${(0.75 * (1 - k)).toFixed(2)})`; g.beginPath(); g.arc(x + Math.cos(t * 2 + i * 1.6) * u * 1.2, cy - k * u * 0.9, u * (0.3 + k * 0.4), 0, TAU); g.fill(); } }
+  else { g.strokeStyle = "#c8a050"; g.lineWidth = lineW(u) * 1.2; g.beginPath(); g.moveTo(x - u * 1.1, y - u * 0.2); g.quadraticCurveTo(x, y + u * 0.15, x + u * 1.1, y - u * 0.2); g.stroke();
+    g.fillStyle = "#d82a2a"; for (const dx of [-0.6, 0, 0.6]) { g.beginPath(); g.arc(x + dx * u, y - u * 0.02 + Math.abs(dx) * -0.15 * u + u * 0.12, u * 0.09, 0, TAU); g.fill(); } }   // 복 받은 집
+  g.restore();
 }
 function drawGoyomTree(g, x, y, u, fruit, now) {   // 708장 고욤나무: 작달막한 감나무 꼴, 가을엔 잎 지고 까만 고욤이 다닥다닥 (fruit 2 = 가득, 1 = 주운 뒤 조금)
   if (!onScreen(x, y, u * 5)) return;

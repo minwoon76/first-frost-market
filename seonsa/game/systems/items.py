@@ -153,6 +153,8 @@ class ItemSystem:
             return self.gul_install(p)   # 굴뚝 (gulttuk.py)
         if item == "확성기":
             return self.mega_use(p)   # 확성기 (hwakseong.py)
+        if item == "뱀딸기 즙":
+            return self.bmd_salve(p)   # 뱀딸기 (baemttalgi.py)
         if item == "전지":
             return self.jj2_use(p)   # 전지 (jeonji.py)
         if spec.get("heal"):
@@ -210,6 +212,7 @@ class ItemSystem:
         self.mgw_ate(p, item)   # 모과 (mogwa.py)
         self.omj_ate(p, item)   # 오미자 화채 (omija.py)
         self.wcr_ate(p, item)   # 원추리 나물 (wonchuri.py)
+        self.bmd_ate(p, item)   # 뱀딸기 (baemttalgi.py)
         if food.get("warmth"):
             p.warmth = min(100.0, p.warmth + food["warmth"])
         if food.get("joy"):

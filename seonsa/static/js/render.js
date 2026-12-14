@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.bmd) { const k = S.me.bmd; add(k[1], () => drawMockStrawberry(k, sc, now, toX, toY)); }   // 뱀딸기 (697장)
   if (S.me && S.me.wcr) { const k = S.me.wcr; add(k[1], () => drawDaylily(k, sc, now, toX, toY)); }   // 원추리 (696장)
   if (S.me && S.me.ttb) { const k = S.me.ttb; if (k[1]) add(k[1][1] - 0.1, () => drawGroundWasps(k[1][0], k[1][1], k[1][2], false, sc, now, toX, toY)); for (const m of k[3]) if (!k[1] || Math.hypot(m[0] - k[1][0], m[1] - k[1][1]) > 0.1) add(m[1] - 0.1, () => drawGroundWasps(m[0], m[1], 1, false, sc, now, toX, toY)); if (S.pos && (k[2] || k[0] > 0)) add(S.pos.y + 0.4, () => drawGroundWasps(S.pos.x, S.pos.y, 0, true, sc, now, toX, toY, k)); }   // 땅벌 (695장)
   if (S.me && S.me.kdg && S.me.kdg[0] === 1 && S.me.kdg[8]) { const e = S.me.kdg; add(e[8][1] + 0.6, () => drawPuppetShow(e, sc, now, toX, toY)); }   // 꼭두각시 (694장)
@@ -1072,6 +1073,22 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawMockStrawberry(k, u, now, toX, toY) {   // 697장 뱀딸기: 땅을 기는 세 쪽 잎 덤불, 봄엔 노란 꽃, 여름엔 빨간 열매. 숨은 뱀이 있으면 풀이 살랑
+  const x = toX(k[0]), y = toY(k[1]); if (!onScreen(x, y, u * 4)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, st = k[2], hid = k[5] === 1;
+  u *= 2;   // 덤불은 넓게 깔린다
+  g.save();
+  for (let i = 0; i < 11; i++) { const a = i * 2.39, r = 0.25 + (i % 4) * 0.28, lx = x + Math.cos(a) * r * u * 1.3, ly = y + Math.sin(a) * r * u * 0.6;
+    const sh = hid ? Math.sin(t * 9 + i * 1.7) * u * 0.06 * (0.5 + 0.5 * Math.sin(t * 1.3)) : 0;
+    for (let j = 0; j < 3; j++) { const b = -Math.PI / 2 + (j - 1) * 1.1; g.fillStyle = j === 1 ? "#5a9a3a" : "#4e8a32"; g.strokeStyle = "#2e5a1e"; g.lineWidth = lw * 0.25;
+      g.beginPath(); g.ellipse(lx + sh + Math.cos(b) * u * 0.13, ly + Math.sin(b) * u * 0.09, u * 0.17, u * 0.1, b, 0, TAU); g.fill(); g.stroke(); } }
+  if (st === 1) { for (let i = 0; i < 6; i++) { const a = i * 1.9 + 0.4, fx = x + Math.cos(a) * u * 0.7, fy = y + Math.sin(a) * u * 0.3 - u * 0.12; g.fillStyle = "#f6d23a"; for (let j = 0; j < 5; j++) { const b = j * 1.2566 + t * 0.1; g.beginPath(); g.arc(fx + Math.cos(b) * u * 0.07, fy + Math.sin(b) * u * 0.07, u * 0.06, 0, TAU); g.fill(); } g.fillStyle = "#c89a1a"; g.beginPath(); g.arc(fx, fy, u * 0.035, 0, TAU); g.fill(); } }
+  else { const n = Math.min(8, k[3]); for (let i = 0; i < n; i++) { const a = i * 2.1 + 0.7, fx = x + Math.cos(a) * u * (0.35 + (i % 3) * 0.22), fy = y + Math.sin(a) * u * 0.3 - u * 0.1;
+      g.fillStyle = "#e0302a"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.3; g.beginPath(); g.arc(fx, fy, u * 0.15, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.55)"; g.beginPath(); g.arc(fx - u * 0.035, fy - u * 0.04, u * 0.03, 0, TAU); g.fill(); g.fillStyle = "#ffe0a0"; for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(fx + Math.cos(j * 1.6) * u * 0.06, fy + Math.sin(j * 1.6) * u * 0.06, u * 0.015, 0, TAU); g.fill(); } } }
+  if (hid) { g.strokeStyle = "rgba(40,40,20,0.8)"; g.lineWidth = lw * 0.7; const s = Math.sin(t * 5); g.beginPath(); g.arc(x + u * 0.9 + s * u * 0.05, y - u * 0.35, u * 0.12, 3.6, 5.6); g.stroke(); g.beginPath(); g.arc(x + u * 1.15 - s * u * 0.05, y - u * 0.25, u * 0.08, 3.6, 5.6); g.stroke(); }   // 살랑 표시
+  g.restore();
 }
 function drawDaylily(k, u, now, toX, toY) {   // 696장 원추리: 길쭉한 잎 무더기, 봄엔 연둣빛 새순, 여름엔 꽃대 끝 주황 하루꽃 (밤엔 오므린다)
   const x = toX(k[0]), y = toY(k[1]); if (!onScreen(x, y, u * 4)) return;

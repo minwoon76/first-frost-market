@@ -400,6 +400,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ssukbujaengi", "name": "쑥부쟁이", "items": [
+      {"key": "sbj.near", "label": "쑥부쟁이 마을에서 거리", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "sbj.pick_r", "label": "쑥부쟁이 뜯는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sbj.show", "label": "쑥부쟁이 보이는 거리", "unit": "m", "default": 50, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "sbj.shoots", "label": "어린 순", "unit": "줌", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sbj.flowers", "label": "꽃 꺾기", "unit": "송이", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sbj.r", "label": "꽃점 떠올릴 사람 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sbj.like", "label": "꽃점 좋아한다 문턱 (주민 마음)", "unit": "", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sbj.joy", "label": "좋아한다 기쁨", "unit": "초", "default": 120, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "metbidulgi", "name": "멧비둘기", "items": [
       {"key": "mbd.near", "label": "멧비둘기 마을에서 거리", "unit": "m", "default": 25, "min": 5, "max": 150, "step": 5, "live": true, "desc": ""},
       {"key": "mbd.r", "label": "모이 주는 거리", "unit": "m", "default": 4, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},

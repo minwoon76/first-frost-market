@@ -13,7 +13,7 @@ import math
 import zlib
 
 from ..config import B
-from ..terrain import CAMP, CYCLE, DAY_LEN, GRAVEL, MEADOW, dist, in_wreck, river_w, river_x
+from ..terrain import CAMP, CYCLE, DAY_LEN, GRAVEL, MEADOW, WRECK, dist, in_wreck, river_w, river_x
 
 GRAINS = ("조", "콩", "보리", "쌀", "메밀")
 WEAPONS = ("활", "돌팔매")
@@ -46,7 +46,7 @@ class MetbidulgiSystem:
             a = math.radians(h % 360)
             r = B["mbd.near"] + (h >> 9) % 30
             x, y = CAMP[0] + math.cos(a) * r, CAMP[1] + math.sin(a) * r
-            if self.cell(x, y) not in (MEADOW, GRAVEL) or in_wreck(x, y) or self.in_shelter(x, y):
+            if self.cell(x, y) not in (MEADOW, GRAVEL) or in_wreck(x, y) or dist(x, y, WRECK[0], WRECK[1]) < 25 or self.in_shelter(x, y):
                 continue
             if (x - river_x(y)) * side <= river_w(y) / 2 + 4:
                 continue

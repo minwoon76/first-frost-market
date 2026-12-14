@@ -5542,6 +5542,14 @@ function drawMat(st, x, y, u, lw, g, now) {   // 멍석 (246장): 마당에 편 
   if (spread) { g.fillStyle = "#e8c84a"; for (let i = 0; i < 40; i++) { const px = x + (hash(st[0], 200 + i) - 0.5) * u * 2.4, py = y + (hash(st[0], 300 + i) - 0.5) * u * 0.95; g.beginPath(); g.arc(px, py, u * 0.035, 0, TAU); g.fill(); } }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 6) worldLabel(spread ? "멍석 · 곡식 말리는 중" : "멍석", x, y - u * 0.9, u, "#f3ead8");
 }
+function drawBedbugs(st, x, y, u, now) {   // 713장 빈대: 문지방·벽 틈을 기는 납작한 적갈색 벌레 (단계만큼), 빈대막이 날엔 쑥 연기 한 가닥
+  const inv = st[5] || {}, lv = inv["빈대"] || 0, g = ctx, t = now / 1000;
+  g.save();
+  for (let i = 0; i < lv * 4; i++) { const ph = (t * 0.15 + i * 0.137) % 1, a = i * 2.1 + ph * 2, bx = x - u * 0.5 + Math.cos(a) * u * (0.6 + (i % 3) * 0.25), by = y - u * 0.35 + Math.sin(a) * u * 0.25;
+    g.fillStyle = "#8a2e1a"; g.strokeStyle = "#2a0a04"; g.lineWidth = lineW(u) * 0.35; g.beginPath(); g.ellipse(bx, by, u * 0.12, u * 0.085, a, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,200,170,0.5)"; g.beginPath(); g.ellipse(bx - u * 0.03, by - u * 0.03, u * 0.04, u * 0.025, a, 0, TAU); g.fill(); g.beginPath(); for (const s of [-1, 1]) for (const k of [-1, 0, 1]) { g.moveTo(bx + s * u * 0.08, by + k * u * 0.04); g.lineTo(bx + s * u * 0.16, by + k * u * 0.07 - u * 0.02); } g.stroke(); }
+  if (inv["빈대막이"] === (S.clockDay || 0)) { for (let i = 0; i < 4; i++) { const k = (t * 0.3 + i / 4) % 1; g.fillStyle = `rgba(200,210,190,${(0.45 * (1 - k)).toFixed(2)})`; g.beginPath(); g.arc(x - u * 0.5 + Math.sin(t + i) * u * 0.3, y - u * 1.2 - k * u * 1.8, u * (0.25 + k * 0.4), 0, TAU); g.fill(); } }
+  g.restore();
+}
 function drawEomBranch(st, x, y, u) {   // 712장 문 위에 가로 건 엄나무 가지 (올해 것만): 굵은 가시 돋은 잿빛 가지, 양끝을 새끼로 묶음
   const inv = st[5] || {}; if (inv["엄나무"] == null || inv["엄나무"] !== Math.floor(((S.clockDay || 1) - 1) / 24)) return;
   const g = ctx, lw = lineW(u), cx = x - u * 0.5, yy = y - u * 1.85, x0 = cx - u * 1.0, x1 = cx + u * 1.0;

@@ -5555,6 +5555,26 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawSunDrying(st, x, y, u, now) {   // 725장 처서 포쇄: 집 앞 장대 두 개 사이 빨랫줄에 옷가지·이불, 땅엔 멍석에 펼친 살림. 바람에 살랑
+  const g = ctx, t = now / 1000, bx = x + u * 1.6, by = y + u * 0.6;
+  g.save(); g.lineCap = "round";
+  g.fillStyle = "#c8a868"; g.strokeStyle = "#6a5030"; g.lineWidth = lineW(u) * 0.3;
+  g.beginPath(); g.moveTo(bx - u * 0.9, by + u * 0.1); g.lineTo(bx + u * 0.5, by - u * 0.15); g.lineTo(bx + u * 1.3, by + u * 0.35); g.lineTo(bx - u * 0.1, by + u * 0.6); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(106,80,48,0.45)"; for (let i = 1; i < 6; i++) { const f = i / 6; g.beginPath(); g.moveTo(bx - u * 0.9 + u * 0.8 * f, by + u * 0.1 + u * 0.5 * f); g.lineTo(bx + u * 0.5 + u * 0.8 * f, by - u * 0.15 + u * 0.5 * f); g.stroke(); }
+  for (let i = 0; i < 4; i++) { g.fillStyle = ["#e8dcc0", "#a8885a", "#d8c8a0", "#8a9a6a"][i]; g.beginPath(); g.ellipse(bx - u * 0.35 + i * u * 0.35, by + u * 0.15 + (i % 2) * u * 0.1, u * 0.16, u * 0.08, -0.3, 0, TAU); g.fill(); }
+  const p1 = x - u * 1.4, p2 = x + u * 1.2, py = y - u * 1.9;
+  g.strokeStyle = "#5a4430"; g.lineWidth = u * 0.08; g.beginPath(); g.moveTo(p1, y + u * 0.3); g.lineTo(p1, py); g.moveTo(p2, y + u * 0.3); g.lineTo(p2, py); g.stroke();
+  g.strokeStyle = "#7a6a50"; g.lineWidth = u * 0.025; g.beginPath(); g.moveTo(p1, py + u * 0.05); g.quadraticCurveTo((p1 + p2) / 2, py + u * 0.25, p2, py + u * 0.05); g.stroke();
+  const cl = [["#f0e6cc", 0.55, 0.75], ["#c8b080", 0.4, 0.6], ["#e0a8a0", 0.7, 0.9], ["#d8d0b8", 0.45, 0.55]];
+  let cx = p1 + u * 0.15;
+  g.strokeStyle = "#4a3828"; g.lineWidth = lineW(u) * 0.3;
+  for (const [col, w, h] of cl) { const sw = Math.sin(t * 2 + cx) * u * 0.05, top = py + u * 0.05 + Math.sin(((cx - p1) / (p2 - p1)) * Math.PI) * u * 0.18;
+    g.fillStyle = col; g.beginPath(); g.moveTo(cx, top); g.lineTo(cx + w * u, top); g.lineTo(cx + w * u + sw, top + h * u); g.lineTo(cx + sw, top + h * u); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(74,56,40,0.35)"; g.beginPath(); g.moveTo(cx + w * u * 0.5, top); g.lineTo(cx + w * u * 0.5 + sw, top + h * u); g.stroke(); g.strokeStyle = "#4a3828";
+    cx += w * u + u * 0.08; }
+  g.fillStyle = "rgba(255,240,180,0.8)"; for (let i = 0; i < 3; i++) { const a = t * 1.5 + i * 2.1; g.beginPath(); g.arc(x + Math.cos(a) * u * 0.8, py - u * 0.3 + Math.sin(a * 1.3) * u * 0.15, u * 0.04, 0, TAU); g.fill(); }
+  g.restore();
+}
 function drawRuddyKingfisher(g, x, y, u, now) {   // 724장 호반새: 가로 뻗은 마른 가지 위, 온몸이 불그레한 새, 커다란 새빨간 부리. 울 때 목을 빼고 부리를 벌린다
   const t = now / 1000, sing = (t % 5) < 1.2, by = y - u * 2.4;
   g.save(); g.lineCap = "round";

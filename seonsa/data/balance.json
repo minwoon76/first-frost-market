@@ -401,6 +401,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "cheoseo", "name": "처서", "items": [
+      {"key": "cso.days", "label": "처서 무렵 (가을 며칠째까지)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "cso.r", "label": "포쇄하는 집 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "cso.dry", "label": "볕에 바싹 마르는 시간", "unit": "초", "default": 240, "min": 10, "max": 2400, "step": 10, "live": true, "desc": ""},
+      {"key": "cso.span", "label": "포쇄한 집 따뜻한 날", "unit": "일", "default": 18, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "cso.warm", "label": "포쇄한 집 추위 배율", "unit": "", "default": 0.9, "min": 0.3, "max": 1, "step": 0.02, "live": true, "desc": ""},
+      {"key": "cso.ibul", "label": "깃털 이불 깐 집이면 더", "unit": "", "default": 0.95, "min": 0.3, "max": 1, "step": 0.02, "live": true, "desc": ""}
+    ]},
     {"id": "hobansae", "name": "호반새", "items": [
       {"key": "hbs.chance", "label": "호반새 우는 날 확률 (여름 맑은 아침)", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "hbs.morning", "label": "호반새 우는 아침 (낮 비율)", "unit": "", "default": 0.4, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},

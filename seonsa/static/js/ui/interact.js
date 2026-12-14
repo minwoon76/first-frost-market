@@ -162,6 +162,15 @@ function autoSteer() {
       }
     }
   }
+  {   /* 재미 시험 119: r34 359일째 같은 강가 위쪽 구리돌(500m)로 가는 곧은 길이 굽은 강물 가장자리를 밟아 "물에서 나오자" 12번, 체온 75→40 → 건널 일 없으면 물에 안 들어서고 강둑을 따라 걷는다 */
+    const frozen = S.wx && S.wx.season === "겨울" && !S.wx.thinIce, boat = S.me && (S.me.inv["떼배"] || S.me.inv["통나무배"]);
+    const inRiv = (x, y) => Math.abs(x - riverX(y)) < riverW(y) / 2 + 0.3 && !S.structs.some((st) => (st[1] === "다리" || st[1] === "징검다리") && dist(st[2], st[3], x, y) < 8);
+    if (!frozen && !boat && !inRiv(a.x, a.y) && (a.x < riverX(a.y)) === (S.pos.x < riverX(S.pos.y))) {
+      const side = S.pos.x < riverX(S.pos.y) ? -1 : 1;
+      if (inRiv(S.pos.x, S.pos.y)) { a.stopAt = null; return { x: side, y: 0 }; }
+      if (inRiv(S.pos.x + ux * 2.5, S.pos.y + uy * 2.5)) { const sy = Math.sign(uy) || 1; a.stopAt = null; return inRiv(S.pos.x, S.pos.y + sy * 2.5) ? { x: side, y: sy * 0.5 } : { x: 0, y: sy }; }
+    }
+  }
   return { x: ux, y: uy };
 }
 cv.addEventListener("pointerdown", (e) => {

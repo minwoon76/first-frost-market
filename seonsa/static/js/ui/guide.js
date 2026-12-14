@@ -1909,6 +1909,10 @@ function bagSurplus(me) {
     if (extra > 0 && (!best || score > best[2])) best = [it, extra, score];
   }
   if (!best && me.inv["씨앗"] && !need["씨앗"]) best = ["씨앗", me.inv["씨앗"], 0];   // 그래도 없으면 씨앗(마른풀 둘로 다시 만든다)이라도
+  if (!best && !myStructs().some((x) => x[1] === "창고" && storeRoom(x) > 0)) {   // 재미 시험: r34 326일째 봉화대(돌10·진흙4·가지6)를 바위 언덕까지 지고 가야 하는데 창고도 꽉 차고 도구 열셋을 다 지녀 "더 들 수 없다" 72번 → 다 쓴 거푸집·거울(겨울엔 괭이)부터 내려놓는다 (돌도끼는 레시피 도구라 남김)
+    const winter = S.wx && S.wx.season === "겨울";
+    for (const it of ["청동 거울", "거푸집", winter ? "돌괭이" : null]) if (it && me.inv[it] && !need[it]) { best = [it, me.inv[it], 1]; break; }
+  }
   return best;
 }
 // 창고에 더 넣을 칸: 기본 칸 + 깔아 둔 가마니 (가마니 자체는 칸을 안 먹는다, gamani.py)
@@ -2499,6 +2503,8 @@ function guideUpdate(m) {
     return `<div class="gt" title="${esc(tip)}">${iconImg("__eat", "gic")}${iconImg(food || (pantry && pantry.item) || "열매", "gic")}</div>`;
   }
   {   // 재미 시험 81: 망태기(가방 +칸)를 창고에 넣어 둔 채 가방이 차기만 했다 → 낮에 곁(80m) 내 창고에 있으면 도로 멘다
+    const cartSt = !me.inv["수레"] && !bagFull(me) && !m.night && (m.dark || 0) < 0.45 && S.pos && myStructs().find((st) => st[1] === "창고" && (st[5] || {})["수레"] && dist(st[2], st[3], S.pos.x, S.pos.y) < 80);   // 수레(+20칸)도 같은 틀 (r34 326일째 봉화대 재료로 꽉 찬 가방)
+    if (cartSt) { setCraftHint(null); GUIDE.target = { x: cartSt[2], y: cartSt[3], kind: "struct", want: "수레" }; return `<div class="gt" title="창고에 둔 수레를 도로 끌자. 가방에 더 들 수 있다">${iconImg("수레", "gic")}</div>`; }
     const mt = !me.inv["망태기"] && !bagFull(me) && !m.night && (m.dark || 0) < 0.45 && S.pos && myStructs().find((st) => st[1] === "창고" && (st[5] || {})["망태기"] && dist(st[2], st[3], S.pos.x, S.pos.y) < 80);
     if (mt) { setCraftHint(null); GUIDE.target = { x: mt[2], y: mt[3], kind: "struct", want: "망태기" }; return `<div class="gt" title="창고에 둔 망태기를 도로 메자. 가방에 더 들 수 있다">${iconImg("망태기", "gic")}</div>`; }
   }

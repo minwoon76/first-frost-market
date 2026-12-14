@@ -44,7 +44,7 @@ class GoraniSystem:
             crop, n = planted(s)
             if not crop or s.inv.get("자람", 0) < B["gor.min"] or s.inv.get("자람", 0) >= 100 or s.inv.get("온실"):
                 continue
-            if self.in_fence(s.x, s.y) or any(p.active and dist(p.x, p.y, s.x, s.y) < B["farm.guard_range"] for p in self.people.values()):
+            if self.in_fence(s.x, s.y) or self.tjj_hedge(s) or any(p.active and dist(p.x, p.y, s.x, s.y) < B["farm.guard_range"] for p in self.people.values()):
                 continue
             if self.rng.random() >= B["gor.raid"]:
                 continue

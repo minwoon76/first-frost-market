@@ -541,7 +541,7 @@ class FarmingSystem:
 
     def _field_pests(self, s, step):
         """울타리 밖 밭의 싹은 토끼가 갉아먹는다. 사람이 곁에 있으면 오지 않는다."""
-        if self.in_fence(s.x, s.y) or s.inv.get("자람", 0) < 10 or s.kind == "논":   # 물 찬 논엔 토끼가 들어가지 않는다
+        if self.in_fence(s.x, s.y) or self.tjj_hedge(s) or s.inv.get("자람", 0) < 10 or s.kind == "논":   # 물 찬 논엔 토끼가 들어가지 않는다. 탱자 울타리 (tangja.py)
             return
         if any(p.active and dist(p.x, p.y, s.x, s.y) < B["farm.guard_range"] for p in self.people.values()):
             return

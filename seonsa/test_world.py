@@ -11290,6 +11290,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_nakhwa_line_lights_and_crowd(self):
+        w = fresh_world()
+        p = arrive(w)
+        import bots as BOTS
+        from game.terrain import river_x, river_w
+        w.t = W.CYCLE * 2 + W.CYCLE * 0.64   # 여름 해 질 녘
+        w.weather = "clear"
+        y = p.y
+        p.x, p.y = river_x(y) + river_w(y) / 2 + 2.0, y
+        w.command(p, {"t": "nkh_hang"})
+        self.assertEqual(getattr(p, "nkh_hangs", 0), 0)   # 낙화봉 모자람
+        p.add("낙화봉", int(W.B["nkh.need"]))
+        w.command(p, {"t": "nkh_hang"})
+        self.assertEqual(p.nkh_hangs, 1)
+        self.assertEqual(p.inv.get("낙화봉", 0), 0)
+        v = w.nkh_view(p)
+        self.assertEqual(v[0][3], -1)
+        a = BOTS.Bot(w, "keeper").person
+        a.waiting_train = False
+        a.x, a.y = p.x + 3, p.y
+        p.lighter = 0
+        p.torch = 0.0
+        w.command(p, {"t": "nkh_light"})
+        self.assertEqual(getattr(p, "nkh_lights", 0), 0)   # 불씨가 없다
+        p.lighter = 2
+        w.command(p, {"t": "nkh_light"})
+        self.assertGreaterEqual(w.dark, W.B["nkh.dark"])
+        self.assertEqual(p.nkh_lights, 1)
+        w._step_nakhwa(1.0)
+        self.assertEqual(a.bot.helped.get(p.id), 1)
+        self.assertEqual(p.nkh_seen, 1)
+        w.t += W.B["nkh.time"] + 1
+        w._step_nakhwa(1.0)
+        self.assertEqual(p.nkh_best, 1)
+        self.assertIsNone(w.nkh_view(p))
+
     def test_chopi_pick_and_season_fish(self):
         w = fresh_world()
         p = arrive(w)

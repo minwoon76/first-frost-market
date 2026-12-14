@@ -400,6 +400,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "nakhwa", "name": "낙화놀이", "items": [
+      {"key": "nkh.need", "label": "낙화 줄 하나 낙화봉", "unit": "개", "default": 6, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "nkh.bank", "label": "낙화 줄 거는 강가 거리", "unit": "m", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "nkh.reach", "label": "낙화 줄 불 붙이는 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nkh.dark", "label": "낙화 붙일 어둠", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nkh.time", "label": "낙화 타는 시간", "unit": "초", "default": 120, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "nkh.watch", "label": "낙화 구경 거리", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "nkh.call", "label": "낙화 구경 오는 주민 거리", "unit": "m", "default": 80, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "nkh.joy", "label": "낙화 구경 기쁨", "unit": "초", "default": 300, "min": 0, "max": 900, "step": 10, "live": true, "desc": ""},
+      {"key": "nkh.ease", "label": "낙화 외로움 덜기", "unit": "", "default": 10, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "nkh.crowd", "label": "낙화 이야기 남는 구경꾼", "unit": "명", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "nkh.show", "label": "낙화 줄 보이는 거리", "unit": "m", "default": 120, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "chopi", "name": "초피", "items": [
       {"key": "chp.from", "label": "초피 익는 날 (여름 며칠째부터)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "chp.reach", "label": "초피 따는 거리", "unit": "m", "default": 3, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},

@@ -11289,6 +11289,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_taekkyeon_bout_and_dodge(self):
+        import bots as BOTS
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3
+        o = BOTS.Bot(w, "keeper").person
+        o.waiting_train = False
+        o.x, o.y = p.x - 2, p.y
+        p.known.add(o.id)
+        self.assertEqual(w.tkg_view(p)[0], -2)
+        w._cmd_tkg_start(p, {})
+        g = p.tkg
+        w.rng.random = lambda: 0.9   # 낮은 발, 속임 없음
+        def until_attack():
+            for _ in range(80):
+                w.t += 0.1
+                w._step_taekkyeon(0.1)
+                if g["atk"]:
+                    return g["atk"]
+        a = until_attack()
+        self.assertEqual(a["h"], 1)
+        w._cmd_tkg_duck(p, {})   # 잘못 골랐다
+        w.t = a["hit"]
+        w._step_taekkyeon(0.01)
+        self.assertEqual(g["op"], 1)
+        for _ in range(int(W.B["tkg.points"])):
+            a = until_attack()
+            w._cmd_tkg_lift(p, {})
+            w.t = a["hit"]
+            w._step_taekkyeon(0.01)
+            self.assertGreater(g["win"], w.t)
+            w._cmd_tkg_strike(p, {})
+        self.assertIsNone(p.tkg)
+        self.assertEqual(p.tkg_wins, 1)
+        p.tkg_wins = int(W.B["tkg.master"])   # 택견꾼은 짐승을 피한다
+        p.stamina = 100
+        w.rng.random = lambda: 0.0
+        hp = p.hp
+        w.beast_hit(p, 20)
+        self.assertEqual(p.hp, hp)
+        self.assertEqual(p.tkg_dodges, 1)
+
     def test_mulbanggae_catch_and_bowl(self):
         import bots as BOTS
         w = fresh_world()

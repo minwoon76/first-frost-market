@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.tkg && S.me.tkg[1] != null) { const e = S.me.tkg; add(e[2] + 0.1, () => drawTaekkyeonFoe(e, sc, now, toX, toY)); }   // 택견 (685장)
   if (S.me && S.me.mbg && S.pos && (S.me.mbg[4] || S.me.mbg[5] || S.me.mbg[0] === 2)) { const m = S.me.mbg; add(S.pos.y + 0.8, () => drawBeetleBowl(m, toX(S.pos.x + 1.6), toY(S.pos.y + 0.9), sc, now)); }   // 물방개 (684장)
   if (S.me && S.me.dmn && S.me.dmn[1] != null) { const e = S.me.dmn; add(e[2] + 0.2, () => drawGateKids(e, sc, now, toX, toY)); }   // 동대문 놀이 (683장)
   if (S.me && S.me.htt) for (const f of S.me.htt[0]) add(f[1] + 0.9, () => drawHoopoe(f, sc, now, toX, toY));   // 후투티 (682장)
@@ -1061,6 +1062,27 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawTaekkyeonFoe(e, u, now, toX, toY) {   // 685장 택견 상대: 흰 바지저고리로 으쓱으쓱 품을 밟다 "이크!" 하고 발을 든다 (높은 발·낮은 발)
+  const x = toX(e[1]), y = toY(e[2]); if (!onScreen(x, y, u * 5)) return;
+  const g = ctx, lw = lineW(u), t = now / 1000, s = u * 2.5, on = e[0] === 1, atk = on ? e[5] : -1;
+  const step = on && atk < 0 ? Math.sin(t * 5) : 0, bx = x + step * s * 0.12;
+  g.save();
+  if (atk >= 0) {   // 든 발: 얼마나 들었나(0~1)
+    const up = Math.min(1, 1 - e[6] / Math.max(0.1, e[12])), fy = atk === 0 ? y - s * (0.3 + up * 0.85) : y - s * (0.08 + up * 0.1), fx = bx - s * (0.2 + up * 0.55);
+    g.strokeStyle = THEME.ink; g.lineWidth = s * 0.16; g.lineCap = "round"; g.beginPath(); g.moveTo(bx, y - s * 0.4); g.quadraticCurveTo(bx - s * 0.1, (y - s * 0.4 + fy) / 2 + s * 0.1, fx, fy); g.stroke();
+    g.strokeStyle = "#f2efe6"; g.lineWidth = s * 0.11; g.beginPath(); g.moveTo(bx, y - s * 0.4); g.quadraticCurveTo(bx - s * 0.1, (y - s * 0.4 + fy) / 2 + s * 0.1, fx, fy); g.stroke();
+    g.fillStyle = "#5a4630"; g.beginPath(); g.ellipse(fx - s * 0.04, fy, s * 0.1, s * 0.06, 0, 0, TAU); g.fill();   // 짚신
+  }
+  drawTailKid(g, bx, y, s, lw, "#f2efe6", false, on ? t * 0.6 : 0, 3);
+  g.strokeStyle = "#7a5a9a"; g.lineWidth = s * 0.05; g.beginPath(); g.moveTo(bx - s * 0.26, y - s * 0.45); g.lineTo(bx + s * 0.26, y - s * 0.45); g.stroke();   // 허리띠
+  g.restore();
+  const head = y - s * 1.6;
+  if (on) worldLabel(`나 ${e[3]} : ${e[4]} ${S.me.tkg ? "상대" : ""}`, x, y + u * 0.9, u * 0.7, "#f3ead8");
+  if (atk >= 0) worldLabel(atk === 0 ? "이크! ▲ 높은 발" : "에크! ▼ 낮은 발", x, head, u * 0.85, atk === 0 ? "#ffd0a8" : "#cfe9ff");
+  else if (on && e[8] > 0) worldLabel("빈틈! 곁치기", x, head, u * 0.85, "#ffe066");
+  else if (on) worldLabel("으쓱으쓱…", x, head, u * 0.7, "#f3ead8");
+  if (e[0] === 3) worldLabel(e[9] === 1 ? `이겼다! ${e[3]}:${e[4]}` : `졌다 ${e[3]}:${e[4]}`, x, head, u * 0.9, "#f3ead8");
 }
 function drawBeetle(g, x, y, s, a, t) {   // 물방개 한 마리 (위에서 본 모습, a 쪽으로 헤엄)
   g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2);

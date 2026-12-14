@@ -24233,6 +24233,25 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(w.knows(p, "거푸집"))               # 거푸집 만드는 법은 안다
         self.assertIn("구리", [x for x in w.to_dict()["people"] if x["id"] == p.id][0]["held"])   # 저장에도 남는다
 
+    def test_haul_lead_keeps_pulling_until_moving(self):
+        w = fresh_world()
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x + 30, p.y)
+        p.x, p.y = st.x + 2, st.y
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        w.command(p, {"t": "haul", "id": st.id})
+        x0, px0 = st.x, p.x
+        a = p.action; p.action = None
+        w._finish_haul(p, a)
+        self.assertLess(st.x, x0)                          # 돌이 집 쪽으로
+        self.assertLess(p.x, px0)                          # 끄는 사람도 따라 한 걸음
+        self.assertEqual(p.action["kind"], "haul")         # 다시 누르지 않아도 이어 끈다
+        p.mx = 1.0
+        w._step_person(p, 0.1)
+        self.assertIsNone(p.action)                        # 걸으면 멈춘다
+
     def test_haul_stone_settles_when_crowded_short_of_home(self):
         w = fresh_world()
         p = arrive(w)

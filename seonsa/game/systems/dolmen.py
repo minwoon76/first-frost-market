@@ -136,6 +136,7 @@ class DolmenSystem:
                 continue
             if any(o is not s and struct_role(o.kind) != "fence" and dist(o.x, o.y, nx, ny) < 5.5 for o in self.structs.values()):
                 continue
+            mdx, mdy = round(nx, 2) - s.x, round(ny, 2) - s.y
             s.x, s.y = round(nx, 2), round(ny, 2)
             moved = True
             break
@@ -150,6 +151,12 @@ class DolmenSystem:
             o.joy = max(getattr(o, "joy", 0.0), 10.0 if n > 1 else 0.0)
         if dist(s.x, s.y, *dest) <= B["dolmen.arrive"]:
             self._stone_arrived(s, lead)
+        elif p is lead and p.bot is None and B["dolmen.auto_pull"] > 0:   # 재미 시험: 120m 를 0.7m 씩 E 170번 → 앞잡이는 걷거나 멈출 때까지 저절로 이어 끈다 (돌을 따라 한 걸음씩)
+            px, py = p.x + mdx, p.y + mdy
+            if self.cell(px, py) not in (CLIFF, WATER) and not in_wreck(px, py):
+                p.x, p.y = px, py
+            if dist(p.x, p.y, s.x, s.y) <= B["dolmen.reach"]:
+                self._set_action(p, "haul", B["dolmen.pull_time"], {"id": s.id})
 
     def _stone_arrived(self, s, lead):
         s.inv.pop("앞잡이", None)

@@ -11290,6 +11290,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mangjong_timely_and_late_barley(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        f = Struct(9917, "밭", p.x + 1.5, p.y, p.id)
+        f.inv.update({"보리": 6, "자람": 100})
+        w.structs[f.id] = f
+        w.t = W.CYCLE * 22 + W.DAY_LEN * 0.3   # 봄
+        w.weather = "clear"
+        w.last_rain = -1e9
+        w._step_mangjong(1.0)
+        self.assertEqual(f.inv.get("보리익은날"), w.day_no)
+        n, note = w.mjg_yield(p, f, "보리", 20)
+        self.assertEqual(n, int(round(20 * W.B["mjg.bonus"])))
+        self.assertEqual(p.mjg_timely, 1)
+        f.inv["보리익은날"] = w.day_no
+        w.t += W.CYCLE * (int(W.B["mjg.ok"]) + 2)
+        w.weather = "rain"
+        w._step_mangjong(1.0)
+        self.assertEqual(f.inv.get("보리싹"), 1)
+        self.assertEqual(w.mjg_view(p)[0][3], 2)
+        n, note = w.mjg_yield(p, f, "보리", 20)
+        self.assertEqual(n, int(round(20 * (1 - W.B["mjg.shed"] * 2) * W.B["mjg.sprout"])))
+        self.assertEqual(p.mjg_late, 1)
+        self.assertNotIn("보리싹", f.inv)
+
     def test_gogu_soak_sprout_bed(self):
         w = fresh_world()
         p = arrive(w)

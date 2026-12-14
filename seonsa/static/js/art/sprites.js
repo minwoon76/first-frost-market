@@ -5555,6 +5555,16 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawShedBarley(st, x, y, u) {   // 722장 망종: 베지 않고 둔 보리 — 고랑에 쏟아진 낟알, 비 맞으면 이삭에 푸른 싹
+  const inv = st[5] || {}, B2 = S.balance || {}, over = (S.clockDay || 0) - inv["보리익은날"] - (B2["mjg.ok"] ?? 2), g = ctx;
+  if (over <= 0 && !inv["보리싹"]) return;
+  g.save();
+  const n = Math.min(60, 10 + over * 12);
+  for (let i = 0; i < n; i++) { const px = x + (hash(st[0] + i, 2.3) - 0.5) * u * 2.6, py = y + (hash(i, st[0] + 1.7) - 0.4) * u * 1.0;
+    g.fillStyle = i % 3 ? "#c8a040" : "#b08a30"; g.beginPath(); g.ellipse(px, py, u * 0.075, u * 0.042, hash(i, 5) * 3, 0, TAU); g.fill(); }
+  if (inv["보리싹"]) { g.strokeStyle = "#4aa82a"; g.lineWidth = u * 0.045; g.lineCap = "round"; for (let i = 0; i < 14; i++) { const px = x + (hash(st[0] + i, 7.7) - 0.5) * u * 2.2, py = y - u * (0.6 + hash(i, 3.3) * 0.5); g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + u * 0.05, py - u * 0.08, px + u * 0.02, py - u * 0.14); g.stroke(); } }
+  g.restore();
+}
 function drawSoakedSeeds(st, x, y, u, now) {   // 721장 곡우: 물독 아가리에 뜬 볍씨, 싹 트면 하얀 싹눈, 썩으면 거품
   const inv = st[5] || {}, age = (S.clockDay || 0) - (inv["불린날"] ?? (S.clockDay || 0)), g = ctx, t = now / 1000, B2 = S.balance || {};
   const sprout = age >= (B2["gwu.days"] ?? 2), rot = age > (B2["gwu.rot"] ?? 5);

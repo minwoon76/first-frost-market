@@ -234,6 +234,7 @@ function draw(now, dt) {
   if (S.me && S.me.drn) { const d = S.me.drn; add(d[1] - 2.2, () => drawSpringPool(d, sc * 1.6, now, toX, toY)); }   // 도롱뇽 (602장)
   if (S.me && S.me.sch) { const b = S.me.sch; add(b[1] + 6.5, () => drawRockHoney(b, sc * 1.7, now, toX, toY)); }   // 석청 (596장)
   if (S.me && S.me.bch) { const b = S.me.bch; for (let i = 0; i < 22; i++) { const a = i * 2.399, r = Math.sqrt((i + 0.5) / 22) * 12, ox = Math.cos(a) * r, oy = Math.sin(a) * r * 0.8; add(b[1] + oy + 0.05, () => drawBirch(b, i, b[0] + ox, b[1] + oy, sc, now, toX, toY)); } }   // 자작나무 숲 (595장)
+  if (S.me && S.me.kdg && S.me.kdg[0] === 1 && S.me.kdg[8]) { const e = S.me.kdg; add(e[8][1] + 0.6, () => drawPuppetShow(e, sc, now, toX, toY)); }   // 꼭두각시 (694장)
   if (S.me && S.me.sgs && S.me.sgs[0]) { const k = S.me.sgs; add(k[0][1] - 0.5, () => drawMinnows(k, sc, now, toX, toY)); if (S.pos) add(S.pos.y - 0.05, () => drawMyShadow(k, sc, toX, toY)); }   // 송사리 (693장)
   if (S.me && S.me.gcn && S.me.gcn[0] === 1) { const e = S.me.gcn; e[2].forEach((s2, i) => add(s2[1], () => drawTrainStation(s2, ["솔밭역", "냇가역", "바위역"][i], i === e[3], sc, now, toX, toY))); add(e[4][1], () => drawTrainStation([e[4][0], e[4][1], 0], "우리 마을역", e[3] === 3, sc, now, toX, toY)); e[1].forEach((c, i) => add(c[1], () => drawTrainCar(e, i, sc, now, toX, toY))); }   // 기차놀이 (692장)
   if (S.me && S.me.dmr && S.me.dmr[0]) { const m = S.me.dmr[0], k = S.me.dmr; add(m[1] + 0.02, () => drawLizard(m, k, sc, now, toX, toY)); }   // 도마뱀 (690장)
@@ -1069,6 +1070,29 @@ function drawFoxKid(e, u, now, toX, toY) {   // 672장 술래 여우: 여우 귀
   g.restore();
   const lab = st === 1 ? `죽었다! ${e[3].toFixed(1)}` : st === 2 ? `살았다!! ${e[3].toFixed(1)}` : st === 3 ? (e[4] ? "따돌렸다!" : "잡혔다!") : "뭐하니?";
   worldLabel(lab, x, y - s * 1.9, u, st === 1 ? "#cfe8ff" : st === 2 ? "#ffd0c0" : "#fff4d6");
+}
+function drawPuppetShow(e, u, now, toX, toY) {   // 694장 꼭두각시 놀음: 불 앞 인형이 끈에 매달려 덩실덩실, 마당에 따라 얼굴이 바뀌고 흥 막대가 오르내린다
+  const x = toX(e[8][0] - 1.9), y = toY(e[8][1] + 0.6); if (!onScreen(x, y, u * 4)) return;   // 불 서쪽 곁 (불·놀리는 사람에 안 가리게)
+  const g = ctx, lw = lineW(u), t = now / 1000, s = u * 1.6, act = e[3] ? e[3][0] : -1, fresh = e[3] && e[3][4] < 2.5, bob = Math.sin(t * (fresh ? 9 : 3)) * s * (fresh ? 0.12 : 0.05);
+  g.save(); g.translate(x, y - s * 0.9 + bob);
+  g.strokeStyle = "#6a4a2a"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(-s * 0.6, -s * 1.3); g.lineTo(s * 0.6, -s * 1.3); g.moveTo(0, -s * 1.5); g.lineTo(0, -s * 1.1); g.stroke();   // 놀리는 막대
+  g.strokeStyle = "rgba(240,230,210,0.6)"; g.lineWidth = lw * 0.25; g.beginPath();
+  const arm = Math.sin(t * (fresh ? 8 : 2.5)) * s * 0.18;
+  for (const [ax, ay] of [[-s * 0.5, -s * 0.05 + arm], [s * 0.5, -s * 0.05 - arm], [0, -s * 0.55]]) { g.moveTo(Math.sign(ax) * s * 0.6, -s * 1.3); g.lineTo(ax, ay); } g.stroke();
+  g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4;
+  g.fillStyle = act === 1 ? "#5a6a9a" : act === 2 ? "#3a3a4a" : "#c86a4a"; g.beginPath(); g.moveTo(-s * 0.25, -s * 0.15); g.lineTo(s * 0.25, -s * 0.15); g.lineTo(s * 0.35, s * 0.45); g.lineTo(-s * 0.35, s * 0.45); g.closePath(); g.fill(); g.stroke();   // 삼베 옷
+  g.strokeStyle = "#8a5a2a"; g.lineWidth = s * 0.09; g.lineCap = "round"; g.beginPath(); g.moveTo(-s * 0.22, -s * 0.1); g.lineTo(-s * 0.5, -s * 0.05 + arm); g.moveTo(s * 0.22, -s * 0.1); g.lineTo(s * 0.5, -s * 0.05 - arm); g.moveTo(-s * 0.12, s * 0.45); g.lineTo(-s * 0.16 - arm * 0.5, s * 0.8); g.moveTo(s * 0.12, s * 0.45); g.lineTo(s * 0.16 + arm * 0.5, s * 0.8); g.stroke();
+  g.fillStyle = act === 2 ? "#b8d0a0" : "#f1d2a8"; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.4; g.beginPath(); g.arc(0, -s * 0.38, s * 0.2, 0, TAU); g.fill(); g.stroke();   // 얼굴
+  g.fillStyle = "#1a1408"; g.beginPath(); g.arc(-s * 0.07, -s * 0.42, s * 0.025, 0, TAU); g.arc(s * 0.07, -s * 0.42, s * 0.025, 0, TAU); g.fill();
+  g.strokeStyle = "#1a1408"; g.lineWidth = lw * 0.35; g.beginPath();
+  if (act === 1) { g.arc(0, -s * 0.24, s * 0.07, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.fillStyle = "#8ac8f0"; g.beginPath(); g.arc(-s * 0.08, -s * 0.33 + ((t * 1.5) % 1) * s * 0.2, s * 0.025, 0, TAU); g.fill(); }
+  else if (act === 2) { g.arc(0, -s * 0.28, s * 0.06, 0, TAU); g.stroke(); g.fillStyle = "#e8d070"; g.beginPath(); g.moveTo(-s * 0.15, -s * 0.52); g.lineTo(-s * 0.1, -s * 0.7); g.lineTo(-s * 0.05, -s * 0.54); g.moveTo(s * 0.05, -s * 0.54); g.lineTo(s * 0.1, -s * 0.7); g.lineTo(s * 0.15, -s * 0.52); g.fill(); }   // 도깨비 뿔
+  else { g.arc(0, -s * 0.33, s * 0.08, 0.2, Math.PI - 0.2); g.stroke(); g.fillStyle = "#e88a8a"; g.beginPath(); g.arc(-s * 0.12, -s * 0.34, s * 0.035, 0, TAU); g.arc(s * 0.12, -s * 0.34, s * 0.035, 0, TAU); g.fill(); }
+  g.restore();
+  const bw = u * 2.4, bx = x - bw / 2, by = y + u * 0.5, m = Math.max(0, Math.min(10, e[2])) / 10;   // 흥 막대
+  g.save(); g.fillStyle = "rgba(30,20,10,0.55)"; g.fillRect(bx, by, bw, u * 0.22); g.fillStyle = m >= 0.65 ? "#f0c040" : "#c87a4a"; g.fillRect(bx, by, bw * m, u * 0.22); g.restore();
+  worldLabel(`흥 ${Math.round(e[2])} · ${e[1]}/5마당`, x, by + u * 0.6, u * 0.5, "#f3ead8");
+  if (fresh) worldLabel(e[3][3] ? "하아암~" : e[3][1] ? ["😆 하하하!", "😢 훌쩍…", "😱 꺅!"][e[3][0]] : "…", x, y - u * 3.2, u * 0.8, "#ffe9a8");
 }
 function drawMinnows(k, u, now, toX, toY) {   // 693장 송사리 떼: 얕은 물에 은빛 점들이 살랑, 흩어지면 사방으로 튄다
   const m = k[0], x = toX(m[0]), y = toY(m[1]); if (!onScreen(x, y, u * 5)) return;

@@ -400,6 +400,24 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kkokdu", "name": "꼭두각시", "items": [
+      {"key": "kdg.dark", "label": "놀음판 벌일 어둠", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kdg.fire", "label": "불 곁 거리", "unit": "m", "default": 4, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kdg.call", "label": "모여드는 이웃 거리", "unit": "m", "default": 20, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "kdg.watch", "label": "구경꾼 거리 (불에서)", "unit": "m", "default": 7, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kdg.wait", "label": "모이는 시간", "unit": "초", "default": 10, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "kdg.len", "label": "판 가장 긴 시간", "unit": "초", "default": 240, "min": 30, "max": 900, "step": 10, "live": true, "desc": ""},
+      {"key": "kdg.acts", "label": "마당 수", "unit": "마당", "default": 5, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "kdg.gap", "label": "마당 사이", "unit": "초", "default": 3, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kdg.start", "label": "처음 흥", "unit": "", "default": 5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kdg.k", "label": "흥 오르내림", "unit": "배", "default": 3, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "kdg.bore", "label": "같은 마당 지루함", "unit": "", "default": 0.8, "min": 0, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "kdg.good", "label": "박수 받는 흥", "unit": "", "default": 6.0, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "kdg.gift", "label": "구경꾼이 먹을 것 던져 줄 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kdg.joy", "label": "박수 기쁨", "unit": "초", "default": 120, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "kdg.ease", "label": "외로움 덜기", "unit": "", "default": 10, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "kdg.hyang", "label": "고향 그리움 덜기", "unit": "", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "songsari", "name": "송사리", "items": [
       {"key": "sgs.chance", "label": "송사리 떼 눈에 띌 확률 (10초마다)", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "sgs.near", "label": "물가에서 떼 보이는 거리", "unit": "m", "default": 10, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},

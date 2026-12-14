@@ -32,6 +32,8 @@ class GichanoriSystem:
     def _cmd_gcn_start(self, p, msg):
         if getattr(p, "gcn", None):
             return p.say("벌써 기차가 달리고 있다! 칙칙폭폭.") or True
+        if getattr(p, "kdg", None):
+            return p.say("꼭두각시 놀음판을 벌이는 중이다. 끝나고 하자.") or True
         if self.t % CYCLE >= DAY_LEN:
             return p.say("밤엔 못 논다. 낮에 하자.") or True
         if self._gcn_left(p) <= 0:
@@ -173,7 +175,7 @@ class GichanoriSystem:
         res = getattr(p, "gcn_result", None)
         if res and self.t - res[1] < 4.0:
             return [3, [], [], 0, [res[2], res[3]], 0, res[0], left, 0, None]
-        if self.t % CYCLE >= DAY_LEN or left <= 0:
+        if self.t % CYCLE >= DAY_LEN or left <= 0 or getattr(p, "kdg", None):
             return None
         n = len(self._gcn_mates(p))
         if n < int(B["gcn.need"]):

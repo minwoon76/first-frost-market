@@ -2601,8 +2601,9 @@ function guideUpdate(m) {
   if (flagOwn && closeV) GUIDE.flagSkip = true;   // run34 362~364일째: 마을이 빽빽한 데서 내 깃발 자리를 찾아 130m 밖을 이틀 헤맸다 → 사흘 들어가 보다가 안 되면 마을은 나중에 (다음 할 일로)   // 받아 주는 마을이 없으면 내 마을을 세운다 (가까운 마을이 있으면 사흘 더 들어가 보기)
   if (cur.id === "flag" && S.pos && (S.villages || []).length && !flagOwn) { // 마을이 있으면 깃발 대신 마을 사람에게
     let bd = 150, who = null;
-    for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2) || !S.villages.some((v) => v[5].includes(q[0]))) continue; const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; who = q; } }
+    let snub = 0; for (const q of curPeople()) { if (q[0] === me.id || (q[4] & 2) || !S.villages.some((v) => v[5].includes(q[0]))) continue; const ja = (S.joinAsks || {})[q[0]]; if (ja && (ja.n >= 2 ? Date.now() - ja.t < 600000 : Date.now() - ja.t < 25000)) { snub++; continue; } const d = dist(q[1], q[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; who = q; } }   /* 두 번 말해도 안 받아 준 주민은 10분 건너뜀 */
     if (who) { craftName = null; GUIDE.target = { x: who[1], y: who[2], kind: "person", pid: who[0], want: S.askHelp === who[0] ? "거들기" : "들어가고 싶다" }; }
+    else if (snub) { craftName = null; GUIDE.target = null; farmHow = "마을 사람들이 아직 지켜본다. 장작이나 먹을 것을 나눠 주고, 그동안 다른 일을 하자"; }
     else {   // 마을 사람이 안 보이면 가까운 마을 한가운데로 가 본다 (거기 모여 산다)
       const v = [...S.villages].sort((a, b) => dist(a[2], a[3], S.pos.x, S.pos.y) - dist(b[2], b[3], S.pos.x, S.pos.y))[0];
       if (v && dist(v[2], v[3], S.pos.x, S.pos.y) > 10) { craftName = null; GUIDE.target = { x: v[2], y: v[3], kind: "spot", strict: true }; }

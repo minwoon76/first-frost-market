@@ -2133,7 +2133,7 @@ function guideUpdate(m) {
   let prepReady = null; const waitOk = (s) => !(s.wait && daytime && (prepReady ??= !!springPrep(me).ready));
   // 밤에만 되는 단계(꿈꾸기 등)는 해가 한참 남았으면 뒤 단계(집 짓기 등)를 먼저: 새로 온 사람이 한낮에 불가에서 해 지기만 기다리지 않게
   const lateDay = daytime && !m.night && m.dusk != null && m.dusk > ((S.balance || {})["guide.night_defer"] ?? 240);
-  const nightLater = (s) => s.night && lateDay && GUIDE_STEPS.some((s2) => s2 !== s && !GUIDE.done.has(s2.id) && !s2.night && !s2.late && !s2.event && (s2.ch || 1) <= (s.ch || 1) + 1 && GUIDE_STEPS.indexOf(s2) > GUIDE_STEPS.indexOf(s) && inSeason(s2));
+  const nightLater = (s) => s.night && lateDay && GUIDE_STEPS.some((s2) => s2 !== s && !GUIDE.done.has(s2.id) && !s2.night && !s2.late && !s2.event && (s2.ch || 1) <= (s.ch || 1) + 3 && GUIDE_STEPS.indexOf(s2) > GUIDE_STEPS.indexOf(s) && inSeason(s2));   /* 재미 시험: r34 스물한째 15장을 다 마쳐 다음 장(+1)에 남은 일이 없자 14장 '밤에 종 치기'가 아침부터 하루 내내 떠서 종 곁에 서 있었다 (16장 큰 돌 끌기가 남았는데) → 세 장 뒤까지 */
   // 재미 시험 12: 싹·콩이 자라기를 기다리는 동안 할 일이 없어 마른풀만 뜯고 잠자리 날씨 읽기를 29번 눌렀다 → 토끼가 밭 곁에 없으면 다음 일(물 긷기·콩 찾기·육포)을 먼저
   const rabbitNearField = () => myStructs().some((st) => st[1] === "밭" && ((st[5] || {})["두더지"] || (S.animals || []).some((a) => a[1] === "rabbit" && dist(a[2], a[3], st[2], st[3]) < 30)));   // 두더지 든 밭도 지키러
   const gw = GUIDE_STEPS.find((s) => s.grow && !GUIDE.done.has(s.id) && inSeason(s)), gwi = gw ? GUIDE_STEPS.indexOf(gw) : -1;

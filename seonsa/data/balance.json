@@ -401,6 +401,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hobansae", "name": "호반새", "items": [
+      {"key": "hbs.chance", "label": "호반새 우는 날 확률 (여름 맑은 아침)", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hbs.morning", "label": "호반새 우는 아침 (낮 비율)", "unit": "", "default": 0.4, "min": 0.05, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "hbs.lead_min", "label": "호반새 뒤 비 오기까지 적게는", "unit": "초", "default": 300, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "hbs.lead_max", "label": "호반새 뒤 비 오기까지 많게는", "unit": "초", "default": 900, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "hbs.hear", "label": "호반새 울음 들리는 거리", "unit": "m", "default": 60, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "hbs.see", "label": "호반새 보이는 거리", "unit": "m", "default": 12, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "hbs.shy", "label": "호반새가 놀라 나는 거리", "unit": "m", "default": 4, "min": 1, "max": 12, "step": 0.5, "live": true, "desc": ""},
+      {"key": "hbs.joy", "label": "호반새 본 기쁨 (초)", "unit": "초", "default": 150, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "multtesae", "name": "물떼새", "items": [
       {"key": "mtd.from", "label": "물떼새 품기 시작 (봄 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "mtd.to", "label": "물떼새 품기 끝 (여름 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

@@ -5555,6 +5555,23 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawRuddyKingfisher(g, x, y, u, now) {   // 724장 호반새: 가로 뻗은 마른 가지 위, 온몸이 불그레한 새, 커다란 새빨간 부리. 울 때 목을 빼고 부리를 벌린다
+  const t = now / 1000, sing = (t % 5) < 1.2, by = y - u * 2.4;
+  g.save(); g.lineCap = "round";
+  g.strokeStyle = "#5a4430"; g.lineWidth = u * 0.12; g.beginPath(); g.moveTo(x - u * 1.0, by + u * 0.25); g.quadraticCurveTo(x, by + u * 0.15, x + u * 0.9, by + u * 0.32); g.stroke();
+  g.strokeStyle = "#4a3828"; g.lineWidth = u * 0.06; g.beginPath(); g.moveTo(x + u * 0.5, by + u * 0.26); g.lineTo(x + u * 0.75, by - u * 0.05); g.stroke();
+  g.fillStyle = "#b8442a"; g.strokeStyle = "#5a1a0a"; g.lineWidth = lineW(u) * 0.35;
+  g.beginPath(); g.moveTo(x + u * 0.05, by + u * 0.05); g.lineTo(x + u * 0.35, by + u * 0.45); g.lineTo(x + u * 0.18, by + u * 0.45); g.closePath(); g.fill(); g.stroke();   // 꽁지
+  g.fillStyle = "#d0603a"; g.beginPath(); g.ellipse(x, by - u * 0.05, u * 0.2, u * 0.26, 0.25, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#e88a5a"; g.beginPath(); g.ellipse(x - u * 0.06, by + u * 0.02, u * 0.1, u * 0.16, 0.2, 0, TAU); g.fill();
+  const hx = x - u * 0.1, hy = by - u * (sing ? 0.42 : 0.34);
+  g.fillStyle = "#d0603a"; g.beginPath(); g.arc(hx, hy, u * 0.15, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#e01818"; g.beginPath(); g.moveTo(hx - u * 0.1, hy - u * 0.03); g.lineTo(hx - u * 0.5, hy + (sing ? -u * 0.08 : u * 0.02)); g.lineTo(hx - u * 0.1, hy + u * 0.05); g.closePath(); g.fill(); g.stroke();
+  if (sing) { g.beginPath(); g.moveTo(hx - u * 0.1, hy + u * 0.04); g.lineTo(hx - u * 0.45, hy + u * 0.12); g.lineTo(hx - u * 0.1, hy + u * 0.07); g.closePath(); g.fill(); g.stroke(); }
+  g.fillStyle = "#1a1a1a"; g.beginPath(); g.arc(hx - u * 0.03, hy - u * 0.04, u * 0.03, 0, TAU); g.fill();
+  if (sing) { g.fillStyle = "rgba(255,250,230,0.9)"; g.font = `${Math.round(u * 0.32)}px sans-serif`; g.fillText("쿄로로로~", hx - u * 1.6, hy - u * 0.4); }
+  g.restore();
+}
 function drawPloverNest(g, x, y, u, eggs, chicks, now) {   // 723장 물떼새 둥지: 자갈 사이 오목한 자리, 자갈 무늬 알 넷 (또는 종종 뛰는 새끼)
   const t = now / 1000;
   g.save();

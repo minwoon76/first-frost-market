@@ -281,6 +281,7 @@ class ViewSystem:
                 "knows": sorted(getattr(viewer, "knows", ())),
                 "held": sorted(getattr(viewer, "held", ())),
                 "mastered": sorted(getattr(viewer, "mastered", ())),
+                "teachAll": [o.id for o in self.people.values() if o is not viewer and o.active and dist(o.x, o.y, viewer.x, viewer.y) < 8 and getattr(viewer, "mastered", set()) <= o.knows] if getattr(viewer, "mastered", None) else [],
                 "village": getattr(viewer, "village", None),
                 "shelter": bool(self.in_shelter(viewer.x, viewer.y)),
                 "bowKills": getattr(viewer, "bow_kills", 0),

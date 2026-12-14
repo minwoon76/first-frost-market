@@ -18188,6 +18188,43 @@ class FirstVillage(unittest.TestCase):
         self.assertLess(p.ill_t, t1)
         self.assertEqual(p.yks_got, 1)
 
+    def test_spam_limits_teach_naite_samagwi(self):
+        # 재미 시험: 이웃이 이미 아는 것을 하나씩 눌러 "이미 아는 사람이다" 20번, 장작 팰 때 나이테 말 29번, 사마귀 말 23번
+        import math
+        w = fresh_world()
+        w.t = W.CYCLE * 4 + W.DAY_LEN * 0.3
+        p = arrive(w, "가")
+        o = arrive(w, "나")
+        o.x, o.y = p.x + 1, p.y
+        p.mastered |= {"돌창", "끈"}
+        o.knows |= {"끈"}
+        o.knows.discard("돌창")
+        w.command(p, {"t": "teach", "id": o.id, "r": "끈"})
+        self.assertEqual(p.action["kind"], "teach")
+        self.assertEqual(p.action["r"], "돌창")
+        o.knows.add("돌창")
+        p.action = None
+        p.out.clear()
+        w.command(p, {"t": "teach", "id": o.id, "r": "끈"})
+        self.assertIsNone(p.action)
+        self.assertIn("이미 다 안다", str(p.out))
+        tr = next(r for r in w.res.values() if r.kind == "tree")
+        tr.amt = 1
+        p.out.clear()
+        for _ in range(3):
+            w.naite_felled(p, tr, "장작")
+        self.assertEqual(sum("우지끈" in str(e) for e in p.out), 1)
+        p.out.clear()
+        from game.terrain import MEADOW
+        p.x, p.y = next((x, y) for x in range(400, 1600, 7) for y in range(400, 1600, 7)
+                        if all(w.cell(x + dx, y + dy) == MEADOW for dx in (-8, 0, 8) for dy in (-8, 0, 8)))
+        w.rng = __import__("random").Random(3)
+        for _ in range(300):
+            p.smg = None
+            w._step_samagwi(10.0)
+        self.assertGreaterEqual(p.smg_seen, 3)
+        self.assertEqual(sum("사마귀" in str(e) for e in p.out), 1)
+
     def test_naite_rings(self):
         w = fresh_world()
         w.rng = __import__("random").Random(506)

@@ -29,6 +29,9 @@ class NaiteSystem:
             p._nyt_said = self.t
             p.say("우지끈… 나무가 넘어갔다.", "info")
             return
+        # 재미 시험: 나이테를 안 세는 사람은 장작 팰 때마다 긴 글 (r34 스물한째 한 시간에 29번) → 긴 글도 say_gap 에 한 번
+        if self.t - getattr(p, "_nyt_said", -1e9) < B["nyt.say_gap"]:
+            return
         p._nyt_said = self.t
         p.say("우지끈… 나무가 넘어갔다. 그루터기에 동그란 나이테가 촘촘하다.", "info")
 

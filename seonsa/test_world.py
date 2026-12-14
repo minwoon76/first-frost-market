@@ -11289,6 +11289,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_beotji_blossom_pick_and_spit(self):
+        w = fresh_world()
+        p = arrive(w)
+        x, y = w.bcj_spot()
+        p.x, p.y = x, y + 1
+        w.t = W.CYCLE * 21 + W.DAY_LEN * 0.3   # 봄 4일째: 꽃비
+        self.assertEqual(w.bcj_stage(), 1)
+        w._cmd_bcj_look(p, {})
+        w._cmd_bcj_look(p, {})
+        self.assertEqual(p.bcj_looks, 1)
+        w._cmd_bcj_pick(p, {})
+        self.assertFalse(p.inv.get("버찌"))
+        w.t = W.CYCLE * 24 + W.DAY_LEN * 0.3   # 여름 1일째: 버찌
+        w._cmd_bcj_pick(p, {})
+        w._cmd_bcj_pick(p, {})
+        self.assertEqual(p.inv.get("버찌"), 8)
+        w._cmd_bcj_spit(p, {})   # 숨 안 모으고
+        weak = p.bcj_best
+        self.assertLess(weak, 3.5)
+        w._cmd_bcj_breath(p, {})
+        w.t += 2.0
+        self.assertGreater(w.bcj_quality(p), 0.95)
+        self.assertEqual(w.bcj_view(p)[6], 2.0)
+        w._cmd_bcj_spit(p, {})
+        self.assertGreater(p.bcj_best, 5.0)
+        self.assertEqual(p.inv.get("버찌"), 6)
+        self.assertEqual(w.bcj_view(p)[8], round(p.x + p.bcj_best, 1))
+        w._cmd_bcj_breath(p, {})
+        w.t += 6.0   # 숨이 샜다
+        self.assertEqual(w.bcj_quality(p), 0.0)
+
     def test_omija_five_tastes_and_hwachae(self):
         w = fresh_world()
         p = arrive(w)

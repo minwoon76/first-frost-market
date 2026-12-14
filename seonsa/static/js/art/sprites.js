@@ -3560,6 +3560,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawSaejip(st, x, y, u, lw, g, now);
   } else if (kind === "어항") {
     drawEohang(st, x, y, u, lw, g, now);
+  } else if (kind === "갈옷 널기") {
+    drawGalotSpread(st, x, y, u, lw, g, now);
   } else if (kind === "둠벙") {
     drawDumbeong(st, x, y, u, lw, g, now);
   } else if (kind === "돌담") {
@@ -4895,6 +4897,20 @@ function drawPlumTree(r, x, y, u, snow) {   // 622장 매화: 잎 없는 늙은 
   for (let k = 0; k < 6; k++) { const f = ((now / 4200) + hash(r.id, 520 + k)) % 1, px = x + (hash(r.id, 530 + k) - 0.5) * u * 3.4 + Math.sin(f * 8 + k) * u * 0.4, py = y - u * 3.6 + f * u * 3.6;
     g.fillStyle = `rgba(253,240,242,${1 - f})`; g.beginPath(); g.ellipse(px, py, u * 0.09, u * 0.055, f * 6, 0, TAU); g.fill(); }   // 날리는 꽃잎
   if (S.pos && dist(r.x, r.y, S.pos.x, S.pos.y) < 8) worldLabel(snow ? "설중매" : "매화", x, y - u * 4.6, u, "#fbe3ea");
+}
+function drawGalotSpread(st, x, y, u, lw, g, now) {   // 686장 갈옷 널기: 풀밭에 활짝 편 저고리, 볕을 먹을수록 살구빛 → 짙은 흙빛, 비 맞으면 얼룩
+  const fi = st[5] || {}, need = (S.balance || {})["gml.need"] ?? 4, k = Math.max(0, Math.min(1, (fi["볕"] || 0) / need));
+  const c0 = [226, 178, 128], c1 = [122, 74, 38], col = `rgb(${c0.map((v, i) => Math.round(v + (c1[i] - v) * k)).join(",")})`;
+  g.fillStyle = "rgba(0,0,0,0.12)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 2.3, u * 0.85, 0, 0, TAU); g.fill();
+  g.save(); g.translate(x, y); g.scale(1.45, 0.8);   // 땅에 눕힌 저고리
+  g.fillStyle = col; g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.5;
+  g.beginPath(); g.moveTo(-u * 1.5, -u * 0.55); g.lineTo(-u * 0.45, -u * 0.9); g.lineTo(u * 0.45, -u * 0.9); g.lineTo(u * 1.5, -u * 0.55); g.lineTo(u * 1.35, -u * 0.05); g.lineTo(u * 0.65, -u * 0.2); g.lineTo(u * 0.7, u * 0.95); g.lineTo(-u * 0.7, u * 0.95); g.lineTo(-u * 0.65, -u * 0.2); g.lineTo(-u * 1.35, -u * 0.05); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(60,36,18,0.6)"; g.lineWidth = lw * 0.35; g.beginPath(); g.moveTo(-u * 0.45, -u * 0.9); g.lineTo(u * 0.08, u * 0.1); g.lineTo(u * 0.45, -u * 0.9); g.stroke();   // 깃
+  for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(90,55,25,${0.1 + k * 0.15})`; g.beginPath(); g.ellipse((hash(st[0], i) - 0.5) * u * 1.6, (hash(st[0], i + 9) - 0.4) * u * 1.2, u * 0.25, u * 0.15, 0, 0, TAU); g.fill(); }   // 고르지 않은 물 빛
+  g.restore();
+  for (let i = 0; i < 4; i++) { g.fillStyle = "#8a8a7a"; g.beginPath(); g.ellipse(x + [-1.9, 1.9, -0.9, 0.9][i] * u, y + [-0.35, -0.35, 0.7, 0.7][i] * u, u * 0.16, u * 0.1, 0, 0, TAU); g.fill(); }   // 바람에 안 날리게 누른 돌
+  if (k >= 1) worldLabel("다 들었다!", x, y - u * 1.0, u * 0.7, "#ffe066");
+  else if (fi["뒤집"] !== S.clockDay && (S.snaps[S.snaps.length - 1] || {}).dark < 0.3) worldLabel(`볕 ${Math.round((fi["볕"] || 0) * 10) / 10}/${need}`, x, y - u * 1.0, u * 0.6, "#f3ead8");
 }
 function drawDumbeong(st, x, y, u, lw, g, now) {   // 624장 둠벙: 돌을 두른 작은 웅덩이. 물 높이만큼 차오르고, 살아나면 개구리밥·부들·개구리
   const fi = st[5] || {}, bl = S.balance || {}, cap = bl["dbg.cap"] ?? 300, w = Math.min(1, (fi["물"] || 0) / cap), alive = (fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60);

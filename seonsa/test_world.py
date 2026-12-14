@@ -11289,6 +11289,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_galot_sun_dye(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = W.CYCLE * 2 + W.DAY_LEN * 0.2   # 여름 아침
+        w.weather = "clear"
+        p.add("감물", 1)
+        p.add("삼베옷", 1)
+        w._cmd_gml_dye(p, {})
+        s = next(s for s in w.structs.values() if s.kind == "갈옷 널기")
+        self.assertFalse(p.has("삼베옷"))
+        def noon(flip, weather="clear"):
+            if flip:
+                w._cmd_gml_flip(p, {})
+            w.weather = weather
+            w.t = (w.t // W.CYCLE) * W.CYCLE + W.DAY_LEN * 0.6
+            w._step_galot(5.1)
+            w.t = (w.t // W.CYCLE + 1) * W.CYCLE + W.DAY_LEN * 0.2   # 다음 날 아침
+        noon(True)
+        self.assertEqual(s.inv["볕"], 1.0)
+        noon(False)
+        self.assertEqual(s.inv["볕"], 1.0 + W.B["gml.half"])
+        noon(True, "rain")
+        self.assertEqual(s.inv["볕"], 1.0)
+        self.assertEqual(p.gml_rained, 1)
+        w._cmd_gml_take(p, {})   # 덜 든 채 걷었다가
+        self.assertTrue(p.has("감물 든 옷"))
+        w.weather = "clear"
+        w._cmd_gml_dye(p, {})   # 다시 넌다
+        s = next(s for s in w.structs.values() if s.kind == "갈옷 널기")
+        self.assertEqual(s.inv["볕"], 1.0)
+        for _ in range(3):
+            noon(True)
+        w._cmd_gml_take(p, {})
+        self.assertTrue(p.has("갈옷"))
+        self.assertEqual(p.gml_made, 1)
+        self.assertEqual(w.gml_itch(p), W.B["gml.itch"])
+
     def test_taekkyeon_bout_and_dodge(self):
         import bots as BOTS
         w = fresh_world()

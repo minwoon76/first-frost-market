@@ -3289,6 +3289,7 @@ function drawStruct(st, x, y, sc, now, behind) {
   if (kind === "터") return drawSite(st, x, y, sc, now);
   if (!onScreen(x, y, 140)) return;
   const u = sc, lw = lineW(sc), g = ctx;
+  if ((inv || {})["고욤나무"] != null) { const bb = S.balance || {}, cd = S.clockDay || 0, gd = inv["접감"], ss = (S.wx && S.wx.season) || ""; const st = gd == null ? 1 : (ss === "가을" && cd - gd >= (bb["gym.bear"] ?? 6) && inv["접감딴해"] !== Math.floor((cd - 1) / 24) ? 4 : (cd - gd >= (bb["gym.bear"] ?? 6) ? 4.5 : 3)); drawGraftTree(g, x - u * 2.8, y + u * 0.6, u, st === 4.5 ? 4 : st, now); }   // 집 곁 고욤나무·접감 (708장)
   if ((inv || {})["맨드라미"] != null) { const d0 = inv["맨드라미"], ss = (S.wx && S.wx.season) || "", bloom = (S.clockDay || 0) - d0 >= ((S.balance || {})["mdm.grow"] ?? 4) && (ss === "가을" || (ss === "여름" && (((S.clockDay || 1) - 1) % 6) >= 3)); drawCockscombPatch(g, x + u * 2.9, y + u * 0.5, u * 0.9, now, bloom ? 2 : 1, 6); }   // 집 앞 맨드라미 (705장)
   if ((inv || {})["화로"]) drawHwaro(inv, x, y, u, lw, g, now, id);   // 화로 (193장)
   if ((inv || {})["전기 풀무"]) drawPulmu(inv, x, y, u, lw, g, now, id);   // 전기 풀무 (354장)

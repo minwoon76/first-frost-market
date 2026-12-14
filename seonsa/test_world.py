@@ -11290,6 +11290,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_goyom_graft_three_seasons(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        h = Struct(9904, "움막", p.x + 3, p.y, p.id)
+        w.structs[h.id] = h
+        w.t = W.CYCLE * 7 + W.DAY_LEN * 0.4   # 가을 둘째 날
+        x, y = w.gym_spot()
+        p.x, p.y = x, y + 1
+        w.command(p, {"t": "gym_pick"})
+        self.assertEqual(p.inv.get("고욤", 0), int(W.B["gym.n"]))
+        self.assertEqual(p.inv.get("고욤 씨", 0), int(W.B["gym.seeds"]))
+        p.x, p.y = h.x + 1, h.y
+        w.command(p, {"t": "gym_plant"})
+        self.assertEqual(p.gym_planted, 1)
+        self.assertEqual(w.gym_stage(h), 1)
+        w.command(p, {"t": "gym_graft"})   # 아직 어림
+        self.assertEqual(getattr(p, "gym_grafts", 0), 0)
+        w.t = W.CYCLE * 19 + W.DAY_LEN * 0.4   # 봄
+        self.assertEqual(w.gym_stage(h), 2)
+        v = w.gym_view(p)
+        self.assertIsNotNone(v[7])
+        rid, tx, ty = v[7]
+        p.x, p.y = tx, ty + 1.5
+        w.command(p, {"t": "gym_scion", "id": rid})
+        self.assertTrue(p.has("감나무 가지"))
+        p.x, p.y = h.x + 1, h.y
+        w.command(p, {"t": "gym_graft"})
+        self.assertEqual(p.gym_grafts, 1)
+        self.assertEqual(w.gym_stage(h), 3)
+        w.command(p, {"t": "gym_harvest"})   # 아직
+        self.assertEqual(getattr(p, "gym_harvests", 0), 0)
+        w.t = W.CYCLE * (24 + 7) + W.DAY_LEN * 0.4   # 이듬해 가을
+        self.assertEqual(w.gym_stage(h), 4)
+        g0 = p.inv.get("감", 0)
+        w.command(p, {"t": "gym_harvest"})
+        self.assertEqual(p.inv.get("감", 0), g0 + int(W.B["gym.yield"]))
+        self.assertEqual(w.gym_stage(h), 5)
+        w.command(p, {"t": "gym_harvest"})   # 해마다 한 번
+        self.assertEqual(p.gym_harvests, 1)
+
     def test_deuldol_lift_over_days(self):
         w = fresh_world()
         p = arrive(w)

@@ -11316,6 +11316,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_muljanggun_bite_and_catch(self):
+        w = fresh_world()
+        p = arrive(w)
+        from game.entities import Struct
+        s = Struct(9932, "논", p.x + 2, p.y, p.id)
+        w.structs[s.id] = s
+        W.B["mjn.chance"], old = 1.0, W.B["mjn.chance"]
+        try:
+            w.t = W.CYCLE * 2 + W.DAY_LEN * 0.3   # 여름 낮
+            w._step_muljanggun(1.0)
+        finally:
+            W.B["mjn.chance"] = old
+        self.assertEqual(s.inv.get("물장군"), 1)
+        self.assertEqual(w.mjn_miku(s), W.B["mjn.miku"])
+        self.assertIsNone(w.mjn_view(p))   # 낮엔 숨어 모른다
+        w.rng.random = lambda: 0.0
+        try:
+            hp0 = p.hp
+            self.assertIn("물장군", w.mjn_bite(p, s))
+        finally:
+            del w.rng.random
+        self.assertLess(p.hp, hp0)
+        self.assertEqual(p.mjn_bitten, 1)
+        p.add("소쿠리", 1)
+        w.command(p, {"t": "mjn_catch", "id": s.id})   # 낮
+        self.assertIn("물장군", s.inv)
+        w.t = W.CYCLE * 2 + W.DAY_LEN + 300   # 그날 밤
+        self.assertGreaterEqual(w.dark, W.B["mjn.dark"])
+        p.torch = 60.0
+        v = w.mjn_view(p)
+        self.assertEqual(v[0][3], 1)
+        w.command(p, {"t": "mjn_catch", "id": s.id})
+        self.assertNotIn("물장군", s.inv)
+        self.assertEqual(p.inv.get("물장군"), 1)
+        self.assertEqual(p.mjn_caught, 1)
+
     def test_hobakgoji_dry(self):
         w = fresh_world()
         p = arrive(w)

@@ -401,6 +401,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "muljanggun", "name": "물장군", "items": [
+      {"key": "mjn.chance", "label": "여름 논에 물장군 드는 확률 (하루)", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mjn.bite", "label": "김매다 물장군에게 찔릴 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mjn.hurt", "label": "물장군에게 찔린 체력", "unit": "", "default": 4, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "mjn.miku", "label": "물장군 든 논 미꾸라지 배율", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mjn.dark", "label": "물장군 떠오르는 어둠", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mjn.r", "label": "물장군 뜨는 거리", "unit": "m", "default": 4, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mjn.lure", "label": "횃불에 꾀는 거리", "unit": "m", "default": 8, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "mjn.show", "label": "물장군 보이는 거리", "unit": "m", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "hobakgoji", "name": "추분 호박고지", "items": [
       {"key": "hgj.chubun", "label": "추분 (가을 며칠째)", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "hgj.r", "label": "호박고지 너는 집 거리", "unit": "m", "default": 5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

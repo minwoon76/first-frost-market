@@ -1483,7 +1483,7 @@ function bigStonePick() {   // 끌 큰 돌: 내가 끌던 것, 아니면 집에�
   const mine = S.structs.find((st) => st[1] === "큰 돌" && ((st[5] || {})["앞잡이"] === S.me.id || ((st[5] || {})["닿음"] && st[4] === S.me.id)));
   const across = (st) => !(S.wx && S.wx.season === "겨울") && (st[2] < riverX(st[3])) !== (ref[0] < riverX(ref[1]));   /* 언 강이 아니면 돌은 강을 못 건넌다 (r34 347일째 강 건너 돌을 59m 앞에서 "꿈쩍도 않는다" 42번) */
   if (mine && ((mine[5] || {})["닿음"] || !across(mine))) return mine;
-  let best = null, bd = 260; for (const st of S.structs) { if (st[1] !== "큰 돌" || (st[5] || {})["앞잡이"] != null || (st[5] || {})["닿음"] || across(st)) continue; const d = dist(st[2], st[3], ref[0], ref[1]); if (d < bd) { bd = d; best = st; } }
+  let best = null, bd = 500; /* 재미 시험: r34 스물두째 381~382일째 마을 둘레 큰 돌을 앞 사람들이 다 끌어가 가장 가까운 것이 274m — 260m 로 잘라 "큰 돌이 보이지 않는다" 대상 없이 하루 (끌기·세우기·제사가 번갈아 멈춤) */ for (const st of S.structs) { if (st[1] !== "큰 돌" || (st[5] || {})["앞잡이"] != null || (st[5] || {})["닿음"] || across(st)) continue; const d = dist(st[2], st[3], ref[0], ref[1]); if (d < bd) { bd = d; best = st; } }
   return best;
 }
 function paddySpot() {   // 논 자리: 집에서 가까운 강가 (강물 가장자리 3m), 다른 지은 것과 6m 넘게

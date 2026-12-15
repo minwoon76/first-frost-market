@@ -1887,6 +1887,7 @@ function contextActions() {
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
   if (me.cow && !me.cow[1]) { const need = me.cow[3] ?? (S.balance || {})["cow.feed"] ?? 3, mash = (inv["쇠죽"] || 0) > 0, ok = mash || (inv["마른풀"] || 0) >= need; A(`${me.cow[0] === 1 ? "송아지" : "소"} 여물 주기 (${mash ? "쇠죽 1" : "마른풀 " + need})`, ok ? () => send({ t: "cow_feed" }) : null, (GUIDE.cur === "cowfeed" || GUIDE.cur === "sjkcook") && ok ? "E" : null, null, "none"); }   // 784장, 794장 쇠죽   // 784장
   if (me.pgu && me.pgu[1]) A("풍구 돌려 바람 쐬기", () => send({ t: "pgu_cool", id: me.pgu[0] }), null, null, "none");   // 783장
+  if (me.cil) A(`약초 달여 앓는 소 먹이기${inv["쇠죽"] ? " (쇠죽에 타서)" : ""}`, me.cil[1] ? () => send({ t: "cil_cure" }) : null, "E", null, "heal");   // 797장 소 앓이
   if (me.bij && !me.bij[1] && !me.bij[2]) A(`백일장 시 짓기 (시제: ${me.bij[0]})`, inv["붓"] && inv["먹"] && inv["한지"] ? () => send({ t: "bij_write" }) : null, GUIDE.cur === "bijwrite" ? "E" : null, null, "use");   // 796장
   if (me.wnn && !me.wnn[0] && me.wnn[1]) A("소 목에 워낭 달기", () => send({ t: "wnn_hang" }), GUIDE.cur === "wnnhang" ? "E" : null, null, "use");   // 792장
   if (me.ktr && !me.ktr[0] && me.ktr[1]) A("소에게 코뚜레 꿰기", () => send({ t: "ktr_fit" }), GUIDE.cur === "ktrfit" ? "E" : null, null, "use");   // 791장

@@ -11424,6 +11424,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_soalli_sick_ox(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        p.cow_fed_day = None
+        w.rng.random = lambda: 0.0
+        try:
+            w.cow_dung(p)
+        finally:
+            del w.rng.random
+        self.assertTrue(w.cil_on(p))
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        f.inv["땅심"] = 40
+        w.structs[f.id] = f
+        self.assertIn("앓는", w.cow_plow(p, f))
+        self.assertEqual(f.inv["땅심"], 40)
+        p.add("약초", 2)
+        p.add("쇠죽", 1)
+        w.command(p, {"t": "cil_cure"})
+        self.assertFalse(w.cil_on(p))
+        self.assertEqual(p.cil_cured, 1)
+        p.cil_sick = w.day_no
+        w.t += W.CYCLE * W.B["cil.days"]
+        w.cow_dung(p)
+        self.assertNotIn("소", p.inv)
+        self.assertEqual(p.cil_lost, 1)
+
     def test_baegiljang_poem_contest(self):
         w = fresh_world()
         p = arrive(w, "가")
@@ -11456,6 +11485,9 @@ class FirstVillage(unittest.TestCase):
 
     def test_usijang_sell_fat_ox(self):
         w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
         p = arrive(w, "가")
         p.connected = True
         p.inv.clear()
@@ -11480,6 +11512,9 @@ class FirstVillage(unittest.TestCase):
 
     def test_soejuk_warm_mash(self):
         w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
         p = arrive(w, "가")
         p.connected = True
         p.inv.clear()
@@ -11709,6 +11744,9 @@ class FirstVillage(unittest.TestCase):
 
     def test_jakdu_chop_fodder(self):
         w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
         p = arrive(w, "가")
         p.connected = True
         p.inv.clear()
@@ -11734,6 +11772,9 @@ class FirstVillage(unittest.TestCase):
 
     def test_oeyanggan_barn(self):
         w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
         p = arrive(w, "가")
         p.connected = True
         p.inv.clear()
@@ -11762,6 +11803,9 @@ class FirstVillage(unittest.TestCase):
 
     def test_cow_calf_grows_plows_dung(self):
         w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
         p = arrive(w, "가")
         p.connected = True
         p.inv.clear()

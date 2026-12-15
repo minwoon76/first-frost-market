@@ -22,7 +22,7 @@ class SodalgujiSystem:
         """survival 걸음 배율."""
         if not self.sdj_on(p):
             return 1.0
-        k = B["sdj.slow"]
+        k = B["sdj.slow"] * self.cil_slow(p)   # 앓는 소 (soalli.py)
         if getattr(p, "cow_fed_day", None) != self.day_no:
             k *= B["sdj.hungry"]
         if self.road_at(p.x, p.y):

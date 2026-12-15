@@ -44,6 +44,9 @@ class CowSystem:
         if k == 1 and self.season == "겨울" and self.barn_of(p) is None and not mash:
             p.say("송아지가 여물을 먹긴 했는데 찬바람에 덜덜 떤다. 외양간이 없으면 겨울엔 자라지 않는다.", "warn")
             return True
+        if self.cil_on(p):   # 소 앓이 (soalli.py)
+            p.say("앓는 소가 여물을 몇 입 깨작거리다 만다. 약초를 달여 먹여야겠다.", "warn")
+            return True
         if k == 1:
             p.cow_calf_meals = getattr(p, "cow_calf_meals", 0) + 1 + extra
             if p.cow_calf_meals >= int(B["cow.grow"]):
@@ -68,6 +71,8 @@ class CowSystem:
             return
         p.cow_dung_day = self.day_no
         self.barn_mark(p)
+        if self.cil_morning(p):   # 소 앓이 (soalli.py)
+            return
         fed = getattr(p, "cow_fed_day", None)
         warm = self.sjk_warm(p, self.day_no - 1)   # 어제 쇠죽 (soejuk.py)
         if warm and k == 2 and fed == self.day_no - 1:
@@ -105,6 +110,8 @@ class CowSystem:
         """plow: 소가 끌면 땅심이 더 오른다. 덧붙일 말."""
         if p.inv.get("말") or not p.inv.get(OX):
             return ""
+        if self.cil_on(p):   # 소 앓이 (soalli.py)
+            return " 앓는 소는 쟁기를 못 끈다. 혼자 겨우 얕게 갈았다."
         balk, extra = self.ktr_plow(p, s)   # 코뚜레 (kotture.py)
         if balk:
             return " 이랴! 이랴! …소가 네 발로 버티고 서서 꿈쩍도 않는다. 혼자 겨우 얕게 갈았다. (코뚜레를 꿰면 말을 듣는다)"

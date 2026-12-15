@@ -11364,6 +11364,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_munpae_name_known(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w)
+        p.connected = q.connected = True
+        p.inv.clear()
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 40, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        self.assertEqual(w.mnp_view(p)[0], 0)
+        p.inv["문패"] = 1
+        p.x, p.y = home.x + 10, home.y
+        w.command(p, {"t": "mnp_hang"})
+        self.assertFalse(home.inv.get("문패"))
+        p.x, p.y = home.x + 2, home.y
+        self.assertEqual(w.mnp_view(p)[1], 1)
+        w.command(p, {"t": "mnp_hang"})
+        self.assertEqual(home.inv.get("문패"), p.name)
+        self.assertEqual(w.mnp_view(p)[0], 1)
+        q.known.discard(p.id)
+        q.x, q.y = home.x + 30, home.y
+        w.t = 300   # 낮
+        w._step_munpae(4.0)
+        self.assertNotIn(p.id, q.known)
+        q.x, q.y = home.x + 4, home.y
+        w._step_munpae(4.0)
+        self.assertIn(p.id, q.known)
+        self.assertEqual(p.mnp_known, 1)
+        self.assertEqual(q.mnp_read, 1)
+        self.assertEqual(w.label_for(q, p), p.name)
+        w._step_munpae(4.0)
+        self.assertEqual(p.mnp_known, 1)   # 한 번만
+
     def test_sangsahwa_longing(self):
         w = fresh_world()
         p = arrive(w)

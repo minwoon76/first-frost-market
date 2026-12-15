@@ -5651,6 +5651,17 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawNameplate(st, x, y, sc) {   // 767장 문패: 문간 기둥에 걸린 나무판, 숯으로 쓴 이름
+  const g = ctx, name = String(st[5]["문패"]).slice(0, 6), px = x + sc * 1.05, py = y - sc * 0.7, w = sc * (0.6 + name.length * 0.3), h = sc * 0.55;
+  g.save();
+  g.strokeStyle = "#5a3a20"; g.lineWidth = Math.max(0.6, sc * 0.03); g.beginPath(); g.moveTo(px - w * 0.3, py - h * 0.5); g.lineTo(px, py - h * 0.95); g.lineTo(px + w * 0.3, py - h * 0.5); g.stroke();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.fillRect(px - w / 2 + sc * 0.05, py - h / 2 + sc * 0.06, w, h);
+  g.fillStyle = "#c8a070"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.7, sc * 0.04); g.beginPath(); g.rect(px - w / 2, py - h / 2, w, h); g.fill(); g.stroke();
+  g.strokeStyle = "rgba(120,80,40,0.45)"; g.lineWidth = Math.max(0.4, sc * 0.015); for (const k of [-0.25, 0.2]) { g.beginPath(); g.moveTo(px - w / 2 + sc * 0.05, py + h * k); g.quadraticCurveTo(px, py + h * (k + 0.08), px + w / 2 - sc * 0.05, py + h * k); g.stroke(); }
+  g.fillStyle = "#2a2018"; g.beginPath(); g.arc(px, py - h * 0.5, sc * 0.035, 0, TAU); g.fill();
+  g.fillStyle = "#22180f"; g.font = `bold ${Math.max(8, sc * 0.4)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(name, px, py + sc * 0.02);
+  g.restore();
+}
 function drawLycoris(g, x, y, u, now, st, wild) {   // 766장 상사화: 봄엔 길쭉한 잎 무더기, 늦여름엔 잎 없이 맨 꽃대 끝에 연분홍 나팔꽃 송이
   g.save();
   g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * (wild ? 0.8 : 0.4), u * 0.2, 0, 0, TAU); g.fill();

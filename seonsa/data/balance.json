@@ -403,6 +403,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sikcho", "name": "식초", "items": [
+      {"key": "cho.reach", "label": "초단지: 내 집에서", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "cho.days", "label": "초 익는 날", "unit": "일", "default": 4, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "cho.talk", "label": "말 한 번에 당겨지는 날", "unit": "일", "default": 0.5, "min": 0, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "cho.joy", "label": "말 걸 때 기쁨", "unit": "초", "default": 60.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "cho.yield", "label": "한 단지 식초", "unit": "개", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "cho.ease", "label": "식초 물: 고단함 풀림", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "cho.cool", "label": "식초 물: 여름 체온 내림", "unit": "", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jeopsikkot", "name": "접시꽃", "items": [
       {"key": "jpk.far", "label": "무리: 마을에서 거리(최소)", "unit": "m", "default": 34, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "jpk.reach", "label": "씨 받는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},

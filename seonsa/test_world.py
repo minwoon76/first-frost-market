@@ -11364,6 +11364,26 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_daenggi_praise(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        self.assertNotIn("daenggi", w.gear_of(p))
+        p.add("댕기", 1)
+        self.assertIn("daenggi", w.gear_of(p))
+        o = arrive(w, "이웃")
+        o.bot = type("B", (), {"helped": {}})()
+        o.x, o.y = p.x + 2, p.y
+        p.joy = 0.0
+        w._step_daenggi(3.0)
+        self.assertEqual(p.dg_praised, 1)
+        self.assertGreaterEqual(p.joy, W.B["dg.joy"])
+        w._step_daenggi(3.0)
+        self.assertEqual(p.dg_praised, 1)   # 하루 한 번
+        w.dg_gift(p, o, "댕기")
+        self.assertEqual(o.bot.helped.get(p.id), int(W.B["dg.bond"]))
+
     def test_auk_soup(self):
         w = fresh_world()
         p = arrive(w)

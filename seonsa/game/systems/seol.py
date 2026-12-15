@@ -68,7 +68,8 @@ class SeolSystem:
         if o.bot:
             got = p.add("조가비", int(B["seol.money"]))
             p.seol_money = getattr(p, "seol_money", 0) + got
-            p.say(f"{who}에게 큰절을 올렸다. \"새해 복 많이 받으세요!\" — \"{word}\"" + (f" 세뱃돈으로 조가비 {got}개를 받았다." if got else ""), "good")
+            more = self.bjm_sebae(p)   # 복주머니 (bokjumeoni.py)
+            p.say(f"{who}에게 큰절을 올렸다. \"새해 복 많이 받으세요!\" — \"{word}\"" + (f" 세뱃돈으로 조가비 {got}개를 받았다." if got else "") + (f" 허리춤 복주머니를 보더니 \"복 많이 받아라\" 하며 {more}닢을 더 넣어 준다." if more else ""), "good")
         else:
             p.say(f"{who}에게 큰절을 올렸다. \"새해 복 많이 받으세요!\" 마음이 따뜻해진다.", "good")
             if o.active:

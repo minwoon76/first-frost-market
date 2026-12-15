@@ -170,6 +170,7 @@ class SocialSystem:
         self.gotgam_gift(p, o, item)
         self.ginseng_gift(p, o, item)
         self.mtr_gift(p, o, item)   # 미투리 (mituri.py)
+        self.bjm_gift(p, o, item)   # 복주머니 (bokjumeoni.py)
         if item == "짚신":
             p.shoe_gifts = getattr(p, "shoe_gifts", 0) + 1
             if o.bot:
@@ -212,7 +213,7 @@ class SocialSystem:
             return
         if self.pol_blocks(p, o):   # 파출소 (pachulso.py)
             return
-        choices = [i for i in o.inv if not (i == "휴대폰" and o.phone_on)]
+        choices = self.bjm_guard(o, [i for i in o.inv if not (i == "휴대폰" and o.phone_on)])   # 복주머니 (bokjumeoni.py)
         if not choices:
             return
         item = self.rng.choice(choices)

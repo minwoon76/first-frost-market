@@ -404,6 +404,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "eochi", "name": "어치", "items": [
+      {"key": "ech.forest", "label": "숲 판정 거리", "unit": "m", "default": 12.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ech.trees", "label": "숲 판정 나무 수", "unit": "그루", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ech.alarm", "label": "어치 경보 거리", "unit": "m", "default": 50.0, "min": 10, "max": 150, "step": 5, "live": true, "desc": ""},
+      {"key": "ech.close", "label": "너무 가까운 짐승(경보 안 함)", "unit": "m", "default": 8.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ech.mimic", "label": "흉내 확률(분)", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ech.gap", "label": "한 사람에게 우는 간격", "unit": "초", "default": 180.0, "min": 10, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "ech.window", "label": "살필 수 있는 시간", "unit": "초", "default": 30.0, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
+      {"key": "ech.joy", "label": "흉내에 웃는 기쁨", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ech.learn", "label": "귀가 트이는 살핌 수", "unit": "번", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "beondegi", "name": "번데기", "items": [
       {"key": "pupa.stam", "label": "번데기 기력", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "pupa.hyang", "label": "처음 먹을 때 가시는 고향 생각", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

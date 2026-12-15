@@ -11425,6 +11425,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_eochi_jay_alarm_and_mimic(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 3
+        tr = next(r for r in w.res.values() if r.kind == "tree" and len(w.res_near(r.x, r.y, W.B["ech.forest"], "tree")) >= int(W.B["ech.trees"]) + 1)
+        p.x, p.y = tr.x + 1.0, tr.y
+        for a in list(w.animals.values()):
+            if a.kind in ("bear", "boar"):
+                del w.animals[a.id]
+        w.tigers.clear()
+        from game.entities import Tiger
+        w.tigers[999] = Tiger(999, p.x + 30.0, p.y)
+        w._step_eochi(5.0)
+        self.assertEqual(p.ech_call[0], 1)
+        self.assertEqual(p.ech_call[1], "범")
+        self.assertEqual(w.ech_view(p)[0], 1)
+        w._step_eochi(5.0)
+        self.assertEqual(p.ech_calls, 1)
+        w.command(p, {"t": "ech_look"})
+        self.assertEqual(p.ech_saved, 1)
+        self.assertEqual(p.ech_seen, 1)
+        self.assertIsNone(p.ech_call)
+        w.tigers.clear()
+        w.rng = __import__("random").Random(1)
+        W.B["ech.mimic"], old = 1.0 * 60 / 5.0, W.B["ech.mimic"]
+        try:
+            p.ech_t = -1e9
+            w._step_eochi(5.0)
+        finally:
+            W.B["ech.mimic"] = old
+        self.assertEqual(p.ech_call[0], 0)
+        p.joy = 0.0
+        w.command(p, {"t": "ech_look"})
+        self.assertEqual(p.ech_fooled, 1)
+        self.assertGreater(p.joy, 0)
+        w.command(p, {"t": "ech_look"})
+        self.assertEqual(p.ech_seen, 2)
+
     def test_beondegi_pupa(self):
         w = fresh_world()
         p = arrive(w, "가")

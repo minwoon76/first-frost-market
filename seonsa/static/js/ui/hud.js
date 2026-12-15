@@ -1892,6 +1892,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.ech && me.ech[0]) A("어치 소리 쪽 살피기", () => send({ t: "ech_look" }), GUIDE.cur === "echlook" ? "E" : null, null, "use");   // 809장
   if (me.srd && (me.srd[0] || me.srd[1])) A(me.srd[0] ? "소 등에서 내리기" : `소 등에 올라타기${me.srd[2] ? " (피리 불며)" : ""}`, () => send({ t: "srd_ride" }), GUIDE.cur === "srdride" ? "E" : null, null, "use");   // 807장
   if (me.dnk && !me.dnk[1]) A(`당나귀 먹이기 (마른풀 ${me.dnk[3]})`, (inv["마른풀"] || 0) >= me.dnk[3] ? () => send({ t: "dnk_feed" }) : null, GUIDE.cur === "dnkfeed" ? "E" : null, null, "none");   // 801장
   if (me.dnk && me.dnk[2]) A("고집부리는 당나귀 달래기 (한 줌)", inv["열매"] || inv["마른풀"] ? () => send({ t: "dnk_coax" }) : null, GUIDE.cur === "dnkcoax" ? "E" : null, null, "none");   // 801장

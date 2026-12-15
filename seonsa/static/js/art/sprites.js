@@ -5556,7 +5556,49 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
-function drawBurdock(g, x, y, u, now, burrs) {   // 752장 우엉: 넓은 하트꼴 잎 덤불, 가을엔 보랏빛 끝의 동글동글 가시 열매
+function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이 꿴 감(주황)·곶감(분 핀 갈색), 내려앉은 직박구리 떼, 둘러친 새막이 발
+  const g = ctx, fi = st[5] || {}, gam = fi["감"] || 0, got = fi["곶감"] || 0, n = gam + got, top = y - u * 2.1;
+  g.save();
+  const strands = Math.min(5, Math.ceil(n / 4));
+  let k = 0;
+  for (let s = 0; s < strands; s++) {
+    const sx = x + (-0.95 + 1.9 * (s + 0.5) / strands) * u + u * 0.12, sway = Math.sin(now / 800 + s) * u * 0.04;
+    g.strokeStyle = "#c9b48a"; g.lineWidth = Math.max(1, u * 0.03); g.beginPath(); g.moveTo(sx, top); g.lineTo(sx + sway, top + u * 1.35); g.stroke();
+    for (let j = 0; j < 4 && k < n; j++, k++) {
+      const dried = k >= gam, cx = sx + sway * (j + 1) / 4, cy = top + u * (0.25 + j * 0.3);
+      g.fillStyle = dried ? "#a8582a" : "#f08a2a"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025);
+      g.beginPath(); g.ellipse(cx, cy, u * (dried ? 0.11 : 0.13), u * (dried ? 0.1 : 0.12), 0, 0, TAU); g.fill(); g.stroke();
+      if (dried) { g.fillStyle = "rgba(255,250,235,0.55)"; g.beginPath(); g.ellipse(cx - u * 0.03, cy - u * 0.02, u * 0.06, u * 0.05, 0, 0, TAU); g.fill(); }
+      g.fillStyle = "#4a6a2a"; g.fillRect(cx - u * 0.04, cy - u * 0.14, u * 0.08, u * 0.04);
+    }
+  }
+  if (fi["직박"] != null) {   // 직박구리: 잿빛 몸, 볼에 밤색 점, 삐죽한 머리깃, 긴 꼬리
+    for (let i = 0; i < 3; i++) {
+      const bx = x + (-0.9 + i * 0.85) * u, hop = Math.abs(Math.sin(now / 260 + i * 2)) * u * 0.06, by = top - u * 0.12 - hop, dir = i % 2 ? -1 : 1, peck = Math.sin(now / 180 + i) > 0.6 ? 0.35 : 0;
+      g.save(); g.translate(bx, by); g.scale(dir, 1);
+      g.fillStyle = "#7a7e86"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025);
+      g.beginPath(); g.moveTo(-u * 0.18, -u * 0.02); g.lineTo(-u * 0.42, u * 0.1); g.lineTo(-u * 0.4, u * 0.02); g.lineTo(-u * 0.16, -u * 0.08); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(0, -u * 0.08, u * 0.2, u * 0.13, -0.2, 0, TAU); g.fill(); g.stroke();
+      g.save(); g.rotate(peck); g.beginPath(); g.arc(u * 0.17, -u * 0.2, u * 0.1, 0, TAU); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(u * 0.12, -u * 0.28); g.lineTo(u * 0.06, -u * 0.38); g.lineTo(u * 0.18, -u * 0.3); g.fill();
+      g.fillStyle = "#8a4a2a"; g.beginPath(); g.arc(u * 0.17, -u * 0.17, u * 0.04, 0, TAU); g.fill();
+      g.fillStyle = "#222"; g.beginPath(); g.moveTo(u * 0.26, -u * 0.22); g.lineTo(u * 0.36, -u * 0.2); g.lineTo(u * 0.26, -u * 0.17); g.fill();
+      g.beginPath(); g.arc(u * 0.2, -u * 0.22, Math.max(0.6, u * 0.02), 0, TAU); g.fill(); g.restore();
+      g.restore();
+    }
+    if (Math.sin(now / 400) > 0) { g.fillStyle = "#3a3a3a"; g.font = `bold ${Math.max(9, u * 0.32)}px sans-serif`; g.textAlign = "center"; g.fillText("삐이익!", x, top - u * 0.6); }
+  }
+  if (fi["발"]) {   // 새막이 발: 덕장 앞을 가린 성긴 대발
+    g.globalAlpha = 0.72; g.fillStyle = "#d8c088"; g.strokeStyle = "#6a5228"; g.lineWidth = Math.max(0.6, u * 0.025);
+    g.fillRect(x - u * 1.45, top - u * 0.15, u * 2.9, u * 1.9); g.strokeRect(x - u * 1.45, top - u * 0.15, u * 2.9, u * 1.9);
+    g.strokeStyle = "rgba(106,82,40,0.6)";
+    for (let i = 1; i < 18; i++) { const xx = x - u * 1.45 + i * u * 2.9 / 18; g.beginPath(); g.moveTo(xx, top - u * 0.15); g.lineTo(xx, top + u * 1.75); g.stroke(); }
+    g.globalAlpha = 1; g.strokeStyle = "#5a3a18"; g.lineWidth = Math.max(0.8, u * 0.04);
+    for (const yy of [0.25, 1.35]) { g.beginPath(); g.moveTo(x - u * 1.45, top + yy * u); g.lineTo(x + u * 1.45, top + yy * u); g.stroke(); }
+  }
+  g.restore();
+}
+function drawBurdock(g, x, y, u, now) {   // 752장 우엉: 넓은 하트꼴 잎 덤불, 가을엔 보랏빛 끝의 동글동글 가시 열매
   g.save();
   g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.15, u * 1.0, u * 0.32, 0, 0, TAU); g.fill();
   const autumn = S.wx && S.wx.season === "가을";
@@ -5576,11 +5618,6 @@ function drawBurdock(g, x, y, u, now, burrs) {   // 752장 우엉: 넓은 하트
       g.fillStyle = "#9a5a9a"; g.beginPath(); g.arc(x + bx * u, y + (by - 0.08) * u, u * 0.045, 0, TAU); g.fill();
     }
   }
-  g.restore();
-}
-function drawBurrsOnMe(g, x, y, u, n) {   // 752장: 옷에 붙은 우엉 가시
-  g.save(); g.fillStyle = "#7a5a2a"; g.strokeStyle = "#3a2810"; g.lineWidth = Math.max(0.5, u * 0.02);
-  for (let i = 0; i < Math.min(n, 8); i++) { const bx = x + ((i * 37) % 9 - 4) * u * 0.06, by = y - u * (0.25 + ((i * 53) % 7) * 0.06); g.beginPath(); g.arc(bx, by, u * 0.05, 0, TAU); g.fill(); g.stroke(); }
   g.restore();
 }
 function drawWellMinnow(st, x, y, u, now) {   // 751장 버들치: 우물물 속에서 꼬리 치며 맴도는 작은 물고기 둘

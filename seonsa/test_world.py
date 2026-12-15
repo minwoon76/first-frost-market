@@ -11362,10 +11362,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
-    def test_ueong_dig_and_burrs(self):
+    def test_jikbakguri_rack(self):
         w = fresh_world()
         p = arrive(w)
-        q = arrive(w, "동무")
+        w.t = 9 * W.CYCLE + 600   # 가을 낮
+        r = W.Struct(w.nid(), "덕장", p.x + 30, p.y, p.id)
+        r.inv = {"감": 3, "말림": 500.0}
+        w.structs[r.id] = r
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_jikbakguri(5.0)
+        finally:
+            del w.rng.random
+        self.assertIsNotNone(r.inv.get("직박"))
+        for _ in range(int(W.B["jbg.bite"] // 5) + 1):
+            w._step_jikbakguri(5.0)
+        self.assertEqual(r.inv.get("감"), 2)
+        self.assertEqual(p.jbg_lost, 1)
+        p.x = r.x - 10
+        self.assertTrue(w.jbg_view(p)[0][0][3])
+        w.command(p, {"t": "jbg_shoo"})
+        self.assertIsNone(r.inv.get("직박"))
+        self.assertEqual(p.jbg_shoos, 1)
+        p.x = r.x - 1.5
+        p.add("새막이 발", 1)
+        self.assertEqual(w.jbg_view(p)[1], r.id)
+        w.command(p, {"t": "jbg_blind", "id": r.id})
+        self.assertEqual(r.inv.get("발"), 1)
+        p.x = r.x - 40
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_jikbakguri(5.0)
+        finally:
+            del w.rng.random
+        self.assertIsNone(r.inv.get("직박"))   # 발 친 덕장엔 못 온다
+
+    def test_ueong_dig(self):
+        w = fresh_world()
+        p = arrive(w)
         w.t = 7 * W.CYCLE + 600   # 가을 낮
         x, y = w.uey_spot()
         p.x, p.y = x + 1.0, y
@@ -11373,24 +11407,12 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "uey_dig"})
         self.assertIsNone(p.action)   # 돌괭이 없다
         p.add("돌괭이", 1)
-        w._step_ueong(1.5)
-        self.assertEqual(p.uey_burr, int(W.B["uey.stick"]))
         self.assertEqual(w.uey_view(p)[2], 1)
         w.command(p, {"t": "uey_dig"})
         self.assertEqual(p.action["kind"], "uey")
         run(w, W.B["uey.time"] + 1)
         self.assertEqual(p.inv.get("우엉"), int(W.B["uey.roots"]))
         self.assertEqual(w.uey_view(p)[2], 0)   # 하루 한 번
-        w.command(p, {"t": "uey_pick"})
-        self.assertEqual(p.inv.get("우엉 가시"), int(W.B["uey.stick"]))
-        self.assertEqual(p.uey_burr, 0)
-        q.x, q.y = p.x + 2, p.y
-        self.assertEqual(w.uey_view(p)[4], 0)   # 모르는 사람
-        p.known.add(q.id)
-        self.assertEqual(w.uey_view(p)[4], q.id)
-        w.command(p, {"t": "uey_throw", "id": q.id})
-        self.assertEqual(q.uey_burr, 1)
-        self.assertEqual(p.uey_throws, 1)
 
     def test_beodeulchi_well(self):
         w = fresh_world()

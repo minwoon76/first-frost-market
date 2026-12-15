@@ -1876,9 +1876,9 @@ function contextActions() {
   if (me.gmt && S.pos) { const t = me.gmt.find((q) => !q[3] && dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); if (t) A(me.gmtSoft ? `홍시 따기${(me.inv || {})["망태기"] ? " (망태기)" : ""}` : `감 따기${(me.inv || {})["장대"] ? " (장대)" : ""}`, () => send({ t: "gmt_pick", id: t[0] }), null, null, "none"); }   // 625장
   if (S.pos) { const bl = S.balance || {}, pd = myStructs().find((st) => st[1] === "둠벙" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["dbg.reach"] ?? 4.5)); if (pd) { const fi = pd[5] || {}; if (fi["장어"] || ((fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60) && fi["건진 날"] !== S.clockDay)) A(fi["장어"] ? "둠벙 건지기 (장어!)" : "둠벙 건지기 (미꾸라지)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); } }   // 624장
   if (S.pos) { const pd = myStructs().find((st) => st[1] === "연못" && (st[5] || {})["장어"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["dbg.reach"] ?? 4.5)); if (pd) A("연못 건지기 (장어!)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); }   // 626장
+  if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
+  if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.uey && me.uey[2] && (inv["돌괭이"] || 0) > 0) A("우엉 캐기", () => send({ t: "uey_dig" }), "E", null, "none");   // 752장
-  if (me.uey && me.uey[3] > 0) A(`우엉 가시 떼기 (${me.uey[3]})`, () => send({ t: "uey_pick" }), null, null, "none");   // 752장
-  if (me.uey && me.uey[4]) A("우엉 가시 던지기", () => send({ t: "uey_throw", id: me.uey[4] }), null, null, "none");   // 752장
   if (me.bdc && me.bdc[0]) A("버들치 넣기", () => send({ t: "bdc_put", id: me.bdc[0] }), "E", null, "none");   // 751장
   else if (me.bdc && me.bdc[3] && me.bdc[1] > 0 && (inv["소쿠리"] || 0) > 0 && ((inv["토기"] || 0) > 0 || (inv["물 토기"] || 0) > 0)) A(`버들치 뜨기 (${me.bdc[1]})`, () => send({ t: "bdc_catch" }), null, null, "none");   // 751장
   if (me.jdw && me.jdw[0]) A("둥우리 깔기", () => send({ t: "jdw_put", id: me.jdw[0] }), "E", null, "none");   // 750장

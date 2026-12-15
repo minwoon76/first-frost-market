@@ -403,6 +403,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dongbaek", "name": "동백", "items": [
+      {"key": "dbk.near", "label": "나무: 마을에서 거리(최소)", "unit": "m", "default": 32, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "dbk.reach", "label": "줍는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "dbk.flowers", "label": "겨울 하루 줍는 동백꽃", "unit": "송이", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dbk.seeds", "label": "가을 하루 따는 동백 열매", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dbk.bond", "label": "겨울 동백꽃 건네면 정", "unit": "", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dbk.days", "label": "동백기름 바른 머리 윤기", "unit": "일", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dbk.lamp", "label": "연등에서 들기름보다 오래 타는 배율", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "gaenari", "name": "개나리", "items": [
       {"key": "gnr.near", "label": "덤불: 마을에서 거리(최소)", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "gnr.reach", "label": "꺾는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},

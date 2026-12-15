@@ -11364,6 +11364,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dongbaek_winter_flower(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 2) * W.CYCLE + 100   # 겨울 아침
+        self.assertEqual(w.season, "겨울")
+        x, y = w.dbk_spot()
+        p.x, p.y = x + 1, y
+        self.assertEqual(w.dbk_view(p)[3], 2)
+        w.command(p, {"t": "dbk_pick"})
+        self.assertEqual(p.inv.get("동백꽃"), int(W.B["dbk.flowers"]))
+        w.command(p, {"t": "dbk_pick"})
+        self.assertEqual(p.inv.get("동백꽃"), int(W.B["dbk.flowers"]))   # 하루 한 번
+        o = arrive(w, "이웃")
+        o.bot = type("B", (), {"helped": {}})()
+        w.dbk_gift(p, o, "동백꽃")
+        self.assertEqual(o.bot.helped.get(p.id), int(W.B["dbk.bond"]))
+        w.t = (sd * 1) * W.CYCLE + 100   # 가을 아침
+        p.dbk_day = None
+        w.command(p, {"t": "dbk_pick"})
+        self.assertEqual(p.inv.get("동백 열매"), int(W.B["dbk.seeds"]))
+        p.add("동백기름", 1)
+        w._use(p, "동백기름")
+        self.assertTrue(w.dbk_glossy(p))
+        o.x, o.y = p.x + 2, p.y
+        p.joy = 0.0
+        w._step_daenggi(3.0)   # 댕기 없이 반지르르한 머리도 칭찬 받는다
+        self.assertEqual(p.dg_praised, 1)
+        p.add("동백기름", 1)
+        self.assertEqual(w.dbk_lamp(p), W.B["dbk.lamp"])
+        self.assertEqual(w.dbk_lamp(p), 0)
+
     def test_gaenari_cuttings(self):
         w = fresh_world()
         p = arrive(w)

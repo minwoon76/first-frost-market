@@ -1882,6 +1882,8 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (me.dbk && me.dbk[2]) A(me.dbk[3] === 2 ? "동백꽃 줍기" : "동백 열매 따기", () => send({ t: "dbk_pick" }), "E", null, "none");   // 763장
+  if (S.pos && (me.inv || {})["동백기름"] && !(me.dbk && me.dbk[4])) A("머리에 동백기름 바르기", () => send({ t: "use", item: "동백기름" }), null, null, "none");   // 763장
   if (me.gnr && me.gnr.s && me.gnr.s[2]) A("개나리 가지 꺾기", () => send({ t: "gnr_cut" }), "E", null, "none");   // 762장
   if (me.gnr && me.gnr.pl) A("개나리 꺾꽂이", () => { const sp = me.gnr.sp, near = sp && S.pos && Math.hypot(sp[0] - S.pos.x, sp[1] - S.pos.y) <= 3; send(near ? { t: "gnr_plant", x: sp[0], y: sp[1] } : { t: "gnr_plant" }); }, "E", null, "none");   // 762장
   if (me.ayk && me.ayk[2]) A("아욱 베기", () => send({ t: "ayk_cut" }), "E", null, "none");   // 760장

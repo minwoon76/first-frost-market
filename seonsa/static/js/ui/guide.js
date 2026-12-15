@@ -2519,7 +2519,7 @@ function guideUpdate(m) {
   }
   const nightSafe = !!(litFire && (!cur || !cur.night));
   {   // 재미 시험 33: 한파 날 오후 내내 180m 밖에서 사슴을 쫓다 해 질 녘에 돌아오니 땔감이 없어 밤새 불이 꺼지고 얼어 쓰러져 호랑이 → 겨울엔 해 지기 10분 전 집 불 땔감부터
-    const hf = winterWoodShort(m, me);
+    const hf = me.warmth >= 35 && winterWoodShort(m, me);   /* 재미 시험: r34 스물여섯째 425일째 해 질 녘 체온 22에 "불가로 녹이자"보다 이 규칙이 먼저라 먼 나무로 가며 체온 8 → 몸이 식었으면 녹이기 먼저 */
     if (hf) {
       const axe = me.inv["돌도끼"] || me.inv["구리 도끼"] || me.inv["쇠도끼"], tr0 = nearestRes("tree", axe ? 2 : 1, 200), tr = tr0 && axe ? Object.assign(tr0, { want: "장작" }) : tr0;   // 도끼가 있으면 장작(가지 넷 몫)을 팬다: 가지만 주워서는 가방(24칸)이 차기만 했다
       if (tr && dist(tr.x, tr.y, hf[1], hf[2]) > 60 && m.dusk < 300) GUIDE.target = { x: hf[1], y: hf[2], kind: "fire" };   // 재미 시험 76: 불에서 60m 를 경계로 "먼 나무"↔"불로"를 1분 오갔다 (60m 안팎을 넘나듦) → 해 질 무렵에만 먼 나무를 그만둔다

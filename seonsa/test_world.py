@@ -11445,6 +11445,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_byeongmunan_visit(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "다")
+        o = arrive(w, "나")
+        p.connected = q.connected = o.connected = True
+        o.x, o.y = p.x + 1.0, p.y
+        q.x, q.y = p.x - 1.0, p.y
+        w.command(p, {"t": "bmw_visit", "id": o.id})
+        self.assertEqual(getattr(p, "bmw_visits", 0), 0)   # 안 아프다
+        w.fall_ill(o, "고뿔")
+        self.assertTrue(w.bmw_view(p))
+        o.hunger = 30.0
+        p.inv["곶감"] = 2
+        w.command(p, {"t": "bmw_visit", "id": o.id})
+        self.assertEqual(p.bmw_visits, 1)
+        self.assertEqual(p.inv["곶감"], 1)
+        self.assertGreater(o.hunger, 30.0)
+        t1 = o.ill_t
+        w.command(p, {"t": "bmw_visit", "id": o.id})
+        self.assertEqual(p.bmw_visits, 1)   # 하루 한 번
+        o.ill_t = W.B["bmw.cut"] * 1.2
+        q.inv["꿀"] = 1
+        w.command(q, {"t": "bmw_visit", "id": o.id})
+        self.assertEqual(o.ill, "")   # 둘째 문병객은 1.5배
+        self.assertEqual(q.bmw_cured, 1)
+
     def test_cheongjingi_stethoscope(self):
         w = fresh_world()
         p = arrive(w, "가")

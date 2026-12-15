@@ -408,6 +408,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "byeongmunan", "name": "병문안", "items": [
+      {"key": "bmw.reach", "label": "병문안 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bmw.food", "label": "병문안 먹을거리로 차는 배", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "bmw.cut", "label": "병문안이 줄이는 앓이", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "bmw.crowd", "label": "문병객 하나당 더 줄이는 배율", "unit": "", "default": 0.5, "min": 0, "max": 3, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bmw.lonely", "label": "병문안이 달래는 외로움", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bmw.bond", "label": "주민이 고마워하는 정", "unit": "", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bmw.hurt", "label": "병문안할 만큼 다친 체력", "unit": "", "default": 50.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bmw.hp", "label": "병문안에 도는 체력", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "cheongjingi", "name": "청진기", "items": [
       {"key": "cjg.reach", "label": "청진기 대는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "cjg.ground", "label": "땅에 대고 듣는 거리", "unit": "m", "default": 120.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},

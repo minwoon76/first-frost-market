@@ -26216,6 +26216,19 @@ class FirstVillage(unittest.TestCase):
         w._step_tower(2.0)
         self.assertEqual(p.tower_warns, 1)   # 같은 호랑이는 한동안 다시 알리지 않는다
 
+    def test_tower_warn_once_a_while_per_listener(self):
+        w = fresh_world()
+        p = arrive(w)
+        for k in range(3):
+            s = W.Struct(w.nid(), "망루", p.x + 1 + k * 5, p.y, p.id)
+            w.structs[s.id] = s
+            tg = W.Tiger(w.nid(), p.x + 40, p.y + k * 5)
+            tg.state, tg.target = "approach", p.id
+            w.tigers[tg.id] = tg
+        p.out.clear()
+        w._step_tower(2.0)
+        self.assertEqual(sum("망루" in m.get("m", "") for m in p.out), 1)
+
     def test_icehouse_keeps_meat_with_winter_ice(self):
         w = fresh_world()
         p = arrive(w)

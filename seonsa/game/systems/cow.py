@@ -30,18 +30,22 @@ class CowSystem:
             return p.say("먹일 소가 없다.") or True
         if getattr(p, "cow_fed_day", None) == self.day_no:
             return p.say("오늘은 여물을 줬다. 배가 불러 되새김질을 한다.") or True
-        need = int(B["cow.feed"])
+        need = self.barn_feed_need(p)   # 외양간 구유 (oeyanggan.py)
         if p.inv.get(HAY, 0) < need:
             return p.say(f"여물 쑬 마른풀 {need}개가 있어야 한다.") or True
         p.take(HAY, need)
         p.cow_fed_day = self.day_no
         p.cow_feeds = getattr(p, "cow_feeds", 0) + 1
+        if k == 1 and self.season == "겨울" and self.barn_of(p) is None:
+            p.say("송아지가 여물을 먹긴 했는데 찬바람에 덜덜 떤다. 외양간이 없으면 겨울엔 자라지 않는다.", "warn")
+            return True
         if k == 1:
             p.cow_calf_meals = getattr(p, "cow_calf_meals", 0) + 1
             if p.cow_calf_meals >= int(B["cow.grow"]):
                 p.take(CALF)
                 p.add(OX, 1)
                 p.cow_grown = getattr(p, "cow_grown", 0) + 1
+                self.barn_mark(p)
                 p.say("송아지가 여물을 싹 비우더니 어느새 어엿한 소가 됐다! 듬직한 어깨, 순한 눈. 쟁기도 끌고 소똥은 거름이 된다.", "good")
                 self.chr_add(f"{p.name}의 송아지가 자라 어엿한 소가 됐다")
                 return True
@@ -57,8 +61,13 @@ class CowSystem:
         if not k or getattr(p, "cow_dung_day", None) == self.day_no:
             return
         p.cow_dung_day = self.day_no
+        self.barn_mark(p)
         fed = getattr(p, "cow_fed_day", None)
-        if k == 2 and fed == self.day_no - 1:
+        if k == 2 and fed == self.day_no - 1 and self.barn_cold(p):   # 외양간 (oeyanggan.py)
+            p.say("찬 바깥에서 밤을 난 소가 덜덜 떤다. 소똥도 시원찮다. 외양간을 지어 주자.", "warn")
+        elif k == 2 and fed == self.day_no - 1 and self.barn_dung(p, int(B["cow.dung"])):
+            p.cow_dung_n = getattr(p, "cow_dung_n", 0) + int(B["cow.dung"])
+        elif k == 2 and fed == self.day_no - 1:
             n = p.add(DUNG, int(B["cow.dung"]))
             if n > 0:
                 p.cow_dung_n = getattr(p, "cow_dung_n", 0) + n
@@ -91,4 +100,4 @@ class CowSystem:
         k = self.cow_of(p)
         if not k:
             return None
-        return [k, 1 if getattr(p, "cow_fed_day", None) == self.day_no else 0, getattr(p, "cow_calf_meals", 0)]
+        return [k, 1 if getattr(p, "cow_fed_day", None) == self.day_no else 0, getattr(p, "cow_calf_meals", 0), self.barn_feed_need(p)]

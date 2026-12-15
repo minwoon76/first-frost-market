@@ -11421,6 +11421,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_oeyanggan_barn(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        p.add("마른풀", 20)
+        while w.season != "겨울":
+            w.t += W.CYCLE
+        p.cow_fed_day = w.day_no - 1
+        w.cow_dung(p)
+        self.assertEqual(p.inv.get("거름", 0), 0)   # 외양간 없이 겨울: 떤다
+        self.assertEqual(p.barn_cold, 1)
+        barn = W.Struct(w.nid(), "외양간", p.x + 2, p.y, p.id)
+        w.structs[barn.id] = barn
+        w.barn_built(p, "외양간")
+        self.assertEqual(barn.inv.get("소"), 2)
+        self.assertEqual(w.barn_feed_need(p), int(W.B["barn.feed"]))
+        hay = p.inv["마른풀"]
+        w.command(p, {"t": "cow_feed"})
+        self.assertEqual(p.inv["마른풀"], hay - int(W.B["barn.feed"]))
+        w.t += W.CYCLE
+        w.cow_dung(p)
+        self.assertEqual(barn.inv.get("거름", 0), int(W.B["cow.dung"]))
+        w.command(p, {"t": "barn_take", "id": barn.id})
+        self.assertEqual(p.inv.get("거름", 0), int(W.B["cow.dung"]))
+        self.assertEqual(barn.inv.get("거름", 0), 0)
+
     def test_cow_calf_grows_plows_dung(self):
         w = fresh_world()
         p = arrive(w, "가")

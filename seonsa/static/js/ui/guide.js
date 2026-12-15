@@ -6276,7 +6276,7 @@ function guideUpdate(m) {
   }
   if (S.pos && (cur.ch || 1) === 14) {   // 구리를 녹이다
     const h = homeStruct(), fire = h ? S.fires.find((f) => dist(f[1], f[2], h[2], h[3]) < 15) : nearFire(60, false);
-    const copper = (need) => { const ns = nextStepFor("구리"); GUIDE.target = ns.target || null; if (ns.craft) craftName = ns.craft; farmHow = ns.wait ? "가마가 달아올랐다. 구리가 녹아 나올 때까지 곁에서 기다리자 (따뜻하다)" : `구리 ${need}덩이가 있어야 한다. 가마에서 녹이자`; };
+    const copper = (need) => { const ns = nextStepFor("구리"); GUIDE.target = ns.target || null; if (ns.craft) craftName = ns.craft; if (ns.wait && !ns.target) craftName = null;   /* 재미 시험 새 세계 6일째: 종 구리 두 덩이 녹는 동안 가마 곁에서 방아깨비만 62번 → 낮엔 다른 일 먼저 (waitDefer 는 !craftName) */ farmHow = ns.wait ? "가마가 달아올랐다. 구리가 녹는 동안 다른 일을 하자. 다 녹으면 가마에서 꺼내자" : `구리 ${need}덩이가 있어야 한다. 가마에서 녹이자`; };
     if (cur.id === "ore") { if ((me.inv["구리돌"] || 0) < 2) { const r = nearestRes("copper", 1, 900); if (r) { GUIDE.target = r; farmHow = `푸른 줄무늬 구리돌 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m)`; } else farmHow = "구리돌이 보이지 않는다. 바위 지대(회색 땅)를 찾아보자"; } }
     else if (cur.id === "kiln" && canCraft("가마") && h && dist(h[2], h[3], S.pos.x, S.pos.y) > 10) { GUIDE.target = { x: h[2] - 5, y: h[3] + 4, kind: "spot", strict: true }; farmHow = "가마는 집 곁에 쌓자"; }
     else if (cur.id === "smelt") copper(1);

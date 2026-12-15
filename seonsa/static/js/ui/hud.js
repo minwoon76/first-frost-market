@@ -1882,6 +1882,7 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (me.pgu && me.pgu[1]) A("풍구 돌려 바람 쐬기", () => send({ t: "pgu_cool", id: me.pgu[0] }), null, null, "none");   // 783장
   if (inv["비빔밥"] && (GUIDE.cur === "bbmeat" || me.hunger < 60)) { const n = S.pos ? curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["bbm.reach"] ?? 4)).length : 0;   // 780장
     const near = n > 0 || !S.pos || curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 120);
     A(n > 0 ? `양푼 비빔밥 나눠 먹기 (곁 ${n}명)` : "비빔밥 먹기", () => send({ t: "use", item: "비빔밥" }), GUIDE.cur === "bbmeat" && (n > 0 || !near) ? "E" : null, null, "eat"); }

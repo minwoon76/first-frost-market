@@ -2294,6 +2294,25 @@ function drawRadiator(st, x, y, u, lw, g, now) {   // 391장 라디에이터: �
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`라디에이터 · ${on ? "뜨끈하다" : "식어 있다 (증기기관이 돌아야)"}`, x, y - u * 3.6, u, "#f3ead8");
 }
+function drawPunggu(st, x, y, u, lw, g, now) {   // 783장 풍구: 네 다리 위 둥근 날개 통, 위 깔때기, 옆 바람 구멍, 돌아가는 손잡이
+  const base = cachedSprite("punggu783", 4.4, 4.0, 2.2, 3.7, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.7, uu * 0.4);
+    for (const lx of [-1.2, -0.6, 0.6, 1.2]) inked(c, "#7a5028", l, (p) => p.rect(uu * lx - uu * 0.1, -uu * 1.2, uu * 0.2, uu * 1.2));   // 다리
+    inked(c, "#a8783e", l, (p) => p.rect(-uu * 1.5, -uu * 2.0, uu * 2.4, uu * 0.9));   // 몸통 상자
+    inked(c, "#b88a4a", l, (p) => p.arc(-uu * 0.6, -uu * 2.1, uu * 0.95, 0, Math.PI * 2));   // 날개 통
+    inked(c, "#c89a5a", l, (p) => { p.moveTo(uu * 0.3, -uu * 3.4); p.lineTo(uu * 1.3, -uu * 3.4); p.lineTo(uu * 0.95, -uu * 2.4); p.lineTo(uu * 0.65, -uu * 2.4); p.closePath(); });   // 깔때기
+    inked(c, "#5a3a1c", l, (p) => p.rect(uu * 0.9, -uu * 1.95, uu * 0.75, uu * 0.55));   // 바람 구멍
+    c.fillStyle = "#e8c860"; for (const [dx, dy] of [[1.75, -1.7], [1.95, -1.55], [2.1, -1.8]]) { c.beginPath(); c.ellipse(uu * dx, uu * dy, uu * 0.07, uu * 0.04, 0.4, 0, Math.PI * 2); c.fill(); }   // 날리는 쭉정이
+  });
+  blit(base, x, y);
+  const a = now / 260, hx = x - u * 0.6, hy = y - u * 2.1;
+  g.save(); g.strokeStyle = "#4a2e14"; g.lineWidth = lw * 1.4; g.lineCap = "round";
+  g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + Math.cos(a) * u * 0.55, hy + Math.sin(a) * u * 0.55); g.stroke();
+  g.fillStyle = "#6a4420"; g.beginPath(); g.arc(hx + Math.cos(a) * u * 0.55, hy + Math.sin(a) * u * 0.55, u * 0.1, 0, Math.PI * 2); g.fill();
+  g.restore();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("풍구", x, y - u * 3.8, u, "#f3ead8");
+}
 function drawSinmun(st, x, y, u, lw, g, now) {   // 389장 인쇄기: 나무 틀 두 기둥 위 들보, 가운데 쇠 나사와 손잡이, 아래 누름판과 먹 묻은 활자판, 곁에 마르는 신문 한 장
   const base = cachedSprite("sinmun389", 4.6, 5.0, 2.3, 4.6, (c, uu) => {
     const l = lineW(uu);
@@ -3615,6 +3634,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawChugeum(st, x, y, u, lw, g, now);
   } else if (kind === "라디에이터") {
     drawRadiator(st, x, y, u, lw, g, now);
+  } else if (kind === "풍구") {
+    drawPunggu(st, x, y, u, lw, g, now);
   } else if (kind === "인쇄기") {
     drawSinmun(st, x, y, u, lw, g, now);
   } else if (kind === "등대") {

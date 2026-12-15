@@ -11422,6 +11422,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_punggu_winnow_rain_and_cool(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        field = W.Struct(w.nid(), "밭", p.x + 5, p.y, p.id)
+        w.structs[field.id] = field
+        self.assertEqual(w.pgu_yield(p, field, "씨앗", 10), (10, ""))
+        fan = W.Struct(w.nid(), "풍구", p.x + 2, p.y, p.id)
+        w.structs[fan.id] = fan
+        w.weather = "rain"
+        n, note = w.pgu_yield(p, field, "씨앗", 10)
+        self.assertEqual(n, max(11, round(10 * W.B["pgu.yield"])))
+        self.assertIn("빗속", note)
+        self.assertEqual(w.pgu_yield(p, field, "감자", 10)[0], 10)
+        self.assertEqual(p.pgu_winnows, 1)
+        while w.season != "여름":
+            w.t += W.CYCLE
+        p.heat = 40.0
+        self.assertEqual(w.pgu_view(p), [fan.id, 1])
+        w.command(p, {"t": "pgu_cool", "id": fan.id})
+        self.assertAlmostEqual(p.heat, 40.0 - W.B["pgu.cool"])
+        w.command(p, {"t": "pgu_cool", "id": fan.id})
+        self.assertEqual(p.pgu_cools, 1)
+
     def test_dojang_iou_seal(self):
         w = fresh_world()
         import bots as BOTS

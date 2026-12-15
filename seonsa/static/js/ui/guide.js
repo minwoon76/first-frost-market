@@ -5600,7 +5600,7 @@ function guideUpdate(m) {
       const fi = yj[5] || {}, g = ["쌀", "조"].find((k) => me.inv[k]);
       if (fi["가루"] && ((fi["곡식"] || 0) < 1 || cur.id === "yeonjatteok")) { GUIDE.target = { x: yj[2], y: yj[3], kind: "struct", want: "가루", strict: true }; farmHow = "가루를 퍼 담자"; }
       else if ((fi["곡식"] || 0) > 0) { GUIDE.target = dist(yj[2], yj[3], S.pos.x, S.pos.y) > 3 ? { x: yj[2] + 1.5, y: yj[3] + 1.5, kind: "spot", strict: true } : { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = `말과 함께 곁에서 기다리자 (곡식 ${fi["곡식"]}되)`; }
-      else if (!g) { if (!fetch("조", 3, "찧을 조를 창고에서 꺼내자") && !fetch("쌀", 3, "찧을 쌀을 창고에서 꺼내자")) { const f = myStructs().find((st) => (st[1] === "밭" || st[1] === "논") && fieldCrop(st[5] || {})); GUIDE.target = f ? { x: f[2], y: f[3], kind: "struct" } : null; farmHow = "찧을 곡식(조·쌀)을 거두자"; } }
+      else if (!g) { if (!fetch("조", 3, "찧을 조를 창고에서 꺼내자") && !fetch("쌀", 3, "찧을 쌀을 창고에서 꺼내자")) { const f = myStructs().find((st) => st[1] === "논" && fieldCrop(st[5] || {}) && ((st[5] || {})["자람"] || 0) >= 100); if (f) { GUIDE.target = { x: f[2], y: f[3], kind: "struct" }; farmHow = "찧을 벼가 여물었다. 논에서 거두자"; } else { const gp = grainPlan(me, "찧을 거리:"); GUIDE.target = gp.target || null; if (gp.craft) craftName = gp.craft; farmHow = gp.how; } } }   /* 재미 시험: 새 세계 28일째 대상 없이 "찧을 곡식을 거두자"로 서서 윷놀이 35번 → 밭 돌보기·씨앗 길 (grainPlan) */
       else { GUIDE.target = { x: yj[2], y: yj[3], kind: "struct", want: "되 찧기", strict: true }; farmHow = "돌확에 곡식을 붓자"; }
     }
   }

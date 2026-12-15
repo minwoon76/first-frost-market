@@ -149,13 +149,21 @@ function autoSteer() {
   }
   // 재미 시험 134: r34 234일째 겨울 첫날 들벼로 가는 곧은 길이 굽은 강 살얼음을 밟아 열 번 넘게 빠지고 쓰러졌다 → 장대 없으면 살얼음 위로는 들어서지 않고 강둑을 따라 돈다
   if (S.wx && S.wx.thinIce && !(S.me && S.me.inv["장대"])) {
-    const onIce = (x, y) => Math.abs(x - riverX(y)) < riverW(y) / 2 + 0.5 && !S.structs.some((st) => st[1] === "다리" && (dist(st[2], st[3], x, y) < 8 || (Math.abs(y - st[3]) < ((S.balance || {})["bridge.half"] ?? 1.6) + 1 && Math.abs(x - riverX(st[3])) < riverW(st[3]) / 2 + 5)));   /* 재미 시험: r34 330일째 다리 가운데 8m 밖(넓은 강)은 얼음으로 쳐서 다리 머리에서 "장대 없이 건너지 말자" 147번 → 다리 줄 위 전체 */
+    const onIce = (x, y) => Math.abs(x - riverX(y)) < riverW(y) / 2 + 0.5 && !S.structs.some((st) => st[1] === "다리" && Math.abs(y - st[3]) < ((S.balance || {})["bridge.half"] ?? 1.6) - 0.3 && Math.abs(x - riverX(st[3])) < riverW(st[3]) / 2 + 2.5);   /* 서버 on_bridge 와 같게 (넓게 잡으면 다리 곁 얼음을 밟는다) */   /* 재미 시험: r34 330일째 다리 가운데 8m 밖(넓은 강)은 얼음으로 쳐서 다리 머리에서 "장대 없이 건너지 말자" 147번 → 다리 줄 위 전체 */
     const tSide = a.x < riverX(a.y) ? -1 : 1;
+    {   /* 다리 위에선 건너편 뭍에 닿을 때까지 다리 줄을 따라 곧게 (비스듬히 가면 다리 곁 얼음을 밟는다) */
+      const hb = (S.balance || {})["bridge.half"] ?? 1.6, onB = S.structs.find((st) => st[1] === "다리" && Math.abs(S.pos.y - st[3]) < hb + 1 && Math.abs(S.pos.x - riverX(st[3])) < riverW(st[3]) / 2 + 0.5);
+      if (onB && (S.pos.x - riverX(onB[3])) * tSide < riverW(onB[3]) / 2 + 0.5 && Math.abs(a.x - riverX(a.y)) > riverW(a.y) / 2) { const vy = Math.max(-0.7, Math.min(0.7, (onB[3] - S.pos.y) * 1.2)), n = Math.hypot(1, vy); a.stopAt = null; return { x: tSide / n, y: vy / n }; }
+    }
     if (!onIce(a.x, a.y)) {
       if (onIce(S.pos.x, S.pos.y)) { a.stopAt = null; return { x: S.pos.x < riverX(S.pos.y) ? -1 : 1, y: 0 }; }   // 이미 얼음 위면 가까운 뭍으로 곧장
       if (onIce(S.pos.x + ux * 2.5, S.pos.y + uy * 2.5)) {
         const side = S.pos.x < riverX(S.pos.y) ? -1 : 1;
-        if (side !== tSide) { if (typeof toast === "function") toast("강 얼음이 얇다. 장대 없이 건너지 말자", "warn"); S.auto = null; return null; }
+        if (side !== tSide) {   /* 재미 시험: r34 397일째 집이 살얼음 건너편, 20m 곁에 다리가 있는데 멈춰 서서 반나절 → 다리가 있으면 다리로 돌아 건넌다 */
+          const half = (S.balance || {})["bridge.half"] ?? 1.6, br = S.structs.filter((st) => st[1] === "다리" && dist(st[2], st[3], S.pos.x, S.pos.y) < 400).sort((p, q) => Math.abs(p[3] - S.pos.y) + Math.abs(p[3] - a.y) - Math.abs(q[3] - S.pos.y) - Math.abs(q[3] - a.y))[0];
+          if (br) { const w = riverW(br[3]) / 2 + 2.5, my = { x: riverX(br[3]) + side * w, y: br[3] }, d0 = dist(my.x, my.y, S.pos.x, S.pos.y); a.stopAt = null; if (d0 < 1.5 || (Math.abs(S.pos.y - br[3]) < half + 1 && Math.abs(S.pos.x - riverX(br[3])) < w)) { const vy = Math.max(-0.7, Math.min(0.7, (br[3] - S.pos.y) * 0.8)), n = Math.hypot(1, vy); return { x: tSide / n, y: vy / n }; } return d0 < 1.5 ? { x: tSide, y: 0 } : { x: (my.x - S.pos.x) / d0, y: (my.y - S.pos.y) / d0 }; }
+          if (typeof toast === "function") toast("강 얼음이 얇다. 장대 없이 건너지 말자", "warn"); S.auto = null; return null;
+        }
         const sy = Math.sign(uy) || 1;   // 강둑을 따라 위아래로 (물에서 한 걸음 떨어져)
         a.stopAt = null;
         return onIce(S.pos.x, S.pos.y + sy * 2.5) ? { x: side, y: sy * 0.5 } : { x: 0, y: sy };

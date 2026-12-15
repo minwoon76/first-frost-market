@@ -5557,6 +5557,30 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawVultures(g, x, y, u, now, carcass) {   // 757장 독수리: 눈밭에 쓰러진 짐승, 그 위 하늘을 빙빙 도는 커다란 검은 새들
+  g.save();
+  if (carcass) {
+    g.fillStyle = "rgba(60,40,30,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 1.0, u * 0.3, 0, 0, TAU); g.fill();
+    g.fillStyle = "#8a6a48"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.03);
+    g.beginPath(); g.ellipse(x, y - u * 0.15, u * 0.8, u * 0.3, 0.05, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(x + u * 0.75, y - u * 0.28, u * 0.26, u * 0.17, -0.3, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = "#5a4028"; g.lineWidth = Math.max(0.8, u * 0.06);
+    for (const [lx, ly] of [[-0.45, 0.05], [-0.15, 0.1], [0.2, 0.08], [0.45, 0.05]]) { g.beginPath(); g.moveTo(x + lx * u, y + ly * u - u * 0.05); g.lineTo(x + (lx + 0.12) * u, y + u * 0.32); g.stroke(); }
+    g.fillStyle = "rgba(255,255,255,0.85)"; g.beginPath(); g.ellipse(x - u * 0.2, y - u * 0.36, u * 0.45, u * 0.1, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 2; i++) {   // 땅에 앉은 독수리
+      const vx = x + (i ? 1.3 : -1.2) * u, vy = y + (i ? -0.1 : 0.2) * u, hop = Math.abs(Math.sin(now / 500 + i * 2)) * u * 0.05;
+      g.fillStyle = "#3a3028"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.03);
+      g.beginPath(); g.ellipse(vx, vy - u * 0.4 - hop, u * 0.3, u * 0.38, 0, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#c8b8a0"; g.beginPath(); g.ellipse(vx + (i ? -0.12 : 0.12) * u, vy - u * 0.82 - hop, u * 0.13, u * 0.12, 0, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#d8c060"; g.beginPath(); g.moveTo(vx + (i ? -0.22 : 0.22) * u, vy - u * 0.84 - hop); g.lineTo(vx + (i ? -0.34 : 0.34) * u, vy - u * 0.78 - hop); g.lineTo(vx + (i ? -0.2 : 0.2) * u, vy - u * 0.76 - hop); g.fill();
+    }
+  }
+  for (let i = 0; i < 4; i++) {   // 하늘을 도는 독수리
+    const a = now / (5200 + i * 700) * TAU + i * 1.6, r = u * (2.6 + i * 0.7), bx = x + Math.cos(a) * r, by = y - u * (6.5 + i * 0.6) + Math.sin(a) * r * 0.35, flap = Math.sin(now / 900 + i) * 0.15;
+    g.fillStyle = "rgba(40,32,26,0.92)"; g.beginPath(); g.moveTo(bx - u * 0.9, by - u * (0.08 + flap)); g.quadraticCurveTo(bx - u * 0.4, by - u * 0.28, bx, by); g.quadraticCurveTo(bx + u * 0.4, by - u * 0.28, bx + u * 0.9, by - u * (0.08 + flap)); g.quadraticCurveTo(bx + u * 0.4, by - u * 0.06, bx, by + u * 0.12); g.quadraticCurveTo(bx - u * 0.4, by - u * 0.06, bx - u * 0.9, by - u * (0.08 + flap)); g.fill();
+  }
+  g.restore();
+}
 function drawDikeBeans(st, age, x, y, u, lw, g, now, W2, H2) {   // 754장 논두렁 콩: 둑 위로 줄지어 선 콩 포기. 자라면 잎이 무성, 가을엔 누런 꼬투리
   const autumn = S.wx && S.wx.season === "가을", k = Math.max(0.25, Math.min(1, (age + 1) / 8)), ripe = autumn && age >= ((S.balance || {})["drk.days"] ?? 6);
   g.save();

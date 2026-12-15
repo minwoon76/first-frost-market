@@ -11362,6 +11362,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_doksuri_carcass(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        spot, day = None, None
+        for d in range(2 * sd, 3 * sd):   # 겨울 날 가운데 독수리가 도는 날
+            w.t = d * W.CYCLE + 600
+            spot = w.dsr_spot()
+            if spot:
+                break
+        self.assertIsNotNone(spot)
+        p.inv.clear()
+        p.x, p.y = spot[0] + 100, spot[1]
+        w._step_doksuri(6.0)
+        self.assertEqual(p.dsr_seen, 1)
+        self.assertEqual(w.dsr_view(p)[3], 0)
+        w.command(p, {"t": "dsr_take"})
+        self.assertIsNone(p.inv.get("뼈"))
+        p.x, p.y = spot[0] + 1.0, spot[1]
+        self.assertEqual(w.dsr_view(p)[3], 1)
+        w.command(p, {"t": "dsr_take"})
+        self.assertEqual(p.inv.get("뼈"), int(W.B["dsr.bones"]))
+        self.assertEqual(p.inv.get("독수리 깃"), 1)
+        w.command(p, {"t": "dsr_take"})
+        self.assertEqual(p.dsr_takes, 1)
+        w.t = 5 * W.CYCLE + 600   # 여름엔 없다
+        self.assertIsNone(w.dsr_spot())
+
     def test_bokjumeoni_guard(self):
         w = fresh_world()
         p = arrive(w)

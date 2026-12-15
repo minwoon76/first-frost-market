@@ -5651,6 +5651,14 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawWellStraw(st, x, y, sc, now) {   // 772장 용알 뜨기: 먼저 뜬 사람이 띄운 지푸라기가 우물 물에 동동
+  const g = ctx, cx = x, cy = y - sc * 0.9;
+  g.save();
+  g.strokeStyle = "#e8c860"; g.lineWidth = Math.max(1, sc * 0.05); g.lineCap = "round";
+  for (let i = 0; i < 3; i++) { const a = now / 3000 + i * 2.1, r = sc * 0.35, px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * 0.3; g.beginPath(); g.moveTo(px - sc * 0.28, py); g.quadraticCurveTo(px, py - sc * 0.05, px + sc * 0.28, py + sc * 0.03); g.stroke(); }
+  g.fillStyle = "rgba(255,250,220,0.55)"; g.beginPath(); g.ellipse(cx, cy, sc * 0.1, sc * 0.05, 0, 0, TAU); g.fill();
+  g.restore();
+}
 function drawHungSieve(st, x, y, sc, now, ghost) {   // 771장 체: 집 왼쪽 벽에 걸린 둥근 체. 설날 밤엔 야광귀가 그 앞에서 구멍을 센다
   const g = ctx, cx = x - sc * 1.55, cy = y - sc * 0.6, r = sc * 0.48;
   g.save();

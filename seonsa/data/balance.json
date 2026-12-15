@@ -403,6 +403,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "yongal", "name": "용알 뜨기", "items": [
+      {"key": "yal.until", "label": "용알 뜨는 때: 아침 몇 초까지", "unit": "초", "default": 450, "min": 60, "max": 2400, "step": 30, "live": true, "desc": ""},
+      {"key": "yal.reach", "label": "우물에서 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "yal.clear", "label": "용알 뜬 우물 덜 흐려짐", "unit": "배", "default": 1.5, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "yal.joy", "label": "용알 물 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "yal.ease", "label": "용알 물 고단함 풀림", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "yagwanggwi", "name": "야광귀", "items": [
       {"key": "ygg.reach", "label": "체 거는 거리: 내 집에서", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
       {"key": "ygg.joy", "label": "체로 지켜 낸 아침 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""}

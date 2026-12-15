@@ -11425,6 +11425,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_susemi_vine_scrub(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 1
+        self.assertEqual(w.season, "여름")
+        p.inv["수세미씨"] = 1
+        w.command(p, {"t": "use", "item": "수세미씨"})
+        self.assertIsNone(getattr(p, "sse", None))
+        home = W.Struct(w.nid(), "풀 천막", p.x + 2.0, p.y, p.id)
+        w.structs[home.id] = home
+        w.command(p, {"t": "use", "item": "수세미씨"})
+        self.assertIsNotNone(p.sse)
+        p.x, p.y = p.sse["x"] + 1.0, p.sse["y"]
+        w.weather = "clear"
+        for d in range(int(W.B["sse.flower"]) + 2):
+            p.sse["w"] = w.day_no
+            w.t += 3600
+            w._step_susemi(6.0)
+        self.assertGreaterEqual(p.sse["g"], W.B["sse.flower"] + 1)
+        self.assertGreater(p.sse["n"], 0)
+        w._step_susemi(6.0)
+        g = p.sse["g"]
+        w.t += 3600 * 2
+        w._step_susemi(6.0)
+        self.assertEqual(p.sse["g"], g)   # 물 안 줬으면 안 자람
+        w.command(p, {"t": "sse_pick"})
+        self.assertEqual(p.inv.get("늙은 수세미" if w.season == "가을" else "풋수세미"), 1)
+        p.inv["수세미"] = 1
+        p.inv["물 토기"] = 1
+        p.soot_until = w.t + 999
+        w.command(p, {"t": "use", "item": "수세미"})
+        self.assertGreater(p.clean_until, w.t)
+        self.assertEqual(p.soot_until, 0.0)
+        self.assertEqual(p.sse_scrubs, 1)
+        self.assertEqual(w.sse_view(p)[6], 1)
+
     def test_gayageum_tune_play(self):
         w = fresh_world()
         p = arrive(w, "가")

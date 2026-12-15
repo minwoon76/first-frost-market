@@ -1876,6 +1876,7 @@ function contextActions() {
   if (me.gmt && S.pos) { const t = me.gmt.find((q) => !q[3] && dist(q[1], q[2], S.pos.x, S.pos.y) <= 3.4); if (t) A(me.gmtSoft ? `홍시 따기${(me.inv || {})["망태기"] ? " (망태기)" : ""}` : `감 따기${(me.inv || {})["장대"] ? " (장대)" : ""}`, () => send({ t: "gmt_pick", id: t[0] }), null, null, "none"); }   // 625장
   if (S.pos) { const bl = S.balance || {}, pd = myStructs().find((st) => st[1] === "둠벙" && dist(st[2], st[3], S.pos.x, S.pos.y) <= (bl["dbg.reach"] ?? 4.5)); if (pd) { const fi = pd[5] || {}; if (fi["장어"] || ((fi["산 지"] || 0) >= (bl["dbg.days"] ?? 3) && (fi["물"] || 0) >= (bl["dbg.life"] ?? 60) && fi["건진 날"] !== S.clockDay)) A(fi["장어"] ? "둠벙 건지기 (장어!)" : "둠벙 건지기 (미꾸라지)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); } }   // 624장
   if (S.pos) { const pd = myStructs().find((st) => st[1] === "연못" && (st[5] || {})["장어"] && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["dbg.reach"] ?? 4.5)); if (pd) A("연못 건지기 (장어!)", () => send({ t: "dbg_scoop", id: pd[0] }), null, null, "none"); }   // 626장
+  if (me.ddk && me.ddk[1]) A("더덕 캐기", () => send({ t: "ddk_dig" }), "E", null, "none");   // 758장
   if (me.dsr && me.dsr[3]) A("죽은 짐승 뒤지기", () => send({ t: "dsr_take" }), "E", null, "none");   // 757장
   if (me.drk && me.drk[0] && me.drk[1] === 1) A("논두렁에 콩 심기", () => send({ t: "drk_plant", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장

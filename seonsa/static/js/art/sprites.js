@@ -5557,6 +5557,20 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawDeodeokVine(g, x, y, u, now) {   // 758장 더덕: 덤불에 감긴 가는 덩굴, 종 모양 자줏빛 꽃, 향이 피어오르는 물결
+  g.save();
+  g.fillStyle = "rgba(40,60,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * 0.7, u * 0.2, 0, 0, TAU); g.fill();
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, u * 0.025);
+  for (const [bx, by, r, c] of [[-0.35, -0.2, 0.32, "#4e7a30"], [0.32, -0.18, 0.3, "#5a8a36"], [0, -0.38, 0.36, "#669a3c"]]) { g.fillStyle = c; g.beginPath(); g.arc(x + bx * u, y + by * u, r * u, 0, TAU); g.fill(); g.stroke(); }
+  g.strokeStyle = "#4a7a2a"; g.lineWidth = Math.max(0.8, u * 0.05);
+  g.beginPath(); g.moveTo(x, y); for (let i = 1; i <= 12; i++) { const t = i / 12; g.lineTo(x + Math.sin(t * 9 + 1) * u * 0.35, y - t * u * 1.6); } g.stroke();
+  g.fillStyle = "#6aa040"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, u * 0.02);
+  for (let i = 0; i < 6; i++) { const t = (i + 1) / 7, lx = x + Math.sin(t * 9 + 1) * u * 0.35, ly = y - t * u * 1.6; g.beginPath(); g.ellipse(lx + (i % 2 ? 0.14 : -0.14) * u, ly, u * 0.13, u * 0.07, i % 2 ? 0.5 : -0.5, 0, TAU); g.fill(); g.stroke(); }
+  for (const [bx, by] of [[0.2, -1.1], [-0.2, -1.45]]) { g.fillStyle = "#8a6aa0"; g.beginPath(); g.moveTo(x + bx * u - u * 0.1, y + by * u); g.quadraticCurveTo(x + bx * u, y + (by - 0.25) * u, x + bx * u + u * 0.1, y + by * u); g.closePath(); g.fill(); g.stroke(); }
+  g.strokeStyle = "rgba(200,180,230,0.55)"; g.lineWidth = Math.max(0.8, u * 0.04);
+  for (let i = 0; i < 3; i++) { const t = ((now / 1600) + i / 3) % 1, wy = y - u * (0.8 + t * 1.6), wx = x + (i - 1) * u * 0.35; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + u * 0.15, wy - u * 0.15, wx, wy - u * 0.3); g.quadraticCurveTo(wx - u * 0.15, wy - u * 0.45, wx, wy - u * 0.6); g.stroke(); }
+  g.restore();
+}
 function drawVultures(g, x, y, u, now, carcass) {   // 757장 독수리: 눈밭에 쓰러진 짐승, 그 위 하늘을 빙빙 도는 커다란 검은 새들
   g.save();
   if (carcass) {

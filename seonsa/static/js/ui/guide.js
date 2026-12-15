@@ -2034,7 +2034,9 @@ function nextStepFor(item, depth = 0) {
   }
   if (item === "장작") return (me.inv["돌도끼"] || me.inv["구리 도끼"]) ? { target: (() => { const t = nearestRes("tree", 2); return t && Object.assign(t, { want: "장작" }); })() } : canCraft("돌도끼") ? { craft: "돌도끼" } : nextStepFor(missingFor("돌도끼")[0][0], depth + 1);
   if (recipes[item] && !recipes[item].place && (!recipes[item].invent || knowsRecipe(item))) {
-    if (canCraft(item) && recipes[item].fire && placeBlocked(item)) { const f = nearFire(400, true); if (f) return { target: { x: f[1], y: f[2], kind: "fire", strict: true } };
+    if (canCraft(item) && recipes[item].fire && placeBlocked(item)) { const f = nearFire(400, true), u0 = nearFire(60, false);
+      if (f && !(u0 && dist(f[1], f[2], S.pos.x, S.pos.y) > 60 && !lightMissing(me).length)) return { target: { x: f[1], y: f[2], kind: "fire", strict: true } };   // r34 573일째: 곁 꺼진 집 불을 두고 400m 밖 타는 불로 해 질 녘에 걸어감 → 60m 안 꺼진 불을 붙일 수 있으면 그쪽
+      if (u0 && !lightMissing(me).length) return { target: fireTarget(u0, me) };
       const u = nearFire(400, false); if (u && !lightMissing(me).length) return { target: fireTarget(u, me) };   // 꺼진 불이면 다시 붙이자 (탈 것이 없으면 땔감부터)
       if (!u && canCraft("모닥불 자리")) return { craft: "모닥불 자리" };
       const lm = lightMissing(me)[0]; return lm && ITEM_RES[lm[0]] ? { target: nearestRes(ITEM_RES[lm[0]], 1, 300) } : {}; }   // 불에서 만드는 것 (토기)

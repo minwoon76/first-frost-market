@@ -2156,6 +2156,7 @@ function bagSurplus(me) {
   const used = new Set(Object.values(recipes).flatMap((r) => Object.keys(r.need || {})));   // 아무 데도 안 쓰는 것(교통카드 같은)부터 내려놓는다
   let best = null;
   for (const [it, n] of Object.entries(me.inv)) {
+    if (["말", "매", "개", "송아지", "소", "당나귀"].includes(it)) continue;   /* 재미 시험: 서버가 짐승은 내려놓기를 거절해 "말을 버릴 수는 없다" 218번 */
     if (["돌창", "돌도끼", "돌괭이", "활"].includes(it) && n > 1 && !need[it]) { const sc = n - 1 + 20; if (!best || sc > best[2]) best = [it, n - 1, sc]; continue; }   // 재미 시험 44: 돌도끼 둘·돌창 둘을 들고 가방이 차서 지을 재료를 버렸다 → 같은 연장 남는 것은 내려놓는다
     if (it === "씨앗" && !need[it] && n > 3) { const sc = n - 3; if (!best || sc > best[2]) best = [it, n - 3, sc]; continue; }   // 재미 시험 69: r34 98일째 새 사람이 씨앗 8을 지닌 채 가방이 차서(24칸) 창고 지을 가지를 둘씩 모아 남의 장작더미에 넣기를 하루 내내 → 씨앗은 셋만 남기고 내려놓는다 (마른풀로 다시 만든다)
     { const cap = { "화살": 5, "횃불": 2, "토기": 1 }[it]; if (cap && n > cap && !need[it]) { const sc = n - cap; if (!best || sc > best[2]) best = [it, n - cap, sc]; continue; } }   // 재미 시험 109: r34 열째 사람 창고 지을 돌을 주우러 가방이 꽉 찬 채(화살 8) 반나절 "더 들 수 없다" 181번 → 화살 다섯·횃불 둘·토기 하나 넘는 것은 내려놓는다

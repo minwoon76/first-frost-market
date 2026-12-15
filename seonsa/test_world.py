@@ -11425,6 +11425,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_cheongseolmo_squirrel(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 900 + 3600 * 7
+        self.assertEqual(w.season, "가을")
+        tree = next(r for r in w.res.values() if r.kind == "tree")
+        p.x, p.y = tree.x + 2.0, tree.y
+        p.run = False
+        W.B["csm.spawn"], old = 1.0, W.B["csm.spawn"]
+        try:
+            w._step_cheongseolmo(1.0)
+        finally:
+            W.B["csm.spawn"] = old
+        self.assertIn(p.id, w.csm_wild)
+        p.inv["도토리"] = 10
+        for d in range(int(W.B["csm.tame"])):
+            w.csm_wild.setdefault(p.id, {"x": tree.x + 0.4, "y": tree.y, "until": w.t + 90})
+            w.command(p, {"t": "csm_feed"})
+            w.command(p, {"t": "csm_feed"})
+            self.assertEqual(p.csm_trust, d + 1)
+            w.t += 3600
+        self.assertEqual(p.csm_pet, w.day_no - 1)
+        self.assertEqual(w.csm_view(p)[2], 1)
+        w.rng = __import__("random").Random(1)
+        n = p.inv["도토리"]
+        for _ in range(40):
+            w.csm_fetch(p, tree)
+        self.assertGreater(p.inv["도토리"], n)
+        w.t += 3600 * (int(W.B["csm.hungry"]) + 1)
+        w._step_cheongseolmo(1.0)
+        self.assertIsNone(p.csm_pet)
+        self.assertEqual(p.csm_fled, 1)
+
     def test_baegil_hundred_days(self):
         w = fresh_world()
         p = arrive(w, "가")

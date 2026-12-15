@@ -11362,6 +11362,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_deodeok_smell(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 7 * W.CYCLE + 600   # 가을
+        k, x, y = w.ddk_spots()[0]
+        p.inv.clear()
+        p.x, p.y = x + W.B["ddk.smell"] - 2, y
+        self.assertEqual(w.ddk_level(p), 1)
+        w._step_deodeok(2.5)
+        self.assertEqual(p._ddk_lv, 1)
+        p.x = x + W.B["ddk.near"] - 1
+        self.assertEqual(w.ddk_view(p)[:2], [3, 0])
+        w.command(p, {"t": "ddk_dig"})
+        self.assertIsNone(p.action)
+        p.x = x + 1.0
+        p.add("돌괭이", 1)
+        w.command(p, {"t": "ddk_dig"})
+        run(w, W.B["ddk.time"] + 1)
+        self.assertEqual(p.inv.get("더덕"), int(W.B["ddk.roots"]))
+        self.assertEqual(p.ddk_digs, 1)
+        d, s = w._ddk_nearest(p)
+        self.assertNotEqual(s[0], k)   # 캔 자리는 다시 안 난다
+        w.t = 1 * W.CYCLE + 600   # 여름엔 향이 없다
+        self.assertEqual(w.ddk_level(p), 0)
+
     def test_doksuri_carcass(self):
         w = fresh_world()
         p = arrive(w)

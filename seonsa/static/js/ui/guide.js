@@ -6598,6 +6598,24 @@ function guideUpdate(m) {
       if (!GUIDE.target && !learnSub) { learnIdle = true; const f = nearFire(3000, true) || nearFire(3000); if (f && dist(f[1], f[2], S.pos.x, S.pos.y) > 8) GUIDE.target = { x: f[1], y: f[2], kind: "fire" }; }   // 할 일이 없으면 불가에서 밤을 기다린다
     }
   }
+  {   /* 재미 시험: 새 세계 27일째 연자방아(집-7,+6)·25일째 돌림판처럼 단계마다 정한 '집 곁 X' 고정 자리가 다른 지은 것 4m 안이면, 닿자마자 blockedHere 빈 자리로 끌려가고 멀어지면 다시 고정 자리 → 2초마다 오감. 막힌 고정 자리는 둘레에서 지을 수 있는 자리로 옮겨 붙든다 */
+    const bn = cur.craft && recipes[cur.craft] && recipes[cur.craft].place ? cur.craft : null, T = GUIDE.target;
+    const okAround = (x, y) => { const p0 = S.pos; try { for (const [dx, dy] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) { S.pos = { x: x + dx, y: y + dy }; if (placeBlocked(bn)) return false; } return true; } finally { S.pos = p0; } };
+    const blockedNear = (x, y) => { const p0 = S.pos; S.pos = { x, y }; try { return /^가까이 지은 것이 있어/.test(placeBlocked(bn) || ""); } finally { S.pos = p0; } };
+    let bs = GUIDE.bsp && GUIDE.bsp.id === cur.id && Date.now() - GUIDE.bsp.t < 300000 ? GUIDE.bsp : null;
+    if (bn && T && T.kind === "spot" && T.strict && !T.want && !craftName && !learnSub && canCraft(bn) !== false && blockedNear(T.x, T.y)) {
+      const key = Math.round(T.x) + "," + Math.round(T.y);
+      if (!(bs && bs.key === key && okAround(bs.x, bs.y))) {
+        bs = null;
+        outer: for (const r of [1.5, 2.5, 3.5, 4.5, 6, 8]) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, x = T.x + Math.cos(a) * r, y = T.y + Math.sin(a) * r; if (cellAt(x, y) === TERRAIN.w || inWreck(x, y) || floodRisk(x, y)) continue; if (okAround(x, y)) { bs = { id: cur.id, key, x, y, t: Date.now() }; break outer; } }
+        GUIDE.bsp = bs;
+      }
+    }
+    if (bn && bs && (GUIDE.target === T) && (T ? (T.kind === "spot" && T.strict && !T.want && !craftName && bs.key === Math.round(T.x) + "," + Math.round(T.y)) : (craftName === bn && placeBlocked(bn)))) {
+      if (dist(bs.x, bs.y, S.pos.x, S.pos.y) > 0.9) { GUIDE.target = { x: bs.x, y: bs.y, kind: "spot", strict: true }; craftName = null; }
+      else { GUIDE.target = null; craftName = bn; }
+    }
+  }
   GUIDE.craftName = craftName || springKeep || null;   // 재미 시험 130: 새 창고 지을 돌을 주워 가방이 차면 짐 덜기(bagSurplus)가 그 돌을 내려놓아 줍기↔내려놓기로 집에서 80m 멀어졌다
   if (craftName && recipes[craftName] && !cur.wait) GUIDE.lastWork = { n: craftName, t: Date.now() };   /* 재미 시험: r34 450일째 가마 진흙 9/10 을 모아 가방이 차면 봄 기다리기(thaw)의 짐 덜기가 그 진흙을 내려놓아 다시 캐기 → stepKeep 이 90초 지닌다 */
   if (craftName && !(recipes[craftName] || {}).place) GUIDE.keepCraft = [cur.id, craftName];   // 해 질 녘 등으로 craftName이 비어도 창고에 넣지 않게 (run34 78일째: 모은 가죽 3을 창고에 넣고 다시 사냥)

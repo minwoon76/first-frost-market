@@ -18,6 +18,7 @@ os.environ["SEONSA_BALANCE"] = ""   # 시험은 운영 중 바꾼 값 없이 기
 import world as W  # noqa: E402
 from bots import spawn_bots  # noqa: E402
 
+W.B["food.rot_newbie_days"] = 0.0   # 고기 상하기 시험도 막 온 사람으로 한다 (첫날 봐주기는 test_newcomer_meat_does_not_spoil_on_first_day)
 W.B["finds.newbie_days"] = W.B["finds.ramp_days"] = 0.0   # 덤 줍기 시험은 막 온 사람으로 하니, 새내기 막기는 따로 시험한다 (test_newbie_no_side_finds)
 
 _WORLD = None
@@ -28503,6 +28504,24 @@ class FirstVillage(unittest.TestCase):
             p.inv["얼음덩이"] = 1
             w.command(p, {"t": "give", "id": b.id, "item": "얼음덩이"})
             self.assertEqual(p.ice_gifts, 1)
+
+    def test_newcomer_meat_does_not_spoil_on_first_day(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv["생고기"] = 5
+        old = W.B["food.meat_rot"]
+        self.addCleanup(W.B.__setitem__, "food.rot_newbie_days", W.B["food.rot_newbie_days"])
+        W.B["food.rot_newbie_days"] = 1.0
+        W.B["food.meat_rot"] = 50.0
+        with unittest.mock.patch.object(type(w), "season", new_callable=unittest.mock.PropertyMock, return_value="여름"):
+            try:
+                w._step_spoil(1.0)
+                self.assertEqual(p.inv.get("생고기"), 5)   # 첫날은 안 상한다
+                p.born = w.t - 2 * (W.B["time.day_len"] + W.B["time.night_len"])
+                w._step_spoil(1.0)
+                self.assertLess(p.inv.get("생고기", 0), 5)
+            finally:
+                W.B["food.meat_rot"] = old
 
     def test_charcoal_kiln_bakes_wood_into_long_burning_coal(self):
         w = fresh_world()

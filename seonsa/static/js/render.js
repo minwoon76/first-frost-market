@@ -186,6 +186,7 @@ function draw(now, dt) {
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
   for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  for (const e of (S.me && S.me.egr && S.me.egr[0]) || []) add(e[2] + 0.02, () => drawEgret(toX(e[1]), toY(e[2]), sc, now, e[3], e[4]));   // 822장 백로
   if (S.me && S.me.sse && S.me.sse[0] != null) { const v = S.me.sse; add(v[1] + 0.05, () => drawSusemi(toX(v[0]), toY(v[1]), sc, now, v[2], v[3], v[5])); }   // 821장 수세미
   if (S.me && S.me.gyg && S.me.gyg[3] && S.pos) add(S.pos.y + 0.3, () => drawGayageum(toX(S.pos.x), toY(S.pos.y), sc, now));   // 820장 가야금
   if (S.me && S.me.msil) { const m = S.me.msil; add(m[1] + 0.05, () => drawMaesil(toX(m[0]), toY(m[1]), sc, now, m[2])); }   // 815장 매실
@@ -3051,6 +3052,32 @@ function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매�
     for (let j = 0; j < 1 + (i % 2); j++) inked(g, j ? "#6f9a3a" : "#5f8a32", Math.max(1, sc * 0.03), (c) => c.ellipse(px + j * sc * 0.18, py + j * sc * 0.05, sc * 0.13, sc * 0.15, 0, 0, TAU));
     g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
   g.restore();
+}
+function drawEgret(x, y, sc, now, fly, ph) {   // 822장 백로: 긴 다리로 서서 S자 목을 뻗어 쪼기, 날 땐 큰 흰 날개를 천천히 퍼덕
+  const c = ctx, t = now / 1000 + ph, u = sc * 1.25;
+  c.save(); c.lineCap = "round"; c.lineJoin = "round";
+  if (fly) {
+    const fy = y - u * 2.2, fl = Math.sin(t * 6) * u * 0.55;
+    c.fillStyle = "rgba(0,0,0,0.12)"; c.beginPath(); c.ellipse(x, y, u * 0.6, u * 0.15, 0, 0, TAU); c.fill();
+    inked(c, "#fbfbf6", Math.max(1, sc * 0.03), (p) => { p.moveTo(x - u * 0.1, fy); p.quadraticCurveTo(x - u * 0.6, fy - fl - u * 0.2, x - u * 1.1, fy - fl); p.quadraticCurveTo(x - u * 0.5, fy + u * 0.1, x, fy + u * 0.08); p.quadraticCurveTo(x + u * 0.5, fy + u * 0.1, x + u * 1.1, fy - fl); p.quadraticCurveTo(x + u * 0.6, fy - fl - u * 0.2, x + u * 0.1, fy); p.closePath(); });
+    inked(c, "#ffffff", Math.max(1, sc * 0.03), (p) => p.ellipse(x, fy + u * 0.05, u * 0.32, u * 0.12, 0, 0, TAU));
+    c.strokeStyle = "#e8b820"; c.lineWidth = Math.max(1, sc * 0.05); c.beginPath(); c.moveTo(x - u * 0.3, fy); c.lineTo(x - u * 0.62, fy - u * 0.02); c.stroke();
+    c.strokeStyle = "#222"; c.lineWidth = Math.max(1, sc * 0.03); c.beginPath(); c.moveTo(x + u * 0.3, fy + u * 0.06); c.lineTo(x + u * 0.75, fy + u * 0.1); c.stroke();
+    c.restore(); return;
+  }
+  const peck = Math.max(0, Math.sin(t * 0.7)) ** 8, lift = Math.sin(t * 0.35) > 0.6;
+  c.fillStyle = "rgba(0,0,0,0.13)"; c.beginPath(); c.ellipse(x, y, u * 0.35, u * 0.1, 0, 0, TAU); c.fill();
+  c.strokeStyle = "#2a2a2a"; c.lineWidth = Math.max(1, sc * 0.035);
+  c.beginPath(); c.moveTo(x - u * 0.05, y - u * 0.75); c.lineTo(x - u * 0.08, y); c.moveTo(x + u * 0.05, y - u * 0.75); if (lift) { c.lineTo(x + u * 0.12, y - u * 0.4); c.lineTo(x + u * 0.04, y - u * 0.32); } else c.lineTo(x + u * 0.1, y); c.stroke();
+  inked(c, "#fbfbf6", Math.max(1, sc * 0.03), (p) => { p.moveTo(x - u * 0.35, y - u * 0.95); p.quadraticCurveTo(x, y - u * 1.25, x + u * 0.25, y - u * 1.05); p.quadraticCurveTo(x + u * 0.55, y - u * 0.7, x + u * 0.7, y - u * 0.62); p.quadraticCurveTo(x + u * 0.2, y - u * 0.62, x - u * 0.35, y - u * 0.95); });
+  const hx = x - u * 0.35 - peck * u * 0.25, hy = y - u * 1.75 + peck * u * 1.2;
+  c.strokeStyle = "#fbfbf6"; c.lineWidth = Math.max(2, sc * 0.1); c.beginPath(); c.moveTo(x - u * 0.3, y - u * 1.0); c.bezierCurveTo(x - u * 0.05, y - u * 1.3, x - u * 0.55, y - u * 1.45, hx, hy + u * 0.08); c.stroke();
+  c.strokeStyle = "rgba(60,60,60,0.5)"; c.lineWidth = Math.max(0.7, sc * 0.015); c.stroke();
+  inked(c, "#ffffff", Math.max(1, sc * 0.025), (p) => p.ellipse(hx, hy, u * 0.11, u * 0.08, 0, 0, TAU));
+  c.strokeStyle = "#e8b820"; c.lineWidth = Math.max(1.2, sc * 0.045); c.beginPath(); c.moveTo(hx - u * 0.08, hy); c.lineTo(hx - u * 0.42, hy + u * 0.04 + peck * u * 0.12); c.stroke();
+  c.fillStyle = "#222"; c.beginPath(); c.arc(hx - u * 0.02, hy - u * 0.02, Math.max(0.8, u * 0.022), 0, TAU); c.fill();
+  if (peck > 0.6) { c.strokeStyle = "rgba(255,255,255,0.7)"; c.lineWidth = 1; c.beginPath(); c.ellipse(hx - u * 0.42, y - u * 0.02, u * 0.22, u * 0.06, 0, 0, TAU); c.stroke(); }
+  c.restore();
 }
 function drawSusemi(x, y, sc, now, g, n, autumn) {   // 821장 수세미: 집 벽을 타고 오르는 덩굴, 넓은 잎, 노란 꽃, 대롱대롱 길쭉한 열매
   const c = ctx, t = now / 1000, FL = (S.balance || {})["sse.flower"] ?? 4, H = sc * Math.min(3.4, 0.35 + g * 0.55), sw = Math.sin(t * 0.8) * sc * 0.04;

@@ -3196,7 +3196,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
     dctx.fillStyle = g; dctx.beginPath(); dctx.arc(x * k, y * k, r * k, 0, TAU); dctx.fill();
   };
   // 내 눈은 아주 조금 보인다
-  hole(toX(S.pos.x), toY(S.pos.y), sc * (S.me && S.me.ggjEye ? 7.5 : 3.2), S.me && S.me.ggjEye ? 0.8 : 0.55);   // 구기자차 밤눈 (765장)
+  hole(toX(S.pos.x), toY(S.pos.y), sc * (S.me && S.me.ggjEye ? 7.5 : (S.me && S.me.nbgEye ? 2.0 : 3.2)), S.me && S.me.ggjEye ? 0.8 : 0.55);   // 구기자차 밤눈 (765장)
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다

@@ -2125,6 +2125,7 @@ function grainPlan(me, why) {   // 곡식(조)이 없을 때: 밭을 돌보거�
   if (ef && S.wx && S.wx.season === "겨울") return { target: null, how: `${why} 곡식이 없다. 봄에 밭에 씨앗을 뿌리자. 그동안 다른 일을 하자` };
   if (ef && me.inv["씨앗"]) return { target: { x: ef[2], y: ef[3], kind: "struct", want: "씨" }, how: `${why} 곡식이 없다. 빈 밭에 씨앗부터 뿌리자` };
   if (ef) { const c = canCraft("씨앗") ? "씨앗" : null, ns = c ? {} : nextStepFor("마른풀") || {}; return { target: ns.target || null, craft: c, how: `${why} 곡식이 없다. 빈 밭에 뿌릴 씨앗부터 (마른풀 둘)` }; }
+  if (!fs.length) { GUIDE.done.delete("field"); GUIDE.done.delete("sow"); }   // 밭이 아예 없으면 7장 밭 갈기를 되살린다
   return { target: null, how: `${why} 곡식(조·쌀)이 없다. 밭을 일구거나 이웃에게 얻자. 그동안 다른 일을 하자` };
 }
 function fetchRoom() {
@@ -5969,7 +5970,8 @@ function guideUpdate(m) {
       if (ef && S.wx && S.wx.season === "겨울") farmHow = "된장국에 넣을 조가 없다. 봄에 밭에 씨앗을 뿌리자. 그동안 다른 일을 하자";
       else if (ef && me.inv["씨앗"]) { GUIDE.target = { x: ef[2], y: ef[3], kind: "struct", want: "씨" }; farmHow = "된장국에 넣을 조가 없다. 빈 밭에 씨앗부터 뿌리자"; }
       else if (ef) { craftName = canCraft("씨앗") ? "씨앗" : null; if (!craftName) { const ns = nextStepFor("마른풀") || {}; GUIDE.target = ns.target || null; } farmHow = "된장국에 넣을 조가 없다. 빈 밭에 뿌릴 씨앗부터 (마른풀 둘)"; }
-      else if (f) { const fc = farmCare(f, me); if (!((f[5] || {})["자람"] >= 100)) { GUIDE.target = fc.target; farmHow = "된장국에 넣을 조가 자라는 중 · " + fc.how; } } } }
+      else if (f) { const fc = farmCare(f, me); if (!((f[5] || {})["자람"] >= 100)) { GUIDE.target = fc.target; farmHow = "된장국에 넣을 조가 자라는 중 · " + fc.how; } }
+      else { GUIDE.done.delete("field"); GUIDE.done.delete("sow"); farmHow = "된장국에 넣을 조가 없는데 내 밭도 없다. 밭부터 갈자. 그동안 다른 일을 하자"; } } }   /* 재미 시험: r34 스물넷째 416일째 밭 없는 새 사람이 "밭에서 거두자" 대상 없이 방아깨비만 53번 → 7장 밭 갈기로 (done 이 밭 있음이라 지우면 되살아남) */
     else if (cur.id === "jangshare") {
       if (!me.inv["된장"]) { if (!fetch("된장", 1, "나눌 된장을 창고에서 꺼내자") && crock) { if ((crock[5] || {})["된장"]) { GUIDE.target = { x: crock[2], y: crock[3], kind: "struct", want: "된장", strict: true }; farmHow = "나눌 된장을 장독에서 푸자"; } else rebrew("나눌"); } }
       else { const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];

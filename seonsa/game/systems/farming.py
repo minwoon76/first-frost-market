@@ -152,7 +152,7 @@ class FarmingSystem:
         s.inv.setdefault("물", B["farm.start_water"])
         self.structs_changed = True
         name = CROP_NAME[crop]
-        plow_note = self.plow_sow_note(p, s) + self.sundial_sow(p, s) + self.ipc_sow(p, s, crop)
+        plow_note = self.plow_sow_note(p, s) + self.sundial_sow(p, s) + self.ipc_sow(p, s, crop) + self.hji_sow(p, s, crop)
         tip = " 겨울엔 땅이 얼어 자라지 않는다." if self.season == "겨울" else \
             " 땅이 마르면 물을 대자." if water(s) < 40 else " 싹이 날 때까지 토끼를 쫓자."
         if crop == "볍씨":
@@ -293,7 +293,8 @@ class FarmingSystem:
         n, mjn = self.mjg_yield(p, s, crop, n)   # 망종 (mangjong.py)
         n, ipn = self.ipb_yield(p, n)   # 입하 이팝꽃 (ipha.py)
         n, icn = self.ipc_yield(p, s, crop, n)   # 입추 김장 씨 (ipchu.py)
-        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + hwn + nrn + mjn + ipn + icn + note + self.onsil_harvest(p, s)
+        n, hjn = self.hji_yield(p, s, crop, n)   # 하지 감자 (haji.py)
+        note = pn + sn + tn + jn + mn + sjn + dn + kin + jrn + ogn + hwn + nrn + mjn + ipn + icn + hjn + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
         self.isk_left(p, s, item)   # 흘린 이삭 (isak.py)

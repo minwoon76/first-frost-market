@@ -6182,9 +6182,11 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(f.inv.get("감자"), 4)
         f.inv["자람"] = 100.0
         f.inv["땅심"] = 100.0
+        w.t = (4 * sd + int(W.B["hji.day"]) - 1) * W.CYCLE + 600   # 하지에 캔다 (749장: 봄에 캐면 알이 덜 굵다)
         w.command(p, {"t": "harvest", "id": f.id})
         self.assertGreaterEqual(p.inv.get("감자", 0), int(4 * W.B["gamja.yield"]) - 1)
         self.assertEqual(p.gamja_harvests, 1)
+        w.t = (3 * sd) * W.CYCLE + 600   # 다시 봄
         grass = next(r for rs in w.buckets.values() for r in rs if r.kind == "grass")
         p.inv = {}
         with unittest.mock.patch.object(w.rng, "random", return_value=0.0):
@@ -11358,6 +11360,31 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_haji_potato(self):
+        w = fresh_world()
+        p = arrive(w)
+        fl = W.Struct(w.nid(), "밭", p.x + 2, p.y, p.id)
+        w.structs[fl.id] = fl
+        w.t = W.CYCLE * 18 + 600   # 봄
+        self.assertTrue(w.hji_sow(p, fl, "감자"))
+        self.assertTrue(fl.inv.get("봄감자"))
+        self.assertEqual(w.hji_view(p)[0], 0)
+        n, _ = w.hji_yield(p, fl, "감자", 10)   # 봄에 일찍
+        self.assertEqual(n, round(10 * W.B["hji.early"]))
+        w.hji_sow(p, fl, "감자")
+        w.t = W.CYCLE * (int(W.B["hji.day"]) - 1) + 600   # 하지
+        self.assertEqual(w.hji_view(p)[0], 1)
+        n, _ = w.hji_yield(p, fl, "감자", 10)
+        self.assertEqual(n, round(10 * W.B["hji.bonus"]))
+        self.assertEqual(p.hji_full, 1)
+        fl.inv["봄감자"] = 1
+        w.t = W.CYCLE * 5 + 600   # 여름 6일: 장마
+        n, _ = w.hji_yield(p, fl, "감자", 10)
+        self.assertEqual(n, round(10 * W.B["hji.rot"]))
+        fl.inv["봄감자"] = 1
+        n, _ = w.hji_yield(p, fl, "고구마", 10)   # 감자만
+        self.assertEqual(n, 10)
 
     def test_godeulppaegi_soak(self):
         w = fresh_world()

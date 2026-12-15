@@ -18,7 +18,7 @@ from ..terrain import dist
 from .village import struct_role
 
 SHELL = "조가비"
-KEEP = ("부싯돌", "라이터", "조가비", "말", "달구지", "매", "가마우지", "송아지", "소")
+KEEP = ("부싯돌", "라이터", "조가비", "말", "달구지", "매", "가마우지", "송아지", "소", "당나귀")
 
 
 class SanjeokSystem:

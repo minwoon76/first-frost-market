@@ -1647,7 +1647,7 @@ function contextActions() {
     for (const [k, v] of Object.entries(st[5] || {})) if (k.startsWith("화물:") && v > 0) A(`승강장에서 ${k.slice(3)} ${v}개 찾기`, () => send({ t: "cargo_take", id: st[0], item: k.slice(3) }), "E", at, "loot");
     const r0 = (me.rail || [])[0];
     if (r0) {
-      const no = new Set(["말", "매", "개", "송아지", "소", "돌도끼", "라이터", "돌괭이", "석탄", "장작"]), it = Object.keys(inv).filter((k) => !no.has(k) && !Object.values(recipes).some((r) => (r.tools || []).includes(k))).sort((a, b) => inv[b] - inv[a])[0];
+      const no = new Set(["말", "매", "개", "송아지", "소", "당나귀", "돌도끼", "라이터", "돌괭이", "석탄", "장작"]), it = Object.keys(inv).filter((k) => !no.has(k) && !Object.values(recipes).some((r) => (r.tools || []).includes(k))).sort((a, b) => inv[b] - inv[a])[0];
       if (it && ((inv["석탄"] || 0) >= Math.ceil(r0[3] / (((S.balance || {})["rail.coal_m"] ?? 800) * 2)) || (inv["장작"] || 0) >= Math.ceil(r0[3] / (((S.balance || {})["rail.wood_m"] ?? 250) * 2)))) {
         const n = Math.min(inv[it], (S.balance || {})["cargo.max"] ?? 20);
         A(`화물칸에 ${it} ${n}개 실어 ${r0[2]}쪽 정거장으로 부치기`, () => send({ t: "cargo_send", id: r0[0], to: r0[1], item: it, n }), null, at, "join");
@@ -1885,6 +1885,8 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.dnk && !me.dnk[1]) A(`당나귀 먹이기 (마른풀 ${me.dnk[3]})`, (inv["마른풀"] || 0) >= me.dnk[3] ? () => send({ t: "dnk_feed" }) : null, GUIDE.cur === "dnkfeed" ? "E" : null, null, "none");   // 801장
+  if (me.dnk && me.dnk[2]) A("고집부리는 당나귀 달래기 (한 줌)", inv["열매"] || inv["마른풀"] ? () => send({ t: "dnk_coax" }) : null, GUIDE.cur === "dnkcoax" ? "E" : null, null, "none");   // 801장
   if (me.cow && !me.cow[1]) { const need = me.cow[3] ?? (S.balance || {})["cow.feed"] ?? 3, mash = (inv["쇠죽"] || 0) > 0, ok = mash || (inv["마른풀"] || 0) >= need; A(`${me.cow[0] === 1 ? "송아지" : "소"} 여물 주기 (${mash ? "쇠죽 1" : "마른풀 " + need})`, ok ? () => send({ t: "cow_feed" }) : null, (GUIDE.cur === "cowfeed" || GUIDE.cur === "sjkcook") && ok ? "E" : null, null, "none"); }   // 784장, 794장 쇠죽   // 784장
   if (me.pgu && me.pgu[1]) A("풍구 돌려 바람 쐬기", () => send({ t: "pgu_cool", id: me.pgu[0] }), null, null, "none");   // 783장
   if (me.ssm && !me.ssm[0] && inv["소"]) A(`소싸움 나가기 (우리 소 힘 ${me.ssm[1]})`, me.cil ? null : () => send({ t: "ssm_fight" }), GUIDE.cur === "ssmfight" ? "E" : null, null, "use");   // 799장
@@ -2677,7 +2679,7 @@ function contextActions() {
     // 소포 (382장): 먹을거리(없으면 가장 많은 것)를 보자기에 싸서 부치고, 내게 온 소포를 찾는다
     if ((me.pclIn || 0) > 0) A(`우체통에서 소포 찾기 (${me.pclIn}개)`, () => send({ t: "parcel_take", id: st[0] }), "E", at, "loot");
     if (inv["소포 보자기"]) {
-      const no = new Set(["말", "매", "개", "송아지", "소", "소포 보자기", "편지", "돌도끼", "라이터", "돌괭이"]), it = shareFood(inv) || Object.keys(inv).filter((k) => !no.has(k) && !Object.values(recipes).some((r) => (r.tools || []).includes(k))).sort((a, b) => inv[b] - inv[a])[0];
+      const no = new Set(["말", "매", "개", "송아지", "소", "당나귀", "소포 보자기", "편지", "돌도끼", "라이터", "돌괭이"]), it = shareFood(inv) || Object.keys(inv).filter((k) => !no.has(k) && !Object.values(recipes).some((r) => (r.tools || []).includes(k))).sort((a, b) => inv[b] - inv[a])[0];
       if (it) { const n = Math.min(inv[it], (S.balance || {})["pcl.max"] ?? 10); for (const [pid, nm] of (me.mailTo || []).slice(0, 2)) A(`${nm}에게 ${it} ${n}개 소포 부치기`, () => send({ t: "parcel_post", id: st[0], to: pid, item: it }), null, at, "join"); }
     }
     break;

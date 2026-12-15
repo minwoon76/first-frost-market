@@ -11424,6 +11424,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dangnagwi_stubborn_donkey(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        cap0 = p.inv_cap() if callable(getattr(p, "inv_cap", None)) else None
+        s = W.Struct(w.nid(), "보부상", p.x + 1.0, p.y, None)
+        s.inv["당나귀"] = 1
+        s.inv["전대"] = 0
+        w.structs[s.id] = s
+        p.add("조가비", 200)
+        w.command(p, {"t": "bobu_buy", "id": s.id, "item": "당나귀"})
+        self.assertEqual(p.inv.get("당나귀"), 1)
+        self.assertTrue(p.dnk_load)
+        if cap0 is not None:
+            self.assertEqual(p.inv_cap(), cap0 + int(W.B["dnk.cap"]))
+        w.command(p, {"t": "drop", "item": "당나귀"})
+        self.assertEqual(p.inv.get("당나귀"), 1)
+        self.addCleanup(W.B.__setitem__, "dnk.stubborn", W.B["dnk.stubborn"])
+        self.addCleanup(W.B.__setitem__, "dnk.coax", W.B["dnk.coax"])
+        W.B["dnk.stubborn"] = 1.0
+        w.t += W.CYCLE
+        w._step_dangnagwi(1.0)
+        self.assertFalse(p.dnk_load)
+        self.assertEqual(w.dnk_view(p)[2], 1)
+        W.B["dnk.coax"] = 1.0
+        p.add("열매", 1)
+        w.command(p, {"t": "dnk_coax"})
+        self.assertTrue(p.dnk_load)
+        self.assertNotIn("열매", p.inv)
+        W.B["dnk.stubborn"] = 0.0
+        w.t += W.CYCLE * (int(W.B["dnk.hungry"]) + 2)
+        w._step_dangnagwi(1.0)
+        self.assertFalse(p.dnk_load)
+        p.add("마른풀", 3)
+        w.command(p, {"t": "dnk_feed"})
+        self.assertTrue(p.dnk_load)
+        self.assertEqual(p.dnk_feeds, 1)
+
     def test_hwangtae_freeze_thaw_rack(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -14,7 +14,7 @@ from ..terrain import CYCLE, dist
 
 CAP = "타임캡슐"
 PFX = "물건:"
-NOPE = ("불씨", "말", "달구지", "매", "가마우지", "송아지", "소", "타임캡슐")
+NOPE = ("불씨", "말", "달구지", "매", "가마우지", "송아지", "소", "당나귀", "타임캡슐")
 
 
 class TaimkaepsulSystem:

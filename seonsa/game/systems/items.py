@@ -216,6 +216,7 @@ class ItemSystem:
         self.dgr_ate(p, item)   # 둥굴레 차 (dunggulle.py)
         self.kmj_ate(p, item)   # 까마중 (kamajung.py)
         self.ayk_ate(p, item)   # 아욱국 (auk.py)
+        self.ggj_ate(p, item)   # 구기자차 (gugija.py)
         self.ckk_ate(p, item)   # 칡꽃 차 (chikkot.py)
         self.sso_ate(p, item)   # 산수유 (sansuyu.py)
         self.mgw_ate(p, item)   # 모과 (mogwa.py)

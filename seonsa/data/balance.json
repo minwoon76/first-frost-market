@@ -403,6 +403,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bunkkot", "name": "분꽃", "items": [
+      {"key": "bkt.near", "label": "무리: 마을에서 거리(최소)", "unit": "m", "default": 26, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "bkt.reach", "label": "씨 받는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bkt.n", "label": "하루 받는 씨", "unit": "알", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bkt.home", "label": "심는 곳: 내 집에서", "unit": "m", "default": 7.0, "min": 3, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bkt.grow", "label": "꽃 달리기까지", "unit": "일", "default": 2, "min": 0, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "bkt.open", "label": "피는 시각", "unit": "시", "default": 16.0, "min": 12, "max": 21, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bkt.hear", "label": "분꽃 핀 걸 아는 거리", "unit": "m", "default": 400.0, "min": 10, "max": 5000, "step": 10, "live": true, "desc": ""},
+      {"key": "bkt.window", "label": "핀 뒤 저녁밥 지을 틈", "unit": "초", "default": 450.0, "min": 30, "max": 3600, "step": 30, "live": true, "desc": ""},
+      {"key": "bkt.joy", "label": "분꽃 핀 저녁밥 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "dongbaek", "name": "동백", "items": [
       {"key": "dbk.near", "label": "나무: 마을에서 거리(최소)", "unit": "m", "default": 32, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "dbk.reach", "label": "줍는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},

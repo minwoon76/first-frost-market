@@ -2391,6 +2391,9 @@ function guideUpdate(m) {
     if (rf && dist(rf.x, rf.y, S.pos.x, S.pos.y) < 60) { GUIDE.target = { x: rf.x, y: rf.y, kind: "spot", strict: true }; setCraftHint(null);
       return `<div class="gt" title="우박이다! 가까운 지붕 밑으로 피하자">${iconImg("__moon", "gic")}${iconImg("거적", "gic")}</div>`; }
   }
+  if (S.wx && S.wx.hail && S.pos && ["shelter", "wreck"].includes(me.safe) && !me.inv["삿갓"] && !(me.hunger < 5 && me.hp < 50)) {   /* 재미 시험: 새 세계 둘째 날 우박에 열차 칸 안에선 "창고 열매 꺼내 먹자"(52m), 나서면 "지붕 밑으로" — 1초마다 오감 → 우박이 그칠 때까지 지붕 밑에서 (가방 먹을거리는 단추로) */
+    GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; setCraftHint(null);
+    return `<div class="gt" title="우박이 쏟아진다. 그칠 때까지 지붕 밑에서 기다리자">${iconImg("__moon", "gic")}${iconImg("거적", "gic")}</div>`; }
   if (litFire && !trapHunt && !duskPantry && (!cur || !cur.night) && !(me.hunger < 1 && me.hp < 22) && !hnTrip(me)) {   // 굶어 죽기 직전이면 밤이라도 먹을 것부터 (아래 배고픔 안내)
     setCraftHint(null);
     if (coldMatOn() && me.warmth < 50 && canLight(me) && !canCraft("모닥불 자리")) { const cm = coldFireMat(me, m); if (cm) return cm; }   // 모닥불 자리 재료 주우러 나선 길

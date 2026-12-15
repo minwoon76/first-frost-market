@@ -5651,6 +5651,15 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawJowangBowl(g, x, y, sc, now) {   // 773장 조왕중발: 부뚜막 돌 위 하얀 사발에 맑은 물
+  const u = sc * 0.55;
+  g.save();
+  g.fillStyle = "#8a8070"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, sc * 0.025); g.beginPath(); g.ellipse(x, y, u * 0.6, u * 0.25, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#f4f0e4"; g.beginPath(); g.moveTo(x - u * 0.38, y - u * 0.45); g.quadraticCurveTo(x - u * 0.35, y - u * 0.05, x, y - u * 0.02); g.quadraticCurveTo(x + u * 0.35, y - u * 0.05, x + u * 0.38, y - u * 0.45); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "#bfe0f0"; g.beginPath(); g.ellipse(x, y - u * 0.45, u * 0.38, u * 0.1, 0, 0, TAU); g.fill(); g.stroke();
+  const t = (now / 1800) % 1; g.fillStyle = `rgba(255,255,255,${0.8 * (1 - t)})`; g.beginPath(); g.arc(x + u * 0.12, y - u * 0.47, u * 0.04 + t * u * 0.06, 0, TAU); g.fill();
+  g.restore();
+}
 function drawWellStraw(st, x, y, sc, now) {   // 772장 용알 뜨기: 먼저 뜬 사람이 띄운 지푸라기가 우물 물에 동동
   const g = ctx, cx = x, cy = y - sc * 0.9;
   g.save();

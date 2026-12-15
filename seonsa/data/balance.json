@@ -403,6 +403,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jowang", "name": "조왕신", "items": [
+      {"key": "jwg.home", "label": "부뚜막: 내 집에서", "unit": "m", "default": 12.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "jwg.reach", "label": "정화수 올리는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jwg.burn", "label": "정화수 올린 날 장작 타는 빠르기", "unit": "배", "default": 0.8, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jwg.streak", "label": "이어 올리면 기쁜 날", "unit": "일", "default": 7, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jwg.joy", "label": "이어 올린 기쁨", "unit": "초", "default": 400.0, "min": 0, "max": 3600, "step": 30, "live": true, "desc": ""}
+    ]},
     {"id": "yongal", "name": "용알 뜨기", "items": [
       {"key": "yal.until", "label": "용알 뜨는 때: 아침 몇 초까지", "unit": "초", "default": 450, "min": 60, "max": 2400, "step": 30, "live": true, "desc": ""},
       {"key": "yal.reach", "label": "우물에서 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},

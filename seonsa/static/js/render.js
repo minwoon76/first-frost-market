@@ -243,6 +243,7 @@ function draw(now, dt) {
   if (S.me && S.me.kgj && S.me.kgj[0] >= 0) { const k = S.me.kgj; const sd = k[1] > riverX(k[2]) ? -1 : 1; add(k[2] + 3, () => drawLiftedStoneNest(ctx, toX(k[1]) + sd * sc * 1.1, toY(k[2]) + sc * 0.6, sc * 1.6, now)); }   // 꺽지 (744장)
   if (S.me && S.me.ddk && S.me.ddk.length > 2) { const d = S.me.ddk; add(d[3] + 0.2, () => drawDeodeokVine(ctx, toX(d[2]), toY(d[3]), sc * 1.8, now)); }   // 더덕 (758장)
   if (S.me && S.me.dsr && S.me.dsr[2] < 80) { const d = S.me.dsr; add(d[1] + 0.4, () => drawVultures(ctx, toX(d[0]), toY(d[1]), sc * 1.3, now, !!d[4])); }   // 독수리 (757장)
+  if (S.me && S.me.jwg && S.me.jwg[3]) { const m = S.me.jwg; add(m[1] + 0.45, () => drawJowangBowl(ctx, toX(m[0] + 1.0), toY(m[1] + 0.45), sc, now)); }   // 조왕신 정화수 (773장)
   if (S.me && S.me.jpk && S.me.jpk.lv >= 0) { const b = S.me.jpk; if (b.s) add(b.s[1] + 0.3, () => drawHollyhock(ctx, toX(b.s[0]), toY(b.s[1]), sc * 1.5, now, b.lv, 1)); for (const q of b.b || []) add(q[1] + 0.2, () => drawHollyhock(ctx, toX(q[0]), toY(q[1]), sc * 1.3, now, q[2] ? b.lv : Math.min(b.lv, 0), 0)); }   // 접시꽃 (768장)
   if (S.me && S.me.ssh) { const b = S.me.ssh; if (b.s) add(b.s[1] + 0.3, () => drawLycoris(ctx, toX(b.s[0]), toY(b.s[1]), sc * 1.5, now, b.st, 1)); for (const q of b.b || []) add(q[1] + 0.2, () => drawLycoris(ctx, toX(q[0]), toY(q[1]), sc * 1.6, now, q[2] ? 2 : (b.st === 1 ? 1 : 0), 0)); }   // 상사화 (766장)
   if (S.me && S.me.ggj) { const d = S.me.ggj; add(d[1] + 0.3, () => drawWolfberry(ctx, toX(d[0]), toY(d[1]), sc * 1.6, now)); }   // 구기자 (765장)

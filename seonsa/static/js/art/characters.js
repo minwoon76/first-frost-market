@@ -294,6 +294,12 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = shade(skin, -0.05); g.beginPath(); g.ellipse(bx + (d === "side" ? headR * 0.15 : 0), headY + headR * 0.6, headR * 0.22, headR * 0.12, 0, 0, TAU); g.fill();
     }
     drawFace(g, downed ? (sleeping ? "sleep" : "down") : mood, d, fx, eyeY, headR, u, lw, now, id);
+    if (has("eosahwa") && !has("tal")) {   // 796장 백일장 장원: 머리 뒤로 휘어 늘어진 대오리에 종이꽃 (어사화)
+      const hx = (d === "side" ? -headR * 0.2 : headR * 0.1), hy = headY - headR * 0.95, sw = Math.sin(now / 700 + id) * headR * 0.08;
+      g.strokeStyle = "#6a8a3a"; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(hx, hy); g.quadraticCurveTo(hx - headR * 0.6, hy - headR * 2.6, hx - headR * 2.0 + sw, hy + headR * 0.6); g.stroke();
+      const cols = ["#e8505a", "#f2c84b", "#7aa8e8", "#f0f0f0", "#e8505a"];
+      for (let k = 0; k < 5; k++) { const f = (k + 1.5) / 6.5, px = hx + (-headR * 0.6) * 2 * f * (1 - f) + (-headR * 2.0 + sw) * f * f, py = hy + (-headR * 2.6) * 2 * f * (1 - f) + headR * 0.6 * f * f; inked(g, cols[k], lw * 0.5, (c) => c.arc(px, py, headR * 0.2, 0, TAU)); }
+    }
     if (has("hwangap")) {   // 환갑잔치 (290장): 머리 위 붉은 꽃 한 송이와 초록 잎
       const hx = (d === "side" ? headR * 0.1 : headR * 0.45), hy = headY - headR * 0.85;
       g.fillStyle = "#5f8f3a"; g.beginPath(); g.ellipse(hx - headR * 0.22, hy + headR * 0.08, headR * 0.2, headR * 0.08, -0.5, 0, TAU); g.fill();

@@ -11424,6 +11424,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_baegiljang_poem_contest(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 9 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.bij_day():
+                break
+        self.assertTrue(w.bij_day())
+        w.command(p, {"t": "bij_write"})
+        self.assertFalse(getattr(p, "bij_entries", 0))
+        p.add("붓", 1)
+        p.add("먹", 1)
+        p.add("한지", 1)
+        w.command(p, {"t": "bij_write"})
+        self.assertEqual(p.bij_entries, 1)
+        self.assertNotIn("한지", p.inv)
+        self.assertIn(p.id, w._bij()["entries"])
+        w._bij()["entries"][p.id][0] = 1e9   # 장원이 되게
+        m0 = p.inv.get("조가비", 0)
+        w.t = w.t - w.tod + W.B["bij.judge"] + 1
+        w._step_baegiljang(1.0)
+        self.assertEqual(p.bij_wins, 1)
+        self.assertEqual(p.inv.get("조가비", 0), m0 + int(W.B["bij.prize"]))
+        self.assertIn("eosahwa", w.gear_of(p))
+        w._step_baegiljang(1.0)
+        self.assertEqual(p.bij_wins, 1)
+
     def test_usijang_sell_fat_ox(self):
         w = fresh_world()
         p = arrive(w, "가")

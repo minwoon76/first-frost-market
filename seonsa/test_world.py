@@ -11424,6 +11424,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_usijang_sell_fat_ox(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        p.add("마른풀", 30)
+        for _ in range(3):
+            w.command(p, {"t": "cow_feed"})
+            w.t += W.CYCLE
+        self.assertEqual(p.usj_fat, 3)
+        s = W.Struct(w.nid(), "보부상", p.x + 1.0, p.y, None)
+        w.structs[s.id] = s
+        p.ktr_fit = 1
+        m0 = p.inv.get("조가비", 0)
+        w.command(p, {"t": "usj_sell", "id": s.id})
+        self.assertNotIn("소", p.inv)
+        self.assertEqual(p.inv.get("조가비", 0), m0 + int(W.B["usj.base"] + 3 * W.B["usj.per"]))
+        self.assertIsNone(p.ktr_fit)
+        self.assertEqual(p.usj_sold, 1)
+        p.add("송아지", 1)
+        w.command(p, {"t": "usj_sell", "id": s.id})
+        self.assertIn("송아지", p.inv)
+
     def test_soejuk_warm_mash(self):
         w = fresh_world()
         p = arrive(w, "가")

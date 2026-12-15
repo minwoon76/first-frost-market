@@ -57,6 +57,7 @@ class CowSystem:
             left = int(B["cow.grow"]) - p.cow_calf_meals
             p.say(f"마른풀을 잘게 썰어 여물을 쑤어 주었다.{chop} 송아지가 코를 박고 먹는다. (어른 소까지 여물 {left}번 더)", "good")
             return True
+        self.usj_fed(p, mash)   # 우시장: 살이 오른다 (usijang.py)
         p.say(f"구수한 여물을 쑤어 주니 소가 음매— 하고 먹는다.{chop} 커다란 눈이 순하다.{self.wnn_work(p)}", "good")
         return True
 

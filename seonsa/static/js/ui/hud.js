@@ -1496,6 +1496,7 @@ function contextActions() {
   if (me.bobu) { const st = S.structs.find((s) => s[0] === me.bobu.id);
     if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["bobu.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };
       for (const [it, off] of Object.entries(me.bobu.buy)) A(`보부상에게 ${it} 팔기 · 조가비 ${off}${me.bobu.purse < off ? " (전대가 비었다)" : ""}`, me.bobu.purse >= off ? () => send({ t: "bobu_sell", id: st[0], item: it }) : null, GUIDE.cur === "bobusell" ? "E" : null, at, GUIDE.cur === "bobusell" ? "store" : "sell");   /* 재미 시험: r34 327일째 보부상 곁 E 한 번에 청동 거울을 팔아 22장 거울을 다시 만듦 → 팔기는 E 뒤쪽 */
+      if (me.usj) A(`보부상에게 소 팔기 · 조가비 ${me.usj[1]}${me.usj[0] < me.usj[2] ? " (더 살찌우면 값이 오른다)" : ""}`, () => send({ t: "usj_sell", id: st[0] }), null, at, "sell");   // 795장 우시장
       if (me.oes) { const [owe, lim, due] = me.oes, money = inv["조가비"] || 0;   // 534장 외상
         if (owe > 0) A(`외상값 갚기 · 남은 조가비 ${owe}${due != null ? ` (${due > 0 ? `${due}일 남음` : "오늘까지"})` : ""}`, money > 0 ? () => send({ t: "oes_pay", id: st[0] }) : null, null, at, "store");
         for (const [it, [pr, n]] of Object.entries(me.bobu.sell)) if (n > 0 && pr > money && owe + pr <= lim) A(`${it} 외상 달기 · 조가비 ${pr}`, () => send({ t: "oes_buy", id: st[0], item: it }), null, at, "store"); }

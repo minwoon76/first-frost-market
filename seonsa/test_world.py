@@ -11443,6 +11443,73 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hodu_walnut(self):
+        w = fresh_world()
+        from game.systems.hodu import is_hodu
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 8
+        self.assertEqual(w.season, "가을")
+        r = next(r for r in w.res.values() if is_hodu(r))
+        p.x, p.y = r.x + 1.0, r.y
+        self.assertTrue(any(t[0] == r.id and not t[3] for t in w.hodu_view(p)[0]))
+        p.inv.clear()
+        w.command(p, {"t": "hodu_shake", "id": r.id})
+        self.assertEqual(p.inv.get("풋호두"), int(W.B["hodu.low"]))
+        w.command(p, {"t": "hodu_shake", "id": r.id})
+        self.assertEqual(p.inv.get("풋호두"), int(W.B["hodu.low"]))
+        self.assertTrue(any(t[0] == r.id and t[3] for t in w.hodu_view(p)[0]))
+        self.assertEqual(W.RECIPES["호두"]["need"]["풋호두"], 2)
+        w.hodu_made(p, "호두")
+        self.assertEqual(w.hodu_view(p)[2], 1)
+        p.inv["호두"] = 2
+        p.action = None
+        w._mom_set(p, 50.0)
+        w.command(p, {"t": "hodu_roll"})
+        self.assertTrue(p.hodu_rolling)
+        w._step_hodu(W.B["hodu.every"])
+        self.assertLess(w.fatigue_of(p), 50.0)
+        p.inv["호두"] = 1
+        w._step_hodu(W.B["hodu.every"])
+        self.assertFalse(p.hodu_rolling)
+        from game.systems.bureom import NUTS
+        self.assertIn("호두", NUTS)
+
+    def test_maesil_pick_cheong(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 1
+        self.assertEqual(w.season, "여름")
+        _, x, y = w.mae_tree()
+        p.x, p.y = x + 1.0, y
+        self.assertEqual(w.msil_view(p)[2], 1)
+        w.command(p, {"t": "msil_pick"})
+        self.assertEqual(p.inv.get("매실"), int(W.B["msil.n"]))
+        w.command(p, {"t": "msil_pick"})
+        self.assertEqual(p.inv.get("매실"), int(W.B["msil.n"]))
+        self.assertEqual(w.msil_view(p)[2], 0)
+        old = W.B["msil.sour"]
+        W.B["msil.sour"] = 1.0
+        try:
+            p.hunger = 50.0
+            w.command(p, {"t": "use", "item": "매실"})
+        finally:
+            W.B["msil.sour"] = old
+        self.assertEqual(p.ill, "배탈")
+        p.inv["매실청"] = 2
+        w.command(p, {"t": "use", "item": "매실청"})
+        self.assertEqual(p.ill, "")
+        self.assertEqual(p.msil_cured, 1)
+        p.che_until = w.t + 300
+        self.assertFalse(w.che_block(p, "매실청"))
+        w.command(p, {"t": "use", "item": "매실청"})
+        self.assertFalse(w.che_on(p))
+        self.assertEqual(p.msil_cured, 2)
+        self.assertEqual(W.RECIPES["매실청"]["need"]["매실"], 3)
+        w.t += 3600 * 5
+        self.assertIsNone(w.msil_view(p))
+
     def test_songi_secret_spot(self):
         w = fresh_world()
         from game.systems.songi import is_songi_pine

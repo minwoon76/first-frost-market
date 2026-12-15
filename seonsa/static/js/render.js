@@ -185,6 +185,8 @@ function draw(now, dt) {
   if (S.wx && S.wx.whirl) { const wh = S.wx.whirl; add(wh[1], () => drawWhirl(wh, toX, toY, sc, now)); }   // 470장 회오리바람
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
+  for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  if (S.me && S.me.msil) { const m = S.me.msil; add(m[1] + 0.05, () => drawMaesil(toX(m[0]), toY(m[1]), sc, now, m[2])); }   // 815장 매실
   for (const s of (S.me && S.me.sng) || []) if (s[3]) add(s[2] + 0.3, () => drawSongi(toX(s[1]), toY(s[2]), sc, now));   // 814장 송이
   if (S.me && S.me.jne && S.me.jne[0]) { const e = S.me.jne; add(e[2] + 0.2, () => drawJine(toX(e[1]), toY(e[2]), sc, now)); }   // 812장 지네
   if (S.me && S.me.ech && S.me.ech[0]) { const e = S.me.ech; add(e[5] + 6, () => drawEochi(toX(e[4]), toY(e[5]), sc, now)); }   // 809장 어치   // 475장 가죽 공
@@ -3039,6 +3041,23 @@ function drawPlaceSign(pl, toX, toY, sc) {   // 484장 땅 이름 팻말: 나무
   ctx.strokeStyle = "rgba(110,70,30,0.35)"; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.moveTo(x - bw / 2 + u * 0.1, by - bh * 0.15); ctx.lineTo(x + bw / 2 - u * 0.2, by - bh * 0.2); ctx.stroke();
   ctx.fillStyle = "#2b1d12"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(pl[3], x - u * 0.03, by + u * 0.02);
   ctx.restore();
+}
+function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매달린 푸른 겉껍질 호두, 둘씩 셋씩
+  const g = ctx, t = now / 1000;
+  g.save();
+  for (let i = 0; i < 12; i++) { const a = i * 2.39996 + id, r = sc * (0.5 + (i % 4) * 0.4), px = x + Math.cos(a) * r * 1.15, py = y - sc * 3.2 + Math.sin(a) * r * 0.5 + Math.sin(t * 1.2 + i) * sc * 0.03;
+    for (let j = 0; j < 1 + (i % 2); j++) inked(g, j ? "#6f9a3a" : "#5f8a32", Math.max(1, sc * 0.03), (c) => c.ellipse(px + j * sc * 0.18, py + j * sc * 0.05, sc * 0.13, sc * 0.15, 0, 0, TAU));
+    g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
+  g.restore();
+}
+function drawMaesil(x, y, sc, now, full) {   // 815장 매실: 매화나무 가지마다 매달린 푸른 열매 (딴 해엔 몇 알만)
+  const g = ctx, t = now / 1000, n = full ? 18 : 5;
+  g.save();
+  for (let i = 0; i < n; i++) { const a = i * 2.39996, r = sc * (0.6 + (i % 5) * 0.32), px = x + Math.cos(a) * r * 1.2, py = y - sc * 3.0 + Math.sin(a) * r * 0.55 + Math.sin(t * 1.5 + i) * sc * 0.03;
+    g.strokeStyle = "#5a3a1a"; g.lineWidth = Math.max(1, sc * 0.025); g.beginPath(); g.moveTo(px, py - sc * 0.12); g.lineTo(px + sc * 0.02, py - sc * 0.2); g.stroke();
+    inked(g, i % 3 ? "#7fae3a" : "#9cc24a", Math.max(1, sc * 0.03), (c) => c.arc(px, py, sc * 0.11, 0, TAU));
+    g.fillStyle = "rgba(255,255,230,0.6)"; g.beginPath(); g.arc(px - sc * 0.035, py - sc * 0.035, sc * 0.03, 0, TAU); g.fill(); }
+  g.restore();
 }
 function drawSongi(x, y, sc, now) {   // 814장 송이: 소나무 밑동 솔가리 사이로 고개 내민 갈색 갓 셋, 하얀 대
   x += sc * 1.1; y += sc * 0.2; sc *= 1.6;   // 밑동 곁 (줄기·가지에 가리지 않게)

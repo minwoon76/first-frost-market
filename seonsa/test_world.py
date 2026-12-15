@@ -11424,6 +11424,74 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_memilmuk_night_call(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        spawn_bots(w)
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd) * W.CYCLE + 3000   # 겨울 밤
+        self.assertTrue(w.mmk_on())
+        w.command(p, {"t": "mmk_call"})
+        self.assertFalse(getattr(p, "mmk_calls", 0))
+        bots = [o for o in w.people.values() if o.bot and o.alive]
+        self.assertTrue(bots)
+        for o in bots[:2]:
+            o.x, o.y = p.x + 3.0, p.y
+            o.hunger = 20.0
+        p.add("메밀묵", 1)
+        w.command(p, {"t": "mmk_call"})
+        self.assertEqual(p.mmk_sold, 1)
+        self.assertNotIn("메밀묵", p.inv)
+        self.assertEqual(p.inv.get("조가비"), int(W.B["mmk.price"]))
+        p.add("메밀묵", 3)
+        w.command(p, {"t": "mmk_call"})
+        self.assertEqual(p.mmk_calls, 1)
+        self.assertEqual(p.mmk_sold, 1)   # 바로 또 외치면 안 된다
+        w.t += W.B["mmk.gap"] + 1
+        w.command(p, {"t": "mmk_call"})
+        self.assertEqual(p.mmk_sold, 2)   # 두 번째 배고픈 주민
+        w.t += W.B["mmk.gap"] + 1
+        w.command(p, {"t": "mmk_call"})
+        self.assertLessEqual(p.mmk_sold, 2 + max(0, len(bots) - 2))
+
+    def test_namsadang_troupe_show(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        h = W.Struct(w.nid(), "흙집", p.x + 3.0, p.y, p.id)
+        w.structs[h.id] = h
+        every = max(3, int(W.B["nsd.every"]))
+        for d in range(1, 4 * every):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.nsd_day():
+                break
+        self.assertTrue(w.nsd_day())
+        w._step_namsadang(10.0)
+        s = w.nsd_here()
+        self.assertIsNotNone(s)
+        p.x, p.y = s.x + 2.0, s.y
+        p.joy = 0.0
+        for _ in range(8):
+            w._step_namsadang(10.0)
+        self.assertGreater(p.joy, 0)
+        self.assertEqual(p.nsd_seen, 1)
+        w.command(p, {"t": "nsd_spin"})
+        self.assertFalse(getattr(p, "nsd_tries", 0))
+        p.add("조가비", 10)
+        w.command(p, {"t": "nsd_tip"})
+        self.assertEqual(p.inv.get("조가비"), 10 - int(W.B["nsd.tip"]))
+        self.addCleanup(W.B.__setitem__, "nsd.spin", W.B["nsd.spin"])
+        W.B["nsd.spin"] = 1.0
+        w.command(p, {"t": "nsd_spin"})
+        self.assertEqual(p.nsd_spun, 1)
+        self.assertEqual(w.nsd_view(p)["spun"], 1)
+        w.t += W.CYCLE
+        w._step_namsadang(10.0)
+        self.assertIsNone(w.nsd_here())
+
     def test_dangnagwi_stubborn_donkey(self):
         w = fresh_world()
         p = arrive(w, "가")

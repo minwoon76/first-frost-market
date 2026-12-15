@@ -79,7 +79,7 @@ class HeungjeongSystem:
         counter = max(offer + 1, math.ceil(full * (fl + 1.0) / 2))
         counter = min(counter, full)
         st["counter"] = counter
-        p.say(f"조가비 {offer}개를 불렀다. 보부상이 {face}. \"{counter}개는 주셔야지.\"", "info")
+        p.say(f"조가비 {offer}개를 불렀다. 보부상이 {face}. \"{counter}개는 주셔야지.\"" + self.jpn_hint(p, full, fl), "info")
         return True
 
     def _cmd_hgl_accept(self, p, msg):

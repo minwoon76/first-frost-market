@@ -84,7 +84,7 @@ class BobusangSystem:
         if not s or not p:
             return None
         return {"id": s.id, "sell": {it: [self.bobu_price(it), s.inv.get(it, 0)] for it in SELL},
-                "buy": {it: self.bobu_offer(it) for it in BUY if p.has(it)}, "purse": s.inv.get("전대", 0)}
+                "buy": {it: self.jpn_offer(p, self.bobu_offer(it)) for it in BUY if p.has(it)}, "purse": s.inv.get("전대", 0)}
 
     def bobu_price(self, item):
         return max(1, int(round(SELL[item] * B["bobu.sell_k"])))
@@ -132,7 +132,8 @@ class BobusangSystem:
         it = msg.get("item")
         if it not in BUY or not p.has(it):
             return p.say("보부상이 그건 안 산다.")
-        offer = self.bobu_offer(it)
+        base = self.bobu_offer(it)
+        offer = self.jpn_offer(p, base)   # 주판 (jupan.py)
         if s.inv.get("전대", 0) < offer:
             return p.say("보부상 전대가 바닥났다. 다음 장날에 팔자.")
         p.take(it)
@@ -141,4 +142,5 @@ class BobusangSystem:
         self.structs_changed = True
         p.bobu_sold = getattr(p, "bobu_sold", 0) + 1
         p.bobu_earned = getattr(p, "bobu_earned", 0) + offer
+        self.jpn_sold(p, base, offer)
         p.say(f"보부상에게 {it}을(를) 조가비 {offer}개에 팔았다. \"이 고장 {it} 참 좋소.\"{self._bobu_rumor(p, s)}", "good")

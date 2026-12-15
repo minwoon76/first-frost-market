@@ -11364,6 +11364,33 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jupan_peddler_sell_and_floor(self):
+        w = fresh_world()
+        from game.entities import Struct
+        p = arrive(w, "가")
+        p.connected = True
+        s = Struct(w.nid(), "보부상", p.x + 1, p.y, None)
+        s.inv = {"소금": 3, "전대": 200}
+        w.structs[s.id] = s
+        w.bobu_here = lambda: s
+        p.inv = {"곶감": 2, "조가비": 50}
+        base = w.bobu_offer("곶감")
+        w.command(p, {"t": "bobu_sell", "id": s.id, "item": "곶감"})
+        self.assertEqual(p.bobu_earned, base)
+        p.inv["주판"] = 1
+        self.assertEqual(w.bobu_view(p)["buy"]["곶감"], max(base, int(round(base * W.B["jpn.sell"]))))
+        w.command(p, {"t": "bobu_sell", "id": s.id, "item": "곶감"})
+        self.assertGreater(p.bobu_earned - base, base)
+        self.assertGreater(p.jpn_extra, 0)
+        w.hgl_floor = lambda pp, it: 0.85
+        said = []
+        orig = p.say
+        p.say = lambda m, *a, **k: said.append(m) or orig(m, *a, **k)
+        w.command(p, {"t": "hgl_offer", "id": s.id, "item": "소금", "pct": 60})
+        self.assertEqual(p.jpn_hints, 1)
+        self.assertTrue(any("밑값은 조가비" in m for m in said))
+        self.assertEqual(w.jpn_view(p)[0], 1)
+
     def test_sikcho_talk_ripen_drink(self):
         w = fresh_world()
         p = arrive(w)

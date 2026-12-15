@@ -3585,6 +3585,26 @@ class FirstVillage(unittest.TestCase):
         self.assertTrue(p.has("거적"))
         self.assertNotIn("덮개", mat.inv)
 
+    def test_hail_spares_newcomer_plants(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        f = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        f.inv = {"씨앗": 4, "자람": 50, "물": 50}
+        w.structs[f.id] = f
+        w.weather, w.weather_until = "storm", w.t + 3000
+        p.born = w.t - 2 * W.CYCLE   # 온 지 이틀: 멍들기만
+        with unittest.mock.patch.dict(W.B, {"hail.chance": 2.0, "hail.kill": 1.0}):
+            for _ in range(int((W.B["hail.every"] + 0.5) / W.TICK)):
+                w._step_hail(W.TICK)
+        self.assertLess(f.inv["자람"], 50)
+        self.assertEqual(f.inv["씨앗"], 4)
+        p.born = w.t - 30 * W.CYCLE
+        with unittest.mock.patch.dict(W.B, {"hail.chance": 2.0, "hail.kill": 1.0}):
+            for _ in range(int((W.B["hail.every"] + 0.5) / W.TICK)):
+                w._step_hail(W.TICK)
+        self.assertLess(f.inv["씨앗"], 4)
+
     def test_neol_jump_warms_and_looks_out(self):
         w = fresh_world()
         p = arrive(w)

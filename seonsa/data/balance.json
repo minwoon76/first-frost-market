@@ -6217,6 +6217,7 @@
       {"key": "neol.rest", "label": "한 사람과 다시 뛰기까지", "unit": "초", "default": 90.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
     ]},
     {"id": "hail", "name": "우박", "items": [
+      {"key": "hail.grace_days", "label": "새로 온 사람 밭은 우박에 포기가 안 꺾이는 날수", "unit": "일", "default": 10, "min": 0, "max": 100, "step": 1, "live": true, "desc": "온 지 이만큼은 자람만 깎인다"},
       {"key": "hail.chance", "label": "폭우 때 우박이 올 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "hail.secs", "label": "우박이 쏟아지는 시간", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "hail.every", "label": "우박이 때리는 간격", "unit": "초", "default": 6.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

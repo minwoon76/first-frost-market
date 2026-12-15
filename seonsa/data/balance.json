@@ -403,6 +403,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gaenari", "name": "개나리", "items": [
+      {"key": "gnr.near", "label": "덤불: 마을에서 거리(최소)", "unit": "m", "default": 30, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "gnr.reach", "label": "꺾는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gnr.n", "label": "한 번 꺾으면 가지", "unit": "개", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gnr.cut_from", "label": "겨울 며칠째부터 꺾나", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "gnr.home", "label": "꽂는 곳: 내 집에서", "unit": "m", "default": 9.0, "min": 3, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gnr.gap", "label": "개나리끼리 떨어질 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gnr.max", "label": "한 사람 꽂는 그루", "unit": "그루", "default": 8, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "gnr.root", "label": "뿌리 내리는 날", "unit": "일", "default": 2, "min": 0, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "gnr.need", "label": "봄기운에 필요한 그루", "unit": "그루", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gnr.joy", "label": "봄기운 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "daenggi", "name": "댕기", "items": [
       {"key": "dg.near", "label": "댕기 칭찬을 듣는 주민 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "dg.joy", "label": "댕기 칭찬 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},

@@ -11443,6 +11443,132 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_songi_secret_spot(self):
+        w = fresh_world()
+        from game.systems.songi import is_songi_pine
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 8
+        self.assertEqual(w.season, "가을")
+        r = next(r for r in w.res.values() if is_songi_pine(r))
+        p.x, p.y = r.x + 1.0, r.y
+        q.x, q.y = r.x + 300.0, r.y
+        w.weather = "rain"
+        w._step_songi(10.0)
+        self.assertFalse(w.sng_grow)
+        old = W.B["sng.chance"]
+        W.B["sng.chance"] = 1.0
+        try:
+            w.t += 3600
+            w.weather = "clear"
+            w._step_songi(10.0)
+        finally:
+            W.B["sng.chance"] = old
+        self.assertIn(str(r.id), w.sng_grow)
+        self.assertTrue(any(s[0] == r.id and s[3] for s in w.sng_view(p)))
+        self.assertFalse(any(s[0] == r.id for s in w.sng_view(q)))
+        w.command(p, {"t": "sng_pick", "id": r.id})
+        self.assertEqual(p.inv.get("송이"), int(W.B["sng.n"]))
+        self.assertIn(r.id, p.sng_spots)
+        self.assertFalse(getattr(q, "sng_spots", None))
+        p.x += 200.0
+        self.assertTrue(any(s[0] == r.id and not s[3] for s in w.sng_view(p)))
+        p.x -= 200.0
+        w.sng_grow[str(r.id)] = w.day_no
+        q.x, q.y = r.x + 5.0, r.y
+        w.command(p, {"t": "sng_pick", "id": r.id})
+        self.assertIn(r.id, q.sng_spots)
+        self.assertEqual(p.sng_seen_by, 1)
+        w.command(p, {"t": "use", "item": "송이"})
+        self.assertEqual(p.sng_eaten, 1)
+        from game.systems.bobusang import BUY
+        self.assertIn("송이", BUY)
+
+    def test_nakyeop_leaf_pile(self):
+        w = fresh_world()
+        from game.systems.solbang import is_pine
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 8
+        self.assertEqual(w.season, "가을")
+        w.weather = "clear"
+        tr = next(r for r in w.res.values() if r.kind == "tree" and sum(1 for _, o in w.res_near(r.x, r.y, W.B["nky.r"] - 3, "tree") if not is_pine(o)) >= int(W.B["nky.trees"]) and not any(W.dist(s.x, s.y, r.x, r.y) < 6 for s in w.structs.values()))
+        p.x, p.y = tr.x + 3.0, tr.y + 1.0
+        q.x, q.y = p.x + 4.0, p.y
+        self.assertTrue(w.nky_can_rake(p))
+        for _ in range(4):
+            w.command(p, {"t": "nky_rake"})
+            w.t += W.B["nky.gap"] + 0.1
+        pile = next(s for s in w.structs.values() if s.kind == "낙엽 더미")
+        self.assertEqual(pile.inv["낙엽"], 4 * int(W.B["nky.add"]))
+        self.assertGreaterEqual(pile.inv["낙엽"], W.B["nky.full"])
+        p.joy = q.joy = 0.0
+        w.command(p, {"t": "nky_jump", "id": pile.id})
+        self.assertEqual(p.nky_jumps, 1)
+        self.assertGreater(p.joy, 0)
+        self.assertGreater(q.joy, 0)
+        self.assertEqual(p.nky_with, 1)
+        p.inv["고구마"] = 2
+        p.hyang = 50.0
+        w.command(p, {"t": "nky_burn", "id": pile.id})
+        self.assertEqual(p.inv.get("군고구마"), 2)
+        self.assertNotIn(pile.id, w.structs)
+        self.assertLess(p.hyang, 50.0)
+        w.command(p, {"t": "nky_rake"})
+        w.t += 3600 * 6
+        w._step_nakyeop(1.0)
+        self.assertFalse(any(s.kind == "낙엽 더미" for s in w.structs.values()))
+
+    def test_jine_centipede_under_stone(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 2
+        w.weather = "clear"
+        r = next(r for r in w.res.values() if r.kind == "stone")
+        p.x, p.y = r.x + 1.0, r.y
+        old = W.B["jne.chance"]
+        W.B["jne.chance"] = 1.0
+        try:
+            w.jne_find(p, r)
+        finally:
+            W.B["jne.chance"] = old
+        self.assertTrue(p.jne_on)
+        self.assertEqual(w.jne_view(p)[0], 1)
+        p.inv["나뭇가지"] = 2
+        w.rng = __import__("random").Random(3)
+        W.B["jne.catch"], oc = 1.0, W.B["jne.catch"]
+        try:
+            w.command(p, {"t": "jne_catch"})
+        finally:
+            W.B["jne.catch"] = oc
+        self.assertEqual(p.inv.get("지네"), 1)
+        self.assertIsNone(p.jne_on)
+        p.jne_on = [w.t, r.x, r.y]
+        w.t += W.B["jne.window"] + 1
+        hp = p.hp
+        W.B["jne.bite"], ob = 1.0, W.B["jne.bite"]
+        try:
+            w._step_jine(2.0)
+        finally:
+            W.B["jne.bite"] = ob
+        self.assertEqual(p.jne_bit, 1)
+        self.assertLess(p.hp, hp)
+        self.assertEqual(w.jne_view(p)[3], 1)
+        p.inv["된장"] = 1
+        w.command(p, {"t": "jne_cure"})
+        self.assertEqual(p.jne_cured, 1)
+        self.assertEqual(w.jne_view(p)[3], 0)
+        p.jne_on = [w.t, r.x, r.y]
+        p.x += 5.0
+        w._step_jine(2.0)
+        self.assertIsNone(p.jne_on)
+        self.assertEqual(p.jne_bit, 1)
+        from game.systems.bobusang import BUY
+        self.assertIn("지네", BUY)
+
     def test_seonang_cairn_bless(self):
         w = fresh_world()
         p = arrive(w, "가")

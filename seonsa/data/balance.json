@@ -404,6 +404,46 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "songi", "name": "송이", "items": [
+      {"key": "sng.chance", "label": "비 온 다음 날 송이 날 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sng.days", "label": "송이가 피어 버리기까지", "unit": "일", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sng.see", "label": "솔가리 속 송이 보이는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sng.known", "label": "내 송이 자리 아는 거리", "unit": "m", "default": 300.0, "min": 20, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "sng.reach", "label": "송이 따는 거리", "unit": "m", "default": 2.5, "min": 1, "max": 6, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sng.n", "label": "한 자리 송이", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sng.watch", "label": "들키는 거리", "unit": "m", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "sng.joy", "label": "처음 먹은 기쁨", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "nakyeop", "name": "낙엽 더미", "items": [
+      {"key": "nky.r", "label": "활엽수 숲 거리", "unit": "m", "default": 12.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.trees", "label": "활엽수 숲 그루", "unit": "", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.gap", "label": "그러모으기 간격", "unit": "초", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nky.reach", "label": "더미 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nky.add", "label": "한 번에 쌓는 낙엽", "unit": "", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.max", "label": "더미 많아야", "unit": "", "default": 30, "min": 5, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.full", "label": "뛰어들 만한 더미", "unit": "", "default": 16, "min": 4, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.scatter", "label": "뛰면 흩어지는 낙엽", "unit": "", "default": 4, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.joy", "label": "뛰어든 기쁨", "unit": "", "default": 90.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "nky.rest", "label": "풀리는 고단함", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "nky.lonely", "label": "가시는 외로움", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "nky.with", "label": "함께 웃는 거리", "unit": "m", "default": 10.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.burn", "label": "태울 만한 더미", "unit": "", "default": 8, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.potato", "label": "한 번에 굽는 고구마", "unit": "개", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "nky.hyang", "label": "낙엽 냄새에 가시는 고향 생각", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "nky.smell", "label": "냄새 퍼지는 거리", "unit": "m", "default": 25.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "jine", "name": "지네", "items": [
+      {"key": "jne.chance", "label": "돌 들출 때 지네", "unit": "", "default": 0.06, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "jne.wet", "label": "비 오는 날 배율", "unit": "", "default": 2.0, "min": 1, "max": 5, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jne.window", "label": "고를 틈", "unit": "초", "default": 8.0, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jne.catch", "label": "나뭇가지로 잡을 확률", "unit": "", "default": 0.8, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jne.bare", "label": "맨손이면 물릴 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jne.safe", "label": "물러서면 사라지는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jne.bite", "label": "그대로 서 있으면 물릴 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jne.hurt", "label": "물리면 체력", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "jne.swell", "label": "붓는 시간", "unit": "초", "default": 600.0, "min": 0, "max": 3600, "step": 60, "live": true, "desc": ""},
+      {"key": "jne.heal", "label": "된장 바르면 체력", "unit": "", "default": 5.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "seonang", "name": "서낭당", "items": [
       {"key": "snh.reach", "label": "서낭당 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "snh.bless", "label": "서낭님 돌봄", "unit": "초", "default": 3600.0, "min": 0, "max": 14400, "step": 300, "live": true, "desc": ""},

@@ -2119,7 +2119,7 @@ function grainPlan(me, why) {   // 곡식(조)이 없을 때: 밭을 돌보거�
 }
 function fetchRoom() {
   const t = GUIDE.target;
-  if (t && t.kind === "struct" && /꺼내|^삼베$|^실$|건지기|거두기/.test(t.want || "") && S.me && bagFull(S.me)) {   /* 물레 실도 (재미 시험: r34 스물두째 381일째 꽉 찬 가방으로 물레 앞 3시간, 서버는 말없이 실패) */   // 베틀 삼베 끊어 내기·그물 건지기·벼 거두기도 (재미 시험: r34 319일째 꽉 찬 가방으로 베틀 앞 "가방이 꽉 찼다" 428번, 8시간)   // 재미 시험 121: r34 213일째 종 곁 불 피울 "나뭇가지 꺼내"를 꽉 찬 가방으로 "가방이 꽉 찼다" 189번 — 창고에 넣으면 방금 꺼낸 불쏘시개까지 넣어 마른풀 꺼내기와 번갈아 돌았다 → 남는 짐을 내려놓고 꺼낸다
+  if (t && t.kind === "struct" && /꺼내|^삼베$|^실$|^된장$|건지기|거두기|푸기/.test(t.want || "") && S.me && bagFull(S.me)) {   /* 물레 실도 (재미 시험: r34 스물두째 381일째 꽉 찬 가방으로 물레 앞 3시간, 서버는 말없이 실패) */   // 베틀 삼베 끊어 내기·그물 건지기·벼 거두기도 (재미 시험: r34 319일째 꽉 찬 가방으로 베틀 앞 "가방이 꽉 찼다" 428번, 8시간)   // 재미 시험 121: r34 213일째 종 곁 불 피울 "나뭇가지 꺼내"를 꽉 찬 가방으로 "가방이 꽉 찼다" 189번 — 창고에 넣으면 방금 꺼낸 불쏘시개까지 넣어 마른풀 꺼내기와 번갈아 돌았다 → 남는 짐을 내려놓고 꺼낸다
     const sp = bagSurplus(S.me);
     GUIDE.target = sp && S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: "내려놓기" } : unloadTarget(S.me) || t;
   }
@@ -6459,8 +6459,9 @@ function guideUpdate(m) {
     if (lightSpot) { GUIDE.target = Object.assign(lightSpot, { strict: true }); nightWait = false; }
     else if (sp) { GUIDE.target = Object.assign({}, sp, { strict: true }); nightWait = false; }
   }
-  const fogR = (S.balance || {})["fog.lost"] ?? 25, fogFar = (t) => !me.inv["지남철"] && !S.fires.some((f) => dist(f[1], f[2], t.x, t.y) < fogR) && !S.structs.some((st) => (st[4] === me.id || st[1] === "마을 종") && dist(st[2], st[3], t.x, t.y) < fogR);   // 재미 시험: r34 175일째 안개에 집 25m 밖 구리돌 → 길 잃음 → 집 쪽 → 안 잃음 → 다시 구리돌을 1초마다 → 대상이 헤맬 곳이어도 미룬다
+  const fogR = (S.balance || {})["fog.lost"] ?? 25, fogKey = (t) => `${t.kind}@${t.x | 0},${t.y | 0}`, fogFar = (t) => !me.inv["지남철"] && (((GUIDE.fogBad || {})[fogKey(t)] || 0) > Date.now() || !S.fires.some((f) => dist(f[1], f[2], t.x, t.y) < fogR) && !S.structs.some((st) => (st[4] === me.id || st[1] === "마을 종") && dist(st[2], st[3], t.x, t.y) < fogR));   // 재미 시험: r34 175일째 안개에 집 25m 밖 구리돌 → 길 잃음 → 집 쪽 → 안 잃음 → 다시 구리돌을 1초마다 → 대상이 헤맬 곳이어도 미룬다
   if (S.pos && S.wx && S.wx.fog && (me.fogLost || (GUIDE.target && fogFar(GUIDE.target))) && !(cur && ["fogfish", "fogbell"].includes(cur.id)) && GUIDE.target && (dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 10 || Date.now() - (GUIDE.fogHoldT || 0) < 30000)) {   // 안개에 길을 잃었다: 먼 일은 미루고 집 쪽으로   // 재미 시험 137: 10m 안 짐승이면 쫓고 멀어지면 집으로를 1~3초마다 번갈아 집에서 점점 멀어졌다 → 한 번 걸리면 30초는 집 쪽
+    if (me.fogLost && GUIDE.target.kind !== "spot") { GUIDE.fogBad = GUIDE.fogBad || {}; GUIDE.fogBad[fogKey(GUIDE.target)] = Date.now() + 180000; }   /* 재미 시험: r34 408일째 불 곁 진흙(대상은 안 먼데)으로 가는 길에 길을 잃어 집↔진흙을 1~2초마다 → 가다 길 잃은 대상은 3분 동안 먼 곳으로 친다 */
     const h = homeStruct(); if (h) { GUIDE.fogHoldT = GUIDE.fogHoldT && Date.now() - GUIDE.fogHoldT < 30000 ? GUIDE.fogHoldT : Date.now(); GUIDE.target = { x: h[2], y: h[3] + 2, kind: "spot", strict: true }; nightWait = false; farmHow = "안개가 짙다. 집·불에서 멀리 가면 길을 잃는다. 안개가 걷힐 때까지 집 곁에서 기다리자"; craftName = null; sub = null;
       /* 재미 시험: r34 391일째 안개 아침 2시간 반 집 앞에 그냥 서 있음 (소금밭 535m) → 집 곁에 닿았으면 이 일은 2분 미루고 곁에서 할 다른 일 먼저 (그 일도 멀면 또 미뤄진다) */
       if (daytime && cur && !me.fogLost && dist(h[2], h[3], S.pos.x, S.pos.y) < 6 && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s) && (s.ch || 1) !== (cur.ch || 1))) { GUIDE.waitDefer = GUIDE.waitDefer || {}; for (const s of GUIDE_STEPS) if ((s.ch || 1) === (cur.ch || 1) && !GUIDE.done.has(s.id)) GUIDE.waitDefer[s.id] = Date.now() + 120000; } }   /* 같은 장 뒤 단계는 먼 일에 매여 있으니 (소금 흙 → 소금 → 절이기) 장째로 미룸 */

@@ -4124,7 +4124,7 @@ class FirstVillage(unittest.TestCase):
             w.command(p, {"t": "gather", "id": r.id})
             run(w, 1.5)
             self.assertEqual(p.snake_seen, 1)
-            run(w, 1.0)
+            run(w, 1.0 + W.B["snake.grace"])   # 곁에 머물면 물러설 틈이 지나 문다
         self.assertEqual(p.snake_bites, 1)
         self.assertEqual(p.ill, "뱀독")
         self.assertFalse(w.snakes)
@@ -4148,6 +4148,17 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "snake_catch", "i": 99})
         self.assertEqual(p.snakes_caught, 1)
         self.assertTrue(p.has("뱀"))
+        # 막 나온 뱀은 물러설 틈을 준다
+        p.inv.clear()
+        r2 = w.res_near(p.x, p.y, 300, "grass")[0][1]
+        p.x, p.y = r2.x, r2.y
+        bites = p.snake_bites
+        with unittest.mock.patch.dict(W.B, {"snake.chance": 1.0, "snake.strike": 100.0}):
+            w.snake_rustle(p, r2)
+            run(w, 1.0)
+            self.assertEqual(p.snake_bites, bites)
+            for sid in list(w.snakes):
+                del w.snakes[sid]
         # 물러서면 안 문다
         w.snakes[100] = [p.x + 5, p.y, w.t + 2, p.id]
         run(w, 3)

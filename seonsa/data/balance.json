@@ -404,6 +404,31 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seonang", "name": "서낭당", "items": [
+      {"key": "snh.reach", "label": "서낭당 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snh.bless", "label": "서낭님 돌봄", "unit": "초", "default": 3600.0, "min": 0, "max": 14400, "step": 300, "live": true, "desc": ""},
+      {"key": "snh.tiger", "label": "돌봄 중 범 냄새 거리 배율(클수록 덜 노림)", "unit": "", "default": 1.25, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "snh.far", "label": "먼 길 서낭당(집에서)", "unit": "m", "default": 150.0, "min": 20, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "snh.joy", "label": "빈 뒤 기쁨", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "snh.max", "label": "돌무더기 많아야", "unit": "개", "default": 60, "min": 8, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "snh.bot_r", "label": "주민이 돌 얹는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "otjom", "name": "옷좀", "items": [
+      {"key": "ojm.chance", "label": "여름 아침 좀 꾈 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ojm.days", "label": "좀이 옷을 갉기까지", "unit": "일", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ojm.reach", "label": "창고 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
+    {"id": "eochi", "name": "어치", "items": [
+      {"key": "ech.forest", "label": "숲 판정 거리", "unit": "m", "default": 12.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ech.trees", "label": "숲 판정 나무 수", "unit": "그루", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ech.alarm", "label": "어치 경보 거리", "unit": "m", "default": 50.0, "min": 10, "max": 150, "step": 5, "live": true, "desc": ""},
+      {"key": "ech.close", "label": "너무 가까운 짐승(경보 안 함)", "unit": "m", "default": 8.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ech.mimic", "label": "흉내 확률(분)", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "ech.gap", "label": "한 사람에게 우는 간격", "unit": "초", "default": 180.0, "min": 10, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "ech.window", "label": "살필 수 있는 시간", "unit": "초", "default": 30.0, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
+      {"key": "ech.joy", "label": "흉내에 웃는 기쁨", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ech.learn", "label": "귀가 트이는 살핌 수", "unit": "번", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "beondegi", "name": "번데기", "items": [
       {"key": "pupa.stam", "label": "번데기 기력", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "pupa.hyang", "label": "처음 먹을 때 가시는 고향 생각", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

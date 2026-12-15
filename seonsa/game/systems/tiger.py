@@ -92,7 +92,7 @@ class TigerSystem:
         for p in self.people.values():
             if not p.active or self.is_safe(p) or getattr(p, "grace_until", 0) > self.t:   # 막 다시 들어온 사람은 잠깐 (away.py)
                 continue
-            d = dist(p.x, p.y, tg.x, tg.y)
+            d = dist(p.x, p.y, tg.x, tg.y) * self.snh_far(p)   # 서낭당 (seonang.py)
             if d < bd:
                 best, bd = p, d
         return best

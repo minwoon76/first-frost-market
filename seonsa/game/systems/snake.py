@@ -2,7 +2,7 @@
 
 - 봄·여름 낮에 풀·약초·덤불을 뜯다 보면 B["snake.chance"] 확률로 풀숲에서 **독사**가 스르륵 나온다 (gathering → snake_rustle).
   **지팡이**를 지니고 있으면 풀을 미리 두드려 뱀이 B["snake.stick"]배로만 나온다.
-- 뱀은 B["snake.life"]초 동안 그 자리에 똬리를 튼다. 곁(B["snake.reach"]m)에 머물면 초마다 B["snake.strike"] 확률로 문다.
+- 뱀은 B["snake.life"]초 동안 그 자리에 똬리를 튼다. 나온 뒤 B["snake.grace"]초가 지나서도 곁(B["snake.reach"]m)에 머물면 초마다 B["snake.strike"] 확률로 문다.
   물러서면(뒤로 몇 걸음) 물리지 않는다.
 - 물리면 B["snake.hurt"]만큼 다치고 **뱀독**을 앓는다 (sickness.fall_ill, B["snake.venom"]초).
   뱀독은 체력이 초마다 B["snake.drain"]씩 빠지고(B["snake.hp_floor"] 아래로는 안 빠진다) 걸음이 B["snake.slow"]배.
@@ -28,6 +28,7 @@ class SnakeSystem:
 
     def init_snake(self):
         self.snakes = {}   # id -> [x, y, until, pid]
+        self._snake_born = {}   # id -> 나온 때 (저장 안 함)
         self._snake_ids = itertools.count(1)
         self._snake_acc = 0.0
 
@@ -43,7 +44,9 @@ class SnakeSystem:
             return
         a = self.rng.random() * math.tau
         x, y = r.x + math.cos(a) * 0.8, r.y + math.sin(a) * 0.8
-        self.snakes[next(self._snake_ids)] = [x, y, self.t + B["snake.life"], p.id]
+        sid = next(self._snake_ids)
+        self.snakes[sid] = [x, y, self.t + B["snake.life"], p.id]
+        self._snake_born[sid] = self.t   # 재미 시험: 발밑에 나오자마자 물려 "뒤로 물러서자"를 읽을 틈도 없었다 (r34 스물여섯째 봄·여름 두 번) → 고개를 쳐든 뒤 snake.grace 초는 안 문다
         p.snake_seen = getattr(p, "snake_seen", 0) + 1
         p.out.append({"k": "warn", "m": "스르륵… 발밑 풀숲에서 독사가 고개를 쳐들었다! 뒤로 물러서자." + ("" if p.inv.get(STICK) else " (지팡이로 풀을 두드리며 다니면 덜 나온다)")})
 
@@ -67,6 +70,9 @@ class SnakeSystem:
                 if o is not None and dist(o.x, o.y, s[0], s[1]) > B["snake.reach"]:
                     o.snake_dodged = getattr(o, "snake_dodged", 0) + 1
                 del self.snakes[i]
+                self._snake_born.pop(i, None)
+                continue
+            if self.t - self._snake_born.get(i, -1e9) < B["snake.grace"]:
                 continue
             for p in self.people.values():
                 if p.bot or not p.active or p.downed or self.riding(p) or dist(p.x, p.y, s[0], s[1]) > B["snake.reach"]:

@@ -243,6 +243,7 @@ function draw(now, dt) {
   if (S.me && S.me.kgj && S.me.kgj[0] >= 0) { const k = S.me.kgj; const sd = k[1] > riverX(k[2]) ? -1 : 1; add(k[2] + 3, () => drawLiftedStoneNest(ctx, toX(k[1]) + sd * sc * 1.1, toY(k[2]) + sc * 0.6, sc * 1.6, now)); }   // 꺽지 (744장)
   if (S.me && S.me.ddk && S.me.ddk.length > 2) { const d = S.me.ddk; add(d[3] + 0.2, () => drawDeodeokVine(ctx, toX(d[2]), toY(d[3]), sc * 1.8, now)); }   // 더덕 (758장)
   if (S.me && S.me.dsr && S.me.dsr[2] < 80) { const d = S.me.dsr; add(d[1] + 0.4, () => drawVultures(ctx, toX(d[0]), toY(d[1]), sc * 1.3, now, !!d[4])); }   // 독수리 (757장)
+  if (S.me && S.me.ggj) { const d = S.me.ggj; add(d[1] + 0.3, () => drawWolfberry(ctx, toX(d[0]), toY(d[1]), sc * 1.6, now)); }   // 구기자 (765장)
   if (S.me && S.me.bkt) { const b = S.me.bkt; if (b.s) add(b.s[1] + 0.3, () => drawFourOClock(ctx, toX(b.s[0]), toY(b.s[1]), sc * 1.5, now, 1, b.s[3])); for (const q of b.b || []) add(q[1] + 0.2, () => drawFourOClock(ctx, toX(q[0]), toY(q[1]), sc * 1.4, now, q[2], q[3])); }   // 분꽃 (764장)
   if (S.me && S.me.dbk) { const d = S.me.dbk; add(d[1] + 0.3, () => drawCamellia(ctx, toX(d[0]), toY(d[1]), sc * 2.0, now, d[3])); }   // 동백 (763장)
   if (S.me && S.me.gnr) { const g = S.me.gnr; if (g.s) add(g.s[1] + 0.3, () => drawForsythia(ctx, toX(g.s[0]), toY(g.s[1]), sc * 2.0, now, 2)); for (const h of g.h || []) add(h[1] + 0.2, () => drawForsythia(ctx, toX(h[0]), toY(h[1]), sc * 1.7, now, h[2])); }   // 개나리 (762장)
@@ -3190,7 +3191,7 @@ function drawDark(darkness, toX, toY, sc, now, ps) {
     dctx.fillStyle = g; dctx.beginPath(); dctx.arc(x * k, y * k, r * k, 0, TAU); dctx.fill();
   };
   // 내 눈은 아주 조금 보인다
-  hole(toX(S.pos.x), toY(S.pos.y), sc * 3.2, 0.55);
+  hole(toX(S.pos.x), toY(S.pos.y), sc * (S.me && S.me.ggjEye ? 7.5 : 3.2), S.me && S.me.ggjEye ? 0.8 : 0.55);   // 구기자차 밤눈 (765장)
   for (const f of S.fires) if (f[4]) { const fl = 1 + Math.sin(now / 90 + f[0]) * 0.03 + Math.random() * 0.03; hole(toX(f[1]), toY(f[2]) - sc * 0.6, sc * (f[6] + 2) * fl, 1); }
   for (const f of (S.wf || [])) hole(toX(f[1]), toY(f[2]) - sc * 2.5, sc * (7 + Math.random() * 0.5), 1);   // 산불: 멀리서도 붉게 보인다
   for (const st of S.structs) if ((st[1] === "횃대" || st[1] === "전등") && ((st[5] || {})["불"] || 0) > 0) hole(toX(st[2]), toY(st[3]) - sc * 1.8, sc * (((S.balance || {})["torchpost.radius"] ?? 5) + 1.5) * (1 + Math.sin(now / 80 + st[0]) * 0.03), 1);   // 횃대: 밤길을 밝힌다

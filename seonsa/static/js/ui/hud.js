@@ -1882,6 +1882,7 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (me.ggj && me.ggj[2]) A("구기자 따기", () => send({ t: "ggj_pick" }), "E", null, "none");   // 765장
   if (me.bkt && me.bkt.s && me.bkt.s[2]) A("분꽃 씨 받기", () => send({ t: "bkt_seed" }), "E", null, "none");   // 764장
   if (me.bkt && me.bkt.pl) A("분꽃 심기", () => { const sp = me.bkt.sp, near = sp && S.pos && Math.hypot(sp[0] - S.pos.x, sp[1] - S.pos.y) <= 3; send(near ? { t: "bkt_plant", x: sp[0], y: sp[1] } : { t: "bkt_plant" }); }, "E", null, "none");   // 764장
   if (me.dbk && me.dbk[2]) A(me.dbk[3] === 2 ? "동백꽃 줍기" : "동백 열매 따기", () => send({ t: "dbk_pick" }), "E", null, "none");   // 763장

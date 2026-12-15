@@ -5651,6 +5651,22 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawWolfberry(g, x, y, u, now) {   // 765장 구기자: 활처럼 휜 가시 가지, 가는 잎, 가을엔 길쭉한 빨간 열매가 조롱조롱
+  g.save();
+  g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.08, u * 0.95, u * 0.28, 0, 0, TAU); g.fill();
+  for (let i = 0; i < 8; i++) {
+    const t = i / 7, dir = t * 2 - 1, sw = Math.sin(now / 1500 + i) * u * 0.03;
+    const tx = x + dir * u * 1.0 + sw, ty = y - u * (0.25 + (1 - Math.abs(dir)) * 0.5), cx = x + dir * u * 0.35, cy = y - u * (1.0 + (1 - Math.abs(dir)) * 0.4);
+    g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.8, u * 0.045); g.beginPath(); g.moveTo(x + dir * u * 0.08, y); g.quadraticCurveTo(cx, cy, tx, ty); g.stroke();
+    g.strokeStyle = "#8a7a5a"; g.lineWidth = Math.max(0.5, u * 0.028); g.stroke();
+    for (let k = 1; k <= 5; k++) {
+      const s = 0.2 + k * 0.15, a = 1 - s, bx = a * a * (x + dir * u * 0.08) + 2 * a * s * cx + s * s * tx, by = a * a * y + 2 * a * s * cy + s * s * ty;
+      g.fillStyle = k % 2 ? "#6a9a44" : "#5a8a3a"; g.beginPath(); g.ellipse(bx + (k % 2 ? 1 : -1) * u * 0.07, by - u * 0.02, u * 0.1, u * 0.03, k % 2 ? 0.6 : -0.6, 0, TAU); g.fill();
+      if ((i + k) % 2 === 0) { g.fillStyle = "#e0303a"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.3, u * 0.012); g.beginPath(); g.ellipse(bx, by + u * 0.07, u * 0.045, u * 0.075, 0.2, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(bx - u * 0.012, by + u * 0.05, u * 0.012, 0, TAU); g.fill(); }
+    }
+  }
+  g.restore();
+}
 function drawFourOClock(g, x, y, u, now, grown, open) {   // 764장 분꽃: 동그랗게 퍼진 덤불, 해 질 녘이면 나팔꽃 닮은 진분홍·노랑 꽃이 활짝, 낮엔 오므린 봉오리
   g.save();
   g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.08, u * (grown ? 0.85 : 0.35), u * 0.25, 0, 0, TAU); g.fill();

@@ -11364,6 +11364,34 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gugija_night_eyes(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 1) * W.CYCLE + 300   # 가을 아침
+        self.assertEqual(w.season, "가을")
+        x, y = w.ggj_spot()
+        p.x, p.y = x + 1, y
+        w.command(p, {"t": "ggj_pick"})
+        self.assertEqual(p.inv.get("구기자"), int(W.B["ggj.n"]))
+        w.command(p, {"t": "ggj_pick"})
+        self.assertEqual(p.inv.get("구기자"), int(W.B["ggj.n"]))   # 하루 한 번
+        self.assertIn("구기자차", W.RECIPES)
+        p.add("구기자차", 1)
+        w._use(p, "구기자차")
+        self.assertTrue(w.ggj_eye(p))
+        self.assertEqual(getattr(p, "ggj_nights", 0), 0)
+        w.t += W.B["ggj.secs"] + 1
+        self.assertFalse(w.ggj_eye(p))
+        w.t = w.t - w.tod + W.B["time.day_len"] + 30   # 밤
+        self.assertTrue(w.is_night)
+        p.add("구기자차", 1)
+        w._use(p, "구기자차")
+        self.assertEqual(p.ggj_nights, 1)
+        w.t += 1000
+        self.assertTrue(w.ggj_eye(p))   # 그 밤 내내
+
     def test_bunkkot_evening_clock(self):
         w = fresh_world()
         p = arrive(w)

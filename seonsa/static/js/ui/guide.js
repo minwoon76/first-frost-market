@@ -1566,7 +1566,11 @@ function threadPlan(me, want) {   // 실이 want 타래가 될 때까지: 물레
   if (!sw) return { target: null, craft: "물레", how: "실을 자을 물레부터 세우자" };
   const fi = sw[5] || {};
   if (fi["실"]) return { target: { x: sw[2], y: sw[3], kind: "struct", want: "실", strict: true }, how: "물레에 실이 감겼다. 감아 내자" };
-  if ((fi["잣는"] || 0) > 0) return { target: dist(sw[2], sw[3], S.pos.x, S.pos.y) > 6 ? { x: sw[2], y: sw[3], kind: "struct", strict: true } : null, how: `물레가 돈다 (${Math.ceil(fi["잣는"])}초). 곁에서 기다리자` };
+  if ((fi["잣는"] || 0) > 0) {   /* 재미 시험 새 세계 8일째 18장 삼베: 90초씩 도는 물레 곁에서 방아깨비 놀이만 47번 → 다음 줄기가 모자라면 그동안 삼을 베고, 아니면 다른 일 (waitDefer) */
+    const out = (S.balance || {})["spin.yield"] ?? 2;
+    if ((me.inv["실"] || 0) + out < want && (me.inv["삼 줄기"] || 0) < need) { const hp = hempPlan(me, need); if (hp.target) return { target: hp.target, how: `물레가 도는 동안 다음 삼 줄기를 베자 · ${hp.how}` }; }
+    return { target: null, how: `물레가 돈다 (${Math.ceil(fi["잣는"])}초). 그동안 다른 일을 하자` };
+  }
   if ((me.inv["삼 줄기"] || 0) >= need) return { target: { x: sw[2], y: sw[3], kind: "struct", want: "삼 줄기 걸기", strict: true }, how: `물레에 삼 줄기 ${need}개를 걸자 (실 ${me.inv["실"] || 0}/${want})` };
   return hempPlan(me, need);
 }
@@ -6236,9 +6240,9 @@ function guideUpdate(m) {
       const fi = lm[5] || {};
       craftName = null;
       if (fi["삼베"]) { GUIDE.target = { x: lm[2], y: lm[3], kind: "struct", want: "삼베", strict: true }; farmHow = "베틀에 삼베가 다 짜였다. 끊어 내자"; }
-      else if ((fi["짜는"] || 0) > 0) { GUIDE.target = dist(lm[2], lm[3], S.pos.x, S.pos.y) > 6 ? { x: lm[2], y: lm[3], kind: "struct", strict: true } : null; farmHow = `베를 짜는 중 (${Math.ceil(fi["짜는"])}초). 곁에서 기다리자`; }
+      else if ((fi["짜는"] || 0) > 0) { GUIDE.target = null; farmHow = `베를 짜는 중 (${Math.ceil(fi["짜는"])}초). 그동안 다른 일을 하자`; }
       else if ((me.inv["실"] || 0) >= tn) { GUIDE.target = { x: lm[2], y: lm[3], kind: "struct", want: "실 걸기", strict: true }; farmHow = `베틀에 실 ${tn}타래를 걸자 (삼베 ${me.inv["삼베"] || 0}/${want})`; }
-      else { const p = threadPlan(me, tn); GUIDE.target = p.target; if (p.craft) craftName = p.craft; farmHow = `삼베를 짤 실 · ${p.how}`; }
+      else { const p = threadPlan(me, tn); GUIDE.target = p.target; craftName = p.craft || null; farmHow = `삼베를 짤 실 · ${p.how}`; }
     };
     if (cur.id === "loom" && !knowsRecipe("베틀")) { const p = threadPlan(me, 1); GUIDE.target = p.target; craftName = p.craft || null; farmHow = `베틀은 실을 손에 쥐어 봐야 떠오른다 · ${p.how}`; }   // 재미 시험: r34 열여섯째 실을 밧줄에 다 써서 베틀(after 실)을 몰라, 재료가 모였다며 만들기 창에 없는 베틀을 하루 가까이 눌렀다
     else if (cur.id === "loom" && canCraft("베틀")) { const h = homeStruct(), sp = h && (tightSpot(h[2], h[3], 9.5) || tightSpot(h[2], h[3], 22)); if (h && sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5 && (dist(h[2], h[3], S.pos.x, S.pos.y) > 10 || placeBlocked("베틀"))) { GUIDE.target = sp; craftName = null; farmHow = "베틀은 집 곁에 세우자"; } }   /* 집 10m 안이 꽉 차면 22m 안 빈 자리 (r34 354일째 막힌 집 곁↔17m 빈 땅 22번) */

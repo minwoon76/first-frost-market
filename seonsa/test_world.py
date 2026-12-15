@@ -11421,6 +11421,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kopi_nosebleed(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        w.t = W.CYCLE + 600.0
+        p.heat = 95.0
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_kopi(1.0)
+        finally:
+            del w.rng.random
+        self.assertTrue(w.kpi_on(p))
+        hp = p.hp = 80.0
+        w._step_kopi(1.0)
+        self.assertLess(p.hp, hp)
+        w.command(p, {"t": "kpi_tilt"})
+        self.assertEqual(p.kpi_tilted, 1)
+        w.command(p, {"t": "kpi_press"})
+        w.t += W.B["kpi.press"] + 1
+        w._step_kopi(1.0)
+        self.assertFalse(w.kpi_on(p))
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_kopi(1.0)
+        finally:
+            del w.rng.random
+        self.assertFalse(w.kpi_on(p))   # 하루 한 번
+        w.t += W.CYCLE
+        p.add("쑥", 1)
+        w.kpi_start(p)
+        w.command(p, {"t": "kpi_plug"})
+        self.assertFalse(w.kpi_on(p))
+        self.assertEqual(p.kpi_plugged, 1)
+        p.hp = 31.0
+        w.kpi_start(p)
+        for _ in range(30):
+            w._step_kopi(1.0)
+        self.assertGreaterEqual(p.hp, W.B["kpi.floor"])
+
     def test_yaksik_crow_offering(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -404,6 +404,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kopi", "name": "코피", "items": [
+      {"key": "kpi.heat", "label": "코피 나는 더위", "unit": "", "default": 70.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kpi.tired", "label": "코피 나는 고단함", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kpi.chance", "label": "코피 날 확률 (1분에)", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "kpi.time", "label": "코피 흐르는 시간", "unit": "초", "default": 180.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "kpi.drip", "label": "코피 체력 빠짐 (초마다)", "unit": "", "default": 0.1, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kpi.floor", "label": "코피로 안 내려가는 체력", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kpi.press", "label": "콧등 누르면 멎는 시간", "unit": "초", "default": 30.0, "min": 1, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "kpi.tilt", "label": "고개 젖히면 더 흐름", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "kpi.tilt_hunger", "label": "고개 젖히면 메슥거림 (배)", "unit": "", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "yaksik", "name": "약식", "items": [
       {"key": "yks.reach", "label": "약식 놓는 밭 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "yks.days", "label": "약식 받은 밭 까마귀 안 오는 날", "unit": "일", "default": 18, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},

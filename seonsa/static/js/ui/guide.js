@@ -2739,6 +2739,8 @@ function guideUpdate(m) {
       else if (canCraft("화살")) { GUIDE.target = null; springHow = "화살을 다시 깎자 (나뭇가지 + 돌날)"; }
       if ((me.inv["생고기"] || 0) >= 3) { const st = myStructs().find((x) => x[1] === "창고"); if (st) { GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "먹을거리" }; springHow = "고기를 창고에 쌓아 두자"; } }
     }
+    if (cur.id === "spring" && sp.ready && sp.how === "겨울 채비 끝! 불을 지키고 이웃을 돕자" && (m.dark || 0) < 0.45 && !m.night && GUIDE_STEPS.some((s) => s !== cur && (s.ch || 1) > 6 && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s)))
+      (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = Date.now() + 180000;   /* 재미 시험: r34 스물다섯째 422일째 가을에 온 새 사람이 채비를 끝내고 "불을 지키자"로 겨울 닷새를 불가에 서 있기만 → 낮엔 뒤 장(겨울에 할 수 있는 것) 먼저 */
   }
   if (cur.id === "teach" && S.pos) { // 가장 가까운 사람에게 (손에 익힌 것을 가르친다)
     const tg = S.taught || {}, left = (q) => !(me.teachAll || []).includes(q[0]) && (me.mastered || []).some((r) => !tg[q[0] + ":" + r]);   // 재미 시험 60: r34 77일째 이미 다 아는 이웃 곁에 여덟 시간 서 있었다 (가르칠 단추가 없어도 가장 가까운 사람만 골랐다) → 가르쳐 볼 것이 남은 사람에게

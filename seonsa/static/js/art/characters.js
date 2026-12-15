@@ -393,6 +393,16 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.fillStyle = "#3d4248"; for (const k of [-0.7, -0.35, 0.35, 0.7]) { g.beginPath(); g.arc(k * headR, headY - headR * 0.5, headR * 0.055, 0, TAU); g.fill(); }
       g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.ellipse(-headR * 0.5, headY - headR * 0.95, headR * 0.16, headR * 0.3, -0.5, 0, TAU); g.fill();
     }
+    if (has("daenggi")) {   // 761장 댕기: 땋은 머리 한 가닥 끝에 쪽빛 댕기가 나풀나풀
+      const sw = Math.sin(now / 380 + id) * headR * 0.14, back = d === "back", side = d === "side";
+      const x0 = back ? 0 : side ? -headR * 0.75 : headR * 0.78, y0 = headY + headR * (back ? 0.4 : 0.55);
+      const x1 = back ? sw * 0.4 : side ? -headR * 0.95 + sw * 0.4 : headR * 0.95 + sw * 0.3, y1 = headY + headR * (back ? 2.2 : 1.85);
+      g.strokeStyle = THEME.ink; g.lineWidth = headR * 0.3 + lw * 1.6; g.lineCap = "round"; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + headR * 0.1, (y0 + y1) / 2, x1, y1); g.stroke();
+      g.strokeStyle = hair; g.lineWidth = headR * 0.3; g.stroke();
+      g.strokeStyle = shade(hair, -0.3); g.lineWidth = lw * 0.5; g.beginPath(); for (let k = 1; k < 5; k++) { const t = k / 5, bx = x0 + (x1 - x0) * t + headR * 0.05, by = y0 + (y1 - y0) * t; g.moveTo(bx - headR * 0.13, by - headR * 0.06); g.lineTo(bx + headR * 0.13, by + headR * 0.06); } g.stroke();
+      for (const s of [-1, 1]) inked(g, "#3a6ab8", lw * 0.6, (c) => { c.moveTo(x1, y1); c.quadraticCurveTo(x1 + s * headR * 0.35 + sw, y1 + headR * 0.4, x1 + s * headR * 0.2 + sw * 1.6, y1 + headR * 0.95); c.lineTo(x1 + s * headR * 0.02 + sw * 1.4, y1 + headR * 0.85); c.quadraticCurveTo(x1 + s * headR * 0.08 + sw * 0.6, y1 + headR * 0.35, x1, y1); });
+      inked(g, "#4a7ac8", lw * 0.6, (c) => c.ellipse(x1, y1, headR * 0.16, headR * 0.11, 0, 0, TAU));
+    }
     if (has("bdayhat") && !has("tal") && !has("안전모") && !has("청동 투구") && !has("삿갓")) {   // 438장 생일: 줄무늬 고깔모자에 방울
       inked(g, "#f2c94c", lw * 0.8, (c) => { c.moveTo(-headR * 0.55, headY - headR * 0.75); c.lineTo(headR * 0.15, headY - headR * 2.1); c.lineTo(headR * 0.6, headY - headR * 0.7); c.closePath(); });
       g.strokeStyle = "#e05a7a"; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(-headR * 0.3, headY - headR * 1.1); g.lineTo(headR * 0.48, headY - headR * 1.05); g.moveTo(-headR * 0.05, headY - headR * 1.5); g.lineTo(headR * 0.36, headY - headR * 1.47); g.stroke();

@@ -11364,6 +11364,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sikcho_talk_ripen_drink(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 40, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        p.x, p.y = home.x + 2, home.y
+        w.command(p, {"t": "cho_set"})
+        self.assertIsNone(home.inv.get("초단지"))   # 막걸리 없음
+        p.inv["막걸리"] = 1
+        self.assertEqual(w.cho_view(p)[3], 1)
+        w.command(p, {"t": "cho_set"})
+        self.assertEqual(home.inv.get("초단지"), w.day_no)
+        w.command(p, {"t": "cho_talk"})
+        self.assertEqual(p.cho_talks, 1)
+        w.command(p, {"t": "cho_talk"})
+        self.assertEqual(p.cho_talks, 1)   # 하루 한 번
+        w.command(p, {"t": "cho_take"})
+        self.assertFalse(p.inv.get("식초"))   # 덜 익음
+        days = int(W.B["cho.days"])
+        w.t += days * W.CYCLE
+        self.assertTrue(w.cho_ripe(home))
+        w.command(p, {"t": "cho_take"})
+        self.assertEqual(p.inv.get("식초"), int(W.B["cho.yield"]))
+        self.assertIsNone(home.inv.get("초단지"))
+        p.fatigue = 60.0
+        w.command(p, {"t": "use", "item": "식초"})
+        self.assertAlmostEqual(p.fatigue, 60.0 - W.B["cho.ease"])
+        self.assertEqual(p.cho_drinks, 1)
+
     def test_jeopsikkot_jangma_gauge(self):
         w = fresh_world()
         p = arrive(w)

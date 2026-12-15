@@ -5651,6 +5651,19 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawVinegarJar(st, x, y, sc, now) {   // 769장 초단지: 집 앞 부뚜막 곁 배부른 단지, 삼베 덮개, 시큼한 김
+  const g = ctx, jx = x + sc * 1.8, jy = y + sc * 0.45, u = sc * 0.85;
+  g.save();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(jx, jy + u * 0.05, u * 0.55, u * 0.18, 0, 0, TAU); g.fill();
+  g.fillStyle = "#7a5030"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.7, sc * 0.035);
+  g.beginPath(); g.moveTo(jx - u * 0.25, jy); g.quadraticCurveTo(jx - u * 0.62, jy - u * 0.5, jx - u * 0.3, jy - u * 0.95); g.lineTo(jx + u * 0.3, jy - u * 0.95); g.quadraticCurveTo(jx + u * 0.62, jy - u * 0.5, jx + u * 0.25, jy); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = "rgba(255,230,190,0.35)"; g.beginPath(); g.ellipse(jx - u * 0.2, jy - u * 0.55, u * 0.08, u * 0.2, 0.2, 0, TAU); g.fill();
+  g.fillStyle = "#e8dcc0"; g.beginPath(); g.ellipse(jx, jy - u * 0.97, u * 0.36, u * 0.12, 0, 0, TAU); g.fill(); g.stroke();
+  g.strokeStyle = "#8a6a48"; g.lineWidth = Math.max(0.5, sc * 0.02); g.beginPath(); g.moveTo(jx - u * 0.33, jy - u * 0.9); g.lineTo(jx + u * 0.33, jy - u * 0.9); g.stroke();
+  g.strokeStyle = "rgba(220,230,200,0.6)"; g.lineWidth = Math.max(0.6, sc * 0.025);
+  for (let i = 0; i < 2; i++) { const t = ((now / 2200 + i * 0.5) % 1), wy = jy - u * (1.1 + t * 0.6), wx = jx + Math.sin(t * 6 + i) * u * 0.12; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + u * 0.1, wy - u * 0.1, wx, wy - u * 0.2); g.stroke(); }
+  g.restore();
+}
 function drawHollyhock(g, x, y, u, now, lv, wild) {   // 768장 접시꽃: 키 큰 꽃대에 접시 같은 꽃이 아래서부터 피어 오른다 (lv 0 잎, 0.15~1 꽃 높이, 2 씨꼬투리)
   g.save();
   g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * (wild ? 0.8 : 0.4), u * 0.2, 0, 0, TAU); g.fill();

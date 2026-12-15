@@ -11445,6 +11445,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_cheongjingi_stethoscope(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        o = arrive(w, "나")
+        p.connected = o.connected = True
+        o.x, o.y = p.x + 1.0, p.y
+        p.inv["청진기"] = 1
+        o.mjm_on = True
+        w.command(p, {"t": "cjg_listen", "id": o.id})
+        self.assertEqual(p.cjg_listens, 1)
+        self.assertEqual(p.cjg_found, 1)
+        self.assertEqual(o.cjg_listened, 1)
+        w.command(p, {"t": "cjg_listen", "id": o.id})
+        self.assertEqual(p.cjg_listens, 1)   # 하루 한 번
+        from game.entities import Tiger
+        tid = w.nid()
+        w.tigers[tid] = Tiger(tid, p.x + 30.0, p.y - 30.0)
+        p.mx = p.my = 0.0
+        w.command(p, {"t": "cjg_ground"})
+        self.assertEqual(p.cjg_grounds, 1)
+        self.assertTrue(any(k == "범" and d == "북동" for k, d, _ in p.cjg_last))
+        w.command(p, {"t": "cjg_ground"})
+        self.assertEqual(p.cjg_grounds, 1)   # 간격
+        self.assertGreater(w.cjg_view(p)[2], 0)
+
     def test_gwiji_earwax(self):
         w = fresh_world()
         p = arrive(w, "가")

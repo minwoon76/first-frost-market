@@ -11362,6 +11362,21 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mituri_shoes(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.clear()
+        self.assertEqual(w.mtr_view(p), -1)
+        p.add("짚신", 1)
+        p.add("미투리", 1)
+        w._wear_shoes(p, 100.0)
+        self.assertEqual(p.inv.get("짚신"), 1)   # 미투리를 먼저 신는다
+        self.assertEqual(w.mtr_view(p), int(W.B["mtr.life"]) - 100)
+        w._wear_shoes(p, W.B["mtr.life"])
+        self.assertIsNone(p.inv.get("미투리"))
+        self.assertEqual(p.mtr_worn, 1)
+        self.assertGreater(W.B["mtr.life"], W.B["shoe.life"] * 2)
+
     def test_durengkong_dike(self):
         w = fresh_world()
         p = arrive(w)

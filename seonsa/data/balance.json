@@ -404,6 +404,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "usu", "name": "우수", "items": [
+      {"key": "usu.days", "label": "우수 무렵 (겨울 끝 며칠)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "usu.soil", "label": "우수 거름 땅심 덤", "unit": "", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "usu.bonus", "label": "우수 거름 낸 밭 거두기 배율", "unit": "배", "default": 1.2, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "soalli", "name": "소 앓이", "items": [
       {"key": "cil.hungry", "label": "굶은 소가 앓을 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "cil.cold", "label": "추운 밤 소가 앓을 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},

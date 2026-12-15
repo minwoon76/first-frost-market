@@ -11424,6 +11424,29 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_usu_manure_bonus(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 9 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.usu_on():
+                break
+        self.assertTrue(w.usu_on())
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        f.inv["땅심"] = 30
+        w.structs[f.id] = f
+        p.add("거름", 1)
+        w.command(p, {"t": "manure", "id": f.id})
+        self.assertEqual(f.inv["땅심"], 30 + W.B["compost.soil"] + W.B["usu.soil"])
+        self.assertEqual(f.inv.get("우수거름"), 1)
+        n, note = w.usu_yield(p, f, 10)
+        self.assertEqual(n, int(round(10 * W.B["usu.bonus"])))
+        self.assertNotIn("우수거름", f.inv)
+        self.assertEqual(w.usu_yield(p, f, 10)[0], 10)
+
     def test_soalli_sick_ox(self):
         w = fresh_world()
         p = arrive(w, "가")

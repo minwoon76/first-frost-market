@@ -166,7 +166,8 @@ class DolmenSystem:
                 return self._stone_arrived(s, lead)
             return p.say("돌이 꿈쩍도 않는다. 앞이 막혔다 (강은 얼었을 때만 건넌다).", "warn")
         self.structs_changed = True
-        if p is lead and (p.hauls % 4 == 1 or n > 1):
+        if p is lead and (p.hauls % 4 == 1 or n > 1) and self.t - getattr(s, "_call_t", -1e9) >= B["dolmen.call_gap"]:   # 재미 시험: 저절로 끌기로 한 번 끄는 데 "영차!" 36번 → 돌마다 간격
+            s._call_t = self.t
             self.broadcast(f"영차! 영차! {p.name}이(가) 큰 돌을 끈다" + (f" ({n}명)" if n > 1 else ""), "sound", s.x, s.y, B["dolmen.call_range"], snd="haul")
         for o in pullers:
             o.joy = max(getattr(o, "joy", 0.0), 10.0 if n > 1 else 0.0)

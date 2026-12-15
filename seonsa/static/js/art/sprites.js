@@ -5556,6 +5556,57 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
   g.restore();
 }
+function drawBurdock(g, x, y, u, now, burrs) {   // 752장 우엉: 넓은 하트꼴 잎 덤불, 가을엔 보랏빛 끝의 동글동글 가시 열매
+  g.save();
+  g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.15, u * 1.0, u * 0.32, 0, 0, TAU); g.fill();
+  const autumn = S.wx && S.wx.season === "가을";
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025);
+  const leaves = [[-0.55, -0.1, -0.5], [0.5, -0.05, 0.5], [-0.15, -0.35, -0.15], [0.2, -0.4, 0.25], [0, 0.05, 0]];
+  for (const [lx, ly, rot] of leaves) {
+    g.save(); g.translate(x + lx * u, y + ly * u); g.rotate(rot + Math.sin(now / 1400 + lx) * 0.04);
+    g.fillStyle = autumn ? "#8a9a48" : "#5e9a3e"; g.beginPath(); g.moveTo(0, u * 0.12); g.bezierCurveTo(-u * 0.5, -u * 0.05, -u * 0.35, -u * 0.6, 0, -u * 0.45); g.bezierCurveTo(u * 0.35, -u * 0.6, u * 0.5, -u * 0.05, 0, u * 0.12); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(40,60,20,0.6)"; g.beginPath(); g.moveTo(0, u * 0.1); g.lineTo(0, -u * 0.4); g.stroke(); g.strokeStyle = THEME.ink;
+    g.restore();
+  }
+  if (autumn) {
+    g.strokeStyle = "#5a4a28"; g.lineWidth = Math.max(0.6, u * 0.03);
+    for (const [sx, top] of [[-0.25, -1.25], [0.15, -1.4], [0.45, -1.1]]) { g.beginPath(); g.moveTo(x + sx * u, y - u * 0.2); g.quadraticCurveTo(x + (sx + 0.05) * u, y + top * u * 0.6, x + sx * u, y + top * u); g.stroke(); }
+    for (const [bx, by] of [[-0.25, -1.25], [-0.15, -1.1], [0.15, -1.4], [0.25, -1.28], [0.45, -1.1], [0.36, -0.98]]) {
+      g.fillStyle = "#8a6a3a"; g.beginPath(); g.arc(x + bx * u, y + by * u, u * 0.09, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = "#9a5a9a"; g.beginPath(); g.arc(x + bx * u, y + (by - 0.08) * u, u * 0.045, 0, TAU); g.fill();
+    }
+  }
+  g.restore();
+}
+function drawBurrsOnMe(g, x, y, u, n) {   // 752장: 옷에 붙은 우엉 가시
+  g.save(); g.fillStyle = "#7a5a2a"; g.strokeStyle = "#3a2810"; g.lineWidth = Math.max(0.5, u * 0.02);
+  for (let i = 0; i < Math.min(n, 8); i++) { const bx = x + ((i * 37) % 9 - 4) * u * 0.06, by = y - u * (0.25 + ((i * 53) % 7) * 0.06); g.beginPath(); g.arc(bx, by, u * 0.05, 0, TAU); g.fill(); g.stroke(); }
+  g.restore();
+}
+function drawWellMinnow(st, x, y, u, now) {   // 751장 버들치: 우물물 속에서 꼬리 치며 맴도는 작은 물고기 둘
+  const g = ctx, cy = y - u * 0.9;
+  g.save();
+  for (let i = 0; i < 2; i++) {
+    const a = now / (900 + i * 300) + i * 3.1, fx = x + Math.cos(a) * u * 0.42, fy = cy + Math.sin(a) * u * 0.14, dir = -Math.sin(a) >= 0 ? 1 : -1, wag = Math.sin(now / 90 + i) * 0.25;
+    g.fillStyle = "#c8c08a"; g.strokeStyle = "rgba(30,30,20,0.8)"; g.lineWidth = Math.max(0.5, u * 0.022);
+    g.beginPath(); g.ellipse(fx, fy, u * 0.24, u * 0.08, 0, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(fx - dir * u * 0.17, fy); g.lineTo(fx - dir * u * 0.3, fy - u * (0.08 + wag * 0.1)); g.lineTo(fx - dir * u * 0.3, fy + u * (0.08 - wag * 0.1)); g.closePath(); g.fill();
+    g.strokeStyle = "#2a2a20"; g.beginPath(); g.moveTo(fx - dir * u * 0.14, fy); g.lineTo(fx + dir * u * 0.12, fy); g.stroke();
+    g.fillStyle = "#111"; g.beginPath(); g.arc(fx + dir * u * 0.13, fy - u * 0.015, Math.max(0.6, u * 0.022), 0, TAU); g.fill();
+  }
+  g.restore();
+}
+function drawStrawNest(g, x, y, u, now, fresh) {   // 750장 짚 둥우리: 닭장 곁 둥글게 엮은 짚 바구니, 폭신하면 알 하나가 보인다
+  g.save();
+  g.fillStyle = "rgba(40,30,10,0.2)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * 0.42, u * 0.16, 0, 0, TAU); g.fill();
+  g.fillStyle = fresh ? "#e0c068" : "#a89060"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025);
+  g.beginPath(); g.ellipse(x, y, u * 0.38, u * (fresh ? 0.2 : 0.13), 0, 0, TAU); g.fill(); g.stroke();
+  g.strokeStyle = fresh ? "#9a7a30" : "#7a6a40"; g.lineWidth = Math.max(0.5, u * 0.018);
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(x, y + u * 0.02, u * (0.3 + i * 0.03), u * (0.13 + i * 0.02), 0, 0.2, Math.PI - 0.2); g.stroke(); }
+  g.fillStyle = "#7a5a2a"; g.beginPath(); g.ellipse(x, y - u * 0.03, u * 0.22, u * 0.08, 0, 0, TAU); g.fill();
+  if (fresh) { g.fillStyle = "#f6efe0"; g.strokeStyle = "#8a7a60"; g.beginPath(); g.ellipse(x + u * 0.05, y - u * 0.07, u * 0.07, u * 0.09, -0.3, 0, TAU); g.fill(); g.stroke(); }
+  g.restore();
+}
 function drawRedstart(g, x, y, u, now, seed) {   // 747장 딱새: 집 벽 바가지 둥지 곁, 주황 배·검은 얼굴·날개 흰 점, 꽁지를 까딱까딱
   const t = now / 1000, hop = Math.floor(t / 2.3 + seed) % 3, bx = x + (hop - 1) * u * 0.35, by = y, tail = Math.sin(t * 9) > 0.3 ? -0.18 : 0.05;
   g.save();

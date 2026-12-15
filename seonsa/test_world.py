@@ -3207,6 +3207,7 @@ class FirstVillage(unittest.TestCase):
             self.assertGreaterEqual(pen.inv.get("새끼", 0), 1)
         finally:
             W.B["pig.grow"], W.B["pig.breed"] = 2400.0, 3600.0
+        p.x, p.y = pen.x - 1, pen.y   # 돌아다니는 사이 밀려났을 수 있다 (rng 차례에 따라)
         w.command(p, {"t": "pig_take", "id": pen.id})
         self.assertEqual(p.pork, 1)
         self.assertGreaterEqual(p.inv.get("생고기", 0), 1)
@@ -11360,6 +11361,92 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_ueong_dig_and_burrs(self):
+        w = fresh_world()
+        p = arrive(w)
+        q = arrive(w, "동무")
+        w.t = 7 * W.CYCLE + 600   # 가을 낮
+        x, y = w.uey_spot()
+        p.x, p.y = x + 1.0, y
+        p.inv.clear()
+        w.command(p, {"t": "uey_dig"})
+        self.assertIsNone(p.action)   # 돌괭이 없다
+        p.add("돌괭이", 1)
+        w._step_ueong(1.5)
+        self.assertEqual(p.uey_burr, int(W.B["uey.stick"]))
+        self.assertEqual(w.uey_view(p)[2], 1)
+        w.command(p, {"t": "uey_dig"})
+        self.assertEqual(p.action["kind"], "uey")
+        run(w, W.B["uey.time"] + 1)
+        self.assertEqual(p.inv.get("우엉"), int(W.B["uey.roots"]))
+        self.assertEqual(w.uey_view(p)[2], 0)   # 하루 한 번
+        w.command(p, {"t": "uey_pick"})
+        self.assertEqual(p.inv.get("우엉 가시"), int(W.B["uey.stick"]))
+        self.assertEqual(p.uey_burr, 0)
+        q.x, q.y = p.x + 2, p.y
+        self.assertEqual(w.uey_view(p)[4], 0)   # 모르는 사람
+        p.known.add(q.id)
+        self.assertEqual(w.uey_view(p)[4], q.id)
+        w.command(p, {"t": "uey_throw", "id": q.id})
+        self.assertEqual(q.uey_burr, 1)
+        self.assertEqual(p.uey_throws, 1)
+
+    def test_beodeulchi_well(self):
+        w = fresh_world()
+        p = arrive(w)
+        w.t = 5 * W.CYCLE + 600   # 여름 낮
+        well = W.Struct(w.nid(), "우물", p.x + 1.5, p.y, p.id)
+        well.inv = {"친날": w.day_no}
+        w.structs[well.id] = well
+        p.inv.clear()
+        p.add("소쿠리", 1)
+        p.add("토기", 1)
+        orig = w.muk_water
+        w.muk_water = lambda q: True
+        w.rng.random = lambda: 0.0
+        try:
+            w.command(p, {"t": "bdc_catch"})
+        finally:
+            del w.rng.random
+            w.muk_water = orig
+        self.assertEqual(p.inv.get("버들치 토기"), 1)
+        self.assertIsNone(p.inv.get("토기"))
+        self.assertEqual(w.bdc_view(p)[0], well.id)
+        w.command(p, {"t": "bdc_put", "id": well.id})
+        self.assertEqual(well.inv.get("버들치"), w.day_no)
+        self.assertEqual(p.inv.get("토기"), 1)
+        d = int(W.B["uchi.dirty"])
+        w.t += W.CYCLE * d
+        self.assertFalse(w.uchi_dirty(well))   # 버들치 덕에 아직 맑다
+        w.t += W.CYCLE * int(d * W.B["bdc.slow"])
+        self.assertTrue(w.uchi_dirty(well))
+        w._step_beodeulchi(6.0)
+        self.assertIsNone(well.inv.get("버들치"))   # 배를 뒤집었다
+        self.assertEqual(p.bdc_warned, 1)
+
+    def test_jipdungui_lay(self):
+        w = fresh_world()
+        p = arrive(w)
+        c = W.Struct(w.nid(), "닭장", p.x + 1.5, p.y, p.id)
+        c.inv = {"닭": 2, "모이": 10}
+        w.structs[c.id] = c
+        base = w.coop_lay_k(c, False)
+        p.inv.clear()
+        w.command(p, {"t": "jdw_put", "id": c.id})
+        self.assertIsNone(c.inv.get("둥우리"))
+        p.add("짚 둥우리", 2)
+        self.assertEqual(w.jdw_view(p)[0], c.id)
+        w.command(p, {"t": "jdw_put", "id": c.id})
+        self.assertEqual(c.inv.get("둥우리"), w.day_no)
+        self.assertAlmostEqual(w.coop_lay_k(c, False), base * W.B["jdw.lay"])
+        w.command(p, {"t": "jdw_put", "id": c.id})   # 아직 폭신하다
+        self.assertEqual(p.inv.get("짚 둥우리"), 1)
+        w.t += W.CYCLE * int(W.B["jdw.days"])
+        self.assertAlmostEqual(w.coop_lay_k(c, False), base)
+        w.command(p, {"t": "jdw_put", "id": c.id})   # 갈아 준다
+        self.assertEqual(p.jdw_puts, 2)
+        self.assertEqual(p.inv.get("마른풀", 0), 2)
 
     def test_haji_potato(self):
         w = fresh_world()

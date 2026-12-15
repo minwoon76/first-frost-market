@@ -26,9 +26,10 @@ class DakjangSystem:
 
     def coop_lay_k(self, s, winter):
         """coop._step_coop: 낳기 빠르기 (겨울 늦어짐 포함)"""
+        k = self.jdw_lay(s)   # 짚 둥우리 (jipdungui.py)
         if self.coop_lit(s):
-            return B["clamp.lay"]
-        return 0.5 if winter else 1.0
+            return B["clamp.lay"] * k
+        return (0.5 if winter else 1.0) * k
 
     def coop_laid(self, s):
         """coop._step_coop: 알을 낳았다"""

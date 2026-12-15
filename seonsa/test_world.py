@@ -11424,6 +11424,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_soejuk_warm_mash(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("송아지", 1)
+        p.add("쇠죽", 2)
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "겨울":
+                break
+        self.assertEqual(w.season, "겨울")
+        w.command(p, {"t": "cow_feed"})
+        self.assertEqual(p.inv["쇠죽"], 1)
+        self.assertEqual(p.cow_calf_meals, 1 + int(W.B["sjk.grow"]))
+        self.assertEqual(p.sjk_feeds, 1)
+        p.inv.pop("송아지")
+        p.add("소", 1)
+        w.t += W.CYCLE
+        w.command(p, {"t": "cow_feed"})
+        w.t += W.CYCLE
+        d0 = p.inv.get("거름", 0)
+        w.cow_dung(p)
+        self.assertEqual(p.inv.get("거름", 0), d0 + int(W.B["cow.dung"]) + int(W.B["sjk.dung"]))
+
     def test_sodalguji_ox_cart(self):
         w = fresh_world()
         p = arrive(w, "가")

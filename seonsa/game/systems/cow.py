@@ -31,13 +31,17 @@ class CowSystem:
         if getattr(p, "cow_fed_day", None) == self.day_no:
             return p.say("오늘은 여물을 줬다. 배가 불러 되새김질을 한다.") or True
         need = self.jdu_save(p, self.barn_feed_need(p))   # 외양간 구유 (oeyanggan.py), 작두 (jakdu.py)
-        if p.inv.get(HAY, 0) < need:
-            return p.say(f"여물 쑬 마른풀 {need}개가 있어야 한다.") or True
-        p.take(HAY, need)
-        extra, chop = self.jdu_chop(p)   # 작두 (jakdu.py)
+        mash = self.sjk_feed(p)   # 쇠죽 (soejuk.py): 마른풀 대신
+        if not mash and p.inv.get(HAY, 0) < need:
+            return p.say(f"여물 쑬 마른풀 {need}개가 있어야 한다. (쇠죽이 있으면 그걸로)") or True
+        if mash:
+            extra, chop = int(B["sjk.grow"]), " 김이 무럭무럭 나는 쇠죽을 구유에 부었다. 콩이 동동 뜬다."
+        else:
+            p.take(HAY, need)
+            extra, chop = self.jdu_chop(p)   # 작두 (jakdu.py)
         p.cow_fed_day = self.day_no
         p.cow_feeds = getattr(p, "cow_feeds", 0) + 1
-        if k == 1 and self.season == "겨울" and self.barn_of(p) is None:
+        if k == 1 and self.season == "겨울" and self.barn_of(p) is None and not mash:
             p.say("송아지가 여물을 먹긴 했는데 찬바람에 덜덜 떤다. 외양간이 없으면 겨울엔 자라지 않는다.", "warn")
             return True
         if k == 1:
@@ -64,7 +68,17 @@ class CowSystem:
         p.cow_dung_day = self.day_no
         self.barn_mark(p)
         fed = getattr(p, "cow_fed_day", None)
-        if k == 2 and fed == self.day_no - 1 and self.barn_cold(p):   # 외양간 (oeyanggan.py)
+        warm = self.sjk_warm(p, self.day_no - 1)   # 어제 쇠죽 (soejuk.py)
+        if warm and k == 2 and fed == self.day_no - 1:
+            n = int(B["cow.dung"]) + int(B["sjk.dung"])
+            if self.barn_dung(p, n):
+                p.cow_dung_n = getattr(p, "cow_dung_n", 0) + n
+            else:
+                n = p.add(DUNG, n)
+                if n > 0:
+                    p.cow_dung_n = getattr(p, "cow_dung_n", 0) + n
+                    p.out.append({"k": "got", "m": f"+{DUNG} {n}", "item": DUNG})
+        elif k == 2 and fed == self.day_no - 1 and self.barn_cold(p):   # 외양간 (oeyanggan.py)
             p.say("찬 바깥에서 밤을 난 소가 덜덜 떤다. 소똥도 시원찮다. 외양간을 지어 주자.", "warn")
         elif k == 2 and fed == self.day_no - 1 and self.barn_dung(p, int(B["cow.dung"])):
             p.cow_dung_n = getattr(p, "cow_dung_n", 0) + int(B["cow.dung"])

@@ -5868,7 +5868,7 @@ function guideUpdate(m) {
   if (S.pos && (cur.ch || 1) === 41) {   // 연을 날리다
     if (cur.id === "kitefly" || cur.id === "kitecrowd") {
       const wet = S.wx && /rain|storm/.test(S.wx.w || ""), f = nearFire(300, true);
-      if (!me.inv["연"]) { GUIDE.done.delete("kitemake"); guideSave(); }
+      if (!me.inv["연"]) { GUIDE.done.delete("kitemake"); guideSave(); craftName = "연"; farmHow = "연이 없다 (돌풍에 날아갔거나 두고 왔다). 삼베 1, 나뭇가지 2, 끈 2로 다시 만들자"; }   /* 재미 시험: 새 세계 17일째 연을 잃은 뒤 kitemake 는 kiteBest≥15 로 끝난 채라 kitecrowd 가 대상 없이 서 있었다 */
       else if (cur.id === "kitecrowd" && f && dist(f[1], f[2], S.pos.x, S.pos.y) > 12) { GUIDE.target = { x: f[1], y: f[2], kind: "spot", strict: true }; farmHow = "이웃들이 모인 불가로 가서 띄우자"; }
       else if (wet) { GUIDE.target = null; farmHow = "비가 온다. 갠 뒤에 띄우자"; }
       else if (!(me.kiteH > 0)) { GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", want: "연 띄우기" }; farmHow = "연을 띄우자"; }

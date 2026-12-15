@@ -5651,6 +5651,29 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawHungSieve(st, x, y, sc, now, ghost) {   // 771장 체: 집 왼쪽 벽에 걸린 둥근 체. 설날 밤엔 야광귀가 그 앞에서 구멍을 센다
+  const g = ctx, cx = x - sc * 1.55, cy = y - sc * 0.6, r = sc * 0.48;
+  g.save();
+  g.strokeStyle = "#4a3018"; g.lineWidth = Math.max(0.5, sc * 0.02); g.beginPath(); g.moveTo(cx, cy - r); g.lineTo(cx, cy - r - sc * 0.12); g.stroke();
+  g.fillStyle = "rgba(200,170,120,0.35)"; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+  g.save(); g.beginPath(); g.arc(cx, cy, r * 0.92, 0, TAU); g.clip();
+  g.strokeStyle = "rgba(90,60,30,0.7)"; g.lineWidth = Math.max(0.4, sc * 0.012);
+  for (let k = -4; k <= 4; k++) { const o = k * r * 0.22; g.beginPath(); g.moveTo(cx + o, cy - r); g.lineTo(cx + o, cy + r); g.moveTo(cx - r, cy + o); g.lineTo(cx + r, cy + o); g.stroke(); }
+  g.restore();
+  g.strokeStyle = "#8a6030"; g.lineWidth = Math.max(1, sc * 0.07); g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, sc * 0.02); g.beginPath(); g.arc(cx, cy, r + sc * 0.035, 0, TAU); g.stroke();
+  if (ghost) {   // 야광귀: 푸르스름하게 빛나는 작은 도깨비가 손가락으로 구멍을 짚는다
+    const gx = cx - sc * 0.75, gy = cy + sc * 0.6 + Math.sin(now / 500) * sc * 0.05, s = sc * 0.6;
+    g.fillStyle = "rgba(150,220,255,0.25)"; g.beginPath(); g.arc(gx, gy - s * 0.6, s * 1.3, 0, TAU); g.fill();
+    g.fillStyle = "#bfe8f8"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, sc * 0.025);
+    g.beginPath(); g.moveTo(gx - s * 0.45, gy); g.quadraticCurveTo(gx - s * 0.55, gy - s * 1.3, gx, gy - s * 1.45); g.quadraticCurveTo(gx + s * 0.55, gy - s * 1.3, gx + s * 0.45, gy); g.quadraticCurveTo(gx, gy + s * 0.15, gx - s * 0.45, gy); g.fill(); g.stroke();
+    g.fillStyle = "#f8f0a0"; g.beginPath(); g.moveTo(gx - s * 0.1, gy - s * 1.4); g.lineTo(gx, gy - s * 1.75); g.lineTo(gx + s * 0.1, gy - s * 1.4); g.fill();
+    g.fillStyle = THEME.ink; for (const d of [-1, 1]) { g.beginPath(); g.arc(gx + d * s * 0.16, gy - s * 0.95, s * 0.06, 0, TAU); g.fill(); }
+    g.strokeStyle = "#bfe8f8"; g.lineWidth = Math.max(1, sc * 0.06); g.lineCap = "round"; g.beginPath(); g.moveTo(gx + s * 0.35, gy - s * 0.7); g.lineTo(cx - r * 0.5 + Math.sin(now / 300) * r * 0.3, cy + r * 0.2); g.stroke();
+    g.fillStyle = "#e8f8ff"; g.font = `bold ${Math.max(7, sc * 0.26)}px sans-serif`; g.textAlign = "center"; g.fillText(["하나", "둘", "셋", "어라?"][Math.floor(now / 900) % 4], gx, gy - s * 2.0);
+  }
+  g.restore();
+}
 function drawVinegarJar(st, x, y, sc, now) {   // 769장 초단지: 집 앞 부뚜막 곁 배부른 단지, 삼베 덮개, 시큼한 김
   const g = ctx, jx = x + sc * 1.8, jy = y + sc * 0.45, u = sc * 0.85;
   g.save();

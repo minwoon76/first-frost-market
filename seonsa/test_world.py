@@ -11364,6 +11364,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yagwanggwi_sieve_saves_shoes(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        for o, dx in ((p, 40), (q, -40)):
+            o.inv.clear()
+            h = W.Struct(w.nid(), "움막", W.CAMP[0] + dx, W.CAMP[1] + 30, o.id)
+            w.structs[h.id] = h
+            o.x, o.y = h.x + 2, h.y
+            o.inv["짚신"] = 1
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 3 - 2) * W.CYCLE + 300   # 설 이틀 앞
+        self.assertEqual(w.ygg_days_to_seol(), 2)
+        self.assertEqual(w.ygg_view(p)[4], 2)
+        p.inv["체"] = 1
+        self.assertEqual(w.ygg_view(p)[1], 1)
+        w.command(p, {"t": "ygg_hang"})
+        self.assertTrue(w.ygg_guarded(p))
+        self.assertFalse(w.ygg_guarded(q))
+        w._step_yagwanggwi(6.0)
+        self.assertIsNone(getattr(p, "ygg_year", None))   # 아직 설 아님
+        w.t = (sd * 3) * W.CYCLE + W.DAY_LEN + 200   # 설날 밤
+        self.assertTrue(w.is_seol())
+        self.assertTrue(w.ygg_night())
+        w._step_yagwanggwi(6.0)
+        self.assertEqual(p.ygg_saved, 1)
+        self.assertEqual(p.inv.get("짚신"), 1)
+        self.assertEqual(q.ygg_lost, 1)
+        self.assertFalse(q.inv.get("짚신"))
+        q.inv["짚신"] = 1
+        w._step_yagwanggwi(6.0)
+        self.assertEqual(q.ygg_lost, 1)   # 해마다 한 번
+
     def test_jupan_peddler_sell_and_floor(self):
         w = fresh_world()
         from game.entities import Struct

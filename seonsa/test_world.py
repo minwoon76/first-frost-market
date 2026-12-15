@@ -11425,6 +11425,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ttamtti_prickly_heat(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 900 + 3600 * 2
+        self.assertEqual(w.season, "여름")
+        w.weather = "clear"
+        from game.terrain import WATER
+        for _ in range(400):
+            if w.cell(p.x, p.y) != WATER and w.heat_k(p) > 0.5:
+                break
+            p.x += 3.0
+        p.inv["가죽옷"] = 1
+        for _ in range(int(W.B["ttd.max"]) // 5 + 2):
+            w._step_ttamtti(5.0)
+            if getattr(p, "ttd_on", False):
+                break
+        self.assertTrue(p.ttd_on)
+        self.assertEqual(p.ttd_n, 1)
+        self.assertEqual(w.ttd_view(p)[0], 1)
+        p.inv["메밀가루"] = 1
+        w.command(p, {"t": "ttd_powder"})
+        self.assertFalse(p.ttd_on)
+        self.assertEqual(p.ttd_powder, 1)
+        p.ttd_on, p.ttd_sweat = True, 300.0
+        y = p.y
+        from game.terrain import river_x
+        p.x = river_x(y)
+        self.assertEqual(w.cell(p.x, p.y), WATER)
+        w._step_ttamtti(5.0)
+        self.assertFalse(p.ttd_on)
+        self.assertEqual(p.ttd_cured, 2)
+
     def test_hodu_walnut(self):
         w = fresh_world()
         from game.systems.hodu import is_hodu

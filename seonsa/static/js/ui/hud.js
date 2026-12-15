@@ -1892,6 +1892,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.ttd && me.ttd[0] && inv["메밀가루"]) A("땀띠에 메밀가루 뿌리기", () => send({ t: "ttd_powder" }), GUIDE.cur === "ttdcure" ? "E" : null, null, "use");   // 817장
   if (S.pos && me.hodu) { const R_ = ((S.balance || {})["hodu.reach"] ?? 3.5) - 0.3, t = me.hodu[0].find((t) => !t[3] && dist(t[1], t[2], S.pos.x, S.pos.y) <= R_); if (t) A(inv["장대"] ? "호두 털기 (장대)" : "호두 털기 (낮은 가지)", () => send({ t: "hodu_shake", id: t[0] }), GUIDE.cur === "hodushake" ? "E" : null, { x: t[1], y: t[2], kind: "spot" }, "gather");
     if (me.hodu[1] || (inv["호두"] || 0) >= 2) A(me.hodu[1] ? "호두 굴리기 멈추기" : "호두 두 알 굴리기 (딸깍딸깍)", () => send({ t: "hodu_roll" }), GUIDE.cur === "hoduroll" ? "E" : null, null, "use"); }   // 816장
   if (S.pos && me.msil && me.msil[2] && dist(me.msil[0], me.msil[1], S.pos.x, S.pos.y) <= ((S.balance || {})["msil.reach"] ?? 4) - 0.3) A("매실 따기", () => send({ t: "msil_pick" }), GUIDE.cur === "msilpick" ? "E" : null, { x: me.msil[0], y: me.msil[1], kind: "spot" }, "gather");   // 815장

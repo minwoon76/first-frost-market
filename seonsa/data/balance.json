@@ -404,6 +404,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ttamtti", "name": "땀띠", "items": [
+      {"key": "ttd.max", "label": "땀띠 나는 땀", "unit": "", "default": 900.0, "min": 60, "max": 5000, "step": 30, "live": true, "desc": ""},
+      {"key": "ttd.work", "label": "일하면 땀 배율", "unit": "", "default": 1.6, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ttd.wave", "label": "불볕더위 땀 배율", "unit": "", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ttd.thick", "label": "두꺼운 옷 땀 배율", "unit": "", "default": 1.8, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ttd.clean", "label": "씻은 몸 땀 배율", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ttd.dry", "label": "그늘·밤에 마르는 땀(초)", "unit": "", "default": 1.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ttd.itch", "label": "근질근질 간격", "unit": "초", "default": 90.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "ttd.tire", "label": "긁으면 고단함", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ttd.heal", "label": "씻고 가라앉기까지", "unit": "초", "default": 120.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "hodu", "name": "호두", "items": [
       {"key": "hodu.reach", "label": "호두나무 곁", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "hodu.n", "label": "장대로 터는 풋호두", "unit": "개", "default": 8, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},

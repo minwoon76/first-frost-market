@@ -408,6 +408,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ssangryuk", "name": "쌍륙", "items": [
+      {"key": "ssr.near", "label": "마주 앉는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ssr.call", "label": "쌍륙 두자고 부르는 주민 거리", "unit": "m", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "ssr.len", "label": "쌍륙 길 칸 수", "unit": "칸", "default": 16, "min": 6, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "ssr.bot_wait", "label": "주민이 생각하는 시간", "unit": "초", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ssr.idle", "label": "아무도 안 두면 판이 깨지는 시간", "unit": "초", "default": 90.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "ssr.joy", "label": "이긴 기쁨", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "pari", "name": "파리", "items": [
       {"key": "pari.max", "label": "꼬이는 파리 최대", "unit": "마리", "default": 30.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "pari.rate", "label": "미끼 하나에 꼬이는 빠르기", "unit": "마리/초", "default": 0.06, "min": 0, "max": 2, "step": 0.01, "live": true, "desc": ""},

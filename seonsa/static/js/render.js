@@ -186,6 +186,7 @@ function draw(now, dt) {
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
   for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  if (S.me && S.me.ssr && S.me.ssr[0]) { const g = S.me.ssr; add(g[9] + 1.2, () => drawSsangryuk(toX(g[8]), toY(g[9]), sc, now, g)); }   // 833장 쌍륙
   if (S.me && S.me.pari && S.pos) { const f = S.me.pari; add(S.pos.y + 0.5, () => drawPari(toX(S.pos.x), toY(S.pos.y), sc, now, f)); }   // 832장 파리
   if (S.me && S.me.gmy && S.me.gmy[0]) { const g = S.me.gmy; add(g[7] + 50, () => drawGyeongmae(toX(g[6]), toY(g[7]), sc, now, g)); }   // 831장 경매
   if (S.me && S.me.jdl) { const j = S.me.jdl; if (j[1]) add(j[1][1] + 0.03, () => drawJdlNest(toX(j[1][0]), toY(j[1][1]), sc, now, j[1][2])); if (j[0] > 0 && S.pos) add(S.pos.y + 50, () => drawSkylark(toX(S.pos.x), toY(S.pos.y), sc, now)); }   // 827장 종달새
@@ -3058,6 +3059,27 @@ function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매�
     g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
   g.restore();
 }
+function drawSsangryuk(x, y, sc, now, g) {   // 833장 쌍륙판: 칸 새긴 널빤지, 흰 말(나)·검은 말(상대), 주사위 둘
+  const L = g[6], s = sc * 1.4, w = s * 4.2, h = s * 1.1, bx = x - w / 2, by = y + s * 0.45;
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(bx + s * 0.08, by + s * 0.1, w, h);
+  ctx.fillStyle = "#b8864e"; ctx.strokeStyle = "#5a3d22"; ctx.lineWidth = Math.max(1, s * 0.05); ctx.fillRect(bx, by, w, h); ctx.strokeRect(bx, by, w, h);
+  const cw = w / (L + 1);
+  ctx.strokeStyle = "rgba(70,44,20,0.55)"; ctx.lineWidth = Math.max(1, s * 0.025);
+  for (let k = 1; k <= L; k++) { ctx.beginPath(); ctx.moveTo(bx + cw * k, by + h * 0.15); ctx.lineTo(bx + cw * k, by + h * 0.85); ctx.stroke(); }
+  const cx = (k) => bx + cw * (k + 0.5);
+  const stack = {};
+  const piece = (k, top, col) => { const key = (top ? "a" : "b") + k; const n = stack[key] = (stack[key] || 0) + 1; const px = cx(k), py = by + (top ? h * 0.3 : h * 0.7) - (n - 1) * s * 0.12; ctx.fillStyle = col; ctx.strokeStyle = "#2a1a0a"; ctx.beginPath(); ctx.ellipse(px, py, cw * 0.44, s * 0.16, 0, 0, TAU); ctx.fill(); ctx.stroke(); };
+  g[1].forEach((k) => piece(Math.min(L, k), true, k >= L ? "#fff8c0" : "#f4efe2"));
+  g[2][0].forEach((k, i) => piece(Math.max(0, Math.min(L, k)), false, g[2][1][i] ? "#555" : "#2a2a30"));
+  if (g[3]) {
+    g[3].forEach((d, i) => { const dx = x + s * (2.5 + i * 0.62), dy = by + h * 0.5 + Math.sin(now / 200 + i) * s * 0.03, r = s * 0.24; ctx.fillStyle = "#f6f0e0"; ctx.strokeStyle = "#5a4a30"; ctx.beginPath(); ctx.rect(dx - r, dy - r, r * 2, r * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = d === 1 || d === 4 ? "#c0302a" : "#222"; const pts = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[d] || []; pts.forEach(([u, v]) => { ctx.beginPath(); ctx.arc(dx + u * r * 0.5, dy + v * r * 0.5, r * 0.16, 0, TAU); ctx.fill(); }); });
+  }
+  ctx.restore();
+  worldLabel(g[4] ? "내 차례" : `${g[0]} 차례`, x - s * 2.6, by + h * 0.5, sc * 0.9, g[4] ? "#fff2a8" : "#e8e0d0", true);
+  if (g[7]) worldLabel(g[7], x, by + h + s * 0.35, sc * 0.8, "#fff", false);
+}
+
 function drawPari(x, y, sc, now, f) {   // 832장 파리: 머리 둘레를 윙윙 맴도는 작은 파리들, 탁! 치면 납작
   const n = Math.min(14, f[0]);
   ctx.save();

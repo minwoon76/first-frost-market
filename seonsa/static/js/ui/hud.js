@@ -1896,6 +1896,8 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.ssr && me.ssr[0] === null && inv["쌍륙판"]) A("쌍륙 한 판 두기 (이웃과 마주 앉아)", () => send({ t: "ssr_play" }), GUIDE.cur === "ssrplay" ? "E" : null, null, "use");   // 833장
+  if (me.ssr && me.ssr[0] && me.ssr[4]) { const g = me.ssr; if (!g[3]) A(g[10] ? "쌍륙: 주사위 던지기" : "쌍륙: 주사위 던지기 (상대가 오는 중)", () => send({ t: "ssr_roll" }), GUIDE.cur === "ssrplay" && g[10] ? "E" : null, null, "use"); else g[5].forEach((o, k) => A(`쌍륙 ${o[1]}`, () => send({ t: "ssr_move", m: o[0] }), GUIDE.cur === "ssrplay" && k === 0 ? "E" : null, null, "use")); }   // 833장
   if (me.pari && me.pari[0] > 0 && inv["파리채"]) A(`파리채로 탁! (파리 ${me.pari[0]}마리)`, () => send({ t: "pari_swat" }), GUIDE.cur === "pariswat" ? "E" : null, null, "use");   // 832장
   if (me.gmy && me.gmy[0] === null) A(`경매 열기 (${me.gmy[2]})`, () => send({ t: "gmy_open", item: me.gmy[2] }), GUIDE.cur === "gmyopen" ? "E" : null, null, "use");   // 831장
   if (me.gmy && me.gmy[0] && !me.gmy[4] && !me.gmy[5]) { const nx = me.gmy[1] + (me.gmy[2] ? 1 : 0); if ((inv["조가비"] || 0) >= nx) A(`경매 값 부르기: ${me.gmy[0]} 조가비 ${nx}`, () => send({ t: "gmy_bid" }), null, null, "use"); }   // 831장

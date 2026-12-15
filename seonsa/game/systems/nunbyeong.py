@@ -27,7 +27,7 @@ class NunbyeongSystem:
         return B["nbg.slow"] if self.nbg_sick(p) else 1.0
 
     def _nbg_catch(self, p, src=None):
-        if self.nbg_sick(p):
+        if self.nbg_sick(p) or self.tjb_healthy(p):   # 토정비결 건강수 (tojeong.py)
             return False
         p.nbg_until = self.t + B["nbg.days"] * CYCLE
         p.nbg_near = 0.0
@@ -43,7 +43,7 @@ class NunbyeongSystem:
         if p.has(GOGGLES):
             p.nbg_dodged = getattr(p, "nbg_dodged", 0) + 1
             return ""
-        ch = B["nbg.muk"] * (2.0 if (self.weather in ("rain", "storm") or self.flood > 0.2) else 1.0)
+        ch = B["nbg.muk"] * (2.0 if (self.weather in ("rain", "storm") or self.flood > 0.2) else 1.0) * self.tjb_water(p)   # 토정비결 물조심
         if self.rng.random() >= ch:
             return ""
         self._nbg_catch(p)

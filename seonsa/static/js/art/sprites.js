@@ -5651,6 +5651,22 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawLycoris(g, x, y, u, now, st, wild) {   // 766장 상사화: 봄엔 길쭉한 잎 무더기, 늦여름엔 잎 없이 맨 꽃대 끝에 연분홍 나팔꽃 송이
+  g.save();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * (wild ? 0.8 : 0.4), u * 0.2, 0, 0, TAU); g.fill();
+  if (st === 0) { g.fillStyle = "#8a6a48"; g.beginPath(); g.ellipse(x, y, u * 0.25, u * 0.08, 0, 0, TAU); g.fill(); g.restore(); return; }
+  const n = wild ? 6 : 3;
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0.5 : i / (n - 1), dx = (t * 2 - 1) * u * (wild ? 0.6 : 0.25), sw = Math.sin(now / 1400 + i) * u * 0.03;
+    if (st === 1) { for (const s of [-1, 1]) { g.strokeStyle = "#4a8a32"; g.lineWidth = Math.max(1, u * 0.08); g.lineCap = "round"; g.beginPath(); g.moveTo(x + dx, y); g.quadraticCurveTo(x + dx + s * u * 0.25, y - u * 0.4, x + dx + s * u * 0.45 + sw, y - u * 0.55); g.stroke(); } continue; }
+    const top = y - u * (1.2 + (i % 2) * 0.2);
+    g.strokeStyle = "#5a8a3a"; g.lineWidth = Math.max(0.8, u * 0.04); g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x + dx + sw, top); g.stroke();
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.55, fx = x + dx + sw + Math.cos(a) * u * 0.18, fy = top + Math.sin(a) * u * 0.12 + u * 0.05;
+      g.fillStyle = "#f2a8c0"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015); g.beginPath(); g.ellipse(fx, fy, u * 0.14, u * 0.06, a, 0, TAU); g.fill(); g.stroke(); }
+    g.fillStyle = "#e07898"; g.beginPath(); g.arc(x + dx + sw, top, u * 0.06, 0, TAU); g.fill();
+  }
+  g.restore();
+}
 function drawWolfberry(g, x, y, u, now) {   // 765장 구기자: 활처럼 휜 가시 가지, 가는 잎, 가을엔 길쭉한 빨간 열매가 조롱조롱
   g.save();
   g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.08, u * 0.95, u * 0.28, 0, 0, TAU); g.fill();

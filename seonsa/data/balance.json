@@ -403,6 +403,18 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sangsahwa", "name": "상사화", "items": [
+      {"key": "ssh.far", "label": "무리: 마을에서 거리(최소)", "unit": "m", "default": 36, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "ssh.reach", "label": "캐는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ssh.bloom_from", "label": "여름 며칠째부터 꽃", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "ssh.home", "label": "심는 곳: 내 집에서", "unit": "m", "default": 8.0, "min": 3, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ssh.grave", "label": "심는 곳: 무덤에서", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ssh.max", "label": "한 사람 심는 포기", "unit": "포기", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ssh.root", "label": "꽃 피기까지 적어도", "unit": "일", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "ssh.near", "label": "핀 꽃 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ssh.ease", "label": "핀 꽃 곁 외로움 풀림", "unit": "", "default": 40.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ssh.joy", "label": "핀 꽃 곁 기쁨", "unit": "초", "default": 180.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "gugija", "name": "구기자", "items": [
       {"key": "ggj.near", "label": "덤불: 마을에서 거리(최소)", "unit": "m", "default": 34, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "ggj.reach", "label": "따는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},

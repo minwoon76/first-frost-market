@@ -11364,6 +11364,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gaenari_cuttings(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 3) * W.CYCLE + 100   # 봄 아침
+        self.assertEqual(w.season, "봄")
+        x, y = w.gnr_spot()
+        p.x, p.y = x + 1, y
+        w.command(p, {"t": "gnr_cut"})
+        self.assertEqual(p.inv.get("개나리 가지"), int(W.B["gnr.n"]))
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 40, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        for i in range(3):
+            hx, hy = W.CAMP[0] + 40, W.CAMP[1] + 30
+            home.x, home.y = hx, hy
+            ok = False
+            for a in range(24):
+                p.x, p.y = hx + 5.0 * math.cos(a * 0.26 + i * 2.1), hy + 5.0 * math.sin(a * 0.26 + i * 2.1)
+                if w.gnr_plant_why(p) is None:
+                    ok = True
+                    break
+            self.assertTrue(ok, w.gnr_plant_why(p))
+            w.command(p, {"t": "gnr_plant"})
+        self.assertEqual(p.gnr_planted, 3)
+        p.x, p.y = home.x + 1, home.y
+        p.joy = 0.0
+        w._step_gaenari(4.0)
+        self.assertFalse(getattr(p, "gnr_springs", 0))   # 아직 뿌리가 안 내렸다
+        w.t += W.CYCLE * int(W.B["gnr.root"])
+        w._step_gaenari(4.0)
+        self.assertEqual(p.gnr_springs, 1)
+        self.assertGreaterEqual(p.joy, W.B["gnr.joy"])
+        self.assertEqual(w.gnr_view(p)["n"], 3)
+
     def test_daenggi_praise(self):
         w = fresh_world()
         p = arrive(w)

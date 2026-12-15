@@ -5651,6 +5651,31 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawForsythia(g, x, y, u, now, st) {   // 762장 개나리: 활처럼 휘어 늘어진 가지, 봄엔 노란 종꽃이 가지마다. st 0 갓 꽂은 가지, 1 뿌리 내린 덤불, 2 큰 덤불
+  g.save();
+  const season = S.wx && S.wx.season, spring = season === "봄", winter = season === "겨울";
+  if (st === 0) {
+    g.fillStyle = "rgba(60,40,20,0.3)"; g.beginPath(); g.ellipse(x, y, u * 0.25, u * 0.08, 0, 0, TAU); g.fill();
+    g.strokeStyle = THEME.ink; g.lineWidth = Math.max(1, u * 0.07); g.lineCap = "round"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + u * 0.2, y - u * 0.75); g.stroke();
+    g.strokeStyle = "#8a7a4a"; g.lineWidth = Math.max(0.6, u * 0.045); g.stroke();
+    g.fillStyle = spring ? "#f2d03a" : "#7aa848"; for (const t of [0.5, 0.8]) { g.beginPath(); g.arc(x + u * 0.2 * t + u * 0.06, y - u * 0.75 * t, u * 0.06, 0, TAU); g.fill(); }
+    g.restore(); return;
+  }
+  const n = st === 2 ? 11 : 7, span = st === 2 ? 1.25 : 0.85;
+  g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.1, u * span, u * span * 0.3, 0, 0, TAU); g.fill();
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), dir = t * 2 - 1, sw = Math.sin(now / 1300 + i) * u * 0.03;
+    const tx = x + dir * u * span * 1.05 + sw, ty = y - u * (0.15 + (1 - Math.abs(dir)) * 0.2), cx = x + dir * u * span * 0.4, cy = y - u * (0.9 + (1 - Math.abs(dir)) * 0.6) * (st === 2 ? 1.2 : 0.9);
+    g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.8, u * 0.05); g.beginPath(); g.moveTo(x + dir * u * 0.1, y); g.quadraticCurveTo(cx, cy, tx, ty); g.stroke();
+    g.strokeStyle = winter ? "#8a7058" : "#7a8a48"; g.lineWidth = Math.max(0.5, u * 0.03); g.stroke();
+    for (let k = 1; k <= 5; k++) {
+      const s = 0.25 + k * 0.14, a = 1 - s, bx = a * a * (x + dir * u * 0.1) + 2 * a * s * cx + s * s * tx, by = a * a * y + 2 * a * s * cy + s * s * ty;
+      if (spring) { g.fillStyle = "#f6d23a"; g.strokeStyle = "#b08a10"; g.lineWidth = Math.max(0.3, u * 0.012); for (const q of [-1, 1]) { g.beginPath(); g.ellipse(bx + q * u * 0.06, by + u * 0.03, u * 0.08, u * 0.045, q * 0.6, 0, TAU); g.fill(); g.stroke(); } }
+      else if (!winter) { g.fillStyle = k % 2 ? "#6a9a3e" : "#5a8a34"; g.beginPath(); g.ellipse(bx + (k % 2 ? 1 : -1) * u * 0.06, by, u * 0.08, u * 0.035, (k % 2 ? 0.5 : -0.5), 0, TAU); g.fill(); }
+    }
+  }
+  g.restore();
+}
 function drawMallow(g, x, y, u, now, full) {   // 760장 아욱: 둥근 부채꼴 잎이 소복한 무더기, 잎겨드랑이 연분홍 잔꽃. 베고 나면 새순만 짧게
   g.save();
   g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.12, u * 0.95, u * 0.3, 0, 0, TAU); g.fill();

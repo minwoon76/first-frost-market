@@ -1892,6 +1892,11 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (S.pos && me.sse && me.sse[0] != null) { const v = me.sse, near = dist(v[0], v[1], S.pos.x, S.pos.y) <= ((S.balance || {})["sse.reach"] ?? 3.5) - 0.3, at = { x: v[0], y: v[1] };
+    if (near && !v[4] && inv["물 토기"]) A("수세미 덩굴에 물 주기", () => send({ t: "sse_water" }), GUIDE.cur === "ssewater" ? "E" : null, at, "gather");
+    if (near && v[3] > 0) A(v[5] ? "수세미 따기 (늙은 수세미)" : "수세미 따기 (풋수세미)", () => send({ t: "sse_pick" }), GUIDE.cur === "ssepick" ? "E" : null, at, "gather"); }   // 821장
+  if (S.pos && inv["수세미씨"] && !(me.sse && me.sse[0] != null)) { const hs = homeStruct(); if (hs && dist(hs[2], hs[3], S.pos.x, S.pos.y) <= ((S.balance || {})["sse.home"] ?? 6) - 0.5) A("수세미씨 심기 (집 벽 밑)", () => send({ t: "use", item: "수세미씨" }), GUIDE.cur === "sseplant" ? "E" : null, null, "use"); }
+  if (inv["수세미"] && me.washWater && !(me.clean > 1800)) A("수세미로 때 밀기", () => send({ t: "use", item: "수세미" }), GUIDE.cur === "ssescrub" ? "E" : null, null, "gather");   // 821장
   if (me.gyg) { const g = me.gyg, PN = ["아리랑", "도라지 타령", "뱃노래", "가야금 산조"]; if (!g[0]) A("가야금 줄 고르기 (안족 옮기기)", () => send({ t: "gyg_tune" }), GUIDE.cur === "gygtune" ? "E" : null, null, "use");
     if (!g[5]) g[2].slice().reverse().forEach((i, k) => A(`가야금 타기: ${PN[i]}`, () => send({ t: "gyg_play", i }), GUIDE.cur === "gygplay" && k === 0 ? "E" : null, null, "use")); }   // 820장
   if (me.mlm && me.mlm[0] && inv["매실청"]) A("매실청 한 모금 (멀미 가라앉히기)", () => send({ t: "use", item: "매실청" }), GUIDE.cur === "mlmrest" ? "E" : null, null, "use");   // 819장

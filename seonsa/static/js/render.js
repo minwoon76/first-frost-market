@@ -186,6 +186,7 @@ function draw(now, dt) {
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
   for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  if (S.me && S.me.sse && S.me.sse[0] != null) { const v = S.me.sse; add(v[1] + 0.05, () => drawSusemi(toX(v[0]), toY(v[1]), sc, now, v[2], v[3], v[5])); }   // 821장 수세미
   if (S.me && S.me.gyg && S.me.gyg[3] && S.pos) add(S.pos.y + 0.3, () => drawGayageum(toX(S.pos.x), toY(S.pos.y), sc, now));   // 820장 가야금
   if (S.me && S.me.msil) { const m = S.me.msil; add(m[1] + 0.05, () => drawMaesil(toX(m[0]), toY(m[1]), sc, now, m[2])); }   // 815장 매실
   for (const s of (S.me && S.me.sng) || []) if (s[3]) add(s[2] + 0.3, () => drawSongi(toX(s[1]), toY(s[2]), sc, now));   // 814장 송이
@@ -3050,6 +3051,24 @@ function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매�
     for (let j = 0; j < 1 + (i % 2); j++) inked(g, j ? "#6f9a3a" : "#5f8a32", Math.max(1, sc * 0.03), (c) => c.ellipse(px + j * sc * 0.18, py + j * sc * 0.05, sc * 0.13, sc * 0.15, 0, 0, TAU));
     g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
   g.restore();
+}
+function drawSusemi(x, y, sc, now, g, n, autumn) {   // 821장 수세미: 집 벽을 타고 오르는 덩굴, 넓은 잎, 노란 꽃, 대롱대롱 길쭉한 열매
+  const c = ctx, t = now / 1000, FL = (S.balance || {})["sse.flower"] ?? 4, H = sc * Math.min(3.4, 0.35 + g * 0.55), sw = Math.sin(t * 0.8) * sc * 0.04;
+  c.save(); c.lineCap = "round";
+  c.strokeStyle = autumn ? "#8a7a3a" : "#4f7d2c"; c.lineWidth = Math.max(1.5, sc * 0.07);
+  c.beginPath(); c.moveTo(x, y); for (let k = 1; k <= 12; k++) { const f = k / 12; c.lineTo(x + Math.sin(f * 9) * sc * 0.25 + sw * f, y - H * f); } c.stroke();
+  if (g >= 2) { c.lineWidth = Math.max(1, sc * 0.04); c.beginPath(); c.moveTo(x, y - H * 0.5); c.quadraticCurveTo(x - sc * 0.6, y - H * 0.7, x - sc * 0.9 + sw, y - H * 0.95); c.stroke(); }
+  const leaves = Math.min(10, 1 + g * 2);
+  for (let i = 0; i < leaves; i++) { const f = (i + 0.5) / leaves, lx = x + Math.sin(f * 9) * sc * 0.25 + (i % 2 ? 1 : -1) * sc * 0.28 + sw * f, ly = y - H * f;
+    inked(c, autumn ? (i % 3 ? "#b0a04a" : "#9a8a3a") : (i % 2 ? "#5f9a34" : "#4e8a2c"), Math.max(1, sc * 0.03), (p) => { p.moveTo(lx, ly + sc * 0.22); p.bezierCurveTo(lx - sc * 0.32, ly, lx - sc * 0.2, ly - sc * 0.3, lx, ly - sc * 0.22); p.bezierCurveTo(lx + sc * 0.2, ly - sc * 0.3, lx + sc * 0.32, ly, lx, ly + sc * 0.22); }); }
+  if (g >= FL && !autumn) for (let i = 0; i < 4; i++) { const f = 0.35 + i * 0.17, fx = x + Math.sin(f * 9 + 1.3) * sc * 0.42 + (i % 2 ? sc * 0.3 : -sc * 0.3), fy = y - H * f;
+    c.fillStyle = "#f5c925"; for (let k = 0; k < 5; k++) { const a = k * 1.2566 + t * 0.2; c.beginPath(); c.ellipse(fx + Math.cos(a) * sc * 0.09, fy + Math.sin(a) * sc * 0.09, sc * 0.08, sc * 0.05, a, 0, TAU); c.fill(); }
+    c.fillStyle = "#d08a10"; c.beginPath(); c.arc(fx, fy, sc * 0.035, 0, TAU); c.fill(); }
+  for (let i = 0; i < n; i++) { const f = 0.3 + i * 0.12, gx = x + (i % 2 ? sc * 0.75 : -sc * 0.65), gy = y - H * f, bob = Math.sin(t * 1.1 + i) * sc * 0.03;
+    c.strokeStyle = "#4f7d2c"; c.lineWidth = Math.max(1, sc * 0.025); c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + bob, gy + sc * 0.12); c.stroke();
+    inked(c, autumn ? "#d2b064" : "#9ccf55", Math.max(1, sc * 0.04), (p) => p.ellipse(gx + bob, gy + sc * 0.62, sc * 0.15, sc * 0.5, bob * 0.5, 0, TAU));
+    c.strokeStyle = autumn ? "rgba(120,90,40,0.6)" : "rgba(40,80,20,0.45)"; c.beginPath(); c.moveTo(gx + bob, gy + sc * 0.2); c.lineTo(gx + bob, gy + sc * 0.9); c.stroke(); }
+  c.restore();
 }
 function drawGayageum(x, y, sc, now) {   // 820장 가야금: 무릎 앞에 비스듬히 누운 울림통, 열두 줄, 떨리는 줄과 피어오르는 가락
   const g = ctx, t = now / 1000, L = sc * 1.5, bx = x + sc * 0.1, by = y - sc * 0.35;

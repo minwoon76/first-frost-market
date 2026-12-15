@@ -404,6 +404,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "susemi", "name": "수세미", "items": [
+      {"key": "sse.find", "label": "풀 뜯다 수세미씨 줍기", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sse.find_max", "label": "수세미씨 줍는 번 많아야", "unit": "번", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sse.home", "label": "수세미 심는 집 곁", "unit": "m", "default": 6.0, "min": 2, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sse.reach", "label": "수세미 덩굴 곁", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sse.flower", "label": "수세미꽃 피는 마디", "unit": "", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sse.max", "label": "수세미 열매 많아야", "unit": "개", "default": 4, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sse.clean", "label": "수세미로 문지르면 깨끗한 동안", "unit": "초", "default": 3600.0, "min": 0, "max": 14400, "step": 300, "live": true, "desc": ""},
+      {"key": "sse.lice", "label": "수세미가 털어 내는 이", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sse.wear", "label": "수세미 닳는 번", "unit": "번", "default": 20, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "gayageum", "name": "가야금", "items": [
       {"key": "gyg.rest", "label": "가야금 타기 간격", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
       {"key": "gyg.range", "label": "가야금 소리 들리는 거리", "unit": "m", "default": 14.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},

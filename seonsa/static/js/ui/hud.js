@@ -1939,7 +1939,8 @@ function contextActions() {
   if (me.kpi) {   // 790장 코피
     if (me.kpi[2]) A("쑥 잎 비벼 코피 막기", () => send({ t: "kpi_plug" }), "E", null, "heal");
     if (!me.kpi[1]) A("고개 숙이고 콧등 누르기", () => send({ t: "kpi_press" }), me.kpi[2] ? null : "E", null, "heal");
-    A("고개 젖히기", () => send({ t: "kpi_tilt" }), null, null, "heal"); }
+    if (me.kpi[1]) A("콧등을 꾹 누르고 가만히 서 있다 (걸으면 다시 흐른다)", null, null, null, "none");   /* 재미 시험: 새 세계 28일째 누르는 동안 남은 단추가 '고개 젖히기'뿐이라 누르기↔젖히기 5번씩 (멎을 만하면 젖혀 배 47→27, 체력 100→85) */
+    else A("고개 젖히기", () => send({ t: "kpi_tilt" }), null, null, "heal"); }
   if (inv["약식"] > 0 && S.pos && S.wx && S.wx.daebo) { const r = (S.balance || {})["yks.reach"] ?? 4, f = (S.structs || []).find((s) => (s[1] === "밭" || s[1] === "논") && s[4] === me.id && dist(s[2], s[3], S.pos.x, S.pos.y) <= r && !(me.yks && me.yks[0].includes(s[0])));   // 789장
     if (f) A("밭머리에 약식 놓아 까마귀 밥 주기", () => send({ t: "yks_offer", id: f[0] }), "E", null, "give"); }
   if (inv["콩국수"] > 0 && (GUIDE.cur === "kgseat" || (me.heat || 0) > 50 || me.hunger < 50)) A(inv["얼음덩이"] ? "얼음 띄운 콩국수 먹기" : "콩국수 먹기", () => send({ t: "use", item: "콩국수" }), GUIDE.cur === "kgseat" ? "E" : null, null, "eat");   // 788장

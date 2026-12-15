@@ -5667,7 +5667,7 @@ function guideUpdate(m) {
     const fetch = (it, n, why) => { if (store && (store[5] || {})[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(store[5][it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; return true; } return false; };
     const water = (why) => { const src = waterSource(me); if (src) { GUIDE.target = src; farmHow = why; } else if (!fetch("토기", 1, "물 길을 토기를 창고에서 꺼내자")) { craftName = "토기"; farmHow = "물 길을 토기부터"; } };
     if (cur.id === "nuruk") {
-      if ((me.inv["조"] || 0) < 2) { craftName = null; if (!fetch("조", 2 - (me.inv["조"] || 0), "누룩 띄울 조를 창고에서 꺼내자")) { const f = myStructs().find((st) => st[1] === "밭" && fieldCrop(st[5] || {})); GUIDE.target = f ? { x: f[2], y: f[3], kind: "struct" } : nearestRes("bush", 1, 300); farmHow = `누룩 띄울 조가 모자란다 (${me.inv["조"] || 0}/2)`; } }
+      if ((me.inv["조"] || 0) < 2) { craftName = null; if (!fetch("조", 2 - (me.inv["조"] || 0), "누룩 띄울 조를 창고에서 꺼내자")) { const gp = grainPlan(me, `누룩 띄울 조가 모자란다 (${me.inv["조"] || 0}/2).`); GUIDE.target = gp.target || null; if (gp.craft) craftName = gp.craft; farmHow = gp.how; } }   /* 재미 시험: 새 세계 21일째 조가 없는데 열매 덤불로 갔다 (덤불엔 조가 없다) → 밭 돌보기·씨앗 뿌리기 길 */
       else if (!me.inv["물 토기"]) { craftName = null; water("조를 축일 물을 토기에 길어 오자"); }
     } else if (cur.id === "suldok" && canCraft("술독") && h && dist(h[2], h[3], S.pos.x, S.pos.y) > 10) { GUIDE.target = { x: h[2] - 5, y: h[3] - 4, kind: "spot", strict: true }; farmHow = "술독은 집 곁 그늘에 앉히자"; }
     else if (cur.id === "brewput" && jar) {
@@ -6874,6 +6874,12 @@ function guideUpdate(m) {
     else if (me.act) {}   // 하던 짓(줍기·먹기)은 멈춤 셈을 끊지 않는다
     else if (!st || now - st.last > 150000) sm[cur.id] = { t: now, last: now };
     else { st.last = now; if (now - st.t > 90000 && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > now) && !s.event && !s.night && !s.late && inSeason(s))) { (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = now + 180000; delete sm[cur.id]; } }
+  }
+  {   /* 재미 시험: 새 세계 22일째 술 빚기(brewput)처럼 대상·만들 것 없이 낮에 서 있는 단계 → 40초 지나면 90초 미루고 다른 단계 먼저 (단계마다 따로 고치던 "그동안 다른 일" 틀을 넓힘) */
+    const idle = daytime && S.pos && !GUIDE.target && !craftName && !GUIDE.craft && !sub && !trapNow && !nightWait && !duskHold && !cur.wait && !cur.event && !cur.night && !(me.act && me.act[0]);
+    if (!idle) GUIDE.idleT = null;
+    else if (!GUIDE.idleT || GUIDE.idleT.id !== cur.id) GUIDE.idleT = { id: cur.id, t: Date.now() };
+    else if (Date.now() - GUIDE.idleT.t > 40000 && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) { GUIDE.waitDefer = GUIDE.waitDefer || {}; GUIDE.waitDefer[cur.id] = Date.now() + 90000; GUIDE.idleT = null; const ci = GUIDE_STEPS.indexOf(cur); for (const s of GUIDE_STEPS.slice(ci + 1)) if ((s.ch || 1) === (cur.ch || 1) && !GUIDE.done.has(s.id)) GUIDE.waitDefer[s.id] = Date.now() + 90000; }   /* 그 장 뒷일(빚은 술 거르기·나누기)도 앞일에 매여 서 있으니 함께 */
   }
   const dots = chSteps.map((s, i) => `<i class="${GUIDE.done.has(s.id) ? "on" : i === idx ? "now" : ""}"></i>`).join("");
   const gic = ((cur.id === "invent" || cur.id === "upgrade") && craftName) || cur.icon || cur.item || cur.craft || (cur.fire ? "__fire" : RES_ITEM[cur.res]) || "__hand";

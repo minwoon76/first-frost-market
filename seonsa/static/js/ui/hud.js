@@ -1882,6 +1882,7 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (me.ayk && me.ayk[2]) A("아욱 베기", () => send({ t: "ayk_cut" }), "E", null, "none");   // 760장
   if (me.uey && me.uey[2] && (inv["돌괭이"] || 0) > 0) A("우엉 캐기", () => send({ t: "uey_dig" }), "E", null, "none");   // 752장
   if (me.bdc && me.bdc[0]) A("버들치 넣기", () => send({ t: "bdc_put", id: me.bdc[0] }), "E", null, "none");   // 751장
   else if (me.bdc && me.bdc[3] && me.bdc[1] > 0 && (inv["소쿠리"] || 0) > 0 && ((inv["토기"] || 0) > 0 || (inv["물 토기"] || 0) > 0)) A(`버들치 뜨기 (${me.bdc[1]})`, () => send({ t: "bdc_catch" }), null, null, "none");   // 751장

@@ -5651,6 +5651,27 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawMallow(g, x, y, u, now, full) {   // 760장 아욱: 둥근 부채꼴 잎이 소복한 무더기, 잎겨드랑이 연분홍 잔꽃. 베고 나면 새순만 짧게
+  g.save();
+  g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.12, u * 0.95, u * 0.3, 0, 0, TAU); g.fill();
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025);
+  const tall = full ? 1 : 0.45;
+  const leaves = [[-0.55, -0.05], [0.55, -0.02], [-0.3, -0.35], [0.3, -0.38], [0, -0.6], [0, -0.05], [-0.62, -0.42], [0.62, -0.45]];
+  for (let i = 0; i < leaves.length; i++) {
+    const [lx, ly0] = leaves[i], ly = ly0 * tall, r = u * (full ? 0.27 : 0.17), sw = Math.sin(now / 1500 + i) * 0.05;
+    if (!full && i > 5) continue;
+    const cx = x + lx * u * (full ? 1 : 0.7), cy = y + ly * u;
+    g.strokeStyle = "#4a6a28"; g.beginPath(); g.moveTo(x + lx * u * 0.2, y); g.lineTo(cx, cy); g.stroke();
+    g.save(); g.translate(cx, cy); g.rotate(sw + lx * 0.4);
+    g.fillStyle = i % 2 ? "#6aa84a" : "#5a9a3e"; g.strokeStyle = THEME.ink; g.beginPath();
+    for (let k = 0; k <= 10; k++) { const a = Math.PI * (1.05 + k * 0.09), rr = r * (1 + 0.12 * Math.cos(k * 3.2)); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * 0.9 + r * 0.25); }
+    g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(40,70,20,0.55)"; for (let k = 0; k < 5; k++) { const a = Math.PI * (1.15 + k * 0.18); g.beginPath(); g.moveTo(0, r * 0.25); g.lineTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.75 + r * 0.25); g.stroke(); }
+    g.restore();
+  }
+  if (full) { g.fillStyle = "#f4c8d8"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015); for (const [fx, fy] of [[-0.2, -0.2], [0.18, -0.25], [-0.42, -0.25], [0.4, -0.22], [0.05, -0.42]]) { g.beginPath(); g.arc(x + fx * u, y + fy * u, u * 0.06, 0, TAU); g.fill(); g.stroke(); } }
+  g.restore();
+}
 function drawBurdock(g, x, y, u, now) {   // 752장 우엉: 넓은 하트꼴 잎 덤불, 가을엔 보랏빛 끝의 동글동글 가시 열매
   g.save();
   g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.15, u * 1.0, u * 0.32, 0, 0, TAU); g.fill();

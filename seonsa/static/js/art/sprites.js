@@ -633,6 +633,7 @@ function drawPaddy(st, x, y, u, lw, g, now) {
     g.globalAlpha = 1;
   }
   g.restore();
+  if (fd["두렁콩"] != null) drawDikeBeans(st, (S.clockDay || 0) - fd["두렁콩"], x, y, u, lw, g, now, W2, H2);   // 두렁콩 (754장)
   if (!winter && (fd["개구리밥"] || 0) > 0) drawDuckweed(st, fd["개구리밥"], x, y, u, g, W2, H2);   // 개구리밥 (742장)
   if (fd["개구리"]) drawFrogs(st, fd["개구리"], x, y, u, lw, g, now, W2, H2);   // 개구리 (169장)
   if (fd["미꾸라지"] && S.wx && S.wx.season === "가을" && !fieldCrop(fd)) for (let i = 0; i < Math.min(5, fd["미꾸라지"]); i++) {   // 미꾸라지 (203장): 빈 논 진흙에 꿈틀대는 몸
@@ -5554,6 +5555,20 @@ function drawStonecrop(g, x, y, u, lush, now) {   // 715장 돌나물: 이끼 �
     g.fillStyle = lush ? (i % 3 ? "#6aa83a" : "#9ad058") : "#7a8a40"; g.strokeStyle = "#3a5a1a"; g.lineWidth = lineW(u) * 0.2;
     for (let k = 0; k < 5; k++) { const a = k * 1.2566 + h1 * 3; g.beginPath(); g.ellipse(px + Math.cos(a) * u * 0.13 + sw, py + Math.sin(a) * u * 0.08, u * 0.12, u * 0.065, a, 0, TAU); g.fill(); g.stroke(); }
     if (!lush && i % 4 === 0) { g.fillStyle = "#e8c838"; g.beginPath(); g.arc(px, py - u * 0.02, u * 0.06, 0, TAU); g.fill(); } }
+  g.restore();
+}
+function drawDikeBeans(st, age, x, y, u, lw, g, now, W2, H2) {   // 754장 논두렁 콩: 둑 위로 줄지어 선 콩 포기. 자라면 잎이 무성, 가을엔 누런 꼬투리
+  const autumn = S.wx && S.wx.season === "가을", k = Math.max(0.25, Math.min(1, (age + 1) / 8)), ripe = autumn && age >= ((S.balance || {})["drk.days"] ?? 6);
+  g.save();
+  for (const [ey, sl] of [[-H2 * 1.02, -0.025], [H2 * 1.01, 0.01]]) {
+    for (let i = 0; i < 6; i++) {
+      const t = (i + 0.5) / 6, px = x - W2 * 0.92 + t * W2 * 1.84, py = y + ey + t * sl * W2, sway = Math.sin(now / 1100 + i * 1.7) * u * 0.03, h = u * 0.8 * k;
+      g.strokeStyle = ripe ? "#8a7038" : "#4a7a2a"; g.lineWidth = Math.max(0.8, u * 0.05); g.beginPath(); g.moveTo(px, py); g.lineTo(px + sway, py - h); g.stroke();
+      g.fillStyle = ripe ? "#c8a050" : "#6aa040"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, lw * 0.4);
+      for (const [dx, dy, r] of [[-0.12, -0.75, -0.5], [0.12, -0.9, 0.5], [0, -1.05, 0]]) { g.beginPath(); g.ellipse(px + sway + dx * u * k * 2.2, py + dy * h, u * 0.17 * k + 0.6, u * 0.11 * k + 0.4, r, 0, TAU); g.fill(); g.stroke(); }
+      if (ripe) { g.fillStyle = "#a07a30"; for (const dy of [-0.5, -0.7]) { g.beginPath(); g.ellipse(px + sway + u * 0.08, py + dy * h, u * 0.06, u * 0.17, 0.3, 0, TAU); g.fill(); } }
+    }
+  }
   g.restore();
 }
 function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이 꿴 감(주황)·곶감(분 핀 갈색), 내려앉은 직박구리 떼, 둘러친 새막이 발

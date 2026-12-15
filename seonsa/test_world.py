@@ -11362,6 +11362,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_durengkong_dike(self):
+        w = fresh_world()
+        p = arrive(w)
+        sd = int(W.B["time.season_days"])
+        w.t = (3 * sd + 4 - 1) * W.CYCLE + 600   # 봄 4일째
+        pd = W.Struct(w.nid(), "논", p.x + 1.5, p.y, p.id)
+        pd.inv = {"볍씨": 4, "자람": 10, "물": 100.0, "물꼬": 1}
+        w.structs[pd.id] = pd
+        p.inv.clear()
+        w.command(p, {"t": "drk_plant", "id": pd.id})
+        self.assertIsNone(pd.inv.get("두렁콩"))   # 콩이 없다
+        p.add("콩", 5)
+        self.assertEqual(w.drk_view(p)[1], 1)
+        w.command(p, {"t": "drk_plant", "id": pd.id})
+        self.assertEqual(pd.inv.get("두렁콩"), w.day_no)
+        self.assertEqual(p.inv.get("콩"), 5 - int(W.B["drk.seeds"]))
+        w.t += W.CYCLE * int(W.B["drk.root"])
+        w.rng.random = lambda: 0.0
+        try:
+            w.paddy_flood(pd)
+        finally:
+            del w.rng.random
+        self.assertEqual(pd.inv.get("볍씨"), 4)   # 두렁이 버텼다
+        self.assertEqual(p.drk_saved, 1)
+        w.command(p, {"t": "drk_take", "id": pd.id})
+        self.assertIsNotNone(pd.inv.get("두렁콩"))   # 아직 안 여묾
+        w.t = (4 * sd + 8) * W.CYCLE + 600   # 이듬해 가을 3일째
+        self.assertEqual(w.drk_view(p)[1], 2)
+        w.command(p, {"t": "drk_take", "id": pd.id})
+        self.assertIsNone(pd.inv.get("두렁콩"))
+        self.assertEqual(p.inv.get("콩"), 5 - int(W.B["drk.seeds"]) + int(W.B["drk.yield"]))
+
     def test_jikbakguri_rack(self):
         w = fresh_world()
         p = arrive(w)

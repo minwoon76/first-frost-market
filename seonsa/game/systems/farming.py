@@ -79,6 +79,8 @@ class FarmingSystem:
         """큰물(폭우)이 논을 덮쳤다: 논둑은 남고, 물꼬가 트여 있으면 벼가 쓸려 간다"""
         if not s.inv.get("물꼬") or not planted(s)[0]:
             return
+        if self.drk_hold(s):   # 두렁콩 뿌리가 논두렁을 붙든다 (durengkong.py)
+            return
         n = planted(s)[1]
         self._clear_field(s)
         self.structs_changed = True

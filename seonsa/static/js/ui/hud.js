@@ -1882,6 +1882,8 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (me.bto && me.bto[2]) A("복토 뜨기", () => send({ t: "bto_take" }), GUIDE.cur === "btotake" ? "E" : null, null, "none");   // 776장
+  if (me.bto && me.bto[6]) A("부뚜막에 복토 바르기", () => send({ t: "bto_put" }), GUIDE.cur === "btoput" ? "E" : null, null, "none");
   if (me.dbs && me.dbs[2]) A("동박새 먹이 걸기", () => send({ t: "dbs_feed" }), GUIDE.cur === "dbsfeed" ? "E" : null, null, "none");   // 775장
   if (me.jwg && me.jwg[2]) A("정화수 올리기", () => send({ t: "jwg_offer" }), GUIDE.cur === "jwgoffer" ? "E" : null, null, "none");   // 773장
   if (me.yal && me.yal[5]) A("용알 뜨기", () => send({ t: "yal_scoop", id: me.yal[2] }), "E", null, "none");   // 772장

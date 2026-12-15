@@ -5651,6 +5651,16 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawBoktoHearth(g, x, y, sc) {   // 776장 복토: 부뚜막(불 왼쪽 돌) 위에 꾹꾹 바른 흙덩이와 손자국
+  g.save();
+  const bx = x - sc * 1.35, by = y + sc * 0.5, s = sc * 0.5;
+  g.fillStyle = "#7a5030"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, sc * 0.03);
+  g.beginPath(); g.moveTo(bx - s, by + s * 0.35); g.quadraticCurveTo(bx - s * 0.7, by - s * 0.55, bx, by - s * 0.6); g.quadraticCurveTo(bx + s * 0.75, by - s * 0.5, bx + s, by + s * 0.35); g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = "#5a381e"; g.lineWidth = Math.max(0.5, sc * 0.025);
+  for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(bx + i * s * 0.28, by - s * 0.35); g.lineTo(bx + i * s * 0.3, by + s * 0.1); g.stroke(); }
+  g.fillStyle = "#e8c050"; g.beginPath(); g.arc(bx + s * 0.55, by - s * 0.55, s * 0.13, 0, TAU); g.fill();
+  g.restore();
+}
 function drawWhiteEyes(g, x, y, sc, now, n) {   // 775장 동박새: 동백 우듬지에 매달린 연둣빛 작은 새들, 눈가에 흰 테
   g.save();
   for (let i = 0; i < n; i++) {

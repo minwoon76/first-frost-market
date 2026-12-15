@@ -11409,6 +11409,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bokto_take_and_put(self):
+        w = fresh_world()
+        from game.entities import Fire
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        p.inv.clear()
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 40, W.CAMP[1] + 30, p.id)
+        rich = W.Struct(w.nid(), "움막", W.CAMP[0] - 40, W.CAMP[1] + 30, q.id)
+        st = W.Struct(w.nid(), "창고", rich.x - 4, rich.y, q.id); st.inv = {"돌": 9}
+        for s in (home, rich, st):
+            w.structs[s.id] = s
+        f = Fire(w.nid(), home.x + 4, home.y + 2, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        sd = int(W.B["time.season_days"])
+        d = next(k for k in range(sd * 3 + 1, sd * 4) if w.full_moon(k + 1))
+        w.t = (d - 1) * W.CYCLE + W.DAY_LEN + 300   # 대보름 전날 밤
+        self.assertEqual(w.day_no, d)
+        self.assertTrue(w.bto_night())
+        p.x, p.y = rich.x + 2, rich.y
+        q.x, q.y = rich.x + 3, rich.y   # 주인이 깨어 지킨다
+        w.command(p, {"t": "bto_take"})
+        self.assertEqual(p.bto_caught, 1)
+        self.assertFalse(p.inv.get("복토"))
+        q.x, q.y = rich.x + 60, rich.y
+        self.assertEqual(w.bto_view(p)[2], 1)
+        w.command(p, {"t": "bto_take"})
+        self.assertEqual(p.inv.get("복토"), 1)
+        self.assertEqual(p.bto_rich, w.seol_year())
+        p.x, p.y = f.x + 1.5, f.y
+        self.assertEqual(w.bto_view(p)[6], 1)
+        w.command(p, {"t": "bto_put"})
+        self.assertEqual(p.bto_puts, 1)
+        self.assertTrue(w.bto_done(p))
+        self.assertEqual(w.bto_yield(p, 10)[0], round(10 * W.B["bto.rich"]))
+        w.t += W.CYCLE - W.DAY_LEN   # 이튿날 아침
+        q.out.clear()
+        w._step_bokto(1.0)
+        self.assertEqual(q.bto_lost, 1)
+
     def test_dongbaksae_feed_more_seeds(self):
         w = fresh_world()
         p = arrive(w)

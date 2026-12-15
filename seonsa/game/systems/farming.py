@@ -521,6 +521,8 @@ class FarmingSystem:
         for raw in ("생고기", "물고기"):
             for p in self.people.values():
                 n = p.inv.get(raw, 0)
+                if n and not p.bot and 0 <= self.t - getattr(p, "born", -1e18) < B["food.rot_newbie_days"] * (B["time.day_len"] + B["time.night_len"]):
+                    continue   # 재미 시험: 처음 온 사람이 첫날 잡은 토끼 고기가 2분 만에 상했다 (육포는 한참 뒤에 배운다) → 첫날은 안 상한다
                 if n and p.alive and self.rng.random() < rate * n:
                     p.take(raw)
                     if p.active:

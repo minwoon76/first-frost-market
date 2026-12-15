@@ -6863,6 +6863,7 @@
       {"key": "dolmen.call_gap", "label": "영차 외침 간격", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "큰 돌 끌 때 영차 알림은 돌마다 이 간격에 한 번"},
       {"key": "dolmen.arrive", "label": "집 곁에 닿았다고 보는 거리", "unit": "m", "default": 9.0, "min": 3, "max": 40, "step": 0.5, "live": true, "desc": ""},
       {"key": "dolmen.arrive_crowd", "label": "앞이 막혔을 때 닿았다고 보는 거리", "unit": "m", "default": 32.0, "min": 9, "max": 60, "step": 1, "live": true, "desc": "집 둘레가 붐벼 돌이 더 못 나아가면 이 거리 안에서 세운다"},
+      {"key": "dolmen.squeeze_len", "label": "막힌 큰 돌이 비집고 지나가는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": "세 번 막히면(집에서 멀 때) 이만큼은 곁의 것과 1.5m 까지 붙어 지나간다"},
       {"key": "dolmen.arrive_stuck", "label": "세 번 막히면 닿았다고 보는 거리", "unit": "m", "default": 70.0, "min": 9, "max": 200, "step": 1, "live": true, "desc": "붐비는 마을에서 집 앞 길이 지은 것들로 막히면 그 자리에 세운다."},
       {"key": "dolmen.stones", "label": "고인돌 받침에 드는 돌", "unit": "개", "default": 6, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "dolmen.clay", "label": "고인돌 받침에 드는 진흙", "unit": "개", "default": 4, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},

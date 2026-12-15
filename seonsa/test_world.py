@@ -1416,8 +1416,8 @@ class FirstVillage(unittest.TestCase):
         self.assertLess(math.hypot(g.x - p.x, g.y - p.y), 4)
         # 밤에 호랑이를 맡으면 짖어 잠든 주인을 깨운다
         tg = W.Tiger(w.nid(), g.x + 10, g.y)
-        tg.state = "prowl"
-        w.tigers.clear()   # 다른 호랑이가 더 가까우면 그쪽을 보고 짖는다 (전체 시험에서 가끔 흔들림)
+        tg.state, tg.target = "prowl", None
+        w.tigers.clear()   # 세상의 다른 호랑이가 더 가까이 와서 주인을 노리면 맴돌기 시험이 흔들린다 (CI 에서 한 번 실패)
         w.tigers[tg.id] = tg
         q = arrive(w, "곁 사람", "요리사")
         q.x, q.y, q.waiting_train = g.x + 5, g.y, False
@@ -27344,6 +27344,27 @@ class FirstVillage(unittest.TestCase):
             a = p.action; p.action = None
             w._finish_haul(p, a)
         self.assertEqual(st.inv.get("닿음"), 1)            # 세 번 막히면 그 자리(50m)에 세운다
+
+    def test_haul_stone_squeezes_through_far_yard(self):
+        w = fresh_world()
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x, p.y + 96)
+        for kind, dx, dy in (("장독", 1.8, -2.0), ("창고", 0.6, -7.6), ("창고", -3.9, -4.1), ("물레", 4.6, -1.5)):   # 죽은 이웃 마당에 끼었다
+            o = W.Struct(w.nid(), kind, st.x + dx, st.y + dy, None)
+            w.structs[o.id] = o
+        p.x, p.y = st.x, st.y + 2
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        y0 = st.y
+        for _ in range(40):
+            p.action = None
+            w.command(p, {"t": "haul", "id": st.id})
+            a = p.action; p.action = None
+            if a:
+                w._finish_haul(p, a)
+        self.assertLess(st.y, y0 - 3)                      # 비집고 집 쪽으로 나온다
+        self.assertNotEqual(st.inv.get("닿음"), 1)         # 먼 곳에 세우지 않는다
 
     def test_haul_stone_settles_when_crowded_short_of_home(self):
         w = fresh_world()

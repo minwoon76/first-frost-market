@@ -11425,6 +11425,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_maesil_pick_cheong(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 1
+        self.assertEqual(w.season, "여름")
+        _, x, y = w.mae_tree()
+        p.x, p.y = x + 1.0, y
+        self.assertEqual(w.msil_view(p)[2], 1)
+        w.command(p, {"t": "msil_pick"})
+        self.assertEqual(p.inv.get("매실"), int(W.B["msil.n"]))
+        w.command(p, {"t": "msil_pick"})
+        self.assertEqual(p.inv.get("매실"), int(W.B["msil.n"]))
+        self.assertEqual(w.msil_view(p)[2], 0)
+        old = W.B["msil.sour"]
+        W.B["msil.sour"] = 1.0
+        try:
+            p.hunger = 50.0
+            w.command(p, {"t": "use", "item": "매실"})
+        finally:
+            W.B["msil.sour"] = old
+        self.assertEqual(p.ill, "배탈")
+        p.inv["매실청"] = 2
+        w.command(p, {"t": "use", "item": "매실청"})
+        self.assertEqual(p.ill, "")
+        self.assertEqual(p.msil_cured, 1)
+        p.che_until = w.t + 300
+        self.assertFalse(w.che_block(p, "매실청"))
+        w.command(p, {"t": "use", "item": "매실청"})
+        self.assertFalse(w.che_on(p))
+        self.assertEqual(p.msil_cured, 2)
+        self.assertEqual(W.RECIPES["매실청"]["need"]["매실"], 3)
+        w.t += 3600 * 5
+        self.assertIsNone(w.msil_view(p))
+
     def test_songi_secret_spot(self):
         w = fresh_world()
         from game.systems.songi import is_songi_pine

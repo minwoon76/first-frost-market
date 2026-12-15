@@ -404,6 +404,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "maesil", "name": "매실", "items": [
+      {"key": "msil.until", "label": "매실 열리는 여름 날수", "unit": "일", "default": 4, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "msil.reach", "label": "매화나무 곁", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "msil.n", "label": "한 해 따는 매실", "unit": "개", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "msil.sour", "label": "풋매실 날로 먹으면 배탈", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "msil.joy", "label": "여름 매실청 기쁨", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "msil.show", "label": "매실 보이는 거리", "unit": "m", "default": 260.0, "min": 40, "max": 800, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "songi", "name": "송이", "items": [
       {"key": "sng.chance", "label": "비 온 다음 날 송이 날 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "sng.days", "label": "송이가 피어 버리기까지", "unit": "일", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

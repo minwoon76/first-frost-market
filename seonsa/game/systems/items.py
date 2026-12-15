@@ -206,6 +206,8 @@ class ItemSystem:
         self.hic_ate(p, hunger_before)   # 딸꾹질 (ttalkkuk.py)
         self.che_ate(p, hunger_before)   # 체했다 (chehada.py)
         self.chi_ate(p, item)   # 이앓이 (chitong.py)
+        if item == "꿀":
+            self.jcg_honey(p)   # 재채기 (jaechaegi.py)
         self.mdl_ate(p, item)   # 민들레 (mindeulle.py)
         self.jjr_ate(p, item)   # 찔레 (jjille.py)
         self.mwi_ate(p, item)   # 머위 (meowi.py)

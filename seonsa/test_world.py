@@ -11444,6 +11444,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jaechaegi_sneeze(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 900 + 3600 * 19
+        self.assertEqual(w.season, "봄")
+        w.weather = "clear"
+        self.assertEqual(w.jcg_view(p)[0], 1)
+        W.B["jcg.chance"], old = 1.0, W.B["jcg.chance"]
+        try:
+            w._step_jaechaegi(5.0)
+        finally:
+            W.B["jcg.chance"] = old
+        self.assertEqual(p.jcg_n, 1)
+        a = next(iter(w.animals.values()))
+        self.assertEqual(w.jcg_notice(a, p), W.B["jcg.notice"])
+        w.t += W.B["jcg.secs"] + 1
+        self.assertEqual(w.jcg_notice(a, p), 1.0)
+        p.inv["꿀"] = 1
+        w.command(p, {"t": "use", "item": "꿀"})
+        self.assertGreater(w.jcg_view(p)[2], 0)
+        w.t += W.B["jcg.gap"] + 1
+        W.B["jcg.chance"] = 1.0
+        try:
+            w._step_jaechaegi(5.0)
+        finally:
+            W.B["jcg.chance"] = old
+        self.assertEqual(p.jcg_n, 1)   # 꿀 먹은 동안은 안 난다
+
     def test_cheongseolmo_squirrel(self):
         w = fresh_world()
         p = arrive(w, "가")

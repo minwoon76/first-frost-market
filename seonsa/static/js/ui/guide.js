@@ -2724,8 +2724,10 @@ function guideUpdate(m) {
   }
   if (GUIDE.boarRest && me.hp >= 85) GUIDE.boarRest = false;
   if (S.pos && S.animals && !me.safe && me.hp < 60) {   /* 재미 시험 r34 444일째: 멧돼지에 받혀 체력 46인데 배고픔 안내가 멧돼지 곁 덤불로 보내 34, 물러서기는 21에야 시작해 집 70m 앞에서 죽음. 멧돼지(6.5m/s)가 사람(3.6)보다 빨라 다치면 바로 불가·집으로, 나을 때까지(85) 쉼 */
-    const bo = S.animals.find((a) => a[1] === "boar" && dist(a[2], a[3], S.pos.x, S.pos.y) < 15);
+    const fleeOn = GUIDE.boarFleeT && Date.now() - GUIDE.boarFleeT < 12000;   /* 재미 시험: 새 세계 31일째 멧돼지가 들이받고 15m 밖으로 물러날 때마다 '배가 고픈데 가방이 꽉 찼다'(내려놓기)로 멈춰 서서 체력 58→2 → 한번 물러서면 12초는 40m 안 멧돼지에게서 계속 */
+    const bo = S.animals.find((a) => a[1] === "boar" && dist(a[2], a[3], S.pos.x, S.pos.y) < (fleeOn ? 40 : 15));
     if (bo) {
+      if (dist(bo[2], bo[3], S.pos.x, S.pos.y) < 15 || !GUIDE.boarFleeT) GUIDE.boarFleeT = Date.now();
       GUIDE.boarRest = true;
       const f = nearFire(80, true), h = homeStruct(); let t;
       if (f) t = { x: f[1], y: f[2] };
@@ -6052,7 +6054,7 @@ function guideUpdate(m) {
       else if (bFar(animalTarget(["boar"])) && m && m.dusk != null && m.dusk < 1200) { GUIDE.target = null; farmHow = "멧돼지가 사는 숲은 멀다. 내일 아침 일찍 나서고 그동안 다른 일을 하자"; }
       else { const t = animalTarget(["boar"]); GUIDE.target = t; farmHow = t ? (boarNear ? "멧돼지다! 찌르고, 들이받으면 버티자" : `숲에서 멧돼지를 찾자 (${Math.round(dist(t.x, t.y, S.pos.x, S.pos.y))}m)`) : "멧돼지가 보이지 않는다. 숲가를 지나다 만나면 잡고, 그동안 다른 일을 하자"; }   /* 재미 시험: 새 세계 15일째 겨울 낮 멧돼지가 110m 안에 없자 대상 없이 서서 야호·지도만 (waitDefer 로 다른 일 먼저) */
     }
-    else if (cur.id === "tusk" && !me.inv["엄니"]) { craftName = null; const gt = groundItem("엄니", 120); if (gt) { GUIDE.target = gt; farmHow = "잡은 멧돼지 곁에서 엄니를 챙기자"; } else { const t = animalTarget(["boar"]); GUIDE.target = me.hp < 45 || GUIDE.boarRest ? null : t; farmHow = me.hp < 45 || GUIDE.boarRest ? "다친 몸이 나을 때까지 불가에서 쉬고, 그동안 다른 일을 하자" : t ? "엄니가 없다. 멧돼지를 한 마리 더 잡자" : "엄니가 없다. 멧돼지가 보이지 않으니 그동안 다른 일을 하자"; } }
+    else if (cur.id === "tusk" && !me.inv["엄니"]) { craftName = null; const gt = groundItem("엄니", 120); if (gt) { GUIDE.target = gt; farmHow = "잡은 멧돼지 곁에서 엄니를 챙기자"; } else { const hb = homeStruct(), t0 = animalTarget(["boar"]), t = t0 && hb && dist(t0.x, t0.y, hb[2], hb[3]) > 220 ? null : t0; GUIDE.target = me.hp < 45 || GUIDE.boarRest ? null : t;   /* 재미 시험: 새 세계 31일째 엄니 하나 더 얻으려 집 300m 밖 숲 멧돼지를 쫓다 체력 100→2 → 엄니는 집 220m 안 멧돼지만 */ farmHow = me.hp < 45 || GUIDE.boarRest ? "다친 몸이 나을 때까지 불가에서 쉬고, 그동안 다른 일을 하자" : t ? "엄니가 없다. 멧돼지를 한 마리 더 잡자" : "엄니가 없다. 멧돼지가 보이지 않으니 그동안 다른 일을 하자"; } }
     else if (cur.id === "boarshare") {
       if (!me.inv["생고기"]) { const gt = groundItem("생고기", 120); if (gt) { GUIDE.target = gt; farmHow = "멧돼지 고기를 챙기자"; } else { const t = me.hp < 45 || GUIDE.boarRest ? null : animalTarget(["boar"]); GUIDE.target = t; farmHow = t ? "나눌 고기가 없다. 멧돼지를 다시 잡자" : me.hp < 45 || GUIDE.boarRest ? "나눌 고기가 없다. 다친 몸이 나으면 다시 사냥하고, 그동안 다른 일을 하자" : "나눌 고기가 없다. 멧돼지가 보이지 않으니 그동안 다른 일을 하자"; } }   /* 재미 시험 r34: 대상 없이 '다시 사냥하자'만 → 기러기 보기 */
       else { const v = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];

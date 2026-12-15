@@ -404,6 +404,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gyeongmae", "name": "경매", "items": [
+      {"key": "gmy.call", "label": "경매에 모일 주민 거리", "unit": "m", "default": 15.0, "min": 3, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gmy.min", "label": "경매에 부칠 물건 값", "unit": "조가비", "default": 8, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gmy.start", "label": "부르기 시작하는 값 배율", "unit": "", "default": 0.5, "min": 0.1, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gmy.secs", "label": "경매 판 길이", "unit": "초", "default": 60.0, "min": 10, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "gmy.tick", "label": "주민이 값을 부르는 틈", "unit": "초", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gmy.more", "label": "새 값이 나오면 늘어나는 시간", "unit": "초", "default": 10.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "byeongmunan", "name": "병문안", "items": [
       {"key": "bmw.reach", "label": "병문안 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "bmw.food", "label": "병문안 먹을거리로 차는 배", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},

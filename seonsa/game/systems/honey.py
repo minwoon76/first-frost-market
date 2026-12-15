@@ -33,15 +33,20 @@ class HoneySystem:
             p.out.append({"k": "fx", "fx": "hurt", "x": p.x, "y": p.y})
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 벌에 쏘여 펄쩍 뛰었다.", p.x, p.y)
             return True
+        # 밀랍을 먼저 담는다: 가방이 거의 찼을 때 꿀에 자리를 다 내주면 밀랍이 버려져 밀초(29장) 벌집을 넷이나 돌았다 (재미 시험 r34 442일째)
+        wax = self.rng.random() < B["hive.wax_chance"] and p.add("밀랍")
+        if wax:
+            p.out.append({"k": "got", "m": "+밀랍", "item": "밀랍"})
         n = 0
         for _ in range(int(B["hive.honey"])):
             n += 1 if p.add("꿀") else 0
         if n:
             p.out.append({"k": "got", "m": f"+꿀 {n}", "item": "꿀"})
-        if self.rng.random() < B["hive.wax_chance"] and p.add("밀랍"):
-            p.out.append({"k": "got", "m": "+밀랍", "item": "밀랍"})
         p.honey_takes = getattr(p, "honey_takes", 0) + 1
-        p.say("연기를 쐬자 벌들이 얌전해졌다. 벌집을 조심스레 떼어 냈다. 꿀이 뚝뚝 흐른다!", "good")
+        if not n and not wax:
+            p.say("벌집을 떼어 냈지만 가방이 꽉 차 담을 데가 없다. 꿀이 땅에 뚝뚝 흘러 버렸다. 짐부터 덜고 오자.", "warn")
+        else:
+            p.say("연기를 쐬자 벌들이 얌전해졌다. 벌집을 조심스레 떼어 냈다. 꿀이 뚝뚝 흐른다!" + ("" if n >= int(B["hive.honey"]) else " (가방이 차 다 못 담았다)"), "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 연기를 피워 벌집에서 꿀을 땄다.", p.x, p.y)
         return True
 

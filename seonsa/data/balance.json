@@ -404,6 +404,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sujeonggwa", "name": "수정과", "items": [
+      {"key": "sjg.guard", "label": "수정과 마신 뒤 체 안 하는 시간", "unit": "초", "default": 3600.0, "min": 0, "max": 20000, "step": 300, "live": true, "desc": ""},
+      {"key": "sjg.reach", "label": "수정과 대접 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sjg.seol_joy", "label": "설날 수정과 기쁨", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "sjg.lonely", "label": "수정과 대접 외로움 덜기", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "jakdu", "name": "작두", "items": [
       {"key": "jdu.save", "label": "작두 여물 아끼는 마른풀", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
       {"key": "jdu.grow", "label": "잘게 썬 여물 송아지 자람", "unit": "번", "default": 2, "min": 1, "max": 5, "step": 1, "live": true, "desc": ""},

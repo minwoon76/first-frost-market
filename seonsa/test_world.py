@@ -11421,6 +11421,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sujeonggwa_cures_and_guards_che(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("수정과", 3)
+        p.hunger = 95.0
+        p.che_until = w.t + 500
+        w.command(p, {"t": "use", "item": "수정과"})
+        self.assertFalse(w.che_on(p))
+        self.assertTrue(w.sjg_guarded(p))
+        self.assertEqual(p.sjg_cured, 1)
+        w.rng.random = lambda: 0.0
+        try:
+            p.hunger = 99.0
+            w.che_ate(p, 99.0)
+        finally:
+            del w.rng.random
+        self.assertFalse(w.che_on(p))
+        o = arrive(w, "나")
+        o.connected = True
+        o.x, o.y = p.x + 1.0, p.y
+        o.che_until = w.t + 500
+        h = o.hunger = 40.0
+        w.command(p, {"t": "sjg_serve", "id": o.id})
+        self.assertEqual(p.inv["수정과"], 1)
+        self.assertFalse(w.che_on(o))
+        self.assertGreater(o.hunger, h)
+        self.assertEqual(p.sjg_served, 1)
+        o.x = p.x + 50
+        w.command(p, {"t": "sjg_serve", "id": o.id})
+        self.assertEqual(p.inv["수정과"], 1)
+
     def test_jakdu_chop_fodder(self):
         w = fresh_world()
         p = arrive(w, "가")

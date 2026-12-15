@@ -11421,6 +11421,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kotture_ox_obeys(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        w.structs[f.id] = f
+        f.inv["땅심"] = 40
+        w.rng.random = lambda: 0.0
+        try:
+            line = w.cow_plow(p, f)
+        finally:
+            del w.rng.random
+        self.assertEqual(f.inv["땅심"], 40)
+        self.assertEqual(p.ktr_balks, 1)
+        self.assertIn("버티고", line)
+        w.command(p, {"t": "ktr_fit"})
+        self.assertIsNone(getattr(p, "ktr_fit", None))
+        p.add("코뚜레", 1)
+        w.command(p, {"t": "ktr_fit"})
+        self.assertEqual(p.ktr_fit, w.day_no)
+        self.assertNotIn("코뚜레", p.inv)
+        w.rng.random = lambda: 0.0
+        try:
+            w.cow_plow(p, f)
+        finally:
+            del w.rng.random
+        self.assertAlmostEqual(f.inv["땅심"], 40 + W.B["cow.soil"] + W.B["ktr.soil"])
+        self.assertEqual(p.ktr_plows, 1)
+
     def test_kopi_nosebleed(self):
         w = fresh_world()
         p = arrive(w, "가")
@@ -11624,6 +11655,7 @@ class FirstVillage(unittest.TestCase):
         p.add("쟁기", 1)
         field.inv["땅심"] = 40.0
         soil0 = 40.0
+        p.ktr_fit = w.day_no   # 코뚜레 꿴 소 (버티지 않게, 791장)
         w.command(p, {"t": "plow", "id": field.id})
         self.assertEqual(field.inv.get("갈이"), 1)
         self.assertEqual(p.cow_plows, 1)

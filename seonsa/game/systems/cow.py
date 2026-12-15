@@ -90,8 +90,13 @@ class CowSystem:
         """plow: 소가 끌면 땅심이 더 오른다. 덧붙일 말."""
         if p.inv.get("말") or not p.inv.get(OX):
             return ""
-        s.inv["땅심"] = round(min(100.0, s.inv.get("땅심", 0) + B["cow.soil"]), 1)
+        balk, extra = self.ktr_plow(p, s)   # 코뚜레 (kotture.py)
+        if balk:
+            return " 이랴! 이랴! …소가 네 발로 버티고 서서 꿈쩍도 않는다. 혼자 겨우 얕게 갈았다. (코뚜레를 꿰면 말을 듣는다)"
+        s.inv["땅심"] = round(min(100.0, s.inv.get("땅심", 0) + B["cow.soil"] + extra), 1)
         p.cow_plows = getattr(p, "cow_plows", 0) + 1
+        if extra:
+            return " 고삐를 살짝 당기니 코뚜레 꿴 소가 척척 쟁기를 끈다. 깊이깊이, 반듯하게 갈았다."
         return " 이랴, 이랴! 소가 묵묵히 쟁기를 끌어 깊이깊이 갈았다."
 
     def cow_view(self, p):

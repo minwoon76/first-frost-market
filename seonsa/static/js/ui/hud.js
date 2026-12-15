@@ -1896,6 +1896,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.gnp && me.gnp[7]) { const g = me.gnp; if (g[2]) g[2].forEach((nm, i) => A(`간판 걸기: '${nm}'`, () => send({ t: "gnp_hang", i }), GUIDE.cur === "gnphang" && i === 0 ? "E" : null, null, "use")); if (g[3]) A(`손님 부르기: "골라 골라!"${g[1] ? "" : " (간판 없이)"}`, () => send({ t: "gnp_call" }), GUIDE.cur === "gnpcall" ? "E" : null, null, "use"); }   // 835장
   if (S.pos && me.sbk && me.sbk[0] != null) { const v = me.sbk, near = dist(v[0], v[1], S.pos.x, S.pos.y) <= ((S.balance || {})["sbk.reach"] ?? 3) - 0.3, at = { x: v[0], y: v[1] };
     if (near && !v[4] && inv["물 토기"]) A("수박 덩굴에 물 주기", () => send({ t: "sbk_water" }), GUIDE.cur === "sbkwater" ? "E" : null, at, "gather");
     if (near && v[3] >= 0 && !v[6]) A("수박 두드려 보기 (똑똑)", () => send({ t: "sbk_knock" }), GUIDE.cur === "sbkknock" ? "E" : null, at, "gather");

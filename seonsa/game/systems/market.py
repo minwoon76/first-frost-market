@@ -93,8 +93,10 @@ class MarketSystem:
         if p.id != s.owner:
             self.jangnal_sold(s, item, price)
         self.scale_sold(p, s, item)   # 저울 (jeoul.py)
+        if p.id != s.owner:
+            self.gnp_sold(s)   # 간판 (ganpan.py)
         p.out.append({"k": "got", "m": f"+{item}", "item": item})
-        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {s.name}에서 {item}을(를) 샀다.", s.x, s.y)
+        self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) {self.gnp_name(s) or s.name or '가판'}에서 {item}을(를) 샀다.", s.x, s.y)   # 간판 이름 (ganpan.py), 이름 없는 가판은 "가판"
         owner = self.people.get(s.owner)
         if owner and owner is not p and owner.alive:
             owner.say(f"내 가판에서 {item}이(가) 팔렸다. (+조가비 {price})", "good")

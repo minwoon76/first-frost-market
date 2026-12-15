@@ -404,6 +404,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "daesupsori", "name": "대숲에 외치기", "items": [
+      {"key": "igw.reach", "label": "대숲 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "igw.joy", "label": "외친 뒤 기쁨", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "igw.hyang", "label": "덜어지는 고향 생각", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "igw.rest", "label": "풀리는 고단함", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "igw.r", "label": "메아리 들리는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "igw.wind", "label": "맑은 날 바람 불 확률(10초)", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "igw.laugh", "label": "메아리 듣고 웃는 기쁨", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "igw.days", "label": "메아리 남는 날", "unit": "일", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "memilmuk", "name": "메밀묵 사려", "items": [
       {"key": "mmk.gap", "label": "외치기 간격", "unit": "초", "default": 30.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "mmk.r", "label": "외침 듣고 사러 나오는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": ""},

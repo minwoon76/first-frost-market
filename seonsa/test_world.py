@@ -11424,6 +11424,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_daesupsori_bamboo_echo(self):
+        w = fresh_world()
+        from game.systems.daenamu import is_daesup
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        r = next(r for r in w.res.values() if is_daesup(r))
+        p.x, p.y = r.x + 1.0, r.y
+        q.x, q.y = r.x + 200.0, r.y
+        p.hyang = 70.0
+        p.joy = 0.0
+        w.command(p, {"t": "igw_shout", "id": r.id, "i": 2})
+        self.assertEqual(p.igw_shouts, 1)
+        self.assertLess(p.hyang, 70.0)
+        self.assertGreaterEqual(p.joy, W.B["igw.joy"])
+        w.command(p, {"t": "igw_shout", "id": r.id, "i": 3})
+        self.assertEqual(p.igw_shouts, 1)
+        self.assertIn(str(r.id), w.igw_echo)
+        w.weather = "rain"
+        w._step_daesupsori(10.0)
+        self.assertFalse(getattr(q, "igw_heard", 0))
+        q.x, q.y = r.x - 2.0, r.y
+        w._step_daesupsori(10.0)
+        self.assertEqual(q.igw_heard, 1)
+        self.assertEqual(p.igw_overheard, 1)
+        w._step_daesupsori(10.0)
+        self.assertEqual(q.igw_heard, 1)
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            w.save(Path(d) / "s.json")
+            w2 = fresh_world()
+            w2.load(Path(d) / "s.json")
+        self.assertIn(str(r.id), w2.igw_echo)
+
     def test_memilmuk_night_call(self):
         w = fresh_world()
         p = arrive(w, "가")

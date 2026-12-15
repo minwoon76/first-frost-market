@@ -6303,7 +6303,10 @@ function guideUpdate(m) {
     }
     else if (cur.id === "haul") {
       const nets = myStructs().filter((st) => st[1] === "그물"), full = nets.filter((st) => ((st[5] || {})["물고기"] || 0) > 0).sort((a, b) => ((b[5] || {})["물고기"] || 0) - ((a[5] || {})["물고기"] || 0))[0];
-      if (!nets.length) { GUIDE.done.delete("net"); guideSave(); }
+      if (!nets.length) { GUIDE.done.delete("net"); guideSave();   /* 재미 시험: r34 453일째 큰물에 그물이 떠내려간 뒤 haul 이 대상·말 없이 3분 서 있었다 → 그 자리에서 새 그물 길 */
+        if ((me.inv["실"] || 0) < 4) { craftName = null; thread(); farmHow = `그물이 떠내려갔다. 새로 엮을 실 · ${farmHow || ""}`; }
+        else if (canCraft("그물")) { craftName = "그물"; const sp = netSpot(); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.2) GUIDE.target = sp; farmHow = "그물이 떠내려갔다. 새로 엮어 강물 가장자리에 치자"; }
+        else { craftName = "그물"; farmHow = "그물이 떠내려갔다. 새로 엮자"; } }
       else if (full && (((full[5] || {})["물고기"] || 0) >= 2 || (me.netFish || 0) + ((full[5] || {})["물고기"] || 0) >= 4)) { GUIDE.target = { x: full[2], y: full[3], kind: "struct", want: "건지기", strict: true }; farmHow = `그물에 물고기 ${(full[5] || {})["물고기"]}마리! 건지자 (${me.netFish || 0}/4)`; }
       else { GUIDE.target = null; farmHow = `그물에 물고기가 걸리길 기다리자. 그동안 다른 일을 하자 (건진 물고기 ${me.netFish || 0}/4)`; }
     }

@@ -2051,7 +2051,7 @@ function animalTarget(kinds) {
   const wint = S.wx && S.wx.season === "겨울";   // 재미 시험: r34 616일째 겨울 가죽 구하러 300m 밖 짐승을 쫓다 체온 100→27 → 겨울엔 110m 안 짐승만, 먼 짐승 따라가기(+300)도 안 한다
   if (!S.pos) return null; let bd = wint ? 110 : 200, t = null;
   const now = performance.now(), fl = (S.wx && S.wx.flood) || 0, mySide = S.pos.x < riverX(S.pos.y);
-  const wet = (x, y) => (fl > 0.5 && (floodedAt(x, y, 3) || (x < riverX(y)) !== mySide)) || stormTreeAt(x, y);   // 재미 시험 78: 큰물엔 물가·강 건너 짐승은 빼고 고른다 (r34 122일째 물가 사슴 하나만 가리켜 "물 빠질 때까지 기다리자"로 세 시간)
+  const wet = (x, y) => (fl > 0.5 && (floodedAt(x, y, 3) || (x < riverX(y)) !== mySide)) || stormTreeAt(x, y) || (waspDay() && waspAt(x, y, ((S.balance || {})["wasp.near"] ?? 2.5) + 4));   /* 재미 시험: 새 세계 12일째 가을 소금 절일 짐승을 쫓다 말벌집 곁으로 → 체력 52 */   // 재미 시험 78: 큰물엔 물가·강 건너 짐승은 빼고 고른다 (r34 122일째 물가 사슴 하나만 가리켜 "물 빠질 때까지 기다리자"로 세 시간)
   const boat = S.me && S.me.inv && (S.me.inv["뗏목"] || S.me.inv["통나무배"]), icy = S.wx && S.wx.season === "겨울" && !S.wx.thinIce;
   const far = (x, y) => (!boat && !icy && (x < riverX(y)) !== mySide) ? 1e9 : 0;   // 재미 시험: r34 166일째 봄 육포 생고기를 찾아 강 건너 짐승으로 헤엄쳐 체온 100→29, 되돌아 나왔다 또 건너기 → 언 강·배 없으면 강 건너 짐승은 노리지 않는다 (없으면 "구할 길이 없다"로 다른 일)
   for (const a of S.animals) { if (!kinds.includes(a[1]) || (S.wary && S.wary[a[0]] > now) || wet(a[2], a[3])) continue; const d = dist(a[2], a[3], S.pos.x, S.pos.y) * (a[1] === "rabbit" ? 0.7 : 1) + far(a[2], a[3]); if (d < bd) { bd = d; t = { x: a[2], y: a[3], kind: "animal", aid: a[0] }; } }   // 토끼가 잡기 쉽다

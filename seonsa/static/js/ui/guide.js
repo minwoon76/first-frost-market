@@ -6269,6 +6269,7 @@ function guideUpdate(m) {
     const fetchPot = () => { const stP = myStructs().find((x) => x[1] === "창고" && (x[5] || {})["토기"]); if (stP) { GUIDE.target = { x: stP[2], y: stP[3], kind: "struct", want: "토기 꺼내" }; farmHow = "창고에 둔 토기를 꺼내 오자"; } else { craftName = "토기"; GUIDE.target = null; } };
     if (!fls.length) { craftName = "밭"; if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 9) GUIDE.target = { x: h[2] + 4, y: h[3] + 1, kind: "spot" }; farmHow = "밭이 없다. 돌괭이로 집 곁에 밭부터 갈자"; }
     else if (cur.id === "draw") { const src = waterSource(me); if (src) { GUIDE.target = src; farmHow = src.kind === "river" ? "빈 토기를 들고 강가로 가서 E" : "물독의 물을 토기에 긷자"; } else fetchPot(); }
+    else if (cur.id === "water" && fieldWater(dry[5] || {}) >= 90) { GUIDE.target = null; farmHow = `밭이 아직 촉촉하다 (물기 ${Math.round(fieldWater(dry[5] || {}))}). 마르면 물을 주자. 그동안 다른 일을 하자`; }   /* 재미 시험: r34 스물다섯째 423일째 겨울 눈 녹은 밭(물기 100)에 "물을 붓자" — 단추는 물기 90 아래만 떠서 반나절 밭 곁에 서 있음 */
     else if (cur.id === "water") { if (me.inv["물 토기"]) { GUIDE.target = { x: dry[2], y: dry[3], kind: "struct", want: "물 주" }; farmHow = `밭에 물을 붓자 (물기 ${Math.round(fieldWater(dry[5] || {}))})`; } else { const src = waterSource(me); if (src) GUIDE.target = src; else fetchPot(); } }
     else if (cur.id === "jar") { const sp = jarSpot(dry); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5 && canCraft("물독")) { GUIDE.target = sp; farmHow = "밭 곁 빈 자리로 가서 물독을 놓자"; } }
     else if (cur.id === "beansow") {

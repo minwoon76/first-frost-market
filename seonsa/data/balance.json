@@ -403,6 +403,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "doksuri", "name": "독수리", "items": [
+      {"key": "dsr.chance", "label": "겨울 하루 독수리 떼가 도는 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dsr.min", "label": "자리: 마을에서 가장 가까이", "unit": "m", "default": 120, "min": 20, "max": 1000, "step": 10, "live": true, "desc": ""},
+      {"key": "dsr.max", "label": "자리: 마을에서 가장 멀리", "unit": "m", "default": 320, "min": 30, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "dsr.see", "label": "독수리 떼가 보이는 거리", "unit": "m", "default": 500, "min": 50, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "dsr.reach", "label": "뒤지는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "dsr.meat", "label": "얻는 생고기", "unit": "개", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "dsr.bones", "label": "얻는 뼈", "unit": "개", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bokjumeoni", "name": "복주머니", "items": [
       {"key": "bjm.days", "label": "설 무렵 (봄 이날까지)", "unit": "일째", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "bjm.money", "label": "복주머니 차고 세배하면 더 받는 세뱃돈", "unit": "닢", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

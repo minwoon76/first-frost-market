@@ -261,7 +261,7 @@ class FarmingSystem:
         elif crop == "보리":   # 보리 (bori.py): 낟알이 그대로 씨
             item, n = "보리", max(k, round(k * B["bori.yield"] * (0.6 + 0.4 * sl / 100.0)))
             s.inv["땅심"] = round(max(0.0, sl - B["bori.soil"]), 1)
-            note = " 까끄라기 긴 보리 이삭. 낟알이 그대로 씨가 된다. 보리밥을 짓자."
+            note = " 까끄라기 긴 보리 이삭. 낟알이 그대로 씨가 된다. 보리밥을 짓자." + self.jdl_nest(p, s)   # 종달새 (jongdalsae.py)
             p.bori_harvests = getattr(p, "bori_harvests", 0) + 1
         elif crop == "메밀":   # 메밀 (memil.py): 낟알이 그대로 씨
             item, n = "메밀", max(k, round(k * B["memil.yield"] * (0.7 + 0.3 * sl / 100.0)))

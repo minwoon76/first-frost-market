@@ -11444,6 +11444,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jongdalsae_skylark(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        f = W.Struct(w.nid(), "밭", p.x + 2.0, p.y, p.id)
+        w.structs[f.id] = f
+        W.B["jdl.nest"], old = 1.0, W.B["jdl.nest"]
+        try:
+            note = w.jdl_nest(p, f)
+        finally:
+            W.B["jdl.nest"] = old
+        self.assertIn("둥지", note)
+        p.x, p.y = f.x, f.y
+        w.command(p, {"t": "jdl_leave"})
+        self.assertTrue(p.jdl_nest["left"])
+        w.t += 3600 * int(W.B["jdl.fledge"])
+        w._step_jongdalsae(3.0)
+        self.assertTrue(p.jdl_friend)
+        self.assertIsNone(p.jdl_nest)
+        w.t = w.t - (w.t % 3600) + 200 + 3600 * 20
+        self.assertEqual(w.season, "봄")
+        w.weather = "clear"
+        p.stamina = 10.0
+        w._step_jongdalsae(3.0)
+        self.assertEqual(p.jdl_songs, 1)
+        self.assertEqual(p.stamina, 100.0)
+        self.assertGreater(w.jdl_view(p)[0], 0)
+        w._step_jongdalsae(3.0)
+        self.assertEqual(p.jdl_songs, 1)   # 하루 한 번
+
     def test_jaechaegi_sneeze(self):
         w = fresh_world()
         p = arrive(w, "가")

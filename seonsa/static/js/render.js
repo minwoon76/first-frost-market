@@ -186,6 +186,7 @@ function draw(now, dt) {
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
   for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  if (S.me && S.me.jdl) { const j = S.me.jdl; if (j[1]) add(j[1][1] + 0.03, () => drawJdlNest(toX(j[1][0]), toY(j[1][1]), sc, now, j[1][2])); if (j[0] > 0 && S.pos) add(S.pos.y + 50, () => drawSkylark(toX(S.pos.x), toY(S.pos.y), sc, now)); }   // 827장 종달새
   if (S.me && S.me.jcg && S.me.jcg[3] < 1.8 && S.pos) add(S.pos.y + 0.4, () => { const k = S.me.jcg[3] / 1.8; ctx.save(); ctx.globalAlpha = 1 - k * 0.5; worldLabel("에취!", toX(S.pos.x) + sc * (0.8 + k * 0.4), toY(S.pos.y) - sc * (1.9 + k * 0.5), sc * (1.2 + k * 0.3), "#fff6d8", true); ctx.fillStyle = "rgba(255,240,170,0.55)"; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.arc(toX(S.pos.x) + sc * (0.35 + k * 0.9 + (i % 3) * 0.15), toY(S.pos.y) - sc * (1.5 - (i - 3) * 0.08 * (1 + k)), sc * 0.04, 0, TAU); ctx.fill(); } ctx.restore(); });   // 826장 재채기
   if (S.me && S.me.csm) { const c = S.me.csm; if (c[0]) add(c[0][1] + 0.06, () => drawSquirrel(toX(c[0][0]), toY(c[0][1]) - sc * 1.3, sc * 1.25, now, false)); if (c[2] && S.pos) add(S.pos.y + 0.25, () => drawSquirrel(toX(S.pos.x) + sc * 0.45, toY(S.pos.y) - sc * 1.12, sc * 0.7, now, true)); }   // 825장 청설모
   for (const e of (S.me && S.me.egr && S.me.egr[0]) || []) add(e[2] + 0.02, () => drawEgret(toX(e[1]), toY(e[2]), sc, now, e[3], e[4]));   // 822장 백로
@@ -3054,6 +3055,26 @@ function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매�
     for (let j = 0; j < 1 + (i % 2); j++) inked(g, j ? "#6f9a3a" : "#5f8a32", Math.max(1, sc * 0.03), (c) => c.ellipse(px + j * sc * 0.18, py + j * sc * 0.05, sc * 0.13, sc * 0.15, 0, 0, TAU));
     g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
   g.restore();
+}
+function drawJdlNest(x, y, sc, now, left) {   // 827장 종달새 둥지: 보리 그루터기 사이 오목한 둥지, 얼룩 알 셋, 두었으면 말뚝
+  const c = ctx;
+  c.save();
+  inked(c, "#a88a4a", Math.max(1, sc * 0.03), (p) => p.ellipse(x, y, sc * 0.4, sc * 0.2, 0, 0, TAU));
+  c.fillStyle = "#6a5228"; c.beginPath(); c.ellipse(x, y - sc * 0.02, sc * 0.27, sc * 0.12, 0, 0, TAU); c.fill();
+  for (const [ex, ey] of [[-0.1, -0.03], [0.08, -0.05], [0, 0.03]]) { inked(c, "#e8dcc0", Math.max(0.8, sc * 0.02), (p) => p.ellipse(x + ex * sc, y + ey * sc - sc * 0.04, sc * 0.075, sc * 0.06, 0, 0, TAU)); c.fillStyle = "#7a6a52"; c.beginPath(); c.arc(x + ex * sc + sc * 0.02, y + ey * sc - sc * 0.05, sc * 0.015, 0, TAU); c.fill(); }
+  if (left) { c.strokeStyle = "#7a5a30"; c.lineWidth = Math.max(1.5, sc * 0.06); c.beginPath(); c.moveTo(x + sc * 0.5, y + sc * 0.05); c.lineTo(x + sc * 0.5, y - sc * 0.7); c.stroke(); c.fillStyle = "#c33"; c.fillRect(x + sc * 0.5, y - sc * 0.7, sc * 0.18, sc * 0.1); }
+  c.restore();
+}
+function drawSkylark(x, y, sc, now) {   // 827장 종달새: 하늘 높이 제자리 날갯짓하며 지저귀는 작은 갈색 새
+  const c = ctx, t = now / 1000, bx = x + Math.sin(t * 0.7) * sc * 1.2, by = y - sc * 5.2 + Math.sin(t * 1.3) * sc * 0.4, fl = Math.sin(t * 18) * sc * 0.25;
+  c.save();
+  inked(c, "#8a6a42", Math.max(1, sc * 0.03), (p) => { p.moveTo(bx - sc * 0.05, by); p.lineTo(bx - sc * 0.45, by - fl); p.lineTo(bx - sc * 0.1, by + sc * 0.08); p.closePath(); });
+  inked(c, "#8a6a42", Math.max(1, sc * 0.03), (p) => { p.moveTo(bx + sc * 0.05, by); p.lineTo(bx + sc * 0.45, by - fl); p.lineTo(bx + sc * 0.1, by + sc * 0.08); p.closePath(); });
+  inked(c, "#a5845a", Math.max(1, sc * 0.03), (p) => p.ellipse(bx, by + sc * 0.04, sc * 0.1, sc * 0.16, 0, 0, TAU));
+  c.fillStyle = "#6a4e2e"; c.beginPath(); c.moveTo(bx - sc * 0.05, by - sc * 0.1); c.lineTo(bx, by - sc * 0.22); c.lineTo(bx + sc * 0.05, by - sc * 0.1); c.fill();
+  c.font = `bold ${Math.round(sc * 0.5)}px serif`; c.textAlign = "center"; c.fillStyle = "#4a3a22";
+  for (let k = 0; k < 3; k++) { const ph = (t / 1.4 + k / 3) % 1; c.globalAlpha = Math.sin(ph * Math.PI); c.fillText(k % 2 ? "♫" : "♪", bx + (k - 1) * sc * 0.5, by - sc * 0.3 - ph * sc * 0.9); }
+  c.restore();
 }
 function drawSquirrel(x, y, sc, now, pet) {   // 825장 청설모: 회갈색 몸, 귀 끝 털, 몸보다 큰 복슬 꼬리, 갉작갉작
   const c = ctx, t = now / 1000, nib = Math.sin(t * 9) * sc * 0.02 * (Math.sin(t * 0.8) > 0 ? 1 : 0), tw = Math.sin(t * 2.2) * 0.12;

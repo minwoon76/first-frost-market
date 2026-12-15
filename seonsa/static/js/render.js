@@ -243,6 +243,7 @@ function draw(now, dt) {
   if (S.me && S.me.kgj && S.me.kgj[0] >= 0) { const k = S.me.kgj; const sd = k[1] > riverX(k[2]) ? -1 : 1; add(k[2] + 3, () => drawLiftedStoneNest(ctx, toX(k[1]) + sd * sc * 1.1, toY(k[2]) + sc * 0.6, sc * 1.6, now)); }   // 꺽지 (744장)
   if (S.me && S.me.ddk && S.me.ddk.length > 2) { const d = S.me.ddk; add(d[3] + 0.2, () => drawDeodeokVine(ctx, toX(d[2]), toY(d[3]), sc * 1.8, now)); }   // 더덕 (758장)
   if (S.me && S.me.dsr && S.me.dsr[2] < 80) { const d = S.me.dsr; add(d[1] + 0.4, () => drawVultures(ctx, toX(d[0]), toY(d[1]), sc * 1.3, now, !!d[4])); }   // 독수리 (757장)
+  if (S.me && S.me.ayk) { const d = S.me.ayk; add(d[1] + 0.3, () => drawMallow(ctx, toX(d[0]), toY(d[1]), sc * 1.7, now, d[3])); }   // 아욱 (760장)
   if (S.me && S.me.uey) { const d = S.me.uey; add(d[1] + 0.3, () => drawBurdock(ctx, toX(d[0]), toY(d[1]), sc * 1.4, now)); }   // 우엉 (752장)
   if (S.me && S.me.dmj) { const d = S.me.dmj; add(d[1] + 0.2, () => drawEveningPrimrose(ctx, toX(d[0]), toY(d[1]), sc * 1.3, now, d[2], d[3], d[4])); }   // 달맞이꽃 (743장)
   if (S.me && S.me.sby && S.me.sby[0].length) { const pts = S.me.sby[0]; add(Math.min(...pts.map((q) => q[1])) - 0.5, () => drawShrimpEyes(ctx, pts, toX, toY, sc * 1.6, now)); }   // 새뱅이 (741장)

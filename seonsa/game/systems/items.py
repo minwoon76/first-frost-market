@@ -189,7 +189,7 @@ class ItemSystem:
     def _eat(self, p, item, food):
         p.take(item)
         hunger_before = p.hunger
-        gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item) + self.mwi_side(p, item) + self.jaj_side(p, item) + self.chp_side(p, item)) * self.teeth_chew(p, item) * self.mat_food_mult(p)   # 돗자리 위 소풍밥 (dotjari.py). 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
+        gain = (food.get("hunger", 0) + p.perk_food(item) + self.jeot_side(p, item) + self.mwi_side(p, item) + self.jaj_side(p, item) + self.chp_side(p, item) + self.ayk_side(p, item)) * self.teeth_chew(p, item) * self.mat_food_mult(p)   # 돗자리 위 소풍밥 (dotjari.py). 밥에 젓갈 한 숟갈 (jeotgal.py). 치통이면 덜 찬다 (chisol.py)
         p.hunger = min(100.0, p.hunger + gain)
         self.hic_ate(p, hunger_before)   # 딸꾹질 (ttalkkuk.py)
         self.che_ate(p, hunger_before)   # 체했다 (chehada.py)
@@ -213,6 +213,7 @@ class ItemSystem:
         self.ppb_ate(p, item)   # 삐비 (ppibi.py)
         self.dgr_ate(p, item)   # 둥굴레 차 (dunggulle.py)
         self.kmj_ate(p, item)   # 까마중 (kamajung.py)
+        self.ayk_ate(p, item)   # 아욱국 (auk.py)
         self.ckk_ate(p, item)   # 칡꽃 차 (chikkot.py)
         self.sso_ate(p, item)   # 산수유 (sansuyu.py)
         self.mgw_ate(p, item)   # 모과 (mogwa.py)

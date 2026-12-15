@@ -403,6 +403,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "auk", "name": "아욱", "items": [
+      {"key": "ayk.near", "label": "무더기: 마을에서 거리(최소)", "unit": "m", "default": 28, "min": 5, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "ayk.reach", "label": "베는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "ayk.n", "label": "한 번 베면 아욱", "unit": "줌", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "ayk.regrow", "label": "벤 자리에서 다시 돋는 날", "unit": "일", "default": 2, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "ayk.fall", "label": "가을 아욱국 배 더 참", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "ayk.smell", "label": "가을 아욱국 냄새 맡는 이웃 거리", "unit": "m", "default": 15.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "ayk.bond", "label": "가을 아욱국 건네면 정", "unit": "", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "golmu", "name": "골무", "items": [
       {"key": "gmu.prick", "label": "골무 없이 바느질하면 찔릴 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "gmu.hurt", "label": "바늘에 찔리면 체력", "unit": "", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},

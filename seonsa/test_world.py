@@ -11364,6 +11364,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_auk_soup(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.clear()
+        w.t = (W.B["time.season_days"] * 1) * W.CYCLE + 100   # 가을 아침
+        self.assertEqual(w.season, "가을")
+        x, y = w.ayk_spot()
+        p.x, p.y = x + 1, y
+        self.assertEqual(w.ayk_view(p)[2], 1)
+        w.command(p, {"t": "ayk_cut"})
+        self.assertEqual(p.inv.get("아욱"), int(W.B["ayk.n"]))
+        self.assertEqual(w.ayk_view(p)[2], 0)   # 벤 자리는 며칠 뒤 다시 돋는다
+        w.command(p, {"t": "ayk_cut"})
+        self.assertEqual(p.inv.get("아욱"), int(W.B["ayk.n"]))
+        w.t += W.CYCLE * int(W.B["ayk.regrow"])
+        self.assertTrue(w.ayk_ready())
+        self.assertEqual(w.ayk_side(p, "아욱국"), W.B["ayk.fall"])
+        self.assertEqual(w.ayk_side(p, "아욱"), 0)
+        o = arrive(w, "이웃")
+        o.bot = type("B", (), {"helped": {}})()
+        o.x, o.y = p.x + 3, p.y
+        p.out.clear()
+        w.ayk_ate(p, "아욱국")
+        self.assertEqual(p.ayk_smelled, 1)
+        self.assertTrue(any(m.get("k") == "chat" for m in p.out))
+        w.ayk_gift(p, o, "아욱국")
+        self.assertEqual(o.bot.helped.get(p.id), int(W.B["ayk.bond"]))
+        self.assertIn("아욱국", W.RECIPES)
+
     def test_golmu_thimble(self):
         w = fresh_world()
         p = arrive(w)

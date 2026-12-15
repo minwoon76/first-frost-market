@@ -5730,6 +5730,29 @@ function drawVinegarJar(st, x, y, sc, now) {   // 769장 초단지: 집 앞 부�
   for (let i = 0; i < 2; i++) { const t = ((now / 2200 + i * 0.5) % 1), wy = jy - u * (1.1 + t * 0.6), wx = jx + Math.sin(t * 6 + i) * u * 0.12; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + u * 0.1, wy - u * 0.1, wx, wy - u * 0.2); g.stroke(); }
   g.restore();
 }
+function drawPepper(g, x, y, u, now, st) {   // 779장 고추 포기: 지주에 묶인 덤불, 0 잎, 1 풋고추, 2 붉은 고추
+  g.save();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.04, u * 0.42, u * 0.16, 0, 0, TAU); g.fill();
+  g.fillStyle = "#8a6a3a"; g.beginPath(); g.ellipse(x, y, u * 0.3, u * 0.1, 0, 0, TAU); g.fill();   // 북돋운 흙
+  g.strokeStyle = "#a08050"; g.lineWidth = Math.max(1, u * 0.05); g.lineCap = "round"; g.beginPath(); g.moveTo(x + u * 0.12, y); g.lineTo(x + u * 0.12, y - u * 1.0); g.stroke();   // 지주
+  const sw = Math.sin(now / 1400 + x * 0.1) * u * 0.03, H = u * (st > 0 ? 0.85 : 0.55);
+  g.strokeStyle = "#4a7a2a"; g.lineWidth = Math.max(0.8, u * 0.04); g.beginPath(); g.moveTo(x, y); g.lineTo(x + sw, y - H); g.stroke();
+  const leaves = [[-0.22, 0.3, -0.6], [0.2, 0.42, 0.6], [-0.18, 0.6, -0.4], [0.16, 0.72, 0.5], [0, 0.92, 0]];
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015);
+  for (const [lx, ly, a] of leaves) { const yy = y - H * ly; g.fillStyle = "#5a9a3a"; g.beginPath(); g.ellipse(x + lx * u + sw * ly, yy, u * 0.16, u * 0.07, a, 0, TAU); g.fill(); g.stroke(); }
+  if (st > 0) {
+    const col = st === 2 ? "#d02a1a" : "#3a8a2a", hi = st === 2 ? "#f07060" : "#7ac05a";
+    for (const [px, py, a] of [[-0.16, 0.38, 0.25], [0.18, 0.5, -0.2], [-0.1, 0.66, 0.15], [0.12, 0.28, -0.1], [0.02, 0.56, 0.05]]) {
+      const cx = x + px * u + sw * py, cy = y - H * py;
+      g.save(); g.translate(cx, cy); g.rotate(a);
+      g.fillStyle = col; g.beginPath(); g.moveTo(-u * 0.04, 0); g.quadraticCurveTo(-u * 0.05, u * 0.2, u * 0.01, u * 0.28); g.quadraticCurveTo(u * 0.05, u * 0.16, u * 0.04, 0); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = hi; g.beginPath(); g.ellipse(-u * 0.012, u * 0.08, u * 0.01, u * 0.05, 0, 0, TAU); g.fill();
+      g.fillStyle = "#3a6a1a"; g.fillRect(-u * 0.03, -u * 0.035, u * 0.06, u * 0.04);
+      g.restore();
+    }
+  } else { g.fillStyle = "#f8f8f0"; for (const [px, py] of [[-0.1, 0.7], [0.1, 0.5]]) { g.beginPath(); g.arc(x + px * u, y - H * py, u * 0.035, 0, TAU); g.fill(); } }
+  g.restore();
+}
 function drawHollyhock(g, x, y, u, now, lv, wild) {   // 768장 접시꽃: 키 큰 꽃대에 접시 같은 꽃이 아래서부터 피어 오른다 (lv 0 잎, 0.15~1 꽃 높이, 2 씨꼬투리)
   g.save();
   g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * (wild ? 0.8 : 0.4), u * 0.2, 0, 0, TAU); g.fill();

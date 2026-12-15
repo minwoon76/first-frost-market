@@ -404,6 +404,24 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bibimbap", "name": "비빔밥", "items": [
+      {"key": "bbm.reach", "label": "같이 먹는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bbm.share", "label": "곁 사람 배", "unit": "", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "bbm.joy", "label": "같이 먹는 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "bbm.lonely", "label": "외로움 덜기", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "gochu", "name": "고추", "items": [
+      {"key": "gcu.home", "label": "심는 곳: 내 집에서", "unit": "m", "default": 8.0, "min": 3, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gcu.max", "label": "한 사람 심는 포기", "unit": "포기", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gcu.grow", "label": "고추 달리기까지", "unit": "일", "default": 2, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "gcu.reach", "label": "따는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 8, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gcu.green", "label": "하루 풋고추", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gcu.red", "label": "하루 붉은 고추", "unit": "개", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "gcu.cool", "label": "풋고추 이열치열 더위 덜기", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gcu.side", "label": "밥에 곁들인 풋고추 배", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "gcu.joy", "label": "된장 찍어 먹는 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""},
+      {"key": "gcu.kimchi", "label": "고춧가루 김장 더 나오는 김치", "unit": "포기", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "tojeong", "name": "토정비결", "items": [
       {"key": "tjb.reach", "label": "신수 묻는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
       {"key": "tjb.yield", "label": "풍년수 거두기", "unit": "배", "default": 1.1, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},

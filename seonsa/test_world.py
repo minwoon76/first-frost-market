@@ -11422,6 +11422,83 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bibimbap_shared_bowl(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        for o in list(w.people.values()):
+            if o.bot:
+                o.x, o.y = p.x + 300, p.y
+        q.x, q.y = p.x + 50, p.y
+        p.inv.clear()
+        p.add("비빔밥", 2)
+        p.hunger = 20.0
+        w.command(p, {"t": "use", "item": "비빔밥"})
+        self.assertEqual(p.bbm_eaten, 1)
+        self.assertEqual(getattr(p, "bbm_shared", 0), 0)
+        q.x, q.y = p.x + 2, p.y
+        q.hunger = 30.0
+        q.lonely = 50.0
+        w.command(p, {"t": "use", "item": "비빔밥"})
+        self.assertEqual(p.bbm_shared, 1)
+        self.assertAlmostEqual(q.hunger, 30.0 + W.B["bbm.share"])
+        self.assertLess(q.lonely, 50.0)
+        self.assertIn("비빔밥", W.RECIPES)
+        self.assertEqual(W.RECIPES["고추장"]["after"], "고춧가루")
+
+    def test_gochu_plant_pick_eat_kimchi(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = 300   # 아침, 봄이 될 때까지 하루씩
+        while w.season != "봄":
+            w.t += W.CYCLE
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 30, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        p.x, p.y = home.x + 30, home.y
+        self.assertIsNone(w.gcu_view(p))
+        p.add("고추씨", 2)
+        sp = w.gcu_free_spot(p)
+        self.assertIsNotNone(sp)
+        p.x, p.y = sp[0] + 1, sp[1]
+        w.command(p, {"t": "gcu_plant", "x": sp[0], "y": sp[1]})
+        self.assertEqual(len(w.gcu_beds()), 1)
+        self.assertEqual(p.gcu_planted, 1)
+        b = w.gcu_beds()[0]
+        self.assertEqual(w.gcu_stage(b), 0)
+        w.command(p, {"t": "gcu_pick"})
+        self.assertEqual(p.inv.get("풋고추", 0), 0)
+        while w.season != "여름":
+            w.t += W.CYCLE
+        self.assertEqual(w.gcu_stage(b), 1)
+        self.assertEqual(w.gcu_view(p)["pk"], 1)
+        w.command(p, {"t": "gcu_pick"})
+        self.assertEqual(p.inv.get("풋고추", 0), int(W.B["gcu.green"]))
+        w.command(p, {"t": "gcu_pick"})   # 하루 한 번
+        self.assertEqual(p.inv.get("풋고추", 0), int(W.B["gcu.green"]))
+        p.heat = 50.0
+        w.gcu_eat(p)
+        self.assertAlmostEqual(p.heat, 50.0 - W.B["gcu.cool"])
+        self.assertEqual(w.gcu_side(p, "쌀밥"), W.B["gcu.side"])
+        self.assertEqual(w.gcu_side(p, "생고기"), 0.0)
+        while w.season != "가을":
+            w.t += W.CYCLE
+        self.assertEqual(w.gcu_stage(b), 2)
+        w.command(p, {"t": "gcu_pick"})
+        self.assertEqual(p.inv.get("붉은 고추", 0), int(W.B["gcu.red"]))
+        p.add("고춧가루", 1)
+        self.assertEqual(w.gcu_kimchi(p), int(W.B["gcu.kimchi"]))
+        self.assertEqual(w.gcu_kimchi(p), 0)
+        while w.season != "겨울":
+            w.t += W.CYCLE
+        w._step_gochu(1.0)
+        self.assertEqual(w.gcu_beds(), [])
+        from game.systems.bobusang import SELL
+        self.assertIn("고추씨", SELL)
+
     def test_tojeong_fortune_effects(self):
         w = fresh_world()
         from game.entities import Fire

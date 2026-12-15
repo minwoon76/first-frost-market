@@ -1882,6 +1882,11 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (inv["비빔밥"] && (GUIDE.cur === "bbmeat" || me.hunger < 60)) { const n = S.pos ? curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["bbm.reach"] ?? 4)).length : 0;   // 780장
+    const near = n > 0 || !S.pos || curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 120);
+    A(n > 0 ? `양푼 비빔밥 나눠 먹기 (곁 ${n}명)` : "비빔밥 먹기", () => send({ t: "use", item: "비빔밥" }), GUIDE.cur === "bbmeat" && (n > 0 || !near) ? "E" : null, null, "eat"); }
+  if (me.gcu && me.gcu.pk) A("고추 따기", () => send({ t: "gcu_pick" }), "E", null, "none");   // 779장
+  if (me.gcu && me.gcu.pl) A("고추 심기", () => { const sp = me.gcu.sp, near = sp && S.pos && Math.hypot(sp[0] - S.pos.x, sp[1] - S.pos.y) <= 3; send(near ? { t: "gcu_plant", x: sp[0], y: sp[1] } : { t: "gcu_plant" }); }, "E", null, "none");   // 779장
   if (me.tjb && me.tjb[0]) A("토정비결 보기", () => send({ t: "tjb_ask" }), GUIDE.cur === "tjbask" ? "E" : null, null, "none");   // 778장
   if (me.nbg && me.nbg[1]) A("소금물로 눈 씻기", () => send({ t: "nbg_wash" }), GUIDE.cur === "nbgwash" ? "E" : null, null, "none");   // 777장
   if (me.bto && me.bto[2]) A("복토 뜨기", () => send({ t: "bto_take" }), GUIDE.cur === "btotake" ? "E" : null, null, "none");   // 776장

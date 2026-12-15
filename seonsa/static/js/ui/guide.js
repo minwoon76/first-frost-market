@@ -6924,8 +6924,11 @@ function guideUpdate(m) {
     else { st.last = now; if (now - st.t > 90000 && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > now) && !s.event && !s.night && !s.late && inSeason(s))) { (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = now + 180000; delete sm[cur.id]; } }
   }
   {   /* 재미 시험: 새 세계 22일째 술 빚기(brewput)처럼 대상·만들 것 없이 낮에 서 있는 단계 → 40초 지나면 90초 미루고 다른 단계 먼저 (단계마다 따로 고치던 "그동안 다른 일" 틀을 넓힘) */
-    const idle = daytime && S.pos && !GUIDE.target && !craftName && !GUIDE.craft && !sub && !trapNow && !nightWait && !duskHold && !cur.wait && !cur.event && !cur.night && !(me.act && me.act[0]);
-    if (!idle) GUIDE.idleT = null;
+    const idle = daytime && S.pos && !GUIDE.target && !craftName && !GUIDE.craft && !sub && !trapNow && !nightWait && !duskHold && !cur.wait && !cur.event && !cur.night;
+    const it0 = GUIDE.idleT && GUIDE.idleT.id === cur.id ? GUIDE.idleT : null;
+    if (!idle) { if (!it0) GUIDE.idleT = null; else if (!it0.off) it0.off = Date.now(); else if (Date.now() - it0.off > 8000) GUIDE.idleT = null; }   /* 잠깐(짐 덜기 1초 등) 대상이 생겼다 사라지는 것은 8초까지 봐준다 */
+    else if (it0 && it0.off && (it0.off = 0)) {}
+    else if (me.act && me.act[0]) {}   /* 재미 시험: 하던 짓(방아깨비·줍기)은 멈춤 셈을 끊지 않는다 — 끊으면 20초마다 새로 세어 막걸리 뜨기에 4분 서 있었다 */
     else if (!GUIDE.idleT || GUIDE.idleT.id !== cur.id) GUIDE.idleT = { id: cur.id, t: Date.now() };
     else if (Date.now() - GUIDE.idleT.t > 40000 && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) { GUIDE.waitDefer = GUIDE.waitDefer || {}; GUIDE.idleN = GUIDE.idleN || {}; const nI = GUIDE.idleN[cur.id] = (GUIDE.idleN[cur.id] || 0) + 1, dl = Date.now() + 90000 * Math.min(4, nI); GUIDE.waitDefer[cur.id] = dl; GUIDE.idleT = null; const ci = GUIDE_STEPS.indexOf(cur); for (const s of GUIDE_STEPS.slice(ci + 1)) if ((s.ch || 1) === (cur.ch || 1) && !GUIDE.done.has(s.id)) GUIDE.waitDefer[s.id] = dl; }   /* 또 멍하니 돌아오면 미루는 시간을 늘린다 (90초→6분) */   /* 그 장 뒷일(빚은 술 거르기·나누기)도 앞일에 매여 서 있으니 함께 */
   }

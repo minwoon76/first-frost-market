@@ -35,6 +35,8 @@ class ItemSystem:
             return self.ssk_read(p)   # 쪽지 (jjokji.py)
         if item == "쇠뜨기":
             return self.sdu_scrub(p)   # 쇠뜨기 (soetteugi.py)
+        if item == "용알 물":
+            return self.yal_drink(p)   # 용알 뜨기 (yongal.py)
         if item == "식초":
             return self.cho_drink(p)   # 식초 (sikcho.py)
         if item == "동백기름":

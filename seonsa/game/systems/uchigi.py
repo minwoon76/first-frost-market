@@ -21,7 +21,7 @@ class UchigiSystem:
         return max(0, self.day_no - int(s.inv.get(KEY, self.day_no)))
 
     def uchi_dirty(self, s):
-        return self.uchi_days(s) >= int(B["uchi.dirty"]) * self.bdc_slow(s)   # 버들치가 사는 우물 (beodeulchi.py)
+        return self.uchi_days(s) >= int(B["uchi.dirty"]) * self.bdc_slow(s) * self.yal_clear(s)   # 버들치가 사는 우물 (beodeulchi.py), 용알 뜬 우물 (yongal.py)
 
     def _step_uchigi(self, dt):
         acc = getattr(self, "_uchi_acc", 0.0) + dt

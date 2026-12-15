@@ -11364,6 +11364,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yongal_first_scoop(self):
+        w = fresh_world()
+        from game.entities import Struct
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        p.inv.clear()
+        q.inv.clear()
+        s = Struct(w.nid(), "우물", W.CAMP[0] + 30, W.CAMP[1] + 30, p.id)
+        s.inv = {"친날": 0}
+        w.structs[s.id] = s
+        day = next(d for d in range(1, 400) if (setattr(w, "t", (d - 1) * W.CYCLE + 100) or w.bureom_day()))
+        self.assertTrue(w.yal_morning())
+        s.inv["친날"] = w.day_no
+        p.x, p.y = s.x + 1, s.y
+        q.x, q.y = s.x - 1, s.y
+        self.assertEqual(w.yal_view(p)[5], 1)
+        w.command(p, {"t": "yal_scoop", "id": s.id})
+        self.assertEqual(p.inv.get("용알 물"), 1)
+        self.assertEqual(w.yal_view(q)[3], 1)
+        w.command(q, {"t": "yal_scoop", "id": s.id})
+        self.assertFalse(q.inv.get("용알 물"))
+        self.assertEqual(q.yal_late, 1)
+        self.assertEqual(w.yal_clear(s), W.B["yal.clear"])
+        dirty = int(W.B["uchi.dirty"])
+        s.inv["친날"] = w.day_no - dirty
+        self.assertFalse(w.uchi_dirty(s))   # 용알 뜬 우물은 덜 흐려진다
+        s.inv["용알해"] = -1
+        self.assertTrue(w.uchi_dirty(s))
+        s.inv["용알해"] = w.seol_year()
+        p.fatigue = 50.0
+        w.command(p, {"t": "use", "item": "용알 물"})
+        self.assertEqual(p.yal_drinks, 1)
+        self.assertLess(p.fatigue, 50.0)
+        w.t = (day - 1) * W.CYCLE + W.B["yal.until"] + 50
+        self.assertIsNone(w.yal_view(p))
+
     def test_yagwanggwi_sieve_saves_shoes(self):
         w = fresh_world()
         p = arrive(w, "가")

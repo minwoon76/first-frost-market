@@ -890,7 +890,7 @@ function contextActions() {
     if ((inv["지렁이"] || 0) >= ((S.balance || {})["jiren.put"] ?? 2) && soil < 100 && mine) A(`밭에 지렁이 놓아주기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["jiren.soil"] ?? 10)))})`, () => send({ t: "jiren_put", id: sid }), GUIDE.cur === "jirenput" ? "E" : null, at, "gather");   // 240장
     if (inv["거름"] && soil < 100 && mine) A(`밭에 거름 뿌리기 (땅심 ${Math.round(soil)} → ${Math.min(100, Math.round(soil + ((S.balance || {})["compost.soil"] ?? 25)))})`, () => send({ t: "manure", id: sid }), soil < 60 ? "E" : null, at, "gather");
     if (!crop && inv["경운기"] && (inv["전지"] || (me.tillLeft || 0) > 0) && !fd["갈이"] && mine) A(`경운기로 밭 갈기 (곁 빈 밭까지 · 땅심 +${(S.balance || {})["plow.soil"] ?? 10})`, () => send({ t: "plow", id: sid }), "E", at, "gather");   // 경운기 (359장)
-    else if (!crop && inv["쟁기"] && inv["말"] && !fd["갈이"] && mine) A(`말 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");
+    else if (!crop && inv["쟁기"] && (inv["말"] || inv["소"]) && !fd["갈이"] && mine) A(`${inv["말"] ? "말" : "소"} 쟁기로 밭 갈기 (땅심 +${(S.balance || {})["plow.soil"] ?? 10}, 더 거둔다)`, () => send({ t: "plow", id: sid }), "E", at, "gather");
     if (!crop && use) {
       const tired = soil < 60 && inv["콩"];
       if (inv["콩"]) A(`밭에 콩 심기 (콩 ${Math.min(inv["콩"], 6)})${tired ? " · 땅을 살린다" : ""}`, () => send({ t: "sow", id: sid, crop: "콩" }), tired || !inv["씨앗"] ? "E" : null, at, "gather");
@@ -1882,6 +1882,7 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (me.cow && !me.cow[1]) { const need = (S.balance || {})["cow.feed"] ?? 3; A(`${me.cow[0] === 1 ? "송아지" : "소"} 여물 주기 (마른풀 ${need})`, (inv["마른풀"] || 0) >= need ? () => send({ t: "cow_feed" }) : null, GUIDE.cur === "cowfeed" && (inv["마른풀"] || 0) >= need ? "E" : null, null, "none"); }   // 784장
   if (me.pgu && me.pgu[1]) A("풍구 돌려 바람 쐬기", () => send({ t: "pgu_cool", id: me.pgu[0] }), null, null, "none");   // 783장
   if (inv["비빔밥"] && (GUIDE.cur === "bbmeat" || me.hunger < 60)) { const n = S.pos ? curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= ((S.balance || {})["bbm.reach"] ?? 4)).length : 0;   // 780장
     const near = n > 0 || !S.pos || curPeople().some((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < 120);

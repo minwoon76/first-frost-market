@@ -25,8 +25,8 @@ class PlowSystem:
         tiller = self.till_ready(p)   # 경운기 (gyeongun.py): 말 없이 간다
         if not tiller and not p.inv.get(PLOW):
             return p.say("쟁기가 없다. 청동 보습을 깎아 쟁기부터 만들자.")
-        if not tiller and not p.inv.get("말"):
-            return p.say("쟁기는 말이 끌어야 깊이 간다. 들말부터 길들이자.")
+        if not tiller and not p.inv.get("말") and not p.inv.get("소"):
+            return p.say("쟁기는 말이나 소가 끌어야 깊이 간다. 들말을 길들이거나 송아지를 키우자.")
         if planted(s)[0]:
             return p.say("이미 무언가 심은 밭이다. 거둔 뒤에 갈자.")
         if s.inv.get("갈이"):
@@ -47,6 +47,10 @@ class PlowSystem:
             self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 통통거리는 쇠 수레로 밭을 갈았다.", p.x, p.y)
             return True
         plow_one(s)
+        ox = self.cow_plow(p, s)   # 소 (cow.py)
+        if ox:
+            p.say(f"{ox} 검은 흙이 뒤집혀 나온다. 깊이 간 밭이라 더 거둘 것이다. (땅심 {int(s.inv['땅심'])})", "good")
+            return True
         p.say(f"말이 쟁기를 끌자 검은 흙이 뒤집혀 나온다. 깊이 간 밭이라 더 거둘 것이다. (땅심 {int(s.inv['땅심'])})", "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 말에 쟁기를 메어 밭을 갈았다.", p.x, p.y)
         if not getattr(self, "_first_plow", False):

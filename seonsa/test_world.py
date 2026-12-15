@@ -11422,6 +11422,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_cow_calf_grows_plows_dung(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        from game.systems.bobusang import SELL
+        self.assertIn("송아지", SELL)
+        self.assertIsNone(w.cow_view(p))
+        p.add("송아지", 1)
+        self.assertNotIn("송아지", [k for k in p.inv if k not in p.WEIGHTLESS])
+        p.add("마른풀", 30)
+        for i in range(int(W.B["cow.grow"])):
+            w.command(p, {"t": "cow_feed"})
+            w.command(p, {"t": "cow_feed"})   # 하루 한 번
+            if i < int(W.B["cow.grow"]) - 1:
+                w.t += W.CYCLE
+        self.assertEqual(w.cow_of(p), 2)
+        self.assertEqual(p.cow_grown, 1)
+        self.assertEqual(p.cow_feeds, int(W.B["cow.grow"]))
+        w.t += W.CYCLE
+        w.cow_dung(p)
+        self.assertEqual(p.inv.get("거름", 0), int(W.B["cow.dung"]))
+        field = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        w.structs[field.id] = field
+        p.add("쟁기", 1)
+        field.inv["땅심"] = 40.0
+        soil0 = 40.0
+        w.command(p, {"t": "plow", "id": field.id})
+        self.assertEqual(field.inv.get("갈이"), 1)
+        self.assertEqual(p.cow_plows, 1)
+        self.assertGreater(field.inv["땅심"], soil0 + W.B["plow.soil"])
+
     def test_punggu_winnow_rain_and_cool(self):
         w = fresh_world()
         p = arrive(w, "가")

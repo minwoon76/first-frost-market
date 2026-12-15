@@ -1,0 +1,94 @@
+"""소 (칠백여든넷째 장 "소").
+
+- 장날 보부상이 송아지 한 마리를 몰고 온다 (bobusang SELL "송아지", 한 번에 한 마리). 사면 가방에 "송아지"(무게 없음).
+- 여물 주기 (cow_feed): 하루 한 번 마른풀 B["cow.feed"]개를 여물로 쑤어 준다. 송아지는 B["cow.grow"]번 먹고 나면
+  어엿한 "소"가 된다. 소가 있으면 집안 기둥 같은 일꾼:
+  · 쟁기질 (plow.py): 말 대신 소가 쟁기를 끈다. 소는 깊이 갈아 땅심이 B["cow.soil"] 더 오른다.
+  · 소똥 (cow_dung, 아침): 어제 여물을 먹었으면 아침에 소똥을 치워 거름 B["cow.dung"]개.
+- 여물을 B["cow.hungry"]일 넘게 못 먹으면 음매— 하고 서럽게 울어 기쁨이 가신다 (아침).
+- 기록: cow_bought, cow_feeds, cow_fed_day, cow_grown, cow_dung_n, cow_plows.
+"""
+from ..config import B
+
+CALF, OX, HAY, DUNG = "송아지", "소", "마른풀", "거름"
+
+
+class CowSystem:
+    COMMANDS = {"cow_feed": ("_cmd_cow_feed", True)}
+
+    def cow_of(self, p):
+        """0 없음, 1 송아지, 2 소."""
+        if p.inv.get(OX):
+            return 2
+        if p.inv.get(CALF):
+            return 1
+        return 0
+
+    def _cmd_cow_feed(self, p, msg):
+        k = self.cow_of(p)
+        if not k:
+            return p.say("먹일 소가 없다.") or True
+        if getattr(p, "cow_fed_day", None) == self.day_no:
+            return p.say("오늘은 여물을 줬다. 배가 불러 되새김질을 한다.") or True
+        need = int(B["cow.feed"])
+        if p.inv.get(HAY, 0) < need:
+            return p.say(f"여물 쑬 마른풀 {need}개가 있어야 한다.") or True
+        p.take(HAY, need)
+        p.cow_fed_day = self.day_no
+        p.cow_feeds = getattr(p, "cow_feeds", 0) + 1
+        if k == 1:
+            p.cow_calf_meals = getattr(p, "cow_calf_meals", 0) + 1
+            if p.cow_calf_meals >= int(B["cow.grow"]):
+                p.take(CALF)
+                p.add(OX, 1)
+                p.cow_grown = getattr(p, "cow_grown", 0) + 1
+                p.say("송아지가 여물을 싹 비우더니 어느새 어엿한 소가 됐다! 듬직한 어깨, 순한 눈. 쟁기도 끌고 소똥은 거름이 된다.", "good")
+                self.chr_add(f"{p.name}의 송아지가 자라 어엿한 소가 됐다")
+                return True
+            left = int(B["cow.grow"]) - p.cow_calf_meals
+            p.say(f"마른풀을 잘게 썰어 여물을 쑤어 주었다. 송아지가 코를 박고 먹는다. (어른 소까지 여물 {left}번 더)", "good")
+            return True
+        p.say("구수한 여물을 쑤어 주니 소가 음매— 하고 먹는다. 커다란 눈이 순하다.", "good")
+        return True
+
+    def cow_dung(self, p):
+        """아침: 어제 먹었으면 소똥 → 거름. 오래 굶었으면 운다."""
+        k = self.cow_of(p)
+        if not k or getattr(p, "cow_dung_day", None) == self.day_no:
+            return
+        p.cow_dung_day = self.day_no
+        fed = getattr(p, "cow_fed_day", None)
+        if k == 2 and fed == self.day_no - 1:
+            n = p.add(DUNG, int(B["cow.dung"]))
+            if n > 0:
+                p.cow_dung_n = getattr(p, "cow_dung_n", 0) + n
+                p.out.append({"k": "got", "m": f"+{DUNG} {n}", "item": DUNG})
+                if p.cow_dung_n <= n * 2:
+                    p.say("아침에 외양간을 치우니 소똥이 소복하다. 잘 삭히면 밭에 좋은 거름이다.", "info")
+        if fed is None or self.day_no - fed > int(B["cow.hungry"]):
+            p.joy = 0.0
+            p.say(("송아지가" if k == 1 else "소가") + " 음매— 음매— 서럽게 운다. 며칠째 여물을 못 먹었다. 마른풀로 여물을 쑤어 주자.", "warn")
+
+    def _step_cow(self, dt):
+        if self.is_night or self.tod > B["cow.morning"]:
+            return
+        for p in self.people.values():
+            if not p.bot and p.alive and p.active and (p.inv.get(OX) or p.inv.get(CALF)):
+                self.cow_dung(p)
+
+    def cow_plow(self, p, s):
+        """plow: 소가 끌면 땅심이 더 오른다. 덧붙일 말."""
+        if p.inv.get("말") or not p.inv.get(OX):
+            return ""
+        s.inv["땅심"] = round(min(100.0, s.inv.get("땅심", 0) + B["cow.soil"]), 1)
+        p.cow_plows = getattr(p, "cow_plows", 0) + 1
+        return " 이랴, 이랴! 소가 묵묵히 쟁기를 끌어 깊이깊이 갈았다."
+
+    def cow_view(self, p):
+        """[0/1/2, 오늘 먹였나, 송아지 먹은 번] 또는 None."""
+        if p.bot:
+            return None
+        k = self.cow_of(p)
+        if not k:
+            return None
+        return [k, 1 if getattr(p, "cow_fed_day", None) == self.day_no else 0, getattr(p, "cow_calf_meals", 0)]

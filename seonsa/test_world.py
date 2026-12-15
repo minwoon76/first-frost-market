@@ -1418,6 +1418,8 @@ class FirstVillage(unittest.TestCase):
         tg = W.Tiger(w.nid(), g.x + 10, g.y)
         tg.state = "prowl"
         w.tigers[tg.id] = tg
+        q = arrive(w, "곁 사람", "요리사")
+        q.x, q.y, q.waiting_train = g.x + 5, g.y, False
         p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
         w._dog_acc = 1.0
         w._step_dogs(0.0)
@@ -1435,6 +1437,9 @@ class FirstVillage(unittest.TestCase):
         w._dog_acc = 1.0
         w._step_dogs(0.0)
         self.assertIsNone(p.action)
+        far = lambda o: sum(1 for e in o.out if "어디선가 개가" in e.get("m", ""))
+        self.assertEqual(far(q), 1)   # 남의 개 짖는 소리는 dog.hear_gap 에 한 번
+        self.assertEqual(far(p), 0)   # 주인에겐 제 개 알림만
         tg.state, tg.target = "prowl", None
         # 주인을 노리는 호랑이를 쫓아낸다
         w.rng.random = lambda: 0.0
@@ -3584,6 +3589,26 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "hail_uncover", "id": mat.id})
         self.assertTrue(p.has("거적"))
         self.assertNotIn("덮개", mat.inv)
+
+    def test_hail_spares_newcomer_plants(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        f = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        f.inv = {"씨앗": 4, "자람": 50, "물": 50}
+        w.structs[f.id] = f
+        w.weather, w.weather_until = "storm", w.t + 3000
+        p.born = w.t - 2 * W.CYCLE   # 온 지 이틀: 멍들기만
+        with unittest.mock.patch.dict(W.B, {"hail.chance": 2.0, "hail.kill": 1.0}):
+            for _ in range(int((W.B["hail.every"] + 0.5) / W.TICK)):
+                w._step_hail(W.TICK)
+        self.assertLess(f.inv["자람"], 50)
+        self.assertEqual(f.inv["씨앗"], 4)
+        p.born = w.t - 30 * W.CYCLE
+        with unittest.mock.patch.dict(W.B, {"hail.chance": 2.0, "hail.kill": 1.0}):
+            for _ in range(int((W.B["hail.every"] + 0.5) / W.TICK)):
+                w._step_hail(W.TICK)
+        self.assertLess(f.inv["씨앗"], 4)
 
     def test_neol_jump_warms_and_looks_out(self):
         w = fresh_world()

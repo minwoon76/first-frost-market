@@ -293,7 +293,12 @@ class DogSystem:
                         o.out.append({"k": "warn", "m": f"{self.dog_label(g)}이(가) 털을 세우고 어둠을 향해 짖는다. 뭔가 온다!", "snd": "bark", "x": g.x, "y": g.y})
                     if self.t >= getattr(g, "bark_said", -1e9) + B["dog.say_gap"]:   # 곁 사람들에게 "개가 짖는다"도 dog.say_gap 에 한 번 (소리는 위 알림이 낸다)
                         g.bark_said = self.t
-                        self.broadcast("어디선가 개가 사납게 짖는다.", "bark", g.x, g.y, 45, snd="bark")
+                        for q in self.people.values():   # 재미 시험: r34 431일째 밤새 1분마다 "어디선가 개가 사납게 짖는다" 13번 (주인·자는 사람에게도) → 깨어 있는 남에게, 사람마다 dog.hear_gap
+                            if q is o or not q.alive or q.waiting_train or q.bot or dist(q.x, q.y, g.x, g.y) > 45 or (q.action and q.action.get("kind") == "sleep"):
+                                continue
+                            if self.t >= getattr(q, "_dog_heard", -1e9) + B["dog.hear_gap"]:
+                                q._dog_heard = self.t
+                                q.out.append({"k": "bark", "m": "어디선가 개가 사납게 짖는다.", "snd": "bark"})
                 continue
             if night or g.stay or g.chase is not None or not o.active or dist(g.x, g.y, o.x, o.y) > 20:
                 continue

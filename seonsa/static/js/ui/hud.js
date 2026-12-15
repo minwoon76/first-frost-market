@@ -1882,6 +1882,7 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (me.ygg && me.ygg[1]) A("체 걸기", () => send({ t: "ygg_hang" }), "E", null, "none");   // 771장
   if (me.cho && me.cho[3]) A("초 앉히기", () => send({ t: "cho_set" }), "E", null, "none");   // 769장
   if (me.cho && me.cho[2]) A("초에게 말 걸기", () => send({ t: "cho_talk" }), null, null, "none");   // 769장
   if (me.cho && me.cho[1] && S.pos && Math.hypot(me.cho[4] - S.pos.x, me.cho[5] - S.pos.y) <= 3.5) A("초 뜨기", () => send({ t: "cho_take" }), null, null, "none");   // 769장

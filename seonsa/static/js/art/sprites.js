@@ -5651,6 +5651,22 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawWhiteEyes(g, x, y, sc, now, n) {   // 775장 동박새: 동백 우듬지에 매달린 연둣빛 작은 새들, 눈가에 흰 테
+  g.save();
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.39 + 0.7, r = 0.35 + (i % 3) * 0.3, hop = Math.max(0, Math.sin(now / 260 + i * 1.3)) * sc * 0.08;
+    const bx = x + Math.cos(a) * r * sc * 1.6, by = y - sc * 3.0 + Math.sin(a) * r * sc * 1.0 - hop, s = sc * 0.26, f = (i % 2) ? 1 : -1;
+    g.fillStyle = "#9cc040"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, sc * 0.02);
+    g.beginPath(); g.ellipse(bx, by, s, s * 0.7, f * 0.3, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#e8e0a0"; g.beginPath(); g.ellipse(bx - f * s * 0.1, by + s * 0.3, s * 0.6, s * 0.3, 0, 0, TAU); g.fill();
+    g.fillStyle = "#9cc040"; g.beginPath(); g.arc(bx + f * s * 0.8, by - s * 0.4, s * 0.5, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(bx + f * s * 0.95, by - s * 0.45, s * 0.22, 0, TAU); g.fill();
+    g.fillStyle = THEME.ink; g.beginPath(); g.arc(bx + f * s * 0.95, by - s * 0.45, s * 0.1, 0, TAU); g.fill();
+    g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, sc * 0.025); g.beginPath(); g.moveTo(bx + f * s * 1.25, by - s * 0.4); g.lineTo(bx + f * s * 1.6, by - s * 0.3); g.stroke();
+    g.strokeStyle = "#6a8a30"; g.beginPath(); g.moveTo(bx - f * s * 0.9, by + s * 0.1); g.lineTo(bx - f * s * 1.4, by + s * 0.35); g.stroke();
+  }
+  g.restore();
+}
 function drawJowangBowl(g, x, y, sc, now) {   // 773장 조왕중발: 부뚜막 돌 위 하얀 사발에 맑은 물
   const u = sc * 0.55;
   g.save();

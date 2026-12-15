@@ -11366,6 +11366,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dongbaksae_feed_more_seeds(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 2) * W.CYCLE + 300   # 겨울 낮
+        self.assertEqual(w.season, "겨울")
+        x, y = w.dbk_spot()
+        p.x, p.y = x + 1, y
+        self.assertEqual(w.dbs_view(p)[2], 0)   # 먹이 없음
+        p.inv["꿀"] = 2
+        self.assertEqual(w.dbs_view(p)[2], 1)
+        p.joy = 0.0
+        w._step_dongbaksae(4.0)
+        self.assertEqual(p.dbs_watched, 1)
+        w.command(p, {"t": "dbs_feed"})
+        self.assertEqual(p.dbs_feeds_n, 1)
+        self.assertEqual(p.inv.get("꿀"), 1)
+        w.command(p, {"t": "dbs_feed"})
+        self.assertEqual(p.dbs_feeds_n, 1)   # 하루 한 번
+        w.t += W.CYCLE
+        w.command(p, {"t": "dbs_feed"})
+        self.assertEqual(w.dbs_view(p)[4], 2)
+        self.assertEqual(w.dbs_birds(), 4)
+        w.t = (sd * 5) * W.CYCLE + 300   # 이듬해 가을
+        self.assertEqual(w.season, "가을")
+        self.assertEqual(w.dbs_bonus(), 2 * int(W.B["dbs.per"]))
+        p.inv.clear()
+        w.command(p, {"t": "dbk_pick"})
+        self.assertEqual(p.inv.get("동백 열매"), int(W.B["dbk.seeds"]) + w.dbs_bonus())
+
     def test_seolbim_praise_and_money(self):
         w = fresh_world()
         p = arrive(w)

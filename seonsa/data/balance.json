@@ -403,6 +403,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dongbaksae", "name": "동박새", "items": [
+      {"key": "dbs.reach", "label": "먹이 거는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "dbs.per", "label": "먹이 건 날마다 이듬해 열매 덤", "unit": "개", "default": 1, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "dbs.max", "label": "열매 덤 많아야", "unit": "개", "default": 4, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dbs.watch", "label": "동박새 보는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dbs.joy", "label": "동박새 볼 때 기쁨", "unit": "초", "default": 90.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "seolbim", "name": "설빔", "items": [
       {"key": "sbi.near", "label": "칭찬하는 주민 거리", "unit": "m", "default": 8.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "sbi.joy", "label": "설날 설빔 칭찬 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""},

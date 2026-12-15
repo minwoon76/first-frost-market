@@ -11425,6 +11425,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_seonang_cairn_bless(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("돌", 2)
+        s = W.Struct(w.nid(), "서낭당", p.x + 1.0, p.y, p.id)
+        w.structs[s.id] = s
+        w.snh_built(p, "서낭당")
+        self.assertEqual(s.inv["돌"], 8)
+        self.assertEqual(w.snh_far(p), 1.0)
+        w.command(p, {"t": "snh_pray", "id": s.id})
+        self.assertEqual(p.snh_prays, 1)
+        self.assertEqual(s.inv["돌"], 9)
+        self.assertEqual(p.inv["돌"], 1)
+        self.assertEqual(w.snh_far(p), W.B["snh.tiger"])
+        w.command(p, {"t": "snh_pray", "id": s.id})
+        self.assertEqual(p.snh_prays, 1)
+        from game.entities import Tiger
+        w.tigers.clear()
+        tg = Tiger(998, p.x + W.B["tiger.smell_range"] * 0.9, p.y)
+        w.tigers[tg.id] = tg
+        self.assertIsNone(w._tiger_pick(tg))
+        p.snh_until = 0
+        self.assertIs(w._tiger_pick(tg), p)
+        spawn_bots(w)
+        b = next(o for o in w.people.values() if o.bot and o.bot.role != "thief")
+        b.waiting_train = False
+        b.x, b.y = s.x + 2.0, s.y
+        w._step_seonang(20.0)
+        self.assertEqual(s.inv["돌"], 10)
+        w._step_seonang(20.0)
+        self.assertEqual(s.inv["돌"], 10)
+
     def test_otjom_clothes_moth(self):
         w = fresh_world()
         p = arrive(w, "가")

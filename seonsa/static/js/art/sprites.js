@@ -2294,6 +2294,25 @@ function drawRadiator(st, x, y, u, lw, g, now) {   // 391장 라디에이터: �
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`라디에이터 · ${on ? "뜨끈하다" : "식어 있다 (증기기관이 돌아야)"}`, x, y - u * 3.6, u, "#f3ead8");
 }
+function drawSeonang(st, x, y, u, lw, g, now) {   // 811장 서낭당: 얹을수록 커지는 원뿔 돌무더기, 곁 나무에 매단 오색 끈이 바람에 나부낌
+  u *= 1.35; const n = Math.max(8, ((st[5] || {})["돌"]) || 8), k = Math.min(1, (n - 8) / 52), R = u * (0.9 + 0.8 * k), H = u * (1.0 + 1.1 * k), t = now / 1000;
+  groundShadow(g, x, y, R * 1.15, R * 0.32);
+  const tx = x + R * 0.9;   // 곁 나무 (휜 가지)
+  inked(g, "#6a4424", lw, (c) => { c.moveTo(tx - u * 0.12, y); c.quadraticCurveTo(tx - u * 0.2, y - u * 1.6, tx + u * 0.05, y - u * 2.9); c.lineTo(tx + u * 0.2, y - u * 2.85); c.quadraticCurveTo(tx + u * 0.05, y - u * 1.6, tx + u * 0.14, y); c.closePath(); });
+  g.strokeStyle = "#6a4424"; g.lineWidth = lw * 1.6; g.beginPath(); g.moveTo(tx, y - u * 2.2); g.quadraticCurveTo(tx - u * 0.8, y - u * 2.6, tx - u * 1.4, y - u * 2.4); g.moveTo(tx + u * 0.1, y - u * 2.5); g.quadraticCurveTo(tx + u * 0.6, y - u * 2.9, tx + u * 1.0, y - u * 2.8); g.stroke();
+  g.strokeStyle = "#8a6a40"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(tx - u * 1.3, y - u * 2.35); g.quadraticCurveTo(tx - u * 0.3, y - u * 2.0, tx + u * 0.9, y - u * 2.7); g.stroke();   // 맨 끈
+  const C = ["#d8433a", "#f0c040", "#3a78c8", "#f4f0e6", "#3a9a5a"];
+  for (let i = 0; i < 7; i++) { const f = i / 6, ax = tx - u * 1.3 + f * u * 2.2, ay = y - u * (2.35 - f * 0.35) + Math.sin(f * 3.1) * u * 0.18, sw = Math.sin(t * 2.4 + i * 1.3) * u * 0.16;
+    g.strokeStyle = C[i % 5]; g.lineWidth = Math.max(1.5, u * 0.11); g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo(ax + sw, ay + u * 0.35, ax + sw * 1.6 + u * 0.08, ay + u * 0.7); g.stroke(); }   // 오색 천 조각
+  const rows = 3 + Math.round(3 * k);
+  for (let r = 0; r < rows; r++) {   // 아래에서 위로 좁아지는 돌 켜
+    const f = r / rows, w = R * (1 - f * 0.82), cy = y - H * f, m = Math.max(2, Math.round(w / (u * 0.36)));
+    for (let j = 0; j < m; j++) { const sx = x - w + (j + 0.5) * (2 * w / m), h = ((r * 7 + j * 13) % 5) / 5, sz = u * (0.22 + 0.08 * h);
+      inked(g, h > 0.5 ? "#a8a094" : "#8e877c", lw * 0.7, (c) => c.ellipse(sx, cy - sz * 0.5, sz * 1.15, sz * 0.75, (h - 0.5) * 0.6, 0, TAU)); }
+  }
+  inked(g, "#b4ada0", lw * 0.7, (c) => c.ellipse(x, y - H - u * 0.08, u * 0.2, u * 0.16, 0.3, 0, TAU));   // 꼭대기 돌
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`서낭당 (돌 ${n})`, x, y - u * 3.4, u / 1.35, "#f3ead8");
+}
 function drawOeyanggan(st, x, y, u, lw, g, now) {   // 785장 외양간: 기둥 넷에 이엉 지붕, 앞에 통나무 구유, 안에 누렁소(송아지)
   const fi = st[5] || {}, cow = fi["소"] || 0, dung = fi["거름"] || 0;
   const base = cachedSprite("oeyang785", 6.0, 5.4, 3.0, 5.0, (c, uu) => {
@@ -3663,6 +3682,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawChugeum(st, x, y, u, lw, g, now);
   } else if (kind === "라디에이터") {
     drawRadiator(st, x, y, u, lw, g, now);
+  } else if (kind === "서낭당") {
+    drawSeonang(st, x, y, u, lw, g, now);
   } else if (kind === "외양간") {
     drawOeyanggan(st, x, y, u, lw, g, now);
   } else if (kind === "풍구") {

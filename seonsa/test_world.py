@@ -11421,6 +11421,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_wonang_bell_warns(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        h = W.Struct(w.nid(), "흙집", p.x + 2.0, p.y, p.id)
+        w.structs[h.id] = h
+        w.command(p, {"t": "wnn_hang"})
+        self.assertIsNone(getattr(p, "wnn_hung", None))
+        p.add("워낭", 1)
+        w.command(p, {"t": "wnn_hang"})
+        self.assertEqual(p.wnn_hung, w.day_no)
+        saved = dict(w.tigers)
+        w.tigers.clear()
+        self.addCleanup(lambda: (w.tigers.clear(), w.tigers.update(saved)))
+        tg = W.Tiger(w.nid(), h.x + 20.0, h.y)
+        w.tigers[tg.id] = tg
+        p.action = {"kind": "sleep"}
+        w._step_wonang(2.0)
+        self.assertEqual(p.wnn_rings, 1)
+        self.assertIsNone(p.action)
+        w._step_wonang(2.0)
+        self.assertEqual(p.wnn_rings, 1)   # 간격
+        w.t += W.B["wnn.gap"] + 1
+        tg.x = h.x + W.B["wnn.r"] + 30
+        w._step_wonang(2.0)
+        self.assertEqual(p.wnn_rings, 1)   # 멀다
+
     def test_kotture_ox_obeys(self):
         w = fresh_world()
         p = arrive(w, "가")

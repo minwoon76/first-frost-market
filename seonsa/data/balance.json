@@ -404,6 +404,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "wonang", "name": "워낭", "items": [
+      {"key": "wnn.r", "label": "워낭이 호랑이를 알아채는 거리", "unit": "m", "default": 35.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": ""},
+      {"key": "wnn.hear", "label": "주인이 워낭을 듣는 거리", "unit": "m", "default": 80.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "wnn.gap", "label": "워낭 다시 울리는 간격", "unit": "초", "default": 90.0, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "wnn.joy", "label": "워낭 소리 기쁨", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "kotture", "name": "코뚜레", "items": [
       {"key": "ktr.balk", "label": "코뚜레 없는 소가 버틸 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "ktr.soil", "label": "코뚜레 꿴 소 땅심 덤", "unit": "", "default": 4.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},

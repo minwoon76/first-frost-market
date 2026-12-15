@@ -53,7 +53,7 @@ class CowSystem:
             left = int(B["cow.grow"]) - p.cow_calf_meals
             p.say(f"마른풀을 잘게 썰어 여물을 쑤어 주었다.{chop} 송아지가 코를 박고 먹는다. (어른 소까지 여물 {left}번 더)", "good")
             return True
-        p.say(f"구수한 여물을 쑤어 주니 소가 음매— 하고 먹는다.{chop} 커다란 눈이 순하다.", "good")
+        p.say(f"구수한 여물을 쑤어 주니 소가 음매— 하고 먹는다.{chop} 커다란 눈이 순하다.{self.wnn_work(p)}", "good")
         return True
 
     def cow_dung(self, p):
@@ -96,8 +96,8 @@ class CowSystem:
         s.inv["땅심"] = round(min(100.0, s.inv.get("땅심", 0) + B["cow.soil"] + extra), 1)
         p.cow_plows = getattr(p, "cow_plows", 0) + 1
         if extra:
-            return " 고삐를 살짝 당기니 코뚜레 꿴 소가 척척 쟁기를 끈다. 깊이깊이, 반듯하게 갈았다."
-        return " 이랴, 이랴! 소가 묵묵히 쟁기를 끌어 깊이깊이 갈았다."
+            return " 고삐를 살짝 당기니 코뚜레 꿴 소가 척척 쟁기를 끈다. 깊이깊이, 반듯하게 갈았다." + self.wnn_work(p)   # 워낭 (wonangbell.py)
+        return " 이랴, 이랴! 소가 묵묵히 쟁기를 끌어 깊이깊이 갈았다." + self.wnn_work(p)
 
     def cow_view(self, p):
         """[0/1/2, 오늘 먹였나, 송아지 먹은 번] 또는 None."""

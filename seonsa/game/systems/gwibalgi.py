@@ -34,6 +34,7 @@ class GwibalgiSystem:
         p.take(BREW)
         p.gwi_year = self.daechu_year()
         p.gwi_drinks = getattr(p, "gwi_drinks", 0) + 1
+        self.gwj_clear(p, B["gwj.sul"])   # 귀지 (gwiji.py)
         with_ = [o for o in self.people.values() if o is not p and o.active and dist(o.x, o.y, p.x, p.y) <= B["gwi.near"]]
         for o in with_:
             o.known.add(p.id)

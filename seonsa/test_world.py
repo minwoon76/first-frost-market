@@ -11444,6 +11444,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gwiji_earwax(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w._step_gwiji(10.0)
+        w.t += 3600 * 8
+        w._step_gwiji(10.0)
+        self.assertGreater(p.gwj, W.B["gwj.dull"])
+        w._gwj_r = __import__("random").Random(2)
+        p.gwj = 100.0
+        missed = sum(1 for _ in range(200) if w.gwj_deaf(p))
+        self.assertGreater(missed, 60)
+        p.inv["귀이개"] = 1
+        w.command(p, {"t": "gwj_dig"})
+        self.assertEqual(p.gwj, 100.0 - W.B["gwj.dig"])
+        o = arrive(w, "나")
+        o.x, o.y = p.x + 1.0, p.y
+        w.command(p, {"t": "gwj_lap", "id": o.id})
+        self.assertEqual(p.gwj, 0.0)
+        self.assertFalse(w.gwj_deaf(p))
+        hp = p.hp
+        w.command(p, {"t": "gwj_dig"})
+        self.assertLess(p.hp, hp)   # 팔 것 없이 쑤시면 따끔
+
     def test_jongdalsae_skylark(self):
         w = fresh_world()
         p = arrive(w, "가")

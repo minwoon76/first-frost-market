@@ -2662,7 +2662,9 @@ function guideUpdate(m) {
   GUIDE.eveKeep = !!(((m.dark || 0) > 0.25 || (m.tod || 0) > 1650 || m.night) && !(me.hunger >= 75 && readyN >= 2));   // 저녁엔 밤에 먹을 것 둘을 창고에 도로 넣지 않는다 (hud 넣기 단추)
   let pantry = (me.hunger < hl || (supper && !bagFull(me))) && !food && !unload && (() => { for (const st of myStructs()) { if (st[1] !== "창고" || dist(st[2], st[3], S.pos.x, S.pos.y) > 80) continue; const it = foods.find((k) => (st[5] || {})[k] && (!["콩", "조", "생고기"].includes(k) || me.hunger < 15) && !riskyBite(k, me)); if (it) return { x: st[2], y: st[3], kind: "struct", want: it + " 꺼내", item: it }; } return null; })();   // 재미 시험: 못 먹을 날고사리를 꺼냈다가 가방이 차 도로 넣기를 반나절
   const hungryNight = me.hunger < 1 && me.hp < 70 && S.pos && !tigerLurkDark(me), hnOk = (t) => hungryNight && t && dist(t.x, t.y, S.pos.x, S.pos.y) < 25;   // 재미 시험 59: 여름밤 움막에서 배 0으로 체력이 시간마다 25씩 빠져 굶어 죽었다 (r34 72일째, 이웃·덤불이 10~20m). 체력 70 아래면 호랑이 기척 없을 때 25m 안 창고·덤불·이웃까지는 나선다
-  if (outOfLight(pantry) && !hnOk(pantry)) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
+  /* 재미 시험: 처음 온 사람 첫 저녁(21시, 배 39) 움막 안에선 "덤불 열매 따 먹자"(17m), 문밖 한 걸음이면 어스름(duskSoon)이라 "불 곁에서 자자" → 1초마다 25초 오가다 굶은 채 잠 → 집·불빛 안에서 고른 저녁거리 길은 아주 어둡기 전 20초 동안 그대로 */
+  const tripKept = (t) => { const k = GUIDE.duskTrip; return !!(t && k && !m.night && (m.dark || 0) < 0.6 && Date.now() - k.t < 20000 && dist(k.tg.x, k.tg.y, t.x, t.y) < 1 && !tigerLurkDark(me)); };
+  if (outOfLight(pantry) && !hnOk(pantry) && !tripKept(pantry)) pantry = null;   // 밤엔 불빛 밖 창고로도 내보내지 않는다
   {   // 재미 시험 112: r34 열째 사람 여름 이틀 내내 배 25~60 으로 이웃에게 밥을 청하고 빈 덤불을 돌았다 (활·생고기를 든 채) → 날것은 불에 구워 먹고, 낮엔 활·창으로 짐승을 잡자
     const rawK = !me.che && !food && !pantry && me.hunger < hl && !(me.act && me.act[0] === "sleep") && ["생고기", "물고기"].find((k) => me.inv[k]), cookR = rawK === "물고기" ? "구운 물고기" : "구운 고기";
     if (rawK && recipes[cookR] && knowsRecipe(cookR)) {
@@ -2682,8 +2684,8 @@ function guideUpdate(m) {
   if (outOfLight(share)) share = null;
   let beg = !share && me.hunger < 30 && !food && !pantry && (() => { const bs = GUIDE.begSkip || (GUIDE.begSkip = {}), q = curPeople().filter((q) => q[0] !== me.id && !(q[4] & 2) && !(me.hsToday || []).includes(q[0]) && !(bs[q[0]] > Date.now())).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0]; if (!q || dist(q[1], q[2], S.pos.x, S.pos.y) >= 40) return null; const bc = GUIDE.begChase; if (!bc || bc.pid !== q[0] || Date.now() - bc.last > 5000) GUIDE.begChase = { pid: q[0], t: Date.now(), last: Date.now() }; else bc.last = Date.now(); if (Date.now() - GUIDE.begChase.t > 20000 && dist(q[1], q[2], S.pos.x, S.pos.y) > 3) { bs[q[0]] = Date.now() + 180000; return null; } return { x: q[1], y: q[2], kind: "person", pid: q[0], want: "밥 한 술" }; })();   /* 재미 시험: r34 329일째 한파에 걸어가는 이웃을 밥 한 술 청하려 250m 넘게 뒤쫓음 → 20초 못 닿으면 그 이웃은 3분 건너뜀 */   // run34 234일째: 겨울에 갓 온 사람이 이웃 곁에 붙어 있으면서 굶어 죽었다 → 밥 한 술 청하기 (287장)
   if (outOfLight(beg) && !(me.safe === "group" && dist(beg.x, beg.y, S.pos.x, S.pos.y) < 6) && !hnOk(beg)) beg = null;
-  let bush = (me.hunger < hl || supper) && !food && !unload && !pantry && !bagFull(me) && !(nightish && !litFire && !starving && !hungryNight) && nearestRes("bush", 1, me.hunger < 15 ? 600 : me.hunger < 30 || (supper && me.hunger < 45) ? 160 : 60);   // 해 질 녘 배가 덜 찼으면 가까운 덤불에서 저녁거리를 (run34 100일째)   // 아주 배고프면 멀리까지
-  if (outOfLight(bush) && !hnOk(bush)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
+  let bush = (me.hunger < hl || supper) && !food && !unload && !pantry && !bagFull(me) && !(nightish && !litFire && !starving && !hungryNight && !tripKept(GUIDE.duskTrip && GUIDE.duskTrip.tg)) && nearestRes("bush", 1, me.hunger < 15 ? 600 : me.hunger < 30 || (supper && me.hunger < 45) ? 160 : 60);   // 해 질 녘 배가 덜 찼으면 가까운 덤불에서 저녁거리를 (run34 100일째)   // 아주 배고프면 멀리까지
+  if (outOfLight(bush) && !hnOk(bush) && !tripKept(bush)) bush = null;   // 밤엔 불빛 밖 덤불로 내보내지 않는다 (호랑이). 배고픔은 아침까지 버틴다
   let glean = !share && !food && !pantry && me.hunger < hl && !bagFull(me) && me.isk && me.isk[0] && dist(me.isk[0][1], me.isk[0][2], S.pos.x, S.pos.y) < 60 ? { x: me.isk[0][1], y: me.isk[0][2] + 2, kind: "spot", want: "이삭 줍기" } : null;   // 560장: 남의 밭 흘린 이삭이 가까우면 밥 청하기보다 먼저
   if (outOfLight(glean) && !hnOk(glean)) glean = null;
   if (glean) beg = null;

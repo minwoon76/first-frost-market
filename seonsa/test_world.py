@@ -11445,6 +11445,63 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ganpan_sign_and_call(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = 900.0
+        s = W.Struct(w.nid(), "가판", p.x + 1.0, p.y, p.id)
+        s.inv = {"열매": 5}
+        w.structs[s.id] = s
+        self.assertEqual(w.gnp_range(s), 1.0)
+        self.assertIsNone(w.gnp_view(p)[2])
+        self.assertEqual(w.gnp_view(p)[7], 1)
+        self.assertEqual(w.gnp_view(p)[7], 1)
+        p.inv["간판"] = 1
+        names = w.gnp_view(p)[2]
+        self.assertEqual(len(names), 4)
+        self.assertTrue(any("열매" in n for n in names))
+        w.command(p, {"t": "gnp_hang", "i": 2})
+        self.assertEqual(w.gnp_name(s), names[2])
+        self.assertNotIn("간판", p.inv)
+        self.assertGreater(w.gnp_range(s), 1.0)
+        self.assertEqual(w.gnp_all(p)[0][3], names[2])
+        d = w.to_dict()
+        self.assertEqual(d["gnp_signs"][str(s.id)], names[2])
+        # 호객: 곁 주민이 장 보러 온다
+        class Bt:
+            shopping = None
+        bots = []
+        for i in range(6):
+            o = arrive(w, "주민%d" % i)
+            o.bot = Bt()
+            o.waiting_train = False
+            o.x, o.y = p.x + 10 + i, p.y
+            o.inv["조가비"] = 5
+            bots.append(o)
+        far = arrive(w, "먼데")
+        far.bot = Bt()
+        far.waiting_train = False
+        far.x, far.y = p.x + 300, p.y
+        far.inv["조가비"] = 5
+        w._gnp_r = __import__("random").Random(3)
+        w.command(p, {"t": "gnp_call"})
+        self.assertEqual(p.gnp_calls, 1)
+        came = [o for o in bots if o.bot.shopping == s.id]
+        self.assertGreater(len(came), 0)
+        self.assertEqual(p.gnp_came, len(came))
+        self.assertIsNone(far.bot.shopping)
+        w.command(p, {"t": "gnp_call"})
+        self.assertEqual(p.gnp_calls, 1)   # 목이 쉬었다
+        # 팔리면 센다
+        w.gnp_sold(s)
+        self.assertEqual(p.gnp_sold, 1)
+        # 가판이 없어지면 간판도 내린다
+        del w.structs[s.id]
+        w._gnp_acc = 99.0
+        w._step_ganpan(0.0)
+        self.assertEqual(w.gnp_signs, {})
+
     def test_subak_grow_knock_share(self):
         w = fresh_world()
         p = arrive(w, "가")

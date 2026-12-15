@@ -186,6 +186,7 @@ function draw(now, dt) {
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
   for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  if (S.me && S.me.gnpAll) for (const g of S.me.gnpAll) add(g[2] + 0.06, () => drawGanpan(toX(g[1]), toY(g[2]), sc, g[3]));   // 835장 간판
   if (S.me && S.me.sbk && S.me.sbk[0] != null) { const v = S.me.sbk; add(v[1] + 0.05, () => drawSubak(toX(v[0]), toY(v[1]), sc, now, v)); }   // 834장 수박
   if (S.me && S.me.ssr && S.me.ssr[0]) { const g = S.me.ssr; add(g[9] + 1.2, () => drawSsangryuk(toX(g[8]), toY(g[9]), sc, now, g)); }   // 833장 쌍륙
   if (S.me && S.me.pari && S.pos) { const f = S.me.pari; add(S.pos.y + 0.5, () => drawPari(toX(S.pos.x), toY(S.pos.y), sc, now, f)); }   // 832장 파리
@@ -3060,6 +3061,17 @@ function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매�
     g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
   g.restore();
 }
+function drawGanpan(x, y, sc, name) {   // 835장 간판: 가판 위 두 기둥에 건 널빤지, 숯 글씨
+  const s = sc, w = s * (0.62 * name.length + 0.9), h = s * 0.85, top = y - s * 3.3;
+  ctx.save();
+  ctx.fillStyle = "#6b4a2b"; ctx.fillRect(x - w / 2 + s * 0.15, top + h * 0.5, s * 0.12, s * 1.6); ctx.fillRect(x + w / 2 - s * 0.27, top + h * 0.5, s * 0.12, s * 1.6);
+  ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.fillRect(x - w / 2 + s * 0.08, top + s * 0.1, w, h);
+  ctx.fillStyle = "#d9b37a"; ctx.strokeStyle = "#5a3d22"; ctx.lineWidth = Math.max(1, s * 0.06); ctx.fillRect(x - w / 2, top, w, h); ctx.strokeRect(x - w / 2, top, w, h);
+  ctx.strokeStyle = "rgba(120,80,40,0.35)"; ctx.lineWidth = Math.max(1, s * 0.03); for (const k of [0.3, 0.7]) { ctx.beginPath(); ctx.moveTo(x - w / 2 + s * 0.1, top + h * k); ctx.lineTo(x + w / 2 - s * 0.1, top + h * k + s * 0.03); ctx.stroke(); }
+  ctx.fillStyle = "#1e1610"; ctx.font = `bold ${Math.round(s * 0.55)}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(name, x, top + h * 0.52);
+  ctx.restore();
+}
+
 function drawSubak(x, y, sc, now, v) {   // 834장 수박: 땅을 기는 덩굴, 갈라진 잎, 노란 꽃, 줄무늬 수박
   const g = Math.min(6, v[2]), s = sc * 1.5;
   ctx.save();

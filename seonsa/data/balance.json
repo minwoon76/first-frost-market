@@ -408,6 +408,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ganpan", "name": "간판", "items": [
+      {"key": "gnp.reach", "label": "간판 걸고 외치는 가판 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gnp.range", "label": "간판 단 가판을 찾아오는 거리 배율", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gnp.cd", "label": "호객 틈", "unit": "초", "default": 120.0, "min": 5, "max": 1800, "step": 5, "live": true, "desc": ""},
+      {"key": "gnp.call", "label": "호객 소리가 닿는 거리", "unit": "m", "default": 40.0, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "gnp.come", "label": "주민 하나가 호객에 오는 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gnp.see", "label": "간판이 보이는 거리", "unit": "m", "default": 80.0, "min": 10, "max": 400, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "subak", "name": "수박", "items": [
       {"key": "sbk.find", "label": "여름 풀에서 수박씨 줍는 확률", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "sbk.find_max", "label": "수박씨를 줍는 번 (사람마다)", "unit": "번", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

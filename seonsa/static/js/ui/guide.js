@@ -2002,6 +2002,9 @@ function stepKeep() {
   if (GUIDE.cur === "beaconbuild") return recipeNeed("봉화대");
   if (GUIDE.cur === "millbuild") return recipeNeed("물레방아");   /* 강가 자리까지 지고 갈 재료 (재미 시험 117: 가지 챙기다 꽉 찬 가방에 모은 돌을 내려놓고 다시 줍기) */   // 바위 언덕까지 지고 갈 재료
   if (GUIDE.cur === "raise") return { "돌": B_["dolmen.stones"] ?? 6, "진흙": B_["dolmen.clay"] ?? 4 };   // 재미 시험: r34 열여섯째 돌 6개를 모으면 가방이 차서 진흙 길에 돌을 내려놓고 다시 줍기를 되풀이
+  { const ak = GUIDE.afterKeep; if (ak && Date.now() - ak.t < 90000) {   /* 재미 시험: r34 스물넷째 413일째 거푸집(after 구리) 길로 가마 진흙 10을 모으는데 craftName 은 거푸집(진흙 3)이라 남는 진흙을 내려놓고 다시 캐며 강을 따라 300m → 앞 재료 길이 쓰는 재료는 지닌다 */
+    if (ak.af === "구리") { const k = myStructs().some((st) => st[1] === "가마"), o = { "구리돌": B_["kiln.ore"] ?? 2, "장작": 3 }; if (!k) for (const [x, v] of Object.entries(recipeNeed("가마") || {})) o[x] = Math.max(o[x] || 0, v); if (S.me && !S.me.inv["돌도끼"] && !S.me.inv["구리 도끼"]) for (const [x, v] of Object.entries(recipeNeed("돌도끼") || {})) o[x] = (o[x] || 0) + v; return o; }
+    if (recipes[ak.af]) return Object.assign({}, recipeNeed(ak.af) || {}); } }
   return {};
 }
 function bagSurplus(me) {
@@ -6421,7 +6424,12 @@ function guideUpdate(m) {
   if (S.pos && craftName && recipes[craftName] && recipes[craftName].after && !recipes[craftName].invent && !knowsRecipe(craftName)) {   // 앞 재료(after)를 다 써서 만드는 법이 안 떠오른다: 앞 재료부터 (재미 시험: r34 구리를 도끼에 다 써 거푸집이 만들기 창에 없는데 "재료가 모였다"로 하루)
     const af = recipes[craftName].after, ns = nextStepFor(af) || {};
     farmHow = josa(`${craftName}은(를) 만들려면 ${af}을(를) 한 번 손에 쥐어 봐야 떠오른다`) + (ns.target || ns.craft ? "" : ". 그동안 다른 일을 하자");
-    GUIDE.target = ns.target || null; craftName = ns.craft || null; afterSub = !!ns.craft; fireHow = null;   /* 재미 시험: r34 스물넷째 412일째 거푸집 굽기 길에서 가마 땔감용 "돌날"을 골랐지만 거푸집 자리 막힘(blockedHere, 불)이 그대로 남아 만들기를 안 해 반나절 → 앞 재료 길은 자리 막힘·불 안내를 지운다 */
+    GUIDE.target = ns.target || null; craftName = ns.craft || null; afterSub = !!ns.craft; fireHow = null; GUIDE.afterKeep = { af, t: Date.now() };
+    if (ns.craft && recipes[ns.craft] && recipes[ns.craft].place && placeBlocked(ns.craft)) {   /* 그 자리에 못 짓는 것(가마)이면 빈 자리로 (r34 414일째 울타리 곁 "가까이 지은 것이 있어" 앞 만들기 헛손질) */
+      const h = homeStruct(), f0 = nearFire(300, false), c = h ? [h[2], h[3]] : f0 ? [f0[1], f0[2]] : [S.pos.x, S.pos.y];   // 집이 없는 새 사람은 불·선 자리 곁
+      const sp = ["장독", "가마"].includes(ns.craft) ? potSpot(c[0], c[1]) : freeSpotNear(nearFire(60, false), c[0], c[1]);
+      if (sp) { GUIDE.target = Object.assign({ kind: "spot", strict: true }, { x: sp.x, y: sp.y }); craftName = null; afterSub = false; }
+    }   /* 재미 시험: r34 스물넷째 412일째 거푸집 굽기 길에서 가마 땔감용 "돌날"을 골랐지만 거푸집 자리 막힘(blockedHere, 불)이 그대로 남아 만들기를 안 해 반나절 → 앞 재료 길은 자리 막힘·불 안내를 지운다 */
   }
   const ready = (!blockedHere || afterSub) && !farFromField && !farFromTrap && !farFromBell && !farFromBellFire && !farFromRiverSpot && craftName && canCraft(craftName) && !(upHome && dist(upHome[2], upHome[3], S.pos.x, S.pos.y) > 3.5) && !(craftName === "창고" && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > 25) && !((craftName === "장독" || craftName === "가마") && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > (tightSpot(homeStruct()[2], homeStruct()[3], 11, 4.6) ? 12 : tightSpot(homeStruct()[2], homeStruct()[3], 22, 4.6) ? 23 : 41));   /* 붐비는 집 11m 안에 자리가 없으면 22m 빈 자리에서도 (재미 시험 121) */   // 장독·가마는 집 곁에   // 고쳐 짓기는 집에 가서
   if (upHome && craftName && canCraft(craftName) && S.pos && dist(upHome[2], upHome[3], S.pos.x, S.pos.y) > 3.5 && !GUIDE.fetch) GUIDE.target = { x: upHome[2] + 1, y: upHome[3] + 1, kind: "spot", strict: true };   // 재미 시험 20: 재료가 다 모였는데 집 5m 밖에 멈춰 "집 곁에서 고쳐 짓자"만 열 번 (고쳐 짓기는 3.5m 안)

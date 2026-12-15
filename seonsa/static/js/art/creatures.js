@@ -50,6 +50,11 @@ function drawOxCart(x, y, sc, now, moving, face) {   // 793장 소달구지: 사
   g.strokeStyle = "#6e4626"; g.lineWidth = sc * 0.06; g.beginPath(); g.moveTo(-sc * 1.5, -sc * 0.85); g.lineTo(sc * 0.4, -sc * 0.8); g.stroke();   // 멍에 줄
   g.restore();
 }
+function drawRiddenOx(x, y, sc, now, moving, face) {   // 807장: 사람이 올라탄 누렁소
+  const g = artCtx || ctx; g.save(); g.translate(x, y); g.scale(THEME.personScale || 1, THEME.personScale || 1); if (Math.cos(face) < 0) g.scale(-1, 1);
+  groundShadow(g, 0, 0, sc * 1.1, sc * 0.28); g.translate(-sc * 0.05, 0); drawOxShape(g, sc * 1.0, lineW(sc), now, moving);
+  g.restore();
+}
 function drawRiddenHorse(x, y, sc, now, moving, face, cart) {
   const g = artCtx || ctx; g.save(); g.translate(x, y); g.scale(THEME.personScale || 1, THEME.personScale || 1); if (Math.cos(face) < 0) g.scale(-1, 1);
   if (cart) drawCartShape(g, sc, lineW(sc), now, moving);

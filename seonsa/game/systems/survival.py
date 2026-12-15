@@ -162,7 +162,7 @@ class SurvivalSystem:
         base *= self.rope_speed(p)   # 포승줄에 묶이면 꼼짝 못 한다 (rope.py)   # 황사·눈보라엔 길을 잃는다 (compass.py)
         base *= self.gr_speed(p)   # 굴렁쇠 (gulleong.py)
         base *= self.bike_speed(p) * self.car_speed(p)   # 자전거 (jajeongeo.py), 증기 자동차 (jadongcha.py)
-        base *= self.horse_speed(p) * self.sdj_speed(p)   # 말을 타면 빠르다 (horse.py), 소달구지는 느리다 (sodalguji.py)   # 취하면 갈지자 걸음 (brew.py)
+        base *= self.horse_speed(p) * self.sdj_speed(p) * self.srd_speed(p)   # 말을 타면 빠르다 (horse.py), 소달구지는 느리다 (sodalguji.py)   # 취하면 갈지자 걸음 (brew.py)
         if p.hunger < B["move.hungry_below"]:
             base *= B["move.hungry_mult"]
         if p.warmth < B["move.cold_below"]:

@@ -5717,7 +5717,7 @@ function guideUpdate(m) {
     const sd = myStructs().find((st) => st[1] === "솟대");
     if (cur.id === "sotdaebuild" && !GUIDE.target) { const h = homeStruct(); if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 15) GUIDE.target = { x: h[2] + 5, y: h[3] + 7, kind: "spot" }; }   // 마을 어귀에
     else if (cur.id === "sotdaepray" && sd) { GUIDE.target = { x: sd[2], y: sd[3], kind: "struct", want: "솟대 아래에서 빌", strict: true }; farmHow = "솟대 아래에서 두 손을 모으자"; }
-    else if (cur.id === "sotdaeward" && sd) { GUIDE.target = dist(sd[2], sd[3], S.pos.x, S.pos.y) > 12 ? { x: sd[2], y: sd[3], kind: "spot", strict: true } : null; farmHow = "떠돌이가 솟대를 보러 오길 기다리자. 그동안 다른 일을 하자"; }
+    else if (cur.id === "sotdaeward" && sd) { GUIDE.target = null; /* 재미 시험: 새 세계 23일째 미뤘다 돌아올 때마다 솟대까지 160m 걸어가 서 있었다 (곁에 있을 까닭이 없다) */ farmHow = "떠돌이가 솟대를 보러 오길 기다리자. 그동안 다른 일을 하자"; }
   }
   if (S.pos && (cur.ch || 1) === 53) {   // 꿩과 깃 화살
     const armed = me.inv["활"] && (me.inv["화살"] || me.inv["깃 화살"]);

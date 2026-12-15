@@ -1979,6 +1979,15 @@ function nextStepFor(item, depth = 0) {
   if (!keepPlace && !bagFull(me)) { const st = myStructs().find((x) => x[1] === "창고" && (x[5] || {})[item]); if (st) { GUIDE.fetch = [item, Math.max(1, Math.min(st[5][item], 4, (me.cap || 30) - Object.entries(me.inv).reduce((a, [k, b]) => a + (k === "조가비" ? 0 : b), 0)))]; return { target: { x: st[2], y: st[3], kind: "struct", want: "만들 재료" } }; } }   // 재료의 재료가 창고에 있으면 꺼내 온다
   if (ITEM_RES[item] && bagFull(me)) { const u = unloadTarget(me); if (u) return { target: u }; }   // 가방이 꽉 찼으면 따도 못 든다: 짐부터 덜자 (run34 301일째: 꽉 찬 가방으로 나무 앞에서 두 시간 반 가지를 꺾으려다 얼어 갔다)
   if (ITEM_RES[item]) return { target: nearestRes(ITEM_RES[item]) || nearestRes(ITEM_RES[item], 1, 300) || (item === "부싯돌" ? gravelSpot() : null) };   // run34 367일째: 라이터를 다 쓰고 300m 안에 부싯돌이 안 보여 하루 내내 멈췄다가 가을밤 천막에서 얼어 죽음 → 자갈밭(북쪽이 많다)으로 찾아 나선다   // 가까이 없으면 더 멀리 (진흙은 강가에만)
+  if (item === "삼베") {   /* 재미 시험: 새 세계 17일째 연을 다시 만들 삼베 0/1 에서 대상 없이 (베틀 길을 몰랐다) */
+    const lm = myStructs().find((st) => st[1] === "베틀"), tn = (S.balance || {})["loom.threads"] ?? 2;
+    if (!lm) { if (canCraft("베틀")) return { craft: "베틀" }; const mm = missingFor("베틀")[0]; return mm ? nextStepFor(mm[0], depth + 1) : {}; }
+    const fi = lm[5] || {};
+    if (fi["삼베"]) return { target: { x: lm[2], y: lm[3], kind: "struct", want: "삼베", strict: true } };
+    if ((fi["짜는"] || 0) > 0) return { wait: true };
+    if ((me.inv["실"] || 0) >= tn) return { target: { x: lm[2], y: lm[3], kind: "struct", want: "실 걸기", strict: true } };
+    return nextStepFor("실", depth + 1);
+  }
   if (item === "실") { const p = threadPlan(me, Math.max(3, (me.inv["실"] || 0) + 1)); if (p.craft) return canCraft(p.craft) ? { craft: p.craft } : (() => { const mm = missingFor(p.craft)[0]; return mm ? nextStepFor(mm[0], depth + 1) : {}; })(); return p.target ? { target: p.target } : { wait: /물레가 돈다/.test(p.how || "") }; }   /* 재미 시험: 새 세계 12일째 우물 밧줄 실 1/3 에서 대상 없이 4분 (밧줄 길이 실을 몰랐다) */
   if (item === "물고기") return me.inv["낚싯대"] ? { target: fishSpot(me) } : nextStepFor("낚싯대", depth + 1);
   if (item === "가죽" || item === "생고기" || item === "뼈") { // 짐승에게서: 창이 없으면 창부터

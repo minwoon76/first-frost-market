@@ -404,6 +404,14 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gayageum", "name": "가야금", "items": [
+      {"key": "gyg.rest", "label": "가야금 타기 간격", "unit": "초", "default": 60.0, "min": 5, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "gyg.range", "label": "가야금 소리 들리는 거리", "unit": "m", "default": 14.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gyg.joy", "label": "가야금 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "gyg.hyang", "label": "아리랑이 달래는 고향 생각", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gyg.lonely", "label": "가야금이 달래는 외로움", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "gyg.learn", "label": "한 번 탈 때 느는 솜씨", "unit": "", "default": 4.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "meolmi", "name": "멀미", "items": [
       {"key": "mlm.max", "label": "멀미 나는 울렁임(m)", "unit": "", "default": 600.0, "min": 50, "max": 5000, "step": 50, "live": true, "desc": ""},
       {"key": "mlm.car", "label": "자동차 배율", "unit": "", "default": 1.5, "min": 0, "max": 5, "step": 0.1, "live": true, "desc": ""},

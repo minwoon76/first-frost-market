@@ -11425,6 +11425,28 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dongdongju_scoop_before_ripe(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        s = W.Struct(w.nid(), "술독", p.x + 1.0, p.y, p.id)
+        w.structs[s.id] = s
+        s.inv["익음"] = 50.0
+        s.inv["밥"] = 2
+        w.command(p, {"t": "ddj_scoop", "id": s.id})
+        self.assertFalse(p.inv.get("동동주"))
+        s.inv["익음"] = W.B["ddj.lo"] + 1
+        w.command(p, {"t": "ddj_scoop", "id": s.id})
+        self.assertEqual(p.inv.get("동동주"), int(W.B["ddj.n"]))
+        self.assertNotIn("익음", s.inv)
+        self.assertEqual(p.ddj_scoops, 1)
+        p.joy = 0.0
+        w.command(p, {"t": "use", "item": "동동주"})
+        self.assertEqual(p.ddj_drunk, 1)
+        self.assertGreater(getattr(p, "tipsy_until", 0), w.t)
+        self.assertGreaterEqual(p.joy, W.B["ddj.joy"] - 1)
+
     def test_seunggyeongdo_rank_game(self):
         w = fresh_world()
         p = arrive(w, "가")

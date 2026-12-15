@@ -2231,6 +2231,7 @@ function contextActions() {
     if (st[1] !== "술독" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {};
     if (fi["막걸리"]) A(`술독에서 막걸리 ${fi["막걸리"]}사발 뜨기`, () => send({ t: "brew_take", id: st[0] }), "E", at, "loot");
+    else if ((fi["익음"] || 0) >= ((S.balance || {})["ddj.lo"] ?? 85)) A(`밥알이 동동! 동동주 뜨기 (${Math.floor(fi["익음"])}%)`, () => send({ t: "ddj_scoop", id: st[0] }), "E", at, "loot");   // 806장
     else if ((fi["익음"] || 0) > 0) A(`술이 괴는 중 · ${Math.floor(fi["익음"])}%`, null, null, at, "none");
     else if ((inv["쌀밥"] || 0) >= 2 && inv["누룩"] && inv["물 토기"]) A("술 빚기 (쌀밥 2 · 누룩 1 · 물 토기 1)", () => send({ t: "brew_put", id: st[0] }), "E", at, "cook");
     else A(`술독: 쌀밥 ${inv["쌀밥"] || 0}/2 · 누룩 ${inv["누룩"] || 0}/1 · 물 토기 ${inv["물 토기"] || 0}/1`, null, null, at, "none");

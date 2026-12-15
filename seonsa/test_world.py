@@ -11364,6 +11364,36 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jowang_water_slows_fire(self):
+        w = fresh_world()
+        from game.entities import Fire
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 40, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        f = Fire(w.nid(), home.x + 4, home.y + 2, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        w.t = 300
+        p.x, p.y = f.x + 1.5, f.y
+        self.assertIsNotNone(w.jwg_view(p))
+        self.assertEqual(w.jwg_view(p)[2], 0)   # 물 토기 없음
+        p.inv["물 토기"] = 1
+        base = w.fire_burn_rate(f)
+        w.command(p, {"t": "jwg_offer"})
+        self.assertEqual(p.jwg_offers, 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        self.assertFalse(p.inv.get("물 토기"))
+        self.assertAlmostEqual(w.fire_burn_rate(f), base * W.B["jwg.burn"])
+        p.inv["물 토기"] = 1
+        w.command(p, {"t": "jwg_offer"})
+        self.assertEqual(p.jwg_offers, 1)   # 하루 한 번
+        w.t += W.CYCLE
+        self.assertAlmostEqual(w.fire_burn_rate(f), base)
+        w.command(p, {"t": "jwg_offer"})
+        self.assertEqual(p.jwg_streak, 2)
+
     def test_yongal_first_scoop(self):
         w = fresh_world()
         from game.entities import Struct

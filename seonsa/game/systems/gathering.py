@@ -166,8 +166,8 @@ class GatheringSystem:
             p.jige_loads = 1
             if not p.bot:
                 p.say(f"지게에 장작 {p.inv['장작']}개를 차곡차곡 얹었다. 한 짐이다! 허리가 펴진다.", "good")
-        if r.kind == "bush" and self.season != "겨울":   # 여름 덤불 덩굴엔 콩 꼬투리가 섞여 달린다
-            ch = B["farm.bean_chance"] * (1.0 if self.season == "여름" else 0.5)
+        if r.kind == "bush" and self.season != "겨울":   # 여름·가을 덤불 덩굴엔 콩 꼬투리가 섞여 달린다
+            ch = B["farm.bean_chance"] * (1.0 if self.season in ("여름", "가을") else 0.5)   # 재미 시험: r34 스물넷째 415일째 가을에 메주 콩 8알을 15% 덤불로 모으다 250m 헤맴 → 콩은 가을이 제철
             if self.rng.random() < ch and p.add("콩"):
                 p.out.append({"k": "got", "m": "+콩", "item": "콩"})
         # 사람이 하는 채집은 자리가 빌 때까지 이어서 한다 (움직이면 멈춘다)

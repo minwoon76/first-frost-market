@@ -12292,6 +12292,10 @@ class FirstVillage(unittest.TestCase):
             w._step_gilapjabi(0.5)
             self.assertIsNone(p.gap)
             self.assertEqual(p.gap_lost, 1)
+            for _ in range(int(W.B["gap.every"] / 0.5) * 3):   # 놓친 날엔 다시 안 나온다
+                w._step_gilapjabi(0.5)
+            self.assertIsNone(p.gap)
+            self.assertEqual(p.gap_seen, 2)
         finally:
             w.cell = cell
             del w.rng.random

@@ -80,6 +80,7 @@ class GilapjabiSystem:
         if not on or d > B["gap.lose"] or self.t - g["seen"] > B["gap.wait"]:
             p.gap = None
             p.gap_lost = getattr(p, "gap_lost", 0) + 1
+            p._gap_day = self.day_no   # 놓치면 그날은 끝 (재미 시험: r34 반나절에 17번 나타났다 놓쳤다)
             p.say("길앞잡이가 반짝 날아올라 풀숲 너머로 사라졌다. 놓쳤다.", "warn")
             return
         if d > B["gap.near"]:

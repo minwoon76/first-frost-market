@@ -1102,7 +1102,7 @@ function contextActions() {
   // 덕장: 물고기·생고기 걸기, 다 마르면 거두기
   for (const st of S.structs) {
     if (st[1] !== "덕장" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
-    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0) + (fi["삶은 고사리"] || 0) + (fi["무청"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0) + (fi["말린 고사리"] || 0) + (fi["시래기"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
+    const fi = st[5] || {}, at = { x: st[2], y: st[3], kind: "struct" }, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["감"] || 0) + (fi["삶은 고사리"] || 0) + (fi["무청"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["곶감"] || 0) + (fi["말린 고사리"] || 0) + (fi["시래기"] || 0) + (fi["황태"] || 0), cap = (S.balance || {})["rack.cap"] ?? 6;
     if (inv["건조기"] && !fi["건조기"]) A("덕장에 건조기 달기", () => send({ t: "use", item: "건조기" }), "E", at, "build");   // 전기 건조기 (356장)
     if (fi["건조기"] && inv["전지"] && (fi["전기"] || 0) < 120 && !gridNearC(st[2], st[3])) A(`건조기에 전지 잇기${(fi["전기"] || 0) > 0 ? ` (${Math.round(fi["전기"] / 60)}분)` : ""}`, () => send({ t: "dry_on", id: st[0] }), "E", at, "light");
     if (dry) A(`덕장에서 마른 것 거두기 (${dry})`, () => send({ t: "rack_take", id: st[0] }), "E", at, "loot");

@@ -1553,7 +1553,7 @@ function drawCompost(st, x, y, u, lw, g, now) {   // 두엄 더미: 나뭇가지
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(ripe ? `두엄 · 거름 ${ripe}` : n ? `두엄 · 삭는 중 ${n}` : "두엄 더미", x, y - u * 1.6, u, "#f3ead8");
 }
 function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 가로대, 줄줄이 걸린 물고기·고기. 마를수록 색이 짙어지고 바람에 살랑
-  const fi = st[5] || {}, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["삶은 고사리"] || 0) + (fi["무청"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["말린 고사리"] || 0) + (fi["시래기"] || 0);
+  const fi = st[5] || {}, raw = (fi["물고기"] || 0) + (fi["생고기"] || 0) + (fi["삶은 고사리"] || 0) + (fi["무청"] || 0), dry = (fi["말린 생선"] || 0) + (fi["육포"] || 0) + (fi["말린 고사리"] || 0) + (fi["시래기"] || 0) + (fi["황태"] || 0);
   const frame = cachedSprite("rack", 3.6, 3.0, 1.8, 2.8, (c, uu) => {
     const l = lineW(uu);
     groundShadow(c, 0, 0, uu * 1.5, uu * 0.35);
@@ -1565,7 +1565,7 @@ function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 �
   });
   blit(frame, x, y);
   const items = [];
-  for (const [k, n] of Object.entries(fi)) if (["물고기", "생고기", "말린 생선", "육포", "삶은 고사리", "말린 고사리", "무청", "시래기"].includes(k)) for (let i = 0; i < n; i++) items.push(k);
+  for (const [k, n] of Object.entries(fi)) if (["물고기", "생고기", "말린 생선", "육포", "삶은 고사리", "말린 고사리", "무청", "시래기", "황태"].includes(k)) for (let i = 0; i < n; i++) items.push(k);
   const N = Math.min(8, items.length);
   for (let i = 0; i < N; i++) {
     const k = items[i], fx = x + (-1.1 + 2.2 * (i + 0.5) / N) * u, sway = Math.sin(now / 700 + i * 1.3) * u * 0.05, top = y - u * 2.1;
@@ -1583,12 +1583,12 @@ function drawRack(st, x, y, u, lw, g, now) {   // 덕장: 갈림 기둥 둘에 �
       g.fillStyle = "#c9b48a"; g.fillRect(cx - u * 0.07, top + u * 0.18, u * 0.14, u * 0.06);
       continue;
     }
-    const fish = k === "물고기" || k === "말린 생선", dried = k === "말린 생선" || k === "육포";
-    const col = fish ? (dried ? "#a88b5c" : "#7d94a8") : (dried ? "#7a3a22" : "#c0574a");
+    const fish = k === "물고기" || k === "말린 생선" || k === "황태", dried = k === "말린 생선" || k === "육포" || k === "황태";
+    const col = k === "황태" ? "#e0bc5a" : k === "물고기" && fi["얼녹"] ? "#b8cfe0" : fish ? (dried ? "#a88b5c" : "#7d94a8") : (dried ? "#7a3a22" : "#c0574a");   // 황태(800장): 노랗게, 얼어 있는 물고기는 허옇게
     if (fish) inked(g, col, lw * 0.6, (c) => { const cx = fx + sway, cy = top + u * 0.55; c.moveTo(cx, cy - u * 0.35); c.quadraticCurveTo(cx + u * 0.16, cy, cx, cy + u * 0.3); c.lineTo(cx + u * 0.12, cy + u * 0.45); c.lineTo(cx - u * 0.12, cy + u * 0.45); c.lineTo(cx, cy + u * 0.3); c.quadraticCurveTo(cx - u * 0.16, cy, cx, cy - u * 0.35); c.closePath(); });
     else inked(g, col, lw * 0.6, (c) => rrect(c, fx + sway - u * 0.1, top + u * 0.2, u * 0.2, u * 0.5, u * 0.06));
   }
-  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(dry ? "덕장 · 다 말랐다!" : raw ? `덕장 · 마르는 중 ${Math.ceil((fi["말림"] || 0) / 60)}분` : "덕장 · 비었다", x, y - u * 3.0, u, "#f3ead8");
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(dry ? "덕장 · 다 말랐다!" : raw && fi["얼녹"] != null && (S.wx || {}).season === "겨울" ? `덕장 · 얼었다 녹았다 ${fi["얼녹"]}/${(S.balance || {})["htae.nights"] ?? 3}밤` : raw ? `덕장 · 마르는 중 ${Math.ceil((fi["말림"] || 0) / 60)}분` : "덕장 · 비었다", x, y - u * 3.0, u, "#f3ead8");
 }
 function drawHutch(st, x, y, u, lw, g, now) {   // 토끼 우리: 나뭇가지를 엮은 둥근 울, 마른풀 바닥. 토끼 수만큼 하얀 토끼가 깡충
   const fi = st[5] || {}, n = Math.min(8, fi["토끼"] || 0);

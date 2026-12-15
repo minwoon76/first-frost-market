@@ -404,6 +404,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "hwangtae", "name": "황태", "items": [
+      {"key": "htae.nights", "label": "황태가 되는 얼녹 밤 수", "unit": "밤", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "htae.warm", "label": "황탯국 몸 데우기", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "htae.rest", "label": "황탯국 고단함 풀기", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sossaum", "name": "소싸움", "items": [
       {"key": "ssm.day", "label": "소싸움 날 (가을 며칠째)", "unit": "일", "default": 5, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "ssm.rounds", "label": "겨루는 판 수", "unit": "판", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

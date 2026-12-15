@@ -11424,6 +11424,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_hwangtae_freeze_thaw_rack(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd) * W.CYCLE + 600   # 겨울 첫날
+        self.assertEqual(w.season, "겨울")
+        r = W.Struct(w.nid(), "덕장", p.x + 1.0, p.y, p.id)
+        w.structs[r.id] = r
+        p.add("물고기", 2)
+        w.command(p, {"t": "rack_put", "id": r.id})
+        self.assertEqual(r.inv.get("물고기"), 2)
+        w.weather = "clear"
+        for _ in range(1000):   # 오래 걸어 둬도 얼녹이 차기 전엔 안 마른다
+            w._step_rack(2.0)
+        self.assertEqual(r.inv.get("물고기"), 2)
+        self.assertEqual(r.inv.get("말림"), 1.0)
+        for d in range(int(W.B["htae.nights"])):
+            w._step_hwangtae(1.0)
+            w.t += W.CYCLE
+        self.assertEqual(r.inv.get("얼녹"), int(W.B["htae.nights"]))
+        w.weather = "clear"
+        w._step_rack(4.0)
+        self.assertEqual(r.inv.get("황태"), 2)
+        self.assertNotIn("얼녹", r.inv)
+        w.command(p, {"t": "rack_take", "id": r.id})
+        self.assertEqual(p.inv.get("황태"), 2)
+        self.assertEqual(p.htae_made, 2)
+        p.warmth = 40.0
+        p.tipsy_until = w.t + 500
+        w.htae_ate(p)
+        self.assertEqual(p.warmth, 40.0 + W.B["htae.warm"])
+        self.assertLessEqual(p.tipsy_until, w.t)
+        from game.systems.bobusang import BUY
+        self.assertIn("황태", BUY)
+
     def test_sossaum_bullfight(self):
         w = fresh_world()
         for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험

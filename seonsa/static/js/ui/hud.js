@@ -1892,6 +1892,10 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (S.pos && me.nky) { const b = S.balance || {}, R_ = (b["nky.reach"] ?? 3) - 0.3, pl = S.structs.find((s) => s[1] === "낙엽 더미" && dist(s[2], s[3], S.pos.x, S.pos.y) <= R_), n = pl ? ((pl[5] || {})["낙엽"] || 0) : 0, full = b["nky.full"] ?? 16;   // 813장
+    if (me.nky[0] && n < (b["nky.max"] ?? 30)) A(pl ? `낙엽 그러모으기 (${n}/${full})` : "낙엽 그러모으기", () => send({ t: "nky_rake" }), GUIDE.cur === "nkyjump" && n < full ? "E" : null, null, "gather");
+    if (pl && n >= full) A("낙엽 더미에 풍덩 뛰어들기", () => send({ t: "nky_jump", id: pl[0] }), GUIDE.cur === "nkyjump" ? "E" : null, { x: pl[2], y: pl[3], kind: "struct" }, "use");
+    if (pl && n >= (b["nky.burn"] ?? 8)) A(inv["고구마"] ? "낙엽 태우기 (고구마 묻어 굽기)" : "낙엽 태우기", () => send({ t: "nky_burn", id: pl[0] }), GUIDE.cur === "nkyburn" ? "E" : null, { x: pl[2], y: pl[3], kind: "struct" }, "use"); }
   if (me.jne && me.jne[0]) A((inv["나뭇가지"] || 0) >= 2 ? "지네 잡기 (나뭇가지 젓가락)" : "지네 잡기 (맨손으로!)", () => send({ t: "jne_catch" }), GUIDE.cur === "jnecatch" ? "E" : null, null, "use");   // 812장
   if (me.jne && me.jne[3] && inv["된장"]) A("물린 데 된장 바르기", () => send({ t: "jne_cure" }), GUIDE.cur === "jnecure" ? "E" : null, null, "use");   // 812장
   if (S.pos && me.snh && !me.snh[2]) { const R_ = ((S.balance || {})["snh.reach"] ?? 3.5) - 0.3, st = S.structs.find((s) => s[1] === "서낭당" && dist(s[2], s[3], S.pos.x, S.pos.y) <= R_); if (st) A(inv["돌"] ? "서낭당에 돌 얹고 빌기" : "서낭당에 빌기 (돌 하나가 있어야)", () => send({ t: "snh_pray", id: st[0] }), GUIDE.cur === "snhpray" ? "E" : null, { x: st[2], y: st[3], kind: "struct" }, "use"); }   // 811장

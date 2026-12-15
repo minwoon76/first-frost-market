@@ -2294,6 +2294,16 @@ function drawRadiator(st, x, y, u, lw, g, now) {   // 391장 라디에이터: �
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`라디에이터 · ${on ? "뜨끈하다" : "식어 있다 (증기기관이 돌아야)"}`, x, y - u * 3.6, u, "#f3ead8");
 }
+function drawNakyeop(st, x, y, u, lw, g, now) {   // 813장 낙엽 더미: 쌓을수록 높아지는 울긋불긋 잎 무더기, 꼭대기 잎이 바람에 팔랑
+  const n = ((st[5] || {})["낙엽"]) || 0, k = Math.min(1, n / 30), R = u * (0.9 + 1.1 * k), H = u * (0.35 + 1.2 * k), t = now / 1000;
+  groundShadow(g, x, y, R * 1.1, R * 0.3);
+  inked(g, "#9a5a24", lw * 0.8, (c) => { c.moveTo(x - R, y); c.quadraticCurveTo(x - R * 0.6, y - H * 1.1, x, y - H); c.quadraticCurveTo(x + R * 0.6, y - H * 1.1, x + R, y); c.closePath(); });   // 더미 몸
+  const C = ["#d8433a", "#e8902a", "#f0c040", "#b8641e", "#c0392b", "#d9a032"], m = 10 + Math.round(26 * k);
+  for (let i = 0; i < m; i++) { const a = ((i * 37) % 100) / 100, b2 = ((i * 61) % 100) / 100, px = x - R * 0.9 + a * R * 1.8, top = H * (1 - Math.pow((px - x) / R, 2)), py = y - b2 * top * 0.95, rot = i * 1.7 + (b2 > 0.8 ? Math.sin(t * 3 + i) * 0.4 : 0);
+    g.save(); g.translate(px, py); g.rotate(rot); g.fillStyle = C[i % C.length]; g.beginPath(); g.ellipse(0, 0, u * 0.17, u * 0.08, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(80,40,10,0.5)"; g.lineWidth = Math.max(0.6, lw * 0.4); g.beginPath(); g.moveTo(-u * 0.15, 0); g.lineTo(u * 0.15, 0); g.stroke(); g.restore(); }
+  for (let i = 0; i < 3; i++) { const ph = (t * 0.4 + i / 3) % 1, px = x + Math.sin(t * 1.3 + i * 2) * R * 0.6, py = y - H - u * 0.2 - ph * u * 1.2; g.save(); g.globalAlpha = 1 - ph; g.translate(px, py); g.rotate(t * 2 + i); g.fillStyle = C[i + 1]; g.beginPath(); g.ellipse(0, 0, u * 0.15, u * 0.07, 0, 0, TAU); g.fill(); g.restore(); }   // 팔랑이는 잎
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`낙엽 더미 (${n})`, x, y - H - u * 1.6, u, "#f3ead8");
+}
 function drawSeonang(st, x, y, u, lw, g, now) {   // 811장 서낭당: 얹을수록 커지는 원뿔 돌무더기, 곁 나무에 매단 오색 끈이 바람에 나부낌
   u *= 1.35; const n = Math.max(8, ((st[5] || {})["돌"]) || 8), k = Math.min(1, (n - 8) / 52), R = u * (0.9 + 0.8 * k), H = u * (1.0 + 1.1 * k), t = now / 1000;
   groundShadow(g, x, y, R * 1.15, R * 0.32);
@@ -3682,6 +3692,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawChugeum(st, x, y, u, lw, g, now);
   } else if (kind === "라디에이터") {
     drawRadiator(st, x, y, u, lw, g, now);
+  } else if (kind === "낙엽 더미") {
+    drawNakyeop(st, x, y, u, lw, g, now);
   } else if (kind === "서낭당") {
     drawSeonang(st, x, y, u, lw, g, now);
   } else if (kind === "외양간") {

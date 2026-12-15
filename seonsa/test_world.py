@@ -11425,6 +11425,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_nakyeop_leaf_pile(self):
+        w = fresh_world()
+        from game.systems.solbang import is_pine
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 8
+        self.assertEqual(w.season, "가을")
+        w.weather = "clear"
+        tr = next(r for r in w.res.values() if r.kind == "tree" and sum(1 for _, o in w.res_near(r.x, r.y, W.B["nky.r"] - 3, "tree") if not is_pine(o)) >= int(W.B["nky.trees"]) and not any(W.dist(s.x, s.y, r.x, r.y) < 6 for s in w.structs.values()))
+        p.x, p.y = tr.x + 3.0, tr.y + 1.0
+        q.x, q.y = p.x + 4.0, p.y
+        self.assertTrue(w.nky_can_rake(p))
+        for _ in range(4):
+            w.command(p, {"t": "nky_rake"})
+            w.t += W.B["nky.gap"] + 0.1
+        pile = next(s for s in w.structs.values() if s.kind == "낙엽 더미")
+        self.assertEqual(pile.inv["낙엽"], 4 * int(W.B["nky.add"]))
+        self.assertGreaterEqual(pile.inv["낙엽"], W.B["nky.full"])
+        p.joy = q.joy = 0.0
+        w.command(p, {"t": "nky_jump", "id": pile.id})
+        self.assertEqual(p.nky_jumps, 1)
+        self.assertGreater(p.joy, 0)
+        self.assertGreater(q.joy, 0)
+        self.assertEqual(p.nky_with, 1)
+        p.inv["고구마"] = 2
+        p.hyang = 50.0
+        w.command(p, {"t": "nky_burn", "id": pile.id})
+        self.assertEqual(p.inv.get("군고구마"), 2)
+        self.assertNotIn(pile.id, w.structs)
+        self.assertLess(p.hyang, 50.0)
+        w.command(p, {"t": "nky_rake"})
+        w.t += 3600 * 6
+        w._step_nakyeop(1.0)
+        self.assertFalse(any(s.kind == "낙엽 더미" for s in w.structs.values()))
+
     def test_jine_centipede_under_stone(self):
         w = fresh_world()
         p = arrive(w, "가")

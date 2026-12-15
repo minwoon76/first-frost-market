@@ -5845,18 +5845,24 @@ function guideUpdate(m) {
     else if (cur.id === "silkput" && tr) {
       if (!me.inv["누에"] || !me.inv["뽕잎"]) { GUIDE.target = nearestRes("mulberry", 1, 400); farmHow = me.inv["누에"] ? "누에에게 먹일 뽕잎을 따자" : "뽕잎을 따며 잎 뒤 누에를 찾자"; }
       else { GUIDE.target = { x: tr[2], y: tr[3], kind: "struct", want: "뽕잎 넣기", strict: true }; farmHow = "채반에 누에와 뽕잎을 넣자"; }
-    } else if (cur.id === "silkwait" && tr) {
+    } else if ((cur.id === "silkwait" || ((cur.id === "silkthread" || cur.id === "silkcloth") && !me.inv["고치"] && (me.inv["명주실"] || 0) < 2)) && tr) {   /* 재미 시험: 새 세계 32일째 명주실 1/2 로 명주옷 단계에 대상 없이 서 있었다 (silkwait 은 명주실이 하나라도 있으면 끝난 셈이라 되살려도 바로 넘어감) → 실이 모자라면 채반 돌보기로 고치부터 */
       const lcap = (S.balance || {})["silk.leaf_cap"] ?? 12, leaves = fi["뽕잎"] || 0;
       if (fi["고치"]) { if (bagFull(me)) { GUIDE.target = unloadTarget(me); farmHow = "고치를 지었다! 거둘 자리가 없다. 가방을 덜자"; } else { GUIDE.target = { x: tr[2], y: tr[3], kind: "struct", want: "고치 거두기", strict: true }; farmHow = "누에가 고치를 지었다! 거두자"; } }
-      else if (!fi["누에"]) { GUIDE.done.delete("silkput"); guideSave(); }
+      else if (!fi["누에"] && cur.id === "silkwait") { GUIDE.done.delete("silkput"); guideSave(); }
+      else if (!fi["누에"]) {   /* 명주실이 모자란 명주옷·실 뽑기: silkput 은 명주실이 있으면 끝난 셈이라 여기서 바로 누에 넣기 */
+        if (!me.inv["누에"] || !me.inv["뽕잎"]) { GUIDE.target = nearestRes("mulberry", 1, 400); farmHow = `명주실이 모자란다 (${me.inv["명주실"] || 0}/2). ${me.inv["누에"] ? "누에에게 먹일 뽕잎을 따자" : "뽕잎을 따며 잎 뒤 누에를 찾자"}`; if (!GUIDE.target) farmHow = "명주실이 모자란다. 뽕잎이 다시 돋으면 누에를 치자. 그동안 다른 일을 하자"; }
+        else { GUIDE.target = { x: tr[2], y: tr[3], kind: "struct", want: "뽕잎 넣기", strict: true }; farmHow = "명주실이 모자란다. 채반에 누에와 뽕잎을 넣자"; }
+        craftName = null;
+      }
       else if (leaves < 4 && me.inv["뽕잎"]) { GUIDE.target = { x: tr[2], y: tr[3], kind: "struct", want: "뽕잎 넣기", strict: true }; farmHow = `채반에 뽕잎을 더 넣자 (${leaves}/${lcap})`; }
       else if (leaves < 4) { GUIDE.target = nearestRes("mulberry", 1, 400); farmHow = `누에 잎이 떨어져 간다 (${leaves}장). 뽕잎을 따 오자`; }
       else { GUIDE.target = dist(tr[2], tr[3], S.pos.x, S.pos.y) > 10 ? { x: tr[2], y: tr[3], kind: "spot", strict: true } : null; farmHow = `누에가 자라는 중 (${Math.floor(fi["자람"] || 0)}%, 잎 ${leaves}장). 그동안 다른 일을 하자`; }
+      if (cur.id !== "silkwait") craftName = null;   /* 명주옷·실 뽑기에서 고치를 기다리는 동안엔 만들 것이 없다 ('다른 일' 미루기가 걸리게) */
     } else if (cur.id === "silkthread" && me.inv["고치"] && !me.inv["물 토기"]) {
       craftName = null; const src = waterSource(me);
       if (src) { GUIDE.target = src; farmHow = "고치를 삶을 물을 토기에 길어 오자"; } else { craftName = "토기"; farmHow = "물 길을 토기부터 빚자"; }
-    } else if (cur.id === "silkthread" && !me.inv["고치"] && (me.inv["명주실"] || 0) < 2) {
-      GUIDE.done.delete("silkwait"); guideSave();
+    } else if ((cur.id === "silkthread" || cur.id === "silkcloth") && !me.inv["고치"] && (me.inv["명주실"] || 0) < 2) {
+      GUIDE.done.delete("silkwait"); GUIDE.done.delete("silktray"); guideSave();   /* 채반이 없어졌으면 다시 엮기부터 */
     }
   }
   if (S.pos && (cur.ch || 1) === 46) {   // 옥 귀걸이

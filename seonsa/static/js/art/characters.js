@@ -708,6 +708,12 @@ function drawBodyGear(g, u, lw, d, has, look, bodyTop, bodyBot, now, flags) {
     g.strokeStyle = "rgba(255,255,255,0.55)"; g.lineWidth = Math.max(1, lw * 0.6); g.beginPath(); g.moveTo(-u * (w - 0.1), bodyTop + u * 0.2); g.lineTo(-u * (w - 0.05), bodyBot + u * 0.2); g.stroke();   // 반들한 윤기
     if (d === "front") { g.strokeStyle = "#8a7a5a"; g.lineWidth = lw * 0.9; g.beginPath(); g.moveTo(-u * 0.1, bodyTop + u * 0.05); g.lineTo(u * 0.06, bodyBot + u * 0.28); g.stroke(); g.strokeStyle = "#a33b32"; g.lineWidth = lw * 1.1; g.beginPath(); g.moveTo(u * 0.02, bodyTop + u * 0.35); g.quadraticCurveTo(u * 0.16, bodyTop + u * 0.45, u * 0.1, bodyTop + u * 0.62); g.stroke(); }
   }
+  if (has("seolbim")) {   // 774장 설빔: 흰 저고리 몸판에 양옆 소매 자리를 오색 색동으로, 붉은 고름
+    inked(g, "#f6eedc", lw, (c) => { c.moveTo(-u * w, bodyBot + u * 0.02); c.lineTo(-u * (w - 0.02), bodyTop + u * 0.1); c.quadraticCurveTo(0, bodyTop - u * 0.04, u * (w - 0.02), bodyTop + u * 0.1); c.lineTo(u * w, bodyBot + u * 0.02); c.closePath(); });
+    const cols = ["#e0453a", "#f2c230", "#3a9a5a", "#3a6ac8", "#e878a8"], bh = (bodyBot - bodyTop - u * 0.12) / cols.length;
+    for (let k = 0; k < cols.length; k++) { g.fillStyle = cols[k]; const yy = bodyTop + u * 0.12 + k * bh; g.fillRect(-u * w + lw * 0.5, yy, u * 0.09, bh); g.fillRect(u * w - u * 0.09 - lw * 0.5, yy, u * 0.09, bh); }
+    if (d === "front") { g.strokeStyle = "#3a6ac8"; g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(-u * 0.12, bodyTop + u * 0.06); g.lineTo(u * 0.08, bodyTop + u * 0.36); g.stroke(); g.strokeStyle = "#d42a38"; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(u * 0.08, bodyTop + u * 0.36); g.quadraticCurveTo(u * 0.22, bodyTop + u * 0.48, u * 0.14, bodyTop + u * 0.64); g.moveTo(u * 0.08, bodyTop + u * 0.36); g.quadraticCurveTo(u * 0.02, bodyTop + u * 0.5, u * 0.06, bodyTop + u * 0.62); g.stroke(); }
+  }
   if (has("여우 목도리")) {   // 여우 목도리: 목에 두른 붉은 털과 앞으로 늘어진 꼬리 (끝이 희다)
     inked(g, "#d9682a", lw * 0.7, (c) => c.ellipse(0, bodyTop + u * 0.04, u * (w - 0.02), u * 0.13, 0, 0, TAU));
     if (d !== "back") { inked(g, "#d9682a", lw * 0.6, (c) => { c.moveTo(u * 0.06, bodyTop + u * 0.08); c.quadraticCurveTo(u * 0.2, bodyTop + u * 0.3, u * 0.12, bodyTop + u * 0.5); c.quadraticCurveTo(u * 0.0, bodyTop + u * 0.3, -u * 0.02, bodyTop + u * 0.1); c.closePath(); }); g.fillStyle = "#f6efe2"; g.beginPath(); g.ellipse(u * 0.12, bodyTop + u * 0.47, u * 0.045, u * 0.05, 0, 0, TAU); g.fill(); }

@@ -108,6 +108,8 @@ class FishingSystem:
         bite *= grub
         live = self.sgs_bite(p)   # 송사리 산 미끼 (songsari.py)
         bite *= live
+        pupa = self.pupa_bite(p)   # 번데기 떡밥 (beondegi.py)
+        bite *= pupa
         bite *= self.yeoneo_bite()   # 연어 철 (yeoneo.py)
         bite *= self.jip_bite(p)   # 집어등 (jibeo.py)
         bite *= self.ksf_bite(p)   # 물총새 여울 (mulchongsae.py)
@@ -128,6 +130,7 @@ class FishingSystem:
         self.maemi_bait_used(p)
         self.gub_bait_used(p, grub)
         self.sgs_bait_used(p, live)
+        self.pupa_bait_used(p, pupa)
         self.otter_fish(p, otter)
         self.jip_caught(p)   # 집어등 (jibeo.py)
         self.hrs_caught(p)   # 하루살이 떼 (harusari.py)

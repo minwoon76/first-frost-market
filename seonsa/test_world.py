@@ -11425,6 +11425,26 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_beondegi_pupa(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        self.assertEqual(W.RECIPES["명주실"]["returns"].get("번데기"), 1)
+        w.pupa_made(p, "명주실")
+        self.assertEqual(p.pupa_got, 1)
+        p.add("번데기", 2)
+        self.assertEqual(w.pupa_bite(p), W.B["pupa.bite"])
+        p.add("지렁이", 1)
+        self.assertEqual(w.pupa_bite(p), 1.0)   # 지렁이 미끼가 먼저
+        p.take("지렁이", 1)
+        w.pupa_bait_used(p, W.B["pupa.bite"])
+        self.assertEqual(p.inv.get("번데기"), 1)
+        p.stamina = 10.0
+        w.command(p, {"t": "use", "item": "번데기"})
+        self.assertEqual(p.pupa_eaten, 1)
+        self.assertGreater(p.stamina, 10.0)
+
     def test_sotagi_ride_ox(self):
         w = fresh_world()
         for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험

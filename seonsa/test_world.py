@@ -11443,6 +11443,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gayageum_tune_play(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        q.x, q.y = p.x + 3.0, p.y
+        self.assertIsNone(w.gyg_view(p))
+        p.inv["가야금"] = 1
+        v = w.gyg_view(p)
+        self.assertEqual(v[0], 0)
+        self.assertEqual(v[2], [0])
+        w.command(p, {"t": "gyg_play", "i": 0})
+        self.assertEqual(p.gyg_sour, 1)
+        self.assertEqual(getattr(q, "gyg_heard", 0), 0)
+        self.assertEqual(p.gyg_plays, 1)
+        w.command(p, {"t": "gyg_tune"})
+        self.assertEqual(w.gyg_view(p)[0], 1)
+        w.t += W.B["gyg.rest"] + 1
+        w.command(p, {"t": "gyg_play", "i": 3})
+        self.assertEqual(p.gyg_plays, 1)
+        q.joy = 0.0
+        w.command(p, {"t": "gyg_play", "i": 0})
+        self.assertEqual(p.gyg_plays, 2)
+        self.assertEqual(q.gyg_heard, 1)
+        self.assertGreater(q.joy, 0)
+        self.assertGreater(p.gyg_skill, W.B["gyg.learn"])
+        p.gyg_skill = 80.0
+        self.assertEqual(w.gyg_view(p)[2], [0, 1, 2, 3])
+
     def test_meolmi_motion_sickness(self):
         w = fresh_world()
         p = arrive(w, "가")

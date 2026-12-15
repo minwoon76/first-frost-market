@@ -186,6 +186,7 @@ function draw(now, dt) {
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
   for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  if (S.me && S.me.gyg && S.me.gyg[3] && S.pos) add(S.pos.y + 0.3, () => drawGayageum(toX(S.pos.x), toY(S.pos.y), sc, now));   // 820장 가야금
   if (S.me && S.me.msil) { const m = S.me.msil; add(m[1] + 0.05, () => drawMaesil(toX(m[0]), toY(m[1]), sc, now, m[2])); }   // 815장 매실
   for (const s of (S.me && S.me.sng) || []) if (s[3]) add(s[2] + 0.3, () => drawSongi(toX(s[1]), toY(s[2]), sc, now));   // 814장 송이
   if (S.me && S.me.jne && S.me.jne[0]) { const e = S.me.jne; add(e[2] + 0.2, () => drawJine(toX(e[1]), toY(e[2]), sc, now)); }   // 812장 지네
@@ -3048,6 +3049,19 @@ function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매�
   for (let i = 0; i < 12; i++) { const a = i * 2.39996 + id, r = sc * (0.5 + (i % 4) * 0.4), px = x + Math.cos(a) * r * 1.15, py = y - sc * 3.2 + Math.sin(a) * r * 0.5 + Math.sin(t * 1.2 + i) * sc * 0.03;
     for (let j = 0; j < 1 + (i % 2); j++) inked(g, j ? "#6f9a3a" : "#5f8a32", Math.max(1, sc * 0.03), (c) => c.ellipse(px + j * sc * 0.18, py + j * sc * 0.05, sc * 0.13, sc * 0.15, 0, 0, TAU));
     g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
+  g.restore();
+}
+function drawGayageum(x, y, sc, now) {   // 820장 가야금: 무릎 앞에 비스듬히 누운 울림통, 열두 줄, 떨리는 줄과 피어오르는 가락
+  const g = ctx, t = now / 1000, L = sc * 1.5, bx = x + sc * 0.1, by = y - sc * 0.35;
+  g.save(); g.translate(bx, by); g.rotate(-0.22); g.scale(1.9, 1.9);
+  inked(g, "#9a6a3c", Math.max(1, sc * 0.04), (c) => { c.moveTo(-L * 0.55, -sc * 0.16); c.quadraticCurveTo(0, -sc * 0.24, L * 0.55, -sc * 0.14); c.lineTo(L * 0.55, sc * 0.14); c.quadraticCurveTo(0, sc * 0.2, -L * 0.55, sc * 0.16); c.closePath(); });
+  g.fillStyle = "#6e4624"; g.fillRect(L * 0.47, -sc * 0.15, sc * 0.1, sc * 0.3);
+  for (let i = 0; i < 12; i++) { const yy = -sc * 0.13 + i * sc * 0.024, w = Math.sin(t * 30 + i * 1.7) * sc * 0.012 * (i % 3 ? 1 : 2);
+    g.strokeStyle = "rgba(250,240,210,0.85)"; g.lineWidth = Math.max(0.5, sc * 0.008); g.beginPath(); g.moveTo(-L * 0.5, yy); g.quadraticCurveTo(0, yy + w, L * 0.47, yy); g.stroke();
+    const ax = -L * 0.1 + ((i * 37) % 11) * sc * 0.05; g.fillStyle = "#e8d7b0"; g.beginPath(); g.moveTo(ax - sc * 0.03, yy + sc * 0.012); g.lineTo(ax, yy - sc * 0.02); g.lineTo(ax + sc * 0.03, yy + sc * 0.012); g.fill(); }
+  g.restore();
+  g.save(); g.font = `bold ${Math.round(sc * 0.95)}px serif`; g.textAlign = "center"; g.fillStyle = "#3a2a14"; g.strokeStyle = "rgba(255,250,235,0.9)"; g.lineWidth = Math.max(1, sc * 0.08);
+  for (let k = 0; k < 4; k++) { const ph = (t / 2.2 + k / 4) % 1; g.globalAlpha = Math.sin(ph * Math.PI); const nx = x + Math.sin(k * 1.9 + t) * sc * 1.4, ny = y - sc * 2.2 - ph * sc * 2.6; g.strokeText(k % 2 ? "♫" : "♪", nx, ny); g.fillText(k % 2 ? "♫" : "♪", nx, ny); }
   g.restore();
 }
 function drawMaesil(x, y, sc, now, full) {   // 815장 매실: 매화나무 가지마다 매달린 푸른 열매 (딴 해엔 몇 알만)

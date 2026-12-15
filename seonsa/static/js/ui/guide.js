@@ -1825,12 +1825,16 @@ function roadSpots(h) {
   }
   return null;
 }
-function tightSpot(cx, cy, lim, gap = 4.2) {   // 붐비는 집 곁: 서버 규칙(다른 지은 것과 4m)대로 lim 안 빈 자리
+function tightSpot(cx, cy, lim, gap = 4.2, ok) {   // 붐비는 집 곁: 서버 규칙(다른 지은 것과 4m)대로 lim 안 빈 자리 (ok: 그 자리에서 재료가 닿는가 등)
   for (let r = 4.5; r <= lim; r += 1) for (let k = 0; k < 24; k++) {
     const a = (k / 24) * TAU, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, c = cellAt(x, y);
-    if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < gap) && !inWreck(x, y) && !floodRisk(x, y)) return { x, y, kind: "spot", strict: true };
+    if (c !== TERRAIN.w && c !== TERRAIN.c && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < gap) && !inWreck(x, y) && !floodRisk(x, y) && (!ok || ok(x, y))) return { x, y, kind: "spot", strict: true };
   }
   return null;
+}
+function tableSpotAt(h) {   /* 재미 시험: r34 스물여섯째 429일째 잔칫상 빈 자리(집 5m)가 집 불 장작더미 10m 밖이라 장작이 안 닿아 못 차리고, 집 안↔빈 자리를 2초마다 2시간 → 그 자리에 서서 재료가 닿는 곳을 먼저 */
+  const ok = (x, y) => canCraftAt("잔칫상", x, y), sp = openSpot(h[2], h[3], ok) || tightSpot(h[2], h[3], 25, 4.2, ok);
+  return sp ? Object.assign(sp, { ok: true }) : (openSpot(h[2], h[3]) || tightSpot(h[2], h[3], 25));
 }
 function potSpot(cx, cy) {   /* 장독·가마 자리: 집 11m → 22m → 40m (재미 시험: r34 389일째 죽은 이웃들 창고·움막으로 집 22m 안이 다 막혀 "가까이 지은 것이 있어" 앞에 대상 없이 1시간. 서버는 4m 간격만 본다) */
   return tightSpot(cx, cy, 11, 4.6) || tightSpot(cx, cy, 22, 4.6) || tightSpot(cx, cy, 40, 4.3);
@@ -6411,7 +6415,7 @@ function guideUpdate(m) {
   // 재미 시험: r34 310일째 잔칫상 재료를 집 160m 밖에서 다 모으면 그 자리에 차렸고, 집에서 잔치 소식 거리 절반 밖 상은 myTable 이 없는 셈이라
   // 재료 모으기↔차리기를 10시간 되풀이했다 → 잔칫상은 집 곁 빈 자리로 가서 차린다
   const tH = cur && cur.id === "table" && craftName === "잔칫상" && !miss.length && !sub && homeStruct(), tR = ((S.balance || {})["feast.call_range"] ?? 160) / 2 - 10;
-  const tableHome = tH && (dist(S.pos.x, S.pos.y, tH[2], tH[3]) > Math.min(25, tR) || blockedHere) ? (   /* 재미 시험: r34 스물두째 379일째 집 15m 창고 곁에서 "가까이 지은 것이 있어 여기엔 못 짓는다" 대상 없이 30분 → 집 곁에서도 막혔으면 빈 자리로 */ GUIDE.tableSpot && dist(GUIDE.tableSpot.x, GUIDE.tableSpot.y, tH[2], tH[3]) < 30 && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], GUIDE.tableSpot.x, GUIDE.tableSpot.y) < 4.2) ? GUIDE.tableSpot : (GUIDE.tableSpot = openSpot(tH[2], tH[3]) || tightSpot(tH[2], tH[3], 25))) : null;
+  const tableHome = tH && (dist(S.pos.x, S.pos.y, tH[2], tH[3]) > Math.min(25, tR) || blockedHere) ? (   /* 재미 시험: r34 스물두째 379일째 집 15m 창고 곁에서 "가까이 지은 것이 있어 여기엔 못 짓는다" 대상 없이 30분 → 집 곁에서도 막혔으면 빈 자리로 */ GUIDE.tableSpot && dist(GUIDE.tableSpot.x, GUIDE.tableSpot.y, tH[2], tH[3]) < 30 && !S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], GUIDE.tableSpot.x, GUIDE.tableSpot.y) < 4.2) && (!GUIDE.tableSpot.ok || canCraftAt("잔칫상", GUIDE.tableSpot.x, GUIDE.tableSpot.y)) ? GUIDE.tableSpot : (GUIDE.tableSpot = tableSpotAt(tH))) : null;
   if (tableHome) GUIDE.target = tableHome;
   else if (blockedHere && recipes[craftName].fire && !recipes[craftName].place) {   // 불이 있어야 만드는 것 (토기 굽기 등)
     const lit = nearFire(400, true), u = nearFire(400, false), lm = lightMissing(me);

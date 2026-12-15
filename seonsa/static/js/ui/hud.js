@@ -431,6 +431,7 @@ function knowsRecipe(name) {
   const me = S.me, r = recipes[name];
   if (r.invent) return (me.knows || []).includes(name);
   if (r.after && r.upgrade_from && S.structs.some((st) => st[4] === me.id && st[1] === r.upgrade_from)) return true;   // 고쳐 지을 집이 있으면 안다
+  if (r.after_or && (!!me.inv[r.after_or] || (me.held || []).includes(r.after_or))) return true;   // 793장 소달구지: 말 대신 소
   if (r.after) return (me.knows || []).includes(r.after) || !!me.inv[r.after] || (me.held || []).includes(r.after);   // 쥐어 본 앞 재료 (crafting.note_held)
   return true;
 }
@@ -1495,6 +1496,7 @@ function contextActions() {
   if (me.bobu) { const st = S.structs.find((s) => s[0] === me.bobu.id);
     if (st && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["bobu.reach"] ?? 3.5) - 0.3) { const at = { x: st[2], y: st[3], kind: "struct" };
       for (const [it, off] of Object.entries(me.bobu.buy)) A(`보부상에게 ${it} 팔기 · 조가비 ${off}${me.bobu.purse < off ? " (전대가 비었다)" : ""}`, me.bobu.purse >= off ? () => send({ t: "bobu_sell", id: st[0], item: it }) : null, GUIDE.cur === "bobusell" ? "E" : null, at, GUIDE.cur === "bobusell" ? "store" : "sell");   /* 재미 시험: r34 327일째 보부상 곁 E 한 번에 청동 거울을 팔아 22장 거울을 다시 만듦 → 팔기는 E 뒤쪽 */
+      if (me.usj) A(`보부상에게 소 팔기 · 조가비 ${me.usj[1]}${me.usj[0] < me.usj[2] ? " (더 살찌우면 값이 오른다)" : ""}`, () => send({ t: "usj_sell", id: st[0] }), null, at, "sell");   // 795장 우시장
       if (me.oes) { const [owe, lim, due] = me.oes, money = inv["조가비"] || 0;   // 534장 외상
         if (owe > 0) A(`외상값 갚기 · 남은 조가비 ${owe}${due != null ? ` (${due > 0 ? `${due}일 남음` : "오늘까지"})` : ""}`, money > 0 ? () => send({ t: "oes_pay", id: st[0] }) : null, null, at, "store");
         for (const [it, [pr, n]] of Object.entries(me.bobu.sell)) if (n > 0 && pr > money && owe + pr <= lim) A(`${it} 외상 달기 · 조가비 ${pr}`, () => send({ t: "oes_buy", id: st[0], item: it }), null, at, "store"); }
@@ -1883,8 +1885,12 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
-  if (me.cow && !me.cow[1]) { const need = me.cow[3] ?? (S.balance || {})["cow.feed"] ?? 3; A(`${me.cow[0] === 1 ? "송아지" : "소"} 여물 주기 (마른풀 ${need})`, (inv["마른풀"] || 0) >= need ? () => send({ t: "cow_feed" }) : null, GUIDE.cur === "cowfeed" && (inv["마른풀"] || 0) >= need ? "E" : null, null, "none"); }   // 784장
+  if (me.cow && !me.cow[1]) { const need = me.cow[3] ?? (S.balance || {})["cow.feed"] ?? 3, mash = (inv["쇠죽"] || 0) > 0, ok = mash || (inv["마른풀"] || 0) >= need; A(`${me.cow[0] === 1 ? "송아지" : "소"} 여물 주기 (${mash ? "쇠죽 1" : "마른풀 " + need})`, ok ? () => send({ t: "cow_feed" }) : null, (GUIDE.cur === "cowfeed" || GUIDE.cur === "sjkcook") && ok ? "E" : null, null, "none"); }   // 784장, 794장 쇠죽   // 784장
   if (me.pgu && me.pgu[1]) A("풍구 돌려 바람 쐬기", () => send({ t: "pgu_cool", id: me.pgu[0] }), null, null, "none");   // 783장
+  if (me.cil) A(`약초 달여 앓는 소 먹이기${inv["쇠죽"] ? " (쇠죽에 타서)" : ""}`, me.cil[1] ? () => send({ t: "cil_cure" }) : null, "E", null, "heal");   // 797장 소 앓이
+  if (me.bij && !me.bij[1] && !me.bij[2]) A(`백일장 시 짓기 (시제: ${me.bij[0]})`, inv["붓"] && inv["먹"] && inv["한지"] ? () => send({ t: "bij_write" }) : null, GUIDE.cur === "bijwrite" ? "E" : null, null, "use");   // 796장
+  if (me.wnn && !me.wnn[0] && me.wnn[1]) A("소 목에 워낭 달기", () => send({ t: "wnn_hang" }), GUIDE.cur === "wnnhang" ? "E" : null, null, "use");   // 792장
+  if (me.ktr && !me.ktr[0] && me.ktr[1]) A("소에게 코뚜레 꿰기", () => send({ t: "ktr_fit" }), GUIDE.cur === "ktrfit" ? "E" : null, null, "use");   // 791장
   if (me.kpi) {   // 790장 코피
     if (me.kpi[2]) A("쑥 잎 비벼 코피 막기", () => send({ t: "kpi_plug" }), "E", null, "heal");
     if (!me.kpi[1]) A("고개 숙이고 콧등 누르기", () => send({ t: "kpi_press" }), me.kpi[2] ? null : "E", null, "heal");

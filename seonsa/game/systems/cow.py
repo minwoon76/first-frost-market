@@ -31,14 +31,21 @@ class CowSystem:
         if getattr(p, "cow_fed_day", None) == self.day_no:
             return p.say("오늘은 여물을 줬다. 배가 불러 되새김질을 한다.") or True
         need = self.jdu_save(p, self.barn_feed_need(p))   # 외양간 구유 (oeyanggan.py), 작두 (jakdu.py)
-        if p.inv.get(HAY, 0) < need:
-            return p.say(f"여물 쑬 마른풀 {need}개가 있어야 한다.") or True
-        p.take(HAY, need)
-        extra, chop = self.jdu_chop(p)   # 작두 (jakdu.py)
+        mash = self.sjk_feed(p)   # 쇠죽 (soejuk.py): 마른풀 대신
+        if not mash and p.inv.get(HAY, 0) < need:
+            return p.say(f"여물 쑬 마른풀 {need}개가 있어야 한다. (쇠죽이 있으면 그걸로)") or True
+        if mash:
+            extra, chop = int(B["sjk.grow"]), " 김이 무럭무럭 나는 쇠죽을 구유에 부었다. 콩이 동동 뜬다."
+        else:
+            p.take(HAY, need)
+            extra, chop = self.jdu_chop(p)   # 작두 (jakdu.py)
         p.cow_fed_day = self.day_no
         p.cow_feeds = getattr(p, "cow_feeds", 0) + 1
-        if k == 1 and self.season == "겨울" and self.barn_of(p) is None:
+        if k == 1 and self.season == "겨울" and self.barn_of(p) is None and not mash:
             p.say("송아지가 여물을 먹긴 했는데 찬바람에 덜덜 떤다. 외양간이 없으면 겨울엔 자라지 않는다.", "warn")
+            return True
+        if self.cil_on(p):   # 소 앓이 (soalli.py)
+            p.say("앓는 소가 여물을 몇 입 깨작거리다 만다. 약초를 달여 먹여야겠다.", "warn")
             return True
         if k == 1:
             p.cow_calf_meals = getattr(p, "cow_calf_meals", 0) + 1 + extra
@@ -53,7 +60,8 @@ class CowSystem:
             left = int(B["cow.grow"]) - p.cow_calf_meals
             p.say(f"마른풀을 잘게 썰어 여물을 쑤어 주었다.{chop} 송아지가 코를 박고 먹는다. (어른 소까지 여물 {left}번 더)", "good")
             return True
-        p.say(f"구수한 여물을 쑤어 주니 소가 음매— 하고 먹는다.{chop} 커다란 눈이 순하다.", "good")
+        self.usj_fed(p, mash)   # 우시장: 살이 오른다 (usijang.py)
+        p.say(f"구수한 여물을 쑤어 주니 소가 음매— 하고 먹는다.{chop} 커다란 눈이 순하다.{self.wnn_work(p)}", "good")
         return True
 
     def cow_dung(self, p):
@@ -63,8 +71,20 @@ class CowSystem:
             return
         p.cow_dung_day = self.day_no
         self.barn_mark(p)
+        if self.cil_morning(p):   # 소 앓이 (soalli.py)
+            return
         fed = getattr(p, "cow_fed_day", None)
-        if k == 2 and fed == self.day_no - 1 and self.barn_cold(p):   # 외양간 (oeyanggan.py)
+        warm = self.sjk_warm(p, self.day_no - 1)   # 어제 쇠죽 (soejuk.py)
+        if warm and k == 2 and fed == self.day_no - 1:
+            n = int(B["cow.dung"]) + int(B["sjk.dung"])
+            if self.barn_dung(p, n):
+                p.cow_dung_n = getattr(p, "cow_dung_n", 0) + n
+            else:
+                n = p.add(DUNG, n)
+                if n > 0:
+                    p.cow_dung_n = getattr(p, "cow_dung_n", 0) + n
+                    p.out.append({"k": "got", "m": f"+{DUNG} {n}", "item": DUNG})
+        elif k == 2 and fed == self.day_no - 1 and self.barn_cold(p):   # 외양간 (oeyanggan.py)
             p.say("찬 바깥에서 밤을 난 소가 덜덜 떤다. 소똥도 시원찮다. 외양간을 지어 주자.", "warn")
         elif k == 2 and fed == self.day_no - 1 and self.barn_dung(p, int(B["cow.dung"])):
             p.cow_dung_n = getattr(p, "cow_dung_n", 0) + int(B["cow.dung"])
@@ -90,9 +110,16 @@ class CowSystem:
         """plow: 소가 끌면 땅심이 더 오른다. 덧붙일 말."""
         if p.inv.get("말") or not p.inv.get(OX):
             return ""
-        s.inv["땅심"] = round(min(100.0, s.inv.get("땅심", 0) + B["cow.soil"]), 1)
+        if self.cil_on(p):   # 소 앓이 (soalli.py)
+            return " 앓는 소는 쟁기를 못 끈다. 혼자 겨우 얕게 갈았다."
+        balk, extra = self.ktr_plow(p, s)   # 코뚜레 (kotture.py)
+        if balk:
+            return " 이랴! 이랴! …소가 네 발로 버티고 서서 꿈쩍도 않는다. 혼자 겨우 얕게 갈았다. (코뚜레를 꿰면 말을 듣는다)"
+        s.inv["땅심"] = round(min(100.0, s.inv.get("땅심", 0) + B["cow.soil"] + extra), 1)
         p.cow_plows = getattr(p, "cow_plows", 0) + 1
-        return " 이랴, 이랴! 소가 묵묵히 쟁기를 끌어 깊이깊이 갈았다."
+        if extra:
+            return " 고삐를 살짝 당기니 코뚜레 꿴 소가 척척 쟁기를 끈다. 깊이깊이, 반듯하게 갈았다." + self.wnn_work(p)   # 워낭 (wonangbell.py)
+        return " 이랴, 이랴! 소가 묵묵히 쟁기를 끌어 깊이깊이 갈았다." + self.wnn_work(p)
 
     def cow_view(self, p):
         """[0/1/2, 오늘 먹였나, 송아지 먹은 번] 또는 None."""

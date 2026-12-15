@@ -404,6 +404,58 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "usu", "name": "우수", "items": [
+      {"key": "usu.days", "label": "우수 무렵 (겨울 끝 며칠)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "usu.soil", "label": "우수 거름 땅심 덤", "unit": "", "default": 10.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "usu.bonus", "label": "우수 거름 낸 밭 거두기 배율", "unit": "배", "default": 1.2, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "soalli", "name": "소 앓이", "items": [
+      {"key": "cil.hungry", "label": "굶은 소가 앓을 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cil.cold", "label": "추운 밤 소가 앓을 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cil.wet", "label": "비 맞은 소가 앓을 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cil.days", "label": "앓다 죽는 날", "unit": "일", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "cil.herb", "label": "소 약 약초", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "cil.herb_ok", "label": "약초만으로 나을 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cil.slow", "label": "앓는 소 달구지 걸음", "unit": "배", "default": 0.6, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "baegiljang", "name": "백일장", "items": [
+      {"key": "bij.day", "label": "백일장 날 (가을 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "bij.judge", "label": "장원 뽑는 때 (tod 초)", "unit": "초", "default": 2100, "min": 600, "max": 2400, "step": 50, "live": true, "desc": ""},
+      {"key": "bij.luck", "label": "시 솜씨 운", "unit": "", "default": 50.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "bij.book", "label": "책 한 권 솜씨", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "bij.joy_k", "label": "기쁨 나누기", "unit": "", "default": 10.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "bij.bots", "label": "시 내는 주민 수", "unit": "명", "default": 3, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bij.prize", "label": "장원 조가비", "unit": "개", "default": 30, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "bij.prize2", "label": "차상 조가비", "unit": "개", "default": 10, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "bij.hat_days", "label": "어사화 꽂는 날", "unit": "일", "default": 3, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "usijang", "name": "우시장", "items": [
+      {"key": "usj.base", "label": "소 밑값", "unit": "조가비", "default": 60, "min": 0, "max": 1000, "step": 5, "live": true, "desc": ""},
+      {"key": "usj.per", "label": "살찐 번마다 더 쳐줌", "unit": "조가비", "default": 8, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "usj.cap", "label": "살찐 번 최대", "unit": "번", "default": 12, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "usj.sad", "label": "소 판 날 기쁨", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "soejuk", "name": "쇠죽", "items": [
+      {"key": "sjk.grow", "label": "쇠죽 먹은 송아지 더 자람", "unit": "번", "default": 1, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "sjk.dung", "label": "쇠죽 먹은 소 소똥 덤", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "sodalguji", "name": "소달구지", "items": [
+      {"key": "sdj.cap", "label": "소달구지에 더 싣는 짐", "unit": "개", "default": 40, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "sdj.slow", "label": "소달구지 걸음 배율", "unit": "배", "default": 0.8, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sdj.hungry", "label": "굶은 소 걸음 배율", "unit": "배", "default": 0.75, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sdj.road", "label": "돌길 위 소달구지 덜 느림", "unit": "배", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "wonangbell", "name": "워낭", "items": [
+      {"key": "wnn.r", "label": "워낭이 호랑이를 알아채는 거리", "unit": "m", "default": 35.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": ""},
+      {"key": "wnn.hear", "label": "주인이 워낭을 듣는 거리", "unit": "m", "default": 80.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "wnn.gap", "label": "워낭 다시 울리는 간격", "unit": "초", "default": 90.0, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},
+      {"key": "wnn.joy", "label": "워낭 소리 기쁨", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "kotture", "name": "코뚜레", "items": [
+      {"key": "ktr.balk", "label": "코뚜레 없는 소가 버틸 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ktr.soil", "label": "코뚜레 꿴 소 땅심 덤", "unit": "", "default": 4.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "ktr.sad", "label": "코뚜레 꿰는 날 기쁨", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "kopi", "name": "코피", "items": [
       {"key": "kpi.heat", "label": "코피 나는 더위", "unit": "", "default": 70.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
       {"key": "kpi.tired", "label": "코피 나는 고단함", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},

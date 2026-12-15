@@ -45,6 +45,9 @@ class CraftingSystem:
         if rec.get("after"):
             if rec.get("upgrade_from") and any(s.owner == p.id and s.kind == rec["upgrade_from"] for s in self.structs.values()):
                 return True   # 고쳐 지을 집이 있으면 그 집까지 온 길은 안다
+            ao = rec.get("after_or")   # 다른 길로도 안다 (소달구지: 말 대신 소, sodalguji.py)
+            if ao and (p.has(ao) or ao in getattr(p, "held", ())):
+                return True
             return rec["after"] in p.knows or p.has(rec["after"]) or rec["after"] in getattr(p, "held", ())
         return True
 

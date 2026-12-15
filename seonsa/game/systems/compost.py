@@ -7,7 +7,7 @@
 - 기록: compost_puts, manures.
 """
 from ..config import B
-from .farming import FIELD_KINDS, soil
+from .farming import FIELD_KINDS, soil, planted
 
 HEAP = "두엄 더미"
 STUFF = ("마른풀", "낙엽", "비지", "뼈", "짚", "열매", "버섯", "독버섯", "생고기", "물고기")
@@ -75,10 +75,11 @@ class CompostSystem:
         if soil(s) >= 100:
             return p.say("땅심이 가득하다.")
         p.take(what)
-        s.inv["땅심"] = round(min(100.0, soil(s) + (B["cave.guano_soil"] if what == "박쥐똥" else B["compost.soil"])), 1)
+        extra, usn = self.usu_manure(p, s, planted(s)[0])   # 우수 거름 (usu.py)
+        s.inv["땅심"] = round(min(100.0, soil(s) + (B["cave.guano_soil"] if what == "박쥐똥" else B["compost.soil"]) + extra), 1)
         self.structs_changed = True
         p.manures = getattr(p, "manures", 0) + 1
-        p.say(f"밭에 거름을 골고루 뿌렸다. 땅이 검고 기름지다. (땅심 {int(s.inv['땅심'])})", "good")
+        p.say(f"밭에 거름을 골고루 뿌렸다. 땅이 검고 기름지다. (땅심 {int(s.inv['땅심'])}){usn}", "good")
         return True
 
     def _step_compost(self, dt):

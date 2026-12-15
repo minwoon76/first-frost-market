@@ -7413,6 +7413,9 @@ class FirstVillage(unittest.TestCase):
     def test_data_json_has_no_duplicate_keys(self):
         import json, collections, os
         base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+        bal = json.load(open(os.path.join(base, "balance.json"), encoding="utf-8"))
+        gids = collections.Counter(g["id"] for g in bal["groups"])
+        self.assertEqual([k for k, n in gids.items() if n > 1], [], "balance 묶음 id 겹침 (792장 워낭이 원앙 id 를 씀)")
         for f in sorted(os.listdir(base)):
             if not f.endswith(".json"):
                 continue
@@ -11421,6 +11424,224 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_usu_manure_bonus(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 9 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.usu_on():
+                break
+        self.assertTrue(w.usu_on())
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        f.inv["땅심"] = 30
+        w.structs[f.id] = f
+        p.add("거름", 1)
+        w.command(p, {"t": "manure", "id": f.id})
+        self.assertEqual(f.inv["땅심"], 30 + W.B["compost.soil"] + W.B["usu.soil"])
+        self.assertEqual(f.inv.get("우수거름"), 1)
+        n, note = w.usu_yield(p, f, 10)
+        self.assertEqual(n, int(round(10 * W.B["usu.bonus"])))
+        self.assertNotIn("우수거름", f.inv)
+        self.assertEqual(w.usu_yield(p, f, 10)[0], 10)
+
+    def test_soalli_sick_ox(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        p.cow_fed_day = None
+        w.rng.random = lambda: 0.0
+        try:
+            w.cow_dung(p)
+        finally:
+            del w.rng.random
+        self.assertTrue(w.cil_on(p))
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        f.inv["땅심"] = 40
+        w.structs[f.id] = f
+        self.assertIn("앓는", w.cow_plow(p, f))
+        self.assertEqual(f.inv["땅심"], 40)
+        p.add("약초", 2)
+        p.add("쇠죽", 1)
+        w.command(p, {"t": "cil_cure"})
+        self.assertFalse(w.cil_on(p))
+        self.assertEqual(p.cil_cured, 1)
+        p.cil_sick = w.day_no
+        w.t += W.CYCLE * W.B["cil.days"]
+        w.cow_dung(p)
+        self.assertNotIn("소", p.inv)
+        self.assertEqual(p.cil_lost, 1)
+
+    def test_baegiljang_poem_contest(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 9 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.bij_day():
+                break
+        self.assertTrue(w.bij_day())
+        w.command(p, {"t": "bij_write"})
+        self.assertFalse(getattr(p, "bij_entries", 0))
+        p.add("붓", 1)
+        p.add("먹", 1)
+        p.add("한지", 1)
+        w.command(p, {"t": "bij_write"})
+        self.assertEqual(p.bij_entries, 1)
+        self.assertNotIn("한지", p.inv)
+        self.assertIn(p.id, w._bij()["entries"])
+        w._bij()["entries"][p.id][0] = 1e9   # 장원이 되게
+        m0 = p.inv.get("조가비", 0)
+        w.t = w.t - w.tod + W.B["bij.judge"] + 1
+        w._step_baegiljang(1.0)
+        self.assertEqual(p.bij_wins, 1)
+        self.assertEqual(p.inv.get("조가비", 0), m0 + int(W.B["bij.prize"]))
+        self.assertIn("eosahwa", w.gear_of(p))
+        w._step_baegiljang(1.0)
+        self.assertEqual(p.bij_wins, 1)
+
+    def test_usijang_sell_fat_ox(self):
+        w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        p.add("마른풀", 30)
+        for _ in range(3):
+            w.command(p, {"t": "cow_feed"})
+            w.t += W.CYCLE
+        self.assertEqual(p.usj_fat, 3)
+        s = W.Struct(w.nid(), "보부상", p.x + 1.0, p.y, None)
+        w.structs[s.id] = s
+        p.ktr_fit = 1
+        m0 = p.inv.get("조가비", 0)
+        w.command(p, {"t": "usj_sell", "id": s.id})
+        self.assertNotIn("소", p.inv)
+        self.assertEqual(p.inv.get("조가비", 0), m0 + int(W.B["usj.base"] + 3 * W.B["usj.per"]))
+        self.assertIsNone(p.ktr_fit)
+        self.assertEqual(p.usj_sold, 1)
+        p.add("송아지", 1)
+        w.command(p, {"t": "usj_sell", "id": s.id})
+        self.assertIn("송아지", p.inv)
+
+    def test_soejuk_warm_mash(self):
+        w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("송아지", 1)
+        p.add("쇠죽", 2)
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 5 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.season == "겨울":
+                break
+        self.assertEqual(w.season, "겨울")
+        w.command(p, {"t": "cow_feed"})
+        self.assertEqual(p.inv["쇠죽"], 1)
+        self.assertEqual(p.cow_calf_meals, 1 + int(W.B["sjk.grow"]))
+        self.assertEqual(p.sjk_feeds, 1)
+        p.inv.pop("송아지")
+        p.add("소", 1)
+        w.t += W.CYCLE
+        w.command(p, {"t": "cow_feed"})
+        w.t += W.CYCLE
+        d0 = p.inv.get("거름", 0)
+        w.cow_dung(p)
+        self.assertEqual(p.inv.get("거름", 0), d0 + int(W.B["cow.dung"]) + int(W.B["sjk.dung"]))
+
+    def test_sodalguji_ox_cart(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        cap0 = p.inv_cap()
+        self.assertTrue(w.knows(p, "달구지"))
+        p.add("달구지", 1)
+        self.assertTrue(w.sdj_on(p))
+        self.assertEqual(p.inv_cap(), cap0 + int(W.B["sdj.cap"]))
+        p.cow_fed_day = w.day_no
+        self.assertAlmostEqual(w.sdj_speed(p), W.B["sdj.slow"])
+        p.cow_fed_day = None
+        self.assertAlmostEqual(w.sdj_speed(p), W.B["sdj.slow"] * W.B["sdj.hungry"])
+        self.assertIn("oxcart", w.gear_of(p))
+        p.add("말", 1)
+        self.assertFalse(w.sdj_on(p))
+        self.assertEqual(w.sdj_speed(p), 1.0)
+
+    def test_wonang_bell_warns(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        h = W.Struct(w.nid(), "흙집", p.x + 2.0, p.y, p.id)
+        w.structs[h.id] = h
+        w.command(p, {"t": "wnn_hang"})
+        self.assertIsNone(getattr(p, "wnn_hung", None))
+        p.add("워낭", 1)
+        w.command(p, {"t": "wnn_hang"})
+        self.assertEqual(p.wnn_hung, w.day_no)
+        saved = dict(w.tigers)
+        w.tigers.clear()
+        self.addCleanup(lambda: (w.tigers.clear(), w.tigers.update(saved)))
+        tg = W.Tiger(w.nid(), h.x + 20.0, h.y)
+        w.tigers[tg.id] = tg
+        p.action = {"kind": "sleep"}
+        w._step_wonang(2.0)
+        self.assertEqual(p.wnn_rings, 1)
+        self.assertIsNone(p.action)
+        w._step_wonang(2.0)
+        self.assertEqual(p.wnn_rings, 1)   # 간격
+        w.t += W.B["wnn.gap"] + 1
+        tg.x = h.x + W.B["wnn.r"] + 30
+        w._step_wonang(2.0)
+        self.assertEqual(p.wnn_rings, 1)   # 멀다
+
+    def test_kotture_ox_obeys(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        w.structs[f.id] = f
+        f.inv["땅심"] = 40
+        w.rng.random = lambda: 0.0
+        try:
+            line = w.cow_plow(p, f)
+        finally:
+            del w.rng.random
+        self.assertEqual(f.inv["땅심"], 40)
+        self.assertEqual(p.ktr_balks, 1)
+        self.assertIn("버티고", line)
+        w.command(p, {"t": "ktr_fit"})
+        self.assertIsNone(getattr(p, "ktr_fit", None))
+        p.add("코뚜레", 1)
+        w.command(p, {"t": "ktr_fit"})
+        self.assertEqual(p.ktr_fit, w.day_no)
+        self.assertNotIn("코뚜레", p.inv)
+        w.rng.random = lambda: 0.0
+        try:
+            w.cow_plow(p, f)
+        finally:
+            del w.rng.random
+        self.assertAlmostEqual(f.inv["땅심"], 40 + W.B["cow.soil"] + W.B["ktr.soil"])
+        self.assertEqual(p.ktr_plows, 1)
+
     def test_kopi_nosebleed(self):
         w = fresh_world()
         p = arrive(w, "가")
@@ -11546,6 +11767,9 @@ class FirstVillage(unittest.TestCase):
 
     def test_jakdu_chop_fodder(self):
         w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
         p = arrive(w, "가")
         p.connected = True
         p.inv.clear()
@@ -11571,6 +11795,9 @@ class FirstVillage(unittest.TestCase):
 
     def test_oeyanggan_barn(self):
         w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
         p = arrive(w, "가")
         p.connected = True
         p.inv.clear()
@@ -11599,6 +11826,9 @@ class FirstVillage(unittest.TestCase):
 
     def test_cow_calf_grows_plows_dung(self):
         w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
         p = arrive(w, "가")
         p.connected = True
         p.inv.clear()
@@ -11624,6 +11854,7 @@ class FirstVillage(unittest.TestCase):
         p.add("쟁기", 1)
         field.inv["땅심"] = 40.0
         soil0 = 40.0
+        p.ktr_fit = w.day_no   # 코뚜레 꿴 소 (버티지 않게, 791장)
         w.command(p, {"t": "plow", "id": field.id})
         self.assertEqual(field.inv.get("갈이"), 1)
         self.assertEqual(p.cow_plows, 1)

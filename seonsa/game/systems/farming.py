@@ -299,7 +299,8 @@ class FarmingSystem:
         n, hjn = self.hji_yield(p, s, crop, n)   # 하지 감자 (haji.py)
         n, bton = self.bto_yield(p, n)   # 복토 (bokto.py)
         n, tjbn = self.tjb_yield(p, n)   # 토정비결 (tojeong.py)
-        note = pn + sn + tn + jn + mn + sjn + dn + kin + pgn + jrn + ogn + hwn + nrn + mjn + ipn + icn + hjn + bton + tjbn + note + self.onsil_harvest(p, s)
+        n, usun = self.usu_yield(p, s, n)   # 우수 거름 (usu.py)
+        note = pn + sn + tn + jn + mn + sjn + dn + kin + pgn + jrn + ogn + hwn + nrn + mjn + ipn + icn + hjn + bton + tjbn + usun + note + self.onsil_harvest(p, s)
         self._clear_field(s)
         self.structs_changed = True
         self.isk_left(p, s, item)   # 흘린 이삭 (isak.py)

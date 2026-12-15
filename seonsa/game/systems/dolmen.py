@@ -147,13 +147,18 @@ class DolmenSystem:
             return self._stone_arrived(s, lead)
         ang = math.atan2(dest[1] - s.y, dest[0] - s.x)
         moved = False
+        # 재미 시험: r34 스물여섯째 432일째 집 96m 앞 죽은 이웃 마당(장독 1.6m·창고 둘·물레)에 끼어 "꿈쩍도 않는다" 반나절 (세우기 70m 밖)
+        # → 세 번 막히면 12m 동안은 작은 것·집 곁을 비집고(1.5m) 지나간다
+        if getattr(s, "_stuck", 0) >= 3 and d > B["dolmen.arrive_stuck"]:
+            s._squeeze = d - B["dolmen.squeeze_len"]
+        squeeze = d > getattr(s, "_squeeze", 1e9)
         for turn in (0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5):   # 막히면 옆으로 비껴 끈다
             nx, ny = s.x + math.cos(ang + turn) * min(step, d), s.y + math.sin(ang + turn) * min(step, d)
             c = self.cell(nx, ny)
             if c == CLIFF or in_wreck(nx, ny) or (c == WATER and not self.river_frozen):
                 continue
             # 재미 시험: r34 스물한째 집 84m 앞에서 물독·올가미(5m) 사이에 막혀 "꿈쩍도 않는다" 140번 → 집·창고만 5.5m, 작은 것은 dolmen.small_gap
-            if any(o is not s and struct_role(o.kind) not in ("fence", "road") and dist(o.x, o.y, nx, ny) < (5.5 if struct_role(o.kind) in ("shelter", "store") else B["dolmen.small_gap"]) for o in self.structs.values()):
+            if any(o is not s and struct_role(o.kind) not in ("fence", "road") and dist(o.x, o.y, nx, ny) < (1.5 if squeeze else 5.5 if struct_role(o.kind) in ("shelter", "store") else B["dolmen.small_gap"]) for o in self.structs.values()):
                 continue
             mdx, mdy = round(nx, 2) - s.x, round(ny, 2) - s.y
             s.x, s.y = round(nx, 2), round(ny, 2)

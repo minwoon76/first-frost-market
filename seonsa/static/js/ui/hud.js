@@ -3109,8 +3109,8 @@ function contextActions() {
     const sp = bagSurplus(me);
     if (sp) A(`가방이 꽉 찼다: ${sp[0]} ${sp[1]}개 내려놓기`, () => { send({ t: "drop", item: sp[0], n: sp[1] }); (GUIDE.dropped = GUIDE.dropped || {})[sp[0]] = Date.now() + 180000; }, null, null, "store");
   }
-  // 청동 거울: 해 있는 낮에 비추면 이웃이 기뻐하고 호랑이가 달아난다
-  if (inv["청동 거울"] && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.3 && !(S.wx && ["rain", "storm", "snow"].includes(S.wx.w))) {
+  // 청동 거울: 해 있는 낮에 비추면 이웃이 기뻐하고 호랑이가 달아난다 (식는 동안 me.mirrorHot 은 단추 감춤 — 재미 시험: r34 "거울이 아직 뜨겁다" 27번)
+  if (inv["청동 거울"] && !(S.me.mirrorHot > 0) && ((S.snaps[S.snaps.length - 1] || {}).dark || 0) < 0.3 && !(S.wx && ["rain", "storm", "snow"].includes(S.wx.w))) {
     const ppl = curPeople().filter((q) => q[0] !== S.me.id && dist(q[1], q[2], S.pos.x, S.pos.y) < ((S.balance || {})["mirror.range"] ?? 30)).length;
     A(ppl ? `청동 거울 비추기 · 이웃 ${ppl}명이 본다` : "청동 거울 비추기", () => send({ t: "mirror_flash" }), null, null, ppl ? "village" : "none");
   }

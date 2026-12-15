@@ -177,6 +177,9 @@
       {"key": "hunt.sneak_input", "label": "살금살금으로 치는 걸음 세기", "unit": "", "default": 0.55, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "조이스틱을 이만큼 이하로 기울이면 살금살금"},
       {"key": "hunt.wander_speed", "label": "짐승이 풀 뜯으며 거니는 속도", "unit": "m/초", "default": 1.0, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": "살금살금 걸음(걷기×0.52)보다 느려야 따라잡는다"},
       {"key": "hunt.respawn_every", "label": "동물이 다시 나타나는 간격", "unit": "초", "default": 30.0, "min": 1, "max": 3600, "step": 5, "live": true, "desc": "모자란 종마다 한 마리씩."},
+      {"key": "hunt.near_spawn", "label": "다시 나타나는 짐승이 사람 곁(사냥 갈 만한 거리)에 나타날 몫", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": "0이면 지도 아무 데나. 오래 산 마을 둘레는 사냥으로 비어 짐승이 500m 밖에만 남았다."},
+      {"key": "hunt.near_min", "label": "사람 곁 짐승이 나타나는 가까운 끝", "unit": "m", "default": 90.0, "min": 80, "max": 600, "step": 10, "live": true, "desc": "사람 80m 안엔 원래 안 나타난다."},
+      {"key": "hunt.near_max", "label": "사람 곁 짐승이 나타나는 먼 끝", "unit": "m", "default": 250.0, "min": 100, "max": 1000, "step": 10, "live": true, "desc": ""},
       {"key": "hunt.trail_range", "label": "보이는 짐승이 없을 때 사냥감 자취를 알려 주는 거리", "unit": "m", "default": 800.0, "min": 0, "max": 3000, "step": 50, "live": true, "desc": "안내 화살표가 이 안의 가장 가까운 사슴·토끼 자취를 가리킨다."}
     ]},
     {"id": "craft", "name": "제작과 발명", "items": [

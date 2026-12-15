@@ -11421,6 +11421,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_yaksik_crow_offering(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("약식", 2)
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 9 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.bureom_day():
+                break
+        self.assertTrue(w.bureom_day())
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        w.structs[f.id] = f
+        f.inv["씨앗"] = 4
+        f.inv["자람"] = 0
+        w.command(p, {"t": "yks_offer", "id": f.id})
+        self.assertEqual(p.inv["약식"], 1)
+        self.assertTrue(w.yks_guard(f))
+        w.command(p, {"t": "yks_offer", "id": f.id})
+        self.assertEqual(p.inv["약식"], 1)
+        w.t += W.CYCLE
+        sh = p.inv.get("조가비", 0)
+        w._step_yaksik(1.0)
+        self.assertEqual(p.inv.get("조가비", 0), sh + int(W.B["yks.gift"]))
+        w._step_yaksik(1.0)
+        self.assertEqual(p.yks_gifts, 1)
+        self.assertIn(str(f.id), w.to_dict()["yks_fields"])
+        w.t += W.CYCLE * W.B["yks.days"]
+        self.assertFalse(w.yks_guard(f))
+
     def test_kongguksu_cools_summer(self):
         w = fresh_world()
         p = arrive(w, "가")

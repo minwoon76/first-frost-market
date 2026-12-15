@@ -186,6 +186,7 @@ function draw(now, dt) {
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
   for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  if (S.me && S.me.csm) { const c = S.me.csm; if (c[0]) add(c[0][1] + 0.06, () => drawSquirrel(toX(c[0][0]), toY(c[0][1]) - sc * 1.3, sc * 1.25, now, false)); if (c[2] && S.pos) add(S.pos.y + 0.25, () => drawSquirrel(toX(S.pos.x) + sc * 0.45, toY(S.pos.y) - sc * 1.12, sc * 0.7, now, true)); }   // 825장 청설모
   for (const e of (S.me && S.me.egr && S.me.egr[0]) || []) add(e[2] + 0.02, () => drawEgret(toX(e[1]), toY(e[2]), sc, now, e[3], e[4]));   // 822장 백로
   if (S.me && S.me.sse && S.me.sse[0] != null) { const v = S.me.sse; add(v[1] + 0.05, () => drawSusemi(toX(v[0]), toY(v[1]), sc, now, v[2], v[3], v[5])); }   // 821장 수세미
   if (S.me && S.me.gyg && S.me.gyg[3] && S.pos) add(S.pos.y + 0.3, () => drawGayageum(toX(S.pos.x), toY(S.pos.y), sc, now));   // 820장 가야금
@@ -3052,6 +3053,20 @@ function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매�
     for (let j = 0; j < 1 + (i % 2); j++) inked(g, j ? "#6f9a3a" : "#5f8a32", Math.max(1, sc * 0.03), (c) => c.ellipse(px + j * sc * 0.18, py + j * sc * 0.05, sc * 0.13, sc * 0.15, 0, 0, TAU));
     g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
   g.restore();
+}
+function drawSquirrel(x, y, sc, now, pet) {   // 825장 청설모: 회갈색 몸, 귀 끝 털, 몸보다 큰 복슬 꼬리, 갉작갉작
+  const c = ctx, t = now / 1000, nib = Math.sin(t * 9) * sc * 0.02 * (Math.sin(t * 0.8) > 0 ? 1 : 0), tw = Math.sin(t * 2.2) * 0.12;
+  c.save(); c.translate(x, y);
+  if (!pet) { c.rotate(-1.35); }
+  inked(c, "#5a5048", Math.max(1, sc * 0.03), (p) => { p.moveTo(-sc * 0.12, sc * 0.18); p.bezierCurveTo(-sc * 0.75, sc * 0.1 + tw * sc, -sc * 0.7, -sc * 0.75, -sc * 0.25, -sc * 0.6); p.bezierCurveTo(-sc * 0.5, -sc * 0.35, -sc * 0.35, -sc * 0.05, -sc * 0.05, sc * 0.08); p.closePath(); });
+  c.strokeStyle = "rgba(160,150,140,0.6)"; c.lineWidth = Math.max(0.6, sc * 0.02); for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(-sc * (0.25 + i * 0.1), -sc * (0.1 + i * 0.12)); c.lineTo(-sc * (0.4 + i * 0.1), -sc * (0.2 + i * 0.12)); c.stroke(); }
+  inked(c, "#6a5c50", Math.max(1, sc * 0.03), (p) => p.ellipse(0, 0, sc * 0.16, sc * 0.22, 0.2, 0, TAU));
+  inked(c, "#e8e0d0", Math.max(0.6, sc * 0.015), (p) => p.ellipse(sc * 0.05, sc * 0.04, sc * 0.07, sc * 0.13, 0.2, 0, TAU));
+  inked(c, "#6a5c50", Math.max(1, sc * 0.03), (p) => p.ellipse(sc * 0.1, -sc * 0.24 + nib, sc * 0.11, sc * 0.1, 0, 0, TAU));
+  c.fillStyle = "#4a4038"; for (const ex of [0.04, 0.15]) { c.beginPath(); c.moveTo(sc * ex, -sc * 0.3 + nib); c.lineTo(sc * (ex + 0.02), -sc * 0.46 + nib); c.lineTo(sc * (ex + 0.06), -sc * 0.31 + nib); c.fill(); }
+  c.fillStyle = "#111"; c.beginPath(); c.arc(sc * 0.14, -sc * 0.26 + nib, Math.max(0.8, sc * 0.022), 0, TAU); c.fill();
+  c.fillStyle = "#c9a066"; c.beginPath(); c.arc(sc * 0.19, -sc * 0.14 + nib, sc * 0.045, 0, TAU); c.fill();
+  c.restore();
 }
 function drawEgret(x, y, sc, now, fly, ph) {   // 822장 백로: 긴 다리로 서서 S자 목을 뻗어 쪼기, 날 땐 큰 흰 날개를 천천히 퍼덕
   const c = ctx, t = now / 1000 + ph, u = sc * 1.25;

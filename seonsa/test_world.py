@@ -1418,6 +1418,8 @@ class FirstVillage(unittest.TestCase):
         tg = W.Tiger(w.nid(), g.x + 10, g.y)
         tg.state = "prowl"
         w.tigers[tg.id] = tg
+        q = arrive(w, "곁 사람", "요리사")
+        q.x, q.y, q.waiting_train = g.x + 5, g.y, False
         p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
         w._dog_acc = 1.0
         w._step_dogs(0.0)
@@ -1435,6 +1437,9 @@ class FirstVillage(unittest.TestCase):
         w._dog_acc = 1.0
         w._step_dogs(0.0)
         self.assertIsNone(p.action)
+        far = lambda o: sum(1 for e in o.out if "어디선가 개가" in e.get("m", ""))
+        self.assertEqual(far(q), 1)   # 남의 개 짖는 소리는 dog.hear_gap 에 한 번
+        self.assertEqual(far(p), 0)   # 주인에겐 제 개 알림만
         tg.state, tg.target = "prowl", None
         # 주인을 노리는 호랑이를 쫓아낸다
         w.rng.random = lambda: 0.0

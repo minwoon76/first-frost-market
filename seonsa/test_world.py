@@ -4712,12 +4712,14 @@ class FirstVillage(unittest.TestCase):
                 o.x, o.y = p.x + 2, p.y
                 p.jegi_skill = int(W.B["jegi.skill_cap"])
                 W.B["jegi.spread"], old2 = 0.0, W.B["jegi.spread"]
+                w.rng.gauss = lambda m, s: m   # 솜씨 퍼짐(skill × 0.1)까지 없애 차례와 상관없이 평균만큼
                 try:
                     p.stamina = 100.0
                     w.command(p, {"t": "jegi_kick"})
                     run(w, W.B["jegi.time"] + 0.5)
                 finally:
                     W.B["jegi.spread"] = old2
+                    del w.rng.gauss
                 self.assertGreaterEqual(p.jegi_best, W.B["jegi.cheer"])
                 self.assertEqual(p.jegi_cheers, 1)
                 self.assertTrue(any("손뼉" in e["m"] for e in o.out))
@@ -11361,6 +11363,35 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_golmu_thimble(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.inv.clear()
+        p.hp = 100
+        self.assertFalse(w.gmu_sewing("짚신"))
+        self.assertTrue(w.gmu_sewing("털장갑"))
+        w.rng.random = lambda: 0.0
+        try:
+            w.gmu_made(p, "털장갑")
+            self.assertEqual(p.gmu_pricks, 1)
+            self.assertLess(p.hp, 100)
+            self.assertEqual(w.gmu_view(p), [1, -1])
+            self.assertEqual(w.gmu_speed(p, "털장갑"), 1.0)
+            p.add("골무", 1)
+            hp = p.hp
+            w.gmu_made(p, "털장갑")
+            self.assertEqual(p.gmu_pricks, 1)   # 골무가 있으면 안 찔린다
+            self.assertEqual(p.hp, hp)
+            self.assertEqual(w.gmu_view(p)[1], int(W.B["gmu.life"]) - 1)
+            self.assertLess(w.gmu_speed(p, "털장갑"), 1.0)
+            self.assertEqual(w.gmu_speed(p, "짚신"), 1.0)
+            for _ in range(int(W.B["gmu.life"])):
+                w.gmu_made(p, "털장갑")
+            self.assertIsNone(p.inv.get("골무"))
+            self.assertEqual(p.gmu_worn, 1)
+        finally:
+            del w.rng.random
 
     def test_deodeok_smell(self):
         w = fresh_world()

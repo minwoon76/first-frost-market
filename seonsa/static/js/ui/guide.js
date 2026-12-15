@@ -1673,7 +1673,7 @@ function bridgeSpot(jing) {   // 다리(징검다리) 놓을 자리: 집에서 �
   for (let dy = -span; dy <= span; dy += 6) {
     const y = y0 + dy; if (riverW(y) > maxW || S.structs.some((st) => (st[1] === "다리" || st[1] === "징검다리") && Math.abs(st[3] - y) < gap)) continue;
     const ref = h ? h[2] : S.pos.x, side = ref > riverX(y) ? 1 : -1, x = riverX(y) + side * (riverW(y) / 2 + 1.0), c = cellAt(x, y);
-    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y) || S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < 4.2)) continue;   // 재미 시험: r34 열여섯째 물레방아 2m 곁 둑을 골라 "가까이 지은 것이 있어"로 반나절 서 있었다
+    if (c === TERRAIN.w || c === TERRAIN.c || inWreck(x, y) || S.structs.some((st) => st[1] !== "돌길" && dist(st[2], st[3], x, y) < 5.6)) continue;   /* 재미 시험: r34 461일째 논 4.1m 곁 둑을 골라 닿을 때 1.5m 더 다가가 "가까이 지은 것"↔"물가로 가자"로 오감 → 닿는 오차만큼 넉넉히 */   // 재미 시험: r34 열여섯째 물레방아 2m 곁 둑을 골라 "가까이 지은 것이 있어"로 반나절 서 있었다
     const score = Math.abs(dy) + riverW(y) * 2; if (!best || score < best.score) best = { x, y, kind: "spot", strict: true, score };
   }
   return best;
@@ -5633,7 +5633,9 @@ function guideUpdate(m) {
   if (S.pos && (cur.ch || 1) === 59) {   // 돌림판
     const h = homeStruct(), wh = myStructs().find((st) => st[1] === "돌림판");
     let hf = null; if (h) { let bd = 60; for (const f of S.fires) { const d = dist(f[1], f[2], h[2], h[3]); if (d < bd) { bd = d; hf = f; } } }
-    if (cur.id === "wheelbuild" && (hf || h)) { const sp = hf ? { x: hf[1] + 2.2, y: hf[2] + 0.8 } : { x: h[2] + 4, y: h[3] + 4 }; if (dist(sp.x, sp.y, S.pos.x, S.pos.y) > 2.6) { GUIDE.target = Object.assign(sp, { kind: "spot", strict: true }); if (canCraft("돌림판")) { craftName = null; farmHow = hf ? "돌림판은 불 곁에 놓자" : "돌림판은 집 곁에 놓고 곁에 불을 피우자"; } } }
+    if (cur.id === "wheelbuild" && (hf || h)) { const sp0 = hf ? { x: hf[1] + 2.2, y: hf[2] + 0.8 } : { x: h[2] + 4, y: h[3] + 4 }; const okAt = (x, y) => { const p0 = S.pos; try { for (const [dx, dy] of [[0, 0], [0.6, 0], [-0.6, 0], [0, 0.6], [0, -0.6]]) { S.pos = { x: x + dx, y: y + dy }; if (placeBlocked("돌림판")) return false; } return true; } finally { S.pos = p0; } };   /* 닿는 자리가 1~2m 어긋나도 지을 수 있게 둘레까지 */   /* 재미 시험: 새 세계 25일째 불 곁 한 자리가 깃발·창고에 막혀 "가까이 지은 것이 있어 못 짓는다"↔"불 곁에 놓자"로 2초마다 40초 오감 → 불 둘레에서 지을 수 있는 자리를 골라 붙든다 */
+      let sp = GUIDE.wheelSpot && dist(GUIDE.wheelSpot.x, GUIDE.wheelSpot.y, sp0.x, sp0.y) < 8 && okAt(GUIDE.wheelSpot.x, GUIDE.wheelSpot.y) ? GUIDE.wheelSpot : null;
+      if (!sp) { const c = hf ? { x: hf[1], y: hf[2] } : { x: h[2], y: h[3] }; outer: for (const r of [2.4, 3.2, 4.2, 5.5]) for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, x = c.x + Math.cos(a) * r, y = c.y + Math.sin(a) * r; if (okAt(x, y)) { sp = { x, y }; break outer; } } sp = GUIDE.wheelSpot = sp || sp0; } if (dist(sp.x, sp.y, S.pos.x, S.pos.y) > 2.6 || (placeBlocked("돌림판") && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 0.5)) { GUIDE.target = Object.assign(sp, { kind: "spot", strict: true }); if (canCraft("돌림판")) { craftName = null; farmHow = hf ? "돌림판은 불 곁에 놓자" : "돌림판은 집 곁에 놓고 곁에 불을 피우자"; } } }
     else if (cur.id === "wheelpot" && wh) {
       const f = S.fires.filter((q) => q[4]).sort((a, b) => dist(a[1], a[2], wh[2], wh[3]) - dist(b[1], b[2], wh[2], wh[3]))[0];
       const mid = f && dist(f[1], f[2], wh[2], wh[3]) < 6 ? { x: (f[1] + wh[2]) / 2, y: (f[2] + wh[3]) / 2 } : { x: wh[2], y: wh[3] };

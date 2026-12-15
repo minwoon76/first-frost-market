@@ -2148,7 +2148,7 @@ function duskTripNote(m, html) {
   if (!me || !S.pos || !html || !t || m.night || (m.dark || 0) >= 0.6) return;
   if (!["fire", "shelter", "wreck", "fence", "group"].includes(me.safe)) return;
   const d = dist(t.x, t.y, S.pos.x, S.pos.y);
-  if (d > 3 && d < 30 && !t.strict && t.kind !== "fire" && t.kind !== "spot" && !/불가로|불빛|지붕 밑|집 안/.test(html)) GUIDE.duskTrip = { tg: Object.assign({}, t), html, t: Date.now() };
+  if (d > 3 && d < 30 && ((!t.strict && t.kind !== "fire" && t.kind !== "spot") || (t.kind === "spot" && !/곧 해가 진다|눈 붙|잠들|기다리/.test(html))) && !/불가로|불빛|지붕 밑|집 안/.test(html))   /* 짓는 빈 자리(창고 openSpot 등)도: 새 세계 첫 저녁 창고 빈 자리(움막 6m)↔"불가로 돌아가자" 1초마다 */ GUIDE.duskTrip = { tg: Object.assign({}, t), html, t: Date.now() };
 }
 // 재미 시험 83: r34 144일째 가방이 꽉 찬 채 창고에서 호랑이 가죽을 꺼내려다 "더 들 수 없다"만 20번 → 창고 꺼내기 길에서 가방이 차 있으면 남는 것부터 넣는다
 // 재미 시험 85: r34 146일째 밤, 종 단계가 "밤엔 못 간다"며 대상을 비우자 집 안에서 E 가 팔씨름·토끼 살금살금을 눌러 집 밖으로 나가 호랑이에게 → 밤에 지붕 밑·불가인데 할 일이 없으면 그 자리 잠
@@ -2266,7 +2266,9 @@ function guideUpdate(m) {
   // 밤에만 되는 단계(꿈꾸기 등)는 해가 한참 남았으면 뒤 단계(집 짓기 등)를 먼저: 새로 온 사람이 한낮에 불가에서 해 지기만 기다리지 않게
   const lateDay = daytime && !m.night && m.dusk != null && m.dusk > ((S.balance || {})["guide.night_defer"] ?? 240);
   /* 재미 시험: 1배속 새 사람이 첫 저녁 창고 돌을 줍다 20:23 에 '꿈꾸기'로 넘어가 "아직 잠들 만큼 어둡지 않다"로 불가에서 2분 반 서 있었다 → 불가·집 곁(30m)이면 잠들 만큼 어둡기 직전까지 곁의 다른 일 (먼 일은 duskHold 가 붙잡는다) */
-  const dreamNear = () => { const h = homeStruct(); return !!nearFire(30, true) || !!(h && S.pos && dist(h[2], h[3], S.pos.x, S.pos.y) < 30); };
+  const dreamNear = () => { const h = homeStruct(), hd = h && S.pos ? dist(h[2], h[3], S.pos.x, S.pos.y) : 1e9;   /* 30m 에 들면 켜지고 60m 밖에서 꺼진다: 새 세계 첫 저녁 집 43m 돌을 주우러 30m 경계를 넘나들며 창고 짓기↔꿈꾸기 1초마다 */
+    if (nearFire(30, true) || hd < 30) GUIDE.dreamNearOn = true; else if (!nearFire(60, true) && hd > 60) GUIDE.dreamNearOn = false;
+    return !!GUIDE.dreamNearOn; };
   const lateDay2 = (s) => lateDay || (s.id === "dream" && daytime && !m.night && m.dusk != null && m.dusk > ((S.balance || {})["guide.night_defer_near"] ?? 95) && dreamNear());
   const nightLater = (s) => s.night && lateDay2(s) && GUIDE_STEPS.some((s2) => s2 !== s && !GUIDE.done.has(s2.id) && !s2.night && !s2.late && !s2.event && (s2.ch || 1) <= (s.ch || 1) + 10 && GUIDE_STEPS.indexOf(s2) > GUIDE_STEPS.indexOf(s) && inSeason(s2));   /* 재미 시험: r34 스물여섯째 434일째 15~17장을 다 마치자 14장 "밤에 종 치기"가 아침 9시부터 떠 대상 없이 하루를 놀았다 (20장 남음) → 열 장 뒤까지 */   /* 재미 시험: r34 스물한째 15장을 다 마쳐 다음 장(+1)에 남은 일이 없자 14장 '밤에 종 치기'가 아침부터 하루 내내 떠서 종 곁에 서 있었다 (16장 큰 돌 끌기가 남았는데) → 세 장 뒤까지 */
   // 재미 시험 12: 싹·콩이 자라기를 기다리는 동안 할 일이 없어 마른풀만 뜯고 잠자리 날씨 읽기를 29번 눌렀다 → 토끼가 밭 곁에 없으면 다음 일(물 긷기·콩 찾기·육포)을 먼저
@@ -2435,7 +2437,7 @@ function guideUpdate(m) {
       if (dist(litFire[1], litFire[2], S.pos.x, S.pos.y) <= 40) { const nt = nightTorch(me); if (nt) return nt; }
       if (ut && ut.kind === "fire") { const nt = nightTorch(me); if (nt) return nt; if (me.warmth < 25 && !(tigerLurkDark(me) && me.warmth > 8 && (me.safe === "shelter" || me.safe === "wreck"))) { GUIDE.target = ut; GUIDE.ufGo = { x: ut.x, y: ut.y, t: Date.now() }; return `<div class="gt" title="몸이 얼어 간다. 꺼진 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; } }
     }
-    if (["fire", "shelter", "wreck", "fence"].includes(me.safe)) { if (!cur) return null; }   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
+    if (["fire", "shelter", "wreck", "fence"].includes(me.safe) || (!m.night && (m.dark || 0) < 0.6 && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) < 9)) { if (!cur) return null; }   /* 어스름엔 집 9m 안 마당도 (새 세계 첫 저녁 움막 6m 창고 빈 자리 ↔ "불가로 돌아가자" 1초마다) */   // 불 곁이면 불빛 안에서 할 수 있는 일은 계속 안내한다
     else if (!m.night && (m.dark || 0) < 0.45 && me.hunger < 60 && !bagFull(me) && me.hunger + foods.reduce((a, k) => a + (["콩", "조", "생고기", "씨앗"].includes(k) ? 0 : (me.inv[k] || 0)), 0) * 25 < 75 && nearestRes("bush", 1, 30)) {   // run34 314일째: 배 35에 열매 하나로 밤을 맞아 새벽에 굶어 죽음 → 돌아가는 길 코앞 덤불에서 저녁거리부터
       GUIDE.target = nearestRes("bush", 1, 30); setCraftHint(null);
       return `<div class="gt" title="곧 해가 진다. 밤에 먹을 것이 모자라다. 코앞 덤불에서 저녁거리를 따고 불가로 가자">${iconImg("__moon", "gic")}${iconImg("열매", "gic")}</div>`; }
@@ -6570,7 +6572,7 @@ function guideUpdate(m) {
   { const dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;   // run34 352일째 새벽: 겨울밤 불쏘시개 없이 불가에서 자다 불이 꺼지고, 이웃이 떠나자 호랑이. 해 지기 전에 마른풀·솔가리부터
     if (S.pos && dk > 0.12 && dk < 0.5 && !GUIDE.fetch && lightMissing(me).some(([it]) => it === "마른풀")) { const gr = nearestRes("grass", 1, 60) || sgPine(60); if (gr) { GUIDE.target = gr; craftName = null; farmHow = "해 지기 전에 불쏘시개(마른풀·솔가리)부터 챙기자. 밤에 불이 꺼지면 다시 붙여야 한다"; } } }
   let nightWait = false;
-  if (nightSafe && GUIDE.target && GUIDE.target.kind !== "tiger" && dist(GUIDE.target.x, GUIDE.target.y, litFire[1], litFire[2]) > Math.min((litFire[6] || 8) - 2.5 - INTERACT.reach, (litFire[6] || 8) * 0.55)) {   // 밤엔 불빛 밖으로 내보내지 않는다 (가장자리엔 호랑이가 붙어 있다: run34 74일째 불빛 끝 나무에서 물림)
+  if (nightSafe && (m.night || (m.dark || 0) > 0.45 || !homeStruct() || dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) >= 9) && GUIDE.target && GUIDE.target.kind !== "tiger" && dist(GUIDE.target.x, GUIDE.target.y, litFire[1], litFire[2]) > Math.min((litFire[6] || 8) - 2.5 - INTERACT.reach, (litFire[6] || 8) * 0.55)) {   // 밤엔 불빛 밖으로 내보내지 않는다 (가장자리엔 호랑이가 붙어 있다: run34 74일째 불빛 끝 나무에서 물림)
     const hnW = S.wx && (S.wx.season === "겨울" || me.safe === "fence" || S.wx.w === "storm") && me.safe !== "shelter" && S.pos && myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home && dist(st[2], st[3], S.pos.x, S.pos.y) < (S.wx.season === "겨울" ? 15 : 20));   // 재미 시험 77: r34 118일째 봄밤 울타리 안 나무 2m 곁에서 자다 폭우 벼락 두 번에 죽음 (12m 곁에 내 나무집) → 울타리 안·폭우면 곁의 내 집에서   // 재미 시험 55: 겨울밤 집 5m 곁 울타리 안에서 그 자리에 자다 얼어 갔다 → 코앞 집 안에서 잔다
     GUIDE.target = hnW ? { x: hnW[2], y: hnW[3], kind: "struct", want: sleepWant(), strict: true } : ["fire", "shelter", "wreck", "fence"].includes(me.safe) && S.pos ? { x: S.pos.x, y: S.pos.y, kind: "spot", want: sleepWant() } : null; nightWait = true;   // 할 일은 날이 밝으면: 그동안 자 두자
   }
@@ -6720,7 +6722,9 @@ function guideUpdate(m) {
     if (daytime && !GUIDE.target && !craftName && !trapNow && (noBeast || /(다른|하던) 일을? 하자|다른 일을 하며|물꼬를 지키며 다른 일/.test(farmHow)) && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) { GUIDE.waitDefer = GUIDE.waitDefer || {}; GUIDE.waitDefer[cur.id] = Date.now() + 90000; if (cur.grow) { const ci = GUIDE_STEPS.indexOf(cur); for (const s of GUIDE_STEPS.slice(ci + 1)) if ((s.ch || 1) === (cur.ch || 1) && !GUIDE.done.has(s.id)) GUIDE.waitDefer[s.id] = Date.now() + 90000; } } }   /* 자라기를 기다리는 단계를 미루면 그 장 뒷일(거둔 조로 쑤는 죽)도 함께 (재료 길 없는 단계에 멍하니 서지 않게) */   // 재미 시험 29: "그동안 다른 일을 하자"인데 할 일을 안 알려 줘 그물 곁에서 다섯 시간 → 낮엔 다음 일을 먼저
   else if (cur.id === "spring" || cur.id === "thaw") how = springHow ? `${springHow} · ${seasonGoal(m, true)}` : seasonGoal(m);
   else if (nightWait) how = "밤이다. 불빛 밖 일은 날이 밝으면 하고, 지금은 눈을 붙여 두자 (꿈에서 발명이 떠오른다)";
-  else if (duskHold) how = "곧 해가 진다. 멀리 가는 일은 내일 하고, 집 곁에 있자";
+  else if (duskHold) { how = "곧 해가 진다. 멀리 가는 일은 내일 하고, 집 곁에 있자";
+    /* 재미 시험: 새 세계 첫 저녁 20:36 강가 진흙(100m)을 붙잡아 집 곁에서 할 일 없이 1분 45초 → 이미 집 곁이고 해가 아직 넉넉하면 이 일은 미루고 집 곁에서 할 다른 단계 먼저 */
+    if (daytime && (m.dusk ?? 0) > 200 && S.pos && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) < 4 && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s))) { GUIDE.waitDefer = GUIDE.waitDefer || {}; GUIDE.waitDefer[cur.id] = Date.now() + 90000; } }
   else if (bagHow) how = bagHow;
   else if (miss.length && bagFull(me)) { how = "가방이 꽉 찼다. 창고에 덜어 두거나 남는 것을 내려놓자"; if (!GUIDE.target || Object.values(ITEM_RES).includes(GUIDE.target.kind) || GUIDE.target.kind === "grave" || GUIDE.target.kind === "animal") GUIDE.target = unloadTarget(me) || (GUIDE.target && GUIDE.target.kind === "animal" ? GUIDE.target : null); }   /* 재미 시험: r34 400일째 꽉 찬 가방으로 가죽 사냥 짐승↔창고를 1초마다 오가 반나절 (잡아도 가죽이 안 들어간다) */   // 재미 시험 72: 가방이 꽉 찬 채 떨어진 물건(grave) 줍기로 가서 "더 들 수 없다" 60번
   else if (miss.length && aheadName) how = `지금은 ${miss.map(([it]) => it).join("·")} 구할 길이 없다. 그동안 ${aheadName} 재료부터 모으자`;

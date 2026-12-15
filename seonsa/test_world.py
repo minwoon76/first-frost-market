@@ -11364,6 +11364,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jeopsikkot_jangma_gauge(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = sd * W.CYCLE + 300   # 가을 아침
+        self.assertEqual(w.season, "가을")
+        x, y = w.jpk_spot()
+        p.x, p.y = x + 1, y
+        w.command(p, {"t": "jpk_take"})
+        self.assertEqual(p.inv.get("접시꽃 씨"), int(W.B["jpk.seeds"]))
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 40, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        sp = w.jpk_free_spot(p)
+        self.assertIsNotNone(sp)
+        p.x, p.y = sp[0] + 1, sp[1]
+        w.command(p, {"t": "jpk_plant", "x": sp[0], "y": sp[1]})
+        self.assertEqual(p.jpk_planted, 1)
+        w.t = (sd * 4) * W.CYCLE + W.CYCLE + 300   # 이듬해 여름 둘째 날
+        self.assertEqual(w.season, "여름")
+        w.jangma_start()
+        self.assertAlmostEqual(w.jpk_level(), 0.15, places=2)
+        w.t += W.B["jangma.days"] * W.CYCLE / 2
+        self.assertGreater(w.jpk_level(), 0.5)
+        self.assertLess(w.jpk_level(), 0.65)
+        p.x, p.y = sp[0] + 1, sp[1]
+        p.joy = 0.0
+        w._step_jeopsikkot(4.0)
+        self.assertEqual(p.jpk_reads, 1)
+        self.assertGreaterEqual(p.joy, W.B["jpk.joy"])
+        w._step_jeopsikkot(4.0)
+        self.assertEqual(p.jpk_reads, 1)   # 하루 한 번
+        w.t = w.jangma_until + 10
+        self.assertEqual(w.jpk_level(), 1.0)
+
     def test_munpae_name_known(self):
         w = fresh_world()
         p = arrive(w)

@@ -11362,6 +11362,23 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bokjumeoni_guard(self):
+        w = fresh_world()
+        p = arrive(w)
+        o = arrive(w, "소매치기")
+        p.inv.clear()
+        p.add("조가비", 5)
+        p.add("돌", 1)
+        self.assertEqual(sorted(w.bjm_guard(p, list(p.inv))), ["돌", "조가비"])
+        p.add("복주머니", 1)
+        self.assertEqual(w.bjm_guard(p, list(p.inv)), ["돌"])
+        self.assertEqual(p.bjm_saved, 1)
+        o.x, o.y = p.x + 1, p.y
+        w._finish_steal(o, {"id": p.id})
+        self.assertEqual(p.inv.get("조가비"), 5)
+        self.assertIsNone(p.inv.get("돌"))
+        self.assertEqual(w.bjm_sebae(p), int(W.B["bjm.money"]))
+
     def test_mituri_shoes(self):
         w = fresh_world()
         p = arrive(w)

@@ -192,6 +192,8 @@ class TigerSystem:
                         if not o.alive or o.waiting_train or (o is not target and dist(o.x, o.y, tg.x, tg.y) > 40) or t - getattr(o, "growl_heard", -1e9) < gap:
                             continue
                         o.growl_heard = t
+                        if self.gwj_deaf(o):   # 귀지로 먹먹한 귀 (gwiji.py)
+                            continue
                         if o is target:
                             o.out.append({"k": "growl", "m": "가까운 풀숲에서 낮은 숨소리가 들린다... 뭔가 지켜보고 있다.",
                                           "snd": "growl", "x": tg.x, "y": tg.y})

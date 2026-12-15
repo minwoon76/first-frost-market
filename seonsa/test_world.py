@@ -13349,6 +13349,21 @@ class FirstVillage(unittest.TestCase):
         w.weather = "rain"
         self.assertFalse(w.jnk_on())
 
+    def test_no_duplicate_dict_keys_in_game_code(self):
+        # 재미 시험: view.py 에 "coalBurns" 가 두 번 (숯·석탄) → 뒤 것이 덮어 48장 '불에 숯' 이 끝나지 않았다
+        import ast, glob
+        dup = []
+        for f in glob.glob("game/**/*.py", recursive=True):
+            for n in ast.walk(ast.parse(open(f, encoding="utf-8").read())):
+                if isinstance(n, ast.Dict):
+                    seen = set()
+                    for k in n.keys:
+                        if isinstance(k, ast.Constant):
+                            if k.value in seen:
+                                dup.append((f, k.lineno, k.value))
+                            seen.add(k.value)
+        self.assertEqual(dup, [])
+
     def test_jinnun_dry_said_once_by_fire_in_sleet(self):
         w = fresh_world()
         p = arrive(w)

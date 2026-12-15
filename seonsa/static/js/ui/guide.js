@@ -6629,7 +6629,8 @@ function guideUpdate(m) {
       if (sp) { GUIDE.target = Object.assign({ kind: "spot", strict: true }, { x: sp.x, y: sp.y }); craftName = null; afterSub = false; }
     }   /* 재미 시험: r34 스물넷째 412일째 거푸집 굽기 길에서 가마 땔감용 "돌날"을 골랐지만 거푸집 자리 막힘(blockedHere, 불)이 그대로 남아 만들기를 안 해 반나절 → 앞 재료 길은 자리 막힘·불 안내를 지운다 */
   }
-  const ready = (!blockedHere || afterSub) && !farFromField && !farFromTrap && !farFromBell && !farFromBellFire && !farFromRiverSpot && craftName && canCraft(craftName) && !(upHome && dist(upHome[2], upHome[3], S.pos.x, S.pos.y) > 3.5) && !(craftName === "창고" && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > 25) && !((craftName === "장독" || craftName === "가마") && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > (tightSpot(homeStruct()[2], homeStruct()[3], 11, 4.6) ? 12 : tightSpot(homeStruct()[2], homeStruct()[3], 22, 4.6) ? 23 : 41));   /* 붐비는 집 11m 안에 자리가 없으면 22m 빈 자리에서도 (재미 시험 121) */   // 장독·가마는 집 곁에   // 고쳐 짓기는 집에 가서
+  const gatherFirst = !!(miss.length && GUIDE.target && craftName && recipes[craftName] && recipes[craftName].place && typeof placeBlocked === "function" && placeBlocked(craftName));   /* 재미 시험 r34 447일째 7장 밭: 선 자리(장작더미 곁)에선 재료가 닿아 canCraft 지만 짓지 못하는 자리, 집 곁 셈으론 가지 하나 모자라 떨어진 가지를 가리킴 → "재료가 모였다"와 만들기 헛손질로 하루 멍. 먼저 모자란 것을 줍는다 */
+  const ready = !gatherFirst && (!blockedHere || afterSub) && !farFromField && !farFromTrap && !farFromBell && !farFromBellFire && !farFromRiverSpot && craftName && canCraft(craftName) && !(upHome && dist(upHome[2], upHome[3], S.pos.x, S.pos.y) > 3.5) && !(craftName === "창고" && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > 25) && !((craftName === "장독" || craftName === "가마") && homeStruct() && dist(homeStruct()[2], homeStruct()[3], S.pos.x, S.pos.y) > (tightSpot(homeStruct()[2], homeStruct()[3], 11, 4.6) ? 12 : tightSpot(homeStruct()[2], homeStruct()[3], 22, 4.6) ? 23 : 41));   /* 붐비는 집 11m 안에 자리가 없으면 22m 빈 자리에서도 (재미 시험 121) */   // 장독·가마는 집 곁에   // 고쳐 짓기는 집에 가서
   if (upHome && craftName && canCraft(craftName) && S.pos && dist(upHome[2], upHome[3], S.pos.x, S.pos.y) > 3.5 && !GUIDE.fetch) GUIDE.target = { x: upHome[2] + 1, y: upHome[3] + 1, kind: "spot", strict: true };   // 재미 시험 20: 재료가 다 모였는데 집 5m 밖에 멈춰 "집 곁에서 고쳐 짓자"만 열 번 (고쳐 짓기는 3.5m 안)
   { const dk = (S.snaps[S.snaps.length - 1] || {}).dark || 0;   // run34 352일째 새벽: 겨울밤 불쏘시개 없이 불가에서 자다 불이 꺼지고, 이웃이 떠나자 호랑이. 해 지기 전에 마른풀·솔가리부터
     if (S.pos && dk > 0.12 && dk < 0.5 && !GUIDE.fetch && lightMissing(me).some(([it]) => it === "마른풀")) { const gr = nearestRes("grass", 1, 60) || sgPine(60); if (gr) { GUIDE.target = gr; craftName = null; farmHow = "해 지기 전에 불쏘시개(마른풀·솔가리)부터 챙기자. 밤에 불이 꺼지면 다시 붙여야 한다"; } } }
@@ -6776,7 +6777,7 @@ function guideUpdate(m) {
   if (bagHow && (GUIDE.learn || !craftName || miss.length)) how = bagHow;
   if (blockedHere) how = fireHow || blockedHere;
   else if (farFromField && canCraft("물독")) how = "재료가 모였다! 밭 곁으로 가서 물독을 놓자 (밭에서 7m 안이라야 물이 닿는다)";
-  else if (craftName && canCraft(craftName)) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
+  else if (craftName && canCraft(craftName) && !gatherFirst) how = `재료가 모였다! 만들기(${isTouch ? "위 버튼" : "C"})에서 ${craftName}`;
   else if (sub) how = `먼저 ${sub}부터 만들자 (만들기${isTouch ? "" : " C"})`;
   else if (cur.id === "light" && miss.length) how = (miss.some(([it]) => it === "활비비") ? "만들기에서 활비비를 만들자" : "불 붙일 도구가 없다. 부싯돌을 돌에 부딪쳐 불똥을 튀기자") + " · " + miss.map(([it]) => it).join(" · ");
   else if (cur.id === "prep" || cur.id === "prep9" || (cur.id === "icefish" && springHow)) how = springHow || cur.how;

@@ -11425,6 +11425,74 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ssangryuk_game(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        o = arrive(w, "나")
+        p.connected = o.connected = True
+        w.t = 900.0
+        o.x, o.y = p.x + 1.5, p.y
+        w.command(p, {"t": "ssr_play"})
+        self.assertIsNone(w.ssr_game_of(p))   # 판이 없다
+        p.inv["쌍륙판"] = 1
+        self.assertEqual(w.ssr_view(p), [None, 1])
+        w.command(p, {"t": "ssr_play"})
+        g = w.ssr_game_of(p)
+        self.assertTrue(g)
+        self.assertIs(w.ssr_game_of(o), g)
+        w.command(o, {"t": "ssr_roll"})
+        self.assertIsNone(g["dice"])   # 상대 차례
+        L = g["L"]
+        g["pos"][o.id] = [L - 5, 0, 0]   # 상대 말 하나가 내 5칸에
+        g["dice"] = [2, 3]
+        opts = w.ssr_options(g, p.id)
+        self.assertEqual(opts[0][0], 0)
+        self.assertIn("잡기", opts[0][1])
+        w.command(p, {"t": "ssr_move", "m": 0})
+        self.assertEqual(g["pos"][o.id][0], 0)   # 잡혀서 처음으로
+        self.assertEqual(p.ssr_caught, 1)
+        self.assertEqual(g["turn"], o.id)
+        g["pos"][p.id] = [3, 0, 0]
+        g["pos"][o.id] = [L - 8, L - 8, 0]
+        g["dice"] = [2, 3]
+        g["turn"] = p.id
+        self.assertFalse(any(x[0] == 0 for x in w.ssr_options(g, p.id)))   # 둘 겹친 칸엔 못 선다
+        g["pos"][p.id] = [L, L, L - 4]
+        g["pos"][o.id] = [0, 0, 0]
+        g["dice"] = [2, 2]
+        w.command(p, {"t": "ssr_move", "m": 2})
+        self.assertIsNone(w.ssr_game_of(p))
+        self.assertEqual(p.ssr_wins, 1)
+        self.assertEqual(p.ssr_done, 1)
+        self.assertEqual(o.ssr_done, 1)
+        # 주민과 두기: 주민은 스스로 던지고 옮긴다
+        b = arrive(w, "다")
+        class Bt:
+            listen_to = None
+            helped = {}
+        b.bot = Bt()
+        b.waiting_train = False
+        o.x, o.y = p.x + 50, p.y
+        b.x, b.y = p.x + 1.0, p.y + 1.0
+        w.command(p, {"t": "ssr_play"})
+        g = w.ssr_game_of(p)
+        self.assertEqual(g["b"], b.id)
+        self.assertEqual(b.bot.listen_to, p.id)
+        for _ in range(400):
+            if not w.ssr_game_of(p):
+                break
+            if g["turn"] == p.id:
+                if not g["dice"]:
+                    w.command(p, {"t": "ssr_roll"})
+                elif g["turn"] == p.id and g["dice"]:
+                    opts = w.ssr_options(g, p.id)
+                    w.command(p, {"t": "ssr_move", "m": opts[0][0]})
+            w.t += 1.0
+            w._step_ssangryuk(1.0)
+        self.assertIsNone(w.ssr_game_of(p))
+        self.assertEqual(p.ssr_done, 2)
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+
     def test_pari_flies(self):
         w = fresh_world()
         p = arrive(w, "가")

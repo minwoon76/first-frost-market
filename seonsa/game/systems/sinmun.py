@@ -40,7 +40,7 @@ class SinmunSystem:
             return p.say("신문을 찍으려면 한지 1장과 먹 1개가 있어야 한다.")
         p.take("한지", 1)
         p.take("먹", 1)
-        n = p.add(NEWS, int(B["news.copies"]))
+        n = p.add(NEWS, int(B["news.copies"]) + self.tpw_news(p))   # 타자기 (tajagi.py)
         p.news_day = self.day_no
         p.news_printed = getattr(p, "news_printed", 0) + n
         p.out.append({"k": "got", "m": f"+{NEWS} {n}", "item": NEWS})

@@ -11422,6 +11422,30 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_tajagi_book_and_news(self):
+        w = fresh_world()
+        p = arrive(w, "가", job="회사원")
+        p.connected = True
+        p.inv.clear()
+        self.assertEqual(w.tpw_book_time(p), 1.0)
+        p.add("타자기", 1)
+        self.assertAlmostEqual(w.tpw_book_time(p), W.B["tpw.book"] * W.B["tpw.office"])
+        p.job = "요리사"
+        self.assertAlmostEqual(w.tpw_book_time(p), W.B["tpw.book"])
+        shelf = W.Struct(w.nid(), "책꽂이", p.x + 1, p.y, p.id)
+        w.structs[shelf.id] = shelf
+        p.mastered = set(p.mastered or set()) | {"돌도끼"}
+        p.add("한지", 4)
+        p.add("먹", 2)
+        w.command(p, {"t": "book_write", "id": shelf.id, "r": "돌도끼"})   # 붓 없이 타자기로
+        self.assertIsNotNone(p.action)
+        self.assertLessEqual(p.action["end"] - w.t, W.B["book.write_time"] * W.B["tpw.book"] + 0.01)
+        w._finish_bookwrite(p, {"sid": shelf.id, "r": "돌도끼"})
+        self.assertEqual(p.tpw_books, 1)
+        self.assertIn("돌도끼", shelf.inv)
+        self.assertEqual(w.tpw_news(p), int(W.B["tpw.news"]))
+        self.assertIn("타자기", W.RECIPES)
+
     def test_bibimbap_shared_bowl(self):
         w = fresh_world()
         p = arrive(w, "가")

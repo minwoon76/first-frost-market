@@ -1024,8 +1024,8 @@ function contextActions() {
     if (st[1] !== "책꽂이" || dist(st[2], st[3], S.pos.x, S.pos.y) > (B_["book.reach"] ?? 3.5)) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, shelf = st[5] || {}, known = new Set(me.knows || []);
     for (const r of Object.keys(shelf).filter((r) => !known.has(r)).slice(0, 3)) A(`'${r}' 책 읽기 (만드는 법을 배운다)`, () => send({ t: "book_read", id: st[0], r }), GUIDE.cur === "bookread" ? "E" : null, at, "teach");
-    const can = (inv["한지"] || 0) >= (B_["book.paper"] ?? 2) && inv["먹"] && (inv["붓"] || inv["황모붓"]);
-    for (const r of (me.mastered || []).filter((r) => !(r in shelf)).slice(0, can ? 2 : 1)) A(can ? `'${r}' 만드는 법을 책으로 쓰기` : `'${r}' 책 쓰기 · 한지 ${B_["book.paper"] ?? 2}, 먹, 붓이 있어야`, can ? () => send({ t: "book_write", id: st[0], r }) : null, can && GUIDE.cur === "bookwrite" ? "E" : null, at, can ? "teach" : "none");
+    const can = (inv["한지"] || 0) >= (B_["book.paper"] ?? 2) && inv["먹"] && (inv["붓"] || inv["황모붓"] || inv["타자기"]);   // 781장 타자기
+    for (const r of (me.mastered || []).filter((r) => !(r in shelf)).slice(0, can ? 2 : 1)) A(can ? `'${r}' 만드는 법을 책으로 쓰기` : `'${r}' 책 쓰기 · 한지 ${B_["book.paper"] ?? 2}, 먹, 붓이 있어야`, can ? () => send({ t: "book_write", id: st[0], r }) : null, can && (GUIDE.cur === "bookwrite" || GUIDE.cur === "tpwbook") ? "E" : null, at, can ? "teach" : "none");
     break;
   }
   // 망원경: 선 자리에서 멀리 보기

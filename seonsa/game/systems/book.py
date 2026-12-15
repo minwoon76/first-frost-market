@@ -32,9 +32,9 @@ class BookSystem:
         if r in s.inv:
             return p.say(f"'{r}' 책은 이미 꽂혀 있다.")
         need = int(B["book.paper"])
-        if p.inv.get("한지", 0) < need or not p.has("먹") or (not p.has("붓") and not p.has("황모붓")):
-            return p.say(f"한지 {need}장, 먹, 붓이 있어야 쓴다.")
-        self._set_action(p, "bookwrite", B["book.write_time"], {"sid": s.id, "r": r})
+        if p.inv.get("한지", 0) < need or not p.has("먹") or (not p.has("붓") and not p.has("황모붓") and not self.tpw_has(p)):
+            return p.say(f"한지 {need}장, 먹, 붓(또는 타자기)이 있어야 쓴다.")
+        self._set_action(p, "bookwrite", B["book.write_time"] * self.tpw_book_time(p), {"sid": s.id, "r": r})   # 타자기 (tajagi.py)
 
     def _finish_bookwrite(self, p, a):
         s, r = self.structs.get(a["sid"]), a["r"]
@@ -46,6 +46,7 @@ class BookSystem:
         s.inv[r] = p.id
         self.structs_changed = True
         p.books_written = getattr(p, "books_written", 0) + 1
+        self.tpw_book_done(p)   # 타자기 (tajagi.py)
         p.say(f"먹을 갈아 한지에 '{r}' 만드는 법을 그림과 글로 적어 엮었다. 책꽂이에 꽂아 두면 누구든 읽고 배운다.", "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 책꽂이에 '{r}' 책을 꽂았다.", s.x, s.y)
 

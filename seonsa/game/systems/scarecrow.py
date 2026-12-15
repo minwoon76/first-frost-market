@@ -1,6 +1,6 @@
 """허수아비와 참새 떼 (여든여섯째 장 "허수아비").
 
-- B["bird.from_day"]일째부터 (밭이 넓어진 뒤), 겨울이 아닌 낮, 여물어 가는(자람 B["bird.ripe"] 넘는) 밭·논엔 분마다 B["bird.rate"] 번 **참새 떼**가 내려앉는다.
+- B["bird.from_day"]일째부터 (밭이 넓어진 뒤, 밭 임자도 온 지 그만큼 지나야), 겨울이 아닌 낮, 여물어 가는(자람 B["bird.ripe"] 넘는) 밭·논엔 분마다 B["bird.rate"] 번 **참새 떼**가 내려앉는다.
   사람이 곁(B["farm.guard_range"]m)에 있으면 오지 않는다. 아니면 포기 하나를 쪼아 먹는다.
 - **허수아비**(Struct "허수아비", place "scarecrow": 마른풀 4, 나뭇가지 3, 끈 1)가 B["scare.range"]m 안에 있으면
   B["scare.block"] 확률로 참새가 놀라 달아난다. 삿갓을 씌우면(scarecrow_dress) B["scare.dressed"].
@@ -8,6 +8,7 @@
 - 기록: scare_saves(허수아비가 쫓은 참새 떼), sparrow_losses, scarecrows_dressed.
 """
 from ..config import B
+from ..core import CYCLE
 from ..terrain import dist
 from .farming import planted
 
@@ -55,6 +56,8 @@ class ScarecrowSystem:
             if any(p.active and dist(p.x, p.y, s.x, s.y) < B["farm.guard_range"] for p in self.people.values()):
                 continue
             o = self.people.get(s.owner)
+            if o and self.t - o.born < B["bird.from_day"] * CYCLE:
+                continue   # 재미 시험: 오래된 세계에 새로 온 사람의 첫 조 밭을 참새가 다 쪼아 먹었다 (r34 스물여섯째, 허수아비는 86장) → 첫 농사는 그 사람 날수로
             sc = self.scarecrow_near(s.x, s.y)
             if sc and self.rng.random() < (B["scare.dressed"] if sc.inv.get("삿갓") else B["scare.block"]):
                 self.sparrows[s.id] = [s.x, s.y, 1, self.t]

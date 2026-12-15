@@ -25,6 +25,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
     const g0 = ctx; g0.fillStyle = "rgba(0,0,0,0.16)"; g0.beginPath(); g0.ellipse(x, y, sc * 2.6, sc * 0.35, 0, 0, Math.PI * 2); g0.ellipse(x, y, sc * 0.5, sc * 0.6, 0, 0, Math.PI * 2); g0.fill();
     y -= sc * (2.4 + Math.sin(now / 700 + id) * 0.15);
   }
+  if (has("oxcart") && !(flags & 2) && act !== "sleep") drawOxCart(x, y, sc, now, moving, face);   // 793장 소달구지: 소가 앞에서 끌고 사람은 곁에서 걷는다
   if (has("horse") && !(flags & 2) && act !== "sleep") { drawRiddenHorse(x, y, sc, now, moving, face, has("cart")); y -= sc * 1.15 * (THEME.personScale || 1); }   // 말 등에 올라탔다
   let look = lookFor(color);
   const dyed = gear.find((it) => typeof it === "string" && it.startsWith("dye:"));   // 물들인 윗옷 (직업 겉모습은 그대로)

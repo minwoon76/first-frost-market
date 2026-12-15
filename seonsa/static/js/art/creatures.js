@@ -30,6 +30,26 @@ function drawCartShape(g, u, lw, now, moving) {   // 달구지: 말 뒤에 끌�
   inked(g, "#7a5228", lw, (c) => c.arc(-u * 2.25, -u * 0.45, u * 0.45, 0, TAU));
   g.strokeStyle = "#4a3018"; g.lineWidth = u * 0.05; for (let k = 0; k < 3; k++) { const a = spin + k * Math.PI / 3; g.beginPath(); g.moveTo(-u * 2.25 + Math.cos(a) * u * 0.4, -u * 0.45 + Math.sin(a) * u * 0.4); g.lineTo(-u * 2.25 - Math.cos(a) * u * 0.4, -u * 0.45 - Math.sin(a) * u * 0.4); g.stroke(); }
 }
+function drawOxShape(g, u, lw, now, moving) {   // 793장: 오른쪽을 보고 걷는 누렁소 (뿔·워낭)
+  const ph = moving ? now / 260 : 0, nod = Math.sin(now / (moving ? 300 : 900)) * u * 0.05, tail = Math.sin(now / 400) * 0.4;
+  g.save(); g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.8; g.fillStyle = "#b0702e";
+  for (const [lx, o] of [[-0.6, 0], [-0.3, Math.PI], [0.35, Math.PI], [0.65, 0]]) { const sw = Math.sin(ph + o) * u * 0.1; g.beginPath(); g.rect(lx * u - u * 0.08 + sw, -u * 0.6, u * 0.16, u * 0.6); g.fill(); g.stroke(); }
+  g.beginPath(); g.ellipse(0, -u * 0.75, u * 0.95, u * 0.45, 0, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(-u * 0.9, -u * 0.95); g.quadraticCurveTo(-u * 1.2, -u * 0.6, -u * (1.1 + tail * 0.15), -u * 0.3); g.stroke();
+  g.beginPath(); g.ellipse(u * 1.0, -u * 1.0 + nod, u * 0.38, u * 0.3, 0.2, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = "#f0d8b8"; g.beginPath(); g.ellipse(u * 1.25, -u * 0.88 + nod, u * 0.15, u * 0.12, 0, 0, TAU); g.fill();
+  g.fillStyle = THEME.ink; g.beginPath(); g.arc(u * 1.02, -u * 1.08 + nod, u * 0.045, 0, TAU); g.fill();
+  g.strokeStyle = "#e8d8b0"; g.lineWidth = lw * 1.4; g.beginPath(); g.moveTo(u * 0.85, -u * 1.25 + nod); g.quadraticCurveTo(u * 0.75, -u * 1.55 + nod, u * 0.62, -u * 1.6 + nod); g.moveTo(u * 1.15, -u * 1.25 + nod); g.quadraticCurveTo(u * 1.35, -u * 1.55 + nod, u * 1.28, -u * 1.65 + nod); g.stroke();
+  g.fillStyle = "#e8c070"; g.beginPath(); g.arc(u * 0.8, -u * 0.7 + nod, u * 0.09, 0, TAU); g.fill();
+  g.restore();
+}
+function drawOxCart(x, y, sc, now, moving, face) {   // 793장 소달구지: 사람 앞에 소, 뒤에 달구지 (사람은 곁에서 걷는다)
+  const g = artCtx || ctx; g.save(); g.translate(x, y); g.scale(THEME.personScale || 1, THEME.personScale || 1); if (Math.cos(face) < 0) g.scale(-1, 1);
+  drawCartShape(g, sc, lineW(sc), now, moving);
+  g.save(); g.translate(sc * 0.9, sc * 0.15); drawOxShape(g, sc * 0.9, lineW(sc), now, moving); g.restore();
+  g.strokeStyle = "#6e4626"; g.lineWidth = sc * 0.06; g.beginPath(); g.moveTo(-sc * 1.5, -sc * 0.85); g.lineTo(sc * 0.4, -sc * 0.8); g.stroke();   // 멍에 줄
+  g.restore();
+}
 function drawRiddenHorse(x, y, sc, now, moving, face, cart) {
   const g = artCtx || ctx; g.save(); g.translate(x, y); g.scale(THEME.personScale || 1, THEME.personScale || 1); if (Math.cos(face) < 0) g.scale(-1, 1);
   if (cart) drawCartShape(g, sc, lineW(sc), now, moving);

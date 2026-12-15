@@ -7413,6 +7413,9 @@ class FirstVillage(unittest.TestCase):
     def test_data_json_has_no_duplicate_keys(self):
         import json, collections, os
         base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+        bal = json.load(open(os.path.join(base, "balance.json"), encoding="utf-8"))
+        gids = collections.Counter(g["id"] for g in bal["groups"])
+        self.assertEqual([k for k, n in gids.items() if n > 1], [], "balance 묶음 id 겹침 (792장 워낭이 원앙 id 를 씀)")
         for f in sorted(os.listdir(base)):
             if not f.endswith(".json"):
                 continue
@@ -11420,6 +11423,26 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_sodalguji_ox_cart(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        cap0 = p.inv_cap()
+        self.assertTrue(w.knows(p, "달구지"))
+        p.add("달구지", 1)
+        self.assertTrue(w.sdj_on(p))
+        self.assertEqual(p.inv_cap(), cap0 + int(W.B["sdj.cap"]))
+        p.cow_fed_day = w.day_no
+        self.assertAlmostEqual(w.sdj_speed(p), W.B["sdj.slow"])
+        p.cow_fed_day = None
+        self.assertAlmostEqual(w.sdj_speed(p), W.B["sdj.slow"] * W.B["sdj.hungry"])
+        self.assertIn("oxcart", w.gear_of(p))
+        p.add("말", 1)
+        self.assertFalse(w.sdj_on(p))
+        self.assertEqual(w.sdj_speed(p), 1.0)
 
     def test_wonang_bell_warns(self):
         w = fresh_world()

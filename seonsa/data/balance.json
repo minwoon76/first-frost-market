@@ -404,7 +404,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
-    {"id": "wonang", "name": "워낭", "items": [
+    {"id": "sodalguji", "name": "소달구지", "items": [
+      {"key": "sdj.cap", "label": "소달구지에 더 싣는 짐", "unit": "개", "default": 40, "min": 0, "max": 200, "step": 1, "live": true, "desc": ""},
+      {"key": "sdj.slow", "label": "소달구지 걸음 배율", "unit": "배", "default": 0.8, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sdj.hungry", "label": "굶은 소 걸음 배율", "unit": "배", "default": 0.75, "min": 0.3, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sdj.road", "label": "돌길 위 소달구지 덜 느림", "unit": "배", "default": 1.15, "min": 1, "max": 2, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "wonangbell", "name": "워낭", "items": [
       {"key": "wnn.r", "label": "워낭이 호랑이를 알아채는 거리", "unit": "m", "default": 35.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": ""},
       {"key": "wnn.hear", "label": "주인이 워낭을 듣는 거리", "unit": "m", "default": 80.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
       {"key": "wnn.gap", "label": "워낭 다시 울리는 간격", "unit": "초", "default": 90.0, "min": 5, "max": 1200, "step": 5, "live": true, "desc": ""},

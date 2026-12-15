@@ -431,6 +431,7 @@ function knowsRecipe(name) {
   const me = S.me, r = recipes[name];
   if (r.invent) return (me.knows || []).includes(name);
   if (r.after && r.upgrade_from && S.structs.some((st) => st[4] === me.id && st[1] === r.upgrade_from)) return true;   // 고쳐 지을 집이 있으면 안다
+  if (r.after_or && (!!me.inv[r.after_or] || (me.held || []).includes(r.after_or))) return true;   // 793장 소달구지: 말 대신 소
   if (r.after) return (me.knows || []).includes(r.after) || !!me.inv[r.after] || (me.held || []).includes(r.after);   // 쥐어 본 앞 재료 (crafting.note_held)
   return true;
 }

@@ -68,6 +68,8 @@ class DongbaekSystem:
         if getattr(p, "dbk_day", None) == self.day_no:
             return p.say("오늘 떨어진 건 다 주웠다. 내일 또 오자.") or True
         n = int(B["dbk.flowers"] if what == FLOWER else B["dbk.seeds"])
+        extra = self.dbs_bonus() if what == SEED else 0   # 동박새가 지난겨울 꽃가루를 날랐다 (dongbaksae.py)
+        n += extra
         got = max(0, p.add(what, n))
         if got <= 0:
             return p.say("가방이 꽉 찼다.") or True
@@ -77,7 +79,7 @@ class DongbaekSystem:
         if what == FLOWER:
             p.say(f"눈 위에 새빨간 동백꽃이 통째로 뚝뚝 떨어져 있다. 시들지도 않은 채로 {got}송이 주웠다. 한겨울 꽃 선물로 그만이다.", "good")
         else:
-            p.say(f"동백 열매 {got}개를 땄다. 껍질이 단단하다. 볶아 짓찧어 짜면 맑은 동백기름이 나온다.", "good")
+            p.say(f"동백 열매 {got}개를 땄다. 껍질이 단단하다. 볶아 짓찧어 짜면 맑은 동백기름이 나온다." + (" 지난겨울 동박새들이 꽃가루를 부지런히 날라 준 덕에 열매가 주렁주렁하다." if extra else ""), "good")
         if p.dbk_picks == 1:
             self.chr_add(f"{p.name}이(가) 동백나무 아래서 {what}을(를) 주웠다")
         return True

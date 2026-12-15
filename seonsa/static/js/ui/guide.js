@@ -5966,7 +5966,7 @@ function guideUpdate(m) {
     else if (cur.id === "mushwarn") {
       const v = curPeople().filter((q) => q[0] !== me.id && (q[4] & 256)).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];
       if (v) { GUIDE.target = { x: v[1], y: v[2], kind: "person", pid: v[0], want: "독버섯이라고" }; farmHow = josa(`${v[5]}이(가) 빨간 버섯을 들고 있다! 먹기 전에 알려 주자`); }
-      else { const f = nearFire(300, true); GUIDE.target = f ? { x: f[1], y: f[2], kind: "spot", strict: true } : null; farmHow = "이웃들이 숲에서 버섯을 따 온다. 불가에서 지켜보자"; }
+      else { GUIDE.target = null; farmHow = S.wx && S.wx.season === "겨울" ? "겨울엔 버섯이 거의 안 난다. 그동안 다른 일을 하자 (빨간 버섯을 든 이웃이 보이면 알려 주자)" : "이웃들이 숲에서 버섯을 따 온다. 그동안 다른 일을 하자 (빨간 버섯을 든 이웃이 보이면 알려 주자)"; }   /* 재미 시험: 새 세계 16일째 겨울 낮 불가에 서서 버섯 든 이웃을 기다리기만 */
     }
   }
   if (S.pos && (cur.ch || 1) === 34) {   // 도토리묵

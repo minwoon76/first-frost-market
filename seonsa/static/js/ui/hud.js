@@ -1892,6 +1892,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.mlm && me.mlm[0] && inv["매실청"]) A("매실청 한 모금 (멀미 가라앉히기)", () => send({ t: "use", item: "매실청" }), GUIDE.cur === "mlmrest" ? "E" : null, null, "use");   // 819장
   if (me.chi && !me.chi[2] && (me.chi[1] > 0 || GUIDE.cur === "chibrush") && (inv["소금"] || inv["버들가지"])) A(inv["소금"] ? "이 닦기 (소금)" : "이 닦기 (버들가지)", () => send({ t: "chi_brush" }), GUIDE.cur === "chibrush" ? "E" : null, null, "use");   // 818장
   if (me.chi && me.chi[0] && inv["실"] && S.pos && S.structs.some((s) => s[4] === me.id && recipes[s[1]] && recipes[s[1]].home && dist(s[2], s[3], S.pos.x, S.pos.y) <= ((S.balance || {})["chi.reach"] ?? 5) - 0.3)) A("이 뽑기 (실을 문고리에)", () => send({ t: "chi_pull" }), GUIDE.cur === "chipull" ? "E" : null, null, "use");   // 818장
   if (me.ttd && me.ttd[0] && inv["메밀가루"]) A("땀띠에 메밀가루 뿌리기", () => send({ t: "ttd_powder" }), GUIDE.cur === "ttdcure" ? "E" : null, null, "use");   // 817장

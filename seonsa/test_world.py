@@ -11425,6 +11425,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_meolmi_motion_sickness(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv["소"] = 1
+        p.inv["달구지"] = 1
+        self.assertTrue(w.sdj_on(p))
+        self.assertEqual(w.mlm_ride_k(p), W.B["mlm.cart"])
+        hunger = p.hunger = 80.0
+        p._mlm_xy = (p.x, p.y)
+        for _ in range(200):
+            p.x += 20.0
+            w._step_meolmi(5.0)
+            if getattr(p, "mlm_sick", False):
+                break
+        self.assertTrue(p.mlm_sick)
+        self.assertLess(p.hunger, hunger)
+        self.assertEqual(p.mlm_tough, 1)
+        p.inv["매실청"] = 1
+        w.command(p, {"t": "use", "item": "매실청"})
+        self.assertFalse(p.mlm_sick)
+        self.assertEqual(p.mlm_cured, 1)
+        p.mlm, p.mlm_sick = w._mlm_cap(p), True
+        del p.inv["소"]
+        for _ in range(60):
+            w._step_meolmi(5.0)
+        self.assertFalse(p.mlm_sick)
+        self.assertGreater(w._mlm_cap(p), W.B["mlm.max"])
+
     def test_chitong_toothache(self):
         w = fresh_world()
         p = arrive(w, "가")

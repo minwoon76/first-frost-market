@@ -404,6 +404,45 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "seunggyeongdo", "name": "승경도", "items": [
+      {"key": "sgk.reach", "label": "승경도 놀 이웃 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sgk.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sgk.fall", "label": "파직에 깎이는 칸", "unit": "칸", "default": 2, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "sgk.max", "label": "비기는 굴림 수", "unit": "번", "default": 40, "min": 5, "max": 200, "step": 5, "live": true, "desc": ""},
+      {"key": "sgk.prize", "label": "이긴 조가비", "unit": "개", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "sgk.joy", "label": "이긴 기쁨", "unit": "", "default": 85.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "daesupsori", "name": "대숲에 외치기", "items": [
+      {"key": "igw.reach", "label": "대숲 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "igw.joy", "label": "외친 뒤 기쁨", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "igw.hyang", "label": "덜어지는 고향 생각", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "igw.rest", "label": "풀리는 고단함", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "igw.r", "label": "메아리 들리는 거리", "unit": "m", "default": 8.0, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "igw.wind", "label": "맑은 날 바람 불 확률(10초)", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "igw.laugh", "label": "메아리 듣고 웃는 기쁨", "unit": "", "default": 10.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "igw.days", "label": "메아리 남는 날", "unit": "일", "default": 6, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "memilmuk", "name": "메밀묵 사려", "items": [
+      {"key": "mmk.gap", "label": "외치기 간격", "unit": "초", "default": 30.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "mmk.r", "label": "외침 듣고 사러 나오는 거리", "unit": "m", "default": 30.0, "min": 5, "max": 150, "step": 5, "live": true, "desc": ""},
+      {"key": "mmk.hear", "label": "외침 들리는 거리", "unit": "m", "default": 60.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "mmk.buy", "label": "배부른 주민도 사는 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "mmk.price", "label": "메밀묵 한 모 값", "unit": "조가비", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "mmk.fill", "label": "주민 배 채움", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "namsadang", "name": "남사당패", "items": [
+      {"key": "nsd.every", "label": "남사당패가 오는 날 간격", "unit": "일", "default": 7, "min": 3, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "nsd.hear", "label": "꽹과리 들리는 거리", "unit": "m", "default": 80.0, "min": 10, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "nsd.crowd", "label": "구경하는 거리", "unit": "m", "default": 10.0, "min": 3, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "nsd.act", "label": "한 마당 길이", "unit": "초", "default": 90.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "nsd.joy", "label": "10초 구경 기쁨", "unit": "", "default": 3.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nsd.crowd_k", "label": "구경꾼 하나마다 더 오르는 기쁨", "unit": "", "default": 0.5, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "nsd.watch", "label": "본 셈 치는 구경 시간", "unit": "초", "default": 60.0, "min": 10, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "nsd.tip", "label": "행하 조가비", "unit": "개", "default": 3, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "nsd.tip_joy", "label": "행하 낸 기쁨", "unit": "", "default": 70.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "nsd.spin", "label": "버나 처음 될 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nsd.spin_up", "label": "해 볼수록 늘어나는 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "dangnagwi", "name": "당나귀", "items": [
       {"key": "dnk.cap", "label": "당나귀가 지는 짐 칸", "unit": "칸", "default": 8, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "dnk.feed", "label": "당나귀 하루 마른풀", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},

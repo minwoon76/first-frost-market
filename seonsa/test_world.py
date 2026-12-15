@@ -3175,8 +3175,9 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(w.dark, 0.5)
         self.assertTrue(w.mosq_zone(p))
         W.B["mosq.ill"] = 50.0
+        w.rng = __import__("random").Random(50)   # 공용 난수 차례와 무관하게 (새 장이 붙을 때마다 흔들렸다)
         try:
-            for _ in range(6):   # 세계 난수를 다른 시험과 나눠 쓰므로 몇 번 더 물릴 때까지
+            for _ in range(20):   # 몇 번 더 물릴 때까지
                 run(w, 4)
                 if getattr(p, "ill", ""):
                     break
@@ -11441,6 +11442,137 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_seunggyeongdo_rank_game(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        bots = spawn_bots(w)
+        o = bots[0].p
+        o.x, o.y, o.waiting_train = p.x + 1.0, p.y, False
+        p.known.add(o.id) if isinstance(p.known, set) else p.known.append(o.id)
+        self.assertEqual(w.sgk_can(p), o.id)
+        w.command(p, {"t": "sgk_open", "id": o.id})
+        self.assertTrue(p.sgk)
+        self.assertEqual(w.sgk_view(p)[1], "유학")
+        self.assertEqual(w._sgk_step(9, 1), (0, "사약"))
+        self.assertEqual(w._sgk_step(3, 1), (3 - int(W.B["sgk.fall"]), "파직"))
+        self.assertEqual(w._sgk_step(10, 5)[0], 11)
+        p.sgk["me"] = 10
+        p.sgk["him"] = 0
+        import random as _r
+        w.rng = _r.Random(3)
+        for _ in range(60):
+            if not p.sgk:
+                break
+            p.sgk["me"] = max(p.sgk["me"], 10)
+            p.sgk["him"] = 0
+            w.command(p, {"t": "sgk_roll"})
+        self.assertIsNone(p.sgk)
+        self.assertEqual(p.sgk_wins, 1)
+        self.assertEqual(p.sgk_plays, 1)
+
+    def test_daesupsori_bamboo_echo(self):
+        w = fresh_world()
+        from game.systems.daenamu import is_daesup
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        r = next(r for r in w.res.values() if is_daesup(r))
+        p.x, p.y = r.x + 1.0, r.y
+        q.x, q.y = r.x + 200.0, r.y
+        p.hyang = 70.0
+        p.joy = 0.0
+        w.command(p, {"t": "igw_shout", "id": r.id, "i": 2})
+        self.assertEqual(p.igw_shouts, 1)
+        self.assertLess(p.hyang, 70.0)
+        self.assertGreaterEqual(p.joy, W.B["igw.joy"])
+        w.command(p, {"t": "igw_shout", "id": r.id, "i": 3})
+        self.assertEqual(p.igw_shouts, 1)
+        self.assertIn(str(r.id), w.igw_echo)
+        w.weather = "rain"
+        w._step_daesupsori(10.0)
+        self.assertFalse(getattr(q, "igw_heard", 0))
+        q.x, q.y = r.x - 2.0, r.y
+        w._step_daesupsori(10.0)
+        self.assertEqual(q.igw_heard, 1)
+        self.assertEqual(p.igw_overheard, 1)
+        w._step_daesupsori(10.0)
+        self.assertEqual(q.igw_heard, 1)
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            w.save(Path(d) / "s.json")
+            w2 = fresh_world()
+            w2.load(Path(d) / "s.json")
+        self.assertIn(str(r.id), w2.igw_echo)
+
+    def test_memilmuk_night_call(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        spawn_bots(w)
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd) * W.CYCLE + 3000   # 겨울 밤
+        self.assertTrue(w.mmk_on())
+        w.command(p, {"t": "mmk_call"})
+        self.assertFalse(getattr(p, "mmk_calls", 0))
+        bots = [o for o in w.people.values() if o.bot and o.alive]
+        self.assertTrue(bots)
+        for o in bots[:2]:
+            o.x, o.y = p.x + 3.0, p.y
+            o.hunger = 20.0
+        p.add("메밀묵", 1)
+        w.command(p, {"t": "mmk_call"})
+        self.assertEqual(p.mmk_sold, 1)
+        self.assertNotIn("메밀묵", p.inv)
+        self.assertEqual(p.inv.get("조가비"), int(W.B["mmk.price"]))
+        p.add("메밀묵", 3)
+        w.command(p, {"t": "mmk_call"})
+        self.assertEqual(p.mmk_calls, 1)
+        self.assertEqual(p.mmk_sold, 1)   # 바로 또 외치면 안 된다
+        w.t += W.B["mmk.gap"] + 1
+        w.command(p, {"t": "mmk_call"})
+        self.assertEqual(p.mmk_sold, 2)   # 두 번째 배고픈 주민
+        w.t += W.B["mmk.gap"] + 1
+        w.command(p, {"t": "mmk_call"})
+        self.assertLessEqual(p.mmk_sold, 2 + max(0, len(bots) - 2))
+
+    def test_namsadang_troupe_show(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        h = W.Struct(w.nid(), "흙집", p.x + 3.0, p.y, p.id)
+        w.structs[h.id] = h
+        every = max(3, int(W.B["nsd.every"]))
+        for d in range(1, 4 * every):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.nsd_day():
+                break
+        self.assertTrue(w.nsd_day())
+        w._step_namsadang(10.0)
+        s = w.nsd_here()
+        self.assertIsNotNone(s)
+        p.x, p.y = s.x + 2.0, s.y
+        p.joy = 0.0
+        for _ in range(8):
+            w._step_namsadang(10.0)
+        self.assertGreater(p.joy, 0)
+        self.assertEqual(p.nsd_seen, 1)
+        w.command(p, {"t": "nsd_spin"})
+        self.assertFalse(getattr(p, "nsd_tries", 0))
+        p.add("조가비", 10)
+        w.command(p, {"t": "nsd_tip"})
+        self.assertEqual(p.inv.get("조가비"), 10 - int(W.B["nsd.tip"]))
+        self.addCleanup(W.B.__setitem__, "nsd.spin", W.B["nsd.spin"])
+        W.B["nsd.spin"] = 1.0
+        w.command(p, {"t": "nsd_spin"})
+        self.assertEqual(p.nsd_spun, 1)
+        self.assertEqual(w.nsd_view(p)["spun"], 1)
+        w.t += W.CYCLE
+        w._step_namsadang(10.0)
+        self.assertIsNone(w.nsd_here())
 
     def test_dangnagwi_stubborn_donkey(self):
         w = fresh_world()

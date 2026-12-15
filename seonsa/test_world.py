@@ -11410,6 +11410,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_nunbyeong_spread_and_wash(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        p.inv.clear()
+        w.t = 300   # 여름 낮
+        self.assertEqual(w.season, "여름")
+        w._nbg_acc, w._nbg_seed_day = 0.0, w.day_no   # 주민 걸려 오기 끔
+        w._nbg_catch(q)
+        self.assertTrue(w.nbg_sick(q))
+        self.assertIn("nbg", w.gear_of(q))
+        p.x, p.y = q.x + 1.0, q.y
+        self.assertEqual(w.nbg_view(p)[3], 1)
+        for _ in range(int(W.B["nbg.catch"]) + 3):
+            w._step_nunbyeong(1.0)
+        self.assertTrue(w.nbg_sick(p))
+        self.assertEqual(q.nbg_gave, 1)
+        self.assertEqual(w.nbg_view(p)[1], 0)   # 소금 없음
+        p.inv["소금"] = 1
+        p.inv["물 토기"] = 1
+        self.assertEqual(w.nbg_view(p)[1], 1)
+        left = p.nbg_until - w.t
+        w.command(p, {"t": "nbg_wash"})
+        self.assertEqual(p.nbg_washes, 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        self.assertAlmostEqual(p.nbg_until - w.t, left - W.B["nbg.wash"] * W.CYCLE)
+        self.assertAlmostEqual(w.nbg_slow(p), W.B["nbg.slow"])
+        # 물안경이면 멱 감아도 안 걸린다
+        r = arrive(w, "다")
+        r.inv["물안경"] = 1
+        w.rng.random = lambda: 0.0
+        try:
+            self.assertEqual(w.nbg_muk(r), "")
+            del r.inv["물안경"]
+            self.assertTrue(w.nbg_muk(r))
+            self.assertTrue(w.nbg_sick(r))
+        finally:
+            del w.rng.random
+
     def test_bokto_take_and_put(self):
         w = fresh_world()
         from game.entities import Fire

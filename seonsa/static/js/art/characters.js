@@ -313,6 +313,13 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       g.strokeStyle = "#f4f2ec"; g.lineWidth = Math.max(1.5, u * 0.06); g.lineCap = "round";
       for (const ex of d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36]) { g.beginPath(); g.moveTo(ex - headR * 0.2, eyeY - headR * 0.3); g.quadraticCurveTo(ex, eyeY - headR * 0.44, ex + headR * 0.2, eyeY - headR * 0.3); g.stroke(); }
     }
+    if (has("nbg") && d !== "back") {   // 777장 눈병: 시뻘건 흰자위와 부은 눈두덩, 눈곱
+      for (const ex of d === "side" ? [fx + headR * 0.25] : [fx - headR * 0.36, fx + headR * 0.36]) {
+        g.fillStyle = "rgba(220,40,40,0.55)"; g.beginPath(); g.ellipse(ex, eyeY, headR * 0.2, headR * 0.15, 0, 0, TAU); g.fill();
+        g.strokeStyle = "rgba(170,30,30,0.7)"; g.lineWidth = Math.max(1, u * 0.035); g.beginPath(); g.arc(ex, eyeY + headR * 0.02, headR * 0.21, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+        g.fillStyle = "#e8d890"; g.beginPath(); g.arc(ex - headR * 0.16, eyeY + headR * 0.06, headR * 0.05, 0, TAU); g.fill();
+      }
+    }
     if (has("soot") && d !== "back") {   // 구운 콩 까먹은 숯검정 입가 (282장): 입 둘레 검댕과 볼에 손가락 자국
       const mx = d === "side" ? fx + u * 0.02 : 0, my = eyeY + u * 0.2;
       g.fillStyle = "rgba(38,32,28,0.62)"; g.beginPath(); g.ellipse(mx, my + u * 0.015, u * (d === "side" ? 0.1 : 0.16), u * 0.08, 0, 0, TAU); g.fill();

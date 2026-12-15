@@ -3075,7 +3075,7 @@ function contextActions() {
     if (r.kind === "tree" && me.ntr && me.ntr[0] && r.amt >= ((S.balance || {})["ntr.big"] ?? 3) && !(typeof isPineTree === "function" && isPineTree(r))) A(`나무 타기 (${me.ntr[1]}%)`, () => send({ t: "ntr_climb", id: r.id }), null, at, "gather");   // 599장
     if (r.kind === "tree" && me.sgi && me.sgi[0] > 0 && typeof isPineTree === "function" && isPineTree(r) && !me.sgi.includes(r.id) && (inv["돌날"] || inv["돌도끼"])) A("송기 벗기기", () => send({ t: "sgi_peel", id: r.id }), null, at, "gather");   // 594장
     if (r.kind === "tree" && typeof isPineTree === "function" && isPineTree(r) && !(me.sgDone || []).includes(r.id) && !(S.wx && ["rain", "storm"].includes(S.wx.w))) A("솔가리 긁기 (불쏘시개)", () => send({ t: "sg_rake", id: r.id }), null, at, "gather");   // 296장
-    if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["전기톱"] && ((me.sawLeft || 0) > 0 || inv["전지"]) ? "전기톱" : inv["쇠도끼"] ? "쇠도끼" : inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})`, () => send({ t: "gather", id: r.id, mode: "log" }), null, at, "gather");
+    if (r.kind === "tree" && (inv["돌도끼"] || inv["구리 도끼"] || inv["쇠도끼"]) && r.amt >= 2) A(`장작 패기 (${inv["전기톱"] && ((me.sawLeft || 0) > 0 || inv["전지"]) ? "전기톱" : inv["쇠도끼"] ? "쇠도끼" : inv["구리 도끼"] ? "구리 도끼" : "돌도끼"})` + (bagFull(me) ? " · 가방이 꽉 찼다" : ""), () => send({ t: "gather", id: r.id, mode: "log" }), null, at, bagFull(me) ? "none" : "gather");   /* 재미 시험: r34 398일째 꽉 찬 가방으로 E 장작 패기 24번 "더 들 수 없다" */
   }
   if (!rs.length && !acts.length) { const empty = nearbyRes(2.6)[0]; if (empty) A(`${RES_NAME[empty.kind][0]}: 지금은 남은 게 없다`, null, null, { x: empty.x, y: empty.y, kind: empty.kind }, "none"); }
   // 잠

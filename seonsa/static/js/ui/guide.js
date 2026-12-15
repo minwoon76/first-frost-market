@@ -2127,7 +2127,8 @@ function isGorosoe(r) { return r.kind === "tree" && Math.floor(hash(r.id, 29) * 
 function isWasp(r) { return r.kind === "tree" && Math.floor(hash(r.id, 37) * 9) === 4 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 말벌집 나무 (204장, malbeol.py is_wasp)
 function isOt(r) { return r.kind === "tree" && Math.floor(hash(r.id, 61) * 7) === 4 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 옻나무 (225장, otchil.py is_ot)
 function isDarae(r) { return r.kind === "tree" && Math.floor(hash(r.id, 53) * 8) === 3 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 다래·머루 덩굴 나무 (218장, darae.py is_darae)
-function waspAt(x, y, rr) { if (!S.buckets || !(S.wx && S.wx.season === "가을")) return null; for (const [, rs] of S.buckets) for (const q of rs) if (Math.abs(q.x - x) < rr && Math.abs(q.y - y) < rr && waspActive(q) && dist(q.x, q.y, x, y) < rr) return q; return null; }
+function waspAt(x, y, rr) { if (!S.buckets || !(S.wx && S.wx.season === "가을")) return null; const bx = x / 20 | 0, by = y / 20 | 0, k = Math.ceil(rr / 20); for (let i = bx - k; i <= bx + k; i++) for (let j = by - k; j <= by + k; j++) for (const q of S.buckets.get(i + "," + j) || []) if (q.kind === "tree" && waspActive(q) && dist(q.x, q.y, x, y) < rr) return q; return null; }
+function waspDay() { const sn = S.snaps && S.snaps[S.snaps.length - 1]; return !!(S.wx && S.wx.season === "가을") && ((sn && sn.dark) || 0) < ((S.balance || {})["wasp.dusk"] ?? 0.35); }
 function waspActive(r) { return !!(S.wx && S.wx.season === "가을" && isWasp(r) && !(S.wx.waspGone || []).includes(r.id)); }
 function isEunhaeng(r) { return r.kind === "tree" && Math.floor(hash(r.id, 41) * 7) === 5 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 은행나무 (207장, eunhaeng.py is_eunhaeng)
 function isDoraji(r) { return r.kind === "grass" && Math.floor(hash(r.id, 47) * 6) === 2; }   // 도라지 풀숲 (211장, doraji.py is_doraji)
@@ -2151,8 +2152,8 @@ function nearFireSide(r, lit) {   // 살얼음 건너편 불은 빼고
   return best;
 }
 function nearFire(r, lit) {
-  if (!S.pos) return null; let best = null, bd = r;
-  for (const f of S.fires) { if (lit !== undefined && !!f[4] !== lit) continue; const d = dist(f[1], f[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = f; } }
+  if (!S.pos) return null; let best = null, bd = r; const wd = waspDay(), wr = ((S.balance || {})["wasp.near"] ?? 2.5) + 2.5;   /* 재미 시험 r34 444일째: 말벌집 나무 곁 꺼진 불을 붙이러 가다 "말벌집 곁이다. 물러서자"와 1초마다 9번 오감 → 벌이 깨어 있는 동안 그 불은 없는 셈 */
+  for (const f of S.fires) { if (lit !== undefined && !!f[4] !== lit) continue; if (wd && waspAt(f[1], f[2], wr)) continue; const d = dist(f[1], f[2], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = f; } }
   return best;
 }
 // 꺼진 불을 다시 붙이러 갈 곳: 불 자리에 탈 것이 없고 가방에도 땔감이 없으면 장작더미·창고·나무에서 땔감부터

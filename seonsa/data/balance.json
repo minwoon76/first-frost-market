@@ -404,6 +404,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "otjom", "name": "옷좀", "items": [
+      {"key": "ojm.chance", "label": "여름 아침 좀 꾈 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ojm.days", "label": "좀이 옷을 갉기까지", "unit": "일", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ojm.reach", "label": "창고 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "eochi", "name": "어치", "items": [
       {"key": "ech.forest", "label": "숲 판정 거리", "unit": "m", "default": 12.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "ech.trees", "label": "숲 판정 나무 수", "unit": "그루", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

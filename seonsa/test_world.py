@@ -11425,6 +11425,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_otjom_clothes_moth(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 2
+        self.assertEqual(w.season, "여름")
+        s = W.Struct(w.nid(), "창고", p.x + 1.0, p.y, p.id)
+        s.inv = {"삼베옷": 1, "명주옷": 1}
+        w.structs[s.id] = s
+        g = W.Struct(w.nid(), "창고", p.x + 1.0, p.y + 20, p.id)
+        g.inv = {"가죽옷": 1, "쑥": 1}
+        w.structs[g.id] = g
+        old = W.B["ojm.chance"]
+        W.B["ojm.chance"] = 1.0
+        try:
+            w._step_otjom(1.0)
+        finally:
+            W.B["ojm.chance"] = old
+        self.assertTrue(s.inv.get("좀나방"))
+        self.assertFalse(g.inv.get("좀나방"))
+        self.assertEqual(w.ojm_view(p)[0][3] if w.ojm_view(p)[0][0] == s.id else w.ojm_view(p)[1][3], 1)
+        w.t += 3600 * 2
+        w._step_otjom(1.0)
+        self.assertEqual(p.ojm_lost, 1)
+        self.assertNotIn("삼베옷", s.inv)
+        self.assertEqual(s.inv["명주옷"], 1)
+        s.inv["좀나방"] = w.day_no
+        p.inv["쑥"] = 1
+        w.command(p, {"t": "ojm_guard", "id": s.id})
+        self.assertEqual(p.ojm_shoo, 1)
+        self.assertEqual(p.ojm_guards, 1)
+        self.assertNotIn("좀나방", s.inv)
+        self.assertEqual(s.inv["쑥"], 1)
+        w.t += 3600
+        W.B["ojm.chance"] = 1.0
+        try:
+            w._step_otjom(1.0)
+        finally:
+            W.B["ojm.chance"] = old
+        self.assertNotIn("좀나방", s.inv)
+
     def test_eochi_jay_alarm_and_mimic(self):
         w = fresh_world()
         p = arrive(w, "가")

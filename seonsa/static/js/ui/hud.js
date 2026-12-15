@@ -1892,6 +1892,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (S.pos && me.ojm) { const R_ = ((S.balance || {})["ojm.reach"] ?? 3.5) - 0.3, st = me.ojm.find((s) => dist(s[1], s[2], S.pos.x, S.pos.y) <= R_), herb = inv["쑥"] || inv["창포"]; if (st && (st[3] || (herb && !st[4]))) A(st[3] ? (herb && !st[4] ? "옷좀 털고 쑥 넣어 두기" : "옷좀 털어 내기") : "옷 사이에 쑥 넣어 두기 (옷좀 막이)", () => send({ t: "ojm_guard", id: st[0] }), GUIDE.cur === "ojmshoo" ? "E" : null, { x: st[1], y: st[2], kind: "struct" }, "use"); }   // 810장
   if (me.ech && me.ech[0]) A("어치 소리 쪽 살피기", () => send({ t: "ech_look" }), GUIDE.cur === "echlook" ? "E" : null, null, "use");   // 809장
   if (me.srd && (me.srd[0] || me.srd[1])) A(me.srd[0] ? "소 등에서 내리기" : `소 등에 올라타기${me.srd[2] ? " (피리 불며)" : ""}`, () => send({ t: "srd_ride" }), GUIDE.cur === "srdride" ? "E" : null, null, "use");   // 807장
   if (me.dnk && !me.dnk[1]) A(`당나귀 먹이기 (마른풀 ${me.dnk[3]})`, (inv["마른풀"] || 0) >= me.dnk[3] ? () => send({ t: "dnk_feed" }) : null, GUIDE.cur === "dnkfeed" ? "E" : null, null, "none");   // 801장

@@ -1421,6 +1421,7 @@ class FirstVillage(unittest.TestCase):
         w.tigers[tg.id] = tg
         q = arrive(w, "곁 사람", "요리사")
         q.x, q.y, q.waiting_train = g.x + 5, g.y, False
+        tg.state, tg.target = "prowl", None   # arrive 가 세상을 돌려 호랑이가 먼저 다가올 수 있다 (난수 따라 가끔)
         p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
         w._dog_acc = 1.0
         w._step_dogs(0.0)
@@ -11420,6 +11421,48 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_tojeong_fortune_effects(self):
+        w = fresh_world()
+        from game.entities import Fire
+        p = arrive(w, "가")
+        p.connected = True
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 3) * W.CYCLE + 300   # 설날 낮
+        self.assertTrue(w.is_seol())
+        self.assertTrue(w.tjb_window())
+        lib = W.Struct(w.nid(), "책꽂이", W.CAMP[0] + 30, W.CAMP[1] + 30, p.id)
+        w.structs[lib.id] = lib
+        for o in list(w.people.values()):
+            if o.bot:
+                o.x, o.y = lib.x + 300, lib.y
+        p.x, p.y = lib.x + 40, lib.y
+        self.assertEqual(w.tjb_view(p)[0], 0)
+        p.x = lib.x + 2
+        self.assertEqual(w.tjb_view(p)[0], 1)
+        w.rng.randrange = lambda n: 3   # 불조심
+        try:
+            w.command(p, {"t": "tjb_ask"})
+        finally:
+            del w.rng.randrange
+        self.assertEqual(p.tjb_asks, 1)
+        self.assertEqual(w.tjb_fate(p), 3)
+        w.command(p, {"t": "tjb_ask"})
+        self.assertEqual(p.tjb_asks, 1)   # 한 해 한 번
+        f = Fire(w.nid(), p.x + 2, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        self.assertAlmostEqual(w.tjb_fire(f), W.B["tjb.fire"])
+        p.daljip_until = w.t + 1000   # 달집 액막이
+        self.assertAlmostEqual(w.tjb_fire(f), 1.0)
+        w._step_tojeong(1.0)
+        self.assertEqual(p.tjb_warded_year, w.seol_year())
+        p.tjb_fate = 0
+        self.assertEqual(w.tjb_yield(p, 10)[0], round(10 * W.B["tjb.yield"]))
+        p.tjb_fate = 2
+        self.assertFalse(w._nbg_catch(p))
+        w.t += sd * W.CYCLE   # 여름: 볼 때 지남
+        self.assertFalse(w.tjb_window())
 
     def test_nunbyeong_spread_and_wash(self):
         w = fresh_world()

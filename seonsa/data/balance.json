@@ -405,6 +405,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "baegil", "name": "백일", "items": [
+      {"key": "bkl.days", "label": "백일 되는 날", "unit": "일", "default": 4, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "bkl.need", "label": "백일떡 나눌 집", "unit": "집", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "bkl.reach", "label": "백일떡 건네는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bkl.full", "label": "백일 복: 아기 배 꺼지는 배율", "unit": "", "default": 0.7, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "mujom", "name": "무좀", "items": [
       {"key": "mjm.wet", "label": "발 젖는 빠르기(초마다)", "unit": "", "default": 1.0, "min": 0, "max": 20, "step": 0.1, "live": true, "desc": ""},
       {"key": "mjm.dry", "label": "발 마르는 빠르기(초마다)", "unit": "", "default": 0.5, "min": 0, "max": 20, "step": 0.1, "live": true, "desc": ""},

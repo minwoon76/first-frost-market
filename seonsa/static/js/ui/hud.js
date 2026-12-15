@@ -749,6 +749,7 @@ function contextActions() {
       else if (inv["청실홍실"] && !(me.spouse && me.spouse[2])) A(`${nm}에게 청실홍실 내밀며 청혼하기`, () => send({ t: "wed_propose", id: pp[0] }), null, at, "join");
       if (inv["침"] && (pp[4] & (128 | 1024)) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["chim.reach"] ?? 2.5)) A(`${nm}에게 침 놓기 (${pp[4] & 128 ? "앓는다" : "다쳤다"})`, () => send({ t: "chim", id: pp[0] }), "E", at, "revive");
       if (S.wx && S.wx.seol && !(me.seolBowed || []).includes(pp[0]) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["seol.reach"] ?? 3) - 0.2) A(`${nm}에게 세배하기 (새해 복 많이 받으세요)`, () => send({ t: "sebae", id: pp[0] }), GUIDE.cur === "sebae" ? "E" : null, at, "join");   // 설날 (158장)
+      if (me.bkl && me.bkl[0] && (inv["백설기"] || inv["팥경단"]) && !me.bkl[1].includes(pp[0]) && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["bkl.reach"] ?? 3) - 0.2) A(`${nm}에게 백일떡 나누기 (${inv["백설기"] ? "백설기" : "팥경단"})`, () => send({ t: "bkl_share", id: pp[0] }), GUIDE.cur === "bklshare" ? "E" : null, at, "join");   // 824장
       if (inv["바구니"] && me.bkReady && dist(pp[1], pp[2], S.pos.x, S.pos.y) <= ((S.balance || {})["bk.reach"] ?? 2.5)) A(`${nm}에게 바구니째 나누기`, () => send({ t: "bk_share", id: pp[0] }), null, at, "join");   // 482장
       A(stranger ? `${nm}에게 인사하기` : `${nm}에게 인사`, () => send({ t: "greet", id: pp[0] }), "G", at, stranger ? "greet" : "greetKnown");
       if (dist(pp[1], pp[2], S.pos.x, S.pos.y) < 2.2) A(`${nm}의 주머니 슬쩍하기`, () => send({ t: "steal", id: pp[0] }), null, at, "steal");

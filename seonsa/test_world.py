@@ -11364,6 +11364,39 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bunkkot_evening_clock(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        w.t = 0 * W.CYCLE + 300   # 여름 아침
+        self.assertEqual(w.season, "여름")
+        x, y = w.bkt_spot()
+        p.x, p.y = x + 1, y
+        w.command(p, {"t": "bkt_seed"})
+        self.assertEqual(p.inv.get("분꽃 씨"), int(W.B["bkt.n"]))
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 40, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        sp = w.bkt_free_spot(p)
+        self.assertIsNotNone(sp)
+        p.x, p.y = sp[0] + 1, sp[1]
+        w.command(p, {"t": "bkt_plant", "x": sp[0], "y": sp[1]})
+        self.assertIsNotNone(w.bkt_mine(p))
+        w.t += W.CYCLE * int(W.B["bkt.grow"])
+        w.t = w.t - w.tod + (W.B["bkt.open"] - 6.0) * 150.0 + 5   # 그날 해 질 녘 피는 때
+        self.assertTrue(w.bkt_is_open())
+        p.x, p.y = home.x + 300, home.y   # 멀리서도 안다
+        w._step_bunkkot(1.0)
+        self.assertEqual(p.bkt_calls, 1)
+        w._step_bunkkot(1.0)
+        self.assertEqual(p.bkt_calls, 1)   # 하루 한 번
+        p.x, p.y = home.x + 3, home.y
+        p.joy = 0.0
+        food = next(n for n, r in W.RECIPES.items() if r.get("fire") and (W.ITEMS.get(n) or {}).get("food"))
+        w.bkt_made(p, food)
+        self.assertEqual(p.bkt_suppers, 1)
+        self.assertGreaterEqual(p.joy, W.B["bkt.joy"])
+
     def test_dongbaek_winter_flower(self):
         w = fresh_world()
         p = arrive(w)

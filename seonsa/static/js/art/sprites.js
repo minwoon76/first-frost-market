@@ -5651,6 +5651,22 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawFourOClock(g, x, y, u, now, grown, open) {   // 764장 분꽃: 동그랗게 퍼진 덤불, 해 질 녘이면 나팔꽃 닮은 진분홍·노랑 꽃이 활짝, 낮엔 오므린 봉오리
+  g.save();
+  g.fillStyle = "rgba(30,40,10,0.22)"; g.beginPath(); g.ellipse(x, y + u * 0.08, u * (grown ? 0.85 : 0.35), u * 0.25, 0, 0, TAU); g.fill();
+  if (!grown) { g.strokeStyle = "#4a7a2a"; g.lineWidth = Math.max(0.8, u * 0.05); g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - u * 0.35); g.stroke(); for (const s of [-1, 1]) { g.fillStyle = "#6aa848"; g.beginPath(); g.ellipse(x + s * u * 0.12, y - u * 0.3, u * 0.13, u * 0.06, s * 0.4, 0, TAU); g.fill(); } g.restore(); return; }
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, u * 0.02);
+  for (const [bx, by, r] of [[-0.45, -0.3, 0.36], [0.45, -0.32, 0.36], [0, -0.55, 0.42], [-0.2, -0.2, 0.32], [0.22, -0.18, 0.3]]) { g.fillStyle = "#4e8a34"; g.beginPath(); g.arc(x + bx * u, y + by * u, r * u, 0, TAU); g.fill(); g.stroke(); }
+  g.fillStyle = "rgba(200,240,170,0.35)"; for (let i = 0; i < 8; i++) { const a = i * 2.3; g.beginPath(); g.ellipse(x + Math.cos(a) * u * 0.45, y - u * 0.4 + Math.sin(a) * u * 0.2, u * 0.1, u * 0.045, a, 0, TAU); g.fill(); }
+  const cols = ["#e03a8a", "#f2c83a", "#e03a8a", "#f08ab0", "#e03a8a", "#f2c83a", "#e03a8a"];
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.6 + 0.3, fx = x + Math.cos(a) * u * (0.25 + (i % 3) * 0.15), fy = y - u * (0.45 + Math.sin(a) * 0.22), c = cols[i];
+    g.fillStyle = c; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015);
+    if (open) { g.beginPath(); for (let k = 0; k < 5; k++) { const q = k * 1.2566 + now / 4000; g.lineTo(fx + Math.cos(q) * u * 0.13, fy + Math.sin(q) * u * 0.1); g.lineTo(fx + Math.cos(q + 0.63) * u * 0.1, fy + Math.sin(q + 0.63) * u * 0.08); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.75)"; g.beginPath(); g.arc(fx, fy, u * 0.03, 0, TAU); g.fill(); }
+    else { g.beginPath(); g.ellipse(fx, fy - u * 0.04, u * 0.035, u * 0.09, 0.2, 0, TAU); g.fill(); g.stroke(); }
+  }
+  g.restore();
+}
 function drawCamellia(g, x, y, u, now, st) {   // 763장 동백: 반질반질 짙은 늘푸른 잎, 겨울엔 새빨간 꽃과 발치에 통째로 떨어진 꽃, 가을엔 동그란 열매
   g.save();
   g.fillStyle = "rgba(20,30,10,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.08, u * 1.0, u * 0.3, 0, 0, TAU); g.fill();

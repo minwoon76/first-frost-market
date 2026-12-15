@@ -19,6 +19,8 @@ class ItemSystem:
             return
         spec = ITEMS.get(item, {})
         food = spec.get("food")
+        if item == "수박" and self.sbk_use(p):   # 수박 (subak.py): 찬물 곁이면 담근다, 아니면 먹는다
+            return True
         if food:
             if self.che_block(p, item):   # 체했다 (chehada.py)
                 return
@@ -83,6 +85,8 @@ class ItemSystem:
             return self.ring_use(p)   # 쌍가락지 (garakji.py)
         if item == "화분":
             return self.hwa_use(p)   # 화분 (hwabun.py)
+        if item == "수박씨":
+            return self.sbk_plant(p)   # 수박 (subak.py)
         if item == "수세미씨":
             return self.sse_plant(p)   # 수세미 (susemi.py)
         if item == "수세미":
@@ -207,6 +211,7 @@ class ItemSystem:
         self.che_ate(p, hunger_before)   # 체했다 (chehada.py)
         self.chi_ate(p, item)   # 이앓이 (chitong.py)
         self.pari_ate(p, item)   # 파리 (pari.py)
+        self.sbk_ate(p, item)   # 수박씨 (subak.py)
         if item == "꿀":
             self.jcg_honey(p)   # 재채기 (jaechaegi.py)
         self.mdl_ate(p, item)   # 민들레 (mindeulle.py)

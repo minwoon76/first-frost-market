@@ -404,6 +404,21 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "subak", "name": "수박", "items": [
+      {"key": "sbk.find", "label": "여름 풀에서 수박씨 줍는 확률", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "sbk.find_max", "label": "수박씨를 줍는 번 (사람마다)", "unit": "번", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sbk.home", "label": "수박 심는 집 곁 거리", "unit": "m", "default": 7.0, "min": 2, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sbk.reach", "label": "수박 덩굴 곁 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sbk.fruit", "label": "수박이 달리는 덩굴 마디", "unit": "마디", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sbk.again", "label": "딴 뒤 다시 달리기까지 마디", "unit": "마디", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sbk.ripe", "label": "수박이 익는 날", "unit": "일", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "sbk.over", "label": "너무 익어 터지는 날", "unit": "일", "default": 5, "min": 2, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sbk.seed", "label": "수박 먹으면 씨가 나올 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sbk.share_r", "label": "수박 나눠 먹는 이웃 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sbk.share_food", "label": "수박 한 조각에 차는 배", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "sbk.joy", "label": "수박 나눠 먹는 기쁨", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "sbk.cool", "label": "시원한 수박이 식히는 더위", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "ssangryuk", "name": "쌍륙", "items": [
       {"key": "ssr.near", "label": "마주 앉는 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "ssr.call", "label": "쌍륙 두자고 부르는 주민 거리", "unit": "m", "default": 30.0, "min": 0, "max": 200, "step": 5, "live": true, "desc": ""},

@@ -1896,6 +1896,12 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (S.pos && me.sbk && me.sbk[0] != null) { const v = me.sbk, near = dist(v[0], v[1], S.pos.x, S.pos.y) <= ((S.balance || {})["sbk.reach"] ?? 3) - 0.3, at = { x: v[0], y: v[1] };
+    if (near && !v[4] && inv["물 토기"]) A("수박 덩굴에 물 주기", () => send({ t: "sbk_water" }), GUIDE.cur === "sbkwater" ? "E" : null, at, "gather");
+    if (near && v[3] >= 0 && !v[6]) A("수박 두드려 보기 (똑똑)", () => send({ t: "sbk_knock" }), GUIDE.cur === "sbkknock" ? "E" : null, at, "gather");
+    if (near && v[3] >= 0) A(v[5] === 2 ? "수박 따기 (통통! 익었다)" : v[5] === 3 ? "수박 따기 (너무 익었다)" : "수박 따기", () => send({ t: "sbk_pick" }), GUIDE.cur === "sbkpick" ? "E" : null, at, "gather"); }   // 834장
+  if (S.pos && inv["수박씨"] && !(me.sbk && me.sbk[0] != null)) { const hs = homeStruct(); if (hs && dist(hs[2], hs[3], S.pos.x, S.pos.y) <= ((S.balance || {})["sbk.home"] ?? 7) - 0.5) A("수박씨 심기 (집 곁 양지)", () => send({ t: "use", item: "수박씨" }), GUIDE.cur === "sbkplant" ? "E" : null, null, "use"); }   // 834장
+  if (me.sbk && me.sbk[7]) A(`${inv["시원한 수박"] ? "시원한 수박" : "수박"} 쪼개 이웃과 나누기`, () => send({ t: "sbk_share" }), GUIDE.cur === "sbkshare" ? "E" : null, null, "use");   // 834장
   if (me.ssr && me.ssr[0] === null && inv["쌍륙판"]) A("쌍륙 한 판 두기 (이웃과 마주 앉아)", () => send({ t: "ssr_play" }), GUIDE.cur === "ssrplay" ? "E" : null, null, "use");   // 833장
   if (me.ssr && me.ssr[0] && me.ssr[4]) { const g = me.ssr; if (!g[3]) A(g[10] ? "쌍륙: 주사위 던지기" : "쌍륙: 주사위 던지기 (상대가 오는 중)", () => send({ t: "ssr_roll" }), GUIDE.cur === "ssrplay" && g[10] ? "E" : null, null, "use"); else g[5].forEach((o, k) => A(`쌍륙 ${o[1]}`, () => send({ t: "ssr_move", m: o[0] }), GUIDE.cur === "ssrplay" && k === 0 ? "E" : null, null, "use")); }   // 833장
   if (me.pari && me.pari[0] > 0 && inv["파리채"]) A(`파리채로 탁! (파리 ${me.pari[0]}마리)`, () => send({ t: "pari_swat" }), GUIDE.cur === "pariswat" ? "E" : null, null, "use");   // 832장

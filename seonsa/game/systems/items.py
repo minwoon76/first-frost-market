@@ -256,6 +256,8 @@ class ItemSystem:
             self.sul_drink(p)
         if food.get("ddj"):   # 동동주 (dongdongju.py)
             self.ddj_drunk(p)
+        if food.get("sng"):   # 송이 (songi.py)
+            self.sng_ate(p)
         if food.get("pupa"):   # 번데기 (beondegi.py)
             self.pupa_ate(p)
         if food.get("can"):   # 통조림 (tongjorim.py)

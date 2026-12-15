@@ -11425,6 +11425,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_songi_secret_spot(self):
+        w = fresh_world()
+        from game.systems.songi import is_songi_pine
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 8
+        self.assertEqual(w.season, "가을")
+        r = next(r for r in w.res.values() if is_songi_pine(r))
+        p.x, p.y = r.x + 1.0, r.y
+        q.x, q.y = r.x + 300.0, r.y
+        w.weather = "rain"
+        w._step_songi(10.0)
+        self.assertFalse(w.sng_grow)
+        old = W.B["sng.chance"]
+        W.B["sng.chance"] = 1.0
+        try:
+            w.t += 3600
+            w.weather = "clear"
+            w._step_songi(10.0)
+        finally:
+            W.B["sng.chance"] = old
+        self.assertIn(str(r.id), w.sng_grow)
+        self.assertTrue(any(s[0] == r.id and s[3] for s in w.sng_view(p)))
+        self.assertFalse(any(s[0] == r.id for s in w.sng_view(q)))
+        w.command(p, {"t": "sng_pick", "id": r.id})
+        self.assertEqual(p.inv.get("송이"), int(W.B["sng.n"]))
+        self.assertIn(r.id, p.sng_spots)
+        self.assertFalse(getattr(q, "sng_spots", None))
+        p.x += 200.0
+        self.assertTrue(any(s[0] == r.id and not s[3] for s in w.sng_view(p)))
+        p.x -= 200.0
+        w.sng_grow[str(r.id)] = w.day_no
+        q.x, q.y = r.x + 5.0, r.y
+        w.command(p, {"t": "sng_pick", "id": r.id})
+        self.assertIn(r.id, q.sng_spots)
+        self.assertEqual(p.sng_seen_by, 1)
+        w.command(p, {"t": "use", "item": "송이"})
+        self.assertEqual(p.sng_eaten, 1)
+        from game.systems.bobusang import BUY
+        self.assertIn("송이", BUY)
+
     def test_nakyeop_leaf_pile(self):
         w = fresh_world()
         from game.systems.solbang import is_pine

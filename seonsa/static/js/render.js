@@ -185,6 +185,7 @@ function draw(now, dt) {
   if (S.wx && S.wx.whirl) { const wh = S.wx.whirl; add(wh[1], () => drawWhirl(wh, toX, toY, sc, now)); }   // 470장 회오리바람
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
+  for (const s of (S.me && S.me.sng) || []) if (s[3]) add(s[2] + 0.3, () => drawSongi(toX(s[1]), toY(s[2]), sc, now));   // 814장 송이
   if (S.me && S.me.jne && S.me.jne[0]) { const e = S.me.jne; add(e[2] + 0.2, () => drawJine(toX(e[1]), toY(e[2]), sc, now)); }   // 812장 지네
   if (S.me && S.me.ech && S.me.ech[0]) { const e = S.me.ech; add(e[5] + 6, () => drawEochi(toX(e[4]), toY(e[5]), sc, now)); }   // 809장 어치   // 475장 가죽 공
   for (const pl of (S.wx && S.wx.places) || []) if (S.pos && dist(pl[1], pl[2], S.pos.x, S.pos.y) < 45) add(pl[2], () => drawPlaceSign(pl, toX, toY, sc));   // 484장 땅 이름 팻말
@@ -3038,6 +3039,19 @@ function drawPlaceSign(pl, toX, toY, sc) {   // 484장 땅 이름 팻말: 나무
   ctx.strokeStyle = "rgba(110,70,30,0.35)"; ctx.lineWidth = lw * 0.6; ctx.beginPath(); ctx.moveTo(x - bw / 2 + u * 0.1, by - bh * 0.15); ctx.lineTo(x + bw / 2 - u * 0.2, by - bh * 0.2); ctx.stroke();
   ctx.fillStyle = "#2b1d12"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(pl[3], x - u * 0.03, by + u * 0.02);
   ctx.restore();
+}
+function drawSongi(x, y, sc, now) {   // 814장 송이: 소나무 밑동 솔가리 사이로 고개 내민 갈색 갓 셋, 하얀 대
+  x += sc * 1.1; y += sc * 0.2; sc *= 1.6;   // 밑동 곁 (줄기·가지에 가리지 않게)
+  const g = ctx, t = now / 1000;
+  g.save();
+  g.fillStyle = "#a8743a"; for (let i = 0; i < 14; i++) { const a = i * 2.4, r = sc * (0.3 + (i % 4) * 0.12); g.save(); g.translate(x + Math.cos(a) * r, y + sc * 0.35 + Math.sin(a) * r * 0.35); g.rotate(a); g.fillRect(-sc * 0.14, -sc * 0.012, sc * 0.28, sc * 0.024); g.restore(); }   // 솔가리
+  for (const [dx, h, s] of [[-0.28, 0.5, 0.9], [0.05, 0.75, 1.1], [0.32, 0.4, 0.8]]) {
+    const bx = x + dx * sc, by = y + sc * 0.38, top = by - h * sc;
+    inked(g, "#f2e8d6", Math.max(1, sc * 0.03), (c) => { c.moveTo(bx - sc * 0.07 * s, by); c.lineTo(bx - sc * 0.06 * s, top); c.lineTo(bx + sc * 0.06 * s, top); c.lineTo(bx + sc * 0.07 * s, by); c.closePath(); });   // 대
+    inked(g, "#7a4a24", Math.max(1, sc * 0.03), (c) => { c.ellipse(bx, top, sc * 0.13 * s, sc * 0.1 * s, 0, Math.PI, 0); c.closePath(); });   // 갓
+  }
+  const tw = 0.5 + 0.5 * Math.sin(t * 3); g.fillStyle = `rgba(255,240,190,${0.35 + 0.4 * tw})`; g.beginPath(); g.arc(x + sc * 0.45, y - sc * 0.5, sc * (0.05 + 0.04 * tw), 0, TAU); g.fill();   // 솔향 반짝
+  g.restore();
 }
 function drawJine(x, y, sc, now) {   // 812장 지네: 들춘 돌 곁에서 꿈틀대는 붉은 마디 몸, 노란 다리가 물결치듯
   const g = ctx, t = now / 1000, n = 14, seg = sc * 0.13;

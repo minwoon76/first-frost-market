@@ -404,6 +404,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "songi", "name": "송이", "items": [
+      {"key": "sng.chance", "label": "비 온 다음 날 송이 날 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "sng.days", "label": "송이가 피어 버리기까지", "unit": "일", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sng.see", "label": "솔가리 속 송이 보이는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "sng.known", "label": "내 송이 자리 아는 거리", "unit": "m", "default": 300.0, "min": 20, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "sng.reach", "label": "송이 따는 거리", "unit": "m", "default": 2.5, "min": 1, "max": 6, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sng.n", "label": "한 자리 송이", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "sng.watch", "label": "들키는 거리", "unit": "m", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "sng.joy", "label": "처음 먹은 기쁨", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "nakyeop", "name": "낙엽 더미", "items": [
       {"key": "nky.r", "label": "활엽수 숲 거리", "unit": "m", "default": 12.0, "min": 3, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "nky.trees", "label": "활엽수 숲 그루", "unit": "", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

@@ -11443,6 +11443,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_mujom_athletes_foot(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 900 + 3600 * 2
+        w.weather = "clear"
+        f = W.Struct(w.nid(), "논", p.x, p.y, p.id)
+        w.structs[f.id] = f
+        for _ in range(int(W.B["mjm.on"] * 12) + 40):
+            w._step_mujom(5.0)
+            if getattr(p, "mjm_on", False):
+                break
+        self.assertTrue(p.mjm_on)
+        self.assertEqual(p.mjm_got, 1)
+        self.assertEqual(w.mjm_view(p)[0], 1)
+        w.command(p, {"t": "mjm_sun"})
+        self.assertEqual(getattr(p, "mjm_suns", 0), 0)   # 논 곁은 젖은 땅
+        del w.structs[f.id]
+        w.command(p, {"t": "mjm_sun"})
+        self.assertEqual(p.mjm_suns, 1)
+        self.assertTrue(p.mjm_on)
+        p.inv["소금"] = 2
+        p.inv["물 토기"] = 2
+        w.command(p, {"t": "mjm_soak"})
+        w.command(p, {"t": "mjm_soak"})
+        self.assertFalse(p.mjm_on)
+        self.assertEqual(p.mjm_cured, 1)
+        self.assertEqual(p.inv.get("토기"), 2)
+
     def test_baengno_egret(self):
         w = fresh_world()
         p = arrive(w, "가")

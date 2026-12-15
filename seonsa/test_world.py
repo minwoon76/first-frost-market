@@ -11424,6 +11424,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sossaum_bullfight(self):
+        w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 9 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.ssm_on():
+                break
+        self.assertTrue(w.ssm_on())
+        w.command(p, {"t": "ssm_fight"})
+        self.assertFalse(getattr(p, "ssm_entries", 0))
+        p.add("소", 1)
+        weak = w.ssm_power(p)
+        p.usj_fat = 99
+        p.ktr_fit = 1
+        p.sjk_day = w.day_no
+        self.assertEqual(w.ssm_power(p), weak + int(W.B["usj.cap"]) * W.B["ssm.fat"] + W.B["ssm.mash"] + W.B["ssm.ring"])
+        self.addCleanup(W.B.__setitem__, "ssm.foe_hi", W.B["ssm.foe_hi"])
+        self.addCleanup(W.B.__setitem__, "ssm.foe_lo", W.B["ssm.foe_lo"])
+        self.addCleanup(W.B.__setitem__, "ssm.foe_up", W.B["ssm.foe_up"])
+        W.B["ssm.foe_lo"] = W.B["ssm.foe_hi"] = W.B["ssm.foe_up"] = 0.0   # 상대가 힘이 없으면 다 이긴다
+        m0 = p.inv.get("조가비", 0)
+        w.command(p, {"t": "ssm_fight"})
+        rounds = int(W.B["ssm.rounds"])
+        self.assertEqual(p.ssm_wins, rounds)
+        self.assertEqual(p.ssm_champs, 1)
+        self.assertEqual(p.inv.get("조가비", 0), m0 + rounds * int(W.B["ssm.win_prize"]) + int(W.B["ssm.prize"]))
+        self.assertTrue(w.ssm_tired(p))
+        w.command(p, {"t": "ssm_fight"})
+        self.assertEqual(p.ssm_entries, 1)
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        f.inv["땅심"] = 30
+        self.assertIn("드러누워", w.cow_plow(p, f))
+        self.assertEqual(f.inv["땅심"], 30)
+
     def test_usu_manure_bonus(self):
         w = fresh_world()
         p = arrive(w, "가")

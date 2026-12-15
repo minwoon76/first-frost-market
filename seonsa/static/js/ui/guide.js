@@ -1841,7 +1841,12 @@ function feastDishPick(me) {
   return order.find((r) => ok(r) && canCraft(r) && knowsRecipe(r)) || order.find((r) => ok(r) && knowsRecipe(r) && (r === "콩조밥" ? sc("조") >= 2 && sc("콩") >= 2 : r === "조 죽" ? sc("조") >= 3 : r === "구운 물고기" ? me.inv["물고기"] || me.inv["낚싯대"] : r === "구운 고기" ? me.inv["생고기"] || sc("생고기") : r === "육포" ? sc("생고기") >= 2 : false))
     || ["구운 물고기", "육포", "구운 고기"].find((r) => ok(r) && (r !== "구운 물고기" || knowsRecipe("낚싯대") || me.inv["낚싯대"]) && (r !== "육포" || knowsRecipe("육포"))) || "구운 고기";   // 강에서 낚거나 사냥해서
 }
-function myDog() { return S.me ? (S.dogs || []).find((d) => d[4] === S.me.id) : null; }
+function myDog() {   /* 서버는 90m 네모 안 개만 보낸다 → 경계를 넘나들면 개 안내(배고픈 개 먹이 사냥)가 1초마다 켜졌다 꺼졌다 (재미 시험: 새 세계 30일째 약탕 불가↔사냥 75번). 1분 동안은 마지막 본 개를 쓴다 */
+  if (!S.me) return null;
+  const d = (S.dogs || []).find((d) => d[4] === S.me.id);
+  if (d) { GUIDE.dogSeen = { d, t: Date.now() }; return d; }
+  return GUIDE.dogSeen && Date.now() - GUIDE.dogSeen.t < 60000 && GUIDE.dogSeen.d[4] === S.me.id ? GUIDE.dogSeen.d : null;
+}
 function storeCount(items) { return myStructs().filter((x) => x[1] === "창고").reduce((a, st) => a + items.reduce((b, it) => b + ((st[5] || {})[it] || 0), 0), 0); }
 // 밭을 거두기까지 다음 일: 여문 밭 거두기 → 자라는 밭 돌보기 → 빈 밭에 심기 → 밭 갈기 ({target, how, craft})
 function farmNext(me) {

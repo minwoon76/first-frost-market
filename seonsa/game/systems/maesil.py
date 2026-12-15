@@ -60,6 +60,8 @@ class MaesilSystem:
         if getattr(p, "ill", "") == "배탈":
             self.cure(p)
             cured = True
+        if self.mlm_cure(p, "매실청을 한 모금 마셨다. 새콤한 기운에 울렁이던 속이 싹 가라앉는다."):   # 멀미 (meolmi.py)
+            cured = True
         if cured:
             p.msil_cured = getattr(p, "msil_cured", 0) + 1
             return

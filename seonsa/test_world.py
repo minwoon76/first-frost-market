@@ -11422,6 +11422,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dojang_iou_seal(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        p.connected = True
+        bot = BOTS.Bot(w, "thief").person
+        bot.waiting_train = False
+        w.people[bot.id] = bot
+        p.x, p.y = 700.0, 300.0
+        bot.x, bot.y = 702.0, 300.0
+        p.known.add(bot.id)
+        p.inv.clear()
+        p.add("돌도끼", 1)
+        p.add("도장", 1)
+        p.add("한지", 2)
+        w._brw_bot = lambda pp, bid: bot
+        try:
+            w.command(p, {"t": "brw_lend", "id": bot.id, "item": "돌도끼"})
+            self.assertEqual(p.djn_seals, 1)
+            self.assertEqual(p.inv.get("한지", 0), 1)
+            self.assertTrue(w.djn_sealed(p, bot.id))
+            w.t = W.CYCLE * w.day_no + 100.0   # 이튿날 아침
+            w.rng.random = lambda: 0.0   # 손버릇 나빠도
+            try:
+                w._brw_returns(p)
+            finally:
+                del w.rng.random
+            self.assertEqual(p.inv.get("돌도끼", 0), 1)
+            self.assertEqual(p.djn_saved, 1)
+            self.assertFalse(w.djn_sealed(p, bot.id))
+            bot.bot.helped.pop(p.id, None)
+            bot.bot.memory_bad.pop(p.id, None)
+            w.rng.random = lambda: 0.99   # 믿음 굴림은 실패해도
+            try:
+                w.command(p, {"t": "brw_ask", "id": bot.id, "item": "낚싯대"})
+            finally:
+                del w.rng.random
+            self.assertEqual(p.inv.get("낚싯대", 0), 1)
+            self.assertEqual(p.djn_seals, 2)
+        finally:
+            del w._brw_bot
+
     def test_tajagi_book_and_news(self):
         w = fresh_world()
         p = arrive(w, "가", job="회사원")

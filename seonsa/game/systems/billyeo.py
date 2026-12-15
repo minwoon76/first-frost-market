@@ -65,6 +65,9 @@ class BillyeoSystem:
         out.append([o.id, item, self.day_no])
         p.brw_out = out
         p.brw_lent = getattr(p, "brw_lent", 0) + 1
+        if self.djn_stamp(p, o.id):   # 도장 (dojang.py)
+            p.say(f"{o.name}에게 {item}을(를) 빌려주고 한지에 차용증을 써서 도장을 꾹 찍어 받았다. {o.name}: \"아이고, 이렇게까지… 내일 꼭 돌려줄게요.\"", "info")
+            return True
         p.say(f"{o.name}에게 {item}을(를) 빌려주었다. {o.name}: \"고마워요! 내일 꼭 돌려줄게요.\"", "info")
         return True
 
@@ -97,6 +100,12 @@ class BillyeoSystem:
                 p.brw_lost = getattr(p, "brw_lost", 0) + 1
                 p.say(f"빌려준 {item}은(는) 끝내 돌아오지 않았다.", "warn")
                 continue
+            if day == self.day_no - 1 and o.bot.role == "thief" and self.djn_sealed(p, bid):   # 도장 찍은 차용증 (dojang.py)
+                self.djn_clear(p, bid, saved=True)
+                p.add(item)
+                p.brw_back_n = getattr(p, "brw_back_n", 0) + 1
+                p.say(f"{o.name}이(가) 쭈뼛쭈뼛 {item}을(를) 돌려준다. 도장 찍힌 차용증 앞에선 잡아뗄 수가 없나 보다.", "good")
+                continue
             if day == self.day_no - 1 and o.bot.role == "thief" and self.rng.random() < B["brw.keep"]:
                 keep.append([bid, item, day - 100])   # '잃어버렸다' (따지면 돌려받을 수도)
                 p.say(f"{o.name}: \"그 {item}… 어디 뒀더라? 잃어버렸나 봐요, 헤헤.\" (곁에 가서 따져 볼까?)", "warn")
@@ -104,6 +113,7 @@ class BillyeoSystem:
             if day < self.day_no - 50:   # 잃어버렸다던 것
                 keep.append([bid, item, day])
                 continue
+            self.djn_clear(p, bid)
             p.add(item)
             gift, n = LEND[item]
             got = p.add(gift, n)
@@ -119,6 +129,13 @@ class BillyeoSystem:
         if not o or not lost:
             return p.say("따질 일이 없다.")
         x = lost[0]
+        if self.djn_sealed(p, o.id):   # 도장 찍은 차용증 (dojang.py)
+            self.djn_clear(p, o.id, saved=True)
+            out.remove(x)
+            p.brw_out = out
+            p.add(x[1])
+            p.say(f"도장 찍힌 차용증을 내밀었다. {o.name}: \"…여, 여기 있어요.\" 얼굴이 빨개져서 {x[1]}을(를) 내놓는다.", "good")
+            return True
         if self.rng.random() < B["brw.back"]:
             out.remove(x)
             p.brw_out = out
@@ -150,12 +167,16 @@ class BillyeoSystem:
             return p.say(f"{o.name}: \"오늘은 저도 써야 해서요.\"")
         days[str(o.id)] = self.day_no
         p.brw_ask_day = days
-        if o.bot.memory_bad.get(p.id, 0) >= 1 or not (o.bot.helped.get(p.id, 0) >= 1 or self.rng.random() < B["brw.trust"]):
+        sealed = o.bot.memory_bad.get(p.id, 0) < 1 and o.bot.helped.get(p.id, 0) < 1 and self.djn_ready(p)   # 도장 (dojang.py)
+        if o.bot.memory_bad.get(p.id, 0) >= 1 or not (o.bot.helped.get(p.id, 0) >= 1 or sealed or self.rng.random() < B["brw.trust"]):
             return p.say(f"{o.name}: \"음… 미안해요, 그건 좀.\" 아직 믿음이 덜 쌓였나 보다.", "info") or True
         if p.add(item) <= 0:
             return p.say("가방이 꽉 찼다.")
         p.brw_owe = {"bot": o.id, "bname": o.name, "item": item, "day": self.day_no, "late": 0}
         p.brw_borrowed = getattr(p, "brw_borrowed", 0) + 1
+        if sealed and self.djn_stamp(p):
+            p.say(f"한지에 차용증을 써서 도장을 꾹 찍어 건넸다. {o.name}이(가) 고개를 끄덕이며 {item}을(를) 빌려주었다. \"내일 해 지기 전엔 돌려줘요!\"", "info")
+            return True
         p.say(f"{o.name}이(가) {item}을(를) 빌려주었다. \"내일 해 지기 전엔 돌려줘요!\"", "info")
         return True
 

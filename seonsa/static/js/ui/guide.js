@@ -6171,7 +6171,7 @@ function guideUpdate(m) {
     }
   }
   if (S.pos && (cur.ch || 1) === 22) {   // 청동을 부어
-    const bronze = () => { const ns = nextStepFor("청동"); GUIDE.target = ns.target || null; craftName = ns.craft || null; farmHow = ns.wait ? "가마가 달아올랐다. 다 될 때까지 곁에서 기다리자 (따뜻하다)" : !me.inv["거푸집"] ? "청동을 부을 거푸집부터" : (me.inv["구리"] || 0) < ((S.balance || {})["bronze.copper"] ?? 1) ? "청동에 넣을 구리부터 녹이자" : (me.inv["주석돌"] || 0) < ((S.balance || {})["bronze.tin"] ?? 1) ? "강 건너편에서 주석돌을 캐 오자" : "가마에 구리와 주석돌을 넣고 청동을 붓자"; };
+    const bronze = () => { const ns = nextStepFor("청동"); GUIDE.target = ns.target || null; craftName = ns.craft || null; farmHow = ns.wait ? "가마가 달아올랐다. 다 될 때까지 그동안 다른 일을 하자" : !me.inv["거푸집"] ? "청동을 부을 거푸집부터" : (me.inv["구리"] || 0) < ((S.balance || {})["bronze.copper"] ?? 1) ? "청동에 넣을 구리부터 녹이자" : (me.inv["주석돌"] || 0) < ((S.balance || {})["bronze.tin"] ?? 1) ? "강 건너편에서 주석돌을 캐 오자" : "가마에 구리와 주석돌을 넣고 청동을 붓자"; };
     if (cur.id === "tin") { const r = nearestRes("tin", 1, 1500); if (r) { GUIDE.target = r; farmHow = `강 건너편 둔덕의 희끗한 주석돌 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m)${S.structs.some((st) => st[1] === "다리") ? " · 다리로 건너자" : ""}`; } else farmHow = "주석돌이 보이지 않는다. 강을 건너 둔덕을 찾아보자"; }
     else if (cur.id === "cast") bronze();
     else if ((cur.id === "sword" || cur.id === "mirror") && !me.inv["청동"]) bronze();
@@ -6201,7 +6201,7 @@ function guideUpdate(m) {
       if (!mill) { GUIDE.done.delete("millbuild"); guideSave(); return; }
       const fi = mill[5] || {}, g = ["쌀", "조"].find((k) => me.inv[k]);
       if (fi["가루"]) { GUIDE.target = { x: mill[2], y: mill[3], kind: "struct", want: "가루", strict: true }; farmHow = `물레방아가 다 찧었다. 가루를 퍼 담자 (가루 ${me.inv["가루"] || 0}/${want})`; }
-      else if ((fi["곡식"] || 0) > 0) { GUIDE.target = dist(mill[2], mill[3], S.pos.x, S.pos.y) > 6 ? { x: mill[2], y: mill[3], kind: "struct", strict: true } : null; farmHow = S.wx && S.wx.season === "겨울" ? "강이 얼어 물레방아가 멈췄다. 봄을 기다리자" : `쿵덕쿵덕 찧는 중 (곡식 ${fi["곡식"]}되). 곁에서 기다리자`; }
+      else if ((fi["곡식"] || 0) > 0) { GUIDE.target = null; farmHow = S.wx && S.wx.season === "겨울" ? "강이 얼어 물레방아가 멈췄다. 봄을 기다리며 그동안 다른 일을 하자" : `쿵덕쿵덕 찧는 중 (곡식 ${fi["곡식"]}되). 그동안 다른 일을 하자`; }   /* 가마·물레처럼 곁에 서 있지 않게 (PR 683) */
       else if (g) { GUIDE.target = { x: mill[2], y: mill[3], kind: "struct", want: "찧기", strict: true }; farmHow = `물레방아에 ${g}을(를) 붓자`; }
       else { const st = myStructs().find((x) => x[1] === "창고" && ((x[5] || {})["조"] || (x[5] || {})["쌀"])); if (st) { const it = (st[5] || {})["쌀"] ? "쌀" : "조"; GUIDE.fetch = [it, Math.min(st[5][it], 4)]; GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "만들 재료" }; farmHow = `창고에서 찧을 ${it}을(를) 꺼내자`; } else { const gp = grainPlan(me, "찧을"); GUIDE.target = gp.target || null; if (gp.craft) craftName = gp.craft; farmHow = gp.how; } }
     };

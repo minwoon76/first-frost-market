@@ -2294,6 +2294,25 @@ function drawRadiator(st, x, y, u, lw, g, now) {   // 391장 라디에이터: �
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`라디에이터 · ${on ? "뜨끈하다" : "식어 있다 (증기기관이 돌아야)"}`, x, y - u * 3.6, u, "#f3ead8");
 }
+function drawPunggu(st, x, y, u, lw, g, now) {   // 783장 풍구: 네 다리 위 둥근 날개 통, 위 깔때기, 옆 바람 구멍, 돌아가는 손잡이
+  const base = cachedSprite("punggu783", 4.4, 4.0, 2.2, 3.7, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 1.7, uu * 0.4);
+    for (const lx of [-1.2, -0.6, 0.6, 1.2]) inked(c, "#7a5028", l, (p) => p.rect(uu * lx - uu * 0.1, -uu * 1.2, uu * 0.2, uu * 1.2));   // 다리
+    inked(c, "#a8783e", l, (p) => p.rect(-uu * 1.5, -uu * 2.0, uu * 2.4, uu * 0.9));   // 몸통 상자
+    inked(c, "#b88a4a", l, (p) => p.arc(-uu * 0.6, -uu * 2.1, uu * 0.95, 0, Math.PI * 2));   // 날개 통
+    inked(c, "#c89a5a", l, (p) => { p.moveTo(uu * 0.3, -uu * 3.4); p.lineTo(uu * 1.3, -uu * 3.4); p.lineTo(uu * 0.95, -uu * 2.4); p.lineTo(uu * 0.65, -uu * 2.4); p.closePath(); });   // 깔때기
+    inked(c, "#5a3a1c", l, (p) => p.rect(uu * 0.9, -uu * 1.95, uu * 0.75, uu * 0.55));   // 바람 구멍
+    c.fillStyle = "#e8c860"; for (const [dx, dy] of [[1.75, -1.7], [1.95, -1.55], [2.1, -1.8]]) { c.beginPath(); c.ellipse(uu * dx, uu * dy, uu * 0.07, uu * 0.04, 0.4, 0, Math.PI * 2); c.fill(); }   // 날리는 쭉정이
+  });
+  blit(base, x, y);
+  const a = now / 260, hx = x - u * 0.6, hy = y - u * 2.1;
+  g.save(); g.strokeStyle = "#4a2e14"; g.lineWidth = lw * 1.4; g.lineCap = "round";
+  g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + Math.cos(a) * u * 0.55, hy + Math.sin(a) * u * 0.55); g.stroke();
+  g.fillStyle = "#6a4420"; g.beginPath(); g.arc(hx + Math.cos(a) * u * 0.55, hy + Math.sin(a) * u * 0.55, u * 0.1, 0, Math.PI * 2); g.fill();
+  g.restore();
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("풍구", x, y - u * 3.8, u, "#f3ead8");
+}
 function drawSinmun(st, x, y, u, lw, g, now) {   // 389장 인쇄기: 나무 틀 두 기둥 위 들보, 가운데 쇠 나사와 손잡이, 아래 누름판과 먹 묻은 활자판, 곁에 마르는 신문 한 장
   const base = cachedSprite("sinmun389", 4.6, 5.0, 2.3, 4.6, (c, uu) => {
     const l = lineW(uu);
@@ -3615,6 +3634,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawChugeum(st, x, y, u, lw, g, now);
   } else if (kind === "라디에이터") {
     drawRadiator(st, x, y, u, lw, g, now);
+  } else if (kind === "풍구") {
+    drawPunggu(st, x, y, u, lw, g, now);
   } else if (kind === "인쇄기") {
     drawSinmun(st, x, y, u, lw, g, now);
   } else if (kind === "등대") {
@@ -5728,6 +5749,29 @@ function drawVinegarJar(st, x, y, sc, now) {   // 769장 초단지: 집 앞 부�
   g.strokeStyle = "#8a6a48"; g.lineWidth = Math.max(0.5, sc * 0.02); g.beginPath(); g.moveTo(jx - u * 0.33, jy - u * 0.9); g.lineTo(jx + u * 0.33, jy - u * 0.9); g.stroke();
   g.strokeStyle = "rgba(220,230,200,0.6)"; g.lineWidth = Math.max(0.6, sc * 0.025);
   for (let i = 0; i < 2; i++) { const t = ((now / 2200 + i * 0.5) % 1), wy = jy - u * (1.1 + t * 0.6), wx = jx + Math.sin(t * 6 + i) * u * 0.12; g.globalAlpha = 1 - t; g.beginPath(); g.moveTo(wx, wy); g.quadraticCurveTo(wx + u * 0.1, wy - u * 0.1, wx, wy - u * 0.2); g.stroke(); }
+  g.restore();
+}
+function drawPepper(g, x, y, u, now, st) {   // 779장 고추 포기: 지주에 묶인 덤불, 0 잎, 1 풋고추, 2 붉은 고추
+  g.save();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.04, u * 0.42, u * 0.16, 0, 0, TAU); g.fill();
+  g.fillStyle = "#8a6a3a"; g.beginPath(); g.ellipse(x, y, u * 0.3, u * 0.1, 0, 0, TAU); g.fill();   // 북돋운 흙
+  g.strokeStyle = "#a08050"; g.lineWidth = Math.max(1, u * 0.05); g.lineCap = "round"; g.beginPath(); g.moveTo(x + u * 0.12, y); g.lineTo(x + u * 0.12, y - u * 1.0); g.stroke();   // 지주
+  const sw = Math.sin(now / 1400 + x * 0.1) * u * 0.03, H = u * (st > 0 ? 0.85 : 0.55);
+  g.strokeStyle = "#4a7a2a"; g.lineWidth = Math.max(0.8, u * 0.04); g.beginPath(); g.moveTo(x, y); g.lineTo(x + sw, y - H); g.stroke();
+  const leaves = [[-0.22, 0.3, -0.6], [0.2, 0.42, 0.6], [-0.18, 0.6, -0.4], [0.16, 0.72, 0.5], [0, 0.92, 0]];
+  g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015);
+  for (const [lx, ly, a] of leaves) { const yy = y - H * ly; g.fillStyle = "#5a9a3a"; g.beginPath(); g.ellipse(x + lx * u + sw * ly, yy, u * 0.16, u * 0.07, a, 0, TAU); g.fill(); g.stroke(); }
+  if (st > 0) {
+    const col = st === 2 ? "#d02a1a" : "#3a8a2a", hi = st === 2 ? "#f07060" : "#7ac05a";
+    for (const [px, py, a] of [[-0.16, 0.38, 0.25], [0.18, 0.5, -0.2], [-0.1, 0.66, 0.15], [0.12, 0.28, -0.1], [0.02, 0.56, 0.05]]) {
+      const cx = x + px * u + sw * py, cy = y - H * py;
+      g.save(); g.translate(cx, cy); g.rotate(a);
+      g.fillStyle = col; g.beginPath(); g.moveTo(-u * 0.04, 0); g.quadraticCurveTo(-u * 0.05, u * 0.2, u * 0.01, u * 0.28); g.quadraticCurveTo(u * 0.05, u * 0.16, u * 0.04, 0); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = hi; g.beginPath(); g.ellipse(-u * 0.012, u * 0.08, u * 0.01, u * 0.05, 0, 0, TAU); g.fill();
+      g.fillStyle = "#3a6a1a"; g.fillRect(-u * 0.03, -u * 0.035, u * 0.06, u * 0.04);
+      g.restore();
+    }
+  } else { g.fillStyle = "#f8f8f0"; for (const [px, py] of [[-0.1, 0.7], [0.1, 0.5]]) { g.beginPath(); g.arc(x + px * u, y - H * py, u * 0.035, 0, TAU); g.fill(); } }
   g.restore();
 }
 function drawHollyhock(g, x, y, u, now, lv, wild) {   // 768장 접시꽃: 키 큰 꽃대에 접시 같은 꽃이 아래서부터 피어 오른다 (lv 0 잎, 0.15~1 꽃 높이, 2 씨꼬투리)

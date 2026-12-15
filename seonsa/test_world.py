@@ -11421,6 +11421,173 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_punggu_winnow_rain_and_cool(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        field = W.Struct(w.nid(), "밭", p.x + 5, p.y, p.id)
+        w.structs[field.id] = field
+        self.assertEqual(w.pgu_yield(p, field, "씨앗", 10), (10, ""))
+        fan = W.Struct(w.nid(), "풍구", p.x + 2, p.y, p.id)
+        w.structs[fan.id] = fan
+        w.weather = "rain"
+        n, note = w.pgu_yield(p, field, "씨앗", 10)
+        self.assertEqual(n, max(11, round(10 * W.B["pgu.yield"])))
+        self.assertIn("빗속", note)
+        self.assertEqual(w.pgu_yield(p, field, "감자", 10)[0], 10)
+        self.assertEqual(p.pgu_winnows, 1)
+        while w.season != "여름":
+            w.t += W.CYCLE
+        p.heat = 40.0
+        self.assertEqual(w.pgu_view(p), [fan.id, 1])
+        w.command(p, {"t": "pgu_cool", "id": fan.id})
+        self.assertAlmostEqual(p.heat, 40.0 - W.B["pgu.cool"])
+        w.command(p, {"t": "pgu_cool", "id": fan.id})
+        self.assertEqual(p.pgu_cools, 1)
+
+    def test_dojang_iou_seal(self):
+        w = fresh_world()
+        import bots as BOTS
+        p = arrive(w, "가")
+        p.connected = True
+        bot = BOTS.Bot(w, "thief").person
+        bot.waiting_train = False
+        w.people[bot.id] = bot
+        p.x, p.y = 700.0, 300.0
+        bot.x, bot.y = 702.0, 300.0
+        p.known.add(bot.id)
+        p.inv.clear()
+        p.add("돌도끼", 1)
+        p.add("도장", 1)
+        p.add("한지", 2)
+        w._brw_bot = lambda pp, bid: bot
+        try:
+            w.command(p, {"t": "brw_lend", "id": bot.id, "item": "돌도끼"})
+            self.assertEqual(p.djn_seals, 1)
+            self.assertEqual(p.inv.get("한지", 0), 1)
+            self.assertTrue(w.djn_sealed(p, bot.id))
+            w.t = W.CYCLE * w.day_no + 100.0   # 이튿날 아침
+            w.rng.random = lambda: 0.0   # 손버릇 나빠도
+            try:
+                w._brw_returns(p)
+            finally:
+                del w.rng.random
+            self.assertEqual(p.inv.get("돌도끼", 0), 1)
+            self.assertEqual(p.djn_saved, 1)
+            self.assertFalse(w.djn_sealed(p, bot.id))
+            bot.bot.helped.pop(p.id, None)
+            bot.bot.memory_bad.pop(p.id, None)
+            w.rng.random = lambda: 0.99   # 믿음 굴림은 실패해도
+            try:
+                w.command(p, {"t": "brw_ask", "id": bot.id, "item": "낚싯대"})
+            finally:
+                del w.rng.random
+            self.assertEqual(p.inv.get("낚싯대", 0), 1)
+            self.assertEqual(p.djn_seals, 2)
+        finally:
+            del w._brw_bot
+
+    def test_tajagi_book_and_news(self):
+        w = fresh_world()
+        p = arrive(w, "가", job="회사원")
+        p.connected = True
+        p.inv.clear()
+        self.assertEqual(w.tpw_book_time(p), 1.0)
+        p.add("타자기", 1)
+        self.assertAlmostEqual(w.tpw_book_time(p), W.B["tpw.book"] * W.B["tpw.office"])
+        p.job = "요리사"
+        self.assertAlmostEqual(w.tpw_book_time(p), W.B["tpw.book"])
+        shelf = W.Struct(w.nid(), "책꽂이", p.x + 1, p.y, p.id)
+        w.structs[shelf.id] = shelf
+        p.mastered = set(p.mastered or set()) | {"돌도끼"}
+        p.add("한지", 4)
+        p.add("먹", 2)
+        w.command(p, {"t": "book_write", "id": shelf.id, "r": "돌도끼"})   # 붓 없이 타자기로
+        self.assertIsNotNone(p.action)
+        self.assertLessEqual(p.action["end"] - w.t, W.B["book.write_time"] * W.B["tpw.book"] + 0.01)
+        w._finish_bookwrite(p, {"sid": shelf.id, "r": "돌도끼"})
+        self.assertEqual(p.tpw_books, 1)
+        self.assertIn("돌도끼", shelf.inv)
+        self.assertEqual(w.tpw_news(p), int(W.B["tpw.news"]))
+        self.assertIn("타자기", W.RECIPES)
+
+    def test_bibimbap_shared_bowl(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        for o in list(w.people.values()):
+            if o.bot:
+                o.x, o.y = p.x + 300, p.y
+        q.x, q.y = p.x + 50, p.y
+        p.inv.clear()
+        p.add("비빔밥", 2)
+        p.hunger = 20.0
+        w.command(p, {"t": "use", "item": "비빔밥"})
+        self.assertEqual(p.bbm_eaten, 1)
+        self.assertEqual(getattr(p, "bbm_shared", 0), 0)
+        q.x, q.y = p.x + 2, p.y
+        q.hunger = 30.0
+        q.lonely = 50.0
+        w.command(p, {"t": "use", "item": "비빔밥"})
+        self.assertEqual(p.bbm_shared, 1)
+        self.assertAlmostEqual(q.hunger, 30.0 + W.B["bbm.share"])
+        self.assertLess(q.lonely, 50.0)
+        self.assertIn("비빔밥", W.RECIPES)
+        self.assertEqual(W.RECIPES["고추장"]["after"], "고춧가루")
+
+    def test_gochu_plant_pick_eat_kimchi(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = 300   # 아침, 봄이 될 때까지 하루씩
+        while w.season != "봄":
+            w.t += W.CYCLE
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 30, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        p.x, p.y = home.x + 30, home.y
+        self.assertIsNone(w.gcu_view(p))
+        p.add("고추씨", 2)
+        sp = w.gcu_free_spot(p)
+        self.assertIsNotNone(sp)
+        p.x, p.y = sp[0] + 1, sp[1]
+        w.command(p, {"t": "gcu_plant", "x": sp[0], "y": sp[1]})
+        self.assertEqual(len(w.gcu_beds()), 1)
+        self.assertEqual(p.gcu_planted, 1)
+        b = w.gcu_beds()[0]
+        self.assertEqual(w.gcu_stage(b), 0)
+        w.command(p, {"t": "gcu_pick"})
+        self.assertEqual(p.inv.get("풋고추", 0), 0)
+        while w.season != "여름":
+            w.t += W.CYCLE
+        self.assertEqual(w.gcu_stage(b), 1)
+        self.assertEqual(w.gcu_view(p)["pk"], 1)
+        w.command(p, {"t": "gcu_pick"})
+        self.assertEqual(p.inv.get("풋고추", 0), int(W.B["gcu.green"]))
+        w.command(p, {"t": "gcu_pick"})   # 하루 한 번
+        self.assertEqual(p.inv.get("풋고추", 0), int(W.B["gcu.green"]))
+        p.heat = 50.0
+        w.gcu_eat(p)
+        self.assertAlmostEqual(p.heat, 50.0 - W.B["gcu.cool"])
+        self.assertEqual(w.gcu_side(p, "쌀밥"), W.B["gcu.side"])
+        self.assertEqual(w.gcu_side(p, "생고기"), 0.0)
+        while w.season != "가을":
+            w.t += W.CYCLE
+        self.assertEqual(w.gcu_stage(b), 2)
+        w.command(p, {"t": "gcu_pick"})
+        self.assertEqual(p.inv.get("붉은 고추", 0), int(W.B["gcu.red"]))
+        p.add("고춧가루", 1)
+        self.assertEqual(w.gcu_kimchi(p), int(W.B["gcu.kimchi"]))
+        self.assertEqual(w.gcu_kimchi(p), 0)
+        while w.season != "겨울":
+            w.t += W.CYCLE
+        w._step_gochu(1.0)
+        self.assertEqual(w.gcu_beds(), [])
+        from game.systems.bobusang import SELL
+        self.assertIn("고추씨", SELL)
+
     def test_tojeong_fortune_effects(self):
         w = fresh_world()
         from game.entities import Fire

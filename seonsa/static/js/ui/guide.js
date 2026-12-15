@@ -59,7 +59,7 @@ const GUIDE_STEPS = [
   { ch: 8, id: "draw", icon: "물 토기", text: "토기에 강물 긷기", how: "빈 토기를 들고 강가에서 E. 한여름 땡볕엔 밭이 금방 마른다", done: (me) => (me.inv["물 토기"] || 0) > 0 || (me.waterings || 0) > 0 },
   { ch: 8, id: "water", icon: "__water", text: "밭에 물 주기", how: "물 토기를 들고 밭 곁에서 E. 마른 밭은 더디 자라고, 바싹 마르면 포기가 시든다", done: (me) => (me.waterings || 0) > 0 },
   { ch: 8, id: "jar", icon: "물독", craft: "물독", text: "밭 곁에 물독 놓기", how: "진흙 8과 마른풀 2. 밭 곁에 놓으면 빗물을 받아 두었다가 곁의 밭이 마르면 스스로 물을 댄다", done: () => myStructs().some((st) => st[1] === "물독") },
-  { ch: 8, id: "bean", icon: "콩", text: "덤불에서 콩 꼬투리 찾기", item: "콩", n: 4, res: "bush", how: "덤불에서 열매를 따면 덩굴의 콩 꼬투리가 함께 딸려 온다 (한여름에 가장 많다)", done: (me) => (me.beanHarv || 0) > 0 || myStructs().some((st) => st[1] === "밭" && (st[5] || {})["콩"]) },
+  { ch: 8, id: "bean", season: ["봄", "여름", "가을"], icon: "콩", text: "덤불에서 콩 꼬투리 찾기", item: "콩", n: 4, res: "bush", how: "덤불에서 열매를 따면 덩굴의 콩 꼬투리가 함께 딸려 온다 (한여름에 가장 많다)", done: (me) => (me.beanHarv || 0) > 0 || myStructs().some((st) => st[1] === "밭" && (st[5] || {})["콩"]) },
   { ch: 8, id: "beansow", icon: "__beansprout", text: "지친 밭에 콩 심기", how: "조를 거둔 밭은 땅심이 준다. 콩을 심으면 땅이 되살아난다", done: (me) => (me.beanHarv || 0) > 0 || myStructs().some((st) => st[1] === "밭" && (st[5] || {})["콩"]) },
   { ch: 8, id: "beanharv", grow: true, icon: "콩", text: "콩 거두기", how: "물기를 살피며 기다리자. 콩은 조보다 빨리 여문다", done: (me) => (me.beanHarv || 0) > 0 },
   { ch: 8, id: "bap", crop: true, icon: "콩조밥", text: "콩조밥 짓기", item: "콩조밥", n: 1, craft: "콩조밥", how: "불 곁에서 토기에 조 2와 콩 2. 가장 든든한 밥이다" },

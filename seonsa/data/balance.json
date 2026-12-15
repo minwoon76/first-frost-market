@@ -403,6 +403,31 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ueong", "name": "우엉", "items": [
+      {"key": "uey.near", "label": "덤불 자리: 마을에서 거리", "unit": "m", "default": 32, "min": 10, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "uey.reach", "label": "캐기 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "uey.time", "label": "캐는 시간", "unit": "초", "default": 15.0, "min": 1, "max": 120, "step": 1, "live": true, "desc": ""},
+      {"key": "uey.roots", "label": "한 번 캐면 우엉", "unit": "개", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "uey.cost", "label": "캘 때 드는 기운", "unit": "", "default": 12, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "uey.r", "label": "가시가 붙는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "uey.stick", "label": "한 번에 붙는 가시", "unit": "개", "default": 4, "min": 1, "max": 12, "step": 1, "live": true, "desc": ""},
+      {"key": "uey.throw", "label": "가시 던지는 거리", "unit": "m", "default": 6.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "uey.joy", "label": "가시 장난 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""}
+    ]},
+    {"id": "beodeulchi", "name": "버들치", "items": [
+      {"key": "bdc.hit", "label": "소쿠리로 버들치 뜰 확률", "unit": "", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bdc.gap", "label": "뜨기 사이", "unit": "초", "default": 4.0, "min": 0.5, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bdc.max", "label": "하루 뜨기 횟수", "unit": "번", "default": 8, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "bdc.dark", "label": "이보다 어두우면 못 뜸", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "bdc.reach", "label": "우물 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bdc.slow", "label": "버들치 사는 우물이 늦게 흐려지는 배수", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bdc.tell", "label": "버들치 떠오름을 보는 거리", "unit": "m", "default": 30, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "jipdungui", "name": "짚 둥우리", "items": [
+      {"key": "jdw.reach", "label": "닭장 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "jdw.days", "label": "둥우리가 폭신한 날", "unit": "일", "default": 12, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "jdw.lay", "label": "둥우리 깐 닭장 알 낳기 배수", "unit": "배", "default": 1.35, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "haji", "name": "하지", "items": [
       {"key": "hji.day", "label": "하지 (여름 며칠째)", "unit": "일", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "hji.from", "label": "하지 감자 캐기 시작 (여름 며칠째)", "unit": "일", "default": 2, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

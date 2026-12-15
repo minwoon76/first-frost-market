@@ -118,6 +118,8 @@ class Rules(unittest.TestCase):
         run(w, 5)
         self.assertGreater(p.warmth, 33)
         f.fuel = 1
+        f.pile.clear()
+        w.fire_burn_rate = lambda ff: 5.0   # 전체 시험에서 가끔 곁 주민이 가지를 넣어 1.5초 안에 안 꺼졌다 (full870) — 꺼지는 것만 본다
         run(w, 1.5)
         self.assertFalse(f.lit)
 
@@ -11363,6 +11365,36 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_seolbim_praise_and_money(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        self.assertNotIn("seolbim", w.gear_of(p))
+        p.add("설빔", 1)
+        self.assertIn("seolbim", w.gear_of(p))
+        o = arrive(w, "이웃")
+        o.bot = type("B", (), {"helped": {}})()
+        o.x, o.y = p.x + 2, p.y
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 3 - 1) * W.CYCLE + 300   # 설 전날
+        self.assertEqual(w.sbi_view(p)[1], 1)
+        w._step_seolbim(3.0)
+        self.assertFalse(getattr(p, "sbi_praised", 0))
+        w.t = (sd * 3) * W.CYCLE + 300   # 설날 아침
+        self.assertTrue(w.is_seol())
+        p.joy = 0.0
+        w._step_seolbim(3.0)
+        self.assertEqual(p.sbi_praised, 1)
+        self.assertGreaterEqual(p.joy, W.B["sbi.joy"])
+        w._step_seolbim(3.0)
+        self.assertEqual(p.sbi_praised, 1)   # 하루 한 번
+        m = p.inv.get("조가비", 0)
+        self.assertEqual(w.sbi_sebae(p), int(W.B["sbi.money"]))
+        self.assertEqual(p.inv.get("조가비", 0), m + int(W.B["sbi.money"]))
+        p.inv.pop("설빔")
+        self.assertEqual(w.sbi_sebae(p), 0)
 
     def test_jowang_water_slows_fire(self):
         w = fresh_world()

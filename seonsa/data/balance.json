@@ -403,6 +403,12 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "golmu", "name": "골무", "items": [
+      {"key": "gmu.prick", "label": "골무 없이 바느질하면 찔릴 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gmu.hurt", "label": "바늘에 찔리면 체력", "unit": "", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gmu.speed", "label": "골무 끼고 바느질 시간 배율", "unit": "배", "default": 0.85, "min": 0.2, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "gmu.life", "label": "골무 하나로 짓는 옷가지", "unit": "벌", "default": 20, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "deodeok", "name": "더덕", "items": [
       {"key": "ddk.n", "label": "해마다 숲에 숨은 더덕 자리", "unit": "곳", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "ddk.min", "label": "자리: 마을에서 가장 가까이", "unit": "m", "default": 60, "min": 10, "max": 500, "step": 5, "live": true, "desc": ""},

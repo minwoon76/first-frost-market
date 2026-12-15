@@ -4123,7 +4123,7 @@ class FirstVillage(unittest.TestCase):
             w.command(p, {"t": "gather", "id": r.id})
             run(w, 1.5)
             self.assertEqual(p.snake_seen, 1)
-            run(w, 1.0)
+            run(w, 1.0 + W.B["snake.grace"])   # 곁에 머물면 물러설 틈이 지나 문다
         self.assertEqual(p.snake_bites, 1)
         self.assertEqual(p.ill, "뱀독")
         self.assertFalse(w.snakes)
@@ -4147,6 +4147,17 @@ class FirstVillage(unittest.TestCase):
         w.command(p, {"t": "snake_catch", "i": 99})
         self.assertEqual(p.snakes_caught, 1)
         self.assertTrue(p.has("뱀"))
+        # 막 나온 뱀은 물러설 틈을 준다
+        p.inv.clear()
+        r2 = w.res_near(p.x, p.y, 300, "grass")[0][1]
+        p.x, p.y = r2.x, r2.y
+        bites = p.snake_bites
+        with unittest.mock.patch.dict(W.B, {"snake.chance": 1.0, "snake.strike": 100.0}):
+            w.snake_rustle(p, r2)
+            run(w, 1.0)
+            self.assertEqual(p.snake_bites, bites)
+            for sid in list(w.snakes):
+                del w.snakes[sid]
         # 물러서면 안 문다
         w.snakes[100] = [p.x + 5, p.y, w.t + 2, p.id]
         run(w, 3)
@@ -11409,6 +11420,88 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_tojeong_fortune_effects(self):
+        w = fresh_world()
+        from game.entities import Fire
+        p = arrive(w, "가")
+        p.connected = True
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 3) * W.CYCLE + 300   # 설날 낮
+        self.assertTrue(w.is_seol())
+        self.assertTrue(w.tjb_window())
+        lib = W.Struct(w.nid(), "책꽂이", W.CAMP[0] + 30, W.CAMP[1] + 30, p.id)
+        w.structs[lib.id] = lib
+        for o in list(w.people.values()):
+            if o.bot:
+                o.x, o.y = lib.x + 300, lib.y
+        p.x, p.y = lib.x + 40, lib.y
+        self.assertEqual(w.tjb_view(p)[0], 0)
+        p.x = lib.x + 2
+        self.assertEqual(w.tjb_view(p)[0], 1)
+        w.rng.randrange = lambda n: 3   # 불조심
+        try:
+            w.command(p, {"t": "tjb_ask"})
+        finally:
+            del w.rng.randrange
+        self.assertEqual(p.tjb_asks, 1)
+        self.assertEqual(w.tjb_fate(p), 3)
+        w.command(p, {"t": "tjb_ask"})
+        self.assertEqual(p.tjb_asks, 1)   # 한 해 한 번
+        f = Fire(w.nid(), p.x + 2, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        self.assertAlmostEqual(w.tjb_fire(f), W.B["tjb.fire"])
+        p.daljip_until = w.t + 1000   # 달집 액막이
+        self.assertAlmostEqual(w.tjb_fire(f), 1.0)
+        w._step_tojeong(1.0)
+        self.assertEqual(p.tjb_warded_year, w.seol_year())
+        p.tjb_fate = 0
+        self.assertEqual(w.tjb_yield(p, 10)[0], round(10 * W.B["tjb.yield"]))
+        p.tjb_fate = 2
+        self.assertFalse(w._nbg_catch(p))
+        w.t += sd * W.CYCLE   # 여름: 볼 때 지남
+        self.assertFalse(w.tjb_window())
+
+    def test_nunbyeong_spread_and_wash(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        q = arrive(w, "나")
+        p.connected = q.connected = True
+        p.inv.clear()
+        w.t = 300   # 여름 낮
+        self.assertEqual(w.season, "여름")
+        w._nbg_acc, w._nbg_seed_day = 0.0, w.day_no   # 주민 걸려 오기 끔
+        w._nbg_catch(q)
+        self.assertTrue(w.nbg_sick(q))
+        self.assertIn("nbg", w.gear_of(q))
+        p.x, p.y = q.x + 1.0, q.y
+        self.assertEqual(w.nbg_view(p)[3], 1)
+        for _ in range(int(W.B["nbg.catch"]) + 3):
+            w._step_nunbyeong(1.0)
+        self.assertTrue(w.nbg_sick(p))
+        self.assertEqual(q.nbg_gave, 1)
+        self.assertEqual(w.nbg_view(p)[1], 0)   # 소금 없음
+        p.inv["소금"] = 1
+        p.inv["물 토기"] = 1
+        self.assertEqual(w.nbg_view(p)[1], 1)
+        left = p.nbg_until - w.t
+        w.command(p, {"t": "nbg_wash"})
+        self.assertEqual(p.nbg_washes, 1)
+        self.assertEqual(p.inv.get("토기"), 1)
+        self.assertAlmostEqual(p.nbg_until - w.t, left - W.B["nbg.wash"] * W.CYCLE)
+        self.assertAlmostEqual(w.nbg_slow(p), W.B["nbg.slow"])
+        # 물안경이면 멱 감아도 안 걸린다
+        r = arrive(w, "다")
+        r.inv["물안경"] = 1
+        w.rng.random = lambda: 0.0
+        try:
+            self.assertEqual(w.nbg_muk(r), "")
+            del r.inv["물안경"]
+            self.assertTrue(w.nbg_muk(r))
+            self.assertTrue(w.nbg_sick(r))
+        finally:
+            del w.rng.random
 
     def test_bokto_take_and_put(self):
         w = fresh_world()
@@ -27304,6 +27397,27 @@ class FirstVillage(unittest.TestCase):
             a = p.action; p.action = None
             w._finish_haul(p, a)
         self.assertEqual(st.inv.get("닿음"), 1)            # 세 번 막히면 그 자리(50m)에 세운다
+
+    def test_haul_stone_squeezes_through_far_yard(self):
+        w = fresh_world()
+        p = arrive(w)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        st = w._add_stone(p.x, p.y + 96)
+        for kind, dx, dy in (("장독", 1.8, -2.0), ("창고", 0.6, -7.6), ("창고", -3.9, -4.1), ("물레", 4.6, -1.5)):   # 죽은 이웃 마당에 끼었다
+            o = W.Struct(w.nid(), kind, st.x + dx, st.y + dy, None)
+            w.structs[o.id] = o
+        p.x, p.y = st.x, st.y + 2
+        p.inv.update({"밧줄": 1, "굴림목": 4})
+        y0 = st.y
+        for _ in range(40):
+            p.action = None
+            w.command(p, {"t": "haul", "id": st.id})
+            a = p.action; p.action = None
+            if a:
+                w._finish_haul(p, a)
+        self.assertLess(st.y, y0 - 3)                      # 비집고 집 쪽으로 나온다
+        self.assertNotEqual(st.inv.get("닿음"), 1)         # 먼 곳에 세우지 않는다
 
     def test_haul_stone_settles_when_crowded_short_of_home(self):
         w = fresh_world()

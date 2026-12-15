@@ -404,6 +404,25 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "tojeong", "name": "토정비결", "items": [
+      {"key": "tjb.reach", "label": "신수 묻는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "tjb.yield", "label": "풍년수 거두기", "unit": "배", "default": 1.1, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tjb.craft", "label": "손복 손일 시간", "unit": "배", "default": 0.92, "min": 0.3, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "tjb.fire", "label": "불조심 장작 타는 빠르기", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "tjb.water", "label": "물조심 멱감기 눈병", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.25, "live": true, "desc": ""},
+      {"key": "tjb.joy", "label": "좋은 괘 기쁨", "unit": "초", "default": 200.0, "min": 0, "max": 1800, "step": 10, "live": true, "desc": ""}
+    ]},
+    {"id": "nunbyeong", "name": "눈병", "items": [
+      {"key": "nbg.muk", "label": "여름 멱감기 눈병 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nbg.near", "label": "옮는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "nbg.catch", "label": "곁에 붙어 있으면 옮는 시간", "unit": "초", "default": 40.0, "min": 1, "max": 600, "step": 5, "live": true, "desc": ""},
+      {"key": "nbg.washed", "label": "씻은 날 옮는 빠르기", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nbg.seed", "label": "여름 아침 주민이 걸려 올 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nbg.seed_tod", "label": "주민 걸려 오는 시각(tod)", "unit": "초", "default": 300.0, "min": 0, "max": 2400, "step": 50, "live": true, "desc": ""},
+      {"key": "nbg.days", "label": "앓는 날", "unit": "일", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "nbg.slow", "label": "앓을 때 손일 시간", "unit": "배", "default": 1.15, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "nbg.wash", "label": "소금물로 씻으면 당겨지는 날", "unit": "일", "default": 1.0, "min": 0, "max": 5, "step": 0.25, "live": true, "desc": ""}
+    ]},
     {"id": "bokto", "name": "복토", "items": [
       {"key": "bto.reach", "label": "흙 뜨는 거리", "unit": "m", "default": 3.5, "min": 0.5, "max": 10, "step": 0.1, "live": true, "desc": ""},
       {"key": "bto.watch", "label": "집주인이 보는 거리", "unit": "m", "default": 10.0, "min": 0, "max": 40, "step": 0.5, "live": true, "desc": ""},
@@ -6058,6 +6077,7 @@
       {"key": "snake.stick", "label": "지팡이 있을 때 나오는 배율", "unit": "배", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "snake.life", "label": "독사가 머무는 시간", "unit": "초", "default": 25, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
       {"key": "snake.reach", "label": "독사가 무는 거리", "unit": "m", "default": 1.6, "min": 0.5, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "snake.grace", "label": "독사가 나와서 물기 전 물러설 틈", "unit": "초", "default": 1.5, "min": 0, "max": 10, "step": 0.5, "live": true, "desc": "이 동안 물러서면 안 물린다"},
       {"key": "snake.strike", "label": "곁에 있을 때 초당 물 확률", "unit": "", "default": 0.35, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
       {"key": "snake.hurt", "label": "물릴 때 다치는 체력", "unit": "", "default": 12, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "snake.venom", "label": "뱀독 앓는 시간", "unit": "초", "default": 300, "min": 30, "max": 1800, "step": 30, "live": true, "desc": ""},
@@ -6852,6 +6872,7 @@
       {"key": "dolmen.call_gap", "label": "영차 외침 간격", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "큰 돌 끌 때 영차 알림은 돌마다 이 간격에 한 번"},
       {"key": "dolmen.arrive", "label": "집 곁에 닿았다고 보는 거리", "unit": "m", "default": 9.0, "min": 3, "max": 40, "step": 0.5, "live": true, "desc": ""},
       {"key": "dolmen.arrive_crowd", "label": "앞이 막혔을 때 닿았다고 보는 거리", "unit": "m", "default": 32.0, "min": 9, "max": 60, "step": 1, "live": true, "desc": "집 둘레가 붐벼 돌이 더 못 나아가면 이 거리 안에서 세운다"},
+      {"key": "dolmen.squeeze_len", "label": "막힌 큰 돌이 비집고 지나가는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": "세 번 막히면(집에서 멀 때) 이만큼은 곁의 것과 1.5m 까지 붙어 지나간다"},
       {"key": "dolmen.arrive_stuck", "label": "세 번 막히면 닿았다고 보는 거리", "unit": "m", "default": 70.0, "min": 9, "max": 200, "step": 1, "live": true, "desc": "붐비는 마을에서 집 앞 길이 지은 것들로 막히면 그 자리에 세운다."},
       {"key": "dolmen.stones", "label": "고인돌 받침에 드는 돌", "unit": "개", "default": 6, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
       {"key": "dolmen.clay", "label": "고인돌 받침에 드는 진흙", "unit": "개", "default": 4, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},

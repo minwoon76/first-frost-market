@@ -69,6 +69,9 @@ class MukgamSystem:
             p.muk_leech = getattr(p, "muk_leech", 0) + 1
             p.hp -= B["muk.leech_hp"]
             msg.append("나와 보니 종아리에 거머리가 붙어 있다! 질겁하며 떼어 냈다.")
+        nb = self.nbg_muk(p)   # 눈병 (nunbyeong.py)
+        if nb:
+            msg.append(nb)
         p.say(" ".join(msg), "good" if self.season == "여름" else "warn")
 
     def muk_view(self, vx, vy):

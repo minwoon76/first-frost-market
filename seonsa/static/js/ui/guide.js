@@ -6317,7 +6317,8 @@ function guideUpdate(m) {
       else if (me.inv["씨앗"] && seedShort > 0) toStore("씨앗", "씨앗 갈무리");
       else if (me.inv["콩"] && storeCount(["콩"]) < 3) toStore("콩", "씨앗 갈무리");
       else if (storeCount(["씨앗"]) < 6) { craftName = "씨앗"; farmHow = null; }
-      else { const ripe = myStructs().find((st) => st[1] === "밭" && (st[5] || {})["콩"] && (st[5] || {})["자람"] >= 100); GUIDE.target = ripe ? { x: ripe[2], y: ripe[3], kind: "struct", want: "거두" } : nearestRes("bush", 1, 300); farmHow = "콩이 모자라다. 덤불에서 콩 꼬투리를 찾거나 콩밭을 거두자"; }
+      else { const ripe = myStructs().find((st) => st[1] === "밭" && (st[5] || {})["콩"] && (st[5] || {})["자람"] >= 100); GUIDE.target = ripe ? { x: ripe[2], y: ripe[3], kind: "struct", want: "거두" } : nearestRes("bush", 1, 300); farmHow = "콩이 모자라다. 덤불에서 콩 꼬투리를 찾거나 콩밭을 거두자";
+        if (!ripe && S.wx && S.wx.season === "겨울") { GUIDE.target = null; farmHow = `겨울 덤불엔 콩 꼬투리가 없다 (창고 콩 ${storeCount(["콩"])}/3). 봄에 모으고 그동안 다른 일을 하자`; } }   /* 재미 시험: r34 스물다섯째 423일째 겨울 해 질 녘 집 350m 밖 덤불에서 콩을 찾아 헤맴 (서버는 겨울 덤불에 콩이 없다) */
     } else {   // 첫서리 전에
       if (season === "가을") applyFarm("겨울이 오기 전에 · ");
       else { const sd = (S.balance || {})["time.season_days"] || 6, days = S.clockDay ? Math.max(1, sd - ((S.clockDay - 1) % (sd * 4))) : 0; applyFarm(season === "여름" && days ? `가을까지 ${days}일 · 밭을 키워 두자 · ` : "가을까지 밭을 키워 두자 · "); }

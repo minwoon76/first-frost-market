@@ -1892,6 +1892,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.srd && (me.srd[0] || me.srd[1])) A(me.srd[0] ? "소 등에서 내리기" : `소 등에 올라타기${me.srd[2] ? " (피리 불며)" : ""}`, () => send({ t: "srd_ride" }), GUIDE.cur === "srdride" ? "E" : null, null, "use");   // 807장
   if (me.dnk && !me.dnk[1]) A(`당나귀 먹이기 (마른풀 ${me.dnk[3]})`, (inv["마른풀"] || 0) >= me.dnk[3] ? () => send({ t: "dnk_feed" }) : null, GUIDE.cur === "dnkfeed" ? "E" : null, null, "none");   // 801장
   if (me.dnk && me.dnk[2]) A("고집부리는 당나귀 달래기 (한 줌)", inv["열매"] || inv["마른풀"] ? () => send({ t: "dnk_coax" }) : null, GUIDE.cur === "dnkcoax" ? "E" : null, null, "none");   // 801장
   if (me.cow && !me.cow[1]) { const need = me.cow[3] ?? (S.balance || {})["cow.feed"] ?? 3, mash = (inv["쇠죽"] || 0) > 0, ok = mash || (inv["마른풀"] || 0) >= need; A(`${me.cow[0] === 1 ? "송아지" : "소"} 여물 주기 (${mash ? "쇠죽 1" : "마른풀 " + need})`, ok ? () => send({ t: "cow_feed" }) : null, (GUIDE.cur === "cowfeed" || GUIDE.cur === "sjkcook") && ok ? "E" : null, null, "none"); }   // 784장, 794장 쇠죽   // 784장
@@ -2231,6 +2232,7 @@ function contextActions() {
     if (st[1] !== "술독" || dist(st[2], st[3], S.pos.x, S.pos.y) > 3.4) continue;
     const at = { x: st[2], y: st[3], kind: "struct" }, fi = st[5] || {};
     if (fi["막걸리"]) A(`술독에서 막걸리 ${fi["막걸리"]}사발 뜨기`, () => send({ t: "brew_take", id: st[0] }), "E", at, "loot");
+    else if ((fi["익음"] || 0) >= ((S.balance || {})["ddj.lo"] ?? 85)) A(`밥알이 동동! 동동주 뜨기 (${Math.floor(fi["익음"])}%)`, () => send({ t: "ddj_scoop", id: st[0] }), "E", at, "loot");   // 806장
     else if ((fi["익음"] || 0) > 0) A(`술이 괴는 중 · ${Math.floor(fi["익음"])}%`, null, null, at, "none");
     else if ((inv["쌀밥"] || 0) >= 2 && inv["누룩"] && inv["물 토기"]) A("술 빚기 (쌀밥 2 · 누룩 1 · 물 토기 1)", () => send({ t: "brew_put", id: st[0] }), "E", at, "cook");
     else A(`술독: 쌀밥 ${inv["쌀밥"] || 0}/2 · 누룩 ${inv["누룩"] || 0}/1 · 물 토기 ${inv["물 토기"] || 0}/1`, null, null, at, "none");

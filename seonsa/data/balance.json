@@ -404,6 +404,25 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "beondegi", "name": "번데기", "items": [
+      {"key": "pupa.stam", "label": "번데기 기력", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "pupa.hyang", "label": "처음 먹을 때 가시는 고향 생각", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "pupa.bite", "label": "번데기 떡밥 입질 배율", "unit": "배", "default": 1.4, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""}
+    ]},
+    {"id": "sotagi", "name": "소 타기", "items": [
+      {"key": "srd.slow", "label": "소 타고 걷는 빠르기", "unit": "배", "default": 0.8, "min": 0.3, "max": 1.5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "srd.rest", "label": "타는 동안 초마다 풀리는 고단함", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "srd.hyang", "label": "초마다 가시는 고향 생각", "unit": "", "default": 0.02, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "srd.flute", "label": "피리 가락 간격", "unit": "초", "default": 20.0, "min": 5, "max": 120, "step": 5, "live": true, "desc": ""},
+      {"key": "srd.joy", "label": "가락마다 기쁨", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "srd.hear", "label": "가락 들리는 거리", "unit": "m", "default": 20.0, "min": 3, "max": 80, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "dongdongju", "name": "동동주", "items": [
+      {"key": "ddj.lo", "label": "밥알 뜨는 익음", "unit": "%", "default": 85.0, "min": 50, "max": 99, "step": 1, "live": true, "desc": ""},
+      {"key": "ddj.n", "label": "동동주 사발", "unit": "사발", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "ddj.joy", "label": "동동주 기쁨", "unit": "", "default": 95.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ddj.thanks", "label": "동동주 선물 고마움", "unit": "", "default": 5, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "seunggyeongdo", "name": "승경도", "items": [
       {"key": "sgk.reach", "label": "승경도 놀 이웃 거리", "unit": "m", "default": 3.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "sgk.daily", "label": "한 주민과 하루 판 수", "unit": "판", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},

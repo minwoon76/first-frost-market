@@ -11443,6 +11443,80 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_beondegi_pupa(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        self.assertEqual(W.RECIPES["명주실"]["returns"].get("번데기"), 1)
+        w.pupa_made(p, "명주실")
+        self.assertEqual(p.pupa_got, 1)
+        p.add("번데기", 2)
+        self.assertEqual(w.pupa_bite(p), W.B["pupa.bite"])
+        p.add("지렁이", 1)
+        self.assertEqual(w.pupa_bite(p), 1.0)   # 지렁이 미끼가 먼저
+        p.take("지렁이", 1)
+        w.pupa_bait_used(p, W.B["pupa.bite"])
+        self.assertEqual(p.inv.get("번데기"), 1)
+        p.stamina = 10.0
+        w.command(p, {"t": "use", "item": "번데기"})
+        self.assertEqual(p.pupa_eaten, 1)
+        self.assertGreater(p.stamina, 10.0)
+
+    def test_sotagi_ride_ox(self):
+        w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        w.command(p, {"t": "srd_ride"})
+        self.assertFalse(w.srd_on(p))
+        p.add("소", 1)
+        p.add("버들피리", 1)
+        w.command(p, {"t": "srd_ride"})
+        self.assertTrue(w.srd_on(p))
+        self.assertIn("oxride", w.gear_of(p))
+        self.assertEqual(w.srd_speed(p), W.B["srd.slow"])
+        p.fatigue = 50.0
+        p.joy = 0.0
+        for _ in range(5):
+            w._step_sotagi(1.0)
+        self.assertLess(p.fatigue, 50.0)
+        self.assertEqual(p.srd_tunes, 1)
+        self.assertGreater(p.joy, 0)
+        p.cil_sick = w.day_no   # 소가 앓으면 내린다
+        w._step_sotagi(1.0)
+        self.assertFalse(w.srd_on(p))
+        p.cil_sick = None
+        w.command(p, {"t": "srd_ride"})
+        w.command(p, {"t": "srd_ride"})
+        self.assertFalse(w.srd_on(p))
+        self.assertEqual(p.srd_rides, 2)
+
+    def test_dongdongju_scoop_before_ripe(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        s = W.Struct(w.nid(), "술독", p.x + 1.0, p.y, p.id)
+        w.structs[s.id] = s
+        s.inv["익음"] = 50.0
+        s.inv["밥"] = 2
+        w.command(p, {"t": "ddj_scoop", "id": s.id})
+        self.assertFalse(p.inv.get("동동주"))
+        s.inv["익음"] = W.B["ddj.lo"] + 1
+        w.command(p, {"t": "ddj_scoop", "id": s.id})
+        self.assertEqual(p.inv.get("동동주"), int(W.B["ddj.n"]))
+        self.assertNotIn("익음", s.inv)
+        self.assertEqual(p.ddj_scoops, 1)
+        p.joy = 0.0
+        w.command(p, {"t": "use", "item": "동동주"})
+        self.assertEqual(p.ddj_drunk, 1)
+        self.assertGreater(getattr(p, "tipsy_until", 0), w.t)
+        self.assertGreaterEqual(p.joy, W.B["ddj.joy"] - 1)
+
     def test_seunggyeongdo_rank_game(self):
         w = fresh_world()
         p = arrive(w, "가")

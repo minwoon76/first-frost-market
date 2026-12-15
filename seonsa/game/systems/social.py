@@ -163,6 +163,7 @@ class SocialSystem:
         self.ice_gift(p, o, item)
         self.cwi_gift(p, o, item)   # 취향 (chwihyang.py)
         self.sul_gift(p, o, item)
+        self.ddj_gift(p, o, item)   # 동동주 (dongdongju.py)
         self.pot_gift(p, o, item)
         self.pumasi_repay(p, o, item)
         self.sot_share(p, o, item)

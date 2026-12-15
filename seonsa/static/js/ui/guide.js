@@ -2005,8 +2005,12 @@ function stepKeep() {
   if (GUIDE.cur === "millbuild") return recipeNeed("물레방아");   /* 강가 자리까지 지고 갈 재료 (재미 시험 117: 가지 챙기다 꽉 찬 가방에 모은 돌을 내려놓고 다시 줍기) */   // 바위 언덕까지 지고 갈 재료
   if (GUIDE.cur === "raise") return { "돌": B_["dolmen.stones"] ?? 6, "진흙": B_["dolmen.clay"] ?? 4 };   // 재미 시험: r34 열여섯째 돌 6개를 모으면 가방이 차서 진흙 길에 돌을 내려놓고 다시 줍기를 되풀이
   { const ak = GUIDE.afterKeep; if (ak && Date.now() - ak.t < 90000) {   /* 재미 시험: r34 스물넷째 413일째 거푸집(after 구리) 길로 가마 진흙 10을 모으는데 craftName 은 거푸집(진흙 3)이라 남는 진흙을 내려놓고 다시 캐며 강을 따라 300m → 앞 재료 길이 쓰는 재료는 지닌다 */
-    if (ak.af === "구리") { const k = myStructs().some((st) => st[1] === "가마"), o = { "구리돌": B_["kiln.ore"] ?? 2, "장작": 3 }; if (!k) for (const [x, v] of Object.entries(recipeNeed("가마") || {})) o[x] = Math.max(o[x] || 0, v); if (S.me && !S.me.inv["돌도끼"] && !S.me.inv["구리 도끼"]) for (const [x, v] of Object.entries(recipeNeed("돌도끼") || {})) o[x] = (o[x] || 0) + v; return o; }
-    if (recipes[ak.af]) return Object.assign({}, recipeNeed(ak.af) || {}); } }
+    const o = ak.af !== "구리" && recipes[ak.af] ? Object.assign({}, recipeNeed(ak.af) || {}) : {};
+    if (ak.af === "구리" || (o["구리"] && !(S.me && (S.me.inv["구리"] || 0) >= o["구리"]))) {   /* 구리 도끼(25장 새김 바위)처럼 구리가 드는 것도: 캔 구리돌을 버리고 450m 밖까지 다시 캐러 감 (r34 417일째) */
+      const k = myStructs().some((st) => st[1] === "가마"); o["구리돌"] = Math.max(o["구리돌"] || 0, B_["kiln.ore"] ?? 2); o["장작"] = Math.max(o["장작"] || 0, 3);
+      if (!k) for (const [x, v] of Object.entries(recipeNeed("가마") || {})) o[x] = Math.max(o[x] || 0, v);
+      if (S.me && !S.me.inv["돌도끼"] && !S.me.inv["구리 도끼"]) for (const [x, v] of Object.entries(recipeNeed("돌도끼") || {})) o[x] = (o[x] || 0) + v; }
+    return o; } }
   return {};
 }
 function bagSurplus(me) {

@@ -11425,6 +11425,35 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_seunggyeongdo_rank_game(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        bots = spawn_bots(w)
+        o = bots[0].p
+        o.x, o.y, o.waiting_train = p.x + 1.0, p.y, False
+        p.known.add(o.id) if isinstance(p.known, set) else p.known.append(o.id)
+        self.assertEqual(w.sgk_can(p), o.id)
+        w.command(p, {"t": "sgk_open", "id": o.id})
+        self.assertTrue(p.sgk)
+        self.assertEqual(w.sgk_view(p)[1], "유학")
+        self.assertEqual(w._sgk_step(9, 1), (0, "사약"))
+        self.assertEqual(w._sgk_step(3, 1), (3 - int(W.B["sgk.fall"]), "파직"))
+        self.assertEqual(w._sgk_step(10, 5)[0], 11)
+        p.sgk["me"] = 10
+        p.sgk["him"] = 0
+        import random as _r
+        w.rng = _r.Random(3)
+        for _ in range(60):
+            if not p.sgk:
+                break
+            p.sgk["me"] = max(p.sgk["me"], 10)
+            p.sgk["him"] = 0
+            w.command(p, {"t": "sgk_roll"})
+        self.assertIsNone(p.sgk)
+        self.assertEqual(p.sgk_wins, 1)
+        self.assertEqual(p.sgk_plays, 1)
+
     def test_daesupsori_bamboo_echo(self):
         w = fresh_world()
         from game.systems.daenamu import is_daesup

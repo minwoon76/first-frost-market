@@ -11364,6 +11364,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sangsahwa_longing(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = (sd * 3) * W.CYCLE + 300   # 봄 아침
+        self.assertEqual(w.ssh_state(), 1)
+        x, y = w.ssh_spot()
+        p.x, p.y = x + 1, y
+        w.command(p, {"t": "ssh_dig"})
+        self.assertEqual(p.inv.get("상사화 알뿌리"), 1)
+        home = W.Struct(w.nid(), "움막", W.CAMP[0] + 40, W.CAMP[1] + 30, p.id)
+        w.structs[home.id] = home
+        sp = w.ssh_free_spot(p)
+        self.assertIsNotNone(sp)
+        p.x, p.y = sp[0] + 1, sp[1]
+        w.command(p, {"t": "ssh_plant", "x": sp[0], "y": sp[1]})
+        self.assertEqual(p.ssh_planted, 1)
+        w.t = (sd * 4) * W.CYCLE + (int(W.B["ssh.bloom_from"]) - 1) * W.CYCLE + 300   # 이듬해 늦여름
+        self.assertEqual(w.season, "여름")
+        self.assertEqual(w.ssh_state(), 2)
+        p.x, p.y = sp[0] + 1, sp[1]
+        p.lonely = 80.0
+        p.joy = 0.0
+        w._step_sangsahwa(4.0)
+        self.assertEqual(p.ssh_visits, 1)
+        self.assertLess(p.lonely, 80.0)
+        self.assertGreaterEqual(p.joy, W.B["ssh.joy"])
+        w._step_sangsahwa(4.0)
+        self.assertEqual(p.ssh_visits, 1)   # 하루 한 번
+
     def test_gugija_night_eyes(self):
         w = fresh_world()
         p = arrive(w)

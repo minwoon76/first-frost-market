@@ -6509,7 +6509,8 @@ function guideUpdate(m) {
   let duskHold = false;   // 해 지기 전에 다녀올 수 없는 먼 곳이면 내일로 (멀리 사냥 갔다 길에서 밤을 맞지 않게)
   if (!nightWait && !m.night && m.dusk != null && GUIDE.target && S.pos && (backTo || backF) && !(cur.id === "dream" && me.safe === "fire")) {
     const bt = backTo && !coldTent, bx = bt ? backTo[2] : backF[1], by = bt ? backTo[3] : backF[2], far = dist(GUIDE.target.x, GUIDE.target.y, bx, by);
-    if (far > 20 && !(cur.night && far < 60) && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) {   /* 밤 단계(종 치기 등)의 해 질 녘 채비는 집 60m 안이면 붙잡지 않는다 (재미 시험: r34 스물두째 381·383일째 종 곁 불을 지피러 29m 가서 닿자마자 "집 곁에 있자"로 돌아와 밤마다 "종이 불빛 밖이라 못 간다") */ GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
+    const litTg = GUIDE.target.kind === "fire" && S.fires.some((f) => f[4] && dist(f[1], f[2], GUIDE.target.x, GUIDE.target.y) < 2);   /* 재미 시험: r34 411일째 해 질 녘 타는 불(횃불 옮기기)은 그 자체가 불빛인데 집 70m 밖이라 집으로 → 불빛 밖이면 "불가로" → 1~2초 오가기 */
+    if (far > 20 && !litTg && !(cur.night && far < 60) && (far + dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) / 2.5 + 150 > m.dusk) {   /* 밤 단계(종 치기 등)의 해 질 녘 채비는 집 60m 안이면 붙잡지 않는다 (재미 시험: r34 스물두째 381·383일째 종 곁 불을 지피러 29m 가서 닿자마자 "집 곁에 있자"로 돌아와 밤마다 "종이 불빛 밖이라 못 간다") */ GUIDE.target = { x: bx, y: by, kind: "spot", strict: true }; duskHold = true; }
   }
   { const h = homeStruct(), roof = h ? ((h[5] || {})["지붕"] ?? 100) : 100;   // 이엉: 어느 장에서든 지붕이 새면 낮에 손본다 (재료가 있을 때만)
     if (h && S.pos && !m.night && !nightWait && (cur.ch || 1) !== 85 && roof < ((S.balance || {})["thatch.leak"] ?? 40) && !duskHold && !((m.dusk ?? 9999) < 300 && !me.inv["이엉"] && !canCraft("이엉"))) {   /* 재미 시험: r34 392일째 해 질 녘 집 안(지붕 마른풀)↔밖(밤새 땔감) 규칙이 달라 2~3초마다 오갔다 → 해 지기 5분 전부터는 마른풀 뜯으러 나서지 않는다 */

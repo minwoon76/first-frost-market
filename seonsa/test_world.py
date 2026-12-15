@@ -11425,6 +11425,50 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_pari_flies(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = 900.0
+        while w.season != "여름" or w.dark >= 0.5:
+            w.t += 3600.0
+        for f in list(w.fires.values()):
+            f.lit = False
+        p.inv["생고기"] = 2
+        p.inv["꿀"] = 1
+        self.assertEqual(w.pari_bait(p), 2)
+        for _ in range(120):
+            w.t += 1.0
+            w._step_pari(1.0)
+        self.assertGreaterEqual(p.pari, W.B["pari.many"])
+        self.assertTrue(w.pari_view(p)[1])
+        w._pari_r = __import__("random").Random(1)
+        w.command(p, {"t": "pari_swat"})
+        self.assertEqual(getattr(p, "pari_killed", 0), 0)   # 파리채가 없다
+        p.inv["파리채"] = 1
+        before = p.pari
+        for _ in range(12):
+            w.t += 1.1
+            w.command(p, {"t": "pari_swat"})
+        self.assertGreater(p.pari_killed, 0)
+        self.assertLess(p.pari, before)
+        p.pari = 20.0
+        p.ill = ""
+        sick = 0
+        for _ in range(20):
+            p.inv["열매"] = 1
+            p.ill = ""
+            if w.pari_ate(p, "열매"):
+                sick += 1
+        self.assertGreater(sick, 0)
+        self.assertEqual(p.pari_sick, sick)
+        p.inv.pop("생고기"); p.inv.pop("꿀")
+        p.pari = 5.0
+        for _ in range(60):
+            w.t += 1.0
+            w._step_pari(1.0)
+        self.assertEqual(p.pari, 0.0)   # 미끼가 없으면 흩어진다
+
     def test_gyeongmae_auction(self):
         w = fresh_world()
         p = arrive(w, "가")

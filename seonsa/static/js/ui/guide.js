@@ -2403,6 +2403,9 @@ function guideUpdate(m) {
       if (floodedAt(GUIDE.target.x, GUIDE.target.y, 0.5)) { const dry = dryRefuge(200); if (dry) GUIDE.target = dry; }   // 물 찬 집·불로 끌려가지 않게
       if (GUIDE.roofGo && Date.now() - GUIDE.roofGo.t < 40000 && dist(GUIDE.roofGo.x, GUIDE.roofGo.y, S.pos.x, S.pos.y) < 40) { GUIDE.target = { x: GUIDE.roofGo.x, y: GUIDE.roofGo.y, kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="불이 꺼져 간다. 정한 대로 지붕 밑으로 곧장 가자">${iconImg("__moon", "gic")}</div>`; }   // run34 268일째 새벽: 사위는 불과 20m 열차 칸 사이를 오가다 호랑이 (불빛 밖이면 불로, 불빛 안이면 지붕으로)
       if (S.wreck && !(S.wx && S.wx.season === "겨울") && !(cur && cur.id === "tale") && (!homeWarm || dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 60) && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: sleepWant(), strict: true };   // 열차 칸이 더 가까우면 그리로
+    if ((m.night || (m.dark || 0) > 0.6) && coldMatOn() && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 12) {   /* 재미 시험: r34 스물다섯째 423일째 새벽: 집 안이 식어 7m 밖 가지를 주우러 나섰다가 호랑이 기척에 그만두자 "불빛 안으로" 35m 불로 — 안팎을 다섯 번 오가다 물림 → 주우러 나선 길이 끊기면 나온 지붕 밑으로 */
+      const rf = S.structs.filter((st) => recipes[st[1]] && recipes[st[1]].home).map((st) => ({ x: st[2], y: st[3] })).concat(S.wreck ? [{ x: S.wreck[0], y: S.wreck[1] }] : []).sort((a, b) => dist(a.x, a.y, S.pos.x, S.pos.y) - dist(b.x, b.y, S.pos.x, S.pos.y))[0];
+      if (rf && dist(rf.x, rf.y, S.pos.x, S.pos.y) < 15) { GUIDE.target = { x: rf.x, y: rf.y, kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="어둠 속에 뭔가 있다. 먼 불로 건너지 말고 지붕 밑으로 돌아가자">${iconImg("__moon", "gic")}</div>`; } }
     if ((m.night || (m.dark || 0) > 0.6) && GUIDE.target && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 40 && nearFire(25, false)) {   /* 재미 시험: r34 스물넷째 418일째 새벽 2시 380m 밖 불가에서 자다 불이 꺼지자 "불빛 안으로" 370m 집 불로 어둠을 건너다 호랑이 → 코앞 꺼진 불을 다시 붙인다 */
       const uf = nearFire(25, false), lm = lightMissing(me)[0], ut = !lm ? fireTarget(uf, me) : ITEM_RES[lm[0]] ? nearestRes(ITEM_RES[lm[0]], 1, 60) : null;   // 불붙일 돌·마른풀이 모자라면 코앞에서 (부싯돌만 들고 370m 를 건너다 또 호랑이)
       if (ut && dist(ut.x, ut.y, S.pos.x, S.pos.y) < 60) { GUIDE.target = ut; return `<div class="gt" title="불이 꺼졌다. 먼 불가로 어둠을 건너지 말고 코앞 불을 다시 붙이자">${iconImg("__moon", "gic")}${iconImg("__fire", "gic")}</div>`; } }
@@ -2740,6 +2743,8 @@ function guideUpdate(m) {
       else if (canCraft("화살")) { GUIDE.target = null; springHow = "화살을 다시 깎자 (나뭇가지 + 돌날)"; }
       if ((me.inv["생고기"] || 0) >= 3) { const st = myStructs().find((x) => x[1] === "창고"); if (st) { GUIDE.target = { x: st[2], y: st[3], kind: "struct", want: "먹을거리" }; springHow = "고기를 창고에 쌓아 두자"; } }
     }
+    if (cur.id === "spring" && sp.ready && sp.how === "겨울 채비 끝! 불을 지키고 이웃을 돕자" && (m.dark || 0) < 0.45 && !m.night && GUIDE_STEPS.some((s) => s !== cur && (s.ch || 1) > 6 && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > Date.now()) && !s.event && !s.night && !s.late && inSeason(s)))
+      (GUIDE.waitDefer = GUIDE.waitDefer || {})[cur.id] = Date.now() + 180000;   /* 재미 시험: r34 스물다섯째 422일째 가을에 온 새 사람이 채비를 끝내고 "불을 지키자"로 겨울 닷새를 불가에 서 있기만 → 낮엔 뒤 장(겨울에 할 수 있는 것) 먼저 */
   }
   if (cur.id === "teach" && S.pos) { // 가장 가까운 사람에게 (손에 익힌 것을 가르친다)
     const tg = S.taught || {}, left = (q) => !(me.teachAll || []).includes(q[0]) && (me.mastered || []).some((r) => !tg[q[0] + ":" + r]);   // 재미 시험 60: r34 77일째 이미 다 아는 이웃 곁에 여덟 시간 서 있었다 (가르칠 단추가 없어도 가장 가까운 사람만 골랐다) → 가르쳐 볼 것이 남은 사람에게
@@ -6270,6 +6275,7 @@ function guideUpdate(m) {
     const fetchPot = () => { const stP = myStructs().find((x) => x[1] === "창고" && (x[5] || {})["토기"]); if (stP) { GUIDE.target = { x: stP[2], y: stP[3], kind: "struct", want: "토기 꺼내" }; farmHow = "창고에 둔 토기를 꺼내 오자"; } else { craftName = "토기"; GUIDE.target = null; } };
     if (!fls.length) { craftName = "밭"; if (h && dist(h[2], h[3], S.pos.x, S.pos.y) > 9) GUIDE.target = { x: h[2] + 4, y: h[3] + 1, kind: "spot" }; farmHow = "밭이 없다. 돌괭이로 집 곁에 밭부터 갈자"; }
     else if (cur.id === "draw") { const src = waterSource(me); if (src) { GUIDE.target = src; farmHow = src.kind === "river" ? "빈 토기를 들고 강가로 가서 E" : "물독의 물을 토기에 긷자"; } else fetchPot(); }
+    else if (cur.id === "water" && fieldWater(dry[5] || {}) >= 90) { GUIDE.target = null; farmHow = `밭이 아직 촉촉하다 (물기 ${Math.round(fieldWater(dry[5] || {}))}). 마르면 물을 주자. 그동안 다른 일을 하자`; }   /* 재미 시험: r34 스물다섯째 423일째 겨울 눈 녹은 밭(물기 100)에 "물을 붓자" — 단추는 물기 90 아래만 떠서 반나절 밭 곁에 서 있음 */
     else if (cur.id === "water") { if (me.inv["물 토기"]) { GUIDE.target = { x: dry[2], y: dry[3], kind: "struct", want: "물 주" }; farmHow = `밭에 물을 붓자 (물기 ${Math.round(fieldWater(dry[5] || {}))})`; } else { const src = waterSource(me); if (src) GUIDE.target = src; else fetchPot(); } }
     else if (cur.id === "jar") { const sp = jarSpot(dry); if (sp && dist(sp.x, sp.y, S.pos.x, S.pos.y) > 1.5 && canCraft("물독")) { GUIDE.target = sp; farmHow = "밭 곁 빈 자리로 가서 물독을 놓자"; } }
     else if (cur.id === "beansow") {
@@ -6317,7 +6323,8 @@ function guideUpdate(m) {
       else if (me.inv["씨앗"] && seedShort > 0) toStore("씨앗", "씨앗 갈무리");
       else if (me.inv["콩"] && storeCount(["콩"]) < 3) toStore("콩", "씨앗 갈무리");
       else if (storeCount(["씨앗"]) < 6) { craftName = "씨앗"; farmHow = null; }
-      else { const ripe = myStructs().find((st) => st[1] === "밭" && (st[5] || {})["콩"] && (st[5] || {})["자람"] >= 100); GUIDE.target = ripe ? { x: ripe[2], y: ripe[3], kind: "struct", want: "거두" } : nearestRes("bush", 1, 300); farmHow = "콩이 모자라다. 덤불에서 콩 꼬투리를 찾거나 콩밭을 거두자"; }
+      else { const ripe = myStructs().find((st) => st[1] === "밭" && (st[5] || {})["콩"] && (st[5] || {})["자람"] >= 100); GUIDE.target = ripe ? { x: ripe[2], y: ripe[3], kind: "struct", want: "거두" } : nearestRes("bush", 1, 300); farmHow = "콩이 모자라다. 덤불에서 콩 꼬투리를 찾거나 콩밭을 거두자";
+        if (!ripe && S.wx && S.wx.season === "겨울") { GUIDE.target = null; farmHow = `겨울 덤불엔 콩 꼬투리가 없다 (창고 콩 ${storeCount(["콩"])}/3). 봄에 모으고 그동안 다른 일을 하자`; } }   /* 재미 시험: r34 스물다섯째 423일째 겨울 해 질 녘 집 350m 밖 덤불에서 콩을 찾아 헤맴 (서버는 겨울 덤불에 콩이 없다) */
     } else {   // 첫서리 전에
       if (season === "가을") applyFarm("겨울이 오기 전에 · ");
       else { const sd = (S.balance || {})["time.season_days"] || 6, days = S.clockDay ? Math.max(1, sd - ((S.clockDay - 1) % (sd * 4))) : 0; applyFarm(season === "여름" && days ? `가을까지 ${days}일 · 밭을 키워 두자 · ` : "가을까지 밭을 키워 두자 · "); }

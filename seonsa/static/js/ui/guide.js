@@ -2205,6 +2205,13 @@ function guideSave() { try { localStorage.setItem(GUIDE.key, JSON.stringify([...
 
 // 매번 HUD 갱신 때 부른다. 진행 중이면 안내판 HTML 을, 끝났으면 null 을 돌려준다.
 // 재미 시험 59: 배 0에 체력이 빠지는 밤, 호랑이 기척이 없으면 25m 안 덤불·내 창고 먹을거리·이웃까지는 나선다 (r34 72일째 여름밤 움막에서 굶어 죽음)
+function stormDefer(cur, m) {   /* 재미 시험: r34 스물여섯째 435일째 여름 뇌우 4시간 반 동안 이 단계 일이 나무 곁이라 집 안에 서 있기만 (방아깨비 25번) → 40초 넘게 막히면 낮엔 다른 단계(나무 곁 아닌 일)를 먼저 */
+  if (!cur || (m.dark || 0) > 0.6 || m.night) return;
+  const sh = GUIDE.stormHold = GUIDE.stormHold || {}, now = Date.now();
+  if (!sh[cur.id] || now - sh[cur.id].last > 20000) sh[cur.id] = { t: now, last: now };
+  sh[cur.id].last = now;
+  if (now - sh[cur.id].t > 40000 && GUIDE_STEPS.some((s) => s !== cur && !GUIDE.done.has(s.id) && !GUIDE.defer.has(s.id) && !((GUIDE.waitDefer || {})[s.id] > now) && !((GUIDE.stormDefer || {})[s.id] > now) && !s.event && !s.night && !s.late)) { (GUIDE.stormDefer = GUIDE.stormDefer || {})[cur.id] = now + 240000; delete sh[cur.id]; }   // 뇌우 먹구름은 m.dark 가 0.45 를 넘어 낮 미루기(waitDefer)가 안 먹으니 따로
+}
 function hnTrip(me) {
   if (!(me.hunger < 1 && me.hp < 70) || !S.pos || tigerLurkDark(me)) return false;
   if (nearestRes("bush", 1, 25)) return true;
@@ -2248,7 +2255,7 @@ function guideUpdate(m) {
   const growLater = (s) => (gwDefer && (s.ch || 1) >= (gw.ch || 1) && growTied.has(s.id)) || (s.crop && S.wx && S.wx.season === "겨울" && (growTied.has(s.id) || (s.craft && recipes[s.craft] && Object.entries(recipeNeed(s.craft)).some(([k, n]) => (me.inv[k] || 0) + storeCount([k]) < n))));   // 거둔 곡식이 없으면 겨울엔 봄까지   // crop: 거둔 곡식으로 짓는 일. 겨울엔 밭이 얼어 봄까지 뒤로   // 그 장의 남은 일(거두기·죽 쑤기)도 함께 뒤로
   const trapNow = !GUIDE.done.has("slay") && trappedTiger() && (me.inv["돌창"] || (me.inv["활"] && me.inv["화살"])) ? GUIDE_STEPS.find((s) => s.id === "slay") : null;   // 재미 시험 28: 내 함정에 호랑이가 빠졌는데 안내는 봄 맞이(10장)라 그대로 잠들어 놓쳤다 → 무슨 단계든 잡으러
   const cheNow = !trapNow && me.che && S.pos && (daytime || me.che[3]) ? GUIDE_STEPS.find((s) => s.id === "chefix") : null;   /* 재미 시험 120: 체한 것을 한 번 내린 뒤로는 chefix 단계가 끝나 다시 체해도 안내가 "찔레순 먹기"만 56번 (r34 360일째) */
-  const cur = trapNow || cheNow || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && (GUIDE.defer.has(s.id) || (GUIDE.waitDefer || {})[s.id] > Date.now())) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
+  const cur = trapNow || cheNow || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && inSeason(s) && !(daytime && (GUIDE.defer.has(s.id) || (GUIDE.waitDefer || {})[s.id] > Date.now())) && !(!m.night && (GUIDE.stormDefer || {})[s.id] > Date.now()) && waitOk(s) && !nightLater(s) && !growLater(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event && inSeason(s)) || GUIDE_STEPS.find((s) => !GUIDE.done.has(s.id) && !s.event);   // event: 일이 생겼을 때(when)만 (길 잃은 아이·외로움·나그네)
   GUIDE.cur = cur ? cur.id : null;
   if (GUIDE.target && !GUIDE.wading) GUIDE.lastGoal = GUIDE.target;   // 물에 들어가기 전 가던 곳 (젖으면 그쪽 물가로 나간다)
   GUIDE.wading = false;
@@ -6565,9 +6572,11 @@ function guideUpdate(m) {
   else if (S.pos && (me.avaNear || []).length) { const q = me.avaNear[0]; GUIDE.target = { x: q[2] + 1, y: q[3], kind: "spot", strict: true, want: "파내기" }; farmHow = `${q[1]}이(가) 눈에 묻혔다! 얼른 파내자`; craftName = null; nightWait = false; }
   if (S.pos && S.wx && S.wx.w === "storm" && me.safe === "shelter" && GUIDE.target && (() => { const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 1.5, t = GUIDE.target; const bx = t.x / 20 | 0, by = t.y / 20 | 0; for (let i = bx - 1; i <= bx + 1; i++) for (let j = by - 1; j <= by + 1; j++) for (const r of S.buckets.get(i + "," + j) || []) if (r.kind === "tree" && dist(r.x, r.y, t.x, t.y) < R) return true; return false; })()) {   // 천둥 칠 땐 집 안에서 나무 곁 일로 나서지 않는다 (run34 228일째: 창고 자리를 찾아 집과 나무 곁을 오가다 벼락, 체력 100→55)
     GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "천둥이 운다. 나무 곁 일은 비가 그친 뒤에 하고 집 안에서 기다리자"; craftName = null; sub = null;
+    stormDefer(cur, m);
   }
   if (S.pos && S.wx && S.wx.w === "storm" && me.safe === "shelter" && GUIDE.target && !GUIDE.craft && dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 12 && (stormTreeAt(GUIDE.target.x, GUIDE.target.y) || (() => { const t = GUIDE.target, L = dist(t.x, t.y, S.pos.x, S.pos.y); for (let k = 3; k < L; k += 2) if (stormTreeAt(S.pos.x + (t.x - S.pos.x) * k / L, S.pos.y + (t.y - S.pos.y) * k / L)) return true; return false; })())) {   // 재미 시험 129: r34 열두째 223일째 뇌우에 집 문턱에서 "강아지 찾으러 가 보자"(나무 사이 240m)와 "나무 곁을 떠나 집 안으로"를 오감 → 집 안이면 비가 그칠 때까지 머문다
     GUIDE.target = { x: S.pos.x, y: S.pos.y, kind: "spot", strict: true }; farmHow = "천둥이 운다. 나무 사이로 나서지 말고 비가 그칠 때까지 집 안에서 기다리자"; craftName = null; sub = null;
+    stormDefer(cur, m);
   }
   if (S.pos && S.wx && S.wx.w === "storm" && me.safe !== "shelter") {   // 벼락: 폭우엔 큰 나무 곁에 서 있지 않는다 (run30: 밭 곁 나무 밑에서 일하다 벼락 세 번 맞아 죽음)
     const R = ((S.balance || {})["bolt.splash"] ?? 3.5) + 1.5;

@@ -11443,6 +11443,70 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chitong_toothache(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.hunger = 10.0
+        p.inv["엿"] = 3
+        w.command(p, {"t": "use", "item": "엿"})
+        self.assertEqual(p.chi_plaque, 1)
+        p.inv["소금"] = 1
+        w.command(p, {"t": "chi_brush"})
+        self.assertEqual(p.chi_plaque, 0)
+        self.assertEqual(p.chi_brushes, 1)
+        w.command(p, {"t": "chi_brush"})
+        self.assertEqual(p.chi_brushes, 1)
+        w._chi_add(p, int(W.B["chi.ache"]))
+        self.assertTrue(p.chi_ache)
+        hp = p.hp
+        p.hunger = 10.0
+        w.command(p, {"t": "use", "item": "엿"})
+        self.assertLess(p.hp, hp)
+        p.inv["실"] = 1
+        w.command(p, {"t": "chi_pull"})
+        self.assertTrue(p.chi_ache)   # 집이 없다
+        h = W.Struct(w.nid(), "흙집", p.x + 1.0, p.y, p.id)
+        w.structs[h.id] = h
+        self.assertTrue((W.RECIPES.get("흙집") or {}).get("home"))
+        w.command(p, {"t": "chi_pull"})
+        self.assertFalse(p.chi_ache)
+        self.assertEqual(p.chi_lost, 1)
+        self.assertEqual(p.chi_plaque, 0)
+
+    def test_ttamtti_prickly_heat(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 900 + 3600 * 2
+        self.assertEqual(w.season, "여름")
+        w.weather = "clear"
+        from game.terrain import WATER
+        for _ in range(400):
+            if w.cell(p.x, p.y) != WATER and w.heat_k(p) > 0.5:
+                break
+            p.x += 3.0
+        p.inv["가죽옷"] = 1
+        for _ in range(int(W.B["ttd.max"]) // 5 + 2):
+            w._step_ttamtti(5.0)
+            if getattr(p, "ttd_on", False):
+                break
+        self.assertTrue(p.ttd_on)
+        self.assertEqual(p.ttd_n, 1)
+        self.assertEqual(w.ttd_view(p)[0], 1)
+        p.inv["메밀가루"] = 1
+        w.command(p, {"t": "ttd_powder"})
+        self.assertFalse(p.ttd_on)
+        self.assertEqual(p.ttd_powder, 1)
+        p.ttd_on, p.ttd_sweat = True, 300.0
+        y = p.y
+        from game.terrain import river_x
+        p.x = river_x(y)
+        self.assertEqual(w.cell(p.x, p.y), WATER)
+        w._step_ttamtti(5.0)
+        self.assertFalse(p.ttd_on)
+        self.assertEqual(p.ttd_cured, 2)
+
     def test_hodu_walnut(self):
         w = fresh_world()
         from game.systems.hodu import is_hodu

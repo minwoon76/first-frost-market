@@ -19,6 +19,7 @@ import world as W  # noqa: E402
 from bots import spawn_bots  # noqa: E402
 
 W.B["food.rot_newbie_days"] = 0.0   # 고기 상하기 시험도 막 온 사람으로 한다 (첫날 봐주기는 test_newcomer_meat_does_not_spoil_on_first_day)
+W.B["hunt.near_spawn"] = 0.0   # 다시 나타나는 짐승은 지도 아무 데나 (사람 곁 몫은 test_respawn_near_people)
 W.B["finds.newbie_days"] = W.B["finds.ramp_days"] = 0.0   # 덤 줍기 시험은 막 온 사람으로 하니, 새내기 막기는 따로 시험한다 (test_newbie_no_side_finds)
 
 _WORLD = None
@@ -28647,6 +28648,22 @@ class FirstVillage(unittest.TestCase):
             p.inv["얼음덩이"] = 1
             w.command(p, {"t": "give", "id": b.id, "item": "얼음덩이"})
             self.assertEqual(p.ice_gifts, 1)
+
+    def test_respawn_near_people(self):
+        w = fresh_world()
+        w.animals = {}
+        p = arrive(w)
+        self.addCleanup(W.B.__setitem__, "hunt.near_spawn", W.B["hunt.near_spawn"])
+        W.B["hunt.near_spawn"] = 1.0
+        got = [w._spawn_animal("deer", far_from_people=True, near_people=True) for _ in range(8)]
+        got = [a for a in got if a]
+        self.assertTrue(got)
+        for a in got:
+            d = math.hypot(a.x - p.x, a.y - p.y)
+            self.assertTrue(80 <= d <= W.B["hunt.near_max"] + 1, d)
+        W.B["hunt.near_spawn"] = 0.0
+        far = [w._spawn_animal("deer", far_from_people=True, near_people=True) for _ in range(20)]
+        self.assertTrue(any(math.hypot(a.x - p.x, a.y - p.y) > W.B["hunt.near_max"] for a in far if a))
 
     def test_newcomer_meat_does_not_spoil_on_first_day(self):
         w = fresh_world()

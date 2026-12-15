@@ -33,7 +33,32 @@ class AnimalSystem:
             for _ in range(a["pop"]):
                 self._spawn_animal(kind, rng)
 
-    def _spawn_animal(self, kind, rng=None, far_from_people=False):
+    def _spawn_animal(self, kind, rng=None, far_from_people=False, near_people=False):
+        if near_people:   # 재미 시험: r34 462일째 마을 둘레가 사냥으로 비어 육포 고기 찾아 600m 넘게 세 번 오감 → 다시 나타나는 짐승 몫 일부는 사람(봇 아님) 곁 사냥 갈 만한 거리에
+            nr = getattr(self, "_near_rng", None) or random.Random(self.seed + 71)   # 본 난수(self.rng) 차례는 건드리지 않는다
+            self._near_rng = nr
+            hum = [p for p in self.people.values() if p.present and p.bot is None]
+            if hum and nr.random() < B["hunt.near_spawn"]:
+                p = nr.choice(hum)
+                for _ in range(40):
+                    r, ang = nr.uniform(B["hunt.near_min"], max(B["hunt.near_min"], B["hunt.near_max"])), nr.uniform(0, math.tau)
+                    x, y = p.x + math.cos(ang) * r, p.y + math.sin(ang) * r
+                    if not (60 <= x <= W - 60 and 60 <= y <= H - 60):
+                        continue
+                    c = self.cell(x, y)
+                    if kind in ("rabbit", "pheasant", "horse") and c != MEADOW:
+                        continue
+                    if kind == "deer" and c not in (MEADOW, FOREST):
+                        continue
+                    if kind == "boar" and (c != FOREST or dist(x, y, *DEN) < 120):
+                        continue
+                    if kind == "bear":
+                        break   # 곰은 깊은 숲에만
+                    if in_wreck(x, y) or any(dist(x, y, q.x, q.y) < 80 for q in self.people.values() if q.present):
+                        continue
+                    a = Animal(self.nid(), kind, x, y)
+                    self.animals[a.id] = a
+                    return a
         rng = rng or self.rng
         for _ in range(60):
             x, y = rng.uniform(60, W - 60), rng.uniform(60, H - 60)
@@ -121,7 +146,7 @@ class AnimalSystem:
             for kind, spec in ANIMALS.items():
                 n = sum(1 for a in self.animals.values() if a.kind == kind)
                 if n < spec["pop"]:
-                    self._spawn_animal(kind, far_from_people=True)
+                    self._spawn_animal(kind, far_from_people=True, near_people=True)
 
     def _drop_arrow(self, x, y, item="화살"):
         """쏜 화살은 땅에 꽂힌다: 주워서 다시 쓴다 (곁에 떨어진 화살이 있으면 거기에 모은다)"""

@@ -1896,6 +1896,9 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.pari && me.pari[0] > 0 && inv["파리채"]) A(`파리채로 탁! (파리 ${me.pari[0]}마리)`, () => send({ t: "pari_swat" }), GUIDE.cur === "pariswat" ? "E" : null, null, "use");   // 832장
+  if (me.gmy && me.gmy[0] === null) A(`경매 열기 (${me.gmy[2]})`, () => send({ t: "gmy_open", item: me.gmy[2] }), GUIDE.cur === "gmyopen" ? "E" : null, null, "use");   // 831장
+  if (me.gmy && me.gmy[0] && !me.gmy[4] && !me.gmy[5]) { const nx = me.gmy[1] + (me.gmy[2] ? 1 : 0); if ((inv["조가비"] || 0) >= nx) A(`경매 값 부르기: ${me.gmy[0]} 조가비 ${nx}`, () => send({ t: "gmy_bid" }), null, null, "use"); }   // 831장
   if (me.cjg && !me.cjg[2]) A("청진기를 땅에 대고 듣기 (큰 짐승 발소리)", () => send({ t: "cjg_ground" }), GUIDE.cur === "cjgground" ? "E" : null, null, "use");   // 829장
   if (me.gwj && inv["귀이개"] && me.gwj[0] >= ((S.balance || {})["gwj.low"] ?? 15)) A(`귀이개로 귀 파기 (귀지 ${me.gwj[0]})`, () => send({ t: "gwj_dig" }), GUIDE.cur === "gwjdig" ? "E" : null, null, "use");   // 828장
   if (S.pos && me.jdl && me.jdl[1] && !me.jdl[1][2] && dist(me.jdl[1][0], me.jdl[1][1], S.pos.x, S.pos.y) <= ((S.balance || {})["jdl.reach"] ?? 3) - 0.2) { A("종달새 둥지 그대로 두기 (말뚝)", () => send({ t: "jdl_leave" }), GUIDE.cur === "jdlnest" ? "E" : null, null, "use"); A("종달새 알 가져가기", () => send({ t: "jdl_take" }), null, null, "gather"); }   // 827장

@@ -11445,6 +11445,102 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_pari_flies(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = 900.0
+        while w.season != "여름" or w.dark >= 0.5:
+            w.t += 3600.0
+        for f in list(w.fires.values()):
+            f.lit = False
+        p.inv["생고기"] = 2
+        p.inv["꿀"] = 1
+        self.assertEqual(w.pari_bait(p), 2)
+        for _ in range(120):
+            w.t += 1.0
+            w._step_pari(1.0)
+        self.assertGreaterEqual(p.pari, W.B["pari.many"])
+        self.assertTrue(w.pari_view(p)[1])
+        w._pari_r = __import__("random").Random(1)
+        w.command(p, {"t": "pari_swat"})
+        self.assertEqual(getattr(p, "pari_killed", 0), 0)   # 파리채가 없다
+        p.inv["파리채"] = 1
+        before = p.pari
+        for _ in range(12):
+            w.t += 1.1
+            w.command(p, {"t": "pari_swat"})
+        self.assertGreater(p.pari_killed, 0)
+        self.assertLess(p.pari, before)
+        p.pari = 20.0
+        p.ill = ""
+        sick = 0
+        for _ in range(20):
+            p.inv["열매"] = 1
+            p.ill = ""
+            if w.pari_ate(p, "열매"):
+                sick += 1
+        self.assertGreater(sick, 0)
+        self.assertEqual(p.pari_sick, sick)
+        p.inv.pop("생고기"); p.inv.pop("꿀")
+        p.pari = 5.0
+        for _ in range(60):
+            w.t += 1.0
+            w._step_pari(1.0)
+        self.assertEqual(p.pari, 0.0)   # 미끼가 없으면 흩어진다
+
+    def test_gyeongmae_auction(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        a = arrive(w, "나")
+        b = arrive(w, "다")
+        p.connected = True
+        a.bot = b.bot = object()
+        class Bt:
+            listen_to = None
+            role = "x"
+            memory_bad = {}
+            helped = {}
+        a.bot, b.bot = Bt(), Bt()
+        for o in (a, b):
+            o.waiting_train = False
+            o.x, o.y = p.x + 2.0, p.y + (1.0 if o is a else -1.0)
+            o.inv["조가비"] = 40
+        w.t = 900.0
+        while not w.jangnal_day():
+            w.t += 3600.0
+        self.assertTrue(w.jangnal_day())
+        p.inv["돌도끼"] = 1
+        w.command(p, {"t": "gmy_open"})
+        self.assertIsNone(getattr(w, "gmy_auction", None))   # 값이 낮다
+        p.inv["가죽옷"] = 1
+        p.inv["라이터"] = 1
+        self.assertIsNone(w.gmy_view(p))   # 입는 것·라이터는 저절로 안 고른다
+        p.inv["꿀"] = 1
+        v = W.ITEMS["꿀"]["value"]
+        self.assertGreaterEqual(v, W.B["gmy.min"])
+        self.assertEqual(w.gmy_view(p)[2], "꿀")
+        w.command(p, {"t": "gmy_open"})
+        self.assertTrue(w.gmy_auction)
+        self.assertNotIn("꿀", p.inv)
+        self.assertEqual(p.gmy_opened, 1)
+        sd = [d for d in w.to_dict()["people"] if d["id"] == p.id][0]
+        self.assertEqual(sd["inv"].get("꿀"), 1)   # 도중에 저장돼도 맡긴 물건은 남는다
+        self.assertNotIn("꿀", p.inv)
+        self.assertEqual(w.gmy_view(p)[0], "꿀")
+        for _ in range(600):
+            w.t += 1.0
+            w._step_gyeongmae(1.0)
+            if not getattr(w, "gmy_auction", None):
+                break
+        self.assertIsNone(w.gmy_auction)
+        self.assertEqual(p.gmy_sold, 1)
+        got = [o for o in (a, b) if o.inv.get("꿀")]
+        self.assertEqual(len(got), 1)
+        self.assertEqual(p.inv["조가비"], p.gmy_best)
+        self.assertEqual(got[0].inv["조가비"], 40 - p.gmy_best)
+        self.assertGreater(p.gmy_best, int(round(v * W.B["gmy.start"])))
+
     def test_byeongmunan_visit(self):
         w = fresh_world()
         p = arrive(w, "가")

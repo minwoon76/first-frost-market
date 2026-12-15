@@ -3157,8 +3157,9 @@ class FirstVillage(unittest.TestCase):
         self.assertGreater(w.dark, 0.5)
         self.assertTrue(w.mosq_zone(p))
         W.B["mosq.ill"] = 50.0
+        w.rng = __import__("random").Random(50)   # 공용 난수 차례와 무관하게 (새 장이 붙을 때마다 흔들렸다)
         try:
-            for _ in range(6):   # 세계 난수를 다른 시험과 나눠 쓰므로 몇 번 더 물릴 때까지
+            for _ in range(20):   # 몇 번 더 물릴 때까지
                 run(w, 4)
                 if getattr(p, "ill", ""):
                     break

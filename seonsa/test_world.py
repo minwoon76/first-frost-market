@@ -1416,7 +1416,8 @@ class FirstVillage(unittest.TestCase):
         self.assertLess(math.hypot(g.x - p.x, g.y - p.y), 4)
         # 밤에 호랑이를 맡으면 짖어 잠든 주인을 깨운다
         tg = W.Tiger(w.nid(), g.x + 10, g.y)
-        tg.state = "prowl"
+        tg.state, tg.target = "prowl", None
+        w.tigers.clear()   # 세상의 다른 호랑이가 더 가까이 와서 주인을 노리면 맴돌기 시험이 흔들린다 (CI 에서 한 번 실패)
         w.tigers[tg.id] = tg
         q = arrive(w, "곁 사람", "요리사")
         q.x, q.y, q.waiting_train = g.x + 5, g.y, False

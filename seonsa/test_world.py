@@ -2758,6 +2758,24 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.scare_saves, 1)
         self.assertTrue(w.sparrow_view())
 
+    def test_sparrows_spare_newcomer_first_field(self):
+        w = fresh_world()
+        w.t = 404 * W.CYCLE + W.CYCLE * 0.2   # 오래된 세계, 봄 낮
+        w.weather = "clear"
+        p = arrive(w)
+        p.born = w.t - 2 * W.CYCLE   # 온 지 이틀
+        p.x, p.y = W.CAMP[0] + 30, W.CAMP[1] + 30
+        f = W.Struct(w.nid(), "밭", p.x + 20, p.y, p.id)
+        f.inv = {"씨앗": 6, "자람": 80.0}
+        w.structs[f.id] = f
+        with unittest.mock.patch.dict(W.B, {"bird.rate": 1000.0}):
+            w._step_scarecrow(3.0)
+        self.assertEqual(f.inv["씨앗"], 6)   # 새로 온 사람의 첫 농사는 참새 걱정 없이
+        p.born = w.t - 30 * W.CYCLE
+        with unittest.mock.patch.dict(W.B, {"bird.rate": 1000.0}):
+            w._step_scarecrow(3.0)
+        self.assertEqual(f.inv["씨앗"], 5)
+
     def test_maetdol_tofu_and_share(self):
         w = fresh_world()
         p = arrive(w)

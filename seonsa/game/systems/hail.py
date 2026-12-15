@@ -3,13 +3,14 @@
 - 봄·여름·가을에 폭우(storm)가 몰려오면 B["hail.chance"] 확률로 **우박**이 B["hail.secs"]초 쏟아진다 (hail_until).
 - 우박이 오는 동안 B["hail.every"]초마다:
   - 집·움막 밖(열차 칸 밖)에 선 사람은 체력 B["hail.dmg"]을 잃는다. **삿갓**을 쓰면 B["hail.hat"]배만 아프다.
-  - 덮개 없는 밭(자람 B["hail.min_grow"] 넘은 것)은 자람을 B["hail.grow_loss"] 잃고, B["hail.kill"] 확률로 포기 하나가 꺾인다.
+  - 덮개 없는 밭(자람 B["hail.min_grow"] 넘은 것)은 자람을 B["hail.grow_loss"] 잃고, B["hail.kill"] 확률로 포기 하나가 꺾인다 (밭 임자가 온 지 B["hail.grace_days"]일 안 됐으면 안 꺾임).
 - **거적**(마른풀 4, 밧줄 1)을 만들어 내 밭에 덮는다(hail_cover{id}): 밭 inv "덮개". 덮은 밭은 우박을 막지만
   볕을 덜 받아 자람이 B["hail.cover_grow"]배로 더디다 (farming). 걷으면(hail_uncover{id}) 거적을 돌려받는다.
 - 우박이 녹으면 밭마다 물기 B["hail.water"]가 늘어난다.
 - 기록: hail_covers(밭을 덮은 횟수), hail_saved(덮개 덕에 지킨 밭 횟수), hail_hits(맞은 횟수), hail_seen.
 """
 from ..config import B
+from ..core import CYCLE
 from ..terrain import in_wreck
 from .farming import planted
 
@@ -80,7 +81,7 @@ class HailSystem:
                 continue
             s.inv["자람"] = round(max(0.0, s.inv["자람"] - B["hail.grow_loss"]), 1)
             self.structs_changed = True
-            if self.rng.random() < B["hail.kill"]:
+            if self.rng.random() < B["hail.kill"] and not (o and self.t - o.born < B["hail.grace_days"] * CYCLE):   # 재미 시험: 새로 온 사람 첫 밭이 우박 두 번에 다 꺾였다 (r34 스물여섯째) → 온 지 며칠은 멍들기만
                 s.inv[crop] = n - 1
                 if n - 1 <= 0:
                     self._clear_field(s)

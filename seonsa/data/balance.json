@@ -404,6 +404,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chitong", "name": "이앓이", "items": [
+      {"key": "chi.brush", "label": "이 닦으면 줄어드는 때", "unit": "", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "chi.ache", "label": "이앓이 나는 때", "unit": "", "default": 14, "min": 3, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "chi.throb", "label": "욱신 간격", "unit": "초", "default": 120.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "chi.tire", "label": "욱신댈 때 고단함", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chi.bite", "label": "앓는 이로 깨물면 체력", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chi.reach", "label": "문고리(집) 곁", "unit": "m", "default": 5.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
+      {"key": "chi.pull", "label": "이 뽑을 때 체력", "unit": "", "default": 6.0, "min": 0, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "chi.relief", "label": "이 뽑은 뒤 시원함", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "ttamtti", "name": "땀띠", "items": [
       {"key": "ttd.max", "label": "땀띠 나는 땀", "unit": "", "default": 900.0, "min": 60, "max": 5000, "step": 30, "live": true, "desc": ""},
       {"key": "ttd.work", "label": "일하면 땀 배율", "unit": "", "default": 1.6, "min": 1, "max": 4, "step": 0.1, "live": true, "desc": ""},

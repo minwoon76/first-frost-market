@@ -11425,6 +11425,37 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chitong_toothache(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.hunger = 10.0
+        p.inv["엿"] = 3
+        w.command(p, {"t": "use", "item": "엿"})
+        self.assertEqual(p.chi_plaque, 1)
+        p.inv["소금"] = 1
+        w.command(p, {"t": "chi_brush"})
+        self.assertEqual(p.chi_plaque, 0)
+        self.assertEqual(p.chi_brushes, 1)
+        w.command(p, {"t": "chi_brush"})
+        self.assertEqual(p.chi_brushes, 1)
+        w._chi_add(p, int(W.B["chi.ache"]))
+        self.assertTrue(p.chi_ache)
+        hp = p.hp
+        p.hunger = 10.0
+        w.command(p, {"t": "use", "item": "엿"})
+        self.assertLess(p.hp, hp)
+        p.inv["실"] = 1
+        w.command(p, {"t": "chi_pull"})
+        self.assertTrue(p.chi_ache)   # 집이 없다
+        h = W.Struct(w.nid(), "흙집", p.x + 1.0, p.y, p.id)
+        w.structs[h.id] = h
+        self.assertTrue((W.RECIPES.get("흙집") or {}).get("home"))
+        w.command(p, {"t": "chi_pull"})
+        self.assertFalse(p.chi_ache)
+        self.assertEqual(p.chi_lost, 1)
+        self.assertEqual(p.chi_plaque, 0)
+
     def test_ttamtti_prickly_heat(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -201,6 +201,7 @@ class ItemSystem:
         self.sjg_ate(p, item)   # 수정과 (sujeonggwa.py): 체 내림·막기, che_ate 보다 먼저
         self.hic_ate(p, hunger_before)   # 딸꾹질 (ttalkkuk.py)
         self.che_ate(p, hunger_before)   # 체했다 (chehada.py)
+        self.chi_ate(p, item)   # 이앓이 (chitong.py)
         self.mdl_ate(p, item)   # 민들레 (mindeulle.py)
         self.jjr_ate(p, item)   # 찔레 (jjille.py)
         self.mwi_ate(p, item)   # 머위 (meowi.py)

@@ -11421,6 +11421,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jakdu_chop_fodder(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("송아지", 1)
+        p.add("마른풀", 20)
+        p.add("작두", 1)
+        p.fatigue = 0.0
+        need = max(1, int(W.B["cow.feed"]) - int(W.B["jdu.save"]))
+        w.command(p, {"t": "cow_feed"})
+        self.assertEqual(p.inv["마른풀"], 20 - need)
+        self.assertEqual(p.cow_calf_meals, int(W.B["jdu.grow"]))
+        self.assertEqual(p.jdu_chops, 1)
+        hp = p.hp
+        p.fatigue = 99.0
+        w.t += W.CYCLE
+        w.rng.random = lambda: 0.0
+        try:
+            w.command(p, {"t": "cow_feed"})
+        finally:
+            del w.rng.random
+        self.assertEqual(p.jdu_cuts, 1)
+        self.assertLess(p.hp, hp)
+
     def test_oeyanggan_barn(self):
         w = fresh_world()
         p = arrive(w, "가")

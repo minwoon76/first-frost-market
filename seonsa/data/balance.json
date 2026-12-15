@@ -404,6 +404,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jakdu", "name": "작두", "items": [
+      {"key": "jdu.save", "label": "작두 여물 아끼는 마른풀", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jdu.grow", "label": "잘게 썬 여물 송아지 자람", "unit": "번", "default": 2, "min": 1, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "jdu.tired", "label": "손 베일 만큼 고단함", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "jdu.cut", "label": "고단할 때 손 베일 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jdu.hp", "label": "손 베이면 체력", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "oeyanggan", "name": "외양간", "items": [
       {"key": "barn.reach", "label": "외양간 곁", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
       {"key": "barn.feed", "label": "구유 여물 마른풀", "unit": "개", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},

@@ -30,17 +30,18 @@ class CowSystem:
             return p.say("먹일 소가 없다.") or True
         if getattr(p, "cow_fed_day", None) == self.day_no:
             return p.say("오늘은 여물을 줬다. 배가 불러 되새김질을 한다.") or True
-        need = self.barn_feed_need(p)   # 외양간 구유 (oeyanggan.py)
+        need = self.jdu_save(p, self.barn_feed_need(p))   # 외양간 구유 (oeyanggan.py), 작두 (jakdu.py)
         if p.inv.get(HAY, 0) < need:
             return p.say(f"여물 쑬 마른풀 {need}개가 있어야 한다.") or True
         p.take(HAY, need)
+        extra, chop = self.jdu_chop(p)   # 작두 (jakdu.py)
         p.cow_fed_day = self.day_no
         p.cow_feeds = getattr(p, "cow_feeds", 0) + 1
         if k == 1 and self.season == "겨울" and self.barn_of(p) is None:
             p.say("송아지가 여물을 먹긴 했는데 찬바람에 덜덜 떤다. 외양간이 없으면 겨울엔 자라지 않는다.", "warn")
             return True
         if k == 1:
-            p.cow_calf_meals = getattr(p, "cow_calf_meals", 0) + 1
+            p.cow_calf_meals = getattr(p, "cow_calf_meals", 0) + 1 + extra
             if p.cow_calf_meals >= int(B["cow.grow"]):
                 p.take(CALF)
                 p.add(OX, 1)
@@ -50,9 +51,9 @@ class CowSystem:
                 self.chr_add(f"{p.name}의 송아지가 자라 어엿한 소가 됐다")
                 return True
             left = int(B["cow.grow"]) - p.cow_calf_meals
-            p.say(f"마른풀을 잘게 썰어 여물을 쑤어 주었다. 송아지가 코를 박고 먹는다. (어른 소까지 여물 {left}번 더)", "good")
+            p.say(f"마른풀을 잘게 썰어 여물을 쑤어 주었다.{chop} 송아지가 코를 박고 먹는다. (어른 소까지 여물 {left}번 더)", "good")
             return True
-        p.say("구수한 여물을 쑤어 주니 소가 음매— 하고 먹는다. 커다란 눈이 순하다.", "good")
+        p.say(f"구수한 여물을 쑤어 주니 소가 음매— 하고 먹는다.{chop} 커다란 눈이 순하다.", "good")
         return True
 
     def cow_dung(self, p):
@@ -100,4 +101,4 @@ class CowSystem:
         k = self.cow_of(p)
         if not k:
             return None
-        return [k, 1 if getattr(p, "cow_fed_day", None) == self.day_no else 0, getattr(p, "cow_calf_meals", 0), self.barn_feed_need(p)]
+        return [k, 1 if getattr(p, "cow_fed_day", None) == self.day_no else 0, getattr(p, "cow_calf_meals", 0), self.jdu_save(p, self.barn_feed_need(p))]

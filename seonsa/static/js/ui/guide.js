@@ -2098,7 +2098,7 @@ function unloadTarget(me) {
   const h = homeStruct(), sts = myStructs().filter((x) => x[1] === "창고" && storeRoom(x) > 0);   // 집에 가까운 창고가 먼저 (지을 때 꺼내 쓰게). 꽉 찬 창고 앞에서 서 있지 않게
   if (h) sts.sort((a, b) => dist(a[2], a[3], h[2], h[3]) - dist(b[2], b[3], h[2], h[3]));
   const rs = (S.balance || {})["craft.store_supply_range"] ?? 80, place = GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].place;
-  const st = sts.find((x) => !(h && place && dist(x[2], x[3], h[2], h[3]) > rs)), f = nearFire(80);   // 지을 재료는 집 곁 창고에만 (먼 창고에 두면 셈에 안 들어 다시 모으게 된다)
+  const st = sts.find((x) => !(h && place && dist(x[2], x[3], h[2], h[3]) > rs)), f0 = nearFire(80), f = f0 && !waspAt(f0[1], f0[2], ((S.balance || {})["wasp.near"] ?? 2.5) + 2.5) ? f0 : null;   /* 재미 시험 r34 442일째: 말벌집 나무 곁 불 장작더미로 짐을 덜러 가다 "말벌집 곁이다. 물러서자"와 1초마다 오감 */   // 지을 재료는 집 곁 창고에만 (먼 창고에 두면 셈에 안 들어 다시 모으게 된다)
   const wood = me.inv["장작"] ? "장작" : "나뭇가지", sk = stepKeep(), need = Object.assign({}, (GUIDE.craftName && recipes[GUIDE.craftName] && recipes[GUIDE.craftName].need) || {}, sk);   /* 지고 갈 단계 재료(stepKeep)는 장작더미에 도로 넣지 않는다 (물레방아 가지) */
   const ws = GUIDE.wwShort && Date.now() - GUIDE.wwShort.t < 20000 && GUIDE.wwShort;   // 재미 시험 74: 겨울 저녁 밤새 땔 나무를 해서는 창고에 넣고 또 하러 갔다 (불 장작더미는 빈 채)
   if (ws && me.inv[wood] && (!need[wood] || wood === "장작" || (me.inv[wood] || 0) > (need[wood] || 0))) return { x: ws.x, y: ws.y, kind: "fire", want: "장작더미에 " + wood };
@@ -2118,6 +2118,7 @@ function isGorosoe(r) { return r.kind === "tree" && Math.floor(hash(r.id, 29) * 
 function isWasp(r) { return r.kind === "tree" && Math.floor(hash(r.id, 37) * 9) === 4 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 말벌집 나무 (204장, malbeol.py is_wasp)
 function isOt(r) { return r.kind === "tree" && Math.floor(hash(r.id, 61) * 7) === 4 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 옻나무 (225장, otchil.py is_ot)
 function isDarae(r) { return r.kind === "tree" && Math.floor(hash(r.id, 53) * 8) === 3 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 다래·머루 덩굴 나무 (218장, darae.py is_darae)
+function waspAt(x, y, rr) { if (!S.buckets || !(S.wx && S.wx.season === "가을")) return null; for (const [, rs] of S.buckets) for (const q of rs) if (Math.abs(q.x - x) < rr && Math.abs(q.y - y) < rr && waspActive(q) && dist(q.x, q.y, x, y) < rr) return q; return null; }
 function waspActive(r) { return !!(S.wx && S.wx.season === "가을" && isWasp(r) && !(S.wx.waspGone || []).includes(r.id)); }
 function isEunhaeng(r) { return r.kind === "tree" && Math.floor(hash(r.id, 41) * 7) === 5 && Math.floor(hash(r.id, 3) * 4) !== 3 && Math.floor(hash(r.id, 7) * 5) !== 2 && Math.floor(hash(r.id, 13) * 7) !== 3; }   // 은행나무 (207장, eunhaeng.py is_eunhaeng)
 function isDoraji(r) { return r.kind === "grass" && Math.floor(hash(r.id, 47) * 6) === 2; }   // 도라지 풀숲 (211장, doraji.py is_doraji)
@@ -5972,7 +5973,9 @@ function guideUpdate(m) {
     }
   }
   if (S.pos && (cur.ch || 1) === 29) {   // 벌꿀 따기
-    const lit = nearFire(400, true), store = myStructs().find((st) => st[1] === "창고"), r = nearestRes("hive", 1, 600);
+    const lit = nearFire(400, true), store = myStructs().find((st) => st[1] === "창고");
+    let r = nearestRes("hive", 1, 600), wetHive = false;
+    for (let i = 0; r && i < 6 && S.pos && !(S.wx && S.wx.season === "겨울") && Math.sign(r.x - riverX(r.y)) !== Math.sign(S.pos.x - riverX(S.pos.y)); i++) { (GUIDE.resBad = GUIDE.resBad || new Map()).set(r.id, Date.now() + 600000); wetHive = true; r = nearestRes("hive", 1, 600); }   /* 재미 시험 r34 442일째: 강 건너 벌집으로 강물을 걸어 건너다 횃불이 꺼지고, 다시 붙여 또 건너기를 되풀이 (안 언 강은 횃불을 끈다) */
     const smokeOk = (me.torch || 0) > (r ? dist(r.x, r.y, S.pos.x, S.pos.y) / 2 + 30 : 30);   // 벌집까지 가서 딸 동안 횃불이 버티나
     const getSmoke = () => {   // 횃불 만들고 불 옮기기
       if (!me.inv["횃불"] && !me.inv["밀초"]) { if (canCraft("횃불")) craftName = "횃불"; else { const m_ = missingFor("횃불")[0]; if (m_) { const ns = nextStepFor(m_[0]); if (ns.target) GUIDE.target = ns.target; if (ns.craft) craftName = ns.craft; } } farmHow = "벌을 달랠 횃불부터 만들자 (나뭇가지와 마른풀)"; }
@@ -5982,7 +5985,9 @@ function guideUpdate(m) {
     if (cur.id === "smoke") getSmoke();
     else if (cur.id === "honey" || (cur.id === "candle" && (me.inv["밀랍"] || 0) < 2) || (cur.id === "honeyshare" && !me.inv["꿀"] && !me.inv["꿀떡"] && !(store && (store[5] || {})["꿀"]))) {
       if (cur.id !== "honey") craftName = null;
-      if (!r) farmHow = "벌집이 보이지 않는다. 숲 큰 나무를 둘러보자";
+      const ut = r && bagFull(me) ? unloadTarget(me) : null;   /* 재미 시험 r34 442일째: 가방이 찬 채 벌집 넷을 돌며 꿀만 7, 밀랍은 담을 데가 없어 버려졌다 */
+      if (!r) farmHow = wetHive ? "이쪽 기슭 벌집은 다 땄다. 강을 건너면 물에 횃불이 꺼진다. 벌집이 다시 찰 때까지 다른 일을 하자" : "벌집이 보이지 않는다. 숲 큰 나무를 둘러보자";
+      else if (ut) { GUIDE.target = ut; farmHow = "가방이 꽉 찼다. 꿀과 밀랍 담을 자리부터 비우자"; }
       else if (!smokeOk && !(me.torch > 0 && dist(r.x, r.y, S.pos.x, S.pos.y) < 3)) getSmoke();
       else { GUIDE.target = r; farmHow = `벌집 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 횃불이 ${Math.round(me.torch / 60)}분 남았다` + (cur.id === "candle" ? ` · 밀랍 ${me.inv["밀랍"] || 0}/2` : ""); }
     }

@@ -2128,6 +2128,24 @@ class FirstVillage(unittest.TestCase):
         w._ondol_hot_list = None
         self.assertIsNone(w.ondol_warm(p.x, p.y))
 
+    def test_hive_wax_goes_in_before_honey_when_bag_nearly_full(self):
+        # 재미 시험 r34 442일째: 가방이 거의 찬 채 벌집을 따면 꿀이 자리를 다 차지해 밀랍이 버려졌다 (밀초에 벌집 넷)
+        w = fresh_world()
+        p = arrive(w)
+        h = [r for r in w.res.values() if r.kind == "hive"][0]
+        w.fires.clear()
+        p.x, p.y, p.torch, h.amt = h.x + 1, h.y, 60, 3
+        p.inv = {"돌": p.inv_cap() - 1}
+        W.B["hive.wax_chance"], old = 1.0, W.B["hive.wax_chance"]
+        try:
+            w._finish_gather(p, {"id": h.id, "item": "꿀"})
+            self.assertEqual(p.inv.get("밀랍"), 1)
+            self.assertFalse(p.inv.get("꿀"))
+            w._finish_gather(p, {"id": h.id, "item": "꿀"})   # 꽉 찼으면 아무것도 못 담았다고 알린다
+        finally:
+            W.B["hive.wax_chance"] = old
+        self.assertTrue(any("담을 데가 없다" in (m.get("m") or m.get("text") or "") for m in p.out if isinstance(m, dict)))
+
     def test_hive_stings_without_smoke_gives_honey_and_wax_with_torch(self):
         w = fresh_world()
         p = arrive(w)

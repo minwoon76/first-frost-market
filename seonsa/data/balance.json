@@ -404,6 +404,56 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "kopi", "name": "코피", "items": [
+      {"key": "kpi.heat", "label": "코피 나는 더위", "unit": "", "default": 70.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kpi.tired", "label": "코피 나는 고단함", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kpi.chance", "label": "코피 날 확률 (1분에)", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "kpi.time", "label": "코피 흐르는 시간", "unit": "초", "default": 180.0, "min": 10, "max": 1200, "step": 10, "live": true, "desc": ""},
+      {"key": "kpi.drip", "label": "코피 체력 빠짐 (초마다)", "unit": "", "default": 0.1, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kpi.floor", "label": "코피로 안 내려가는 체력", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kpi.press", "label": "콧등 누르면 멎는 시간", "unit": "초", "default": 30.0, "min": 1, "max": 300, "step": 5, "live": true, "desc": ""},
+      {"key": "kpi.tilt", "label": "고개 젖히면 더 흐름", "unit": "초", "default": 60.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "kpi.tilt_hunger", "label": "고개 젖히면 메슥거림 (배)", "unit": "", "default": 5.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "yaksik", "name": "약식", "items": [
+      {"key": "yks.reach", "label": "약식 놓는 밭 거리", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yks.days", "label": "약식 받은 밭 까마귀 안 오는 날", "unit": "일", "default": 18, "min": 1, "max": 48, "step": 1, "live": true, "desc": ""},
+      {"key": "yks.gift", "label": "까마귀가 갚는 조가비", "unit": "개", "default": 3, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "kongguksu", "name": "콩국수", "items": [
+      {"key": "kgs.cool", "label": "콩국수 더위 내림", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kgs.secs", "label": "콩국수 더위 막는 시간", "unit": "초", "default": 1200.0, "min": 0, "max": 7200, "step": 60, "live": true, "desc": ""},
+      {"key": "kgs.heat", "label": "콩국수 뒤 땡볕 더위 배율", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "kgs.stam", "label": "콩국수 기력", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kgs.ice", "label": "얼음 띄우면 더 내림", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "kgs.ice_joy", "label": "얼음 콩국수 기쁨", "unit": "", "default": 75.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "sujeonggwa", "name": "수정과", "items": [
+      {"key": "sjg.guard", "label": "수정과 마신 뒤 체 안 하는 시간", "unit": "초", "default": 3600.0, "min": 0, "max": 20000, "step": 300, "live": true, "desc": ""},
+      {"key": "sjg.reach", "label": "수정과 대접 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "sjg.seol_joy", "label": "설날 수정과 기쁨", "unit": "", "default": 80.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "sjg.lonely", "label": "수정과 대접 외로움 덜기", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""}
+    ]},
+    {"id": "jakdu", "name": "작두", "items": [
+      {"key": "jdu.save", "label": "작두 여물 아끼는 마른풀", "unit": "개", "default": 1, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jdu.grow", "label": "잘게 썬 여물 송아지 자람", "unit": "번", "default": 2, "min": 1, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "jdu.tired", "label": "손 베일 만큼 고단함", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "jdu.cut", "label": "고단할 때 손 베일 확률", "unit": "", "default": 0.25, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jdu.hp", "label": "손 베이면 체력", "unit": "", "default": 6.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "oeyanggan", "name": "외양간", "items": [
+      {"key": "barn.reach", "label": "외양간 곁", "unit": "m", "default": 4.0, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "barn.feed", "label": "구유 여물 마른풀", "unit": "개", "default": 2, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "barn.max", "label": "외양간에 쌓이는 거름", "unit": "개", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""}
+    ]},
+    {"id": "cow", "name": "소", "items": [
+      {"key": "cow.feed", "label": "여물 마른풀", "unit": "개", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "cow.grow", "label": "송아지가 소 되기까지 여물", "unit": "번", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "cow.soil", "label": "소 쟁기 땅심 더", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "cow.dung", "label": "아침 소똥 거름", "unit": "개", "default": 1, "min": 0, "max": 5, "step": 1, "live": true, "desc": ""},
+      {"key": "cow.hungry", "label": "굶으면 우는 날", "unit": "일", "default": 2, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "cow.morning", "label": "아침 (하루 몫)", "unit": "", "default": 0.3, "min": 0.05, "max": 0.6, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "punggu", "name": "풍구", "items": [
       {"key": "pgu.r", "label": "풍구가 닿는 밭 거리", "unit": "m", "default": 14.0, "min": 2, "max": 60, "step": 1, "live": true, "desc": ""},
       {"key": "pgu.yield", "label": "풍구 거두기", "unit": "배", "default": 1.2, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},

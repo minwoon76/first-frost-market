@@ -2294,6 +2294,35 @@ function drawRadiator(st, x, y, u, lw, g, now) {   // 391장 라디에이터: �
   }
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel(`라디에이터 · ${on ? "뜨끈하다" : "식어 있다 (증기기관이 돌아야)"}`, x, y - u * 3.6, u, "#f3ead8");
 }
+function drawOeyanggan(st, x, y, u, lw, g, now) {   // 785장 외양간: 기둥 넷에 이엉 지붕, 앞에 통나무 구유, 안에 누렁소(송아지)
+  const fi = st[5] || {}, cow = fi["소"] || 0, dung = fi["거름"] || 0;
+  const base = cachedSprite("oeyang785", 6.0, 5.4, 3.0, 5.0, (c, uu) => {
+    const l = lineW(uu);
+    groundShadow(c, 0, 0, uu * 2.6, uu * 0.5);
+    inked(c, "#d8c088", l * 0.6, (p) => p.rect(-uu * 2.3, -uu * 0.5, uu * 4.6, uu * 0.6));   // 짚 깐 바닥
+    for (const lx of [-2.3, 2.1]) inked(c, "#7a5028", l, (p) => p.rect(uu * lx, -uu * 3.2, uu * 0.22, uu * 3.2));   // 기둥
+    inked(c, "#c9a25a", l, (p) => { p.moveTo(-uu * 2.8, -uu * 3.0); p.quadraticCurveTo(0, -uu * 4.9, uu * 2.8, -uu * 3.0); p.lineTo(uu * 2.6, -uu * 2.7); p.lineTo(-uu * 2.6, -uu * 2.7); p.closePath(); });   // 이엉
+    c.strokeStyle = "rgba(90,60,20,0.5)"; c.lineWidth = l * 0.5; c.beginPath(); for (let k = -4; k <= 4; k++) { c.moveTo(uu * k * 0.55, -uu * (3.9 - Math.abs(k) * 0.2)); c.lineTo(uu * k * 0.6, -uu * 2.8); } c.stroke();
+    inked(c, "#8a5a2e", l, (p) => { p.moveTo(-uu * 1.6, -uu * 0.1); p.lineTo(uu * 0.4, -uu * 0.1); p.lineTo(uu * 0.3, uu * 0.35); p.lineTo(-uu * 1.5, uu * 0.35); p.closePath(); });   // 구유
+  });
+  blit(base, x, y);
+  if (cow) {   // 안의 소: 꼬리를 흔들고 고개를 까딱
+    const s = cow === 2 ? 1 : 0.7, bx = x + u * 0.5, by = y - u * 0.55, nod = Math.sin(now / 900) * u * 0.06 * s, tail = Math.sin(now / 400) * 0.4;
+    g.save(); g.strokeStyle = THEME.ink; g.lineWidth = lw * 0.8;
+    g.fillStyle = cow === 2 ? "#b0702e" : "#c8904a";
+    for (const lx of [-0.7, -0.35, 0.35, 0.7]) { g.fillRect(bx + lx * u * s - u * 0.08 * s, by, u * 0.16 * s, u * 0.55 * s); }
+    g.beginPath(); g.ellipse(bx, by - u * 0.1 * s, u * 1.0 * s, u * 0.55 * s, 0, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(bx + u * 0.95 * s, by - u * 0.3 * s); g.quadraticCurveTo(bx + u * 1.3 * s, by + u * 0.1 * s, bx + u * (1.2 + tail * 0.2) * s, by + u * 0.4 * s); g.stroke();
+    g.beginPath(); g.ellipse(bx - u * 1.05 * s, by - u * 0.45 * s + nod, u * 0.42 * s, u * 0.34 * s, -0.2, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = "#f0d8b8"; g.beginPath(); g.ellipse(bx - u * 1.32 * s, by - u * 0.32 * s + nod, u * 0.16 * s, u * 0.13 * s, 0, 0, TAU); g.fill();
+    g.fillStyle = THEME.ink; g.beginPath(); g.arc(bx - u * 1.05 * s, by - u * 0.55 * s + nod, u * 0.05 * s, 0, TAU); g.fill();
+    if (cow === 2) { g.strokeStyle = "#e8d8b0"; g.lineWidth = lw * 1.4; g.beginPath(); g.moveTo(bx - u * 1.2 * s, by - u * 0.72 * s + nod); g.quadraticCurveTo(bx - u * 1.45 * s, by - u * 1.05 * s + nod, bx - u * 1.35 * s, by - u * 1.15 * s + nod); g.moveTo(bx - u * 0.85 * s, by - u * 0.72 * s + nod); g.quadraticCurveTo(bx - u * 0.75 * s, by - u * 1.05 * s + nod, bx - u * 0.62 * s, by - u * 1.12 * s + nod); g.stroke();
+      g.fillStyle = "#e8c070"; g.beginPath(); g.arc(bx - u * 0.85 * s, by - u * 0.12 * s + nod, u * 0.1 * s, 0, TAU); g.fill(); }   // 뿔과 워낭
+    g.restore();
+  }
+  if (dung > 0) { g.fillStyle = "#6a4a28"; for (let k = 0; k < Math.min(dung, 6); k++) { g.beginPath(); g.ellipse(x + u * (1.7 - k * 0.25), y - u * 0.05, u * 0.16, u * 0.08, 0, 0, TAU); g.fill(); } }
+  if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 9) worldLabel("외양간", x, y - u * 5.0, u, "#f3ead8");
+}
 function drawPunggu(st, x, y, u, lw, g, now) {   // 783장 풍구: 네 다리 위 둥근 날개 통, 위 깔때기, 옆 바람 구멍, 돌아가는 손잡이
   const base = cachedSprite("punggu783", 4.4, 4.0, 2.2, 3.7, (c, uu) => {
     const l = lineW(uu);
@@ -3634,6 +3663,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawChugeum(st, x, y, u, lw, g, now);
   } else if (kind === "라디에이터") {
     drawRadiator(st, x, y, u, lw, g, now);
+  } else if (kind === "외양간") {
+    drawOeyanggan(st, x, y, u, lw, g, now);
   } else if (kind === "풍구") {
     drawPunggu(st, x, y, u, lw, g, now);
   } else if (kind === "인쇄기") {

@@ -16,7 +16,7 @@ from .village import struct_role
 
 PEDDLER = "보부상"
 MONEY = "조가비"
-SELL = {"소금": 26, "쇠": 24, "한지": 6, "목화씨": 4, "배추씨": 4, "참외씨": 3, "고구마": 5, "고추씨": 4}
+SELL = {"소금": 26, "쇠": 24, "한지": 6, "목화씨": 4, "배추씨": 4, "참외씨": 3, "고구마": 5, "고추씨": 4, "송아지": 70}
 BUY = ("곶감", "꿀", "황모붓", "족제비 털", "모시", "모시옷", "삼베", "산삼", "청동 거울", "약과", "고약", "녹각", "별똥돌")
 RUMORS = ("저 너머 골짜기 마을엔 올겨울 눈이 처마까지 쌓였다더군.", "산 넘어 장터에선 소금 한 되에 조가비 서른 개를 부르더이다.",
           "호랑이가 요즘 물가 쪽으로 자주 내려온다니 밤길 조심하시오.", "남쪽 마을은 올봄 모내기를 일찍 끝냈다지.",
@@ -65,7 +65,7 @@ class BobusangSystem:
         s.inv["날"] = self.day_no
         s.inv["전대"] = int(B["bobu.purse"])
         for it in SELL:
-            s.inv[it] = int(B["bobu.stock"])
+            s.inv[it] = 1 if it == "송아지" else int(B["bobu.stock"])   # 송아지는 한 마리 (cow.py)
         self.structs_changed = True
         for p in self.people.values():
             if p.active and not p.bot and dist(p.x, p.y, s.x, s.y) <= B["bobu.hear"]:
@@ -123,6 +123,10 @@ class BobusangSystem:
         s.inv["전대"] = s.inv.get("전대", 0) + price
         self.structs_changed = True
         p.bobu_bought = getattr(p, "bobu_bought", 0) + 1
+        if it == "송아지":   # 소 (cow.py)
+            p.cow_bought = getattr(p, "cow_bought", 0) + 1
+            p.cow_calf_meals = 0
+            p.cow_fed_day = self.day_no - 1
         p.say(f"보부상에게 {it}을(를) 조가비 {price}개에 샀다.{self._bobu_rumor(p, s)}", "good")
 
     def _cmd_bobu_sell(self, p, msg):

@@ -103,7 +103,7 @@ class Person:
         self.kills = 0
 
     # 돈(조가비)은 작은 끈에 꿰어 다녀서 짐 칸을 차지하지 않는다
-    WEIGHTLESS = ("조가비", "말", "달구지", "매", "가마우지")
+    WEIGHTLESS = ("조가비", "말", "달구지", "매", "가마우지", "송아지", "소")
 
     def count(self):
         return sum(n for k, n in self.inv.items() if k not in self.WEIGHTLESS)

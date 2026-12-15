@@ -22,13 +22,13 @@ class ChehadaSystem:
         return self.t < getattr(p, "che_until", 0.0)
 
     def che_block(self, p, item):
-        if p.bot or not self.che_on(p) or item == "머위":   # 쓴 머위는 막힌 속을 뚫는다 (meowi.py)
+        if p.bot or not self.che_on(p) or item in ("머위", "수정과"):   # 쓴 머위는 막힌 속을 뚫는다 (meowi.py)
             return False
         p.say(f"{item}을(를) 입에 넣어 봐도 넘어가지 않는다. 명치가 꽉 막혔다. (체한 걸 먼저 내리자)", "warn")
         return True
 
     def che_ate(self, p, hunger_before):
-        if p.bot or self.che_on(p):
+        if p.bot or self.che_on(p) or self.sjg_guarded(p):   # 수정과 마신 날은 안 체한다 (sujeonggwa.py)
             return
         eats = [t for t in (getattr(p, "_che_eats", None) or []) if self.t - t < B["che.window"]]
         eats.append(self.t)

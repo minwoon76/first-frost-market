@@ -11421,6 +11421,214 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kopi_nosebleed(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        w.t = W.CYCLE + 600.0
+        p.heat = 95.0
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_kopi(1.0)
+        finally:
+            del w.rng.random
+        self.assertTrue(w.kpi_on(p))
+        hp = p.hp = 80.0
+        w._step_kopi(1.0)
+        self.assertLess(p.hp, hp)
+        w.command(p, {"t": "kpi_tilt"})
+        self.assertEqual(p.kpi_tilted, 1)
+        w.command(p, {"t": "kpi_press"})
+        w.t += W.B["kpi.press"] + 1
+        w._step_kopi(1.0)
+        self.assertFalse(w.kpi_on(p))
+        w.rng.random = lambda: 0.0
+        try:
+            w._step_kopi(1.0)
+        finally:
+            del w.rng.random
+        self.assertFalse(w.kpi_on(p))   # 하루 한 번
+        w.t += W.CYCLE
+        p.add("쑥", 1)
+        w.kpi_start(p)
+        w.command(p, {"t": "kpi_plug"})
+        self.assertFalse(w.kpi_on(p))
+        self.assertEqual(p.kpi_plugged, 1)
+        p.hp = 31.0
+        w.kpi_start(p)
+        for _ in range(30):
+            w._step_kopi(1.0)
+        self.assertGreaterEqual(p.hp, W.B["kpi.floor"])
+
+    def test_yaksik_crow_offering(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("약식", 2)
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 9 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.bureom_day():
+                break
+        self.assertTrue(w.bureom_day())
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        w.structs[f.id] = f
+        f.inv["씨앗"] = 4
+        f.inv["자람"] = 0
+        w.command(p, {"t": "yks_offer", "id": f.id})
+        self.assertEqual(p.inv["약식"], 1)
+        self.assertTrue(w.yks_guard(f))
+        w.command(p, {"t": "yks_offer", "id": f.id})
+        self.assertEqual(p.inv["약식"], 1)
+        w.t += W.CYCLE
+        sh = p.inv.get("조가비", 0)
+        w._step_yaksik(1.0)
+        self.assertEqual(p.inv.get("조가비", 0), sh + int(W.B["yks.gift"]))
+        w._step_yaksik(1.0)
+        self.assertEqual(p.yks_gifts, 1)
+        self.assertIn(str(f.id), w.to_dict()["yks_fields"])
+        w.t += W.CYCLE * W.B["yks.days"]
+        self.assertFalse(w.yks_guard(f))
+
+    def test_kongguksu_cools_summer(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("콩국수", 2)
+        p.add("얼음덩이", 1)
+        w.t = W.CYCLE + 600.0
+        self.assertEqual(w.season, "여름")
+        p.heat = 90.0
+        p.hunger = 30.0
+        w.command(p, {"t": "use", "item": "콩국수"})
+        self.assertAlmostEqual(p.heat, 90.0 - W.B["kgs.cool"] - W.B["kgs.ice"])
+        self.assertEqual(p.kgs_iced, 1)
+        self.assertNotIn("얼음덩이", p.inv)
+        self.assertAlmostEqual(w.kgs_heat(p), W.B["kgs.heat"])
+        w.t += W.B["kgs.secs"] + 1
+        self.assertEqual(w.kgs_heat(p), 1.0)
+
+    def test_sujeonggwa_cures_and_guards_che(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("수정과", 3)
+        p.hunger = 95.0
+        p.che_until = w.t + 500
+        w.command(p, {"t": "use", "item": "수정과"})
+        self.assertFalse(w.che_on(p))
+        self.assertTrue(w.sjg_guarded(p))
+        self.assertEqual(p.sjg_cured, 1)
+        w.rng.random = lambda: 0.0
+        try:
+            p.hunger = 99.0
+            w.che_ate(p, 99.0)
+        finally:
+            del w.rng.random
+        self.assertFalse(w.che_on(p))
+        o = arrive(w, "나")
+        o.connected = True
+        o.x, o.y = p.x + 1.0, p.y
+        o.che_until = w.t + 500
+        h = o.hunger = 40.0
+        w.command(p, {"t": "sjg_serve", "id": o.id})
+        self.assertEqual(p.inv["수정과"], 1)
+        self.assertFalse(w.che_on(o))
+        self.assertGreater(o.hunger, h)
+        self.assertEqual(p.sjg_served, 1)
+        o.x = p.x + 50
+        w.command(p, {"t": "sjg_serve", "id": o.id})
+        self.assertEqual(p.inv["수정과"], 1)
+
+    def test_jakdu_chop_fodder(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("송아지", 1)
+        p.add("마른풀", 20)
+        p.add("작두", 1)
+        p.fatigue = 0.0
+        need = max(1, int(W.B["cow.feed"]) - int(W.B["jdu.save"]))
+        w.command(p, {"t": "cow_feed"})
+        self.assertEqual(p.inv["마른풀"], 20 - need)
+        self.assertEqual(p.cow_calf_meals, int(W.B["jdu.grow"]))
+        self.assertEqual(p.jdu_chops, 1)
+        hp = p.hp
+        p.fatigue = 99.0
+        w.t += W.CYCLE
+        w.rng.random = lambda: 0.0
+        try:
+            w.command(p, {"t": "cow_feed"})
+        finally:
+            del w.rng.random
+        self.assertEqual(p.jdu_cuts, 1)
+        self.assertLess(p.hp, hp)
+
+    def test_oeyanggan_barn(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("소", 1)
+        p.add("마른풀", 20)
+        while w.season != "겨울":
+            w.t += W.CYCLE
+        p.cow_fed_day = w.day_no - 1
+        w.cow_dung(p)
+        self.assertEqual(p.inv.get("거름", 0), 0)   # 외양간 없이 겨울: 떤다
+        self.assertEqual(p.barn_cold, 1)
+        barn = W.Struct(w.nid(), "외양간", p.x + 2, p.y, p.id)
+        w.structs[barn.id] = barn
+        w.barn_built(p, "외양간")
+        self.assertEqual(barn.inv.get("소"), 2)
+        self.assertEqual(w.barn_feed_need(p), int(W.B["barn.feed"]))
+        hay = p.inv["마른풀"]
+        w.command(p, {"t": "cow_feed"})
+        self.assertEqual(p.inv["마른풀"], hay - int(W.B["barn.feed"]))
+        w.t += W.CYCLE
+        w.cow_dung(p)
+        self.assertEqual(barn.inv.get("거름", 0), int(W.B["cow.dung"]))
+        w.command(p, {"t": "barn_take", "id": barn.id})
+        self.assertEqual(p.inv.get("거름", 0), int(W.B["cow.dung"]))
+        self.assertEqual(barn.inv.get("거름", 0), 0)
+
+    def test_cow_calf_grows_plows_dung(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        from game.systems.bobusang import SELL
+        self.assertIn("송아지", SELL)
+        self.assertIsNone(w.cow_view(p))
+        p.add("송아지", 1)
+        self.assertNotIn("송아지", [k for k in p.inv if k not in p.WEIGHTLESS])
+        p.add("마른풀", 30)
+        for i in range(int(W.B["cow.grow"])):
+            w.command(p, {"t": "cow_feed"})
+            w.command(p, {"t": "cow_feed"})   # 하루 한 번
+            if i < int(W.B["cow.grow"]) - 1:
+                w.t += W.CYCLE
+        self.assertEqual(w.cow_of(p), 2)
+        self.assertEqual(p.cow_grown, 1)
+        self.assertEqual(p.cow_feeds, int(W.B["cow.grow"]))
+        w.t += W.CYCLE
+        w.cow_dung(p)
+        self.assertEqual(p.inv.get("거름", 0), int(W.B["cow.dung"]))
+        field = W.Struct(w.nid(), "밭", p.x + 1, p.y, p.id)
+        w.structs[field.id] = field
+        p.add("쟁기", 1)
+        field.inv["땅심"] = 40.0
+        soil0 = 40.0
+        w.command(p, {"t": "plow", "id": field.id})
+        self.assertEqual(field.inv.get("갈이"), 1)
+        self.assertEqual(p.cow_plows, 1)
+        self.assertGreater(field.inv["땅심"], soil0 + W.B["plow.soil"])
+
     def test_punggu_winnow_rain_and_cool(self):
         w = fresh_world()
         p = arrive(w, "가")

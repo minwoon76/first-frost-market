@@ -75,6 +75,9 @@ class KkamagwiSystem:
             if self.gosure_fed(s):   # 고수레 (gosure.py)
                 self.gosure_saved(s, o)
                 continue
+            if self.yks_guard(s):   # 대보름 약식 (yaksik.py)
+                self.yks_saved(s, o)
+                continue
             if self.rng.random() >= B["crow.peck"]:
                 continue
             s.inv[crop] = n - 1

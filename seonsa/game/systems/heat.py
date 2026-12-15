@@ -65,6 +65,7 @@ class HeatSystem:
         k *= self.fan_heat(p)   # 선풍기 (seonpung.py)
         k *= self.hcut_heat(p)   # 덥수룩한 머리 (meori.py)
         k *= self.eol_heat(p)   # 얼음골 찬 바람 (eolgol.py)
+        k *= self.kgs_heat(p)   # 콩국수 (kongguksu.py)
         if p.has("삿갓"):
             k *= B["heat.hat"]
         if p.has("부채"):

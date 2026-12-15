@@ -218,6 +218,8 @@ class GatheringSystem:
             return p.say("말을 버릴 수는 없다. 끝까지 함께 간다.")
         if item == "매":
             return p.say("매는 내려놓을 수 없다. 굶기면 제 발로 떠난다.")
+        if item in ("송아지", "소"):
+            return p.say(item + "를 들판에 버려 둘 수는 없다. 끝까지 먹여 키운다.")
         if not p.has(item):
             return
         # 땅에 내려놓은 물건은 작은 '짐'으로 남는다 (무덤과 같은 구조). n 을 주면 그만큼만

@@ -5997,7 +5997,7 @@ function guideUpdate(m) {
     else if (cur.id === "honey" || (cur.id === "candle" && (me.inv["밀랍"] || 0) < 2) || (cur.id === "honeyshare" && !me.inv["꿀"] && !me.inv["꿀떡"] && !(store && (store[5] || {})["꿀"]))) {
       if (cur.id !== "honey") craftName = null;
       const ut = r && bagFull(me) ? unloadTarget(me) : null;   /* 재미 시험 r34 442일째: 가방이 찬 채 벌집 넷을 돌며 꿀만 7, 밀랍은 담을 데가 없어 버려졌다 */
-      if (!r) farmHow = wetHive ? "이쪽 기슭 벌집은 다 땄다. 강을 건너면 물에 횃불이 꺼진다. 벌집이 다시 찰 때까지 다른 일을 하자" : "벌집이 보이지 않는다. 숲 큰 나무를 둘러보자";
+      if (!r) farmHow = wetHive ? "이쪽 기슭 벌집은 다 땄다. 강을 건너면 물에 횃불이 꺼진다. 벌집이 다시 찰 때까지 다른 일을 하자" : nearestRes("hive", 0, 600) ? "곁 벌집은 다 땄다. 벌이 다시 채울 때까지 다른 일을 하자" : "벌집이 보이지 않는다. 숲 큰 나무를 둘러보자";   /* 재미 시험 r34 443일째: 따 낸 벌집만 남았는데 "둘러보자"만 띄우고 두 시간 서 있었다 → 다른 일 먼저 (waitDefer) */
       else if (ut) { GUIDE.target = ut; farmHow = "가방이 꽉 찼다. 꿀과 밀랍 담을 자리부터 비우자"; }
       else if (!smokeOk && !(me.torch > 0 && dist(r.x, r.y, S.pos.x, S.pos.y) < 3)) getSmoke();
       else { GUIDE.target = r; farmHow = `벌집 (${Math.round(dist(r.x, r.y, S.pos.x, S.pos.y))}m) · 횃불이 ${Math.round(me.torch / 60)}분 남았다` + (cur.id === "candle" ? ` · 밀랍 ${me.inv["밀랍"] || 0}/2` : ""); }

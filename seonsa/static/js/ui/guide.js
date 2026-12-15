@@ -2175,6 +2175,7 @@ function canLight(me) { return me.torch > 0 || me.lighter > 0 || !!me.inv["성�
 // → 불빛 안에서 고른 30m 안 일은 20초 동안 밖에서도 이어 간다 (밤이 되면 그만)
 function duskTripNote(m, html) {
   const me = S.me, t = GUIDE.target;
+  if (me && S.pos && t && me.safe === "fire" && (m.night || (m.dark || 0) >= 0.6)) { const h = homeStruct(); if (h && dist(t.x, t.y, h[2], h[3]) < 3 && dist(h[2], h[3], S.pos.x, S.pos.y) < 15) GUIDE.homeTrip = { x: h[2], y: h[3], t: Date.now() }; }   /* 재미 시험: r34 448일째 겨울밤 불가(5m)에서 집(7m)으로 자러 가다 불빛 밖에 서면 "불빛 안으로" 가 불로 되돌려 1분 넘게 오갔다 → 불가에서 고른 집 길은 20초 이어 간다 */
   if (!me || !S.pos || !html || !t || m.night || (m.dark || 0) >= 0.6) return;
   if (!["fire", "shelter", "wreck", "fence", "group"].includes(me.safe)) return;
   const d = dist(t.x, t.y, S.pos.x, S.pos.y);
@@ -2478,6 +2479,7 @@ function guideUpdate(m) {
       const home = myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home);   // 내 집이 더 가까우면 집으로
       const homeWarm = home && (S.fires.some((f) => f[4] && f[3] > 0 && dist(f[1], f[2], home[2], home[3]) < 12) || (recipes[home[1]].home || {}).tier >= 2 || (S.wx && S.wx.season !== "겨울" && me.warmth > 40 && (m.night || (m.dark || 0) > 0.6) && dist(home[2], home[3], S.pos.x, S.pos.y) < 25)) && !(me.warmth < 50 && !(S.wx && S.wx.season === "여름") && dist(litFire[1], litFire[2], home[2], home[3]) <= 25);   // 재미 시험 73: 집 안에선 "식어 간다, 곁(25m)의 불가로", 나오면 "불빛 안으로(집)" 를 밤새 오갔다 → 집 안 규칙과 같게   // 겨울이 아닌 한밤엔 곁의 내 풀 천막이 먼 불보다 낫다 (run34 129일째: 40m 어둠을 건너 불가로 가다 호랑이)   // 불 없는 풀 천막은 밤새 얼어붙는다: 불가가 낫다
       GUIDE.target = homeWarm && dist(home[2], home[3], S.pos.x, S.pos.y) < dist(litFire[1], litFire[2], S.pos.x, S.pos.y) ? { x: home[2], y: home[3], kind: "struct" } : { x: litFire[1], y: litFire[2], kind: "fire" };
+      if (GUIDE.homeTrip && Date.now() - GUIDE.homeTrip.t < 20000 && dist(GUIDE.homeTrip.x, GUIDE.homeTrip.y, S.pos.x, S.pos.y) < 15) GUIDE.target = { x: GUIDE.homeTrip.x, y: GUIDE.homeTrip.y, kind: "struct", want: sleepWant() };
       if (floodedAt(GUIDE.target.x, GUIDE.target.y, 0.5)) { const dry = dryRefuge(200); if (dry) GUIDE.target = dry; }   // 물 찬 집·불로 끌려가지 않게
       if (GUIDE.roofGo && Date.now() - GUIDE.roofGo.t < 40000 && dist(GUIDE.roofGo.x, GUIDE.roofGo.y, S.pos.x, S.pos.y) < 40) { GUIDE.target = { x: GUIDE.roofGo.x, y: GUIDE.roofGo.y, kind: "spot", want: sleepWant(), strict: true }; return `<div class="gt" title="불이 꺼져 간다. 정한 대로 지붕 밑으로 곧장 가자">${iconImg("__moon", "gic")}</div>`; }   // run34 268일째 새벽: 사위는 불과 20m 열차 칸 사이를 오가다 호랑이 (불빛 밖이면 불로, 불빛 안이면 지붕으로)
       if (S.wreck && !(S.wx && S.wx.season === "겨울") && !(cur && cur.id === "tale") && (!homeWarm || dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y) > 60) && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < dist(GUIDE.target.x, GUIDE.target.y, S.pos.x, S.pos.y)) GUIDE.target = { x: S.wreck[0], y: S.wreck[1], kind: "spot", want: sleepWant(), strict: true };   // 열차 칸이 더 가까우면 그리로

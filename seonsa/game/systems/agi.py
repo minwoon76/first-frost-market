@@ -140,7 +140,7 @@ class AgiSystem:
             if b.get("_by", p.id) != p.id:   # 짝과 함께 기르는 아기: 한 사람 차례에만 줄인다
                 continue
             b["_by"] = p.id
-            b["full"] = max(0.0, b["full"] - B["baby.hunger"] * step)
+            b["full"] = max(0.0, b["full"] - B["baby.hunger"] * step * self.bkl_hunger_k(b))   # 백일 복 (baegil.py)
             age = self.day_no - b["born"]
             parents = [p] + [o for o in [self.spouse_of(p) if hasattr(self, "spouse_of") else None] if o and not o.bot and getattr(o, "baby", None) is b]
             if age >= B["baby.walk"] and not b.get("walked"):

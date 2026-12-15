@@ -11425,6 +11425,32 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_baegil_hundred_days(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.baby = {"name": "복순", "born": w.day_no, "full": 50.0}
+        self.assertEqual(w.bkl_view(p)[0], 0)
+        p.baby["born"] = w.day_no - int(W.B["bkl.days"])
+        self.assertEqual(w.bkl_view(p)[0], 1)
+        p.inv["백설기"] = 4
+        ns = []
+        for i in range(int(W.B["bkl.need"])):
+            o = arrive(w, "이웃%d" % i)
+            o.x, o.y = p.x + 1.0, p.y
+            ns.append(o)
+        w.command(p, {"t": "bkl_share", "id": ns[0].id})
+        self.assertEqual(ns[0].inv.get("백설기"), 1)
+        w.command(p, {"t": "bkl_share", "id": ns[0].id})
+        self.assertEqual(ns[0].inv.get("백설기"), 1)   # 같은 이에게는 한 번
+        for o in ns[1:]:
+            w.command(p, {"t": "bkl_share", "id": o.id})
+        self.assertTrue(p.baby["bkl"])
+        self.assertEqual(p.baby["full"], 100.0)
+        self.assertEqual(p.bkl_done, 1)
+        self.assertEqual(w.bkl_hunger_k(p.baby), W.B["bkl.full"])
+        self.assertEqual(w.bkl_view(p)[3], 1)
+
     def test_mujom_athletes_foot(self):
         w = fresh_world()
         p = arrive(w, "가")

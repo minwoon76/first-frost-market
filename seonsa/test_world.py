@@ -11443,6 +11443,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_baengno_egret(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 3
+        self.assertEqual(w.season, "여름")
+        w.weather = "clear"
+        f = W.Struct(w.nid(), "논", p.x + 40.0, p.y, p.id)
+        w.structs[f.id] = f
+        w.rng = __import__("random").Random(3)
+        W.B["egr.chance"], old = 1.0, W.B["egr.chance"]
+        try:
+            w._step_baengno(1.0)
+        finally:
+            W.B["egr.chance"] = old
+        eg = [e for e in w.egrets.values() if e["field"] == f.id]
+        self.assertEqual(len(eg), int(W.B["egr.n"]))
+        self.assertGreater(w.egr_locust(f), 0)
+        eid = next(k for k, e in w.egrets.items() if e["field"] == f.id)
+        e = w.egrets[eid]
+        p.x, p.y = e["x"] - (W.B["egr.flee"] + 3.0), e["y"]
+        p.run = False
+        w._step_baengno(1.0)
+        self.assertFalse(e["fly"])
+        w.command(p, {"t": "egr_watch", "id": eid})
+        self.assertEqual(p.egr_watched, 1)
+        self.assertEqual(w.egr_view(p)[1], 1)
+        p.x = e["x"] - 1.0
+        w._step_baengno(1.0)
+        self.assertTrue(e["fly"])
+        self.assertGreaterEqual(p.egr_scared, 1)
+
     def test_susemi_vine_scrub(self):
         w = fresh_world()
         p = arrive(w, "가")

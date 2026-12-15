@@ -404,6 +404,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "baengno", "name": "백로", "items": [
+      {"key": "egr.chance", "label": "논에 백로 내려앉을 확률(아침)", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "egr.n", "label": "내려앉는 백로", "unit": "마리", "default": 2, "min": 1, "max": 8, "step": 1, "live": true, "desc": ""},
+      {"key": "egr.scare", "label": "허수아비에 백로가 겁먹는 거리", "unit": "m", "default": 12.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "egr.r", "label": "백로가 메뚜기 쪼는 거리", "unit": "m", "default": 15.0, "min": 0, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "egr.eat", "label": "백로 한 마리 분마다 쪼는 메뚜기", "unit": "", "default": 3.0, "min": 0, "max": 50, "step": 0.5, "live": true, "desc": ""},
+      {"key": "egr.flee", "label": "백로가 날아가는 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "egr.watch", "label": "백로 바라보는 거리", "unit": "m", "default": 14.0, "min": 3, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "egr.rest", "label": "백로 바라볼 때 풀리는 고단함", "unit": "", "default": 15.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "egr.feather", "label": "백로 깃털 줍는 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
     {"id": "susemi", "name": "수세미", "items": [
       {"key": "sse.find", "label": "풀 뜯다 수세미씨 줍기", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "sse.find_max", "label": "수세미씨 줍는 번 많아야", "unit": "번", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},

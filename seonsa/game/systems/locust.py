@@ -88,6 +88,9 @@ class LocustSystem:
             if hens:
                 l["n"] -= B["locust.hen"] * hens * mins
             hog = self.gsd_locust(f) * mins   # 고슴도치 (gosum.py)
+            egr = self.egr_locust(f) * mins   # 백로 (baengno.py)
+            if egr:
+                l["n"] -= egr
             if hog:
                 l["n"] -= hog
                 if o:

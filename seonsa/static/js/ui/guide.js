@@ -5680,7 +5680,7 @@ function guideUpdate(m) {
       const fi = jar[5] || {};
       if ((fi["익음"] || 0) > 0 || fi["막걸리"]) { GUIDE.done.add("brewput"); guideSave(); }
       else if (!me.inv["누룩"]) { GUIDE.done.delete("nuruk"); guideSave(); }
-      else if ((me.inv["쌀밥"] || 0) < 2) { if (!fetch("쌀밥", 2 - (me.inv["쌀밥"] || 0), "술 빚을 쌀밥을 창고에서 꺼내자")) { if ((me.inv["쌀"] || 0) >= 3) { craftName = "쌀밥"; farmHow = "고두밥을 짓자 (쌀 3)"; } else if (!fetch("쌀", 3 - (me.inv["쌀"] || 0), "쌀을 창고에서 꺼내자")) { const f = myStructs().find((st) => st[1] === "논" && fieldCrop(st[5] || {})); GUIDE.target = f ? { x: f[2], y: f[3], kind: "struct" } : null; farmHow = `쌀밥이 모자란다 (${me.inv["쌀밥"] || 0}/2). 논에서 벼를 거두자`; } } }
+      else if ((me.inv["쌀밥"] || 0) < 2) { if (!fetch("쌀밥", 2 - (me.inv["쌀밥"] || 0), "술 빚을 쌀밥을 창고에서 꺼내자")) { if ((me.inv["쌀"] || 0) >= 3) { craftName = "쌀밥"; farmHow = "고두밥을 짓자 (쌀 3)"; } else if (!fetch("쌀", 3 - (me.inv["쌀"] || 0), "쌀을 창고에서 꺼내자")) { const f = myStructs().find((st) => st[1] === "논" && fieldCrop(st[5] || {})), rp = f ? ((f[5] || {})["자람"] || 0) : 0; GUIDE.target = f && rp >= 100 ? { x: f[2], y: f[3], kind: "struct" } : null; farmHow = f && rp >= 100 ? `쌀밥이 모자란다 (${me.inv["쌀밥"] || 0}/2). 논에서 벼를 거두자` : f ? `쌀밥이 모자란다. 논의 벼가 자라는 중 (${Math.floor(rp)}%). 그동안 다른 일을 하자` : "쌀밥이 모자란다. 벼가 자라는 논이 없다. 논에 볍씨를 뿌리거나 이웃에게 쌀을 얻자. 그동안 다른 일을 하자"; }   /* 재미 시험: 새 세계 24일째 심은 논이 없는데 "논에서 벼를 거두자" 로 대상 없이 불가에 서 있었다 */ } }
       else if (!me.inv["물 토기"]) water("술독에 부을 물을 토기에 길어 오자");
       else { GUIDE.target = { x: jar[2], y: jar[3], kind: "struct", want: "술 빚기", strict: true }; farmHow = "술독에 쌀밥과 누룩을 안치자"; }
     } else if (cur.id === "brewtake" && jar) {

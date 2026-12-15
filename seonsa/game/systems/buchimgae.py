@@ -55,7 +55,7 @@ class BuchimgaeSystem:
         p.joy = max(getattr(p, "joy", 0.0), B["jeon.joy"] * 0.5)
         bits = [f"{fi} 넣은 반죽을 달군 돌판에 펴자 지글지글— 빗소리랑 똑같은 소리가 난다. 부침개 {n}장!"]
         if oil:
-            bits.append(f"{oil}을 둘러 가장자리가 바삭하다.")
+            bits.append(f"{oil}을(를) 둘러 가장자리가 바삭하다.")
         came = []
         for o in self.people.values():
             if not o.bot or not o.alive or not o.active or o.downed or o.id not in p.known:

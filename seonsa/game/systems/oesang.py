@@ -93,7 +93,7 @@ class OesangSystem:
                     q.bot.memory_bad[p.id] = q.bot.memory_bad.get(p.id, 0) + 1
                     heard += 1
             p.say(f"외상값 {int(o['owe'])}개를 갚을 날이 지났다. 보부상 장부에 '떼먹음'이라 적혔다."
-                  + (f" 이웃 {heard}이 수군댄다…" if heard else ""), "warn")
+                  + (f" 이웃 {heard}이(가) 수군댄다…" if heard else ""), "warn")
             if hasattr(self, "chr_add"):
                 self.chr_add(f"{p.name}이(가) 보부상 외상값을 떼먹었다.")
 

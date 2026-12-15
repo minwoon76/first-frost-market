@@ -38,6 +38,6 @@ class SsukSystem:
         if ill in ("배탈", "고뿔") and self.rng.random() < B["ssuk.cure"]:
             p.ssuk_cured = getattr(p, "ssuk_cured", 0) + 1
             self.cure(p)
-            return p.say(f"배꼽 위에 뜸쑥을 올려 불을 붙였다. 뜨끈한 기운이 속으로 스민다. {ill}이 가라앉았다.", "good")
+            return p.say(f"배꼽 위에 뜸쑥을 올려 불을 붙였다. 뜨끈한 기운이 속으로 스민다. {ill}이(가) 가라앉았다.", "good")
         p.hp = min(100.0, p.hp + B["ssuk.heal"])
-        p.say("뜸을 떴다. 쑥 타는 냄새가 향긋하고 배가 뜨끈하다." + (f" {ill}은 아직 그대로다." if ill else " 몸이 한결 가뿐하다."), "good")
+        p.say("뜸을 떴다. 쑥 타는 냄새가 향긋하고 배가 뜨끈하다." + (f" {ill}은(는) 아직 그대로다." if ill else " 몸이 한결 가뿐하다."), "good")

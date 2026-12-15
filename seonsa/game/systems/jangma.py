@@ -86,4 +86,4 @@ class JangmaSystem:
             self.structs_changed = True
             o.jangma_mold = getattr(o, "jangma_mold", 0) + 1
             if o.active:
-                o.out.append({"k": "warn", "m": f"창고의 {k}에 퍼렇게 곰팡이가 슬어 하나를 버렸다. 숯 1이나 재 {int(B['jangma.ash'])}를 창고에 넣어 두면 눅눅함을 막는다."})
+                o.out.append({"k": "warn", "m": f"창고의 {k}에 퍼렇게 곰팡이가 슬어 하나를 버렸다. 숯 1이나 재 {int(B['jangma.ash'])}을(를) 창고에 넣어 두면 눅눅함을 막는다."})

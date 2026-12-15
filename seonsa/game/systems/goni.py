@@ -48,7 +48,7 @@ class GoniSystem:
         p.take(g, 1)
         if getattr(p, "run", False) and abs(getattr(p, "mx", 0.0)) + abs(getattr(p, "my", 0.0)) > 0.01:
             p.gni_spooked = getattr(p, "gni_spooked", 0) + 1
-            return p.say(f"{g}을 던지며 뛰어들자 고니들이 푸드덕 물을 차고 멀어졌다. 천천히 다가가 던져야겠다.", "warn") or True
+            return p.say(f"{g}을(를) 던지며 뛰어들자 고니들이 푸드덕 물을 차고 멀어졌다. 천천히 다가가 던져야겠다.", "warn") or True
         p.gni_day = self.day_no
         p.gni_feeds = getattr(p, "gni_feeds", 0) + 1
         p.gni_trust = getattr(p, "gni_trust", 0) + 1
@@ -56,9 +56,9 @@ class GoniSystem:
         if hasattr(self, "_hyang_add"):
             self._hyang_add(p, -B["gni.hyang"])
         if p.gni_trust >= int(B["gni.trust"]):
-            p.say(f"{g}을 한 줌 내밀자 고니 한 마리가 긴 목을 뻗어 손바닥에서 콕콕 쪼아 먹는다. 깃털이 눈보다 하얗다. 이 녀석들, 나를 알아본다.", "good")
+            p.say(f"{g}을(를) 한 줌 내밀자 고니 한 마리가 긴 목을 뻗어 손바닥에서 콕콕 쪼아 먹는다. 깃털이 눈보다 하얗다. 이 녀석들, 나를 알아본다.", "good")
         else:
-            p.say(f"가만히 서서 {g}을 물 위로 흩뿌렸다. 하얀 고니들이 꾸욱꾸욱 울며 천천히 미끄러져 와 받아먹는다. 내일도 오면 더 가까이 오겠지.", "good")
+            p.say(f"가만히 서서 {g}을(를) 물 위로 흩뿌렸다. 하얀 고니들이 꾸욱꾸욱 울며 천천히 미끄러져 와 받아먹는다. 내일도 오면 더 가까이 오겠지.", "good")
         if p.gni_feeds == 1:
             self.chr_add(f"{p.name}이(가) 여울목 고니에게 모이를 주었다")
         return True

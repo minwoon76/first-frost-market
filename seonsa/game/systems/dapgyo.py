@@ -39,13 +39,13 @@ class DapgyoSystem:
         kind = b.kind if b else "다리"
         if p.dap_count < need:
             if not p.bot:
-                p.say(f"대보름 달빛 아래 {kind}를 밟았다 ({p.dap_count}/{need}). 한 번 더 건너자." + (" 이웃과 함께 건너니 발걸음이 가볍다." if with_ else ""), "info")
+                p.say(f"대보름 달빛 아래 {kind}을(를) 밟았다 ({p.dap_count}/{need}). 한 번 더 건너자." + (" 이웃과 함께 건너니 발걸음이 가볍다." if with_ else ""), "info")
             return
         p.dap_year = self.daechu_year()
         p.dap_done = getattr(p, "dap_done", 0) + 1
         p.joy = max(getattr(p, "joy", 0.0), B["dap.joy"])
         if not p.bot:
-            p.say(f"달빛 아래 {kind}를 {need}번 밟았다! 올 한 해 다리 병 없이 튼튼하겠다. 걸음이 가볍다.", "good")
+            p.say(f"달빛 아래 {kind}을(를) {need}번 밟았다! 올 한 해 다리 병 없이 튼튼하겠다. 걸음이 가볍다.", "good")
 
     def dap_strong(self, p):
         return getattr(p, "dap_year", None) == self.daechu_year()

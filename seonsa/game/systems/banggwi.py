@@ -100,7 +100,7 @@ class BanggwiSystem:
         if self.rng.random() < B["bgw.blame"]:
             p.bgw_blamed = getattr(p, "bgw_blamed", 0) + 1
             p.bgw_noticed = max(0, getattr(p, "bgw_noticed", 0) - 1)
-            p.say(f"\"{o.name}, 너지?\" 다들 {o.name}을(를) 쳐다본다. {o.name}이(가) 억울해 얼굴이 벌겋다… (넘어갔지만 {o.name}은 다 안다)", "info")
+            p.say(f"\"{o.name}, 너지?\" 다들 {o.name}을(를) 쳐다본다. {o.name}이(가) 억울해 얼굴이 벌겋다… (넘어갔지만 {o.name}은(는) 다 안다)", "info")
         else:
             p.bgw_caught = getattr(p, "bgw_caught", 0) + 1
             for q in self._bgw_near(p, B["bgw.smell"] * 2):

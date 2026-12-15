@@ -49,7 +49,7 @@ class SotagiSystem:
         p.srd_on = True
         p.srd_rides = getattr(p, "srd_rides", 0) + 1
         flute = next((f for f in FLUTES if p.inv.get(f)), None)
-        p.say("소 등에 훌쩍 올라앉았다. 느릿느릿, 흔들흔들. 다리가 쉰다." + (f" {flute}를 꺼내 입에 물었다." if flute else ""), "good")
+        p.say("소 등에 훌쩍 올라앉았다. 느릿느릿, 흔들흔들. 다리가 쉰다." + (f" {flute}을(를) 꺼내 입에 물었다." if flute else ""), "good")
         return True
 
     def _step_sotagi(self, dt):

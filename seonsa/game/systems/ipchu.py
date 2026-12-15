@@ -32,10 +32,10 @@ class IpchuSystem:
         if self.ipc_window():
             s.inv[GOOD] = 1
             p.ipc_sows = getattr(p, "ipc_sows", 0) + 1
-            return f" 입추 무렵 때맞춰 뿌렸다 — 찬바람 맞으며 자란 김장 {name}는 속이 꽉 찬다."
+            return f" 입추 무렵 때맞춰 뿌렸다 — 찬바람 맞으며 자란 김장 {name}은(는) 속이 꽉 찬다."
         if self.ipc_early():
             s.inv[EARLY] = 1
-            return f" 한여름 땡볕에 뿌린 {name}는 무르기 쉽다는데… 입추(여름 {int(B['ipc.from'])}째 날)까지 기다릴걸."
+            return f" 한여름 땡볕에 뿌린 {name}은(는) 무르기 쉽다는데… 입추(여름 {int(B['ipc.from'])}째 날)까지 기다릴걸."
         return ""
 
     def ipc_yield(self, p, s, crop, n):
@@ -51,7 +51,7 @@ class IpchuSystem:
         if early:
             m = max(1, int(round(n * B["ipc.rot"])))
             p.ipc_rotten = getattr(p, "ipc_rotten", 0) + (n - m)
-            return m, f" 한여름에 뿌린 {name}가 장마에 짓물러 {n - m}포기를 버렸다."
+            return m, f" 한여름에 뿌린 {name}이(가) 장마에 짓물러 {n - m}포기를 버렸다."
         return n, ""
 
     def _step_ipchu(self, dt):

@@ -86,4 +86,4 @@ class SuseSystem:
         o.known.add(p.id)
         if not o.bot:
             o.out.append({"k": "warn", "m": f"간질간질... 눈을 뜨니 {self.label_for(o, p)}이(가) 낄낄댄다. 눈썹에 하얀 가루가! \"그믐밤에 자면 눈썹 센다 했지!\""})
-        return p.say(f"잠든 {self.label_for(p, o)}의 눈썹에 {fl}를 살살 발랐다. 하얗게 셌다! 낄낄.", "good")
+        return p.say(f"잠든 {self.label_for(p, o)}의 눈썹에 {fl}을(를) 살살 발랐다. 하얗게 셌다! 낄낄.", "good")

@@ -54,7 +54,7 @@ class KkamagwiSystem:
                         seen.add(g.id)
                         p.crow_found = getattr(p, "crow_found", 0) + 1
                         what = "무덤" if g.name else "고기 냄새 나는 짐"
-                        p.say(f"까악 까악! 맴돌던 까마귀 떼가 날아오른다. 여기 {what}이 있다.", "good")
+                        p.say(f"까악 까악! 맴돌던 까마귀 떼가 날아오른다. 여기 {what}이(가) 있다.", "good")
         if getattr(self, "_crow_day", None) == self.day_no:
             return
         first = getattr(self, "_crow_day", None) is None

@@ -43,7 +43,7 @@ class StorySystem:
         p.story_at = self.t + B["story.cooldown"]
         for o in self.people.values():
             if o.alive and not o.waiting_train and dist(o.x, o.y, p.x, p.y) <= B["story.range"] + 4:
-                o.out.append({"k": "chat", "who": p.id, "name": self.label_for(o, p), "m": f"(불가에서 {tale}를 꺼낸다...)"})
+                o.out.append({"k": "chat", "who": p.id, "name": self.label_for(o, p), "m": f"(불가에서 {tale}을(를) 꺼낸다...)"})
         return True
 
     def _finish_story(self, p, a):

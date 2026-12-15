@@ -77,5 +77,5 @@ class OtchilSystem:
         ill = getattr(p, "ill", None)
         if ill in ("고뿔", "배탈") and self.rng.random() < B["ot.cure"]:
             self.cure(p)
-            return p.say(f"뜨끈한 옻닭 국물을 들이켰다. 속이 확 풀리며 {ill}이 가라앉았다.", "good")
+            return p.say(f"뜨끈한 옻닭 국물을 들이켰다. 속이 확 풀리며 {ill}이(가) 가라앉았다.", "good")
         p.say("옻닭을 푹 고아 먹었다. 국물이 진하고 속이 뜨끈하다. 몸에 힘이 돈다.", "good")

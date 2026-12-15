@@ -155,7 +155,7 @@ class YakjangsuSystem:
         p.joy = max(getattr(p, "joy", 0.0), B["ykj.joy"])
         self._ykj_leave(s, True)
         p.say("\"여러분, 이건 물엿에 쑥물 탄 겁니다!\" 사람들이 웅성웅성. 속아 산 이들이 조가비를 돌려받았다."
-              + (f" 이웃 {thanked}이 고맙다며 어깨를 두드린다." if thanked else ""), "good")
+              + (f" 이웃 {thanked}이(가) 고맙다며 어깨를 두드린다." if thanked else ""), "good")
         if hasattr(self, "chr_add"):
             self.chr_add(f"{p.name}이(가) 떠돌이 약장수의 가짜 만병통치약을 밝혀냈다.")
         return True

@@ -1885,6 +1885,7 @@ function contextActions() {
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
   if (me.cow && !me.cow[1]) { const need = me.cow[3] ?? (S.balance || {})["cow.feed"] ?? 3; A(`${me.cow[0] === 1 ? "송아지" : "소"} 여물 주기 (마른풀 ${need})`, (inv["마른풀"] || 0) >= need ? () => send({ t: "cow_feed" }) : null, GUIDE.cur === "cowfeed" && (inv["마른풀"] || 0) >= need ? "E" : null, null, "none"); }   // 784장
   if (me.pgu && me.pgu[1]) A("풍구 돌려 바람 쐬기", () => send({ t: "pgu_cool", id: me.pgu[0] }), null, null, "none");   // 783장
+  if (inv["콩국수"] > 0 && (GUIDE.cur === "kgseat" || (me.heat || 0) > 50 || me.hunger < 50)) A(inv["얼음덩이"] ? "얼음 띄운 콩국수 먹기" : "콩국수 먹기", () => send({ t: "use", item: "콩국수" }), GUIDE.cur === "kgseat" ? "E" : null, null, "eat");   // 788장
   if (inv["수정과"] > 0 && S.pos) { const r = (S.balance || {})["sjg.reach"] ?? 3.5, q = curPeople().filter((q) => q[0] !== me.id && dist(q[1], q[2], S.pos.x, S.pos.y) <= r).sort((a, b) => dist(a[1], a[2], S.pos.x, S.pos.y) - dist(b[1], b[2], S.pos.x, S.pos.y))[0];   // 787장
     if (q) A(`${q[5] || "이웃"}에게 수정과 대접`, () => send({ t: "sjg_serve", id: q[0] }), GUIDE.cur === "sjgserve" ? "E" : null, null, "give");
     if (me.che) A("수정과 마셔 체 내리기", () => send({ t: "use", item: "수정과" }), "E", null, "eat"); }

@@ -11421,6 +11421,25 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_kongguksu_cools_summer(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        p.add("콩국수", 2)
+        p.add("얼음덩이", 1)
+        w.t = W.CYCLE + 600.0
+        self.assertEqual(w.season, "여름")
+        p.heat = 90.0
+        p.hunger = 30.0
+        w.command(p, {"t": "use", "item": "콩국수"})
+        self.assertAlmostEqual(p.heat, 90.0 - W.B["kgs.cool"] - W.B["kgs.ice"])
+        self.assertEqual(p.kgs_iced, 1)
+        self.assertNotIn("얼음덩이", p.inv)
+        self.assertAlmostEqual(w.kgs_heat(p), W.B["kgs.heat"])
+        w.t += W.B["kgs.secs"] + 1
+        self.assertEqual(w.kgs_heat(p), 1.0)
+
     def test_sujeonggwa_cures_and_guards_che(self):
         w = fresh_world()
         p = arrive(w, "가")

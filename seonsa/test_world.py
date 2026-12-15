@@ -1415,13 +1415,12 @@ class FirstVillage(unittest.TestCase):
             w._step_dogs(0.1)
         self.assertLess(math.hypot(g.x - p.x, g.y - p.y), 4)
         # 밤에 호랑이를 맡으면 짖어 잠든 주인을 깨운다
+        q = arrive(w, "곁 사람", "요리사")   # arrive 는 세상을 한 번 돌린다 → 호랑이는 그 뒤에 놓는다
+        q.x, q.y, q.waiting_train = g.x + 5, g.y, False
         tg = W.Tiger(w.nid(), g.x + 10, g.y)
         tg.state, tg.target = "prowl", None
-        w.tigers.clear()   # 세상의 다른 호랑이가 더 가까이 와서 주인을 노리면 맴돌기 시험이 흔들린다 (CI 에서 한 번 실패)
+        w.tigers.clear()   # 다른 호랑이가 끼거나 w.step 에 호랑이가 주인을 노리게 바뀌면 맴돌기 시험이 흔들린다 (CI 에서 연달아 실패)
         w.tigers[tg.id] = tg
-        q = arrive(w, "곁 사람", "요리사")
-        q.x, q.y, q.waiting_train = g.x + 5, g.y, False
-        tg.state, tg.target = "prowl", None   # arrive 가 세상을 돌려 호랑이가 먼저 다가올 수 있다 (난수 따라 가끔)
         p.action = {"kind": "sleep", "end": 1e12, "dur": 1e9, "x": p.x, "y": p.y}
         w._dog_acc = 1.0
         w._step_dogs(0.0)

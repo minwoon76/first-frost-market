@@ -11445,6 +11445,70 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_subak_grow_knock_share(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = 900.0
+        while w.season != "여름":
+            w.t += 3600.0
+        home = W.Struct(w.nid(), "흙집", p.x + 2.0, p.y, p.id)
+        w.structs[home.id] = home
+        p.inv["수박씨"] = 3
+        w.command(p, {"t": "use", "item": "수박씨"})
+        self.assertTrue(p.sbk)
+        v = p.sbk
+        p.x, p.y = v["x"], v["y"]
+        w.command(p, {"t": "sbk_knock"})
+        self.assertEqual(getattr(p, "sbk_knocks", 0), 0)   # 아직 수박이 없다
+        def morning(water=True):
+            w.t += 3600.0
+            while w.season != "여름":
+                w.t += 3600.0 * 6
+            if water:
+                v["w"] = w.day_no - 1
+            w._sbk_acc = 10.0
+            w._step_subak(0.0)
+        for _ in range(int(W.B["sbk.fruit"])):
+            morning()
+        self.assertEqual(v["r"], 0)
+        morning(False)
+        morning(False)
+        self.assertEqual(v["r"], 0)   # 물을 안 주면 안 익는다
+        morning()
+        w.command(p, {"t": "sbk_knock"})
+        self.assertEqual(v["k"], 1)   # 딱딱
+        for _ in range(int(W.B["sbk.ripe"]) - 1):
+            morning()
+        w.command(p, {"t": "sbk_knock"})
+        self.assertEqual(v["k"], 2)   # 통통
+        w.command(p, {"t": "sbk_pick"})
+        self.assertEqual(p.inv.get("수박"), 1)
+        self.assertEqual(p.sbk_ripe, 1)
+        # 강물에 담그기
+        from game.terrain import river_x
+        p.x = river_x(p.y)
+        w.command(p, {"t": "use", "item": "수박"})
+        self.assertEqual(p.inv.get("시원한 수박"), 1)
+        # 쪼개 나누기
+        o = arrive(w, "나")
+        o.connected = True
+        o.x, o.y = p.x + 1.0, p.y
+        o.hunger = 40.0
+        self.assertEqual(w.sbk_view(p)[7], 1)
+        w.command(p, {"t": "sbk_share"})
+        self.assertNotIn("시원한 수박", p.inv)
+        self.assertGreater(o.hunger, 40.0)
+        self.assertEqual(p.sbk_shared, 1)
+        # 너무 익으면 터진다
+        p.x, p.y = v["x"], v["y"]
+        for _ in range(int(W.B["sbk.again"])):
+            morning()
+        self.assertEqual(v["r"], 0)
+        for _ in range(int(W.B["sbk.over"]) + 1):
+            morning()
+        self.assertEqual(p.sbk_split, 1)
+
     def test_ssangryuk_game(self):
         w = fresh_world()
         p = arrive(w, "가")

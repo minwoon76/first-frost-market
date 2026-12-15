@@ -186,6 +186,7 @@ function draw(now, dt) {
   for (const d of (S.wx && S.wx.doves) || []) add(1e9 - 1, () => { const x = toX(d[1]), y = toY(d[2]) - sc * 2.2, s = sc * 0.8; ctx.fillStyle = "rgba(40,30,20,0.15)"; ctx.beginPath(); ctx.ellipse(x, toY(d[2]), s * 0.5, s * 0.15, 0, 0, TAU); ctx.fill(); ctx.save(); if (d[3]) { ctx.translate(x, y); ctx.scale(-1, 1); ctx.translate(-x, -y); } dovePose(ctx, x, y, s, Math.max(1, sc * 0.03), now, true, d[0]); ctx.restore(); });   // 469장 나는 비둘기
   for (const b of (S.wx && S.wx.balls) || []) add(b[2], () => drawBall(b, toX, toY, sc, now));
   for (const t of (S.me && S.me.hodu && S.me.hodu[0]) || []) if (!t[3]) add(t[2] + 0.05, () => drawHoduTree(toX(t[1]), toY(t[2]), sc, now, t[0]));   // 816장 호두
+  if (S.me && S.me.sbk && S.me.sbk[0] != null) { const v = S.me.sbk; add(v[1] + 0.05, () => drawSubak(toX(v[0]), toY(v[1]), sc, now, v)); }   // 834장 수박
   if (S.me && S.me.ssr && S.me.ssr[0]) { const g = S.me.ssr; add(g[9] + 1.2, () => drawSsangryuk(toX(g[8]), toY(g[9]), sc, now, g)); }   // 833장 쌍륙
   if (S.me && S.me.pari && S.pos) { const f = S.me.pari; add(S.pos.y + 0.5, () => drawPari(toX(S.pos.x), toY(S.pos.y), sc, now, f)); }   // 832장 파리
   if (S.me && S.me.gmy && S.me.gmy[0]) { const g = S.me.gmy; add(g[7] + 50, () => drawGyeongmae(toX(g[6]), toY(g[7]), sc, now, g)); }   // 831장 경매
@@ -3059,6 +3060,26 @@ function drawHoduTree(x, y, sc, now, id) {   // 816장 호두: 우듬지에 매�
     g.fillStyle = "rgba(230,240,200,0.5)"; g.beginPath(); g.arc(px - sc * 0.04, py - sc * 0.05, sc * 0.035, 0, TAU); g.fill(); }
   g.restore();
 }
+function drawSubak(x, y, sc, now, v) {   // 834장 수박: 땅을 기는 덩굴, 갈라진 잎, 노란 꽃, 줄무늬 수박
+  const g = Math.min(6, v[2]), s = sc * 1.5;
+  ctx.save();
+  ctx.strokeStyle = "#4f7a2a"; ctx.lineWidth = Math.max(1, s * 0.06); ctx.lineCap = "round";
+  const tips = [];
+  for (let i = 0; i < Math.max(1, g); i++) { const a = -0.6 + i * 1.05, len = s * (0.5 + Math.min(g, 4) * 0.28); const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len * 0.45; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + ex) / 2 + s * 0.15, (y + ey) / 2 - s * 0.2, ex, ey); ctx.stroke(); tips.push([ex, ey]); }
+  for (const [lx, ly] of tips) for (let k = 0; k < 2; k++) { const px = lx + (k ? -1 : 1) * s * 0.2, py = ly - s * 0.08 * k; ctx.fillStyle = k ? "#5f9a33" : "#6faf3c"; ctx.beginPath(); ctx.moveTo(px, py); for (let j = 0; j < 5; j++) { const aa = j / 5 * TAU; ctx.lineTo(px + Math.cos(aa) * s * 0.2, py + Math.sin(aa) * s * 0.12); ctx.lineTo(px + Math.cos(aa + 0.6) * s * 0.11, py + Math.sin(aa + 0.6) * s * 0.07); } ctx.fill(); }
+  if (g >= 2 && v[3] < 0) { ctx.fillStyle = "#f2d23a"; for (const [lx, ly] of tips.slice(0, 2)) { ctx.beginPath(); ctx.arc(lx, ly - s * 0.12, s * 0.07, 0, TAU); ctx.fill(); } }
+  if (v[3] >= 0) {
+    const k = 0.35 + v[3] * 0.65, rx = s * 0.55 * k, ry = s * 0.42 * k, mx = x + s * 0.35, my = y - ry * 0.6;
+    ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.ellipse(mx, y + s * 0.05, rx, ry * 0.35, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = "#3f8a2c"; ctx.strokeStyle = "#1f4a16"; ctx.lineWidth = Math.max(1, s * 0.04); ctx.beginPath(); ctx.ellipse(mx, my, rx, ry, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#1d4d1a"; ctx.lineWidth = Math.max(1, s * 0.05 * k);
+    for (let j = -2; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(mx + j * rx * 0.33, my - ry * 0.95); for (let t = -0.9; t <= 0.9; t += 0.3) ctx.lineTo(mx + j * rx * 0.33 * Math.cos(t) * 1.05 + Math.sin(t * 6) * s * 0.02, my + t * ry); ctx.stroke(); }
+    ctx.fillStyle = "rgba(255,255,255,0.25)"; ctx.beginPath(); ctx.ellipse(mx - rx * 0.35, my - ry * 0.4, rx * 0.25, ry * 0.15, -0.4, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  if (v[3] >= 0 && v[6] && v[5]) worldLabel(v[5] === 1 ? "딱딱" : v[5] === 2 ? "통통!" : "퍽퍽", x + s * 0.35, y - s * 1.3, s * 0.9, v[5] === 2 ? "#fff2a8" : "#e8e8e8", true);
+}
+
 function drawSsangryuk(x, y, sc, now, g) {   // 833장 쌍륙판: 칸 새긴 널빤지, 흰 말(나)·검은 말(상대), 주사위 둘
   const L = g[6], s = sc * 1.4, w = s * 4.2, h = s * 1.1, bx = x - w / 2, by = y + s * 0.45;
   ctx.save();

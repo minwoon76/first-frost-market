@@ -90,7 +90,8 @@ class TowerSystem:
                     heard += 1
                     if o.bot:
                         o.bot.on_tiger(tg)
-                    else:
+                    elif self.t - getattr(o, "_tower_heard", -1e9) >= B["tower.hear_gap"]:   # 재미 시험: 망루·호랑이마다 따로 알려 한 사람에게 하룻밤 130번 넘게 → 사람마다 간격
+                        o._tower_heard = self.t
                         o.out.append({"k": "warn", "m": f"망루에서 딱딱이 소리! 호랑이가 {dr}쪽에서 다가온다. 불가로 모이자!", "snd": "bell", "x": tg.x, "y": tg.y})
                 owner = self.people.get(s.owner)
                 if owner and heard:

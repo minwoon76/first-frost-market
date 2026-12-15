@@ -11425,6 +11425,54 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jine_centipede_under_stone(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = w.t - (w.t % 3600) + 600 + 3600 * 2
+        w.weather = "clear"
+        r = next(r for r in w.res.values() if r.kind == "stone")
+        p.x, p.y = r.x + 1.0, r.y
+        old = W.B["jne.chance"]
+        W.B["jne.chance"] = 1.0
+        try:
+            w.jne_find(p, r)
+        finally:
+            W.B["jne.chance"] = old
+        self.assertTrue(p.jne_on)
+        self.assertEqual(w.jne_view(p)[0], 1)
+        p.inv["나뭇가지"] = 2
+        w.rng = __import__("random").Random(3)
+        W.B["jne.catch"], oc = 1.0, W.B["jne.catch"]
+        try:
+            w.command(p, {"t": "jne_catch"})
+        finally:
+            W.B["jne.catch"] = oc
+        self.assertEqual(p.inv.get("지네"), 1)
+        self.assertIsNone(p.jne_on)
+        p.jne_on = [w.t, r.x, r.y]
+        w.t += W.B["jne.window"] + 1
+        hp = p.hp
+        W.B["jne.bite"], ob = 1.0, W.B["jne.bite"]
+        try:
+            w._step_jine(2.0)
+        finally:
+            W.B["jne.bite"] = ob
+        self.assertEqual(p.jne_bit, 1)
+        self.assertLess(p.hp, hp)
+        self.assertEqual(w.jne_view(p)[3], 1)
+        p.inv["된장"] = 1
+        w.command(p, {"t": "jne_cure"})
+        self.assertEqual(p.jne_cured, 1)
+        self.assertEqual(w.jne_view(p)[3], 0)
+        p.jne_on = [w.t, r.x, r.y]
+        p.x += 5.0
+        w._step_jine(2.0)
+        self.assertIsNone(p.jne_on)
+        self.assertEqual(p.jne_bit, 1)
+        from game.systems.bobusang import BUY
+        self.assertIn("지네", BUY)
+
     def test_seonang_cairn_bless(self):
         w = fresh_world()
         p = arrive(w, "가")

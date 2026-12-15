@@ -73,7 +73,7 @@ class CheonggukSystem:
             p.take(side)
             p.hunger = min(100.0, p.hunger + B["cg.extra"])
             p.joy = max(getattr(p, "joy", 0.0), B["cg.joy"])
-            p.say(f"보글보글 끓는 청국장에 {side}를 썰어 넣었다. 구수하고 칼칼하다. 밥 한 그릇이 뚝딱이다.", "good")
+            p.say(f"보글보글 끓는 청국장에 {side}을(를) 썰어 넣었다. 구수하고 칼칼하다. 밥 한 그릇이 뚝딱이다.", "good")
         elif p.cg_eaten <= 1:
             p.say("청국장을 풀어 끓였다. 고린내는 어디 가고 구수한 냄새만 남았다. 속이 뜨끈하다.", "good")
         self._cg_smell(p, lambda o: f"{self.label_for(o, p)} 쪽에서 청국장 끓는 냄새가 난다. 군침이 돈다.")

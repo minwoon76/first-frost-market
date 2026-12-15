@@ -58,7 +58,7 @@ class JeongiSystem:
                 o.ef_zaps = getattr(o, "ef_zaps", 0) + 1
             for p in self.people.values():
                 if p.active and not p.bot and dist(p.x, p.y, s.x, s.y) <= B["gor.hear"]:
-                    p.out.append({"k": "sound", "m": f"파직-! 밭가 쇠줄에서 불꽃이 튄다. {beast}가 화들짝 놀라 달아난다.", "snd": "zap", "x": s.x, "y": s.y})
+                    p.out.append({"k": "sound", "m": f"파직-! 밭가 쇠줄에서 불꽃이 튄다. {beast}이(가) 화들짝 놀라 달아난다.", "snd": "zap", "x": s.x, "y": s.y})
             return True
         return False
 

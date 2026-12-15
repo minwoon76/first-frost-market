@@ -2411,7 +2411,7 @@ function contextActions() {
   // 매사냥: 나무 곁에서 부르기 · 먹이기 · 날리기
   {
     const bl = S.balance || {}, hfood = ["생고기", "고기", "구운 고기", "육포", "물고기"].find((k) => inv[k]);
-    if (!inv["매"] && inv["매 장갑"] && hfood && typeof nearestRes === "function" && nearestRes("tree", 1, bl["hawk.tree"] ?? 5)) A(`매 부르기 (${hfood}을 흔든다)`, () => send({ t: "hawk_call" }), null, null, "story");
+    if (!inv["매"] && inv["매 장갑"] && hfood && typeof nearestRes === "function" && nearestRes("tree", 1, bl["hawk.tree"] ?? 5)) A(josa(`매 부르기 (${hfood}을(를) 흔든다)`), () => send({ t: "hawk_call" }), null, null, "story");
     const gmBank = S.pos && typeof riverX === "function" && Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2 + (bl["gm.reach"] ?? 4) && !(S.wx && S.wx.season === "겨울");   // 가마우지 (294장)
     if (gmBank && !inv["가마우지"] && inv["물고기"]) A("가마우지 부르기 (물고기를 흔든다)", () => send({ t: "gm_call" }), GUIDE.cur === "gmcall" ? "E" : null, null, "gather");
     if (gmBank && inv["가마우지"]) A(me.gmRest > 0 ? `가마우지: 날개 말리는 중 (${me.gmRest}초)` : `가마우지 풀기 (고기잡이${inv["끈"] ? "" : " · 목에 맬 끈이 없다"})`, me.gmRest > 0 ? null : () => send({ t: "gm_fish" }), GUIDE.cur === "gmfish" && !(me.gmRest > 0) ? "E" : null, null, me.gmRest > 0 ? "none" : "gather");

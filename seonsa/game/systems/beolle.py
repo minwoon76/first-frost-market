@@ -60,7 +60,7 @@ class BeolleSystem:
         p.btl = bs
         p.btl_found = getattr(p, "btl_found", 0) + 1
         p.btl_best = max(getattr(p, "btl_best", 0), power)
-        p.say(f"수액 냄새 나는 나무 틈에서 {kind}를 잡았다! " + ("뿔이 우람하다!" if rare else "집게가 번쩍번쩍!") + f" (힘 {power})", "good")
+        p.say(f"수액 냄새 나는 나무 틈에서 {kind}을(를) 잡았다! " + ("뿔이 우람하다!" if rare else "집게가 번쩍번쩍!") + f" (힘 {power})", "good")
         return True
 
     def _btl_get(self, p, msg):
@@ -126,7 +126,7 @@ class BeolleSystem:
             p.say(f"나뭇가지 위에서 {b[0]}와 {o.name}의 벌레(힘 {them})가 맞붙었다! 집게로 번쩍 들어 휙! 이겼다! (힘 {b[1]})", "good")
         else:
             b[4] = self.day_no
-            p.say(f"{o.name}의 벌레(힘 {them})가 {b[0]}를 밀어내 떨어뜨렸다. 졌다… {o.name}: \"내일 또 붙자!\"", "info")
+            p.say(f"{o.name}의 벌레(힘 {them})가 {b[0]}을(를) 밀어내 떨어뜨렸다. 졌다… {o.name}: \"내일 또 붙자!\"", "info")
         return True
 
     def btl_view(self, p):

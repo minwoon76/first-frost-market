@@ -37,7 +37,7 @@ class KkachiSystem:
             return p.say("까치밥으로 남길 감 하나나 열매 두 알이 없다.")
         p.kkachi_until = max(self.t, getattr(p, "kkachi_until", 0.0)) + B["kkachi.days"] * CYCLE
         p.kkachi_feeds = getattr(p, "kkachi_feeds", 0) + 1
-        p.say(f"가지 끝에 {what}를 까치밥으로 남겼다. 깍깍! 까치 한 마리가 내려앉아 쪼더니 곁을 맴돈다.", "good")
+        p.say(f"가지 끝에 {what}을(를) 까치밥으로 남겼다. 깍깍! 까치 한 마리가 내려앉아 쪼더니 곁을 맴돈다.", "good")
         self.witness(p, lambda o: f"{self.label_for(o, p)}이(가) 나무에 까치밥을 남겼다.", p.x, p.y)
 
     def kkachi_snake(self, p):

@@ -55,7 +55,7 @@ class EochiSystem:
             sound, what = MIMIC[self.rng.randrange(len(MIMIC))]
             p.ech_call = [0, what, 0, 0, round(jay.x, 1), round(jay.y, 1), t, sound]
             if self.ech_knows(p):
-                p.out.append({"k": "info", "m": f"나무 위에서 \"{sound}\" …하지만 끝이 깍깍 갈라진다. 어치가 또 {what}를 흉내 내는구나."})
+                p.out.append({"k": "info", "m": f"나무 위에서 \"{sound}\" …하지만 끝이 깍깍 갈라진다. 어치가 또 {what}을(를) 흉내 내는구나."})
             else:
                 p.out.append({"k": "growl" if what == "범 울음" else "info", "m": f"숲 어딘가에서 \"{sound}\" 소리가 들린다!?",
                               "snd": "growl_far" if what == "범 울음" else None, "x": round(jay.x, 1), "y": round(jay.y, 1)})
@@ -102,7 +102,7 @@ class EochiSystem:
         else:
             p.ech_fooled = getattr(p, "ech_fooled", 0) + 1
             p.joy = max(getattr(p, "joy", 0.0), B["ech.joy"])
-            p.say(f"나뭇가지에 파란 날개깃 어치가 앉아 고개를 갸웃한다. \"{c[7]}\" …네 녀석이 {c[1]}를 흉내 낸 거였구나! 피식 웃음이 난다.", "good")
+            p.say(f"나뭇가지에 파란 날개깃 어치가 앉아 고개를 갸웃한다. \"{c[7]}\" …네 녀석이 {c[1]}을(를) 흉내 낸 거였구나! 피식 웃음이 난다.", "good")
         if learned:
             p.say("어치 소리를 몇 번 살피다 보니 귀가 트였다. 이제 소리만 들어도 진짜 경보인지 흉내인지 안다.", "good")
         return True

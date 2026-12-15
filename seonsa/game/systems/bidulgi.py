@@ -58,7 +58,7 @@ class BidulgiSystem:
         s._dove_fed = self.t
         p.dove_feeds = getattr(p, "dove_feeds", 0) + 1
         if s.inv.get(DOVE, 0) + getattr(s, "_dove_out", 0) > 0:
-            p.say(f"비둘기장 앞에 {seed}를 뿌렸다. 구구구, 비둘기들이 부지런히 쪼아 먹는다.", "good")
+            p.say(f"비둘기장 앞에 {seed}을(를) 뿌렸다. 구구구, 비둘기들이 부지런히 쪼아 먹는다.", "good")
             return True
         s.inv["모이"] = s.inv.get("모이", 0) + 1
         self.structs_changed = True
@@ -67,7 +67,7 @@ class BidulgiSystem:
             s.inv[DOVE] = 2
             p.say("푸드덕! 들비둘기 두 마리가 비둘기장에 내려앉아 둥지를 틀었다. 구구구구.", "good")
         else:
-            p.say(f"비둘기장 앞에 {seed}를 뿌렸다. 멀리 나뭇가지에서 비둘기가 지켜본다 ({s.inv['모이']}/{int(B['dove.feeds'])}).", "info")
+            p.say(f"비둘기장 앞에 {seed}을(를) 뿌렸다. 멀리 나뭇가지에서 비둘기가 지켜본다 ({s.inv['모이']}/{int(B['dove.feeds'])}).", "info")
         return True
 
     def dove_targets(self, p):
@@ -114,7 +114,7 @@ class BidulgiSystem:
         else:
             o.dove_got = getattr(o, "dove_got", 0) + 1
             self.lonely_ease(o, B["lonely.letter"])   # 외로움 (oeroum.py)
-            o.say(f"구구구, 비둘기 한 마리가 어깨에 내려앉았다. 발목의 쪽지: \"{name}가 안부 전해요. 잘 지내죠?\"", "good")
+            o.say(f"구구구, 비둘기 한 마리가 어깨에 내려앉았다. 발목의 쪽지: \"{name}이(가) 안부 전해요. 잘 지내죠?\"", "good")
         v["back"] = True
 
     def _step_bidulgi(self, dt):

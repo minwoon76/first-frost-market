@@ -108,7 +108,7 @@ class MetbidulgiSystem:
             return p.say("혼자 남은 멧비둘기다. 차마 겨누지 못하겠다.") or True
         p.mbd_hunts = getattr(p, "mbd_hunts", 0) + 1
         if self.rng.random() >= B["mbd.hit"]:
-            p.say(f"{w}를 날렸지만 빗나갔다. 한 쌍이 푸드득 날아올랐다가 저만치 다시 내려앉는다.", "info")
+            p.say(f"{w}을(를) 날렸지만 빗나갔다. 한 쌍이 푸드득 날아올랐다가 저만치 다시 내려앉는다.", "info")
             return True
         if p.add(MEAT, 1) <= 0:
             return p.say("가방이 꽉 찼다.") or True

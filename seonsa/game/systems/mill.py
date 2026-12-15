@@ -134,5 +134,5 @@ class MillSystem:
                 s.inv.pop("찧는", None)
                 who = self.people.get(getattr(s, "miller", None) or s.owner)
                 if who and who.active and dist(who.x, who.y, s.x, s.y) < 150:
-                    who.out.append({"k": "good", "m": f"{s.kind}가 곡식을 다 찧었다. 가루를 퍼 가자.", "x": s.x, "y": s.y})
+                    who.out.append({"k": "good", "m": f"{s.kind}이(가) 곡식을 다 찧었다. 가루를 퍼 가자.", "x": s.x, "y": s.y})
             self.structs_changed = True

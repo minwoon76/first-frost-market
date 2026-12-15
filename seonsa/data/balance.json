@@ -6694,6 +6694,7 @@
       {"key": "dolmen.team_pow", "label": "함께 끌 때 힘이 느는 정도", "unit": "제곱", "default": 1.5, "min": 1, "max": 3, "step": 0.1, "live": true, "desc": "n명이 끌면 n의 이 제곱만큼 빨라진다. 1.5면 둘은 2.8배, 셋은 5.2배."},
       {"key": "dolmen.lead_keep", "label": "앞잡이가 손을 놓았다고 보는 시간", "unit": "초", "default": 20.0, "min": 3, "max": 300, "step": 1, "live": true, "desc": "이만큼 안 끌면 다른 사람이 새로 끌 수 있다."},
       {"key": "dolmen.call_range", "label": "영차 소리가 들리는 거리", "unit": "m", "default": 45.0, "min": 5, "max": 300, "step": 5, "live": true, "desc": "주민이 듣고 거들러 온다."},
+      {"key": "dolmen.call_gap", "label": "영차 외침 간격", "unit": "초", "default": 120, "min": 0, "max": 1200, "step": 10, "live": true, "desc": "큰 돌 끌 때 영차 알림은 돌마다 이 간격에 한 번"},
       {"key": "dolmen.arrive", "label": "집 곁에 닿았다고 보는 거리", "unit": "m", "default": 9.0, "min": 3, "max": 40, "step": 0.5, "live": true, "desc": ""},
       {"key": "dolmen.arrive_crowd", "label": "앞이 막혔을 때 닿았다고 보는 거리", "unit": "m", "default": 32.0, "min": 9, "max": 60, "step": 1, "live": true, "desc": "집 둘레가 붐벼 돌이 더 못 나아가면 이 거리 안에서 세운다"},
       {"key": "dolmen.arrive_stuck", "label": "세 번 막히면 닿았다고 보는 거리", "unit": "m", "default": 70.0, "min": 9, "max": 200, "step": 1, "live": true, "desc": "붐비는 마을에서 집 앞 길이 지은 것들로 막히면 그 자리에 세운다."},

@@ -1882,6 +1882,8 @@ function contextActions() {
   if (me.drk && me.drk[0] && me.drk[1] === 2) A("두렁콩 거두기", () => send({ t: "drk_take", id: me.drk[0] }), "E", null, "none");   // 754장
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
+  if (me.jpk && me.jpk.s && me.jpk.s[2]) A("접시꽃 씨 받기", () => send({ t: "jpk_take" }), "E", null, "none");   // 768장
+  if (me.jpk && me.jpk.pl) A("접시꽃 심기", () => { const sp = me.jpk.sp, near = sp && S.pos && Math.hypot(sp[0] - S.pos.x, sp[1] - S.pos.y) <= 3; send(near ? { t: "jpk_plant", x: sp[0], y: sp[1] } : { t: "jpk_plant" }); }, "E", null, "none");   // 768장
   if (me.mnp && me.mnp[1]) A("문패 달기", () => send({ t: "mnp_hang" }), "E", null, "none");   // 767장
   if (me.ssh && me.ssh.s && me.ssh.s[2]) A("상사화 알뿌리 캐기", () => send({ t: "ssh_dig" }), "E", null, "none");   // 766장
   if (me.ssh && me.ssh.pl) A("상사화 심기", () => { const sp = me.ssh.sp, near = sp && S.pos && Math.hypot(sp[0] - S.pos.x, sp[1] - S.pos.y) <= 3; send(near ? { t: "ssh_plant", x: sp[0], y: sp[1] } : { t: "ssh_plant" }); }, "E", null, "none");   // 766장

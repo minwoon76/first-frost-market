@@ -5651,6 +5651,28 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawHollyhock(g, x, y, u, now, lv, wild) {   // 768장 접시꽃: 키 큰 꽃대에 접시 같은 꽃이 아래서부터 피어 오른다 (lv 0 잎, 0.15~1 꽃 높이, 2 씨꼬투리)
+  g.save();
+  g.fillStyle = "rgba(40,30,20,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.05, u * (wild ? 0.8 : 0.4), u * 0.2, 0, 0, TAU); g.fill();
+  const n = wild ? 4 : 1, cols = ["#e85a8a", "#f4a0c0", "#c8344a", "#f8e0e8"];
+  for (let i = 0; i < n; i++) {
+    const dx = n === 1 ? 0 : (i / (n - 1) * 2 - 1) * u * 0.55, bx = x + dx, sw = Math.sin(now / 1600 + i * 1.7) * u * 0.04;
+    for (const s of [-1, 1]) { g.fillStyle = "#5a9a3a"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.5, u * 0.02); g.beginPath(); g.ellipse(bx + s * u * 0.2, y - u * 0.06, u * 0.2, u * 0.12, s * 0.3, 0, TAU); g.fill(); g.stroke(); }
+    if (lv <= 0) continue;
+    const H = u * (2.4 + (i % 2) * 0.4), tx = bx + sw;
+    g.strokeStyle = lv >= 2 ? "#8a7048" : "#4a7a2a"; g.lineWidth = Math.max(1, u * 0.06); g.lineCap = "round"; g.beginPath(); g.moveTo(bx, y); g.quadraticCurveTo(bx, y - H * 0.5, tx, y - H); g.stroke();
+    const K = 7;
+    for (let k = 0; k < K; k++) {
+      const t = (k + 0.5) / K, fx = bx + (tx - bx) * t + (k % 2 ? 1 : -1) * u * 0.1, fy = y - H * t;
+      if (lv >= 2) { g.fillStyle = "#a08858"; g.beginPath(); g.arc(fx, fy, u * 0.07, 0, TAU); g.fill(); continue; }
+      if (t <= lv) { const r = u * (0.2 - t * 0.06); g.fillStyle = cols[(i + k) % cols.length]; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015);
+        g.beginPath(); for (let q = 0; q < 5; q++) { const a = q / 5 * TAU + i; g.ellipse(fx + Math.cos(a) * r * 0.45, fy + Math.sin(a) * r * 0.35, r * 0.55, r * 0.45, a, 0, TAU); } g.fill(); g.stroke();
+        g.fillStyle = "#f8e878"; g.beginPath(); g.arc(fx, fy, r * 0.25, 0, TAU); g.fill(); }
+      else { g.fillStyle = "#7aaa4a"; g.beginPath(); g.ellipse(fx, fy, u * 0.06, u * 0.09, 0, 0, TAU); g.fill(); }
+    }
+  }
+  g.restore();
+}
 function drawNameplate(st, x, y, sc) {   // 767장 문패: 문간 기둥에 걸린 나무판, 숯으로 쓴 이름
   const g = ctx, name = String(st[5]["문패"]).slice(0, 6), px = x + sc * 1.05, py = y - sc * 0.7, w = sc * (0.6 + name.length * 0.3), h = sc * 0.55;
   g.save();

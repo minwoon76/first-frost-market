@@ -172,6 +172,7 @@ class SocialSystem:
         self.mtr_gift(p, o, item)   # 미투리 (mituri.py)
         self.ayk_gift(p, o, item)   # 아욱국 (auk.py)
         self.dg_gift(p, o, item)   # 댕기 (daenggi.py)
+        self.dbk_gift(p, o, item)   # 동백꽃 (dongbaek.py)
         self.bjm_gift(p, o, item)   # 복주머니 (bokjumeoni.py)
         if item == "짚신":
             p.shoe_gifts = getattr(p, "shoe_gifts", 0) + 1

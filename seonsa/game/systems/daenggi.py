@@ -24,7 +24,7 @@ class DaenggiSystem:
             return
         self._dg_acc = 0.0
         for p in self.people.values():
-            if p.bot or not p.alive or not getattr(p, "connected", False) or not self.dg_on(p):
+            if p.bot or not p.alive or not getattr(p, "connected", False) or not (self.dg_on(p) or self.dbk_glossy(p)):   # 동백기름 바른 머리도 (dongbaek.py)
                 continue
             if getattr(p, "dg_day", None) == self.day_no:
                 continue
@@ -35,7 +35,7 @@ class DaenggiSystem:
             p.dg_day = self.day_no
             p.dg_praised = getattr(p, "dg_praised", 0) + 1
             p.joy = max(getattr(p, "joy", 0.0), B["dg.joy"])
-            line = PRAISE[(p.dg_praised + o.id) % len(PRAISE)]
+            line = PRAISE[(p.dg_praised + o.id) % len(PRAISE)] if self.dg_on(p) else "어머, 머리가 반지르르하네! 동백기름 발랐구먼."
             p.out.append({"k": "chat", "who": o.id, "name": self.label_for(p, o), "m": line})
             if p.dg_praised == 1:
                 p.say("댕기 칭찬을 들었다. 괜히 어깨가 으쓱하다. 하루 한 번쯤 마을을 한 바퀴 돌아볼까.", "good")

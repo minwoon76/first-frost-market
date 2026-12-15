@@ -46,14 +46,17 @@ class YeondeungSystem:
         cur = s.inv.get("기름", 0)
         if cur >= B["deung.max"] - 1:
             return p.say("연등에 기름이 넉넉하다.")
-        if p.has("들기름"):
+        k = self.dbk_lamp(p)   # 동백기름은 더 오래 탄다 (dongbaek.py)
+        if k:
+            add, what = B["deung.oil"] * k, "동백기름"
+        elif p.has("들기름"):
             p.take("들기름")
             add, what = B["deung.oil"], "들기름"
         elif p.has("밀초"):
             p.take("밀초")
             add, what = B["deung.candle"], "밀초"
         else:
-            return p.say("연등에 넣을 들기름이나 밀초가 없다.")
+            return p.say("연등에 넣을 들기름·동백기름이나 밀초가 없다.")
         s.inv["기름"] = round(min(B["deung.max"], cur + add), 1)
         self.structs_changed = True
         p.deung_fills = getattr(p, "deung_fills", 0) + 1

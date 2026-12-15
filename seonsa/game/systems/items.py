@@ -35,6 +35,8 @@ class ItemSystem:
             return self.ssk_read(p)   # 쪽지 (jjokji.py)
         if item == "쇠뜨기":
             return self.sdu_scrub(p)   # 쇠뜨기 (soetteugi.py)
+        if item == "동백기름":
+            return self.dbk_use(p)   # 동백 (dongbaek.py)
         if item == "엉겅퀴 잎":
             return self.ekg_use(p)   # 엉겅퀴 (eonggeongkwi.py)
         if item == "오소리 기름":

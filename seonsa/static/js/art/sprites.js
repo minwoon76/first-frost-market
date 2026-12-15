@@ -5651,6 +5651,23 @@ function drawRackPersimmons(st, x, y, u, now) {   // 753장: 덕장에 줄줄이
   }
   g.restore();
 }
+function drawCamellia(g, x, y, u, now, st) {   // 763장 동백: 반질반질 짙은 늘푸른 잎, 겨울엔 새빨간 꽃과 발치에 통째로 떨어진 꽃, 가을엔 동그란 열매
+  g.save();
+  g.fillStyle = "rgba(20,30,10,0.25)"; g.beginPath(); g.ellipse(x, y + u * 0.08, u * 1.0, u * 0.3, 0, 0, TAU); g.fill();
+  if (st === 2) { for (const [fx, fy] of [[-0.7, 0.05], [0.55, 0.12], [-0.2, 0.22], [0.9, -0.02]]) { g.fillStyle = "#d42a38"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015); g.beginPath(); g.arc(x + fx * u, y + fy * u, u * 0.1, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#f2d040"; g.beginPath(); g.arc(x + fx * u, y + fy * u, u * 0.035, 0, TAU); g.fill(); } }
+  inked(g, THEME.trunk, Math.max(0.6, u * 0.03), (c) => rrect(c, x - u * 0.09, y - u * 0.9, u * 0.18, u * 0.9, u * 0.05));
+  const blobs = [[0, -1.55, 0.6], [-0.45, -1.25, 0.48], [0.45, -1.25, 0.48], [-0.2, -1.9, 0.42], [0.25, -1.95, 0.4], [0, -1.15, 0.5]];
+  for (const [bx, by, r] of blobs) { g.fillStyle = "#2a5a30"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.6, u * 0.025); g.beginPath(); g.arc(x + bx * u, y + by * u, r * u, 0, TAU); g.fill(); g.stroke(); }
+  g.fillStyle = "rgba(200,240,190,0.35)"; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.25 + (i % 3) * 0.15; g.beginPath(); g.ellipse(x + Math.cos(a) * r * u, y - u * 1.5 + Math.sin(a) * r * u * 0.7, u * 0.09, u * 0.04, a, 0, TAU); g.fill(); }
+  if (st === 2 || st === 1) {
+    for (let i = 0; i < 16; i++) {
+      const a = i * 2.39 + 0.4, r = 0.12 + (i % 4) * 0.16, fx = x + Math.cos(a) * r * u * 1.35, fy = y - u * 1.5 + Math.sin(a) * r * u * 0.95;
+      if (st === 2) { g.fillStyle = "#d42a38"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015); g.beginPath(); g.arc(fx, fy, u * 0.13, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "#f2d040"; g.beginPath(); g.arc(fx, fy, u * 0.04, 0, TAU); g.fill(); }
+      else { g.fillStyle = "#a8743a"; g.strokeStyle = THEME.ink; g.lineWidth = Math.max(0.4, u * 0.015); g.beginPath(); g.arc(fx, fy, u * 0.08, 0, TAU); g.fill(); g.stroke(); }
+    }
+  }
+  g.restore();
+}
 function drawForsythia(g, x, y, u, now, st) {   // 762장 개나리: 활처럼 휘어 늘어진 가지, 봄엔 노란 종꽃이 가지마다. st 0 갓 꽂은 가지, 1 뿌리 내린 덤불, 2 큰 덤불
   g.save();
   const season = S.wx && S.wx.season, spring = season === "봄", winter = season === "겨울";

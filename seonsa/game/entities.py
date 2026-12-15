@@ -103,7 +103,7 @@ class Person:
         self.kills = 0
 
     # 돈(조가비)은 작은 끈에 꿰어 다녀서 짐 칸을 차지하지 않는다
-    WEIGHTLESS = ("조가비", "말", "달구지", "매", "가마우지", "송아지", "소")
+    WEIGHTLESS = ("조가비", "말", "달구지", "매", "가마우지", "송아지", "소", "당나귀")
 
     def count(self):
         return sum(n for k, n in self.inv.items() if k not in self.WEIGHTLESS)
@@ -111,7 +111,7 @@ class Person:
     def inv_cap(self):
         """들 수 있는 물건 수. 수레가 있으면 더 든다."""
         # int: balance 기본값이 6.0 처럼 실수면 (망태기 mt.cap) 가방 끝 칸에 든 짐 수가 실수가 되어 range() 가 깨졌다 (r34 콩 심기 TypeError 450번)
-        return int(B["person.inv_limit"] + (B["tools.cart_bonus"] if self.inv.get("수레") else 0) + (B["cloth.sack"] if self.inv.get("삼베 자루") else 0) + (B["sled.cap"] if getattr(self, "sled_on", False) else 0) + (B["jige.cap"] if self.inv.get("지게") else 0) + (B["car.cap"] if self.inv.get("증기 자동차") else 0) + (B["mt.cap"] if self.inv.get("망태기") else 0) + (B["horse.cap"] if self.inv.get("말") else 0) + (B["cart.cap"] if self.inv.get("말") and self.inv.get("달구지") else 0) + (B["sdj.cap"] if self.inv.get("소") and self.inv.get("달구지") and not self.inv.get("말") else 0) + (B["dld.cap"] if getattr(self, "dld_done", False) else 0))
+        return int(B["person.inv_limit"] + (B["tools.cart_bonus"] if self.inv.get("수레") else 0) + (B["cloth.sack"] if self.inv.get("삼베 자루") else 0) + (B["sled.cap"] if getattr(self, "sled_on", False) else 0) + (B["jige.cap"] if self.inv.get("지게") else 0) + (B["car.cap"] if self.inv.get("증기 자동차") else 0) + (B["mt.cap"] if self.inv.get("망태기") else 0) + (B["horse.cap"] if self.inv.get("말") else 0) + (B["cart.cap"] if self.inv.get("말") and self.inv.get("달구지") else 0) + (B["sdj.cap"] if self.inv.get("소") and self.inv.get("달구지") and not self.inv.get("말") else 0) + (B["dld.cap"] if getattr(self, "dld_done", False) else 0) + (B["dnk.cap"] if getattr(self, "dnk_load", False) and self.inv.get("당나귀") else 0))
 
     def add(self, item, n=1):
         if item not in self.WEIGHTLESS:

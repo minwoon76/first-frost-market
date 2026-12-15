@@ -112,6 +112,8 @@ class CowSystem:
             return ""
         if self.cil_on(p):   # 소 앓이 (soalli.py)
             return " 앓는 소는 쟁기를 못 끈다. 혼자 겨우 얕게 갈았다."
+        if self.ssm_tired(p):   # 소싸움 (sossaum.py)
+            return " 싸움판에서 기운을 다 쓴 소가 드러누워 일어나질 않는다. 혼자 겨우 얕게 갈았다."
         balk, extra = self.ktr_plow(p, s)   # 코뚜레 (kotture.py)
         if balk:
             return " 이랴! 이랴! …소가 네 발로 버티고 서서 꿈쩍도 않는다. 혼자 겨우 얕게 갈았다. (코뚜레를 꿰면 말을 듣는다)"

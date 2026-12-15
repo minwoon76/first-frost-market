@@ -11424,6 +11424,122 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dangnagwi_stubborn_donkey(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        cap0 = p.inv_cap() if callable(getattr(p, "inv_cap", None)) else None
+        s = W.Struct(w.nid(), "보부상", p.x + 1.0, p.y, None)
+        s.inv["당나귀"] = 1
+        s.inv["전대"] = 0
+        w.structs[s.id] = s
+        p.add("조가비", 200)
+        w.command(p, {"t": "bobu_buy", "id": s.id, "item": "당나귀"})
+        self.assertEqual(p.inv.get("당나귀"), 1)
+        self.assertTrue(p.dnk_load)
+        if cap0 is not None:
+            self.assertEqual(p.inv_cap(), cap0 + int(W.B["dnk.cap"]))
+        w.command(p, {"t": "drop", "item": "당나귀"})
+        self.assertEqual(p.inv.get("당나귀"), 1)
+        self.addCleanup(W.B.__setitem__, "dnk.stubborn", W.B["dnk.stubborn"])
+        self.addCleanup(W.B.__setitem__, "dnk.coax", W.B["dnk.coax"])
+        W.B["dnk.stubborn"] = 1.0
+        w.t += W.CYCLE
+        w._step_dangnagwi(1.0)
+        self.assertFalse(p.dnk_load)
+        self.assertEqual(w.dnk_view(p)[2], 1)
+        W.B["dnk.coax"] = 1.0
+        p.add("열매", 1)
+        w.command(p, {"t": "dnk_coax"})
+        self.assertTrue(p.dnk_load)
+        self.assertNotIn("열매", p.inv)
+        W.B["dnk.stubborn"] = 0.0
+        w.t += W.CYCLE * (int(W.B["dnk.hungry"]) + 2)
+        w._step_dangnagwi(1.0)
+        self.assertFalse(p.dnk_load)
+        p.add("마른풀", 3)
+        w.command(p, {"t": "dnk_feed"})
+        self.assertTrue(p.dnk_load)
+        self.assertEqual(p.dnk_feeds, 1)
+
+    def test_hwangtae_freeze_thaw_rack(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        w.t = (2 * sd) * W.CYCLE + 600   # 겨울 첫날
+        self.assertEqual(w.season, "겨울")
+        r = W.Struct(w.nid(), "덕장", p.x + 1.0, p.y, p.id)
+        w.structs[r.id] = r
+        p.add("물고기", 2)
+        w.command(p, {"t": "rack_put", "id": r.id})
+        self.assertEqual(r.inv.get("물고기"), 2)
+        w.weather = "clear"
+        for _ in range(1000):   # 오래 걸어 둬도 얼녹이 차기 전엔 안 마른다
+            w._step_rack(2.0)
+        self.assertEqual(r.inv.get("물고기"), 2)
+        self.assertEqual(r.inv.get("말림"), 1.0)
+        for d in range(int(W.B["htae.nights"])):
+            w._step_hwangtae(1.0)
+            w.t += W.CYCLE
+        self.assertEqual(r.inv.get("얼녹"), int(W.B["htae.nights"]))
+        w.weather = "clear"
+        w._step_rack(4.0)
+        self.assertEqual(r.inv.get("황태"), 2)
+        self.assertNotIn("얼녹", r.inv)
+        w.command(p, {"t": "rack_take", "id": r.id})
+        self.assertEqual(p.inv.get("황태"), 2)
+        self.assertEqual(p.htae_made, 2)
+        p.warmth = 40.0
+        p.tipsy_until = w.t + 500
+        w.htae_ate(p)
+        self.assertEqual(p.warmth, 40.0 + W.B["htae.warm"])
+        self.assertLessEqual(p.tipsy_until, w.t)
+        from game.systems.bobusang import BUY
+        self.assertIn("황태", BUY)
+
+    def test_sossaum_bullfight(self):
+        w = fresh_world()
+        for k in ("cil.hungry", "cil.cold", "cil.wet"):   # 소 앓이(797장)는 따로 시험
+            self.addCleanup(W.B.__setitem__, k, W.B[k])
+            W.B[k] = 0.0
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv.clear()
+        sd = int(W.B["time.season_days"])
+        for d in range(1, 9 * sd):
+            w.t = (d - 1) * W.CYCLE + 600
+            if w.ssm_on():
+                break
+        self.assertTrue(w.ssm_on())
+        w.command(p, {"t": "ssm_fight"})
+        self.assertFalse(getattr(p, "ssm_entries", 0))
+        p.add("소", 1)
+        weak = w.ssm_power(p)
+        p.usj_fat = 99
+        p.ktr_fit = 1
+        p.sjk_day = w.day_no
+        self.assertEqual(w.ssm_power(p), weak + int(W.B["usj.cap"]) * W.B["ssm.fat"] + W.B["ssm.mash"] + W.B["ssm.ring"])
+        self.addCleanup(W.B.__setitem__, "ssm.foe_hi", W.B["ssm.foe_hi"])
+        self.addCleanup(W.B.__setitem__, "ssm.foe_lo", W.B["ssm.foe_lo"])
+        self.addCleanup(W.B.__setitem__, "ssm.foe_up", W.B["ssm.foe_up"])
+        W.B["ssm.foe_lo"] = W.B["ssm.foe_hi"] = W.B["ssm.foe_up"] = 0.0   # 상대가 힘이 없으면 다 이긴다
+        m0 = p.inv.get("조가비", 0)
+        w.command(p, {"t": "ssm_fight"})
+        rounds = int(W.B["ssm.rounds"])
+        self.assertEqual(p.ssm_wins, rounds)
+        self.assertEqual(p.ssm_champs, 1)
+        self.assertEqual(p.inv.get("조가비", 0), m0 + rounds * int(W.B["ssm.win_prize"]) + int(W.B["ssm.prize"]))
+        self.assertTrue(w.ssm_tired(p))
+        w.command(p, {"t": "ssm_fight"})
+        self.assertEqual(p.ssm_entries, 1)
+        f = W.Struct(w.nid(), "밭", p.x + 1.0, p.y, p.id)
+        f.inv["땅심"] = 30
+        self.assertIn("드러누워", w.cow_plow(p, f))
+        self.assertEqual(f.inv["땅심"], 30)
+
     def test_usu_manure_bonus(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -342,6 +342,8 @@ class ItemSystem:
             self.bingeo_gui_eat(p)
         if food.get("siraegi"):   # 시래깃국 (siraegi.py)
             self.siraegi_eat(p)
+        if food.get("htae"):   # 황탯국 (hwangtae.py)
+            self.htae_ate(p)
         if food.get("kongseori"):   # 구운 콩 (kongseori.py)
             self.kongseori_eat(p)
         if food.get("ogok"):   # 오곡밥 (ogok.py)

@@ -403,6 +403,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "durengkong", "name": "논두렁 콩", "items": [
+      {"key": "drk.spring", "label": "봄 이날부터 심기", "unit": "일째", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "drk.summer", "label": "여름 이날까지 심기", "unit": "일째", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "drk.reach", "label": "논 곁 거리", "unit": "m", "default": 3.5, "min": 1, "max": 6, "step": 0.1, "live": true, "desc": ""},
+      {"key": "drk.seeds", "label": "심을 때 드는 콩", "unit": "알", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "drk.root", "label": "뿌리가 두렁을 붙드는 날", "unit": "일", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "drk.hold", "label": "큰물에 두렁이 버틸 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "drk.days", "label": "거둘 수 있는 날", "unit": "일", "default": 6, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "drk.yield", "label": "거두는 콩", "unit": "알", "default": 9, "min": 1, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jikbakguri", "name": "직박구리", "items": [
       {"key": "jbg.come", "label": "직박구리가 덕장에 오는 확률", "unit": "/분", "default": 0.25, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "jbg.guard", "label": "사람이 이만큼 곁이면 못 온다", "unit": "m", "default": 6.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},

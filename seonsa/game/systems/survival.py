@@ -137,7 +137,9 @@ class SurvivalSystem:
         base *= self.boat_speed(p)   # 모터배 (moteo.py)
         base *= self.deul_speed(p)   # 들것 (deulgeot.py)
         base *= self.sk_speed(p)   # 뼈 스케이트로 언 강 지치기 (eolgeum.py)
-        if c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
+        if c != WATER and self.mtr_on(p):   # 미투리: 짚신보다 먼저 신는다 (mituri.py)
+            base *= B["mtr.speed"]
+        elif c != WATER and p.has("짚신"):   # 짚신: 발이 편해 걸음이 가볍다 (닳는다, _wear_shoes)
             base *= B["shoe.speed"]
         base *= self.sul_speed(p)
         base *= self.armor_speed(p)   # 가죽 갑옷은 무겁다 (armor.py)
@@ -171,6 +173,8 @@ class SurvivalSystem:
 
     def _wear_shoes(self, p, d):
         """짚신은 걸은 만큼 닳는다 (B["shoe.life"] m). 다 닳으면 하나가 해져 없어진다."""
+        if self.mtr_on(p):   # 미투리를 먼저 신는다 (mituri.py)
+            return self.mtr_wear(p, d)
         left = getattr(p, "shoe_left", 0.0)
         if left <= 0:
             left = B["shoe.life"]
@@ -236,7 +240,7 @@ class SurvivalSystem:
                 p.sled_walk = getattr(p, "sled_walk", 0.0) + math.hypot(p.mx, p.my) * sp * dt
             if self.cell(p.x, p.y) != WATER:
                 self.jin_walked(p, math.hypot(p.mx, p.my) * sp * dt)   # 진창 (jinchang.py)
-            if p.inv.get("짚신") and self.cell(p.x, p.y) != WATER:
+            if (p.inv.get("짚신") or self.mtr_on(p)) and self.cell(p.x, p.y) != WATER:
                 self._wear_shoes(p, self.jin_shoe_wear(p, math.hypot(p.mx, p.my) * sp * dt))
                 self.compass_walked(p, math.hypot(p.mx, p.my) * sp * dt)
             if self.cell(nx, p.y) != CLIFF:

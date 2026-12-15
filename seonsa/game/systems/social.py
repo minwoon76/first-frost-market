@@ -169,6 +169,7 @@ class SocialSystem:
         self.smith_deliver(p, o, item)
         self.gotgam_gift(p, o, item)
         self.ginseng_gift(p, o, item)
+        self.mtr_gift(p, o, item)   # 미투리 (mituri.py)
         if item == "짚신":
             p.shoe_gifts = getattr(p, "shoe_gifts", 0) + 1
             if o.bot:

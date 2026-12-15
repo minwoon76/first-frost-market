@@ -403,6 +403,10 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "mituri", "name": "미투리", "items": [
+      {"key": "mtr.speed", "label": "미투리를 신으면 걸음 배율", "unit": "배", "default": 1.18, "min": 1, "max": 3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "mtr.life", "label": "미투리 한 켤레로 걷는 거리", "unit": "m", "default": 6000.0, "min": 100, "max": 100000, "step": 100, "live": true, "desc": ""}
+    ]},
     {"id": "durengkong", "name": "논두렁 콩", "items": [
       {"key": "drk.spring", "label": "봄 이날부터 심기", "unit": "일째", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "drk.summer", "label": "여름 이날까지 심기", "unit": "일째", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},

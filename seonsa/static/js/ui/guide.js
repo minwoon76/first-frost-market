@@ -5991,7 +5991,7 @@ function guideUpdate(m) {
     const getSmoke = () => {   // 횃불 만들고 불 옮기기
       if (!me.inv["횃불"] && !me.inv["밀초"]) { if (canCraft("횃불")) craftName = "횃불"; else { const m_ = missingFor("횃불")[0]; if (m_) { const ns = nextStepFor(m_[0]); if (ns.target) GUIDE.target = ns.target; if (ns.craft) craftName = ns.craft; } } farmHow = "벌을 달랠 횃불부터 만들자 (나뭇가지와 마른풀)"; }
       else if (lit) { GUIDE.target = { x: lit[1], y: lit[2], kind: "fire", want: me.inv["횃불"] ? "횃불" : "밀초", strict: true }; farmHow = "타는 불에서 횃불에 불을 옮기자. 연기가 벌을 달랜다"; }
-      else farmHow = "불을 피워 횃불에 옮겨 붙이자";
+      else { const u = nearFire(400, false), ft = u && fireTarget(u, me); if (ft) GUIDE.target = ft; farmHow = u ? "꺼진 불을 다시 피워 횃불에 옮겨 붙이자" : "불을 피워 횃불에 옮겨 붙이자"; }   /* 재미 시험 r34 443일째: 곁 불이 꺼져 있으면 대상 없이 서서 방아깨비만 잡았다 → 꺼진 불을 다시 붙이러 */
     };
     if (cur.id === "smoke") getSmoke();
     else if (cur.id === "honey" || (cur.id === "candle" && (me.inv["밀랍"] || 0) < 2) || (cur.id === "honeyshare" && !me.inv["꿀"] && !me.inv["꿀떡"] && !(store && (store[5] || {})["꿀"]))) {

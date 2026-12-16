@@ -11425,6 +11425,105 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_geomeori_leeches(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = 900.0
+        while w.season == "겨울":
+            w.t += 3600.0 * 6
+        w._gmr_r = __import__("random").Random(2)
+        from game.terrain import river_x
+        dry_x = p.x
+        p.x = river_x(p.y)
+        self.assertTrue(w.gmr_wet(p))
+        for _ in range(300):
+            w.t += 1.0
+            w._step_geomeori(1.0)
+        self.assertGreater(p.gmr, 0)
+        self.assertFalse(getattr(p, "gmr_seen", 0))   # 물속에선 모른다
+        p.x = dry_x
+        for f in list(w.fires.values()):
+            f.lit = False
+        while w.gmr_wet(p):
+            p.x += 5.0
+        hp = p.hp = 80.0
+        w.t += 1.0
+        w._step_geomeori(1.0)
+        self.assertTrue(p.gmr_seen)
+        self.assertLess(p.hp, hp)
+        n = p.gmr
+        w.command(p, {"t": "gmr_pull"})
+        self.assertEqual(p.gmr, n - 1)
+        self.assertEqual(p.gmr_pulled, 1)
+        if p.gmr:
+            p.inv["소금"] = 1
+            k = p.gmr
+            w.command(p, {"t": "gmr_salt"})
+            self.assertEqual(p.gmr, 0)
+            self.assertEqual(p.inv.get("거머리"), k)
+        self.assertIsNone(w.gmr_view(p))
+
+    def test_yogang_night_pee(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w._ygn_r = __import__("random").Random(5)
+        home = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[home.id] = home
+        self.assertTrue(w.in_shelter(p.x, p.y))
+        p.pee = 0.0
+        p.hunger = 10.0
+        p.inv["식혜"] = 3
+        for _ in range(3):
+            w.command(p, {"t": "use", "item": "식혜"})
+        self.assertGreaterEqual(p.pee, 3 * W.B["ygn.drink"] - 1)
+        p.pee += 10.0   # 자기 전 한 사발 더
+        p.action = {"kind": "sleep"}
+        for _ in range(5):
+            w.t += 1.0
+            w._step_yogang(1.0)
+        self.assertIsNone(p.action)   # 깼다
+        self.assertEqual(p.ygn_wakes, 1)
+        self.assertTrue(w.ygn_view(p)[1])
+        # 요강에
+        p.inv["요강"] = 1
+        w.command(p, {"t": "ygn_use"})
+        self.assertEqual(p.pee, 0.0)
+        self.assertEqual(p.ygn_full, 1)
+        self.assertTrue(w.ygn_smelly(p))
+        # 두엄 더미에 비우기
+        heap = W.Struct(w.nid(), "두엄 더미", p.x + 1.0, p.y, p.id)
+        w.structs[heap.id] = heap
+        w.command(p, {"t": "ygn_empty"})
+        self.assertEqual(p.ygn_full, 0)
+        self.assertEqual(heap.inv.get("삭는"), int(W.B["ygn.compost"]))
+        # 요강 없이: 참고 다시 자면 지도를 그릴 수 있다
+        del p.inv["요강"]
+        wets = 0
+        for k in range(20):
+            p.pee = 90.0
+            p.ygn_woke, p.ygn_sleep0 = w.t, 0.0
+            p.action = {"kind": "sleep"}
+            for _ in range(int(W.B["ygn.hold"]) + 5):
+                w.t += 1.0
+                w._step_yogang(1.0)
+                if p.pee == 0.0 or p.action is None:
+                    break
+            if getattr(p, "ygn_wet", 0) > wets:
+                wets = p.ygn_wet
+        self.assertGreater(wets, 0)
+        # 밖에 나가면 볼일
+        p.pee = 90.0
+        p.ygn_woke = w.t
+        p.action = None
+        p.x += 40.0
+        self.assertFalse(w.in_shelter(p.x, p.y))
+        for _ in range(int(W.B["ygn.out"]) + 2):
+            w.t += 1.0
+            w._step_yogang(1.0)
+        self.assertLess(p.pee, 1.0)
+
     def test_ganpan_sign_and_call(self):
         w = fresh_world()
         p = arrive(w, "가")

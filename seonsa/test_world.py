@@ -11445,6 +11445,44 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_geobuk_house_visits(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.t = 900.0
+        while w.season != "가을":
+            w.t += 3600.0 * 6
+        w.t = w.t - (w.t % 3600.0) + 600.0
+        b = arrive(w, "주민")
+        b.bot = type("Bt", (), {"listen_to": None, "helped": {}, "role": "농부", "memory_bad": {}})()
+        b.waiting_train = False
+        b.x, b.y = p.x + 3, p.y
+        w.command(p, {"t": "gbk_start"})
+        self.assertFalse(getattr(p, "gbk_on", None))   # 탈이 없다
+        p.inv["거북 탈"] = 1
+        self.assertEqual(w.gbk_view(p), [0, 1])
+        w.command(p, {"t": "gbk_start"})
+        self.assertTrue(p.gbk_on)
+        self.assertEqual(b.bot.listen_to, p.id)
+        homes = []
+        for i in range(3):
+            s = W.Struct(w.nid(), "흙집", p.x + 40 + 30 * i, p.y + 40, b.id)
+            w.structs[s.id] = s
+            homes.append(s)
+        b.inv["군밤"] = 1
+        for s in homes:
+            p.x, p.y = s.x, s.y + 3
+            w.t += 1.0
+            w._step_geobuk(1.0)
+        self.assertIsNone(p.gbk_on)
+        self.assertEqual(p.gbk_done, 1)
+        self.assertEqual(p.gbk_houses, 3)
+        self.assertGreaterEqual(p.inv.get("떡", 0), 2)
+        self.assertEqual(b.bot.helped.get(p.id), 1)
+        w.command(p, {"t": "gbk_start"})
+        self.assertIsNone(p.gbk_on)   # 한 해 한 번
+        self.assertIsNone(w.gbk_view(p))
+
     def test_geomeori_leeches(self):
         w = fresh_world()
         p = arrive(w, "가")

@@ -150,6 +150,7 @@ class GatheringSystem:
             self.sbk_find(p, r)   # 수박씨 (subak.py)
             self.csm_fetch(p, r)   # 청설모 (cheongseolmo.py)
             self.bk_extra(p, r)   # 바구니 (bagu.py)
+            self.jjg_extra(p, r)   # 점쟁이가 짚은 길한 쪽 (jeomjaengi.py)
             self.kkum_find(p, r)   # 돼지 꿈 (haemong.py)
             self.bd_find(p, r)   # 봄 물가 버들가지 (beodeul.py)
             self.songjin_find(p, r)

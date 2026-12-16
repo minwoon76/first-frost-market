@@ -409,6 +409,22 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jeomjaengi", "name": "점쟁이", "items": [
+      {"key": "jjg.every", "label": "점쟁이 오는 간격", "unit": "일", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "jjg.r", "label": "점 보는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jjg.price", "label": "복채", "unit": "조가비", "default": 2, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jjg.tiger_r", "label": "범 기운 짚는 거리", "unit": "m", "default": 500.0, "min": 50, "max": 3000, "step": 50, "live": true, "desc": ""},
+      {"key": "jjg.luck", "label": "길한 쪽에서 하나 더 얻을 확률", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""}
+    ]},
+    {"id": "jesa", "name": "기제사", "items": [
+      {"key": "jsa.see", "label": "기일 알려 주는 무덤 거리", "unit": "m", "default": 300.0, "min": 10, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "jsa.r", "label": "제사 지내는 무덤 거리", "unit": "m", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jsa.dark", "label": "제사 지낼 밤 어둠", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jsa.foods", "label": "제사상 먹을거리 가짓수", "unit": "가지", "default": 3, "min": 1, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "jsa.joy", "label": "제사 뒤 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 6000, "step": 10, "live": true, "desc": ""},
+      {"key": "jsa.lonely", "label": "제사로 가시는 외로움", "unit": "", "default": 20.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "jsa.crowd", "label": "음복하는 이웃 거리", "unit": "m", "default": 15.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "bangmul", "name": "방물장수", "items": [
       {"key": "bmj.every", "label": "방물장수 오는 간격", "unit": "일", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "bmj.r", "label": "방물장수와 거래하는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

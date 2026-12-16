@@ -1229,6 +1229,8 @@ class FirstVillage(unittest.TestCase):
 
     def test_shelter_village_storage_lock_and_kick(self):
         w = fresh_world()
+        self.addCleanup(W.B.__setitem__, "whirl.chance", W.B["whirl.chance"])
+        W.B["whirl.chance"], w.whirl = 0.0, None   # 회오리바람이 움막 재료(마른풀)를 날려 버리면 못 짓는다 (앞 시험 난수 차례에 따라)
         chief = arrive(w, "촌장", "간호사")
         stranger = arrive(w, "나그네", "회사원")
         chief.x, chief.y = W.CAMP[0] + 30, W.CAMP[1] + 30
@@ -11470,6 +11472,88 @@ class FirstVillage(unittest.TestCase):
         w._step_beokit(5.0)
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
+
+    def test_jeomjaengi_reading(self):
+        from game.entities import Tiger
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w._jjg_r = __import__("random").Random(1)
+        while not w.jjg_day():
+            w.t += 600.0
+        w._jjg_acc = 5.0
+        w._step_jeomjaengi(0.0)
+        g = w.jjg
+        self.assertTrue(g)
+        p.x, p.y = g["x"] + 1.0, g["y"]
+        w.tigers.clear()
+        tg = Tiger(w.nid(), p.x + 120.0, p.y)
+        w.tigers[tg.id] = tg
+        w.command(p, {"t": "jjg_read"})
+        self.assertFalse(getattr(p, "jjg_reads", 0))   # 복채가 없다
+        p.inv["조가비"] = 5
+        w.command(p, {"t": "jjg_read"})
+        self.assertEqual(p.jjg_reads, 1)
+        self.assertEqual(p.inv["조가비"], 5 - int(W.B["jjg.price"]))
+        self.assertIn("동쪽", w._jjg_tiger(p))
+        w.command(p, {"t": "jjg_read"})
+        self.assertEqual(p.jjg_reads, 1)   # 한 번
+        lk = p.jjg_luck[0]
+        self.assertEqual(w.jjg_view(p)[5], lk)
+        vec = {"동": (1, 0), "남": (0, 1), "서": (-1, 0), "북": (0, -1)}[lk]
+        W.B["jjg.luck"], old = 1.0, W.B["jjg.luck"]
+        try:
+            r = next(iter(w.res.values()))
+            r.x, r.y = p.jjg_luck[2] + vec[0] * 30, p.jjg_luck[3] + vec[1] * 30
+            n0 = sum(p.inv.values())
+            self.assertTrue(w.jjg_extra(p, r))
+            self.assertEqual(sum(p.inv.values()), n0 + 1)
+            r.x, r.y = p.jjg_luck[2] - vec[0] * 30, p.jjg_luck[3] - vec[1] * 30
+            self.assertFalse(w.jjg_extra(p, r))
+        finally:
+            W.B["jjg.luck"] = old
+
+    def test_jesa_anniversary(self):
+        from game.entities import Grave
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        d = arrive(w, "고인")
+        g = Grave(w.nid(), d, "호랑이", w.t)
+        g.notes = ["토기 가마 아무개"]
+        w.graves[g.id] = g
+        w._jsa_acc = 5.0
+        w._step_jesa(0.0)
+        day0 = w.jsa_days[str(g.id)]
+        self.assertFalse(w.jsa_kiil(g))
+        w.t += 3600.0 * 24
+        w.t = w.t - (w.t % 3600.0) + 300.0
+        self.assertTrue(w.jsa_kiil(g))
+        p.x, p.y = g.x + 1.0, g.y
+        w._jsa_acc = 5.0
+        w._step_jesa(0.0)
+        self.assertEqual(p.jsa_seen, 1)
+        v = w.jsa_view(p)
+        self.assertEqual(v[0], g.id)
+        w.command(p, {"t": "jsa_hold", "id": g.id})
+        self.assertFalse(getattr(p, "jsa_n", 0))   # 낮
+        while w.dark < W.B["jsa.dark"]:
+            w.t += 60.0
+        self.assertTrue(w.jsa_kiil(g))
+        p.inv.clear()
+        p.inv["열매"] = 2
+        w.command(p, {"t": "jsa_hold", "id": g.id})
+        self.assertFalse(getattr(p, "jsa_n", 0))   # 한 가지뿐
+        p.inv["꿀"] = 1
+        p.inv["군밤"] = 1
+        w.command(p, {"t": "jsa_hold", "id": g.id})
+        self.assertEqual(p.jsa_n, 1)
+        self.assertEqual(p.inv.get("열매"), 1)
+        self.assertIn("토기 가마 아무개", p.knows)
+        self.assertEqual(w.jsa_view(p)[7], 1)
+        w.command(p, {"t": "jsa_hold", "id": g.id})
+        self.assertEqual(p.jsa_n, 1)   # 해마다 한 번
+        self.assertEqual(w.jsa_days[str(g.id)], day0)
 
     def test_bangmul_peddler(self):
         w = fresh_world()

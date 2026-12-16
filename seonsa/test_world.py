@@ -11473,6 +11473,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jongibihaenggi_fly(self):
+        import math
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        self.assertIsNone(w.jpl_view(p))
+        w.command(p, {"t": "jpl_throw"})
+        self.assertEqual(getattr(p, "jpl_throws", 0), 0)   # 종이비행기가 없다
+        p.inv["종이비행기"] = 2
+        a = next(a / 8 * math.tau for a in range(8) if all(w.cell(p.x + math.cos(a / 8 * math.tau) * d, p.y + math.sin(a / 8 * math.tau) * d) != "w" for d in range(0, 40)))
+        p.facing = a
+        for o in w.people.values():
+            if o.bot:
+                o.x, o.y = p.x - 500, p.y - 500
+        W.B["jpl.air"], old = 1.0, W.B["jpl.air"]
+        self.addCleanup(W.B.__setitem__, "jpl.air", old)
+        w.command(p, {"t": "jpl_throw"})
+        self.assertEqual(p.jpl_throws, 1)
+        self.assertEqual(p.inv["종이비행기"], 1)
+        w.command(p, {"t": "jpl_throw"})
+        self.assertEqual(p.jpl_throws, 1)   # 아직 날고 있다
+        self.assertEqual(len(w.jpl_all(p)), 1)
+        for _ in range(30):
+            w.t += 0.1
+            w._step_jongibihaenggi(0.1)
+        k, g = next(iter(w.jpl.items()))
+        self.assertTrue(g["landed"])
+        self.assertGreater(p.jpl_best, 0.5)
+        self.assertGreater(p.jpl_skill, 0.0)
+        w.command(p, {"t": "jpl_pick", "id": k})
+        self.assertIn(k, w.jpl)   # 멀어서 못 줍는다
+        p.x, p.y = g["x"], g["y"]
+        self.assertEqual(w.jpl_view(p)[3], k)
+        w.command(p, {"t": "jpl_pick", "id": k})
+        self.assertNotIn(k, w.jpl)
+        self.assertEqual(p.inv["종이비행기"], 2)
+
     def test_heori_back_strain(self):
         from game.entities import Fire
         w = fresh_world()

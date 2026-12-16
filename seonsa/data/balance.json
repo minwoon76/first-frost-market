@@ -409,6 +409,13 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "ijeongpyo", "name": "이정표", "items": [
+      {"key": "ijp.far", "label": "이정표에 적을 곳 거리", "unit": "m", "default": 2000.0, "min": 50, "max": 20000, "step": 50, "live": true, "desc": ""},
+      {"key": "ijp.near", "label": "너무 가까워 안 적는 거리", "unit": "m", "default": 30.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "ijp.arms", "label": "판자 팔 수", "unit": "개", "default": 3, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "ijp.reach", "label": "이정표 읽는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ijp.joy", "label": "처음 읽는 기쁨", "unit": "", "default": 40.0, "min": 0, "max": 300, "step": 5, "live": true, "desc": ""}
+    ]},
     {"id": "jokbo", "name": "족보", "items": [
       {"key": "jbo.r", "label": "족보에 적을 무덤 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "jbo.joy", "label": "처음 적는 기쁨", "unit": "", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},

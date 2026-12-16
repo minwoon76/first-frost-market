@@ -11427,6 +11427,51 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_dalgona_carve(self):
+        from game.entities import Fire
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        for o in w.people.values():
+            if o.bot:
+                o.x, o.y = p.x - 500, p.y - 500
+        self.assertIsNone(w.dgn_view(p))
+        p.inv["꿀"] = 2
+        p.inv["재"] = 1
+        w.command(p, {"t": "dgn_make"})
+        self.assertIsNone(getattr(p, "dgn", None))   # 불이 없다
+        f = Fire(w.nid(), p.x + 1.5, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        self.assertEqual(w.dgn_view(p)[4], 1)
+        w.command(p, {"t": "dgn_make"})
+        self.assertTrue(p.dgn)
+        self.assertEqual(p.dgn[3], 1)   # 재를 넣어 부풀었다
+        self.assertEqual(p.inv.get("재", 0), 0)
+        W.B["dgn.lick_mul"], old = 0.0, W.B["dgn.lick_mul"]
+        self.addCleanup(W.B.__setitem__, "dgn.lick_mul", old)
+        W.B["dgn.lick"], old2 = 99.0, W.B["dgn.lick"]
+        self.addCleanup(W.B.__setitem__, "dgn.lick", old2)
+        w.command(p, {"t": "dgn_lick"})
+        for _ in range(20):
+            if not p.dgn:
+                break
+            w.t += 5.0
+            w.command(p, {"t": "dgn_pick"})
+        self.assertIsNone(p.dgn)
+        self.assertEqual(p.dgn_wins, 1)
+        self.assertEqual(p.inv.get("달고나"), 1)
+        self.assertEqual(len(p.dgn_shapes), 1)
+        w.command(p, {"t": "dgn_make"})
+        W.B["dgn.lick_mul"] = 1.0
+        w._dgn_r = type(w._dgn_rng())(0)
+        p.dgn[0] = 3
+        n = 0
+        while p.dgn and n < 50:
+            w.command(p, {"t": "dgn_pick"})   # 서둘러 긁으면 결국 부서진다
+            n += 1
+        self.assertEqual(getattr(p, "dgn_cracks", 0) + p.dgn_wins, 2)
+
     def test_jongibihaenggi_fly(self):
         import math
         w = fresh_world()

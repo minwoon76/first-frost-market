@@ -1896,6 +1896,8 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.dgn && me.dgn[0]) { A(`달고나 살살 긁기 (${me.dgn[0]} ${me.dgn[1]}%)`, () => send({ t: "dgn_pick" }), GUIDE.cur === "dgnpick" ? "E" : null, null, "use"); if (!me.dgn[2]) A("바늘 끝에 침 묻히기", () => send({ t: "dgn_lick" }), null, null, "use"); }   // 849장
+  else if (me.dgn && me.dgn[4]) A(me.dgn[3] ? "달고나 만들기 (꿀 녹이고 재 한 꼬집)" : "달고나 만들기 (꿀 녹이기)", () => send({ t: "dgn_make" }), GUIDE.cur === "dgnmake" ? "E" : null, null, "use");   // 849장
   if (me.jpl && me.jpl[3] != null) A("떨어진 종이비행기 줍기", () => send({ t: "jpl_pick", id: me.jpl[3] }), GUIDE.cur === "jplfly" ? "E" : null, null, "use");   // 848장
   else if (me.jpl && me.jpl[0] > 0) A(me.jpl[1] ? `종이비행기 날리기 (가장 멀리 ${me.jpl[1]}m)` : "종이비행기 날리기", () => send({ t: "jpl_throw" }), GUIDE.cur === "jplfly" ? "E" : null, null, "use");   // 848장
   if (me.yot && me.yot[1] && !me.yot[3]) A(me.yot[2] ? "허리 찜질 (이웃이 주물러 줌)" : "허리 찜질 (달군 돌)", () => send({ t: "yot_warm" }), GUIDE.cur === "yotwarm" ? "E" : null, null, "use");   // 847장

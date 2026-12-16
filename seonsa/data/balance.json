@@ -404,6 +404,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "dalgona", "name": "달고나", "items": [
+      {"key": "dgn.fire_r", "label": "꿀 녹일 불 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dgn.step", "label": "한 번 긁을 때 떼어 내는 만큼", "unit": "%", "default": 12.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "dgn.hurry", "label": "서두른 것으로 치는 간격", "unit": "초", "default": 1.5, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "dgn.lick", "label": "침 묻히면 덜 부서지는 횟수", "unit": "번", "default": 3.0, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "dgn.lick_mul", "label": "침 묻힌 바늘 부서질 확률", "unit": "배", "default": 0.4, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dgn.puff", "label": "재 넣어 부푼 달고나 부서질 확률", "unit": "배", "default": 0.8, "min": 0, "max": 2, "step": 0.05, "live": true, "desc": ""},
+      {"key": "dgn.joy", "label": "처음 떼어 낸 모양 기쁨", "unit": "", "default": 150.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "dgn.clap_r", "label": "손뼉 쳐 줄 이웃 거리", "unit": "m", "default": 8.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jongibihaenggi", "name": "종이비행기", "items": [
       {"key": "jpl.speed", "label": "종이비행기 처음 빠르기", "unit": "m/초", "default": 6.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "jpl.air", "label": "종이비행기 나는 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>선사시대 픽셀 그림 견본</title>
+<style>
+  html,body{margin:0;background:#1b1410;color:#f3ead8;font-family:sans-serif}
+  canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;margin:0 auto}
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<script src="../js/art/pixel.js"></script>
+<script>
+// 견본 장면: 강가 첫날 야영지. 화면 400x225 픽셀을 4배로 키워 보인다.
+const W = 400, H = 225, Z = +(new URLSearchParams(location.search).get("z") || 4);
+const cv = document.getElementById("cv"); cv.width = W * Z; cv.height = H * Z;
+const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+let t0 = performance.now();
+const scene = PX.sampleScene(W, H);
+function frame(now) {
+  const t = (now - t0) / 1000;
+  const img = PX.renderScene(scene, t);
+  g.drawImage(img, 0, 0, W * Z, H * Z);
+  if (!window.__still) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

@@ -2023,6 +2023,20 @@ function inventPick(me) {
   return best;
 }
 // 모자란 재료 하나를 얻는 다음 걸음: 자원으로 가거나(target) 먼저 만들 것(craft)
+function charGo(base) {   /* 재미 시험: 장승·쇠부리에서 숯이 없으면 "숯가마에서 숯을 구워 오자" 글만 (새 사람 37일째 놀이 단추만) → 숯가마 짓기·장작 넣기·꺼내기 길 */
+  const me = S.me, ck = myStructs().find((x) => x[1] === "숯가마"), fi = ck ? ck[5] || {} : {};
+  GUIDE.target = null;
+  if (!ck) {
+    if (canCraft("숯가마")) return ["숯가마", base + ". 숯가마부터 쌓자"];
+    for (const m of missingFor("숯가마")) { const ns = nextStepFor(m[0]); if (ns.target || ns.craft) { GUIDE.target = ns.target || null; return [ns.craft || null, base + `. 숯가마 쌓을 ${m[0]}부터`]; } }
+    return [null, base + ". 지금은 숯가마 재료 구할 길이 없으니 그동안 다른 일을 하자"];
+  }
+  if (fi["숯"]) { if (bagFull(me)) { GUIDE.target = unloadTarget(me); return [null, "숯이 다 되었다. 가방을 덜자"]; } GUIDE.target = { x: ck[2], y: ck[3], kind: "struct", want: "숯 꺼내기", strict: true }; return [null, base + ". 숯가마의 숯을 꺼내자"]; }
+  if ((fi["굽는"] || 0) > 0) return [null, `숯가마가 뜸 들이는 중 (${Math.ceil(fi["굽는"] / 60)}분). 그동안 다른 일을 하자`];
+  if ((me.inv["장작"] || 0) >= 4) { GUIDE.target = { x: ck[2], y: ck[3], kind: "struct", want: "뜸 들이기", strict: true }; return [null, base + `. 숯가마에 장작 ${me.inv["장작"]}개를 넣자`]; }
+  const ns = nextStepFor("장작"); GUIDE.target = ns.target || null;
+  return [ns.craft || null, base + `. 숯 구울 장작부터 (${me.inv["장작"] || 0}/4)`];
+}
 function bronzeGo(base) {   /* 재미 시험: 65장 말 쟁기·69장 청동 낫 등 청동 모자람이 대상 없이 "가마에서 청동을 부어 오자"만 (새 사람 33일째 놀이 단추만) */
   const ns = nextStepFor("청동"); GUIDE.target = ns.target || null;
   const how = ns.wait ? "가마에서 청동이 끓는 중이다. 다 될 때까지 그동안 다른 일을 하자" : ns.target || ns.craft ? base : base + ". 지금은 청동 재료 구할 길이 없으니 그동안 다른 일을 하자";
@@ -5227,7 +5241,7 @@ function guideUpdate(m) {
       else if (!me.inv["가죽"] && !fetch("가죽", 1, "풀무 만들 가죽을 챙기자")) { craftName = null; farmHow = "풀무 만들 가죽이 있어야 한다 (사냥)"; }
     } else if (cur.id === "ironsmelt" && bl) {
       if ((me.inv["사철"] || 0) < ore && !fetch("사철", ore, "창고의 사철을 챙기자")) { GUIDE.done.delete("sachul"); guideSave(); }
-      else if ((me.inv["숯"] || 0) < coal && !fetch("숯", coal, "창고의 숯을 챙기자")) { const ck = myStructs().find((st) => st[1] === "숯가마"); craftName = null; if (ck) GUIDE.target = { x: ck[2], y: ck[3], kind: "struct" }; farmHow = `숯 ${coal}이 있어야 한다. 숯가마에서 숯을 굽자`; }
+      else if ((me.inv["숯"] || 0) < coal && !fetch("숯", coal, "창고의 숯을 챙기자")) { [craftName, farmHow] = charGo(`숯 ${coal}이 있어야 한다`); }
       else if (!GUIDE.fetch) { craftName = null; GUIDE.target = { x: bl[2], y: bl[3], kind: "struct", want: "쇠부리 가마 지피기" }; farmHow = "사철과 숯을 넣고 쇠부리 가마를 지피자"; }
     } else if (cur.id === "irontake" && bl) {
       const fi = bl[5] || {}; craftName = null;
@@ -5573,7 +5587,7 @@ function guideUpdate(m) {
     if (cur.id === "jangmake" && h) {
       const store = myStructs().find((st) => st[1] === "창고"), lack = [["장작", 4], ["숯", 1]].find(([k, n]) => (me.inv[k] || 0) < n);
       if (lack && store && (store[5] || {})[lack[0]] && !bagFull(me)) { GUIDE.fetch = [lack[0], lack[1] - (me.inv[lack[0]] || 0)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = `창고의 ${lack[0]}을(를) 꺼내자`; }
-      else if (lack && lack[0] === "숯") { craftName = null; farmHow = "숯이 없다. 숯가마에서 숯을 구워 오자"; }
+      else if (lack && lack[0] === "숯") { [craftName, farmHow] = charGo("숯이 없다"); }
       else if (!lack) { const sx = h[2] + 6, sy = h[3] + 5; if (dist(sx, sy, S.pos.x, S.pos.y) > 2.5) { GUIDE.target = { x: sx, y: sy, kind: "spot", strict: true }; craftName = null; farmHow = "장승은 집 어귀에"; } }
     } else if (cur.id === "jangguard" && js) {
       if (!GUIDE.target) { GUIDE.target = { x: js[2] - 1.5, y: js[3] + 1.5, kind: "spot", strict: true }; farmHow = "밤이 오길 기다리자. 장승이 마을을 지킨다"; }

@@ -5575,8 +5575,11 @@ function guideUpdate(m) {
       const lack = [["청동", 2], ["돌", 4]].find(([k, n]) => (me.inv[k] || 0) < n);
       if (lack && !fetch(lack[0], lack[1] - (me.inv[lack[0]] || 0), `창고의 ${lack[0]}을(를) 꺼내자`)) { if (lack[0] === "돌") { craftName = null; GUIDE.target = nearestRes("stone", 1, 300); } else { [craftName, farmHow] = bronzeGo("청동이 모자란다. 가마에서 청동을 부어 오자"); } }
       else if (!lack) {
-        const sp = [[2.0, 1.0], [-2.0, 1.0], [0, 2.2], [1.8, -1.2], [-1.8, -1.2], [0, -2.2]].map(([dx, dy]) => ({ x: hf[1] + dx, y: hf[2] + dy })).find((q) => !S.structs.some((st) => dist(st[2], st[3], q.x, q.y) < 4.3)) || { x: hf[1] + 2.6, y: hf[2] + 1.2 };
-        if (dist(sp.x, sp.y, S.pos.x, S.pos.y) > 2.0) { GUIDE.target = { x: sp.x, y: sp.y, kind: "spot", strict: true }; craftName = null; farmHow = "가마솥은 모닥불 바로 곁에"; }
+        const okP = (x, y) => { if (cellAt(x, y) === TERRAIN.w) return false; const p0 = S.pos; S.pos = { x, y }; try { return !placeBlocked("가마솥"); } finally { S.pos = p0; } };
+        let sp = GUIDE.sotSpot && okP(GUIDE.sotSpot.x, GUIDE.sotSpot.y) ? GUIDE.sotSpot : null;   /* 재미 시험: 붐비는 집 불 곁 정한 여섯 자리가 다 막혀 빈 자리 틀이 불 8m 밖을 골라 "모닥불 곁(5m 안)" 거절 57번 → 불 둘레 링에서 서버 규칙으로 고른 자리 (다른 불도) */
+        if (!sp) { const fs = [hf].concat(S.fires.filter((f) => f !== hf && (!h || dist(f[1], f[2], h[2], h[3]) < 60))); outer: for (const f of fs) for (const r of [2.2, 3.0, 3.8, 4.5]) for (let k = 0; k < 16; k++) { const x = f[1] + Math.cos(k * Math.PI / 8) * r, y = f[2] + Math.sin(k * Math.PI / 8) * r; if (okP(x, y)) { sp = GUIDE.sotSpot = { x, y }; break outer; } } }
+        if (!sp) sp = [[2.0, 1.0], [-2.0, 1.0], [0, 2.2], [1.8, -1.2], [-1.8, -1.2], [0, -2.2]].map(([dx, dy]) => ({ x: hf[1] + dx, y: hf[2] + dy })).find((q) => !S.structs.some((st) => dist(st[2], st[3], q.x, q.y) < 4.3)) || { x: hf[1] + 2.6, y: hf[2] + 1.2 };
+        if (dist(sp.x, sp.y, S.pos.x, S.pos.y) > (GUIDE.sotSpot === sp ? 0.6 : 2.0)) { GUIDE.target = { x: sp.x, y: sp.y, kind: "spot", strict: true }; craftName = null; farmHow = "가마솥은 모닥불 바로 곁에"; }
       }
     } else if ((cur.id === "sotcook" || cur.id === "sotshare") && pot) {
       const soups = ["고기 국", "된장국", "버섯국", "조 죽"], ready = soups.find((n) => me.inv[n]);

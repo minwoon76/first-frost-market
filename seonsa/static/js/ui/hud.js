@@ -482,6 +482,7 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
     return S.structs.some((st) => recipes[st[1]] && recipes[st[1]].place === "fence" && dist(st[2], st[3], S.pos.x, S.pos.y) < fr * 2) ? "가까이에 이미 울타리가 있다" : "";
   }
   if (upgradeTarget(name)) return "";
+  if (name === "가마솥" && !S.fires.some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) <= ((S.balance || {})["sot.fire"] ?? 5) - 0.3)) return `가마솥은 모닥불 곁(${(S.balance || {})["sot.fire"] ?? 5}m 안)에 걸어야 끓는다`;   /* 서버 sot_check_place 와 같게 (재미 시험: 빈 자리 틀이 불 8m 밖을 골라 57번 거절) */
   if (r.place === "tap" && !S.structs.some((st) => st[1] === "양수기" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["tap.pipe"] ?? 60))) return "수도는 양수기 곁(관을 묻을 수 있는 거리)에 놓는다";   // 수도 (376장)
   if (r.place === "trap" && S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12) + 6) return "열차 칸 곁은 호랑이가 돌아 다니지 않는다. 숲 쪽 길목에 파자";
   if (r.place === "flag") { const gap = (S.balance || {})["village.min_gap"] ?? 120, v = (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gap); if (v) return `가까이에 이미 '${v[1]}'이(가) 있다. 그 마을에 들어가거나 더 멀리 가자`; }

@@ -663,6 +663,28 @@ class Rules(unittest.TestCase):
         w.command(p, {"t": "give", "id": o.id, "item": "삼베옷"})
         self.assertEqual(p.inv.get("삼베옷"), 1)
 
+    def test_bot_thanks_bot_gift_rarely(self):
+        # 재미 시험: 주민끼리 가죽을 주고받을 때마다 "고마워요! 이걸로 한참 버텨요." 12번
+        w = fresh_world()
+        bs = spawn_bots(w)
+        a, b = bs[0], bs[1]
+        said = []
+        a.line = lambda key, **kw: said.append(key)
+        for i in range(5):
+            a.next_chat = 0
+            a.on_gift(b.p, "가죽")
+            w.t += 30
+            for _, fn in a.pending:
+                fn()
+            a.pending = []
+        self.assertEqual(said.count("thanks"), 1)
+        q = arrive(w, "손님")
+        a.hint_given = True
+        a.on_gift(q, "열매")
+        for _, fn in a.pending:
+            fn()
+        self.assertEqual(said.count("thanks"), 2)
+
     def test_cold_bot_tops_up_out_fire_before_lighting(self):
         # 재미 시험: 꺼진 불 땔감이 딱 60이면 든 가지를 안 넣고 붙였다가 금세 꺼져 얼어 죽던 것
         w = fresh_world()

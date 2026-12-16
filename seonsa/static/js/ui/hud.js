@@ -483,6 +483,12 @@ function placeBlocked(name) {   // 못 짓는 까닭(글), 지을 수 있으면 
   }
   if (upgradeTarget(name)) return "";
   if (name === "가마솥" && !S.fires.some((f) => dist(f[1], f[2], S.pos.x, S.pos.y) <= ((S.balance || {})["sot.fire"] ?? 5) - 0.3)) return `가마솥은 모닥불 곁(${(S.balance || {})["sot.fire"] ?? 5}m 안)에 걸어야 끓는다`;   /* 서버 sot_check_place 와 같게 (재미 시험: 빈 자리 틀이 불 8m 밖을 골라 57번 거절) */
+  { const B_ = S.balance || {}, edge = Math.abs(S.pos.x - riverX(S.pos.y)) - riverW(S.pos.y) / 2;   /* 서버 check_place 와 같게 (그네·횃대·양수기·발전기 — 빈 자리 틀이 못 짓는 자리를 고르지 않게) */
+    if (r.place === "swing" && !nearbyRes((B_["swing.tree"] ?? 5) - 0.3).some((q) => q.kind === "tree")) return `그네는 큰 나무 가지에 맨다. 나무 곁(${B_["swing.tree"] ?? 5}m 안)으로 가자`;
+    if (r.place === "torchpost" && S.structs.some((st) => st[1] === "횃대" && dist(st[2], st[3], S.pos.x, S.pos.y) < (B_["torchpost.gap"] ?? 6))) return "곁에 이미 횃대가 있다. 조금 떨어져 세우자";
+    if (r.place === "pump" && edge > (B_["pump.bank"] ?? 6) - 0.3 && !S.structs.some((st) => st[1] === "우물" && dist(st[2], st[3], S.pos.x, S.pos.y) <= 7.7)) return "양수기는 강가나 우물 곁에 세운다";
+    if (r.place === "dynamo" && S.wx && S.wx.season === "겨울") return "강이 꽁꽁 얼었다. 물레는 얼음이 녹은 뒤에 담그자";
+    if (r.place === "dynamo" && edge > (B_["dyn.bank"] ?? 4) - 0.3) return "발전기 물레는 강물에 닿는 강가에 세워야 한다"; }
   if (r.place === "tap" && !S.structs.some((st) => st[1] === "양수기" && dist(st[2], st[3], S.pos.x, S.pos.y) <= ((S.balance || {})["tap.pipe"] ?? 60))) return "수도는 양수기 곁(관을 묻을 수 있는 거리)에 놓는다";   // 수도 (376장)
   if (r.place === "trap" && S.wreck && dist(S.wreck[0], S.wreck[1], S.pos.x, S.pos.y) < ((S.balance || {})["trap.light_gap"] ?? 12) + 6) return "열차 칸 곁은 호랑이가 돌아 다니지 않는다. 숲 쪽 길목에 파자";
   if (r.place === "flag") { const gap = (S.balance || {})["village.min_gap"] ?? 120, v = (S.villages || []).find((v) => dist(v[2], v[3], S.pos.x, S.pos.y) < gap); if (v) return `가까이에 이미 '${v[1]}'이(가) 있다. 그 마을에 들어가거나 더 멀리 가자`; }

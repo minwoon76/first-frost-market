@@ -506,6 +506,15 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
       inked(g, look.trim || "#c0503a", lw, (c) => { c.moveTo(-headR * 0.95, headY - headR * 1.0); c.quadraticCurveTo(-headR * 1.05, headY - headR * 1.75, 0, headY - headR * 1.8); c.quadraticCurveTo(headR * 1.05, headY - headR * 1.75, headR * 0.95, headY - headR * 1.0); c.quadraticCurveTo(0, headY - headR * 0.85, -headR * 0.95, headY - headR * 1.0); });
       g.strokeStyle = "#e8c040"; g.lineWidth = lw * 0.6; g.beginPath(); g.moveTo(-headR * 0.85, headY - headR * 1.35); g.quadraticCurveTo(0, headY - headR * 1.2, headR * 0.85, headY - headR * 1.35); g.stroke();
       inked(g, look.trim || "#c0503a", lw * 0.7, (c) => { c.ellipse(-headR * 0.18, headY - headR * 1.85, headR * 0.2, headR * 0.12, -0.5, 0, TAU); c.moveTo(headR * 0.38, headY - headR * 1.85); c.ellipse(headR * 0.18, headY - headR * 1.85, headR * 0.2, headR * 0.12, 0.5, 0, TAU); });
+    } else if (look.hat === "paeraengi") {   // 패랭이: 대오리로 엮은 둥근 갓에 양옆 솜방울 (보부상)
+      inked(g, "#c9a664", lw, (c) => c.ellipse(0, headY - headR * 0.6, headR * 1.45, headR * 0.3, 0, 0, TAU));
+      inked(g, "#c9a664", lw, (c) => { c.moveTo(-headR * 0.75, headY - headR * 0.62); c.quadraticCurveTo(-headR * 0.7, headY - headR * 1.55, 0, headY - headR * 1.55); c.quadraticCurveTo(headR * 0.7, headY - headR * 1.55, headR * 0.75, headY - headR * 0.62); c.closePath(); });
+      g.strokeStyle = "rgba(120,85,35,0.55)"; g.lineWidth = lw * 0.4; g.beginPath(); for (let i = -2; i <= 2; i++) { g.moveTo(i * headR * 0.3, headY - headR * 0.65); g.lineTo(i * headR * 0.15, headY - headR * 1.5); } g.stroke();
+      for (const sx of [-1, 1]) blob(g, sx * headR * 0.85, headY - headR * 0.75, headR * 0.2, headR * 0.2, "#fbfaf5", lw * 0.5);
+    } else if (look.hat === "beong") {   // 벙거지: 챙 좁은 둥근 털모자 (풍물패)
+      inked(g, look.hatC || "#2a2a2a", lw, (c) => { c.ellipse(0, headY - headR * 0.55, headR * 1.2, headR * 0.25, 0, 0, TAU); });
+      inked(g, look.hatC || "#2a2a2a", lw, (c) => { c.moveTo(-headR * 0.85, headY - headR * 0.6); c.quadraticCurveTo(-headR * 0.8, headY - headR * 1.4, 0, headY - headR * 1.42); c.quadraticCurveTo(headR * 0.8, headY - headR * 1.4, headR * 0.85, headY - headR * 0.6); c.closePath(); });
+      blob(g, 0, headY - headR * 1.45, headR * 0.14, headR * 0.12, "#f2c84b", lw * 0.5);
     } else if (look.hat === "band") {   // 머리에 질끈 동여맨 수건
       inked(g, look.trim || "#c8b890", lw * 0.7, (c) => { c.moveTo(-headR * 1.02, headY - headR * 0.25); c.quadraticCurveTo(0, headY - headR * 0.6, headR * 1.02, headY - headR * 0.25); c.lineTo(headR * 1.0, headY - headR * 0.05); c.quadraticCurveTo(0, headY - headR * 0.38, -headR * 1.0, headY - headR * 0.05); c.closePath(); });
       inked(g, look.trim || "#c8b890", lw * 0.6, (c) => { c.moveTo(headR * 0.95, headY - headR * 0.15); c.lineTo(headR * 1.45, headY - headR * 0.4 + Math.sin(now / 200) * headR * 0.1); c.lineTo(headR * 1.35, headY - headR * 0.05); c.closePath(); });
@@ -929,6 +938,7 @@ function drawFace(g, mood, d, fx, eyeY, headR, u, lw, now, id) {
 // 마을에 들른 손님 (전기수·각설이·방물장수·점쟁이 등): 사람과 같은 그림에 겉모습만 바꾼다
 // look = { shirt, pants, shoes, trim, hair, beard, hat: "gat"|"bundle"|"band" }, o = { id, face, act, mood, gear, moving }
 function drawVisitor(x, y, sc, now, look, o = {}) {
+  if (o.g && o.g !== ctx) { const keep = artCtx; artCtx = o.g; try { drawVisitor(x, y, sc, now, look, Object.assign({}, o, { g: null })); } finally { artCtx = keep; } return; }   // 다른 캔버스(그림판)에 그릴 때
   drawPerson([o.id || 9000, 0, 0, o.face != null ? o.face : Math.PI / 2, o.flags || 0, "", look, o.act || null, o.mood || null, o.gear || []], x, y, sc, now, false, !!o.moving);
 }
 

@@ -269,7 +269,7 @@ class ViewSystem:
         s["ms"] = self.mulsu_view(vx, vy)   # 물수제비 (mulsu.py)
         s["mk"] = self.muk_view(vx, vy)   # 멱감기 (mukgam.py)
         s["dp"] = [x.id for x in list(self.tigers.values()) + list(self.animals.values()) if self.t < getattr(x, "dok_until", 0.0)]   # 독 오른 짐승 (dokhwasal.py)
-        s["fp"] = self.balja_view(vx, vy)   # 눈 위 발자국 (balja.py)
+        s["fp"] = self.balja_view(vx, vy, viewer.id if viewer is not None else None)   # 눈 위 발자국 (balja.py)
         s["jg"] = self.jegi_view(vx, vy)   # 제기차기 (jegi.py)
         s["jb"] = self.jebi_view(vx, vy)   # 떨어진 제비 새끼 (jebi.py)
         s["sn"] = self.snake_view(vx, vy)   # 독사 (snake.py)

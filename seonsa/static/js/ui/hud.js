@@ -1896,6 +1896,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.bhg && me.bhg[1] >= 2 && me.bhg[2] && !me.bhg[4] && me.bhg[0] >= 50) A(me.bhg[3] ? "부항 뜨기 (이웃이 등에)" : "부항 뜨기 (혼자 종아리에)", () => send({ t: "bhg_cup" }), GUIDE.cur === "bhguse" ? "E" : null, null, "use");   // 841장
   if (me.shn && me.shn[0] === 2 && me.shn[1] && me.shn[3] && me.shn[5] && !me.shn[4]) A("볶은 콩 뿌리기 (해넘이 잡귀 쫓기)", () => send({ t: "shn_beans" }), GUIDE.cur === "shnbeans" ? "E" : null, null, "use");   // 840장
   if (me.snt && me.snt[1]) { if (me.snt[2]) A(`손톱 깎기 (돌날)`, () => send({ t: "snt_cut" }), GUIDE.cur === "sntcut" ? "E" : null, null, "use"); else A("손톱 물어뜯기", () => send({ t: "snt_bite" }), GUIDE.cur === "sntcut" ? "E" : null, null, "use"); }   // 839장
   if (me.snt && me.snt[3] && me.snt[4]) A(`깎은 손톱 불에 태우기 (${me.snt[3]})`, () => send({ t: "snt_burn" }), GUIDE.cur === "sntburn" ? "E" : null, null, "use");   // 839장

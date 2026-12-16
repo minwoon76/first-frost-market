@@ -11425,6 +11425,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_buhang_cups(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w._bhg_r = __import__("random").Random(5)
+        for o in list(w.people.values()):
+            if o is not p:
+                o.x, o.y = p.x + 300, p.y + 300
+        p.fatigue = 70.0
+        p.inv["부항단지"] = 3
+        w.command(p, {"t": "bhg_cup"})
+        self.assertEqual(p.fatigue, 70.0)   # 불이 없다
+        from game.entities import Fire
+        f = Fire(w.nid(), p.x + 1.5, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        self.assertEqual(w.bhg_view(p)[2], 1)
+        w.command(p, {"t": "bhg_cup"})
+        self.assertAlmostEqual(p.fatigue, 70.0 - W.B["bhg.ease"] * 0.5)   # 혼자
+        self.assertEqual(p.bhg_n, 1)
+        self.assertGreater(w.bhg_view(p)[5], 0)
+        p.fatigue = 70.0
+        w.command(p, {"t": "bhg_cup"})
+        self.assertEqual(p.fatigue, 70.0)   # 하루 한 번
+        w.t += 3600.0
+        p.inv["부항단지"] = 3
+        b = arrive(w, "이웃")
+        b.waiting_train = False
+        b.x, b.y = p.x + 1.0, p.y
+        w.command(p, {"t": "bhg_cup"})
+        self.assertAlmostEqual(p.fatigue, 70.0 - W.B["bhg.ease"])
+        self.assertEqual(p.bhg_helped, 1)
+        p.fatigue = 10.0
+        w.t += 3600.0
+        w.command(p, {"t": "bhg_cup"})
+        self.assertEqual(p.fatigue, 10.0)   # 개운하면 안 뜬다
+
     def test_sohan_daehan_beans(self):
         w = fresh_world()
         p = arrive(w, "가")

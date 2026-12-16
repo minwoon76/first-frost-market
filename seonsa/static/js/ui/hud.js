@@ -1896,6 +1896,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.bmj && me.bmj[2]) { if (!me.bmj[4]) A("방물장수에게 중매 귀띔 듣기", () => send({ t: "bmj_ask" }), GUIDE.cur === "bmjask" ? "E" : null, null, "use"); for (const [k, pr] of me.bmj[3]) if ((inv["조가비"] || 0) >= pr) A(`방물장수에게 ${k} 사기 (조가비 ${pr})`, () => send({ t: "bmj_buy", item: k }), GUIDE.cur === "bmjbuy" && k === "노리개" ? "E" : null, null, "use"); }   // 844장
   if (me.gsr && me.gsr[4] && !me.gsr[2] && me.gsr[3]) A("각설이에게 먹을 것 건네기", () => send({ t: "gsr_give" }), GUIDE.cur === "gsrgive" ? "E" : null, null, "use");   // 843장
   if (me.jgs && me.jgs[8] && me.jgs[4] && me.jgs[6] > 0) A(`전기수 이야기 듣기 · ${me.jgs[4]} ${me.jgs[5]}대목` + (me.jgs[7] ? ` (조가비 ${me.jgs[7]})` : " (첫 대목 공짜)"), () => send({ t: "jgs_listen" }), GUIDE.cur === "jgslisten" ? "E" : null, null, "use");   // 842장
   if (me.bhg && me.bhg[1] >= 2 && me.bhg[2] && !me.bhg[4] && me.bhg[0] >= 50) A(me.bhg[3] ? "부항 뜨기 (이웃이 등에)" : "부항 뜨기 (혼자 종아리에)", () => send({ t: "bhg_cup" }), GUIDE.cur === "bhguse" ? "E" : null, null, "use");   // 841장

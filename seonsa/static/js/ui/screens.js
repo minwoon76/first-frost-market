@@ -48,13 +48,25 @@ const DEFAULT_JOBS = {
 };
 const RANDOM_NAMES = ["김민준", "이서연", "박지훈", "최수빈", "정현우", "강지민", "조영숙", "윤정호", "장미경", "임상철", "한은지", "오동현"];
 
-$("btnStart").onclick = () => {
-  Snd.init();
+// 순서: 출근하기 → 누구였나 고르기 → 열차 안 (사고는 딱 한 번) → 강가에서 눈뜸.
+// 예전엔 사고 장면 → 고르기 → 열차 기다림에서 사고가 또 나서 두 번 났다 (2026-12-16 사장님 지적).
+$("btnStart").onclick = () => { Snd.init(); show("setup"); };
+function playIntro() {
+  S.introPlaying = true; S.firstBoard = true;
+  introLastStage = -1;
   show("intro");
-  const skip = typeLines($("introText"), INTRO, 1500, () => { show("setup"); });
+  const finish = () => {
+    if (!S.introPlaying) return;
+    S.introPlaying = false;
+    Snd.stopTrain && Snd.stopTrain();
+    if (S.me && S.me.alive && !S.me.waiting) { startPlaying(false); return; }
+    show("black"); $("black").classList.remove("train");
+    typeLines($("blackText"), ["...", "누군가 어깨를 흔든다."], 900);
+  };
+  const skip = typeLines($("introText"), INTRO, 1700, finish);
   $("intro").onclick = () => skip();
-  setTimeout(() => Snd.play("train", 0.6), 1500 * 2);
-};
+  Snd.intro && Snd.intro();
+}
 if (S.token) {   // 다시 온 사람: 이어서 하기가 큰 단추 (재미 시험: 큰 "출근하기"를 누르면 새 사람이 되어 집·가방을 잃는다)
   const c = $("btnContinue"), st = $("btnStart");
   c.classList.remove("hidden", "ghost"); c.classList.add("big");
@@ -68,8 +80,6 @@ $("btnBoard").onclick = () => {
   S.name = $("nameInput").value.trim() || RANDOM_NAMES[0];
   localStorage.setItem("seonsa.name", S.name); localStorage.setItem("seonsa.job", S.job);
   S.pendingNew = true;
-  show("black");
-  typeLines($("blackText"), ["...", "누군가 어깨를 흔든다."], 900);
-  connect();
+  connect();      // 열차 안 장면이 도는 동안 서버에서는 새 사람이 열차를 기다린다
+  playIntro();
 };
-

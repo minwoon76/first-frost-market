@@ -109,10 +109,12 @@ function onSnap(m) {
   if (me) {
     const mine = m.ps.find((p) => p[0] === me.id);
     if (mine && (!S.pos || !prev || prev.id !== me.id || prev.waiting)) S.pos = { x: mine[1], y: mine[2] };
-    if (mine) S.serverPos = { x: mine[1], y: mine[2] };
-    if (me.alive && !me.waiting && !S.playing && !S.arriving) startPlaying(prev && prev.id === me.id);
+    if (mine) { S.serverPos = { x: mine[1], y: mine[2] }; if (S.playing && typeof reconcile === "function") { learnSpeed(me); reconcile(me, m.at); } }
+    if (me.alive && !me.waiting && !S.playing && !S.arriving && !S.introPlaying) startPlaying(prev && prev.id === me.id);
     if (!me.alive && !S.deathShown && S.playing) { /* dead 사건에서 처리 */ }
-    if (me.alive && me.waiting) {
+    if (me.alive && me.waiting && S.firstBoard) {   // 처음 탄 열차: 사고 장면은 이미 보았다 (playIntro) — 다시 달리지 않는다
+      if (!S.introPlaying && !$("black").classList.contains("show")) { show("black"); $("black").classList.remove("train"); }
+    } else if (me.alive && me.waiting) {
       show("black"); $("black").classList.add("train");
       S.trainLeft = m.train;
       $("blackText").textContent = `열차가 달리는 중... ${Math.max(0, Math.ceil(m.train))}초`;
@@ -130,6 +132,7 @@ function onSnap(m) {
 }
 
 function startPlaying(resumed) {
+  S.firstBoard = false; S.trainLeft = null; Snd.stopTrain();
   S.playing = true; S.deathShown = false; S.waitingTrain = false;
   if (S.resuming) { resumed = true; S.resuming = false; } // 이어 하기: 깨어나는 장면은 처음 한 번만
   show(null);

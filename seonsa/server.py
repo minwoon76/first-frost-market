@@ -34,6 +34,9 @@ mimetypes.add_type("font/woff", ".woff")
 mimetypes.add_type("image/webp", ".webp")
 STATIC = ROOT / "static"
 GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+FULL_EVERY = int(os.environ.get("SEONSA_FULL_EVERY", "3"))   # 전체 화면은 세 번에 한 번, 나머지는 가벼운 화면
+SLOW_MS = float(os.environ.get("SEONSA_SLOW_MS", "0"))   # 시험용 일부러 느리게 (실서버에선 0)
+MAX_DT = float(os.environ.get("SEONSA_MAX_DT", "0.2"))   # 늦을 때 한 번에 진행하는 가장 긴 시간
 SEND_EVERY = 2          # 20틱/초 시뮬레이션, 10회/초 전송
 MAX_MSG = 16 * 1024
 MAX_CLIENTS = int(os.environ.get("SEONSA_MAX_CLIENTS", "60"))    # 동시에 열린 접속 수
@@ -120,6 +123,11 @@ class Game:
         if self.save_path.exists() and os.environ.get("SEONSA_FRESH") != "1":
             try:
                 self.world.load(self.save_path)
+                try:
+                    gone = self.world.prune_old(int(os.environ.get("SEONSA_KEEP_GRAVES", "300")), int(os.environ.get("SEONSA_KEEP_DROPS", "300")))
+                    print(f"오래된 무덤·꾸러미 {gone}개를 덜어 냈다", flush=True)
+                except Exception as e:   # 덜어 내기가 탈 나도 세계는 그대로 쓴다
+                    print("무덤 덜어 내기 오류:", e, flush=True)
                 self.loaded = True
                 print(f"저장된 세계를 불러왔습니다: {self.world.day_no}일째, {len(self.world.people)}명")
             except Exception as e:  # 저장 파일이 깨졌으면 새로 시작하고 옛 파일은 남겨 둔다
@@ -231,7 +239,7 @@ class Game:
             code = {200: "200 OK", 301: "301 Moved Permanently", 400: "400 Bad Request", 401: "401 Unauthorized", 403: "403 Forbidden",
                     404: "404 Not Found", 429: "429 Too Many Requests"}.get(code, "500 Internal Server Error")
         elif path == "/health":
-            body = json.dumps({"ok": True, "people": len(self.world.people), "time": self.world.t}).encode()
+            body = json.dumps({"ok": True, "people": len(self.world.people), "clients": len(self.clients), "time": self.world.t, "lag_ms": round(getattr(self, "lag_ms", 0.0), 1)}).encode()
             ctype = "application/json"
             code = "200 OK"
         else:
@@ -357,8 +365,18 @@ class Game:
         nxt = time.perf_counter()
         scale = float(os.environ.get("SEONSA_SPEED", "1"))
         fast = 1.0
+        self.lag_ms = 0.0
         while True:
-            nxt += TICK / (scale * fast)
+            # 서버가 늦으면 (작은 서버·사람 많음) 한 번에 조금 더 길게 진행해서 세계 시계가 실제 시간을 따라가게 한다.
+            # 예전엔 늦은 만큼 시간을 버려서 실서버 시계가 실제의 0.2배로 흘렀고, 걸음이 1초씩 뒤로 당겨졌다 (2026-12-16).
+            dt = TICK
+            behind = time.perf_counter() - nxt
+            if behind > TICK and scale * fast <= 1.0:   # 배속 시험·밤 빨리 감기는 예전대로
+                dt = min(MAX_DT, TICK + behind)
+            self.lag_ms = self.lag_ms * 0.98 + max(0.0, behind) * 1000 * 0.02
+            nxt += dt / (scale * fast)
+            if SLOW_MS:   # 시험용: 작은 서버처럼 일부러 느리게
+                time.sleep(SLOW_MS / 1000)
             if self.started:
                 # 한 주민이나 한 규칙에서 탈이 나도 세계 시계는 멈추지 않는다 (기록만 남긴다)
                 for b in self.bots:
@@ -367,7 +385,7 @@ class Game:
                     except Exception:
                         self._log_crash("bot " + getattr(b, "role", "?"))
                 try:
-                    w.step(TICK)
+                    w.step(dt)
                 except Exception:
                     self._log_crash("step")
                 try:
@@ -414,7 +432,13 @@ class Game:
                 g, st = w.graves_list(), w.structs_list()
                 c.need_full_graves = False
             try:
-                snap = w.snapshot(p, res_diff, g, st)
+                c.snap_n = getattr(c, "snap_n", 0) + 1
+                base = getattr(c, "snap_base", None)
+                if base is not None and getattr(c, "snap_for", None) is p and c.snap_n % FULL_EVERY:
+                    snap = w.snapshot_light(p, base, res_diff, g, st)   # 사이사이엔 움직이는 것만 새로 (view.py)
+                else:
+                    snap = w.snapshot(p, res_diff, g, st)
+                    c.snap_base, c.snap_for = snap, p
             except Exception:   # 한 사람 화면 만들다 탈이 나도 다른 사람은 계속 받는다
                 self._log_crash("snapshot")
                 continue

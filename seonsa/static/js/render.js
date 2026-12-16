@@ -19,6 +19,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   requestAnimationFrame(frame);
   if (S.trainLeft != null && $("black").classList.contains("show") && $("black").classList.contains("train")) { drawTrainRide(now, dt, S.trainLeft); return; }
+  if ($("intro").classList.contains("show")) { Snd.scene({ title: false, dead: true }); drawIntroScene(now, dt); return; }   // 열차 안 장면은 접속해도 끝까지
   if (!S.grid || !S.pos) {
     // 사고 장면은 음악 없이 (열차 소리만), 이름 고르기·죽음 화면은 잔잔한 곡
     Snd.scene({ title: !$("intro").classList.contains("show") && !$("title").classList.contains("show"), dead: $("intro").classList.contains("show") || $("title").classList.contains("show") });

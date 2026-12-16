@@ -96,6 +96,23 @@ class PersistenceSystem:
         tmp.write_text(json.dumps(self.to_dict(), ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, path)
 
+    def prune_old(self, keep_named=300, keep_drops=300):
+        """오래 쌓인 무덤·내려놓은 짐 꾸러미를 덜어 낸다 (서버를 켤 때 한 번).
+        실서버가 몇 달 돌며 무덤·꾸러미가 수천 개 쌓여 매 틱 계산이 무거워졌다 (2026-12-16 사장님: "쌓인 정보 좀 지워 줘").
+        가장 최근 것과 유언이 아직 안 끝난 무덤은 남긴다. 지운 수를 돌려준다."""
+        named = sorted((g for g in self.graves.values() if g.name), key=lambda g: g.id)
+        drops = sorted((g for g in self.graves.values() if not g.name), key=lambda g: g.id)
+        gone = 0
+        for group, keep in ((named, keep_named), (drops, keep_drops)):
+            for g in group[:max(0, len(group) - keep)]:
+                if getattr(g, "heir", 0) and not getattr(g, "heir_done", True):
+                    continue
+                del self.graves[g.id]
+                gone += 1
+        if gone:
+            self.graves_changed = True
+        return gone
+
     def load(self, path):
         from ..config import JOBS
         d = json.loads(Path(path).read_text(encoding="utf-8"))

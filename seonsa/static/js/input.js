@@ -80,13 +80,17 @@ function sendInput(now) {
   const stop = (inp.x || inp.y) && S.auto && S.auto.stopAt ? [+S.auto.stopAt.x.toFixed(2), +S.auto.stopAt.y.toFixed(2)] : null;   // 서버가 그 점에서 멈춘다
   const key = inp.x.toFixed(2) + "," + inp.y.toFixed(2) + "," + inp.run + "," + stop;
   if (key !== S.sentInput || (now - S.lastInputSent > 500 && (inp.x || inp.y))) {
-    send(stop ? { t: "input", x: inp.x, y: inp.y, run: inp.run, stop } : { t: "input", x: inp.x, y: inp.y, run: inp.run });
+    const q = S.inQ = ((S.inQ || 0) + 1) % 1000000;   // 입력 번호: 서버가 되돌려 주면 왕복 시간을 잰다
+    (S.inSent || (S.inSent = new Map())).set(q, now); if (S.inSent.size > 60) S.inSent.delete(S.inSent.keys().next().value);
+    send(stop ? { t: "input", x: inp.x, y: inp.y, run: inp.run, stop, q } : { t: "input", x: inp.x, y: inp.y, run: inp.run, q });
     S.sentInput = key; S.lastInputSent = now;
   }
 }
 
 // ── 예측 이동 ──────────────────────────────────
-function mySpeed() {
+// 화면은 눌린 쪽으로 바로 걷고(예측), 서버 자리와는 "왕복 시간만큼 전의 내 자리"를 견주어 어긋난 만큼만 고친다.
+// 예전엔 지금 자리를 늦게 도착한 서버 자리 쪽으로 매 장면 끌어당겨서, 걸을 때마다 움찔거리고 뒤로 당겨졌다 (2026-12-16).
+function mySpeedRaw() {
   const me = S.me; let base = 3.6;
   if (S.input.run && me.stamina > 1) base = me.job === "체육교사" ? 6.6 : 6.0;
   const c = cellAt(S.pos.x, S.pos.y);
@@ -94,9 +98,44 @@ function mySpeed() {
   if (me.hunger < 20) base *= 0.85; if (me.warmth < 25) base *= 0.8; if (me.hp < 30) base *= 0.85;
   return base;
 }
+function mySpeed() { return mySpeedRaw() * (S.spdK || 1); }
+// 서버가 알려 준 실제 걸음 빠르기(짚신·뱀독·말·썰매 등 수십 가지)로 화면 예측을 맞춘다
+function learnSpeed(me) {
+  if (!me || !me.spd || !S.pos || !S.input || !(S.input.x || S.input.y)) return;
+  const raw = mySpeedRaw(); if (raw <= 0) return;
+  const k = clamp(me.spd / raw, 0.15, 4);
+  S.spdK = S.spdK ? S.spdK * 0.6 + k * 0.4 : k;
+}
+const PRED = { hist: [], rtt: 150 };
+function predHistAt(t) {
+  const h = PRED.hist; if (!h.length) return null;
+  if (t <= h[0].t) return h[0];
+  for (let i = h.length - 1; i >= 0; i--) if (h[i].t <= t) return h[i];
+  return h[h.length - 1];
+}
+// 스냅샷이 올 때마다 한 번: 왕복 시간 재기와 자리 고치기
+function reconcile(me, now) {
+  if (!S.pos || !S.serverPos) return;
+  if (me && me.q && S.inSent && S.inSent.has(me.q) && me.q !== PRED.lastQ) {
+    PRED.lastQ = me.q;
+    const r = now - S.inSent.get(me.q);
+    if (r > 0 && r < 3000) PRED.rtt = PRED.rtt * 0.7 + r * 0.3;
+  }
+  const then = predHistAt(now - PRED.rtt);
+  const base = then || S.pos;
+  let ex = S.serverPos.x - base.x, ey = S.serverPos.y - base.y;
+  const err = Math.hypot(ex, ey);
+  if (err > 4) { S.pos.x = S.serverPos.x; S.pos.y = S.serverPos.y; PRED.hist.length = 0; PRED.cx = PRED.cy = 0; return; }   // 순간이동(잠자리·열차 등)
+  if (err < 0.08) return;
+  const k = err > 1.2 ? 0.5 : 0.25;   // 작게 어긋나면 살살, 크게 어긋나면 빨리
+  ex *= k; ey *= k;
+  PRED.cx = (PRED.cx || 0) + ex; PRED.cy = (PRED.cy || 0) + ey;   // 한 번에 옮기지 않고 몇 장면에 걸쳐 스르르
+  for (const h of PRED.hist) { h.x += ex; h.y += ey; }   // 같은 어긋남을 두 번 고치지 않게
+}
 function predict(dt) {
   if (!S.pos || !S.me || !S.me.alive || S.me.downed || S.me.waiting) return;
   const { x, y } = S.input;
+  dt = Math.min(dt, 0.1);
   if (x || y) {
     const sp = mySpeed();
     const nx = S.pos.x + x * sp * dt, ny = S.pos.y + y * sp * dt;
@@ -105,11 +144,14 @@ function predict(dt) {
     S.myFacing = Math.atan2(y, x);
     for (const f of S.fires) { const d = dist(S.pos.x, S.pos.y, f[1], f[2]); if (d < 0.85) { const k = 0.85 / Math.max(d, 0.01); S.pos.x = f[1] + (S.pos.x - f[1]) * k; S.pos.y = f[2] + (S.pos.y - f[2]) * k; } }
   }
-  if (S.serverPos) {
-    const err = dist(S.pos.x, S.pos.y, S.serverPos.x, S.serverPos.y);
-    if (err > 4) { S.pos.x = S.serverPos.x; S.pos.y = S.serverPos.y; }
-    else { const k = x || y ? 0.04 : 0.15; S.pos.x = lerp(S.pos.x, S.serverPos.x, k); S.pos.y = lerp(S.pos.y, S.serverPos.y, k); }
+  if (PRED.cx || PRED.cy) {
+    const f = Math.min(1, dt * 10);
+    S.pos.x += PRED.cx * f; S.pos.y += PRED.cy * f; PRED.cx *= 1 - f; PRED.cy *= 1 - f;
+    if (Math.abs(PRED.cx) + Math.abs(PRED.cy) < 0.002) PRED.cx = PRED.cy = 0;
   }
+  const now = performance.now();
+  PRED.hist.push({ t: now, x: S.pos.x, y: S.pos.y });
+  while (PRED.hist.length && PRED.hist[0].t < now - 3000) PRED.hist.shift();
 }
 
 // ── 보간 ───────────────────────────────────────

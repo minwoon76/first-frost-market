@@ -25,6 +25,8 @@ class SurvivalSystem:
             mx, my = mx / l, my / l
         p.mx, p.my = mx, my
         p.run = bool(msg.get("run"))
+        q = msg.get("q")
+        p.in_q = q if isinstance(q, int) else 0   # 화면이 보낸 입력 번호: 되돌려 주면 화면이 왕복 시간을 잰다
         st = msg.get("stop")   # 그 점에 닿으면 서버가 바로 멈춘다 (느린 화면·빠른 배속에서 지나치지 않게: 구덩이 호랑이 창 끝 거리)
         try:
             p.stop_at = (float(st[0]), float(st[1])) if st and (mx or my) else None

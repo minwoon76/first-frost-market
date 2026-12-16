@@ -26,6 +26,7 @@ const DUR = +(process.env.DUR || 600), STOP = process.env.STOP || '';
     await p.waitForSelector('#setup.show', { timeout: 10000 });
     if (process.env.JOB) await p.click(`#jobs [data-job="${process.env.JOB}"]`, { timeout: 3000 }).catch(() => {});
     await p.click('#btnBoard');
+    for (let i = 0; i < 3; i++) { await p.waitForTimeout(400); await p.click('#intro', { timeout: 1500 }).catch(() => {}); }   // 열차 안 사고 장면 넘기기 (고르기 다음으로 옮김)
   } else await p.click('#btnContinue');
   await p.waitForFunction(() => window.__seonsa && window.__seonsa.playing && window.__seonsa.me, null, { timeout: 30000 });
   await p.evaluate(({ ch, ids }) => {

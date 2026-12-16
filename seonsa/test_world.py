@@ -11467,6 +11467,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_bangmul_peddler(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        while not w.bmj_day():
+            w.t += 600.0
+        home = W.Struct(w.nid(), "흙집", p.x + 5, p.y, p.id)
+        w.structs[home.id] = home
+        w._bmj_acc = 3.0
+        w._step_bangmul(0.0)
+        g = w.bmj
+        self.assertTrue(g)
+        self.assertLess(((g["x"] - home.x) ** 2 + (g["y"] - home.y) ** 2) ** 0.5, 5.0)
+        p.x, p.y = g["x"] + 1.0, g["y"]
+        self.assertEqual(w.bmj_view(p)[2], 1)
+        b = arrive(w, "주민")
+        b.bot = type("Bt", (), {"listen_to": None, "helped": {p.id: 1}, "role": "농부", "memory_bad": {}, "line": lambda self, k: None})()
+        w.command(p, {"t": "bmj_ask"})
+        self.assertEqual(p.bmj_asks, 1)
+        w.command(p, {"t": "bmj_ask"})
+        self.assertEqual(p.bmj_asks, 1)   # 한 번
+        w.command(p, {"t": "bmj_buy", "item": "노리개"})
+        self.assertFalse(p.inv.get("노리개"))   # 조가비가 없다
+        p.inv["조가비"] = 20
+        w.command(p, {"t": "bmj_buy", "item": "노리개"})
+        w.command(p, {"t": "bmj_buy", "item": "분"})
+        self.assertEqual(p.inv.get("노리개"), 1)
+        self.assertEqual(p.inv["조가비"], 20 - w.bmj_price("노리개") - w.bmj_price("분"))
+        w.bmj_gift(p, b, "노리개")
+        self.assertEqual(b.bot.helped[p.id], 1 + int(W.B["bmj.trust"]))
+        w.command(p, {"t": "use", "item": "분"})
+        self.assertGreater(p.bmj_pretty, w.t)
+        self.assertFalse(p.inv.get("분"))
+
     def test_gakseori_tip(self):
         w = fresh_world()
         p = arrive(w, "가")

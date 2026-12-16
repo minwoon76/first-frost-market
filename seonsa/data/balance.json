@@ -409,6 +409,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "bangmul", "name": "방물장수", "items": [
+      {"key": "bmj.every", "label": "방물장수 오는 간격", "unit": "일", "default": 4, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "bmj.r", "label": "방물장수와 거래하는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "bmj.markup", "label": "방물 값 배율", "unit": "배", "default": 1.0, "min": 0.1, "max": 5, "step": 0.1, "live": true, "desc": ""},
+      {"key": "bmj.trust", "label": "노리개 받은 주민 정", "unit": "번", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""},
+      {"key": "bmj.joy", "label": "노리개·분 기쁨", "unit": "초", "default": 300.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "bmj.pretty", "label": "분 바른 얼굴", "unit": "초", "default": 1800.0, "min": 0, "max": 36000, "step": 60, "live": true, "desc": ""},
+      {"key": "bmj.see_r", "label": "뽀얀 얼굴 알아보는 거리", "unit": "m", "default": 5.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "gakseori", "name": "각설이", "items": [
       {"key": "gsr.r", "label": "각설이에게 건네는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
       {"key": "gsr.crowd", "label": "장타령 듣는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},

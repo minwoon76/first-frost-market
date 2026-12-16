@@ -409,6 +409,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "chunbun", "name": "춘분 달걀 세우기", "items": [
+      {"key": "cbn.day", "label": "춘분 (봄 며칠째)", "unit": "일째", "default": 5, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
+      {"key": "cbn.gap", "label": "서둘렀다고 치는 간격", "unit": "초", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "cbn.p", "label": "달걀이 설 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "cbn.patience", "label": "시도마다 느는 확률", "unit": "", "default": 0.1, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "cbn.max", "label": "가장 높은 설 확률", "unit": "", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cbn.crack", "label": "안 서면 깨질 확률", "unit": "", "default": 0.15, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "cbn.joy", "label": "달걀 세운 기쁨", "unit": "", "default": 150.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "cbn.r", "label": "보러 몰려올 이웃 거리", "unit": "m", "default": 10.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "jonggi", "name": "종기", "items": [
       {"key": "jgi.p", "label": "다친 더러운 몸에 종기 날 확률", "unit": "", "default": 0.2, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
       {"key": "jgi.secs", "label": "종기가 다 곪는 데", "unit": "초", "default": 2400.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": ""},

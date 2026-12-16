@@ -11485,6 +11485,41 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_chunbun_egg(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        p.inv["알"] = 3
+        self.assertIsNone(w.cbn_view(p))
+        w.command(p, {"t": "cbn_stand"})
+        self.assertEqual(getattr(p, "cbn_tries", 0), 0)   # 춘분이 아니다
+        while not (w.season == "봄" and w.season_day()[0] == int(W.B["cbn.day"])):
+            w.t += 3600
+        w.t = w.t - (w.t % 3600) + 600
+        self.assertEqual(w.cbn_view(p)[1], "알")
+        bot = spawn_bots(w)[0].p
+        bot.waiting_train = False
+        bot.x, bot.y = p.x + 2, p.y
+        W.B["cbn.crack"], old = 0.0, W.B["cbn.crack"]
+        self.addCleanup(W.B.__setitem__, "cbn.crack", old)
+        w.command(p, {"t": "cbn_stand"})
+        w.command(p, {"t": "cbn_stand"})   # 서두르면 안 선다
+        self.assertEqual(p.cbn_tries, 2)
+        self.assertEqual(p._cbn_n, 1)
+        for _ in range(30):
+            if getattr(p, "cbn_stood", 0):
+                break
+            w.t += 3.0
+            w.command(p, {"t": "cbn_stand"})
+        self.assertEqual(p.cbn_stood, 1)
+        self.assertEqual(p.inv["알"], 3)
+        self.assertGreaterEqual(bot.bot.helped.get(p.id, 0), 1)
+        self.assertEqual(w.cbn_view(p)[2], 1)
+        n = p.cbn_tries
+        w.t += 3.0
+        w.command(p, {"t": "cbn_stand"})
+        self.assertEqual(p.cbn_tries, n)   # 올해는 끝
+
     def test_jonggi_boil(self):
         w = fresh_world()
         p = arrive(w, "가")

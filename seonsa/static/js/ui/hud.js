@@ -1896,6 +1896,8 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.jpl && me.jpl[3] != null) A("떨어진 종이비행기 줍기", () => send({ t: "jpl_pick", id: me.jpl[3] }), GUIDE.cur === "jplfly" ? "E" : null, null, "use");   // 848장
+  else if (me.jpl && me.jpl[0] > 0) A(me.jpl[1] ? `종이비행기 날리기 (가장 멀리 ${me.jpl[1]}m)` : "종이비행기 날리기", () => send({ t: "jpl_throw" }), GUIDE.cur === "jplfly" ? "E" : null, null, "use");   // 848장
   if (me.yot && me.yot[1] && !me.yot[3]) A(me.yot[2] ? "허리 찜질 (이웃이 주물러 줌)" : "허리 찜질 (달군 돌)", () => send({ t: "yot_warm" }), GUIDE.cur === "yotwarm" ? "E" : null, null, "use");   // 847장
   if (me.jjg && me.jjg[2] && !me.jjg[3] && (inv["조가비"] || 0) >= me.jjg[4]) A(`점쟁이에게 점 보기 (복채 조가비 ${me.jjg[4]})`, () => send({ t: "jjg_read" }), GUIDE.cur === "jjgread" ? "E" : null, null, "use");   // 846장
   if (me.jsa && me.jsa[6] && !me.jsa[7] && me.jsa[4]) A(me.jsa[5] >= me.jsa[8] ? `${me.jsa[3]} 기제사 지내기 (먹을거리 ${me.jsa[8]}가지)` : `제사상에 올릴 먹을거리가 모자란다 (${me.jsa[5]}/${me.jsa[8]})`, () => send({ t: "jsa_hold", id: me.jsa[0] }), GUIDE.cur === "jsahold" ? "E" : null, null, "use");   // 845장

@@ -404,6 +404,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jongibihaenggi", "name": "종이비행기", "items": [
+      {"key": "jpl.speed", "label": "종이비행기 처음 빠르기", "unit": "m/초", "default": 6.0, "min": 0.5, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jpl.air", "label": "종이비행기 나는 시간", "unit": "초", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jpl.stay", "label": "떨어진 종이비행기 남는 시간", "unit": "초", "default": 600.0, "min": 10, "max": 7200, "step": 10, "live": true, "desc": ""},
+      {"key": "jpl.reach", "label": "줍는 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jpl.bot_r", "label": "주민이 주워 줄 거리", "unit": "m", "default": 8.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""},
+      {"key": "jpl.bot_p", "label": "주민이 주워 줄 확률", "unit": "", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "jpl.learn", "label": "한 번 날릴 때 느는 솜씨", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "jpl.joy", "label": "새 기록 기쁨", "unit": "", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "heori", "name": "허리 삐끗", "items": [
       {"key": "yot.bag", "label": "허리 삐끗할 만큼 찬 가방", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
       {"key": "yot.p", "label": "무거운 것 들다 삐끗할 확률", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},

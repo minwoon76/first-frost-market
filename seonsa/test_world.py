@@ -11640,6 +11640,10 @@ class FirstVillage(unittest.TestCase):
             w.t += 1.0
             w._step_gakseori(1.0)
         self.assertLessEqual(((g["x"] - p.x) ** 2 + (g["y"] - p.y) ** 2) ** 0.5, 3.0)   # 졸졸 따라온다
+        for _ in range(180):
+            w.t += 1.0
+            w._step_gakseori(1.0)
+        self.assertLessEqual(sum("깡통을 두드" in e["m"] for e in p.out), 4)   # 4분 따라다녀도 노래는 띄엄띄엄 (전엔 10번)
         p.inv.clear()
         w.command(p, {"t": "gsr_give"})
         self.assertFalse(getattr(p, "gsr_gives", 0))   # 먹을 게 없다

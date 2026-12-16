@@ -145,9 +145,10 @@ class GakseoriSystem:
             k = min(1.0, B["gsr.speed"] * step / d)
             g["x"] += (who.x - g["x"]) * k
             g["y"] += (who.y - g["y"]) * k
-        if self.t - g["sang"] > 25.0 and d < 12.0:
+        if self.t - g["sang"] > B["gsr.sing_gap"] and d < 12.0:   # 재미 시험: 25초마다 같은 노래 → 따라다니는 4분에 10번 도배
             g["sang"] = self.t
-            who.say(f"각설이가 졸졸 따라오며 깡통을 두드린다. {SONGS[0]} 먹을 걸 하나 건네 볼까?", "info")
+            n = g["songs"] = g.get("songs", 0) + 1
+            who.say(f"각설이가 졸졸 따라오며 깡통을 두드린다. {SONGS[0]} 먹을 걸 하나 건네 볼까?" if n == 1 else f"각설이가 깡통을 두드리며 또 한 자락. {SONGS[(n - 1) % len(SONGS)]}", "info")
 
     def gsr_view(self, p):
         """[x, y, 오늘 줬나, 줄 먹을거리 있나, 곁인가] 또는 None. 귀띔은 gsrT."""

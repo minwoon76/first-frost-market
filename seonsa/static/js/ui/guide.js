@@ -5716,7 +5716,8 @@ function guideUpdate(m) {
   }
   if (S.pos && (cur.ch || 1) === 60) {   // 들말 길들이기
     const store = myStructs().find((st) => st[1] === "창고");
-    if (cur.id === "horsebean") { if (store && (store[5] || {})["콩"] && !bagFull(me)) { GUIDE.fetch = ["콩", Math.min(store[5]["콩"], 3 - (me.inv["콩"] || 0))]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = "창고의 콩을 꺼내자"; } else { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `덤불 열매를 따면 콩이 섞여 나온다 (콩 ${me.inv["콩"] || 0}/3)`; } }
+    if (cur.id === "horsebean") { if (store && (store[5] || {})["콩"] && !bagFull(me)) { GUIDE.fetch = ["콩", Math.min(store[5]["콩"], 3 - (me.inv["콩"] || 0))]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = "창고의 콩을 꺼내자"; } else if (S.wx && S.wx.season === "겨울") { GUIDE.target = null; craftName = null; farmHow = `겨울 덤불엔 콩 꼬투리가 없다 (콩 ${me.inv["콩"] || 0}/3). 봄에 모으고 그동안 다른 일을 하자`; }   /* 재미 시험: 새 사람 41일째 겨울 덤불을 750m 밖까지 돌며 콩 찾기 (서버는 겨울 덤불에 콩 없음, PR 454 와 같은 꼴) */
+    else { GUIDE.target = nearestRes("bush", 1, 300); farmHow = `덤불 열매를 따면 콩이 섞여 나온다 (콩 ${me.inv["콩"] || 0}/3)`; } }
     else if (cur.id === "horsetame") {
       if (!me.inv["콩"]) { GUIDE.done.delete("horsebean"); guideSave(); }
       else { const t = animalTarget(["horse"]); GUIDE.target = t && t.aid != null ? Object.assign(t, { want: "콩 건네기" }) : t; farmHow = t && t.aid != null ? "콩을 쥐고 살금살금 다가가자 (Ctrl·조이스틱 살짝)" : "말발굽 자국을 따라 너른 풀밭으로"; }

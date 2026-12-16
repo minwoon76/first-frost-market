@@ -456,7 +456,8 @@
       {"key": "gsr.tip_max", "label": "귀띔 자원 가장 멀리", "unit": "m", "default": 250.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""},
       {"key": "gsr.found_r", "label": "귀띔한 곳에 닿는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
       {"key": "gsr.nag", "label": "안 주면 떠나기까지", "unit": "초", "default": 240.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
-      {"key": "gsr.speed", "label": "각설이 걸음", "unit": "m/초", "default": 1.6, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""}
+      {"key": "gsr.speed", "label": "각설이 걸음", "unit": "m/초", "default": 1.6, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gsr.sing_gap", "label": "각설이 노래 간격", "unit": "초", "default": 80.0, "min": 10, "max": 600, "step": 5, "live": true, "desc": "따라다니는 동안 이 간격으로 품바타령 한 자락 (전엔 25초라 알림 도배)."}
     ]},
     {"id": "jeongisu", "name": "전기수", "items": [
       {"key": "jgs.near", "label": "전기수가 자리 펼 불 거리", "unit": "m", "default": 80.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""},

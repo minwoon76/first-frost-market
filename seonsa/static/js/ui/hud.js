@@ -3317,7 +3317,7 @@ function renderContext() {
   const first = acts.find((a) => a[1]);
   const fi = first && labelItem(first[0], first[3]);
   $("mAct").innerHTML = first ? `${iconImg(actIcon(first[0], first[5]), "aic")}${fi ? iconImg(fi, "tic") : ""}` : iconImg("__hand", "aic");
-  if (S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
+  if (S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "geune" && S.me.act[0] !== "sleep") {
     const b = document.createElement("button"); b.className = "ib"; b.title = "하던 일 멈추기"; b.innerHTML = `${iconImg("__stop", "aic")}<span class="k">X</span>`; b.onclick = () => send({ t: "cancel" }); el.appendChild(b);
   }
   vis.slice(0, isTouch ? (innerHeight < 700 ? 3 : 4) : 7).forEach((v, i) => {

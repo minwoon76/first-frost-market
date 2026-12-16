@@ -41,7 +41,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   g.translate(x + (flags & 32 ? (Math.random() - 0.5) * sc * 0.06 : 0), y);
   g.scale(THEME.personScale, THEME.personScale);
   if (has("drunk") && !downed) g.rotate(Math.sin(now / 420 + id) * 0.12);   // 막걸리에 취해 갈지자로 흔들흔들
-  if (act === "swing" && !downed) { const ph = Math.sin(now / 520 + id); g.translate(ph * sc * 0.9, -Math.abs(ph) * sc * 0.55 - sc * 0.25); g.rotate(-ph * 0.25); }   // 그네: 앞뒤로 크게 흔들리며 오른다
+  if (act === "geune" && !downed) { const ph = Math.sin(now / 520 + id); g.translate(ph * sc * 0.9, -Math.abs(ph) * sc * 0.55 - sc * 0.25); g.rotate(-ph * 0.25); }   // 그네: 앞뒤로 크게 흔들리며 오른다
   if (has("pray") && !downed) { const b = Math.max(0, Math.sin(now / 900 + id)); g.translate(0, b * sc * 0.08); g.scale(1, 1 - b * 0.12); }   // 기우제: 천천히 엎드려 절한다
   if (has("tal") && !downed) { g.translate(0, -Math.abs(Math.sin(now / 260 + id)) * sc * 0.12); g.rotate(Math.sin(now / 520 + id) * 0.16); }   // 탈춤: 덩실덩실 뛰며 어깨를 흔든다
   if (act === "climb" && !downed) {   // 412장 사다리로 나무 위: 기댄 사다리를 끌어올려 가지 위에 앉았다
@@ -113,7 +113,7 @@ function drawPerson(p, x, y, sc, now, isMe, moving) {
   const ph = moving && !downed ? now / (running ? 75 : 120) + id : 0;
   const step = moving && !downed ? Math.sin(ph) : 0;
   const bob = moving && !downed ? -Math.abs(Math.sin(ph)) * u * 0.06 : Math.sin(now / 600 + id) * u * 0.012;
-  const working = (flags & 16 || act) && act !== "swing" && !sleeping;
+  const working = (flags & 16 || act) && act !== "swing" && act !== "geune" && !sleeping;
   const workBob = working ? Math.sin(now / 90) * u * 0.08 : 0;
   if (running && moving && d === "side") g.rotate(0.12);
 

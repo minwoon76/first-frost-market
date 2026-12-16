@@ -26,7 +26,7 @@ class SwingSystem:
         s = self._struct_near(p, msg.get("id"), 3.5)
         if not s or s.kind != SWING:
             return p.say("그네 곁에서 탈 수 있다.")
-        self._set_action(p, "swing", B["swing.time"], {"id": s.id})
+        self._set_action(p, "geune", B["swing.time"], {"id": s.id})
         return True
 
     def _finish_swing(self, p, a):

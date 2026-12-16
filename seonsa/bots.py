@@ -682,6 +682,13 @@ class Bot:
 
     def on_tiger(self, tg):
         self.flee_until = self.w.t + 8
+        seen = getattr(self, "tiger_seen", None)
+        if seen is None:
+            seen = self.tiger_seen = {}
+        last = seen.get(tg.id, -1e9)
+        seen[tg.id] = self.w.t
+        if self.w.t - last < B["bot.tiger_same_gap"]:   # 재미 시험: 새벽 내내 곁을 맴도는 같은 호랑이에 "봤어요! 진짜 호랑이예요!"를 5분 동안 열 번 → 같은 호랑이는 눈에서 벗어났다 다시 볼 때만
+            return
         self.chat_maybe("tiger", 10, same_gap=B["bot.tiger_chat_gap"])   # 재미 시험 48: 호랑이가 밤새 맴돌면 주민 넷이 "호랑이다! 불빛 밖으로…"를 2초마다 외쳤다
 
     def on_dead(self):

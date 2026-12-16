@@ -125,6 +125,7 @@ class SleepSystem:
             rest *= self.gch_rest(p, sh)   # 경칩 흙벽 (gyeongchip.py)
             rest *= self.nrg_rest(p, sh)   # 노래기 (noraegi.py)
             self.gwaro_sleep(p, rest, dt)   # 자면 고단함이 풀린다 (gwaro.py)
+            self.yot_sleep(p, rest, dt)   # 삐끗한 허리도 잠에 낫는다 (heori.py)
             p.stamina = min(100.0, p.stamina + B["sleep.stamina_regen"] * rest * dt)
             p.hunger = min(100.0, p.hunger + dt * 100.0 / B["person.hunger_drain_secs"] * B["sleep.hunger_save"])
             if p.hunger > 30 and p.warmth > 30:

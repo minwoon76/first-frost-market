@@ -11473,6 +11473,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_heori_back_strain(self):
+        from game.entities import Fire
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        r = next(x for x in w.res.values() if x.kind == "stone")
+        self.assertFalse(w.yot_lift(p, r))   # 가방이 가볍다
+        cap = p.inv_cap()
+        p.inv["돌"] = cap
+        W.B["yot.p"], old = 1.0, W.B["yot.p"]
+        self.addCleanup(W.B.__setitem__, "yot.p", old)
+        self.assertTrue(w.yot_lift(p, r))
+        self.assertTrue(w.yot_on(p))
+        self.assertLess(w.yot_walk(p), 1.0)
+        self.assertGreater(w.yot_slow(p), 1.0)
+        p.run = True
+        w._yot_acc = 1.0
+        w._step_heori(0.0)
+        self.assertFalse(p.run)
+        left = p.yot_until - w.t
+        w.command(p, {"t": "yot_warm"})
+        self.assertEqual(p.yot_until - w.t, left)   # 불이 없다
+        f = Fire(w.nid(), p.x + 1.5, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        p.inv["마른풀"] = 1
+        w.command(p, {"t": "yot_warm"})
+        self.assertAlmostEqual(p.yot_until - w.t, left - W.B["yot.warm"])
+        self.assertEqual(p.yot_warms, 1)
+        w.command(p, {"t": "yot_warm"})
+        self.assertEqual(p.yot_warms, 1)   # 돌이 식을 때까지
+        w.yot_sleep(p, 1.0, p.yot_until - w.t + 1.0)
+        self.assertFalse(w.yot_on(p))
+        self.assertEqual(p.yot_cured, 1)
+        self.assertIsNone(w.yot_view(p))
+
     def test_jeomjaengi_reading(self):
         from game.entities import Tiger
         w = fresh_world()

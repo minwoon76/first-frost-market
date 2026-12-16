@@ -409,6 +409,20 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "heori", "name": "허리 삐끗", "items": [
+      {"key": "yot.bag", "label": "허리 삐끗할 만큼 찬 가방", "unit": "", "default": 0.7, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yot.p", "label": "무거운 것 들다 삐끗할 확률", "unit": "", "default": 0.04, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "yot.tired", "label": "고단해서 위험이 두 배인 선", "unit": "", "default": 60.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "yot.secs", "label": "삐끗한 허리 낫는 데", "unit": "초", "default": 5400.0, "min": 60, "max": 36000, "step": 60, "live": true, "desc": ""},
+      {"key": "yot.walk", "label": "허리 아플 때 걸음", "unit": "배", "default": 0.75, "min": 0.1, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yot.slow", "label": "허리 아플 때 채집 시간", "unit": "배", "default": 1.3, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "yot.fire_r", "label": "돌 달굴 불 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yot.warm", "label": "찜질에 줄어드는 아픔", "unit": "초", "default": 1500.0, "min": 0, "max": 36000, "step": 60, "live": true, "desc": ""},
+      {"key": "yot.warm_gap", "label": "찜질 간격", "unit": "초", "default": 300.0, "min": 0, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "yot.rub_r", "label": "주물러 줄 이웃 거리", "unit": "m", "default": 4.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "yot.rub", "label": "주무르기로 더 줄어드는 아픔", "unit": "초", "default": 900.0, "min": 0, "max": 36000, "step": 60, "live": true, "desc": ""},
+      {"key": "yot.ondol", "label": "데운 구들에서 자면 낫는 빠르기", "unit": "배", "default": 2.0, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "jeomjaengi", "name": "점쟁이", "items": [
       {"key": "jjg.every", "label": "점쟁이 오는 간격", "unit": "일", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
       {"key": "jjg.r", "label": "점 보는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

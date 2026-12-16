@@ -11467,6 +11467,40 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_gakseori_tip(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        while not w.jangnal_day():
+            w.t += 600.0
+        w._gsr_acc = 1.0
+        w._step_gakseori(0.0)
+        g = w.gsr
+        self.assertTrue(g)
+        self.assertEqual(g["who"], p.id)
+        for _ in range(60):
+            w.t += 1.0
+            w._step_gakseori(1.0)
+        self.assertLessEqual(((g["x"] - p.x) ** 2 + (g["y"] - p.y) ** 2) ** 0.5, 3.0)   # 졸졸 따라온다
+        p.inv.clear()
+        w.command(p, {"t": "gsr_give"})
+        self.assertFalse(getattr(p, "gsr_gives", 0))   # 먹을 게 없다
+        p.inv["열매"] = 2
+        p.inv["꿀"] = 1
+        w.command(p, {"t": "gsr_give"})
+        self.assertEqual(p.gsr_gives, 1)
+        self.assertEqual(p.inv["열매"], 1)   # 값싼 것부터
+        self.assertEqual(w.gsr_view(p)[2], 1)
+        tip = p.gsr_tip
+        self.assertTrue(tip)
+        w.command(p, {"t": "gsr_give"})
+        self.assertEqual(p.gsr_gives, 1)   # 장날마다 한 번
+        p.x, p.y = tip[0] + 1.0, tip[1]
+        w._gsr_acc = 1.0
+        w._step_gakseori(0.0)
+        self.assertEqual(p.gsr_found, 1)
+        self.assertIsNone(p.gsr_tip)
+
     def test_jeongisu_episodes(self):
         from game.systems.jeongisu import TOTAL
         w = fresh_world()

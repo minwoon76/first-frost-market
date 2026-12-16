@@ -404,6 +404,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "gakseori", "name": "각설이", "items": [
+      {"key": "gsr.r", "label": "각설이에게 건네는 거리", "unit": "m", "default": 3.5, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gsr.crowd", "label": "장타령 듣는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "gsr.joy", "label": "장타령 기쁨", "unit": "초", "default": 150.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "gsr.tip_min", "label": "귀띔 자원 가장 가까이", "unit": "m", "default": 30.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "gsr.tip_max", "label": "귀띔 자원 가장 멀리", "unit": "m", "default": 250.0, "min": 10, "max": 2000, "step": 10, "live": true, "desc": ""},
+      {"key": "gsr.found_r", "label": "귀띔한 곳에 닿는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gsr.nag", "label": "안 주면 떠나기까지", "unit": "초", "default": 240.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "gsr.speed", "label": "각설이 걸음", "unit": "m/초", "default": 1.6, "min": 0.1, "max": 10, "step": 0.1, "live": true, "desc": ""}
+    ]},
     {"id": "jeongisu", "name": "전기수", "items": [
       {"key": "jgs.near", "label": "전기수가 자리 펼 불 거리", "unit": "m", "default": 80.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""},
       {"key": "jgs.r", "label": "이야기 들리는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},

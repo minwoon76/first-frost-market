@@ -11425,6 +11425,43 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sohan_daehan_beans(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        while not (w.season == "겨울" and w.season_day()[0] == 5):
+            w.t += 3600.0
+        w.t = w.t - (w.t % 3600.0) + 600.0
+        self.assertEqual(w.shn_day(), 1)
+        self.assertGreater(w.shn_cold(p), 1.0)
+        w._step_sohan(1.0)
+        self.assertEqual(p.shn_heard, 1)
+        w.t += 3600.0
+        self.assertEqual(w.shn_day(), 2)
+        self.assertLess(w.shn_cold(p), 1.0)
+        w._step_sohan(1.0)
+        self.assertEqual(p.shn_survived, 1)
+        p.inv["볶은 콩"] = 1
+        w.command(p, {"t": "shn_beans"})
+        self.assertFalse(getattr(p, "shn_beans", 0))   # 아직 낮
+        while w.dark < W.B["shn.dusk"]:
+            w.t += 60.0
+        self.assertEqual(w.shn_day(), 2)
+        w.command(p, {"t": "shn_beans"})
+        self.assertFalse(getattr(p, "shn_beans", 0))   # 집 밖
+        s = W.Struct(w.nid(), "흙집", p.x, p.y, p.id)
+        w.structs[s.id] = s
+        self.assertEqual(w.shn_view(p)[3], 1)
+        y = w._shn_year()
+        w.command(p, {"t": "shn_beans"})
+        self.assertEqual(p.shn_beans, 1)
+        self.assertFalse(p.inv.get("볶은 콩"))
+        self.assertEqual(w.shn_guard(p), W.B["shn.plague"])
+        w.command(p, {"t": "shn_beans"})
+        self.assertEqual(p.shn_beans, 1)   # 한 해 한 번
+        w.t += 3600.0 * 25
+        self.assertEqual(w.shn_guard(p), 1.0)
+
     def test_sontop_grow_cut_rat(self):
         w = fresh_world()
         p = arrive(w, "가")

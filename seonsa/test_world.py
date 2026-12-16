@@ -11425,6 +11425,48 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jesa_anniversary(self):
+        from game.entities import Grave
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        d = arrive(w, "고인")
+        g = Grave(w.nid(), d, "호랑이", w.t)
+        g.notes = ["토기 가마 아무개"]
+        w.graves[g.id] = g
+        w._jsa_acc = 5.0
+        w._step_jesa(0.0)
+        day0 = w.jsa_days[str(g.id)]
+        self.assertFalse(w.jsa_kiil(g))
+        w.t += 3600.0 * 24
+        w.t = w.t - (w.t % 3600.0) + 300.0
+        self.assertTrue(w.jsa_kiil(g))
+        p.x, p.y = g.x + 1.0, g.y
+        w._jsa_acc = 5.0
+        w._step_jesa(0.0)
+        self.assertEqual(p.jsa_seen, 1)
+        v = w.jsa_view(p)
+        self.assertEqual(v[0], g.id)
+        w.command(p, {"t": "jsa_hold", "id": g.id})
+        self.assertFalse(getattr(p, "jsa_n", 0))   # 낮
+        while w.dark < W.B["jsa.dark"]:
+            w.t += 60.0
+        self.assertTrue(w.jsa_kiil(g))
+        p.inv.clear()
+        p.inv["열매"] = 2
+        w.command(p, {"t": "jsa_hold", "id": g.id})
+        self.assertFalse(getattr(p, "jsa_n", 0))   # 한 가지뿐
+        p.inv["꿀"] = 1
+        p.inv["군밤"] = 1
+        w.command(p, {"t": "jsa_hold", "id": g.id})
+        self.assertEqual(p.jsa_n, 1)
+        self.assertEqual(p.inv.get("열매"), 1)
+        self.assertIn("토기 가마 아무개", p.knows)
+        self.assertEqual(w.jsa_view(p)[7], 1)
+        w.command(p, {"t": "jsa_hold", "id": g.id})
+        self.assertEqual(p.jsa_n, 1)   # 해마다 한 번
+        self.assertEqual(w.jsa_days[str(g.id)], day0)
+
     def test_bangmul_peddler(self):
         w = fresh_world()
         p = arrive(w, "가")

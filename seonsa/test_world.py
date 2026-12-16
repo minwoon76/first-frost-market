@@ -11485,6 +11485,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jonggi_boil(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        for o in w.people.values():
+            if o.bot:
+                o.x, o.y = p.x - 500, p.y - 500
+        W.B["jgi.p"], old = 1.0, W.B["jgi.p"]
+        self.addCleanup(W.B.__setitem__, "jgi.p", old)
+        p.clean_until = p.fresh_until = 0.0
+        w._step_jonggi(2.0)
+        self.assertFalse(w.jgi_on(p))
+        p.hp -= 10
+        w._step_jonggi(2.0)
+        self.assertTrue(w.jgi_on(p))
+        self.assertGreater(w.jgi_slow(p), 1.0)
+        hp = p.hp
+        w.command(p, {"t": "jgi_squeeze"})   # 덜 곪았다
+        self.assertTrue(w.jgi_on(p))
+        self.assertLess(p.hp, hp)
+        self.assertEqual(p.jgi_worse, 1)
+        self.assertEqual(p.jgi[0], W.B["jgi.worse"])
+        for _ in range(int(W.B["jgi.secs"] / 2) + 5):
+            w._step_jonggi(2.0)
+        self.assertEqual(w.jgi_view(p)[1], 1)   # 다 곪았다
+        hp = p.hp
+        w._step_jonggi(120.0)
+        self.assertLess(p.hp, hp)   # 그냥 두면 열이 오른다
+        p.inv["고약"] = 1
+        w.command(p, {"t": "jgi_salve"})
+        self.assertEqual(w.jgi_view(p)[2], 1)
+        w.t += W.B["jgi.salve_secs"] + 1
+        w._step_jonggi(2.0)
+        self.assertFalse(w.jgi_on(p))
+        self.assertEqual(p.jgi_salved, 1)
+        p.jgi = [90.0, 0.0, 1]
+        p.clean_until = w.t + 1000
+        w.command(p, {"t": "jgi_squeeze"})
+        self.assertFalse(w.jgi_on(p))
+        self.assertEqual(p.jgi_squeezed, 1)
+
     def test_dalgona_carve(self):
         from game.entities import Fire
         w = fresh_world()

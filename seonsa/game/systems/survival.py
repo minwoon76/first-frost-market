@@ -154,6 +154,7 @@ class SurvivalSystem:
         base *= self.bone_speed(p)   # 부러진 다리 (bumok.py)
         base *= self.stilt_speed(p)   # 죽마 (jukma.py)
         base *= self.gwaro_walk(p)   # 몸살 (gwaro.py)
+        base *= self.yot_walk(p)   # 삐끗한 허리 (heori.py)
         base *= self.jwr_speed(p)   # 다리에 쥐 (darijwi.py)
         base *= self.bgw_speed(p)   # 방귀 참기 (banggwi.py)
         base *= self.srg_speed(p)   # 수렁 (surung.py)

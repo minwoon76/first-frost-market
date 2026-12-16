@@ -218,7 +218,7 @@ class SocialSystem:
             return
         if self.pol_blocks(p, o):   # 파출소 (pachulso.py)
             return
-        choices = self.bjm_guard(o, [i for i in o.inv if not (i == "휴대폰" and o.phone_on)])   # 복주머니 (bokjumeoni.py)
+        choices = self.bjm_guard(o, [i for i in o.inv if not (i == "휴대폰" and o.phone_on) and i not in o.WEIGHTLESS[1:]])   # 말·소·매 같은 짐승과 달구지는 주머니에서 못 훔친다 (재미 시험: 새 사람이 말을 잃음)   # 복주머니 (bokjumeoni.py)
         if not choices:
             return
         item = self.rng.choice(choices)

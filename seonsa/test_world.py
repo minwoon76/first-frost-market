@@ -614,6 +614,18 @@ class Rules(unittest.TestCase):
         self.assertNotIn("열매", victim.inv)
         self.assertTrue(any(e["k"] == "memory" and "훔쳤다" in e["m"] for e in seer.out))
 
+    def test_cannot_pickpocket_a_horse(self):
+        # 재미 시험: 새 사람이 말을 잃고 말 쓰는 장이 멈춤 — 주머니에서 말·소를 훔칠 수는 없다
+        w = fresh_world()
+        thief, victim = arrive(w, "도둑"), arrive(w, "주인")
+        victim.inv = {"말": 1, "소": 1}
+        thief.x, thief.y = victim.x + 1, victim.y
+        w.command(thief, {"t": "steal", "id": victim.id})
+        run(w, 2.2)
+        self.assertEqual(victim.inv.get("말"), 1)
+        self.assertEqual(victim.inv.get("소"), 1)
+        self.assertFalse(thief.inv.get("말") or thief.inv.get("소"))
+
     def test_same_witnessed_deed_is_told_once_for_a_while(self):
         w = fresh_world()
         a, seer = arrive(w, "넣는이"), arrive(w, "보는이")

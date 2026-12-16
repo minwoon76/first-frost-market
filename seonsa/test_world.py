@@ -9147,6 +9147,24 @@ class FirstVillage(unittest.TestCase):
             b.bot.on_tiger(tg)
         self.assertEqual(said.count("tiger"), 1)
 
+    def test_bot_quiet_about_same_lurking_tiger(self):
+        w = fresh_world()
+        p = arrive(w)
+        from bots import spawn_bots
+        spawn_bots(w)
+        b = next(o for o in w.people.values() if o.bot)
+        said = []
+        b.bot.line = lambda key, **kw: said.append(key)
+        tg = W.Tiger(w.nid(), b.x + 10, b.y)
+        for i in range(40):   # 같은 호랑이가 20분 동안 30초마다 곁에서 으르렁
+            w.t += 30
+            b.bot.on_tiger(tg)
+        self.assertEqual(said.count("tiger"), 1)
+        w.t += 2000   # 한참 못 보다 다시 보면 또 외친다
+        b.bot.next_chat = 0
+        b.bot.on_tiger(tg)
+        self.assertEqual(said.count("tiger"), 2)
+
     def test_hwahae_sorry_return_stolen_and_freed(self):
         w = fresh_world()
         p = arrive(w)
@@ -29147,12 +29165,24 @@ class FirstVillage(unittest.TestCase):
         w.structs[s.id] = s
         for _ in range(6):
             w.command(p, {"t": "swing", "id": s.id})
-            self.assertEqual(p.action["kind"], "swing")
+            self.assertEqual(p.action["kind"], "geune")
             w._finish_swing(p, p.action)
             p.action = None
         self.assertEqual(p.swings, 6)
         self.assertEqual(p.swing_skill, 6)
         self.assertGreater(p.swing_best, 0)
+
+
+    def test_weapon_swing_is_not_a_swing_ride(self):
+        w = fresh_world()
+        p = arrive(w)
+        p.waiting_train = False
+        p.connected = True
+        p.action = {"kind": "swing", "end": w.t + 0.3, "dur": 0.3, "x": p.x, "y": p.y}   # 창·칼 휘두르기
+        for _ in range(10):
+            w.step(0.1)
+        self.assertEqual(getattr(p, "swings", 0), 0)
+        self.assertEqual(getattr(p, "swing_skill", 0), 0)
 
     def test_beebox_settles_fills_and_stings_without_smoke(self):
         w = fresh_world()

@@ -1360,7 +1360,7 @@ function drawCoop(st, x, y, u, lw, g, now) {   // 닭장: 나뭇가지를 엮은
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(fi["품는 알"] ? `닭장 · 알 ${fi["품는 알"]}개를 품는 중` : fi["닭"] ? `닭장 · 닭 ${fi["닭"]}마리${fi["알"] ? ` · 알 ${fi["알"]}` : ""}` : "닭장", x, y - u * 2.3, u, "#f3ead8");
 }
 function drawSwing(st, x, y, u, lw, g, now) {   // 그네: 머리 위 굵은 가지에 맨 두 가닥 동아줄과 널빤지. 아무도 안 타면 바람에 살랑
-  const top = y - u * 4.2, rider = curPeople().find((q) => q[7] === "swing" && dist(q[1], q[2], st[2], st[3]) < 3.6);
+  const top = y - u * 4.2, rider = curPeople().find((q) => q[7] === "geune" && dist(q[1], q[2], st[2], st[3]) < 3.6);
   const ph = rider ? Math.sin(now / 520 + rider[0]) : Math.sin(now / 1500) * 0.08, sx = x + ph * u * 0.9, sy = y - u * 0.55 - Math.abs(ph) * u * 0.55;
   g.lineCap = "round";
   for (const [c, w] of [[THEME.ink, 0.2], ["#7a5228", 0.13]]) { g.strokeStyle = c; g.lineWidth = u * w; g.beginPath(); g.moveTo(x - u * 1.6, top + u * 0.15); g.quadraticCurveTo(x, top - u * 0.2, x + u * 1.6, top + u * 0.05); g.stroke(); }   // 굵은 가지

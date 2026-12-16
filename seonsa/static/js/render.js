@@ -65,7 +65,7 @@ function gameSounds(dt, snap) {
   }
   lastPos = { x: S.pos.x, y: S.pos.y };
   // 손으로 하는 일: 일정한 박자로 소리
-  if (act && act !== "sleep" && act !== "swing") {
+  if (act && act !== "sleep" && act !== "swing" && act !== "geune") {
     actT -= dt;
     if (actT <= 0) {
       let k = "knock", gap = 0.42;
@@ -560,7 +560,7 @@ function draw(now, dt) {
     if (p[7] !== "sleep" && !isMe && (!/^낯선 /.test(p[5]) || p[4] & 2)) { const nk = S.wx && S.wx.nicks && S.wx.nicks[p[0]], lb = nk && !/^낯선 /.test(p[5]) ? `${nk} ${p[5]}` : p[5]; ly = placeLabel(lb, sx, sy - 8); worldLabel(lb, sx, ly, sc, p[4] & 2 ? "#ffb3a6" : nk ? "#ffe39a" : "#f6eedc"); }   // 485장 별명
     const bub = S.bubbles.get(p[0]);
     if (bub && bub.until > performance.now()) bubbles.push([bub.m, sx, ly != null ? ly - 14 : sy - (isMe ? 4 : 24)]);   // 말풍선은 이름표를 다 그린 뒤 위에
-    if (isMe && S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "sleep") {
+    if (isMe && S.me && S.me.act && S.me.act[0] !== "swing" && S.me.act[0] !== "geune" && S.me.act[0] !== "sleep") {
       const w = sc * 2.2, by = toY(y) + sc * 0.5;
       ctx.fillStyle = "rgba(34,24,16,0.8)"; ctx.beginPath(); rrect(ctx, sx - w / 2 - 2, by - 2, w + 4, 10, 5); ctx.fill();
       ctx.fillStyle = "#ffb347"; ctx.beginPath(); rrect(ctx, sx - w / 2, by, Math.max(6, w * clamp(S.me.act[1], 0, 1)), 6, 3); ctx.fill();

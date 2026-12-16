@@ -11425,6 +11425,47 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_sontop_grow_cut_rat(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        self.assertIsNone(w.snt_view(p))
+        for _ in range(int(3600 * 4.5 / 10)):
+            w.t += 10.0
+            w._step_sontop(10.0)
+        self.assertGreaterEqual(p.snt, 4.0)
+        self.assertEqual(w.snt_view(p)[1], 1)
+        self.assertGreater(w.snt_slow(p), 1.0)
+        w.command(p, {"t": "snt_cut"})
+        self.assertGreater(p.snt, 1.0)   # 돌날이 없다
+        w.command(p, {"t": "snt_bite"})
+        self.assertLess(p.snt, 3.0)
+        p.snt = 5.0
+        p.inv["돌날"] = 1
+        while w.dark <= 0.5:
+            w.t += 60.0
+        w.command(p, {"t": "snt_cut"})
+        self.assertEqual(p.snt, 0.0)
+        self.assertEqual(p.inv.get("깎은 손톱"), 1)
+        self.assertEqual(p.snt_nc, 1)
+        while not (w.dark < 0.3 and w.tod < 1200.0):
+            w.t += 60.0
+        w._snt_acc = 10.0
+        w._step_sontop(0.0)
+        self.assertFalse(p.inv.get("깎은 손톱"))
+        self.assertEqual(p.snt_rat, 1)
+        p.snt = 5.0
+        w.command(p, {"t": "snt_cut"})
+        w.command(p, {"t": "snt_burn"})
+        self.assertEqual(p.inv.get("깎은 손톱"), 1)   # 불이 없다
+        from game.entities import Fire
+        f = Fire(w.nid(), p.x + 1.5, p.y, p.id)
+        f.lit = True
+        w.fires[f.id] = f
+        w.command(p, {"t": "snt_burn"})
+        self.assertFalse(p.inv.get("깎은 손톱"))
+        self.assertEqual(p.snt_burns, 1)
+
     def test_geobuk_house_visits(self):
         w = fresh_world()
         p = arrive(w, "가")

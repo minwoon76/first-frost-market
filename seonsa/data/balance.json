@@ -404,6 +404,17 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sontop", "name": "손톱", "items": [
+      {"key": "snt.grow", "label": "손톱 자라는 빠르기", "unit": "/일", "default": 1.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "snt.long", "label": "손톱이 길다 싶은 길이", "unit": "", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snt.slow", "label": "긴 손톱 채집 느림", "unit": "배", "default": 1.12, "min": 1, "max": 3, "step": 0.01, "live": true, "desc": ""},
+      {"key": "snt.break", "label": "손톱이 부러질 길이", "unit": "", "default": 7.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snt.break_p", "label": "돌·나무에 부러질 확률", "unit": "", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""},
+      {"key": "snt.break_hp", "label": "부러질 때 체력", "unit": "", "default": 3.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snt.max", "label": "손톱 최대 길이", "unit": "", "default": 10.0, "min": 1, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "snt.bong", "label": "깎을 때 잘려 나가는 봉숭아물", "unit": "일", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "snt.fire_r", "label": "손톱 태우는 불 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""}
+    ]},
     {"id": "geobuk", "name": "거북놀이", "items": [
       {"key": "gbk.call", "label": "거북놀이에 부를 주민 거리", "unit": "m", "default": 25.0, "min": 1, "max": 200, "step": 1, "live": true, "desc": ""},
       {"key": "gbk.secs", "label": "거북놀이 시간", "unit": "초", "default": 900.0, "min": 60, "max": 3600, "step": 30, "live": true, "desc": ""},

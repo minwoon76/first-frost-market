@@ -249,6 +249,7 @@ class CraftingSystem:
             self.bh_built(p, name)   # 새집 (saejip.py)
             self.barn_built(p, name)   # 외양간 (oeyanggan.py)
             self.snh_built(p, name)   # 서낭당 (seonang.py)
+            self.ijp_built(p, name)   # 이정표 (ijeongpyo.py)
             self.sauna_built(p, name)   # 찜질방 (jjimjil.py)
             self.sik_built(p, name, built)
             if place == "road":

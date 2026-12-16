@@ -11427,6 +11427,31 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_ijeongpyo_read(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.places = {"7": {"x": p.x + 300, "y": p.y, "name": "큰바위", "by": "x", "byname": "누구"}, "8": {"x": p.x + 5, "y": p.y, "name": "코앞", "by": "x", "byname": "누구"}}
+        s = W.Struct(w.nid(), "이정표", p.x, p.y + 1, p.id)
+        w.structs[s.id] = s
+        w.ijp_built(p, "이정표")
+        arms = w.ijp_signs[str(s.id)]
+        self.assertEqual([a[0] for a in arms], ["큰바위"])   # 너무 가까운 곳은 안 적는다
+        self.assertEqual(p.ijp_built, 1)
+        o = arrive(w, "나")
+        o.connected = True
+        o.x, o.y = s.x + 1, s.y
+        self.assertEqual(w.ijp_view(o)[0][2], 0)
+        w.command(o, {"t": "ijp_read", "id": s.id})
+        self.assertEqual(o.ijp_reads, 1)
+        self.assertIn("7", o.plc_seen)
+        self.assertEqual(p.ijp_thanks, 1)
+        self.assertEqual(w.ijp_view(o)[0][2], 1)
+        w.command(o, {"t": "ijp_read", "id": s.id})
+        self.assertEqual(p.ijp_thanks, 1)   # 고마움은 처음만
+        d = w.to_dict()
+        self.assertIn(str(s.id), d["ijp_signs"])
+
     def test_jokbo_write(self):
         from game.entities import Grave
         w = fresh_world()

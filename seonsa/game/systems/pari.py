@@ -36,6 +36,8 @@ class PariSystem:
                 continue
             if k in SWEET or k in FLESH:
                 n += 1
+        if self.ygn_smelly(p):   # 안 비운 요강 (yogang.py)
+            n += 1
         return min(3, n)
 
     def _pari_dung(self, p):

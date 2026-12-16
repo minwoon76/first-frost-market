@@ -408,6 +408,26 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "geomeori", "name": "거머리", "items": [
+      {"key": "gmr.attach", "label": "물속에서 거머리가 붙는 확률", "unit": "/초", "default": 0.03, "min": 0, "max": 1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "gmr.max", "label": "붙는 거머리 최대", "unit": "마리", "default": 5, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "gmr.paddy", "label": "물 댄 논 곁 거리", "unit": "m", "default": 2.5, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gmr.drain", "label": "거머리 하나가 빠는 체력", "unit": "/분", "default": 0.6, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
+      {"key": "gmr.pull_hp", "label": "잡아뗄 때 깎이는 체력", "unit": "", "default": 2.0, "min": 0, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gmr.fire_r", "label": "불에 다리 쬐는 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "gmr.fire", "label": "불가에서 떨어지는 확률", "unit": "/초", "default": 0.05, "min": 0, "max": 1, "step": 0.01, "live": true, "desc": ""}
+    ]},
+    {"id": "yogang", "name": "요강", "items": [
+      {"key": "ygn.rate", "label": "오줌이 저절로 차는 빠르기", "unit": "/초", "default": 0.008, "min": 0, "max": 1, "step": 0.001, "live": true, "desc": ""},
+      {"key": "ygn.drink", "label": "물기 많은 것 먹으면 차는 오줌", "unit": "", "default": 22.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ygn.day", "label": "낮에 바깥에서 볼일 보는 오줌", "unit": "", "default": 60.0, "min": 10, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ygn.wake", "label": "자다가 깨는 오줌", "unit": "", "default": 70.0, "min": 10, "max": 100, "step": 5, "live": true, "desc": ""},
+      {"key": "ygn.out", "label": "밖에서 볼일 보는 데 걸리는 시간", "unit": "초", "default": 3.0, "min": 0, "max": 60, "step": 0.5, "live": true, "desc": ""},
+      {"key": "ygn.cold", "label": "겨울밤 밖에 나가면 깎이는 체온", "unit": "", "default": 12.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
+      {"key": "ygn.hold", "label": "참고 다시 잔 뒤 고비", "unit": "초", "default": 240.0, "min": 10, "max": 3600, "step": 10, "live": true, "desc": ""},
+      {"key": "ygn.wet", "label": "참다가 이불에 지도 그릴 확률", "unit": "", "default": 0.35, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "ygn.compost", "label": "요강을 두엄에 비우면 더 삭는 것", "unit": "", "default": 2, "min": 0, "max": 10, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "ganpan", "name": "간판", "items": [
       {"key": "gnp.reach", "label": "간판 걸고 외치는 가판 곁 거리", "unit": "m", "default": 4.0, "min": 1, "max": 15, "step": 0.5, "live": true, "desc": ""},
       {"key": "gnp.range", "label": "간판 단 가판을 찾아오는 거리 배율", "unit": "배", "default": 1.6, "min": 1, "max": 5, "step": 0.1, "live": true, "desc": ""},

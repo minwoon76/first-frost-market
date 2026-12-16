@@ -212,6 +212,7 @@ class ItemSystem:
         self.chi_ate(p, item)   # 이앓이 (chitong.py)
         self.pari_ate(p, item)   # 파리 (pari.py)
         self.sbk_ate(p, item)   # 수박씨 (subak.py)
+        self.ygn_ate(p, item)   # 요강: 물기 많은 것은 오줌이 찬다 (yogang.py)
         if item == "꿀":
             self.jcg_honey(p)   # 재채기 (jaechaegi.py)
         self.mdl_ate(p, item)   # 민들레 (mindeulle.py)

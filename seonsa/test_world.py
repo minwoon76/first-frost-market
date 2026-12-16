@@ -4917,6 +4917,10 @@ class FirstVillage(unittest.TestCase):
             self.assertTrue(any("발자국" in e["m"] for e in p.out))   # 집 곁 호랑이 발자국 알림 (하루 한 번)
             self.assertEqual(p.balja_warned, 1)
             self.assertTrue(w.balja_view(p.x, p.y))
+            w.prints.append([p.x, p.y, "person", 0.0, w.t - 100, p.id])   # 내 발자국은 '내 것' 표시 (hud 단추가 안 뜸)
+            mine = [q for q in w.balja_view(p.x, p.y, p.id) if q[2] == "person"]
+            self.assertEqual(mine[-1][5], 1)
+            self.assertEqual([q[5] for q in w.balja_view(p.x, p.y, p.id + 1) if q[2] == "person"][-1], 0)
             p.x, p.y = tp[-1][0] + 0.5, tp[-1][1]
             p.out.clear()
             w.command(p, {"t": "balja_read"})

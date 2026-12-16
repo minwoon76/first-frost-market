@@ -4876,7 +4876,7 @@ function guideUpdate(m) {
     else farmHow = "세배할 이웃이 안 보인다. 마을이나 열차 칸 곁으로 가 보자";
   }
   if (S.pos && cur.id === "baljaread") {   // 발자국: 내 것이 아닌 가장 가까운 발자국 곁으로
-    let best = null, bd = 60; for (const q of S.fp || []) { if (q[2] === "person" && q[4] < 0.05) continue; const d = dist(q[0], q[1], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = q; } }
+    let best = null, bd = 60; for (const q of S.fp || []) { if (q[2] === "person" && (q[4] < 0.05 || q[5])) continue; const d = dist(q[0], q[1], S.pos.x, S.pos.y); if (d < bd) { bd = d; best = q; } }
     craftName = null;
     if (best) { GUIDE.target = { x: best[0], y: best[1], kind: "spot", want: "발자국 살피기" }; farmHow = "눈밭 발자국 곁에 서서 살피자"; }
     else { const h = homeStruct(); if (h) GUIDE.target = { x: h[2] + 8, y: h[3] + 4, kind: "spot", strict: true }; farmHow = "짐승이 지나가길 기다리자. 토끼·사슴이 눈밭에 자국을 남긴다"; }

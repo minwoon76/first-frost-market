@@ -85,12 +85,13 @@ class BaljaSystem:
             o.balja_warned = getattr(o, "balja_warned", 0) + 1
             o.out.append({"k": "warn", "m": f"{s.kind} 곁 눈밭에 커다란 호랑이 발자국이 찍혔다! 밤엔 불을 꺼뜨리지 말자."})
 
-    def balja_view(self, vx, vy):
+    def balja_view(self, vx, vy, vid=None):
+        """[x, y, 종류, 방향, 나이 0~1, 내 발자국이면 1] — 살피기는 내 발자국을 안 친다 (단추 헛손질 막기)."""
         if not self.prints or vx is None:
             return []
         life = B["balja.life"]
-        return [[q[0], q[1], q[2], q[3], round(min(1.0, (self.t - q[4]) / life), 2)] for q in self.prints
-                if abs(q[0] - vx) < 60 and abs(q[1] - vy) < 60]
+        return [[q[0], q[1], q[2], q[3], round(min(1.0, (self.t - q[4]) / life), 2), 1 if (q[2] == "person" and vid is not None and q[5] == vid) else 0]
+                for q in self.prints if abs(q[0] - vx) < 60 and abs(q[1] - vy) < 60]
 
     def _cmd_balja_read(self, p, msg):
         near = [q for q in self.prints if dist(q[0], q[1], p.x, p.y) <= B["balja.reach"] and not (q[2] == "person" and q[5] == p.id)]

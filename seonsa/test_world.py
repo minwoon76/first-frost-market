@@ -13294,7 +13294,10 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.inv.get("조가비"), 10 - int(W.B["nsd.tip"]))
         self.addCleanup(W.B.__setitem__, "nsd.spin", W.B["nsd.spin"])
         W.B["nsd.spin"] = 1.0
-        w.command(p, {"t": "nsd_spin"})
+        for _ in range(30):   # 성공 확률은 0.95 에서 멈춘다 → 한 번에 안 될 수 있다 (CI 에서 실패)
+            w.command(p, {"t": "nsd_spin"})
+            if getattr(p, "nsd_spun", 0):
+                break
         self.assertEqual(p.nsd_spun, 1)
         self.assertEqual(w.nsd_view(p)["spun"], 1)
         w.t += W.CYCLE

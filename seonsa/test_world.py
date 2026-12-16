@@ -11425,6 +11425,45 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jeongisu_episodes(self):
+        from game.systems.jeongisu import TOTAL
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w.command(p, {"t": "jgs_listen"})
+        self.assertFalse(getattr(p, "jgs_ep", 0))   # 장날이 아니다
+        while not w.jangnal_day():
+            w.t += 600.0
+        w._jgs_acc = 5.0
+        w._step_jeongisu(0.0)
+        self.assertTrue(w.jgs)
+        g = w.jgs
+        p.x, p.y = g["x"] + 1.0, g["y"]
+        self.assertEqual(w.jgs_view(p)[7], 0)
+        w.command(p, {"t": "jgs_listen"})
+        self.assertEqual(p.jgs_ep, 1)   # 첫 대목은 공짜
+        w.command(p, {"t": "jgs_listen"})
+        self.assertEqual(p.jgs_ep, 1)   # 조가비가 없다
+        p.inv["조가비"] = 5
+        w.command(p, {"t": "jgs_listen"})
+        w.command(p, {"t": "jgs_listen"})
+        self.assertEqual(p.jgs_ep, 3)
+        self.assertEqual(p.inv["조가비"], 3)
+        w.command(p, {"t": "jgs_listen"})
+        self.assertEqual(p.jgs_ep, 3)   # 하루 세 대목
+        self.assertEqual(w.jgs_view(p)[6], 0)
+        p.jgs_day = -1
+        p.jgs_ep = TOTAL - 1
+        w.command(p, {"t": "jgs_listen"})
+        self.assertEqual(p.jgs_done, 1)
+        self.assertGreater(p.joy, 0)
+        while w.jangnal_day():
+            w.t += 600.0
+        w._jgs_acc = 5.0
+        w._step_jeongisu(0.0)
+        self.assertIsNone(w.jgs)
+        self.assertIsNone(w.jgs_view(p))
+
     def test_buhang_cups(self):
         w = fresh_world()
         p = arrive(w, "가")

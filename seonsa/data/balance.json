@@ -404,6 +404,15 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jeongisu", "name": "전기수", "items": [
+      {"key": "jgs.near", "label": "전기수가 자리 펼 불 거리", "unit": "m", "default": 80.0, "min": 5, "max": 500, "step": 5, "live": true, "desc": ""},
+      {"key": "jgs.r", "label": "이야기 들리는 거리", "unit": "m", "default": 4.0, "min": 1, "max": 30, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jgs.price", "label": "다음 대목 값", "unit": "조가비", "default": 1, "min": 0, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jgs.max", "label": "하루에 읽어 주는 대목", "unit": "대목", "default": 3, "min": 1, "max": 20, "step": 1, "live": true, "desc": ""},
+      {"key": "jgs.crowd", "label": "같이 듣는 거리", "unit": "m", "default": 12.0, "min": 1, "max": 60, "step": 1, "live": true, "desc": ""},
+      {"key": "jgs.joy", "label": "한 대목 기쁨", "unit": "초", "default": 120.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "jgs.joy_end", "label": "이야기 끝 기쁨", "unit": "초", "default": 600.0, "min": 0, "max": 6000, "step": 10, "live": true, "desc": ""}
+    ]},
     {"id": "buhang", "name": "부항", "items": [
       {"key": "bhg.from", "label": "부항 뜰 만한 고단함", "unit": "", "default": 50.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},
       {"key": "bhg.ease", "label": "부항에 풀리는 고단함 (등)", "unit": "", "default": 30.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""},

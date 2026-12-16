@@ -1903,6 +1903,7 @@ function contextActions() {
   if (me.jbg && S.pos && me.jbg[0].some((r) => r[3] && dist(r[1], r[2], S.pos.x, S.pos.y) <= ((S.balance || {})["jbg.shoo"] ?? 15))) A("훠이! 직박구리 쫓기", () => send({ t: "jbg_shoo" }), "E", null, "none");   // 753장
   if (me.jbg && me.jbg[1]) A("새막이 발 치기", () => send({ t: "jbg_blind", id: me.jbg[1] }), "E", null, "none");   // 753장
   if (me.barn && me.barn[2] && me.barn[1] > 0) A(`외양간 치우기 (거름 ${me.barn[1]})`, () => send({ t: "barn_take", id: me.barn[0] }), GUIDE.cur === "barntake" ? "E" : null, null, "gather");   // 785장
+  if (me.jbo && me.jbo[0] && me.jbo[1] != null) A("무덤 주인 족보에 올리기", () => send({ t: "jbo_write", id: me.jbo[1] }), GUIDE.cur === "jbowrite" ? "E" : null, null, "use");   // 852장
   if (me.cbn && me.cbn[1] && !me.cbn[2]) A(me.cbn[3] ? `${me.cbn[1]} 달걀 세우기 (${me.cbn[3]}번째${me.cbn[5] ? "" : ", 숨 고르는 중"})` : `${me.cbn[1]} 달걀 세우기 (춘분)`, () => send({ t: "cbn_stand" }), GUIDE.cur === "cbnegg" ? "E" : null, null, "use");   // 851장
   if (me.jgi && !me.jgi[2]) { if (me.jgi[4] > 0) A("종기에 고약 붙이기", () => send({ t: "jgi_salve" }), GUIDE.cur === "jgicure" ? "E" : null, null, "use"); if (me.jgi[1]) A(me.jgi[3] ? "종기 짜기 (씻은 손)" : "종기 짜기 (손이 더럽다)", () => send({ t: "jgi_squeeze" }), GUIDE.cur === "jgicure" && !(me.jgi[4] > 0) ? "E" : null, null, "use"); }   // 850장
   if (me.dgn && me.dgn[0]) { A(`달고나 살살 긁기 (${me.dgn[0]} ${me.dgn[1]}%)`, () => send({ t: "dgn_pick" }), GUIDE.cur === "dgnpick" ? "E" : null, null, "use"); if (!me.dgn[2]) A("바늘 끝에 침 묻히기", () => send({ t: "dgn_lick" }), null, null, "use"); }   // 849장

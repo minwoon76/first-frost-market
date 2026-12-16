@@ -404,6 +404,11 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "jokbo", "name": "족보", "items": [
+      {"key": "jbo.r", "label": "족보에 적을 무덤 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 20, "step": 0.5, "live": true, "desc": ""},
+      {"key": "jbo.joy", "label": "처음 적는 기쁨", "unit": "", "default": 120.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "jbo.ease", "label": "처음 적으면 덜어지는 외로움", "unit": "", "default": 25.0, "min": 0, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "chunbun", "name": "춘분 달걀 세우기", "items": [
       {"key": "cbn.day", "label": "춘분 (봄 며칠째)", "unit": "일째", "default": 5, "min": 1, "max": 6, "step": 1, "live": true, "desc": ""},
       {"key": "cbn.gap", "label": "서둘렀다고 치는 간격", "unit": "초", "default": 2.0, "min": 0, "max": 30, "step": 0.5, "live": true, "desc": ""},

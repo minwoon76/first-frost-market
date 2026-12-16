@@ -21,6 +21,8 @@ class ItemSystem:
         food = spec.get("food")
         if item == "분" and self.bmj_use(p, item):   # 방물장수 분 (bangmul.py)
             return True
+        if item == "족보":
+            return self.jbo_read(p)   # 족보 (jokbo.py)
         if item == "수박" and self.sbk_use(p):   # 수박 (subak.py): 찬물 곁이면 담근다, 아니면 먹는다
             return True
         if food:

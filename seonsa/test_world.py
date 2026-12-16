@@ -11427,6 +11427,38 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jokbo_write(self):
+        from game.entities import Grave
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        self.assertIsNone(w.jbo_view(p))
+        dead = arrive(w, "나")
+        dead.job = "대장장이"
+        g = Grave(w.nid(), dead, "tiger", w.t)
+        g.x, g.y = p.x + 40, p.y
+        g.notes = [n for n, r in W.RECIPES.items() if r.get("invent") and n not in p.knows][:1]
+        w.graves[g.id] = g
+        p.inv["족보"] = 1
+        v = w.jbo_view(p)
+        self.assertEqual(v[0], 1)
+        self.assertIsNone(v[1])
+        self.assertEqual(v[3], [round(g.x, 1), round(g.y, 1)])
+        w.command(p, {"t": "jbo_write", "id": g.id})
+        self.assertFalse(getattr(p, "jbo", None))   # 멀다
+        p.x, p.y = g.x, g.y + 1
+        self.assertEqual(w.jbo_view(p)[1], g.id)
+        w.command(p, {"t": "jbo_write", "id": g.id})
+        self.assertEqual(p.jbo, [str(g.id)])
+        self.assertEqual(p.jbo_names, ["나"])
+        self.assertEqual(p.dream_want, g.notes[0])
+        self.assertIsNone(w.jbo_view(p)[1])
+        w.command(p, {"t": "jbo_write", "id": g.id})
+        self.assertEqual(len(p.jbo), 1)
+        w.command(p, {"t": "use", "item": "족보"})
+        self.assertEqual(p.jbo_reads, 1)
+        self.assertEqual(p.inv["족보"], 1)
+
     def test_chunbun_egg(self):
         w = fresh_world()
         p = arrive(w, "가")

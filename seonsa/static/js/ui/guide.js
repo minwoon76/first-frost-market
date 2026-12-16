@@ -2404,15 +2404,16 @@ function guideUpdate(m) {
     setCraftHint(null); return null;
   }
   const inRiver = S.pos && !(S.wx && S.wx.season === "겨울") && (me.inRiver || Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2) && me.warmth < 50;   // 서버가 물속이라 하면 물속 (run34 116일째: 눈짐작 강폭이 좁아 물가와 부싯돌 사이를 오가다 얼어 죽음)   // 겨울엔 언 강 위라 젖지 않는다   // 물에 젖어 몸이 식는다
+  const thinOn = S.pos && S.wx && S.wx.season === "겨울" && S.wx.thinIce && !me.inv["장대"] && Math.abs(S.pos.x - riverX(S.pos.y)) < riverW(S.pos.y) / 2 - 0.2 && !S.structs.some((st) => (st[1] === "다리" && Math.abs(S.pos.y - st[3]) < ((S.balance || {})["bridge.half"] ?? 1.6) - 0.3) || (st[1] === "징검다리" && dist(st[2], st[3], S.pos.x, S.pos.y) < 8));   /* (다리 줄 위만 예외, interact onIce 와 같게) 재미 시험: 새 사람 37일째 살얼음 위에 선 채 대상 없는 안내라 닭싸움하다 세 번 빠져 체온 100→0 → 겨울 살얼음도 '물에서 나오자' */
   const lg = GUIDE.lastGoal, quickWet = inRiver && me.warmth >= 25 && lg && lg.kind === "struct" && dist(lg.x, lg.y, S.pos.x, S.pos.y) <= 3.4 && !floodedAt(S.pos.x, S.pos.y, 2);   // 재미 시험: r34 314일째 강 속 그물 곁(2m)에 닿자마자 체온 49 → "물에서 나오자"(8m)↔"건지자"를 55번 오가 체온 30까지. 손닿는 곳의 짧은 일(건지기)은 마저 한다
-  if (S.pos && (floodedAt(S.pos.x, S.pos.y, ["shelter", "fire", "wreck"].includes(me.safe) ? 0.3 : 2) || (inRiver && !quickWet))) {   // 지붕·불 밑이면 물이 정말 닿을 때만 (run34 81일째: 물이 안 닿는 흙집에서 뛰쳐나가 호랑이)   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
+  if (S.pos && (floodedAt(S.pos.x, S.pos.y, ["shelter", "fire", "wreck"].includes(me.safe) ? 0.3 : 2) || (inRiver && !quickWet) || thinOn)) {   // 지붕·불 밑이면 물이 정말 닿을 때만 (run34 81일째: 물이 안 닿는 흙집에서 뛰쳐나가 호랑이)   // 강물이 불었다: 무엇보다 먼저 물가에서 벗어난다
     const g = GUIDE.lastGoal, f = (S.wx && S.wx.flood) || 0;
     let side = S.pos.x < riverX(S.pos.y) ? -1 : 1;
     if (!f && g && Math.abs(g.x - riverX(g.y)) > riverW(g.y) / 2) side = g.x < riverX(g.y) ? -1 : 1;   // 건너던 길이면 가던 쪽 물가로 (되돌아 나오면 다시 건너다 얼어 죽는다)
     GUIDE.wading = true;
     GUIDE.target = { x: riverX(S.pos.y) + side * (riverW(S.pos.y) / 2 + f + 8), y: S.pos.y, kind: "spot", strict: true }; setCraftHint(null);
     if (f > 0.3 && (m.night || (m.dark || 0) > 0.5)) { const dry = dryRefuge(80); if (dry) GUIDE.target = dry; }   // 밤 큰물: 물 밖 어둠이 아니라 물 안 든 불가·집·열차로 (run34 81일째: 물 찬 집과 물가를 오가다 호랑이)
-    return `<div class="gt" title="${inRiver && !floodedAt(S.pos.x, S.pos.y, 2) ? "몸이 젖어 식는다. 물에서 나오자" : "강물이 불었다! 물가에서 멀리 떨어지자"}">${iconImg("__walk", "gic")}</div>`;
+    return `<div class="gt" title="${thinOn && !inRiver && !floodedAt(S.pos.x, S.pos.y, 2) ? "발밑이 살얼음이다! 어서 강둑으로 나가자" : inRiver && !floodedAt(S.pos.x, S.pos.y, 2) ? "몸이 젖어 식는다. 물에서 나오자" : "강물이 불었다! 물가에서 멀리 떨어지자"}">${iconImg("__walk", "gic")}</div>`;
   }
   // 해 지기 전에 돌아갈 길: 멀리 사냥·채집 나갔으면 걸어서 돌아갈 시간을 남기고 불가로 (해 진 뒤 길에서 호랑이를 만나지 않게)
   const backTo = S.pos && (myStructs().find((st) => recipes[st[1]] && recipes[st[1]].home) || null), backF = S.pos && nearFire(3000, true);
@@ -5842,6 +5843,7 @@ function guideUpdate(m) {
       const frozen = S.wx && S.wx.season === "겨울";
       if (!me.inv["돌도끼"] && !me.inv["구리 도끼"]) { craftName = "돌도끼"; farmHow = "얼음을 떠낼 도끼부터"; }
       else if (!frozen) { GUIDE.target = null; farmHow = "겨울에 강이 얼면 얼음을 떠 오자"; }
+      else if (S.wx.thinIce && !me.inv["장대"]) { GUIDE.target = null; craftName = null; farmHow = "강이 아직 살얼음이다. 꽁꽁 얼면 떠 오자. 그동안 다른 일을 하자"; }   /* 재미 시험: 새 사람 37일째 살얼음에서 얼음 뜨다 세 번 빠져 체온 100→0 */
       else if (bagFull(me)) { GUIDE.target = unloadTarget(me); farmHow = "가방이 꽉 찼다. 짐을 덜자"; }
       else {
         const h = homeStruct(), y0 = (h ? h[3] : S.pos.y) + ((me.iceBlocks || 0) / 2 | 0) * 5, rx = riverX(y0);

@@ -11427,6 +11427,46 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_jeomjaengi_reading(self):
+        from game.entities import Tiger
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        w._jjg_r = __import__("random").Random(1)
+        while not w.jjg_day():
+            w.t += 600.0
+        w._jjg_acc = 5.0
+        w._step_jeomjaengi(0.0)
+        g = w.jjg
+        self.assertTrue(g)
+        p.x, p.y = g["x"] + 1.0, g["y"]
+        w.tigers.clear()
+        tg = Tiger(w.nid(), p.x + 120.0, p.y)
+        w.tigers[tg.id] = tg
+        w.command(p, {"t": "jjg_read"})
+        self.assertFalse(getattr(p, "jjg_reads", 0))   # 복채가 없다
+        p.inv["조가비"] = 5
+        w.command(p, {"t": "jjg_read"})
+        self.assertEqual(p.jjg_reads, 1)
+        self.assertEqual(p.inv["조가비"], 5 - int(W.B["jjg.price"]))
+        self.assertIn("동쪽", w._jjg_tiger(p))
+        w.command(p, {"t": "jjg_read"})
+        self.assertEqual(p.jjg_reads, 1)   # 한 번
+        lk = p.jjg_luck[0]
+        self.assertEqual(w.jjg_view(p)[5], lk)
+        vec = {"동": (1, 0), "남": (0, 1), "서": (-1, 0), "북": (0, -1)}[lk]
+        W.B["jjg.luck"], old = 1.0, W.B["jjg.luck"]
+        try:
+            r = next(iter(w.res.values()))
+            r.x, r.y = p.jjg_luck[2] + vec[0] * 30, p.jjg_luck[3] + vec[1] * 30
+            n0 = sum(p.inv.values())
+            self.assertTrue(w.jjg_extra(p, r))
+            self.assertEqual(sum(p.inv.values()), n0 + 1)
+            r.x, r.y = p.jjg_luck[2] - vec[0] * 30, p.jjg_luck[3] - vec[1] * 30
+            self.assertFalse(w.jjg_extra(p, r))
+        finally:
+            W.B["jjg.luck"] = old
+
     def test_jesa_anniversary(self):
         from game.entities import Grave
         w = fresh_world()

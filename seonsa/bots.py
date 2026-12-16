@@ -595,6 +595,8 @@ class Bot:
         if self.role == "timid" and not self.hint_given:
             self.hint_given = True
             self.later(2.0, lambda: self.line("hint"))
+        elif who.bot is not None:   # 재미 시험: 주민끼리 주고받을 때마다 "고마워요" 12번 → 드물게
+            self.later(0.8, lambda: self.chat_maybe("thanks", 20, same_gap=B["bot.thanks_bot_gap"], who=self.label(who)))
         else:
             self.later(0.8, lambda: self.line("thanks", who=self.label(who)))
 

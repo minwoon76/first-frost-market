@@ -1205,6 +1205,8 @@ class FirstVillage(unittest.TestCase):
 
     def test_shelter_village_storage_lock_and_kick(self):
         w = fresh_world()
+        self.addCleanup(W.B.__setitem__, "whirl.chance", W.B["whirl.chance"])
+        W.B["whirl.chance"], w.whirl = 0.0, None   # 회오리바람이 움막 재료(마른풀)를 날려 버리면 못 짓는다 (앞 시험 난수 차례에 따라)
         chief = arrive(w, "촌장", "간호사")
         stranger = arrive(w, "나그네", "회사원")
         chief.x, chief.y = W.CAMP[0] + 30, W.CAMP[1] + 30

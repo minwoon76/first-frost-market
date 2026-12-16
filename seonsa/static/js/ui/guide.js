@@ -1475,7 +1475,7 @@ const GUIDE_STEPS = [
   { ch: 61, id: "cartfill", icon: "장작", text: "달구지 가득 짐 싣기 (40개)", how: "말이 끄니 무겁지 않다. 장작·돌·풀을 한가득 거두자", done: (me) => (me.cartHaul || 0) >= 40 },
   { ch: 61, id: "cartstore", icon: "창고", text: "창고에 짐 40개 부리기", how: "한가득 실어 와 창고에 부리자. 겨울 채비가 한 번에 끝난다", done: (me) => (me.cartStored || 0) >= 40 },
   { ch: 60, id: "horsebean", icon: "콩", text: "들말에게 줄 콩 세 알 챙기기", item: "콩", n: 3, how: "덤불 열매를 따면 콩이 섞여 나온다. 창고에 있으면 꺼내자", done: (me) => (me.inv["콩"] || 0) >= 3 || !!me.inv["말"] },
-  { ch: 60, id: "horsetame", icon: "말", text: "풀밭의 들말 길들이기", how: "콩을 쥐면 들말이 덜 놀란다. 살금살금 다가가 콩을 세 번 건네자", done: (me) => !!me.inv["말"] || (me.horsesTamed || 0) > 0 },
+  { ch: 60, id: "horsetame", icon: "말", text: "풀밭의 들말 길들이기", how: "콩을 쥐면 들말이 덜 놀란다. 살금살금 다가가 콩을 세 번 건네자", done: (me) => !!me.inv["말"] },   /* 재미 시험: 말을 잃으면 길들인 수(horsesTamed)로 끝난 채라 done.delete 가 소용없어 62·63·65장이 말 없이 멈춤 → 지금 말이 있는지로 */
   { ch: 60, id: "horseride", icon: "말", text: "말 타고 300m 달리기", how: "뭍에선 말을 타고 다닌다. 풀밭에선 두 배 가까이 빠르고 짐도 더 싣는다", done: (me) => (me.horseWalk || 0) >= 300 },
   { ch: 59, id: "wheelbuild", icon: "돌림판", text: "불 곁에 돌림판 놓기", craft: "돌림판", how: "돌 3, 나뭇가지 2, 진흙 2. 토기는 불 곁에서 빚으니 돌림판도 불 곁에", done: () => myStructs().some((st) => st[1] === "돌림판") },
   { ch: 59, id: "wheelpot", icon: "토기", text: "돌림판으로 토기 네 개 빚기", how: "돌림판과 불 사이에 서서 토기를 빚으면 빠르고, 한 번에 둘씩 나온다", done: (me) => (me.wheelPots || 0) >= 4 },
@@ -5639,7 +5639,7 @@ function guideUpdate(m) {
     const h = homeStruct(), store = myStructs().find((st) => st[1] === "창고"), fields = myStructs().filter((st) => st[1] === "밭");
     const fetch = (it, n, why) => { if (store && (store[5] || {})[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(store[5][it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; return true; } return false; };
     const empty = (st) => !fieldCrop(st[5] || {});
-    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); }
+    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); craftName = null; farmHow = "말이 없다. 들말을 길들이는 일(60장)부터 · 그동안 다른 일을 하자"; }   /* 재미 시험: 말을 잃은 뒤 겨울이라 콩 챙기기가 미뤄지면 이 장이 "재료 모으기" 글만 대상 없이 (new9 41일째) */
     else if (cur.id === "plowmake" && !canCraft("쟁기")) {
       const lack = [["장작", 3], ["청동", 1], ["끈", 2]].find(([k, n]) => (me.inv[k] || 0) < n);
       if (lack && !fetch(lack[0], lack[1] - (me.inv[lack[0]] || 0), `창고의 ${lack[0]}을(를) 꺼내자`) && lack[0] === "청동") { [craftName, farmHow] = bronzeGo("청동이 없다. 가마에서 구리와 주석돌로 청동을 부어 오자"); }
@@ -5676,7 +5676,7 @@ function guideUpdate(m) {
   if (S.pos && (cur.ch || 1) === 63) {   // 연자방아
     const h = homeStruct(), yj = myStructs().find((st) => st[1] === "연자방아"), store = myStructs().find((st) => st[1] === "창고");
     const fetch = (it, n, why) => { if (store && (store[5] || {})[it] && !bagFull(me)) { GUIDE.fetch = [it, Math.min(store[5][it], n)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = why; return true; } return false; };
-    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); }
+    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); craftName = null; farmHow = "말이 없다. 들말을 길들이는 일(60장)부터 · 그동안 다른 일을 하자"; }   /* 재미 시험: 말을 잃은 뒤 겨울이라 콩 챙기기가 미뤄지면 이 장이 "재료 모으기" 글만 대상 없이 (new9 41일째) */
     else if (cur.id === "yeonjabuild") {
       if (!canCraft("연자방아")) { const lack = [["돌", 8], ["장작", 4], ["끈", 2]].find(([k, n]) => (me.inv[k] || 0) < n); if (lack && !fetch(lack[0], lack[1] - (me.inv[lack[0]] || 0), `창고의 ${lack[0]}을(를) 꺼내자`) && lack[0] === "돌") { GUIDE.target = nearestRes("stone", 1, 300); farmHow = `연자방아 돌을 모으자 (${me.inv["돌"] || 0}/8)`; } }
       else if (h && dist(h[2] - 7, h[3] + 6, S.pos.x, S.pos.y) > 2.5) { GUIDE.target = { x: h[2] - 7, y: h[3] + 6, kind: "spot", strict: true }; craftName = null; farmHow = "연자방아는 집 곁 너른 땅에"; }
@@ -5691,7 +5691,7 @@ function guideUpdate(m) {
   }
   if (S.pos && (cur.ch || 1) === 62) {   // 말 위의 활
     const arrows = (me.inv["화살"] || 0) + (me.inv["깃 화살"] || 0);
-    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); }
+    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); craftName = null; farmHow = "말이 없다. 들말을 길들이는 일(60장)부터 · 그동안 다른 일을 하자"; }   /* 재미 시험: 말을 잃은 뒤 겨울이라 콩 챙기기가 미뤄지면 이 장이 "재료 모으기" 글만 대상 없이 (new9 41일째) */
     else if (cur.id === "mountarm") { if (!me.inv["활"] && !me.inv["각궁"]) { craftName = "활"; farmHow = "활부터"; } else if (canCraft("화살")) { craftName = "화살"; farmHow = `화살을 깎자 (${arrows}/6)`; } else { const ns = nextStepFor("화살"); if (ns.target) GUIDE.target = ns.target; if (ns.craft) craftName = ns.craft; farmHow = `화살 재료를 모으자 (${arrows}/6)`; } }
     else if (cur.id === "mounthit" || cur.id === "mountkill") {
       const lying = groundItem("화살", 50) || groundItem("생고기", 40);
@@ -5702,7 +5702,7 @@ function guideUpdate(m) {
   }
   if (S.pos && (cur.ch || 1) === 61) {   // 달구지
     const store = myStructs().find((st) => st[1] === "창고"), cnt = Object.entries(me.inv).reduce((a, [k, b]) => a + (["조가비", "말", "달구지"].includes(k) ? 0 : b), 0);
-    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); }
+    if (!me.inv["말"]) { GUIDE.done.delete("horseride"); GUIDE.done.delete("horsetame"); guideSave(); craftName = null; farmHow = "말이 없다. 들말을 길들이는 일(60장)부터 · 그동안 다른 일을 하자"; }   /* 재미 시험: 말을 잃은 뒤 겨울이라 콩 챙기기가 미뤄지면 이 장이 "재료 모으기" 글만 대상 없이 (new9 41일째) */
     else if (cur.id === "cartmake" && canCraft("달구지") === false) {
       const lack = ["장작", "나뭇가지", "끈"].find((k) => (me.inv[k] || 0) < ({ "장작": 6, "나뭇가지": 4, "끈": 4 })[k]);
       if (lack && store && (store[5] || {})[lack] && !bagFull(me)) { GUIDE.fetch = [lack, Math.min(store[5][lack], 6)]; GUIDE.target = { x: store[2], y: store[3], kind: "struct", want: "만들 재료" }; farmHow = `창고의 ${lack}을(를) 꺼내자`; }

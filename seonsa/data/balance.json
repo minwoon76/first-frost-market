@@ -404,6 +404,19 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "cheolbong", "name": "철봉", "items": [
+      {"key": "cbg.reach", "label": "철봉 곁 거리", "unit": "m", "default": 3.0, "min": 0.5, "max": 10, "step": 0.5, "live": true, "desc": ""},
+      {"key": "cbg.stam", "label": "턱걸이 한 번 기운", "unit": "", "default": 8.0, "min": 0, "max": 50, "step": 1, "live": true, "desc": ""},
+      {"key": "cbg.tire", "label": "거듭할수록 느는 기운", "unit": "배", "default": 0.5, "min": 0, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "cbg.rest", "label": "매달린 채 이어지는 간격", "unit": "초", "default": 20.0, "min": 1, "max": 300, "step": 1, "live": true, "desc": ""},
+      {"key": "cbg.min", "label": "힘이 붙는 하루 첫 판 개수", "unit": "개", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "cbg.max", "label": "가장 큰 힘", "unit": "", "default": 10, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "cbg.decay", "label": "안 하면 힘 빠지는 날", "unit": "일", "default": 3, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "cbg.arm", "label": "힘 하나당 팔씨름 힘", "unit": "배", "default": 0.03, "min": 0, "max": 0.2, "step": 0.01, "live": true, "desc": ""},
+      {"key": "cbg.work", "label": "힘 하나당 돌·나무 일 덜 걸림", "unit": "", "default": 0.015, "min": 0, "max": 0.1, "step": 0.005, "live": true, "desc": ""},
+      {"key": "cbg.joy", "label": "새 기록 기쁨", "unit": "", "default": 90.0, "min": 0, "max": 600, "step": 10, "live": true, "desc": ""},
+      {"key": "cbg.cheer_r", "label": "세어 줄 주민 거리", "unit": "m", "default": 8.0, "min": 0, "max": 40, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "ijeongpyo", "name": "이정표", "items": [
       {"key": "ijp.far", "label": "이정표에 적을 곳 거리", "unit": "m", "default": 2000.0, "min": 50, "max": 20000, "step": 50, "live": true, "desc": ""},
       {"key": "ijp.near", "label": "너무 가까워 안 적는 거리", "unit": "m", "default": 30.0, "min": 0, "max": 500, "step": 5, "live": true, "desc": ""},

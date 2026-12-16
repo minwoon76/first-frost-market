@@ -58,6 +58,7 @@ class GatheringSystem:
         dur *= self.snt_slow(p, r.kind)   # 긴 손톱 (sontop.py)
         dur *= self.yot_slow(p)   # 삐끗한 허리 (heori.py)
         dur *= self.jgi_slow(p)   # 욱신거리는 종기 (jonggi.py)
+        dur *= self.cbg_work(p, r.kind)   # 철봉으로 붙은 팔 힘 (cheolbong.py)
         dur *= self.gireogi_hurry(p, r.kind)   # 기러기 본 뒤 겨울 채비 (gireogi.py)
         dur *= self.sickle_speed(p, r.kind)   # 청동 낫이면 풀·삼·벼를 빨리 벤다 (sickle.py)
         dur *= self.sut_speed(p, r.kind)   # 숫돌에 간 날 (sutdol.py)

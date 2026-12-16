@@ -66,7 +66,7 @@ class PalssireumSystem:
         if self.t - a.get("last", 0.0) < B["arm.gap"]:
             return False
         a["last"] = self.t
-        power = B["arm.push"] * (B["arm.pe"] if p.job == "체육교사" else 1.0)
+        power = B["arm.push"] * (B["arm.pe"] if p.job == "체육교사" else 1.0) * self.cbg_arm(p)   # 철봉 힘 (cheolbong.py)
         if p.stamina < B["arm.stam"]:
             power *= 0.25
         else:

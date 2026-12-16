@@ -2304,6 +2304,14 @@ function drawNakyeop(st, x, y, u, lw, g, now) {   // 813장 낙엽 더미: 쌓�
   for (let i = 0; i < 3; i++) { const ph = (t * 0.4 + i / 3) % 1, px = x + Math.sin(t * 1.3 + i * 2) * R * 0.6, py = y - H - u * 0.2 - ph * u * 1.2; g.save(); g.globalAlpha = 1 - ph; g.translate(px, py); g.rotate(t * 2 + i); g.fillStyle = C[i + 1]; g.beginPath(); g.ellipse(0, 0, u * 0.15, u * 0.07, 0, 0, TAU); g.fill(); g.restore(); }   // 팔랑이는 잎
   if (S.pos && dist(st[2], st[3], S.pos.x, S.pos.y) < 8) worldLabel(`낙엽 더미 (${n})`, x, y - H - u * 1.6, u, "#f3ead8");
 }
+function drawCheolbong(st, x, y, u, lw, g, now) {   // 854장 철봉: 기둥 둘에 쇠막대, 매달리면 막대 아래 사람 손
+  const w = u * 1.4, h = u * 2.6;
+  groundShadow(g, x, y, w * 1.1, u * 0.18);
+  for (const sx of [x - w, x + w]) inked(g, "#7a5430", lw, (c) => c.rect(sx - u * 0.12, y - h, u * 0.24, h));
+  g.strokeStyle = "#2e2a26"; g.lineWidth = Math.max(2, u * 0.16); g.lineCap = "round"; g.beginPath(); g.moveTo(x - w, y - h + u * 0.15); g.lineTo(x + w, y - h + u * 0.15); g.stroke();
+  g.strokeStyle = "rgba(220,225,230,0.6)"; g.lineWidth = Math.max(1, u * 0.05); g.beginPath(); g.moveTo(x - w * 0.9, y - h + u * 0.1); g.lineTo(x + w * 0.9, y - h + u * 0.1); g.stroke();
+  g.lineCap = "butt";
+}
 function drawIjeongpyo(st, x, y, u, lw, g, now) {   // 853장 이정표: 말뚝에 판자 팔, 가리키는 쪽으로 뾰족, 곁이면 이름·거리
   const q = ((S.me && S.me.ijp) || []).find((q) => q[0] === st[0]), arms = q ? q[1] : [];
   groundShadow(g, x, y, u * 0.35, u * 0.12);
@@ -3707,6 +3715,8 @@ function drawStruct(st, x, y, sc, now, behind) {
     drawRadiator(st, x, y, u, lw, g, now);
   } else if (kind === "낙엽 더미") {
     drawNakyeop(st, x, y, u, lw, g, now);
+  } else if (kind === "철봉") {
+    drawCheolbong(st, x, y, u, lw, g, now);
   } else if (kind === "이정표") {
     drawIjeongpyo(st, x, y, u, lw, g, now);
   } else if (kind === "서낭당") {

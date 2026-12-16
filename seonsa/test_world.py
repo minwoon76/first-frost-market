@@ -11427,6 +11427,42 @@ class FirstVillage(unittest.TestCase):
         self.assertEqual(p.bucket_full, 1)
         self.assertTrue(w.bucket_use(p))   # 다시 펼치면 읽기만
 
+    def test_cheolbong_pullups(self):
+        w = fresh_world()
+        p = arrive(w, "가")
+        p.connected = True
+        s = W.Struct(w.nid(), "철봉", p.x + 1, p.y, p.id)
+        w.structs[s.id] = s
+        self.assertEqual(w.cbg_view(p)[0], s.id)
+        r = next(x for x in w.res.values() if x.kind == "tree")
+        self.assertEqual(w.cbg_work(p, r.kind), 1.0)
+        p.stamina = 100.0
+        for _ in range(4):
+            w.t += 2.0
+            w.command(p, {"t": "cbg_pull", "id": s.id})
+        self.assertEqual(p.cbg[1], 4)
+        w.command(p, {"t": "cbg_drop"})
+        self.assertIsNone(p.cbg)
+        self.assertEqual(p.cbg_best, 4)
+        self.assertEqual(p.cbg_power, 1)
+        self.assertLess(w.cbg_work(p, r.kind), 1.0)
+        self.assertGreater(w.cbg_arm(p), 1.0)
+        w.t += 2.0
+        w.command(p, {"t": "cbg_pull", "id": s.id})
+        w.t += W.B["cbg.rest"] + 5
+        w._cbg_acc = 5.0
+        w._step_cheolbong(0.0)
+        self.assertIsNone(p.cbg)
+        self.assertEqual(p.cbg_power, 1)   # 하루 첫 판만 힘이 붙는다
+        self.assertEqual(p.cbg_sets, 2)
+        p.stamina = 1.0
+        w.command(p, {"t": "cbg_pull", "id": s.id})
+        self.assertIsNone(getattr(p, "cbg", None))   # 기운이 없다
+        w.t += 3600 * (W.B["cbg.decay"] + 2)
+        w._cbg_acc = 5.0
+        w._step_cheolbong(0.0)
+        self.assertEqual(p.cbg_power, 0)
+
     def test_ijeongpyo_read(self):
         w = fresh_world()
         p = arrive(w, "가")

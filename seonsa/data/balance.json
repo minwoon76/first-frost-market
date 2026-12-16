@@ -409,6 +409,16 @@
     {"id": "acorn", "name": "도토리", "items": [
       {"key": "acorn.offseason", "label": "가을이 아닐 때 도토리가 다시 떨어지는 데 걸리는 배율", "unit": "배", "default": 8.0, "min": 1, "max": 100, "step": 0.5, "live": true, "desc": "가을엔 1배."}
     ]},
+    {"id": "sohan", "name": "소한·대한", "items": [
+      {"key": "shn.sohan", "label": "소한 (겨울 며칠째)", "unit": "일", "default": 5, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "shn.daehan", "label": "대한 (겨울 며칠째)", "unit": "일", "default": 6, "min": 1, "max": 30, "step": 1, "live": true, "desc": ""},
+      {"key": "shn.cold", "label": "소한 추위 배율", "unit": "배", "default": 1.35, "min": 1, "max": 3, "step": 0.05, "live": true, "desc": ""},
+      {"key": "shn.mild", "label": "대한 추위 배율", "unit": "배", "default": 0.85, "min": 0.1, "max": 1.5, "step": 0.05, "live": true, "desc": ""},
+      {"key": "shn.joy", "label": "소한 난 기쁨·콩 뿌리기 기쁨", "unit": "초", "default": 240.0, "min": 0, "max": 3000, "step": 10, "live": true, "desc": ""},
+      {"key": "shn.dusk", "label": "해넘이 저녁 어둠", "unit": "", "default": 0.3, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "shn.plague", "label": "콩 뿌린 해 돌림병 옮기 배율", "unit": "배", "default": 0.5, "min": 0, "max": 1, "step": 0.05, "live": true, "desc": ""},
+      {"key": "shn.r", "label": "콩 뿌리는 소리 듣는 거리", "unit": "m", "default": 15.0, "min": 1, "max": 100, "step": 1, "live": true, "desc": ""}
+    ]},
     {"id": "sontop", "name": "손톱", "items": [
       {"key": "snt.grow", "label": "손톱 자라는 빠르기", "unit": "/일", "default": 1.0, "min": 0, "max": 10, "step": 0.1, "live": true, "desc": ""},
       {"key": "snt.long", "label": "손톱이 길다 싶은 길이", "unit": "", "default": 4.0, "min": 1, "max": 20, "step": 0.5, "live": true, "desc": ""},

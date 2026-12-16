@@ -1,0 +1,73 @@
+{
+  "_about": "동물 테이블. hp=체력, speed=도망 속도, notice_walk/notice_run=걷거나 뛰는 사람을 알아채는 거리, meat/hide/bone=잡으면 나오는 고기·가죽·뼈, pop=골짜기에 사는 수.",
+  "animals": {
+    "rabbit": {
+      "hp": 1,
+      "speed": 7.0,
+      "notice_walk": 3.5,
+      "notice_run": 12,
+      "meat": 1,
+      "hide": 1,
+      "bone": 1,
+      "pop": 30,
+      "name": "토끼"
+    },
+    "deer": {
+      "hp": 2,
+      "speed": 8.0,
+      "notice_walk": 6.0,
+      "notice_run": 20,
+      "meat": 3,
+      "hide": 2,
+      "bone": 2,
+      "pop": 12,
+      "name": "사슴"
+    },
+    "boar": {
+      "hp": 6,
+      "speed": 6.5,
+      "notice_walk": 6,
+      "notice_run": 14,
+      "meat": 4,
+      "hide": 2,
+      "bone": 2,
+      "pop": 8,
+      "name": "멧돼지"
+    },
+    "pheasant": {
+      "hp": 1,
+      "speed": 9.5,
+      "notice_walk": 5.0,
+      "notice_run": 14,
+      "meat": 1,
+      "hide": 0,
+      "bone": 0,
+      "feather": 3,
+      "pop": 22,
+      "name": "꿩"
+    },
+    "bear": {
+      "hp": 10,
+      "speed": 3.3,
+      "notice_walk": 4.0,
+      "notice_run": 9,
+      "meat": 6,
+      "hide": 0,
+      "bone": 3,
+      "pop": 4,
+      "name": "반달곰"
+    },
+    "horse": {
+      "hp": 8,
+      "speed": 10,
+      "notice_walk": 9,
+      "notice_run": 24,
+      "meat": 5,
+      "hide": 2,
+      "bone": 2,
+      "pop": 8,
+      "calm": "콩",
+      "name": "들말"
+    }
+  }
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>선사시대</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<!-- 시작 화면 -->
+<section id="title" class="screen show">
+  <div class="title-box">
+    <p class="kicker">오전 7시 42분, 2호선</p>
+    <h1>선사시대</h1>
+    <p class="sub">출근길 지하철이 멈췄다. 눈을 떠 보니<br>재료밖에 없는 땅이었다.</p>
+    <div class="actions">
+      <button id="btnStart" class="big">출근하기</button>
+      <button id="btnContinue" class="ghost hidden">이어서 하기</button>
+    </div>
+    <p class="fine">헤드폰을 쓰면 더 무섭습니다.</p>
+  </div>
+</section>
+
+<!-- 사고 장면 -->
+<section id="intro" class="screen">
+  <div id="introText" class="intro-text"></div>
+  <p class="skip">눌러서 넘기기</p>
+</section>
+
+<!-- 누구였나 -->
+<section id="setup" class="screen">
+  <div class="setup-box">
+    <h2>당신은 누구였나요?</h2>
+    <label class="name-row">이름 <input id="nameInput" maxlength="8" autocomplete="off"></label>
+    <p class="hint">여기서는 아무도 당신 이름을 모릅니다. 인사해야 알게 됩니다.</p>
+    <div id="jobs" class="jobs"></div>
+    <button id="btnBoard" class="big">열차에 타기</button>
+  </div>
+</section>
+
+<!-- 열차 기다림 / 검은 화면 -->
+<section id="black" class="screen">
+  <div id="blackText" class="intro-text"></div>
+</section>
+
+<!-- 죽음 -->
+<section id="death" class="screen">
+  <div class="setup-box death-box">
+    <p class="kicker">숨이 멎었다</p>
+    <h2 id="deathName"></h2>
+    <p id="deathInfo" class="death-info"></p>
+    <div id="deathLegacy" class="legacy"></div>
+    <p class="hint">무덤은 그 자리에 남고, 짐은 누구든 가져갈 수 있다.<br>다음 열차가 오면 새 사람으로 다시 시작한다.</p>
+    <label class="name-row">새 이름 <input id="nameInput2" maxlength="8" autocomplete="off"></label>
+    <div id="jobs2" class="jobs small"></div>
+    <button id="btnRespawn" class="big">다음 열차 타기</button>
+    <p id="trainWait" class="fine"></p>
+  </div>
+</section>
+
+<!-- 게임 HUD -->
+<div id="hud" class="hidden">
+  <div id="clock" class="panel"></div>
+  <div id="goal" class="goal"></div>
+  <div id="body" class="panel body"><div class="mood-row"><div class="mood-face"><canvas id="moodCv"></canvas></div><b id="moodText"></b></div><div id="bodyBars"></div></div>
+  <div id="toast"></div>
+  <div id="log"></div>
+  <div id="context" class="context"></div>
+  <!-- 메뉴·창은 한 번에 하나만. 바탕(scrim)을 누르면 닫힌다 -->
+  <div id="scrim" class="scrim hidden"></div>
+  <div id="inv" class="inv"></div>
+  <div id="itemMenu" class="item-menu hidden"></div>
+  <div class="dock">
+    <button id="btnCraft" title="만들기 (C)"></button>
+    <button id="btnBag" class="bag-btn" title="가방 (B / Tab)"></button>
+  </div>
+  <button id="btnMenu" class="menu-btn" title="메뉴 (Esc)"></button>
+  <div id="menu" class="menu-pop hidden">
+    <button id="btnMemory" title="기억 (M)"></button>
+    <button id="btnMap" title="지도 (N)"></button>
+    <button id="btnRecords" title="기록 (K)"></button>
+    <button id="btnChat" title="말하기 (Enter)"></button>
+    <button id="btnMusic" title="음악 끄기·켜기"></button>
+    <button id="btnSound" title="소리 끄기·켜기"></button>
+    <button id="btnHelp" title="도움말 (H)"></button>
+  </div>
+  <div id="craft" class="drawer hidden"></div>
+  <div id="memory" class="drawer hidden"></div>
+  <div id="help" class="drawer hidden"></div>
+  <div id="records" class="drawer hidden"></div>
+  <div id="map" class="drawer hidden"></div>
+  <form id="chatForm" class="chat hidden"><input id="chatInput" maxlength="120" placeholder="근처 사람에게 말하기 (Enter)" autocomplete="off"></form>
+  <div id="banner" class="banner hidden"></div>
+  <div id="joy" class="joy"><div id="joyKnob"></div></div>
+  <div class="mobile-buttons">
+    <button id="mRun" title="달리기"></button>
+    <button id="mAct" title="행동"></button>
+  </div>
+  <div id="downed" class="downed hidden"></div>
+  <div id="howto" class="howto hidden"></div>
+</div>
+
+<!-- 화면 코드: 위에서부터 차례로 읽는다. 색·크기는 js/theme.js -->
+<script src="js/theme.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art/kit.js"></script>
+<script src="js/art/atlas.js"></script>
+<script src="js/art/terrain.js"></script>
+<script src="js/art/characters.js"></script>
+<script src="js/art/creatures.js"></script>
+<script src="js/art/sprites.js"></script>
+<script src="js/art/fx.js"></script>
+<script src="js/art/icons.js"></script>
+<script src="js/art/paper.js"></script>
+<script src="js/ui/titlescene.js"></script>
+<script src="js/ui/introscene.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/ui/interact.js"></script>
+<script src="js/ui/guide.js"></script>
+<script src="js/ui/map.js"></script>
+<script src="js/net.js"></script>
+<script src="js/input.js"></script>
+<script src="js/render.js"></script>
+</body>
+</html>

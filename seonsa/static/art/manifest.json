@@ -1,0 +1,367 @@
+{
+ "_about": "손그림 그림 파일 목록. 설명은 js/art/atlas.js 맨 위. 키는 cachedSprite 키와 같다.",
+ "tree0": {
+  "src": "nature/oak.webp",
+  "w": 5.2,
+  "h": 6.22,
+  "oy": 6.1
+ },
+ "tree1": {
+  "src": "nature/oak.webp",
+  "w": 5.7,
+  "h": 6.82,
+  "oy": 6.68
+ },
+ "tree2": {
+  "src": "nature/oak.webp",
+  "w": 6.2,
+  "h": 7.42,
+  "oy": 7.27
+ },
+ "tree3": {
+  "src": "nature/pine.webp",
+  "w": 4.3,
+  "h": 7.13,
+  "oy": 6.99
+ },
+ "bush0": {
+  "src": "nature/bush.webp",
+  "w": 2.1,
+  "h": 1.97,
+  "oy": 1.91
+ },
+ "bush1": {
+  "src": "nature/bush.webp",
+  "w": 2.3,
+  "h": 2.16,
+  "oy": 2.1
+ },
+ "bush2": {
+  "src": "nature/bush.webp",
+  "w": 2.5,
+  "h": 2.35,
+  "oy": 2.28
+ },
+ "stone0": {
+  "src": "nature/boulder.webp",
+  "w": 1.4,
+  "h": 1.07,
+  "oy": 1.02
+ },
+ "stone1": {
+  "src": "nature/boulder.webp",
+  "w": 1.6,
+  "h": 1.23,
+  "oy": 1.17
+ },
+ "stone2": {
+  "src": "nature/boulder.webp",
+  "w": 1.8,
+  "h": 1.38,
+  "oy": 1.31
+ },
+ "hut": {
+  "src": "nature/tent.webp",
+  "w": 4.4,
+  "h": 5.12,
+  "oy": 5.02
+ },
+ "tent": {
+  "src": "build/grasstent.webp",
+  "w": 4.4,
+  "h": 4.17,
+  "oy": 4.04,
+  "shadow": 0.42
+ },
+ "mudhouse": {
+  "src": "build/mudhouse.webp",
+  "w": 5.0,
+  "h": 6.34,
+  "oy": 6.15,
+  "shadow": 0.42
+ },
+ "woodhouse": {
+  "src": "build/woodhouse.webp",
+  "w": 7.0,
+  "h": 6.82,
+  "oy": 6.48,
+  "shadow": 0.42
+ },
+ "store": {
+  "src": "build/store.webp",
+  "w": 2.8,
+  "h": 3.58,
+  "oy": 3.47
+ },
+ "stall": {
+  "src": "build/stall.webp",
+  "w": 4.2,
+  "h": 4.43,
+  "oy": 4.3
+ },
+ "icon:나뭇가지": {
+  "src": "icons/branch.webp"
+ },
+ "icon:장작": {
+  "src": "icons/firewood.webp"
+ },
+ "icon:마른풀": {
+  "src": "icons/drygrass.webp"
+ },
+ "icon:돌": {
+  "src": "icons/stone.webp"
+ },
+ "icon:부싯돌": {
+  "src": "icons/flint.webp"
+ },
+ "icon:열매": {
+  "src": "icons/berry.webp"
+ },
+ "icon:끈": {
+  "src": "icons/rope.webp"
+ },
+ "icon:돌날": {
+  "src": "icons/blade.webp"
+ },
+ "icon:돌도끼": {
+  "src": "icons/axe.webp"
+ },
+ "icon:돌창": {
+  "src": "icons/spear.webp"
+ },
+ "icon:횃불": {
+  "src": "icons/torch.webp"
+ },
+ "icon:활비비": {
+  "src": "icons/bowdrill.webp"
+ },
+ "icon:생고기": {
+  "src": "icons/rawmeat.webp"
+ },
+ "icon:구운 고기": {
+  "src": "icons/cookedmeat.webp"
+ },
+ "icon:가죽": {
+  "src": "icons/hide.webp"
+ },
+ "icon:진흙": {
+  "src": "icons/clay.webp"
+ },
+ "icon:토기": {
+  "src": "icons/pot.webp"
+ },
+ "icon:등잔": {
+  "src": "icons/lamp.webp"
+ },
+ "icon:수레": {
+  "src": "icons/cart.webp"
+ },
+ "icon:고기 국": {
+  "src": "icons/stew.webp"
+ },
+ "icon:활": {
+  "src": "icons/bow.webp"
+ },
+ "icon:화살": {
+  "src": "icons/arrow.webp"
+ },
+ "icon:가죽옷": {
+  "src": "icons/leather.webp"
+ },
+ "icon:호랑이 가죽": {
+  "src": "icons/tigerpelt.webp"
+ },
+ "res:flint": {
+  "src": "props/flint.webp",
+  "w": 1.15,
+  "h": 0.93,
+  "oy": 0.79
+ },
+ "res:clay": {
+  "src": "props/clay.webp",
+  "w": 1.35,
+  "h": 0.99,
+  "oy": 0.84
+ },
+ "res:shell": {
+  "src": "props/shells.webp",
+  "w": 1.0,
+  "h": 0.9,
+  "oy": 0.77
+ },
+ "grave": {
+  "src": "props/grave.webp",
+  "w": 2.0,
+  "h": 1.95,
+  "oy": 1.66
+ },
+ "decor:flowers": {
+  "src": "props/flowers.webp",
+  "w": 0.9,
+  "h": 0.95,
+  "oy": 0.87
+ },
+ "decor:mushrooms": {
+  "src": "props/mushrooms.webp",
+  "w": 0.8,
+  "h": 0.96,
+  "oy": 0.88
+ },
+ "decor:fern": {
+  "src": "props/fern.webp",
+  "w": 1.0,
+  "h": 1.03,
+  "oy": 0.95
+ },
+ "decor:stump": {
+  "src": "props/stump.webp",
+  "w": 1.1,
+  "h": 0.89,
+  "oy": 0.78
+ },
+ "tiger:walk0": {
+  "src": "animals/tiger_walk0.webp",
+  "w": 3.3,
+  "h": 1.78,
+  "oy": 1.73,
+  "ox": 1.65,
+  "shadow": 0.3
+ },
+ "tiger:walk1": {
+  "src": "animals/tiger_walk1.webp",
+  "w": 3.4,
+  "h": 1.64,
+  "oy": 1.59,
+  "ox": 1.7,
+  "shadow": 0.3
+ },
+ "tiger:stalk": {
+  "src": "animals/tiger_stalk.webp",
+  "w": 3.54,
+  "h": 1.13,
+  "oy": 1.1,
+  "ox": 1.77,
+  "shadow": 0.3
+ },
+ "tiger:charge": {
+  "src": "animals/tiger_charge.webp",
+  "w": 3.67,
+  "h": 1.76,
+  "oy": 1.9,
+  "ox": 1.83,
+  "shadow": 0.3
+ },
+ "deer:walk0": {
+  "src": "animals/deer_walk0.webp",
+  "w": 2.1,
+  "h": 2.14,
+  "oy": 2.08,
+  "ox": 1.05,
+  "shadow": 0.3
+ },
+ "deer:walk1": {
+  "src": "animals/deer_walk1.webp",
+  "w": 1.95,
+  "h": 2.17,
+  "oy": 2.1,
+  "ox": 0.97,
+  "shadow": 0.3
+ },
+ "rabbit:sit": {
+  "src": "animals/rabbit_sit.webp",
+  "w": 0.8,
+  "h": 0.83,
+  "oy": 0.81,
+  "ox": 0.4,
+  "shadow": 0.3
+ },
+ "rabbit:hop": {
+  "src": "animals/rabbit_hop.webp",
+  "w": 1.09,
+  "h": 0.81,
+  "oy": 0.93,
+  "ox": 0.55,
+  "shadow": 0.3
+ },
+ "icon:__craft": {
+  "src": "ui/craft.webp"
+ },
+ "icon:__bag": {
+  "src": "ui/bag.webp"
+ },
+ "icon:__bagopen": {
+  "src": "ui/bagopen.webp"
+ },
+ "icon:__hand": {
+  "src": "ui/hand.webp"
+ },
+ "icon:__grab": {
+  "src": "ui/grab.webp"
+ },
+ "icon:__run": {
+  "src": "ui/run.webp"
+ },
+ "icon:__fire": {
+  "src": "ui/fire.webp"
+ },
+ "icon:__chat": {
+  "src": "ui/chat.webp"
+ },
+ "icon:__bulb": {
+  "src": "ui/bulb.webp"
+ },
+ "icon:__scroll": {
+  "src": "ui/scroll.webp"
+ },
+ "icon:__wave": {
+  "src": "ui/wave.webp"
+ },
+ "icon:__grave": {
+  "src": "ui/grave.webp"
+ },
+ "icon:씨앗": {
+  "src": "icons/seed.webp"
+ },
+ "icon:돌괭이": {
+  "src": "icons/hoe.webp"
+ },
+ "icon:조": {
+  "src": "icons/millet.webp"
+ },
+ "icon:조 죽": {
+  "src": "icons/porridge.webp"
+ },
+ "icon:밭": {
+  "src": "icons/field.webp"
+ },
+ "icon:__sprout": {
+  "src": "icons/sprout.webp"
+ },
+ "icon:물 토기": {
+  "src": "icons/waterpot.webp"
+ },
+ "icon:물독": {
+  "src": "icons/jar.webp"
+ },
+ "icon:콩": {
+  "src": "icons/bean.webp"
+ },
+ "icon:콩조밥": {
+  "src": "icons/beanrice.webp"
+ },
+ "icon:__water": {
+  "src": "icons/water.webp"
+ },
+ "icon:__beansprout": {
+  "src": "icons/beansprout.webp"
+ },
+ "icon:육포": {
+  "src": "icons/jerky.webp"
+ },
+ "icon:__frost": {
+  "src": "icons/frost.webp"
+ },
+ "icon:__grain": {
+  "src": "icons/grainsack.webp"
+ }
+}

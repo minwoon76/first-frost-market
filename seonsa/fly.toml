@@ -1,0 +1,33 @@
+# Fly.io 배포 설정. app 이름은 처음 배포할 때 원하는 이름으로 바꾼다.
+app = "seonsa"
+primary_region = "nrt"          # 도쿄 (한국에서 가장 가까운 지역)
+kill_signal = "SIGTERM"
+kill_timeout = 20               # 끌 때 세계를 저장할 시간
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  SEONSA_MAX_PLAYERS = "30"
+
+[mounts]
+  source = "seonsa_data"        # 세계 저장 파일이 남는 디스크
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"    # 아무도 없어도 세계의 시간은 흐른다
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

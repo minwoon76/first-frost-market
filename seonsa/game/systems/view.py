@@ -166,7 +166,7 @@ class ViewSystem:
         out.append(min(3, int(p.count() * 4 / cap)))
         return out
 
-    def snapshot(self, viewer, res_diff, graves, structs=None):
+    def _snap_ps(self, viewer):
         ps = []
         for p in self.people.values():
             if not p.present:
@@ -194,6 +194,59 @@ class ViewSystem:
             ps.append([p.id, round(p.x, 2), round(p.y, 2), round(p.facing, 2), flags,
                        self.label_for(viewer, p), p.color,
                        p.action["kind"] if p.action else None, self.mood_of(p), self.gear_of(p)])
+        return ps
+
+    def _snap_an(self, vx, vy, far):
+        return [[a.id, a.kind, round(a.x, 2), round(a.y, 2), round(a.facing, 2)] + ([1] if getattr(a, "asleep", False) else []) for a in self.animals.values()
+                if vx is None or (abs(a.x - vx) < far and abs(a.y - vy) < far) or (a.kind in ("boar", "bear") and dist(a.x, a.y, vx, vy) < 260)]   # 멧돼지는 멀리서도 자취가 보인다 (숲을 헤집은 흔적)
+
+    def _snap_dg(self, vx, vy):
+        return [[g.id, round(g.x, 2), round(g.y, 2), round(g.facing, 2), g.owner, round(g.trust),
+                    (1 if self.t < g.bark_until else 0) | (2 if self.dog_hungry(g) else 0) | (4 if g.stay else 0) | (8 if self.t < g.full_until else 0) | (16 if self.fle_owner(g) else 0),
+                    g.name] for g in self.dogs.values() if vx is None or (abs(g.x - vx) < 90 and abs(g.y - vy) < 90)]
+
+    def _snap_far(self, viewer):
+        far = B["tower.sight"] if viewer is not None and self.on_tower(viewer) else 90
+        if viewer is not None and self.scoping(viewer):
+            far = max(far, self.scope_sight(viewer))
+        return far
+
+    LIGHT_DROP = ("ev", "r", "g", "st", "vl")
+
+    def snapshot_light(self, viewer, base, res_diff, graves, structs=None):
+        """가벼운 화면: 움직이는 것(사람·호랑이·불·짐승·개)과 내 몸 상태만 새로 재고, 나머지는 직전 전체 화면(base)을 그대로 쓴다.
+        수백 장의 볼거리(*_view)를 매번 다시 재면 작은 서버가 따라가지 못해 걸음이 뒤로 당겨졌다 (2026-12-16)."""
+        s = {k: v for k, v in base.items() if k not in self.LIGHT_DROP}
+        s["time"], s["tod"], s["dark"] = round(self.t, 2), round(self.tod, 1), round(self.dark, 3)
+        s["dayNo"], s["night"], s["dusk"] = self.day_no, self.is_night, round(self.until_dusk())
+        s["train"] = round(self.next_train - self.t, 1)
+        s["ps"] = self._snap_ps(viewer)
+        s["ti"] = [[tg.id, round(tg.x, 2), round(tg.y, 2), round(tg.facing, 2), tg.state] for tg in self.tigers.values() if tg.state not in ("waking",)]
+        s["fi"] = [[f.id, round(f.x, 2), round(f.y, 2), round(f.fuel), f.lit, f.pile, round(f.radius, 2)] for f in self.fires.values()]
+        vx, vy = (viewer.x, viewer.y) if viewer is not None else (None, None)
+        s["an"] = self._snap_an(vx, vy, self._snap_far(viewer))
+        s["dg"] = self._snap_dg(vx, vy)
+        if res_diff:
+            s["r"] = res_diff
+        if graves is not None:
+            s["g"] = graves
+        if structs is not None:
+            s["st"] = structs
+            s["vl"] = self.villages_list()
+        if viewer is not None and "me" in base:
+            v, a = viewer, viewer.action
+            me = dict(base["me"])
+            me.update({"id": v.id, "alive": v.alive, "downed": v.downed, "downedLeft": round(v.downed_left, 1), "waiting": v.waiting_train,
+                       "hp": round(v.hp, 1), "hunger": round(v.hunger, 1), "warmth": round(v.warmth, 1), "stamina": round(v.stamina),
+                       "inv": v.inv, "cap": v.inv_cap(), "torch": round(v.torch), "spd": round(self._speed(v), 3) if v.active else 0, "q": getattr(v, "in_q", 0),
+                       "act": [a["kind"], round(1 - (a["end"] - self.t) / a["dur"], 2)] if a else None})
+            s["me"] = me
+            if v.out:
+                s["ev"] = v.out
+        return s
+
+    def snapshot(self, viewer, res_diff, graves, structs=None):
+        ps = self._snap_ps(viewer)
         tod = self.tod
         s = {
             "t": "s", "time": round(self.t, 2), "tod": round(tod, 1), "dark": round(self.dark, 3),
@@ -213,11 +266,8 @@ class ViewSystem:
             s["st"] = structs
             s["vl"] = self.villages_list()
         vx, vy = (viewer.x, viewer.y) if viewer is not None else (None, None)
-        far = B["tower.sight"] if viewer is not None and self.on_tower(viewer) else 90   # 망루 위에선 멀리 보인다
-        if viewer is not None and self.scoping(viewer):   # 망원경 (scope.py)
-            far = max(far, self.scope_sight(viewer))
-        s["an"] = [[a.id, a.kind, round(a.x, 2), round(a.y, 2), round(a.facing, 2)] + ([1] if getattr(a, "asleep", False) else []) for a in self.animals.values()
-                   if vx is None or (abs(a.x - vx) < far and abs(a.y - vy) < far) or (a.kind in ("boar", "bear") and dist(a.x, a.y, vx, vy) < 260)]   # 멧돼지는 멀리서도 자취가 보인다 (숲을 헤집은 흔적)
+        far = self._snap_far(viewer)   # 망루 위·망원경이면 멀리 보인다
+        s["an"] = self._snap_an(vx, vy, far)
         cross = viewer is not None and not self.river_frozen and not viewer.has("뗏목") and not viewer.has("통나무배")
         side = (lambda x, y: x < river_x(y)) if cross else None   # 재미 시험 124: r34 열한째 사람 — 이쪽 강가엔 보이는 짐승이 없고 자취는 강 건너 짐승을 가리켜 (안내는 강 건너를 안 따라감) 가죽옷이 사흘 넘게 밀림 → 건너지 못하면 이쪽 짐승 자취
         if viewer is not None and not any(a[1] in ("deer", "rabbit") and (side is None or side(a[2], a[3]) == side(vx, vy)) for a in s["an"]):
@@ -239,9 +289,7 @@ class ViewSystem:
             if near is not None:
                 s["tb"] = [round(near.x, 1), round(near.y, 1), near.kind]
         # 개: [id, x, y, 바라보는 쪽, 주인 id, 믿음, 상태(1 짖음 2 배고픔 4 기다려 8 배부름 16 벼룩), 이름]
-        s["dg"] = [[g.id, round(g.x, 2), round(g.y, 2), round(g.facing, 2), g.owner, round(g.trust),
-                    (1 if self.t < g.bark_until else 0) | (2 if self.dog_hungry(g) else 0) | (4 if g.stay else 0) | (8 if self.t < g.full_until else 0) | (16 if self.fle_owner(g) else 0),
-                    g.name] for g in self.dogs.values() if vx is None or (abs(g.x - vx) < 90 and abs(g.y - vy) < 90)]
+        s["dg"] = self._snap_dg(vx, vy)
         if viewer is not None and not s["dg"]:   # 보이는 강아지가 없으면 가장 가까운 들개 강아지 자취 (안내 화살표용)
             pup = min((g for g in self.dogs.values() if g.owner is None), key=lambda g: dist(g.x, g.y, vx, vy), default=None)
             if pup is not None and dist(pup.x, pup.y, vx, vy) < 500:
@@ -281,7 +329,7 @@ class ViewSystem:
         if viewer:
             a = viewer.action
             s["me"] = {
-                "id": viewer.id, "name": viewer.name, "job": viewer.job,
+                "id": viewer.id, "name": viewer.name, "job": viewer.job, "spd": round(self._speed(viewer), 3) if viewer.active else 0, "q": getattr(viewer, "in_q", 0),
                 "alive": viewer.alive, "downed": viewer.downed, "downedLeft": round(viewer.downed_left, 1),
                 "waiting": viewer.waiting_train,
                 "hp": round(viewer.hp, 1), "hunger": round(viewer.hunger, 1), "warmth": round(viewer.warmth, 1),

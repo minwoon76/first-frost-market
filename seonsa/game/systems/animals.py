@@ -89,10 +89,13 @@ class AnimalSystem:
             if a.kind == "bear" and self._bear_step(a, spec, dt):   # 반달곰: 겨울잠, 꿀 냄새, 덮치기 (bear.py)
                 continue
             threat = None
+            far = spec["notice_run"] * max(1.0, B["jcg.notice"]) * max(1.0, B["season.winter_animal_notice"]) + 1.0   # 이보다 멀면 무엇을 해도 못 알아챈다 (계산 아끼기)
             for p in self.people.values():
                 if not p.active:
                     continue
                 d = dist(p.x, p.y, a.x, a.y)
+                if d > far:
+                    continue
                 running = p.run and abs(p.mx) + abs(p.my) > 0
                 r = spec["notice_run"] if running else spec["notice_walk"]
                 if self.season == "겨울":

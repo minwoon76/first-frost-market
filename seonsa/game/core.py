@@ -593,5 +593,9 @@ class WorldCore:
     # ── 매 틱: World.SYSTEM_STEPS 순서대로 ──
     def step(self, dt=TICK):
         self.t += dt
-        for name in self.SYSTEM_STEPS:
-            getattr(self, name)(dt)
+        steps = self.__dict__.get("_bound_steps")
+        if steps is None or steps[0] is not self.SYSTEM_STEPS or steps[2] is not self:   # 매 틱 850번 getattr 하지 않게 한 번 묶어 둔다
+            steps = (self.SYSTEM_STEPS, [getattr(self, name) for name in self.SYSTEM_STEPS], self)
+            self.__dict__["_bound_steps"] = steps
+        for fn in steps[1]:
+            fn(dt)

@@ -1,5 +1,7 @@
 "use strict";
-// ── 소리 (전부 즉석 합성, 바깥 소리 파일 없음) ─────────────────────────
+// ── 소리 ─────────────────────────
+// 2026-12-16 사장님 "소리가 다 이상하다" → 실제 녹음(CC0, static/sound/SOURCES.md)을 먼저 쓰고, 녹음이 없는 것만 즉석 합성.
+// 녹음은 static/sound/sounds.json 의 이름(kind)별로 여러 개: 칠 때마다 하나를 골라 높낮이를 살짝 바꿔 같은 소리가 덜 반복되게.
 // 길: 효과음(sfx)·바탕(amb)·음악(mus) → 합침(bus) → 눌러 고르기(comp) → 스피커
 // 울림(rev)은 음악과 효과음이 조금씩 나눠 쓴다.
 // 주소 뒤 ?mute=1 이면 소리를 아예 켜지 않는다 (자동 시험용). 메뉴의 소리·음악 버튼은 끄고 켜기.
@@ -41,23 +43,133 @@ const Snd = {
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     // 강물·바람 바탕 소리
     const n = this.noise(true); const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 500;
-    this.ambGain = ac.createGain(); this.ambGain.gain.value = 0.05; n.connect(f).connect(this.ambGain).connect(this.amb); n.start();
+    this.ambGain = ac.createGain(); this.ambGain.gain.value = 0.05; n.connect(f).connect(this.ambGain).connect(this.amb); n.start(); this._synthAmb = { water: f };
     // 바람: 필터가 천천히 흔들린다
     const nw = this.noise(true); const fw = ac.createBiquadFilter(); fw.type = "bandpass"; fw.frequency.value = 420; fw.Q.value = 1.2;
     const wl = ac.createOscillator(); wl.frequency.value = 0.07; const wlg = ac.createGain(); wlg.gain.value = 260; wl.connect(wlg).connect(fw.frequency); wl.start();
-    this.windGain = ac.createGain(); this.windGain.gain.value = 0.02; nw.connect(fw).connect(this.windGain).connect(this.amb); nw.start();
+    this.windGain = ac.createGain(); this.windGain.gain.value = 0.02; nw.connect(fw).connect(this.windGain).connect(this.amb); nw.start(); this._synthAmb.wind = fw;
     // 비
     const nr = this.noise(true); const fr = ac.createBiquadFilter(); fr.type = "highpass"; fr.frequency.value = 1400;
     const fr2 = ac.createBiquadFilter(); fr2.type = "lowpass"; fr2.frequency.value = 7000;
-    this.rainGain = ac.createGain(); this.rainGain.gain.value = 0; nr.connect(fr).connect(fr2).connect(this.rainGain).connect(this.amb); nr.start();
+    this.rainGain = ac.createGain(); this.rainGain.gain.value = 0; nr.connect(fr).connect(fr2).connect(this.rainGain).connect(this.amb); nr.start(); this._synthAmb.rain = fr2;
     // 모닥불 타닥 소리
     const n2 = this.noise(true); const f2 = ac.createBiquadFilter(); f2.type = "bandpass"; f2.frequency.value = 1800; f2.Q.value = 0.6;
-    this.fireGain = ac.createGain(); this.fireGain.gain.value = 0; n2.connect(f2).connect(this.fireGain).connect(this.amb); n2.start();
+    this.fireGain = ac.createGain(); this.fireGain.gain.value = 0; n2.connect(f2).connect(this.fireGain).connect(this.amb); n2.start(); this._synthAmb.fire = f2;
     const nf = this.noise(true); const ff = ac.createBiquadFilter(); ff.type = "lowpass"; ff.frequency.value = 260;
     this.fireRoar = ac.createGain(); this.fireRoar.gain.value = 0; nf.connect(ff).connect(this.fireRoar).connect(this.amb); nf.start();
     // 휴대폰: 앱을 내리면 소리를 쉬고, 돌아오면 다시
     document.addEventListener("visibilitychange", () => { if (!this.ac) return; if (document.hidden) this.ac.suspend().catch(() => {}); else this.resume(); });
     Music.start(this);
+    this.loadSamples();
+  },
+  // ── 녹음 불러오기 ──
+  buf: {},
+  loadSamples() {
+    const ac = this.ac;
+    const get = (name) => fetch("sound/" + name).then((r) => r.arrayBuffer()).then((ab) => new Promise((ok, no) => ac.decodeAudioData(ab, ok, no)));
+    fetch("sound/sounds.json").then((r) => r.json()).then((man) => {
+      // 효과음은 한 파일(sprite)에 이어 붙여 한 번에 받는다 (작은 파일 백여 개를 따로 받으면 서버가 바쁘다)
+      get(man.sprite).then((b) => { for (const [kind, segs] of Object.entries(man.kinds)) this.buf[kind] = segs.map(([off, dur]) => ({ b, off, dur })); }).catch(() => {});
+      for (const [kind, name] of Object.entries(man.loops)) get(name).then((b) => this.useLoop(kind.slice(5), b)).catch(() => {});
+    }).catch(() => {});
+  },
+  // 즉석 합성 바탕 소리를 녹음 되풀이로 바꾼다 (같은 크기 손잡이 ambGain·windGain·rainGain·fireGain 을 그대로 쓴다)
+  useLoop(name, b) {
+    const ac = this.ac, dest = { water: this.ambGain, wind: this.windGain, rain: this.rainGain, fire: this.fireGain }[name];
+    if (!dest) return;
+    const boost = { water: 4, wind: 5, rain: 2.6, fire: 3 }[name];
+    const src = ac.createBufferSource(); src.buffer = b; src.loop = true;
+    src.loopStart = Math.min(0.06, b.duration / 4); src.loopEnd = b.duration - 0.03;   // mp3 앞뒤 빈틈 건너뛰기
+    const g = ac.createGain(); g.gain.value = boost;
+    src.connect(g).connect(dest); src.start(ac.currentTime, Math.random() * b.duration * 0.5);
+    const old = this._synthAmb && this._synthAmb[name];
+    if (old) { try { old.disconnect(); } catch (e) { /* 이미 끊김 */ } }
+  },
+  // 녹음 하나 치기: 없으면 false
+  sample(kind, vol = 1, opt = {}) {
+    const list = this.buf[kind]; if (!list || !list.length || !this.ac) return false;
+    const ac = this.ac, it = list[Math.random() * list.length | 0], t = ac.currentTime + Math.max(0, opt.delay || 0);
+    const src = ac.createBufferSource(); src.buffer = it.b;
+    src.playbackRate.value = (opt.rate || 1) * (opt.exact ? 1 : 0.93 + Math.random() * 0.14);
+    let node = src;
+    if (opt.lowpass) { const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = opt.lowpass; node.connect(f); node = f; }
+    const g = ac.createGain(); g.gain.value = vol; node.connect(g).connect(opt.dest || this._bus(1, opt.rev || 0.2));
+    src.start(t, it.off, it.dur + 0.03); return src;
+  },
+  SAMPLE_OF: { step_grass: ["step_grass", 0.4], step_forest: ["step_forest", 0.4], step_gravel: ["step_gravel", 0.35], step_snow: ["step_snow", 0.4], step_water: ["step_water", 0.35], growl_far: ["growl", 0.45, { lowpass: 700, rate: 0.85 }], pick_berry: ["pick_berry", 0.7], chop: ["chop", 0.9], ui_tap: ["ui_tap", 0.5], ui_open: ["ui_open", 0.5], ui_close: ["ui_close", 0.45], fail: ["fail", 0.5] },
+  // ── 지하철 칸 (열차 안 장면): 덜컹덜컹 바퀴, 낮은 웅웅, 급정거 쇳소리, 부딪힘, 귀 울림 ──
+  // 녹음이 없는 지하철 소리는 실제 소리 결을 흉내 내 합성하고, 부딪힘·유리·쇠붙이는 녹음을 쓴다.
+  intro() { this.init(); this.resume(); this.stopTrain(); this.introStage(0); },
+  introStage(st) {
+    if (!this.ac || this.muted) return;
+    const ac = this.ac, t = ac.currentTime;
+    if (st === 0 || st === 1) {
+      if (this.ride) return;
+      const out = ac.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(1, t + 1.2); out.connect(this.sfx);
+      const nodes = [];
+      // 바닥을 타고 오는 낮은 웅웅 (갈색 소음 비슷하게: 저역만)
+      const n1 = this.noise(true), l1 = ac.createBiquadFilter(); l1.type = "lowpass"; l1.frequency.value = 110; const g1 = ac.createGain(); g1.gain.value = 0.9;
+      n1.connect(l1).connect(g1).connect(out); n1.start(); nodes.push(n1);
+      // 바람 가르는 굴 소리 (가운데 소리, 천천히 일렁임)
+      const n2 = this.noise(true), b2 = ac.createBiquadFilter(); b2.type = "bandpass"; b2.frequency.value = 380; b2.Q.value = 0.8; const g2 = ac.createGain(); g2.gain.value = 0.16;
+      const lf = ac.createOscillator(); lf.frequency.value = 0.23; const lg = ac.createGain(); lg.gain.value = 90; lf.connect(lg).connect(b2.frequency); lf.start(); nodes.push(lf);
+      n2.connect(b2).connect(g2).connect(out); n2.start(); nodes.push(n2);
+      // 전동기 윙 소리 (낮은 두 음이 맥놀이)
+      for (const [fq, v] of [[118, 0.035], [121.5, 0.03], [236, 0.012]]) { const o = ac.createOscillator(); o.type = "triangle"; o.frequency.value = fq; const g = ac.createGain(); g.gain.value = v; o.connect(g).connect(out); o.start(); nodes.push(o); }
+      // 덜컹-덜컹: 레일 이음매를 앞바퀴·뒷바퀴가 차례로 지나간다
+      const clack = (when, v) => {
+        this._osc("sine", 70, 42, when, 0.16, 0.5 * v, out, 0.004);
+        this._nz("bandpass", 900, 1.2, when, 0.05, 0.22 * v, out, 0.002);
+        if (this.buf.metal_hit) this.sample("metal_hit", 0.08 * v, { delay: when - ac.currentTime, rate: 0.55, lowpass: 1400, dest: out });
+      };
+      let next = t + 0.6;
+      const tick = () => {
+        if (!this.ride) return;
+        while (next < ac.currentTime + 0.6) { clack(next, 1); clack(next + 0.13, 0.8); clack(next + 0.95, 0.9); clack(next + 1.08, 0.7); next += 1.9 + Math.random() * 0.2; }
+      };
+      this.ride = { out, nodes, timer: setInterval(tick, 250) }; tick();
+      return;
+    }
+    if (st === 2 && this.ride && !this.ride.braking) {   // 끼이이익: 쇠바퀴가 레일을 긁는 높은 소리 여러 겹
+      this.ride.braking = true;
+      const out = this.ride.out, sq = ac.createGain(); sq.gain.setValueAtTime(0.0001, t); sq.gain.exponentialRampToValueAtTime(0.12, t + 0.35); sq.gain.setValueAtTime(0.12, t + 1.6); sq.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+      const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1500; sq.connect(hp).connect(this.sfx);
+      for (const fq of [2870, 3420, 4110, 5230]) {
+        const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(fq, t); o.frequency.linearRampToValueAtTime(fq * 0.9, t + 2.2);
+        const v = ac.createOscillator(); v.frequency.value = 5 + Math.random() * 4; const vg = ac.createGain(); vg.gain.value = fq * 0.012; v.connect(vg).connect(o.frequency);
+        const g = ac.createGain(); g.gain.value = 0.25; o.connect(g).connect(sq); o.start(t); o.stop(t + 2.5); v.start(t); v.stop(t + 2.5);
+      }
+      this._nz("bandpass", 3200, 2, t, 2.2, 0.25, sq, 0.2);   // 불꽃 튀는 쉭 소리
+      out.gain.setTargetAtTime(1.6, t, 0.2);   // 칸이 덜덜 떨린다
+      for (let i = 0; i < 8; i++) this._osc("sine", 60 + Math.random() * 30, 35, t + 0.2 + i * 0.22 + Math.random() * 0.08, 0.14, 0.5, out, 0.003);
+      this.sample("metal_hit", 0.5, { delay: 0.9, rate: 0.8 });
+      this.sample("body_fall", 0.6, { delay: 1.3 });
+      this.sample("metal_fall", 0.45, { delay: 1.6 });
+      return;
+    }
+    if (st === 3 && this.ride && !this.ride.crashed) {   // 쾅 — 그리고 귀가 먹먹하다
+      this.ride.crashed = true;
+      this._osc("sine", 62, 28, t, 1.6, 0.95, this.sfx, 0.004);
+      this._nz("lowpass", 1800, 0.7, t, 0.9, 0.9, this.sfx, 0.002, 300);
+      this.sample("glass", 0.8, { rev: 0.6 }); this.sample("glass", 0.5, { delay: 0.12, rev: 0.6 });
+      this.sample("metal_fall", 0.7, { delay: 0.05, rev: 0.5 }); this.sample("metal_hit", 0.8, { rate: 0.7, rev: 0.6 });
+      this.stopTrain(0.15);
+      const ring = ac.createOscillator(); ring.frequency.value = 6400; const rg = ac.createGain(); rg.gain.setValueAtTime(0.0001, t + 0.2); rg.gain.exponentialRampToValueAtTime(0.03, t + 0.8); rg.gain.exponentialRampToValueAtTime(0.0001, t + 5.5);
+      ring.connect(rg).connect(this.master); ring.start(t + 0.2); ring.stop(t + 5.6);
+      return;
+    }
+    if (st >= 5 && !this._woke) {   // 물소리와 새소리로 깨어난다
+      this._woke = true;
+      if (this.ambGain) { this.ambGain.gain.cancelScheduledValues(t); this.ambGain.gain.setValueAtTime(0.0001, t); this.ambGain.gain.exponentialRampToValueAtTime(0.14, t + 3); }
+      for (let i = 0; i < 4; i++) setTimeout(() => this.play("chirp", 0.5), 1200 + i * 900 + Math.random() * 500);
+    }
+  },
+  stopTrain(fade = 0.6) {
+    const r = this.ride; this.ride = null; this._woke = false;
+    if (!r || !this.ac) return;
+    clearInterval(r.timer);
+    const t = this.ac.currentTime; r.out.gain.cancelScheduledValues(t); r.out.gain.setTargetAtTime(0.0001, t, fade / 3);
+    setTimeout(() => { for (const n of r.nodes) { try { n.stop(); } catch (e) { /* 이미 멈춤 */ } } try { r.out.disconnect(); } catch (e) { /* 무시 */ } }, fade * 1000 + 400);
   },
   impulse(sec, decay) {
     const ac = this.ac, n = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, n, ac.sampleRate);
@@ -85,6 +197,8 @@ const Snd = {
   },
   play(kind, vol = 1) {
     if (!this.ac || this.muted) return;
+    { const m = this.SAMPLE_OF[kind]; const k = m ? m[0] : kind;
+      if (this.buf[k] && this.sample(k, vol * (m ? m[1] : 0.8), (m && m[2]) || { rev: /roar|growl|bell|drum|scream/.test(k) ? 0.6 : 0.15 })) return; }
     const ac = this.ac, t = ac.currentTime + 0.005, R = Math.random;
     const out = this._bus(vol, /dawn|dusk|craft|invent|death|roar|growl|whistle|train|coin|bell/.test(kind) ? 1 : 0.3);
     const o = (...a) => this._osc(...a.slice(0, 6), out, a[6]), nz = (...a) => this._nz(...a.slice(0, 6), out, a[6], a[7]);
@@ -256,7 +370,8 @@ const Snd = {
   },
   // 걸음: 땅에 따라
   step(cell, run) {
-    const k = cell === 0 ? "step_water" : cell === 2 ? "step_forest" : cell === 3 || cell === 4 ? "step_gravel" : "step_grass";
+    const snowy = S.snaps && S.snaps.length && S.snaps[S.snaps.length - 1].wx && S.snaps[S.snaps.length - 1].wx.snowDeep > 0;
+    const k = cell === 0 ? "step_water" : snowy && this.buf.step_snow ? "step_snow" : cell === 2 ? "step_forest" : cell === 3 || cell === 4 ? "step_gravel" : "step_grass";
     this.play(k, run ? 1.1 : 0.75);
   },
   // 장면 (매 그림마다 부른다): 음악 분위기, 비, 바람
